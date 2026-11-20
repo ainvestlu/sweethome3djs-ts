@@ -25,13 +25,13 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 `lib/` (84 MB of desktop jars: Java3D, iText, sunflow, ...), `install/` (installer files), `deploy/`, `include/`, `test/`,
 `freehep-vectorgraphics-svg-*-src-diff.zip`, `sunflow-*-src-diff.zip`, `build.xml`.
 
-## Fork edits (second commit)
+## Fork edits (second and third commits)
 
 - Removed `sh3djs/deployIncrementalHomeRecorder/` (JSP server), `.settings/`, `.classpath`, `.project`.
 - `sh3djs/build.xml`: removed the targets `applicationJspDeploy`, `applicationJspDeployTest`, `applicationJspBuild` (and the
   `debug` property, the `../SweetHome3D/install/SweetHome3D-*.jar` copy, and the header/`sourceArchive` entries that only served
-  them); every `../SweetHome3D/` became `../sh3d/`. The property `SweetHome3D-version` is now unused.
-- Left in place although only the JSP mode used them: `sh3djs/tools/deploy/`, `sh3djs/tools/json/` (not referenced by remaining targets).
+  them); every `../SweetHome3D/` became `../sh3d/`. 
+- Third commit: removed `sh3djs/tools/deploy/` (JSP-only server code) and the unused `SweetHome3D-version` property. `sh3djs/tools/json/` stays (build.xml uses it).
 - `.gitignore`: `sh3djs/install/` is a build output, but `sh3djs/install/viewer/` holds upstream sources that `viewerBuild`
   reads, so it is now tracked (the verbatim commit lacks those 3 files, which the skeleton's ignore rule hid).
 
