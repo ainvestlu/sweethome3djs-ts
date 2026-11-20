@@ -99,7 +99,8 @@ What it does (`sh3djs/`, Ant target `applicationDist`, one Ant run):
 No PHP and no HTML.
 
 Scratch folders (`sh3djs/install/distBuild`, and `$TMPDIR/render-build.XXXXXX`) are deleted on success (the latter on any
-exit); after a failed run, `git status` stays clean anyway (they are git-ignored or outside the repo). Running `ant` by
+exit). A failed run does not leave the tree clean, though: `applicationConcat` deletes the tracked `dist/` (`build.xml`) and
+`lib/generated` may be half-rewritten. Restore them with `git checkout -- sh3djs/dist sh3djs/lib/generated`. Running `ant` by
 hand without `-Djsweet-build=... -Djson-build=...` uses `sh3djs/tools/JSweet/build` and `sh3djs/tools/json/build`
 (git-ignored), and hits the `@types` failure above when the checkout sits inside another npm project.
 
@@ -108,7 +109,7 @@ The viewer targets (`viewerBuild` and the ones it depends on) were converted the
 `lib/generated/geom.js` and `batik-svgpathparser.js` with the viewer's transpilation.
 
 JSweet lists the files of an input directory in the order the filesystem returns them, which changed the order of the classes
-in `SweetHome3D.js` between a checkout on ext4 and a copy on tmpfs. `bin/build` therefore stages the 140 Java files it
+in `SweetHome3D.js` between a checkout on ext4 and a copy on tmpfs. `bin/build` therefore stages the 144 Java files (140 of `sh3d/src` and 4 of JSweet's `def`) it
 transpiles one per input directory, in sorted order (`-Djsweet-input`, `sh3djs/build.xml`): the output no longer depends on the
 filesystem or the checkout's location (`bin/check-build` proves it, from a tmpfs copy).
 
@@ -123,3 +124,5 @@ listing the differing files. On a clean tree this is the same as checking HEAD. 
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
 (wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
 deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts; still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.
+
+`bin/dev-serve` copies `dist/` and `dev/` only when it starts. After `npm run build` (or an edit of `dev/`) restart it, or it keeps serving the old code; `--keep` keeps the saved homes across the restart.

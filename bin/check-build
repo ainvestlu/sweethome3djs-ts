@@ -44,6 +44,14 @@ for out in sh3djs/lib/generated sh3djs/dist; do
   fi
 done
 
+for js in "$COPY"/sh3djs/dist/lib/*.js; do
+  if ! node --check "$js" 2> "$COPY/check.txt"; then
+    cat "$COPY/check.txt" >&2
+    echo "check-build: node --check failed on ${js#"$COPY"/}" >&2
+    status=1
+  fi
+done
+
 if [ "$status" -ne 0 ]; then
   echo "check-build: the committed output differs from a fresh build (paths on the left are the working tree, 'build/' the fresh copy); run bin/build and commit the result" >&2
   exit 1

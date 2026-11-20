@@ -12,6 +12,8 @@
      - applicationDist         : Builds dist/lib: the minified application files and the resources they need
      - sourceArchive           : Builds SweetHome3DJS-version-src.zip file in install directory
 
+     Modified 2026-11-20 for sweethome3djs-ts: see docs/FORK.md.
+
      sweethome3djs-ts fork: run through bin/build (repo root), which provides Ant, a JDK and the TypeScript JSweet
      needs from .tools/. Minification uses esbuild (node_modules/.bin/esbuild, from npm install) instead of the
      downloaded YUI Compressor; the jsdoc targets are removed. This build downloads nothing.

@@ -1,7 +1,7 @@
 # Fork record: Sweet Home 3D 7.5 + Sweet Home 3D JS 7.5.2
 
 One-time fork: no upstream tracking. Both projects are GPL; every upstream licence file and every file header is kept.
-Imported on 2026-11-20 (commit "import: ... verbatim" is the byte-identical baseline; the second commit holds the fork edits).
+Imported on 2026-11-20 (commit 2, "import: ... verbatim", is the byte-identical baseline; commits 3 and 4 hold the fork edits, commits 5 and later the build and the harness).
 
 ## Sources
 
@@ -25,13 +25,13 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 `lib/` (84 MB of desktop jars: Java3D, iText, sunflow, ...), `install/` (installer files), `deploy/`, `include/`, `test/`,
 `freehep-vectorgraphics-svg-*-src-diff.zip`, `sunflow-*-src-diff.zip`, `build.xml`.
 
-## Fork edits (second and third commits)
+## Fork edits (commits 3 and 4)
 
 - Removed `sh3djs/deployIncrementalHomeRecorder/` (JSP server), `.settings/`, `.classpath`, `.project`.
 - `sh3djs/build.xml`: removed the targets `applicationJspDeploy`, `applicationJspDeployTest`, `applicationJspBuild` (and the
   `debug` property, the `../SweetHome3D/install/SweetHome3D-*.jar` copy, and the header/`sourceArchive` entries that only served
   them); every `../SweetHome3D/` became `../sh3d/`. 
-- Third commit: removed `sh3djs/tools/deploy/` (JSP-only server code) and the unused `SweetHome3D-version` property. `sh3djs/tools/json/` stays (build.xml uses it).
+- Commit 4: removed `sh3djs/tools/deploy/` (JSP-only server code) and the unused `SweetHome3D-version` property. `sh3djs/tools/json/` stays (build.xml uses it).
 - `.gitignore`: `sh3djs/install/` is a build output, but `sh3djs/install/viewer/` holds upstream sources that `viewerBuild`
   reads, so it is now tracked (the verbatim commit lacks those 3 files, which the skeleton's ignore rule hid).
 - Build commit (`build: transpile and minify from source ...`): `sh3djs/build.xml` minifies with esbuild instead of the
@@ -56,3 +56,10 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 ## Sizes
 
 `du -sh` after the fork edits: sh3d 33M (src 32M, libtest 836K), sh3djs 15M (before the removals: 15M). No single file over 20 MB.
+
+## Modification notices and deployment
+
+GPL v2 section 2(a): the upstream files this fork changed carry a dated notice, `Modified 2026-11-20 for sweethome3djs-ts: see
+docs/FORK.md` (`sh3djs/build.xml`, and the banner of each file in `dev/`). The upstream licence headers are untouched. A future
+deploy (Step 2) must ship the licence files (`sh3d/COPYING.TXT`, `sh3d/LICENSE.TXT`, `sh3d/THIRDPARTY-LICENSE-*`) alongside `dist/`,
+with the source offer the GPL requires for the built JavaScript.

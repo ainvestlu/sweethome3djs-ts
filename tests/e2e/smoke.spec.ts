@@ -44,7 +44,7 @@ if (RUN_DIR === undefined || RUN_DIR === '') {
 const DATA_DIR = path.join(RUN_DIR, 'data');
 const TEXTURE_FIXTURE = path.join(__dirname, 'fixtures', 'texture.png');
 const HOME_NAME = 'Casa Árbol ñ';
-const SECOND_HOME_NAME = 'Casa 2';
+const SECOND_HOME_NAME = 'Casa Ñu 2';
 
 // 404s that upstream causes by design: the locale variants it probes before falling back to the base file
 // (no `_en` / `_en_US` variant of these is shipped), and the user preferences file before anything wrote it.
@@ -316,7 +316,7 @@ test('furniture and texture', async () => {
   await expectNoDialog();
 });
 
-test('save, reload, open (Review Focus 2 and 5)', async () => {
+test('save, reload, open', async () => {
   expectPrompt(HOME_NAME);
   await page.locator('#toolbar-button-SAVE_AS').click();
   await expect.poll(listHomes).toEqual([HOME_NAME]);

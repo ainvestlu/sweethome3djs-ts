@@ -1,5 +1,5 @@
 <?php 
-// LOCALHOST ONLY: unauthenticated, path traversal; never deploy (docs/FORK.md)
+// LOCALHOST ONLY: unauthenticated, path traversal; never deploy (docs/FORK.md); modified 2026-11-20
   /*
    * deleteHome.php 21 sept 2023
    *
