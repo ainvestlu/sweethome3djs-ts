@@ -1,0 +1,16 @@
+{
+  "name": "sweethome3djs-ts",
+  "private": true,
+  "description": "A browser home-design editor, forked once from Sweet Home 3D JS (GPL v2+)",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "bin/build",
+    "check:build": "bin/check-build",
+    "dev": "bin/dev-serve",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "esbuild": "0.25.12"
+  }
+}

@@ -1,0 +1,7 @@
+.tools/
+node_modules/
+.playwright-mcp/
+tests/e2e/.artifacts/
+sh3djs/tools/JSweet/build/
+sh3djs/install/
+.superpowers/

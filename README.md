@@ -1,0 +1,31 @@
+# sweethome3djs-ts
+
+A browser home-design editor, free to change features, catalogues and workflows. It is forked once (no upstream tracking) from Sweet Home 3D JS 7.5.2 and
+the Sweet Home 3D 7.5 Java core.
+
+Status: Step 1 (fork and build) only. Standalone, with no logins, and nothing is deployed. Design:
+`docs/superpowers/specs/2026-11-20-render-fork-design.md`.
+
+## Licence
+
+GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream notice is kept (`COPYING.TXT`, `LICENSE.TXT`,
+`THIRDPARTY-LICENSE-*`). Source URLs, versions and checksums of the imported archives: `docs/FORK.md`.
+
+## Layout
+
+    sh3d/      forked Java core (what JSweet reads)
+    sh3djs/    forked Sweet Home 3D JS: src/, lib/, tools/JSweet, build.xml; lib/generated/ is committed
+    dev/       localhost-only harness with upstream's PHP scripts: never deployed
+    bin/       build, check-build, dev-serve
+    tests/e2e/ Playwright smoke test
+    docs/      FORK.md, INSTALL.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
+
+Not all of this exists yet: later tasks import the upstream code and build it.
+
+## Commands
+
+    npm install          # esbuild 0.25.12, @playwright/test 1.63.0 (exact pins)
+    npm run build        # bin/build: transpile and bundle
+    npm run check:build  # bin/check-build: committed output equals the build of the sources
+    npm run dev          # bin/dev-serve: php -S on 127.0.0.1 only
+    npm run e2e          # Playwright smoke test (Chromium 1243)

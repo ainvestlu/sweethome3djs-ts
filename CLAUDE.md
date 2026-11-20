@@ -1,0 +1,21 @@
+# sweethome3djs-ts: project rules
+
+A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Home 3D 7.5 (GPL v2+). Own repo, standalone
+(inside another repository it is git-ignored). Spec: `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
+
+## Rules
+- **One-time fork.** No upstream tracking or merging; imported once, sources and checksums in `docs/FORK.md`. Keep every upstream
+  licence notice.
+- **Never deploy `dev/`.** It holds upstream's PHP scripts (`writeData.php`, `listHomes.php`, `deleteHome.php`): no auth,
+  arbitrary file write from `$_GET['path']`, delete via GET. Localhost only. Nothing is deployed until Step 2's design is built.
+- **Rebuild after any change** in `sh3d/src` or `sh3djs/src`: `npm run build`, then `npm run check:build` must pass; commit
+  sources and the generated output (`sh3djs/lib/generated/`) together.
+- **Pins:** npm versions exact (`esbuild` 0.25.12, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
+  `npx playwright install` (Chromium 1243 is already installed).
+- **Commit identity:** `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`; end messages with the
+  Co-Authored-By line. The GitHub remote is created by the user.
+- `.superpowers/` (controller scratch) is git-ignored: never commit it.
+
+## Status
+Step 1 (fork and build) is in progress: the skeleton exists; importing the upstream code and the build are pending tasks.
+Steps 2 (security and logins study, host backend, typed JS) and 3 (a custom interface) are pending.
