@@ -122,4 +122,4 @@ listing the differing files. On a clean tree this is the same as checking HEAD. 
 `bin/dev-serve [--port N] [--keep]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
 (wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
-deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`).
+deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts; still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.

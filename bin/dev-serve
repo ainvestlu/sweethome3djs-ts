@@ -2,7 +2,8 @@
 # bin/dev-serve: serves the editor on this machine only (127.0.0.1), in the foreground, for development and the e2e test.
 #
 # It assembles $RUN (dev/* and sh3djs/dist/*: index.html, the PHP save scripts and lib/) and runs php -S there. Saved homes go
-# to $RUN/data/. The PHP scripts have no authentication and allow path traversal: they are for localhost only (docs/FORK.md).
+# to $RUN/data/. The PHP scripts have no authentication and allow path traversal: they are for localhost only (docs/FORK.md);
+# bin/lib/dev-router.php refuses cross-site requests and foreign Host headers. Run it only while needed.
 #
 # Usage: bin/dev-serve [--port N] [--keep]
 #   --port N   port (default 8295)
@@ -38,6 +39,7 @@ if [ ! -d "$ROOT/sh3djs/dist/lib" ]; then
 fi
 command -v php > /dev/null || { echo "dev-serve: php is not on PATH" >&2; exit 1; }
 
+[ ! -L "$RUN" ] || { echo "dev-serve: refusing $RUN: it is a symbolic link (point RENDER_DEV_DIR at a real directory)" >&2; exit 1; }
 mkdir -p "$RUN"
 RUN="$(cd "$RUN" && pwd)"
 if [ "$KEEP" -eq 1 ] && [ -d "$RUN/data" ]; then
@@ -55,4 +57,6 @@ mkdir -p "$RUN/data"
 
 echo "dev-serve: http://127.0.0.1:$PORT/  (serving $RUN, localhost only; Ctrl-C to stop)"
 cd "$RUN"
-exec php -S "127.0.0.1:$PORT" -t "$RUN"
+# The router refuses foreign Host headers and cross-site requests (the PHP scripts here have no authentication)
+export RENDER_DEV_PORT="$PORT"
+exec php -S "127.0.0.1:$PORT" -t "$RUN" "$ROOT/bin/lib/dev-router.php"

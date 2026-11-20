@@ -46,6 +46,7 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 - Upstream's `sh3djs/deployDirectHomeRecorder/{index.html,writeData.php,listHomes.php,deleteHome.php}` moved (git mv) to `dev/`
   and got a `LOCALHOST ONLY: unauthenticated, path traversal; never deploy` banner (a `//` line after `<?php`, an HTML comment
   before the upstream header); nothing else changed. They are served only by `bin/dev-serve` on 127.0.0.1. The
+  `bin/lib/dev-router.php` guards it against cross-site requests and DNS rebinding; run it only while needed. The
   `sourceArchive` entries for the old folder were removed from `sh3djs/build.xml`.
 
 - `bin/build` stages JSweet's Java inputs one file per directory in sorted order (`jsweet-input` property in `sh3djs/build.xml`),
