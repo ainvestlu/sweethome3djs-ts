@@ -1,0 +1,40 @@
+# Fork record: Sweet Home 3D 7.5 + Sweet Home 3D JS 7.5.2
+
+One-time fork: no upstream tracking. Both projects are GPL; every upstream licence file and every file header is kept.
+Imported on 2026-11-20 (commit "import: ... verbatim" is the byte-identical baseline; the second commit holds the fork edits).
+
+## Sources
+
+| Project | Version | URL | sha256 |
+|---|---|---|---|
+| Sweet Home 3D JS (source) | 7.5.2 | https://sourceforge.net/projects/sweethome3d/files/SweetHome3DJS-source/SweetHome3DJS-7.5.2-src.zip/download | `92601c109399bb90bc34e0138e46ac983e71f079eb140a128c2a0178628f46e8` |
+| Sweet Home 3D (source) | 7.5 | https://sourceforge.net/projects/sweethome3d/files/SweetHome3D-source/SweetHome3D-7.5-src/SweetHome3D-7.5-src.zip/download | `735ce7c7b7291873432397b97ac341ef60499c1a47a108d64212c1ab91712c6d` |
+
+Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folder listing pages
+(`.../files/SweetHome3DJS-source/` and `.../files/SweetHome3D-source/SweetHome3D-7.5-src/`).
+
+## Layout
+
+- `sh3djs/`: the whole Sweet Home 3D JS 7.5.2 source tree (build with Ant from there).
+- `sh3d/`: the part of the Sweet Home 3D 7.5 Java project that `sh3djs/build.xml` reads: `src/` (JSweet input and resources),
+  `libtest/` (`jnlp.jar`, `AppleJavaExtensions.jar` are on the transpiler classpath; the other libtest jars came along), and all
+  licence files (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`, `README.TXT`).
+
+## Left out of sh3d/ (the JS build never reads it)
+
+`lib/` (84 MB of desktop jars: Java3D, iText, sunflow, ...), `install/` (installer files), `deploy/`, `include/`, `test/`,
+`freehep-vectorgraphics-svg-*-src-diff.zip`, `sunflow-*-src-diff.zip`, `build.xml`.
+
+## Fork edits (second commit)
+
+- Removed `sh3djs/deployIncrementalHomeRecorder/` (JSP server), `.settings/`, `.classpath`, `.project`.
+- `sh3djs/build.xml`: removed the targets `applicationJspDeploy`, `applicationJspDeployTest`, `applicationJspBuild` (and the
+  `debug` property, the `../SweetHome3D/install/SweetHome3D-*.jar` copy, and the header/`sourceArchive` entries that only served
+  them); every `../SweetHome3D/` became `../sh3d/`. The property `SweetHome3D-version` is now unused.
+- Left in place although only the JSP mode used them: `sh3djs/tools/deploy/`, `sh3djs/tools/json/` (not referenced by remaining targets).
+- `.gitignore`: `sh3djs/install/` is a build output, but `sh3djs/install/viewer/` holds upstream sources that `viewerBuild`
+  reads, so it is now tracked (the verbatim commit lacks those 3 files, which the skeleton's ignore rule hid).
+
+## Sizes
+
+`du -sh` after the fork edits: sh3d 33M (src 32M, libtest 836K), sh3djs 15M (before the removals: 15M). No single file over 20 MB.

@@ -9,7 +9,6 @@
      - viewerDistribution      : Builds minified Javacript viewer files in dist directory
      - applicationDistribution : Builds minified Javacript application files in dist directory
      - viewerBuild             : Builds SweetHome3DJSViewer-version.zip file in install directory
-     - applicationJspBuild     : Builds SweetHome3DJS-version.war file for JSP server in install directory
      - applicationPhpBuild     : Builds SweetHome3DJS-version.zip file for PHP server in install directory
      - jsdoc                   : Builds SweetHome3DJS-version-jsdoc.zip file in install directory
      - sourceArchive           : Builds SweetHome3DJS-version-src.zip file in install directory
@@ -57,7 +56,7 @@
       <arg value="--candiesJsOut"/>
       <arg value="tools/JSweet/build/js" />
       <arg value="-i" />
-      <arg value="../SweetHome3D/src${path.separator}tools/JSweet/src" />
+      <arg value="../sh3d/src${path.separator}tools/JSweet/src" />
       <arg value="--includes" />
       <arg value="def${path.separator}com/eteks/sweethome3d/model${path.separator}com/eteks/sweethome3d/tools${path.separator}com/eteks/sweethome3d/viewcontroller${path.separator}com/eteks/sweethome3d/io" />
       <!-- Transpilation target may contain almost all com.eteks.sweethome3d.viewcontroller classes or only the subset needed to run
@@ -72,8 +71,8 @@
         <pathelement location="tools/JSweet/lib/j4ts-swingundo-1.8.132-20170726.jar"/>
         <pathelement location="tools/JSweet/lib/jsweet-core-6.3.1.jar"/>
         <pathelement location="tools/JSweet/build/SweetHome3DJSweetExtension"/>
-        <pathelement location="../SweetHome3D/libtest/jnlp.jar"/>
-        <pathelement location="../SweetHome3D/libtest/AppleJavaExtensions.jar"/>
+        <pathelement location="../sh3d/libtest/jnlp.jar"/>
+        <pathelement location="../sh3d/libtest/AppleJavaExtensions.jar"/>
       </classpath>
     </java>
   </target>
@@ -130,23 +129,23 @@
   <target name="applicationResources"
           description="Builds resources for application found in lib/resources/patterns">
     <copy todir="lib/resources/patterns">
-      <fileset dir="../SweetHome3D/src/com/eteks/sweethome3d/io/resources/patterns" />
+      <fileset dir="../sh3d/src/com/eteks/sweethome3d/io/resources/patterns" />
     </copy>
     <copy todir="lib/resources/cursors">
-      <fileset dir="../SweetHome3D/src/com/eteks/sweethome3d/swing/resources/cursors" />
+      <fileset dir="../sh3d/src/com/eteks/sweethome3d/swing/resources/cursors" />
     </copy>
   	<copy todir="lib/resources/actions">
-      <fileset dir="../SweetHome3D/src/com/eteks/sweethome3d/swing/resources/actions">
+      <fileset dir="../sh3d/src/com/eteks/sweethome3d/swing/resources/actions">
         <include name="*.svg" />
       </fileset>
     </copy>
     <copy todir="lib/resources">
-      <fileset dir="../SweetHome3D/src/com/eteks/sweethome3d/swing/resources">
+      <fileset dir="../sh3d/src/com/eteks/sweethome3d/swing/resources">
         <include name="*.png" />
       </fileset>
     </copy>
     <copy todir="lib/resources">
-      <fileset dir="../SweetHome3D/src/com/eteks/sweethome3d/viewcontroller/resources">
+      <fileset dir="../sh3d/src/com/eteks/sweethome3d/viewcontroller/resources">
         <include name="*.png" />
       </fileset>
     </copy>
@@ -553,93 +552,6 @@
     <echo message="install/SweetHome3DJSViewer-${version}.zip ready"/>
   </target>
 
-  <property name="debug" value="true" />
-  <target name="applicationJspDeploy"
-          description="Copies server files in deployIncrementalHomeRecorder directory">
-    <echo>WARNING: run 'applicationDistribution' task if source elements have been modified</echo>
-    <fail message="Please build SweetHome3D jar before deploy">
-      <condition>
-        <not>
-          <available file="../SweetHome3D/install/SweetHome3D-${SweetHome3D-version}.jar" />
-        </not>
-      </condition>
-    </fail>
-    <delete dir="deployIncrementalHomeRecorder/WEB-INF/classes" />
-    <delete dir="deployIncrementalHomeRecorder/WEB-INF/lib" />
-    <delete file="deployIncrementalHomeRecorder/homes/HomeTest.sh3d" />
-    <mkdir dir="deployIncrementalHomeRecorder/WEB-INF/classes" />
-    <mkdir dir="deployIncrementalHomeRecorder/WEB-INF/lib" />
-    <mkdir dir="deployIncrementalHomeRecorder/homes" />
-    <copy file="../SweetHome3D/install/SweetHome3D-${SweetHome3D-version}.jar" todir="deployIncrementalHomeRecorder/WEB-INF/lib" />
-    <copy file="tools/json/lib/json-20190722.jar" todir="deployIncrementalHomeRecorder/WEB-INF/lib" />
-    <copy file="test/resources/HomeTest.sh3d" todir="deployIncrementalHomeRecorder/homes" />
-    <javac srcdir="tools/deploy/src" destdir="deployIncrementalHomeRecorder/WEB-INF/classes"
-           source="1.8" target="1.8" encoding="ISO-8859-1"
-           debug="${debug}" debuglevel="lines,vars,source">
-      <classpath>
-        <fileset dir="deployIncrementalHomeRecorder/WEB-INF/lib" />
-      </classpath>
-    </javac>
-    <copy todir="deployIncrementalHomeRecorder/lib">
-      <fileset dir="lib" excludes="generated/**" />
-      <fileset dir="dist" />
-    </copy>
-  </target>
-
-  <target name="applicationJspDeployTest"
-          description="Copies server and test files in deployIncrementalHomeRecorder directory">
-    <antcall target="applicationJspDeploy">
-      <param name="debug" value="true"/>
-    </antcall>
-    <copy todir="deployIncrementalHomeRecorder/lib">
-      <fileset dir="lib" includes="generated/**" />
-    </copy>
-    <copy todir="deployIncrementalHomeRecorder/src">
-      <fileset dir="src" />
-    </copy>
-    <copy file="test/testHome.html" todir="deployIncrementalHomeRecorder" />
-  </target>
-
-  <!-- Builds install/SweetHome3DJS-version.war archive that contains
-       the files required for SweetHome3DJS to run on a JSP server -->
-  <target name="applicationJspBuild" depends="applicationDistribution"
-          description="Builds SweetHome3DJS-version.war in install directory">
-    <antcall target="applicationJspDeploy">
-      <param name="debug" value="false"/>
-    </antcall>
-    <mkdir dir="install/SweetHome3DJS-${version}/lib" />
-    <copy todir="install/SweetHome3DJS-${version}/lib">
-      <fileset dir="lib" excludes="generated/**" />
-      <fileset dir="dist"/>
-    </copy>
-    <copy todir="install/SweetHome3DJS-${version}">
-      <fileset dir="deployIncrementalHomeRecorder" includes="*.jsp"/>
-    </copy>
-    <mkdir dir="install/SweetHome3DJS-${version}/WEB-INF" />
-    <copy todir="install/SweetHome3DJS-${version}/WEB-INF">
-      <fileset dir="deployIncrementalHomeRecorder/WEB-INF"/>
-    </copy>
-    <mkdir dir="install/SweetHome3DJS-${version}/homes" />
-    <zip destfile="install/SweetHome3DJS-${version}.war">
-      <zipfileset dir="install/SweetHome3DJS-${version}"/>
-      <zipfileset dir=".">
-        <include name="COPYING.TXT"/>
-        <include name="LICENSE.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JAVA3D-UTILS.TXT"/>
-        <include name="THIRDPARTY-LICENSE-BATIK.TXT"/>
-        <include name="THIRDPARTY-LICENSE-BIG-JS.TXT"/>
-        <include name="THIRDPARTY-LICENSE-GLMATRIX.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JSXMLSAXPARSER.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JSZIP.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JSON-ORG.TXT"/>
-        <include name="THIRDPARTY-LICENSE-OPEN-JDK.TXT"/>
-      </zipfileset>
-    </zip>
-    <delete dir="install/SweetHome3DJS-${version}" />
-
-    <echo message="install/SweetHome3DJS-${version}.war ready"/>
-  </target>
-
   <target name="applicationPhpDeploy" depends="applicationDistribution"
           description="Copies server files in deployDirectHomeRecorder directory">
     <copy todir="deployDirectHomeRecorder/lib">
@@ -726,17 +638,11 @@
         <include name="lib/**" />
         <include name="test/**" />
         <include name="install/viewer/*"/>
-        <include name="deployIncrementalHomeRecorder/*.jsp" />
         <include name="deployDirectHomeRecorder/index.html" />
         <include name="deployDirectHomeRecorder/*.php" />
         <include name="tools/JSweet/**" />
         <include name="tools/JSDocTemplate/**" />
         <include name="tools/json/**" />
-        <include name="tools/deploy/**" />
-        <!-- Eclipse project files -->
-        <include name=".settings/**" />
-        <include name=".classpath" />
-        <include name=".project" />
         <!-- Exclude generated libs -->
         <exclude name="lib/generated/**" />
         <exclude name="lib/resources/**" />
