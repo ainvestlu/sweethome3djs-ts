@@ -34,6 +34,11 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 - Third commit: removed `sh3djs/tools/deploy/` (JSP-only server code) and the unused `SweetHome3D-version` property. `sh3djs/tools/json/` stays (build.xml uses it).
 - `.gitignore`: `sh3djs/install/` is a build output, but `sh3djs/install/viewer/` holds upstream sources that `viewerBuild`
   reads, so it is now tracked (the verbatim commit lacks those 3 files, which the skeleton's ignore rule hid).
+- Build commit (`build: transpile and minify from source ...`): `sh3djs/build.xml` minifies with esbuild instead of the
+  downloaded YUI Compressor, drops the jsdoc targets and `applicationPhpDeploy`, replaces `applicationPhpBuild` (a zip with the
+  PHP server) by `applicationDist` (`dist/lib/` only), opens javac's internals to JSweet under JDK 17, and runs
+  `PropertiesToJson` in a scratch directory instead of editing its hard-coded `../SweetHome3D/src`. Details: `docs/INSTALL.md`.
+  No upstream Java or JS source changed.
 
 ## Sizes
 

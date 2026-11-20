@@ -6,53 +6,96 @@
      Ant build file. Available targets :
      - viewerLibraries         : Generates JavaScript libraries required for the viewer project
      - applicationLibraries    : Generates JavaScript libraries required for the application project
-     - viewerDistribution      : Builds minified Javacript viewer files in dist directory
-     - applicationDistribution : Builds minified Javacript application files in dist directory
+     - viewerDistribution      : Builds minified Javacript viewer files in install/viewerDist directory
+     - applicationDistribution : Builds minified Javacript application files in dist/lib directory
      - viewerBuild             : Builds SweetHome3DJSViewer-version.zip file in install directory
-     - applicationPhpBuild     : Builds SweetHome3DJS-version.zip file for PHP server in install directory
-     - jsdoc                   : Builds SweetHome3DJS-version-jsdoc.zip file in install directory
+     - applicationDist         : Builds dist/lib: the minified application files and the resources they need
      - sourceArchive           : Builds SweetHome3DJS-version-src.zip file in install directory
+
+     sweethome3djs-ts fork: run through bin/build (repo root), which provides Ant, a JDK and the TypeScript JSweet
+     needs from .tools/. Minification uses esbuild (node_modules/.bin/esbuild, from npm install) instead of the
+     downloaded YUI Compressor; the jsdoc targets are removed. This build downloads nothing.
 -->
 <project basedir="." default="viewerBuild" name="SweetHome3DJS">
   <!-- The current version of Sweet Home 3D JS -->
   <property name="version" value="7.5.2"/>
   <!-- The version of JSweet transpiler (use version 3.1.0 to compile with Java 11) -->
   <property name="jsweet-version" value="3.2.0-SNAPSHOT"/>
+  <!-- esbuild, pinned in the repo's package.json -->
+  <property name="esbuild" location="${basedir}/../node_modules/.bin/esbuild"/>
+  <!-- JSweet looks for TypeScript in ${user.home}/.jsweet.v3-node_modules and npm installs it there when missing:
+       bin/build puts the pinned version in .tools/jsweet-home, given to the transpiler as user.home -->
+  <property name="jsweet-home" location="${basedir}/../.tools/jsweet-home"/>
+  <!-- JSweet's build directory. tsc runs in its ts/ folder and adds the types of every node_modules/@types folder above
+       it, which TypeScript 3.7 cannot parse (when this checkout sits inside another npm project): bin/build passes a fresh
+       directory outside the repo, with no node_modules/@types above it -->
+  <property name="jsweet-build" location="tools/JSweet/build"/>
+  <!-- Application distribution (committed) and the scratch directories (git-ignored) -->
+  <property name="dist.lib" value="dist/lib"/>
+  <property name="viewer.dist" value="install/viewerDist"/>
+  <property name="dist.tmp" value="install/distBuild"/>
+
+  <!-- Minifies a JavaScript file with esbuild -->
+  <macrodef name="minify">
+    <attribute name="in"/>
+    <attribute name="out"/>
+    <sequential>
+      <exec executable="${esbuild}" failonerror="true">
+        <arg value="@{in}"/>
+        <arg value="--minify"/>
+        <arg value="--log-level=warning"/>
+        <arg value="--outfile=@{out}"/>
+      </exec>
+    </sequential>
+  </macrodef>
 
   <!-- Java to JavaScript and TypeScript transpilation with JSweet -->
   <target name="transpiledLibraries"
-          description="Transpiles Sweet Home 3D classes to tools/JSweet/build">
+          description="Transpiles Sweet Home 3D classes to tools/JSweet/build, or the jsweet-build directory">
     <!-- Compile classes which adapts JSweet transpiler to Sweet Home 3D JS needs  -->
-    <mkdir dir="tools/JSweet/build/SweetHome3DJSweetExtension"/>
-    <javac srcdir="tools/JSweet/src"
-           destdir="tools/JSweet/build/SweetHome3DJSweetExtension"
+    <mkdir dir="${jsweet-build}/SweetHome3DJSweetExtension"/>
+    <javac includeantruntime="false" srcdir="tools/JSweet/src"
+           destdir="${jsweet-build}/SweetHome3DJSweetExtension"
            classpath="tools/JSweet/lib/jsweet-transpiler-${jsweet-version}-jar-with-dependencies.jar"
            source="1.8" target="1.8" encoding="ISO-8859-1"
            includes="com/eteks/sweethome3d/jsweet/*" />
 
     <!-- Transpile Sweet Home 3D classes -->
-    <mkdir dir="tools/JSweet/build/ts" />
-    <mkdir dir="tools/JSweet/build/js" />
+    <mkdir dir="${jsweet-build}/ts" />
+    <mkdir dir="${jsweet-build}/js" />
     <java classname="org.jsweet.JSweetCommandLineLauncher" fork="true" failonerror="true">
+      <!-- JSweet reaches into javac's internals: JDK 16 and later refuse that unless the packages are opened -->
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED"/>
+      <jvmarg value="--add-opens=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED"/>
+      <sysproperty key="user.home" value="${jsweet-home}"/>
       <arg value="-v" />
       <arg value="-b" />
       <arg value="--workingDir" />
-      <arg value="tools/JSweet/build/jsweet.tmp" />
+      <arg value="${jsweet-build}/jsweet.tmp" />
       <arg value="--factoryClassName" />
       <arg value="com.eteks.sweethome3d.jsweet.SweetHome3DJSweetFactory" />
       <arg value="--header"/>
       <arg value="tools/JSweet/header.txt" />
       <!-- ts output dir -->
       <arg value="--tsout" />
-      <arg value="tools/JSweet/build/ts" />
+      <arg value="${jsweet-build}/ts" />
       <!-- js output dir -->
       <arg value="-o" />
-      <arg value="tools/JSweet/build/js" />
+      <arg value="${jsweet-build}/js" />
       <arg value="--declaration" />
       <arg value="--encoding" />
       <arg value="ISO-8859-1" />
       <arg value="--candiesJsOut"/>
-      <arg value="tools/JSweet/build/js" />
+      <arg value="${jsweet-build}/js" />
       <arg value="-i" />
       <arg value="../sh3d/src${path.separator}tools/JSweet/src" />
       <arg value="--includes" />
@@ -68,7 +111,7 @@
         <pathelement location="tools/JSweet/lib/j4ts-batik-svgpathparser-1.10.0-20170726.jar"/>
         <pathelement location="tools/JSweet/lib/j4ts-swingundo-1.8.132-20170726.jar"/>
         <pathelement location="tools/JSweet/lib/jsweet-core-6.3.1.jar"/>
-        <pathelement location="tools/JSweet/build/SweetHome3DJSweetExtension"/>
+        <pathelement location="${jsweet-build}/SweetHome3DJSweetExtension"/>
         <pathelement location="../sh3d/libtest/jnlp.jar"/>
         <pathelement location="../sh3d/libtest/AppleJavaExtensions.jar"/>
       </classpath>
@@ -81,11 +124,11 @@
       <param name="buildType" value="SweetHome3DJSViewer"/>
     </antcall>
     <mkdir dir="lib/generated" />
-    <move file="tools/JSweet/build/js/bundle.js" tofile="lib/generated/SweetHome3DViewer.js"/>
-    <move file="tools/JSweet/build/js/j4ts-awtgeom-1.8.132-20200519/bundle.js" tofile="lib/generated/geom.js"/>
-    <move file="tools/JSweet/build/js/j4ts-batik-svgpathparser-1.10.0-20170726/bundle.js" tofile="lib/generated/batik-svgpathparser.js"/>
+    <move file="${jsweet-build}/js/bundle.js" tofile="lib/generated/SweetHome3DViewer.js"/>
+    <move file="${jsweet-build}/js/j4ts-awtgeom-1.8.132-20200519/bundle.js" tofile="lib/generated/geom.js"/>
+    <move file="${jsweet-build}/js/j4ts-batik-svgpathparser-1.10.0-20170726/bundle.js" tofile="lib/generated/batik-svgpathparser.js"/>
     <!-- Clean build directory -->
-    <delete dir="tools/JSweet/build" />
+    <delete dir="${jsweet-build}" />
   </target>
 
   <target name="applicationLibraries" depends="applicationResources"
@@ -94,38 +137,40 @@
       <param name="buildType" value="SweetHome3DJSApplication"/>
     </antcall>
     <mkdir dir="lib/generated" />
-    <move file="tools/JSweet/build/js/bundle.js" tofile="lib/generated/SweetHome3D.js"/>
-    <move file="tools/JSweet/build/js/j4ts-awtgeom-1.8.132-20200519/bundle.js" tofile="lib/generated/geom.js"/>
-    <move file="tools/JSweet/build/js/j4ts-batik-svgpathparser-1.10.0-20170726/bundle.js" tofile="lib/generated/batik-svgpathparser.js"/>
-    <move file="tools/JSweet/build/js/j4ts-swingundo-1.8.132-20170726/bundle.js" tofile="lib/generated/swingundo.js"/>
+    <move file="${jsweet-build}/js/bundle.js" tofile="lib/generated/SweetHome3D.js"/>
+    <move file="${jsweet-build}/js/j4ts-awtgeom-1.8.132-20200519/bundle.js" tofile="lib/generated/geom.js"/>
+    <move file="${jsweet-build}/js/j4ts-batik-svgpathparser-1.10.0-20170726/bundle.js" tofile="lib/generated/batik-svgpathparser.js"/>
+    <move file="${jsweet-build}/js/j4ts-swingundo-1.8.132-20170726/bundle.js" tofile="lib/generated/swingundo.js"/>
     <!-- Clean build directory -->
-    <delete dir="tools/JSweet/build" />
+    <delete dir="${jsweet-build}" />
   </target>
 
   <target name="jsweetCandy" depends="transpiledLibraries"
           description="Builds tools/JSweet/lib/generated/SweetHome3DJS.jar JSweet Candy for sub projects">
-    <mkdir dir="tools/JSweet/build/candy/classes" />
-    <javac srcdir="tools/JSweet/src" destdir="tools/JSweet/build/candy/classes" classpath="tools/JSweet/lib/jsweet-core-6.3.1.jar"
+    <mkdir dir="${jsweet-build}/candy/classes" />
+    <javac includeantruntime="false" srcdir="tools/JSweet/src" destdir="${jsweet-build}/candy/classes" classpath="tools/JSweet/lib/jsweet-core-6.3.1.jar"
            source="1.8" target="1.8" encoding="ISO-8859-1" 
     	   includes="def/**" />
 
-    <mkdir dir="tools/JSweet/build/candy/resources/META-INF/resources/typings" />
-    <move file="tools/JSweet/build/js/bundle.d.ts" tofile="tools/JSweet/build/candy/resources/META-INF/resources/typings/viewhome.d.ts"  />
-    <move file="tools/JSweet/build/ts/bundle.d.ts" tofile="tools/JSweet/build/candy/resources/META-INF/resources/typings/defs.d.ts" />
-    <copy file="tools/JSweet/candy-metadata.json" tofile="tools/JSweet/build/candy/resources/META-INF/candy-metadata.json" />
+    <mkdir dir="${jsweet-build}/candy/resources/META-INF/resources/typings" />
+    <move file="${jsweet-build}/js/bundle.d.ts" tofile="${jsweet-build}/candy/resources/META-INF/resources/typings/viewhome.d.ts"  />
+    <move file="${jsweet-build}/ts/bundle.d.ts" tofile="${jsweet-build}/candy/resources/META-INF/resources/typings/defs.d.ts" />
+    <copy file="tools/JSweet/candy-metadata.json" tofile="${jsweet-build}/candy/resources/META-INF/candy-metadata.json" />
 
     <mkdir dir="tools/JSweet/lib/generated" />
     <jar destfile="tools/JSweet/lib/generated/SweetHome3DJS.jar">
-      <fileset dir="tools/JSweet/build/candy/classes" />
-      <fileset dir="tools/JSweet/build/candy/resources" />
+      <fileset dir="${jsweet-build}/candy/classes" />
+      <fileset dir="${jsweet-build}/candy/resources" />
     </jar>
 
     <!-- Clean build directory -->
-    <delete dir="tools/JSweet/build" />
+    <delete dir="${jsweet-build}" />
   </target>
 
   <target name="applicationResources"
           description="Builds resources for application found in lib/resources/patterns">
+    <!-- Start from an empty lib/resources, so that a resource removed from the sources leaves the build -->
+    <delete dir="lib/resources" />
     <copy todir="lib/resources/patterns">
       <fileset dir="../sh3d/src/com/eteks/sweethome3d/io/resources/patterns" />
     </copy>
@@ -147,26 +192,47 @@
         <include name="*.png" />
       </fileset>
     </copy>
-    <mkdir dir="tools/json/build"/>
-    <javac srcdir="tools/json/src" destdir="tools/json/build/"
+    <delete dir="tools/json/build"/>
+    <mkdir dir="tools/json/build/classes"/>
+    <javac includeantruntime="false" srcdir="tools/json/src" destdir="tools/json/build/classes"
            classpath="tools/json/lib/json-20190722.jar"
            source="1.8" target="1.8" encoding="ISO-8859-1"
            includes="com/eteks/sweethome3d/json/*" />
-    <java classname="com.eteks.sweethome3d.json.PropertiesToJson" fork="true" failonerror="true">
+    <!-- PropertiesToJson reads ../SweetHome3D/src (upstream's folder name, hard-coded in it) and src/ from its working
+         directory, and writes lib/resources there. Give it a working directory holding copies of ../sh3d/src (without
+         the .java files) and src/*.properties, then copy what it wrote into lib/resources: the .json files keep their
+         lib/resources/... paths, and no symbolic link is needed -->
+    <copy todir="tools/json/build/run/SweetHome3D/src">
+      <fileset dir="../sh3d/src" excludes="**/*.java" />
+    </copy>
+    <copy todir="tools/json/build/run/SweetHome3DJS/src">
+      <fileset dir="src" includes="*.properties" />
+    </copy>
+    <java classname="com.eteks.sweethome3d.json.PropertiesToJson" fork="true" failonerror="true"
+          dir="tools/json/build/run/SweetHome3DJS">
       <classpath>
-        <pathelement location="tools/json/build" />
+        <pathelement location="tools/json/build/classes" />
         <pathelement location="tools/json/lib/json-20190722.jar"/>
       </classpath>
     </java>
+    <!-- PropertiesToJson zips the models with the build's clock as entry times: fix them, so that builds are identical -->
+    <apply executable="node" parallel="true" failonerror="true">
+      <arg file="${basedir}/../bin/lib/zip-fixed-times.mjs" />
+      <fileset dir="tools/json/build/run/SweetHome3DJS/lib/resources" includes="**/*.zip" />
+    </apply>
+    <copy todir="lib/resources">
+      <fileset dir="tools/json/build/run/SweetHome3DJS/lib/resources" />
+    </copy>
     <!-- Clean build directory -->
     <delete dir="tools/json/build" />
   </target>
 
   <target name="viewerConcat" depends="viewerLibraries"
-          description="Concat viewer Javacript files in dist/build directory">
-    <delete dir="dist" />
-    <mkdir dir="dist/build" />
-    <concat destfile="dist/build/viewmodel.min.js" encoding="UTF-8">
+          description="Concat viewer Javacript files in install/distBuild directory">
+    <delete dir="${viewer.dist}" />
+    <delete dir="${dist.tmp}" />
+    <mkdir dir="${dist.tmp}" />
+    <concat destfile="${dist.tmp}/viewmodel.js" encoding="UTF-8">
       <filelist dir="src">
         <file name="scene3d.js" />
         <file name="HTMLCanvas3D.js" />
@@ -178,7 +244,7 @@
         <file name="viewModel.js" />
       </filelist>
     </concat>
-    <concat destfile="dist/build/viewhome.min.js" encoding="UTF-8">
+    <concat destfile="${dist.tmp}/viewhome.js" encoding="UTF-8">
       <fileset dir="lib/generated" includes="SweetHome3DViewer.js" />
       <filelist dir="src">
         <file name="DAELoader.js" />
@@ -203,10 +269,11 @@
   </target>
 
   <target name="applicationConcat" depends="applicationLibraries"
-          description="Concat Javacript files in dist/build directory">
+          description="Concat Javacript files in install/distBuild directory">
     <delete dir="dist" />
-    <mkdir dir="dist/build" />
-    <concat destfile="dist/build/sweethome3d.min.js" encoding="UTF-8">
+    <delete dir="${dist.tmp}" />
+    <mkdir dir="${dist.tmp}" />
+    <concat destfile="${dist.tmp}/sweethome3d.js" encoding="UTF-8">
       <fileset dir="lib/generated" includes="SweetHome3D.js" />
       <filelist dir="src">
         <file name="scene3d.js"/>
@@ -252,9 +319,9 @@
   </target>
 
   <target name="recorderWorkerConcat"
-          description="Concat recorder Javacript files in dist/build directory">
-    <mkdir dir="dist/build" />
-    <concat destfile="dist/build/recorderworker.min.js" encoding="UTF-8">
+          description="Concat recorder Javacript files in install/distBuild directory">
+    <mkdir dir="${dist.tmp}" />
+    <concat destfile="${dist.tmp}/recorderworker.js" encoding="UTF-8">
       <filelist dir="src">
         <file name="URLContent.js"/>
         <file name="HomeRecorder.js"/>
@@ -262,53 +329,35 @@
     </concat>
   </target>
 		
+  <!-- Common to viewer and application: called with the parameter out, the directory the files are written to.
+       Each minified file is preceded by the licence header of its sources (written first, through the filters), then
+       the esbuild output is appended unfiltered -->
   <target name="commonLibrariesDistribution"
-          description="Builds minified Javacript files common to viewer and application in dist directory">
-    <!-- Download and build YUI Compressor -->
-    <available file="tools/yuicompressor" type="dir" property="yuicompressor.present" />
-    <antcall target="install-yuicompressor" />
-    <!-- Find full name of YUI Compressor jar -->
-    <path id="yuicompressor.jar">
-      <first>
-        <fileset dir="tools/yuicompressor/build/" includes="yuicompressor*.jar" />
-      </first>
-    </path>
-    <property name="yuicompressor.jar" refid="yuicompressor.jar" />
+          description="Builds minified Javacript files common to viewer and application in the directory named by out">
+    <fail unless="out" message="commonLibrariesDistribution needs the parameter out" />
+    <mkdir dir="${out}" />
+    <mkdir dir="${dist.tmp}" />
     <!-- Minify Javascript files -->
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="src/core.js" />
-      <arg value="-o" />
-      <arg value="dist/build/core.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="lib/generated/geom.js" />
-      <arg value="-o" />
-      <arg value="dist/build/geom.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="lib/generated/batik-svgpathparser.js" />
-      <arg value="-o" />
-      <arg value="dist/build/batik-svgpathparser.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="src/Triangulator.js" />
-      <arg value="-o" />
-      <arg value="dist/build/triangulator.min.js" />
-    </java>
+    <minify in="src/core.js" out="${dist.tmp}/core.min.js" />
+    <minify in="lib/generated/geom.js" out="${dist.tmp}/geom.min.js" />
+    <minify in="lib/generated/batik-svgpathparser.js" out="${dist.tmp}/batik-svgpathparser.min.js" />
+    <minify in="src/Triangulator.js" out="${dist.tmp}/triangulator.min.js" />
 
     <!-- Add core.js GNU GPL header to core.min.js -->
-    <concat destfile="dist/core.min.js" encoding="UTF-8">
-      <header file="src/core.js" />
+    <concat destfile="${out}/core.min.js" encoding="UTF-8">
+      <file file="src/core.js" />
       <filterchain>
         <headfilter lines="24" />
         <tokenfilter>
           <replacestring from="core.js" to="core.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/core.min.js" />
+    </concat>
+    <concat destfile="${out}/core.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/core.min.js" />
     </concat>
     <!-- Add core.js GNU GPL header to geom.min.js -->
-    <concat destfile="dist/geom.min.js" encoding="UTF-8">
+    <concat destfile="${out}/geom.min.js" encoding="UTF-8">
       <file file="src/core.js" />
       <filterchain>
         <headfilter lines="24" />
@@ -317,17 +366,17 @@
         </tokenfilter>
       </filterchain>
     </concat>
-    <concat destfile="dist/geom.min.js" encoding="UTF-8" append="true">
+    <concat destfile="${out}/geom.min.js" encoding="UTF-8" append="true">
       <file file="lib/generated/geom.js" />
       <filterchain>
         <headfilter lines="1" skip="13" />
       </filterchain>
     </concat>
-    <concat destfile="dist/geom.min.js" encoding="UTF-8" append="true">
-      <file file="dist/build/geom.min.js" />
+    <concat destfile="${out}/geom.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/geom.min.js" />
     </concat>
-    <!-- Add THIRDPARTY-LICENSE-BATIK.TXT to dist/batik-svgpathparser.min.js -->
-    <concat destfile="dist/batik-svgpathparser.min.js" encoding="UTF-8">
+    <!-- Add THIRDPARTY-LICENSE-BATIK.TXT to batik-svgpathparser.min.js -->
+    <concat destfile="${out}/batik-svgpathparser.min.js" encoding="UTF-8">
       <header filtering="no" trimleading="yes">/*
       </header>
       <file file="THIRDPARTY-LICENSE-BATIK.TXT" />
@@ -335,7 +384,7 @@
         <headfilter lines="3" skip="14" />
       </filterchain>
     </concat>
-    <concat destfile="dist/batik-svgpathparser.min.js" encoding="UTF-8" append="true">
+    <concat destfile="${out}/batik-svgpathparser.min.js" encoding="UTF-8" append="true">
       <header filtering="no" trimleading="yes">*/
       </header>
       <file file="lib/generated/batik-svgpathparser.js" />
@@ -343,112 +392,86 @@
         <headfilter lines="1" skip="5" />
       </filterchain>
     </concat>
-    <concat destfile="dist/batik-svgpathparser.min.js" encoding="UTF-8" append="true">
-      <file file="dist/build/batik-svgpathparser.min.js" />
+    <concat destfile="${out}/batik-svgpathparser.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/batik-svgpathparser.min.js" />
     </concat>
-
-    <concat destfile="dist/triangulator.min.js" encoding="UTF-8">
-      <header file="src/Triangulator.js" />
+    <!-- Add Triangulator.js header to triangulator.min.js -->
+    <concat destfile="${out}/triangulator.min.js" encoding="UTF-8">
+      <file file="src/Triangulator.js" />
       <filterchain>
         <headfilter lines="41" />
         <tokenfilter>
           <replacestring from="Triangulator.js" to="triangulator.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/triangulator.min.js" />
     </concat>
-    <copy file="lib/stroke.min.js" todir="dist" />
-    <copy file="lib/big.min.js" todir="dist" />
-    <copy file="lib/gl-matrix-min.js" todir="dist" />
-    <copy file="lib/jszip.min.js" todir="dist" />
-    <copy file="lib/jsXmlSaxParser.min.js" todir="dist" />
-    <copy file="lib/close.png" todir="dist" />
-    <copy file="lib/navigationPanel.png" todir="dist" />
+    <concat destfile="${out}/triangulator.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/triangulator.min.js" />
+    </concat>
+    <copy file="lib/stroke.min.js" todir="${out}" />
+    <copy file="lib/big.min.js" todir="${out}" />
+    <copy file="lib/gl-matrix-min.js" todir="${out}" />
+    <copy file="lib/jszip.min.js" todir="${out}" />
+    <copy file="lib/jsXmlSaxParser.min.js" todir="${out}" />
+    <copy file="lib/close.png" todir="${out}" />
+    <copy file="lib/navigationPanel.png" todir="${out}" />
   </target>
 
-  <target name="viewerDistribution" depends="viewerConcat, commonLibrariesDistribution"
-          description="Builds viewer minified Javacript files in dist directory">
-    <!-- Find full name of YUI Compressor jar -->
-    <path id="yuicompressor.jar">
-      <first>
-        <fileset dir="tools/yuicompressor/build/" includes="yuicompressor*.jar" />
-      </first>
-    </path>
-    <property name="yuicompressor.jar" refid="yuicompressor.jar" />
+  <target name="viewerDistribution" depends="viewerConcat"
+          description="Builds viewer minified Javacript files in install/viewerDist directory">
+    <antcall target="commonLibrariesDistribution">
+      <param name="out" value="${viewer.dist}"/>
+    </antcall>
     <!-- Minify Javascript files -->
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="dist/build/viewmodel.min.js" />
-      <arg value="-o" />
-      <arg value="dist/build/viewmodel.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="dist/build/viewhome.min.js" />
-      <arg value="-o" />
-      <arg value="dist/build/viewhome.min.js" />
-    </java>
+    <minify in="${dist.tmp}/viewmodel.js" out="${dist.tmp}/viewmodel.min.js" />
+    <minify in="${dist.tmp}/viewhome.js" out="${dist.tmp}/viewhome.min.js" />
 
     <!-- Add viewModel.js GNU GPL header to viewmodel.min.js -->
-    <concat destfile="dist/viewmodel.min.js" encoding="UTF-8">
-      <header file="src/viewModel.js" />
+    <concat destfile="${viewer.dist}/viewmodel.min.js" encoding="UTF-8">
+      <file file="src/viewModel.js" />
       <filterchain>
         <headfilter lines="19" />
         <tokenfilter>
           <replacestring from="viewModel.js" to="viewmodel.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/viewmodel.min.js" />
+    </concat>
+    <concat destfile="${viewer.dist}/viewmodel.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/viewmodel.min.js" />
     </concat>
     <!-- Add viewHome.js GNU GPL header to viewhome.min.js -->
-    <concat destfile="dist/viewhome.min.js" encoding="UTF-8">
-      <header file="src/viewHome.js" />
+    <concat destfile="${viewer.dist}/viewhome.min.js" encoding="UTF-8">
+      <file file="src/viewHome.js" />
       <filterchain>
         <headfilter lines="19" />
         <tokenfilter>
           <replacestring from="viewHome.js" to="viewhome.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/viewhome.min.js" />
+    </concat>
+    <concat destfile="${viewer.dist}/viewhome.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/viewhome.min.js" />
     </concat>
 
     <!-- Clean build -->
-    <delete dir="dist/build" />
+    <delete dir="${dist.tmp}" />
 
-    <echo message="Javascript viewer files in dist ready for ftp" />
+    <echo message="Javascript viewer files ready in ${viewer.dist}" />
   </target>
 
-  <target name="applicationDistribution" depends="applicationConcat, recorderWorkerConcat, commonLibrariesDistribution"
-          description="Builds application minified Javacript files in dist directory">
-    <!-- Find full name of YUI Compressor jar -->
-    <path id="yuicompressor.jar">
-      <first>
-        <fileset dir="tools/yuicompressor/build/" includes="yuicompressor*.jar" />
-      </first>
-    </path>
-    <property name="yuicompressor.jar" refid="yuicompressor.jar" />
+  <target name="applicationDistribution" depends="applicationConcat, recorderWorkerConcat"
+          description="Builds application minified Javacript files in dist/lib directory">
+    <antcall target="commonLibrariesDistribution">
+      <param name="out" value="${dist.lib}"/>
+    </antcall>
     <!-- Minify Javascript files -->
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="lib/generated/swingundo.js" />
-      <arg value="-o" />
-      <arg value="dist/build/swingundo.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="src/graphics2d.js" />
-      <arg value="-o" />
-      <arg value="dist/build/graphics2d.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="dist/build/recorderworker.min.js" />
-      <arg value="-o" />
-      <arg value="dist/build/recorderworker.min.js" />
-    </java>
-    <java jar="${yuicompressor.jar}" fork="true" failonerror="true">
-      <arg value="dist/build/sweethome3d.min.js" />
-      <arg value="-o" />
-      <arg value="dist/build/sweethome3d.min.js" />
-    </java>
+    <minify in="lib/generated/swingundo.js" out="${dist.tmp}/swingundo.min.js" />
+    <minify in="src/graphics2d.js" out="${dist.tmp}/graphics2d.min.js" />
+    <minify in="${dist.tmp}/recorderworker.js" out="${dist.tmp}/recorderworker.min.js" />
+    <minify in="${dist.tmp}/sweethome3d.js" out="${dist.tmp}/sweethome3d.min.js" />
 
     <!-- Add core.js GNU GPL header to swingundo.min.js -->
-    <concat destfile="dist/swingundo.min.js" encoding="UTF-8">
+    <concat destfile="${dist.lib}/swingundo.min.js" encoding="UTF-8">
       <file file="src/core.js" />
       <filterchain>
         <headfilter lines="24" />
@@ -457,67 +480,59 @@
         </tokenfilter>
       </filterchain>
     </concat>
-    <concat destfile="dist/swingundo.min.js" encoding="UTF-8" append="true">
+    <concat destfile="${dist.lib}/swingundo.min.js" encoding="UTF-8" append="true">
       <file file="lib/generated/swingundo.js" />
       <filterchain>
         <headfilter lines="1" skip="5" />
       </filterchain>
     </concat>
-    <concat destfile="dist/swingundo.min.js" encoding="UTF-8" append="true">
-      <file file="dist/build/swingundo.min.js" />
+    <concat destfile="${dist.lib}/swingundo.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/swingundo.min.js" />
     </concat>
     <!-- Add graphics2d.js GNU GPL header to graphics2d.min.js -->
-    <concat destfile="dist/graphics2d.min.js" encoding="UTF-8">
-      <header file="src/graphics2d.js" />
+    <concat destfile="${dist.lib}/graphics2d.min.js" encoding="UTF-8">
+      <file file="src/graphics2d.js" />
       <filterchain>
         <headfilter lines="24" />
         <tokenfilter>
           <replacestring from="graphics2d.js" to="graphics2d.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/graphics2d.min.js" />
     </concat>
-    <!-- Add header.js GNU GPL header to recorderworker.min.js -->
-    <copy file="dist/build/recorderworker.min.js" tofile="dist/recorderworker.min.js"/>
-    <concat destfile="dist/recorderworker.min.js" encoding="UTF-8">
-      <header file="src/SweetHome3DJSApplication.js" />
+    <concat destfile="${dist.lib}/graphics2d.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/graphics2d.min.js" />
+    </concat>
+    <!-- Add SweetHome3DJSApplication.js GNU GPL header to recorderworker.min.js -->
+    <concat destfile="${dist.lib}/recorderworker.min.js" encoding="UTF-8">
+      <file file="src/SweetHome3DJSApplication.js" />
       <filterchain>
         <headfilter lines="19" />
         <tokenfilter>
           <replacestring from="SweetHome3DJSApplication.js" to="recorderworker.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/recorderworker.min.js" />
     </concat>
-    <!-- Add header.js GNU GPL header to sweethome3d.min.js -->
-    <copy file="dist/build/sweethome3d.min.js" tofile="dist/sweethome3d.min.js"/>
-    <concat destfile="dist/sweethome3d.min.js" encoding="UTF-8">
-      <header file="src/SweetHome3DJSApplication.js" />
+    <concat destfile="${dist.lib}/recorderworker.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/recorderworker.min.js" />
+    </concat>
+    <!-- Add SweetHome3DJSApplication.js GNU GPL header to sweethome3d.min.js -->
+    <concat destfile="${dist.lib}/sweethome3d.min.js" encoding="UTF-8">
+      <file file="src/SweetHome3DJSApplication.js" />
       <filterchain>
         <headfilter lines="19" />
         <tokenfilter>
           <replacestring from="SweetHome3DJSApplication.js" to="sweethome3d.min.js  version ${version}" />
         </tokenfilter>
       </filterchain>
-      <file file="dist/build/sweethome3d.min.js" />
+    </concat>
+    <concat destfile="${dist.lib}/sweethome3d.min.js" encoding="UTF-8" append="true">
+      <file file="${dist.tmp}/sweethome3d.min.js" />
     </concat>
 
     <!-- Clean build -->
-    <delete dir="dist/build" />
+    <delete dir="${dist.tmp}" />
 
-    <echo message="Javascript files in dist ready for ftp" />
-  </target>
-
-  <!-- Downloads and builds YUI Compressor in tools/yuicompressor-master -->
-  <target name="install-yuicompressor" unless="yuicompressor.present">
-    <get src="https://github.com/yui/yuicompressor/archive/v2.4.8.zip" dest="tools/yuicompressor.zip" />
-    <unzip src="tools/yuicompressor.zip" dest="tools" />
-    <delete file="tools/yuicompressor.zip" />
-    <move file="tools/yuicompressor-2.4.8" tofile="tools/yuicompressor" />
-  	<!-- Update javac source and target versions to be able to compile project with Java 11 -->
-  	<replace file="tools/yuicompressor/build.xml" token='source="1.5"' value='source="1.8"' />
-  	<replace file="tools/yuicompressor/build.xml" token='target="1.5"' value='target="1.8"' />
-    <ant dir="tools/yuicompressor" />
+    <echo message="Javascript files ready in ${dist.lib}" />
   </target>
 
   <!-- Builds install/SweetHome3DJSViewer-version.zip archive that contains
@@ -526,7 +541,7 @@
           description="Builds SweetHome3DJSViewer-version.zip in install directory">
     <mkdir dir="install/viewer/SweetHome3DJSViewer-${version}/lib" />
     <copy todir="install/viewer/SweetHome3DJSViewer-${version}/lib">
-      <fileset dir="dist"/>
+      <fileset dir="${viewer.dist}"/>
     </copy>
     <copy file="test/resources/SweetHome3DExample6.sh3d"
           tofile="install/viewer/SweetHome3DJSViewer-${version}/default.sh3d"/>
@@ -550,77 +565,16 @@
     <echo message="install/SweetHome3DJSViewer-${version}.zip ready"/>
   </target>
 
-  <target name="applicationPhpDeploy" depends="applicationDistribution"
-          description="Copies server files in deployDirectHomeRecorder directory">
-    <copy todir="deployDirectHomeRecorder/lib">
+  <!-- Builds dist/lib: what upstream's applicationPhpBuild put in the lib directory of its PHP server zip (the files of lib
+       except the generated ones, the minified files and lib/resources), without the server's PHP and HTML files, which are
+       never part of dist -->
+  <target name="applicationDist" depends="applicationDistribution"
+          description="Builds dist/lib, the minified application files and their resources">
+    <copy todir="${dist.lib}">
       <fileset dir="lib" excludes="generated/**" />
-      <fileset dir="dist" />
     </copy>
-  </target>
 
-  <!-- Builds install/SweetHome3DJS-version.zip archive that contains
-       the files required for SweetHome3DJS to run on a PHP server -->
-  <target name="applicationPhpBuild" depends="applicationDistribution"
-          description="Builds SweetHome3DJS-version.zip in install directory">
-    <mkdir dir="install/SweetHome3DJS-${version}/lib" />
-    <copy todir="install/SweetHome3DJS-${version}/lib">
-      <fileset dir="lib" excludes="generated/**" />
-      <fileset dir="dist"/>
-    </copy>
-    <copy todir="install/SweetHome3DJS-${version}">
-      <fileset dir="deployDirectHomeRecorder" includes="index.html, *.php"/>
-    </copy>
-    <zip destfile="install/SweetHome3DJS-${version}.zip">
-      <zipfileset dir="install/SweetHome3DJS-${version}"/>
-      <zipfileset dir=".">
-        <include name="COPYING.TXT"/>
-        <include name="LICENSE.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JAVA3D-UTILS.TXT"/>
-        <include name="THIRDPARTY-LICENSE-BATIK.TXT"/>
-        <include name="THIRDPARTY-LICENSE-BIG-JS.TXT"/>
-        <include name="THIRDPARTY-LICENSE-GLMATRIX.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JSXMLSAXPARSER.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JSZIP.TXT"/>
-        <include name="THIRDPARTY-LICENSE-JSON-ORG.TXT"/>
-        <include name="THIRDPARTY-LICENSE-OPEN-JDK.TXT"/>
-      </zipfileset>
-    </zip>
-    <delete dir="install/SweetHome3DJS-${version}" />
-
-    <echo message="install/SweetHome3DJS-${version}.zip ready"/>
-  </target>
-
-  <!-- Builds dist/SweetHome3DJS-version-jsdoc.zip archive that contains
-     the generated JSDoc of Javascript source files found in SweetHome3D-version-src -->
-  <target name="jsdoc" depends="applicationLibraries"
-          description="Builds dist/SweetHome3DJS-version-jsdoc.zip archive">
-    <!-- Download and build JSDoc Toolkit Ant task -->
-    <available file="tools/jsdoc-toolkit-ant-task" type="dir" property="jsdoc-toolkit-ant-task.present" />
-    <antcall target="install-jsdoc-toolkit-ant-task" />
-    <!-- Generate JSDoc -->
-    <mkdir dir="install/jsdoc/SweetHome3DJS-${version}-jsdoc" />
-    <taskdef name="jsdoctoolkit" classname="uk.co.darrenhurley.ant.tasks.JsDocToolkit"
-             classpath="tools/jsdoc-toolkit-ant-task/build/jar/jsdoc-toolkit-ant-task-1.1.2.jar;tools/jsdoc-toolkit-ant-task/lib/rhino/js-1.7r2.jar"/>
-    <jsdoctoolkit jsdochome="tools/jsdoc-toolkit-ant-task/lib/jsdoc-toolkit/jsdoc_toolkit-2.4.0/"
-                  template="../../../../../JSDocTemplate" outputdir="install/jsdoc/SweetHome3DJS-${version}-jsdoc">
-      <fileset dir="src" includes="*.js" excludes="scene3d.js, HTMLCanvas3D.js, Triangulator.js" />
-      <fileset dir="lib/generated" includes="SweetHome3D.js" />
-    </jsdoctoolkit>
-    <zip destfile="install/SweetHome3DJS-${version}-jsdoc.zip" basedir="install/jsdoc" includes="SweetHome3DJS-${version}-jsdoc/**" />
-
-    <!-- Clean jsdoc directory -->
-    <delete dir="install/jsdoc" />
-
-    <echo message="install/SweetHome3DJS-${version}-jsdoc.zip ready for ftp" />
-  </target>
-
-  <!-- Downloads and builds JSDoc Toolkit Ant task in tools/jsdoc-toolkit-ant-task -->
-  <target name="install-jsdoc-toolkit-ant-task" unless="jsdoc-toolkit-ant-task.present">
-    <get src="https://github.com/ironsidevsquincy/jsdoc-toolkit-ant-task/archive/master.zip" dest="tools/jsdoc-toolkit-ant-task.zip" />
-    <unzip src="tools/jsdoc-toolkit-ant-task.zip" dest="tools" />
-    <delete file="tools/jsdoc-toolkit-ant-task.zip" />
-    <move file="tools/jsdoc-toolkit-ant-task-master" tofile="tools/jsdoc-toolkit-ant-task" />
-    <ant dir="tools/jsdoc-toolkit-ant-task" target="package" inheritAll="false" />
+    <echo message="${dist.lib} ready"/>
   </target>
 
   <!-- Builds SweetHome3DJS-version-src.zip archive that contains

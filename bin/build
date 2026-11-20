@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# bin/build: builds the editor from source. JSweet transpiles the Java core (sh3d/src) into sh3djs/lib/generated/,
+# esbuild minifies, and sh3djs/dist/lib/ receives the minified files with the resources they need (both committed).
+# Tools come from .tools/ (git-ignored), downloaded and checksum-verified on first use: bin/lib/tools.sh.
+# Needs node and npm (esbuild from `npm install`/`npm ci` in the repo root), curl and tar. Idempotent.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=bin/lib/tools.sh
+source "$ROOT/bin/lib/tools.sh"
+
+start=$SECONDS
+
+if [ ! -x "$ROOT/node_modules/.bin/esbuild" ]; then
+  echo "build: node_modules/.bin/esbuild is missing: run npm ci in $ROOT first" >&2
+  exit 1
+fi
+command -v node > /dev/null || { echo "build: node is not on PATH (JSweet runs tsc with it)" >&2; exit 1; }
+
+ensure_ant
+ensure_jdk17
+ensure_jsweet_typescript
+
+# JSweet's build directory: tsc runs in it and loads the types of every node_modules/@types folder above it, which
+# TypeScript 3.7 cannot parse (this repo may sit inside another npm project).
+# Use a fresh directory outside the repo and check that no such folder is above it.
+JSWEET_BUILD="$(mktemp -d "${TMPDIR:-/tmp}/render-jsweet.XXXXXX")"
+trap 'rm -rf "$JSWEET_BUILD"' EXIT
+dir="$JSWEET_BUILD"
+while [ "$dir" != "/" ]; do
+  dir="$(dirname "$dir")"
+  if [ -d "$dir/node_modules/@types" ]; then
+    echo "build: $dir/node_modules/@types is above the JSweet build directory $JSWEET_BUILD; set TMPDIR elsewhere" >&2
+    exit 1
+  fi
+done
+
+cd "$ROOT/sh3djs"
+# applicationDist depends on applicationLibraries (resources, then the JSweet transpilation into lib/generated/),
+# then concatenates, minifies and fills dist/lib/. One Ant run, so the transpilation runs once.
+"$ANT" -noinput -Djsweet-build="$JSWEET_BUILD" applicationDist
+
+# Fail if anything was left behind outside the outputs (Ant deletes its scratch directories on success)
+for scratch in tools/json/build install/distBuild; do
+  if [ -e "$scratch" ]; then
+    echo "build: scratch directory sh3djs/$scratch was not removed" >&2
+    exit 1
+  fi
+done
+
+elapsed=$((SECONDS - start))
+printf 'build: done in %dm%02ds\n' $((elapsed / 60)) $((elapsed % 60))
