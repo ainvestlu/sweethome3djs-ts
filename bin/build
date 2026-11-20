@@ -21,16 +21,17 @@ ensure_ant
 ensure_jdk17
 ensure_jsweet_typescript
 
-# JSweet's build directory: tsc runs in it and loads the types of every node_modules/@types folder above it, which
-# TypeScript 3.7 cannot parse (this repo may sit inside another npm project).
-# Use a fresh directory outside the repo and check that no such folder is above it.
-JSWEET_BUILD="$(mktemp -d "${TMPDIR:-/tmp}/render-jsweet.XXXXXX")"
-trap 'rm -rf "$JSWEET_BUILD"' EXIT
-dir="$JSWEET_BUILD"
+# Scratch directory, outside the repo, deleted on exit: JSweet's build folder (jsweet/) and PropertiesToJson's working
+# folder (json/). tsc runs in the JSweet folder and loads the types of every node_modules/@types folder above it, which
+# TypeScript 3.7 cannot parse (this repo may sit inside another npm project), so
+# check that no such folder is above it. The output does not depend on the filesystem the scratch folder is on.
+SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/render-build.XXXXXX")"
+trap 'rm -rf "$SCRATCH"' EXIT
+dir="$SCRATCH"
 while [ "$dir" != "/" ]; do
   dir="$(dirname "$dir")"
   if [ -d "$dir/node_modules/@types" ]; then
-    echo "build: $dir/node_modules/@types is above the JSweet build directory $JSWEET_BUILD; set TMPDIR elsewhere" >&2
+    echo "build: $dir/node_modules/@types is above the scratch directory $SCRATCH; set TMPDIR elsewhere" >&2
     exit 1
   fi
 done
@@ -38,10 +39,10 @@ done
 cd "$ROOT/sh3djs"
 # applicationDist depends on applicationLibraries (resources, then the JSweet transpilation into lib/generated/),
 # then concatenates, minifies and fills dist/lib/. One Ant run, so the transpilation runs once.
-"$ANT" -noinput -Djsweet-build="$JSWEET_BUILD" applicationDist
+"$ANT" -noinput -Djsweet-build="$SCRATCH/jsweet" -Djson-build="$SCRATCH/json" applicationDist
 
 # Fail if anything was left behind outside the outputs (Ant deletes its scratch directories on success)
-for scratch in tools/json/build install/distBuild; do
+for scratch in tools/JSweet/build tools/json/build install/distBuild; do
   if [ -e "$scratch" ]; then
     echo "build: scratch directory sh3djs/$scratch was not removed" >&2
     exit 1

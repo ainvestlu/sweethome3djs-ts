@@ -55,18 +55,23 @@ Found on 2026-11-20, building on Debian 13 with Node 24 and the system's OpenJDK
 4. **tsc picked up foreign types.** With JSweet's build folder under `sh3djs/tools/JSweet/build`, tsc (which runs there)
    loaded `node_modules/@types/node` from a parent folder (this checkout sits inside another repository, which has one)
    and failed with 1514 errors such as `node_modules/@types/node/util.d.ts(1808,47): error TS1109: Expression expected.`
-   (TypeScript 3.7 cannot parse today's Node types). `bin/build` gives JSweet a fresh build folder in `$TMPDIR` (default
-   `/tmp`), checks that no `node_modules/@types` folder sits above it, and deletes it afterwards.
+   (TypeScript 3.7 cannot parse today's Node types). `bin/build` makes a fresh scratch folder
+   `$TMPDIR/render-build.XXXXXX` (default `/tmp`), holding JSweet's build folder (`jsweet/`) and PropertiesToJson's working
+   folder (`json/`, below). It checks that no `node_modules/@types` folder sits above it and deletes it on exit.
 5. **Node 24** needed no change: tsc 3.7.4 and esbuild run on it.
 
 Two more build-config fixes, needed on any machine:
 
 - `tools/json`'s `PropertiesToJson` (it writes the catalogues and translations as JSON) reads `../SweetHome3D/src`, upstream's
   folder name, hard-coded in its source. Rather than edit upstream code, `build.xml` runs it in a scratch working directory
-  (`sh3djs/tools/json/build/run/`) holding copies of `../sh3d/src` (without `.java` files) and `src/*.properties` under the
-  names it expects, then copies its output into `lib/resources/`.
-- It also zips the furniture models with the build's clock as entry times. `bin/lib/zip-fixed-times.mjs` sets every entry to
-  1980-01-01 00:00, so two builds give byte-identical output.
+  (the `json-build` property: `sh3djs/tools/json/build` by default, `<scratch>/json` under `bin/build`) holding copies of
+  `../sh3d/src` (without `.java` files) and `src/*.properties` under the names it expects, then copies its output into
+  `lib/resources/`.
+- It also zips the furniture models with the build's clock as entry times, and the parts of a multi-part model (6 in the
+  default catalogue) in the order the filesystem lists them, which differs between ext4 and tmpfs.
+  `bin/lib/zip-normalize.mjs` rewrites each zip with its entries in name order and every entry time at 1980-01-01 00:00
+  (the compressed data is copied as is), so the output is byte-identical whatever the clock and the filesystem of the
+  scratch folder (checked: `TMPDIR=/tmp`, tmpfs, and `TMPDIR=/var/tmp`, ext4, give the same sha256 for all 482 files).
 
 ## Build
 
@@ -93,8 +98,10 @@ What it does (`sh3djs/`, Ant target `applicationDist`, one Ant run):
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`.
 No PHP and no HTML.
 
-Scratch folders (`install/distBuild`, `tools/json/build`, the JSweet folder in `$TMPDIR`) are deleted on success; after a
-failed run, `git status` stays clean anyway (they are git-ignored or outside the repo).
+Scratch folders (`sh3djs/install/distBuild`, and `$TMPDIR/render-build.XXXXXX`) are deleted on success (the latter on any
+exit); after a failed run, `git status` stays clean anyway (they are git-ignored or outside the repo). Running `ant` by
+hand without `-Djsweet-build=... -Djson-build=...` uses `sh3djs/tools/JSweet/build` and `sh3djs/tools/json/build`
+(git-ignored), and hits the `@types` failure above when the checkout sits inside another npm project.
 
 The viewer targets (`viewerBuild` and the ones it depends on) were converted the same way (esbuild, output in
 `install/viewerDist`) but are not part of `bin/build` and have not been run since; they would also rewrite

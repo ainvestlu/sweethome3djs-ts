@@ -37,7 +37,8 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 - Build commit (`build: transpile and minify from source ...`): `sh3djs/build.xml` minifies with esbuild instead of the
   downloaded YUI Compressor, drops the jsdoc targets and `applicationPhpDeploy`, replaces `applicationPhpBuild` (a zip with the
   PHP server) by `applicationDist` (`dist/lib/` only), opens javac's internals to JSweet under JDK 17, and runs
-  `PropertiesToJson` in a scratch directory instead of editing its hard-coded `../SweetHome3D/src`. Details: `docs/INSTALL.md`.
+  `PropertiesToJson` in a scratch directory instead of editing its hard-coded `../SweetHome3D/src`, and normalizes the model
+  zips it writes (`bin/lib/zip-normalize.mjs`: entries in name order, fixed times). Details: `docs/INSTALL.md`.
   No upstream Java or JS source changed.
 
 ## Sizes

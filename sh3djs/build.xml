@@ -30,6 +30,8 @@
        it, which TypeScript 3.7 cannot parse (when this checkout sits inside another npm project): bin/build passes a fresh
        directory outside the repo, with no node_modules/@types above it -->
   <property name="jsweet-build" location="tools/JSweet/build"/>
+  <!-- Scratch directory of PropertiesToJson (applicationResources); bin/build passes one outside the repo too -->
+  <property name="json-build" location="tools/json/build"/>
   <!-- Application distribution (committed) and the scratch directories (git-ignored) -->
   <property name="dist.lib" value="dist/lib"/>
   <property name="viewer.dist" value="install/viewerDist"/>
@@ -192,9 +194,9 @@
         <include name="*.png" />
       </fileset>
     </copy>
-    <delete dir="tools/json/build"/>
-    <mkdir dir="tools/json/build/classes"/>
-    <javac includeantruntime="false" srcdir="tools/json/src" destdir="tools/json/build/classes"
+    <delete dir="${json-build}"/>
+    <mkdir dir="${json-build}/classes"/>
+    <javac includeantruntime="false" srcdir="tools/json/src" destdir="${json-build}/classes"
            classpath="tools/json/lib/json-20190722.jar"
            source="1.8" target="1.8" encoding="ISO-8859-1"
            includes="com/eteks/sweethome3d/json/*" />
@@ -202,29 +204,30 @@
          directory, and writes lib/resources there. Give it a working directory holding copies of ../sh3d/src (without
          the .java files) and src/*.properties, then copy what it wrote into lib/resources: the .json files keep their
          lib/resources/... paths, and no symbolic link is needed -->
-    <copy todir="tools/json/build/run/SweetHome3D/src">
+    <copy todir="${json-build}/run/SweetHome3D/src">
       <fileset dir="../sh3d/src" excludes="**/*.java" />
     </copy>
-    <copy todir="tools/json/build/run/SweetHome3DJS/src">
+    <copy todir="${json-build}/run/SweetHome3DJS/src">
       <fileset dir="src" includes="*.properties" />
     </copy>
     <java classname="com.eteks.sweethome3d.json.PropertiesToJson" fork="true" failonerror="true"
-          dir="tools/json/build/run/SweetHome3DJS">
+          dir="${json-build}/run/SweetHome3DJS">
       <classpath>
-        <pathelement location="tools/json/build/classes" />
+        <pathelement location="${json-build}/classes" />
         <pathelement location="tools/json/lib/json-20190722.jar"/>
       </classpath>
     </java>
-    <!-- PropertiesToJson zips the models with the build's clock as entry times: fix them, so that builds are identical -->
+    <!-- PropertiesToJson zips the models with the build's clock as entry times, and the parts of a multi-part model in the
+         order the filesystem lists them: fix both, so that builds are identical on any machine -->
     <apply executable="node" parallel="true" failonerror="true">
-      <arg file="${basedir}/../bin/lib/zip-fixed-times.mjs" />
-      <fileset dir="tools/json/build/run/SweetHome3DJS/lib/resources" includes="**/*.zip" />
+      <arg file="${basedir}/../bin/lib/zip-normalize.mjs" />
+      <fileset dir="${json-build}/run/SweetHome3DJS/lib/resources" includes="**/*.zip" />
     </apply>
     <copy todir="lib/resources">
-      <fileset dir="tools/json/build/run/SweetHome3DJS/lib/resources" />
+      <fileset dir="${json-build}/run/SweetHome3DJS/lib/resources" />
     </copy>
     <!-- Clean build directory -->
-    <delete dir="tools/json/build" />
+    <delete dir="${json-build}" />
   </target>
 
   <target name="viewerConcat" depends="viewerLibraries"
