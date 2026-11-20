@@ -1,0 +1,472 @@
+// Smoke of the essential editor functions on our build, served by bin/dev-serve (upstream dev/index.html + the PHP save
+// scripts). Actions go through the real UI (toolbar, mouse on the plan, catalogue drag, dialogs, prompt()); state is read
+// through the page's `application` global. The tests share one page and run in order: each step builds on the home the
+// previous one left (bin/dev-serve starts the run with an empty data/, and the browser context is new, so its IndexedDB
+// auto-recovery store is empty).
+import { test, expect, type Page, type Locator } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { inflateRawSync } from 'node:zlib';
+
+// The subset of upstream's API the tests read (sh3djs/src/*.js and the JSweet output). Only used inside page.evaluate.
+interface UpstreamContent { getURL(): string }
+interface UpstreamTexture { getName(): string; getImage(): UpstreamContent }
+interface UpstreamWall { getWallAtStart(): UpstreamWall | null; getWallAtEnd(): UpstreamWall | null }
+interface UpstreamRoom { getArea(): number; getPoints(): number[][]; getFloorTexture(): UpstreamTexture | null }
+interface UpstreamPiece { getX(): number; getY(): number; getWidth(): number }
+interface UpstreamHome {
+  getName(): string | null;
+  isModified(): boolean;
+  getWalls(): UpstreamWall[];
+  getRooms(): UpstreamRoom[];
+  getFurniture(): UpstreamPiece[];
+}
+interface UpstreamRectangle { getMinX(): number; getMinY(): number }
+interface UpstreamPlanComponent {
+  canvas: HTMLCanvasElement;
+  scrollPane: HTMLElement;
+  getInsets(): { left: number; top: number };
+  getPlanBounds(): UpstreamRectangle;
+  getPixelLength(): number;
+  isScrolled(): boolean;
+}
+interface UpstreamApplication {
+  getHomes(): UpstreamHome[];
+  getHomeController(home: UpstreamHome): { getPlanController(): { getView(): UpstreamPlanComponent } };
+}
+declare const application: UpstreamApplication;
+declare const PlanComponent: { MARGIN: number };
+
+const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
+if (RUN_DIR === undefined || RUN_DIR === '') {
+  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
+}
+const DATA_DIR = path.join(RUN_DIR, 'data');
+const TEXTURE_FIXTURE = path.join(__dirname, 'fixtures', 'texture.png');
+const HOME_NAME = 'Casa Árbol ñ';
+const SECOND_HOME_NAME = 'Casa 2';
+
+// 404s that upstream causes by design: the locale variants it probes before falling back to the base file
+// (no `_en` / `_en_US` variant of these is shipped), and the user preferences file before anything wrote it.
+const EXPECTED_404_PATHS = new Set([
+  '/lib/resources/localization_en.json',
+  '/lib/resources/DefaultFurnitureCatalog_en.json',
+  '/lib/resources/DefaultTexturesCatalog_en_US.json',
+  '/lib/resources/DefaultTexturesCatalog_en.json',
+  '/data/userPreferences.json',
+]);
+const EXPECTED_404_CONSOLE_TEXT = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
+
+test.describe.configure({ mode: 'serial' });
+
+let page: Page;
+const pageErrors: string[] = [];
+const consoleErrors: string[] = [];
+const notFound: string[] = [];
+const unexpectedDialogs: string[] = [];
+const promptAnswers: string[] = [];
+const texturesLoaded: { url: string; status: number }[] = [];
+
+test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
+  const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
+  page = await context.newPage();
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      consoleErrors.push(message.text());
+    }
+  });
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (response.status() === 404) {
+      notFound.push(url.pathname);
+    }
+    if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.png')) {
+      texturesLoaded.push({ url: response.url(), status: response.status() });
+    }
+  });
+  // Upstream asks for home names with prompt(); each expected prompt has its answer queued by expectPrompt()
+  page.on('dialog', async (dialog) => {
+    const answer = promptAnswers.shift();
+    if (dialog.type() === 'prompt' && answer !== undefined) {
+      await dialog.accept(answer);
+    } else {
+      unexpectedDialogs.push(`${dialog.type()}: ${dialog.message()}`);
+      await dialog.dismiss();
+    }
+  });
+});
+
+test.afterAll(async () => {
+  await page.context().close();
+});
+
+test.afterEach(() => {
+  expect(pageErrors, 'page errors').toEqual([]);
+  expect(unexpectedDialogs, 'unexpected browser dialogs').toEqual([]);
+  expect(promptAnswers, 'prompts that never came').toEqual([]);
+  expect(notFound.filter((p) => !EXPECTED_404_PATHS.has(p)), 'unexpected 404 responses').toEqual([]);
+  expect(consoleErrors.filter((text) => text !== EXPECTED_404_CONSOLE_TEXT), 'console errors').toEqual([]);
+});
+
+function expectPrompt(answer: string): void {
+  promptAnswers.push(answer);
+}
+
+/** Loads a page of the editor and waits until the toolbar, the catalogue and the new home are there. */
+async function openEditor(url: string): Promise<void> {
+  await page.goto(url);
+  await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+  await expect(page.locator('#furniture-catalog-list .furniture').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
+}
+
+/** The visible dialog the editor opened (dialogs fade out for 500 ms with the class `closing`). */
+function openDialog(extraClass = ''): Locator {
+  return page.locator(`.dialog-container${extraClass}.visible:not(.closing)`);
+}
+
+async function expectNoDialog(): Promise<void> {
+  await expect(page.locator('.dialog-container')).toHaveCount(0);
+}
+
+/** Screen coordinates of a plan point in cm, with the conversion PlanComponent applies to mouse events. */
+async function planPointOnScreen(x: number, y: number): Promise<{ x: number; y: number }> {
+  return page.evaluate(([xModel, yModel]) => {
+    const plan = application.getHomeController(application.getHomes()[0]).getPlanController().getView();
+    const rect = plan.canvas.getBoundingClientRect();
+    const insets = plan.getInsets();
+    const bounds = plan.getPlanBounds();
+    const pixelLength = plan.getPixelLength();
+    const scrollLeft = plan.isScrolled() ? plan.scrollPane.scrollLeft : 0;
+    const scrollTop = plan.isScrolled() ? plan.scrollPane.scrollTop : 0;
+    return {
+      x: rect.left + insets.left - scrollLeft + (xModel + PlanComponent.MARGIN - bounds.getMinX()) / pixelLength,
+      y: rect.top + insets.top - scrollTop + (yModel + PlanComponent.MARGIN - bounds.getMinY()) / pixelLength,
+    };
+  }, [x, y]);
+}
+
+async function listHomes(): Promise<string[]> {
+  const response = await page.request.get('/listHomes.php');
+  expect(response.status()).toBe(200);
+  const homes: unknown = JSON.parse(await response.text());
+  if (!Array.isArray(homes) || !homes.every((name): name is string => typeof name === 'string')) {
+    throw new Error(`listHomes.php did not answer an array of names: ${JSON.stringify(homes)}`);
+  }
+  return [...homes].sort();
+}
+
+/** The entries of a zip file (stored or deflated), from its central directory. */
+function zipEntries(zip: Buffer): Map<string, Buffer> {
+  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (end < 0) {
+    throw new Error('not a zip file: no end of central directory');
+  }
+  const entries = new Map<string, Buffer>();
+  const count = zip.readUInt16LE(end + 10);
+  let offset = zip.readUInt32LE(end + 16);
+  for (let i = 0; i < count; i++) {
+    if (zip.readUInt32LE(offset) !== 0x02014b50) {
+      throw new Error(`bad central directory entry at ${offset}`);
+    }
+    const method = zip.readUInt16LE(offset + 10);
+    const compressedSize = zip.readUInt32LE(offset + 20);
+    const nameLength = zip.readUInt16LE(offset + 28);
+    const extraLength = zip.readUInt16LE(offset + 30);
+    const commentLength = zip.readUInt16LE(offset + 32);
+    const localHeader = zip.readUInt32LE(offset + 42);
+    const name = zip.toString('utf8', offset + 46, offset + 46 + nameLength);
+    const dataStart = localHeader + 30 + zip.readUInt16LE(localHeader + 26) + zip.readUInt16LE(localHeader + 28);
+    const data = zip.subarray(dataStart, dataStart + compressedSize);
+    if (method === 0) {
+      entries.set(name, data);
+    } else if (method === 8) {
+      entries.set(name, inflateRawSync(data));
+    } else {
+      throw new Error(`zip entry ${name}: unsupported compression method ${method}`);
+    }
+    offset += 46 + nameLength + extraLength + commentLength;
+  }
+  return entries;
+}
+
+/** The home's floor texture file in data/, read from the saved Home.xml (the home references it by URL). */
+function savedFloorTextureFile(homeFile: string): string {
+  const homeXml = zipEntries(fs.readFileSync(homeFile)).get('Home.xml');
+  if (homeXml === undefined) {
+    throw new Error(`${homeFile} holds no Home.xml`);
+  }
+  const match = /<texture attribute='floorTexture'[^>]* image='[^']*\/data\/([^'/]+)'/.exec(homeXml.toString('utf8'));
+  if (match === null) {
+    throw new Error(`the Home.xml of ${homeFile} has no floor texture in data/`);
+  }
+  return decodeURIComponent(match[1]);
+}
+
+test('editor loads', async () => {
+  await openEditor('/');
+  await expect(page.locator('#home-plan')).toBeVisible();
+  await expect(page.locator('#home-3D-view')).toBeVisible();
+  const webgl = await page.evaluate(() => {
+    const canvas = document.getElementById('home-3D-view');
+    return canvas instanceof HTMLCanvasElement && canvas.getContext('webgl') !== null;
+  });
+  expect(webgl).toBe(true);
+});
+
+test('draw walls and a room', async () => {
+  const plan = await page.locator('#home-plan').boundingBox();
+  if (plan === null) {
+    throw new Error('#home-plan has no box');
+  }
+  // A 150 px square (300 cm at the default scale), well inside the plan
+  const left = plan.x + 150;
+  const top = plan.y + 80;
+  const side = 150;
+  await page.locator('#toolbar-button-CREATE_WALLS').click();
+  await expect(page.locator('#toolbar-button-CREATE_WALLS')).toHaveClass(/selected/);
+  for (const [x, y] of [[left, top], [left + side, top], [left + side, top + side], [left, top + side]]) {
+    await page.mouse.click(x, y);
+  }
+  await page.mouse.dblclick(left, top);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(4);
+  // Closed: every wall is joined at both ends
+  expect(await page.evaluate(() => application.getHomes()[0].getWalls()
+    .every((wall) => wall.getWallAtStart() !== null && wall.getWallAtEnd() !== null))).toBe(true);
+
+  await page.locator('#toolbar-button-CREATE_ROOMS').click();
+  await expect(page.locator('#toolbar-button-CREATE_ROOMS')).toHaveClass(/selected/);
+  await page.mouse.dblclick(left + side / 2, top + side / 2);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getRooms().length)).toBe(1);
+  expect(await page.evaluate(() => application.getHomes()[0].getRooms()[0].getArea())).toBeGreaterThan(0);
+});
+
+test('furniture and texture', async () => {
+  await page.locator('#toolbar-button-SELECT').click();
+  await expect(page.locator('#toolbar-button-SELECT')).toHaveClass(/selected/);
+
+  // Drag the first catalogue item into the room (a quarter of the way in from its top-left corner)
+  const roomBox = await page.evaluate(() => {
+    const points = application.getHomes()[0].getRooms()[0].getPoints();
+    const xs = points.map((point) => point[0]);
+    const ys = points.map((point) => point[1]);
+    return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
+  });
+  const dropPoint = await planPointOnScreen(
+    roomBox.minX + (roomBox.maxX - roomBox.minX) / 4, roomBox.minY + (roomBox.maxY - roomBox.minY) / 4);
+  const firstItem = await page.locator('#furniture-catalog-list .furniture').first().boundingBox();
+  if (firstItem === null) {
+    throw new Error('the first catalogue item has no box');
+  }
+  await page.mouse.move(firstItem.x + firstItem.width / 2, firstItem.y + firstItem.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(dropPoint.x, dropPoint.y, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getFurniture().length)).toBe(1);
+  const piece = await page.evaluate(() => {
+    const p = application.getHomes()[0].getFurniture()[0];
+    return { x: p.getX(), y: p.getY(), width: p.getWidth() };
+  });
+  expect(piece.width, 'the first catalogue item must not already be 60 cm wide').not.toBe(60);
+
+  // Width 600 mm through the modify dialog (double-click on the piece); the length unit is cm, so the field takes 60
+  const pieceOnScreen = await planPointOnScreen(piece.x, piece.y);
+  await page.mouse.dblclick(pieceOnScreen.x, pieceOnScreen.y);
+  const furnitureDialog = openDialog();
+  await expect(furnitureDialog.locator('.home-furniture-dialog')).toBeVisible();
+  const widthInput = furnitureDialog.locator('[data-name="width-input"] input');
+  await expect.poll(async () => Number(await widthInput.inputValue())).toBeCloseTo(piece.width, 1);
+  await widthInput.fill('60');
+  await furnitureDialog.locator('.dialog-ok-button').click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getFurniture()[0].getWidth())).toBe(60);
+  await expectNoDialog();
+
+  // Import fixtures/texture.png as the room's floor texture through the room dialog (double-click on the room, away from
+  // the piece), its texture chooser and the texture import wizard
+  const roomPoint = await planPointOnScreen(
+    roomBox.minX + (roomBox.maxX - roomBox.minX) * 0.8, roomBox.minY + (roomBox.maxY - roomBox.minY) * 0.8);
+  await page.mouse.dblclick(roomPoint.x, roomPoint.y);
+  const roomDialog = openDialog();
+  await expect(roomDialog.locator('[data-name="floor-texture-component"]')).toBeVisible();
+  await roomDialog.locator('[name="floor-color-and-texture-choice"][value="TEXTURED"]').check();
+  await roomDialog.locator('[data-name="floor-texture-component"] .texture-button').click();
+  const textureDialog = openDialog('.texture-chooser-dialog');
+  await textureDialog.locator('.imported-textures-panel [import]').click();
+  const wizard = openDialog('.wizard-dialog');
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    wizard.locator('button[changeImage]').click(),
+  ]);
+  await fileChooser.setFiles(TEXTURE_FIXTURE);
+  const nextButton = wizard.locator('.wizard-next-button');
+  await expect(nextButton).toBeEnabled();
+  await nextButton.click();
+  await expect(wizard.locator('input[name="name"]')).toHaveValue('texture');
+  await nextButton.click();
+  await expect(wizard).toHaveCount(0);
+  await expect(textureDialog.locator('.texture-catalog-list .selected')).toHaveCount(1);
+  await textureDialog.locator('.dialog-ok-button').click();
+  await expect(textureDialog).toHaveCount(0);
+  await roomDialog.locator('.dialog-ok-button').click();
+  await expect.poll(() => page.evaluate(() => {
+    const texture = application.getHomes()[0].getRooms()[0].getFloorTexture();
+    return texture === null ? null : texture.getName();
+  })).toBe('texture');
+  await expectNoDialog();
+});
+
+test('save, reload, open (Review Focus 2 and 5)', async () => {
+  expectPrompt(HOME_NAME);
+  await page.locator('#toolbar-button-SAVE_AS').click();
+  await expect.poll(listHomes).toEqual([HOME_NAME]);
+  await expect.poll(() => page.evaluate(() => {
+    const home = application.getHomes()[0];
+    return { name: home.getName(), modified: home.isModified() };
+  })).toEqual({ name: HOME_NAME, modified: false });
+  await expectNoDialog();
+
+  // data/ holds the home and the imported texture, which the saved home references
+  const homeFile = path.join(DATA_DIR, `${HOME_NAME}.sh3x`);
+  expect(fs.existsSync(homeFile)).toBe(true);
+  const textureFile = savedFloorTextureFile(homeFile);
+  expect(fs.readFileSync(path.join(DATA_DIR, textureFile)).equals(fs.readFileSync(TEXTURE_FIXTURE))).toBe(true);
+
+  // Reload: a new, empty home; then Open the saved one from the list
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
+  await expect(page.locator('#toolbar-button-OPEN')).toBeEnabled();
+  expect(await page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
+  texturesLoaded.length = 0;
+  await page.locator('#toolbar-button-OPEN').click();
+  const openHomeDialog = openDialog('.open-dialog');
+  await expect(openHomeDialog.locator('.home-list .item')).toHaveText([HOME_NAME]);
+  await openHomeDialog.locator('.home-list .item', { hasText: HOME_NAME }).click();
+  await openHomeDialog.locator('.dialog-ok-button').click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
+  expect(await page.evaluate(() => {
+    const home = application.getHomes()[0];
+    const texture = home.getRooms().length === 1 ? home.getRooms()[0].getFloorTexture() : null;
+    return {
+      homes: application.getHomes().length,
+      walls: home.getWalls().length,
+      rooms: home.getRooms().length,
+      widths: home.getFurniture().map((piece) => piece.getWidth()),
+      textureUrl: texture === null ? null : texture.getImage().getURL(),
+    };
+  })).toEqual({
+    homes: 1,
+    walls: 4,
+    rooms: 1,
+    widths: [60],
+    textureUrl: new URL(`/data/${encodeURIComponent(textureFile)}`, page.url()).href,
+  });
+  // The floor texture image loads (the 3D view fetches it) and decodes as the 64×64 fixture
+  await expect.poll(() => texturesLoaded.map((load) => `${new URL(load.url).pathname} ${load.status}`))
+    .toContain(`/data/${encodeURIComponent(textureFile)} 200`);
+  expect(texturesLoaded.filter((load) => load.status !== 200)).toEqual([]);
+  const imageSize = await page.evaluate(async () => {
+    const texture = application.getHomes()[0].getRooms()[0].getFloorTexture();
+    if (texture === null) {
+      return null;
+    }
+    const image = new Image();
+    image.src = texture.getImage().getURL();
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  });
+  expect(imageSize).toEqual([64, 64]);
+  await expectNoDialog();
+});
+
+test('save as, list, delete', async () => {
+  expectPrompt(SECOND_HOME_NAME);
+  await page.locator('#toolbar-button-SAVE_AS').click();
+  await expect.poll(listHomes).toEqual([SECOND_HOME_NAME, HOME_NAME].sort());
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(SECOND_HOME_NAME);
+  await expectNoDialog();
+
+  // The Open dialog lists both; open the first one again (the dialog refuses to delete the home being edited)
+  await page.locator('#toolbar-button-OPEN').click();
+  const openHomeDialog = openDialog('.open-dialog');
+  const items = openHomeDialog.locator('.home-list .item');
+  await expect(items).toHaveCount(2);
+  expect((await items.allInnerTexts()).sort()).toEqual([SECOND_HOME_NAME, HOME_NAME].sort());
+  await items.filter({ hasText: HOME_NAME }).click();
+  await openHomeDialog.locator('.dialog-ok-button').click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
+  await expectNoDialog();
+
+  // Delete "Casa 2" from the Open dialog, confirming in the editor's own dialog
+  await page.locator('#toolbar-button-OPEN').click();
+  await expect(items).toHaveCount(2);
+  await items.filter({ hasText: SECOND_HOME_NAME }).click();
+  const deleteButton = openHomeDialog.locator('.dialog-buttons button', { hasText: 'Delete' });
+  await expect(deleteButton).toBeEnabled();
+  await deleteButton.click();
+  const confirmDialog = page.locator('.dialog-container.visible:not(.closing):not(.open-dialog)');
+  await expect(confirmDialog.locator('.dialog-body')).toContainText(`"${SECOND_HOME_NAME}"`);
+  await confirmDialog.locator('.dialog-ok-button').click();
+  await expect(items).toHaveText([HOME_NAME]);
+  await expect.poll(listHomes).toEqual([HOME_NAME]);
+  expect(fs.existsSync(path.join(DATA_DIR, `${SECOND_HOME_NAME}.sh3x`))).toBe(false);
+  await openHomeDialog.locator('.dialog-cancel-button').click();
+  await expectNoDialog();
+  expect(await page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
+});
+
+test('export', async () => {
+  // The harness page saves to the server (DirectRecordingHomeController): it has no download or export action (HomePane's
+  // EXPORT_TO_* are no-ops in the JS version). The downloadLink path of SweetHome3DJSApplication.js belongs to upstream's
+  // local-file mode (LocalFileHomeController), used when the configuration names no server URL. So this test serves the
+  // same dev/index.html with that configuration (only the `new SweetHome3DJSApplication({...})` argument differs),
+  // opens the home saved above from a file with its Open button, and exports it with Save as.
+  const harnessPage = fs.readFileSync(path.join(__dirname, '..', '..', 'dev', 'index.html'), 'utf8');
+  const configuration = /new SweetHome3DJSApplication\(\s*\{[^}]*\}\);/g;
+  expect(harnessPage.match(configuration)).toHaveLength(1);
+  const localFilePage = harnessPage.replace(configuration, `new SweetHome3DJSApplication(
+    {furnitureCatalogURLs:      [urlBase + "lib/resources/DefaultFurnitureCatalog.json"],
+     furnitureResourcesURLBase: urlBase,
+     texturesCatalogURLs:       [urlBase + "lib/resources/DefaultTexturesCatalog.json"],
+     texturesResourcesURLBase:  urlBase,
+     includeAllContent: true,
+     writeHomeWithWorker: true,
+     compressionLevel: 5
+    });`);
+  await page.route('/local-file-mode.html', (route) =>
+    route.fulfill({ contentType: 'text/html; charset=utf-8', body: localFilePage }));
+  await openEditor('/local-file-mode.html');
+
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('#toolbar-button-OPEN').click(),
+  ]);
+  await fileChooser.setFiles(path.join(DATA_DIR, `${HOME_NAME}.sh3x`));
+  await expect.poll(() => page.evaluate(() => {
+    const home = application.getHomes()[0];
+    return [home.getWalls().length, home.getRooms().length, home.getFurniture().length];
+  })).toEqual([4, 1, 1]);
+  await expectNoDialog();
+
+  expectPrompt(HOME_NAME);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#toolbar-button-SAVE_AS').click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(`${HOME_NAME}.sh3x`);
+  const exported = fs.readFileSync(await download.path());
+  expect(exported.subarray(0, 2).toString('latin1')).toBe('PK');
+  const entries = zipEntries(exported);
+  const homeXml = entries.get('Home.xml');
+  expect(homeXml, 'Home.xml in the exported zip').toBeDefined();
+  const xml = homeXml === undefined ? '' : homeXml.toString('utf8');
+  // Local-file mode names the home after the file, extension included
+  expect(xml).toContain(`<home version='7400' name='${HOME_NAME}.sh3x'`);
+  expect(xml.match(/<wall /g)).toHaveLength(4);
+  expect(xml.match(/<room /g)).toHaveLength(1);
+  expect(xml).toMatch(/<pieceOfFurniture [^>]* width='60' /);
+  // includeAllContent: the floor texture travels inside the file
+  const fixture = fs.readFileSync(TEXTURE_FIXTURE);
+  expect([...entries.values()].some((data) => data.equals(fixture)), 'the texture inside the exported zip').toBe(true);
+  await expectNoDialog();
+});
