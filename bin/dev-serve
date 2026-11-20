@@ -28,6 +28,8 @@ esac
 if [ "$PORT" -lt 1 ] || [ "$PORT" -gt 65535 ]; then echo "dev-serve: invalid port '$PORT'" >&2; exit 2; fi
 
 RUN="${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}"
+while [ "${RUN%/}" != "$RUN" ]; do RUN="${RUN%/}"; done
+[ -n "$RUN" ] || { echo "dev-serve: RENDER_DEV_DIR must not be empty or /" >&2; exit 1; }
 case "$(basename "$RUN")" in
   render-dev*) ;;
   *) echo "dev-serve: refusing $RUN: its name must start with 'render-dev' (it is wiped)" >&2; exit 1 ;;

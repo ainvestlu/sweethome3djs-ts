@@ -2,6 +2,12 @@
 // Router of bin/dev-serve (php -S): refuses what a web page open in the developer's browser could send to the unauthenticated
 // save scripts of dev/ (cross-site requests, DNS rebinding). The port comes from RENDER_DEV_PORT.
 $port = getenv('RENDER_DEV_PORT');
+if ($port === false || !preg_match('/^[0-9]+$/', $port)) {
+    http_response_code(500);
+    header('Content-Type: text/plain');
+    echo "500 dev-router: RENDER_DEV_PORT is not set (start it with bin/dev-serve)\n";
+    return true;
+}
 $hosts = ["127.0.0.1:$port", "localhost:$port"];
 $origins = ["http://127.0.0.1:$port", "http://localhost:$port"];
 
