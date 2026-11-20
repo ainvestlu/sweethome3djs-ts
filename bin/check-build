@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# bin/check-build: checks that the committed build output is what the sources build.
+#
+# It copies the tracked files of the WORKING TREE (what `git ls-files` lists, with your uncommitted edits to them; untracked
+# files are not copied) into a temporary directory under ${TMPDIR:-/tmp}, runs bin/build there, and compares
+# sh3djs/lib/generated and sh3djs/dist of that copy with the ones in the working tree. So during development it tells you
+# whether the output you are about to commit matches your sources; on a clean tree that is the same as checking HEAD.
+# node_modules/ and .tools/ are shared with the repo (symlinks): the check is about sources -> output, not about tools.
+# The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
+#
+# Usage: bin/check-build
+set -euo pipefail
+
+case "${1:-}" in
+  "") ;;
+  -h|--help) sed -n '2,/^set -/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "check-build: unexpected argument '$1' (see --help)" >&2; exit 2 ;;
+esac
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+COPY="$(mktemp -d "${TMPDIR:-/tmp}/render-check.XXXXXX")"
+trap 'rm -rf "$COPY"' EXIT
+
+# Tracked files as they are in the working tree (a tracked file deleted from it is skipped)
+git ls-files -z | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar -xf - -C "$COPY" || true
+for shared in node_modules .tools; do
+  [ -e "$ROOT/$shared" ] && ln -s "$ROOT/$shared" "$COPY/$shared"
+done
+
+if ! "$COPY/bin/build" > "$COPY/build.log" 2>&1; then
+  cat "$COPY/build.log" >&2
+  echo "check-build: the build failed in the temporary copy" >&2
+  exit 1
+fi
+
+status=0
+for out in sh3djs/lib/generated sh3djs/dist; do
+  if ! diff -rq "$ROOT/$out" "$COPY/$out" > "$COPY/diff.txt" 2>&1; then
+    status=1
+    # diff -q prints "Files A and B differ" / "Only in DIR: NAME": show repo-relative names
+    sed -e "s#$ROOT/##g" -e "s#$COPY/#build/#g" "$COPY/diff.txt" >&2
+  fi
+done
+
+if [ "$status" -ne 0 ]; then
+  echo "check-build: the committed output differs from a fresh build (paths on the left are the working tree, 'build/' the fresh copy); run bin/build and commit the result" >&2
+  exit 1
+fi
+echo "check-build: sh3djs/lib/generated and sh3djs/dist match a fresh build"

@@ -1,6 +1,7 @@
 <?php 
+// LOCALHOST ONLY: unauthenticated, path traversal; never deploy (docs/FORK.md)
   /*
-   * writeData.php 21 sept 2023
+   * deleteHome.php 21 sept 2023
    *
    * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
    *
@@ -19,16 +20,8 @@
    * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
    */
    
-  // Saves the posted data in the file name in "path" parameter
+  // Deletes the home matching the parameter "home"
   $dataDir = "data";
-  mkdir($dataDir);
-  $dataFile = $dataDir."/".$_GET['path']; 
-
-  $in = fopen("php://input", "rb");
-  $out = fopen($dataFile, 'w');
-  while (!feof($in)) {
-    fwrite($out, fread($in, 8192));
-  }
-  fclose($in);
-  fclose($out);
+  $homeFile = $dataDir."/".$_GET['home'].".sh3x"; 
+  unlink($homeFile);
 ?>

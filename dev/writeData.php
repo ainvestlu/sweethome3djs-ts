@@ -1,6 +1,7 @@
 <?php 
+// LOCALHOST ONLY: unauthenticated, path traversal; never deploy (docs/FORK.md)
   /*
-   * listHomes.php 21 sept 2023
+   * writeData.php 21 sept 2023
    *
    * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
    *
@@ -19,25 +20,16 @@
    * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
    */
    
-  // Returns a JSON array containing available homes without their extension
+  // Saves the posted data in the file name in "path" parameter
   $dataDir = "data";
-  
-  echo "[";
-  
-  if (is_dir($dataDir)) {
-    $handler = opendir($dataDir);
-    $i = 0;
-    while ($file = readdir($handler)) {
-      if (!is_dir($file) && str_ends_with($file, '.sh3x')) {
-        if ($i++ > 0) {
-          echo ",";
-        }
-        echo "\"".substr($file, 0, -5)."\"";
-      }  
-    }
-    closedir($handler);
+  mkdir($dataDir);
+  $dataFile = $dataDir."/".$_GET['path']; 
+
+  $in = fopen("php://input", "rb");
+  $out = fopen($dataFile, 'w');
+  while (!feof($in)) {
+    fwrite($out, fread($in, 8192));
   }
-  
-  echo "]";
-  
+  fclose($in);
+  fclose($out);
 ?>

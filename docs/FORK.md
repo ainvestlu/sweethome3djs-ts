@@ -41,6 +41,17 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
   zips it writes (`bin/lib/zip-normalize.mjs`: entries in name order, fixed times). Details: `docs/INSTALL.md`.
   No upstream Java or JS source changed.
 
+## Dev harness
+
+- Upstream's `sh3djs/deployDirectHomeRecorder/{index.html,writeData.php,listHomes.php,deleteHome.php}` moved (git mv) to `dev/`
+  and got a `LOCALHOST ONLY: unauthenticated, path traversal; never deploy` banner (a `//` line after `<?php`, an HTML comment
+  before the upstream header); nothing else changed. They are served only by `bin/dev-serve` on 127.0.0.1. The
+  `sourceArchive` entries for the old folder were removed from `sh3djs/build.xml`.
+
+- `bin/build` stages JSweet's Java inputs one file per directory in sorted order (`jsweet-input` property in `sh3djs/build.xml`),
+  so the generated bundle is the same whatever filesystem it is built on; `lib/generated/SweetHome3D.js` and
+  `dist/lib/sweethome3d.min.js` were regenerated once with the new class order (same code, reordered).
+
 ## Sizes
 
 `du -sh` after the fork edits: sh3d 33M (src 32M, libtest 836K), sh3djs 15M (before the removals: 15M). No single file over 20 MB.

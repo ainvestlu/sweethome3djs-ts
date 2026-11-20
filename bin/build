@@ -36,10 +36,32 @@ while [ "$dir" != "/" ]; do
   fi
 done
 
+# JSweet reads the files of an input directory in the filesystem's order, which decides the order of the classes in the
+# bundle. Stage the Java files it transpiles (the packages of --includes in build.xml) one per input directory, directories
+# in sorted order: the output then does not depend on the filesystem the checkout is on.
+mkdir "$SCRATCH/src"
+n=0
+INPUT=""
+stage() { # stage <source root> <path relative to it>...: the .java files below those paths, sorted
+  local base="$1"
+  shift
+  local rel d
+  while IFS= read -r -d '' rel; do
+    n=$((n + 1))
+    d="$SCRATCH/src/$(printf '%04d' "$n")"
+    mkdir -p "$d/$(dirname "$rel")"
+    cp "$base/$rel" "$d/$rel"
+    INPUT="${INPUT:+$INPUT:}$d"
+  done < <(cd "$base" && find "$@" -name '*.java' -print0 | LC_ALL=C sort -z)
+}
+stage "$ROOT/sh3djs/tools/JSweet/src" def
+stage "$ROOT/sh3d/src" com/eteks/sweethome3d/model com/eteks/sweethome3d/tools com/eteks/sweethome3d/viewcontroller com/eteks/sweethome3d/io
+echo "build: $n Java files staged for JSweet"
+
 cd "$ROOT/sh3djs"
 # applicationDist depends on applicationLibraries (resources, then the JSweet transpilation into lib/generated/),
 # then concatenates, minifies and fills dist/lib/. One Ant run, so the transpilation runs once.
-"$ANT" -noinput -Djsweet-build="$SCRATCH/jsweet" -Djson-build="$SCRATCH/json" applicationDist
+"$ANT" -noinput -Djsweet-build="$SCRATCH/jsweet" -Djson-build="$SCRATCH/json" -Djsweet-input="$INPUT" applicationDist
 
 # Fail if anything was left behind outside the outputs (Ant deletes its scratch directories on success)
 for scratch in tools/JSweet/build tools/json/build install/distBuild; do

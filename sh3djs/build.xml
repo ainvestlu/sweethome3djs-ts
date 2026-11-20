@@ -30,6 +30,10 @@
        it, which TypeScript 3.7 cannot parse (when this checkout sits inside another npm project): bin/build passes a fresh
        directory outside the repo, with no node_modules/@types above it -->
   <property name="jsweet-build" location="tools/JSweet/build"/>
+  <!-- JSweet's input directories (path.separator-separated). JSweet lists the files of a directory in the order the filesystem
+       returns them, which changes the order of the classes in the bundle (so the bytes of SweetHome3D.js) from one filesystem
+       or checkout to another. bin/build therefore gives it one input directory per Java file, in sorted order. -->
+  <property name="jsweet-input" value="../sh3d/src${path.separator}tools/JSweet/src"/>
   <!-- Scratch directory of PropertiesToJson (applicationResources); bin/build passes one outside the repo too -->
   <property name="json-build" location="tools/json/build"/>
   <!-- Application distribution (committed) and the scratch directories (git-ignored) -->
@@ -99,7 +103,7 @@
       <arg value="--candiesJsOut"/>
       <arg value="${jsweet-build}/js" />
       <arg value="-i" />
-      <arg value="../sh3d/src${path.separator}tools/JSweet/src" />
+      <arg value="${jsweet-input}" />
       <arg value="--includes" />
       <arg value="def${path.separator}com/eteks/sweethome3d/model${path.separator}com/eteks/sweethome3d/tools${path.separator}com/eteks/sweethome3d/viewcontroller${path.separator}com/eteks/sweethome3d/io" />
       <!-- Transpilation target may contain almost all com.eteks.sweethome3d.viewcontroller classes or only the subset needed to run
@@ -593,8 +597,6 @@
         <include name="lib/**" />
         <include name="test/**" />
         <include name="install/viewer/*"/>
-        <include name="deployDirectHomeRecorder/index.html" />
-        <include name="deployDirectHomeRecorder/*.php" />
         <include name="tools/JSweet/**" />
         <include name="tools/JSDocTemplate/**" />
         <include name="tools/json/**" />

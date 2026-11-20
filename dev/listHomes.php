@@ -1,6 +1,7 @@
 <?php 
+// LOCALHOST ONLY: unauthenticated, path traversal; never deploy (docs/FORK.md)
   /*
-   * deleteHome.php 21 sept 2023
+   * listHomes.php 21 sept 2023
    *
    * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
    *
@@ -19,8 +20,25 @@
    * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
    */
    
-  // Deletes the home matching the parameter "home"
+  // Returns a JSON array containing available homes without their extension
   $dataDir = "data";
-  $homeFile = $dataDir."/".$_GET['home'].".sh3x"; 
-  unlink($homeFile);
+  
+  echo "[";
+  
+  if (is_dir($dataDir)) {
+    $handler = opendir($dataDir);
+    $i = 0;
+    while ($file = readdir($handler)) {
+      if (!is_dir($file) && str_ends_with($file, '.sh3x')) {
+        if ($i++ > 0) {
+          echo ",";
+        }
+        echo "\"".substr($file, 0, -5)."\"";
+      }  
+    }
+    closedir($handler);
+  }
+  
+  echo "]";
+  
 ?>

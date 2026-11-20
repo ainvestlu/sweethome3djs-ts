@@ -92,7 +92,7 @@ What it does (`sh3djs/`, Ant target `applicationDist`, one Ant run):
 4. `applicationDist`: copies the rest of `lib/` (third-party minified libraries, `sweethome3djs.css`, images, `resources/`)
    into `dist/lib/`.
 
-`sh3djs/dist/` holds only `lib/`: the scripts `deployDirectHomeRecorder/index.html` loads (`big.min.js`, `gl-matrix-min.js`,
+`sh3djs/dist/` holds only `lib/`: the scripts `dev/index.html` loads (`big.min.js`, `gl-matrix-min.js`,
 `jszip.min.js`, `jsXmlSaxParser.min.js`, `core.min.js`, `geom.min.js`, `stroke.min.js`, `swingundo.min.js`,
 `batik-svgpathparser.min.js`, `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`),
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`.
@@ -106,3 +106,20 @@ hand without `-Djsweet-build=... -Djson-build=...` uses `sh3djs/tools/JSweet/bui
 The viewer targets (`viewerBuild` and the ones it depends on) were converted the same way (esbuild, output in
 `install/viewerDist`) but are not part of `bin/build` and have not been run since; they would also rewrite
 `lib/generated/geom.js` and `batik-svgpathparser.js` with the viewer's transpilation.
+
+JSweet lists the files of an input directory in the order the filesystem returns them, which changed the order of the classes
+in `SweetHome3D.js` between a checkout on ext4 and a copy on tmpfs. `bin/build` therefore stages the 140 Java files it
+transpiles one per input directory, in sorted order (`-Djsweet-input`, `sh3djs/build.xml`): the output no longer depends on the
+filesystem or the checkout's location (`bin/check-build` proves it, from a tmpfs copy).
+
+## bin/check-build and bin/dev-serve
+
+`bin/check-build` (`npm run check:build`): copies the tracked files of the **working tree** (your uncommitted edits to tracked
+files included, untracked files not) to `${TMPDIR:-/tmp}/render-check.XXXXXX`, shares `node_modules/` and `.tools/` by symlink, runs
+`bin/build` there and compares `sh3djs/lib/generated` and `sh3djs/dist` with the working tree's. Exit 0 when identical; exit 1
+listing the differing files. On a clean tree this is the same as checking HEAD. The copy is deleted on every exit.
+
+`bin/dev-serve [--port N] [--keep]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
+`sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
+(wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
+deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`).

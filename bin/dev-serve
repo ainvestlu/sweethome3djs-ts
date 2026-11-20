@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# bin/dev-serve: serves the editor on this machine only (127.0.0.1), in the foreground, for development and the e2e test.
+#
+# It assembles $RUN (dev/* and sh3djs/dist/*: index.html, the PHP save scripts and lib/) and runs php -S there. Saved homes go
+# to $RUN/data/. The PHP scripts have no authentication and allow path traversal: they are for localhost only (docs/FORK.md).
+#
+# Usage: bin/dev-serve [--port N] [--keep]
+#   --port N   port (default 8295)
+#   --keep     keep $RUN/data (saved homes) from the previous run; without it $RUN is wiped first
+# Environment: RENDER_DEV_DIR = $RUN (default ${TMPDIR:-/tmp}/render-dev); its name must start with "render-dev".
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PORT=8295
+KEEP=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) [ $# -ge 2 ] || { echo "dev-serve: --port needs a value" >&2; exit 2; }; PORT="$2"; shift 2 ;;
+    --keep) KEEP=1; shift ;;
+    -h|--help) sed -n '2,/^set -/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "dev-serve: unknown argument '$1' (see --help)" >&2; exit 2 ;;
+  esac
+done
+case "$PORT" in
+  ''|*[!0-9]*) echo "dev-serve: invalid port '$PORT'" >&2; exit 2 ;;
+esac
+if [ "$PORT" -lt 1 ] || [ "$PORT" -gt 65535 ]; then echo "dev-serve: invalid port '$PORT'" >&2; exit 2; fi
+
+RUN="${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}"
+case "$(basename "$RUN")" in
+  render-dev*) ;;
+  *) echo "dev-serve: refusing $RUN: its name must start with 'render-dev' (it is wiped)" >&2; exit 1 ;;
+esac
+[ "$(basename "$RUN")" != "$RUN" ] || { echo "dev-serve: RENDER_DEV_DIR must be a path, not a bare name" >&2; exit 1; }
+if [ ! -d "$ROOT/sh3djs/dist/lib" ]; then
+  echo "dev-serve: sh3djs/dist/lib is missing: run bin/build (or git checkout sh3djs/dist)" >&2
+  exit 1
+fi
+command -v php > /dev/null || { echo "dev-serve: php is not on PATH" >&2; exit 1; }
+
+mkdir -p "$RUN"
+RUN="$(cd "$RUN" && pwd)"
+if [ "$KEEP" -eq 1 ] && [ -d "$RUN/data" ]; then
+  KEPT="$(mktemp -d "$RUN.keep.XXXXXX")"
+  mv "$RUN/data" "$KEPT/data"
+  find "$RUN" -mindepth 1 -delete
+  mv "$KEPT/data" "$RUN/data"
+  rmdir "$KEPT"
+else
+  find "$RUN" -mindepth 1 -delete
+fi
+cp -r "$ROOT"/dev/. "$RUN"/
+cp -r "$ROOT"/sh3djs/dist/. "$RUN"/
+mkdir -p "$RUN/data"
+
+echo "dev-serve: http://127.0.0.1:$PORT/  (serving $RUN, localhost only; Ctrl-C to stop)"
+cd "$RUN"
+exec php -S "127.0.0.1:$PORT" -t "$RUN"
