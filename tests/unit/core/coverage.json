@@ -169,16 +169,16 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 747,
-      "total": 2666
+      "covered": 911,
+      "total": 2667
     },
     "branches": {
-      "covered": 40,
-      "total": 372
+      "covered": 106,
+      "total": 371
     },
     "functions": {
-      "covered": 35,
-      "total": 62
+      "covered": 42,
+      "total": 63
     }
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
@@ -197,16 +197,16 @@
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
     "lines": {
-      "covered": 185,
-      "total": 419
+      "covered": 284,
+      "total": 420
     },
     "branches": {
-      "covered": 7,
-      "total": 7
+      "covered": 37,
+      "total": 65
     },
     "functions": {
-      "covered": 5,
-      "total": 25
+      "covered": 13,
+      "total": 26
     }
   },
   "sh3djs/src/core/model/CollectionChangeSupport.ts": {

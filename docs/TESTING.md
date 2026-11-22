@@ -10,7 +10,7 @@ it can be refactored with a safety net. This page: running them, adding a suite,
 
 `npm test` sets `TZ=UTC` and `LANG=LC_ALL=C.UTF-8` for the whole run (the tests are deterministic: no network, no real clock). It
 runs `npm run test:suites` (the harness compile, then `c8 node --test`) and then `node bin/lib/coverage-record.mjs --check`.
-c8 12.0.0 (exact pin) writes the text table and `.coverage/coverage-summary.json` (both git-ignored); the core compiled for the tests
+c8 12.0.0 (exact pin) writes the text table and `.coverage/coverage-summary.json` (both git-ignored; `npm run test:suites` deletes `.coverage/` first, so the record check can only read this run's summary); the core compiled for the tests
 is in `.test-build/` (git-ignored). `bin/check-build` runs `npm test` on its copy of the tracked files too.
 
 The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's

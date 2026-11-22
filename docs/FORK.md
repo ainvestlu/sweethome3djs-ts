@@ -202,7 +202,7 @@ by the smallest edit that keeps the behaviour (the sources still compile on 3.7.
 | Errors | Where | Cause | Fix | Why the behaviour is unchanged |
 |---|---|---|---|---|
 | 24 × TS17009 (`'super' must be called before accessing 'this'`) | `model/CatalogDoorOrWindow.ts`, constructor: the last two overload branches, 6 lines each, 2 errors per line | JSweet converted two delegating Java constructors (`(name, icon, model, ..., iconYaw, proportional)` and `(id, name, description, icon, model, ..., price, valueAddedTaxPercentage)`, both 18 arguments, both `this(...)` chains) into branches that read their arguments and then only set the six fields to their defaults (`if (this.wallThickness === undefined) { this.wallThickness = 0; }`, ...): there is no `super(...)` in them at all. 3.7.4 accepted it; 5.9.3's flow analysis refuses any `this` that no `super(...)` precedes | `// @ts-expect-error TS17009: JSweet emitted no super() call in this branch (...)` above each of the 12 lines. `@ts-expect-error`, not `@ts-ignore`: once its line no longer has an error, the directive itself fails the build (TS2578), so it cannot outlive its need; the core has no `@ts-ignore` | A comment: the emitted constructor is byte-identical (both compilers emit `var _this = this;` and `_this.wallThickness = 0`, ..., on these paths). Reordering is impossible (there is no `super` to move) and adding the `super(...)` that Java's `this(...)` chain implies would change what these calls return. No caller uses these argument lists: the three `new CatalogDoorOrWindow(` calls pass 35 arguments (`DefaultFurnitureCatalog.js`, `io/HomeXMLHandler.ts`) or 20 (`viewcontroller/ImportedFurnitureWizardController.ts`). The directives go when the overload dispatch is removed. Known upstream bug, kept on purpose (the conversion preserves behaviour), not fixed in this step: the 20-argument call of `ImportedFurnitureWizardController.finish()` (`ImportedFurnitureWizardController.ts:689`) matches none of the 6 overload conditions, so importing a door or window through the furniture import wizard (reached from `FurnitureController` / `FurnitureCatalogController`, view in `JSViewFactory.js`) throws `invalid overload` today |
-| 2 × TS1530 + 2 × TS1529 (`\p{...}` needs the `u` flag; unknown property) | `model/CatalogPieceOfFurniture.ts` and `model/CatalogTexture.ts`, `getFilterCollationKeys`: `filter.split(/\s\|\p{Punct}\|\\\|/)` | Java's `\p{Punct}` copied into a JS regex without the `u` flag, where (ECMAScript Annex B) `\p` is an identity escape of `p` and `{Punct}` is literal text: the alternative matches the 8 characters `p{Punct}`. 5.9.3 checks regex syntax and reads it as a Unicode property | `/\s\|p\{Punct\}\|\\\|/` | Same pattern: `\{` and `\}` are identity escapes of `{` and `}`, so the alternative still matches the literal `p{Punct}` and nothing else (checked in Node: both regexes split `"ap{Punct}b c\\d"`, `"hello world"`, `"p{Punct}"`, `"x y,z.!"` the same way). The punctuation split upstream meant is still missing, as before; and the trailing empty alternative (`\|/`) matches everywhere, so `split` cuts between every character, as before (both kept: behaviour-preserving) |
+| 2 × TS1530 + 2 × TS1529 (`\p{...}` needs the `u` flag; unknown property) | `model/CatalogPieceOfFurniture.ts` and `model/CatalogTexture.ts`, `getFilterCollationKeys`: `filter.split(/\s\|\p{Punct}\|\\\|/)` | Java's `\p{Punct}` copied into a JS regex without the `u` flag, where (ECMAScript Annex B) `\p` is an identity escape of `p` and `{Punct}` is literal text: the alternative matches the 8 characters `p{Punct}`. 5.9.3 checks regex syntax and reads it as a Unicode property | `/\s\|p\{Punct\}\|\\\|/` | Same pattern: `\{` and `\}` are identity escapes of `{` and `}`, so the alternative still matches the literal `p{Punct}` and nothing else (checked in Node: both regexes split `"ap{Punct}b c\\d"`, `"hello world"`, `"p{Punct}"`, `"x y,z.!"` the same way). The punctuation split upstream meant is still missing, as before (fixed later: "Defects fixed after the conversion"); and the trailing empty alternative (`\|/`) matches everywhere, so `split` cuts between every character, as before (both kept: behaviour-preserving) |
 | 2 × TS2873 (`This kind of expression is always falsy`) | `viewcontroller/HomeController.ts`, `updateUserPreferencesRecentHomes` and `getRecentHomes`: `if (!null /*erased method exists(java.lang.String)*/)` and `if (null /*erased ...*/)` | JSweet erased a Java call and left `null` | `if (true /*...*/)` and `if (false /*...*/)` (literal `true`/`false` conditions are allowed) | `!null` is `true` and `null` is falsy: the same branch runs. esbuild's minifier folds both forms to the same code: these two edits do not reach `dist/` |
 
 **Isolation of the source edits.** 3.7.4 `--target ES5 --removeComments` on the sources before and after the fixes: the outputs
@@ -229,6 +229,25 @@ helper (the two rows above) and the two regex literals (2,512,005 → 2,512,149 
 forms as `.delete`.
 
 Gates: `bin/build`, `bin/check-build`, `npm run e2e` (9 passed).
+
+## Defects fixed after the conversion
+
+Each entry: the Java it was converted from (commit bb90e71), the TypeScript before, the TypeScript after, and the test that proves it.
+
+### Catalogue search did not split on punctuation (2026-11-22)
+
+- Java: `CatalogPieceOfFurniture.java:1277` and `CatalogTexture.java:258`, `getFilterCollationKeys`:
+  `filter.split("\\s|\\p{Punct}|\\|")`. Whitespace (`[ \t\n\x0B\f\r]`) or one of the 32 ASCII characters of `\p{Punct}`
+  (``!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~``, Java without `UNICODE_CHARACTER_CLASS`; accented letters are not punctuation) separates criteria.
+  Empty pieces are skipped by the code that follows (`if (criterion.length() > 0)`, Java 1279 / 260), so Java's dropping of trailing
+  empty strings changes nothing and the JS `split` needs no special case.
+- Before (`sh3djs/src/core/model/CatalogPieceOfFurniture.ts`, `CatalogTexture.ts`): `/\s|p\{Punct\}|\\|/`, the conversion's regex (see the
+  TypeScript 5.9.3 table above): whitespace, the literal text `p{Punct}`, a backslash and the empty string, so the filter was cut
+  between every character: `"chair,red"` searched for `c`, `h`, `a`, ... and `,`, and found nothing.
+- After: ``/[ \t\n\v\f\r!-\/:-@\[-`{-~]/``. The four ranges are the ASCII punctuation (0x21-0x2F, 0x3A-0x40, 0x5B-0x60, 0x7B-0x7E).
+- Tests: `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` and `CatalogTexture.test.mjs`.
+- Not fixed, found on the way: the core's `COMPARATOR` is a JSweet stub (`compare` and `equals` only) with no `getCollationKey`, so
+  `matchesFilter` throws in the page as built. Nothing in the page calls it today; the tests give the comparator that one method.
 
 ## Sizes
 
