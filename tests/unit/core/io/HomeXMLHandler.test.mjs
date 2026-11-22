@@ -111,11 +111,16 @@ function parseHome(body) {
 
 test('an unknown drawingMode, photoAspectRatio or videoAspectRatio leaves the default (HXH:988-995, 1008-1015, 1024-1031)', () => {
   const defaults = parseHome('<environment/>').getEnvironment();
-  const known = parseHome('<environment drawingMode="OUTLINE" photoAspectRatio="RATIO_16_9"/>').getEnvironment();
-  assert.deepEqual([known.getDrawingMode(), known.getPhotoAspectRatio()],
-    [page.HomeEnvironment.DrawingMode.OUTLINE, page.AspectRatio.RATIO_16_9]);
-  // no valid videoAspectRatio is asserted: HomeEnvironment.setVideoAspectRatio looks the enum value up in a map keyed by name, so
-  // it rejects every ratio (a separate defect, reported with this fix); an unknown name must still leave the default
+  // HXH:1024-1031: a valid videoAspectRatio is set (HE:554-564), including a non-default one
+  const known = parseHome('<environment drawingMode="OUTLINE" photoAspectRatio="RATIO_16_9" videoAspectRatio="RATIO_16_9"/>')
+    .getEnvironment();
+  assert.deepEqual([known.getDrawingMode(), known.getPhotoAspectRatio(), known.getVideoAspectRatio()],
+    [page.HomeEnvironment.DrawingMode.OUTLINE, page.AspectRatio.RATIO_16_9, page.AspectRatio.RATIO_16_9]);
+  assert.equal(parseHome('<environment videoAspectRatio="RATIO_24_10"/>').getEnvironment().getVideoAspectRatio(),
+    page.AspectRatio.RATIO_24_10);
+  // FREE_RATIO has no value: setVideoAspectRatio throws IllegalArgumentException (HE:556-558), which HXH:1028 ignores
+  assert.equal(parseHome('<environment videoAspectRatio="FREE_RATIO"/>').getEnvironment().getVideoAspectRatio(),
+    page.AspectRatio.RATIO_4_3);
   for (const name of UNKNOWN_NAMES) {
     const env = parseHome(`<environment drawingMode="${name}" photoAspectRatio="${name}" videoAspectRatio="${name}"/>`)
       .getEnvironment();

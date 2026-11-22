@@ -288,6 +288,12 @@ default), the TypeScript read `Enum[name]`, which gave `undefined` instead of th
   `setVideoAspectRatio`, `Camera.setLens`, `Polyline.setCapStyle`, `setJoinStyle`, `setDashStyle`, `setStartArrowStyle`,
   `setEndArrowStyle`.
 
+Found by it, **fixed**, VIDHASH: `HomeEnvironment.setVideoAspectRatio` and `getVideoHeight` indexed a map keyed by name with the numeric
+enum value (always undefined), so a saved `videoAspectRatio` never loaded and the height was NaN. The same map literal is still
+indexed by number in the controllers (not tested, not fixed): `VideoController.ts` (3 places: `setHeight`/`setWidth` computations,
+lines 166, 205, 225) and `AbstractPhotoController.ts` (6 places, lines 128, 129, 152, 153, 178, 179): the ratio is taken as having
+no value, so the size does not follow the aspect ratio there.
+
 ## How a call is matched
 
 Calls checked: `new X(...)`, `super(...)` (the base class's constructor), `x.m(...)`, `x['m'](...)`, `super.m(...)`,

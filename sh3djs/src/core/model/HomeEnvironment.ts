@@ -843,7 +843,7 @@ class HomeEnvironment extends HomeObject {
      * @return {number}
      */
     public getVideoHeight(): number {
-        return Math.round(this.getVideoWidth() / {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.getVideoAspectRatio()]);
+        return Math.round(this.getVideoWidth() / AspectRatio["_$wrappers"][this.getVideoAspectRatio()].getValue());
     }
 
     /**
@@ -861,7 +861,7 @@ class HomeEnvironment extends HomeObject {
      */
     public setVideoAspectRatio(videoAspectRatio: AspectRatio) {
         if (this.videoAspectRatio !== videoAspectRatio){
-            if ({FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[videoAspectRatio] == null){
+            if (AspectRatio["_$wrappers"][videoAspectRatio].getValue() == null){
                 throw new IllegalArgumentException("Unsupported aspect ratio " + videoAspectRatio);
             }
             const oldVideoAspectRatio: AspectRatio = this.videoAspectRatio;

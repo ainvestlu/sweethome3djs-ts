@@ -19,8 +19,8 @@
       "total": 1977
     },
     "branches": {
-      "covered": 255,
-      "total": 505
+      "covered": 256,
+      "total": 506
     },
     "functions": {
       "covered": 34,
@@ -57,15 +57,15 @@
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
-      "covered": 56,
+      "covered": 58,
       "total": 58
     },
     "branches": {
-      "covered": 3,
-      "total": 3
+      "covered": 4,
+      "total": 4
     },
     "functions": {
-      "covered": 1,
+      "covered": 2,
       "total": 5
     }
   },
@@ -421,15 +421,15 @@
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 510,
+      "covered": 629,
       "total": 994
     },
     "branches": {
-      "covered": 16,
-      "total": 70
+      "covered": 33,
+      "total": 133
     },
     "functions": {
-      "covered": 13,
+      "covered": 16,
       "total": 47
     }
   },
@@ -481,8 +481,8 @@
       "total": 232
     },
     "branches": {
-      "covered": 11,
-      "total": 20
+      "covered": 13,
+      "total": 21
     },
     "functions": {
       "covered": 6,

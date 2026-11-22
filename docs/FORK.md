@@ -381,10 +381,25 @@ Found by the signature audit (`docs/AUDIT.md`, "Enum names read from XML").
   `invalid overload`, so the whole home did not load; `lens="ZOOM"` called `setLens(undefined)`, and so on for the setters.
 - After: `HomeXMLHandler.enumValueOf(enumType, name)` returns the value only when `name` is an own key whose value is a number, else
   throws `IllegalArgumentException`; the 11 places call it inside their existing `try`.
-- Not fixed, found on the way: `HomeEnvironment.setVideoAspectRatio` looks the enum value up in a map keyed by name, so it rejects every
-  ratio and a saved `videoAspectRatio` never loads (default 4:3 stays).
+- Found on the way, fixed in the next entry: `setVideoAspectRatio` rejected every ratio, so a saved `videoAspectRatio` never loaded.
 
 Tests: `tests/unit/core/io/HomeXMLHandler.test.mjs` (a valid name, a completely unknown one, `"0"` and `"constructor"` for each place).
+
+### A saved video aspect ratio never loaded (2026-11-23, signature audit)
+
+Found while testing the enum fix above.
+- Java: `HomeEnvironment.java:554-564`, `setVideoAspectRatio` refuses a ratio whose `getValue()` is null (FREE_RATIO, VIEW_3D_RATIO:
+  `IllegalArgumentException("Unsupported aspect ratio ...")`) and takes every other; `getVideoHeight` (java:537-539) is
+  `Math.round(videoWidth / ratio.getValue())`; the values are in `AspectRatio.java` (RATIO_24_10 is 2.4).
+- Before: both methods looked the ratio up in a map literal keyed by the constant's name (`{RATIO_4_3: 4/3, ...}`, without
+  RATIO_24_10) but indexed it with the enum's number: always `undefined`. `setVideoAspectRatio` threw `Unsupported aspect ratio N`
+  for every ratio but the default (RATIO_4_3, which the `!==` guard skips), `HomeXMLHandler` swallowed it, and `getVideoHeight()`
+  was `NaN`.
+- After: both read `AspectRatio["_$wrappers"][ratio].getValue()`, the table the enum already carries.
+- Same pattern, not fixed (no failing test; listed in `docs/AUDIT.md`): the controllers.
+
+Tests: `tests/unit/core/model/HomeEnvironment.test.mjs` (every ratio, the heights, the refusals, the event) and
+`tests/unit/core/io/HomeXMLHandler.test.mjs` (a saved `RATIO_16_9` and `RATIO_24_10` load, `FREE_RATIO` is ignored).
 
 ## Sizes
 
