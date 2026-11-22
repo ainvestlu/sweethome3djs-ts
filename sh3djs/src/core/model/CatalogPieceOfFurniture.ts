@@ -1725,9 +1725,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             const price: Big = __args[16];
             const valueAddedTaxPercentage: Big = __args[17];
             // The values of the chain (java:231-232 staircaseCutOutShape and currency null; 269 information null, tags empty, creationDate
-            // and grade null; 313-315 license null, dropOnTopElevation 1, doorOrWindow false, color null, modelFlags 0, modelSize null,
-            // horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8, iconPitch 0, iconScale 1, proportional,
-            // not modifiable), then the private 38-argument constructor's body (java:792-848)
+            // and grade null; 313 passes null into the information slot of the private constructor (java:778-779) and the information of
+            // 269 into its license slot, upstream's argument order: both null; 313-315 dropOnTopElevation 1, doorOrWindow false, color
+            // null, modelFlags 0, modelSize null, horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8,
+            // iconPitch 0, iconScale 1, proportional, not modifiable), then the private 38-argument constructor's body (java:792-848)
             this.id = id;
             this.name = name;
             this.description = description;
@@ -1968,9 +1969,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             const price: Big = __args[14];
             const valueAddedTaxPercentage: Big = __args[15];
             // The values of the chain (java:231-232 staircaseCutOutShape and currency null; 269 information null, tags empty, creationDate
-            // and grade null; 313-315 license null, dropOnTopElevation 1, doorOrWindow false, color null, modelFlags 0, modelSize null,
-            // horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8, iconPitch 0, iconScale 1, proportional,
-            // not modifiable), then the private 38-argument constructor's body (java:792-848)
+            // and grade null; 313 passes null into the information slot of the private constructor (java:778-779) and the information of
+            // 269 into its license slot, upstream's argument order: both null; 313-315 dropOnTopElevation 1, doorOrWindow false, color
+            // null, modelFlags 0, modelSize null, horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8,
+            // iconPitch 0, iconScale 1, proportional, not modifiable), then the private 38-argument constructor's body (java:792-848)
             this.id = id;
             this.name = name;
             this.description = description;
@@ -2033,9 +2035,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             const price: Big = __args[14];
             const valueAddedTaxPercentage: Big = __args[15];
             // The values of the chain (java:231-232 staircaseCutOutShape and currency null; 269 information null, tags empty, creationDate
-            // and grade null; 313-315 license null, dropOnTopElevation 1, doorOrWindow false, color null, modelFlags 0, modelSize null,
-            // horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8, iconPitch 0, iconScale 1, proportional,
-            // not modifiable), then the private 38-argument constructor's body (java:792-848)
+            // and grade null; 313 passes null into the information slot of the private constructor (java:778-779) and the information of
+            // 269 into its license slot, upstream's argument order: both null; 313-315 dropOnTopElevation 1, doorOrWindow false, color
+            // null, modelFlags 0, modelSize null, horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8,
+            // iconPitch 0, iconScale 1, proportional, not modifiable), then the private 38-argument constructor's body (java:792-848)
             this.id = id;
             this.name = name;
             this.description = description;

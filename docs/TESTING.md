@@ -9,7 +9,9 @@ it can be refactored with a safety net. This page: running them, adding a suite,
     npm test        # compiles the core with source maps, runs every tests/unit/**/*.test.mjs under c8, then checks the record
 
 `npm test` sets `TZ=UTC` and `LANG=LC_ALL=C.UTF-8` for the whole run (the tests are deterministic: no network, no real clock). It
-runs `npm run test:suites` (the harness compile, then `c8 node --test`) and then `node bin/lib/coverage-record.mjs --check`.
+runs `npm run test:suites` (the harness compile, then `c8 node --test`, which also writes the titles of the passed tests to
+`.coverage/test-names.json`), then `node bin/lib/coverage-record.mjs --check`, then the record check of the signature audit
+(`node bin/lib/java-signatures.mjs --check-record`, below).
 c8 12.0.0 (exact pin) writes the text table and `.coverage/coverage-summary.json` (both git-ignored; `npm run test:suites` deletes `.coverage/` first, so the record check can only read this run's summary); the core compiled for the tests
 is in `.test-build/` (git-ignored). `bin/check-build` runs `npm test` on its copy of the tracked files too.
 
@@ -63,7 +65,22 @@ method checked against the dispatchers; `docs/AUDIT.md` explains it and lists th
 `bin/lib/java-signatures.mjs` (`npm run audit:signatures`; the Java is read from git history) and `bin/check-build` checks that the
 committed file is what the sources generate, so a change to the core that adds, removes or changes a checked call (or what a dispatcher
 does) needs `npm run audit:signatures` in the same commit; the file holds no TS or JS line number, so moving code does not. Its unit tests, `tests/unit/java-signatures.test.mjs`, run on small Java and TypeScript fixtures (part of `npm test`).
-A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tests: [...]`, the suites that call it, or `exempt`.
+A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tests: [...]`, the tests that call it, or `exempt`.
+
+**Referencing a test.** Each item of `tests` is `{"file": "tests/unit/core/model/Wall.test.mjs", "test": "<the exact title>"}`
+(a subtest: `"parent > child"`); the test's own code, or a helper of its file, must make the call (a shape the core reaches by
+itself, through a `super(...)` chain or an object it builds, does not count). `npm test` ends with the record check
+(`node bin/lib/java-signatures.mjs --check-record`, `docs/AUDIT.md`, "The record check"), which reads the titles the run passed
+from `.coverage/test-names.json` (written by the reporter `tests/unit/support/test-names-reporter.mjs`): a reference to a missing,
+renamed, skipped or failing test fails it.
+
+**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (433 after Task 7a). It may only shrink:
+the record check fails when an entry with no test reference is not on it, when an entry on it has a reference, and when an entry
+is on it that was not on it at HEAD (`bin/check-build` checks that against the repository's HEAD). Writing a test for an entry:
+add the test, put its reference in the entry's `tests`, remove the entry's `"awaiting": true`, run `npm run coverage:record`,
+and commit the three together (`npm run audit:signatures` keeps both fields). The wave ends with no `awaiting` left. The live
+unverified calls each carry `resolved`, the reason, read by hand, why the call reaches its shape; a new or changed one fails the
+check until it is read.
 
 ## Known npm advisories
 

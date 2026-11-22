@@ -33,10 +33,18 @@
 //                                                       regenerate in memory and compare with <dir>'s file (the TS and JS
 //                                                       read from <dir>, default the repo root; the Java from <repo>'s
 //                                                       history, default the repo root); exit 1 when they differ
+//   node bin/lib/java-signatures.mjs --check-record [--tree <dir>] [--names <file>] [--git <repo>]
+//                                                       the record check (checkRecord, run by npm test after the suites):
+//                                                       every wave-1 entry tested (a reference to a test the run passed,
+//                                                       <file> default <dir>/.coverage/test-names.json) or exempt or on the
+//                                                       allowlist, which may only shrink against HEAD of <repo> (default
+//                                                       <dir>; skipped without git history); no live defect; every live
+//                                                       unverified call classified by hand ("resolved"); exit 1 otherwise
 //   node bin/lib/java-signatures.mjs --report [--at <rev>]
 //                                                       print the defects and unverified calls of the TS/JS of <rev> (default
 //                                                       the working tree), against the inventory; exit 1 when any live defect
-// The `tests` arrays of the committed file are kept on --write (Tasks 6-7 fill them); everything else is generated.
+// The hand-edited fields of the committed file are kept on --write (editsOf): the members' `tests` and `awaiting`, the unverified
+// calls' `resolved` and `tests`; everything else is generated.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
@@ -1306,7 +1314,7 @@ function makeProgram(files) {
  * slots (`tests: []` for a kept or replaced shape, `exempt` for an erased one nothing calls); the defects; the unverified
  * calls; and counts.
  */
-export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), shipped = null }) {
+export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), keepAwaiting = new Set(), shipped = null }) {
   // a JS file the build does not ship (shipped: the set of its paths; null: all) holds no live call
   const live = (at) => shipped === null || !at.startsWith('sh3djs/src/') || at.startsWith('sh3djs/src/core/') || shipped.has(at.slice(0, at.lastIndexOf(':')));
   const all = [...tsFiles, ...js];
@@ -2165,6 +2173,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       } else {
         // kept or replaced, or erased but called (its uses kept by the adapter, or the shape restored in the TS): tested
         e.tests = keepTests.get(`${c.java}#${e.id}`) || [];
+        // the hand-kept allowlist of the entries still awaiting their tests (checkRecord: it may only shrink)
+        if (keepAwaiting.has(`${c.java}#${e.id}`)) e.awaiting = true;
       }
     }
   }
@@ -2226,13 +2236,34 @@ export function scriptSources({ tree = ROOT, at = null } = {}) {
   return { ts: tsFiles, js, shipped };
 }
 
-function existingTests(root) {
+/** A call-site entry's key in the committed file (no line): file, enclosing function, normalised call, occurrence. */
+export const siteKey = (e) => `${e.file}\0${e.function}\0${e.call}\0${e.occurrence}`;
+
+/**
+ * The hand-edited parts of a committed inventory, which --write keeps: each wave-1 entry's `tests` (references to the tests
+ * that call it) and `awaiting` (the allowlist of the entries still waiting for their tests), and each unverified call's
+ * `resolved` (why it reaches the right shape) and `tests`.
+ */
+export function editsOf(record) {
+  const keepTests = new Map();
+  const keepAwaiting = new Set();
+  const keepResolved = new Map();
+  if (!record) return { keepTests, keepAwaiting, keepResolved };
+  for (const c of record.classes) {
+    for (const m of c.members) {
+      if (Array.isArray(m.tests)) keepTests.set(`${c.java}#${m.id}`, m.tests);
+      if (m.awaiting === true) keepAwaiting.add(`${c.java}#${m.id}`);
+    }
+  }
+  for (const u of record.unverified) {
+    if (u.resolved !== undefined || u.tests !== undefined) keepResolved.set(siteKey(u), { resolved: u.resolved, tests: u.tests });
+  }
+  return { keepTests, keepAwaiting, keepResolved };
+}
+
+function existingEdits(root) {
   const path = join(root, INVENTORY_PATH);
-  const tests = new Map();
-  if (!existsSync(path)) return tests;
-  const record = JSON.parse(readFileSync(path, 'utf8'));
-  for (const c of record.classes) for (const m of c.members) if (Array.isArray(m.tests)) tests.set(`${c.java}#${m.id}`, m.tests);
-  return tests;
+  return editsOf(existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
 }
 
 /** The inventory file's content: the Java inventory, the adapter rules applied, the TS audit, the call-site report. */
@@ -2253,22 +2284,23 @@ function compareSites(a, b) {
   return ka < kb ? -1 : ka > kb ? 1 : 0;
 }
 
-export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROOT), withLines = false } = {}) {
+export function generate({ tree = ROOT, at = null, edits = existingEdits(ROOT), withLines = false } = {}) {
+  const { keepTests, keepAwaiting, keepResolved } = edits;
   const { java, extraTypes, adapters } = javaSources();
   const inventory = buildInventory({ java, adapters, extraTypes });
   const scripts = scriptSources({ tree, at });
   // the classes of the core: the Java types of the TS files (nested ones included)
   const coreTypes = new Set(scripts.ts.filter((f) => javaPackageOfTs(f.path)).map((f) => `${javaPackageOfTs(f.path)}.${f.path.slice(f.path.lastIndexOf('/') + 1, -3)}`));
-  const audit = auditTypeScript({ inventory, ts: scripts.ts, js: scripts.js, keepTests, shipped: scripts.shipped });
+  const audit = auditTypeScript({ inventory, ts: scripts.ts, js: scripts.js, keepTests, keepAwaiting, shipped: scripts.shipped });
   const topOf = (q) => { let t = inventory.index.get(q); while (t && t.outer) t = inventory.index.get(t.outer); return t ? t.qname : q; };
   const classes = audit.inventory.classes.filter((c) => coreTypes.has(topOf(c.java)));
   // the Java top-level types the adapter keeps must be exactly the TS files
   const keptTop = inventory.classes.filter((c) => !inventory.index.get(c.java).outer && c.adapter === 'kept').map((c) => c.java).sort();
   const tsTop = [...coreTypes].sort();
   const classSetDiff = { keptWithoutTs: keptTop.filter((q) => !coreTypes.has(q)), tsWithoutKept: tsTop.filter((q) => !keptTop.includes(q)) };
-  const summary = summarize(classes, audit);
+  const summary = summarize(classes, audit, new Set([...keepResolved].filter(([, v]) => typeof v.resolved === 'string').map(([k]) => k)));
   return {
-    '//': `Generated by bin/lib/java-signatures.mjs (npm run audit:signatures) from the Java and upstream's JSweet adapters at ${SOURCE_COMMIT} and the core's TypeScript; docs/AUDIT.md explains each field. Edit only the "tests" arrays.`,
+    '//': `Generated by bin/lib/java-signatures.mjs (npm run audit:signatures) from the Java and upstream's JSweet adapters at ${SOURCE_COMMIT} and the core's TypeScript; docs/AUDIT.md explains each field. Edit only the "tests" arrays and "awaiting" flags of the members and the "resolved" and "tests" of the unverified calls (docs/AUDIT.md, "The record check").`,
     source: { commit: SOURCE_COMMIT, adapters: adapters.map((a) => a.path) },
     rules: {
       ...inventory.rules.cite,
@@ -2280,7 +2312,11 @@ export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROO
     summary,
     classSet: classSetDiff,
     defects: audit.defects.map((d) => committedCallEntry(d, withLines)).sort(compareSites),
-    unverified: audit.unverified.map((u) => committedCallEntry(u, withLines)).sort(compareSites),
+    unverified: audit.unverified.map((u) => committedCallEntry(u, withLines)).map((u) => {
+      // the hand classification of the call (checkRecord: a live unverified call must have one), kept by its key
+      const kept = keepResolved.get(siteKey(u));
+      return kept ? { ...u, ...(kept.resolved !== undefined ? { resolved: kept.resolved } : {}), ...(kept.tests !== undefined ? { tests: kept.tests } : {}) } : u;
+    }).sort(compareSites),
     hierarchy: audit.hierarchy,
     notes: audit.notes.sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)),
     diagnostics: inventory.diagnostics,
@@ -2288,7 +2324,7 @@ export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROO
   };
 }
 
-function summarize(classes, audit) {
+function summarize(classes, audit, resolvedSites) {
   const members = classes.flatMap((c) => c.members.map((m) => ({ ...m, classAdapter: c.adapter })));
   const count = (f) => members.filter(f).length;
   const wave1 = members.filter((m) => m.scope === 'wave1');
@@ -2305,7 +2341,10 @@ function summarize(classes, audit) {
     wave1Kept: wave1.filter((m) => m.classAdapter === 'kept' && !m.adapter.startsWith('erased')).length,
     wave1Erased: wave1.filter((m) => m.adapter.startsWith('erased')).length,
     exempt: count((m) => m.exempt !== undefined),
-    awaitingTests: count((m) => Array.isArray(m.tests)),
+    // the wave-1 entries that need tests; of them, those with a test reference, and the allowlist still awaiting theirs
+    testSlots: count((m) => Array.isArray(m.tests)),
+    tested: count((m) => Array.isArray(m.tests) && m.tests.length > 0),
+    awaiting: count((m) => m.awaiting === true),
     later: count((m) => m.scope === 'later'),
     callsMatched: audit.calls.matched,
     callsDefect: audit.calls.defect,
@@ -2314,6 +2353,7 @@ function summarize(classes, audit) {
     defects: audit.defects.filter((d) => d.live !== false).length,
     defectsNotLive: audit.defects.filter((d) => d.live === false).length,
     unverifiedLive: audit.unverified.filter((u) => u.live !== false).length,
+    unverifiedResolved: audit.unverified.filter((u) => resolvedSites.has(siteKey(u.site))).length,
   };
 }
 
@@ -2340,6 +2380,79 @@ export function serialize(record) {
   return lines.join('\n') + '\n';
 }
 
+/** The path of the list of the tests the last `npm test` run passed (tests/unit/support/test-names-reporter.mjs). */
+export const TEST_NAMES_PATH = '.coverage/test-names.json';
+
+const describeSite = (u) => `${u.file} (in ${u.function}) ${u.call.length > 100 ? u.call.slice(0, 100) + '...' : u.call}${u.occurrence > 1 ? ` (occurrence ${u.occurrence})` : ''}`;
+
+/**
+ * The record check (docs/AUDIT.md, "The record check"): the gates on the committed inventory that its regeneration cannot
+ * decide. Returns { errors, notes }; any error fails `npm test`.
+ *  - every wave-1 entry that needs tests (`tests` array) either names at least one test, or is on the allowlist
+ *    (`awaiting: true`) with no test; `awaiting` is only allowed on such an entry;
+ *  - each test reference is {"file": <repo-relative test file>, "test": <exact title>}, and the last run passed a test of
+ *    that title in that file (`testNames`: file -> titles, a subtest as "parent > child");
+ *  - with `base` (the committed record of the base revision, HEAD): the allowlist only shrinks, every entry on it was on
+ *    the base's (skipped when the base predates the allowlist, i.e. its summary has no `awaiting` count);
+ *  - no live defect;
+ *  - every live unverified call has `resolved` (a non-empty reason, written by hand after reading the call); its optional
+ *    `tests` are checked like the members' references.
+ */
+export function checkRecord(record, { testNames = null, base = null } = {}) {
+  const errors = [];
+  const notes = [];
+  const checkReferences = (refs, what) => {
+    if (!Array.isArray(refs)) { errors.push(`${what}: "tests" must be an array`); return; }
+    for (const ref of refs) {
+      const shape = ref !== null && typeof ref === 'object' && !Array.isArray(ref) && Object.keys(ref).sort().join() === 'file,test'
+        && typeof ref.file === 'string' && typeof ref.test === 'string' && ref.file !== '' && ref.test !== '';
+      if (!shape) { errors.push(`${what}: a test reference must be {"file": "tests/unit/...", "test": "<exact title>"}, found ${JSON.stringify(ref)}`); continue; }
+      if (!testNames) continue;
+      const titles = testNames.get(ref.file);
+      if (!titles) errors.push(`${what}: ${ref.file} ran no test (missing file, or not under tests/unit/**/*.test.mjs)`);
+      else if (!titles.has(ref.test)) errors.push(`${what}: ${ref.file} has no passing test named ${JSON.stringify(ref.test)}`);
+    }
+  };
+  const baseAwaiting = base && base.summary && base.summary.awaiting !== undefined ? editsOf(base).keepAwaiting : null;
+  if (base && !baseAwaiting) notes.push('the base record has no allowlist yet: the check that it only shrinks is skipped');
+  for (const c of record.classes) {
+    for (const m of c.members) {
+      const what = `${c.java}#${m.id}`;
+      if (m.awaiting !== undefined && m.awaiting !== true) errors.push(`${what}: "awaiting" must be true or absent`);
+      if (!Array.isArray(m.tests)) {
+        if (m.awaiting !== undefined) errors.push(`${what}: on the allowlist ("awaiting") but it needs no test (${m.exempt !== undefined ? 'exempt' : `scope ${m.scope}`})`);
+        continue;
+      }
+      checkReferences(m.tests, what);
+      if (m.awaiting === true) {
+        if (m.tests.length) errors.push(`${what}: has a test now, take it off the allowlist (remove "awaiting")`);
+        if (baseAwaiting && !baseAwaiting.has(what)) errors.push(`${what}: added to the allowlist ("awaiting"), which may only shrink: write its test instead`);
+      } else if (!m.tests.length) {
+        errors.push(`${what}: wave 1 needs a test reference or an exemption, and it is not on the allowlist`);
+      }
+    }
+  }
+  for (const d of record.defects) {
+    if (d.live !== false) errors.push(`live defect: ${d.kind}${d.member ? ' ' + d.member : ''}${d.call ? ' ' + describeSite(d) : ''}: ${d.detail}`);
+  }
+  for (const u of record.unverified) {
+    if (u.tests !== undefined) checkReferences(u.tests, `unverified call ${describeSite(u)}`);
+    if (u.resolved !== undefined && (typeof u.resolved !== 'string' || !u.resolved.trim())) errors.push(`unverified call ${describeSite(u)}: "resolved" must be a non-empty reason`);
+    else if (u.resolved === undefined && u.live !== false) errors.push(`unverified call not classified: ${describeSite(u)}: ${u.detail}; read the call and add "resolved": "<why it reaches the right shape>"`);
+  }
+  return { errors, notes };
+}
+
+/** The titles the last run passed, per file: the JSON object written by tests/unit/support/test-names-reporter.mjs. */
+export function readTestNames(path) {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${path}: not an object of file -> titles`);
+  return new Map(Object.entries(data).map(([file, titles]) => {
+    if (!Array.isArray(titles) || titles.some((t) => typeof t !== 'string')) throw new Error(`${path}: ${file} is not a list of titles`);
+    return [file, new Set(titles)];
+  }));
+}
+
 function main(argv) {
   const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
   if (opt('--git')) gitDir = resolve(opt('--git'));
@@ -2351,12 +2464,38 @@ function main(argv) {
   }
   if (argv.includes('--check')) {
     const tree = resolve(opt('--tree') || ROOT);
-    const expected = serialize(generate({ tree, keepTests: existingTests(tree) }));
+    const expected = serialize(generate({ tree, edits: existingEdits(tree) }));
     const actual = readFileSync(join(tree, INVENTORY_PATH), 'utf8');
     if (expected !== actual) {
       console.error(`${INVENTORY_PATH} is not what the sources generate: run npm run audit:signatures and review the diff`);
       return 1;
     }
+    return 0;
+  }
+  if (argv.includes('--check-record')) {
+    const tree = resolve(opt('--tree') || ROOT);
+    if (!opt('--git')) gitDir = tree;
+    const record = JSON.parse(readFileSync(join(tree, INVENTORY_PATH), 'utf8'));
+    const namesPath = resolve(tree, opt('--names') || TEST_NAMES_PATH);
+    if (!existsSync(namesPath)) {
+      console.error(`${namesPath} is missing: the record check reads the tests the run passed (run it through npm test)`);
+      return 1;
+    }
+    let base = null;
+    try {
+      base = JSON.parse(git(['show', `HEAD:${INVENTORY_PATH}`]));
+    } catch {
+      console.log(`java-signatures: no git history at ${gitDir}: the check that the allowlist only shrinks is skipped (bin/check-build runs it with --git)`);
+    }
+    const { errors, notes } = checkRecord(record, { testNames: readTestNames(namesPath), base });
+    for (const n of notes) console.log(`java-signatures: ${n}`);
+    for (const e of errors) console.error(`java-signatures: ${e}`);
+    if (errors.length) {
+      console.error(`${INVENTORY_PATH}: ${errors.length} record check error(s) (docs/AUDIT.md, "The record check")`);
+      return 1;
+    }
+    const s = record.summary;
+    console.log(`java-signatures: record check passed: ${s.tested} of ${s.testSlots} wave-1 entries tested, ${s.awaiting} awaiting, ${s.exempt} exempt, ${s.unverifiedResolved} unverified calls resolved, no live defect`);
     return 0;
   }
   if (argv.includes('--report')) {
@@ -2366,7 +2505,7 @@ function main(argv) {
     console.log(JSON.stringify(record.summary));
     return record.summary.defects ? 1 : 0;
   }
-  console.error('usage: node bin/lib/java-signatures.mjs --write | --check [--tree <dir>] [--git <repo>] | --report [--at <rev>]');
+  console.error('usage: node bin/lib/java-signatures.mjs --write | --check [--tree <dir>] [--git <repo>] | --check-record [--tree <dir>] [--names <file>] [--git <repo>] | --report [--at <rev>]');
   return 2;
 }
 

@@ -81,7 +81,8 @@ test('matchesFilter runs: the comparator has a collation key (Collator PRIMARY s
 
 // The constructors of the default catalog that the adapter keeps with 16 and 18 arguments (`git show
 // bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, lines 226-241) delegate through
-// erased ones (CPF:162, 262, 305) to the kept 31-argument one (CPF:612) and the private 38-argument one (CPF:778-849).
+// erased ones (CPF:162, 262, 305) to the private 38-argument one (CPF:778-849): CPF:305-315, the 24-argument constructor,
+// calls the private one directly.
 
 const icon = new URLContent('test://icon.png');
 const planIcon = new URLContent('test://plan-icon.png');

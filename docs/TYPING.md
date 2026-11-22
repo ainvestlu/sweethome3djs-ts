@@ -32,3 +32,13 @@ Remove `any`s (or directives), run `node bin/lib/count-any.mjs`, and write the n
 same commit**. The check is exact: `check-build` fails when a count is below the record as well as above it (the message says
 which number to write), so a removed `any` can never be silently replaced by a new one. A number is never raised: a change that needs a new `any` or `@ts-expect-error` is a change to rethink. Never write `@ts-ignore` or
 `@ts-nocheck`. When the strict error count changes, update the table above with the date.
+
+## Known limits of the declarations
+
+- **`IllegalArgumentException` is declared an `Error`, and is not one.** `sh3djs/src/core/types/sweethome3djs.d.ts:29` declares
+  `class IllegalArgumentException extends Error`, but the bridge the core throws is the plain function of `sh3djs/src/core.js`
+  (`function IllegalArgumentException(message) { this.message = message; }`): its prototype is `Object.prototype`, so an instance
+  has no `stack`, `instanceof Error` is false and `String(e)` is `[object Object]` (checked in the unit-test harness, 2026-11-22).
+  Its subclasses inherit that (`IllegalHomonymException`, which extends it since the audit's fix). Code that catches one must read
+  `e.message`, never rely on `e.stack` or the string conversion. The declaration is left as it is: it types the `message` the core
+  reads, and making the bridge a real `Error` is a change to `core.js` for its own task.

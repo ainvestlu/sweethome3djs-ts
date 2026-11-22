@@ -3,7 +3,10 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJava, parseAdapters, buildInventory, auditTypeScript } from '../../bin/lib/java-signatures.mjs';
+import { extractJava, parseAdapters, buildInventory, auditTypeScript, checkRecord, editsOf, readTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const MODEL = 'sh3d/src/com/eteks/sweethome3d/model/';
 
@@ -978,4 +981,149 @@ function subscripts(sub) {
 `;
   const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [{ path: 'sh3djs/src/Subscripts.js', text: js }] });
   assert.deepEqual(audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/Subscripts.js')).map((d) => d.at), ['sh3djs/src/Subscripts.js:4']);
+});
+
+test('auditTypeScript keeps the allowlist of the entries awaiting their tests (awaiting: true), only on a test slot', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const B = 'com.eteks.sweethome3d.model.Base';
+  const keepAwaiting = new Set([`${B}#Base(java.lang.String)`, `${B}#Base(long)`]);
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [], keepAwaiting });
+  assert.equal(memberOf(audit.inventory, B, 'Base(java.lang.String)').awaiting, true);
+  // Base(long) is exempt: no slot, so no flag (the record check would refuse it)
+  assert.equal(memberOf(audit.inventory, B, 'Base(long)').awaiting, undefined);
+});
+
+// --- The record check (checkRecord): the gates on the committed inventory ---
+
+const FILE = 'tests/unit/core/model/Base.test.mjs';
+const ref = (test, file = FILE) => ({ file, test });
+/** A small committed record: one class whose members cover each kind of wave-1 slot, one defect list, one unverified list. */
+function record({ members = null, defects = [], unverified = [], awaitingCount = undefined } = {}) {
+  return {
+    summary: awaitingCount === undefined ? {} : { awaiting: awaitingCount },
+    defects,
+    unverified,
+    classes: [{
+      java: 'com.eteks.sweethome3d.model.Base',
+      members: members || [
+        { id: 'Base(java.lang.String)', scope: 'wave1', tests: [ref('the name is kept')] },
+        { id: 'Base(int)', scope: 'wave1', tests: [], awaiting: true },
+        { id: 'Base(long)', scope: 'wave1', exempt: 'erased(deprecated), no call reaches it' },
+        { id: 'getName()', scope: 'later' },
+      ],
+    }],
+  };
+}
+const NAMES = new Map([[FILE, new Set(['the name is kept', 'the size is kept'])]]);
+const UNVERIFIED = { file: 'sh3djs/src/App.js', function: 'app', call: 'new Base(x)', occurrence: 1, detail: 'only branch 1 may take it' };
+
+test('checkRecord passes a record whose wave-1 entries are tested, exempt or awaiting, with no live defect and every unverified call resolved', () => {
+  const ok = record({ unverified: [{ ...UNVERIFIED, resolved: 'x is a string (App.js:3)' }] });
+  assert.deepEqual(checkRecord(ok, { testNames: NAMES }), { errors: [], notes: [] });
+});
+
+test('checkRecord fails a wave-1 entry with neither a test reference nor an exemption, unless it is on the allowlist', () => {
+  const r = record();
+  r.classes[0].members[1].awaiting = undefined;
+  delete r.classes[0].members[1].awaiting;
+  assert.deepEqual(checkRecord(r, { testNames: NAMES }).errors,
+    ['com.eteks.sweethome3d.model.Base#Base(int): wave 1 needs a test reference or an exemption, and it is not on the allowlist']);
+});
+
+test('checkRecord fails a reference to a test the run did not pass, to a file that ran nothing, or that is not {file, test}', () => {
+  const members = [
+    { id: 'Base(java.lang.String)', scope: 'wave1', tests: [ref('the name is kept'), ref('a renamed test')] },
+    { id: 'Base(int)', scope: 'wave1', tests: [ref('the size is kept', 'tests/unit/core/model/Gone.test.mjs')] },
+    { id: 'Base(float)', scope: 'wave1', tests: [FILE] },
+    { id: 'Base(double)', scope: 'wave1', tests: [{ file: FILE, test: 'the size is kept', line: 3 }] },
+  ];
+  assert.deepEqual(checkRecord(record({ members }), { testNames: NAMES }).errors, [
+    `com.eteks.sweethome3d.model.Base#Base(java.lang.String): ${FILE} has no passing test named "a renamed test"`,
+    'com.eteks.sweethome3d.model.Base#Base(int): tests/unit/core/model/Gone.test.mjs ran no test (missing file, or not under tests/unit/**/*.test.mjs)',
+    `com.eteks.sweethome3d.model.Base#Base(float): a test reference must be {"file": "tests/unit/...", "test": "<exact title>"}, found "${FILE}"`,
+    `com.eteks.sweethome3d.model.Base#Base(double): a test reference must be {"file": "tests/unit/...", "test": "<exact title>"}, found {"file":"${FILE}","test":"the size is kept","line":3}`,
+  ]);
+  // without the names of a run, only the form is checked
+  assert.equal(checkRecord(record({ members }), { testNames: null }).errors.length, 2);
+});
+
+test('checkRecord fails an allowlisted entry that has a test, an exempt or later entry on the allowlist, and a flag that is not true', () => {
+  const members = [
+    { id: 'Base(java.lang.String)', scope: 'wave1', tests: [ref('the name is kept')], awaiting: true },
+    { id: 'Base(long)', scope: 'wave1', exempt: 'erased(deprecated), no call reaches it', awaiting: true },
+    { id: 'getName()', scope: 'later', awaiting: true },
+    { id: 'Base(int)', scope: 'wave1', tests: [], awaiting: 'yes' },
+  ];
+  assert.deepEqual(checkRecord(record({ members }), { testNames: NAMES }).errors, [
+    'com.eteks.sweethome3d.model.Base#Base(java.lang.String): has a test now, take it off the allowlist (remove "awaiting")',
+    'com.eteks.sweethome3d.model.Base#Base(long): on the allowlist ("awaiting") but it needs no test (exempt)',
+    'com.eteks.sweethome3d.model.Base#getName(): on the allowlist ("awaiting") but it needs no test (scope later)',
+    'com.eteks.sweethome3d.model.Base#Base(int): "awaiting" must be true or absent',
+    'com.eteks.sweethome3d.model.Base#Base(int): wave 1 needs a test reference or an exemption, and it is not on the allowlist',
+  ]);
+});
+
+test('checkRecord fails an allowlist that grows against the base record, and skips that check for a base without an allowlist', () => {
+  const grown = record({ members: [
+    { id: 'Base(java.lang.String)', scope: 'wave1', tests: [], awaiting: true },
+    { id: 'Base(int)', scope: 'wave1', tests: [], awaiting: true },
+  ] });
+  // the base had Base(String) tested, Base(int) awaiting
+  const base = record({ awaitingCount: 1 });
+  assert.deepEqual(checkRecord(grown, { testNames: NAMES, base }).errors,
+    ['com.eteks.sweethome3d.model.Base#Base(java.lang.String): added to the allowlist ("awaiting"), which may only shrink: write its test instead']);
+  // a shrinking allowlist passes (the base had both awaiting)
+  const both = record({ members: grown.classes[0].members, awaitingCount: 2 });
+  assert.deepEqual(checkRecord(record(), { testNames: NAMES, base: both }).errors, []);
+  // a base from before the allowlist (no summary.awaiting): nothing to compare, said in a note
+  assert.deepEqual(checkRecord(grown, { testNames: NAMES, base: record() }),
+    { errors: [], notes: ['the base record has no allowlist yet: the check that it only shrinks is skipped'] });
+});
+
+test('checkRecord fails on a live defect, not on one in a file the build does not ship', () => {
+  const defects = [
+    { kind: 'call', file: 'sh3djs/src/viewHome.js', function: 'v', call: 'new Base(1,2,3)', occurrence: 1, detail: 'no branch', live: false },
+    { kind: 'body-lost', member: 'com.eteks.sweethome3d.model.Base#Base(int)', detail: 'the TS branch 2 only reads its arguments' },
+  ];
+  assert.deepEqual(checkRecord(record({ defects }), { testNames: NAMES }).errors,
+    ['live defect: body-lost com.eteks.sweethome3d.model.Base#Base(int): the TS branch 2 only reads its arguments']);
+});
+
+test('checkRecord fails a live unverified call that is not classified, or whose reason is empty, and checks its test references', () => {
+  const unverified = [
+    UNVERIFIED,
+    { ...UNVERIFIED, occurrence: 2, resolved: ' ' },
+    { ...UNVERIFIED, occurrence: 3, resolved: 'covered by a test', tests: [ref('a missing test')] },
+    { ...UNVERIFIED, file: 'sh3djs/src/viewHome.js', live: false },
+  ];
+  assert.deepEqual(checkRecord(record({ unverified }), { testNames: NAMES }).errors, [
+    'unverified call not classified: sh3djs/src/App.js (in app) new Base(x): only branch 1 may take it; read the call and add "resolved": "<why it reaches the right shape>"',
+    'unverified call sh3djs/src/App.js (in app) new Base(x) (occurrence 2): "resolved" must be a non-empty reason',
+    `unverified call sh3djs/src/App.js (in app) new Base(x) (occurrence 3): ${FILE} has no passing test named "a missing test"`,
+  ]);
+});
+
+test('editsOf collects the hand-edited fields --write keeps: tests and awaiting of the members, resolved and tests of the unverified calls', () => {
+  const r = record({ unverified: [{ ...UNVERIFIED, resolved: 'a reason', tests: [ref('the name is kept')] }, { ...UNVERIFIED, occurrence: 2 }] });
+  const { keepTests, keepAwaiting, keepResolved } = editsOf(r);
+  assert.deepEqual([...keepTests.keys()], ['com.eteks.sweethome3d.model.Base#Base(java.lang.String)', 'com.eteks.sweethome3d.model.Base#Base(int)']);
+  assert.deepEqual([...keepAwaiting], ['com.eteks.sweethome3d.model.Base#Base(int)']);
+  assert.deepEqual([...keepResolved], [[siteKey(UNVERIFIED), { resolved: 'a reason', tests: [ref('the name is kept')] }]]);
+  const empty = editsOf(null);
+  assert.deepEqual([empty.keepTests.size, empty.keepAwaiting.size, empty.keepResolved.size], [0, 0, 0]);
+});
+
+test('readTestNames reads the titles per file the reporter wrote, and refuses another shape', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'test-names-'));
+  try {
+    const path = join(dir, 'names.json');
+    writeFileSync(path, JSON.stringify({ [FILE]: ['b', 'a'] }));
+    assert.deepEqual(readTestNames(path), new Map([[FILE, new Set(['b', 'a'])]]));
+    writeFileSync(path, JSON.stringify([FILE]));
+    assert.throws(() => readTestNames(path), /not an object of file -> titles/);
+    writeFileSync(path, JSON.stringify({ [FILE]: [1] }));
+    assert.throws(() => readTestNames(path), /is not a list of titles/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
