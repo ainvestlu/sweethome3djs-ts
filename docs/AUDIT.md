@@ -130,7 +130,7 @@ then (for an inherited shape) through each subclass that declares the name again
 | Erased, by rule | 16 list with uses kept, 13 list, 9 + 8 + 7 keep-lists (`CatalogDoorOrWindow`, `CatalogPieceOfFurniture`, `CatalogLight`), 3 `substituteExecutable`, 27 members of erased types |
 | Replaced, by rule | 18 empty bodies, 5 `@Replace`, 2 function listeners |
 | Wave 1 | 519: 334 constructors and 185 shapes of 132 overloaded names; 466 kept, 8 replaced, 43 erased, 2 in erased types |
-| Wave 1 test slots (`tests`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 44 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them), 433 on the allowlist (`awaiting`): 137 model, 269 viewcontroller, 27 io |
+| Wave 1 test slots (`tests`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 49 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`), 428 on the allowlist (`awaiting`): 134 model, 267 viewcontroller, 27 io |
 | Wave 1 exempt (erased, no call reaches it) | 40 |
 | Later | 2838 |
 | Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship) |
@@ -255,10 +255,16 @@ runs it on its copy too), checks what the regeneration cannot decide, on the com
 - a test reference is not exactly `{"file": "<repo-relative test file>", "test": "<exact title>"}`, or the run did not pass a
   test of that title in that file. The titles come from the run itself: `npm run test:suites` adds the reporter
   `tests/unit/support/test-names-reporter.mjs`, which writes the passed tests per file to `.coverage/test-names.json` (a subtest
-  is `parent > child`; skipped, todo and failed tests are left out), so a renamed, removed or failing test breaks its references;
-- the allowlist grew: an entry is on it that is not on the allowlist of the record at HEAD (git history; skipped, with a note,
-  when there is none, or when HEAD's record predates the allowlist). The copy of `bin/check-build` has no `.git`, so check-build
-  runs the check a second time with `--git <repo>`, against the HEAD of the repository;
+  is `parent > child`; skipped, todo and failed tests are left out), so a renamed, removed or failing test breaks its references.
+  The file also holds the sha256 of every `.mjs` under `tests/unit/` when the run started (`testFiles`, `bin/lib/test-files.mjs`):
+  the check refuses titles from a run made on other test files than the tree's (one changed, added or removed since), so running
+  `--check-record` alone after editing a test cannot read stale titles;
+- the allowlist grew: an entry is on it that is missing from the allowlist of **any** committed version of the inventory since
+  the commit that introduced it (`ALLOWLIST_SINCE`, 166f82b: `git log 166f82b^..HEAD -- tests/unit/core/java-signatures.json`,
+  `readAllowlistHistory`). A growth that was committed therefore keeps failing every later run until its test is written, as
+  the property comes from the history, which no single commit can edit. `npm test` reads the history when the tree has a `.git`;
+  the copy of `bin/check-build` has none (a note says the check is skipped there), so check-build runs the check a second time
+  with `--git <repo>`; a history that cannot be read (a shallow clone) is an error, not a skip;
 - there is a live defect (a `defects` entry without `live: false`);
 - a live unverified call has no `resolved` reason, or an empty one; its optional `tests` are checked like the members'.
 

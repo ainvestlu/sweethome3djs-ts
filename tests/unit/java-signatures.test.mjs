@@ -3,8 +3,10 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJava, parseAdapters, buildInventory, auditTypeScript, checkRecord, editsOf, readTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { extractJava, parseAdapters, buildInventory, auditTypeScript, checkRecord, editsOf, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { testFileDigests } from '../../bin/lib/test-files.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -1019,7 +1021,7 @@ const UNVERIFIED = { file: 'sh3djs/src/App.js', function: 'app', call: 'new Base
 
 test('checkRecord passes a record whose wave-1 entries are tested, exempt or awaiting, with no live defect and every unverified call resolved', () => {
   const ok = record({ unverified: [{ ...UNVERIFIED, resolved: 'x is a string (App.js:3)' }] });
-  assert.deepEqual(checkRecord(ok, { testNames: NAMES }), { errors: [], notes: [] });
+  assert.deepEqual(checkRecord(ok, { testNames: NAMES, allowlists: [] }), { errors: [], notes: [] });
 });
 
 test('checkRecord fails a wave-1 entry with neither a test reference nor an exemption, unless it is on the allowlist', () => {
@@ -1063,21 +1065,60 @@ test('checkRecord fails an allowlisted entry that has a test, an exempt or later
   ]);
 });
 
-test('checkRecord fails an allowlist that grows against the base record, and skips that check for a base without an allowlist', () => {
+test('checkRecord fails an allowlist entry missing from any committed allowlist, and notes when there is no history', () => {
   const grown = record({ members: [
     { id: 'Base(java.lang.String)', scope: 'wave1', tests: [], awaiting: true },
     { id: 'Base(int)', scope: 'wave1', tests: [], awaiting: true },
   ] });
-  // the base had Base(String) tested, Base(int) awaiting
-  const base = record({ awaitingCount: 1 });
-  assert.deepEqual(checkRecord(grown, { testNames: NAMES, base }).errors,
-    ['com.eteks.sweethome3d.model.Base#Base(java.lang.String): added to the allowlist ("awaiting"), which may only shrink: write its test instead']);
-  // a shrinking allowlist passes (the base had both awaiting)
-  const both = record({ members: grown.classes[0].members, awaitingCount: 2 });
-  assert.deepEqual(checkRecord(record(), { testNames: NAMES, base: both }).errors, []);
-  // a base from before the allowlist (no summary.awaiting): nothing to compare, said in a note
-  assert.deepEqual(checkRecord(grown, { testNames: NAMES, base: record() }),
-    { errors: [], notes: ['the base record has no allowlist yet: the check that it only shrinks is skipped'] });
+  const S = 'com.eteks.sweethome3d.model.Base#Base(java.lang.String)';
+  const I = 'com.eteks.sweethome3d.model.Base#Base(int)';
+  // newest first, as git log lists them: the growth is already committed at the newest version, the oldest did not have it
+  const allowlists = [{ rev: 'c3c3c3c', awaiting: new Set([S, I]) }, { rev: 'b2b2b2b', awaiting: new Set([S, I]) },
+    { rev: 'a1a1a1a', awaiting: new Set([I]) }];
+  assert.deepEqual(checkRecord(grown, { testNames: NAMES, allowlists }).errors,
+    [`${S}: added to the allowlist ("awaiting"), which may only shrink: it is not on the allowlist of a1a1a1a; write its test instead`]);
+  // a shrinking allowlist passes
+  assert.deepEqual(checkRecord(record(), { testNames: NAMES, allowlists }).errors, []);
+  // no history (the copy of bin/check-build): nothing to compare, said in a note
+  assert.deepEqual(checkRecord(grown, { testNames: NAMES, allowlists: null }),
+    { errors: [], notes: ['no git history here: the check that the allowlist only shrinks is skipped (bin/check-build runs it with --git)'] });
+});
+
+test('readAllowlistHistory reads the allowlist of every committed version of the inventory since the given commit', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'allowlist-history-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' }).trim();
+  const S = 'com.eteks.sweethome3d.model.Base#Base(java.lang.String)';
+  const I = 'com.eteks.sweethome3d.model.Base#Base(int)';
+  const withAwaiting = (ids) => JSON.stringify(record({ awaitingCount: ids.length, members: [
+    { id: 'Base(java.lang.String)', scope: 'wave1', tests: ids.includes(S) ? [] : [ref('the name is kept')], ...(ids.includes(S) ? { awaiting: true } : {}) },
+    { id: 'Base(int)', scope: 'wave1', tests: [], awaiting: true },
+  ] }));
+  try {
+    git('init', '-q');
+    mkdirSync(join(dir, 'tests/unit/core'), { recursive: true });
+    const path = 'tests/unit/core/java-signatures.json';
+    writeFileSync(join(dir, path), '{"before": "the allowlist"}');
+    git('add', '.'); git('commit', '-q', '-m', 'before');
+    writeFileSync(join(dir, path), withAwaiting([I]));
+    git('add', '.'); git('commit', '-q', '-m', 'introduces the allowlist');
+    const since = git('rev-parse', 'HEAD');
+    // the growth, committed at HEAD~1; HEAD changes another file
+    writeFileSync(join(dir, path), withAwaiting([S, I]));
+    git('add', '.'); git('commit', '-q', '-m', 'grows it');
+    writeFileSync(join(dir, 'other.txt'), 'x');
+    git('add', '.'); git('commit', '-q', '-m', 'another file');
+    const history = readAllowlistHistory(dir, since, path);
+    assert.deepEqual(history.map((h) => [h.rev.length, [...h.awaiting].sort()]), [[40, [I, S].sort()], [40, [I]]]);
+    assert.equal(history[1].rev, since);
+    // the check on the working tree, unchanged since the growth, still fails
+    const current = JSON.parse(readFileSync(join(dir, path), 'utf8'));
+    assert.deepEqual(checkRecord(current, { testNames: NAMES, allowlists: history }).errors,
+      [`${S}: added to the allowlist ("awaiting"), which may only shrink: it is not on the allowlist of ${since.slice(0, 12)}; write its test instead`]);
+    // an unknown starting commit is an error, not a skipped check
+    assert.throws(() => readAllowlistHistory(dir, '0123456789abcdef0123456789abcdef01234567', path), /allowlist history/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
 
 test('checkRecord fails on a live defect, not on one in a file the build does not ship', () => {
@@ -1113,16 +1154,40 @@ test('editsOf collects the hand-edited fields --write keeps: tests and awaiting 
   assert.deepEqual([empty.keepTests.size, empty.keepAwaiting.size, empty.keepResolved.size], [0, 0, 0]);
 });
 
-test('readTestNames reads the titles per file the reporter wrote, and refuses another shape', () => {
+test('readTestNames reads the passed titles per file and the digests of the test files the reporter wrote, and refuses another shape', () => {
   const dir = mkdtempSync(join(tmpdir(), 'test-names-'));
   try {
     const path = join(dir, 'names.json');
+    writeFileSync(path, JSON.stringify({ testFiles: { [FILE]: 'ab' }, passed: { [FILE]: ['b', 'a'] } }));
+    assert.deepEqual(readTestNames(path), { passed: new Map([[FILE, new Set(['b', 'a'])]]), testFiles: new Map([[FILE, 'ab']]) });
     writeFileSync(path, JSON.stringify({ [FILE]: ['b', 'a'] }));
-    assert.deepEqual(readTestNames(path), new Map([[FILE, new Set(['b', 'a'])]]));
-    writeFileSync(path, JSON.stringify([FILE]));
-    assert.throws(() => readTestNames(path), /not an object of file -> titles/);
-    writeFileSync(path, JSON.stringify({ [FILE]: [1] }));
+    assert.throws(() => readTestNames(path), /not \{testFiles, passed\}/);
+    writeFileSync(path, JSON.stringify({ testFiles: {}, passed: { [FILE]: [1] } }));
     assert.throws(() => readTestNames(path), /is not a list of titles/);
+    writeFileSync(path, JSON.stringify({ testFiles: { [FILE]: 1 }, passed: {} }));
+    assert.throws(() => readTestNames(path), /is not a digest/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('staleTestNames refuses the names of a run whose test files differ from the tree (changed, added or removed since)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'test-files-'));
+  try {
+    mkdirSync(join(dir, 'tests/unit/core'), { recursive: true });
+    writeFileSync(join(dir, 'tests/unit/core/A.test.mjs'), "test('a', () => {});\n");
+    writeFileSync(join(dir, 'tests/unit/helper.mjs'), 'export const x = 1;\n');
+    const digests = testFileDigests(dir);
+    assert.deepEqual([...digests.keys()], ['tests/unit/core/A.test.mjs', 'tests/unit/helper.mjs']);
+    assert.deepEqual(staleTestNames(digests, dir), []);
+    writeFileSync(join(dir, 'tests/unit/core/A.test.mjs'), "test('renamed', () => {});\n");
+    writeFileSync(join(dir, 'tests/unit/core/B.test.mjs'), "test('b', () => {});\n");
+    rmSync(join(dir, 'tests/unit/helper.mjs'));
+    assert.deepEqual(staleTestNames(digests, dir), [
+      'tests/unit/core/A.test.mjs changed since the run',
+      'tests/unit/core/B.test.mjs is not in the run',
+      'tests/unit/helper.mjs was in the run and is gone',
+    ]);
   } finally {
     rmSync(dir, { recursive: true });
   }

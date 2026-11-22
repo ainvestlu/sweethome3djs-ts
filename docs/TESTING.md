@@ -72,11 +72,13 @@ A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tes
 itself, through a `super(...)` chain or an object it builds, does not count). `npm test` ends with the record check
 (`node bin/lib/java-signatures.mjs --check-record`, `docs/AUDIT.md`, "The record check"), which reads the titles the run passed
 from `.coverage/test-names.json` (written by the reporter `tests/unit/support/test-names-reporter.mjs`): a reference to a missing,
-renamed, skipped or failing test fails it.
+renamed, skipped or failing test fails it, and so do titles from a run made on other test files than the tree's (the file
+records their digests: run `npm test` again after editing a test).
 
-**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (433 after Task 7a). It may only shrink:
+**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (428 after Task 7a). It may only shrink:
 the record check fails when an entry with no test reference is not on it, when an entry on it has a reference, and when an entry
-is on it that was not on it at HEAD (`bin/check-build` checks that against the repository's HEAD). Writing a test for an entry:
+is on it that is missing from the allowlist of any committed version of the inventory since the allowlist began (read from git
+history, by `npm test` in the repository and by `bin/check-build`): a growth that slipped into a commit fails every later run. Writing a test for an entry:
 add the test, put its reference in the entry's `tests`, remove the entry's `"awaiting": true`, run `npm run coverage:record`,
 and commit the three together (`npm run audit:signatures` keeps both fields). The wave ends with no `awaiting` left. The live
 unverified calls each carry `resolved`, the reason, read by hand, why the call reaches its shape; a new or changed one fails the

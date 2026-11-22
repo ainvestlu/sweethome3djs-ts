@@ -36,10 +36,12 @@
 //   node bin/lib/java-signatures.mjs --check-record [--tree <dir>] [--names <file>] [--git <repo>]
 //                                                       the record check (checkRecord, run by npm test after the suites):
 //                                                       every wave-1 entry tested (a reference to a test the run passed,
-//                                                       <file> default <dir>/.coverage/test-names.json) or exempt or on the
-//                                                       allowlist, which may only shrink against HEAD of <repo> (default
-//                                                       <dir>; skipped without git history); no live defect; every live
-//                                                       unverified call classified by hand ("resolved"); exit 1 otherwise
+//                                                       <file> default <dir>/.coverage/test-names.json, refused when the
+//                                                       test files differ from the run's) or exempt or on the allowlist,
+//                                                       which must be within every committed allowlist since
+//                                                       ALLOWLIST_SINCE in <repo>'s history (default <dir>; skipped when
+//                                                       it has no .git); no live defect; every live unverified call
+//                                                       classified by hand ("resolved"); exit 1 otherwise
 //   node bin/lib/java-signatures.mjs --report [--at <rev>]
 //                                                       print the defects and unverified calls of the TS/JS of <rev> (default
 //                                                       the working tree), against the inventory; exit 1 when any live defect
@@ -51,6 +53,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseJavaSource } from 'java-parser';
+import { testFileDigests } from './test-files.mjs';
 
 const ts = createRequire(import.meta.url)('typescript');
 // how far the audit follows an argument (a local's initializer, a receiver's field, a call's result) before it gives up
@@ -2392,13 +2395,14 @@ const describeSite = (u) => `${u.file} (in ${u.function}) ${u.call.length > 100 
  *    (`awaiting: true`) with no test; `awaiting` is only allowed on such an entry;
  *  - each test reference is {"file": <repo-relative test file>, "test": <exact title>}, and the last run passed a test of
  *    that title in that file (`testNames`: file -> titles, a subtest as "parent > child");
- *  - with `base` (the committed record of the base revision, HEAD): the allowlist only shrinks, every entry on it was on
- *    the base's (skipped when the base predates the allowlist, i.e. its summary has no `awaiting` count);
+ *  - with `allowlists` (readAllowlistHistory: the allowlist of every committed version of the inventory since the commit that
+ *    introduced it): the allowlist only shrinks, every entry on it is on each of them, so a growth that was committed keeps
+ *    failing until the test is written (null: no git history, the check is skipped with a note);
  *  - no live defect;
  *  - every live unverified call has `resolved` (a non-empty reason, written by hand after reading the call); its optional
  *    `tests` are checked like the members' references.
  */
-export function checkRecord(record, { testNames = null, base = null } = {}) {
+export function checkRecord(record, { testNames = null, allowlists = null } = {}) {
   const errors = [];
   const notes = [];
   const checkReferences = (refs, what) => {
@@ -2413,8 +2417,7 @@ export function checkRecord(record, { testNames = null, base = null } = {}) {
       else if (!titles.has(ref.test)) errors.push(`${what}: ${ref.file} has no passing test named ${JSON.stringify(ref.test)}`);
     }
   };
-  const baseAwaiting = base && base.summary && base.summary.awaiting !== undefined ? editsOf(base).keepAwaiting : null;
-  if (base && !baseAwaiting) notes.push('the base record has no allowlist yet: the check that it only shrinks is skipped');
+  if (!allowlists) notes.push('no git history here: the check that the allowlist only shrinks is skipped (bin/check-build runs it with --git)');
   for (const c of record.classes) {
     for (const m of c.members) {
       const what = `${c.java}#${m.id}`;
@@ -2426,7 +2429,8 @@ export function checkRecord(record, { testNames = null, base = null } = {}) {
       checkReferences(m.tests, what);
       if (m.awaiting === true) {
         if (m.tests.length) errors.push(`${what}: has a test now, take it off the allowlist (remove "awaiting")`);
-        if (baseAwaiting && !baseAwaiting.has(what)) errors.push(`${what}: added to the allowlist ("awaiting"), which may only shrink: write its test instead`);
+        const without = allowlists ? allowlists.find((a) => !a.awaiting.has(what)) : undefined;
+        if (without) errors.push(`${what}: added to the allowlist ("awaiting"), which may only shrink: it is not on the allowlist of ${without.rev.slice(0, 12)}; write its test instead`);
       } else if (!m.tests.length) {
         errors.push(`${what}: wave 1 needs a test reference or an exemption, and it is not on the allowlist`);
       }
@@ -2443,14 +2447,56 @@ export function checkRecord(record, { testNames = null, base = null } = {}) {
   return { errors, notes };
 }
 
-/** The titles the last run passed, per file: the JSON object written by tests/unit/support/test-names-reporter.mjs. */
+/** The commit that introduced the allowlist (`awaiting`): its history starts there (readAllowlistHistory). */
+export const ALLOWLIST_SINCE = '166f82b';
+
+/**
+ * The allowlist of every committed version of the inventory since <since> (included), newest first, read from the git
+ * repository <dir>: [{rev, awaiting: Set of "class#member"}]. Throws when the history cannot be read (an unknown <since>, a
+ * shallow clone): the check is then not skipped silently.
+ */
+export function readAllowlistHistory(dir, since = ALLOWLIST_SINCE, path = INVENTORY_PATH) {
+  const run = (args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+  let revs;
+  try {
+    revs = run(['log', '--format=%H', `${since}^..HEAD`, '--', path]).split('\n').filter(Boolean);
+  } catch (e) {
+    throw new Error(`the allowlist history cannot be read from ${dir} (git log ${since}^..HEAD -- ${path}): ${String(e.stderr || e.message).trim()}`);
+  }
+  return revs.map((rev) => ({ rev, awaiting: editsOf(JSON.parse(run(['show', `${rev}:${path}`]))).keepAwaiting }));
+}
+
+/**
+ * What the last run's reporter wrote (tests/unit/support/test-names-reporter.mjs): {passed: Map file -> Set of titles,
+ * testFiles: Map file -> sha256}. Throws on another shape.
+ */
 export function readTestNames(path) {
   const data = JSON.parse(readFileSync(path, 'utf8'));
-  if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${path}: not an object of file -> titles`);
-  return new Map(Object.entries(data).map(([file, titles]) => {
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!isObject(data) || !isObject(data.passed) || !isObject(data.testFiles) || Object.keys(data).length !== 2) {
+    throw new Error(`${path}: not {testFiles, passed} as the reporter writes it`);
+  }
+  const passed = new Map(Object.entries(data.passed).map(([file, titles]) => {
     if (!Array.isArray(titles) || titles.some((t) => typeof t !== 'string')) throw new Error(`${path}: ${file} is not a list of titles`);
     return [file, new Set(titles)];
   }));
+  const testFiles = new Map(Object.entries(data.testFiles).map(([file, digest]) => {
+    if (typeof digest !== 'string') throw new Error(`${path}: the entry of ${file} is not a digest`);
+    return [file, digest];
+  }));
+  return { passed, testFiles };
+}
+
+/** Why the titles of a run whose test files had these digests cannot be trusted for the tree at <root> (empty: they can). */
+export function staleTestNames(testFiles, root) {
+  const now = testFileDigests(root);
+  const out = [];
+  for (const [file, digest] of now) {
+    if (!testFiles.has(file)) out.push(`${file} is not in the run`);
+    else if (testFiles.get(file) !== digest) out.push(`${file} changed since the run`);
+  }
+  for (const file of testFiles.keys()) if (!now.has(file)) out.push(`${file} was in the run and is gone`);
+  return out.sort();
 }
 
 function main(argv) {
@@ -2481,13 +2527,16 @@ function main(argv) {
       console.error(`${namesPath} is missing: the record check reads the tests the run passed (run it through npm test)`);
       return 1;
     }
-    let base = null;
-    try {
-      base = JSON.parse(git(['show', `HEAD:${INVENTORY_PATH}`]));
-    } catch {
-      console.log(`java-signatures: no git history at ${gitDir}: the check that the allowlist only shrinks is skipped (bin/check-build runs it with --git)`);
+    const names = readTestNames(namesPath);
+    const stale = staleTestNames(names.testFiles, tree);
+    if (stale.length) {
+      for (const why of stale) console.error(`java-signatures: ${why}`);
+      console.error(`${namesPath} is from a run of other test files than the tree's: run npm test (or npm run test:suites) first`);
+      return 1;
     }
-    const { errors, notes } = checkRecord(record, { testNames: readTestNames(namesPath), base });
+    // the allowlist history needs the repository's history: the tree's own .git (npm test), or --git (bin/check-build's copy)
+    const allowlists = existsSync(join(gitDir, '.git')) ? readAllowlistHistory(gitDir) : null;
+    const { errors, notes } = checkRecord(record, { testNames: names.passed, allowlists });
     for (const n of notes) console.log(`java-signatures: ${n}`);
     for (const e of errors) console.error(`java-signatures: ${e}`);
     if (errors.length) {

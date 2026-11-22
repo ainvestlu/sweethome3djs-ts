@@ -149,8 +149,8 @@
     "wave1Erased": 45,
     "exempt": 40,
     "testSlots": 477,
-    "tested": 44,
-    "awaiting": 433,
+    "tested": 49,
+    "awaiting": 428,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -718,11 +718,11 @@
     "line": 30,
     "adapter": "kept",
     "members": [
-      {"id":"CollectionChangeSupport(java.lang.Object)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"method","calls":10,"tests":[],"awaiting":true},
+      {"id":"CollectionChangeSupport(java.lang.Object)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"method","calls":10,"tests":[{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, type) fires the event of index -1 (CCS:64-66, fireCollectionChanged(item, -1, type))"},{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, index, type) builds CollectionEvent(source, item, index, type) (CCS:75-87)"}]},
       {"id":"addCollectionListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":47,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeCollectionListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":55,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"fireCollectionChanged(java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)","kind":"method","access":"public","line":64,"adapter":"kept","scope":"wave1","ts":"branch 2 -> fireCollectionChanged$java_lang_Object$com_eteks_sweethome3d_model_CollectionEvent_Type","calls":10,"tests":[],"awaiting":true},
-      {"id":"fireCollectionChanged(java.lang.Object,int,com.eteks.sweethome3d.model.CollectionEvent.Type)","kind":"method","access":"public","line":75,"adapter":"kept","scope":"wave1","ts":"branch 1 -> fireCollectionChanged$java_lang_Object$int$com_eteks_sweethome3d_model_CollectionEvent_Type","calls":12,"tests":[],"awaiting":true}
+      {"id":"fireCollectionChanged(java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)","kind":"method","access":"public","line":64,"adapter":"kept","scope":"wave1","ts":"branch 2 -> fireCollectionChanged$java_lang_Object$com_eteks_sweethome3d_model_CollectionEvent_Type","calls":10,"tests":[{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, type) fires the event of index -1 (CCS:64-66, fireCollectionChanged(item, -1, type))"}]},
+      {"id":"fireCollectionChanged(java.lang.Object,int,com.eteks.sweethome3d.model.CollectionEvent.Type)","kind":"method","access":"public","line":75,"adapter":"kept","scope":"wave1","ts":"branch 1 -> fireCollectionChanged$java_lang_Object$int$com_eteks_sweethome3d_model_CollectionEvent_Type","calls":12,"tests":[{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, index, type) builds CollectionEvent(source, item, index, type) (CCS:75-87)"}]}
     ]
   },
   {
@@ -4630,7 +4630,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"PlanController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":208,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PlanController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":208,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanController.test.mjs","test":"joinSelectedWalls with one free wall joins it to the wall whose intersection is closest (PC:1446-1492, the comparator)"},{"file":"tests/unit/core/viewcontroller/PlanController.test.mjs","test":"a shift click on a wall toggles it in the selection and keeps the all-levels selection (PC:10069-10102, selectItems(List, boolean))"}]},
       {"id":"getView()","kind":"method","access":"public","line":280,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setState(com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState)","kind":"method","access":"protected","line":291,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.PlanController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":323,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4648,7 +4648,7 @@
       {"id":"setEditionActivated(boolean)","kind":"method","access":"public","line":419,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"updateEditableProperty(com.eteks.sweethome3d.viewcontroller.PlanController.EditableProperty,java.lang.Object)","kind":"method","access":"public","line":426,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"pressMouse(float,float,int,boolean,boolean)","kind":"method","access":"public","line":433,"adapter":"kept","scope":"wave1","ts":"branch 3 -> pressMouse$float$float$int$boolean$boolean","calls":0,"tests":[],"awaiting":true},
-      {"id":"pressMouse(float,float,int,boolean,boolean,boolean,boolean)","kind":"method","access":"public","line":442,"adapter":"kept","scope":"wave1","ts":"branch 2 -> pressMouse$float$float$int$boolean$boolean$boolean$boolean","calls":0,"tests":[],"awaiting":true},
+      {"id":"pressMouse(float,float,int,boolean,boolean,boolean,boolean)","kind":"method","access":"public","line":442,"adapter":"kept","scope":"wave1","ts":"branch 2 -> pressMouse$float$float$int$boolean$boolean$boolean$boolean","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanController.test.mjs","test":"a shift click on a wall toggles it in the selection and keeps the all-levels selection (PC:10069-10102, selectItems(List, boolean))"}]},
       {"id":"pressMouse(float,float,int,boolean,boolean,boolean,boolean,com.eteks.sweethome3d.viewcontroller.View.PointerType)","kind":"method","access":"public","line":451,"adapter":"kept","scope":"wave1","ts":"branch 1 -> pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType","calls":5,"tests":[],"awaiting":true},
       {"id":"releaseMouse(float,float)","kind":"method","access":"public","line":470,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveMouse(float,float)","kind":"method","access":"public","line":477,"adapter":"kept","scope":"later","ts":"method","calls":0},
