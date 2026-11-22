@@ -7,6 +7,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
+import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 
 // The subset of upstream's API the tests read (sh3djs/src/*.js and the JSweet output). Only used inside page.evaluate.
 interface UpstreamContent { getURL(): string }
@@ -46,41 +47,19 @@ const TEXTURE_FIXTURE = path.join(__dirname, 'fixtures', 'texture.png');
 const HOME_NAME = 'Casa Árbol ñ';
 const SECOND_HOME_NAME = 'Casa Ñu 2';
 
-// 404s that upstream causes by design: the locale variants it probes before falling back to the base file
-// (no `_en` / `_en_US` variant of these is shipped), and the user preferences file before anything wrote it.
-const EXPECTED_404_PATHS = new Set([
-  '/lib/resources/localization_en.json',
-  '/lib/resources/DefaultFurnitureCatalog_en.json',
-  '/lib/resources/DefaultTexturesCatalog_en_US.json',
-  '/lib/resources/DefaultTexturesCatalog_en.json',
-  '/data/userPreferences.json',
-]);
-const EXPECTED_404_CONSOLE_TEXT = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
-
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
-const pageErrors: string[] = [];
-const consoleErrors: string[] = [];
-const notFound: string[] = [];
-const unexpectedDialogs: string[] = [];
+let guards: Guards;
 const promptAnswers: string[] = [];
 const texturesLoaded: { url: string; status: number }[] = [];
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
   page = await context.newPage();
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      consoleErrors.push(message.text());
-    }
-  });
+  guards = attachGuards(page, EN_404_PATHS);
   page.on('response', (response) => {
     const url = new URL(response.url());
-    if (response.status() === 404) {
-      notFound.push(url.pathname);
-    }
     if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.png')) {
       texturesLoaded.push({ url: response.url(), status: response.status() });
     }
@@ -91,7 +70,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
     if (dialog.type() === 'prompt' && answer !== undefined) {
       await dialog.accept(answer);
     } else {
-      unexpectedDialogs.push(`${dialog.type()}: ${dialog.message()}`);
+      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
       await dialog.dismiss();
     }
   });
@@ -102,11 +81,8 @@ test.afterAll(async () => {
 });
 
 test.afterEach(() => {
-  expect(pageErrors, 'page errors').toEqual([]);
-  expect(unexpectedDialogs, 'unexpected browser dialogs').toEqual([]);
+  guards.expectClean();
   expect(promptAnswers, 'prompts that never came').toEqual([]);
-  expect(notFound.filter((p) => !EXPECTED_404_PATHS.has(p)), 'unexpected 404 responses').toEqual([]);
-  expect(consoleErrors.filter((text) => text !== EXPECTED_404_CONSOLE_TEXT), 'console errors').toEqual([]);
 });
 
 function expectPrompt(answer: string): void {

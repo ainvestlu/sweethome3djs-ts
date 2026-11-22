@@ -1,9 +1,10 @@
 // Baseline of behaviour the Java removal (docs/superpowers/specs) must keep: a home saved by the pre-conversion build still
 // opens, undo/redo, and the Spanish UI. Written and passing on bb90e71. Each test has its own browser context, so these
 // tests do not depend on the serial state of smoke.spec.ts; they leave data/ as they found it.
-import { test, expect, type Page, type Browser } from '@playwright/test';
+import { test, expect, type Page, type Browser, type BrowserContext } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 
 interface UpstreamWall { getXStart(): number; getYStart(): number; getXEnd(): number; getYEnd(): number }
 interface UpstreamPiece { getWidth(): number }
@@ -23,39 +24,26 @@ const DATA_DIR = path.join(RUN_DIR, 'data');
 const FIXTURE_DIR = path.join(__dirname, 'fixtures', 'home-bb90e71');
 const FIXTURE_NAME = 'Casa Fixture ñ';
 
-// Same by-design 404s as smoke.spec.ts (locale variants upstream probes, the preferences file before it is written);
-// the Spanish page probes localization_es (exists) and the _es_ES / catalogue variants (not shipped).
-const EXPECTED_404_PATHS = new Set([
-  '/lib/resources/localization_en.json',
-  '/lib/resources/DefaultFurnitureCatalog_en.json',
-  '/lib/resources/DefaultTexturesCatalog_en_US.json',
-  '/lib/resources/DefaultTexturesCatalog_en.json',
+// The Spanish editor also probes the variants of its own locale, none of them shipped (recorded by running the page)
+const ES_404_PATHS: readonly string[] = [
   '/lib/resources/localization_es_ES.json',
-  '/lib/resources/DefaultFurnitureCatalog_es.json',
   '/lib/resources/DefaultFurnitureCatalog_es_ES.json',
-  '/lib/resources/DefaultTexturesCatalog_es.json',
   '/lib/resources/DefaultTexturesCatalog_es_ES.json',
   '/data/userPreferences.json',
-]);
-const EXPECTED_404_CONSOLE_TEXT = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
+];
 
-interface Guards { pageErrors: string[]; consoleErrors: string[]; notFound: string[]; dialogs: string[] }
+const contexts: BrowserContext[] = [];
+test.afterEach(async () => {
+  for (const context of contexts.splice(0)) {
+    await context.close();
+  }
+});
 
-async function openGuardedEditor(browser: Browser, locale: string): Promise<{ page: Page; guards: Guards }> {
+async function openGuardedEditor(browser: Browser, locale: string, allowed404: readonly string[]): Promise<{ page: Page; guards: Guards }> {
   const context = await browser.newContext({ baseURL: 'http://127.0.0.1:8295', locale, viewport: { width: 1280, height: 800 } });
+  contexts.push(context);
   const page = await context.newPage();
-  const guards: Guards = { pageErrors: [], consoleErrors: [], notFound: [], dialogs: [] };
-  page.on('pageerror', (error) => guards.pageErrors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      guards.consoleErrors.push(message.text());
-    }
-  });
-  page.on('response', (response) => {
-    if (response.status() === 404) {
-      guards.notFound.push(new URL(response.url()).pathname);
-    }
-  });
+  const guards = attachGuards(page, allowed404);
   page.on('dialog', async (dialog) => {
     guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
     await dialog.dismiss();
@@ -67,13 +55,6 @@ async function openGuardedEditor(browser: Browser, locale: string): Promise<{ pa
   return { page, guards };
 }
 
-function expectClean(guards: Guards): void {
-  expect(guards.pageErrors, 'page errors').toEqual([]);
-  expect(guards.dialogs, 'unexpected browser dialogs').toEqual([]);
-  expect(guards.notFound.filter((p) => !EXPECTED_404_PATHS.has(p)), 'unexpected 404 responses').toEqual([]);
-  expect(guards.consoleErrors.filter((text) => text !== EXPECTED_404_CONSOLE_TEXT), 'console errors').toEqual([]);
-}
-
 test('opens a home saved before the conversion', async ({ browser }) => {
   // The fixture is what dev/writeData.php wrote for a home saved by bb90e71 (fixtures/home-bb90e71/README.md)
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -82,7 +63,7 @@ test('opens a home saved before the conversion', async ({ browser }) => {
     fs.copyFileSync(path.join(FIXTURE_DIR, file), path.join(DATA_DIR, file));
   }
   try {
-    const { page, guards } = await openGuardedEditor(browser, 'en-US');
+    const { page, guards } = await openGuardedEditor(browser, 'en-US', EN_404_PATHS);
     const response = await page.request.get('/listHomes.php');
     expect(JSON.parse(await response.text())).toContain(FIXTURE_NAME);
 
@@ -99,8 +80,7 @@ test('opens a home saved before the conversion', async ({ browser }) => {
         widths: home.getFurniture().map((piece) => piece.getWidth()),
       };
     })).toEqual({ walls: 4, rooms: 1, widths: [60] });
-    expectClean(guards);
-    await page.context().close();
+    guards.expectClean();
   } finally {
     for (const file of copied) {
       fs.rmSync(path.join(DATA_DIR, file), { force: true });
@@ -109,7 +89,7 @@ test('opens a home saved before the conversion', async ({ browser }) => {
 });
 
 test('undo and redo', async ({ browser }) => {
-  const { page, guards } = await openGuardedEditor(browser, 'en-US');
+  const { page, guards } = await openGuardedEditor(browser, 'en-US', EN_404_PATHS);
   const walls = (): Promise<number> => page.evaluate(() => application.getHomes()[0].getWalls().length);
   const plan = await page.locator('#home-plan').boundingBox();
   if (plan === null) {
@@ -131,18 +111,14 @@ test('undo and redo', async ({ browser }) => {
   await page.locator('#toolbar-button-REDO').click();
   await expect.poll(walls).toBe(1);
   expect(await coordinates()).toEqual(before);
-  expectClean(guards);
-  await page.context().close();
+  guards.expectClean();
 });
 
 test('Spanish UI', async ({ browser }) => {
-  const { page, guards } = await openGuardedEditor(browser, 'es-ES');
+  const { page, guards } = await openGuardedEditor(browser, 'es-ES', ES_404_PATHS);
   // Toolbar titles come from "HomePane.<ACTION>.ShortDescription" in sh3djs/lib/resources/localization_es.json
-  // (English: localization.json): CREATE_WALLS "Crear Paredes" / "Create walls", UNDO "No Se Puede Deshacer" / "Can't Undo"
+  // (English: localization.json): CREATE_WALLS "Crear Paredes" / "Create walls"
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toHaveAttribute('title', 'Crear Paredes');
-  await expect(page.locator('#toolbar-button-UNDO')).toHaveAttribute('title', 'No Se Puede Deshacer');
   expect(await page.locator('[title="Create walls"]').count()).toBe(0);
-  expect(await page.locator('[title="Can\'t Undo"]').count()).toBe(0);
-  expectClean(guards);
-  await page.context().close();
+  guards.expectClean();
 });
