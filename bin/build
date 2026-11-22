@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# bin/build: builds the editor from source. tsc compiles the TypeScript core (sh3djs/src/core, sh3djs/tsconfig.core.json)
-# into sh3djs/lib/generated/SweetHome3D.js, esbuild minifies, and sh3djs/dist/lib/ receives the minified files with the
-# resources they need (both committed). Ant and the JDK (Ant runs the build; PropertiesToJson, in Java, writes the resources)
-# come from .tools/ (git-ignored), downloaded and checksum-verified on first use: bin/lib/tools.sh.
-# Needs node and npm (tsc and esbuild from `npm install`/`npm ci` in the repo root), curl and tar. Idempotent.
+# bin/build: builds the editor from source into sh3djs/dist/ (committed). tsc compiles the TypeScript core (sh3djs/src/core,
+# listed in sh3djs/tsconfig.core.json) into SweetHome3D.js, a build intermediate in a scratch directory outside the repo; then
+# bin/lib/build-dist.mjs concatenates it with the hand-written sources, minifies with esbuild, adds the licence headers and
+# fills sh3djs/dist/lib/ (with sh3djs/lib's files and sh3djs/resources/) and sh3djs/dist/licenses/ (licenses/).
+# Needs node, and tsc and esbuild from `npm ci` in the repo root. Downloads nothing. Idempotent.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=bin/lib/tools.sh
-source "$ROOT/bin/lib/tools.sh"
 
 start=$SECONDS
 
@@ -18,27 +16,18 @@ for tool in tsc esbuild; do
     exit 1
   fi
 done
-command -v node > /dev/null || { echo "build: node is not on PATH (tsc and the zip normalizer run with it)" >&2; exit 1; }
+command -v node > /dev/null || { echo "build: node is not on PATH (tsc and build-dist.mjs run with it)" >&2; exit 1; }
 
-ensure_ant
-ensure_jdk17
-
-# Scratch directory, outside the repo, deleted on exit: PropertiesToJson's working folder (json/).
+# Scratch directory, outside the repo, deleted on exit: SweetHome3D.js and the dist/ being assembled
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/render-build.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT
 
-cd "$ROOT/sh3djs"
-# applicationDist depends on applicationLibraries (resources, then tsc compiling src/core into lib/generated/), then
-# concatenates, minifies and fills dist/lib/.
-"$ANT" -noinput -Djson-build="$SCRATCH/json" applicationDist
+# tsc reads the files in the order tsconfig.core.json lists them (global scripts, no modules); --outFile overrides the
+# config's outFile so that nothing is written in the repo
+"$ROOT/node_modules/.bin/tsc" -p "$ROOT/sh3djs/tsconfig.core.json" --outFile "$SCRATCH/SweetHome3D.js"
 
-# Fail if anything was left behind outside the outputs (Ant deletes its scratch directories on success)
-for scratch in tools/JSweet/build tools/json/build install/distBuild; do
-  if [ -e "$scratch" ]; then
-    echo "build: scratch directory sh3djs/$scratch was not removed" >&2
-    exit 1
-  fi
-done
+mkdir "$SCRATCH/dist-build"
+node "$ROOT/bin/lib/build-dist.mjs" "$SCRATCH/SweetHome3D.js" "$SCRATCH/dist-build"
 
 elapsed=$((SECONDS - start))
 printf 'build: done in %dm%02ds\n' $((elapsed / 60)) $((elapsed % 60))

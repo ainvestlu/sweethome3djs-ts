@@ -3,7 +3,7 @@
 #
 # It copies the tracked files of the WORKING TREE (what `git ls-files` lists, with your uncommitted edits to them; untracked
 # files are not copied) into a temporary directory under ${TMPDIR:-/tmp}, runs bin/build there, and compares
-# sh3djs/lib/generated and sh3djs/dist of that copy with the ones in the working tree. So during development it tells you
+# sh3djs/dist of that copy with the one in the working tree. So during development it tells you
 # whether the output you are about to commit matches your sources; on a clean tree that is the same as checking HEAD.
 # node_modules/ and .tools/ are shared with the repo (symlinks): the check is about sources -> output, not about tools.
 # The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
@@ -36,13 +36,11 @@ if ! "$COPY/bin/build" > "$COPY/build.log" 2>&1; then
 fi
 
 status=0
-for out in sh3djs/lib/generated sh3djs/dist; do
-  if ! diff -rq "$ROOT/$out" "$COPY/$out" > "$COPY/diff.txt" 2>&1; then
-    status=1
-    # diff -q prints "Files A and B differ" / "Only in DIR: NAME": show repo-relative names
-    sed -e "s#$ROOT/##g" -e "s#$COPY/#build/#g" "$COPY/diff.txt" >&2
-  fi
-done
+if ! diff -rq "$ROOT/sh3djs/dist" "$COPY/sh3djs/dist" > "$COPY/diff.txt" 2>&1; then
+  status=1
+  # diff -q prints "Files A and B differ" / "Only in DIR: NAME": show repo-relative names
+  sed -e "s#$ROOT/##g" -e "s#$COPY/#build/#g" "$COPY/diff.txt" >&2
+fi
 
 for js in "$COPY"/sh3djs/dist/lib/*.js; do
   if ! node --check "$js" 2> "$COPY/check.txt"; then
@@ -56,4 +54,4 @@ if [ "$status" -ne 0 ]; then
   echo "check-build: the committed output differs from a fresh build (paths on the left are the working tree, 'build/' the fresh copy); run bin/build and commit the result" >&2
   exit 1
 fi
-echo "check-build: sh3djs/lib/generated and sh3djs/dist match a fresh build"
+echo "check-build: sh3djs/dist matches a fresh build"

@@ -19,6 +19,9 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 - `sh3d/`: the part of the Sweet Home 3D 7.5 Java project that `sh3djs/build.xml` reads: `src/` (JSweet input and resources),
   `libtest/` (`jnlp.jar`, `AppleJavaExtensions.jar` are on the transpiler classpath; the other libtest jars came along), and all
   licence files (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`, `README.TXT`).
+- `licenses/`: since 2026-11-22 the upstream licence files, moved (git mv) out of `sh3d/` into `licenses/sweethome3d/`
+  (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`) and out of `sh3djs/` into `licenses/sweethome3djs/` (same names);
+  `README.TXT` stayed in each. "Node build" below.
 
 ## Left out of sh3d/ (the JS build never reads it)
 
@@ -126,6 +129,51 @@ files were cut and written as bytes, never re-decoded.
 The staging of the Java files one per input directory (above, "Dev harness") went with JSweet: `tsc` reads the files in the
 order `tsconfig.core.json` lists them.
 
+## Node build, frozen resources, vendored libraries (2026-11-22)
+
+Since this step `bin/build` runs no Ant and no Java: `node_modules/.bin/tsc -p sh3djs/tsconfig.core.json --outFile
+<scratch>/SweetHome3D.js` (the config's `outFile` is overridden, so nothing is written in the repo), then
+`node bin/lib/build-dist.mjs <scratch>/SweetHome3D.js <scratch>/dist-build`, which does what `applicationDist` of
+`sh3djs/build.xml` did: the concatenation lists of `applicationConcat` and `recorderWorkerConcat`, esbuild 0.25.12 `--minify
+--log-level=warning` on each file, each minified file preceded by the licence header Ant's filterchains wrote (the first 24, 41
+or 19 lines of `core.js`, `Triangulator.js`, `graphics2d.js` or `SweetHome3DJSApplication.js` with the file name replaced by
+`<name>.min.js  version 7.5.2`; the JSweet line of each vendored file; lines 15–17 of `THIRDPARTY-LICENSE-BATIK.TXT` between
+`/*` and `*/`), the files of `sh3djs/lib/`, `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as `dist/licenses/`.
+Every file is handled as bytes. Two differences in how esbuild is called, neither changing a byte: the input is given on stdin
+(esbuild's transform API, which reads no file: Ant's run picked up any `tsconfig.json` above the input's folder, and a
+`tsconfig.json` with `strict` above a checkout or `$TMPDIR` added `"use strict";` to every minified file), and `--sourcefile`
+names the input in warnings.
+
+- **Resources frozen.** `sh3djs/resources/` (460 files, 6.9 MB: catalogue and translation JSON, 93 model zips, textures, icons,
+  cursors, patterns) is the `lib/resources/` that the last Ant build wrote (`applicationResources`: `PropertiesToJson` and the
+  zip normalizer), committed as source. It was taken from a fresh build of a copy of 6746b08 (`git archive` + symlinked
+  `node_modules` and `.tools`) and is byte-identical to bb90e71's `sh3djs/dist/lib/resources/` (same git tree,
+  `d4fcd2259692739d9073db740fb2eddcd49dd4c2`). The `.properties` files are no longer read by any build.
+- **Vendored libraries.** `sh3djs/lib/vendor/` holds the JavaScript of three JSweet "candies", moved (git mv) from
+  `sh3djs/lib/generated/`, unchanged since bb90e71. Each is the `bundle.js` of a jar that upstream bundled in
+  `sh3djs/tools/JSweet/lib/`, byte for byte (`unzip -p <jar> META-INF/resources/webjars/<artifact>/<version>/bundle.js`):
+
+  | File | Bytes | sha256 | From jar (sha256) | Licence |
+  |---|---|---|---|---|
+  | `geom.js` | 1,080,158 | `bb01f68b4dadab0ac71ad3d54ecd26a8250a12adf888998ffd77c70587aea54b` | `j4ts-awtgeom-1.8.132-20200519.jar` (`1e26915e81afbb23cf5ae207227faf14c95971a3b325973666ed6be8928c1191`), JSweet 2.3.8-SNAPSHOT | `java.awt.geom` of OpenJDK 8: GPL v2 with the Classpath exception, `licenses/sweethome3djs/THIRDPARTY-LICENSE-OPEN-JDK.TXT` |
+  | `batik-svgpathparser.js` | 265,438 | `e6d0f0e2f8ce433d9d597da34f8f3b1b93482ba9e4dd489dceabe907d490466b` | `j4ts-batik-svgpathparser-1.10.0-20170726.jar` (`817409cd92c8f8cd732d5e4d64296108397ec22bf6cbcde5d3f337bd137d0b59`), JSweet 2.0.0-rc1 | a subset of Apache Batik: Apache License 2.0, `licenses/sweethome3djs/THIRDPARTY-LICENSE-BATIK.TXT` |
+  | `swingundo.js` | 64,120 | `de0390f308fb889e242d41428803709cfb4cc145dd90cbbff9a88e7e6bd53bcb` | `j4ts-swingundo-1.8.132-20170726.jar` (`a40162e5328507a1eb45b061079f1b2e1699684423dfbf517a1455000118686a`), JSweet 2.0.0-rc1 | `javax.swing.undo` of OpenJDK 8: GPL v2 with the Classpath exception, `licenses/sweethome3djs/THIRDPARTY-LICENSE-OPEN-JDK.TXT` |
+
+  The jars hold no licence file and their `pom.xml` (`org.jsweet.candies.j4ts`) has no `<licenses>` element; the terms above
+  are the ones upstream states for these files (`THIRDPARTY-LICENSE-OPEN-JDK.TXT` and `THIRDPARTY-LICENSE-BATIK.TXT` name them
+  by their old paths, `lib/generated/...`; the licence texts are kept verbatim). J4TS, the JSweet project these candies come
+  from, is Apache 2.0 (`THIRDPARTY-LICENSE-JSWEET.TXT`). The files themselves carry no notice; `geom.min.js` and
+  `swingundo.min.js` get `core.js`'s GPL header and `batik-svgpathparser.min.js` the Apache header, as upstream's build did.
+- **`sh3djs/lib/generated/` is gone** from git: `SweetHome3D.js` is a build intermediate in the scratch directory (identical to
+  6746b08's committed one, `cmp`), the three libraries are in `lib/vendor/`.
+- **Licences shipped.** `sh3djs/dist/licenses/{sweethome3d,sweethome3djs}/` is new build output, a copy of `licenses/`.
+
+**Proof** (after `bin/build`):
+- `git diff --stat bb90e71 -- sh3djs/dist` lists only the 36 added files of `sh3djs/dist/licenses/`; `sh3djs/dist/lib/**` is
+  byte-identical to bb90e71's.
+- `diff -r sh3djs/resources sh3djs/dist/lib/resources` and `diff -r licenses sh3djs/dist/licenses`: no output.
+- `bin/check-build` (now comparing `sh3djs/dist` only) passes, also with `TMPDIR` under a folder holding a `tsconfig.json`.
+
 ## Sizes
 
 `du -sh` after the fork edits: sh3d 33M (src 32M, libtest 836K), sh3djs 15M (before the removals: 15M). No single file over 20 MB.
@@ -133,6 +181,6 @@ order `tsconfig.core.json` lists them.
 ## Modification notices and deployment
 
 GPL v2 section 2(a): the upstream files this fork changed carry a dated notice, `Modified 2026-11-20 for sweethome3djs-ts: see
-docs/FORK.md` (`sh3djs/build.xml`, and the banner of each file in `dev/`). The upstream licence headers are untouched. A future
-deploy (Step 2) must ship the licence files (`sh3d/COPYING.TXT`, `sh3d/LICENSE.TXT`, `sh3d/THIRDPARTY-LICENSE-*`) alongside `dist/`,
-with the source offer the GPL requires for the built JavaScript.
+docs/FORK.md` (`sh3djs/build.xml`, and the banner of each file in `dev/`). The upstream licence headers are untouched. The licence
+files of both projects (`licenses/`) are part of the build output, `sh3djs/dist/licenses/`, since 2026-11-22; a future deploy
+(Step 2) ships them with `dist/`, with the source offer the GPL requires for the built JavaScript.

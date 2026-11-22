@@ -1,0 +1,199 @@
+// bin/lib/build-dist.mjs: writes sh3djs/dist/ (committed) from the compiled core and the committed sources. Run by bin/build.
+//
+// Usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <scratch dir>
+//   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.core.json), a build intermediate outside the repo
+//   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
+//
+// It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
+// recorderWorkerConcat, commonLibrariesDistribution, applicationDistribution, applicationDist), with the same file lists, the
+// same esbuild 0.25.12 minification and the same licence headers, so dist/lib/ keeps the same bytes:
+// - dist/lib/<name>.min.js: the licence header of its sources (the first lines of a source file, its own name replaced by
+//   "<name>.min.js  version 7.5.2", as Ant's headfilter + replacestring did), then the esbuild output;
+// - dist/lib/: the files at the top of sh3djs/lib/ (not its vendor/ folder), and resources/ = sh3djs/resources/;
+// - dist/licenses/: a copy of licenses/ (the upstream licence files).
+// Every file is read and written as bytes (Buffer), never re-decoded. Ant's <concat encoding="UTF-8"> decoded and re-encoded
+// each input, which leaves valid UTF-8 unchanged: every input that is concatenated is checked to be valid UTF-8, so these
+// bytes are what Ant wrote.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const VERSION = '7.5.2';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SH3DJS = path.join(ROOT, 'sh3djs');
+const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
+
+// The application, in order (applicationConcat): the compiled core, then these files of sh3djs/src
+const APPLICATION_SOURCES = [
+  'scene3d.js', 'HTMLCanvas3D.js', 'CoreTools.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js',
+  'ModelManager.js', 'ModelPreviewComponent.js', 'ShapeTools.js', 'HomeComponent3D.js', 'Object3DBranch.js',
+  'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js',
+  'TextureManager.js', 'LengthUnit.js', 'UserPreferences.js', 'ResourceAction.js', 'PlanComponent.js', 'HomePane.js',
+  'ContentDigestManager.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js', 'FurnitureCatalogListPanel.js',
+  'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
+  'JSViewFactory.js', 'DirectHomeRecorder.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',
+];
+// The home recorder's web worker, in order (recorderWorkerConcat)
+const RECORDER_WORKER_SOURCES = ['URLContent.js', 'HomeRecorder.js'];
+
+function fail(message) {
+  console.error(`build-dist: ${message}`);
+  process.exit(1);
+}
+
+const [corePath, scratch] = process.argv.slice(2);
+if (!corePath || !scratch || process.argv.length !== 4) {
+  fail('usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <scratch dir>');
+}
+
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+function read(file) {
+  const bytes = fs.readFileSync(file);
+  try {
+    utf8.decode(bytes);
+  } catch {
+    fail(`${path.relative(ROOT, file)} is not valid UTF-8 (Ant's UTF-8 concatenation would have changed its bytes)`);
+  }
+  return bytes;
+}
+const src = (name) => read(path.join(SH3DJS, 'src', name));
+const vendor = (name) => read(path.join(SH3DJS, 'lib', 'vendor', name));
+const licence = (name) => read(path.join(ROOT, 'licenses', 'sweethome3djs', name));
+
+// The lines of a file, each with its terminator: \r\n, \n or a lone \r, as Ant's line-based filters read them
+function lines(bytes) {
+  const result = [];
+  let start = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] === 0x0a || bytes[i] === 0x0d) {
+      if (bytes[i] === 0x0d && bytes[i + 1] === 0x0a) {
+        i++;
+      }
+      result.push(bytes.subarray(start, i + 1));
+      start = i + 1;
+    }
+  }
+  if (start < bytes.length) {
+    result.push(bytes.subarray(start));
+  }
+  return result;
+}
+
+// Ant's <headfilter lines="count" skip="skip">: the count lines after the first skip lines
+function headLines(bytes, count, skip = 0) {
+  return Buffer.concat(lines(bytes).slice(skip, skip + count));
+}
+
+// Ant's <replacestring from to> (inside a line-tokenized <tokenfilter>; the names replaced hold no line break)
+function replaceAll(bytes, from, to) {
+  const fromBytes = Buffer.from(from, 'latin1');
+  const toBytes = Buffer.from(to, 'latin1');
+  const parts = [];
+  let start = 0;
+  for (let at = bytes.indexOf(fromBytes, start); at >= 0; at = bytes.indexOf(fromBytes, start)) {
+    parts.push(bytes.subarray(start, at), toBytes);
+    start = at + fromBytes.length;
+  }
+  parts.push(bytes.subarray(start));
+  return Buffer.concat(parts);
+}
+
+// The licence header of a minified file: the first count lines of a source, its name replaced by the minified file's
+function licenceHeader(sourceName, count, minifiedName) {
+  return replaceAll(headLines(src(sourceName), count), sourceName, `${minifiedName}  version ${VERSION}`);
+}
+
+// esbuild <file> --minify --log-level=warning (Ant's minify macro), given the bytes on stdin: the esbuild CLI then uses its
+// transform API, which reads no file, so no tsconfig.json or package.json around the input can change the output (Ant's run
+// read any tsconfig.json above the input's folder). --sourcefile only names the input in esbuild's warnings
+function minify(bytes, what) {
+  const run = spawnSync(ESBUILD, ['--minify', '--log-level=warning', `--sourcefile=${what}`], {
+    input: bytes,
+    stdio: ['pipe', 'pipe', 'inherit'],
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  if (run.error) {
+    fail(`esbuild could not run on ${what}: ${run.error.message}`);
+  }
+  if (run.status !== 0) {
+    fail(`esbuild failed on ${what} (exit ${run.status})`);
+  }
+  try {
+    utf8.decode(run.stdout);
+  } catch {
+    fail(`esbuild's output for ${what} is not valid UTF-8`);
+  }
+  return run.stdout;
+}
+
+// Copies a directory as bytes, entries in name order (files only; a link or another kind of entry stops the build)
+function copyTree(from, to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const entry of fs.readdirSync(from, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const source = path.join(from, entry.name);
+    if (entry.isDirectory()) {
+      copyTree(source, path.join(to, entry.name));
+    } else if (entry.isFile()) {
+      fs.writeFileSync(path.join(to, entry.name), fs.readFileSync(source));
+    } else {
+      fail(`${path.relative(ROOT, source)} is neither a file nor a directory`);
+    }
+  }
+}
+
+if (!fs.existsSync(scratch) || fs.readdirSync(scratch).length !== 0) {
+  fail(`${scratch} must be an existing empty directory`);
+}
+const stage = path.join(scratch, 'dist');
+const stageLib = path.join(stage, 'lib');
+fs.mkdirSync(stageLib, { recursive: true });
+const write = (name, ...parts) => fs.writeFileSync(path.join(stageLib, name), Buffer.concat(parts));
+
+// commonLibrariesDistribution
+write('core.min.js', licenceHeader('core.js', 24, 'core.min.js'), minify(src('core.js'), 'src/core.js'));
+write('geom.min.js',
+  licenceHeader('core.js', 24, 'geom.min.js'),
+  headLines(vendor('geom.js'), 1, 13),
+  minify(vendor('geom.js'), 'lib/vendor/geom.js'));
+write('batik-svgpathparser.min.js',
+  Buffer.from('/*\n'),
+  headLines(licence('THIRDPARTY-LICENSE-BATIK.TXT'), 3, 14),
+  Buffer.from('*/\n'),
+  headLines(vendor('batik-svgpathparser.js'), 1, 5),
+  minify(vendor('batik-svgpathparser.js'), 'lib/vendor/batik-svgpathparser.js'));
+write('triangulator.min.js',
+  licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
+  minify(src('Triangulator.js'), 'src/Triangulator.js'));
+
+// applicationDistribution
+write('swingundo.min.js',
+  licenceHeader('core.js', 24, 'swingundo.min.js'),
+  headLines(vendor('swingundo.js'), 1, 5),
+  minify(vendor('swingundo.js'), 'lib/vendor/swingundo.js'));
+write('graphics2d.min.js',
+  licenceHeader('graphics2d.js', 24, 'graphics2d.min.js'),
+  minify(src('graphics2d.js'), 'src/graphics2d.js'));
+write('recorderworker.min.js',
+  licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
+  minify(Buffer.concat(RECORDER_WORKER_SOURCES.map(src)), 'recorderworker.js (URLContent.js + HomeRecorder.js)'));
+write('sweethome3d.min.js',
+  licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
+  minify(Buffer.concat([read(corePath), ...APPLICATION_SOURCES.map(src)]),
+    'sweethome3d.js (SweetHome3D.js + the application sources)'));
+
+// applicationDist: the files of sh3djs/lib (its vendor/ folder holds sources, minified above), and the resources
+const libDir = path.join(SH3DJS, 'lib');
+for (const entry of fs.readdirSync(libDir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+  if (entry.isFile()) {
+    fs.writeFileSync(path.join(stageLib, entry.name), fs.readFileSync(path.join(libDir, entry.name)));
+  }
+}
+copyTree(path.join(SH3DJS, 'resources'), path.join(stageLib, 'resources'));
+copyTree(path.join(ROOT, 'licenses'), path.join(stage, 'licenses'));
+
+// Replace sh3djs/dist only once everything was built
+const dist = path.join(SH3DJS, 'dist');
+fs.rmSync(dist, { recursive: true, force: true });
+copyTree(stage, dist);
+console.log('build-dist: sh3djs/dist ready');

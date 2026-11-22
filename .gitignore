@@ -6,5 +6,4 @@ sh3djs/tools/JSweet/build/
 sh3djs/install/*
 !sh3djs/install/viewer/
 .superpowers/
-sh3djs/lib/resources/
 sh3djs/tools/json/build/
