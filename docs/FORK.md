@@ -305,6 +305,31 @@ Tests: `tests/unit/core/viewcontroller/ImportedFurnitureWizardController.test.mj
 `tests/unit/core/model/CatalogDoorOrWindow.test.mjs` (one test per constructor shape: both of 18 arguments, the restored 20, 32, both
 of 33, and 35).
 
+### Three kept piece constructors of the default catalog built empty pieces (2026-11-22, signature audit)
+
+Found by the signature audit (`docs/AUDIT.md`, defects 1-3). Upstream's adapter
+(`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, lines 226-241) keeps the
+`CatalogPieceOfFurniture` constructors of 16, 26, 28, 29 and 31 arguments, and of 18 when the 12th is not a boolean. Three kept ones
+delegate through erased ones, so JSweet (which inlines a `this(...)` call and prints nothing for an erased constructor) left them
+without a body, as it did for the two 18-argument `CatalogDoorOrWindow` constructors above.
+- Java: `CatalogPieceOfFurniture.java:224-233` (18 arguments: `..., movable, modelRotation, creator, resizable, deformable, texturable,
+  price, valueAddedTaxPercentage`) runs through the erased 20- and 24-argument constructors (java:262-271, 305-315) to the private
+  38-argument one (java:778-849): no staircase cut-out shape, currency, information, creation date, grade or license, empty tags,
+  drop-on-top elevation 1, not a door or window, no color, flag or model size, horizontally rotatable, no properties, icon yaw
+  `(float)Math.PI / 8`, pitch 0, scale 1, proportional, not modifiable. `CatalogPieceOfFurniture.java:191-197` (16 arguments, with a
+  plan icon) calls it with deformable and texturable `true`; `CatalogPieceOfFurniture.java:133-139` (16 arguments, Javadoc-deprecated,
+  with `doorOrWindow`) calls the erased 15-argument one (java:162-167), which drops `doorOrWindow` and passes a null plan icon to the
+  previous one.
+- Before: the three branches (8, 10 and 11 of the constructor's dispatch) read their arguments and only set every field to its
+  default (`null`, `0`, `false`): no name, size, model or anything else, and `getModelRotation()` threw. Nothing in the core,
+  `sh3djs/src/*.js` or `dev/` calls them; they are fixed because the adapter keeps them and each kept constructor must behave as the
+  Java's.
+- After: each branch sets the fields as its Java chain and the private constructor's body do (typed locals instead of `any`:
+  `sh3djs/typing-debt.json` `any` 4048 → 4005).
+
+Tests: `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` (one test per constructor, every getter against the Java chain, and the
+model rotation copied or defaulted to the identity).
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.
