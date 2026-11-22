@@ -306,17 +306,17 @@ class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindo
             let creator: any = __args[15];
             let iconYaw: any = __args[16];
             let proportional: any = __args[17];
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.sashes === undefined) { this.sashes = null; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
         } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((information != null && (information.constructor != null && information.constructor["__interfaces"] != null && information.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || information === null) && ((license != null && (license.constructor != null && license.constructor["__interfaces"] != null && license.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'boolean') || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((depth != null && depth instanceof <any>Array && (depth.length == 0 || depth[0] == null ||(depth[0] != null && depth[0] instanceof <any>Sash))) || depth === null) && ((height != null && height instanceof <any>Array && (height.length == 0 || height[0] == null ||height[0] instanceof Array)) || height === null) && ((typeof elevation === 'string') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((movable != null && movable instanceof <any>Big) || movable === null) && ((cutOutShape != null && cutOutShape instanceof <any>Big) || cutOutShape === null) && wallThickness === undefined && wallDistance === undefined && wallCutOutOnBothSides === undefined && widthDepthDeformable === undefined && sashes === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined) {
             let __args = arguments;
@@ -335,17 +335,17 @@ class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindo
             let resizable: any = __args[15];
             let price: any = __args[16];
             let valueAddedTaxPercentage: any = __args[17];
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.sashes === undefined) { this.sashes = null; } 
-            // @ts-ignore TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
+            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
             if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
         } else throw new Error('invalid overload');
     }
