@@ -234,20 +234,33 @@ Gates: `bin/build`, `bin/check-build`, `npm run e2e` (9 passed).
 
 Each entry: the Java it was converted from (commit bb90e71), the TypeScript before, the TypeScript after, and the test that proves it.
 
-### Catalogue search did not split on punctuation (2026-11-22)
+### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
+Scope first: the catalogue and texture searches the page shows are separate hand-written JS (`FurnitureCatalogListPanel.js`,
+`TextureChoiceComponent.js`) and were never affected. `matchesFilter` has no caller in the core, `sh3djs/src/*.js` or `dev/`. These two
+fixes make the core's `matchesFilter` correct and callable, for future use (for example Step 3's catalogue); nothing changes for a
+user today.
+
+**1. The filter was cut between every character.**
 - Java: `CatalogPieceOfFurniture.java:1277` and `CatalogTexture.java:258`, `getFilterCollationKeys`:
   `filter.split("\\s|\\p{Punct}|\\|")`. Whitespace (`[ \t\n\x0B\f\r]`) or one of the 32 ASCII characters of `\p{Punct}`
   (``!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~``, Java without `UNICODE_CHARACTER_CLASS`; accented letters are not punctuation) separates criteria.
-  Empty pieces are skipped by the code that follows (`if (criterion.length() > 0)`, Java 1279 / 260), so Java's dropping of trailing
+  Empty pieces are skipped by the code that follows (`if (criterion.length() > 0)`, Java 1280 / 261), so Java's dropping of trailing
   empty strings changes nothing and the JS `split` needs no special case.
-- Before (`sh3djs/src/core/model/CatalogPieceOfFurniture.ts`, `CatalogTexture.ts`): `/\s|p\{Punct\}|\\|/`, the conversion's regex (see the
-  TypeScript 5.9.3 table above): whitespace, the literal text `p{Punct}`, a backslash and the empty string, so the filter was cut
-  between every character: `"chair,red"` searched for `c`, `h`, `a`, ... and `,`, and found nothing.
-- After: ``/[ \t\n\v\f\r!-\/:-@\[-`{-~]/``. The four ranges are the ASCII punctuation (0x21-0x2F, 0x3A-0x40, 0x5B-0x60, 0x7B-0x7E).
-- Tests: `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` and `CatalogTexture.test.mjs`.
-- Not fixed, found on the way: the core's `COMPARATOR` is a JSweet stub (`compare` and `equals` only) with no `getCollationKey`, so
-  `matchesFilter` throws in the page as built. Nothing in the page calls it today; the tests give the comparator that one method.
+- Before (`CatalogPieceOfFurniture.ts`, `CatalogTexture.ts`): `/\s|p\{Punct\}|\\|/`, the conversion's regex (see the TypeScript 5.9.3
+  table above): whitespace, the literal text `p{Punct}`, a backslash and the empty string, so the filter was cut between every character.
+- After: ``/[ \t\n\v\f\r!-\/:-@\[-`{-~]/`` (ASCII punctuation: 0x21-0x2F, 0x3A-0x40, 0x5B-0x60, 0x7B-0x7E).
+
+**2. `matchesFilter` threw.**
+- Java: `COMPARATOR = Collator.getInstance(); COMPARATOR.setStrength(Collator.PRIMARY)` (`CatalogPieceOfFurniture.java:84-85`,
+  `CatalogTexture.java:52-53`), and `getFilterCollationKeys` calls `COMPARATOR.getCollationKey(...).toByteArray()`.
+- Before: JSweet turned the collator into the inline object `{ compare, equals }` (upstream's generated JS at bb90e71 is the same):
+  `getCollationKey is not a function`, so every `matchesFilter` call with a non-empty filter threw `TypeError`.
+- After: the object has `getCollationKey(text).toByteArray()`: PRIMARY strength (NFD, combining marks removed, lowercase), 2 bytes per
+  UTF-16 unit, then 4 bytes that `isSubCollationKey` ignores ("Ignore the last 4 bytes", `CatalogPieceOfFurniture.java:1342`). The
+  bytes are not Java's collation weights; only what PRIMARY guarantees (case and accents ignored) is relied on and tested.
+
+Tests: `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` and `CatalogTexture.test.mjs`.
 
 ## Sizes
 

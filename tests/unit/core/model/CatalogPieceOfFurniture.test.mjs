@@ -7,12 +7,6 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 const page = loadCore();
 const { CatalogPieceOfFurniture } = page;
 
-// The core's COMPARATOR (a Collator in the Java, java:80-ish) is a JSweet stub without getCollationKey, so matchesFilter cannot run
-// as it is (the page never calls it: concern in docs/FORK.md). These tests give it the one method the code needs: the key of a
-// string is its lowercased UTF-8 bytes followed by 4 bytes that isSubCollationKey ignores (java isSubCollationKey: "Ignore the last
-// 4 bytes of the collator key"). Only the splitting of the filter is under test; the comparison of keys is the Java's.
-CatalogPieceOfFurniture.COMPARATOR_$LI$().getCollationKey = (text) => ({ toByteArray: () => [...Buffer.from(text.toLowerCase()), 0, 0, 0, 0] });
-
 // The 38-argument constructor with only the name and no tags set: the other values are null, as the Java's matching code
 // (getFilterCriteria, CatalogPieceOfFurniture.java:1317-1336) then looks at the name alone
 function piece(name) {
@@ -23,7 +17,7 @@ function piece(name) {
 }
 
 test('a filter is split on whitespace and ASCII punctuation, as filter.split("\\\\s|\\\\p{Punct}|\\\\|") does', () => {
-  // CatalogPieceOfFurniture.java:1277 splits on \s, \p{Punct} and "|"; each non-empty piece must match (java:1278-1281, 1255-1264)
+  // CatalogPieceOfFurniture.java:1277 splits on \s, \p{Punct} and "|"; each non-empty piece must match (java:1251-1264, matchesFilter)
   for (const filter of ['chair,red', 'chair-red', 'chair red', 'chair|red', 'red;chair', 'red.chair', 'red/chair', 'red_chair']) {
     assert.equal(piece('Red chair').matchesFilter(filter), true, filter);
     assert.equal(piece('Blue chair').matchesFilter(filter), false, filter);
@@ -46,7 +40,7 @@ test('a criterion is not split into single letters', () => {
 });
 
 test('empty criteria are skipped, leading, inner and trailing', () => {
-  // java:1279: `if (criterion.length() > 0)`, so "chair,,red", ",chair" and "chair," are one or two real criteria
+  // java:1280: `if (criterion.length() > 0)`, so "chair,,red", ",chair" and "chair," are one or two real criteria
   assert.equal(piece('Red chair').matchesFilter('chair,,red'), true);
   assert.equal(piece('Blue chair').matchesFilter('chair,,red'), false);
   assert.equal(piece('Red chair').matchesFilter(',chair'), true);
@@ -55,7 +49,7 @@ test('empty criteria are skipped, leading, inner and trailing', () => {
 });
 
 test('a filter made only of separators matches everything', () => {
-  // java:1283-1284: no criterion left, EMPTY_CRITERIA, and matchesFilter's 0 == 0 (java:1255-1265)
+  // java:1284-1285: no criterion left, EMPTY_CRITERIA, and matchesFilter's 0 == 0 (java:1255-1265)
   assert.equal(piece('Red chair').matchesFilter(', ;'), true);
 });
 
@@ -67,4 +61,15 @@ test('accented letters stay inside their words', () => {
   assert.equal(piece('Silla ú dnañ').matchesFilter('ñandú'), false);
   assert.equal(piece('Casa Árbol').matchesFilter('casa-Árbol'), true);
   assert.equal(piece('Casa Abrol í').matchesFilter('casa-Árbol'), false);
+});
+
+test('matchesFilter runs: the comparator has a collation key (Collator PRIMARY strength)', () => {
+  // CatalogPieceOfFurniture.java:84-85: COMPARATOR = Collator.getInstance() with setStrength(PRIMARY), whose getCollationKey the filter code calls;
+  // PRIMARY ignores case and accents
+  assert.doesNotThrow(() => piece('Red chair').matchesFilter('chair'));
+  assert.equal(piece('Red chair').matchesFilter('chair'), true);
+  assert.equal(piece('Red chair').matchesFilter('CHAIR'), true);
+  assert.equal(piece('Casa Árbol').matchesFilter('arbol'), true);
+  assert.equal(piece('Casa Arbol').matchesFilter('ÁRBOL'), true);
+  assert.equal(piece('Red chair').matchesFilter('table'), false);
 });

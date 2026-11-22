@@ -7,20 +7,14 @@ import { loadCore } from '../../support/core.mjs';
 const page = loadCore();
 const { CatalogTexture } = page;
 
-// The core's COMPARATOR (a Collator in the Java, java:80-ish) is a JSweet stub without getCollationKey, so matchesFilter cannot run
-// as it is (the page never calls it: concern in docs/FORK.md). These tests give it the one method the code needs: the key of a
-// string is its lowercased UTF-8 bytes followed by 4 bytes that isSubCollationKey ignores (java isSubCollationKey: "Ignore the last
-// 4 bytes of the collator key"). Only the splitting of the filter is under test; the comparison of keys is the Java's.
-CatalogTexture.COMPARATOR_$LI$().getCollationKey = (text) => ({ toByteArray: () => [...Buffer.from(text.toLowerCase()), 0, 0, 0, 0] });
-
 // The constructor (id, name, image, width, height, creator) with only the name set: matching then looks at the name alone
-// (CatalogTexture.java getFilterCriteria)
+// (CatalogTexture.java getTextureCollationKey, ~278)
 function texture(name) {
   return new CatalogTexture('t', name, null, 10, 10, null);
 }
 
 test('a filter is split on whitespace and ASCII punctuation, as filter.split("\\\\s|\\\\p{Punct}|\\\\|") does', () => {
-  // CatalogTexture.java:258 splits on \s, \p{Punct} and "|"; each non-empty piece must match (java:258)
+  // CatalogTexture.java:258 splits on \s, \p{Punct} and "|"; each non-empty piece must match (java:232-245, matchesFilter)
   for (const filter of ['chair,red', 'chair-red', 'chair red', 'chair|red', 'red;chair', 'red.chair', 'red/chair', 'red_chair']) {
     assert.equal(texture('Red chair').matchesFilter(filter), true, filter);
     assert.equal(texture('Blue chair').matchesFilter(filter), false, filter);
@@ -43,7 +37,7 @@ test('a criterion is not split into single letters', () => {
 });
 
 test('empty criteria are skipped, leading, inner and trailing', () => {
-  // java:260-261: `if (criterion.length() > 0)`, so "chair,,red", ",chair" and "chair," are one or two real criteria
+  // java:261: `if (criterion.length() > 0)`, so "chair,,red", ",chair" and "chair," are one or two real criteria
   assert.equal(texture('Red chair').matchesFilter('chair,,red'), true);
   assert.equal(texture('Blue chair').matchesFilter('chair,,red'), false);
   assert.equal(texture('Red chair').matchesFilter(',chair'), true);
@@ -52,7 +46,7 @@ test('empty criteria are skipped, leading, inner and trailing', () => {
 });
 
 test('a filter made only of separators matches everything', () => {
-  // java:263-264: no criterion left, EMPTY_CRITERIA, and matchesFilter compares 0 with 0
+  // java:265-266: no criterion left, EMPTY_CRITERIA, and matchesFilter compares 0 with 0
   assert.equal(texture('Red chair').matchesFilter(', ;'), true);
 });
 
@@ -64,4 +58,15 @@ test('accented letters stay inside their words', () => {
   assert.equal(texture('Silla ú dnañ').matchesFilter('ñandú'), false);
   assert.equal(texture('Casa Árbol').matchesFilter('casa-Árbol'), true);
   assert.equal(texture('Casa Abrol í').matchesFilter('casa-Árbol'), false);
+});
+
+test('matchesFilter runs: the comparator has a collation key (Collator PRIMARY strength)', () => {
+  // CatalogTexture.java:52-53: COMPARATOR = Collator.getInstance() with setStrength(PRIMARY), whose getCollationKey the filter code calls;
+  // PRIMARY ignores case and accents
+  assert.doesNotThrow(() => texture('Red chair').matchesFilter('chair'));
+  assert.equal(texture('Red chair').matchesFilter('chair'), true);
+  assert.equal(texture('Red chair').matchesFilter('CHAIR'), true);
+  assert.equal(texture('Casa Árbol').matchesFilter('arbol'), true);
+  assert.equal(texture('Casa Arbol').matchesFilter('ÁRBOL'), true);
+  assert.equal(texture('Red chair').matchesFilter('table'), false);
 });
