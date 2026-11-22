@@ -12,7 +12,7 @@ esbuild and fills `sh3djs/dist/lib/` with the minified scripts and the resources
 | Node.js + npm | Node 24.16.0, npm 11.13.0 | tsc, esbuild, `bin/lib/build-dist.mjs`, Playwright |
 | PHP CLI | 8.4 | only for `npm run dev` (upstream's PHP scripts, localhost only), not for the build |
 
-Then, once, in the repo root: `npm ci` (esbuild 0.25.12, typescript 3.7.4 and @playwright/test 1.63.0, exact pins).
+Then, once, in the repo root: `npm ci` (esbuild 0.25.12, typescript 5.9.3 and @playwright/test 1.63.0, exact pins).
 
 No JDK, no Ant and no download: the build needs nothing beyond `node_modules/`.
 
@@ -28,7 +28,7 @@ What it does:
 1. `node_modules/.bin/tsc -p sh3djs/tsconfig.core.json --outFile <scratch>/SweetHome3D.js`: the core, in the order the config lists
    its files (global scripts, no modules). The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
-   checkout (TypeScript 3.7 cannot parse today's Node types).
+   checkout (the core is a set of global browser scripts: Node's types must not leak into it).
 2. `bin/lib/build-dist.mjs`: concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
    `dist/lib/`; copies the files at the top of `sh3djs/lib/` (third-party minified libraries, `sweethome3djs.css`, images; a
    folder other than `vendor/` there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as

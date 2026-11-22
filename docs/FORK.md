@@ -65,7 +65,7 @@ The editor core (`sh3d/src/com/eteks/sweethome3d/{model,tools,viewcontroller,io}
 converted once, on 2026-11-22, with JSweet 3.2.0 (`jsweet-transpiler-3.2.0-SNAPSHOT`, bundled upstream) into TypeScript source:
 `sh3djs/src/core/`. Since then `bin/build` no longer runs JSweet or stages any Java: `applicationLibraries` (`sh3djs/build.xml`)
 runs `node_modules/.bin/tsc -p tsconfig.core.json` (TypeScript 3.7.4, the version JSweet used, an exact devDependency in
-`package.json`), which writes `lib/generated/SweetHome3D.js`. The JavaScript of JSweet's library candies, `lib/generated/geom.js`,
+`package.json`) (TypeScript 5.9.3 since "TypeScript 5.9.3" below), which writes `lib/generated/SweetHome3D.js`. The JavaScript of JSweet's library candies, `lib/generated/geom.js`,
 `batik-svgpathparser.js` and `swingundo.js`, is no longer extracted from the candy jars: the committed files stay as they are.
 (Ant still runs the build, and the JDK still runs `PropertiesToJson`; the viewer targets of `build.xml` still call JSweet and
 are not built.) Design: `docs/superpowers/specs/2026-11-22-remove-java-design.md`, "Phase A".
@@ -109,7 +109,7 @@ Starting point, from inside `jsweet/ts/` (the four candy typings given by path):
   "DO NOT MODIFY: this source code has been automatically generated from Java / with JSweet" notice). Every core file and
   `types/sweethome3djs.d.ts` starts with that header, its two "DO NOT MODIFY" lines replaced by
   `Converted from the Sweet Home 3D 7.5 Java sources with JSweet 3.2.0 on 2026-11-22, modified for sweethome3djs-ts (docs/FORK.md).`
-- `sh3djs/tsconfig.core.json`: `target` ES3, `outFile` `.tsc-out/SweetHome3D.js` (git-ignored, so a bare `tsc -p` leaves no untracked file; `bin/build` overrides it), `types: []` (no `node_modules/@types`
+- `sh3djs/tsconfig.core.json`: `target` ES3 (ES5 since "TypeScript 5.9.3" below), `outFile` `.tsc-out/SweetHome3D.js` (git-ignored, so a bare `tsc -p` leaves no untracked file; `bin/build` overrides it), `types: []` (no `node_modules/@types`
   folder above the repo is read), `newLine` LF, non-strict, no `lib`; `files` = the five declaration files, then the core files in
   `bundle.ts` order (base classes first: global scripts, no modules), then `zz-static-init.ts`. The list is the build's order.
 
@@ -176,6 +176,46 @@ names the input in warnings.
   byte-identical to bb90e71's.
 - `diff -r sh3djs/resources sh3djs/dist/lib/resources` and `diff -r licenses sh3djs/dist/licenses`: no output.
 - `bin/check-build` (now comparing `sh3djs/dist` only) passes, also with `TMPDIR` under a folder holding a `tsconfig.json`.
+
+## TypeScript 5.9.3 (2026-11-22)
+
+Since this step the core compiles with TypeScript 5.9.3 (`typescript` 5.9.3, an exact devDependency, a pinned exact version; 3.7.4 is gone from `package.json`) with `target` ES5 (it was ES3), still non-strict. Not a newer
+target: the hand-written JS calls converted constructors as plain functions (`UserPreferences.call(this, ...)`,
+`HomeController.call(this, ...)`, `FurnitureCatalog.call(this)`, ...), which native classes refuse.
+
+**The 30 errors.** `tsc -p sh3djs/tsconfig.core.json --target ES5` with 5.9.3 on the sources of ad1033b gave 30 errors, each fixed
+by the smallest edit that keeps the behaviour (the sources still compile on 3.7.4 after the fixes):
+
+| Errors | Where | Cause | Fix | Why the behaviour is unchanged |
+|---|---|---|---|---|
+| 24 × TS17009 (`'super' must be called before accessing 'this'`) | `model/CatalogDoorOrWindow.ts`, constructor: the last two overload branches, 6 lines each, 2 errors per line | JSweet converted two delegating Java constructors (`(name, icon, model, ..., iconYaw, proportional)` and `(id, name, description, icon, model, ..., price, valueAddedTaxPercentage)`, both 18 arguments, both `this(...)` chains) into branches that read their arguments and then only set the six fields to their defaults (`if (this.wallThickness === undefined) { this.wallThickness = 0; }`, ...): there is no `super(...)` in them at all. 3.7.4 accepted it; 5.9.3's flow analysis refuses any `this` that no `super(...)` precedes | `// @ts-ignore TS17009: JSweet emitted no super() call in this branch (...)` above each of the 12 lines | A comment: the emitted constructor is byte-identical (both compilers emit `var _this = this;` and `_this.wallThickness = 0`, ..., on these paths). Reordering is impossible (there is no `super` to move) and adding the `super(...)` that Java's `this(...)` chain implies would change what these calls return. No caller uses these argument lists: the three `new CatalogDoorOrWindow(` calls pass 35 arguments (`DefaultFurnitureCatalog.js`, `io/HomeXMLHandler.ts`) or 20 (`viewcontroller/ImportedFurnitureWizardController.ts`). The directives go when the overload dispatch is removed |
+| 2 × TS1530 + 2 × TS1529 (`\p{...}` needs the `u` flag; unknown property) | `model/CatalogPieceOfFurniture.ts` and `model/CatalogTexture.ts`, `getFilterCollationKeys`: `filter.split(/\s\|\p{Punct}\|\\\|/)` | Java's `\p{Punct}` copied into a JS regex without the `u` flag, where (ECMAScript Annex B) `\p` is an identity escape of `p` and `{Punct}` is literal text: the alternative matches the 8 characters `p{Punct}`. 5.9.3 checks regex syntax and reads it as a Unicode property | `/\s\|p\{Punct\}\|\\\|/` | Same pattern: `\{` and `\}` are identity escapes of `{` and `}`, so the alternative still matches the literal `p{Punct}` and nothing else (checked in Node: both regexes split `"ap{Punct}b c\\d"`, `"hello world"`, `"p{Punct}"`, `"x y,z.!"` the same way). The punctuation split upstream meant is still missing, as before |
+| 2 × TS2873 (`This kind of expression is always falsy`) | `viewcontroller/HomeController.ts`, `updateUserPreferencesRecentHomes` and `getRecentHomes`: `if (!null /*erased method exists(java.lang.String)*/)` and `if (null /*erased ...*/)` | JSweet erased a Java call and left `null` | `if (true /*...*/)` and `if (false /*...*/)` (literal `true`/`false` conditions are allowed) | `!null` is `true` and `null` is falsy: the same branch runs. esbuild's minifier folds both forms to the same code: these two edits do not reach `dist/` |
+
+**Isolation of the source edits.** 3.7.4 `--target ES5 --removeComments` on the sources before and after the fixes: the outputs
+differ in 4 lines, the two regex literals and the two conditions above; the `CatalogDoorOrWindow` constructor is identical (the
+directives are comments).
+
+**Compiler diff.** On the fixed sources, `tsc -p sh3djs/tsconfig.core.json --target ES5 --removeComments --outFile <out>` with 3.7.4
+and with 5.9.3 (same options; the tsconfig's `files` order, `types: []`, `newLine` LF): 64,548 and 64,550 lines, and `diff` finds
+2 hunks, both in the `__extends` helper that tsc emits once at the top of the output. Every other line, all 210 `__extends(...)`
+class definitions and every overload constructor included, is identical.
+
+| Category | Count | 3.7.4 | 5.9.3 | Why equivalent |
+|---|---|---|---|---|
+| `__extends` helper: static-copy fallback | 1 line | `for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p];` | `for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p];` | The fallback runs only where neither `Object.setPrototypeOf` nor `__proto__` exists (no browser the editor runs in), and even there it differs only for a base class with its own `hasOwnProperty` member (none in `sh3djs/src`). Moreover the helper starts `var __extends = (this && this.__extends) \|\| ...`: in the page, `geom.min.js` (loaded before `sweethome3d.min.js`, `dev/index.html`) already defines the global `__extends`, so the core's helper body is never used, before or after |
+| `__extends` helper: base-class guard | 2 lines added | (none) | `if (typeof b !== "function" && b !== null) throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");` | It throws only when a class extends something that is neither a function nor `null`; every one of the 210 calls runs when the script loads, with a base defined earlier (core, `geom.min.js`, `swingundo.min.js`, ...), and the e2e suite loads the bundle. With such a base the 3.7.4 helper would fail too (`b.prototype` of `undefined`) or build a broken class. And, as above, the page uses `geom.min.js`'s helper |
+
+With comments kept (the real build), the outputs also differ in where some JSweet comments land (5.9.3 keeps the `/* get */`,
+`/* pop */`, ... comments in front of expressions that 3.7.4 dropped): comments only; esbuild `--minify` of the comment-keeping
+output is byte-identical to that of the `--removeComments` output, for each compiler.
+
+**`dist/`.** Only `dist/lib/sweethome3d.min.js` is built from the core: it differs from the 3.7.4/ES3 build in the `__extends`
+helper (the two rows above) and the two regex literals (2,512,005 → 2,512,149 bytes). The ES3 → ES5 change itself (11
+`x["delete"]` → `x.delete` in tsc's output, the Java `delete` methods of the catalogues) does not reach it: esbuild prints both
+forms as `.delete`.
+
+Gates: `bin/build`, `bin/check-build`, `npm run e2e` (9 passed).
 
 ## Sizes
 

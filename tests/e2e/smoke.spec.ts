@@ -9,7 +9,7 @@ import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 
-// The subset of upstream's API the tests read (sh3djs/src/*.js and the JSweet output). Only used inside page.evaluate.
+// The subset of upstream's API the tests read (sh3djs/src/*.js and the TypeScript core, sh3djs/src/core). Only used inside page.evaluate.
 interface UpstreamContent { getURL(): string }
 interface UpstreamTexture { getName(): string; getImage(): UpstreamContent }
 interface UpstreamWall { getWallAtStart(): UpstreamWall | null; getWallAtEnd(): UpstreamWall | null }

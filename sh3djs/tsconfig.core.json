@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES3",
+    "target": "ES5",
     "outFile": ".tsc-out/SweetHome3D.js",
     "types": [],
     "newLine": "LF"

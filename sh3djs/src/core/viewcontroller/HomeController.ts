@@ -1731,7 +1731,7 @@ class HomeController implements Controller {
         if (this.application != null){
             for(let i: number = /* size */(<number>recentHomes.length) - 1; i >= 0; i--) {{
                 try {
-                    if (!null /*erased method exists(java.lang.String)*/){
+                    if (true /*erased method exists(java.lang.String)*/){
                         /* remove */recentHomes.splice(i, 1)[0];
                     }
                 } catch(ex) {
@@ -1754,7 +1754,7 @@ class HomeController implements Controller {
                     let homeName = array[index];
                     {
                         try {
-                            if (null /*erased method exists(java.lang.String)*/){
+                            if (false /*erased method exists(java.lang.String)*/){
                                 /* add */(recentHomes.push(homeName)>0);
                                 if (/* size */(<number>recentHomes.length) === this.preferences.getRecentHomesMaxCount()){
                                     break;
