@@ -27,17 +27,21 @@
  * @author Emmanuel Puybaret
  * @ignore
  */
+// An ES5 `class extends Error` returns the Error that `super(...)` made, whose prototype is Error's: without the setPrototypeOf
+// after each super(...), instanceof RecorderException and its subclasses' methods are lost (docs/FORK.md, "Defects fixed after the conversion")
 class RecorderException extends Error {
     public constructor(message?: any, cause?: any) {
         if (((typeof message === 'string') || message === null) && ((cause != null && (cause["__classes"] && cause["__classes"].indexOf("java.lang.Throwable") >= 0) || cause != null && cause instanceof <any>Error) || cause === null)) {
             let __args = arguments;
-            super(message); this.message=message;
+            super(message); (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype); this.message=message;
+            // RecorderException.java:47-49 super(message, cause): the cause is kept as the standard `cause` of a JavaScript Error
+            (<{ cause: unknown }><unknown>this).cause = cause;
         } else if (((typeof message === 'string') || message === null) && cause === undefined) {
             let __args = arguments;
-            super(message); this.message=message;
+            super(message); (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype); this.message=message;
         } else if (message === undefined && cause === undefined) {
             let __args = arguments;
-            super();
+            super(); (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype);
         } else throw new Error('invalid overload');
     }
 }

@@ -36,6 +36,7 @@ class DamagedHomeRecorderException extends RecorderException {
         if (((damagedHome != null && damagedHome instanceof <any>Home) || damagedHome === null) && ((invalidContent != null && (invalidContent instanceof Array)) || invalidContent === null) && ((typeof message === 'string') || message === null)) {
             let __args = arguments;
             super(message);
+            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, DamagedHomeRecorderException.prototype);
             if (this.damagedHome === undefined) { this.damagedHome = null; } 
             if (this.invalidContent === undefined) { this.invalidContent = null; } 
             this.damagedHome = damagedHome;
@@ -43,6 +44,7 @@ class DamagedHomeRecorderException extends RecorderException {
         } else if (((damagedHome != null && damagedHome instanceof <any>Home) || damagedHome === null) && ((invalidContent != null && (invalidContent instanceof Array)) || invalidContent === null) && message === undefined) {
             let __args = arguments;
             super();
+            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, DamagedHomeRecorderException.prototype);
             if (this.damagedHome === undefined) { this.damagedHome = null; } 
             if (this.invalidContent === undefined) { this.invalidContent = null; } 
             this.damagedHome = damagedHome;

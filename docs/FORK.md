@@ -416,6 +416,24 @@ Found by the review of the entry above, which grepped the same map literal.
 
 Tests: `tests/unit/core/viewcontroller/AspectRatioControllers.test.mjs`.
 
+### The recorder exceptions lost their class (2026-11-23, model tests)
+
+Found by the explicit constructor tests of the model package (`docs/AUDIT.md`, "Found by the model tests"). Nothing in the core or
+`sh3djs/src/*.js` tests them with `instanceof` today (`HomePane.js` only names them); each kept constructor must still build what the Java does.
+- Java: `RecorderException extends Exception` (`RecorderException.java:26`), `RecorderException(String message, Throwable cause)` is
+  `super(message, cause)` (java:47-49), and `DamagedHomeRecorderException`, `InterruptedRecorderException` and
+  `NotEnoughSpaceRecorderException` extend it.
+- Before: the core is compiled to ES5 (`tsconfig.core.json`), where a class extending `Error` returns the `Error` that `super(...)`
+  made, with `Error.prototype`: `new RecorderException(...)` was a plain `Error` (not `instanceof RecorderException`), and a
+  `DamagedHomeRecorderException` or `InterruptedRecorderException` lost its class and its methods (`getDamagedHome()` was undefined).
+  Only `NotEnoughSpaceRecorderException` called `Object.setPrototypeOf`. The `(String, Throwable)` shape also dropped its cause.
+- After: each constructor branch of `RecorderException`, `InterruptedRecorderException` and `DamagedHomeRecorderException` calls
+  `setPrototypeOf(this, <the class>.prototype)` after `super(...)` (through a typed assertion, no `any`), and the `(String, Throwable)`
+  branch keeps the cause as the standard `cause` of a JavaScript Error. A Java exception without a message has `getMessage()` null, a
+  JavaScript Error the empty string: kept.
+
+Tests: `tests/unit/core/model/RecorderException.test.mjs`.
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.

@@ -149,8 +149,8 @@
     "wave1Erased": 45,
     "exempt": 40,
     "testSlots": 477,
-    "tested": 49,
-    "awaiting": 428,
+    "tested": 57,
+    "awaiting": 420,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -834,8 +834,8 @@
     "extends": "com.eteks.sweethome3d.model.RecorderException",
     "adapter": "kept",
     "members": [
-      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[],"awaiting":true},
-      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)","kind":"constructor","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[],"awaiting":true},
+      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"DamagedHomeRecorderException(Home, List) keeps the home and the invalid content and has no message"}]},
+      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)","kind":"constructor","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"DamagedHomeRecorderException(Home, List, String) keeps the message too"}]},
       {"id":"getDamagedHome()","kind":"method","access":"public","line":60,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getInvalidContent()","kind":"method","access":"public","line":67,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -1718,8 +1718,8 @@
     "extends": "com.eteks.sweethome3d.model.RecorderException",
     "adapter": "kept",
     "members": [
-      {"id":"InterruptedRecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[],"awaiting":true},
-      {"id":"InterruptedRecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[],"awaiting":true}
+      {"id":"InterruptedRecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"InterruptedRecorderException() has no message and is a RecorderException"}]},
+      {"id":"InterruptedRecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"InterruptedRecorderException(String) keeps the message"}]}
     ]
   },
   {
@@ -1862,7 +1862,7 @@
     "extends": "com.eteks.sweethome3d.model.RecorderException",
     "adapter": "kept",
     "members": [
-      {"id":"NotEnoughSpaceRecorderException(java.lang.String,long)","kind":"constructor","access":"public","line":30,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
+      {"id":"NotEnoughSpaceRecorderException(java.lang.String,long)","kind":"constructor","access":"public","line":30,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"NotEnoughSpaceRecorderException(String, long) keeps the message and the missing space"}]},
       {"id":"getMissingSpace()","kind":"method","access":"public","line":38,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -2097,9 +2097,9 @@
     "extends": "java.lang.Exception",
     "adapter": "kept",
     "members": [
-      {"id":"RecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 3","calls":2,"tests":[],"awaiting":true},
-      {"id":"RecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":3,"tests":[],"awaiting":true},
-      {"id":"RecorderException(java.lang.String,java.lang.Throwable)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[],"awaiting":true}
+      {"id":"RecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 3","calls":2,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException() has no message"}]},
+      {"id":"RecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":3,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException(String) keeps the message"}]},
+      {"id":"RecorderException(java.lang.String,java.lang.Throwable)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException(String, Throwable) keeps the message"}]}
     ]
   },
   {

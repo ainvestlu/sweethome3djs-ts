@@ -30,9 +30,11 @@ class InterruptedRecorderException extends RecorderException {
         if (((typeof message === 'string') || message === null)) {
             let __args = arguments;
             super(message);
+            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, InterruptedRecorderException.prototype);
         } else if (message === undefined) {
             let __args = arguments;
             super();
+            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, InterruptedRecorderException.prototype);
         } else throw new Error('invalid overload');
     }
 }

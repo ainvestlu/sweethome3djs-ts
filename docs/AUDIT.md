@@ -130,7 +130,7 @@ then (for an inherited shape) through each subclass that declares the name again
 | Erased, by rule | 16 list with uses kept, 13 list, 9 + 8 + 7 keep-lists (`CatalogDoorOrWindow`, `CatalogPieceOfFurniture`, `CatalogLight`), 3 `substituteExecutable`, 27 members of erased types |
 | Replaced, by rule | 18 empty bodies, 5 `@Replace`, 2 function listeners |
 | Wave 1 | 519: 334 constructors and 185 shapes of 132 overloaded names; 466 kept, 8 replaced, 43 erased, 2 in erased types |
-| Wave 1 test slots (`tests`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 49 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`), 428 on the allowlist (`awaiting`): 134 model, 267 viewcontroller, 27 io |
+| Wave 1 test slots (`tests`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 57 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`; 8 by Task 7b's tests of the recorder exceptions), 420 on the allowlist (`awaiting`): 126 model, 267 viewcontroller, 27 io |
 | Wave 1 exempt (erased, no call reaches it) | 40 |
 | Later | 2838 |
 | Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship) |
@@ -290,6 +290,15 @@ default), the TypeScript read `Enum[name]`, which gave `undefined` instead of th
 
 Found by it, **fixed**, 662cb79: `HomeEnvironment.setVideoAspectRatio` and `getVideoHeight` indexed a map keyed by name with the numeric
 enum value (always undefined), so a saved `videoAspectRatio` never loaded and the height was NaN. The same map literal indexed by number in `VideoController.ts` (3 places) and `AbstractPhotoController.ts` (6) was found broken by a test and **fixed**, 8a72cfa (`docs/FORK.md`); the photo and video actions themselves are still empty stubs in the JS edition (a feature gap).
+
+## Found by the model tests (Task 7b)
+
+Writing the explicit tests of the model package found one more defect, **fixed**: `RecorderException` and its three subclasses
+(`DamagedHomeRecorderException`, `InterruptedRecorderException`, `NotEnoughSpaceRecorderException`) did not keep their class. The core
+is compiled to ES5, where `class X extends Error` returns the `Error` that `super(...)` made: `new RecorderException() instanceof
+RecorderException` was false, and a `DamagedHomeRecorderException` had no `getDamagedHome()` (its fields sat on a plain `Error`).
+`NotEnoughSpaceRecorderException` alone already reset its prototype. `RecorderException(String, Throwable)` also dropped its cause.
+`docs/FORK.md`, "Defects fixed after the conversion" (the 12th of the wave), has the fix and its test.
 
 ## How a call is matched
 
