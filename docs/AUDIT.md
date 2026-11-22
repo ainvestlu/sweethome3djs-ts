@@ -289,10 +289,7 @@ default), the TypeScript read `Enum[name]`, which gave `undefined` instead of th
   `setEndArrowStyle`.
 
 Found by it, **fixed**, 662cb79: `HomeEnvironment.setVideoAspectRatio` and `getVideoHeight` indexed a map keyed by name with the numeric
-enum value (always undefined), so a saved `videoAspectRatio` never loaded and the height was NaN. The same map literal is still
-indexed by number in the controllers (not tested, not fixed): `VideoController.ts` (3 places: `setHeight`/`setWidth` computations,
-lines 166, 205, 225) and `AbstractPhotoController.ts` (6 places, lines 128, 129, 152, 153, 178, 179): the ratio is taken as having
-no value, so the size does not follow the aspect ratio there.
+enum value (always undefined), so a saved `videoAspectRatio` never loaded and the height was NaN. The same map literal indexed by number in `VideoController.ts` (3 places) and `AbstractPhotoController.ts` (6) was found broken by a test and **fixed**, CTLHASH (`docs/FORK.md`); the photo and video actions themselves are still empty stubs in the JS edition (a feature gap).
 
 ## How a call is matched
 

@@ -113,15 +113,15 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 350,
+      "covered": 360,
       "total": 504
     },
     "branches": {
-      "covered": 39,
-      "total": 110
+      "covered": 45,
+      "total": 115
     },
     "functions": {
-      "covered": 6,
+      "covered": 9,
       "total": 25
     }
   },
@@ -365,15 +365,15 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1585,
+      "covered": 1587,
       "total": 2424
     },
     "branches": {
-      "covered": 114,
-      "total": 305
+      "covered": 115,
+      "total": 306
     },
     "functions": {
-      "covered": 64,
+      "covered": 65,
       "total": 125
     }
   },
@@ -421,15 +421,15 @@
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 629,
+      "covered": 667,
       "total": 994
     },
     "branches": {
-      "covered": 33,
-      "total": 133
+      "covered": 50,
+      "total": 153
     },
     "functions": {
-      "covered": 16,
+      "covered": 29,
       "total": 47
     }
   },
@@ -481,11 +481,11 @@
       "total": 232
     },
     "branches": {
-      "covered": 13,
-      "total": 21
+      "covered": 15,
+      "total": 24
     },
     "functions": {
-      "covered": 6,
+      "covered": 7,
       "total": 15
     }
   },
@@ -925,15 +925,15 @@
   },
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts": {
     "lines": {
-      "covered": 193,
+      "covered": 291,
       "total": 340
     },
     "branches": {
-      "covered": 3,
-      "total": 4
+      "covered": 31,
+      "total": 37
     },
     "functions": {
-      "covered": 0,
+      "covered": 12,
       "total": 23
     }
   },
@@ -1317,29 +1317,29 @@
   },
   "sh3djs/src/core/viewcontroller/PhotoController.ts": {
     "lines": {
-      "covered": 138,
+      "covered": 207,
       "total": 235
     },
     "branches": {
-      "covered": 4,
-      "total": 5
+      "covered": 17,
+      "total": 23
     },
     "functions": {
-      "covered": 0,
+      "covered": 8,
       "total": 14
     }
   },
   "sh3djs/src/core/viewcontroller/PhotosController.ts": {
     "lines": {
-      "covered": 139,
+      "covered": 170,
       "total": 212
     },
     "branches": {
-      "covered": 3,
-      "total": 4
+      "covered": 11,
+      "total": 24
     },
     "functions": {
-      "covered": 0,
+      "covered": 5,
       "total": 14
     }
   },
@@ -1471,15 +1471,15 @@
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {
     "lines": {
-      "covered": 254,
+      "covered": 377,
       "total": 428
     },
     "branches": {
-      "covered": 3,
-      "total": 4
+      "covered": 24,
+      "total": 30
     },
     "functions": {
-      "covered": 0,
+      "covered": 16,
       "total": 32
     }
   },

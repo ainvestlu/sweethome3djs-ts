@@ -125,8 +125,8 @@ abstract class AbstractPhotoController implements Controller {
                 if (this.view3DAspectRatio !== Infinity){
                     this.setHeight(Math.round(this.width / this.view3DAspectRatio), false);
                 }
-            } else if ({FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio] != null){
-                this.setHeight(Math.round(this.width / {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio]), false);
+            } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
+                this.setHeight(Math.round(this.width / AspectRatio["_$wrappers"][this.aspectRatio].getValue()), false);
             }
         }
     }
@@ -149,8 +149,8 @@ abstract class AbstractPhotoController implements Controller {
                     if (this.view3DAspectRatio !== Infinity){
                         this.setHeight(Math.round(width / this.view3DAspectRatio), false);
                     }
-                } else if ({FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio] != null){
-                    this.setHeight(Math.round(width / {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio]), false);
+                } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
+                    this.setHeight(Math.round(width / AspectRatio["_$wrappers"][this.aspectRatio].getValue()), false);
                 }
             }
             this.home.getEnvironment().setPhotoWidth(this.width);
@@ -175,8 +175,8 @@ abstract class AbstractPhotoController implements Controller {
                     if (this.view3DAspectRatio !== Infinity){
                         this.setWidth(Math.round(height * this.view3DAspectRatio), false);
                     }
-                } else if ({FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio] != null){
-                    this.setWidth(Math.round(height * {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio]), false);
+                } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
+                    this.setWidth(Math.round(height * AspectRatio["_$wrappers"][this.aspectRatio].getValue()), false);
                 }
             }
             this.home.getEnvironment().setPhotoHeight(this.height);

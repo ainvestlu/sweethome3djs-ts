@@ -163,7 +163,7 @@ class VideoController implements Controller {
             this.aspectRatio = aspectRatio;
             this.propertyChangeSupport.firePropertyChange(/* name */"ASPECT_RATIO", oldAspectRatio, aspectRatio);
             this.home.getEnvironment().setVideoAspectRatio(this.aspectRatio);
-            this.setHeight(Math.round(this.width / {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio]), false);
+            this.setHeight(Math.round(this.width / AspectRatio["_$wrappers"][this.aspectRatio].getValue()), false);
         }
     }
 
@@ -202,7 +202,7 @@ class VideoController implements Controller {
             this.width = width;
             this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, width);
             if (updateHeight){
-                this.setHeight(Math.round(width / {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio]), false);
+                this.setHeight(Math.round(width / AspectRatio["_$wrappers"][this.aspectRatio].getValue()), false);
             }
             this.home.getEnvironment().setVideoWidth(this.width);
         }
@@ -222,7 +222,7 @@ class VideoController implements Controller {
             this.height = height;
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
             if (updateWidth){
-                this.setWidth(Math.round(height * {FREE_RATIO:null,VIEW_3D_RATIO:null,RATIO_4_3:4/3,RATIO_3_2:1.5,RATIO_16_9:16/9,RATIO_2_1:2/1,SQUARE_RATIO:1}[this.aspectRatio]), false);
+                this.setWidth(Math.round(height * AspectRatio["_$wrappers"][this.aspectRatio].getValue()), false);
             }
         }
     }

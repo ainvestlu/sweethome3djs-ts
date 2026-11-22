@@ -396,10 +396,25 @@ Found while testing the enum fix above.
   for every ratio but the default (RATIO_4_3, which the `!==` guard skips), `HomeXMLHandler` swallowed it, and `getVideoHeight()`
   was `NaN`.
 - After: both read `AspectRatio["_$wrappers"][ratio].getValue()`, the table the enum already carries.
-- Same pattern, not fixed (no failing test; listed in `docs/AUDIT.md`): the controllers.
+- Same pattern in the controllers, fixed in the next entry.
 
 Tests: `tests/unit/core/model/HomeEnvironment.test.mjs` (every ratio, the heights, the refusals, the event) and
 `tests/unit/core/io/HomeXMLHandler.test.mjs` (a saved `RATIO_16_9` and `RATIO_24_10` load, `FREE_RATIO` is ignored).
+
+### Photo and video controllers did not follow the aspect ratio (2026-11-23, signature audit)
+
+Found by the review of the entry above, which grepped the same map literal.
+- Java: `VideoController.java:165-172, 205-218, 233-244` and `AbstractPhotoController.java:140-225` compute the height from the width
+  (`Math.round(width / ratio.getValue())`) and the width from the height, the photo one only when the ratio has a value
+  (java:154, 184, 216) and from the 3D view's ratio for VIEW_3D_RATIO.
+- Before: 9 places (`VideoController.ts` 3, `AbstractPhotoController.ts` 6) indexed a map literal keyed by the constant's name with the
+  enum's number: always `undefined`. A `VideoController` started with a NaN height, and its height and width stayed NaN; a
+  `PhotoController` / `PhotosController` never changed the other side (the `!= null` branches never ran).
+- After: they read `AspectRatio["_$wrappers"][ratio].getValue()`. No such map literal is left in the core.
+- Reach: `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are still empty stubs in
+  the JS edition (photo and video creation is not implemented: a feature gap, not this defect), so no page reaches the controllers yet.
+
+Tests: `tests/unit/core/viewcontroller/AspectRatioControllers.test.mjs`.
 
 ## Sizes
 
