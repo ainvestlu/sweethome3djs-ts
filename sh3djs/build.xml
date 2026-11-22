@@ -14,9 +14,11 @@
 
      Modified 2026-11-20 for sweethome3djs-ts: see docs/FORK.md.
 
-     sweethome3djs-ts fork: run through bin/build (repo root), which provides Ant, a JDK and the TypeScript JSweet
-     needs from .tools/. Minification uses esbuild (node_modules/.bin/esbuild, from npm install) instead of the
-     downloaded YUI Compressor; the jsdoc targets are removed. This build downloads nothing.
+     sweethome3djs-ts fork: run through bin/build (repo root), which provides Ant and a JDK from .tools/. Minification
+     uses esbuild (node_modules/.bin/esbuild, from npm install) instead of the downloaded YUI Compressor; the jsdoc targets
+     are removed. This build downloads nothing. Modified 2026-11-22: the application core is compiled by tsc
+     (node_modules/.bin/tsc) from the TypeScript of src/core instead of being transpiled from the Java by JSweet; the
+     viewer targets still use JSweet and are not built by bin/build.
 -->
 <project basedir="." default="viewerBuild" name="SweetHome3DJS">
   <!-- The current version of Sweet Home 3D JS -->
@@ -25,6 +27,8 @@
   <property name="jsweet-version" value="3.2.0-SNAPSHOT"/>
   <!-- esbuild, pinned in the repo's package.json -->
   <property name="esbuild" location="${basedir}/../node_modules/.bin/esbuild"/>
+  <!-- TypeScript, pinned in the repo's package.json: compiles the application core (applicationLibraries) -->
+  <property name="tsc" location="${basedir}/../node_modules/.bin/tsc"/>
   <!-- JSweet looks for TypeScript in ${user.home}/.jsweet.v3-node_modules and npm installs it there when missing:
        bin/build puts the pinned version in .tools/jsweet-home, given to the transpiler as user.home -->
   <property name="jsweet-home" location="${basedir}/../.tools/jsweet-home"/>
@@ -139,18 +143,17 @@
     <delete dir="${jsweet-build}" />
   </target>
 
+  <!-- sweethome3djs-ts: the application core is TypeScript source (src/core, converted once from the Java with JSweet:
+       docs/FORK.md, "Conversion to TypeScript"); tsc compiles it into lib/generated/SweetHome3D.js (tsconfig.core.json lists
+       the files in order and sets the output). geom.js, batik-svgpathparser.js and swingundo.js, the JavaScript of JSweet's
+       library candies, are committed files of lib/generated/ and are no longer extracted -->
   <target name="applicationLibraries" depends="applicationResources"
-          description="Builds lib/generated/SweetHome3D.js and retrieves other generated JavaScript libraries and resources">
-    <antcall target="transpiledLibraries">
-      <param name="buildType" value="SweetHome3DJSApplication"/>
-    </antcall>
+          description="Builds lib/generated/SweetHome3D.js from src/core with tsc, and the resources">
     <mkdir dir="lib/generated" />
-    <move file="${jsweet-build}/js/bundle.js" tofile="lib/generated/SweetHome3D.js"/>
-    <move file="${jsweet-build}/js/j4ts-awtgeom-1.8.132-20200519/bundle.js" tofile="lib/generated/geom.js"/>
-    <move file="${jsweet-build}/js/j4ts-batik-svgpathparser-1.10.0-20170726/bundle.js" tofile="lib/generated/batik-svgpathparser.js"/>
-    <move file="${jsweet-build}/js/j4ts-swingundo-1.8.132-20170726/bundle.js" tofile="lib/generated/swingundo.js"/>
-    <!-- Clean build directory -->
-    <delete dir="${jsweet-build}" />
+    <exec executable="${tsc}" dir="${basedir}" failonerror="true">
+      <arg value="-p" />
+      <arg value="tsconfig.core.json" />
+    </exec>
   </target>
 
   <target name="jsweetCandy" depends="transpiledLibraries"

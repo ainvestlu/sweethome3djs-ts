@@ -1,0 +1,1241 @@
+/*
+ * Converted from the Sweet Home 3D 7.5 Java sources with JSweet 3.2.0 on 2026-11-22, modified for sweethome3djs-ts (docs/FORK.md).
+ *
+ * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+/**
+ * A bridge to the JavaScript implementation of IllegalArgumentException.
+ * @author Renaud Pawlak
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class IllegalArgumentException extends Error {
+    public constructor(message: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of NullPointerException.
+ * @author Renaud Pawlak
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class NullPointerException extends Error {
+    public constructor(message: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of IllegalStateException.
+ * @author Renaud Pawlak
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class IllegalStateException extends Error {
+    public constructor(message: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of UnsupportedOperationException.
+ * @author Renaud Pawlak
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class UnsupportedOperationException extends Error {
+    public constructor();
+
+    public constructor(message: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of InternalError.
+ * @author Renaud Pawlak
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class InternalError extends Error {
+    public constructor(message: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of NoSuchElementException.
+ * @author Renaud Pawlak
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class NoSuchElementException extends Error {
+    public constructor(message: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of EventObject.
+ * @author Renaud Pawlak
+ * @param {Object} source
+ * @class
+ * @private
+ */
+declare class EventObject {
+    public constructor(source: any);
+
+    public getSource(): any;
+}
+
+interface PropertyChangeListener {
+    propertyChange(event: PropertyChangeEvent);
+}
+
+/**
+ * A bridge to the JavaScript implementation of PropertyChangeSupport.
+ * @author Renaud Pawlak
+ * @param {Object} source
+ * @class
+ * @private
+ */
+declare class PropertyChangeSupport {
+    public constructor(source: any);
+
+    public addPropertyChangeListener(listener: PropertyChangeListener);
+
+    public addPropertyChangeListener(propertyName: string, listener: PropertyChangeListener);
+
+    public removePropertyChangeListener(listener: PropertyChangeListener);
+
+    public removePropertyChangeListener(propertyName: string, listener: PropertyChangeListener);
+
+    public getPropertyChangeListeners(propertyName: string): Array<PropertyChangeListener>;
+
+    public getPropertyChangeListeners(): Array<PropertyChangeListener>;
+
+    public firePropertyChange(propertyName: string, oldValue: any, newValue: any);
+}
+
+/**
+ * A bridge to the JavaScript implementation of StringWriter.
+ * @class
+ * @private
+ */
+declare class StringWriter {
+    public write(string: string);
+}
+
+/**
+ * A bridge to the JavaScript implementation of UUID.
+ * @class
+ * @private
+ */
+declare class UUID {
+    public static randomUUID(): string;
+}
+
+declare class CoreTools {
+    public static format(formatString: string, ...args: any[]): string;
+}
+
+/**
+ * A bridge to the JavaScript implementation of PropertyChangeEvent.
+ * @author Renaud Pawlak
+ * @param {Object} source
+ * @param {string} propertyName
+ * @param {Object} oldValue
+ * @param {Object} newValue
+ * @class
+ * @extends EventObject
+ * @private
+ */
+declare class PropertyChangeEvent extends EventObject {
+    public constructor(source: any, propertyName: string, oldValue: any, newValue: any);
+
+    public getNewValue(): any;
+
+    public getOldValue(): any;
+
+    public getPropertyName(): string;
+}
+
+declare class DefaultHandler {}
+
+interface Attributes {
+    getIndex(qName: string): number;
+
+    getIndex(uri: string, localName: string): number;
+
+    getLength(): number;
+
+    getLocalName(index: number): string;
+
+    getQName(index: number): string;
+
+    getType(index: number): string;
+
+    getType(qName: string): string;
+
+    getType(uri: string, localName: string): string;
+
+    getURI(index: number): string;
+
+    getValue(index: number): string;
+
+    getValue(qName: string): string;
+
+    getValue(uri: string, localName: string): string;
+}
+
+declare class SAXException extends Error {
+    public constructor(message: string);
+
+    public constructor(message: string, cause: Error);
+}
+
+/**
+ * Data of a vector storing 2 values.
+ * @class
+ * @private
+ */
+declare class vec2 {
+    static create(): vec2;
+}
+
+/**
+ * Data of a vector storing 3 values.
+ * @class
+ * @private
+ */
+declare class vec3 {
+    static create(): vec3;
+}
+
+/**
+ * Data of a vector storing 4 values.
+ * @class
+ * @private
+ */
+declare class vec4 {
+    static create(): vec4;
+}
+
+/**
+ * Data of a matrix storing 4x4 values.
+ * @class
+ * @private
+ */
+declare class mat4 {
+    static create(): vec4;
+}
+
+/**
+ * Creates an abstract 3D node.
+ * @author Emmanuel Puybaret
+ * @class
+ * @private
+ */
+declare abstract class Node3D {
+    public setCapability(capability: number);
+
+    public getCapability(capability: number): boolean;
+
+    public getParent(): Group3D;
+
+    public getUserData(): any;
+
+    public setUserData(userData: any);
+
+    public getName(): string;
+
+    public setName(name: string);
+
+    public clone(): Node3D;
+}
+
+/**
+ * Creates an appearance to store material attributes, transparency and texture.
+ * @author Emmanuel Puybaret
+ * @param {string} name
+ * @class
+ * @private
+ */
+declare class Appearance3D {
+    public static CULL_NONE: number;
+
+    public static CULL_BACK: number;
+
+    public static CULL_FRONT: number;
+
+    public constructor(name: string);
+
+    public setName(name: string);
+
+    public getName(): string;
+
+    public setAmbientColor(ambientColor: vec3);
+
+    public getAmbientColor(): vec3;
+
+    public setEmissiveColor(emissiveColor: vec3);
+
+    public getEmissiveColor(): vec3;
+
+    public setDiffuseColor(diffuseColor: vec3);
+
+    public getDiffuseColor(): vec3;
+
+    public setSpecularColor(specularColor: vec3);
+
+    public getSpecularColor(): vec3;
+
+    public setShininess(shininess: number);
+
+    public getShininess(): number;
+
+    public setTransparency(transparency: number);
+
+    public getTransparency(): number;
+
+    public setIllumination(illumination: number);
+
+    public getIllumination(): number;
+
+    public setTextureImage(textureImage: any);
+
+    public getTextureImage(): any;
+
+    public setTextureCoordinatesGeneration(textureCoordinatesGeneration: any);
+
+    public getTextureCoordinatesGeneration(): any;
+
+    public setTextureTransform(textureTransform: mat4);
+
+    public getTextureTransform(): mat4;
+
+    public setVisible(visible: boolean);
+
+    public isVisible(): boolean;
+
+    public setCullFace(cullFace: number);
+
+    public getCullFace(): number;
+
+    public setBackFaceNormalFlip(backFaceNormalFlip: boolean);
+
+    public getBackFaceNormalFlip(): boolean;
+
+    public isBackFaceNormalFlip(): boolean;
+
+    public clone(): Appearance3D;
+}
+
+/**
+ * Creates an indexed 3D geometry array.
+ * @author Emmanuel Puybaret
+ * @param {def.sweethome3d.vec3[]} vertices
+ * @param {int[]} vertexIndices
+ * @param {def.sweethome3d.vec2[]} textureCoordinates
+ * @param {int[]} textureCoordinateIndices
+ * @class
+ * @private
+ */
+declare abstract class IndexedGeometryArray3D {
+    public constructor(vertices: vec3[], vertexIndices: number[], textureCoordinates: vec2[], textureCoordinateIndices: number[]);
+}
+
+/**
+ * Creates a 3D bounding box.
+ * @author Emmanuel Puybaret
+ * @param {vec3} lower
+ * @param {vec3} upper
+ * @class
+ * @private
+ */
+declare class BoundingBox3D {
+    public constructor(lower: vec3, upper: vec3);
+
+    public getLower(p: vec3);
+
+    public getUpper(p: vec3);
+
+    public combine(bounds: BoundingBox3D);
+
+    public transform(transform: mat4);
+
+    public clone(): BoundingBox3D;
+}
+
+/**
+ * Creates data used to build the geometry of a shape.
+ * @author Emmanuel Puybaret
+ * @param {number} type
+ * @class
+ * @private
+ */
+declare class GeometryInfo3D {
+    public static TRIANGLE_ARRAY: number;
+
+    public static TRIANGLE_STRIP_ARRAY: number;
+
+    public static TRIANGLE_FAN_ARRAY: number;
+
+    public static QUAD_ARRAY: number;
+
+    public static POLYGON_ARRAY: number;
+
+    public constructor(type: number);
+
+    public setCoordinates(vertices: vec3[]);
+
+    public setCoordinateIndices(coordinatesIndices: number[]);
+
+    public setNormals(normals: vec3[]);
+
+    public setNormalIndices(normalIndices: number[]);
+
+    public setTextureCoordinates(textureCoordinates: vec2[]);
+
+    public setTextureCoordinateIndices(textureCoordinateIndices: number[]);
+
+    public setStripCounts(stripCounts: number[]);
+
+    public setContourCounts(contourCounts: number[]);
+
+    public setCreaseAngle(creaseAngle: number);
+
+    public setGeneratedNormals(generatedNormals: boolean);
+
+    public getGeometryArray(): IndexedTriangleArray3D;
+}
+
+/**
+ * Creates an IncorrectFormat3DException instance.
+ * @param {string} message
+ * @class
+ * @extends Error
+ * @ignore
+ * @private
+ */
+declare class IncorrectFormat3DException extends Error {
+    public constructor(message: string);
+}
+
+/**
+ * Creates a 3D shape.
+ * @author Emmanuel Puybaret
+ * @param {IndexedGeometryArray3D} geometry
+ * @param {Appearance3D} appearance
+ * @class
+ * @extends Node3D
+ * @private
+ */
+declare class Shape3D extends Node3D {
+    public constructor(geometry: IndexedGeometryArray3D, appearance: Appearance3D);
+
+    public addGeometry(geometry3D: IndexedGeometryArray3D);
+
+    public getBounds(): BoundingBox3D;
+
+    public getGeometries(): IndexedGeometryArray3D[];
+
+    public getAppearance(): Appearance3D;
+
+    public setAppearance(appearance: Appearance3D);
+
+    public setPickable(pickable: boolean);
+
+    public isPickable(): boolean;
+}
+
+/**
+ * Creates a 3D background.
+ * @author Emmanuel Puybaret
+ * @param {Node3D} group
+ * @class
+ * @extends Node3D
+ * @private
+ */
+declare class Background3D extends Node3D {
+    public constructor(group: Node3D);
+
+    public getGeometry(): Node3D;
+}
+
+/**
+ * Creates a 3D light.
+ * @author Emmanuel Puybaret
+ * @param {vec3} color
+ * @class
+ * @extends Node3D
+ * @private
+ */
+declare class Light3D extends Node3D {
+    public constructor(color: vec3);
+
+    public getColor(): vec3;
+
+    public setColor(color: vec3);
+}
+
+/**
+ * Creates a group, parent of 3D shapes and other groups.
+ * @author Emmanuel Puybaret
+ * @class
+ * @extends Node3D
+ * @private
+ */
+declare class Group3D extends Node3D {
+    public static ALLOW_CHILDREN_EXTEND: number;
+
+    public constructor();
+
+    public addChild(child: Node3D);
+
+    public insertChild(child: Node3D, index: number);
+
+    public getChild(index: number): Node3D;
+
+    public getChildren(): Node3D[];
+
+    public removeChild(index: number);
+
+    public removeAllChildren();
+}
+
+/**
+ * Creates a link that allows to use more than once a shared group in the graph.
+ * @author Emmanuel Puybaret
+ * @param {SharedGroup3D} sharedGroup
+ * @class
+ * @extends Node3D
+ * @private
+ */
+declare class Link3D extends Node3D {
+    public constructor(sharedGroup: SharedGroup3D);
+
+    public getSharedGroup(): SharedGroup3D;
+
+    public setSharedGroup(sharedGroup: SharedGroup3D);
+}
+
+/**
+ * Creates the 3D geometry of an indexed line array.
+ * @author Emmanuel Puybaret
+ * @param {def.sweethome3d.vec3[]} vertices
+ * @param {int[]} vertexIndices
+ * @param {def.sweethome3d.vec2[]} textureCoordinates
+ * @param {int[]} textureCoordinateIndices
+ * @class
+ * @extends IndexedGeometryArray3D
+ * @private
+ */
+declare abstract class IndexedLineArray3D extends IndexedGeometryArray3D {
+    public constructor(vertices: vec3[], vertexIndices: number[], textureCoordinates: vec2[], textureCoordinateIndices: number[]);
+}
+
+/**
+ * Creates the 3D geometry of an indexed triangle array.
+ * @author Emmanuel Puybaret
+ * @param {def.sweethome3d.vec3[]} vertices
+ * @param {int[]} vertexIndices
+ * @param {def.sweethome3d.vec2[]} textureCoordinates
+ * @param {int[]} textureCoordinateIndices
+ * @param {def.sweethome3d.vec3[]} normals
+ * @param {int[]} normalIndices
+ * @class
+ * @extends IndexedGeometryArray3D
+ * @private
+ */
+declare abstract class IndexedTriangleArray3D extends IndexedGeometryArray3D {
+    public constructor(vertices: vec3[], vertexIndices: number[], textureCoordinates: vec2[], textureCoordinateIndices: number[], normals: vec3[], normalIndices: number[]);
+}
+
+/**
+ * Creates a 3D box shape.
+ * @author Emmanuel Puybaret
+ * @param {number} xdim
+ * @param {number} ydim
+ * @param {number} zdim
+ * @param {Appearance3D} appearance
+ * @class
+ * @extends Shape3D
+ * @private
+ */
+declare class Box3D extends Shape3D {
+    public constructor(xdim: number, ydim: number, zdim: number, appearance: Appearance3D);
+}
+
+/**
+ * Creates an ambient light.
+ * @author Emmanuel Puybaret
+ * @param {vec3} color
+ * @class
+ * @extends Light3D
+ * @private
+ */
+declare class AmbientLight3D extends Light3D {
+    public constructor(color: vec3);
+}
+
+/**
+ * Creates a directional light.
+ * @author Emmanuel Puybaret
+ * @param {vec3} color
+ * @param {vec3} direction
+ * @class
+ * @extends Light3D
+ * @private
+ */
+declare class DirectionalLight3D extends Light3D {
+    public constructor(color: vec3, direction: vec3);
+
+    public getDirection(): vec3;
+}
+
+/**
+ * Creates a branch group with a children list that may change once a 3D scene is already live.
+ * @author Emmanuel Puybaret
+ * @class
+ * @extends Group3D
+ * @private
+ */
+declare class BranchGroup3D extends Group3D {
+    public constructor();
+
+    public detach();
+}
+
+/**
+ * Creates a shared group that may have multiple links parents.
+ * @author Emmanuel Puybaret
+ * @class
+ * @extends Group3D
+ * @private
+ */
+declare class SharedGroup3D extends Group3D {
+    public constructor();
+}
+
+/**
+ * Creates a transform group.
+ * @param {mat4} transform
+ * @constructor
+ * @extends Group3D
+ * @author Emmanuel Puybaret
+ * @param {mat4} transform
+ * @class
+ * @extends Group3D
+ * @private
+ */
+declare class TransformGroup3D extends Group3D {
+    public static ALLOW_TRANSFORM_WRITE: number;
+
+    public constructor(transform: mat4);
+
+    public getTransform(transform: mat4);
+
+    public setTransform(transform: mat4);
+}
+
+declare class UserPreferences {
+    FURNITURE_LIBRARY_TYPE: string;
+
+    TEXTURES_LIBRARY_TYPE: string;
+
+    LANGUAGE_LIBRARY_TYPE: string;
+
+    /**
+     * Adds the <code>listener</code> in parameter to these preferences.
+     * <br>Caution: a user preferences instance generally exists during all the application ;
+     * therefore you should take care of not bounding permanently listeners to this
+     * object (for example, do not create anonymous listeners on user preferences
+     * in classes depending on an edited home).
+     * @param {string} property
+     * @param {PropertyChangeListener} listener
+     */
+    public addPropertyChangeListener(property: string, listener: PropertyChangeListener);
+
+    /**
+     * Removes the <code>listener</code> in parameter from these preferences.
+     * @param {string} property
+     * @param {PropertyChangeListener} listener
+     */
+    public removePropertyChangeListener(property: string, listener: PropertyChangeListener);
+
+    /**
+     * Returns the length unit currently in use.
+     * @return {LengthUnit}
+     */
+    public getLengthUnit(): LengthUnit;
+
+    /**
+     * Changes the unit currently in use, and notifies listeners of this change.
+     * @param {LengthUnit} unit one of the values of Unit.
+     */
+    public setUnit(unit: LengthUnit);
+
+    /**
+     * Returns the preferred language to display information, noted with an ISO 639 code
+     * that may be followed by an underscore and an ISO 3166 code.
+     * @return {string}
+     */
+    public getLanguage(): string;
+
+    /**
+     * If {@linkplain #isLanguageEditable() language can be changed}, sets the preferred language to display information,
+     * changes current default locale accordingly and notifies listeners of this change.
+     * @param {string} language an ISO 639 code that may be followed by an underscore and an ISO 3166 code
+     * (for example fr, de, it, en_US, zh_CN).
+     */
+    public setLanguage(language: string);
+
+    /**
+     * Returns <code>true</code> if the language in preferences can be set.
+     * @return {boolean} <code>true</code> except if <code>user.language</code> System property isn't writable.
+     */
+    public isLanguageEditable(): boolean;
+
+    /**
+     * Returns the array of default available languages in Sweet Home 3D.
+     * @return {java.lang.String[]}
+     */
+    public getDefaultSupportedLanguages(): string[];
+
+    /**
+     * Returns the array of available languages in Sweet Home 3D including languages in libraries.
+     * @return {java.lang.String[]}
+     */
+    public getSupportedLanguages(): string[];
+
+    /**
+     * Returns the string matching <code>resourceKey</code> in current language
+     * for the given resource family.
+     * <code>resourceFamily</code> should match the absolute path of a .properties resource family,
+     * shouldn't start by a slash and may contain dots '.' or slash '/' as folder separators.
+     * If <code>resourceParameters</code> isn't empty the string is considered
+     * as a format string, and the returned string will be formatted with these parameters.
+     * This implementation searches the key in a properties file named as
+     * <code>resourceFamily</code>.
+     * @throws IllegalArgumentException if no string for the given key can be found
+     * @param {string} resourceFamily
+     * @param {string} resourceKey
+     * @param {java.lang.Object[]} resourceParameters
+     * @return {string}
+     */
+    public getLocalizedString(resourceFamily: string, resourceKey: string, ...resourceParameters: any[]): string;
+
+    /**
+     * Returns the currency in use, noted with ISO 4217 code, or <code>null</code>
+     * if prices aren't used in application.
+     * @return {string}
+     */
+    public getCurrency(): string;
+
+    /**
+     * Sets the currency in use.
+     * @param {string} currency
+     */
+    public setCurrency(currency: string);
+
+    /**
+     * Returns <code>true</code> if Value Added Tax should be taken in account in prices.
+     * @return {boolean}
+     */
+    public isValueAddedTaxEnabled(): boolean;
+
+    /**
+     * Sets whether Value Added Tax should be taken in account in prices.
+     * @param {boolean} valueAddedTaxEnabled if <code>true</code> VAT will be added to prices.
+     */
+    public setValueAddedTaxEnabled(valueAddedTaxEnabled: boolean);
+
+    /**
+     * Returns the Value Added Tax percentage applied to prices by default, or <code>null</code>
+     * if VAT isn't taken into account in the application.
+     * @return {Big}
+     */
+    public getDefaultValueAddedTaxPercentage(): Big;
+
+    /**
+     * Sets the Value Added Tax percentage applied to prices by default.
+     * @param {Big} valueAddedTaxPercentage the default VAT percentage
+     */
+    public setDefaultValueAddedTaxPercentage(valueAddedTaxPercentage: Big);
+
+    /**
+     * Returns <code>true</code> if the furniture catalog should be viewed in a tree.
+     * @return {boolean}
+     */
+    public isFurnitureCatalogViewedInTree(): boolean;
+
+    /**
+     * Sets whether the furniture catalog should be viewed in a tree or a different way.
+     * @param {boolean} furnitureCatalogViewedInTree
+     */
+    public setFurnitureCatalogViewedInTree(furnitureCatalogViewedInTree: boolean);
+
+    /**
+     * Returns <code>true</code> if the navigation panel should be displayed.
+     * @return {boolean}
+     */
+    public isNavigationPanelVisible(): boolean;
+
+    /**
+     * Sets whether the navigation panel should be displayed or not.
+     * @param {boolean} navigationPanelVisible
+     */
+    public setNavigationPanelVisible(navigationPanelVisible: boolean);
+
+    /**
+     * Sets whether aerial view should be centered on selection or not.
+     * @param {boolean} aerialViewCenteredOnSelectionEnabled
+     */
+    public setAerialViewCenteredOnSelectionEnabled(aerialViewCenteredOnSelectionEnabled: boolean);
+
+    /**
+     * Returns whether aerial view should be centered on selection or not.
+     * @return {boolean}
+     */
+    public isAerialViewCenteredOnSelectionEnabled(): boolean;
+
+    /**
+     * Sets whether the observer camera should be selected at each change.
+     * @param {boolean} observerCameraSelectedAtChange
+     */
+    public setObserverCameraSelectedAtChange(observerCameraSelectedAtChange: boolean);
+
+    /**
+     * Returns whether the observer camera should be selected at each change.
+     * @return {boolean}
+     */
+    public isObserverCameraSelectedAtChange(): boolean;
+
+    /**
+     * Returns <code>true</code> if magnetism is enabled.
+     * @return {boolean} <code>true</code> by default.
+     */
+    public isMagnetismEnabled(): boolean;
+
+    /**
+     * Sets whether magnetism is enabled or not, and notifies
+     * listeners of this change.
+     * @param {boolean} magnetismEnabled <code>true</code> if magnetism is enabled,
+     * <code>false</code> otherwise.
+     */
+    public setMagnetismEnabled(magnetismEnabled: boolean);
+
+    /**
+     * Returns <code>true</code> if rulers are visible.
+     * @return {boolean} <code>true</code> by default.
+     */
+    public isRulersVisible(): boolean;
+
+    /**
+     * Sets whether rulers are visible or not, and notifies
+     * listeners of this change.
+     * @param {boolean} rulersVisible <code>true</code> if rulers are visible,
+     * <code>false</code> otherwise.
+     */
+    public setRulersVisible(rulersVisible: boolean);
+
+    /**
+     * Returns <code>true</code> if plan grid visible.
+     * @return {boolean} <code>true</code> by default.
+     */
+    public isGridVisible(): boolean;
+
+    /**
+     * Sets whether plan grid is visible or not, and notifies
+     * listeners of this change.
+     * @param {boolean} gridVisible <code>true</code> if grid is visible,
+     * <code>false</code> otherwise.
+     */
+    public setGridVisible(gridVisible: boolean);
+
+    /**
+     * Returns <code>true</code> is {@link HomeEnvironment#getDrawingMode() drawing mode}
+     * should be taken into account.
+     * @return {boolean}
+     */
+    public isDrawingModeEnabled(): boolean;
+
+    /**
+     * Returns the name of the font that should be used by default or <code>null</code>
+     * if the default font should be the default one in the application.
+     * @return {string}
+     */
+    public getDefaultFontName(): string;
+
+    /**
+     * Sets the name of the font that should be used by default.
+     * @param {string} defaultFontName
+     */
+    public setDefaultFontName(defaultFontName: string);
+
+    /**
+     * Returns <code>true</code> if furniture should be viewed from its top in plan.
+     * @return {boolean}
+     */
+    public isFurnitureViewedFromTop(): boolean;
+
+    /**
+     * Sets how furniture icon should be displayed in plan, and notifies
+     * listeners of this change.
+     * @param {boolean} furnitureViewedFromTop if <code>true</code> the furniture
+     * should be viewed from its top.
+     */
+    public setFurnitureViewedFromTop(furnitureViewedFromTop: boolean);
+
+    /**
+     * Returns the size used to generate icons of furniture viewed from top.
+     * @return {number}
+     */
+    public getFurnitureModelIconSize(): number;
+
+    /**
+     * Sets the name of the font that should be used by default.
+     * @param {number} furnitureModelIconSize
+     */
+    public setFurnitureModelIconSize(furnitureModelIconSize: number);
+
+    /**
+     * Returns <code>true</code> if room floors should be rendered with color or texture
+     * in plan.
+     * @return {boolean} <code>false</code> by default.
+     */
+    public isRoomFloorColoredOrTextured(): boolean;
+
+    /**
+     * Sets whether room floors should be rendered with color or texture,
+     * and notifies listeners of this change.
+     * @param {boolean} roomFloorColoredOrTextured <code>true</code> if floor color
+     * or texture is used, <code>false</code> otherwise.
+     */
+    public setFloorColoredOrTextured(roomFloorColoredOrTextured: boolean);
+
+    /**
+     * Returns the wall pattern in plan used by default.
+     * @return {URLContent}
+     */
+    public getWallPattern(): URLContent;
+
+    /**
+     * Sets how walls should be displayed in plan by default, and notifies
+     * listeners of this change.
+     * @param {URLContent} wallPattern
+     */
+    public setWallPattern(wallPattern: URLContent);
+
+    /**
+     * Returns the pattern used for new walls in plan or <code>null</code> if it's not set.
+     * @return {URLContent}
+     */
+    public getNewWallPattern(): URLContent;
+
+    /**
+     * Sets how new walls should be displayed in plan, and notifies
+     * listeners of this change.
+     * @param {URLContent} newWallPattern
+     */
+    public setNewWallPattern(newWallPattern: URLContent);
+
+    /**
+     * Returns default thickness of new walls in home.
+     * @return {number}
+     */
+    public getNewWallThickness(): number;
+
+    /**
+     * Sets default thickness of new walls in home, and notifies
+     * listeners of this change.
+     * @param {number} newWallThickness
+     */
+    public setNewWallThickness(newWallThickness: number);
+
+    /**
+     * Returns default wall height of new home walls.
+     * @return {number}
+     */
+    public getNewWallHeight(): number;
+
+    /**
+     * Sets default wall height of new walls, and notifies
+     * listeners of this change.
+     * @param {number} newWallHeight
+     */
+    public setNewWallHeight(newWallHeight: number);
+
+    /**
+     * Returns default baseboard thickness of new walls in home.
+     * @return {number}
+     */
+    public getNewWallBaseboardThickness(): number;
+
+    /**
+     * Sets default baseboard thickness of new walls in home, and notifies
+     * listeners of this change.
+     * @param {number} newWallBaseboardThickness
+     */
+    public setNewWallBaseboardThickness(newWallBaseboardThickness: number);
+
+    /**
+     * Returns default baseboard height of new home walls.
+     * @return {number}
+     */
+    public getNewWallBaseboardHeight(): number;
+
+    /**
+     * Sets default baseboard height of new walls, and notifies
+     * listeners of this change.
+     * @param {number} newWallBaseboardHeight
+     */
+    public setNewWallBaseboardHeight(newWallBaseboardHeight: number);
+
+    /**
+     * Returns default thickness of the floor of new levels in home.
+     * @return {number}
+     */
+    public getNewFloorThickness(): number;
+
+    /**
+     * Sets default thickness of the floor of new levels in home, and notifies
+     * listeners of this change.
+     * @param {number} newFloorThickness
+     */
+    public setNewFloorThickness(newFloorThickness: number);
+
+    /**
+     * Returns <code>true</code> if updates should be checked.
+     * @return {boolean}
+     */
+    public isCheckUpdatesEnabled(): boolean;
+
+    /**
+     * Sets whether updates should be checked or not.
+     * @param {boolean} updatesChecked
+     */
+    public setCheckUpdatesEnabled(updatesChecked: boolean);
+
+    /**
+     * Returns the minimum date of updates that may interest user.
+     * @return {number} the date expressed in millis second since the epoch or <code>null</code> if not defined.
+     */
+    public getUpdatesMinimumDate(): number;
+
+    /**
+     * Sets the minimum date of updates that may interest user, and notifies
+     * listeners of this change.
+     * @param {number} updatesMinimumDate
+     */
+    public setUpdatesMinimumDate(updatesMinimumDate: number);
+
+    /**
+     * Returns the delay between two automatic save operations of homes for recovery purpose.
+     * @return {number} a delay in milliseconds or 0 to disable auto save.
+     */
+    public getAutoSaveDelayForRecovery(): number;
+
+    /**
+     * Sets the delay between two automatic save operations of homes for recovery purpose.
+     * @param {number} autoSaveDelayForRecovery
+     */
+    public setAutoSaveDelayForRecovery(autoSaveDelayForRecovery: number);
+
+    /**
+     * Returns a list of the recent homes.
+     * @return {string[]}
+     */
+    public getRecentHomes(): Array<string>;
+
+    /**
+     * Sets the recent homes list and notifies listeners of this change.
+     * @param {string[]} recentHomes
+     */
+    public setRecentHomes(recentHomes: Array<string>);
+
+    /**
+     * Returns the maximum count of homes that should be proposed to the user.
+     * @return {number}
+     */
+    public getRecentHomesMaxCount(): number;
+
+    /**
+     * Returns the maximum count of stored cameras in homes that should be proposed to the user.
+     * @return {number}
+     */
+    public getStoredCamerasMaxCount(): number;
+
+    /**
+     * Sets which action tip should be ignored.
+     * <br>This method should be overridden to store the ignore information.
+     * By default it just notifies listeners of this change.
+     * @param {string} actionKey
+     */
+    public setActionTipIgnored(actionKey: string);
+
+    /**
+     * Returns whether an action tip should be ignored or not.
+     * <br>This method should be overridden to return the display information
+     * stored in {@link #setActionTipIgnored(String) setActionTipIgnored}.
+     * By default it returns <code>true</code>.
+     * @param {string} actionKey
+     * @return {boolean}
+     */
+    public isActionTipIgnored(actionKey: string): boolean;
+
+    /**
+     * Resets the ignore flag of action tips.
+     * <br>This method should be overridden to clear all the display flags.
+     * By default it just notifies listeners of this change.
+     */
+    public resetIgnoredActionTips();
+
+    /**
+     * Returns the default text style of a class of selectable item.
+     * @param {string} selectableClass
+     * @return {string}
+     */
+    public getDefaultTextStyle(selectableClass: string): string;
+
+    /**
+     * Returns the strings that may be used for the auto completion of the given <code>property</code>.
+     * @param {string} property
+     * @return {string[]}
+     */
+    public getAutoCompletionStrings(property: string): Array<string>;
+
+    /**
+     * Adds the given string to the list of the strings used in auto completion of a <code>property</code>
+     * and notifies listeners of this change.
+     * @param {string} property
+     * @param {string} autoCompletionString
+     */
+    public addAutoCompletionString(property: string, autoCompletionString: string);
+
+    /**
+     * Sets the auto completion strings list of the given <code>property</code> and notifies listeners of this change.
+     * @param {string} property
+     * @param {string[]} autoCompletionStrings
+     */
+    public setAutoCompletionStrings(property: string, autoCompletionStrings: Array<string>);
+
+    /**
+     * Returns the list of properties with auto completion strings.
+     * @return {string[]}
+     */
+    public getAutoCompletedProperties(): Array<string>;
+
+    /**
+     * Returns a list of the recent colors.
+     * @return {number[]}
+     */
+    public getRecentColors(): Array<number>;
+
+    /**
+     * Sets the recent colors list and notifies listeners of this change.
+     * @param {number[]} recentColors
+     */
+    public setRecentColors(recentColors: Array<number>);
+
+    /**
+     * Returns a list of the recent textures.
+     * @return {URLContent[]}
+     */
+    public getRecentTextures(): Array<URLContent>;
+
+    /**
+     * Sets the recent colors list and notifies listeners of this change.
+     * @param {URLContent[]} recentTextures
+     */
+    public setRecentTextures(recentTextures: Array<URLContent>);
+}
+
+declare class URLContent {
+    public constructor(content: string);
+
+    public getURL(): string;
+
+    public static fromURL(url: string): URLContent;
+}
+
+declare class HomeURLContent {
+    public constructor(content: string);
+
+    public getURL(): string;
+}
+
+declare class LengthUnit {
+    public static MILLIMETER: LengthUnit;
+
+    public static CENTIMETER: LengthUnit;
+
+    public static METER: LengthUnit;
+
+    public static INCH: LengthUnit;
+
+    public static INCH_FRACTION: LengthUnit;
+
+    public static INCH_DECIMALS: LengthUnit;
+
+    public static FOOT_DECIMALS: LengthUnit;
+
+    public static centimeterToInch(length: number): number;
+
+    public static centimeterToFoot(length: number): number;
+
+    public static inchToCentimeter(length: number): number;
+
+    public static footToCentimeter(length: number): number;
+
+    public getFormatWithUnit(): string;
+
+    public getFormat(): string;
+
+    public getAreaFormatWithUnit(): string;
+
+    public getName(): string;
+
+    public getMagnetizedLength(length: number, maxDelta: number): number;
+
+    public getMinimumLength(): number;
+
+    public getMaximumLength(): number;
+
+    public getStepSize(): number;
+
+    public getMaximumElevation(): number;
+
+    public centimeterToUnit(length: number): number;
+
+    public unitToCentimeter(length: number): number;
+}
+
+declare class DefaultUserPreferences {
+    public constructor(readCatalogs: boolean, localizedPreferences: UserPreferences);
+}
+
+
