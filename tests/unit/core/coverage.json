@@ -15,16 +15,16 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1217,
-      "total": 1964
+      "covered": 1389,
+      "total": 1977
     },
     "branches": {
-      "covered": 161,
-      "total": 383
+      "covered": 255,
+      "total": 505
     },
     "functions": {
-      "covered": 28,
-      "total": 55
+      "covered": 34,
+      "total": 56
     }
   },
   "sh3djs/src/core/io/ObjectXMLExporter.ts": {
@@ -113,15 +113,15 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 278,
+      "covered": 350,
       "total": 504
     },
     "branches": {
-      "covered": 9,
-      "total": 51
+      "covered": 39,
+      "total": 110
     },
     "functions": {
-      "covered": 2,
+      "covered": 6,
       "total": 25
     }
   },
@@ -365,15 +365,15 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1576,
+      "covered": 1585,
       "total": 2424
     },
     "branches": {
-      "covered": 111,
-      "total": 302
+      "covered": 114,
+      "total": 305
     },
     "functions": {
-      "covered": 61,
+      "covered": 64,
       "total": 125
     }
   },
@@ -421,15 +421,15 @@
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 471,
+      "covered": 510,
       "total": 994
     },
     "branches": {
-      "covered": 4,
-      "total": 52
+      "covered": 16,
+      "total": 70
     },
     "functions": {
-      "covered": 1,
+      "covered": 13,
       "total": 47
     }
   },
@@ -509,7 +509,7 @@
       "total": 283
     },
     "branches": {
-      "covered": 18,
+      "covered": 21,
       "total": 62
     },
     "functions": {
@@ -729,15 +729,15 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 441,
+      "covered": 643,
       "total": 1124
     },
     "branches": {
-      "covered": 8,
-      "total": 9
+      "covered": 30,
+      "total": 144
     },
     "functions": {
-      "covered": 1,
+      "covered": 18,
       "total": 53
     }
   },

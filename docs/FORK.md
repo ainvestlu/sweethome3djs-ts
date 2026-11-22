@@ -368,6 +368,24 @@ Found by the signature audit (`docs/AUDIT.md`, defect 5).
 Tests: `tests/unit/core/model/TextStyle.test.mjs` (the three shapes through the dispatcher, the same-value cases, `deriveStyle$float`
 for 0, 1 and 2) and `tests/unit/java-signatures.test.mjs` (the matcher on a guarded dispatcher).
 
+### Unknown enum names in a saved home were read as undefined (2026-11-23, signature audit)
+
+Found by the signature audit (`docs/AUDIT.md`, "Enum names read from XML").
+- Java: `HomeXMLHandler.java` reads an enum name with `Enum.valueOf`, which throws `IllegalArgumentException` for any name that is
+  not a constant, and every one of the 11 places catches it ("Ignore malformed enum constant") and keeps the default:
+  `drawingMode` (java:991), `photoAspectRatio` (1011), `videoAspectRatio` (1027), `paperOrientation` (1055, default PORTRAIT),
+  `lens` (1143), `capStyle` (1608), `joinStyle` (1616), `dashStyle` (1624), `startArrowStyle` (1649), `endArrowStyle` (1657),
+  `alignment` (1779, default CENTER).
+- Before: the TS read `Enum[name]`: `undefined` for an unknown name, and also a string for a reverse-mapped number (`"0"`) or a
+  function for an inherited key (`"constructor"`). `paperOrientation="SIDEWAYS"` made `new HomePrint(undefined, ...)` throw
+  `invalid overload`, so the whole home did not load; `lens="ZOOM"` called `setLens(undefined)`, and so on for the setters.
+- After: `HomeXMLHandler.enumValueOf(enumType, name)` returns the value only when `name` is an own key whose value is a number, else
+  throws `IllegalArgumentException`; the 11 places call it inside their existing `try`.
+- Not fixed, found on the way: `HomeEnvironment.setVideoAspectRatio` looks the enum value up in a map keyed by name, so it rejects every
+  ratio and a saved `videoAspectRatio` never loads (default 4:3 stays).
+
+Tests: `tests/unit/core/io/HomeXMLHandler.test.mjs` (a valid name, a completely unknown one, `"0"` and `"constructor"` for each place).
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.

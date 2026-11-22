@@ -97,3 +97,75 @@ test('createMaterial passes the material attributes to HomeMaterial(String, Stri
   assert.equal(material.getTexture().getName(), 'Oak');
   assert.equal(material.getShininess(), 0.25);
 });
+
+// ---- Unknown enum names (docs/AUDIT.md, defect "unknown enum values"; fixed after the conversion) -------------------------
+// HXH:991, 1011, 1027, 1055, 1143, 1608, 1616, 1624, 1649, 1657, 1779 read an enum with Enum.valueOf, which throws
+// IllegalArgumentException for a name that is not a constant; every one of the 11 places catches it ("Ignore malformed enum
+// constant", HXH:992-994 and the like) and keeps the default. A TS numeric enum answers `E[name]` for a reverse-mapped number
+// ("0" gives the string of constant 0) and for inherited keys ("constructor"), neither of which is a constant.
+const UNKNOWN_NAMES = ['NOWHERE', '0', 'constructor'];
+
+function parseHome(body) {
+  return readHome(`<?xml version="1.0"?><home version="7400">${body}</home>`);
+}
+
+test('an unknown drawingMode, photoAspectRatio or videoAspectRatio leaves the default (HXH:988-995, 1008-1015, 1024-1031)', () => {
+  const defaults = parseHome('<environment/>').getEnvironment();
+  const known = parseHome('<environment drawingMode="OUTLINE" photoAspectRatio="RATIO_16_9"/>').getEnvironment();
+  assert.deepEqual([known.getDrawingMode(), known.getPhotoAspectRatio()],
+    [page.HomeEnvironment.DrawingMode.OUTLINE, page.AspectRatio.RATIO_16_9]);
+  // no valid videoAspectRatio is asserted: HomeEnvironment.setVideoAspectRatio looks the enum value up in a map keyed by name, so
+  // it rejects every ratio (a separate defect, reported with this fix); an unknown name must still leave the default
+  for (const name of UNKNOWN_NAMES) {
+    const env = parseHome(`<environment drawingMode="${name}" photoAspectRatio="${name}" videoAspectRatio="${name}"/>`)
+      .getEnvironment();
+    assert.equal(env.getDrawingMode(), defaults.getDrawingMode(), name);
+    assert.equal(env.getPhotoAspectRatio(), defaults.getPhotoAspectRatio(), name);
+    assert.equal(env.getVideoAspectRatio(), defaults.getVideoAspectRatio(), name);
+  }
+});
+
+test('an unknown paperOrientation leaves PORTRAIT and the home still loads (HXH:1048-1058)', () => {
+  const print = (orientation) => parseHome(`<print paperOrientation="${orientation}" paperWidth="842" paperHeight="595"
+      paperTopMargin="1" paperLeftMargin="2" paperBottomMargin="3" paperRightMargin="4"/>`).getPrint();
+  assert.equal(print('LANDSCAPE').getPaperOrientation(), page.HomePrint.PaperOrientation.LANDSCAPE);
+  for (const name of ['SIDEWAYS', ...UNKNOWN_NAMES]) {
+    const p = print(name);
+    assert.equal(p.getPaperOrientation(), page.HomePrint.PaperOrientation.PORTRAIT, name);
+    assert.equal(p.getPaperWidth(), 842, name);
+  }
+});
+
+test('an unknown lens leaves PINHOLE (HXH:1140-1147)', () => {
+  const lens = (name) => parseHome(`<camera attribute="cameraPath" lens="${name}" x="1" y="2" z="3" yaw="0" pitch="0"
+      fieldOfView="1"/>`).getEnvironment().getVideoCameraPath()[0].getLens();
+  assert.equal(lens('SPHERICAL'), page.Camera.Lens.SPHERICAL);
+  for (const name of UNKNOWN_NAMES) {
+    assert.equal(lens(name), page.Camera.Lens.PINHOLE, name);
+  }
+});
+
+test('an unknown capStyle, joinStyle, dashStyle, startArrowStyle or endArrowStyle leaves the Polyline default (HXH:1605-1660)', () => {
+  const polyline = (attributes) => parseHome(`<polyline thickness="2" ${attributes}><point x="0" y="0"/><point x="10" y="0"/>
+      </polyline>`).getPolylines()[0];
+  const defaults = polyline('');
+  const known = polyline('capStyle="ROUND" joinStyle="CURVED" dashStyle="DOT" startArrowStyle="DISC" endArrowStyle="OPEN"');
+  assert.deepEqual([known.getCapStyle(), known.getJoinStyle(), known.getDashStyle(), known.getStartArrowStyle(),
+    known.getEndArrowStyle()], [page.Polyline.CapStyle.ROUND, page.Polyline.JoinStyle.CURVED, page.Polyline.DashStyle.DOT,
+    page.Polyline.ArrowStyle.DISC, page.Polyline.ArrowStyle.OPEN]);
+  for (const name of UNKNOWN_NAMES) {
+    const p = polyline(`capStyle="${name}" joinStyle="${name}" dashStyle="${name}" startArrowStyle="${name}"
+        endArrowStyle="${name}"`);
+    assert.deepEqual([p.getCapStyle(), p.getJoinStyle(), p.getDashStyle(), p.getStartArrowStyle(), p.getEndArrowStyle()],
+      [defaults.getCapStyle(), defaults.getJoinStyle(), defaults.getDashStyle(), defaults.getStartArrowStyle(),
+        defaults.getEndArrowStyle()], name);
+  }
+});
+
+test('an unknown alignment leaves CENTER (HXH:1775-1782)', () => {
+  for (const name of UNKNOWN_NAMES) {
+    const label = parseHome(`<label x="0" y="0"><text>t</text><textStyle fontSize="12" alignment="${name}"/></label>`)
+      .getLabels()[0];
+    assert.equal(label.getStyle().getAlignment(), TextStyle.Alignment.CENTER, name);
+  }
+});
