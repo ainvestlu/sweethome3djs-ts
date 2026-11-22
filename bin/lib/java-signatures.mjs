@@ -97,7 +97,7 @@ function eraseTypeText(text) {
   return out.replace(/\s+/g, '').replace(/\bfinal\b/g, '');
 }
 
-function modifiersOf(src, nodes) {
+function modifiersOf(nodes) {
   const keywords = new Set();
   const annotations = [];
   for (const m of nodes) {
@@ -209,7 +209,7 @@ export function extractJava(src, path) {
     const simple = nameToken.image;
     const kind = decl.name === 'normalClassDeclaration' ? 'class' : decl.name === 'enumDeclaration' ? 'enum'
       : decl.name === 'normalInterfaceDeclaration' ? 'interface' : 'annotation';
-    const modifiers = modifiersOf(src, modifierNodes);
+    const modifiers = modifiersOf(modifierNodes);
     const outerIsInterface = outer && (outer.kind === 'interface' || outer.kind === 'annotation');
     const startOffset = modifierNodes.length ? Math.min(...modifierNodes.map((m) => m.location.startOffset)) : firstToken(decl).startOffset;
     const type = {
@@ -244,7 +244,7 @@ export function extractJava(src, path) {
         const declarator = kid(ctor, 'constructorDeclarator');
         const ctorName = kid(kid(kid(declarator, 'simpleTypeName'), 'typeIdentifier'), 'Identifier');
         const mods = kids(ctor, 'constructorModifier');
-        const m = memberRecord('constructor', simple, ctorName, modifiersOf(src, mods), paramsOf(src, declarator),
+        const m = memberRecord('constructor', simple, ctorName, modifiersOf(mods), paramsOf(src, declarator),
           typeParamsOf(src, declarator), ctor.location.startOffset, kind === 'enum' ? 'private' : 'package');
         const ctorBody = kid(ctor, 'constructorBody');
         m.hasBody = !!(kid(ctorBody, 'explicitConstructorInvocation') || kid(ctorBody, 'blockStatements'));
@@ -264,7 +264,7 @@ export function extractJava(src, path) {
         const declarator = kid(header, 'methodDeclarator');
         const mods = kids(method, 'methodModifier');
         const record = memberRecord('method', kid(declarator, 'Identifier').image, kid(declarator, 'Identifier'),
-          modifiersOf(src, mods), paramsOf(src, declarator), typeParamsOf(src, header), method.location.startOffset, memberDefault);
+          modifiersOf(mods), paramsOf(src, declarator), typeParamsOf(src, header), method.location.startOffset, memberDefault);
         const result = kid(header, 'result');
         record.returns = kid(result, 'Void') ? 'void' : eraseTypeText(textOf(src, kid(result, 'unannType')));
         record.returnsElem = kid(result, 'Void') ? null : elementTypeText(textOf(src, kid(result, 'unannType')));
@@ -279,7 +279,7 @@ export function extractJava(src, path) {
           const id = kid(d, 'variableDeclaratorId');
           const dims = kid(id, 'dims') ? kids(kid(id, 'dims'), 'LSquare').length : 0;
           type.fields.push({ name: kid(id, 'Identifier').image, raw: raw + '[]'.repeat(dims), elem: dims ? null : elementTypeText(text),
-            static: modifiersOf(src, kids(field, 'fieldModifier')).keywords.has('static') });
+            static: modifiersOf(kids(field, 'fieldModifier')).keywords.has('static') });
         }
         continue;
       }
@@ -296,7 +296,7 @@ export function extractJava(src, path) {
           const declarator = kid(header, 'methodDeclarator');
           const mods = kids(method, 'interfaceMethodModifier');
           type.members.push(memberRecord('method', kid(declarator, 'Identifier').image, kid(declarator, 'Identifier'),
-            modifiersOf(src, mods), paramsOf(src, declarator), typeParamsOf(src, header), method.location.startOffset, 'public'));
+            modifiersOf(mods), paramsOf(src, declarator), typeParamsOf(src, header), method.location.startOffset, 'public'));
           continue;
         }
         const nestedClass = kid(m, 'classDeclaration');
@@ -1002,8 +1002,14 @@ function nullishIs(v, which, loose) {
   return v.k === which ? YES : NO;
 }
 
-/** `p.constructor != null`, `p.constructor["__interfaces"] != null`: decided on the value when they can be. */
+/**
+ * Whether `p.constructor` or `p.constructor["__interfaces"]` is `which` ('null' or 'undefined'; `loose`: `==`, either),
+ * decided on the value when it can be: a value's constructor is a function, never null or undefined; `__interfaces` is
+ * the array JSweet sets on a class implementing interfaces, undefined otherwise (never null).
+ */
 function derivedNullish(a, env, params, world, which, loose) {
+  // the answer when the property is undefined
+  const whenUndefined = loose || which === 'undefined' ? YES : NO;
   if (ts.isPropertyAccessExpression(a) && a.name.text === 'constructor') {
     const path = subjectPath(a.expression, params);
     if (!path) return MAYBE;
@@ -1015,9 +1021,9 @@ function derivedNullish(a, env, params, world, which, loose) {
       const path = subjectPath(base.expression, params);
       if (!path) return MAYBE;
       return overUnion(valueAt(env, path), (v) => {
-        if (v.k === 'object' && v.cls && world.isCoreClass(v.cls)) return world.interfacesOf(v.cls).length ? NO : YES;
+        if (v.k === 'object' && v.cls && world.isCoreClass(v.cls)) return world.interfacesOf(v.cls).length ? NO : whenUndefined;
         if (v.k === 'object' && v.iface) return NO;
-        if (['number', 'string', 'boolean', 'array', 'function'].includes(v.k)) return YES;
+        if (['number', 'string', 'boolean', 'array', 'function'].includes(v.k)) return whenUndefined;
         return MAYBE;
       });
     }
@@ -1094,6 +1100,8 @@ function javaValue(type, inventory, elem = null) {
 }
 
 function mangledName(name, types) {
+  // JSweet names the parameterless overload `name$`
+  if (!types.length) return name + '$';
   return name + types.map((t) => '$' + t.replace(/\[\]/g, '_A').replace(/\./g, '_')).join('');
 }
 
@@ -1149,6 +1157,40 @@ function isHollow(block) {
     if (ts.isBlock(st)) return isHollow(st);
     return false;
   });
+}
+
+/** Code text without comments and without the spaces the tokens do not need (`new Base( 1 )` -> `new Base(1)`). */
+export function normalizeCode(text) {
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, text);
+  let out = '';
+  let previousWord = false;
+  for (let t = scanner.scan(); t !== ts.SyntaxKind.EndOfFileToken; t = scanner.scan()) {
+    const token = scanner.getTokenText();
+    const word = /^[\w$]/.test(token);
+    if (word && previousWord) out += ' ';
+    out += token;
+    previousWord = /[\w$]$/.test(token);
+  }
+  return out;
+}
+
+/** The innermost named function around a node: `Class.method`, `Class.constructor`, `X.prototype.m`, `f`; `<top>` outside. */
+function enclosingFunctionName(node) {
+  for (let p = node.parent; p; p = p.parent) {
+    if ((ts.isMethodDeclaration(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isConstructorDeclaration(p)) && p.parent) {
+      const owner = (ts.isClassDeclaration(p.parent) || ts.isClassExpression(p.parent)) && p.parent.name ? tsQualifiedName(p.parent) : null;
+      const name = ts.isConstructorDeclaration(p) ? 'constructor' : p.name.getText();
+      return owner ? `${owner}.${name}` : name;
+    }
+    if (ts.isFunctionDeclaration(p) && p.name) return p.name.text;
+    if ((ts.isFunctionExpression(p) || ts.isArrowFunction(p)) && p.parent) {
+      if (ts.isFunctionExpression(p) && p.name) return p.name.text;
+      const holder = p.parent;
+      if (ts.isBinaryExpression(holder) && holder.operatorToken.kind === ts.SyntaxKind.EqualsToken && holder.right === p) return normalizeCode(holder.left.getText());
+      if (ts.isVariableDeclaration(holder) && ts.isIdentifier(holder.name)) return holder.name.text;
+    }
+  }
+  return '<top>';
 }
 
 function tsQualifiedName(node) {
@@ -1309,14 +1351,43 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     },
   };
 
+  const defects = [];
+  const notes = [];
+
+  // --- superclasses: the Java `extends` against the TS one ---
+  // a Java superclass outside the core, and the TS class JSweet gives it (its type mappings and core.js / the j4ts libraries)
+  const FOREIGN_SUPERCLASSES = {
+    'java.lang.Exception': 'Error', 'java.lang.RuntimeException': 'Error', 'java.lang.Throwable': 'Error',
+    'java.util.EventObject': 'EventObject', 'javax.swing.undo.AbstractUndoableEdit': 'javax.swing.undo.AbstractUndoableEdit',
+    'org.xml.sax.helpers.DefaultHandler': 'DefaultHandler', // SAXParserJSweetAdapter's type mapping
+  };
+  // differences that are upstream's choice, with the reason
+  const INTENTIONAL_SUPERCLASSES = {
+    'com.eteks.sweethome3d.io.XMLWriter': 'the adapter maps OutputStream to StringWriter and gives XMLWriter its own `out` field (beforeTypeBody) and constructor (@Replace): it writes to a StringWriter instead of extending java.io.FilterWriter',
+  };
+  const hierarchy = [];
+  for (const c of tsClasses.values()) {
+    const t = inventory.index.get(c.qname);
+    if (c.kind !== 'class' || !t || t.kind !== 'class') continue;
+    const javaSuper = t.superclassResolved && t.superclassResolved !== 'java.lang.Object' ? t.superclassResolved : null;
+    const tsSuper = c.extendsNode ? superOf.get(c.qname) || c.extendsNode.getText() : null;
+    const expected = javaSuper === null ? null : tsClasses.has(javaSuper) ? javaSuper : FOREIGN_SUPERCLASSES[javaSuper] || javaSuper;
+    if (expected === tsSuper) continue;
+    const reason = INTENTIONAL_SUPERCLASSES[c.qname];
+    hierarchy.push({ class: c.qname, java: javaSuper, ts: tsSuper, ...(reason ? { intentional: reason } : {}) });
+    if (!reason) {
+      defects.push({ kind: tsSuper === null ? 'superclass-lost' : 'superclass-differs', member: c.qname, at: `${t.file}:${t.line}`,
+        detail: `the Java class extends ${javaSuper}, the TS class ${tsSuper === null ? 'extends nothing' : `extends ${tsSuper}`}` });
+    }
+  }
+  hierarchy.sort((x, y) => (x.class < y.class ? -1 : 1));
+
   // --- members of the inventory, by class ---
   const invByClass = new Map(inventory.classes.map((c) => [c.java, c]));
   const javaType = (q) => inventory.index.get(q);
   const out = JSON.parse(JSON.stringify(inventory.classes));
   const outByClass = new Map(out.map((c) => [c.java, c]));
   const javaMemberById = (q, id) => { const t = javaType(q); return t ? t.members.find((m) => memberId(m) === id) : null; };
-  const defects = [];
-  const notes = [];
 
   // the nearest TS declaration of a member, up the TS class chain
   const tsMethod = (q, name, isStatic = false) => {
@@ -1850,10 +1921,24 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     }
     return false;
   }
-  const calls = { matched: 0, defect: 0, unverified: 0, direct: 0 };
+  const calls = { matched: 0, defect: 0, unverified: 0, direct: 0, byName: 0 };
   const unverified = [];
   const callCount = new Map();
-  const record = (reachedKey, node, r, what, values) => {
+  // a call site's key without its line (the committed inventory must not move when unrelated lines do): its file, the
+  // innermost named function around it, its text without comments and spaces, and its rank among the checked calls of
+  // that text in that function
+  const occurrences = new Map();
+  const siteOf = (node) => {
+    const file = rel(node.getSourceFile());
+    const fn = enclosingFunctionName(node);
+    const call = normalizeCode(node.getText());
+    const k = `${file}\0${fn}\0${call}`;
+    const occurrence = (occurrences.get(k) || 0) + 1;
+    occurrences.set(k, occurrence);
+    return { file, function: fn, call, occurrence };
+  };
+  const record = (reachedKey, node, r, what, values, extra = {}) => {
+    const site = siteOf(node);
     if (values && r.result !== 'matched') r = { ...r, detail: `${r.detail}; arguments: (${values.map(kindText).join(', ')})` };
     if (r.result === 'matched') {
       calls.matched++;
@@ -1861,11 +1946,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     } else if (r.result === 'defect') {
       calls.defect++;
       const at = where(node);
-      defects.push({ kind: 'call', at, call: what, detail: r.detail, ...(live(at) ? {} : { live: false }) });
+      defects.push({ kind: 'call', at, site, detail: r.detail, ...extra, ...(live(at) ? {} : { live: false }) });
     } else {
       calls.unverified++;
       const at = where(node);
-      unverified.push({ at, call: what, detail: r.detail, ...(live(at) ? {} : { live: false }) });
+      unverified.push({ at, site, detail: r.detail, ...extra, ...(live(at) ? {} : { live: false }) });
     }
   };
   const shortCall = (node) => node.getText().replace(/\s+/g, ' ').slice(0, 160);
@@ -1901,38 +1986,37 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     const exact = e.filter((m) => javaMemberById(q, m.id).params.length === n);
     return `${q}#${(exact[0] || e[0]).id}`;
   };
-  const checkMethodCall = (q, name, args, node, receiverKnown, isStatic = false) => {
-    const values = args.map((a) => valueOfArg(a));
-    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node)); return; }
-    if (name.includes('$')) { calls.direct++; return; }
+  /**
+   * The outcome of a method call with argument values `values` on a receiver of class q (null: unknown), or null when the
+   * call is not audited (not a core method, or not a wave-1 name): { r: dispatch result, key: the reached member's key }.
+   * `byName`: the method is named by a string (an action), so a missing method is a defect whatever the name.
+   */
+  const evalMethodCall = (q, name, values, receiverKnown, isStatic = false, byName = false) => {
     if (!receiverKnown) {
-      if (!dispatcherNames.has(name)) return;
-      // every core class with an instance method of that name, dispatched or plain, may be the receiver
       const owners = [...tsClasses.values()].filter((c) => c.kind === 'class' && c.methods.has(name) && !c.methods.get(name).static).map((c) => c.qname);
+      if (byName && !owners.length) return { r: { result: 'unverified', detail: `the receiver has no known type, and no core class has a method ${name}` } };
+      if (!dispatcherNames.has(name)) return byName ? { r: { result: 'matched' } } : null;
+      // every core class with an instance method of that name, dispatched or plain, may be the receiver
       const results = owners.map((o) => dispatch(tsClasses.get(o).methods.get(name), values, o, name));
-      if (results.every((r) => r.result === 'matched')) {
-        record(null, node, { result: 'matched' }, shortCall(node), values);
-      } else {
-        record(null, node, { result: 'unverified', detail: `the receiver has no known type; ${name} dispatches in ${owners.map((o) => o.slice(PKG_PREFIX.length)).join(', ')}: ${results.map((r) => r.result).join(', ')}` }, shortCall(node), values);
-      }
-      return;
+      if (results.every((r) => r.result === 'matched')) return { r: { result: 'matched' } };
+      return { r: { result: 'unverified', detail: `the receiver has no known type; ${name} dispatches in ${owners.map((o) => o.slice(PKG_PREFIX.length)).join(', ')}: ${results.map((r) => r.result).join(', ')}` } };
     }
     const cls = tsClasses.get(q);
-    if (!cls) return;
+    if (!cls) return null;
     if (cls.kind === 'interface') {
       // a call through an interface type: every core class implementing it that declares the method
-      if (!wave1Name(q, name)) return;
+      if (!wave1Name(q, name) && !byName) return null;
       const impls = [...tsClasses.values()].filter((c) => c.kind === 'class' && ifacesOfClass(c.qname).includes(q) && tsMethod(c.qname, name));
       const results = impls.map((c) => { const f = tsMethod(c.qname, name); return dispatch(f.method, values, f.owner, name); });
-      if (!results.length) return;
-      if (results.every((r) => r.result === 'matched')) record(null, node, { result: 'matched' }, shortCall(node), values);
-      else if (results.every((r) => r.result === 'defect')) record(null, node, { result: 'defect', detail: results[0].detail + ` (every class implementing ${q.slice(PKG_PREFIX.length)})` }, shortCall(node), values);
-      else record(null, node, { result: 'unverified', detail: `through interface ${q.slice(PKG_PREFIX.length)}: ${impls.map((c, i) => `${c.qname.slice(PKG_PREFIX.length)} ${results[i].result}`).join(', ')}` }, shortCall(node), values);
-      return;
+      if (!results.length) return byName ? { r: { result: 'defect', detail: `no class implementing ${q.slice(PKG_PREFIX.length)} has a method ${name}` } } : null;
+      if (results.every((r) => r.result === 'matched')) return { r: { result: 'matched' } };
+      if (results.every((r) => r.result === 'defect')) return { r: { result: 'defect', detail: results[0].detail + ` (every class implementing ${q.slice(PKG_PREFIX.length)})` } };
+      return { r: { result: 'unverified', detail: `through interface ${q.slice(PKG_PREFIX.length)}: ${impls.map((c, i) => `${c.qname.slice(PKG_PREFIX.length)} ${results[i].result}`).join(', ')}` } };
     }
-    if (!wave1Name(q, name)) return;
     const found = tsMethod(q, name, isStatic);
-    if (!found) return;
+    if (byName && !found) return { r: { result: 'defect', detail: `no method ${name} on ${q.slice(PKG_PREFIX.length)} or its superclasses: the action throws` } };
+    if (!wave1Name(q, name)) return byName && found ? { r: { result: 'matched' } } : null;
+    if (!found) return null;
     let r = dispatch(found.method, values, found.owner, name);
     // a plain number reaching a shape that takes a Java enum (also a number in JS): Java would have chosen the shape
     // with the numeric parameter, which the TS never runs (TextStyle.deriveStyle(float) / deriveStyle(Alignment))
@@ -1944,9 +2028,38 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       if (wrong >= 0) r = { result: 'defect', detail: `argument ${wrong + 1} is a number, not a ${R.types[wrong].slice(R.types[wrong].lastIndexOf('.') + 1)}, but the TS runs ${memberId(R)}` };
     }
     const key = r.result === 'matched' && r.reached ? `${r.reached.owner}#${memberId(r.reached.member)}` : null;
-    record(key, node, r, shortCall(node), values);
+    return { r, key };
+  };
+  const checkMethodCall = (q, name, args, node, receiverKnown, isStatic = false, byName = false) => {
+    const values = args.map((a) => valueOfArg(a));
+    const extra = byName ? { via: `action: ${name}` } : {};
+    if (byName) calls.byName++;
+    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node), null, extra); return; }
+    if (name.includes('$')) { calls.direct++; return; }
+    const out = evalMethodCall(q, name, values, receiverKnown, isStatic, byName);
+    if (out) record(out.key || null, node, out.r, shortCall(node), values, extra);
+  };
+  // a receiver of a union type (x: Base | Sub): the call is dispatched in each class of the union
+  const checkUnionMethodCall = (owners, name, args, node) => {
+    const values = args.map((a) => valueOfArg(a));
+    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node)); return; }
+    const outs = owners.map((o) => evalMethodCall(o.q, name, values, true, o.isStatic)).filter(Boolean);
+    if (!outs.length) return;
+    if (outs.every((o) => o.r.result === 'matched')) {
+      record(null, node, { result: 'matched' }, shortCall(node), values);
+      for (const o of outs) if (o.key) callCount.set(o.key, (callCount.get(o.key) || 0) + 1);
+    } else if (outs.every((o) => o.r.result === 'defect')) record(null, node, outs[0].r, shortCall(node), values);
+    else record(null, node, { result: 'unverified', detail: `the receiver is one of ${owners.map((o) => o.q.slice(PKG_PREFIX.length)).join(', ')}: ${outs.map((o) => o.r.result).join(', ')}` }, shortCall(node), values);
   };
 
+  // `pane.createAction(type, preferences, controller, "method", parameters...)` and
+  // `pane.createToggleAction(type, selected, group, preferences, controller, "method", parameters...)` (HomePane.js)
+  function byNameAction(n, name) {
+    const at = name === 'createAction' ? 2 : 4;
+    const method = n.arguments[at + 1];
+    if (!method || !ts.isStringLiteralLike(method) || !n.arguments[at]) return null;
+    return { controller: n.arguments[at], method: method.text, parameters: [...n.arguments].slice(at + 2) };
+  }
   for (const f of all) {
     if (f.path.endsWith('.d.ts')) continue;
     const sf = sourceFile(f.path);
@@ -1960,6 +2073,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           const owner = enclosingClassQ(n);
           const sup = owner && superOf.get(owner);
           if (sup) checkCtorCall(sup, [...n.arguments], n);
+        } else if (ts.isElementAccessExpression(callee) && ts.isStringLiteralLike(callee.argumentExpression)) {
+          // `catalog['delete'](piece)` (a name JS reserves): the method of that name on the receiver
+          const q = receiverClass(callee.expression);
+          if (q && tsClasses.has(q)) checkMethodCall(q, callee.argumentExpression.text, [...n.arguments], n, true);
+          else checkMethodCall(null, callee.argumentExpression.text, [...n.arguments], n, false);
         } else if (ts.isPropertyAccessExpression(callee)) {
           const name = callee.name.text;
           const recv = callee.expression;
@@ -1978,12 +2096,21 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
             const owner = enclosingClassQ(n);
             const sup = owner && superOf.get(owner);
             if (sup) checkMethodCall(sup, name, [...n.arguments], n, true);
+          } else if ((name === 'createAction' || name === 'createToggleAction') && byNameAction(n, name)) {
+            // HomePane's actions: ResourceAction.actionPerformed runs controller[method].apply(controller, parameters)
+            const { controller, method, parameters } = byNameAction(n, name);
+            const q = receiverClass(controller);
+            if (q && tsClasses.has(q)) checkMethodCall(q, method, parameters, n, true, false, true);
+            else checkMethodCall(null, method, parameters, n, false, false, true);
           } else {
             const symbol = checker.getSymbolAtLocation(callee.name);
-            const decl = symbol && symbol.declarations && symbol.declarations[0];
-            const ownerNode = decl && decl.parent;
-            const owner = ownerNode && declToQname.get(ownerNode);
-            if (owner) checkMethodCall(owner, name, [...n.arguments], n, true, !!(ts.getCombinedModifierFlags(decl) & ts.ModifierFlags.Static));
+            const owners = [];
+            for (const d of (symbol && symbol.declarations) || []) {
+              const q = d.parent && declToQname.get(d.parent);
+              if (q && !owners.some((o) => o.q === q)) owners.push({ q, isStatic: !!(ts.getCombinedModifierFlags(d) & ts.ModifierFlags.Static) });
+            }
+            if (owners.length > 1) checkUnionMethodCall(owners, name, [...n.arguments], n);
+            else if (owners.length === 1) checkMethodCall(owners[0].q, name, [...n.arguments], n, true, owners[0].isStatic);
             else if (!symbol || !symbol.declarations) {
               const recvType = checker.getTypeAtLocation(recv);
               if (recvType.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) {
@@ -2015,7 +2142,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   }
   unverified.sort((a, b) => compareAt(a.at, b.at));
   defects.sort((a, b) => (a.kind === b.kind ? compareAt(a.at, b.at) : a.kind < b.kind ? -1 : 1));
-  return { inventory: { classes: out }, defects, unverified, calls, notes };
+  return { inventory: { classes: out }, defects, unverified, calls, notes, hierarchy };
 }
 
 function compareAt(a, b) {
@@ -2081,7 +2208,24 @@ function existingTests(root) {
 }
 
 /** The inventory file's content: the Java inventory, the adapter rules applied, the TS audit, the call-site report. */
-export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROOT) } = {}) {
+/**
+ * A call-site entry as committed: its stable key (file, enclosing function, normalised call text, occurrence) and no line,
+ * so that editing unrelated lines of the core leaves the file unchanged; `withLines` keeps `at` (file:line) for --report.
+ */
+function committedCallEntry(entry, withLines) {
+  if (!entry.site) return entry;
+  const { at, site, ...rest } = entry;
+  return { ...(rest.kind ? { kind: rest.kind } : {}), file: site.file, function: site.function, call: site.call, occurrence: site.occurrence,
+    ...Object.fromEntries(Object.entries(rest).filter(([k]) => k !== 'kind')), ...(withLines ? { at } : {}) };
+}
+
+function compareSites(a, b) {
+  const ka = [a.kind || '', a.file || a.at || '', a.function || '', a.call || a.member || '', String(a.occurrence || 0).padStart(4, '0')].join('\0');
+  const kb = [b.kind || '', b.file || b.at || '', b.function || '', b.call || b.member || '', String(b.occurrence || 0).padStart(4, '0')].join('\0');
+  return ka < kb ? -1 : ka > kb ? 1 : 0;
+}
+
+export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROOT), withLines = false } = {}) {
   const { java, extraTypes, adapters } = javaSources();
   const inventory = buildInventory({ java, adapters, extraTypes });
   const scripts = scriptSources({ tree, at });
@@ -2107,8 +2251,9 @@ export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROO
     },
     summary,
     classSet: classSetDiff,
-    defects: audit.defects,
-    unverified: audit.unverified,
+    defects: audit.defects.map((d) => committedCallEntry(d, withLines)).sort(compareSites),
+    unverified: audit.unverified.map((u) => committedCallEntry(u, withLines)).sort(compareSites),
+    hierarchy: audit.hierarchy,
     notes: audit.notes.sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)),
     diagnostics: inventory.diagnostics,
     classes: classes.map((c) => ({ ...c, members: c.members })).sort((a, b) => (a.java < b.java ? -1 : 1)),
@@ -2137,6 +2282,7 @@ function summarize(classes, audit) {
     callsMatched: audit.calls.matched,
     callsDefect: audit.calls.defect,
     callsUnverified: audit.calls.unverified,
+    callsByName: audit.calls.byName,
     defects: audit.defects.filter((d) => d.live !== false).length,
     defectsNotLive: audit.defects.filter((d) => d.live === false).length,
     unverifiedLive: audit.unverified.filter((u) => u.live !== false).length,
@@ -2186,9 +2332,9 @@ function main(argv) {
     return 0;
   }
   if (argv.includes('--report')) {
-    const record = generate({ at: opt('--at') });
-    for (const d of record.defects) console.log(`DEFECT${d.live === false ? ' (not shipped)' : ''} ${d.kind} ${d.at}${d.member ? ' ' + d.member : ''}${d.call ? ' ' + d.call : ''}: ${d.detail}`);
-    for (const u of record.unverified) console.log(`UNVERIFIED${u.live === false ? ' (not shipped)' : ''} ${u.at} ${u.call}: ${u.detail}`);
+    const record = generate({ at: opt('--at'), withLines: true });
+    for (const d of record.defects) console.log(`DEFECT${d.live === false ? ' (not shipped)' : ''} ${d.kind} ${d.at}${d.member ? ' ' + d.member : ''}${d.call ? ` ${d.call} (in ${d.function})` : ''}${d.via ? ` [${d.via}]` : ''}: ${d.detail}`);
+    for (const u of record.unverified) console.log(`UNVERIFIED${u.live === false ? ' (not shipped)' : ''} ${u.at} ${u.call} (in ${u.function})${u.via ? ` [${u.via}]` : ''}: ${u.detail}`);
     console.log(JSON.stringify(record.summary));
     return record.summary.defects ? 1 : 0;
   }

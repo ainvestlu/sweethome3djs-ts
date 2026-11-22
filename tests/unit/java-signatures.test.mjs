@@ -797,3 +797,128 @@ test('auditTypeScript runs each inherited shape through a subclass that declares
   const whole = auditTypeScript({ inventory, ts: TS_FILES, js: [] });
   assert.deepEqual(whole.defects.filter((d) => d.kind === 'inherited-unreachable'), []);
 });
+
+// ---- review fixes: string-dispatched actions, stable call-site keys, union receivers, superclasses ----
+
+test('auditTypeScript checks the actions HomePane creates with a method name, as calls of that method on the controller', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const js = `function Pane() {}
+Pane.prototype.createAction = function(actionType, preferences, controller, method) {};
+Pane.prototype.createToggleAction = function(actionType, selected, group, preferences, controller, method) {};
+/** @param {Sub} sub */
+Pane.prototype.createActions = function(sub) {
+  this.createAction("A", null, sub, "shared", "x");
+  this.createAction("B", null, sub, "shared", true);
+  this.createToggleAction("C", false, null, null, sub, "shared", 3);
+  this.createAction("D", null, sub, "noSuchMethod");
+};
+`;
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [{ path: 'sh3djs/src/Pane.js', text: js }] });
+  const paneDefects = audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/Pane.js'));
+  // "shared" with true: no branch of Sub's dispatcher; "noSuchMethod": the controller has no such method (the action throws)
+  assert.deepEqual(paneDefects.map((d) => d.at), ['sh3djs/src/Pane.js:7', 'sh3djs/src/Pane.js:9']);
+  assert.match(paneDefects[1].detail, /no method noSuchMethod/);
+  assert.equal(audit.calls.byName, 4);
+  // "shared" with "x" reaches Sub.shared(String), with 3 Base.shared(int) through Sub's super branch
+  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Sub', 'shared(java.lang.String)').calls, 2);
+  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base', 'shared(int)').calls, 2);
+});
+
+test('auditTypeScript gives each call site a key without its line: file, enclosing function, call text, occurrence', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const calls = `class Calls2 {
+    public run(anything: any) {
+        new Base(1);
+        new Base( 1 );
+        new Base(anything);
+    }
+}
+`;
+  const sites = (text) => {
+    const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Calls2.ts', text }], js: [] });
+    return [...audit.defects, ...audit.unverified].filter((d) => d.site && d.site.file === 'sh3djs/src/core/model/Calls2.ts').map((d) => d.site);
+  };
+  const before = sites(calls);
+  assert.deepEqual(before, [
+    { file: 'sh3djs/src/core/model/Calls2.ts', function: 'Calls2.run', call: 'new Base(1)', occurrence: 1 },
+    { file: 'sh3djs/src/core/model/Calls2.ts', function: 'Calls2.run', call: 'new Base( 1 )'.replace(/\s+/g, ' ').replace('( 1 )', '(1)'), occurrence: 2 },
+    { file: 'sh3djs/src/core/model/Calls2.ts', function: 'Calls2.run', call: 'new Base(anything)', occurrence: 1 },
+  ]);
+  // lines added above leave every key as it was
+  assert.deepEqual(sites('// a comment\n\n' + calls), before);
+});
+
+test('auditTypeScript dispatches a call on a receiver of a union type against each class of the union', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const text = `function unions(x: Base | Sub) {
+    x.shared(5);
+    x.shared("s");
+    x.shared(true);
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Unions.ts', text }], js: [] });
+  const at = (line) => `sh3djs/src/core/model/Unions.ts:${line}`;
+  // 5: Base.shared(a: number) and Sub's dispatcher both take it; "s": Sub's does, Base's plain shared(number) does not;
+  // true: neither
+  assert.deepEqual(audit.unverified.filter((u) => u.at.includes('Unions.ts')).map((u) => u.at), [at(3)]);
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.includes('Unions.ts')).map((d) => d.at), [at(4)]);
+});
+
+test('auditTypeScript compares each class\'s Java superclass with its TS one', () => {
+  const lostJava = `package com.eteks.sweethome3d.model;
+
+public class Lost extends Base {
+  public Lost() {
+    super("lost");
+  }
+}
+`;
+  const lostTs = `class Lost {
+    public constructor() {
+    }
+}
+`;
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Lost.java', text: lostJava }], adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Lost.ts', text: lostTs }], js: [] });
+  assert.deepEqual(audit.hierarchy.map((h) => [h.class, h.java, h.ts]), [
+    ['com.eteks.sweethome3d.model.Lost', 'com.eteks.sweethome3d.model.Base', null],
+  ]);
+  assert.deepEqual(audit.defects.filter((d) => d.kind === 'superclass-lost').map((d) => d.member), ['com.eteks.sweethome3d.model.Lost']);
+});
+
+test('auditTypeScript tells `=== null` from `== null` on a class\'s __interfaces (undefined when it implements nothing)', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const text = `class Strict {
+    public constructor(x?: any) {
+        if ((x != null && x.constructor["__interfaces"] === null)) {
+        } else throw new Error('invalid overload');
+    }
+}
+class Loose {
+    public constructor(x?: any) {
+        if ((x != null && x.constructor["__interfaces"] == null)) {
+        } else throw new Error('invalid overload');
+    }
+}
+function odd() {
+    new Strict(5);
+    new Loose(5);
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Odd.ts', text }], js: [] });
+  // a number's constructor has no __interfaces: undefined, so the strict test fails and the loose one holds
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.includes('Odd.ts')).map((d) => d.at), ['sh3djs/src/core/model/Odd.ts:14']);
+  assert.deepEqual(audit.unverified.filter((u) => u.at.includes('Odd.ts')), []);
+});
+
+test('auditTypeScript checks a call written with a string subscript, receiver[\'method\'](...)', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const js = `/** @param {Sub} sub */
+function subscripts(sub) {
+  sub['shared']("x");
+  sub['shared'](true);
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [{ path: 'sh3djs/src/Subscripts.js', text: js }] });
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/Subscripts.js')).map((d) => d.at), ['sh3djs/src/Subscripts.js:4']);
+});

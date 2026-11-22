@@ -24,8 +24,12 @@ keeps them):
 
 `bin/check-build` runs `--check` on its copy of the tracked files (the Java read from this repository's history, as the copy has
 no `.git`), so a commit whose sources no longer produce the committed file fails the check. Regenerating gives a byte-identical
-file (`cmp`). A change to the core that moves a call site, a defect or an unverified call changes the file: run
-`npm run audit:signatures` and review the diff (one line per member, defect, unverified call and note).
+file (`cmp`). The file holds no line of the TypeScript or the JavaScript: a call site is keyed by its file, the innermost named
+function around it, its text without comments and spaces, and its rank among the checked calls of that text in that function
+(`file`, `function`, `call`, `occurrence`), so editing unrelated lines leaves the file unchanged (checked: three core and JS files
+shifted by three lines, `--check` still passes). `--report` prints the lines. A change that adds, removes or changes a checked
+call, or changes what the dispatchers do, changes the file: run `npm run audit:signatures` and review the diff (one line per
+member, defect, unverified call and note). The Java lines (`line`, the `at` of a Java-side defect) are those of bb90e71, fixed.
 
 What it reads:
 - the Java of `com.eteks.sweethome3d.{model,viewcontroller,io}` at bb90e71 (`git show`, nothing Java in the tree), parsed with
@@ -66,10 +70,12 @@ From `SweetHome3DJSweetAdapter.java` (lines from the file at bb90e71):
   parameters, `!` excludes. A member matching one is `erased(list "<pattern>")`; with a matching `KeepUses` entry
   (lines 122-128, 201-211), `erased(list "<pattern>", uses kept)`: the calls stay and reach the replaced body.
 - **`*Property` enums** (line 220): erased (they are strings in the JS).
-- **Deprecated elements** (line 223, `util().isDeprecated(element)`): erased. Only the `@Deprecated` annotation counts. The Javadoc
-  tag does not: 20 members of the core carry it alone (`Home.getFurnitureSortedProperty()`, `Wall(float,float,float,float,float)`,
-  ...) and upstream's TypeScript has every one of them. The core has no `@Deprecated` annotation, so this rule erases nothing; the
-  tag is kept in the inventory as `deprecated: "javadoc"`.
+- **Deprecated elements** (line 223, `util().isDeprecated(element)`): erased. Only the `@Deprecated` annotation counts: JSweet's
+  `Util.isDeprecated` (JSweet 3.2.0, `org.jsweet.transpiler.util.Util`, read from its bytecode in the review of this task) is
+  `element.getAnnotation(Deprecated.class) != null`, not javac's deprecation flag, which the Javadoc tag also sets. The TypeScript
+  agrees: the 20 members of the core deprecated by the Javadoc tag alone and kept by every other rule
+  (`Home.getFurnitureSortedProperty()`, `Wall(float,float,float,float,float)`, ...) are all in it. The core has no `@Deprecated`
+  annotation, so this rule erases nothing; the tag is kept in the inventory as `deprecated: "javadoc"`.
 - **Constructor keep-lists** (lines 227-258), parameter counts read from the adapter: `CatalogPieceOfFurniture` non-private
   constructors of 16, 26, 28, 29, 31 parameters, or 18 when the 12th is not a boolean; `CatalogLight` of 29, 30, 31, 33;
   `CatalogDoorOrWindow` of 18, 32, 33, 35. The others are `erased(keep-list: ...)`.
@@ -95,6 +101,11 @@ then (for an inherited shape) through each subclass that declares the name again
   and `(String, Long)`, which write the same text for a value that is not null: `shadowed-by-boxed-twin`); 3 by design
   (`FurnitureController.sortFurniture`, `toggleFurnitureSort` and `toggleFurnitureVisibleProperty` of a `SortableProperty`
   reach their `String` twins: a `*Property` enum is its name in the JS, `shadowed-by-property-twin`);
+- the Java superclass against the TS one (`hierarchy`, with JSweet's mappings: `Exception` to `Error`, `EventObject`,
+  `AbstractUndoableEdit` of j4ts, SAX's `DefaultHandler`): 2 differences. `XMLWriter` extends `java.io.FilterWriter` in Java and
+  nothing in the TS: upstream's choice (the adapter maps `OutputStream` to `StringWriter`, gives the class its own `out` field,
+  `beforeTypeBody`, and its constructor, `@Replace`), listed as `intentional`. `IllegalHomonymException` extends
+  `IllegalArgumentException` in Java and nothing in the TS: a defect (`superclass-lost`, part of defect 4 below);
 - adapter says erased, the TS still takes the arguments: 17 (`erased-but-reachable`): 16 `KeepUses` listener shapes
   (`HomeObject.add/removePropertyChangeListener(listener)`, and the `*Property`-typed ones of `Home`, `HomeEnvironment` and the
   five wizard and photo controllers), whose calls reach the replaced `(String, listener)` body by design; and the 20-argument
@@ -113,23 +124,24 @@ then (for an inherited shape) through each subclass that declares the name again
 | Wave 1 waiting for tests (`tests: []`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept) |
 | Wave 1 exempt (erased, no call reaches it) | 40 |
 | Later | 2838 |
-| Call sites of constructors and overloaded methods | 2065 matched, 58 unverified, 1 defect (in a file the build does not ship) |
+| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified, 1 defect (in a file the build does not ship) |
+| Defect entries | 6 for 5 defects (defect 4 has two: the lost body and the lost superclass), plus 1 not live |
 
 ## Defects
 
-Five defects beyond the three already fixed (`docs/FORK.md`, "Defects fixed after the conversion"), all in kept shapes that no
+Five defects (six entries: defect 4 is reported as `body-lost` and as `superclass-lost`) beyond the three already fixed (`docs/FORK.md`, "Defects fixed after the conversion"), all in kept shapes that no
 live call reaches today, so nothing the user does fails yet; each kept shape must behave as the Java's (the rule above), so Task 6
 fixes them, each with a failing test first. Under the checkpoint's 15: the plan goes on.
 
 | # | Java shape (file:line at bb90e71) | TypeScript | What fails |
 |---|---|---|---|
-| 1 | `CatalogPieceOfFurniture(String id, String name, String description, Content icon, Content model, float width, float depth, float height, float elevation, boolean movable, boolean doorOrWindow, float[][] modelRotation, String creator, boolean resizable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:133` (16 arguments, Javadoc-deprecated, kept by the keep-list) | `CatalogPieceOfFurniture.ts:2040`, branch 11 of the constructor | its `this(...)` goes to the 15-argument constructor (line 162), erased by the keep-list: the branch only reads its arguments and sets the field defaults, so the piece has no name, size, model or anything else |
-| 2 | `CatalogPieceOfFurniture(String id, String name, String description, Content icon, Content planIcon, Content model, float width, float depth, float height, float elevation, boolean movable, float[][] modelRotation, String creator, boolean resizable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:191` (16) | `CatalogPieceOfFurniture.ts:1942`, branch 10 | inlines #3, which is empty: same result |
-| 3 | `CatalogPieceOfFurniture(..., boolean movable, float[][] modelRotation, String creator, boolean resizable, boolean deformable, boolean texturable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:224` (18, the 12th not a boolean: kept) | `CatalogPieceOfFurniture.ts:1708`, branch 8 | its `this(...)` goes to the 20-argument constructor (line 262), erased: an empty piece |
-| 4 | `IllegalHomonymException(String s)`, `IllegalHomonymException.java:38` (`extends IllegalArgumentException`, body `super(s)`) | `IllegalHomonymException.ts:28-35` | the class has no superclass in the TS and the branch has no `super(s)`: the message is lost and the exception is not an `IllegalArgumentException` (nothing in the core or the JS uses the class) |
-| 5 | `TextStyle.deriveStyle(float fontSize)`, `TextStyle.java:164` | `TextStyle.ts:294-301` | `TextStyle.Alignment` is a JSweet enum, a number: the dispatcher's branch 2 (`typeof === 'number'`, `deriveStyle(Alignment)`) takes every number before branch 3 (`deriveStyle(float)`), so `deriveStyle(12)` returns a style whose alignment is 12 and whose size is unchanged; `deriveStyle$float` only runs when called by its mangled name (no live call passes a number today: the two JS calls pass a font name) |
+| 1 | `CatalogPieceOfFurniture(String id, String name, String description, Content icon, Content model, float width, float depth, float height, float elevation, boolean movable, boolean doorOrWindow, float[][] modelRotation, String creator, boolean resizable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:133` (16 arguments, Javadoc-deprecated, kept by the keep-list) | `CatalogPieceOfFurniture.ts`, branch 11 of the constructor | its `this(...)` goes to the 15-argument constructor (line 162), erased by the keep-list: the branch only reads its arguments and sets the field defaults, so the piece has no name, size, model or anything else |
+| 2 | `CatalogPieceOfFurniture(String id, String name, String description, Content icon, Content planIcon, Content model, float width, float depth, float height, float elevation, boolean movable, float[][] modelRotation, String creator, boolean resizable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:191` (16) | `CatalogPieceOfFurniture.ts`, branch 10 | inlines #3, which is empty: same result |
+| 3 | `CatalogPieceOfFurniture(..., boolean movable, float[][] modelRotation, String creator, boolean resizable, boolean deformable, boolean texturable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:224` (18, the 12th not a boolean: kept) | `CatalogPieceOfFurniture.ts`, branch 8 | its `this(...)` goes to the 20-argument constructor (line 262), erased: an empty piece |
+| 4 | `IllegalHomonymException(String s)`, `IllegalHomonymException.java:38`, and the class (`IllegalHomonymException.java:26`, `extends IllegalArgumentException`; the constructor's body is `super(s)`) | `IllegalHomonymException.ts`, the class and its constructor | the class has no superclass in the TS and the branch has no `super(s)`: the message is lost and the exception is not an `IllegalArgumentException` (nothing in the core or the JS uses the class) |
+| 5 | `TextStyle.deriveStyle(float fontSize)`, `TextStyle.java:164` | `TextStyle.ts`, `deriveStyle`'s dispatcher | `TextStyle.Alignment` is a JSweet enum, a number: the dispatcher's branch 2 (`typeof === 'number'`, `deriveStyle(Alignment)`) takes every number before branch 3 (`deriveStyle(float)`), so `deriveStyle(12)` returns a style whose alignment is 12 and whose size is unchanged; `deriveStyle$float` only runs when called by its mangled name (no live call passes a number today: the two JS calls pass a font name) |
 
-Not live (listed, not counted): `sh3djs/src/viewHome.js:361`, `new HomeController3D(home, previewComponent.preferences)`: no
+Not live (listed, not counted): `sh3djs/src/viewHome.js`, in `HomePreviewComponent`, `new HomeController3D(home, previewComponent.preferences)`: no
 branch takes 2 arguments (the Java constructors take 5 and 6). `viewHome.js` is upstream's viewer entry, built for the
 SweetHome3DJSViewer target, where the adapter erases the 6-argument constructor and the remaining one is not dispatched; this
 fork's build does not ship it (`bin/lib/build-dist.mjs`). It would throw if it were ever loaded with this build.
@@ -149,72 +161,82 @@ in the hand-written JS, 9 in the core (attribute maps of `HomeXMLHandler`, a gen
 anonymous class's captured local in `PlanController`). The authoritative list, with the argument kinds, is `unverified` in the
 JSON.
 
-| Call site (`sh3djs/src/`) | Call | Why |
-|---|---|---|
-| `DefaultFurnitureCatalog.js:217` | `new ObjectProperty(propertyName, type)` | one branch left (3), untyped argument 2 |
-| `DefaultFurnitureCatalog.js:345` | `new CatalogDoorOrWindow(id, name, description, information, …` | one branch left (1), untyped arguments 2, 9, 10, 11, 34, 35 |
-| `DefaultFurnitureCatalog.js:356` | `new CatalogLight(id, name, description, information, license…` | one branch left (1), untyped arguments 2, 9, 10, 11, 32, 33 |
-| `DefaultFurnitureCatalog.js:371` | `new CatalogPieceOfFurniture(id, name, description, informati…` | one branch left (2), untyped arguments 2, 9, 10, 11, 30, 31 |
-| `DefaultTexturesCatalog.js:155` | `new CatalogTexture(id, name, image, width, height, creator)` | one branch left (2), untyped arguments 2, 3 |
-| `DimensionLine3D.js:62` | `lengthStyle.deriveStyle(this.getUserPreferences().getDefault…` | untyped receiver and argument; `deriveStyle` dispatches in `TextStyle` |
-| `DimensionLine3D.js:92` | `new Label(lengthText, 0, zTranslation)` | one branch left (2), untyped argument 1 |
-| `FurnitureTablePanel.js:295` | `panel.controller.setSelectedFurniture(selectedValues, false)` | one branch left (1), untyped argument 1 |
-| `FurnitureTablePanel.js:310` | `panel.controller.sortFurniture(newSort.columnName)` | one branch left (1), untyped argument 1 |
-| `Ground3D.js:226` | `new Room(points)` | one branch left (2), untyped argument 1 |
-| `Ground3D.js:252` | `new Room(points)` | one branch left (2), untyped argument 1 |
-| `Ground3D.js:263` | `new Room(points)` | one branch left (2), untyped argument 1 |
-| `HomeComponent3D.js:916` | `new Camera(this.cameraInterpolator.initialCamera.getX() + (t…` | one branch left (4), untyped arguments 1-6 |
-| `HomeComponent3D.js:923` | `new Camera(finalCamera.getX(), finalCamera.getY(), finalCame…` | one branch left (4), untyped arguments 1-6 |
-| `HomeComponent3D.js:995` | `new Camera(cameraX, cameraY, cameraZ, cameraYaw, cameraPitch…` | one branch left (4), untyped arguments 1-5 |
-| `HomeComponent3D.js:1027` | `controller.pressMouse(ev.canvasX, ev.canvasY, ev.clickCount,…` | untyped receiver; 17 candidate classes answer differently |
-| `HomeComponent3D.js:1189` | `controller.pressMouse(ev.canvasX, ev.canvasY, clickCount, mo…` | untyped receiver; 17 candidate classes |
-| `HomeComponent3D.js:2352` | `oldPiece.setWidth(oldValue)` | untyped receiver; 7 candidate classes |
-| `HomeComponent3D.js:2354` | `oldPiece.setDepth(oldValue)` | untyped receiver; 5 candidate classes |
-| `HomePane.js:2145` | `homePane.controller.drop(transferredFurniture, view, dropLev…` | one branch left (1), untyped argument 3 |
-| `JSViewFactory.js:1910` | `controller.setHeight(heightInput.getValue())` | untyped receiver; 11 candidate classes |
-| `JSViewFactory.js:2606` | `controller.setWidth(widthInput.getValue())` | one branch left (2), untyped argument 1 |
-| `JSViewFactory.js:2609` | `controller.setDepth(depthInput.getValue())` | one branch left (2), untyped argument 1 |
-| `JSViewFactory.js:2612` | `controller.setHeight(heightInput.getValue())` | one branch left (2), untyped argument 1 |
-| `JSViewFactory.js:2759` | `controller.setModelTransformations(modelTransformations !== …` | untyped receiver; 4 candidate classes (only `HomeFurnitureController` has the 7-argument shape) |
-| `JSViewFactory.js:2780` | `dialog.previewComponent.setModelTransformations(controller.g…` | untyped receiver; 4 candidate classes |
-| `JSViewFactory.js:2953` | `controller.setHeight(height)` | untyped receiver; 11 candidate classes |
-| `JSViewFactory.js:3084` | `controller.getPattern()` | untyped receiver; 4 candidate classes (`PatternsCatalog.getPattern` takes 1 argument, the wall ones none) |
-| `JSViewFactory.js:3095` | `controller.getPattern()` | same |
-| `JSViewFactory.js:3096` | `controller.getPattern()` | same |
-| `JSViewFactory.js:3921` | `controller.createDimensionLine()` | untyped receiver; 3 candidate classes (`DimensionLineController` takes it) |
-| `JSViewFactory.js:4188` | `controller.createLabel()` | untyped receiver; 3 candidate classes (`LabelController` takes it) |
-| `JSViewFactory.js:5062` | `controller.setHeight(component.heightInput.getValue())` | untyped receiver; 11 candidate classes |
-| `ModelManager.js:1127` | `new CatalogTexture(null, textureImageName, textureImage, -1,…` | one branch left (2), untyped argument 2 |
-| `ModelManager.js:1134` | `new HomeMaterial(materialName, color, texture, shininess)` | one branch left (2), untyped argument 1 |
-| `ModelMaterialsComponent.js:325` | `new HomeMaterial(materialsList.defaultMaterials [index].getN…` | one branch left (2), untyped argument 1 |
-| `ModelPreviewComponent.js:569` | `new CatalogPieceOfFurniture(null, null, model, size[0], size…` | one branch left (7), untyped arguments 4, 5, 6 |
-| `ModelPreviewComponent.js:654` | `this.previewedPiece.setModelTransformations(transformations)` | untyped receiver; 4 candidate classes |
-| `ModelPreviewComponent.js:685` | `this.previewedPiece.setModelTransformations(transformations)` | untyped receiver; 4 candidate classes |
-| `PlanComponent.js:1078` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX),…` | one branch left (2), untyped arguments 3, 5, 6, 7 |
-| `PlanComponent.js:1275` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX),…` | one branch left (1), untyped arguments 5, 6, 7 |
-| `PlanComponent.js:3520` | `item.containsPoint(point[0] + Math.cos(angle), point[1] + Ma…` | untyped receiver; 9 candidate classes |
-| `PlanComponent.js:3735` | `areaEntry.getKey() [0].getPattern()` | untyped receiver; 4 candidate classes |
-| `SweetHome3DJSApplication.js:668` | `new HomeController(home, this, this.getViewFactory())` | one branch left (4), untyped argument 3 |
-| `TextureChoiceComponent.js:308` | `new HomeTexture( this.selectedTextureModel.texture, this.sel…` | one branch left (1), untyped argument 1 |
-| `UserPreferences.js:1514` | `patternsCatalog.getPattern(this.getProperty(properties, Reco…` | untyped receiver and argument; 4 candidate classes |
-| `UserPreferences.js:1523` | `patternsCatalog.getPattern(this.getProperty(properties, Reco…` | same |
-| `UserPreferences.js:1771` | `new CatalogTexture(null, name, image, width, height, creator…` | one branch left (1), untyped arguments 2, 6 |
-| `Wall3D.js:1239` | `wall.getPoints(true)` | untyped receiver; 8 candidate classes (`Wall.getPoints(boolean)` takes it) |
-| `core/io/HomeXMLHandler.ts:1083` | `new HomePrint(paperOrientation, this.parseFloat(attributes, …` | one branch left (2), untyped arguments 12, 13 |
-| `core/io/HomeXMLHandler.ts:1756` | `new TextStyle(/* get */((m,k) => m[k]===undefined?null:m[k])…` | one branch left (2), untyped argument 1 |
-| `core/io/HomeXMLHandler.ts:1769` | `new CatalogTexture(catalogId, /* get */((m,k) => m[k]===unde…` | one branch left (2), untyped arguments 2, 6 |
-| `core/io/HomeXMLHandler.ts:1781` | `new HomeMaterial(/* get */((m,k) => m[k]===undefined?null:m[…` | one branch left (1), untyped arguments 1, 2 |
-| `core/model/CollectionChangeSupport.ts:55` | `this.fireCollectionChanged(item, -1, eventType)` | one branch left (1), untyped argument 1 (generic `T`) |
-| `core/model/CollectionChangeSupport.ts:60` | `new CollectionEvent<T>(this.source, item, index, eventType)` | one branch left (1), untyped argument 2 (generic `T`) |
-| `core/viewcontroller/PlanController.ts:11792` | `this.__parent.selectItems(this.selectedItemsMousePressed, th…` | one branch left (1), untyped argument 2 |
-| `core/viewcontroller/PlanController.ts:19006` | `PlanController.computeIntersection(wall1.getXStart(), wall1.…` | one branch left (1), untyped arguments 5-8 (an anonymous class's captured `walls`) |
-| `core/viewcontroller/PlanController.ts:19007` | `PlanController.computeIntersection(wall2.getXStart(), wall2.…` | same |
+| File (`sh3djs/src/`) | In | Call (normalised; rank if not the first) | Why |
+|---|---|---|---|
+| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties` | `new ObjectProperty(propertyName,type)` | one branch left (3), untyped argument 2 |
+| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogDoorOrWindow(id,name,description,information,li…` | one branch left (1), untyped arguments 2, 9-11, 34, 35 |
+| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogLight(id,name,description,information,license,t…` | one branch left (1), untyped arguments 2, 9-11, 32, 33 |
+| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogPieceOfFurniture(id,name,description,informatio…` | one branch left (2), untyped arguments 2, 9-11, 30, 31 |
+| `DefaultTexturesCatalog.js` | `DefaultTexturesCatalog.prototype.readTexture` | `new CatalogTexture(id,name,image,width,height,creator)` | one branch left (2), untyped arguments 2, 3 |
+| `DimensionLine3D.js` | `DimensionLine3D.prototype.update` | `lengthStyle.deriveStyle(this.getUserPreferences().getDefau…` | untyped receiver; 1 candidate class (unverified) |
+| `DimensionLine3D.js` | `DimensionLine3D.prototype.update` | `new Label(lengthText,0,zTranslation)` | one branch left (2), untyped argument 1 |
+| `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.setSelectedFurniture(selectedValues,false…` | one branch left (1), untyped argument 1 |
+| `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.sortFurniture(newSort.columnName)` | one branch left (1), untyped argument 1 |
+| `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` | one branch left (2), untyped argument 1 |
+| `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` (2) | one branch left (2), untyped argument 1 |
+| `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` (3) | one branch left (2), untyped argument 1 |
+| `HomeComponent3D.js` | `HomeComponent3D.prototype.addMouseListeners` | `controller.pressMouse(ev.canvasX,ev.canvasY,clickCount,mou…` | untyped receiver; 17 candidate classes (matched, unverified, defect) |
+| `HomeComponent3D.js` | `HomeComponent3D.prototype.addMouseListeners` | `controller.pressMouse(ev.canvasX,ev.canvasY,ev.clickCount,…` | untyped receiver; 17 candidate classes (matched, unverified, defect) |
+| `HomeComponent3D.js` | `HomeComponent3D.prototype.computeViewPlatformTransform` | `new Camera(cameraX,cameraY,cameraZ,cameraYaw,cameraPitch,0…` | one branch left (4), untyped arguments 1-5 |
+| `HomeComponent3D.js` | `HomeComponent3D.prototype.moveCameraWithAnimation` | `new Camera(finalCamera.getX(),finalCamera.getY(),finalCame…` | one branch left (4), untyped arguments 1-6 |
+| `HomeComponent3D.js` | `HomeComponent3D.prototype.moveCameraWithAnimation` | `new Camera(this.cameraInterpolator.initialCamera.getX()+(t…` | one branch left (4), untyped arguments 1-6 |
+| `HomeComponent3D.js` | `updatePieceOfFurnitureGeometry` | `oldPiece.setDepth(oldValue)` | untyped receiver; 5 candidate classes (matched, unverified) |
+| `HomeComponent3D.js` | `updatePieceOfFurnitureGeometry` | `oldPiece.setWidth(oldValue)` | untyped receiver; 7 candidate classes (matched, unverified) |
+| `HomePane.js` | `HomePane.prototype.createFurnitureCatalogMouseListener` | `homePane.controller.drop(transferredFurniture,view,dropLev…` | one branch left (1), untyped argument 3 |
+| `JSViewFactory.js` | `BaseboardChoiceComponent.prototype.initComponents` | `controller.setHeight(component.heightInput.getValue())` | untyped receiver; 11 candidate classes (matched, unverified) |
+| `JSViewFactory.js` | `HomeFurnitureDialog.prototype.displayModelTransformationsView` | `controller.setModelTransformations(modelTransformations!==…` | untyped receiver; 4 candidate classes (defect, unverified) |
+| `JSViewFactory.js` | `HomeFurnitureDialog.prototype.displayModelTransformationsView` | `dialog.previewComponent.setModelTransformations(controller…` | untyped receiver; 4 candidate classes (matched, unverified) |
+| `JSViewFactory.js` | `HomeFurnitureDialog.prototype.initSizePanel` | `controller.setDepth(depthInput.getValue())` | one branch left (2), untyped argument 1 |
+| `JSViewFactory.js` | `HomeFurnitureDialog.prototype.initSizePanel` | `controller.setHeight(heightInput.getValue())` | one branch left (2), untyped argument 1 |
+| `JSViewFactory.js` | `HomeFurnitureDialog.prototype.initSizePanel` | `controller.setWidth(widthInput.getValue())` | one branch left (2), untyped argument 1 |
+| `JSViewFactory.js` | `JSViewFactory.prototype.createDimensionLineView` | `controller.createDimensionLine()` | untyped receiver; 3 candidate classes (defect, matched) |
+| `JSViewFactory.js` | `JSViewFactory.prototype.createLabelView` | `controller.createLabel()` | untyped receiver; 3 candidate classes (defect, matched) |
+| `JSViewFactory.js` | `JSViewFactory.prototype.createLevelView` | `controller.setHeight(heightInput.getValue())` | untyped receiver; 11 candidate classes (matched, unverified) |
+| `JSViewFactory.js` | `dialog.cancel` | `controller.setHeight(height)` | untyped receiver; 11 candidate classes (matched, unverified) |
+| `JSViewFactory.js` | `initTopPanel` | `controller.getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
+| `JSViewFactory.js` | `patternChangeListener` | `controller.getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
+| `JSViewFactory.js` | `patternChangeListener` | `controller.getPattern()` (2) | untyped receiver; 4 candidate classes (defect, matched) |
+| `ModelManager.js` | `ModelManager.prototype.getMaterials` | `new CatalogTexture(null,textureImageName,textureImage,-1,-…` | one branch left (2), untyped argument 2 |
+| `ModelManager.js` | `ModelManager.prototype.getMaterials` | `new HomeMaterial(materialName,color,texture,shininess)` | one branch left (2), untyped argument 1 |
+| `ModelMaterialsComponent.js` | `JSModelMaterialsSelectorDialog.prototype.initMaterialsList` | `new HomeMaterial(materialsList.defaultMaterials[index].get…` | one branch left (2), untyped argument 1 |
+| `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setModel` | `new CatalogPieceOfFurniture(null,null,model,size[0],size[2…` | one branch left (7), untyped arguments 4-6 |
+| `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setModelTransformations` | `this.previewedPiece.setModelTransformations(transformation…` | untyped receiver; 4 candidate classes (matched, unverified) |
+| `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setPresetModelTransformations` | `this.previewedPiece.setModelTransformations(transformation…` | untyped receiver; 4 candidate classes (matched, unverified) |
+| `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | one branch left (1), untyped arguments 5-7 |
+| `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | one branch left (2), untyped arguments 3, 5-7 |
+| `PlanComponent.js` | `PlanComponent.prototype.paintPointsResizeIndicators` | `item.containsPoint(point[0]+Math.cos(angle),point[1]+Math.…` | untyped receiver; 9 candidate classes (matched, unverified) |
+| `PlanComponent.js` | `PlanComponent.prototype.paintWalls` | `areaEntry.getKey()[0].getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
+| `SweetHome3DJSApplication.js` | `SweetHome3DJSApplication.prototype.createHomeController` | `new HomeController(home,this,this.getViewFactory())` | one branch left (4), untyped argument 3 |
+| `TextureChoiceComponent.js` | `JSTextureDialog.prototype.getSelectedTexture` | `new HomeTexture(this.selectedTextureModel.texture,this.sel…` | one branch left (1), untyped argument 1 |
+| `UserPreferences.js` | `RecordedUserPreferences.prototype.readModifiableTexture` | `new CatalogTexture(null,name,image,width,height,creator,tr…` | one branch left (1), untyped arguments 2, 6 |
+| `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
+| `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
+| `Wall3D.js` | `Wall3D.prototype.createWallSelectionGeometry` | `wall.getPoints(true)` | untyped receiver; 8 candidate classes (defect, matched) |
+| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createMaterial` | `new HomeMaterial(((m,k)=>m[k]===undefined?null:m[k])(attri…` | one branch left (1), untyped arguments 1, 2 |
+| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createPrint` | `new HomePrint(paperOrientation,this.parseFloat(attributes,…` | one branch left (2), untyped arguments 12, 13 |
+| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTextStyle` | `new TextStyle(((m,k)=>m[k]===undefined?null:m[k])(attribut…` | one branch left (2), untyped argument 1 |
+| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTexture` | `new CatalogTexture(catalogId,((m,k)=>m[k]===undefined?null…` | one branch left (2), untyped arguments 2, 6 |
+| `core/model/CollectionChangeSupport.ts` | `CollectionChangeSupport.fireCollectionChanged$java_lang_Object$com_eteks_sweethome3d_model_CollectionEvent_Type` | `this.fireCollectionChanged(item,-1,eventType)` | one branch left (1), untyped argument 1 |
+| `core/model/CollectionChangeSupport.ts` | `CollectionChangeSupport.fireCollectionChanged$java_lang_Object$int$com_eteks_sweethome3d_model_CollectionEvent_Type` | `new CollectionEvent<T>(this.source,item,index,eventType)` | one branch left (1), untyped argument 2 |
+| `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall1.getXStart(),wall1…` | one branch left (1), untyped arguments 5-8 |
+| `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall2.getXStart(),wall2…` | one branch left (1), untyped arguments 5-8 |
+| `core/viewcontroller/PlanController.ts` | `PlanController.RectangleSelectionState.releaseMouse` | `this.__parent.selectItems(this.selectedItemsMousePressed,t…` | one branch left (1), untyped argument 2 |
 
 ## How a call is matched
 
-Calls checked: `new X(...)`, `super(...)` (the base class's constructor), `x.m(...)`, `super.m(...)`, `X.call(this, ...)` (a JS
-subclass running a core constructor) and `X.prototype.m.call(this, ...)`, of a core constructor or of a method whose Java name is in
-wave 1. The calls a dispatcher makes to its own implementations are not call sites; a direct call of a mangled implementation
+Calls checked: `new X(...)`, `super(...)` (the base class's constructor), `x.m(...)`, `x['m'](...)`, `super.m(...)`,
+`X.call(this, ...)` (a JS subclass running a core constructor) and `X.prototype.m.call(this, ...)`, of a core constructor or of a
+method whose Java name is in wave 1; on a receiver of a union type, in each class of the union (all must take it). **Actions**:
+the menu and toolbar actions run a controller method named by a string (`ResourceAction.actionPerformed` calls
+`this.controller[this.controllerMethod].apply(this.controller, this.parameters)`, `ResourceAction.js`); they are made by
+`HomePane.createAction(type, preferences, controller, "method", parameters...)` and
+`createToggleAction(type, selected, group, preferences, controller, "method", parameters...)`, and each such call with a literal
+method name is checked as `controller.method(parameters...)`, whatever the name: a method missing from the controller's class is a
+defect (the action would throw), a wave-1 name is dispatched. 148 action calls, all matched (`toggleFurnitureSort` 23,
+`toggleFurnitureVisibleProperty` 23, `addLevel`, `setMode` ...). These are the only string-dispatched calls of the shipped JS (a
+search for `x[expression](...)`, `x[...].apply(...)` and `new ResourceAction(` with a controller found nothing else); the other
+`x['name'](...)` calls are IndexedDB's `cursor['continue']()` / `store['delete']()` and the catalogs' `['delete']`, checked as
+calls (none is a wave-1 name). The calls a dispatcher makes to its own implementations are not call sites; a direct call of a mangled implementation
 (`m$java_lang_String(...)`) is counted apart. Each call runs through the dispatcher of the receiver's class (the nearest TS
 declaration up the class chain; a `super.m` branch continues in the superclass) with abstract argument values: the checker's
 type of each argument (with the code's type assertions; a TS enum value is a number that remembers its enum), and where the TS
@@ -228,6 +250,8 @@ the numeric shape); **unverified** otherwise. A plain function (no dispatcher) c
 Through an interface type, every core class implementing it must take the call; with no receiver type, every core class with an
 instance method of that name is a candidate.
 
-Limits: private members are not in the inventory (their calls are still checked against the TS); `.apply` is not followed; the
-viewer-only rules of the adapter are ignored (another build); types outside the core (Java 3D, `java.awt.geom`, the browser) are
-compared by name only.
+Live calls still not followed: calls through a function value (`f.apply(...)`, `f.call(...)` other than the two forms above, a
+method stored in a variable or passed as a callback, the listeners the core calls back); calls whose method name is computed
+at run time other than the actions (none found in the shipped JS). Other limits: private members are not in the inventory (their
+calls are still checked against the TS); the viewer-only rules of the adapter are ignored (another build); types outside the core
+(Java 3D, `java.awt.geom`, the browser) are compared by name only.
