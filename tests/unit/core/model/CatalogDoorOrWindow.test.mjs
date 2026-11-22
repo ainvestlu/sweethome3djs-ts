@@ -1,0 +1,389 @@
+// Unit tests of the core's CatalogDoorOrWindow constructors (sh3djs/src/core/model/CatalogDoorOrWindow.ts): one test per
+// constructor shape the JS edition has, each against the Java delegation chain it stands for.
+// Expected values: the Java at bb90e71, `git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/<file>`:
+//   CDW = CatalogDoorOrWindow.java, CPF = CatalogPieceOfFurniture.java.
+// Shapes: upstream's adapter kept the 18-, 32-, 33- and 35-argument constructors only (`git show
+// bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, lines 251-258). There are two of
+// 18 arguments (CDW:60, CDW:670) and two of 33 (CDW:474, CDW:533); the 20-argument one (CDW:706) was restored for the furniture
+// import wizard (docs/FORK.md, "Defects fixed after the conversion").
+//
+// Java's floats are doubles in the JS edition (JSweet maps float to number): a float default such as (float)Math.PI / 8 is
+// compared after rounding both sides to a float (Math.fround). The other inputs are exact in a float.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { loadCore, pageArray, plain } from '../../support/core.mjs';
+
+const page = loadCore();
+const { CatalogDoorOrWindow, PieceOfFurniture, Sash, URLContent, Big } = page;
+
+const icon = new URLContent('test://icon.png');
+const planIcon = new URLContent('test://plan-icon.png');
+const model = new URLContent('test://window.obj');
+const ROTATION = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
+const IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const price = new Big('250.5');
+const vat = new Big('0.21');
+const sash = new Sash(0.25, 0.5, 0.75, 0, Math.PI / 2);
+const SHOW_BACK_FACE = PieceOfFurniture.SHOW_BACK_FACE;
+// CPF:627: (float)Math.PI / 8, the icon yaw of a piece of the default catalog, as a float
+const DEFAULT_ICON_YAW = Math.fround(Math.fround(Math.PI) / 8);
+
+/** Every value a CatalogDoorOrWindow exposes, read through its getters (arrays copied into this realm). */
+function fields(piece) {
+  return {
+    id: piece.getId(),
+    name: piece.getName(),
+    description: piece.getDescription(),
+    information: piece.getInformation(),
+    license: piece.getLicense(),
+    tags: plain(piece.getTags()),
+    creationDate: piece.getCreationDate(),
+    grade: piece.getGrade(),
+    icon: piece.getIcon(),
+    planIcon: piece.getPlanIcon(),
+    model: piece.getModel(),
+    width: piece.getWidth(),
+    depth: piece.getDepth(),
+    height: piece.getHeight(),
+    elevation: piece.getElevation(),
+    dropOnTopElevation: piece.getDropOnTopElevation(),
+    movable: piece.isMovable(),
+    doorOrWindow: piece.isDoorOrWindow(),
+    staircaseCutOutShape: piece.getStaircaseCutOutShape(),
+    color: piece.getColor(),
+    modelRotation: plain(piece.getModelRotation()),
+    modelFlags: piece.getModelFlags(),
+    backFaceShown: piece.isBackFaceShown(),
+    modelSize: piece.getModelSize(),
+    creator: piece.getCreator(),
+    resizable: piece.isResizable(),
+    deformable: piece.isDeformable(),
+    texturable: piece.isTexturable(),
+    horizontallyRotatable: piece.isHorizontallyRotatable(),
+    price: piece.getPrice(),
+    valueAddedTaxPercentage: piece.getValueAddedTaxPercentage(),
+    currency: piece.getCurrency(),
+    propertyNames: plain(piece.getPropertyNames()).sort(),
+    iconYaw: Math.fround(piece.getIconYaw()),
+    iconPitch: Math.fround(piece.getIconPitch()),
+    iconScale: Math.fround(piece.getIconScale()),
+    proportional: piece.isProportional(),
+    modifiable: piece.isModifiable(),
+    wallThickness: piece.getWallThickness(),
+    wallDistance: piece.getWallDistance(),
+    wallCutOutOnBothSides: piece.isWallCutOutOnBothSides(),
+    widthDepthDeformable: piece.isWidthDepthDeformable(),
+    sashes: plain(piece.getSashes()),
+    cutOutShape: piece.getCutOutShape(),
+  };
+}
+
+// What the 35-argument constructor (CDW:594-615) stores, for the shapes that end there: the CDW fields as given (CDW:609-614),
+// the super call's null staircase cut-out shape and false horizontal rotation (CDW:605-607), and the 31-argument piece
+// constructor's defaults (CPF:623-627): not a door or window field (isDoorOrWindow is overridden, CDW:780-783), no color, the
+// default catalog's icon angles and scale, proportional, not modifiable. CDW:788-791: never horizontally rotatable.
+const UNMODIFIABLE = {
+  staircaseCutOutShape: null,
+  doorOrWindow: true,
+  horizontallyRotatable: false,
+  color: null,
+  iconYaw: DEFAULT_ICON_YAW,
+  iconPitch: 0,
+  iconScale: 1,
+  proportional: true,
+  modifiable: false,
+};
+
+test('18 arguments, default catalog (CDW:60-67): the chain down to the 35-argument constructor', () => {
+  const sashes = pageArray(page, [sash]);
+  const piece = new CatalogDoorOrWindow('door-1', 'Door', 'A door', icon, model, 92, 10, 210, 0, false,
+    0.5, 0.25, sashes, pageArray(page, ROTATION), 'eTeks', true, price, vat);
+  assert.deepEqual(fields(piece), {
+    ...UNMODIFIABLE,
+    id: 'door-1',
+    name: 'Door',
+    description: 'A door',
+    // CDW:178: no information, tags, creation date nor grade; CDW:543: no license
+    information: null,
+    license: null,
+    tags: null,
+    creationDate: null,
+    grade: null,
+    icon,
+    // CDW:65: no plan icon
+    planIcon: null,
+    model,
+    width: 92,
+    depth: 10,
+    height: 210,
+    elevation: 0,
+    // CDW:270-272: 1f
+    dropOnTopElevation: 1,
+    movable: false,
+    modelRotation: ROTATION,
+    // CDW:319-321: backFaceShown false; CDW:484-487: no flag
+    modelFlags: 0,
+    backFaceShown: false,
+    // CDW:369-371: no model size
+    modelSize: null,
+    creator: 'eTeks',
+    resizable: true,
+    // CDW:99-101: deformable and texturable
+    deformable: true,
+    texturable: true,
+    price,
+    valueAddedTaxPercentage: vat,
+    // CDW:138-140: no currency; CDW:429 and 543-547: no properties nor contents
+    currency: null,
+    propertyNames: [],
+    wallThickness: 0.5,
+    wallDistance: 0.25,
+    // CDW:369-371: true, true
+    wallCutOutOnBothSides: true,
+    widthDepthDeformable: true,
+    sashes: [sash],
+    // CDW:223-226: no cut-out shape
+    cutOutShape: null,
+  });
+});
+
+test('18 arguments, modifiable (CDW:670-679): the 20-argument constructor with back face flag, pitch 0 and scale 1', () => {
+  const sashes = pageArray(page, [sash]);
+  const before = Date.now();
+  const piece = new CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.75, 0.125, sashes,
+    0x336699, pageArray(page, ROTATION), true, 2048, 'AInvest', 0.5, false);
+  const after = Date.now();
+  const values = fields(piece);
+  // CPF:773: created now (System.currentTimeMillis())
+  assert.equal(values.creationDate >= before && values.creationDate <= after, true);
+  assert.deepEqual({ ...values, creationDate: 'now' }, {
+    // CPF:773-775, the modifiable piece constructor the 20-argument one calls (CDW:712-713)
+    id: null,
+    name: 'Window',
+    description: null,
+    information: null,
+    license: null,
+    tags: [],
+    creationDate: 'now',
+    grade: null,
+    icon,
+    planIcon: null,
+    model,
+    width: 120,
+    depth: 15,
+    height: 100,
+    elevation: 90,
+    dropOnTopElevation: 1,
+    movable: true,
+    doorOrWindow: true,
+    staircaseCutOutShape: null,
+    color: 0x336699,
+    modelRotation: ROTATION,
+    // CDW:677: backFaceShown ? SHOW_BACK_FACE : 0
+    modelFlags: SHOW_BACK_FACE,
+    backFaceShown: true,
+    modelSize: 2048,
+    creator: 'AInvest',
+    resizable: true,
+    deformable: true,
+    texturable: true,
+    horizontallyRotatable: false,
+    price: null,
+    valueAddedTaxPercentage: null,
+    currency: null,
+    propertyNames: [],
+    // CDW:678: iconYaw, 0, 1
+    iconYaw: 0.5,
+    iconPitch: 0,
+    iconScale: 1,
+    proportional: false,
+    modifiable: true,
+    // CDW:714-721
+    wallThickness: 0.75,
+    wallDistance: 0.125,
+    wallCutOutOnBothSides: true,
+    widthDepthDeformable: true,
+    sashes: [sash],
+    cutOutShape: null,
+  });
+  // CDW:718-720 through the 20-argument constructor: the sashes are copied
+  sashes.push(new Sash(0, 0, 1, 0, 1));
+  assert.deepEqual(plain(piece.getSashes()), [sash]);
+});
+
+test('20 arguments (CDW:706-722), restored for the import wizard: the modifiable piece, sashes copied', () => {
+  const sashes = pageArray(page, [sash]);
+  const piece = new CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, false, 0.75, 0.125, sashes,
+    null, null, PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL, null, null, 0.5, -0.25, 1.5, true);
+  const values = fields(piece);
+  assert.equal(typeof values.creationDate, 'number');
+  assert.deepEqual({ ...values, creationDate: 'now' }, {
+    id: null,
+    name: 'Window',
+    description: null,
+    information: null,
+    license: null,
+    tags: [],
+    creationDate: 'now',
+    grade: null,
+    icon,
+    planIcon: null,
+    model,
+    width: 120,
+    depth: 15,
+    height: 100,
+    elevation: 90,
+    dropOnTopElevation: 1,
+    movable: false,
+    doorOrWindow: true,
+    staircaseCutOutShape: null,
+    color: null,
+    // CPF:834-835: no rotation, the identity
+    modelRotation: IDENTITY,
+    modelFlags: PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL,
+    backFaceShown: false,
+    modelSize: null,
+    creator: null,
+    resizable: true,
+    deformable: true,
+    texturable: true,
+    horizontallyRotatable: false,
+    price: null,
+    valueAddedTaxPercentage: null,
+    currency: null,
+    propertyNames: [],
+    iconYaw: 0.5,
+    iconPitch: -0.25,
+    iconScale: 1.5,
+    proportional: true,
+    modifiable: true,
+    wallThickness: 0.75,
+    wallDistance: 0.125,
+    wallCutOutOnBothSides: true,
+    widthDepthDeformable: true,
+    sashes: [sash],
+    cutOutShape: null,
+  });
+  // CDW:718-720: a non-empty array of sashes is copied, so changing the caller's array leaves the piece unchanged
+  sashes.push(new Sash(0, 0, 1, 0, 1));
+  assert.deepEqual(plain(piece.getSashes()), [sash]);
+});
+
+// The arguments of the shapes of 32 to 35 arguments up to the model, which they share (CDW:416-420, 474-478, 533-537, 594-599)
+function head(withLicense) {
+  const tags = pageArray(page, ['door', 'garden']);
+  return withLicense
+    ? ['door-2', 'Garden door', 'A garden door', 'Some information', 'CC-BY', tags, 1700000000000, 4.5, icon, planIcon, model]
+    : ['door-2', 'Garden door', 'A garden door', 'Some information', tags, 1700000000000, 4.5, icon, planIcon, model];
+}
+// What those shapes store from these arguments
+const HEAD = {
+  id: 'door-2',
+  name: 'Garden door',
+  description: 'A garden door',
+  information: 'Some information',
+  tags: ['door', 'garden'],
+  creationDate: 1700000000000,
+  grade: 4.5,
+  icon,
+  planIcon,
+  model,
+  width: 91.5,
+  depth: 12.5,
+  height: 208,
+  elevation: 2,
+  dropOnTopElevation: 0.5,
+  movable: false,
+  modelRotation: ROTATION,
+  modelSize: 4096,
+  creator: 'AInvest',
+  resizable: true,
+  deformable: false,
+  texturable: true,
+  price,
+  valueAddedTaxPercentage: vat,
+  currency: 'EUR',
+  cutOutShape: 'M0,0 L1,0 L1,1 L0,1 z',
+  wallThickness: 0.5,
+  wallDistance: 0.25,
+  wallCutOutOnBothSides: false,
+  widthDepthDeformable: false,
+  sashes: [sash],
+};
+// Width to wall distance, then the two wall flags and the sashes (CDW:417-419, 475-477, 534-536, 596-598)
+function middle() {
+  return [91.5, 12.5, 208, 2, 0.5, false, 'M0,0 L1,0 L1,1 L0,1 z', 0.5, 0.25, false, false, pageArray(page, [sash])];
+}
+
+test('32 arguments (CDW:416-430): no properties, the back face boolean turned into flags', () => {
+  const piece = new CatalogDoorOrWindow(...head(false), ...middle(),
+    pageArray(page, ROTATION), true, 4096, 'AInvest', true, false, true, price, vat, 'EUR');
+  assert.deepEqual(fields(piece), {
+    ...UNMODIFIABLE,
+    ...HEAD,
+    // CDW:543: no license
+    license: null,
+    // CDW:484-487: backFaceShown ? SHOW_BACK_FACE : 0
+    modelFlags: SHOW_BACK_FACE,
+    backFaceShown: true,
+    // CDW:429: no properties; CDW:543-547: no contents
+    propertyNames: [],
+  });
+});
+
+test('33 arguments with the back face boolean (CDW:474-489)', () => {
+  const properties = vm.runInContext('({ supplier: "AInvest" })', page);
+  const piece = new CatalogDoorOrWindow(...head(false), ...middle(),
+    pageArray(page, ROTATION), false, 4096, 'AInvest', true, false, true, price, vat, 'EUR', properties);
+  assert.deepEqual(fields(piece), {
+    ...UNMODIFIABLE,
+    ...HEAD,
+    license: null,
+    // CDW:484-487: backFaceShown false, no flag
+    modelFlags: 0,
+    backFaceShown: false,
+    // CPF:826-827: the one property
+    propertyNames: ['supplier'],
+  });
+  assert.equal(piece.getProperty('supplier'), 'AInvest');
+});
+
+test('33 arguments with model flags (CDW:533-548)', () => {
+  const properties = vm.runInContext('({ supplier: "AInvest", finish: "oak" })', page);
+  const flags = SHOW_BACK_FACE | PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL;
+  const piece = new CatalogDoorOrWindow(...head(false), ...middle(),
+    pageArray(page, ROTATION), flags, 4096, 'AInvest', true, false, true, price, vat, 'EUR', properties);
+  assert.deepEqual(fields(piece), {
+    ...UNMODIFIABLE,
+    ...HEAD,
+    // CDW:543: no license
+    license: null,
+    modelFlags: flags,
+    backFaceShown: true,
+    // CPF:828-833: both properties; CDW:547: no contents
+    propertyNames: ['finish', 'supplier'],
+  });
+  assert.equal(piece.getProperty('finish'), 'oak');
+});
+
+test('35 arguments (CDW:594-615): every value as given, properties and contents merged', () => {
+  const properties = vm.runInContext('({ supplier: "AInvest" })', page);
+  const contents = vm.runInContext('(content) => ({ handleModel: content })', page)(planIcon);
+  const piece = new CatalogDoorOrWindow(...head(true), ...middle(),
+    pageArray(page, ROTATION), SHOW_BACK_FACE, 4096, 'AInvest', true, false, true, price, vat, 'EUR', properties, contents);
+  assert.deepEqual(fields(piece), {
+    ...UNMODIFIABLE,
+    ...HEAD,
+    license: 'CC-BY',
+    modelFlags: SHOW_BACK_FACE,
+    backFaceShown: true,
+    // CPF:828-833: the properties, then the contents, in one map
+    propertyNames: ['handleModel', 'supplier'],
+  });
+  // CPF:1161-1168, 1183-1190, 1196-1198
+  assert.equal(piece.getProperty('supplier'), 'AInvest');
+  assert.equal(piece.getContentProperty('handleModel'), planIcon);
+  assert.equal(piece.isContentProperty('handleModel'), true);
+  assert.equal(piece.isContentProperty('supplier'), false);
+});

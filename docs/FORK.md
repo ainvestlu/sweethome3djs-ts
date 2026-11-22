@@ -201,7 +201,7 @@ by the smallest edit that keeps the behaviour (the sources still compile on 3.7.
 
 | Errors | Where | Cause | Fix | Why the behaviour is unchanged |
 |---|---|---|---|---|
-| 24 × TS17009 (`'super' must be called before accessing 'this'`) | `model/CatalogDoorOrWindow.ts`, constructor: the last two overload branches, 6 lines each, 2 errors per line | JSweet converted two delegating Java constructors (`(name, icon, model, ..., iconYaw, proportional)` and `(id, name, description, icon, model, ..., price, valueAddedTaxPercentage)`, both 18 arguments, both `this(...)` chains) into branches that read their arguments and then only set the six fields to their defaults (`if (this.wallThickness === undefined) { this.wallThickness = 0; }`, ...): there is no `super(...)` in them at all. 3.7.4 accepted it; 5.9.3's flow analysis refuses any `this` that no `super(...)` precedes | `// @ts-expect-error TS17009: JSweet emitted no super() call in this branch (...)` above each of the 12 lines. `@ts-expect-error`, not `@ts-ignore`: once its line no longer has an error, the directive itself fails the build (TS2578), so it cannot outlive its need; the core has no `@ts-ignore` | A comment: the emitted constructor is byte-identical (both compilers emit `var _this = this;` and `_this.wallThickness = 0`, ..., on these paths). Reordering is impossible (there is no `super` to move) and adding the `super(...)` that Java's `this(...)` chain implies would change what these calls return. No caller uses these argument lists: the three `new CatalogDoorOrWindow(` calls pass 35 arguments (`DefaultFurnitureCatalog.js`, `io/HomeXMLHandler.ts`) or 20 (`viewcontroller/ImportedFurnitureWizardController.ts`). The directives go when the overload dispatch is removed. Known upstream bug, kept on purpose (the conversion preserves behaviour), not fixed in this step: the 20-argument call of `ImportedFurnitureWizardController.finish()` (`ImportedFurnitureWizardController.ts:689`) matches none of the 6 overload conditions, so importing a door or window through the furniture import wizard (reached from `FurnitureController` / `FurnitureCatalogController`, view in `JSViewFactory.js`) throws `invalid overload` today |
+| 24 × TS17009 (`'super' must be called before accessing 'this'`) | `model/CatalogDoorOrWindow.ts`, constructor: the last two overload branches, 6 lines each, 2 errors per line | JSweet converted two delegating Java constructors (`(name, icon, model, ..., iconYaw, proportional)` and `(id, name, description, icon, model, ..., price, valueAddedTaxPercentage)`, both 18 arguments, both `this(...)` chains) into branches that read their arguments and then only set the six fields to their defaults (`if (this.wallThickness === undefined) { this.wallThickness = 0; }`, ...): there is no `super(...)` in them at all. 3.7.4 accepted it; 5.9.3's flow analysis refuses any `this` that no `super(...)` precedes | `// @ts-expect-error TS17009: JSweet emitted no super() call in this branch (...)` above each of the 12 lines. `@ts-expect-error`, not `@ts-ignore`: once its line no longer has an error, the directive itself fails the build (TS2578), so it cannot outlive its need; the core has no `@ts-ignore` | A comment: the emitted constructor is byte-identical (both compilers emit `var _this = this;` and `_this.wallThickness = 0`, ..., on these paths). Reordering is impossible (there is no `super` to move) and adding the `super(...)` that Java's `this(...)` chain implies would change what these calls return. No caller uses these argument lists: the three `new CatalogDoorOrWindow(` calls pass 35 arguments (`DefaultFurnitureCatalog.js`, `io/HomeXMLHandler.ts`) or 20 (`viewcontroller/ImportedFurnitureWizardController.ts`). The directives go when the overload dispatch is removed. Known upstream bug, kept on purpose (the conversion preserves behaviour), not fixed in this step: the 20-argument call of `ImportedFurnitureWizardController.finish()` (`ImportedFurnitureWizardController.ts:689`) matches none of the 6 overload conditions, so importing a door or window through the furniture import wizard (reached from `FurnitureController` / `FurnitureCatalogController`, view in `JSViewFactory.js`) throws `invalid overload` today. **Superseded the same day** ("Defects fixed after the conversion", door or window constructors): both branches now call `super(...)` with the defaults of Java's chains, the 12 directives are gone, and the wizard's call reaches a restored 20-argument shape |
 | 2 × TS1530 + 2 × TS1529 (`\p{...}` needs the `u` flag; unknown property) | `model/CatalogPieceOfFurniture.ts` and `model/CatalogTexture.ts`, `getFilterCollationKeys`: `filter.split(/\s\|\p{Punct}\|\\\|/)` | Java's `\p{Punct}` copied into a JS regex without the `u` flag, where (ECMAScript Annex B) `\p` is an identity escape of `p` and `{Punct}` is literal text: the alternative matches the 8 characters `p{Punct}`. 5.9.3 checks regex syntax and reads it as a Unicode property | `/\s\|p\{Punct\}\|\\\|/` | Same pattern: `\{` and `\}` are identity escapes of `{` and `}`, so the alternative still matches the literal `p{Punct}` and nothing else (checked in Node: both regexes split `"ap{Punct}b c\\d"`, `"hello world"`, `"p{Punct}"`, `"x y,z.!"` the same way). The punctuation split upstream meant is still missing, as before (fixed later: "Defects fixed after the conversion"); and the trailing empty alternative (`\|/`) matches everywhere, so `split` cuts between every character, as before (both kept: behaviour-preserving) |
 | 2 × TS2873 (`This kind of expression is always falsy`) | `viewcontroller/HomeController.ts`, `updateUserPreferencesRecentHomes` and `getRecentHomes`: `if (!null /*erased method exists(java.lang.String)*/)` and `if (null /*erased ...*/)` | JSweet erased a Java call and left `null` | `if (true /*...*/)` and `if (false /*...*/)` (literal `true`/`false` conditions are allowed) | `!null` is `true` and `null` is falsy: the same branch runs. esbuild's minifier folds both forms to the same code: these two edits do not reach `dist/` |
 
@@ -261,6 +261,49 @@ user today.
   bytes are not Java's collation weights; only what PRIMARY guarantees (case and accents ignored) is relied on and tested.
 
 Tests: `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` and `CatalogTexture.test.mjs`.
+
+### Importing a door or window threw, and two kept door or window constructors built empty pieces (2026-11-22)
+
+Upstream's adapter (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, lines
+251-258) kept only the `CatalogDoorOrWindow` constructors of 18, 32, 33 and 35 arguments. JSweet emits a Java `this(...)` call by
+inlining the constructor it calls; when that constructor was erased it emitted nothing, so a kept constructor whose chain runs through
+erased ones lost its body.
+
+**1. The furniture import wizard threw `invalid overload` for a door or window** (the user-visible bug: Import furniture, tick
+"door or window", Finish).
+- Java: `ImportedFurnitureWizardController.java:196-201`, `finish()`, calls the 20-argument constructor
+  `CatalogDoorOrWindow.java:706-722` (name, icon, model, width, depth, height, elevation, movable, wallThickness 1, wallDistance 0,
+  `new Sash [0]`, color, modelRotation, modelFlags, modelSize, creator, iconYaw, iconPitch, iconScale, proportional). It calls the
+  18-argument modifiable `CatalogPieceOfFurniture` constructor (`CatalogPieceOfFurniture.java:768-776`, kept in the TypeScript), then
+  sets wallCutOutOnBothSides and widthDepthDeformable `true`, the sashes (copied when not empty) and no cut-out shape.
+- Before: the adapter erased that constructor (20 arguments), and `ImportedFurnitureWizardController.ts:689` still called it: no
+  overload matched.
+- After: the 20-argument shape is back in `CatalogDoorOrWindow.ts`, one more branch of the constructor's dispatch, whose body is the
+  Java's. The wizard is unchanged. Not the other fix (calling a kept shape with the Java's defaults from the wizard): no kept shape
+  makes the piece the Java makes. The 32-, 33- and 35-argument ones build an unmodifiable piece of the default catalog (no color, the
+  default icon yaw `π/8`, pitch 0, scale 1, proportional), so the imported piece could not be modified or deleted from the catalog and
+  would lose its color, icon angles and scale; the 18-argument modifiable one takes `backFaceShown` instead of the flags (losing
+  `HIDE_EDGE_COLOR_MATERIAL`) and fixes pitch 0 and scale 1, and it had no body (2. below).
+
+**2. The two kept 18-argument constructors built pieces with no values.**
+- Java: `CatalogDoorOrWindow.java:670-679` (`(name, icon, model, ..., backFaceShown, modelSize, creator, iconYaw, proportional)`, modifiable)
+  calls the 20-argument constructor with `backFaceShown ? SHOW_BACK_FACE : 0`, pitch 0 and scale 1; `CatalogDoorOrWindow.java:60-67`
+  (`(id, name, description, icon, model, ..., creator, resizable, price, valueAddedTaxPercentage)`, default catalog) runs through
+  seven erased constructors (19 to 29 arguments) and the kept 32- and 33-argument ones to the 35-argument one (no plan icon, deformable and texturable, no currency, information, tags, creation
+  date, grade or cut-out shape, drop-on-top elevation 1, no back face, cut out on both sides, width and depth deformable, no model
+  size, properties, license or contents).
+- Before: both branches read their arguments and set the six door or window fields to `0`/`false`/`null`, with no `super(...)` (the
+  24 TS17009 errors, "TypeScript 5.9.3" above, silenced by 12 `@ts-expect-error`): no name, model, size or anything else, and the
+  getters of the piece threw. Nothing in the core, `sh3djs/src/*.js` or `dev/` calls them; they are fixed because the adapter keeps
+  them and each kept constructor must behave as the Java's.
+- After: each branch calls `super(...)` with the values of its Java chain and sets the six fields as the Java does. The directives are
+  gone (`sh3djs/typing-debt.json`: `tsExpectError` 12 → 0; the rewritten branches and the new one declare typed locals, `any` 4081 →
+  4048).
+
+Tests: `tests/unit/core/viewcontroller/ImportedFurnitureWizardController.test.mjs` (the wizard driven through its four steps to
+`finish()`, with test doubles for the preferences and the view factory; it threw `invalid overload` before the fix) and
+`tests/unit/core/model/CatalogDoorOrWindow.test.mjs` (one test per constructor shape: both of 18 arguments, the restored 20, 32, both
+of 33, and 35).
 
 ## Sizes
 

@@ -287,66 +287,97 @@ class CatalogDoorOrWindow extends CatalogPieceOfFurniture implements DoorOrWindo
             if (this.sashes === undefined) { this.sashes = null; } 
             if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
         } else if (((typeof id === 'string') || id === null) && ((name != null && (name.constructor != null && name.constructor["__interfaces"] != null && name.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || name === null) && ((description != null && (description.constructor != null && description.constructor["__interfaces"] != null && description.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || description === null) && ((typeof information === 'number') || information === null) && ((typeof license === 'number') || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'boolean') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'number') || planIcon === null) && ((model != null && model instanceof <any>Array && (model.length == 0 || model[0] == null ||(model[0] != null && model[0] instanceof <any>Sash))) || model === null) && ((typeof width === 'number') || width === null) && ((depth != null && depth instanceof <any>Array && (depth.length == 0 || depth[0] == null ||depth[0] instanceof Array)) || depth === null) && ((typeof height === 'boolean') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'string') || dropOnTopElevation === null) && ((typeof movable === 'number') || movable === null) && ((typeof cutOutShape === 'boolean') || cutOutShape === null) && wallThickness === undefined && wallDistance === undefined && wallCutOutOnBothSides === undefined && widthDepthDeformable === undefined && sashes === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined) {
-            let __args = arguments;
-            let name: any = __args[0];
-            let icon: any = __args[1];
-            let model: any = __args[2];
-            let width: any = __args[3];
-            let depth: any = __args[4];
-            let height: any = __args[5];
-            let elevation: any = __args[6];
-            let movable: any = __args[7];
-            let wallThickness: any = __args[8];
-            let wallDistance: any = __args[9];
-            let sashes: any = __args[10];
-            let color: any = __args[11];
-            let modelRotation: any = __args[12];
-            let backFaceShown: any = __args[13];
-            let modelSize: any = __args[14];
-            let creator: any = __args[15];
-            let iconYaw: any = __args[16];
-            let proportional: any = __args[17];
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.sashes === undefined) { this.sashes = null; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
+            // CatalogDoorOrWindow.java:670-679 at bb90e71 delegates to the 20-argument constructor, which upstream's adapter erased: JSweet
+            // emitted no body, and the piece had no values at all (docs/FORK.md, "Defects fixed after the conversion")
+            const __args = arguments;
+            const name: string = __args[0];
+            const icon: Content = __args[1];
+            const model: Content = __args[2];
+            const width: number = __args[3];
+            const depth: number = __args[4];
+            const height: number = __args[5];
+            const elevation: number = __args[6];
+            const movable: boolean = __args[7];
+            const wallThickness: number = __args[8];
+            const wallDistance: number = __args[9];
+            const sashes: Sash[] = __args[10];
+            const color: number = __args[11];
+            const modelRotation: number[][] = __args[12];
+            const backFaceShown: boolean = __args[13];
+            const modelSize: number = __args[14];
+            const creator: string = __args[15];
+            const iconYaw: number = __args[16];
+            const proportional: boolean = __args[17];
+            // The 20-argument constructor (CatalogDoorOrWindow.java:712-721) with modelFlags, iconPitch 0 and iconScale 1 (java:676-678)
+            super(name, icon, model, width, depth, height, elevation, movable, null, color, modelRotation, backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0, modelSize, creator, iconYaw, 0, 1, proportional);
+            this.wallThickness = wallThickness;
+            this.wallDistance = wallDistance;
+            this.wallCutOutOnBothSides = true;
+            this.widthDepthDeformable = true;
+            this.sashes = sashes.length > 0 ? /* clone */sashes.slice(0) : sashes;
+            this.cutOutShape = null;
         } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((information != null && (information.constructor != null && information.constructor["__interfaces"] != null && information.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || information === null) && ((license != null && (license.constructor != null && license.constructor["__interfaces"] != null && license.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'boolean') || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((depth != null && depth instanceof <any>Array && (depth.length == 0 || depth[0] == null ||(depth[0] != null && depth[0] instanceof <any>Sash))) || depth === null) && ((height != null && height instanceof <any>Array && (height.length == 0 || height[0] == null ||height[0] instanceof Array)) || height === null) && ((typeof elevation === 'string') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((movable != null && movable instanceof <any>Big) || movable === null) && ((cutOutShape != null && cutOutShape instanceof <any>Big) || cutOutShape === null) && wallThickness === undefined && wallDistance === undefined && wallCutOutOnBothSides === undefined && widthDepthDeformable === undefined && sashes === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined) {
-            let __args = arguments;
-            let icon: any = __args[3];
-            let model: any = __args[4];
-            let width: any = __args[5];
-            let depth: any = __args[6];
-            let height: any = __args[7];
-            let elevation: any = __args[8];
-            let movable: any = __args[9];
-            let wallThickness: any = __args[10];
-            let wallDistance: any = __args[11];
-            let sashes: any = __args[12];
-            let modelRotation: any = __args[13];
-            let creator: any = __args[14];
-            let resizable: any = __args[15];
-            let price: any = __args[16];
-            let valueAddedTaxPercentage: any = __args[17];
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.sashes === undefined) { this.sashes = null; } 
-            // @ts-expect-error TS17009: JSweet emitted no super() call in this branch (docs/FORK.md, "TypeScript 5.9.3")
-            if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
+            // CatalogDoorOrWindow.java:60-67 at bb90e71 delegates through constructors upstream's adapter erased down to the 35-argument
+            // one: JSweet emitted no body, and the piece had no values at all (docs/FORK.md, "Defects fixed after the conversion")
+            const __args = arguments;
+            const icon: Content = __args[3];
+            const model: Content = __args[4];
+            const width: number = __args[5];
+            const depth: number = __args[6];
+            const height: number = __args[7];
+            const elevation: number = __args[8];
+            const movable: boolean = __args[9];
+            const wallThickness: number = __args[10];
+            const wallDistance: number = __args[11];
+            const sashes: Sash[] = __args[12];
+            const modelRotation: number[][] = __args[13];
+            const creator: string = __args[14];
+            const resizable: boolean = __args[15];
+            const price: Big = __args[16];
+            const valueAddedTaxPercentage: Big = __args[17];
+            // The defaults of the chain (java:65 planIcon null; 99-101 deformable, texturable true; 138-140 currency null; 178 information,
+            // tags, creationDate, grade null; 223-226 cutOutShape null; 270-272 dropOnTopElevation 1; 319-321 backFaceShown false;
+            // 369-371 wallCutOutOnBothSides, widthDepthDeformable true, modelSize null; 429 properties null; 484-487 modelFlags 0;
+            // 543-547 license, contents null), then the 35-argument constructor's body (java:605-614)
+            super(id, name, description, null, null, null, null, null, icon, null, model, width, depth, height, elevation, 1, movable, null, modelRotation, 0, null, creator, resizable, true, true, false, price, valueAddedTaxPercentage, null, null, null);
+            this.cutOutShape = null;
+            this.wallThickness = wallThickness;
+            this.wallDistance = wallDistance;
+            this.wallCutOutOnBothSides = true;
+            this.widthDepthDeformable = true;
+            this.sashes = sashes;
+        } else if (((typeof id === 'string') || id === null) && ((name != null && (name.constructor != null && name.constructor["__interfaces"] != null && name.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || name === null) && ((description != null && (description.constructor != null && description.constructor["__interfaces"] != null && description.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || description === null) && ((typeof information === 'number') || information === null) && ((typeof license === 'number') || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'boolean') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'number') || planIcon === null) && ((model != null && model instanceof Array && (model.length == 0 || model[0] == null || model[0] instanceof Sash)) || model === null) && ((typeof width === 'number') || width === null) && ((depth != null && depth instanceof Array && (depth.length == 0 || depth[0] == null || depth[0] instanceof Array)) || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'string') || dropOnTopElevation === null) && ((typeof movable === 'number') || movable === null) && ((typeof cutOutShape === 'number') || cutOutShape === null) && ((typeof wallThickness === 'number') || wallThickness === null) && ((typeof wallDistance === 'boolean') || wallDistance === null) && wallCutOutOnBothSides === undefined && widthDepthDeformable === undefined && sashes === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined) {
+            // The 20-argument constructor that ImportedFurnitureWizardController.finish() calls for a door or window,
+            // CatalogDoorOrWindow.java:706-722 at bb90e71: upstream's adapter erased it (it kept only the 18-, 32-, 33- and
+            // 35-argument constructors), so the call threw 'invalid overload' (docs/FORK.md, "Defects fixed after the conversion")
+            const __args = arguments;
+            const name: string = __args[0];
+            const icon: Content = __args[1];
+            const model: Content = __args[2];
+            const width: number = __args[3];
+            const depth: number = __args[4];
+            const height: number = __args[5];
+            const elevation: number = __args[6];
+            const movable: boolean = __args[7];
+            const wallThickness: number = __args[8];
+            const wallDistance: number = __args[9];
+            const sashes: Sash[] = __args[10];
+            const color: number = __args[11];
+            const modelRotation: number[][] = __args[12];
+            const modelFlags: number = __args[13];
+            const modelSize: number = __args[14];
+            const creator: string = __args[15];
+            const iconYaw: number = __args[16];
+            const iconPitch: number = __args[17];
+            const iconScale: number = __args[18];
+            const proportional: boolean = __args[19];
+            super(name, icon, model, width, depth, height, elevation, movable, null, color, modelRotation, modelFlags, modelSize, creator, iconYaw, iconPitch, iconScale, proportional);
+            this.wallThickness = wallThickness;
+            this.wallDistance = wallDistance;
+            this.wallCutOutOnBothSides = true;
+            this.widthDepthDeformable = true;
+            this.sashes = sashes.length > 0 ? /* clone */sashes.slice(0) : sashes;
+            this.cutOutShape = null;
         } else throw new Error('invalid overload');
     }
 

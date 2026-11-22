@@ -127,15 +127,15 @@
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
     "lines": {
-      "covered": 133,
-      "total": 425
+      "covered": 456,
+      "total": 456
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 255,
+      "total": 464
     },
     "functions": {
-      "covered": 0,
+      "covered": 9,
       "total": 9
     }
   },
@@ -169,16 +169,16 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 913,
+      "covered": 1101,
       "total": 2669
     },
     "branches": {
-      "covered": 109,
-      "total": 374
+      "covered": 245,
+      "total": 533
     },
     "functions": {
-      "covered": 44,
-      "total": 65
+      "covered": 59,
+      "total": 69
     }
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
@@ -337,30 +337,30 @@
   },
   "sh3djs/src/core/model/FurnitureCatalog.ts": {
     "lines": {
-      "covered": 90,
+      "covered": 103,
       "total": 146
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 5,
+      "total": 7
     },
     "functions": {
-      "covered": 0,
-      "total": 9
+      "covered": 3,
+      "total": 10
     }
   },
   "sh3djs/src/core/model/FurnitureCategory.ts": {
     "lines": {
-      "covered": 102,
+      "covered": 120,
       "total": 137
     },
     "branches": {
-      "covered": 2,
-      "total": 2
+      "covered": 8,
+      "total": 9
     },
     "functions": {
-      "covered": 1,
-      "total": 14
+      "covered": 6,
+      "total": 15
     }
   },
   "sh3djs/src/core/model/Home.ts": {
@@ -771,15 +771,15 @@
   },
   "sh3djs/src/core/model/Sash.ts": {
     "lines": {
-      "covered": 75,
+      "covered": 86,
       "total": 96
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 2,
+      "total": 2
     },
     "functions": {
-      "covered": 0,
+      "covered": 1,
       "total": 6
     }
   },
@@ -841,15 +841,15 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 135,
+      "covered": 194,
       "total": 386
     },
     "branches": {
-      "covered": 4,
-      "total": 5
+      "covered": 6,
+      "total": 53
     },
     "functions": {
-      "covered": 1,
+      "covered": 2,
       "total": 16
     }
   },
@@ -1177,15 +1177,15 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
     "lines": {
-      "covered": 722,
+      "covered": 1087,
       "total": 1708
     },
     "branches": {
-      "covered": 16,
-      "total": 19
+      "covered": 104,
+      "total": 146
     },
     "functions": {
-      "covered": 0,
+      "covered": 86,
       "total": 98
     }
   },
@@ -1541,15 +1541,15 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 268,
+      "covered": 384,
       "total": 419
     },
     "branches": {
-      "covered": 4,
-      "total": 5
+      "covered": 37,
+      "total": 38
     },
     "functions": {
-      "covered": 0,
+      "covered": 23,
       "total": 39
     }
   },
