@@ -8,7 +8,7 @@
 # node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools.
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
 # It then runs the typing ratchet (bin/lib/count-any.mjs --check) on the copy: the count of `any` and of @ts-expect-error in
-# sh3djs/src/core may not exceed sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
+# sh3djs/src/core must equal sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
 # The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
 #
 # Usage: bin/check-build
@@ -31,7 +31,16 @@ git ls-files -z | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar 
 [ -e "$ROOT/node_modules" ] && ln -s "$ROOT/node_modules" "$COPY/node_modules"
 
 # No Java, JAR or Ant file may come back (names in the copy, which is the working tree's tracked files)
-banned="$(git ls-files | grep -E '\.(java|jar)$|(^|/)build\.xml$' | while IFS= read -r f; do [ -e "$f" ] && echo "$f"; done || true)"
+# (-z and core.quotePath=false: a non-ASCII name is listed as it is, not as "\303\221.java"; grep's exit 1 = no match is fine, 2 = error)
+git -c core.quotePath=false ls-files -z > "$COPY.names"
+trap 'rm -rf "$COPY" "$COPY.names"' EXIT
+rc=0
+grep -zE '\.(java|jar)$|(^|/)build\.xml$' "$COPY.names" > "$COPY.hits" || rc=$?
+if [ "$rc" -ge 2 ]; then echo "check-build: grep failed (exit $rc) while looking for Java, JAR and Ant files" >&2; rm -f "$COPY.hits"; exit 1; fi
+banned=""
+while IFS= read -r -d '' f; do if [ -e "$ROOT/$f" ]; then banned="$banned$f"$'\n'; fi; done < "$COPY.hits"
+rm -f "$COPY.hits"
+banned="${banned%$'\n'}"
 if [ -n "$banned" ]; then
   echo "$banned" >&2
   echo "check-build: the files above are tracked: Java, JAR and Ant files are not allowed (the core is TypeScript, docs/FORK.md)" >&2

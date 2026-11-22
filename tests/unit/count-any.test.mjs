@@ -71,6 +71,42 @@ test('ratchetProblems: any @ts-ignore or @ts-nocheck fails', () => {
   assert.match(ratchetProblems({ ...at, tsNoCheck: 1 }, rec, ['b.ts'])[0], /@ts-nocheck: found 1, allowed 0 \(b\.ts\)/);
 });
 
+test('ratchetProblems refuses a record that is not exactly {any, tsExpectError} with non-negative integers', () => {
+  const refused = (r, re) => {
+    const p = ratchetProblems(at, r);
+    assert.ok(p.length >= 1, JSON.stringify(r));
+    assert.match(p.join('\n'), re);
+  };
+  refused({}, /exactly the keys/);
+  refused({ any: 10 }, /exactly the keys/);
+  refused({ tsExpectError: 2 }, /exactly the keys/);
+  refused({ anys: 10, tsExpectError: 2 }, /exactly the keys/);
+  refused({ any: 10, tsExpectError: 2, extra: 1 }, /exactly the keys/);
+  refused({ any: '10', tsExpectError: 2 }, /"any" must be a non-negative integer/);
+  refused({ any: 10, tsExpectError: '2' }, /"tsExpectError" must be a non-negative integer/);
+  refused({ any: -1, tsExpectError: 2 }, /non-negative integer/);
+  refused({ any: 1.5, tsExpectError: 2 }, /non-negative integer/);
+  refused({ any: null, tsExpectError: 2 }, /non-negative integer/);
+  refused(null, /must be an object/);
+  refused([10, 2], /must be an object/);
+});
+
+test('--check refuses a bad record file', () => {
+  const script = fileURLToPath(new URL('../../bin/lib/count-any.mjs', import.meta.url));
+  const root = mkdtempSync(join(tmpdir(), 'count-any-test-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), 'const a = 1;\n');
+    for (const rec of ['{}', '{"anys":0,"tsExpectError":0}', '{"any":"0","tsExpectError":0}']) {
+      writeFileSync(join(root, 'sh3djs/typing-debt.json'), rec);
+      const r = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+      assert.notEqual(r.status, 0, rec);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('--check exits 0 at the record and non-zero otherwise', () => {
   const script = fileURLToPath(new URL('../../bin/lib/count-any.mjs', import.meta.url));
   const root = mkdtempSync(join(tmpdir(), 'count-any-test-'));

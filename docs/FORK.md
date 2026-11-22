@@ -24,7 +24,20 @@ deleted from the tree (git history keeps them) and the editor core is TypeScript
   licence files (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`, `README.TXT`).
 - `licenses/`: since 2026-11-22 the upstream licence files, moved (git mv) out of `sh3d/` into `licenses/sweethome3d/`
   (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`) and out of `sh3djs/` into `licenses/sweethome3djs/` (same names);
-  `README.TXT` stayed in each. "Node build" below.
+  `sh3djs/README.TXT` stayed (upstream's text, kept verbatim: its build instructions, JDK, Ant and `build.xml`, are obsolete); `sh3d/README.TXT` was deleted with `sh3d/`. "Node build" below.
+
+## Removed with Java (2026-11-22)
+
+Deleted from the tree by the Java removal (git history keeps them; list from `git diff --name-status --diff-filter=D bb90e71 95e2bf6`):
+
+- `sh3d/` whole: `sh3d/src/` (the Java sources and their `.properties`), `sh3d/libtest/`, `sh3d/README.TXT`; its licence files were moved to `licenses/sweethome3d/`.
+- `sh3djs/tools/JSweet/`, `sh3djs/tools/json/`, `sh3djs/tools/JSDocTemplate/` (the transpiler, its jars and adapters, the JSON tool, the JSDoc template).
+- `sh3djs/build.xml` (Ant).
+- `sh3djs/install/viewer/` (the viewer product).
+- `sh3djs/test/` (upstream's manual test pages and their resources).
+- `sh3djs/src/*.properties` (frozen as JSON in `sh3djs/resources/`).
+- `sh3djs/lib/generated/SweetHome3D.js` (the transpiler's output; the core is now built from `sh3djs/src/core/`).
+- `bin/lib/split-core.mjs`, `bin/lib/tools.sh`, `bin/lib/zip-normalize.mjs`, and the `.tools/` provisioning (JDK, Ant, JSweet downloads).
 
 ## Left out of sh3d/ (the JS build never reads it)
 

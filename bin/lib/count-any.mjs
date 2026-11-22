@@ -85,8 +85,28 @@ export function measure(root) {
   return { total, where };
 }
 
+/** Problems (strings) of the record itself: it must be exactly {any, tsExpectError}, each a non-negative integer. */
+export function recordProblems(recorded) {
+  if (typeof recorded !== 'object' || recorded === null || Array.isArray(recorded)) {
+    return ['sh3djs/typing-debt.json must be an object with exactly the keys "any" and "tsExpectError"'];
+  }
+  const problems = [];
+  const keys = Object.keys(recorded).sort();
+  if (keys.join(',') !== 'any,tsExpectError') {
+    problems.push(`sh3djs/typing-debt.json must have exactly the keys "any" and "tsExpectError", it has: ${keys.length ? keys.join(', ') : '(none)'}`);
+  }
+  for (const k of ['any', 'tsExpectError']) {
+    if (k in recorded && !(Number.isInteger(recorded[k]) && recorded[k] >= 0)) {
+      problems.push(`sh3djs/typing-debt.json: "${k}" must be a non-negative integer, it is ${JSON.stringify(recorded[k])}`);
+    }
+  }
+  return problems;
+}
+
 /** Problems (strings) of the measured counts against the recorded ones; empty = the ratchet holds. */
 export function ratchetProblems(total, recorded, where = []) {
+  const bad = recordProblems(recorded);
+  if (bad.length) return bad;
   const problems = [];
   const exact = (label, found, allowed) => {
     if (found > allowed) problems.push(`${label}: found ${found}, allowed ${allowed}`);
