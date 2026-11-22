@@ -7,6 +7,8 @@
 # whether the output you are about to commit matches your sources; on a clean tree that is the same as checking HEAD.
 # node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools.
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
+# It then runs the typing ratchet (bin/lib/count-any.mjs --check) on the copy: the count of `any` and of @ts-expect-error in
+# sh3djs/src/core may not exceed sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
 # The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
 #
 # Usage: bin/check-build
@@ -33,6 +35,12 @@ banned="$(git ls-files | grep -E '\.(java|jar)$|(^|/)build\.xml$' | while IFS= r
 if [ -n "$banned" ]; then
   echo "$banned" >&2
   echo "check-build: the files above are tracked: Java, JAR and Ant files are not allowed (the core is TypeScript, docs/FORK.md)" >&2
+  exit 1
+fi
+
+# The typing ratchet, on the copy of the tracked files (what will be committed)
+if ! node "$COPY/bin/lib/count-any.mjs" --check "$COPY" >&2; then
+  echo "check-build: the typing ratchet failed (found vs allowed above)" >&2
   exit 1
 fi
 

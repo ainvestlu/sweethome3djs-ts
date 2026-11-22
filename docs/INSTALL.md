@@ -16,6 +16,8 @@ Then, once, in the repo root: `npm ci` (esbuild 0.25.12, typescript 5.9.3 and @p
 
 No JDK, no Ant and no download: the build needs nothing beyond `node_modules/`.
 
+`npm test` runs the unit tests (`tests/unit/`, node:test, no dependency).
+
 ## Build
 
     npm ci          # once
@@ -48,7 +50,7 @@ the JavaScript of three libraries): no build regenerates them.
 `bin/check-build` (`npm run check:build`): copies the tracked files of the **working tree** (your uncommitted edits to tracked
 files included, untracked files not) to `${TMPDIR:-/tmp}/render-check.XXXXXX`, shares `node_modules/` by symlink, runs
 `bin/build` there and compares `sh3djs/dist` with the working tree's. Exit 0 when identical; exit 1
-listing the differing files. It also exits 1, before building, when the tree tracks any `*.java`, `*.jar` or `build.xml` file. On a clean tree this is the same as checking HEAD. The copy is deleted on every exit.
+listing the differing files. It runs the typing ratchet on the copy (`docs/TYPING.md`: `any` and `@ts-expect-error` counts may not exceed `sh3djs/typing-debt.json`, no `@ts-ignore`/`@ts-nocheck`) and exits 1 naming found vs allowed. It also exits 1, before building, when the tree tracks any `*.java`, `*.jar` or `build.xml` file. On a clean tree this is the same as checking HEAD. The copy is deleted on every exit.
 
 `bin/dev-serve [--port N] [--keep]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`

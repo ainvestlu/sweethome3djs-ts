@@ -1,0 +1,34 @@
+# The typing debt of the core
+
+The core (`sh3djs/src/core/`, TypeScript, converted once from Java) is loosely typed. The debt is recorded, and it can only go down.
+
+## The numbers
+
+Recorded in `sh3djs/typing-debt.json` (outside `sh3djs/src/core/`, so nothing that reads the core sees it), measured on 2026-11-22:
+
+| What | Recorded | Rule |
+|---|---|---|
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded | 4081 | ratcheted: never above |
+| `@ts-expect-error` comments (all 12 in `model/CatalogDoorOrWindow.ts`, explained in `docs/FORK.md`) | 12 | ratcheted: never above |
+| `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
+| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors | 9409 | recorded, not ratcheted (the core is compiled non-strict) |
+
+An `any` is every `any` type keyword the TypeScript parser sees: `: any`, `<any>x`, `x as any`, `any[]`, `Array<any>`,
+`Map<string, any>`. Comments, strings and identifiers such as `company` or `anyway` are not counted. Directives are counted
+only when they are written in a comment.
+
+## Measuring
+
+    node bin/lib/count-any.mjs            # {"any":4081,"tsExpectError":12,"tsIgnore":0,"tsNoCheck":0}
+    node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
+    npx tsc --strict --noEmit -p sh3djs/tsconfig.core.json | grep -c 'error TS'     # the strict count
+
+`bin/check-build` runs `--check` on its copy of the tracked files (what you are about to commit) and fails naming the found and
+the allowed numbers. The counter's own tests: `npm test` (`tests/unit/count-any.test.mjs`).
+
+## Lowering a number
+
+Remove `any`s (or directives), run `node bin/lib/count-any.mjs`, and write the new numbers in `sh3djs/typing-debt.json` **in the
+same commit**. `check-build` prints a note when the measured count is below the record, so a lowered number is never forgotten.
+A number is never raised: a change that needs a new `any` or `@ts-expect-error` is a change to rethink. Never write `@ts-ignore` or
+`@ts-nocheck`. When the strict error count changes, update the table above with the date.

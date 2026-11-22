@@ -18,14 +18,15 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
     dev/       localhost-only harness with upstream's PHP scripts: never deployed
     bin/       build, check-build, dev-serve
     tests/e2e/ Playwright smoke test
-    docs/      FORK.md, INSTALL.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
+    docs/      FORK.md, INSTALL.md, TYPING.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
 
 Steps 1 and 1b (fork, build, Java removal) are done or in progress; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
 
 ## Commands
 
     npm ci               # esbuild 0.25.12, typescript 5.9.3, @playwright/test 1.63.0 (exact pins)
+    npm test             # node:test unit tests (the typing-debt counter)
     npm run build        # bin/build: tsc the core, then bundle and minify
-    npm run check:build  # bin/check-build: committed output equals the build of the sources
+    npm run check:build  # bin/check-build: committed output equals the build of the sources, and the typing debt did not grow
     npm run dev          # bin/dev-serve: php -S on 127.0.0.1 only
     npm run e2e          # Playwright smoke test (Chromium 1243)

@@ -10,6 +10,9 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
   arbitrary file write from `$_GET['path']`, delete via GET. Localhost only. Nothing is deployed until Step 2's design is built.
 - **Rebuild after any change** in `sh3djs/src` (the TypeScript core in `sh3djs/src/core/` included): `npm run build`, then `npm run check:build`
   must pass; commit sources and the generated output (`sh3djs/dist/`, committed and compared by `bin/check-build`) together.
+- **Typing ratchet:** the `any` count and the `@ts-expect-error` count of `sh3djs/src/core` (`types/` excluded) never rise above
+  `sh3djs/typing-debt.json` (`bin/check-build` fails otherwise); a commit that removes `any`s or directives lowers the numbers in the same
+  commit. Never write `@ts-ignore` or `@ts-nocheck` (any one fails the check). `docs/TYPING.md`.
 - **Pins:** npm versions exact (`esbuild` 0.25.12, `typescript` 5.9.3, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
   `npx playwright install` (Chromium 1243 is already installed).
 - **Commit identity:** `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`; end messages with the
@@ -18,6 +21,7 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 
 ## Status
 Step 1 (fork and build) is done: the upstream code is imported, `bin/build` builds it (Node only: tsc and esbuild, no Java, no Ant),
-`bin/dev-serve` serves a localhost harness and the e2e smoke test passes. Step 1b (remove Java) is in progress: Java, JSweet and Ant are
-removed, the core is TypeScript in `sh3djs/src/core/` and builds with TypeScript 5.9.3 (target ES5); the `any` ratchet is pending. Gates, from the repo root: `npm ci`, `bin/build`, `bin/check-build`, `npm run e2e`.
+`bin/dev-serve` serves a localhost harness and the e2e smoke test passes. Step 1b (remove Java) is done: Java, JSweet and Ant are
+removed, the core is TypeScript in `sh3djs/src/core/` and builds with TypeScript 5.9.3 (target ES5), and its typing debt is recorded and
+ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test`, `bin/build`, `bin/check-build`, `npm run e2e`.
 Steps 2 (security and logins study, host backend, typed JS) and 3 (a custom interface) are pending.
