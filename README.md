@@ -1,9 +1,9 @@
 # sweethome3djs-ts
 
 A browser home-design editor, free to change features, catalogues and workflows. It is forked once (no upstream tracking) from Sweet Home 3D JS 7.5.2 and
-the Sweet Home 3D 7.5 Java core.
+the Sweet Home 3D 7.5 core, which was converted once from Java to TypeScript (`sh3djs/src/core/`).
 
-Status: Step 1 (fork and build) only. Standalone, with no logins, and nothing is deployed. Design:
+Status: Step 1 (fork and build) and, in progress, Step 1b (Java removed; TypeScript 5.9.3 pending). Standalone, with no logins, and nothing is deployed. Design:
 `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
 
 ## Licence
@@ -13,19 +13,19 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
 
 ## Layout
 
-    sh3d/      forked Java core (what JSweet reads)
-    sh3djs/    forked Sweet Home 3D JS: src/, lib/, tools/JSweet, build.xml; lib/generated/ and dist/ are committed build output
+    sh3djs/    forked Sweet Home 3D JS: src/ (hand-written JS, and core/: the editor core in TypeScript), lib/ (+ vendor/), resources/; dist/ is committed build output
+    licenses/  the upstream licence files, copied into sh3djs/dist/licenses/
     dev/       localhost-only harness with upstream's PHP scripts: never deployed
     bin/       build, check-build, dev-serve
     tests/e2e/ Playwright smoke test
     docs/      FORK.md, INSTALL.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
 
-Step 1 (fork and build) is done; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
+Steps 1 and 1b (fork, build, Java removal) are done or in progress; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
 
 ## Commands
 
-    npm ci               # esbuild 0.25.12, @playwright/test 1.63.0 (exact pins)
-    npm run build        # bin/build: transpile and bundle
+    npm ci               # esbuild 0.25.12, typescript 3.7.4, @playwright/test 1.63.0 (exact pins)
+    npm run build        # bin/build: tsc the core, then bundle and minify
     npm run check:build  # bin/check-build: committed output equals the build of the sources
     npm run dev          # bin/dev-serve: php -S on 127.0.0.1 only
     npm run e2e          # Playwright smoke test (Chromium 1243)

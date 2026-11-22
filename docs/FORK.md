@@ -15,9 +15,12 @@ Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folde
 
 ## Layout
 
-- `sh3djs/`: the whole Sweet Home 3D JS 7.5.2 source tree (build with Ant from there).
-- `sh3d/`: the part of the Sweet Home 3D 7.5 Java project that `sh3djs/build.xml` reads: `src/` (JSweet input and resources),
-  `libtest/` (`jnlp.jar`, `AppleJavaExtensions.jar` are on the transpiler classpath; the other libtest jars came along), and all
+This section is the layout at import. Since 2026-11-22 (below) the Java core `sh3d/`, Ant's `sh3djs/build.xml` and JSweet's `sh3djs/tools/` are
+deleted from the tree (git history keeps them) and the editor core is TypeScript in `sh3djs/src/core/`.
+
+- `sh3djs/`: the whole Sweet Home 3D JS 7.5.2 source tree (built with Ant from there).
+- `sh3d/`: the part of the Sweet Home 3D 7.5 Java project that `sh3djs/build.xml` read: `src/` (JSweet input and resources),
+  `libtest/` (`jnlp.jar`, `AppleJavaExtensions.jar` were on the transpiler classpath; the other libtest jars came along), and all
   licence files (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`, `README.TXT`).
 - `licenses/`: since 2026-11-22 the upstream licence files, moved (git mv) out of `sh3d/` into `licenses/sweethome3d/`
   (`COPYING.TXT`, `LICENSE.TXT`, `THIRDPARTY-LICENSE-*`) and out of `sh3djs/` into `licenses/sweethome3djs/` (same names);
@@ -106,7 +109,7 @@ Starting point, from inside `jsweet/ts/` (the four candy typings given by path):
   "DO NOT MODIFY: this source code has been automatically generated from Java / with JSweet" notice). Every core file and
   `types/sweethome3djs.d.ts` starts with that header, its two "DO NOT MODIFY" lines replaced by
   `Converted from the Sweet Home 3D 7.5 Java sources with JSweet 3.2.0 on 2026-11-22, modified for sweethome3djs-ts (docs/FORK.md).`
-- `sh3djs/tsconfig.core.json`: `target` ES3, `outFile` `lib/generated/SweetHome3D.js`, `types: []` (no `node_modules/@types`
+- `sh3djs/tsconfig.core.json`: `target` ES3, `outFile` `.tsc-out/SweetHome3D.js` (git-ignored, so a bare `tsc -p` leaves no untracked file; `bin/build` overrides it), `types: []` (no `node_modules/@types`
   folder above the repo is read), `newLine` LF, non-strict, no `lib`; `files` = the five declaration files, then the core files in
   `bundle.ts` order (base classes first: global scripts, no modules), then `zz-static-init.ts`. The list is the build's order.
 
@@ -176,11 +179,12 @@ names the input in warnings.
 
 ## Sizes
 
-`du -sh` after the fork edits: sh3d 33M (src 32M, libtest 836K), sh3djs 15M (before the removals: 15M). No single file over 20 MB.
+`du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.
 
 ## Modification notices and deployment
 
-GPL v2 section 2(a): the upstream files this fork changed carry a dated notice, `Modified 2026-11-20 for sweethome3djs-ts: see
-docs/FORK.md` (`sh3djs/build.xml`, and the banner of each file in `dev/`). The upstream licence headers are untouched. The licence
-files of both projects (`licenses/`) are part of the build output, `sh3djs/dist/licenses/`, since 2026-11-22; a future deploy
+GPL v2 section 2(a): every file of the converted core (`sh3djs/src/core/`) carries a dated notice, `Converted from the Sweet Home 3D 7.5 Java
+sources with JSweet 3.2.0 on 2026-11-22, modified for sweethome3djs-ts (docs/FORK.md)` (section "Conversion to TypeScript"), under the
+upstream GPL header, which is untouched; the banner of each file in `dev/` is the notice for upstream's PHP scripts (`LOCALHOST ONLY`).
+The licence files of both projects (`licenses/`) are part of the build output, `sh3djs/dist/licenses/`, since 2026-11-22; a future deploy
 (Step 2) ships them with `dist/`, with the source offer the GPL requires for the built JavaScript.

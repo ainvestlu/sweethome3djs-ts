@@ -187,6 +187,8 @@ const libDir = path.join(SH3DJS, 'lib');
 for (const entry of fs.readdirSync(libDir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
   if (entry.isFile()) {
     fs.writeFileSync(path.join(stageLib, entry.name), fs.readFileSync(path.join(libDir, entry.name)));
+  } else if (!(entry.isDirectory() && entry.name === 'vendor')) {
+    fail(`sh3djs/lib/${entry.name} is unexpected: sh3djs/lib holds files and the vendor/ folder only`);
   }
 }
 copyTree(path.join(SH3DJS, 'resources'), path.join(stageLib, 'resources'));

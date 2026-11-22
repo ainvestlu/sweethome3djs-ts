@@ -5,7 +5,8 @@
 # files are not copied) into a temporary directory under ${TMPDIR:-/tmp}, runs bin/build there, and compares
 # sh3djs/dist of that copy with the one in the working tree. So during development it tells you
 # whether the output you are about to commit matches your sources; on a clean tree that is the same as checking HEAD.
-# node_modules/ and .tools/ are shared with the repo (symlinks): the check is about sources -> output, not about tools.
+# node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools.
+# It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
 # The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
 #
 # Usage: bin/check-build
@@ -25,9 +26,15 @@ trap 'rm -rf "$COPY"' EXIT
 
 # Tracked files as they are in the working tree (a tracked file deleted from it is skipped)
 git ls-files -z | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar -xf - -C "$COPY" || true
-for shared in node_modules .tools; do
-  [ -e "$ROOT/$shared" ] && ln -s "$ROOT/$shared" "$COPY/$shared"
-done
+[ -e "$ROOT/node_modules" ] && ln -s "$ROOT/node_modules" "$COPY/node_modules"
+
+# No Java, JAR or Ant file may come back (names in the copy, which is the working tree's tracked files)
+banned="$(git ls-files | grep -E '\.(java|jar)$|(^|/)build\.xml$' | while IFS= read -r f; do [ -e "$f" ] && echo "$f"; done || true)"
+if [ -n "$banned" ]; then
+  echo "$banned" >&2
+  echo "check-build: the files above are tracked: Java, JAR and Ant files are not allowed (the core is TypeScript, docs/FORK.md)" >&2
+  exit 1
+fi
 
 if ! "$COPY/bin/build" > "$COPY/build.log" 2>&1; then
   cat "$COPY/build.log" >&2

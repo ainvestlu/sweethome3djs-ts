@@ -116,7 +116,7 @@ test('undo and redo', async ({ browser }) => {
 
 test('Spanish UI', async ({ browser }) => {
   const { page, guards } = await openGuardedEditor(browser, 'es-ES', ES_404_PATHS);
-  // Toolbar titles come from "HomePane.<ACTION>.ShortDescription" in sh3djs/lib/resources/localization_es.json
+  // Toolbar titles come from "HomePane.<ACTION>.ShortDescription" in sh3djs/resources/localization_es.json
   // (English: localization.json): CREATE_WALLS "Crear Paredes" / "Create walls"
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toHaveAttribute('title', 'Crear Paredes');
   expect(await page.locator('[title="Create walls"]').count()).toBe(0);
