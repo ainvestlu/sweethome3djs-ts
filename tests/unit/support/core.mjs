@@ -41,7 +41,7 @@ const CORE_SCRIPT = 'lib/sweethome3d.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
 // these sources; minifying does not change what the code does)
-const SOURCES = {
+export const SOURCES = {
   'lib/big.min.js': ['lib/big.min.js'],
   'lib/gl-matrix-min.js': ['lib/gl-matrix-min.js'],
   'lib/jszip.min.js': ['lib/jszip.min.js'],
@@ -95,17 +95,24 @@ export function compileCore() {
   fs.writeFileSync(DIGEST, `${digest}\n`);
 }
 
-/** The <script src> of dev/index.html in page order, up to and including the compiled core's script. */
-export function pageScripts() {
-  const html = fs.readFileSync(PAGE, 'utf8');
+/**
+ * The <script src> of an HTML text in document order, up to and including the compiled core's script; a tag inside an
+ * HTML comment is not a script of the page and is ignored.
+ */
+export function scriptSources(html) {
   const scripts = [];
-  for (const match of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/g)) {
+  for (const match of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/g)) {
     scripts.push(match[1]);
     if (match[1] === CORE_SCRIPT) {
       return scripts;
     }
   }
   return fail(`dev/index.html has no <script src="${CORE_SCRIPT}">`);
+}
+
+/** The <script src> of dev/index.html in page order, up to and including the compiled core's script. */
+export function pageScripts() {
+  return scriptSources(fs.readFileSync(PAGE, 'utf8'));
 }
 
 function run(context, code, filename) {

@@ -13,6 +13,12 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 - **Typing ratchet:** the `any` count and the `@ts-expect-error` count of `sh3djs/src/core` (`types/` excluded) never rise above and must equal
   `sh3djs/typing-debt.json` (`bin/check-build` fails when higher or lower); a commit that removes `any`s or directives lowers the numbers in the
   same commit. Never write `@ts-ignore` or `@ts-nocheck` (any one fails the check). `docs/TYPING.md`.
+- **Core unit tests** (`tests/unit/core/`, `docs/TESTING.md`): every expected value comes from the Java at bb90e71
+  (`git show bb90e71:sh3d/src/...`) or upstream's JUnit tests, cited as file:line in the test, never only from what the TypeScript returns
+  today (`@Replace` methods are tested as written, citing the adapter). The coverage record `tests/unit/core/coverage.json` (lines,
+  branches and functions per core file) is exact: `npm test` fails when the run is above or below it; regenerate it only with
+  `npm run coverage:record`, in the commit that changes the tests. A core class is refactored only when its file is at 100 % of lines,
+  branches and functions in the record.
 - **Pins:** npm versions exact (`esbuild` 0.25.12, `typescript` 5.9.3, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
   `npx playwright install` (Chromium 1243 is already installed).
 - **Commit identity:** `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`; end messages with the
@@ -23,5 +29,5 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 Step 1 (fork and build) is done: the upstream code is imported, `bin/build` builds it (Node only: tsc and esbuild, no Java, no Ant),
 `bin/dev-serve` serves a localhost harness and the e2e smoke test passes. Step 1b (remove Java) is done: Java, JSweet and Ant are
 removed, the core is TypeScript in `sh3djs/src/core/` and builds with TypeScript 5.9.3 (target ES5), and its typing debt is recorded and
-ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test`, `bin/build`, `bin/check-build`, `npm run e2e`.
+ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test` (the unit suites under c8, then the exact coverage record), `bin/build`, `bin/check-build` (it runs the typing ratchet and `npm test` on its copy of the tracked files), `npm run e2e`.
 Steps 2 (security and logins study, host backend, typed JS) and 3 (a custom interface) are pending.

@@ -24,7 +24,7 @@ function recorder() {
 }
 
 test('a new home is empty, with walls 250 high', () => {
-  // Home.java:139-141 -> 147-149 -> 159-161
+  // Home.java:139-141 -> 147-149 -> 159-175 (fields, then init(true))
   const home = new Home();
   assert.equal(home.getWallHeight(), 250);
   assert.equal(home.getWalls().length, 0);
@@ -134,7 +134,7 @@ test('added items take the selected level, deleted ones lose it', () => {
 
 test('getSelectableViewableItems lists walls, rooms, visible furniture, then the compass', () => {
   // Home.java:1312-1330: walls, rooms, dimension lines, polylines, labels, then the visible furniture whose level is null
-  // or viewable, then the compass if visible (visible from its constructor, Compass.java:87; Home.java:424 creates it)
+  // or viewable, then the compass if visible (visible from its constructor, Compass.java:87; Home.java:175 init(true) -> 424-427 creates it and calls compass.setVisible(newHome))
   const home = new Home();
   assert.deepEqual(plain(home.getSelectableViewableItems()), [home.getCompass()]);
   const wall = new Wall(0, 0, 500, 0, 10, 250);

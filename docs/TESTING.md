@@ -1,0 +1,60 @@
+# Unit tests of the core
+
+The core (`sh3djs/src/core/`, TypeScript converted once from Java) is covered by node:test suites in `tests/unit/core/`, so that
+it can be refactored with a safety net. This page: running them, adding a suite, the coverage record, and the rules.
+
+## Running
+
+    npm ci          # once
+    npm test        # compiles the core with source maps, runs every tests/unit/**/*.test.mjs under c8, then checks the record
+
+`npm test` sets `TZ=UTC` and `LANG=LC_ALL=C.UTF-8` for the whole run (the tests are deterministic: no network, no real clock). It
+runs `npm run test:suites` (the harness compile, then `c8 node --test`) and then `node bin/lib/coverage-record.mjs --check`.
+c8 12.0.0 (exact pin) writes the text table and `.coverage/coverage-summary.json` (both git-ignored); the core compiled for the tests
+is in `.test-build/` (git-ignored). `bin/check-build` runs `npm test` on its copy of the tracked files too.
+
+The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's
+pre-core scripts of `dev/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
+realm and the page's. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it.
+`.c8rc.json` includes only `.test-build/SweetHome3D.js`: c8 then reports every `.ts` file of its source map. Do not switch it to
+including the `.ts` files with `--exclude-after-remap`: c8 12.0.0 then reports every file at 100 % (a bug).
+
+## Adding a suite
+
+Create `tests/unit/core/<folder>/<Class>.test.mjs` (the folder of the class under `sh3djs/src/core/`), `import test from 'node:test'`,
+`assert from 'node:assert/strict'`, and `loadCore` from `../../support/core.mjs`. Then run `npm run coverage:record` and commit the
+suite and the changed record together. No retries, skips, sleeps or `any`.
+
+## Expected values
+
+An expected value comes from the Java the core was converted from, at commit bb90e71 (`git show
+bb90e71:sh3d/src/com/eteks/sweethome3d/model/Wall.java`), or from upstream's JUnit tests, and the test cites file and line. It is never
+only what today's TypeScript returns: a test that copies the output of the code proves nothing about the conversion. The exception is
+the methods upstream replaced on purpose in its JS edition (`@Replace`): they are tested as written, citing the adapter
+(`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`). A defect a test proves is fixed
+minimally and gets a line in `docs/FORK.md`, "Defects fixed after the conversion".
+
+## The coverage record
+
+`tests/unit/core/coverage.json` holds, for every core `.ts` file (`types/` excluded; keys are repo-relative paths, sorted), the
+covered/total counts of **lines, branches and functions** that `npm test` measures. It is exact, like the typing ratchet
+(`docs/TYPING.md`): `npm test` fails when any count differs from the record, above or below, naming the file, the metric and found
+against recorded. Lower coverage is a lost test; higher coverage is a gain that must be written down, in the same commit, so the
+record never drifts. The file is validated too (every core file present, no extra key, non-negative integers, covered not above total).
+
+    npm run coverage:record     # runs the suites, then rewrites the record from the run
+
+Never edit it by hand. Two clean runs write byte-identical files (`cmp`).
+
+**Why functions too.** c8 counts comment-only and type-only lines of a `.ts` file as covered, so the line percentage is inflated
+(`HomeXMLHandler.ts` shows 43 % of lines with 0 % of functions). Interface-only files (`View.ts`, `ShelfUnit.ts`, ...) have no code and
+are recorded at 100/100/100 as they are.
+
+**The 100 % rule.** A core class is refactored only when its file is at 100 % of lines, branches and functions in the record: the
+tests then pin its behaviour before any change.
+
+## Known npm advisories
+
+`npm audit` reports 3 moderate advisories in c8's dependency chain (glob and minimatch through test-exclude). They are dev-only, and the
+patterns they concern are the repo's own globs (`.c8rc.json`), never external input. The only fix npm offers is a downgrade of c8 to an
+older major, which is not taken.

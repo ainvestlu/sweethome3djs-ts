@@ -18,16 +18,17 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
     dev/       localhost-only harness with upstream's PHP scripts: never deployed
     bin/       build, check-build, dev-serve
     tests/e2e/ Playwright e2e tests (smoke, baseline)
-    tests/unit/ node:test unit tests (the typing-debt counter)
-    docs/      FORK.md, INSTALL.md, TYPING.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
+    tests/unit/ node:test unit tests (the core's suites, the harness, the typing-debt counter, the coverage record)
+    docs/      FORK.md, INSTALL.md, TYPING.md, TESTING.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
 
 Steps 1 and 1b (fork, build, Java removal) are done; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
 
 ## Commands
 
     npm ci               # (also needed by npm test) esbuild 0.25.12, typescript 5.9.3, @playwright/test 1.63.0 (exact pins)
-    npm test             # node:test unit tests (the typing-debt counter)
+    npm test             # node:test unit tests under c8, then the exact per-file coverage record (tests/unit/core/coverage.json)
+    npm run coverage:record  # rewrite the coverage record after changing tests (docs/TESTING.md)
     npm run build        # bin/build: tsc the core, then bundle and minify
-    npm run check:build  # bin/check-build: committed output equals the build of the sources, and the `any` / `@ts-expect-error` counts equal `sh3djs/typing-debt.json`
+    npm run check:build  # bin/check-build: committed output equals the build of the sources, the `any` / `@ts-expect-error` counts equal `sh3djs/typing-debt.json`, and `npm test` (coverage record included) passes on the copy
     npm run dev          # bin/dev-serve: php -S on 127.0.0.1 only
     npm run e2e          # Playwright e2e tests (Chromium 1243)

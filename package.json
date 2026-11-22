@@ -8,7 +8,9 @@
     "check:build": "bin/check-build",
     "dev": "bin/dev-serve",
     "e2e": "playwright test",
-    "test": "export TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 && node tests/unit/support/core.mjs && c8 node --test \"tests/unit/**/*.test.mjs\""
+    "test:suites": "export TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 && node tests/unit/support/core.mjs && c8 node --test \"tests/unit/**/*.test.mjs\"",
+    "test": "npm run test:suites && node bin/lib/coverage-record.mjs --check",
+    "coverage:record": "npm run test:suites && node bin/lib/coverage-record.mjs --write"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

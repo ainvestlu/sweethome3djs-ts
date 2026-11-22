@@ -1,0 +1,52 @@
+// Unit tests of the harness itself (tests/unit/support/core.mjs): the page's script list and the SOURCES mapping.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SOURCES, pageScripts, scriptSources } from './core.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+
+test('scriptSources lists the script tags in order, up to the core, and ignores HTML comments', () => {
+  const html = `<head><script src="a.js"></script>
+    <!-- <script src="old.js"></script>
+         <script src="older.js"></script> -->
+    <script type="text/javascript" src='lib/b.js'></script><script src="lib/sweethome3d.min.js"></script>
+    <script src="after.js"></script></head>`;
+  assert.deepEqual(scriptSources(html), ['a.js', 'lib/b.js', 'lib/sweethome3d.min.js']);
+  assert.throws(() => scriptSources('<script src="a.js"></script>'), /no <script src="lib\/sweethome3d.min.js">/);
+});
+
+test('every pre-core script of dev/index.html has a SOURCES entry', () => {
+  const scripts = pageScripts().filter((s) => s !== 'lib/sweethome3d.min.js');
+  for (const s of scripts) assert.ok(Object.hasOwn(SOURCES, s), `${s} has no SOURCES entry`);
+});
+
+// SOURCES maps each page script (dist/lib/<name>) to its sources: the same mapping bin/lib/build-dist.mjs makes. It cannot be
+// imported (build-dist.mjs runs when loaded), so the two are checked against each other: a minified file is written from
+// its sources in build-dist.mjs, a plain library is copied from the top of sh3djs/lib.
+test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => {
+  const build = fs.readFileSync(path.join(ROOT, 'bin/lib/build-dist.mjs'), 'utf8');
+  for (const [script, files] of Object.entries(SOURCES)) {
+    assert.match(script, /^lib\/[^/]+\.js$/);
+    assert.ok(fs.existsSync(path.join(ROOT, 'sh3djs/dist', script)), `${script} is not in sh3djs/dist`);
+    for (const file of files) assert.ok(fs.existsSync(path.join(ROOT, 'sh3djs', file)), `${file} does not exist`);
+    const name = script.slice('lib/'.length);
+    if (files.length === 1 && files[0] === script) {
+      // copied as it is: a file at the top of sh3djs/lib
+      assert.ok(fs.existsSync(path.join(ROOT, 'sh3djs/lib', name)), `${name} is not at the top of sh3djs/lib`);
+      continue;
+    }
+    if (files.length === 1) {
+      const [dir, base] = files[0].startsWith('src/') ? ['src', files[0].slice(4)] : ['vendor', files[0].slice('lib/vendor/'.length)];
+      assert.ok(build.includes(`minify(${dir}('${base}')`), `build-dist.mjs does not minify ${files[0]} into ${name}`);
+      assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
+    } else {
+      // recorderworker.min.js: RECORDER_WORKER_SOURCES, in order
+      const list = files.map((f) => `'${f.slice(4)}'`).join(', ');
+      assert.ok(build.includes(`RECORDER_WORKER_SOURCES = [${list}]`), `build-dist.mjs concatenates other files into ${name}`);
+      assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
+    }
+  }
+});

@@ -9,6 +9,9 @@
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
 # It then runs the typing ratchet (bin/lib/count-any.mjs --check) on the copy: the count of `any` and of @ts-expect-error in
 # sh3djs/src/core must equal sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
+# It also runs `npm test` on the copy: the unit suites of tests/unit/ and, after them, the exact per-file coverage record
+# (tests/unit/core/coverage.json, bin/lib/coverage-record.mjs; docs/TESTING.md), so the committed record cannot drift from the
+# committed tests. It needs the tracked record: a new, uncommitted tests/unit/core/coverage.json is not in the copy.
 # The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
 #
 # Usage: bin/check-build
@@ -50,6 +53,13 @@ fi
 # The typing ratchet, on the copy of the tracked files (what will be committed)
 if ! node "$COPY/bin/lib/count-any.mjs" --check "$COPY" >&2; then
   echo "check-build: the typing ratchet failed (found vs allowed above)" >&2
+  exit 1
+fi
+
+# The unit tests and the coverage record, on the copy (what will be committed)
+if ! (cd "$COPY" && npm test) > "$COPY/test.log" 2>&1; then
+  cat "$COPY/test.log" >&2
+  echo "check-build: npm test failed in the temporary copy (a failing suite, or the coverage record differs: docs/TESTING.md)" >&2
   exit 1
 fi
 
