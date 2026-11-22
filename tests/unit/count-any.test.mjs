@@ -1,7 +1,12 @@
 // Unit tests of bin/lib/count-any.mjs: the `any` counter and the TypeScript directive counter of the typing ratchet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { countAny, countDirectives } from '../../bin/lib/count-any.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { countAny, countDirectives, ratchetProblems } from '../../bin/lib/count-any.mjs';
 
 test('countAny counts each way of writing the any type once', () => {
   assert.equal(countAny('const a: any = 1;'), 1);
@@ -37,4 +42,52 @@ test('countDirectives does not count the text inside strings or ordinary comment
   assert.deepEqual(countDirectives('const a = `\n// @ts-ignore\n`;'), zero);
   assert.deepEqual(countDirectives('const r = /@ts-ignore/;'), zero);
   assert.deepEqual(countDirectives('// we never write @ts-ignore here\nx();'), zero);
+});
+
+const rec = { any: 10, tsExpectError: 2 };
+const at = { any: 10, tsExpectError: 2, tsIgnore: 0, tsNoCheck: 0 };
+
+test('ratchetProblems: equal to the record is fine', () => {
+  assert.deepEqual(ratchetProblems(at, rec), []);
+});
+
+test('ratchetProblems: above the record fails for each counter', () => {
+  assert.equal(ratchetProblems({ ...at, any: 11 }, rec).length, 1);
+  assert.match(ratchetProblems({ ...at, any: 11 }, rec)[0], /found 11, allowed 10/);
+  assert.match(ratchetProblems({ ...at, tsExpectError: 3 }, rec)[0], /found 3, allowed 2/);
+});
+
+test('ratchetProblems: below the record fails and says to lower the record', () => {
+  const a = ratchetProblems({ ...at, any: 7 }, rec);
+  assert.equal(a.length, 1);
+  assert.match(a[0], /lower sh3djs\/typing-debt\.json to 7/);
+  const b = ratchetProblems({ ...at, tsExpectError: 1 }, rec);
+  assert.equal(b.length, 1);
+  assert.match(b[0], /lower sh3djs\/typing-debt\.json to 1/);
+});
+
+test('ratchetProblems: any @ts-ignore or @ts-nocheck fails', () => {
+  assert.match(ratchetProblems({ ...at, tsIgnore: 1 }, rec, ['a.ts'])[0], /@ts-ignore: found 1, allowed 0 \(a\.ts\)/);
+  assert.match(ratchetProblems({ ...at, tsNoCheck: 1 }, rec, ['b.ts'])[0], /@ts-nocheck: found 1, allowed 0 \(b\.ts\)/);
+});
+
+test('--check exits 0 at the record and non-zero otherwise', () => {
+  const script = fileURLToPath(new URL('../../bin/lib/count-any.mjs', import.meta.url));
+  const root = mkdtempSync(join(tmpdir(), 'count-any-test-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    mkdirSync(join(root, 'sh3djs/src/core/types'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), 'const a: any = 1;\n// @ts-expect-error\nconst b: number = "x";\n');
+    writeFileSync(join(root, 'sh3djs/src/core/types/t.d.ts'), 'declare const z: any;\n');
+    const run = (record) => {
+      writeFileSync(join(root, 'sh3djs/typing-debt.json'), JSON.stringify(record));
+      return spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    };
+    assert.equal(run({ any: 1, tsExpectError: 1 }).status, 0);
+    assert.notEqual(run({ any: 0, tsExpectError: 1 }).status, 0);
+    assert.notEqual(run({ any: 2, tsExpectError: 1 }).status, 0);
+    assert.notEqual(run({ any: 1, tsExpectError: 2 }).status, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

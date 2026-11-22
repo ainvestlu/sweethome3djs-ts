@@ -8,8 +8,8 @@
 //
 // Usage:
 //   node bin/lib/count-any.mjs [<root>]            print the measured counts as JSON ({any, tsExpectError, tsIgnore, tsNoCheck})
-//   node bin/lib/count-any.mjs --check [<root>]    compare them with <root>/sh3djs/typing-debt.json; exit 1 when any is
-//                                                  above its recorded number, or any @ts-ignore / @ts-nocheck exists
+//   node bin/lib/count-any.mjs --check [<root>]    compare them with <root>/sh3djs/typing-debt.json; exit 1 when any or
+//                                                  @ts-expect-error differs from its recorded number (above or below), or any @ts-ignore / @ts-nocheck exists
 // <root> defaults to the repo root.
 import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -88,8 +88,12 @@ export function measure(root) {
 /** Problems (strings) of the measured counts against the recorded ones; empty = the ratchet holds. */
 export function ratchetProblems(total, recorded, where = []) {
   const problems = [];
-  if (total.any > recorded.any) problems.push(`any: found ${total.any}, allowed ${recorded.any}`);
-  if (total.tsExpectError > recorded.tsExpectError) problems.push(`@ts-expect-error: found ${total.tsExpectError}, allowed ${recorded.tsExpectError}`);
+  const exact = (label, found, allowed) => {
+    if (found > allowed) problems.push(`${label}: found ${found}, allowed ${allowed}`);
+    else if (found < allowed) problems.push(`${label}: found ${found}, below the record ${allowed}: lower sh3djs/typing-debt.json to ${found} in the same commit`);
+  };
+  exact('any', total.any, recorded.any);
+  exact('@ts-expect-error', total.tsExpectError, recorded.tsExpectError);
   if (total.tsIgnore > 0) problems.push(`@ts-ignore: found ${total.tsIgnore}, allowed 0 (${where.join(', ')})`);
   if (total.tsNoCheck > 0) problems.push(`@ts-nocheck: found ${total.tsNoCheck}, allowed 0 (${where.join(', ')})`);
   return problems;
@@ -107,13 +111,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const problems = ratchetProblems(total, recorded, where);
     if (problems.length) {
       for (const p of problems) console.error(`typing ratchet: ${p}`);
-      console.error('typing ratchet: the core must not gain any `any` or TypeScript directive (docs/TYPING.md); remove them, or lower the recorded numbers in sh3djs/typing-debt.json when you removed some');
+      console.error('typing ratchet: the counts must equal sh3djs/typing-debt.json: never gain an `any` or directive, and lower the record in the commit that removes some (docs/TYPING.md)');
       process.exit(1);
     }
-    const lower = [];
-    if (total.any < recorded.any) lower.push(`any ${total.any} < recorded ${recorded.any}`);
-    if (total.tsExpectError < recorded.tsExpectError) lower.push(`@ts-expect-error ${total.tsExpectError} < recorded ${recorded.tsExpectError}`);
     console.log(`typing ratchet: any ${total.any}/${recorded.any}, @ts-expect-error ${total.tsExpectError}/${recorded.tsExpectError}, @ts-ignore ${total.tsIgnore}, @ts-nocheck ${total.tsNoCheck}`);
-    if (lower.length) console.log(`typing ratchet: below the record (${lower.join('; ')}): lower sh3djs/typing-debt.json in this commit`);
   }
 }

@@ -8,8 +8,8 @@ Recorded in `sh3djs/typing-debt.json` (outside `sh3djs/src/core/`, so nothing th
 
 | What | Recorded | Rule |
 |---|---|---|
-| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded | 4081 | ratcheted: never above |
-| `@ts-expect-error` comments (all 12 in `model/CatalogDoorOrWindow.ts`, explained in `docs/FORK.md`) | 12 | ratcheted: never above |
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded | 4081 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
+| `@ts-expect-error` comments (all 12 in `model/CatalogDoorOrWindow.ts`, explained in `docs/FORK.md`) | 12 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
 | `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors | 9409 | recorded, not ratcheted (the core is compiled non-strict) |
 
@@ -29,6 +29,6 @@ the allowed numbers. The counter's own tests: `npm test` (`tests/unit/count-any.
 ## Lowering a number
 
 Remove `any`s (or directives), run `node bin/lib/count-any.mjs`, and write the new numbers in `sh3djs/typing-debt.json` **in the
-same commit**. `check-build` prints a note when the measured count is below the record, so a lowered number is never forgotten.
-A number is never raised: a change that needs a new `any` or `@ts-expect-error` is a change to rethink. Never write `@ts-ignore` or
+same commit**. The check is exact: `check-build` fails when a count is below the record as well as above it (the message says
+which number to write), so a removed `any` can never be silently replaced by a new one. A number is never raised: a change that needs a new `any` or `@ts-expect-error` is a change to rethink. Never write `@ts-ignore` or
 `@ts-nocheck`. When the strict error count changes, update the table above with the date.

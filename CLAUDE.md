@@ -10,9 +10,9 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
   arbitrary file write from `$_GET['path']`, delete via GET. Localhost only. Nothing is deployed until Step 2's design is built.
 - **Rebuild after any change** in `sh3djs/src` (the TypeScript core in `sh3djs/src/core/` included): `npm run build`, then `npm run check:build`
   must pass; commit sources and the generated output (`sh3djs/dist/`, committed and compared by `bin/check-build`) together.
-- **Typing ratchet:** the `any` count and the `@ts-expect-error` count of `sh3djs/src/core` (`types/` excluded) never rise above
-  `sh3djs/typing-debt.json` (`bin/check-build` fails otherwise); a commit that removes `any`s or directives lowers the numbers in the same
-  commit. Never write `@ts-ignore` or `@ts-nocheck` (any one fails the check). `docs/TYPING.md`.
+- **Typing ratchet:** the `any` count and the `@ts-expect-error` count of `sh3djs/src/core` (`types/` excluded) never rise above and must equal
+  `sh3djs/typing-debt.json` (`bin/check-build` fails when higher or lower); a commit that removes `any`s or directives lowers the numbers in the
+  same commit. Never write `@ts-ignore` or `@ts-nocheck` (any one fails the check). `docs/TYPING.md`.
 - **Pins:** npm versions exact (`esbuild` 0.25.12, `typescript` 5.9.3, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
   `npx playwright install` (Chromium 1243 is already installed).
 - **Commit identity:** `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`; end messages with the
