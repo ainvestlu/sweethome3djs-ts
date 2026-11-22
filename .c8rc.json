@@ -1,0 +1,17 @@
+{
+  "reporter": [
+    "text",
+    "json-summary"
+  ],
+  "reports-dir": ".coverage",
+  "temp-directory": ".coverage/tmp",
+  "include": [
+    ".test-build/SweetHome3D.js"
+  ],
+  "all": false,
+  "reporter-options": {
+    "text": {
+      "maxCols": 120
+    }
+  }
+}

@@ -8,10 +8,11 @@
     "check:build": "bin/check-build",
     "dev": "bin/dev-serve",
     "e2e": "playwright test",
-    "test": "node --test tests/unit/*.test.mjs"
+    "test": "export TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 && node tests/unit/support/core.mjs && c8 node --test \"tests/unit/**/*.test.mjs\""
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "c8": "12.0.0",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"
   }

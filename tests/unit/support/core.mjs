@@ -1,0 +1,175 @@
+// tests/unit/support/core.mjs: the unit-test harness of the editor core (sh3djs/src/core, TypeScript compiled to one global
+// script). It runs, in a Node vm context, what the page dev/index.html runs before its own inline script: the <script src>
+// tags of its <head>, in their order, up to and including lib/sweethome3d.min.js, each mapped back to the sources
+// bin/build makes it from (see SOURCES). sweethome3d.min.js is the compiled core followed by the hand-written view sources
+// (bin/lib/build-dist.mjs, APPLICATION_SOURCES); the harness runs the compiled core, the first part of that file, and stops
+// there: the view code is not under unit test (it needs the DOM and WebGL; the e2e suite covers it).
+//
+// The core is compiled by tsc from sh3djs/tsconfig.core.json, exactly as bin/build compiles it, plus --sourceMap, into
+// .test-build/ (git-ignored): the JavaScript is the same, with a sourceMappingURL comment at its end, and the file is run
+// under its absolute path so that c8 maps its coverage back to each .ts file. .c8rc.json includes only that compiled file:
+// c8 then reports every .ts file of its source map (sh3djs/src/core/**/*.ts) and nothing else. (Including the .ts files
+// with --exclude-after-remap instead reports every one at 100 %: c8 12.0.0 tests the source map's relative paths,
+// "../sh3djs/...", against the include list, finds them outside the repo and drops all their counts.) The report goes to
+// .coverage/ (git-ignored): the text table and coverage-summary.json.
+//
+//   node tests/unit/support/core.mjs     compiles the core into .test-build/ (`npm test` does it first)
+//   loadCore()                           a fresh global object of the page with the libraries and the core loaded
+//   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
+//
+// loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.core.json and of every
+// file it lists with the one written at compile time).
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { installBrowserStubs } from './browser-stubs.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const SH3DJS = path.join(ROOT, 'sh3djs');
+const TSCONFIG = path.join(SH3DJS, 'tsconfig.core.json');
+const PAGE = path.join(ROOT, 'dev', 'index.html');
+const TSC = path.join(ROOT, 'node_modules', '.bin', 'tsc');
+export const TEST_BUILD = path.join(ROOT, '.test-build');
+export const COMPILED_CORE = path.join(TEST_BUILD, 'SweetHome3D.js');
+const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
+
+// The last script of the page the harness runs: the compiled core (with the view sources, not run, after it)
+const CORE_SCRIPT = 'lib/sweethome3d.min.js';
+// Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
+// order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
+// these sources; minifying does not change what the code does)
+const SOURCES = {
+  'lib/big.min.js': ['lib/big.min.js'],
+  'lib/gl-matrix-min.js': ['lib/gl-matrix-min.js'],
+  'lib/jszip.min.js': ['lib/jszip.min.js'],
+  'lib/jsXmlSaxParser.min.js': ['lib/jsXmlSaxParser.min.js'],
+  'lib/core.min.js': ['src/core.js'],
+  'lib/geom.min.js': ['lib/vendor/geom.js'],
+  'lib/stroke.min.js': ['lib/stroke.min.js'],
+  'lib/swingundo.min.js': ['lib/vendor/swingundo.js'],
+  'lib/batik-svgpathparser.min.js': ['lib/vendor/batik-svgpathparser.js'],
+  'lib/triangulator.min.js': ['src/Triangulator.js'],
+  'lib/graphics2d.min.js': ['src/graphics2d.js'],
+  'lib/recorderworker.min.js': ['src/URLContent.js', 'src/HomeRecorder.js'],
+};
+
+// Each page returned by loadCore() and its Array constructor (pageArray)
+const PAGE_ARRAYS = new WeakMap();
+
+function fail(message) {
+  throw new Error(`unit-test harness: ${message}`);
+}
+
+// The files tsc reads for the core, in tsconfig order, absolute
+function coreInputs() {
+  const config = JSON.parse(fs.readFileSync(TSCONFIG, 'utf8'));
+  if (!Array.isArray(config.files) || config.files.length === 0) {
+    fail(`${path.relative(ROOT, TSCONFIG)} has no "files" list`);
+  }
+  return [TSCONFIG, ...config.files.map((file) => path.join(SH3DJS, file))];
+}
+
+function inputsDigest() {
+  const hash = createHash('sha256');
+  for (const file of coreInputs()) {
+    hash.update(path.relative(ROOT, file)).update('\0').update(fs.readFileSync(file)).update('\0');
+  }
+  return hash.digest('hex');
+}
+
+/** Compiles the core with source maps into .test-build/ (tsc as bin/build runs it, plus --sourceMap). */
+export function compileCore() {
+  if (!fs.existsSync(TSC)) {
+    fail(`${path.relative(ROOT, TSC)} is missing: run npm ci first`);
+  }
+  fs.rmSync(TEST_BUILD, { recursive: true, force: true });
+  fs.mkdirSync(TEST_BUILD);
+  const digest = inputsDigest();
+  const tsc = spawnSync(TSC, ['-p', TSCONFIG, '--outFile', COMPILED_CORE, '--sourceMap'], { stdio: 'inherit' });
+  if (tsc.error || tsc.status !== 0) {
+    fail(`tsc failed (${tsc.error ? tsc.error.message : `exit ${tsc.status}`})`);
+  }
+  fs.writeFileSync(DIGEST, `${digest}\n`);
+}
+
+/** The <script src> of dev/index.html in page order, up to and including the compiled core's script. */
+export function pageScripts() {
+  const html = fs.readFileSync(PAGE, 'utf8');
+  const scripts = [];
+  for (const match of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/g)) {
+    scripts.push(match[1]);
+    if (match[1] === CORE_SCRIPT) {
+      return scripts;
+    }
+  }
+  return fail(`dev/index.html has no <script src="${CORE_SCRIPT}">`);
+}
+
+function run(context, code, filename) {
+  new vm.Script(code, { filename }).runInContext(context);
+}
+
+/**
+ * Returns a new global object of the page (a vm context) in which the page's libraries and the core have run, in the page's
+ * order. Each call starts from scratch.
+ * @returns {import('node:vm').Context}
+ */
+export function loadCore() {
+  if (!fs.existsSync(COMPILED_CORE) || !fs.existsSync(DIGEST)) {
+    fail('the core is not compiled: run `npm test` (or `node tests/unit/support/core.mjs`)');
+  }
+  if (fs.readFileSync(DIGEST, 'utf8').trim() !== inputsDigest()) {
+    fail('the compiled core is older than its sources: run `npm test` (or `node tests/unit/support/core.mjs`)');
+  }
+  const context = vm.createContext({});
+  installBrowserStubs(context);
+  for (const script of pageScripts()) {
+    if (script === CORE_SCRIPT) {
+      run(context, fs.readFileSync(COMPILED_CORE, 'utf8'), COMPILED_CORE);
+    } else if (Object.hasOwn(SOURCES, script)) {
+      const files = SOURCES[script].map((file) => path.join(SH3DJS, file));
+      const code = files.map((file) => fs.readFileSync(file, 'utf8')).join('');
+      // One file: its own path (stack traces point at it). Several: the concatenation, as the page runs it, under a relative
+      // name that c8 leaves out of the report (only absolute paths are reported)
+      run(context, code, files.length === 1 ? files[0] : `${script} (${SOURCES[script].join(' + ')})`);
+    } else {
+      fail(`dev/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
+    }
+  }
+  // The page's own Array (its built-ins are not properties that can be read from outside the context)
+  PAGE_ARRAYS.set(context, vm.runInContext('Array', context));
+  return context;
+}
+
+/**
+ * Copies arrays (nested) made in the vm context into arrays of this realm, so that a strict deep comparison (assert/strict's
+ * deepEqual) compares their values: it compares prototypes too, and the vm context has its own Array. Other values are
+ * returned as they are.
+ */
+export function plain(value) {
+  return Array.isArray(value) ? Array.from(value, plain) : value;
+}
+
+/**
+ * The reverse of plain(): copies arrays (nested) of this realm into arrays of the given page (a loadCore() result). The core
+ * tells its overloads apart with `instanceof Array`, which is false for an array of another realm, so an array literal of a
+ * test must go through this before it is given to the core (new Room(points) would otherwise throw 'invalid overload').
+ * Other values are returned as they are.
+ * @param {import('node:vm').Context} page
+ * @param {unknown} value
+ */
+export function pageArray(page, value) {
+  const PageArray = PAGE_ARRAYS.get(page);
+  if (!PageArray) {
+    return fail('pageArray needs a page returned by loadCore()');
+  }
+  return Array.isArray(value) ? PageArray.from(value, (item) => pageArray(page, item)) : value;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  compileCore();
+  console.log(`unit-test harness: core compiled into ${path.relative(ROOT, COMPILED_CORE)} (with its source map)`);
+}

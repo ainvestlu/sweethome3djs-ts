@@ -4,3 +4,7 @@ tests/e2e/.artifacts/
 .superpowers/
 # bare `tsc -p sh3djs/tsconfig.core.json` output (bin/build overrides outFile)
 sh3djs/.tsc-out/
+
+# unit-test harness: the core compiled with source maps (tests/unit/support/core.mjs), and the c8 coverage report
+.test-build/
+.coverage/
