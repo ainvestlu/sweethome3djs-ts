@@ -9,6 +9,8 @@
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
 # It then runs the typing ratchet (bin/lib/count-any.mjs --check) on the copy: the count of `any` and of @ts-expect-error in
 # sh3djs/src/core must equal sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
+# It regenerates the Java signature inventory and call-site audit from the copy (bin/lib/java-signatures.mjs --check, the Java
+# read from this repository's history) and compares it with the committed tests/unit/core/java-signatures.json (docs/AUDIT.md).
 # It also runs `npm test` on the copy: the unit suites of tests/unit/ and, after them, the exact per-file coverage record
 # (tests/unit/core/coverage.json, bin/lib/coverage-record.mjs; docs/TESTING.md), so the committed record cannot drift from the
 # committed tests. It needs the tracked record: a new, uncommitted tests/unit/core/coverage.json is not in the copy.
@@ -53,6 +55,14 @@ fi
 # The typing ratchet, on the copy of the tracked files (what will be committed)
 if ! node "$COPY/bin/lib/count-any.mjs" --check "$COPY" >&2; then
   echo "check-build: the typing ratchet failed (found vs allowed above)" >&2
+  exit 1
+fi
+
+# The Java signature inventory and call-site audit (docs/AUDIT.md), on the copy: regenerated from the copy's TypeScript and
+# JavaScript and from the Java in the repository's history (the copy has no .git), it must equal the copy's
+# tests/unit/core/java-signatures.json
+if ! node "$COPY/bin/lib/java-signatures.mjs" --check --tree "$COPY" --git "$ROOT" >&2; then
+  echo "check-build: the signature inventory differs from what the sources generate (npm run audit:signatures, docs/AUDIT.md)" >&2
   exit 1
 fi
 

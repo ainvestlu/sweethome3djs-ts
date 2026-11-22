@@ -10,12 +10,18 @@
     "e2e": "playwright test",
     "test:suites": "export TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 && rm -rf .coverage && node tests/unit/support/core.mjs && c8 node --test \"tests/unit/**/*.test.mjs\"",
     "test": "npm run test:suites && node bin/lib/coverage-record.mjs --check",
-    "coverage:record": "npm run test:suites && node bin/lib/coverage-record.mjs --write"
+    "coverage:record": "npm run test:suites && node bin/lib/coverage-record.mjs --write",
+    "audit:signatures": "node bin/lib/java-signatures.mjs --write"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "c8": "12.0.0",
     "esbuild": "0.25.12",
+    "java-parser": "3.0.1",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "lodash": "4.18.1",
+    "lodash-es": "4.18.1"
   }
 }

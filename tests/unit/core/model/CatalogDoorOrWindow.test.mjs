@@ -214,10 +214,12 @@ test('18 arguments, modifiable (CDW:670-679): the 20-argument constructor with b
 
 test('20 arguments (CDW:706-722), restored for the import wizard: the modifiable piece, sashes copied', () => {
   const sashes = pageArray(page, [sash]);
+  const before = Date.now();
   const piece = new CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, false, 0.75, 0.125, sashes,
     null, null, PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL, null, null, 0.5, -0.25, 1.5, true);
+  const after = Date.now();
   const values = fields(piece);
-  assert.equal(typeof values.creationDate, 'number');
+  assert.equal(values.creationDate >= before && values.creationDate <= after, true);
   assert.deepEqual({ ...values, creationDate: 'now' }, {
     id: null,
     name: 'Window',

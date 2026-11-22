@@ -1,0 +1,799 @@
+// Unit tests of bin/lib/java-signatures.mjs, the Java signature inventory and call-site audit (docs/AUDIT.md), on small Java
+// and TypeScript fixtures written here (the real inventory is generated from git history, which the copy that bin/check-build
+// tests does not have; check-build compares the committed inventory itself, `--check`).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { extractJava, parseAdapters, buildInventory, auditTypeScript } from '../../bin/lib/java-signatures.mjs';
+
+const MODEL = 'sh3d/src/com/eteks/sweethome3d/model/';
+
+// A minimal adapter written like upstream's (SweetHome3DJSweetAdapter.java): the same calls and the same programmatic rules,
+// whose text the generator reads (the parameter counts of the keep-lists come from it).
+const ADAPTER = `
+public class SweetHome3DJSweetAdapter extends PrinterAdapter {
+  public SweetHome3DJSweetAdapter(PrinterAdapter parent) {
+    addAnnotation("jsweet.lang.Erased",
+        "**.readObject(..)",
+        "com.eteks.sweethome3d.model.Base.listed(java.lang.String)",
+        "com.eteks.sweethome3d.model.Gone");
+    addAnnotation("jsweet.lang.KeepUses",
+        "com.eteks.sweethome3d.model.Base.listed(java.lang.String)");
+    if ("SweetHome3DJSViewer".equals(System.getProperty("transpilationTarget"))) {
+      addAnnotation("jsweet.lang.Erased",
+          "com.eteks.sweethome3d.model.Base");
+    } else {
+      addAnnotation("jsweet.lang.Erased",
+          "com.eteks.sweethome3d.model.Base.Update*");
+    }
+    addAnnotationManager(new AnnotationManager() {
+      public Action manageAnnotation(Element element, String annotationType) {
+        if (JSweetConfig.ANNOTATION_ERASED.equals(annotationType)) {
+          if (element.getKind() == ElementKind.ENUM && element.getSimpleName().toString().endsWith("Property")) {
+            return Action.ADD;
+          } else if (util().isDeprecated(element)) {
+            return Action.ADD;
+          } else if (element.getKind() == ElementKind.CONSTRUCTOR && ((QualifiedNameable) element.getEnclosingElement())
+              .getQualifiedName().toString().equals("com.eteks.sweethome3d.model.CatalogPieceOfFurniture")) {
+            ExecutableElement c = (ExecutableElement) element;
+            if (!element.getModifiers().contains(Modifier.PRIVATE)) {
+              if (c.getParameters().size() != 3
+                  && (c.getParameters().size() != 2 || types().isSameType(c.getParameters().get(1).asType(), util().getType(boolean.class)))) {
+                return Action.ADD;
+              }
+            }
+          } else if (element.getKind() == ElementKind.CONSTRUCTOR && ((QualifiedNameable) element.getEnclosingElement())
+              .getQualifiedName().toString().equals("com.eteks.sweethome3d.model.CatalogLight")) {
+            ExecutableElement c = (ExecutableElement) element;
+            if (c.getParameters().size() != 1) {
+              return Action.ADD;
+            }
+          } else if (element.getKind() == ElementKind.CONSTRUCTOR && ((QualifiedNameable) element.getEnclosingElement())
+              .getQualifiedName().toString().equals("com.eteks.sweethome3d.model.CatalogDoorOrWindow")) {
+            ExecutableElement c = (ExecutableElement) element;
+            if (c.getParameters().size() != 2 && c.getParameters().size() != 4) {
+              return Action.ADD;
+            }
+          }
+        }
+        return Action.VOID;
+      }
+    });
+    addAnnotation(
+        "@Replace('this.out = out;')",
+        "com.eteks.sweethome3d.model.Base.replacedOne(..)");
+  }
+  public boolean substituteExecutable(ExecutableElement executable) {
+    if (executable.getEnclosingElement().toString().equals("com.eteks.sweethome3d.viewcontroller.HomeController")) {
+      switch(executable.getSimpleName().toString()) {
+        case "newHomeFromExample":
+        case "open":
+        case "close":
+          if (executable.getParameters().size() > 0) {
+            return true;
+          }
+        case "save":
+        case "saveAs":
+          if (!executable.getModifiers().contains(Modifier.PUBLIC)) {
+            return true;
+          }
+        case "help":
+          print("public ");
+          return true;
+      }
+    }
+    if (executable.getSimpleName().toString().equals("addPropertyChangeListener")
+        && !hasAnnotationType(executable, JSweetConfig.ANNOTATION_ERASED)
+        && executable.getEnclosingElement().toString().equals("com.eteks.sweethome3d.model.HomeObject")) {
+      return true;
+    }
+    if (executable.getSimpleName().toString().equals("removePropertyChangeListener")
+        && !hasAnnotationType(executable, JSweetConfig.ANNOTATION_ERASED)
+        && executable.getEnclosingElement().toString().equals("com.eteks.sweethome3d.model.HomeObject")) {
+      return true;
+    }
+    return super.substituteExecutable(executable);
+  }
+}
+`;
+const SAX_ADAPTER = `
+public class SAXParserJSweetAdapter extends PrinterAdapter {
+  public SAXParserJSweetAdapter(PrinterAdapter parent) {
+    addAnnotation(
+        "@Replace('return this.buffer;')",
+        "com.eteks.sweethome3d.model.Base.chars()");
+  }
+}
+`;
+const ADAPTERS = [
+  { path: 'adapter/SweetHome3DJSweetAdapter.java', text: ADAPTER },
+  { path: 'adapter/SAXParserJSweetAdapter.java', text: SAX_ADAPTER },
+];
+
+const BASE = `package com.eteks.sweethome3d.model;
+
+import java.util.List;
+import java.beans.PropertyChangeListener;
+
+/**
+ * A base class.
+ */
+public abstract class Base<T> implements Selectable {
+  public Base(String name) {
+    this(name, 0);
+  }
+
+  public Base(String name, float size) {
+  }
+
+  /**
+   * Old.
+   * @deprecated use the other one
+   */
+  public Base(int code) {
+  }
+
+  public void move(float dx, float dy) {
+  }
+
+  public void move(float dx) {
+  }
+
+  @Deprecated
+  public void old() {
+  }
+
+  public void shared(int a) {
+  }
+
+  public void single(List<String> names, T value, float... sizes) {
+  }
+
+  protected void listed(String s) {
+  }
+
+  void replacedOne(String s, int[] values, String legacy[]) {
+  }
+
+  void chars() {
+  }
+
+  private void hidden(int a) {
+  }
+
+  private void readObject(java.io.ObjectInputStream in) {
+  }
+
+  @Deprecated
+  public Base(long code) {
+  }
+
+  public static class Inner {
+    Inner(PropertyChangeListener listener) {
+    }
+
+    public void inner(Base.Inner other) {
+    }
+  }
+
+  public enum SortableProperty { NAME, SIZE }
+
+  public enum Kind { A, B }
+
+  public static class UpdateInfo {
+    public UpdateInfo() {
+    }
+  }
+
+  public interface Visitor {
+    void visit(Base<?> base);
+  }
+}
+`;
+const SUB = `package com.eteks.sweethome3d.model;
+
+public class Sub extends Base<String> {
+  public Sub() {
+    super("sub");
+  }
+
+  public void shared(String s) {
+  }
+
+  public void kind(Kind kind, SortableProperty property) {
+  }
+}
+`;
+const SELECTABLE = `package com.eteks.sweethome3d.model;
+
+public interface Selectable {
+  public abstract void move(float dx, float dy);
+}
+`;
+const DOOR = `package com.eteks.sweethome3d.model;
+
+public class CatalogDoorOrWindow {
+  public CatalogDoorOrWindow(String name, float width) {
+    this(name, width, 1, false);
+  }
+
+  public CatalogDoorOrWindow(String name, float width, float depth) {
+  }
+
+  public CatalogDoorOrWindow(String name, float width, float depth, boolean cut) {
+  }
+}
+`;
+const GONE = `package com.eteks.sweethome3d.model;
+
+public class Gone {
+  public Gone() {
+  }
+}
+`;
+const JAVA = [
+  { path: MODEL + 'Base.java', text: BASE },
+  { path: MODEL + 'Sub.java', text: SUB },
+  { path: MODEL + 'Selectable.java', text: SELECTABLE },
+  { path: MODEL + 'CatalogDoorOrWindow.java', text: DOOR },
+  { path: MODEL + 'Gone.java', text: GONE },
+];
+
+const memberOf = (inventory, qname, id) => {
+  const type = inventory.classes.find((c) => c.java === qname);
+  assert.ok(type, `no class ${qname}`);
+  const member = type.members.find((m) => m.id === id);
+  assert.ok(member, `no member ${id} in ${qname}: ${type.members.map((m) => m.id).join(', ')}`);
+  return member;
+};
+
+test('extractJava lists the types, nested types included, with their constructors and methods in source order', () => {
+  const { types } = extractJava(BASE, MODEL + 'Base.java');
+  assert.deepEqual(types.map((t) => [t.qname, t.kind]), [
+    ['com.eteks.sweethome3d.model.Base', 'class'],
+    ['com.eteks.sweethome3d.model.Base.Inner', 'class'],
+    ['com.eteks.sweethome3d.model.Base.SortableProperty', 'enum'],
+    ['com.eteks.sweethome3d.model.Base.Kind', 'enum'],
+    ['com.eteks.sweethome3d.model.Base.UpdateInfo', 'class'],
+    ['com.eteks.sweethome3d.model.Base.Visitor', 'interface'],
+  ]);
+  const base = types[0];
+  assert.deepEqual(base.members.map((m) => `${m.kind} ${m.name}/${m.params.length} ${m.access} line ${m.line}`), [
+    'constructor Base/1 public line 10',
+    'constructor Base/2 public line 14',
+    'constructor Base/1 public line 21',
+    'method move/2 public line 24',
+    'method move/1 public line 27',
+    'method old/0 public line 31',
+    'method shared/1 public line 34',
+    'method single/3 public line 37',
+    'method listed/1 protected line 40',
+    'method replacedOne/3 package line 43',
+    'method chars/0 package line 46',
+    'method hidden/1 private line 49',
+    'method readObject/1 private line 52',
+    'constructor Base/1 public line 56',
+  ]);
+  // this(...) of a constructor is kept with its argument texts (to follow a delegation chain)
+  assert.deepEqual(base.members[0].thisCall, ['name', '0']);
+  assert.equal(base.members[1].thisCall, null);
+  // an interface method is public, a nested interface's too
+  assert.equal(types[5].members[0].access, 'public');
+});
+
+test('extractJava sees @Deprecated and the @deprecated Javadoc tag, and keeps the raw parameter types', () => {
+  const base = extractJava(BASE, MODEL + 'Base.java').types[0];
+  const byLine = (line) => base.members.find((m) => m.line === line);
+  assert.equal(byLine(21).deprecated, 'javadoc');
+  assert.equal(byLine(31).deprecated, 'annotation');
+  assert.equal(byLine(10).deprecated, null);
+  assert.deepEqual(byLine(37).params.map((p) => [p.raw, p.varargs]), [['List', false], ['T', false], ['float[]', true]]);
+  assert.deepEqual(byLine(43).params.map((p) => p.raw), ['String', 'int[]', 'String[]']);
+});
+
+test('extractJava gives a class without a constructor its implicit default constructor', () => {
+  const { types } = extractJava('package p;\npublic class A {\n  public void f() {}\n}\n', 'sh3d/src/p/A.java');
+  assert.deepEqual(types[0].members.map((m) => [m.kind, m.params.length, m.implicit === true, m.access]),
+    [['constructor', 0, true, 'public'], ['method', 0, false, 'public']]);
+});
+
+test('parseAdapters reads the erase lists outside the viewer-only branch, the keep-lists and the @Replace targets', () => {
+  const rules = parseAdapters(ADAPTERS);
+  assert.deepEqual(rules.erased.map((r) => r.pattern), [
+    '**.readObject(..)',
+    'com.eteks.sweethome3d.model.Base.listed(java.lang.String)',
+    'com.eteks.sweethome3d.model.Gone',
+    'com.eteks.sweethome3d.model.Base.Update*',
+  ]);
+  assert.deepEqual(rules.keepUses.map((r) => r.pattern), ['com.eteks.sweethome3d.model.Base.listed(java.lang.String)']);
+  assert.deepEqual(rules.replaced.map((r) => r.pattern), [
+    'com.eteks.sweethome3d.model.Base.replacedOne(..)',
+    'com.eteks.sweethome3d.model.Base.chars()',
+  ]);
+  assert.deepEqual(rules.keepLists.CatalogDoorOrWindow.counts, [2, 4]);
+  assert.deepEqual(rules.keepLists.CatalogLight.counts, [1]);
+  // the 2-parameter constructor of CatalogPieceOfFurniture is kept only when its 2nd parameter is not a boolean
+  assert.deepEqual(rules.keepLists.CatalogPieceOfFurniture.counts, [3, 2]);
+  assert.equal(rules.keepLists.CatalogPieceOfFurniture.nonBooleanCount, 2);
+  assert.equal(rules.keepLists.CatalogPieceOfFurniture.nonBooleanAt, 1);
+  assert.equal(rules.erased[0].at, 'adapter/SweetHome3DJSweetAdapter.java:5');
+});
+
+test('buildInventory marks each member kept, erased (with the adapter rule) or replaced', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const B = 'com.eteks.sweethome3d.model.Base';
+  assert.equal(memberOf(inventory, B, 'Base(java.lang.String)').adapter, 'kept');
+  // @Deprecated erases (util().isDeprecated sees the annotation); the Javadoc tag alone does not: upstream's JSweet output
+  // has every member of the core deprecated by the tag alone
+  assert.equal(memberOf(inventory, B, 'Base(long)').adapter, 'erased(deprecated)');
+  assert.equal(memberOf(inventory, B, 'old()').adapter, 'erased(deprecated)');
+  assert.equal(memberOf(inventory, B, 'Base(int)').adapter, 'kept');
+  assert.equal(memberOf(inventory, B, 'Base(int)').deprecated, 'javadoc');
+  assert.equal(memberOf(inventory, B, 'listed(java.lang.String)').adapter,
+    'erased(list "com.eteks.sweethome3d.model.Base.listed(java.lang.String)", uses kept)');
+  assert.equal(memberOf(inventory, B, 'replacedOne(java.lang.String,int[],java.lang.String[])').adapter, 'replaced(@Replace)');
+  assert.equal(memberOf(inventory, B, 'chars()').adapter, 'replaced(@Replace)');
+  // private members are not in the inventory
+  assert.equal(inventory.classes.find((c) => c.java === B).members.some((m) => m.name === 'hidden' || m.name === 'readObject'), false);
+  // parameter types are resolved: imports, type parameters (erased to their bound), nested types, varargs as arrays
+  assert.equal(memberOf(inventory, B, 'single(java.util.List,java.lang.Object,float[])').adapter, 'kept');
+  assert.equal(memberOf(inventory, B + '.Inner', 'Inner(java.beans.PropertyChangeListener)').adapter, 'kept');
+  assert.equal(memberOf(inventory, B + '.Inner', 'inner(com.eteks.sweethome3d.model.Base.Inner)').adapter, 'kept');
+  // a type erased by a list, or by the *Property enum rule, takes its members along
+  assert.equal(inventory.classes.find((c) => c.java === B + '.UpdateInfo').adapter,
+    'erased(list "com.eteks.sweethome3d.model.Base.Update*")');
+  assert.equal(memberOf(inventory, B + '.UpdateInfo', 'UpdateInfo()').adapter, 'erased(type erased)');
+  assert.equal(inventory.classes.find((c) => c.java === B + '.SortableProperty').adapter, 'erased(*Property enum)');
+  assert.equal(inventory.classes.find((c) => c.java === 'com.eteks.sweethome3d.model.Gone').adapter,
+    'erased(list "com.eteks.sweethome3d.model.Gone")');
+  // the keep-list of CatalogDoorOrWindow constructors
+  const D = 'com.eteks.sweethome3d.model.CatalogDoorOrWindow';
+  assert.equal(memberOf(inventory, D, 'CatalogDoorOrWindow(java.lang.String,float)').adapter, 'kept');
+  assert.equal(memberOf(inventory, D, 'CatalogDoorOrWindow(java.lang.String,float,float)').adapter,
+    'erased(keep-list: CatalogDoorOrWindow constructors of 2, 4 parameters)');
+  assert.equal(memberOf(inventory, D, 'CatalogDoorOrWindow(java.lang.String,float,float,boolean)').adapter, 'kept');
+});
+
+test('buildInventory puts constructors and every shape of a name overloaded in the class or its hierarchy in wave 1', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const B = 'com.eteks.sweethome3d.model.Base';
+  const S = 'com.eteks.sweethome3d.model.Sub';
+  assert.equal(memberOf(inventory, B, 'Base(java.lang.String)').scope, 'wave1');
+  assert.equal(memberOf(inventory, B, 'move(float,float)').scope, 'wave1');
+  assert.equal(memberOf(inventory, B, 'move(float)').scope, 'wave1');
+  // the interface's move(float, float) is overloaded across the hierarchy of Base, which implements it
+  assert.equal(memberOf(inventory, 'com.eteks.sweethome3d.model.Selectable', 'move(float,float)').scope, 'wave1');
+  // shared(int) in Base and shared(String) in Sub: overloaded across the hierarchy, both in wave 1
+  assert.equal(memberOf(inventory, B, 'shared(int)').scope, 'wave1');
+  assert.equal(memberOf(inventory, S, 'shared(java.lang.String)').scope, 'wave1');
+  // a private overload counts for the class that declares it (the dispatcher includes it): hidden(int) is private, so
+  // no public shape is overloaded by it; single(...) has one shape
+  assert.equal(memberOf(inventory, B, 'single(java.util.List,java.lang.Object,float[])').scope, 'later');
+  assert.equal(memberOf(inventory, S, 'kind(com.eteks.sweethome3d.model.Base.Kind,com.eteks.sweethome3d.model.Base.SortableProperty)').scope, 'later');
+  // the implicit constructor of a nested class, and Sub's own constructor
+  assert.equal(memberOf(inventory, S, 'Sub()').scope, 'wave1');
+});
+
+test('buildInventory follows this(...) and flags a kept constructor whose delegation reaches an erased one', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  // CatalogDoorOrWindow(String, float) delegates to the 4-argument one, which is kept: its chain is whole
+  const D = 'com.eteks.sweethome3d.model.CatalogDoorOrWindow';
+  assert.deepEqual(memberOf(inventory, D, 'CatalogDoorOrWindow(java.lang.String,float)').delegatesTo,
+    ['CatalogDoorOrWindow(java.lang.String,float,float,boolean)']);
+  assert.equal(inventory.predicted.some((d) => d.kind === 'body-lost'), false);
+  // Base(String) delegates to Base(String, float) (0 is an int, converted to float): kept
+  assert.deepEqual(memberOf(inventory, 'com.eteks.sweethome3d.model.Base', 'Base(java.lang.String)').delegatesTo,
+    ['Base(java.lang.String,float)']);
+  // the same chain into an erased constructor loses the body: JSweet inlines this(...) and prints nothing for an erased
+  // target (a prediction: auditTypeScript checks the TS branch, which a later fix may have restored)
+  const lost = buildInventory({
+    java: [{ path: MODEL + 'CatalogDoorOrWindow.java', text: DOOR.replace('this(name, width, 1, false)', 'this(name, width, 1)') }],
+    adapters: ADAPTERS,
+  });
+  assert.deepEqual(lost.predicted.map((d) => [d.kind, d.member]), [
+    ['body-lost', 'com.eteks.sweethome3d.model.CatalogDoorOrWindow#CatalogDoorOrWindow(java.lang.String,float)'],
+  ]);
+});
+
+// ---- TypeScript side: the dispatchers JSweet wrote, matched against the Java shapes and against the calls ----
+
+const TS_BASE = `class Base {
+    public constructor(name?: any, size?: any) {
+        if (((typeof name === 'string') || name === null) && ((typeof size === 'number') || size === null)) {
+            let __args = arguments;
+        } else if (((typeof name === 'string') || name === null) && size === undefined) {
+            let __args = arguments;
+        } else throw new Error('invalid overload');
+    }
+
+    public move$float$float(dx: number, dy: number) {
+    }
+
+    public move(dx?: any, dy?: any) {
+        if (((typeof dx === 'number') || dx === null) && ((typeof dy === 'number') || dy === null)) {
+            return <any>this.move$float$float(dx, dy);
+        } else if (((typeof dx === 'number') || dx === null) && dy === undefined) {
+            return <any>this.move$float(dx);
+        } else throw new Error('invalid overload');
+    }
+
+    public move$float(dx: number) {
+    }
+
+    public shared(a: number) {
+    }
+
+    public replacedOne(s: string, values: number[], legacy: string[]) {
+    }
+
+    public chars() {
+    }
+
+    public single(names: Array<string>, value: any, ...sizes: number[]) {
+    }
+}
+Base["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable"];
+
+namespace Base {
+    export class Inner {
+        public constructor(listener: any) {
+        }
+
+        public inner(other: Base.Inner) {
+        }
+    }
+}
+`;
+const TS_SUB = `class Sub extends Base {
+    public constructor() {
+        super("sub");
+    }
+
+    public shared$java_lang_String(s: string) {
+    }
+
+    public shared(s?: any) {
+        if (((typeof s === 'string') || s === null)) {
+            return <any>this.shared$java_lang_String(s);
+        } else if (((typeof s === 'number') || s === null)) {
+            super.shared(s);
+        } else throw new Error('invalid overload');
+    }
+
+    public kind(kind: number, property: string) {
+    }
+}
+`;
+const TS_SELECTABLE = `interface Selectable {
+    move(dx?: any, dy?: any): any;
+}
+`;
+const TS_DOOR = `class CatalogDoorOrWindow {
+    public constructor(name?: any, width?: any, depth?: any, cut?: any) {
+        if (((typeof name === 'string') || name === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof cut === 'boolean') || cut === null)) {
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+const CALLS = `function calls(base: Base, sub: Sub, anything: any) {
+    new Base("a", 1);
+    new Base("a");
+    new Base(1);
+    new Base(anything);
+    base.move(1, 2);
+    base.move("x");
+    sub.shared("s");
+    sub.shared(3);
+    sub.shared(true);
+    new CatalogDoorOrWindow("door", 80);
+    anything.move("x");
+    anything.move(1, 2);
+}
+`;
+const TS_FILES = [
+  { path: 'sh3djs/src/core/model/Selectable.ts', text: TS_SELECTABLE },
+  { path: 'sh3djs/src/core/model/Base.ts', text: TS_BASE },
+  { path: 'sh3djs/src/core/model/Sub.ts', text: TS_SUB },
+  { path: 'sh3djs/src/core/model/CatalogDoorOrWindow.ts', text: TS_DOOR },
+  { path: 'sh3djs/src/core/model/Calls.ts', text: CALLS },
+];
+
+test('auditTypeScript finds the TS branch each kept Java shape reaches, and reports a kept shape no branch accepts', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [] });
+  const B = 'com.eteks.sweethome3d.model.Base';
+  assert.equal(memberOf(audit.inventory, B, 'Base(java.lang.String,float)').ts, 'branch 1');
+  assert.equal(memberOf(audit.inventory, B, 'Base(java.lang.String)').ts, 'branch 2');
+  assert.equal(memberOf(audit.inventory, B, 'move(float,float)').ts, 'branch 1 -> move$float$float');
+  assert.equal(memberOf(audit.inventory, B, 'move(float)').ts, 'branch 2 -> move$float');
+  // Base.shared(int) is a plain method; through Sub's dispatcher it is reached by its super branch
+  assert.equal(memberOf(audit.inventory, B, 'shared(int)').ts, 'method');
+  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Sub', 'shared(java.lang.String)').ts,
+    'branch 1 -> shared$java_lang_String');
+  // CatalogDoorOrWindow(String, float) is kept, but the TS constructor has no branch for 2 arguments
+  const D = 'com.eteks.sweethome3d.model.CatalogDoorOrWindow';
+  assert.equal(memberOf(audit.inventory, D, 'CatalogDoorOrWindow(java.lang.String,float)').ts, 'missing');
+  assert.equal(memberOf(audit.inventory, D, 'CatalogDoorOrWindow(java.lang.String,float,float,boolean)').ts, 'branch 1');
+  assert.ok(audit.defects.some((d) => d.kind === 'kept-without-branch'
+    && d.member === D + '#CatalogDoorOrWindow(java.lang.String,float)'));
+});
+
+test('auditTypeScript matches every call to a constructor or overloaded method, by count and by the types it can see', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [] });
+  const at = (line) => `sh3djs/src/core/model/Calls.ts:${line}`;
+  const defects = audit.defects.filter((d) => d.kind === 'call').map((d) => d.at);
+  const unverified = audit.unverified.map((u) => u.at);
+  // new Base(1): no branch takes a number first; base.move("x"): no branch takes a string; sub.shared(true): no branch;
+  // new CatalogDoorOrWindow("door", 80): no 2-argument branch
+  assert.deepEqual(defects, [at(4), at(7), at(10), at(11)]);
+  // new Base(anything): an argument of type any could be a string; anything.move("x"): the receiver is untyped, and no
+  // core dispatcher of move takes it (it may be another object's move); anything.move(1, 2) is taken by every core
+  // dispatcher of move (Base's), so it is matched whatever the receiver
+  assert.deepEqual(unverified, [at(5), at(12)]);
+  // lines 2, 3, 6, 8, 9, 13 and super("sub") in Sub's constructor, a call of Base's constructor too; the calls a dispatcher
+  // makes to its own implementations (this.move$float(dx), super.shared(s)) are not call sites
+  assert.equal(audit.calls.matched, 7);
+  // the counts land in the inventory
+  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base', 'Base(java.lang.String)').calls, 2);
+  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base', 'shared(int)').calls, 1);
+});
+
+test('auditTypeScript follows JS calls of core constructors through Class.call(this, ...) and reads JSDoc types', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const js = `/** @param {Base} base */
+function Extended(base) {
+  Base.call(this, "x", 2);
+  Base.call(this, 2);
+  base.move(1, 2);
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [{ path: 'sh3djs/src/Extended.js', text: js }] });
+  const jsDefects = audit.defects.filter((d) => d.kind === 'call' && d.at.startsWith('sh3djs/src/Extended.js'));
+  assert.deepEqual(jsDefects.map((d) => d.at), ['sh3djs/src/Extended.js:4']);
+  assert.equal(audit.unverified.some((u) => u.at.startsWith('sh3djs/src/Extended.js')), false);
+});
+
+test('auditTypeScript marks an erased wave-1 shape that nothing calls exempt, and a kept one waiting for tests', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [] });
+  const B = 'com.eteks.sweethome3d.model.Base';
+  const erased = memberOf(audit.inventory, B, 'Base(long)');
+  assert.equal(erased.exempt, 'erased(deprecated), no call reaches it');
+  assert.equal(erased.tests, undefined);
+  assert.deepEqual(memberOf(audit.inventory, B, 'Base(java.lang.String)').tests, []);
+  // a later member has neither slot
+  const later = memberOf(audit.inventory, B, 'single(java.util.List,java.lang.Object,float[])');
+  assert.equal('tests' in later || 'exempt' in later, false);
+});
+
+test('auditTypeScript reports a kept constructor whose TS branch only sets field defaults, and notes one a fix restored', () => {
+  const java = [{ path: MODEL + 'CatalogDoorOrWindow.java', text: DOOR.replace('this(name, width, 1, false)', 'this(name, width, 1)') }];
+  const inventory = buildInventory({ java, adapters: ADAPTERS });
+  const twoArguments = (body) => TS_DOOR.replace("} else throw", `} else if (((typeof name === 'string') || name === null) && ((typeof width === 'number') || width === null) && depth === undefined && cut === undefined) {
+            let __args = arguments;
+            ${body}
+        } else throw`);
+  const hollow = auditTypeScript({ inventory, ts: [{ path: 'sh3djs/src/core/model/CatalogDoorOrWindow.ts',
+    text: twoArguments('if (this.name === undefined) { this.name = null; }') }], js: [] });
+  const D = 'com.eteks.sweethome3d.model.CatalogDoorOrWindow#CatalogDoorOrWindow(java.lang.String,float)';
+  assert.deepEqual(hollow.defects.map((d) => [d.kind, d.member]), [['body-lost', D]]);
+  const restored = auditTypeScript({ inventory, ts: [{ path: 'sh3djs/src/core/model/CatalogDoorOrWindow.ts',
+    text: twoArguments('if (this.name === undefined) { this.name = null; }\n            this.name = name;') }], js: [] });
+  assert.deepEqual(restored.defects, []);
+  assert.deepEqual(restored.notes.map((n) => [n.kind, n.member]), [['body-restored', D]]);
+});
+
+test('auditTypeScript types the arguments a constructor branch passes on from its own tested parameters', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const sub = TS_SUB.replace(`    public constructor() {
+        super("sub");
+    }`, `    public constructor(name?: any) {
+        if (((typeof name === 'string') || name === null)) {
+            let __args = arguments;
+            let copy: any = __args[0];
+            super(copy);
+        } else if (name === undefined) {
+            super(name, 1);
+        } else throw new Error('invalid overload');
+    }`);
+  const audit = auditTypeScript({ inventory, ts: TS_FILES.map((f) => (f.path.endsWith('Sub.ts') ? { ...f, text: sub } : f)), js: [] });
+  // super(copy): copy is __args[0], a string or null in that branch: Base's branch 2; super(name, 1): name is undefined there,
+  // which no branch of Base takes first
+  assert.deepEqual(audit.unverified.filter((u) => u.at.startsWith("sh3djs/src/core/model/Sub.ts")), []);
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/core/model/Sub.ts')).map((d) => d.at), ['sh3djs/src/core/model/Sub.ts:8']);
+});
+
+// ---- a second fixture: static and instance overloads, default parameters, inner classes, enums, JSweet's `any` fields ----
+
+const STYLED = `package com.eteks.sweethome3d.model;
+
+import java.util.List;
+
+public class Styled {
+  private String name;
+  private List<String> names;
+
+  public Styled() {
+  }
+
+  public void derive(float size) {
+  }
+
+  public void derive(Kind kind) {
+  }
+
+  public void write(String attribute, float value) {
+  }
+
+  public void write(String attribute, Float value) {
+  }
+
+  public float getScale() {
+    return getScale(1, 2);
+  }
+
+  public static float getScale(float a, float b) {
+    return a / b;
+  }
+
+  public void join(Base base) {
+    join(base, true);
+  }
+
+  private void join(Base base, boolean detach) {
+  }
+
+  public enum Kind { LEFT, RIGHT }
+
+  public class Part {
+    public Part(int index) {
+    }
+  }
+}
+`;
+const TS_STYLED = `class Styled {
+    /*private*/ name: any;
+    /*private*/ names: any;
+
+    public constructor() {
+    }
+
+    public derive(size?: any) {
+        if (((typeof size === 'number') || size === null)) {
+            return <any>this.derive$com_eteks_sweethome3d_model_Styled_Kind(size);
+        } else if (((typeof size === 'number') || size === null)) {
+            return <any>this.derive$float(size);
+        } else throw new Error('invalid overload');
+    }
+
+    public derive$float(size: number) {
+    }
+
+    public derive$com_eteks_sweethome3d_model_Styled_Kind(kind: Styled.Kind) {
+    }
+
+    public write(attribute?: any, value?: any) {
+        if (((typeof attribute === 'string') || attribute === null) && ((typeof value === 'number') || value === null)) {
+            return <any>this.write$java_lang_String$java_lang_Float(attribute, value);
+        } else if (((typeof attribute === 'string') || attribute === null) && ((typeof value === 'number') || value === null)) {
+            return <any>this.write$java_lang_String$float(attribute, value);
+        } else throw new Error('invalid overload');
+    }
+
+    public write$java_lang_String$float(attribute: string, value: number) {
+    }
+
+    public write$java_lang_String$java_lang_Float(attribute: string, value: number) {
+    }
+
+    public getScale(): number {
+        return Styled.getScale(1, 2);
+    }
+
+    public static getScale(a: number, b: number): number {
+        return a / b;
+    }
+
+    public join(base: Base, detach: boolean = true) {
+    }
+
+    public uses() {
+        this.derive(2);
+        this.derive(Styled.Kind.LEFT);
+        Styled.getScale(3, 4);
+        this.join(null);
+        new Base(this.name, 1);
+        new Base(this.names[0], 1);
+        new Styled.Part(this, 3);
+    }
+}
+
+namespace Styled {
+    export enum Kind {
+        LEFT, RIGHT
+    }
+
+    export class Part {
+        public __parent: any;
+        public constructor(__parent: any, index: number) {
+            this.__parent = __parent;
+        }
+    }
+}
+`;
+
+test('auditTypeScript keeps static and instance methods apart, treats default parameters as optional, passes __parent to inner classes', () => {
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Styled.java', text: STYLED }], adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Styled.ts', text: TS_STYLED }], js: [] });
+  const S = 'com.eteks.sweethome3d.model.Styled';
+  assert.equal(memberOf(audit.inventory, S, 'getScale()').ts, 'method');
+  assert.equal(memberOf(audit.inventory, S, 'getScale(float,float)').ts, 'method');
+  assert.equal(memberOf(audit.inventory, S, 'join(com.eteks.sweethome3d.model.Base)').ts, 'method');
+  assert.equal(memberOf(audit.inventory, S + '.Part', 'Part(int)').ts, 'method');
+  const at = (line) => `sh3djs/src/core/model/Styled.ts:${line}`;
+  const stylesDefects = audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/core/model/Styled.ts'));
+  // this.derive(2): a plain number reaches derive(Kind), Java would run derive(float)
+  assert.deepEqual(stylesDefects.map((d) => [d.kind, d.at]), [['call', at(48)]]);
+  assert.match(stylesDefects[0].detail, /argument 1 is a number, not a Kind/);
+  // Styled.getScale(3, 4), this.join(null), new Styled.Part(this, 3) are matched; new Base(this.name, 1) and
+  // new Base(this.names[0], 1): the fields are typed any in the TS, their Java types (String, List<String>) decide
+  assert.deepEqual(audit.unverified.filter((u) => u.at.startsWith('sh3djs/src/core/model/Styled.ts')), []);
+  // Styled.getScale(1, 2) in getScale() and Styled.getScale(3, 4)
+  assert.equal(memberOf(audit.inventory, S, 'getScale(float,float)').calls, 2);
+});
+
+test('auditTypeScript reports a kept shape the dispatcher hands to another one, unless they differ only by boxing', () => {
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Styled.java', text: STYLED }], adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Styled.ts', text: TS_STYLED }], js: [] });
+  const S = 'com.eteks.sweethome3d.model.Styled';
+  // derive(float): an enum is a number in JS, the dispatcher's first number branch is derive(Kind)'s
+  assert.deepEqual(audit.defects.filter((d) => d.kind === 'shadowed').map((d) => d.member), [`${S}#derive(float)`]);
+  // write(String, float) reaches write(String, Float): the same output for a value that is not null
+  assert.deepEqual(audit.notes.filter((n) => n.kind.startsWith('shadowed')).map((n) => [n.kind, n.member]),
+    [['shadowed-by-boxed-twin', `${S}#write(java.lang.String,float)`]]);
+});
+
+test('auditTypeScript marks the calls of a JS file the build does not ship, and keeps the tests already listed', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const js = [{ path: 'sh3djs/src/Viewer.js', text: 'function viewer() {\n  new Base(1);\n}\n' },
+    { path: 'sh3djs/src/App.js', text: 'function app() {\n  new Base(2);\n}\n' }];
+  const tests = new Map([['com.eteks.sweethome3d.model.Base#Base(java.lang.String)', ['tests/unit/core/model/Base.test.mjs']]]);
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js, shipped: new Set(['sh3djs/src/App.js']), keepTests: tests });
+  const jsDefects = audit.defects.filter((d) => d.kind === 'call' && !d.at.startsWith('sh3djs/src/core/'));
+  assert.deepEqual(jsDefects.map((d) => [d.at, d.live]), [['sh3djs/src/App.js:2', undefined], ['sh3djs/src/Viewer.js:2', false]]);
+  assert.deepEqual(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base', 'Base(java.lang.String)').tests,
+    ['tests/unit/core/model/Base.test.mjs']);
+});
+
+test('auditTypeScript decides a clause per kind of a union argument, even when the combinations are too many to try', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const params = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  const test7 = params.map((p) => `((typeof ${p} === 'string') || ${p} === null)`).join(' && ');
+  const many = `class Many {
+    public constructor(${params.map((p) => `${p}?: any`).join(', ')}) {
+        if (${test7}) {
+            let __args = arguments;
+            new Many(${params.map((_, i) => `__args[${i}]`).join(', ')});
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Many.ts', text: many }], js: [] });
+  // each argument is string | null in that branch: 2^7 combinations, each clause still holds for both kinds
+  assert.deepEqual(audit.unverified.filter((u) => u.at.startsWith('sh3djs/src/core/model/Many.ts')), []);
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/core/model/Many.ts')), []);
+});
+
+test('auditTypeScript runs each inherited shape through a subclass that declares the name again', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  // Sub's shared(String) as a plain method, without the dispatcher that hands shared(int) to super: shared(int), inherited
+  // from Base, can no longer be called on a Sub
+  const plain = TS_SUB.replace(/    public shared\(s\?: any\) \{[\s\S]*?invalid overload'\);\n    \}\n/, '    public shared(s: string) {\n    }\n');
+  assert.notEqual(plain, TS_SUB);
+  const audit = auditTypeScript({ inventory, ts: TS_FILES.map((f) => (f.path.endsWith('Sub.ts') ? { ...f, text: plain } : f)), js: [] });
+  assert.deepEqual(audit.defects.filter((d) => d.kind === 'inherited-unreachable').map((d) => d.member),
+    ['com.eteks.sweethome3d.model.Sub#shared(int)']);
+  // with the dispatcher (the fixture as JSweet wrote it), shared(int) goes to super
+  const whole = auditTypeScript({ inventory, ts: TS_FILES, js: [] });
+  assert.deepEqual(whole.defects.filter((d) => d.kind === 'inherited-unreachable'), []);
+});

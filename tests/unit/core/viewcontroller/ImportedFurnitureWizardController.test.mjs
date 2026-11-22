@@ -7,8 +7,9 @@
 // (CDW:706-722), whose super call (CDW:712-713) is the 18-argument modifiable CatalogPieceOfFurniture constructor (CPF:768-776),
 // which calls the private all-values constructor (CPF:778-849).
 //
-// Loads UserPreferences.js after the core (loadCore's application option): the controller's preferences must be an instance of
-// it (the constructor's overload test). TestPreferences is a subclass, as the application's own preferences are; it answers
+// Loads LengthUnit.js and UserPreferences.js after the core (loadCore's application option; UserPreferences.js needs LengthUnit.js,
+// which the page loads before it): the controller's preferences must be an instance of
+// UserPreferences (the constructor's overload test). TestPreferences is a subclass, as the application's own preferences are; it answers
 // every localized string with its key (the resource bundles are loaded over the network by the application's subclasses). No
 // browser stub is used: Locale.setDefault, core.js's own function, gives the preferences their language without navigator.
 // The view factory and the steps view are test doubles: finish() takes the icon from the steps view (IFWC:726-728).
@@ -16,12 +17,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
-const page = loadCore({ application: ['UserPreferences.js'] });
+const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
 page.Locale.setDefault('en');
 
 class TestPreferences extends page.UserPreferences {
-  getLocalizedString(resourceClass, resourceKey) {
+  getLocalizedString(_resourceClass, resourceKey) {
     return resourceKey;
   }
 }

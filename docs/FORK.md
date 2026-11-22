@@ -294,7 +294,7 @@ erased ones lost its body.
   size, properties, license or contents).
 - Before: both branches read their arguments and set the six door or window fields to `0`/`false`/`null`, with no `super(...)` (the
   24 TS17009 errors, "TypeScript 5.9.3" above, silenced by 12 `@ts-expect-error`): no name, model, size or anything else, and the
-  getters of the piece threw. Nothing in the core, `sh3djs/src/*.js` or `dev/` calls them; they are fixed because the adapter keeps
+  getters of the piece returned `undefined` or threw. Nothing in the core, `sh3djs/src/*.js` or `dev/` calls them; they are fixed because the adapter keeps
   them and each kept constructor must behave as the Java's.
 - After: each branch calls `super(...)` with the values of its Java chain and sets the six fields as the Java does. The directives are
   gone (`sh3djs/typing-debt.json`: `tsExpectError` 12 → 0; the rewritten branches and the new one declare typed locals, `any` 4081 →

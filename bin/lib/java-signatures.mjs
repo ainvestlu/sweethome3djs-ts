@@ -1,0 +1,2199 @@
+// bin/lib/java-signatures.mjs: the Java signature inventory of the core and the audit of its call sites (docs/AUDIT.md).
+//
+// The core (sh3djs/src/core/{model,viewcontroller,io}) was converted from Java by JSweet: one TypeScript constructor per class
+// and one method per overloaded name, each dispatching the Java overloads with `if` tests on `arguments` (typeof, instanceof,
+// `__interfaces`), ending in `throw new Error('invalid overload')`. Upstream's JSweet adapter erased some Java signatures on
+// purpose (@Deprecated elements, explicit lists, the keep-lists of three catalog constructors) and replaced a few bodies. A
+// live call that reaches no kept shape throws, or runs the wrong body: that is the defect class this audit looks for.
+//
+// It reads, from git history (commit bb90e71, the last with Java; nothing Java is needed in the tree):
+//   - every Java file of com.eteks.sweethome3d.{model,viewcontroller,io}, parsed with java-parser (exact-pinned dev
+//     dependency): types, nested types, their constructors and methods, parameter types resolved to qualified names;
+//   - upstream's adapters (SweetHome3DJSweetAdapter.java, SAXParserJSweetAdapter.java): the erase lists, the keep-lists, the
+//     @Replace targets and the programmatic rules, applied to each member as JSweet did ("kept", "erased(<rule>)", "replaced");
+// and, from the working tree (or another commit, --at), the TypeScript of the core and the hand-written sh3djs/src/*.js,
+// with the TypeScript compiler API of the repo's own `typescript`:
+//   - each kept Java shape is run through the TS dispatcher with arguments of its Java types (and each inherited shape
+//     through the subclasses that declare the name again): the branch it reaches; defects: "kept-without-branch" (the
+//     adapter kept it, the TS cannot run it), "body-lost" (its branch only sets field defaults: a this(...) chain into an
+//     erased constructor), "shadowed" / "inherited-unreachable" (the dispatcher hands it to another shape);
+//   - each call (`new X(...)`, `super(...)`, `x.m(...)`, `X.call(this, ...)`, `X.prototype.m.call(this, ...)`) of a
+//     constructor or of a method whose Java name is overloaded is run through the same dispatcher with the static types the
+//     checker gives its arguments (else the Java types of fields, results and parameters): matched, a defect ("call": no
+//     branch can take it), or unverified (an argument or the receiver has no type the dispatcher's tests can decide).
+//     Calls in a hand-written file the build does not ship (bin/lib/build-dist.mjs) are marked `live: false`.
+//
+// Scope ("wave 1", docs/superpowers/specs/2026-11-22-core-unit-tests-design.md, option 2): constructors, and every shape of
+// a method name overloaded in its class or across its hierarchy; every other member is listed with scope "later". Private
+// members are not listed (a private overload still counts for its class's dispatcher).
+//
+// Usage:
+//   node bin/lib/java-signatures.mjs --write            regenerate tests/unit/core/java-signatures.json (npm run audit:signatures)
+//   node bin/lib/java-signatures.mjs --check [--tree <dir>] [--git <repo>]
+//                                                       regenerate in memory and compare with <dir>'s file (the TS and JS
+//                                                       read from <dir>, default the repo root; the Java from <repo>'s
+//                                                       history, default the repo root); exit 1 when they differ
+//   node bin/lib/java-signatures.mjs --report [--at <rev>]
+//                                                       print the defects and unverified calls of the TS/JS of <rev> (default
+//                                                       the working tree), against the inventory; exit 1 when any live defect
+// The `tests` arrays of the committed file are kept on --write (Tasks 6-7 fill them); everything else is generated.
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse as parseJavaSource } from 'java-parser';
+
+const ts = createRequire(import.meta.url)('typescript');
+// how far the audit follows an argument (a local's initializer, a receiver's field, a call's result) before it gives up
+const MAX_DEPTH = 16;
+
+export const SOURCE_COMMIT = 'bb90e71';
+export const INVENTORY_PATH = 'tests/unit/core/java-signatures.json';
+const JAVA_ROOT = 'sh3d/src/';
+const CORE_PACKAGES = ['model', 'viewcontroller', 'io'];
+const ADAPTER_DIR = 'sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/';
+const ADAPTER_FILES = ['SweetHome3DJSweetAdapter.java', 'SAXParserJSweetAdapter.java'];
+const PKG_PREFIX = 'com.eteks.sweethome3d.';
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Java: types, members, parameter types
+// ---------------------------------------------------------------------------------------------------------------------------
+
+const PRIMITIVES = new Set(['byte', 'short', 'int', 'long', 'float', 'double', 'boolean', 'char', 'void']);
+// java.lang types the core uses by simple name (implicitly imported)
+const JAVA_LANG = new Set(['Object', 'String', 'Integer', 'Float', 'Long', 'Double', 'Short', 'Byte', 'Boolean', 'Character',
+  'Number', 'Comparable', 'Runnable', 'Class', 'Thread', 'Exception', 'RuntimeException', 'Throwable', 'Error', 'Iterable',
+  'CharSequence', 'StringBuilder', 'StringBuffer', 'Math', 'System', 'Cloneable', 'Enum', 'Void', 'Override', 'Deprecated',
+  'SuppressWarnings', 'InterruptedException', 'IllegalArgumentException', 'IllegalStateException', 'NullPointerException',
+  'UnsupportedOperationException', 'CloneNotSupportedException', 'InternalError', 'ClassCastException', 'AutoCloseable',
+  'SecurityException', 'IndexOutOfBoundsException', 'NumberFormatException', 'ArithmeticException', 'OutOfMemoryError',
+  'ClassLoader']);
+
+const kids = (node, name) => (node && node.children && node.children[name]) || [];
+const kid = (node, name) => kids(node, name)[0];
+const textOf = (src, node) => src.slice(node.location.startOffset, node.location.endOffset + 1);
+
+function tokens(node, out = []) {
+  if (node.image !== undefined) out.push(node);
+  else for (const list of Object.values(node.children)) for (const c of list) tokens(c, out);
+  return out;
+}
+
+function firstToken(node) {
+  return tokens(node).reduce((a, b) => (a === null || b.startOffset < a.startOffset ? b : a), null);
+}
+
+/** Erased form of a Java type text: annotations, generic arguments and spaces removed ("Map<K, V>" -> "Map"). */
+function eraseTypeText(text) {
+  let s = text.replace(/@[\w.]+(\([^)]*\))?/g, '');
+  let out = '';
+  let depth = 0;
+  for (const ch of s) {
+    if (ch === '<') depth++;
+    else if (ch === '>') depth--;
+    else if (depth === 0) out += ch;
+  }
+  return out.replace(/\s+/g, '').replace(/\bfinal\b/g, '');
+}
+
+function modifiersOf(src, nodes) {
+  const keywords = new Set();
+  const annotations = [];
+  for (const m of nodes) {
+    const annotation = kid(m, 'annotation');
+    if (annotation) {
+      annotations.push(kids(kid(annotation, 'typeName'), 'Identifier').map((t) => t.image).join('.'));
+    } else {
+      for (const t of tokens(m)) keywords.add(t.image);
+    }
+  }
+  return { keywords, annotations };
+}
+
+function accessOf(keywords, fallback) {
+  if (keywords.has('public')) return 'public';
+  if (keywords.has('protected')) return 'protected';
+  if (keywords.has('private')) return 'private';
+  return fallback;
+}
+
+/** 'annotation', 'javadoc' or null: how a declaration starting at `offset` is deprecated (javac sets the flag for both). */
+function deprecationOf(src, comments, offset, annotations) {
+  if (annotations.includes('Deprecated') || annotations.includes('java.lang.Deprecated')) return 'annotation';
+  let end = offset;
+  for (let i = comments.length - 1; i >= 0; i--) {
+    const c = comments[i];
+    if (c.endOffset >= end) continue;
+    if (src.slice(c.endOffset + 1, end).trim() !== '') break;
+    if (c.image.startsWith('/**')) return /@deprecated\b/.test(c.image) ? 'javadoc' : null;
+    end = c.startOffset;
+  }
+  return null;
+}
+
+function typeParamsOf(src, node) {
+  const list = kid(kid(node, 'typeParameters'), 'typeParameterList');
+  return kids(list, 'typeParameter').map((p) => {
+    const name = kid(kid(p, 'typeIdentifier'), 'Identifier').image;
+    const bound = kid(p, 'typeBound');
+    const boundType = bound ? kids(bound, 'classOrInterfaceType')[0] : null;
+    return { name, bound: boundType ? eraseTypeText(textOf(src, boundType)) : null };
+  });
+}
+
+const COLLECTIONS = new Set(['List', 'ArrayList', 'Collection', 'Set', 'LinkedList', 'java.util.List', 'java.util.ArrayList',
+  'java.util.Collection', 'java.util.Set', 'java.util.LinkedList']);
+
+/** The element type text of a collection type text (`List<? extends Wall>` -> `Wall`), or null. */
+function elementTypeText(text) {
+  const t = text.replace(/@[\w.]+(\([^)]*\))?/g, '').trim();
+  const lt = t.indexOf('<');
+  if (lt < 0 || !COLLECTIONS.has(t.slice(0, lt).replace(/\s+/g, ''))) return null;
+  let depth = 0;
+  let arg = '';
+  for (const ch of t.slice(lt + 1)) {
+    if (ch === '<') depth++;
+    if (ch === '>' && depth-- === 0) break;
+    if (ch === ',' && depth === 0) break;
+    arg += ch;
+  }
+  arg = arg.trim().replace(/^\?\s*(extends\s+)?/, '');
+  return arg && !arg.startsWith('super') ? eraseTypeText(arg) : null;
+}
+
+function paramsOf(src, declarator) {
+  const list = kid(declarator, 'formalParameterList');
+  return kids(list, 'formalParameter').map((p) => {
+    const regular = kid(p, 'variableParaRegularParameter');
+    if (regular) {
+      const id = kid(regular, 'variableDeclaratorId');
+      const dims = kid(id, 'dims') ? kids(kid(id, 'dims'), 'LSquare').length : 0;
+      const text = textOf(src, kid(regular, 'unannType'));
+      return { raw: eraseTypeText(text) + '[]'.repeat(dims), name: kid(id, 'Identifier').image, varargs: false, elem: dims ? null : elementTypeText(text) };
+    }
+    const varargs = kid(p, 'variableArityParameter');
+    return { raw: eraseTypeText(textOf(src, kid(varargs, 'unannType'))) + '[]', name: kid(varargs, 'Identifier').image, varargs: true };
+  });
+}
+
+/**
+ * The types declared in one Java file, nested types included (anonymous and local classes are not): for each, its kind,
+ * access, deprecation, raw supertypes and its constructors and methods (raw parameter types, access, deprecation, the line
+ * of the name, and for a constructor the argument texts of its `this(...)` call).
+ */
+export function extractJava(src, path) {
+  const cst = parseJavaSource(src);
+  const comments = (cst.comments || []).slice().sort((a, b) => a.startOffset - b.startOffset);
+  const unit = kid(cst, 'ordinaryCompilationUnit');
+  const pkgNode = kid(unit, 'packageDeclaration');
+  const pkg = pkgNode ? kids(pkgNode, 'Identifier').map((t) => t.image).join('.') : '';
+  const imports = [];
+  for (const imp of kids(unit, 'importDeclaration')) {
+    const name = kid(imp, 'packageOrTypeName');
+    if (!name) continue;
+    const ids = kids(name, 'Identifier').map((t) => t.image).join('.');
+    imports.push({ name: ids, onDemand: !!kid(imp, 'Star'), static: !!kid(imp, 'Static') });
+  }
+  const types = [];
+
+  const memberRecord = (kind, name, nameToken, modifiers, params, typeParams, startOffset, defaultAccess) => ({
+    kind, name, access: accessOf(modifiers.keywords, defaultAccess), static: modifiers.keywords.has('static'),
+    deprecated: deprecationOf(src, comments, startOffset, modifiers.annotations), line: nameToken.startLine,
+    params, typeParams, thisCall: null,
+  });
+
+  const visitType = (decl, modifierNodes, outer) => {
+    // decl is normalClassDeclaration, enumDeclaration, normalInterfaceDeclaration or annotationInterfaceDeclaration
+    const nameToken = kid(kid(decl, 'typeIdentifier'), 'Identifier');
+    const simple = nameToken.image;
+    const kind = decl.name === 'normalClassDeclaration' ? 'class' : decl.name === 'enumDeclaration' ? 'enum'
+      : decl.name === 'normalInterfaceDeclaration' ? 'interface' : 'annotation';
+    const modifiers = modifiersOf(src, modifierNodes);
+    const outerIsInterface = outer && (outer.kind === 'interface' || outer.kind === 'annotation');
+    const startOffset = modifierNodes.length ? Math.min(...modifierNodes.map((m) => m.location.startOffset)) : firstToken(decl).startOffset;
+    const type = {
+      qname: outer ? `${outer.qname}.${simple}` : (pkg ? `${pkg}.${simple}` : simple), simple, kind,
+      access: accessOf(modifiers.keywords, outerIsInterface ? 'public' : 'package'), file: path, line: nameToken.startLine,
+      deprecated: deprecationOf(src, comments, startOffset, modifiers.annotations),
+      outer: outer ? outer.qname : null, typeParams: typeParamsOf(src, decl), superclass: null, interfaces: [], members: [], fields: [],
+      abstract: modifiers.keywords.has('abstract') || kind === 'interface',
+    };
+    types.push(type);
+    if (kind === 'class') {
+      const ext = kid(decl, 'classExtends');
+      if (ext) type.superclass = eraseTypeText(textOf(src, kid(ext, 'classType')));
+      const impl = kid(decl, 'classImplements');
+      if (impl) type.interfaces = kids(kid(impl, 'interfaceTypeList'), 'interfaceType').map((i) => eraseTypeText(textOf(src, i)));
+    } else if (kind === 'enum') {
+      const impl = kid(decl, 'classImplements');
+      if (impl) type.interfaces = kids(kid(impl, 'interfaceTypeList'), 'interfaceType').map((i) => eraseTypeText(textOf(src, i)));
+    } else if (kind === 'interface') {
+      const ext = kid(decl, 'interfaceExtends');
+      if (ext) type.interfaces = kids(kid(ext, 'interfaceTypeList'), 'interfaceType').map((i) => eraseTypeText(textOf(src, i)));
+    }
+
+    const memberDefault = kind === 'interface' || kind === 'annotation' ? 'public' : 'package';
+    const classBodyDeclarations = kind === 'class' ? kids(kid(decl, 'classBody'), 'classBodyDeclaration')
+      : kind === 'enum' ? kids(kid(kid(decl, 'enumBody'), 'enumBodyDeclarations'), 'classBodyDeclaration') : [];
+    let hasConstructor = false;
+    for (const body of classBodyDeclarations) {
+      const ctor = kid(body, 'constructorDeclaration');
+      if (ctor) {
+        hasConstructor = true;
+        const declarator = kid(ctor, 'constructorDeclarator');
+        const ctorName = kid(kid(kid(declarator, 'simpleTypeName'), 'typeIdentifier'), 'Identifier');
+        const mods = kids(ctor, 'constructorModifier');
+        const m = memberRecord('constructor', simple, ctorName, modifiersOf(src, mods), paramsOf(src, declarator),
+          typeParamsOf(src, declarator), ctor.location.startOffset, kind === 'enum' ? 'private' : 'package');
+        const ctorBody = kid(ctor, 'constructorBody');
+        m.hasBody = !!(kid(ctorBody, 'explicitConstructorInvocation') || kid(ctorBody, 'blockStatements'));
+        const explicit = kid(ctorBody, 'explicitConstructorInvocation');
+        const unqualified = explicit && kid(explicit, 'unqualifiedExplicitConstructorInvocation');
+        if (unqualified && kid(unqualified, 'This')) {
+          m.thisCall = kids(kid(unqualified, 'argumentList'), 'expression').map((e) => textOf(src, e));
+        }
+        type.members.push(m);
+        continue;
+      }
+      const member = kid(body, 'classMemberDeclaration');
+      if (!member) continue;
+      const method = kid(member, 'methodDeclaration');
+      if (method) {
+        const header = kid(method, 'methodHeader');
+        const declarator = kid(header, 'methodDeclarator');
+        const mods = kids(method, 'methodModifier');
+        const record = memberRecord('method', kid(declarator, 'Identifier').image, kid(declarator, 'Identifier'),
+          modifiersOf(src, mods), paramsOf(src, declarator), typeParamsOf(src, header), method.location.startOffset, memberDefault);
+        const result = kid(header, 'result');
+        record.returns = kid(result, 'Void') ? 'void' : eraseTypeText(textOf(src, kid(result, 'unannType')));
+        record.returnsElem = kid(result, 'Void') ? null : elementTypeText(textOf(src, kid(result, 'unannType')));
+        type.members.push(record);
+        continue;
+      }
+      const field = kid(member, 'fieldDeclaration');
+      if (field) {
+        const text = textOf(src, kid(field, 'unannType'));
+        const raw = eraseTypeText(text);
+        for (const d of kids(kid(field, 'variableDeclaratorList'), 'variableDeclarator')) {
+          const id = kid(d, 'variableDeclaratorId');
+          const dims = kid(id, 'dims') ? kids(kid(id, 'dims'), 'LSquare').length : 0;
+          type.fields.push({ name: kid(id, 'Identifier').image, raw: raw + '[]'.repeat(dims), elem: dims ? null : elementTypeText(text),
+            static: modifiersOf(src, kids(field, 'fieldModifier')).keywords.has('static') });
+        }
+        continue;
+      }
+      const nestedClass = kid(member, 'classDeclaration');
+      if (nestedClass) visitClassDeclaration(nestedClass, type);
+      const nestedInterface = kid(member, 'interfaceDeclaration');
+      if (nestedInterface) visitInterfaceDeclaration(nestedInterface, type);
+    }
+    if (kind === 'interface') {
+      for (const m of kids(kid(decl, 'interfaceBody'), 'interfaceMemberDeclaration')) {
+        const method = kid(m, 'interfaceMethodDeclaration');
+        if (method) {
+          const header = kid(method, 'methodHeader');
+          const declarator = kid(header, 'methodDeclarator');
+          const mods = kids(method, 'interfaceMethodModifier');
+          type.members.push(memberRecord('method', kid(declarator, 'Identifier').image, kid(declarator, 'Identifier'),
+            modifiersOf(src, mods), paramsOf(src, declarator), typeParamsOf(src, header), method.location.startOffset, 'public'));
+          continue;
+        }
+        const nestedClass = kid(m, 'classDeclaration');
+        if (nestedClass) visitClassDeclaration(nestedClass, type);
+        const nestedInterface = kid(m, 'interfaceDeclaration');
+        if (nestedInterface) visitInterfaceDeclaration(nestedInterface, type);
+      }
+    }
+    if (kind === 'class' && !hasConstructor) {
+      type.members.unshift({ kind: 'constructor', name: simple, access: type.access, static: false, deprecated: null,
+        line: type.line, params: [], typeParams: [], thisCall: null, implicit: true });
+    }
+    return type;
+  };
+  const visitClassDeclaration = (node, outer) => {
+    const decl = kid(node, 'normalClassDeclaration') || kid(node, 'enumDeclaration');
+    if (decl) visitType(decl, kids(node, 'classModifier'), outer);
+  };
+  const visitInterfaceDeclaration = (node, outer) => {
+    const decl = kid(node, 'normalInterfaceDeclaration') || kid(node, 'annotationInterfaceDeclaration');
+    if (decl) visitType(decl, kids(node, 'interfaceModifier'), outer);
+  };
+  for (const decl of kids(unit, 'typeDeclaration')) {
+    const c = kid(decl, 'classDeclaration');
+    if (c) visitClassDeclaration(c, null);
+    const i = kid(decl, 'interfaceDeclaration');
+    if (i) visitInterfaceDeclaration(i, null);
+  }
+  types.sort((a, b) => a.line - b.line);
+  return { pkg, imports, types };
+}
+
+/** Resolves the raw supertypes and parameter types of the parsed files to qualified, erased names. */
+function resolveTypes(parsed, extraTypes = []) {
+  const index = new Map();
+  for (const file of parsed) for (const t of file.types) index.set(t.qname, t);
+  const known = new Set([...index.keys(), ...extraTypes]);
+  const diagnostics = [];
+
+  for (const file of parsed) {
+    const single = new Map();
+    const onDemand = [];
+    for (const imp of file.imports) {
+      if (imp.static) continue;
+      if (imp.onDemand) onDemand.push(imp.name);
+      else single.set(imp.name.slice(imp.name.lastIndexOf('.') + 1), imp.name);
+    }
+    const topLevel = new Map(file.types.filter((t) => !t.outer).map((t) => [t.simple, t.qname]));
+
+    const memberTypeOf = (qname, simple, seen = new Set()) => {
+      if (!qname || seen.has(qname)) return null;
+      seen.add(qname);
+      if (known.has(`${qname}.${simple}`)) return `${qname}.${simple}`;
+      const t = index.get(qname);
+      if (!t) return null;
+      for (const sup of [t.superclassResolved, ...(t.interfacesResolved || [])]) {
+        const found = memberTypeOf(sup, simple, seen);
+        if (found) return found;
+      }
+      return null;
+    };
+    const lookupSimple = (simple, scope, inherited) => {
+      for (let t = scope; t; t = t.outer ? index.get(t.outer) : null) {
+        if (t.simple === simple) return t.qname;
+        if (known.has(`${t.qname}.${simple}`)) return `${t.qname}.${simple}`;
+        if (inherited) {
+          const found = memberTypeOf(t.qname, simple);
+          if (found) return found;
+        }
+      }
+      if (topLevel.has(simple)) return topLevel.get(simple);
+      if (single.has(simple)) return single.get(simple);
+      if (known.has(`${file.pkg}.${simple}`)) return `${file.pkg}.${simple}`;
+      for (const p of onDemand) if (known.has(`${p}.${simple}`)) return `${p}.${simple}`;
+      if (JAVA_LANG.has(simple)) return `java.lang.${simple}`;
+      return null;
+    };
+    const resolve = (raw, scope, typeParams, inherited) => {
+      const dims = (raw.match(/\[\]/g) || []).length;
+      const base = raw.replace(/\[\]/g, '');
+      let out;
+      if (PRIMITIVES.has(base)) out = base;
+      else {
+        const segments = base.split('.');
+        const param = segments.length === 1 ? typeParams.find((p) => p.name === base) : null;
+        if (param) out = param.bound ? resolve(param.bound, scope, typeParams, inherited) : 'java.lang.Object';
+        else {
+          const head = lookupSimple(segments[0], scope, inherited);
+          if (head) out = [head, ...segments.slice(1)].join('.');
+          else if (/^[a-z]/.test(segments[0])) out = base;
+          else {
+            diagnostics.push(`${file.types[0] ? file.types[0].file : '?'}: cannot resolve type ${raw} in ${scope.qname}`);
+            out = base;
+          }
+        }
+      }
+      return out + '[]'.repeat(dims);
+    };
+    const typeParamsChain = (t) => {
+      const out = [];
+      for (let s = t; s; s = s.outer ? index.get(s.outer) : null) out.push(...s.typeParams);
+      return out;
+    };
+    // supertypes first (no inherited member types: they are what is being resolved), outer types before nested ones
+    for (const t of file.types) {
+      const tp = typeParamsChain(t);
+      // a nested type may extend a type nested in its outer type's superclass (WizardControllerStepState)
+      t.superclassResolved = t.superclass ? resolve(t.superclass, t.outer ? index.get(t.outer) : t, tp, !!t.outer) : null;
+      t.interfacesResolved = t.interfaces.map((i) => resolve(i, t.outer ? index.get(t.outer) : t, tp, !!t.outer));
+    }
+    file.resolve = (t, m) => m.params.map((p) => resolve(p.raw, t, [...m.typeParams, ...(m.static ? [] : typeParamsChain(t))], true));
+    file.resolveOne = (t, m, raw) => resolve(raw, t, [...m.typeParams, ...(m.static ? [] : typeParamsChain(t))], true);
+  }
+  for (const file of parsed) {
+    for (const t of file.types) {
+      for (const m of t.members) {
+        m.types = file.resolve(t, m);
+        m.elemTypes = m.params.map((p) => (p.elem ? file.resolveOne(t, m, p.elem) : null));
+        if (m.returns && m.returns !== 'void') m.returnType = file.resolveOne(t, m, m.returns);
+        if (m.returnsElem) m.returnElem = file.resolveOne(t, m, m.returnsElem);
+      }
+      for (const f of t.fields) {
+        f.type = file.resolveOne(t, { typeParams: [], static: f.static }, f.raw);
+        if (f.elem) f.elemType = file.resolveOne(t, { typeParams: [], static: f.static }, f.elem);
+      }
+    }
+  }
+  return { index, diagnostics };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// The adapters' rules
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/** The top-level arguments of the call whose `(` is at `open`, as source texts with their offsets. */
+function callArguments(text, open) {
+  const args = [];
+  let depth = 0;
+  let start = open + 1;
+  for (let i = open; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === '\'') {
+      for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === '\\') i++;
+    } else if (ch === '(' || ch === '{' || ch === '[') {
+      depth++;
+    } else if (ch === ')' || ch === '}' || ch === ']') {
+      depth--;
+      if (depth === 0) {
+        args.push({ text: text.slice(start, i), offset: start });
+        return { args, end: i };
+      }
+    } else if (ch === ',' && depth === 1) {
+      args.push({ text: text.slice(start, i), offset: start });
+      start = i + 1;
+    }
+  }
+  throw new Error('unbalanced call at offset ' + open);
+}
+
+/** The value of a Java expression made of string literals joined by +, or null when it is something else. */
+function javaString(expr) {
+  const literals = expr.match(/"(?:[^"\\]|\\.)*"/g);
+  if (!literals || expr.replace(/"(?:[^"\\]|\\.)*"/g, '').replace(/[\s+]/g, '') !== '') return null;
+  return literals.map((l) => l.slice(1, -1).replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c === 't' ? '\t' : c))).join('');
+}
+
+/** The Java source with every comment replaced by spaces (newlines kept): same offsets, same lines. */
+function blankComments(text) {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === '\'') {
+      let j = i + 1;
+      for (; j < text.length && text[j] !== ch; j++) if (text[j] === '\\') j++;
+      out += text.slice(i, j + 1);
+      i = j;
+    } else if (ch === '/' && text[i + 1] === '/') {
+      let j = i;
+      while (j < text.length && text[j] !== '\n') j++;
+      out += ' '.repeat(j - i);
+      i = j - 1;
+    } else if (ch === '/' && text[i + 1] === '*') {
+      const j = text.indexOf('*/', i + 2) + 2;
+      out += text.slice(i, j).replace(/[^\n]/g, ' ');
+      i = j - 1;
+    } else out += ch;
+  }
+  return out;
+}
+
+const lineAt = (text, offset) => text.slice(0, offset).split('\n').length;
+
+function blockEnd(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === '\'') {
+      for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === '\\') i++;
+    } else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) return i;
+  }
+  throw new Error('unbalanced block at offset ' + open);
+}
+
+function requireAnchor(adapter, snippet, from = 0) {
+  const at = adapter.text.indexOf(snippet, from);
+  if (at < 0) throw new Error(`${adapter.path}: the adapter no longer contains ${JSON.stringify(snippet)}; the rules of bin/lib/java-signatures.mjs must be reviewed`);
+  return at;
+}
+
+/**
+ * The rules of upstream's adapters that decide which Java members JSweet printed: the erase lists (outside the
+ * SweetHome3DJSViewer-only branch, which is another build), the KeepUses list, the @Replace targets, and the programmatic
+ * rules of its AnnotationManager and of substituteExecutable, each with the adapter line it comes from.
+ */
+export function parseAdapters(adapters) {
+  const rules = { erased: [], keepUses: [], replaced: [], keepLists: {}, cite: {} };
+  for (const original of adapters) {
+    // comments blanked (offsets and lines kept), so that their text never reads as code or as a pattern
+    const adapter = { path: original.path, text: blankComments(original.text) };
+    const { text, path } = adapter;
+    // the viewer-only branches: the block of each `if ("SweetHome3DJSViewer".equals(...)) {` statement
+    const viewer = [];
+    const viewerIf = /if \("SweetHome3DJSViewer"\.equals\(System\.getProperty\("transpilationTarget"\)\)\) \{/g;
+    for (let m; (m = viewerIf.exec(text));) viewer.push([m.index, blockEnd(text, m.index + m[0].length - 1)]);
+    const call = /addAnnotation\(/g;
+    for (let m; (m = call.exec(text));) {
+      const { args } = callArguments(text, m.index + m[0].length - 1);
+      const inViewer = viewer.some(([a, b]) => m.index > a && m.index < b);
+      const first = javaString(args[0].text);
+      if (first === null) continue;
+      const list = first === 'jsweet.lang.Erased' ? rules.erased : first === 'jsweet.lang.KeepUses' ? rules.keepUses
+        : first.startsWith('@Replace(') ? rules.replaced : null;
+      if (!list || inViewer) continue;
+      for (const arg of args.slice(1)) {
+        const pattern = javaString(arg.text);
+        if (pattern === null) throw new Error(`${path}:${lineAt(text, arg.offset)}: not a string: ${arg.text.trim()}`);
+        const lead = arg.text.length - arg.text.trimStart().length;
+        list.push({ pattern, at: `${path}:${lineAt(text, arg.offset + lead)}` });
+      }
+    }
+    if (!path.endsWith('SweetHome3DJSweetAdapter.java')) continue;
+    const cite = (key, snippet, from) => {
+      const at = requireAnchor(adapter, snippet, from);
+      rules.cite[key] = `${path}:${lineAt(text, at)}`;
+      return at;
+    };
+    cite('propertyEnum', 'element.getKind() == ElementKind.ENUM && element.getSimpleName().toString().endsWith("Property")');
+    cite('deprecated', 'util().isDeprecated(element)');
+    for (const cls of ['CatalogPieceOfFurniture', 'CatalogLight', 'CatalogDoorOrWindow']) {
+      const at = cite(`keepList${cls}`, `.getQualifiedName().toString().equals("com.eteks.sweethome3d.model.${cls}")`);
+      const end = text.indexOf('return Action.ADD;', at);
+      const block = text.slice(at, end);
+      const counts = [...block.matchAll(/c\.getParameters\(\)\.size\(\) != (\d+)\b(?!\s*\|\|)/g)].map((x) => Number(x[1]));
+      const entry = { counts, privateKept: block.includes('!element.getModifiers().contains(Modifier.PRIVATE)') };
+      const special = /\(c\.getParameters\(\)\.size\(\) != (\d+) \|\| types\(\)\.isSameType\(c\.getParameters\(\)\.get\((\d+)\)\.asType\(\), util\(\)\.getType\(boolean\.class\)\)\)/.exec(block);
+      if (special) {
+        entry.counts.push(Number(special[1]));
+        entry.nonBooleanCount = Number(special[1]);
+        entry.nonBooleanAt = Number(special[2]);
+      }
+      rules.keepLists[cls] = entry;
+    }
+    cite('homeControllerExecutables', 'executable.getEnclosingElement().toString().equals("com.eteks.sweethome3d.viewcontroller.HomeController")');
+    const start = requireAnchor(adapter, 'case "newHomeFromExample":');
+    const end = requireAnchor(adapter, 'print("public ")', start);
+    const cases = [...text.slice(start, end).matchAll(/case "(\w+)":/g)].map((x) => x[1]);
+    rules.homeController = {
+      omittedWithParameters: cases.slice(0, cases.indexOf('save')),
+      omittedUnlessPublic: cases.slice(0, cases.indexOf('saveAndCompress')),
+      emptyBody: cases,
+    };
+    cite('functionListeners', 'executable.getSimpleName().toString().equals("addPropertyChangeListener")');
+  }
+  return rules;
+}
+
+/** A matcher for one JSweet annotation target: `*` within a name segment, `**` across segments, `(..)` any parameters. */
+function patternMatcher(pattern) {
+  const negative = pattern.startsWith('!');
+  const body = negative ? pattern.slice(1) : pattern;
+  const paren = body.indexOf('(');
+  const namePart = paren < 0 ? body : body.slice(0, paren);
+  const paramPart = paren < 0 ? null : body.slice(paren + 1, -1);
+  const esc = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  const nameRe = new RegExp('^' + namePart.split('**').map((s) => s.split('*').map(esc).join('[^.]*')).join('.*') + '$');
+  return {
+    negative,
+    test(element) {
+      if ((paramPart === null) !== (element.params === null)) return false;
+      if (!nameRe.test(element.name)) return false;
+      if (paramPart === null || paramPart === '..' || paramPart === '**') return true;
+      const expected = paramPart === '' ? [] : paramPart.split(',');
+      return expected.length === element.params.length && expected.every((p, i) => p === '*' || p === element.params[i]);
+    },
+  };
+}
+
+function listRule(list, element) {
+  const matchers = list.map((r) => ({ ...r, matcher: patternMatcher(r.pattern) }));
+  if (matchers.some((r) => r.matcher.negative && r.matcher.test(element))) return null;
+  return matchers.find((r) => !r.matcher.negative && r.matcher.test(element)) || null;
+}
+
+function typeAdapterStatus(type, index, rules) {
+  if (type.outer) {
+    const outer = index.get(type.outer);
+    if (outer && outer.adapter !== 'kept') return 'erased(enclosing type erased)';
+  }
+  const listed = listRule(rules.erased, { name: type.qname, params: null });
+  if (listed) return `erased(list "${listed.pattern}")`;
+  if (type.kind === 'enum' && type.simple.endsWith('Property')) return 'erased(*Property enum)';
+  if (type.deprecated === 'annotation') return 'erased(deprecated)';
+  return 'kept';
+}
+
+function memberAdapterStatus(type, m, rules) {
+  if (type.adapter !== 'kept') return 'erased(type erased)';
+  const element = { name: `${type.qname}.${m.name}`, params: m.types };
+  const listed = listRule(rules.erased, element);
+  if (listed) {
+    const keepUses = listRule(rules.keepUses, element);
+    return `erased(list "${listed.pattern}"${keepUses ? ', uses kept' : ''})`;
+  }
+  // util().isDeprecated sees the @Deprecated annotation, not the Javadoc tag: the members of the core deprecated by the tag
+  // alone are all in the TS (docs/AUDIT.md); the core has no @Deprecated annotation
+  if (m.deprecated === 'annotation') return 'erased(deprecated)';
+  if (m.kind === 'constructor' && type.outer === null && type.qname.startsWith('com.eteks.sweethome3d.model.')) {
+    const keep = rules.keepLists[type.simple];
+    if (keep && !(keep.privateKept && m.access === 'private')) {
+      const n = m.params.length;
+      const kept = keep.counts.includes(n) && !(n === keep.nonBooleanCount && m.types[keep.nonBooleanAt] === 'boolean');
+      if (!kept) {
+        const counts = keep.nonBooleanCount === undefined ? keep.counts.join(', ')
+          : keep.counts.map((c) => (c === keep.nonBooleanCount ? `${c} (parameter ${keep.nonBooleanAt + 1} not boolean)` : c)).join(', ');
+        return `erased(keep-list: ${type.simple} constructors of ${counts} parameters)`;
+      }
+    }
+  }
+  if (type.qname === 'com.eteks.sweethome3d.viewcontroller.HomeController' && m.kind === 'method' && rules.homeController) {
+    const hc = rules.homeController;
+    if (hc.emptyBody.includes(m.name)) {
+      if (hc.omittedWithParameters.includes(m.name) && m.params.length > 0) return 'erased(substituteExecutable: HomeController I/O method with parameters)';
+      if (hc.omittedUnlessPublic.includes(m.name) && m.access !== 'public') return 'erased(substituteExecutable: HomeController I/O method not public)';
+      return 'replaced(substituteExecutable: empty body)';
+    }
+  }
+  if (listRule(rules.replaced, element)) return 'replaced(@Replace)';
+  if (type.qname === 'com.eteks.sweethome3d.model.HomeObject' && rules.cite.functionListeners
+    && (m.name === 'addPropertyChangeListener' || m.name === 'removePropertyChangeListener')) {
+    return 'replaced(substituteExecutable: function listeners)';
+  }
+  return 'kept';
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Inventory
+// ---------------------------------------------------------------------------------------------------------------------------
+
+const memberId = (m) => `${m.name}(${m.types.join(',')})`;
+
+const NUMERIC = new Set(['byte', 'short', 'int', 'long', 'float', 'double', 'char']);
+const WIDENING = { byte: 1, short: 2, char: 2, int: 3, long: 4, float: 5, double: 6 };
+
+/** The static Java type of a `this(...)` argument, from its text, when it is plain enough to tell; null otherwise. */
+function argumentJavaType(text, ctor) {
+  const t = text.trim();
+  if (t === 'null') return 'null';
+  if (t === 'true' || t === 'false') return 'boolean';
+  if (/^"/.test(t)) return 'java.lang.String';
+  if (/^-?\d+[lL]$/.test(t)) return 'long';
+  if (/^-?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?[fF]$/.test(t)) return 'float';
+  if (/^-?(\d+\.\d*|\.\d+)([eE][-+]?\d+)?[dD]?$/.test(t)) return 'double';
+  if (/^-?\d+$/.test(t)) return 'int';
+  const cast = /^\((\w+)\)\s*[\w.]+$/.exec(t);
+  if (cast && PRIMITIVES.has(cast[1])) return cast[1];
+  if (cast) return `cast:${cast[1]}`;
+  const index = ctor.params.findIndex((p) => p.name === t);
+  if (index >= 0) return ctor.types[index];
+  const ternary = /^[^?]+\?\s*([^:]+):(.+)$/.exec(t);
+  if (ternary) {
+    const a = argumentJavaType(ternary[1], ctor);
+    const b = argumentJavaType(ternary[2], ctor);
+    if (a && b && NUMERIC.has(a) && NUMERIC.has(b)) return WIDENING[a] >= WIDENING[b] ? a : b;
+    if (a && a !== 'null') return a;
+    if (b && b !== 'null') return b;
+  }
+  return null;
+}
+
+function javaAssignable(argType, paramType, index) {
+  if (argType === null) return true;
+  if (argType.startsWith('cast:')) return paramType === argType.slice(5) || paramType.endsWith('.' + argType.slice(5));
+  if (argType === 'null') return !PRIMITIVES.has(paramType);
+  if (argType === paramType) return true;
+  if (NUMERIC.has(argType) && NUMERIC.has(paramType)) return WIDENING[argType] <= WIDENING[paramType] && argType !== 'char';
+  const boxes = { int: 'java.lang.Integer', float: 'java.lang.Float', long: 'java.lang.Long', double: 'java.lang.Double',
+    boolean: 'java.lang.Boolean', short: 'java.lang.Short', byte: 'java.lang.Byte', char: 'java.lang.Character' };
+  if (boxes[argType] === paramType || paramType === 'java.lang.Object') return true;
+  if (PRIMITIVES.has(argType) || PRIMITIVES.has(paramType)) return false;
+  return isJavaSubtype(argType, paramType, index);
+}
+
+function isJavaSubtype(a, b, index, seen = new Set()) {
+  if (a === b) return true;
+  if (b === 'java.lang.Object') return true;
+  if (seen.has(a)) return false;
+  seen.add(a);
+  const t = index.get(a);
+  if (!t) return false;
+  return [t.superclassResolved, ...t.interfacesResolved].some((s) => s && isJavaSubtype(s, b, index, seen));
+}
+
+/** The constructor a `this(...)` call of `ctor` invokes (Java overload resolution, enough for the core), or null. */
+function thisTarget(type, ctor, index) {
+  const argTypes = ctor.thisCall.map((a) => argumentJavaType(a, ctor));
+  const candidates = type.members.filter((m) => m.kind === 'constructor' && m !== ctor && m.params.length === ctor.thisCall.length
+    && m.types.every((p, i) => javaAssignable(argTypes[i], p, index)));
+  if (candidates.length <= 1) return candidates[0] || null;
+  // the most specific: one whose parameter types are all assignable to every other candidate's
+  const specific = candidates.filter((c) => candidates.every((o) => o === c || c.types.every((p, i) => javaAssignable(p, o.types[i], index))));
+  return specific.length === 1 ? specific[0] : null;
+}
+
+/**
+ * The inventory of the core's Java signatures with the adapter's verdict on each. `java` lists the Java files ({path, text});
+ * `adapters` upstream's adapters; `extraTypes` qualified names of other known types (to resolve simple names).
+ */
+export function buildInventory({ java, adapters, extraTypes = [] }) {
+  const parsed = java.map(({ path, text }) => extractJava(text, path));
+  const { index, diagnostics } = resolveTypes(parsed, extraTypes);
+  const rules = parseAdapters(adapters);
+  const types = parsed.flatMap((f) => f.types);
+  // outer types are visited before nested ones (extractJava sorts by line, an outer type starts first)
+  for (const t of types) t.adapter = typeAdapterStatus(t, index, rules);
+  for (const t of types) for (const m of t.members) m.adapter = memberAdapterStatus(t, m, rules);
+
+  // hierarchy: ancestors within the parsed types, descendants
+  const ancestors = new Map();
+  const ancestorsOf = (q) => {
+    if (ancestors.has(q)) return ancestors.get(q);
+    ancestors.set(q, []);
+    const t = index.get(q);
+    const out = [];
+    for (const s of t ? [t.superclassResolved, ...t.interfacesResolved] : []) {
+      if (s && index.has(s) && !out.includes(s)) {
+        out.push(s);
+        for (const a of ancestorsOf(s)) if (!out.includes(a)) out.push(a);
+      }
+    }
+    ancestors.set(q, out);
+    return out;
+  };
+  const descendants = new Map(types.map((t) => [t.qname, []]));
+  for (const t of types) for (const a of ancestorsOf(t.qname)) descendants.get(a).push(t.qname);
+  // overloaded(D, n): two or more parameter lists for n among D (private ones included) and D's ancestors (non-private)
+  const overloaded = (q, name) => {
+    const sigs = new Set();
+    const own = index.get(q);
+    for (const m of own.members) if (m.kind === 'method' && m.name === name) sigs.add(m.types.join(','));
+    for (const a of ancestorsOf(q)) {
+      for (const m of index.get(a).members) if (m.kind === 'method' && m.name === name && m.access !== 'private') sigs.add(m.types.join(','));
+    }
+    return sigs.size >= 2;
+  };
+
+  // kept constructors whose this(...) chain reaches an erased one: JSweet printed no body for them (auditTypeScript checks
+  // the TS branch, which a later fix may have restored)
+  const predicted = [];
+  const classes = [];
+  for (const t of types) {
+    const members = [];
+    for (const m of t.members) {
+      if (m.access === 'private') continue;
+      const wave1 = m.kind === 'constructor' || [t.qname, ...descendants.get(t.qname)].some((d) => overloaded(d, m.name));
+      const entry = {
+        id: memberId(m), kind: m.kind, access: m.access, ...(m.static ? { static: true } : {}),
+        ...(m.implicit ? { implicit: true } : {}), ...(m.deprecated ? { deprecated: m.deprecated } : {}), line: m.line,
+        adapter: m.adapter, scope: wave1 ? 'wave1' : 'later',
+      };
+      if (m.kind === 'constructor' && m.thisCall) {
+        // follow the this(...) chain: JSweet inlines each delegated constructor; an erased one prints nothing
+        const chain = [];
+        let current = m;
+        const seen = new Set([m]);
+        while (current && current.thisCall) {
+          const target = thisTarget(t, current, index);
+          if (!target) {
+            diagnostics.push(`${t.file}:${current.line}: cannot resolve this(${current.thisCall.join(', ')})`);
+            chain.push('?');
+            break;
+          }
+          chain.push(memberId(target));
+          if (target.adapter.startsWith('erased') && m.adapter === 'kept') {
+            predicted.push({ kind: 'body-lost', member: `${t.qname}#${memberId(m)}`, at: `${JAVA_ROOT}${t.file.slice(JAVA_ROOT.length)}:${m.line}`,
+              detail: `kept, but its this(...) chain reaches ${memberId(target)}, ${target.adapter}: JSweet inlines the chain and prints nothing for an erased constructor` });
+            break;
+          }
+          if (seen.has(target)) break;
+          seen.add(target);
+          current = target;
+        }
+        entry.delegatesTo = chain;
+      }
+      members.push(entry);
+    }
+    classes.push({
+      java: t.qname, kind: t.kind, file: t.file, line: t.line,
+      ...(t.superclassResolved ? { extends: t.superclassResolved } : {}),
+      ...(t.interfacesResolved.length ? { implements: t.interfacesResolved } : {}),
+      adapter: t.adapter, members,
+    });
+  }
+  return { classes, predicted, diagnostics, rules, index, ancestorsOf, descendants };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// TypeScript: the dispatchers, and an abstract evaluation of their tests
+// ---------------------------------------------------------------------------------------------------------------------------
+
+// Three-valued logic: YES, NO, MAYBE
+const YES = 'yes';
+const NO = 'no';
+const MAYBE = 'maybe';
+const and = (a, b) => (a === NO || b === NO ? NO : a === YES && b === YES ? YES : MAYBE);
+const or = (a, b) => (a === YES || b === YES ? YES : a === NO && b === NO ? NO : MAYBE);
+const not = (a) => (a === YES ? NO : a === NO ? YES : MAYBE);
+
+// Abstract values: { k: 'undefined' | 'null' | 'number' | 'string' | 'boolean' | 'function' | 'array' | 'object' | 'nonnull'
+//   | 'unknown', cls?: Java qname or foreign name, iface?: Java qname (an interface type), elem?: value, empty?: true,
+//   union?: [values] }
+const V = {
+  unknown: { k: 'unknown' }, undef: { k: 'undefined' }, nul: { k: 'null' }, number: { k: 'number' }, string: { k: 'string' },
+  boolean: { k: 'boolean' }, nonnull: { k: 'nonnull' }, fn: { k: 'function' },
+};
+
+const javaPackageOfTs = (path) => {
+  const m = /sh3djs\/src\/core\/(model|viewcontroller|io)\//.exec(path);
+  return m ? PKG_PREFIX + m[1] : null;
+};
+
+function unwrap(e) {
+  while (ts.isParenthesizedExpression(e) || ts.isTypeAssertionExpression(e) || ts.isAsExpression(e) || ts.isNonNullExpression(e)) e = e.expression;
+  return e;
+}
+
+/** The parameter a subject expression designates (`p`, `p[0]`, ...) as a path, or null. */
+function subjectPath(e, params) {
+  e = unwrap(e);
+  if (ts.isIdentifier(e) && params.includes(e.text)) return { param: e.text, elem: 0 };
+  if (ts.isElementAccessExpression(e) && ts.isNumericLiteral(unwrap(e.argumentExpression)) && unwrap(e.argumentExpression).text === '0') {
+    const inner = subjectPath(e.expression, params);
+    return inner ? { param: inner.param, elem: inner.elem + 1 } : null;
+  }
+  return null;
+}
+
+function valueAt(env, path) {
+  let v = env[path.param] || V.undef;
+  for (let i = 0; i < path.elem; i++) v = elementOf(v);
+  return v;
+}
+
+function elementOf(v) {
+  if (v.union) return { k: 'unknown', union: v.union.map(elementOf) };
+  if (v.k === 'array') return v.elem || V.unknown;
+  return V.unknown;
+}
+
+function overUnion(v, f) {
+  if (v.union) {
+    const results = v.union.map((u) => overUnion(u, f));
+    return results.every((r) => r === YES) ? YES : results.every((r) => r === NO) ? NO : MAYBE;
+  }
+  return f(v);
+}
+
+/**
+ * Evaluates a dispatcher test (an expression over the parameters) for abstract argument values: YES, NO or MAYBE.
+ * `world` answers class questions: isSubclass(a, b), implementsIface(cls, q), resolveClass(text).
+ */
+function evaluate(expr, env, params, world) {
+  const e = unwrap(expr);
+  if (ts.isBinaryExpression(e)) {
+    const op = e.operatorToken.kind;
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+      const left = evaluate(e.left, env, params, world);
+      return left === NO ? NO : and(left, evaluate(e.right, env, params, world));
+    }
+    if (op === ts.SyntaxKind.BarBarToken) {
+      const left = evaluate(e.left, env, params, world);
+      return left === YES ? YES : or(left, evaluate(e.right, env, params, world));
+    }
+    const strictEq = op === ts.SyntaxKind.EqualsEqualsEqualsToken;
+    const strictNe = op === ts.SyntaxKind.ExclamationEqualsEqualsToken;
+    const looseEq = op === ts.SyntaxKind.EqualsEqualsToken;
+    const looseNe = op === ts.SyntaxKind.ExclamationEqualsToken;
+    if (strictEq || strictNe || looseEq || looseNe) {
+      const negate = strictNe || looseNe;
+      const loose = looseEq || looseNe;
+      let [a, b] = [unwrap(e.left), unwrap(e.right)];
+      const isNullish = (x) => x.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(x) && x.text === 'undefined');
+      if (isNullish(a)) [a, b] = [b, a];
+      // typeof p === 'number'
+      if (ts.isTypeOfExpression(a) && ts.isStringLiteral(b)) {
+        const path = subjectPath(a.expression, params);
+        if (!path) return MAYBE;
+        const r = overUnion(valueAt(env, path), (v) => typeofIs(v, b.text));
+        return negate ? not(r) : r;
+      }
+      if (isNullish(b)) {
+        const which = b.kind === ts.SyntaxKind.NullKeyword ? 'null' : 'undefined';
+        const path = subjectPath(a, params);
+        let r;
+        if (path) r = overUnion(valueAt(env, path), (v) => nullishIs(v, which, loose));
+        else r = derivedNullish(a, env, params, world, which, loose);
+        return negate ? not(r) : r;
+      }
+      // p.length == 0
+      if (ts.isPropertyAccessExpression(a) && a.name.text === 'length' && ts.isNumericLiteral(b) && b.text === '0') {
+        const path = subjectPath(a.expression, params);
+        if (!path) return MAYBE;
+        const r = overUnion(valueAt(env, path), (v) => (v.k === 'array' && v.empty ? YES : MAYBE));
+        return negate ? not(r) : r;
+      }
+      return MAYBE;
+    }
+    if (op === ts.SyntaxKind.InstanceOfKeyword) {
+      const path = subjectPath(e.left, params);
+      if (!path) return MAYBE;
+      const target = unwrap(e.right).getText();
+      return overUnion(valueAt(env, path), (v) => instanceOfIs(v, target, world));
+    }
+    if (op === ts.SyntaxKind.GreaterThanEqualsToken) {
+      // p.constructor["__interfaces"].indexOf("q") >= 0, p["__classes"].indexOf("q") >= 0
+      const call = unwrap(e.left);
+      if (ts.isCallExpression(call) && ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === 'indexOf'
+        && call.arguments.length === 1 && ts.isStringLiteral(call.arguments[0])) {
+        const q = call.arguments[0].text;
+        const holder = unwrap(call.expression.expression);
+        if (ts.isElementAccessExpression(holder) && ts.isStringLiteral(holder.argumentExpression)) {
+          const prop = holder.argumentExpression.text;
+          const base = unwrap(holder.expression);
+          if (prop === '__interfaces' && ts.isPropertyAccessExpression(base) && base.name.text === 'constructor') {
+            const path = subjectPath(base.expression, params);
+            if (path) return overUnion(valueAt(env, path), (v) => interfaceIs(v, q, world));
+          }
+          if (prop === '__classes') return MAYBE;
+        }
+      }
+      return MAYBE;
+    }
+    return MAYBE;
+  }
+  if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) return not(evaluate(e.operand, env, params, world));
+  if (e.kind === ts.SyntaxKind.TrueKeyword) return YES;
+  if (e.kind === ts.SyntaxKind.FalseKeyword) return NO;
+  return MAYBE;
+}
+
+/**
+ * Evaluates a whole branch test: a conjunction of clauses, each about one parameter in JSweet's output. A clause whose
+ * parameter may be one of several kinds (a union) is evaluated for each kind on its own: `typeof p === 'string' ||
+ * p === null` holds for every member of string | null, which evaluating the two tests separately cannot see.
+ */
+function evaluateTest(test, env, params, world) {
+  const conjuncts = [];
+  const flat = (e) => {
+    e = unwrap(e);
+    if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) { flat(e.left); flat(e.right); } else conjuncts.push(e);
+  };
+  flat(test);
+  let result = YES;
+  for (const c of conjuncts) {
+    const mentioned = new Set();
+    const visit = (n) => { if (ts.isIdentifier(n) && params.includes(n.text)) mentioned.add(n.text); ts.forEachChild(n, visit); };
+    visit(c);
+    const unions = [...mentioned].filter((p) => env[p] && env[p].union && env[p].k === 'unknown');
+    let r;
+    if (unions.length === 1) {
+      const results = env[unions[0]].union.map((member) => evaluate(c, { ...env, [unions[0]]: member }, params, world));
+      r = results.every((x) => x === YES) ? YES : results.every((x) => x === NO) ? NO : MAYBE;
+    } else r = evaluate(c, env, params, world);
+    result = and(result, r);
+    if (result === NO) return NO;
+  }
+  return result;
+}
+
+function typeofIs(v, name) {
+  switch (v.k) {
+    case 'unknown': case 'nonnull': return MAYBE;
+    case 'undefined': return name === 'undefined' ? YES : NO;
+    case 'null': case 'array': return name === 'object' ? YES : NO;
+    case 'object': return name === 'object' ? (v.cls === 'java.lang.Object' ? MAYBE : YES) : (v.cls === 'java.lang.Object' ? MAYBE : NO);
+    default: return v.k === name ? YES : NO;
+  }
+}
+
+function nullishIs(v, which, loose) {
+  if (v.k === 'unknown') return MAYBE;
+  if (loose) return v.k === 'null' || v.k === 'undefined' ? YES : NO;
+  return v.k === which ? YES : NO;
+}
+
+/** `p.constructor != null`, `p.constructor["__interfaces"] != null`: decided on the value when they can be. */
+function derivedNullish(a, env, params, world, which, loose) {
+  if (ts.isPropertyAccessExpression(a) && a.name.text === 'constructor') {
+    const path = subjectPath(a.expression, params);
+    if (!path) return MAYBE;
+    return overUnion(valueAt(env, path), (v) => (v.k === 'unknown' ? MAYBE : v.k === 'null' || v.k === 'undefined' ? MAYBE : NO));
+  }
+  if (ts.isElementAccessExpression(a) && ts.isStringLiteral(a.argumentExpression) && a.argumentExpression.text === '__interfaces') {
+    const base = unwrap(a.expression);
+    if (ts.isPropertyAccessExpression(base) && base.name.text === 'constructor') {
+      const path = subjectPath(base.expression, params);
+      if (!path) return MAYBE;
+      return overUnion(valueAt(env, path), (v) => {
+        if (v.k === 'object' && v.cls && world.isCoreClass(v.cls)) return world.interfacesOf(v.cls).length ? NO : YES;
+        if (v.k === 'object' && v.iface) return NO;
+        if (['number', 'string', 'boolean', 'array', 'function'].includes(v.k)) return YES;
+        return MAYBE;
+      });
+    }
+  }
+  return MAYBE;
+}
+
+function instanceOfIs(v, target, world) {
+  if (['undefined', 'null', 'number', 'string', 'boolean'].includes(v.k)) return NO;
+  if (v.k === 'unknown' || v.k === 'nonnull') return MAYBE;
+  if (target === 'Array') return v.k === 'array' ? YES : v.k === 'object' && v.cls === 'java.lang.Object' ? MAYBE : NO;
+  if (target === 'Object') return YES;
+  if (v.k === 'array' || v.k === 'function') return NO;
+  const q = world.resolveClass(target);
+  if (v.iface) {
+    if (q && world.isCoreClass(q)) return world.implementsIface(q, v.iface) || world.anySubclassImplements(q, v.iface) ? MAYBE : NO;
+    return MAYBE;
+  }
+  if (!v.cls || v.cls === 'java.lang.Object') return MAYBE;
+  if (!q) return v.cls === target || v.cls.endsWith('.' + target) ? YES : MAYBE;
+  if (!world.isCoreClass(v.cls) || !world.isCoreClass(q)) {
+    if (v.cls === q) return YES;
+    // a class the TS does not define (UserPreferences, written in JS): the Java hierarchy decides when it knows both
+    if (world.javaClass(v.cls) && world.javaClass(q)) return world.javaSubtype(v.cls, q) ? YES : world.javaSubtype(q, v.cls) ? MAYBE : NO;
+    return MAYBE;
+  }
+  if (world.isSubclass(v.cls, q)) return YES;
+  if (world.isSubclass(q, v.cls)) return MAYBE;
+  return NO;
+}
+
+function interfaceIs(v, q, world) {
+  if (['undefined', 'null', 'number', 'string', 'boolean', 'array', 'function'].includes(v.k)) return NO;
+  if (v.k !== 'object') return MAYBE;
+  if (v.iface) return world.ifaceExtends(v.iface, q) ? YES : MAYBE;
+  if (!v.cls || !world.isCoreClass(v.cls)) return MAYBE;
+  if (world.implementsIface(v.cls, q)) return YES;
+  return world.anySubclassImplements(v.cls, q) ? MAYBE : NO;
+}
+
+/** The abstract value of an argument of Java type `type` (what a Java caller of that shape passes). */
+function javaValue(type, inventory, elem = null) {
+  if (type.endsWith('[]')) return { k: 'array', elem: javaValue(type.slice(0, -2), inventory) };
+  if (elem && ['java.util.List', 'java.util.ArrayList', 'java.util.Collection', 'java.util.Set', 'java.util.LinkedList'].includes(type)) {
+    return { k: 'array', elem: javaValue(elem, inventory) };
+  }
+  switch (type) {
+    case 'byte': case 'short': case 'int': case 'long': case 'float': case 'double':
+    case 'java.lang.Byte': case 'java.lang.Short': case 'java.lang.Integer': case 'java.lang.Long': case 'java.lang.Float':
+    case 'java.lang.Double': case 'java.lang.Number':
+      return V.number;
+    case 'boolean': case 'java.lang.Boolean': return V.boolean;
+    case 'char': case 'java.lang.Character': case 'java.lang.String': case 'java.net.URL': case 'java.text.Format': case 'java.lang.CharSequence':
+      return V.string;
+    case 'java.util.List': case 'java.util.ArrayList': case 'java.util.Collection': case 'java.util.Set':
+      return { k: 'array', elem: V.unknown };
+    case 'java.lang.Object': return { k: 'object', cls: 'java.lang.Object' };
+    // the adapter's type mappings (SweetHome3DJSweetAdapter.java, addTypeMapping)
+    case 'java.math.BigDecimal': return { k: 'object', cls: 'Big' };
+    // Java exceptions are JS Errors (RecorderException extends Error; core.js)
+    case 'java.lang.Throwable': case 'java.lang.Exception': return { k: 'object', cls: 'Error' };
+    case 'java.io.OutputStream': return { k: 'object', cls: 'StringWriter' };
+    default: break;
+  }
+  const t = inventory.index.get(type);
+  if (t) {
+    // an enum is a number in JSweet's output, a *Property enum a string; an erased one (LengthUnit) is a JS object
+    if (t.kind === 'enum' && t.adapter === 'kept') return t.simple.endsWith('Property') ? V.string : { k: 'number', enum: type };
+    if (t.kind === 'enum') return t.simple.endsWith('Property') ? V.string : { k: 'object', cls: type };
+    if (t.kind === 'interface') return { k: 'object', iface: type };
+    return { k: 'object', cls: type };
+  }
+  return { k: 'object', cls: type };
+}
+
+function mangledName(name, types) {
+  return name + types.map((t) => '$' + t.replace(/\[\]/g, '_A').replace(/\./g, '_')).join('');
+}
+
+/** The dispatch chain (`if` ... `else throw new Error('invalid overload')`) of a function body, or null. */
+function dispatcherOf(body) {
+  if (!body) return null;
+  for (const statement of body.statements) {
+    if (!ts.isIfStatement(statement)) continue;
+    const branches = [];
+    let s = statement;
+    while (s && ts.isIfStatement(s)) {
+      branches.push({ test: s.expression, body: s.thenStatement });
+      s = s.elseStatement;
+    }
+    if (s && ts.isThrowStatement(s) && /invalid overload/.test(s.getText())) return branches;
+  }
+  return null;
+}
+
+/** The call a method dispatcher's branch hands over to: `this.m$sig(...)`, `super.m(...)`, `Class.m$sig(...)`. */
+function branchTarget(body) {
+  let found = null;
+  const visit = (n) => {
+    if (found) return;
+    if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
+      const recv = n.expression.expression;
+      if (recv.kind === ts.SyntaxKind.ThisKeyword || recv.kind === ts.SyntaxKind.SuperKeyword || ts.isIdentifier(recv)) {
+        found = { via: recv.kind === ts.SyntaxKind.SuperKeyword ? 'super' : recv.kind === ts.SyntaxKind.ThisKeyword ? 'this' : 'static',
+          name: n.expression.name.text, node: n };
+        return;
+      }
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(body);
+  return found;
+}
+
+/**
+ * True when a constructor branch does nothing but read its arguments into locals and give the fields their defaults
+ * (`if (this.f === undefined) { this.f = ...; }`): what JSweet printed when the constructor's this(...) chain ran into an
+ * erased constructor (the body of the chain was never printed).
+ */
+function isHollow(block) {
+  const statements = ts.isBlock(block) ? block.statements : [block];
+  return statements.every((st) => {
+    if (ts.isVariableStatement(st)) return true;
+    if (ts.isIfStatement(st) && !st.elseStatement) {
+      const test = unwrap(st.expression);
+      return ts.isBinaryExpression(test) && ts.isPropertyAccessExpression(test.left) && test.left.expression.kind === ts.SyntaxKind.ThisKeyword
+        && ts.isIdentifier(test.right) && test.right.text === 'undefined';
+    }
+    if (ts.isBlock(st)) return isHollow(st);
+    return false;
+  });
+}
+
+function tsQualifiedName(node) {
+  const names = [node.name.text];
+  for (let p = node.parent; p; p = p.parent) {
+    if (ts.isModuleDeclaration(p)) names.unshift(p.name.text);
+  }
+  return names.join('.');
+}
+
+/** The classes, interfaces and enums of the core's TS files: constructors and methods with their dispatchers. */
+function indexTypeScript(program, coreFiles) {
+  const classes = new Map();
+  const interfacesOf = new Map();
+  for (const path of coreFiles) {
+    const sf = program.getSourceFile(path);
+    const pkg = javaPackageOfTs(path);
+    const visit = (n) => {
+      if ((ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n)) && n.name) {
+        const tsName = tsQualifiedName(n);
+        const qname = `${pkg}.${tsName}`;
+        const entry = classes.get(qname) || { qname, tsName, path, kind: ts.isClassDeclaration(n) ? 'class' : 'interface', node: n,
+          ctor: null, methods: new Map(), extendsNode: null };
+        if (ts.isClassDeclaration(n)) {
+          entry.kind = 'class';
+          entry.node = n;
+          for (const h of n.heritageClauses || []) if (h.token === ts.SyntaxKind.ExtendsKeyword) entry.extendsNode = h.types[0].expression;
+        }
+        for (const member of n.members) {
+          if (ts.isConstructorDeclaration(member) && member.body) {
+            entry.ctor = { params: member.parameters.map((p) => p.name.getText()), node: member,
+              paramTypes: member.parameters.map((p) => p.type || null),
+              branches: dispatcherOf(member.body), rest: member.parameters.some((p) => p.dotDotDotToken) };
+          } else if ((ts.isMethodDeclaration(member) || ts.isMethodSignature(member)) && member.name && ts.isIdentifier(member.name)) {
+            const name = member.name.text;
+            const record = { name, params: member.parameters.map((p) => p.name.getText()), node: member,
+              paramTypes: member.parameters.map((p) => p.type || null),
+              optional: member.parameters.map((p) => !!p.questionToken || !!p.initializer), rest: member.parameters.some((p) => p.dotDotDotToken),
+              branches: member.body ? dispatcherOf(member.body) : null,
+              static: !!(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) };
+            // a static and an instance method may share a name (a Java static overload): two keys
+            const key = record.static ? `static:${name}` : name;
+            if (!entry.methods.has(key)) entry.methods.set(key, record);
+          }
+        }
+        classes.set(qname, entry);
+      }
+      if (ts.isEnumDeclaration(n)) {
+        const tsName = tsQualifiedName(n);
+        classes.set(`${pkg}.${tsName}`, { qname: `${pkg}.${tsName}`, tsName, path, kind: 'enum', node: n, ctor: null, methods: new Map() });
+      }
+      // Wall["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", ...]
+      if (ts.isExpressionStatement(n) && ts.isBinaryExpression(n.expression) && n.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+        const left = n.expression.left;
+        if (ts.isElementAccessExpression(left) && ts.isStringLiteral(left.argumentExpression) && left.argumentExpression.text === '__interfaces'
+          && ts.isArrayLiteralExpression(n.expression.right)) {
+          const owner = left.expression.getText();
+          const prefix = (() => { const names = []; for (let p = n.parent; p; p = p.parent) if (ts.isModuleDeclaration(p)) names.unshift(p.name.text); return names; })();
+          const qname = `${pkg}.${[...prefix, owner].join('.')}`;
+          interfacesOf.set(qname, n.expression.right.elements.filter(ts.isStringLiteral).map((s) => s.text));
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return { classes, interfacesOf };
+}
+
+function makeProgram(files) {
+  const options = { target: ts.ScriptTarget.ES5, types: [], allowJs: true, checkJs: false, noEmit: true, noResolve: true,
+    skipLibCheck: true, newLine: ts.NewLineKind.LineFeed };
+  const host = ts.createCompilerHost(options, true);
+  const byName = new Map(files.map((f) => [resolve('/virtual', f.path), f]));
+  const originalGet = host.getSourceFile.bind(host);
+  host.getSourceFile = (name, version) => {
+    const f = byName.get(name);
+    if (f) return ts.createSourceFile(f.path, f.text, version, true, f.path.endsWith('.js') ? ts.ScriptKind.JS : ts.ScriptKind.TS);
+    return originalGet(name, version);
+  };
+  host.fileExists = (name) => byName.has(name) || ts.sys.fileExists(name);
+  host.readFile = (name) => (byName.has(name) ? byName.get(name).text : ts.sys.readFile(name));
+  host.getCurrentDirectory = () => '/virtual';
+  const program = ts.createProgram(files.map((f) => resolve('/virtual', f.path)), options, host);
+  return { program, sourceFile: (path) => program.getSourceFile(resolve('/virtual', path)) };
+}
+
+/**
+ * Runs each kept Java shape through the TS dispatchers, and every call of a constructor or of an overloaded method in the
+ * TS (`ts`: [{path, text}], core files and declaration files) and the hand-written JS (`js`) through the same dispatchers.
+ * Returns the inventory with, per member, the TS branch it reaches (`ts`), its matched call count (`calls`), and the wave-1
+ * slots (`tests: []` for a kept or replaced shape, `exempt` for an erased one nothing calls); the defects; the unverified
+ * calls; and counts.
+ */
+export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), shipped = null }) {
+  // a JS file the build does not ship (shipped: the set of its paths; null: all) holds no live call
+  const live = (at) => shipped === null || !at.startsWith('sh3djs/src/') || at.startsWith('sh3djs/src/core/') || shipped.has(at.slice(0, at.lastIndexOf(':')));
+  const all = [...tsFiles, ...js];
+  const { program, sourceFile } = makeProgram(all);
+  const checker = program.getTypeChecker();
+  const coreFiles = tsFiles.filter((f) => javaPackageOfTs(f.path) && !f.path.endsWith('.d.ts')).map((f) => resolve('/virtual', f.path));
+  const { classes: tsClasses, interfacesOf } = indexTypeScript(program, coreFiles);
+  const rel = (sf) => (sf.fileName.startsWith('/virtual/') ? sf.fileName.slice('/virtual/'.length) : sf.fileName);
+  const where = (node) => {
+    const sf = node.getSourceFile();
+    return `${rel(sf)}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1}`;
+  };
+
+  // --- class relations, from the TS (what runs) ---
+  const declToQname = new Map();
+  for (const c of tsClasses.values()) declToQname.set(c.node, c.qname);
+  const qnameOfSymbol = (symbol) => {
+    if (!symbol) return null;
+    if (symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    for (const d of symbol.declarations || []) if (declToQname.has(d)) return declToQname.get(d);
+    return null;
+  };
+  const superOf = new Map();
+  for (const c of tsClasses.values()) {
+    if (c.extendsNode) superOf.set(c.qname, qnameOfSymbol(checker.getSymbolAtLocation(c.extendsNode)));
+  }
+  const ifacesOfClass = (q) => {
+    for (let c = q; c; c = superOf.get(c)) if (interfacesOf.has(c)) return interfacesOf.get(c);
+    return [];
+  };
+  const javaIface = (q) => inventory.index.get(q);
+  const ifaceExtends = (a, b, seen = new Set()) => {
+    if (a === b) return true;
+    if (seen.has(a)) return false;
+    seen.add(a);
+    const t = javaIface(a);
+    return !!t && t.interfacesResolved.some((s) => ifaceExtends(s, b, seen));
+  };
+  const subclassesOf = new Map();
+  for (const [sub, sup] of superOf) {
+    for (let s = sup; s; s = superOf.get(s)) {
+      if (!subclassesOf.has(s)) subclassesOf.set(s, []);
+      subclassesOf.get(s).push(sub);
+    }
+  }
+  const world = {
+    isCoreClass: (q) => tsClasses.has(q) && tsClasses.get(q).kind === 'class',
+    isSubclass: (a, b) => { for (let c = a; c; c = superOf.get(c)) if (c === b) return true; return false; },
+    interfacesOf: ifacesOfClass,
+    implementsIface: (cls, q) => ifacesOfClass(cls).includes(q),
+    anySubclassImplements: (cls, q) => (subclassesOf.get(cls) || []).some((s) => ifacesOfClass(s).includes(q)),
+    ifaceExtends,
+    javaClass: (q) => { const t = inventory.index.get(q); return !!t && (t.kind === 'class' || t.kind === 'enum'); },
+    javaSubtype: (a, b) => isJavaSubtype(a, b, inventory.index),
+    resolveClass: (text) => {
+      const byTs = [...tsClasses.values()].filter((c) => c.tsName === text || c.tsName.endsWith('.' + text) && !text.includes('.'));
+      if (byTs.length === 1) return byTs[0].qname;
+      const exact = [...tsClasses.values()].find((c) => c.tsName === text);
+      if (exact) return exact.qname;
+      // a core Java class the TS does not define (UserPreferences, LengthUnit: written in JS)
+      const java = CORE_PACKAGES.map((p) => `${PKG_PREFIX}${p}.${text}`).filter((q) => inventory.index.has(q));
+      return java.length === 1 ? java[0] : null;
+    },
+  };
+
+  // --- members of the inventory, by class ---
+  const invByClass = new Map(inventory.classes.map((c) => [c.java, c]));
+  const javaType = (q) => inventory.index.get(q);
+  const out = JSON.parse(JSON.stringify(inventory.classes));
+  const outByClass = new Map(out.map((c) => [c.java, c]));
+  const javaMemberById = (q, id) => { const t = javaType(q); return t ? t.members.find((m) => memberId(m) === id) : null; };
+  const defects = [];
+  const notes = [];
+
+  // the nearest TS declaration of a member, up the TS class chain
+  const tsMethod = (q, name, isStatic = false) => {
+    const key = isStatic ? `static:${name}` : name;
+    for (let c = q; c; c = superOf.get(c)) {
+      const cls = tsClasses.get(c);
+      if (cls && cls.methods.has(key)) return { owner: c, method: cls.methods.get(key) };
+    }
+    return null;
+  };
+  // the Java shape a mangled implementation name designates, looked up in q and its ancestors
+  const shapeOfMangled = (q, mangled) => {
+    for (const a of [q, ...inventory.ancestorsOf(q)]) {
+      const t = javaType(a);
+      if (!t) continue;
+      for (const m of t.members) if (m.kind === 'method' && mangledName(m.name, m.types) === mangled) return { owner: a, member: m };
+    }
+    return null;
+  };
+  // the Java shape a plain (not dispatched) TS method stands for: the non-erased shape of that name and arity in its class
+  const shapeOfPlain = (q, name, arity, isStatic) => {
+    const t = javaType(q);
+    if (!t) return null;
+    const all = t.members.filter((m) => m.kind === 'method' && m.name === name && !!m.static === isStatic);
+    const shapes = all.filter((m) => !m.adapter.startsWith('erased'));
+    const exact = shapes.filter((m) => m.params.length === arity);
+    if (exact.length === 1) return { owner: q, member: exact[0] };
+    // a call with fewer arguments than the plain function declares, matching an erased shape whose uses the adapter kept
+    // (HomeObject.addPropertyChangeListener(listener), served by the replaced two-argument body)
+    const erasedExact = all.filter((m) => m.params.length === arity && m.adapter.startsWith('erased'));
+    if (!exact.length && erasedExact.length === 1) return { owner: q, member: erasedExact[0] };
+    return shapes.length === 1 ? { owner: q, member: shapes[0] } : null;
+  };
+
+  /**
+   * Dispatches abstract arguments through a TS method or constructor: { result: 'matched'|'defect'|'unverified', reached:
+   * {owner, member}|null, label, detail }.
+   */
+  const dispatch = (fn, args, ownerQ, name, depth = 0) => {
+    // an argument that may be one of several kinds (a union): each combination is dispatched on its own, since a test
+    // like `typeof p === 'string' || p === null` holds for each member of string | null, not for an unknown value
+    const unionAt = args.findIndex((a) => a && a.union && a.k === 'unknown');
+    if (unionAt >= 0) {
+      const combos = args.reduce((n, a) => n * (a && a.union ? a.union.length : 1), 1);
+      if (combos <= 64) {
+        const results = args[unionAt].union.map((member) => dispatch(fn, args.map((a, i) => (i === unionAt ? member : a)), ownerQ, name, depth));
+        if (results.every((r) => r.result === 'matched')) {
+          const same = results.every((r) => r.label === results[0].label);
+          return same ? results[0] : { result: 'matched', label: results.map((r) => r.label).join(' | '), reached: results[0].reached, branch: results[0].branch };
+        }
+        if (results.every((r) => r.result === 'defect')) return results[0];
+        const failing = results.find((r) => r.result !== 'matched');
+        const detail = failing.detail.startsWith('for one of the kinds') ? failing.detail : `for one of the kinds the argument may have: ${failing.detail}`;
+        return { result: 'unverified', detail };
+      }
+    }
+    if (depth > 8) return { result: 'unverified', detail: 'dispatch too deep' };
+    if (!fn.branches) {
+      // a plain function: JS does not check counts; a count other than the declared one is a call no Java shape has
+      const fixed = fn.params.length - (fn.rest ? 1 : 0);
+      const required = fn.optional ? fn.optional.filter((o, i) => !o && i < fixed).length : fixed;
+      const ok = fn.rest ? args.length >= fixed : args.length <= fn.params.length && args.length >= required;
+      if (!ok) return { result: 'defect', detail: `${args.length} argument(s), the TS ${name === null ? 'constructor' : 'method'} takes ${fn.params.length}` };
+      // JS runs a plain function whatever its arguments; an argument the declared TS type rules out means the call meant
+      // another Java shape, which this function's body is not
+      const clash = args.findIndex((a, i) => fn.paramTypes && fn.paramTypes[i] && clashes(a, valueOfType(checker.getTypeFromTypeNode(fn.paramTypes[i]))));
+      if (clash >= 0) {
+        return { result: 'defect', detail: `argument ${clash + 1} is ${kindText(args[clash])}, the TS ${name === null ? 'constructor' : 'method'} declares ${fn.paramTypes[clash].getText()}` };
+      }
+      return { result: 'matched', label: 'method', reached: name === null ? null : shapeOfPlain(ownerQ, name, args.length, fn.static) };
+    }
+    const env = {};
+    fn.params.forEach((p, i) => { env[p] = i < args.length ? args[i] : V.undef; });
+    if (args.length > fn.params.length) return { result: 'defect', detail: `${args.length} arguments, the dispatcher has ${fn.params.length} parameters` };
+    let maybe = null;
+    for (let i = 0; i < fn.branches.length; i++) {
+      const r = evaluateTest(fn.branches[i].test, env, fn.params, world);
+      if (r === NO) continue;
+      if (r === MAYBE) { if (maybe === null) maybe = i + 1; continue; }
+      if (maybe !== null) return { result: 'unverified', detail: `branch ${maybe} may take it before branch ${i + 1}`, label: `branch ${i + 1}` };
+      const label = `branch ${i + 1}`;
+      if (name === null) return { result: 'matched', label, branch: i + 1 };
+      const target = branchTarget(fn.branches[i].body);
+      if (target && target.via === 'super' && target.name === name) {
+        const parent = tsMethod(superOf.get(ownerQ), name, fn.static);
+        if (!parent) return { result: 'defect', detail: `${label} calls super.${name}, which no superclass declares` };
+        const inner = dispatch(parent.method, args, parent.owner, name, depth + 1);
+        return { ...inner, label: `${label} -> super: ${inner.label || ''}`.trim() };
+      }
+      if (target && target.name.startsWith(name + '$')) {
+        return { result: 'matched', label: `${label} -> ${target.name}`, reached: shapeOfMangled(ownerQ, target.name) };
+      }
+      return { result: 'matched', label, reached: null };
+    }
+    if (maybe !== null) return { result: 'unverified', detail: `only branch ${maybe} may take it (the argument types are not known)` };
+    return { result: 'defect', detail: 'no branch of the dispatcher takes these arguments' };
+  };
+
+  // a kept shape whose Java-typed arguments the dispatcher hands to another shape: harmless when the two differ only by
+  // a primitive and its box (float / Float: the same output for a value that is not null), a defect otherwise (the
+  // shape never runs: an enum is a number in JS, so deriveStyle(float) and deriveStyle(Alignment) look alike)
+  const BOXES = { int: 'java.lang.Integer', float: 'java.lang.Float', long: 'java.lang.Long', double: 'java.lang.Double',
+    boolean: 'java.lang.Boolean', short: 'java.lang.Short', byte: 'java.lang.Byte', char: 'java.lang.Character' };
+  const propertyEnum = (t) => { const x = inventory.index.get(t); return !!x && x.kind === 'enum' && x.simple.endsWith('Property'); };
+  const shadowing = (c, entry, shadowed, by, where, defectKind = 'shadowed') => {
+    const boxed = shadowed.types.every((t, i) => t === by.types[i] || BOXES[t] === by.types[i] || BOXES[by.types[i]] === t);
+    // a *Property enum is its name, a string, in JS (the adapter's type mapping): the enum shape and the String shape are one
+    const property = !boxed && shadowed.types.every((t, i) => t === by.types[i]
+      || (propertyEnum(t) && by.types[i] === 'java.lang.String') || (propertyEnum(by.types[i]) && t === 'java.lang.String'));
+    if (boxed) {
+      notes.push({ kind: 'shadowed-by-boxed-twin', member: `${c.java}#${entry.id}`, detail: `arguments of its Java types reach ${where}, which differs only by boxing` });
+    } else if (property) {
+      notes.push({ kind: 'shadowed-by-property-twin', member: `${c.java}#${entry.id}`, detail: `arguments of its Java types reach ${where}: a *Property enum is its name in JS, so the two shapes are one` });
+    } else {
+      defects.push({ kind: defectKind, member: `${c.java}#${entry.id}`, at: `${c.file}:${entry.line}`,
+        detail: `kept, but arguments of its Java types reach ${where}: the dispatcher never runs it` });
+    }
+  };
+
+  // --- 1. each Java shape through the TS ---
+  for (const c of out) {
+    const t = javaType(c.java);
+    const tsClass = tsClasses.get(c.java);
+    for (const entry of c.members) {
+      const m = javaMemberById(c.java, entry.id);
+      const kept = !entry.adapter.startsWith('erased');
+      const args = m.types.map((ty, i) => javaValue(ty, inventory, m.elemTypes[i]));
+      let r = null;
+      if (!tsClass || c.adapter !== 'kept') {
+        entry.ts = 'none';
+        if (kept && c.adapter === 'kept' && t.kind === 'class') {
+          defects.push({ kind: 'kept-without-branch', member: `${c.java}#${entry.id}`, at: `${c.file}:${entry.line}`, detail: 'no TS class' });
+        }
+        continue;
+      }
+      if (entry.kind === 'constructor') {
+        if (t.kind !== 'class') { entry.ts = 'n/a'; continue; }
+        const ctor = tsClass.ctor;
+        // a non-static inner class: JSweet passes the enclosing instance first, as __parent
+        if (ctor && ctor.params[0] === '__parent') args.unshift({ k: 'object', cls: t.outer });
+        r = ctor ? dispatch(ctor, args, c.java, null) : (m.params.length === 0 ? { result: 'matched', label: 'implicit' }
+          : { result: 'defect', detail: 'the TS class has no constructor' });
+      } else if (tsClass.kind === 'interface' || tsClass.kind === 'enum') {
+        entry.ts = tsClass.methods.has(m.static ? `static:${m.name}` : m.name) ? 'declared' : (tsClass.kind === 'enum' ? 'n/a' : 'missing');
+        if (kept && entry.ts === 'missing' && entry.scope === 'wave1') {
+          defects.push({ kind: 'kept-without-branch', member: `${c.java}#${entry.id}`, at: `${c.file}:${entry.line}`, detail: 'the TS interface does not declare it' });
+        }
+        continue;
+      } else {
+        const found = tsMethod(c.java, m.name, !!m.static);
+        const mangled = tsClasses.get(c.java).methods.get((m.static ? 'static:' : '') + mangledName(m.name, m.types));
+        if (!found) r = mangled ? { result: 'matched', label: 'direct', reached: { owner: c.java, member: m } } : { result: 'defect', detail: 'no TS method of that name' };
+        else {
+          r = dispatch(found.method, args, found.owner, m.name);
+          if (r.result !== 'matched' && mangled) r = { result: 'matched', label: `direct ${mangledName(m.name, m.types)}`, reached: { owner: c.java, member: m } };
+        }
+      }
+      if (r.result === 'matched' && entry.kind === 'constructor' && kept && r.branch && m.hasBody) {
+        const branch = tsClass.ctor.branches[r.branch - 1];
+        const predicted = inventory.predicted.find((p) => p.member === `${c.java}#${entry.id}`);
+        if (isHollow(branch.body)) {
+          defects.push({ kind: 'body-lost', member: `${c.java}#${entry.id}`, at: `${c.file}:${entry.line}`,
+            detail: `the TS ${r.label} only reads its arguments and sets field defaults${predicted ? `; ${predicted.detail}` : ''}` });
+        } else if (predicted) {
+          notes.push({ kind: 'body-restored', member: `${c.java}#${entry.id}`, detail: `${predicted.detail}; the TS ${r.label} has a body (fixed after the conversion)` });
+        }
+      }
+      if (r.result === 'matched') {
+        entry.ts = r.label;
+        if (r.reached && memberId(r.reached.member) !== entry.id && kept && entry.kind === 'method') {
+          entry.ts = `${r.label} (reaches ${memberId(r.reached.member)})`;
+          if (r.reached.member.params.length === m.params.length) shadowing(c, entry, m, r.reached.member, `${r.label} -> ${memberId(r.reached.member)}`);
+        }
+        if (!kept) notes.push({ kind: 'erased-but-reachable', member: `${c.java}#${entry.id}`, adapter: entry.adapter, detail: `the TS ${r.label} takes arguments of its Java types` });
+      } else if (r.result === 'defect') {
+        entry.ts = kept ? 'missing' : 'none';
+        if (kept) defects.push({ kind: 'kept-without-branch', member: `${c.java}#${entry.id}`, at: `${c.file}:${entry.line}`, detail: r.detail });
+      } else {
+        entry.ts = `uncertain (${r.detail})`;
+      }
+    }
+  }
+  // inherited shapes through a subclass that declares the name again: JSweet's subclass dispatcher must hand each inherited
+  // shape to super (an override with a plain method, or a dispatcher without that branch, loses it for the subclass)
+  const inheritedChecked = new Set();
+  for (const c of out) {
+    const tsClass = tsClasses.get(c.java);
+    const t = javaType(c.java);
+    if (!tsClass || tsClass.kind !== 'class' || c.adapter !== 'kept') continue;
+    for (const a of inventory.ancestorsOf(c.java)) {
+      const at = javaType(a);
+      const ac = outByClass.get(a);
+      if (!at || !ac || ac.adapter !== 'kept') continue;
+      for (const m of at.members) {
+        if (m.kind !== 'method' || m.access === 'private' || m.static || m.adapter.startsWith('erased')) continue;
+        const entry = ac.members.find((x) => x.id === memberId(m));
+        if (!entry || entry.scope !== 'wave1' || !tsClass.methods.has(m.name)) continue;
+        // the subclass's own shape with the same parameters overrides it
+        if (t.members.some((o) => o.kind === 'method' && o.name === m.name && o.types.join(',') === m.types.join(','))) continue;
+        const key = `${c.java}#${memberId(m)}`;
+        if (inheritedChecked.has(key)) continue;
+        inheritedChecked.add(key);
+        const r = dispatch(tsClass.methods.get(m.name), m.types.map((ty, i) => javaValue(ty, inventory, m.elemTypes[i])), c.java, m.name);
+        if (r.result === 'defect') {
+          defects.push({ kind: 'inherited-unreachable', member: `${c.java}#${memberId(m)}`, at: `${c.file}:${c.line}`,
+            detail: `${memberId(m)} of ${a.slice(PKG_PREFIX.length)} (kept) cannot be called on a ${c.java.slice(PKG_PREFIX.length)}: ${r.detail}` });
+        } else if (r.result === 'matched' && r.reached && memberId(r.reached.member) !== memberId(m) && r.reached.member.params.length === m.params.length) {
+          shadowing(c, { id: `${memberId(m)} (inherited from ${a.slice(PKG_PREFIX.length)})`, line: c.line }, m, r.reached.member, `${r.label} of ${c.java.slice(PKG_PREFIX.length)}`, 'inherited-unreachable');
+        }
+      }
+    }
+  }
+
+  // shadowing among constructors: two kept shapes reaching the same branch
+  for (const c of out) {
+    const byBranch = new Map();
+    for (const e of c.members) {
+      if (e.kind !== 'constructor' || !/^branch \d+$/.test(e.ts || '') || e.adapter.startsWith('erased')) continue;
+      if (!byBranch.has(e.ts)) byBranch.set(e.ts, []);
+      byBranch.get(e.ts).push(e.id);
+    }
+    for (const [branch, ids] of byBranch) {
+      for (const id of ids.slice(1)) {
+        const e = c.members.find((x) => x.id === id);
+        shadowing(c, e, javaMemberById(c.java, id), javaMemberById(c.java, ids[0]), `${branch}, the branch of ${ids[0]}`);
+      }
+    }
+  }
+
+  // --- 2. call sites ---
+  const dispatcherNames = new Map();
+  for (const c of tsClasses.values()) for (const [name, m] of c.methods) if (m.branches && !m.static) {
+    if (!dispatcherNames.has(name)) dispatcherNames.set(name, []);
+    dispatcherNames.get(name).push(c.qname);
+  }
+  const wave1Name = (q, name) => {
+    for (const a of [q, ...inventory.ancestorsOf(q)]) {
+      const cls = invByClass.get(a);
+      if (cls && cls.members.some((m) => m.kind === 'method' && m.scope === 'wave1' && m.id.startsWith(name + '('))) return true;
+    }
+    return false;
+  };
+  const dispatchTargets = new Set();
+  for (const c of tsClasses.values()) {
+    const fns = [c.ctor, ...c.methods.values()].filter((f) => f && f.branches);
+    for (const f of fns) for (const b of f.branches) { const t = branchTarget(b.body); if (t) dispatchTargets.add(t.node); }
+  }
+
+  function valueOfType(type, depth = 0) {
+    if (depth > 4) return V.unknown;
+    // the polymorphic `this` type and other type parameters: their constraint (the class itself for `this`)
+    if (type.flags & ts.TypeFlags.TypeParameter) {
+      const constraint = checker.getBaseConstraintOfType(type);
+      if (!constraint || constraint === type) return V.unknown;
+      type = constraint;
+    }
+    const f = type.flags;
+    if (f & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) return V.unknown;
+    // a value of a TS enum (a Java enum): a number that remembers its enum
+    if (f & ts.TypeFlags.EnumLike) {
+      const base = f & ts.TypeFlags.EnumLiteral && !(f & ts.TypeFlags.Union) ? checker.getBaseTypeOfLiteralType(type) : type;
+      const q = qnameOfSymbol(base.symbol || type.symbol);
+      return q ? { k: 'number', enum: q } : V.number;
+    }
+    if (type.isUnion()) return { k: 'unknown', union: type.types.map((u) => valueOfType(u, depth + 1)) };
+    if (f & ts.TypeFlags.NumberLike) return V.number;
+    if (f & ts.TypeFlags.StringLike) return V.string;
+    if (f & ts.TypeFlags.BooleanLike) return V.boolean;
+    if (f & ts.TypeFlags.Null) return V.nul;
+    if (f & (ts.TypeFlags.Undefined | ts.TypeFlags.Void)) return V.undef;
+    if (checker.isArrayType(type) || checker.isTupleType(type)) {
+      const args = checker.getTypeArguments(type);
+      return { k: 'array', elem: args.length ? valueOfType(args[0], depth + 1) : V.unknown, ...(checker.isTupleType(type) && args.length === 0 ? { empty: true } : {}) };
+    }
+    if (f & ts.TypeFlags.Object) {
+      if (type.getCallSignatures().length) return V.fn;
+      const symbol = type.getSymbol() || type.aliasSymbol;
+      const q = qnameOfSymbol(symbol);
+      if (q) {
+        const k = tsClasses.get(q).kind;
+        if (k === 'class') return { k: 'object', cls: q };
+        if (k === 'interface') return { k: 'object', iface: q };
+      }
+      if (symbol && symbol.name === 'Object') return { k: 'object', cls: 'java.lang.Object' };
+      // a class declared for the core in a declaration file (UserPreferences, written in JS): its Java name when it has one
+      if (symbol && symbol.name && symbol.name !== '__type' && symbol.name !== '__object') return { k: 'object', cls: world.resolveClass(symbol.name) || checker.getFullyQualifiedName(symbol) };
+      return V.nonnull;
+    }
+    return V.unknown;
+  }
+  function enclosingClassQ(node) {
+    for (let p = node.parent; p; p = p.parent) if (ts.isClassDeclaration(p) && declToQname.has(p)) return declToQname.get(p);
+    return null;
+  }
+  // the enclosing instance of a JSweet inner class (`__parent`): the class whose namespace holds it
+  const outerOf = (q) => {
+    if (!q) return null;
+    const outer = q.slice(0, q.lastIndexOf('.'));
+    return tsClasses.has(outer) && tsClasses.get(outer).kind === 'class' ? outer : null;
+  };
+  /** The core class an expression designates as a receiver when the checker cannot tell (`this.__parent`, `__parent`). */
+  function receiverClass(expr, depth = 0) {
+    const e = unwrap(expr);
+    if (depth > MAX_DEPTH) return null;
+    if (e.kind === ts.SyntaxKind.ThisKeyword) return enclosingClassQ(e);
+    if (ts.isIdentifier(e) && e.text === '__parent') return outerOf(enclosingClassQ(e));
+    if (ts.isPropertyAccessExpression(e) && e.name.text === '__parent') return outerOf(receiverClass(e.expression, depth + 1));
+    const value = valueOfArg(e, depth + 1);
+    if (value && value.k === 'object' && value.iface && (tsClasses.has(value.iface) || inventory.index.has(value.iface))) return value.iface;
+    return value && value.k === 'object' && value.cls && (tsClasses.has(value.cls) || inventory.index.has(value.cls)) ? value.cls : null;
+  }
+  /** The declared type of a member (a method's return type, a property's type) of a core class or its superclasses. */
+  function memberType(q, name) {
+    for (let c = q; c; c = superOf.get(c)) {
+      const cls = tsClasses.get(c);
+      if (!cls || !cls.node.members) continue;
+      for (const m of cls.node.members) {
+        if (m.name && ts.isIdentifier(m.name) && m.name.text === name && m.type
+          && (ts.isMethodDeclaration(m) || ts.isPropertyDeclaration(m) || ts.isMethodSignature(m) || ts.isPropertySignature(m))) {
+          return checker.getTypeFromTypeNode(m.type);
+        }
+      }
+    }
+    return null;
+  }
+  /**
+   * The Java type of a field (`count` null) or of the result of a method call with `count` arguments, declared in the Java
+   * class q or its superclasses; null when unknown or when the shapes of that count disagree. JSweet renames some private
+   * fields `__<qualified_class>_<field>`.
+   */
+  function javaMemberType(q, name, count) {
+    const field = name.replace(/^__com_eteks_sweethome3d_\w+?_([A-Z]\w*?)_(?=[a-z])/, '');
+    for (const a of [q, ...inventory.ancestorsOf(q)]) {
+      const t = inventory.index.get(a);
+      if (!t) continue;
+      if (count === null) {
+        const f = t.fields.find((x) => x.name === field);
+        if (f) return { type: f.type, elem: f.elemType || null };
+      } else {
+        const shapes = t.members.filter((m) => m.kind === 'method' && m.name === name && m.returnType
+          && (m.params.length === count || (m.params.length && m.params[m.params.length - 1].varargs && count >= m.params.length - 1)));
+        const types = new Set(shapes.map((m) => `${m.returnType}<${m.returnElem || ''}>`));
+        if (types.size === 1) return { type: shapes[0].returnType, elem: shapes[0].returnElem || null };
+        if (types.size > 1) return null;
+      }
+    }
+    return null;
+  }
+  // the value a parameter has inside a dispatcher branch: the union of the candidate kinds its own tests accept
+  const constraintCache = new Map();
+  const constraintOf = (fnNode, branchIndex, paramIndex) => {
+    const key = `${fnNode.pos}:${branchIndex}:${paramIndex}`;
+    if (constraintCache.has(key)) return constraintCache.get(key);
+    const branches = dispatcherOf(fnNode.body);
+    const params = fnNode.parameters.map((p) => p.name.getText());
+    const name = params[paramIndex];
+    const conjuncts = [];
+    const flat = (e) => { e = unwrap(e); if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) { flat(e.left); flat(e.right); } else conjuncts.push(e); };
+    flat(branches[branchIndex].test);
+    const mentions = (e) => { let found = false; const v = (n) => { if (ts.isIdentifier(n) && n.text === name) found = true; ts.forEachChild(n, v); }; v(e); return found; };
+    const own = conjuncts.filter(mentions);
+    let value = V.unknown;
+    if (own.length) {
+      const candidates = [V.number, V.string, V.boolean, V.nul, V.undef, { k: 'array', elem: V.unknown }];
+      const visit = (n) => {
+        if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword) {
+          const q = world.resolveClass(unwrap(n.right).getText());
+          if (q) candidates.push({ k: 'object', cls: q });
+          else if (!['Array', 'Object'].includes(unwrap(n.right).getText())) candidates.push({ k: 'object', cls: unwrap(n.right).getText() });
+          else if (unwrap(n.right).getText() === 'Object') candidates.push({ k: 'object', cls: 'java.lang.Object' });
+        }
+        if (ts.isStringLiteral(n) && n.text.startsWith(PKG_PREFIX)) candidates.push({ k: 'object', iface: n.text });
+        ts.forEachChild(n, visit);
+      };
+      own.forEach(visit);
+      for (const base of candidates.slice()) if (base.k !== 'undefined' && base.k !== 'null' && base.k !== 'array') candidates.push({ k: 'array', elem: base });
+      candidates.push({ k: 'array', elem: { k: 'array', elem: V.number } });
+      const accepted = candidates.filter((cand) => own.every((e) => evaluate(e, { [name]: cand }, params, world) === YES));
+      if (accepted.length === 1) value = accepted[0];
+      else if (accepted.length > 1) value = { k: 'unknown', union: accepted };
+    }
+    constraintCache.set(key, value);
+    return value;
+  };
+  // the dispatcher branch (function node, branch index) an expression sits in, innermost first
+  const enclosingBranch = (node) => {
+    for (let p = node.parent, child = node; p; child = p, p = p.parent) {
+      if ((ts.isConstructorDeclaration(p) || ts.isMethodDeclaration(p)) && p.body) {
+        const branches = dispatcherOf(p.body);
+        if (!branches) return null;
+        const i = branches.findIndex((b) => b.body === child || (b.body.pos <= node.pos && node.end <= b.body.end));
+        return i >= 0 ? { fn: p, branch: i } : null;
+      }
+    }
+    return null;
+  };
+  /**
+   * The Java shape a TS function (or one branch of its dispatcher) stands for: the kept constructor whose Java types reach
+   * that branch, the shape a mangled name or a branch target names, or the only kept shape of a plain function.
+   */
+  const javaShapeOf = (fn, branchIndex) => {
+    const q = declToQname.get(fn.parent);
+    if (!q) return null;
+    const parentOffset = fn.parameters.length && fn.parameters[0].name.getText() === '__parent' ? 1 : 0;
+    let member = null;
+    if (ts.isConstructorDeclaration(fn)) {
+      const c = outByClass.get(q);
+      const kept = c ? c.members.filter((x) => x.kind === 'constructor' && !x.adapter.startsWith('erased')) : [];
+      const entry = branchIndex === null ? (kept.length === 1 ? kept[0] : null) : kept.find((x) => x.ts === `branch ${branchIndex + 1}`);
+      member = entry ? javaMemberById(q, entry.id) : null;
+    } else if (fn.name && ts.isIdentifier(fn.name)) {
+      const name = fn.name.text;
+      const isStatic = !!(ts.getCombinedModifierFlags(fn) & ts.ModifierFlags.Static);
+      if (name.includes('$')) { const r = shapeOfMangled(q, name); member = r && r.member; }
+      else if (branchIndex !== null) {
+        const target = branchTarget(dispatcherOf(fn.body)[branchIndex].body);
+        const r = target && target.name.includes('$') ? shapeOfMangled(q, target.name) : null;
+        member = r && r.member;
+      } else { const r = shapeOfPlain(q, name, fn.parameters.length, isStatic); member = r && r.member; }
+    }
+    return member ? { member, parentOffset } : null;
+  };
+  const javaParamValue = (fn, branchIndex, paramIndex) => {
+    const shape = javaShapeOf(fn, branchIndex);
+    if (!shape) return null;
+    const i = paramIndex - shape.parentOffset;
+    if (i < 0 || i >= shape.member.types.length) return null;
+    return javaValue(shape.member.types[i], inventory, shape.member.elemTypes[i]);
+  };
+  const valueOfArg = (arg, depth = 0) => {
+    const e = unwrap(arg);
+    if (depth < MAX_DEPTH) {
+      // `__args[i]` and the parameters of a dispatcher, read inside one of its branches: the Java type of the shape the
+      // branch stands for, else what the branch's own tests accept
+      const at = (ts.isElementAccessExpression(e) && ts.isIdentifier(e.expression) && e.expression.text === '__args' && ts.isNumericLiteral(e.argumentExpression))
+        || ts.isIdentifier(e) ? enclosingBranch(e) : null;
+      if (at) {
+        if (ts.isElementAccessExpression(e)) {
+          const i = Number(e.argumentExpression.text);
+          return javaParamValue(at.fn, at.branch, i) || constraintOf(at.fn, at.branch, i);
+        }
+        const symbol = checker.getSymbolAtLocation(e);
+        const decl = symbol && symbol.valueDeclaration;
+        if (decl && ts.isParameter(decl) && decl.parent === at.fn) {
+          const i = at.fn.parameters.indexOf(decl);
+          return javaParamValue(at.fn, at.branch, i) || constraintOf(at.fn, at.branch, i);
+        }
+        // a local of type any that JSweet initialised from an argument or a constant (`let width: any = __args[6]`)
+        if (decl && ts.isVariableDeclaration(decl) && decl.initializer && decl.type && decl.type.kind === ts.SyntaxKind.AnyKeyword) {
+          return valueOfArg(decl.initializer, depth + 1);
+        }
+      }
+    }
+    if (e.kind === ts.SyntaxKind.NullKeyword) return V.nul;
+    if (ts.isIdentifier(e) && e.text === 'undefined') return V.undef;
+    if (ts.isArrayLiteralExpression(e) && e.elements.length === 0) return { k: 'array', elem: V.unknown, empty: true };
+    if (ts.isNewExpression(e)) {
+      const q = qnameOfSymbol(checker.getSymbolAtLocation(e.expression));
+      if (q && tsClasses.get(q).kind === 'class') return { k: 'object', cls: q };
+      if (e.expression.getText() === 'Array') return { k: 'array', elem: V.unknown };
+    }
+    if (ts.isSpreadElement(e)) return null;
+    // a parameter typed any of a plain (not dispatched) core function: the Java type of its shape
+    if (depth < MAX_DEPTH && ts.isIdentifier(e) && (checker.getTypeAtLocation(e).flags & ts.TypeFlags.Any)) {
+      const symbol = checker.getSymbolAtLocation(e);
+      const decl = symbol && symbol.valueDeclaration;
+      if (decl && ts.isParameter(decl) && (ts.isConstructorDeclaration(decl.parent) || ts.isMethodDeclaration(decl.parent))
+        && decl.parent.body && !dispatcherOf(decl.parent.body)) {
+        const v = javaParamValue(decl.parent, null, decl.parent.parameters.indexOf(decl));
+        if (v) return v;
+      }
+    }
+    // a member typed any by JSweet (a field or method of a type it erased, such as UserPreferences, or read through
+    // `this.__parent`): the type the TS declares in the receiver's class, else the type the Java declares
+    if (depth < MAX_DEPTH) {
+      const access = ts.isCallExpression(e) ? unwrap(e.expression) : e;
+      if (ts.isPropertyAccessExpression(access) && access.name.text !== '__parent' && (checker.getTypeAtLocation(e).flags & ts.TypeFlags.Any)) {
+        const recvType = checker.getTypeAtLocation(access.expression);
+        const q = recvType.flags & ts.TypeFlags.Any ? receiverClass(access.expression, depth + 1) : (() => {
+          const v = valueOfType(recvType);
+          const c = v.k === 'object' ? v.cls || v.iface : null;
+          return c && (tsClasses.has(c) || inventory.index.has(c)) ? c : null;
+        })();
+        if (q) {
+          const declared = memberType(q, access.name.text);
+          if (declared && !(declared.flags & ts.TypeFlags.Any)) return valueOfType(declared);
+          const java = javaMemberType(q, access.name.text, ts.isCallExpression(e) ? e.arguments.length : null);
+          if (java) return javaValue(java.type, inventory, java.elem);
+        }
+      }
+      if (ts.isIdentifier(e) && e.text === '__parent') {
+        const q = outerOf(enclosingClassQ(e));
+        if (q) return { k: 'object', cls: q };
+      }
+      if (ts.isPropertyAccessExpression(e) && e.name.text === '__parent') {
+        const q = receiverClass(e);
+        if (q) return { k: 'object', cls: q };
+      }
+    }
+    // `list[0]` of a value known to be an array
+    if (depth < MAX_DEPTH && ts.isElementAccessExpression(e) && ts.isNumericLiteral(e.argumentExpression)) {
+      const base = valueOfArg(e.expression, depth + 1);
+      if (base && base.k === 'array' && base.elem && base.elem.k !== 'unknown') return base.elem;
+      if (base && base.union) return { k: 'unknown', union: base.union.map((u) => (u.k === 'array' ? u.elem || V.unknown : u.k === 'null' ? V.unknown : V.unknown)) };
+    }
+    // the static type, with the type assertions the code wrote (`<DoorOrWindow><any>piece` is a DoorOrWindow)
+    let typed = arg;
+    while (ts.isParenthesizedExpression(typed)) typed = typed.expression;
+    const value = valueOfType(checker.getTypeAtLocation(typed));
+    if (value.k === 'unknown' && !value.union && typed !== e) return valueOfType(checker.getTypeAtLocation(e));
+    return value;
+  };
+
+  function kindText(v) {
+    if (!v) return '...';
+    if (v.union) return [...new Set(v.union.map(kindText))].join('|');
+    if (v.k === 'object') return (v.cls || v.iface || 'object').replace(/^com\.eteks\.sweethome3d\.\w+\./, '');
+    if (v.k === 'array') return `${v.elem && v.elem.k !== 'unknown' ? kindText(v.elem) : ''}[]`;
+    return v.k === 'unknown' ? '?' : v.k;
+  }
+  /** True when an argument value certainly is not of the declared type (a number for a string, a string for a Wall, ...). */
+  function clashes(arg, declared) {
+    if (!arg || arg.union || declared.union) return false;
+    const prims = ['number', 'string', 'boolean'];
+    if (prims.includes(arg.k) && prims.includes(declared.k)) return arg.k !== declared.k;
+    if (prims.includes(arg.k)) return declared.k === 'array' || (declared.k === 'object' && declared.cls !== 'java.lang.Object' && !!(declared.cls || declared.iface));
+    if (arg.k === 'array') return prims.includes(declared.k) || (declared.k === 'object' && !!declared.cls && declared.cls !== 'java.lang.Object');
+    if (arg.k === 'object' && arg.cls && world.isCoreClass(arg.cls)) {
+      if (prims.includes(declared.k) || declared.k === 'array') return true;
+      if (declared.k === 'object' && declared.cls && world.isCoreClass(declared.cls)) return !world.isSubclass(arg.cls, declared.cls) && !world.isSubclass(declared.cls, arg.cls);
+    }
+    return false;
+  }
+  const calls = { matched: 0, defect: 0, unverified: 0, direct: 0 };
+  const unverified = [];
+  const callCount = new Map();
+  const record = (reachedKey, node, r, what, values) => {
+    if (values && r.result !== 'matched') r = { ...r, detail: `${r.detail}; arguments: (${values.map(kindText).join(', ')})` };
+    if (r.result === 'matched') {
+      calls.matched++;
+      if (reachedKey) callCount.set(reachedKey, (callCount.get(reachedKey) || 0) + 1);
+    } else if (r.result === 'defect') {
+      calls.defect++;
+      const at = where(node);
+      defects.push({ kind: 'call', at, call: what, detail: r.detail, ...(live(at) ? {} : { live: false }) });
+    } else {
+      calls.unverified++;
+      const at = where(node);
+      unverified.push({ at, call: what, detail: r.detail, ...(live(at) ? {} : { live: false }) });
+    }
+  };
+  const shortCall = (node) => node.getText().replace(/\s+/g, ' ').slice(0, 160);
+  const ctorKey = (q, r) => {
+    // the Java constructor a matched branch stands for: the kept shape whose Java types reach that branch
+    const c = outByClass.get(q);
+    if (!c) return null;
+    const label = r.label;
+    // the kept shape of that branch; else an erased one the TS has (restored after the conversion: CatalogDoorOrWindow's 20)
+    const e = c.members.find((m) => m.kind === 'constructor' && m.ts === label && !m.adapter.startsWith('erased'))
+      || c.members.find((m) => m.kind === 'constructor' && m.ts === label);
+    return e ? `${q}#${e.id}` : null;
+  };
+  const checkCtorCall = (q, args, node) => {
+    const cls = tsClasses.get(q);
+    if (!cls || cls.kind !== 'class') return;
+    const values = args.map((a) => valueOfArg(a));
+    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node)); return; }
+    let r;
+    let owner = q;
+    // a class without its own constructor runs its superclass's
+    while (!tsClasses.get(owner).ctor && superOf.get(owner)) owner = superOf.get(owner);
+    const ctor = tsClasses.get(owner).ctor;
+    if (!ctor) r = values.length === 0 ? { result: 'matched', label: 'implicit' } : { result: 'defect', detail: `${values.length} argument(s), the class has no constructor` };
+    else r = dispatch(ctor, values, owner, null);
+    if (r.result === 'matched' && !ctor) { const c = outByClass.get(q); const e = c && c.members.find((m) => m.kind === 'constructor' && m.implicit); record(e ? `${q}#${e.id}` : null, node, r, shortCall(node), values); return; }
+    record(r.result === 'matched' ? (ctor && !ctor.branches ? plainCtorKey(owner, values.length) : ctorKey(owner, r)) : null, node, r, shortCall(node), values);
+  };
+  const plainCtorKey = (q, n) => {
+    const c = outByClass.get(q);
+    const e = c && c.members.filter((m) => m.kind === 'constructor' && !m.adapter.startsWith('erased'));
+    if (!e || !e.length) return null;
+    const exact = e.filter((m) => javaMemberById(q, m.id).params.length === n);
+    return `${q}#${(exact[0] || e[0]).id}`;
+  };
+  const checkMethodCall = (q, name, args, node, receiverKnown, isStatic = false) => {
+    const values = args.map((a) => valueOfArg(a));
+    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node)); return; }
+    if (name.includes('$')) { calls.direct++; return; }
+    if (!receiverKnown) {
+      if (!dispatcherNames.has(name)) return;
+      // every core class with an instance method of that name, dispatched or plain, may be the receiver
+      const owners = [...tsClasses.values()].filter((c) => c.kind === 'class' && c.methods.has(name) && !c.methods.get(name).static).map((c) => c.qname);
+      const results = owners.map((o) => dispatch(tsClasses.get(o).methods.get(name), values, o, name));
+      if (results.every((r) => r.result === 'matched')) {
+        record(null, node, { result: 'matched' }, shortCall(node), values);
+      } else {
+        record(null, node, { result: 'unverified', detail: `the receiver has no known type; ${name} dispatches in ${owners.map((o) => o.slice(PKG_PREFIX.length)).join(', ')}: ${results.map((r) => r.result).join(', ')}` }, shortCall(node), values);
+      }
+      return;
+    }
+    const cls = tsClasses.get(q);
+    if (!cls) return;
+    if (cls.kind === 'interface') {
+      // a call through an interface type: every core class implementing it that declares the method
+      if (!wave1Name(q, name)) return;
+      const impls = [...tsClasses.values()].filter((c) => c.kind === 'class' && ifacesOfClass(c.qname).includes(q) && tsMethod(c.qname, name));
+      const results = impls.map((c) => { const f = tsMethod(c.qname, name); return dispatch(f.method, values, f.owner, name); });
+      if (!results.length) return;
+      if (results.every((r) => r.result === 'matched')) record(null, node, { result: 'matched' }, shortCall(node), values);
+      else if (results.every((r) => r.result === 'defect')) record(null, node, { result: 'defect', detail: results[0].detail + ` (every class implementing ${q.slice(PKG_PREFIX.length)})` }, shortCall(node), values);
+      else record(null, node, { result: 'unverified', detail: `through interface ${q.slice(PKG_PREFIX.length)}: ${impls.map((c, i) => `${c.qname.slice(PKG_PREFIX.length)} ${results[i].result}`).join(', ')}` }, shortCall(node), values);
+      return;
+    }
+    if (!wave1Name(q, name)) return;
+    const found = tsMethod(q, name, isStatic);
+    if (!found) return;
+    let r = dispatch(found.method, values, found.owner, name);
+    // a plain number reaching a shape that takes a Java enum (also a number in JS): Java would have chosen the shape
+    // with the numeric parameter, which the TS never runs (TextStyle.deriveStyle(float) / deriveStyle(Alignment))
+    if (r.result === 'matched' && r.reached) {
+      const R = r.reached.member;
+      const wrong = values.findIndex((v, i) => v && v.k === 'number' && !v.enum && !v.union && R.types[i]
+        && inventory.index.has(R.types[i]) && inventory.index.get(R.types[i]).kind === 'enum' && inventory.index.get(R.types[i]).adapter === 'kept'
+        && !R.types[i].endsWith('Property'));
+      if (wrong >= 0) r = { result: 'defect', detail: `argument ${wrong + 1} is a number, not a ${R.types[wrong].slice(R.types[wrong].lastIndexOf('.') + 1)}, but the TS runs ${memberId(R)}` };
+    }
+    const key = r.result === 'matched' && r.reached ? `${r.reached.owner}#${memberId(r.reached.member)}` : null;
+    record(key, node, r, shortCall(node), values);
+  };
+
+  for (const f of all) {
+    if (f.path.endsWith('.d.ts')) continue;
+    const sf = sourceFile(f.path);
+    const visit = (n) => {
+      if (ts.isNewExpression(n)) {
+        const q = qnameOfSymbol(checker.getSymbolAtLocation(n.expression));
+        if (q) checkCtorCall(q, n.arguments ? [...n.arguments] : [], n);
+      } else if (ts.isCallExpression(n) && !dispatchTargets.has(n)) {
+        const callee = n.expression;
+        if (callee.kind === ts.SyntaxKind.SuperKeyword) {
+          const owner = enclosingClassQ(n);
+          const sup = owner && superOf.get(owner);
+          if (sup) checkCtorCall(sup, [...n.arguments], n);
+        } else if (ts.isPropertyAccessExpression(callee)) {
+          const name = callee.name.text;
+          const recv = callee.expression;
+          if ((name === 'call' || name === 'apply') && n.arguments.length && n.arguments[0].kind === ts.SyntaxKind.ThisKeyword) {
+            if (name === 'call') {
+              // Class.call(this, ...): a constructor call; Class.prototype.m.call(this, ...): a method call
+              const q = qnameOfSymbol(checker.getSymbolAtLocation(recv));
+              if (q && tsClasses.get(q).kind === 'class') { checkCtorCall(q, [...n.arguments].slice(1), n); ts.forEachChild(n, visit); return; }
+              const r = unwrap(recv);
+              if (ts.isPropertyAccessExpression(r) && ts.isPropertyAccessExpression(r.expression) && r.expression.name.text === 'prototype') {
+                const owner = qnameOfSymbol(checker.getSymbolAtLocation(r.expression.expression));
+                if (owner) { checkMethodCall(owner, r.name.text, [...n.arguments].slice(1), n, true); ts.forEachChild(n, visit); return; }
+              }
+            }
+          } else if (recv.kind === ts.SyntaxKind.SuperKeyword) {
+            const owner = enclosingClassQ(n);
+            const sup = owner && superOf.get(owner);
+            if (sup) checkMethodCall(sup, name, [...n.arguments], n, true);
+          } else {
+            const symbol = checker.getSymbolAtLocation(callee.name);
+            const decl = symbol && symbol.declarations && symbol.declarations[0];
+            const ownerNode = decl && decl.parent;
+            const owner = ownerNode && declToQname.get(ownerNode);
+            if (owner) checkMethodCall(owner, name, [...n.arguments], n, true, !!(ts.getCombinedModifierFlags(decl) & ts.ModifierFlags.Static));
+            else if (!symbol || !symbol.declarations) {
+              const recvType = checker.getTypeAtLocation(recv);
+              if (recvType.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) {
+                const q = receiverClass(recv);
+                if (q) checkMethodCall(q, name, [...n.arguments], n, true, false);
+                else checkMethodCall(null, name, [...n.arguments], n, false);
+              }
+            }
+          }
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+
+  // --- 3. counts and wave-1 slots ---
+  for (const c of out) {
+    for (const e of c.members) {
+      e.calls = callCount.get(`${c.java}#${e.id}`) || 0;
+      if (e.scope !== 'wave1' || c.adapter !== 'kept') continue;
+      if (e.adapter.startsWith('erased') && e.calls === 0) {
+        e.exempt = `${e.adapter}, no call reaches it`;
+      } else {
+        // kept or replaced, or erased but called (its uses kept by the adapter, or the shape restored in the TS): tested
+        e.tests = keepTests.get(`${c.java}#${e.id}`) || [];
+      }
+    }
+  }
+  unverified.sort((a, b) => compareAt(a.at, b.at));
+  defects.sort((a, b) => (a.kind === b.kind ? compareAt(a.at, b.at) : a.kind < b.kind ? -1 : 1));
+  return { inventory: { classes: out }, defects, unverified, calls, notes };
+}
+
+function compareAt(a, b) {
+  const [fa, la] = splitAt(a);
+  const [fb, lb] = splitAt(b);
+  return fa === fb ? la - lb : fa < fb ? -1 : 1;
+}
+
+function splitAt(at) {
+  const i = at.lastIndexOf(':');
+  return [at.slice(0, i), Number(at.slice(i + 1))];
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// The repository: reading the sources, writing and checking the inventory
+// ---------------------------------------------------------------------------------------------------------------------------
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+// the repository whose history holds the Java (bin/check-build runs this script from its copy of the tracked files, which
+// has no .git, and points it at the real repository with --git)
+let gitDir = ROOT;
+
+function git(args, cwd = gitDir) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+}
+
+/** The Java files and adapters at SOURCE_COMMIT, from git history. */
+export function javaSources() {
+  const names = git(['ls-tree', '-r', '--name-only', SOURCE_COMMIT, JAVA_ROOT + 'com/eteks/sweethome3d/']).split('\n').filter(Boolean);
+  const java = names.filter((n) => CORE_PACKAGES.some((p) => n.startsWith(`${JAVA_ROOT}com/eteks/sweethome3d/${p}/`) && !n.slice(`${JAVA_ROOT}com/eteks/sweethome3d/${p}/`.length).includes('/')) && n.endsWith('.java'))
+    .map((path) => ({ path, text: git(['show', `${SOURCE_COMMIT}:${path}`]) }));
+  // every other type of the source tree, by name only (imports of tools, j3d, ... resolve to them)
+  const extraTypes = names.filter((n) => n.endsWith('.java')).map((n) => n.slice(JAVA_ROOT.length, -'.java'.length).replace(/\//g, '.'));
+  const adapters = ADAPTER_FILES.map((f) => ({ path: ADAPTER_DIR + f, text: git(['show', `${SOURCE_COMMIT}:${ADAPTER_DIR}${f}`]) }));
+  return { java, extraTypes, adapters };
+}
+
+/** The TS of the core (in the build's order, declaration files included) and the hand-written JS, from a tree or a commit. */
+export function scriptSources({ tree = ROOT, at = null } = {}) {
+  const read = at ? (p) => git(['show', `${at}:${p}`]) : (p) => readFileSync(join(tree, p), 'utf8');
+  const list = at ? (dir) => git(['ls-tree', '--name-only', `${at}:${dir}`]).split('\n').filter(Boolean)
+    : (dir) => readdirSync(join(tree, dir));
+  const tsconfig = JSON.parse(read('sh3djs/tsconfig.core.json'));
+  const tsFiles = tsconfig.files.map((f) => ({ path: 'sh3djs/' + f, text: read('sh3djs/' + f) }));
+  const js = list('sh3djs/src').filter((f) => f.endsWith('.js')).sort().map((f) => ({ path: 'sh3djs/src/' + f, text: read('sh3djs/src/' + f) }));
+  // the hand-written files the build ships: those bin/lib/build-dist.mjs names
+  const buildDist = read('bin/lib/build-dist.mjs');
+  const shipped = new Set(js.map((f) => f.path).filter((p) => {
+    const name = p.slice('sh3djs/src/'.length);
+    return buildDist.includes(`'${name}'`) || buildDist.includes(`src/${name}`) || buildDist.includes(`"${name}"`);
+  }));
+  return { ts: tsFiles, js, shipped };
+}
+
+function existingTests(root) {
+  const path = join(root, INVENTORY_PATH);
+  const tests = new Map();
+  if (!existsSync(path)) return tests;
+  const record = JSON.parse(readFileSync(path, 'utf8'));
+  for (const c of record.classes) for (const m of c.members) if (Array.isArray(m.tests)) tests.set(`${c.java}#${m.id}`, m.tests);
+  return tests;
+}
+
+/** The inventory file's content: the Java inventory, the adapter rules applied, the TS audit, the call-site report. */
+export function generate({ tree = ROOT, at = null, keepTests = existingTests(ROOT) } = {}) {
+  const { java, extraTypes, adapters } = javaSources();
+  const inventory = buildInventory({ java, adapters, extraTypes });
+  const scripts = scriptSources({ tree, at });
+  // the classes of the core: the Java types of the TS files (nested ones included)
+  const coreTypes = new Set(scripts.ts.filter((f) => javaPackageOfTs(f.path)).map((f) => `${javaPackageOfTs(f.path)}.${f.path.slice(f.path.lastIndexOf('/') + 1, -3)}`));
+  const audit = auditTypeScript({ inventory, ts: scripts.ts, js: scripts.js, keepTests, shipped: scripts.shipped });
+  const topOf = (q) => { let t = inventory.index.get(q); while (t && t.outer) t = inventory.index.get(t.outer); return t ? t.qname : q; };
+  const classes = audit.inventory.classes.filter((c) => coreTypes.has(topOf(c.java)));
+  // the Java top-level types the adapter keeps must be exactly the TS files
+  const keptTop = inventory.classes.filter((c) => !inventory.index.get(c.java).outer && c.adapter === 'kept').map((c) => c.java).sort();
+  const tsTop = [...coreTypes].sort();
+  const classSetDiff = { keptWithoutTs: keptTop.filter((q) => !coreTypes.has(q)), tsWithoutKept: tsTop.filter((q) => !keptTop.includes(q)) };
+  const summary = summarize(classes, audit);
+  return {
+    '//': `Generated by bin/lib/java-signatures.mjs (npm run audit:signatures) from the Java and upstream's JSweet adapters at ${SOURCE_COMMIT} and the core's TypeScript; docs/AUDIT.md explains each field. Edit only the "tests" arrays.`,
+    source: { commit: SOURCE_COMMIT, adapters: adapters.map((a) => a.path) },
+    rules: {
+      ...inventory.rules.cite,
+      erased: inventory.rules.erased.map((r) => `${r.pattern} (${r.at})`),
+      keepUses: inventory.rules.keepUses.map((r) => `${r.pattern} (${r.at})`),
+      replaced: inventory.rules.replaced.map((r) => `${r.pattern} (${r.at})`),
+      keepLists: inventory.rules.keepLists,
+    },
+    summary,
+    classSet: classSetDiff,
+    defects: audit.defects,
+    unverified: audit.unverified,
+    notes: audit.notes.sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)),
+    diagnostics: inventory.diagnostics,
+    classes: classes.map((c) => ({ ...c, members: c.members })).sort((a, b) => (a.java < b.java ? -1 : 1)),
+  };
+}
+
+function summarize(classes, audit) {
+  const members = classes.flatMap((c) => c.members.map((m) => ({ ...m, classAdapter: c.adapter })));
+  const count = (f) => members.filter(f).length;
+  const wave1 = members.filter((m) => m.scope === 'wave1');
+  return {
+    classes: classes.length,
+    classesKept: classes.filter((c) => c.adapter === 'kept').length,
+    members: members.length,
+    constructors: count((m) => m.kind === 'constructor'),
+    methods: count((m) => m.kind === 'method'),
+    kept: count((m) => m.adapter === 'kept'),
+    erased: count((m) => m.adapter.startsWith('erased')),
+    replaced: count((m) => m.adapter.startsWith('replaced')),
+    wave1: wave1.length,
+    wave1Kept: wave1.filter((m) => m.classAdapter === 'kept' && !m.adapter.startsWith('erased')).length,
+    wave1Erased: wave1.filter((m) => m.adapter.startsWith('erased')).length,
+    exempt: count((m) => m.exempt !== undefined),
+    awaitingTests: count((m) => Array.isArray(m.tests)),
+    later: count((m) => m.scope === 'later'),
+    callsMatched: audit.calls.matched,
+    callsDefect: audit.calls.defect,
+    callsUnverified: audit.calls.unverified,
+    defects: audit.defects.filter((d) => d.live !== false).length,
+    defectsNotLive: audit.defects.filter((d) => d.live === false).length,
+    unverifiedLive: audit.unverified.filter((u) => u.live !== false).length,
+  };
+}
+
+/** The file's text: pretty JSON, except that each member, defect, unverified call and note stays on one line (a diff then
+ * shows one line per changed entry). */
+export function serialize(record) {
+  const one = (v) => JSON.stringify(v);
+  const list = (items, indent) => (items.length ? `[\n${items.map((x) => indent + '  ' + one(x)).join(',\n')}\n${indent}]` : '[]');
+  const lines = ['{'];
+  const keys = Object.keys(record);
+  keys.forEach((k, i) => {
+    const v = record[k];
+    let text;
+    if (k === 'classes') {
+      text = `[\n${v.map((c) => {
+        const head = Object.entries(c).filter(([key]) => key !== 'members').map(([key, val]) => `    ${one(key)}: ${one(val)}`);
+        return `  {\n${head.join(',\n')},\n    "members": ${list(c.members, '    ')}\n  }`;
+      }).join(',\n')}\n]`;
+    } else if (Array.isArray(v)) text = list(v, '  ');
+    else text = JSON.stringify(v, null, 2).replace(/\n/g, '\n  ');
+    lines.push(`  ${one(k)}: ${text}${i < keys.length - 1 ? ',' : ''}`);
+  });
+  lines.push('}');
+  return lines.join('\n') + '\n';
+}
+
+function main(argv) {
+  const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
+  if (opt('--git')) gitDir = resolve(opt('--git'));
+  if (argv.includes('--write')) {
+    writeFileSync(join(ROOT, INVENTORY_PATH), serialize(generate()));
+    const s = JSON.parse(readFileSync(join(ROOT, INVENTORY_PATH), 'utf8')).summary;
+    console.log(`${INVENTORY_PATH}: ${s.classes} classes, ${s.wave1} wave-1 entries, ${s.defects} defects (+${s.defectsNotLive} in files the build does not ship), ${s.callsUnverified} unverified calls`);
+    return 0;
+  }
+  if (argv.includes('--check')) {
+    const tree = resolve(opt('--tree') || ROOT);
+    const expected = serialize(generate({ tree, keepTests: existingTests(tree) }));
+    const actual = readFileSync(join(tree, INVENTORY_PATH), 'utf8');
+    if (expected !== actual) {
+      console.error(`${INVENTORY_PATH} is not what the sources generate: run npm run audit:signatures and review the diff`);
+      return 1;
+    }
+    return 0;
+  }
+  if (argv.includes('--report')) {
+    const record = generate({ at: opt('--at') });
+    for (const d of record.defects) console.log(`DEFECT${d.live === false ? ' (not shipped)' : ''} ${d.kind} ${d.at}${d.member ? ' ' + d.member : ''}${d.call ? ' ' + d.call : ''}: ${d.detail}`);
+    for (const u of record.unverified) console.log(`UNVERIFIED${u.live === false ? ' (not shipped)' : ''} ${u.at} ${u.call}: ${u.detail}`);
+    console.log(JSON.stringify(record.summary));
+    return record.summary.defects ? 1 : 0;
+  }
+  console.error('usage: node bin/lib/java-signatures.mjs --write | --check [--tree <dir>] [--git <repo>] | --report [--at <rev>]');
+  return 2;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
