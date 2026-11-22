@@ -154,7 +154,7 @@
     "callsDefect": 1,
     "callsUnverified": 58,
     "callsByName": 148,
-    "defects": 3,
+    "defects": 1,
     "defectsNotLive": 1,
     "unverifiedLive": 58
   },
@@ -163,10 +163,8 @@
     "tsWithoutKept": []
   },
   "defects": [
-    {"kind":"body-lost","member":"com.eteks.sweethome3d.model.IllegalHomonymException#IllegalHomonymException(java.lang.String)","at":"sh3d/src/com/eteks/sweethome3d/model/IllegalHomonymException.java:38","detail":"the TS branch 1 only reads its arguments and sets field defaults"},
     {"kind":"call","file":"sh3djs/src/viewHome.js","function":"HomePreviewComponent","call":"new HomeController3D(home,previewComponent.preferences)","occurrence":1,"detail":"no branch of the dispatcher takes these arguments; arguments: (?, ?)","live":false},
-    {"kind":"shadowed","member":"com.eteks.sweethome3d.model.TextStyle#deriveStyle(float)","at":"sh3d/src/com/eteks/sweethome3d/model/TextStyle.java:164","detail":"kept, but arguments of its Java types reach branch 2 -> deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment -> deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment): the dispatcher never runs it"},
-    {"kind":"superclass-lost","member":"com.eteks.sweethome3d.model.IllegalHomonymException","at":"sh3d/src/com/eteks/sweethome3d/model/IllegalHomonymException.java:26","detail":"the Java class extends java.lang.IllegalArgumentException, the TS class extends nothing"}
+    {"kind":"shadowed","member":"com.eteks.sweethome3d.model.TextStyle#deriveStyle(float)","at":"sh3d/src/com/eteks/sweethome3d/model/TextStyle.java:164","detail":"kept, but arguments of its Java types reach branch 2 -> deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment -> deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment): the dispatcher never runs it"}
   ],
   "unverified": [
     {"file":"sh3djs/src/DefaultFurnitureCatalog.js","function":"DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties","call":"new ObjectProperty(propertyName,type)","occurrence":1,"detail":"only branch 3 may take it (the argument types are not known); arguments: (string, ?)"},
@@ -229,8 +227,7 @@
     {"file":"sh3djs/src/core/viewcontroller/PlanController.ts","function":"PlanController.RectangleSelectionState.releaseMouse","call":"this.__parent.selectItems(this.selectedItemsMousePressed,this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection()&&this.__parent.wasShiftDownLastMousePress())","occurrence":1,"detail":"only branch 1 may take it (the argument types are not known); arguments: (Selectable[], ?)"}
   ],
   "hierarchy": [
-    {"class":"com.eteks.sweethome3d.io.XMLWriter","java":"java.io.FilterWriter","ts":null,"intentional":"the adapter maps OutputStream to StringWriter and gives XMLWriter its own `out` field (beforeTypeBody) and constructor (@Replace): it writes to a StringWriter instead of extending java.io.FilterWriter"},
-    {"class":"com.eteks.sweethome3d.model.IllegalHomonymException","java":"java.lang.IllegalArgumentException","ts":null}
+    {"class":"com.eteks.sweethome3d.io.XMLWriter","java":"java.io.FilterWriter","ts":null,"intentional":"the adapter maps OutputStream to StringWriter and gives XMLWriter its own `out` field (beforeTypeBody) and constructor (@Replace): it writes to a StringWriter instead of extending java.io.FilterWriter"}
   ],
   "notes": [
     {"kind":"shadowed-by-boxed-twin","member":"com.eteks.sweethome3d.io.XMLWriter#writeFloatAttribute(java.lang.String,float)","detail":"arguments of its Java types reach branch 2 -> writeFloatAttribute$java_lang_String$java_lang_Float -> writeFloatAttribute(java.lang.String,java.lang.Float), which differs only by boxing"},
@@ -1707,8 +1704,8 @@
     "extends": "java.lang.IllegalArgumentException",
     "adapter": "kept",
     "members": [
-      {"id":"IllegalHomonymException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[]},
-      {"id":"IllegalHomonymException(java.lang.String)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[]}
+      {"id":"IllegalHomonymException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":["tests/unit/core/model/IllegalHomonymException.test.mjs"]},
+      {"id":"IllegalHomonymException(java.lang.String)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":["tests/unit/core/model/IllegalHomonymException.test.mjs"]}
     ]
   },
   {

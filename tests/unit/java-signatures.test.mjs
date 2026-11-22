@@ -886,6 +886,42 @@ public class Lost extends Base {
   assert.deepEqual(audit.defects.filter((d) => d.kind === 'superclass-lost').map((d) => d.member), ['com.eteks.sweethome3d.model.Lost']);
 });
 
+test('auditTypeScript maps java.lang.IllegalArgumentException to the IllegalArgumentException bridge of src/core.js', () => {
+  // the core throws `new IllegalArgumentException(...)` (core.js) where the Java throws java.lang.IllegalArgumentException
+  const java = `package com.eteks.sweethome3d.model;
+
+public class Homonym extends IllegalArgumentException {
+  public Homonym(String s) {
+    super(s);
+  }
+}
+`;
+  const kept = `class Homonym extends IllegalArgumentException {
+    public constructor(s?: any) {
+        if (((typeof s === 'string') || s === null)) {
+            super(s);
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  const lost = `class Homonym {
+    public constructor(s?: any) {
+        if (((typeof s === 'string') || s === null)) {
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Homonym.java', text: java }], adapters: ADAPTERS });
+  const run = (text) => auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Homonym.ts', text }], js: [] });
+  const fine = run(kept);
+  assert.deepEqual(fine.hierarchy.filter((h) => h.class === 'com.eteks.sweethome3d.model.Homonym'), []);
+  assert.deepEqual(fine.defects.filter((d) => d.member === 'com.eteks.sweethome3d.model.Homonym'), []);
+  const broken = run(lost);
+  assert.deepEqual(broken.hierarchy.filter((h) => h.class === 'com.eteks.sweethome3d.model.Homonym').map((h) => [h.java, h.ts]),
+    [['java.lang.IllegalArgumentException', null]]);
+  assert.deepEqual(broken.defects.filter((d) => d.kind === 'superclass-lost').map((d) => d.member), ['com.eteks.sweethome3d.model.Homonym']);
+});
+
 test('auditTypeScript tells `=== null` from `== null` on a class\'s __interfaces (undefined when it implements nothing)', () => {
   const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
   const text = `class Strict {

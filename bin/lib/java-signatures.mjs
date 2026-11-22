@@ -1358,6 +1358,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   // a Java superclass outside the core, and the TS class JSweet gives it (its type mappings and core.js / the j4ts libraries)
   const FOREIGN_SUPERCLASSES = {
     'java.lang.Exception': 'Error', 'java.lang.RuntimeException': 'Error', 'java.lang.Throwable': 'Error',
+    'java.lang.IllegalArgumentException': 'IllegalArgumentException', // the bridge of src/core.js, which the core throws for it
     'java.util.EventObject': 'EventObject', 'javax.swing.undo.AbstractUndoableEdit': 'javax.swing.undo.AbstractUndoableEdit',
     'org.xml.sax.helpers.DefaultHandler': 'DefaultHandler', // SAXParserJSweetAdapter's type mapping
   };

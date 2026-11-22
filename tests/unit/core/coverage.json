@@ -561,15 +561,15 @@
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
     "lines": {
-      "covered": 31,
-      "total": 37
+      "covered": 43,
+      "total": 43
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 5,
+      "total": 6
     },
     "functions": {
-      "covered": 0,
+      "covered": 1,
       "total": 1
     }
   },

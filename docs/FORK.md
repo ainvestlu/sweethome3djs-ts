@@ -330,6 +330,21 @@ without a body, as it did for the two 18-argument `CatalogDoorOrWindow` construc
 Tests: `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` (one test per constructor, every getter against the Java chain, and the
 model rotation copied or defaulted to the identity).
 
+### IllegalHomonymException lost its message and its superclass (2026-11-22, signature audit)
+
+Found by the signature audit (`docs/AUDIT.md`, defect 4: `body-lost` and `superclass-lost`). Nothing in the core, `sh3djs/src/*.js` or
+`dev/` uses the class; it is fixed because the adapter keeps it and each kept constructor must behave as the Java's.
+- Java: `IllegalHomonymException.java:26`, `extends IllegalArgumentException`; `IllegalHomonymException(String s)` (java:38-40) is
+  `super(s)`, the default constructor (java:32-33) the implicit `super()` (Throwable's message `null`).
+- Before: `class IllegalHomonymException` with no superclass, and both branches of its constructor empty (upstream's generated JS at
+  bb90e71 is the same): the message was lost and the exception was neither an `IllegalArgumentException` nor an `Error`.
+- After: `extends IllegalArgumentException`, the bridge of `src/core.js` that the core throws wherever the Java throws an
+  `IllegalArgumentException` (declared `extends Error` in `types/sweethome3djs.d.ts`); `super(s)`, and `super(null)` for the default
+  constructor. The audit maps `java.lang.IllegalArgumentException` to that bridge (`bin/lib/java-signatures.mjs`,
+  `FOREIGN_SUPERCLASSES`, with its own test in `tests/unit/java-signatures.test.mjs`).
+
+Tests: `tests/unit/core/model/IllegalHomonymException.test.mjs` (the superclass, the message, no message by default).
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.
