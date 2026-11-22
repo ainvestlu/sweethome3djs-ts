@@ -276,7 +276,7 @@ through the source map, then reading each candidate test to keep only the direct
 
 ## Enum names read from XML
 
-Found while classifying `HomeXMLHandler.createPrint` (not a dispatch defect; the fix touches 11 places). **Fixed**, COMMIT: `HomeXMLHandler.enumValueOf` throws `IllegalArgumentException` unless the name is an own key holding a number, and the 11 places use it, so the existing `catch` keeps the default as the Java does.
+Found while classifying `HomeXMLHandler.createPrint` (not a dispatch defect; the fix touches 11 places). **Fixed**, 09bbe9e: `HomeXMLHandler.enumValueOf` throws `IllegalArgumentException` unless the name is an own key holding a number, and the 11 places use it, so the existing `catch` keeps the default as the Java does.
 Where the Java reads an enum name with `Enum.valueOf` and ignores an unknown one (`// Ignore malformed enum constant`, keeping the
 default), the TypeScript read `Enum[name]`, which gave `undefined` instead of throwing, so the `catch` never ran:
 - `createPrint` (`HomeXMLHandler.ts`, `paperOrientation`): `undefined` reaches the `HomePrint` dispatcher, no branch takes it,
