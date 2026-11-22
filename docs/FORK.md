@@ -345,6 +345,29 @@ Found by the signature audit (`docs/AUDIT.md`, defect 4: `body-lost` and `superc
 
 Tests: `tests/unit/core/model/IllegalHomonymException.test.mjs` (the superclass, the message, no message by default).
 
+### TextStyle.deriveStyle(float) never ran through the dispatcher (2026-11-22, signature audit)
+
+Found by the signature audit (`docs/AUDIT.md`, defect 5).
+- Java: `TextStyle.java:164-170`, `deriveStyle(float fontSize)`: the same style for the same size, else the style with that size and
+  the same font, bold, italic and alignment; `deriveStyle(Alignment)` (java:175-181) and `deriveStyle(String)` (java:152-159) beside
+  it.
+- Before: `TextStyle.Alignment` is a JSweet enum, a number in the JS (LEFT 0, CENTER 1, RIGHT 2), and the dispatcher's branch for
+  `deriveStyle(Alignment)` tested only `typeof fontName === 'number'`, before the float branch with the same test: every number was
+  taken as an alignment. `new TextStyle(18).deriveStyle(12)` gave size 18 and alignment 12. The core never went through the
+  dispatcher with a number (JSweet emits the mangled names, `deriveStyle$float`, where it knows the types), nor did upstream's JS
+  (`PlanComponent.js`: "Call directly the overloaded deriveStyle method that takes a float parameter"); the two dispatcher calls of
+  the shipped JS pass a font name (`DimensionLine3D.js`, `PlanComponent.js`), and still reach `deriveStyle(String)`.
+- After: the alignment branch takes a number only when it is one of the enum's values (`TextStyle.Alignment[fontName] !==
+  undefined`), every other number goes on to `deriveStyle(float)`. A JS number cannot say which Java type it stands for, so a size
+  of exactly 0, 1 or 2 through the dispatcher is still read as an alignment: such a size needs `deriveStyle$float`, as the core
+  and upstream's JS already do. The audit reads the new test (`bin/lib/java-signatures.mjs`, `enumValueIs`: a value of that enum is
+  one, a plain number may be), and labels a shape that only its direct call reaches surely with the dispatcher's doubt
+  (`direct deriveStyle$float (through the dispatcher: branch 2 may take it before branch 3)`; one other entry got the same
+  precision, `HomeObject.setProperty(String, Object)`).
+
+Tests: `tests/unit/core/model/TextStyle.test.mjs` (the three shapes through the dispatcher, the same-value cases, `deriveStyle$float`
+for 0, 1 and 2) and `tests/unit/java-signatures.test.mjs` (the matcher on a guarded dispatcher).
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.

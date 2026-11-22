@@ -907,6 +907,16 @@ function evaluate(expr, env, params, world) {
         const r = overUnion(valueAt(env, path), (v) => typeofIs(v, b.text));
         return negate ? not(r) : r;
       }
+      // E[p] !== undefined, E a TS enum of the core: p is one of E's values (a TS enum maps each value back to its name)
+      if (isNullish(b) && ts.isElementAccessExpression(a)) {
+        const path = subjectPath(a.argumentExpression, params);
+        const q = path ? world.resolveClass(unwrap(a.expression).getText()) : null;
+        if (q && world.isCoreEnum(q)) {
+          const r = overUnion(valueAt(env, path), (v) => enumValueIs(v, q));
+          // E[p] is a string or undefined, never null: `== null` and `=== undefined` alike say it is not a value
+          return negate ? r : not(r);
+        }
+      }
       if (isNullish(b)) {
         const which = b.kind === ts.SyntaxKind.NullKeyword ? 'null' : 'undefined';
         const path = subjectPath(a, params);
@@ -1028,6 +1038,17 @@ function derivedNullish(a, env, params, world, which, loose) {
       });
     }
   }
+  return MAYBE;
+}
+
+/**
+ * Whether the abstract value is one of the values of the core enum `q`: a value of that enum is; a plain number or another
+ * enum's value may be (JSweet's enums are numbers 0, 1, ...); a string may be (`E["CENTER"]` is defined); null, undefined and
+ * booleans are not.
+ */
+function enumValueIs(v, q) {
+  if (v.k === 'number') return v.enum === q ? YES : MAYBE;
+  if (['null', 'undefined', 'boolean'].includes(v.k)) return NO;
   return MAYBE;
 }
 
@@ -1333,6 +1354,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   }
   const world = {
     isCoreClass: (q) => tsClasses.has(q) && tsClasses.get(q).kind === 'class',
+    isCoreEnum: (q) => tsClasses.has(q) && tsClasses.get(q).kind === 'enum',
     isSubclass: (a, b) => { for (let c = a; c; c = superOf.get(c)) if (c === b) return true; return false; },
     interfacesOf: ifacesOfClass,
     implementsIface: (cls, q) => ifacesOfClass(cls).includes(q),
@@ -1543,7 +1565,12 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (!found) r = mangled ? { result: 'matched', label: 'direct', reached: { owner: c.java, member: m } } : { result: 'defect', detail: 'no TS method of that name' };
         else {
           r = dispatch(found.method, args, found.owner, m.name);
-          if (r.result !== 'matched' && mangled) r = { result: 'matched', label: `direct ${mangledName(m.name, m.types)}`, reached: { owner: c.java, member: m } };
+          // the dispatcher cannot take these arguments, or may hand them to another shape first (a value test such as
+          // TextStyle.deriveStyle's `TextStyle.Alignment[fontName] !== undefined`): only a direct call of the implementation is sure
+          if (r.result !== 'matched' && mangled) {
+            const why = r.result === 'unverified' ? ` (through the dispatcher: ${r.detail})` : '';
+            r = { result: 'matched', label: `direct ${mangledName(m.name, m.types)}${why}`, reached: { owner: c.java, member: m } };
+          }
         }
       }
       if (r.result === 'matched' && entry.kind === 'constructor' && kept && r.branch && m.hasBody) {

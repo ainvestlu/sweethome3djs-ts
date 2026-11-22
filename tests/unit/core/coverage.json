@@ -841,15 +841,15 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 194,
-      "total": 386
+      "covered": 312,
+      "total": 388
     },
     "branches": {
-      "covered": 6,
-      "total": 53
+      "covered": 63,
+      "total": 122
     },
     "functions": {
-      "covered": 2,
+      "covered": 13,
       "total": 16
     }
   },

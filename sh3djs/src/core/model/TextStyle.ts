@@ -294,7 +294,9 @@ class TextStyle {
     public deriveStyle(fontName?: any): TextStyle {
         if (((typeof fontName === 'string') || fontName === null)) {
             return <any>this.deriveStyle$java_lang_String(fontName);
-        } else if (((typeof fontName === 'number') || fontName === null)) {
+        } else if (((typeof fontName === 'number' && TextStyle.Alignment[fontName] !== undefined) || fontName === null)) {
+            // TextStyle.Alignment is a number in JS: only one of its values is an alignment, any other number is a size
+            // (TextStyle.java:164 at bb90e71, deriveStyle(float), was never reached; docs/FORK.md, "Defects fixed after the conversion")
             return <any>this.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(fontName);
         } else if (((typeof fontName === 'number') || fontName === null)) {
             return <any>this.deriveStyle$float(fontName);

@@ -154,7 +154,7 @@
     "callsDefect": 1,
     "callsUnverified": 58,
     "callsByName": 148,
-    "defects": 1,
+    "defects": 0,
     "defectsNotLive": 1,
     "unverifiedLive": 58
   },
@@ -163,8 +163,7 @@
     "tsWithoutKept": []
   },
   "defects": [
-    {"kind":"call","file":"sh3djs/src/viewHome.js","function":"HomePreviewComponent","call":"new HomeController3D(home,previewComponent.preferences)","occurrence":1,"detail":"no branch of the dispatcher takes these arguments; arguments: (?, ?)","live":false},
-    {"kind":"shadowed","member":"com.eteks.sweethome3d.model.TextStyle#deriveStyle(float)","at":"sh3d/src/com/eteks/sweethome3d/model/TextStyle.java:164","detail":"kept, but arguments of its Java types reach branch 2 -> deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment -> deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment): the dispatcher never runs it"}
+    {"kind":"call","file":"sh3djs/src/viewHome.js","function":"HomePreviewComponent","call":"new HomeController3D(home,previewComponent.preferences)","occurrence":1,"detail":"no branch of the dispatcher takes these arguments; arguments: (?, ?)","live":false}
   ],
   "unverified": [
     {"file":"sh3djs/src/DefaultFurnitureCatalog.js","function":"DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties","call":"new ObjectProperty(propertyName,type)","occurrence":1,"detail":"only branch 3 may take it (the argument types are not known); arguments: (string, ?)"},
@@ -1432,7 +1431,7 @@
       {"id":"getContentProperty(java.lang.String)","kind":"method","access":"public","line":194,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isContentProperty(java.lang.String)","kind":"method","access":"public","line":208,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setProperty(java.lang.String,java.lang.String)","kind":"method","access":"public","line":221,"adapter":"kept","scope":"wave1","ts":"branch 1 -> setProperty$java_lang_String$java_lang_String","calls":0,"tests":[]},
-      {"id":"setProperty(java.lang.String,java.lang.Object)","kind":"method","access":"public","line":235,"adapter":"kept","scope":"wave1","ts":"direct setProperty$java_lang_String$java_lang_Object","calls":0,"tests":[]},
+      {"id":"setProperty(java.lang.String,java.lang.Object)","kind":"method","access":"public","line":235,"adapter":"kept","scope":"wave1","ts":"direct setProperty$java_lang_String$java_lang_Object (through the dispatcher: branch 1 may take it before branch 2)","calls":0,"tests":[]},
       {"id":"getPropertyNames()","kind":"method","access":"public","line":279,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"duplicate()","kind":"method","access":"public","line":291,"adapter":"kept","scope":"wave1","ts":"method","calls":12,"tests":[]},
       {"id":"clone()","kind":"method","access":"public","line":313,"adapter":"kept","scope":"wave1","ts":"method","calls":10,"tests":[]}
@@ -2259,18 +2258,18 @@
     "implements": ["java.io.Serializable"],
     "adapter": "kept",
     "members": [
-      {"id":"TextStyle(float)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(float,boolean,boolean)","TextStyle(java.lang.String,float,boolean,boolean)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 5","calls":2,"tests":[]},
+      {"id":"TextStyle(float)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(float,boolean,boolean)","TextStyle(java.lang.String,float,boolean,boolean)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 5","calls":2,"tests":["tests/unit/core/model/TextStyle.test.mjs"]},
       {"id":"TextStyle(float,boolean,boolean)","kind":"constructor","access":"public","line":51,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(java.lang.String,float,boolean,boolean)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 4","calls":0,"tests":[]},
-      {"id":"TextStyle(java.lang.String,float,boolean,boolean)","kind":"constructor","access":"public","line":59,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 3","calls":0,"tests":[]},
-      {"id":"TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","kind":"constructor","access":"public","line":67,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 2","calls":0,"tests":[]},
+      {"id":"TextStyle(java.lang.String,float,boolean,boolean)","kind":"constructor","access":"public","line":59,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 3","calls":0,"tests":["tests/unit/core/model/TextStyle.test.mjs"]},
+      {"id":"TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)","kind":"constructor","access":"public","line":67,"adapter":"kept","scope":"wave1","delegatesTo":["TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)"],"ts":"branch 2","calls":0,"tests":["tests/unit/core/model/TextStyle.test.mjs"]},
       {"id":"getFontName()","kind":"method","access":"public","line":115,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getFontSize()","kind":"method","access":"public","line":122,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isBold()","kind":"method","access":"public","line":129,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isItalic()","kind":"method","access":"public","line":136,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getAlignment()","kind":"method","access":"public","line":144,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"deriveStyle(java.lang.String)","kind":"method","access":"public","line":152,"adapter":"kept","scope":"wave1","ts":"branch 1 -> deriveStyle$java_lang_String","calls":1,"tests":[]},
-      {"id":"deriveStyle(float)","kind":"method","access":"public","line":164,"adapter":"kept","scope":"wave1","ts":"branch 2 -> deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment (reaches deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment))","calls":0,"tests":[]},
-      {"id":"deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment)","kind":"method","access":"public","line":175,"adapter":"kept","scope":"wave1","ts":"branch 2 -> deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment","calls":0,"tests":[]},
+      {"id":"deriveStyle(java.lang.String)","kind":"method","access":"public","line":152,"adapter":"kept","scope":"wave1","ts":"branch 1 -> deriveStyle$java_lang_String","calls":1,"tests":["tests/unit/core/model/TextStyle.test.mjs"]},
+      {"id":"deriveStyle(float)","kind":"method","access":"public","line":164,"adapter":"kept","scope":"wave1","ts":"direct deriveStyle$float (through the dispatcher: branch 2 may take it before branch 3)","calls":0,"tests":["tests/unit/core/model/TextStyle.test.mjs"]},
+      {"id":"deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment)","kind":"method","access":"public","line":175,"adapter":"kept","scope":"wave1","ts":"branch 2 -> deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment","calls":0,"tests":["tests/unit/core/model/TextStyle.test.mjs"]},
       {"id":"deriveBoldStyle(boolean)","kind":"method","access":"public","line":186,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"deriveItalicStyle(boolean)","kind":"method","access":"public","line":197,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"equals(java.lang.Object)","kind":"method","access":"public","line":209,"adapter":"kept","scope":"later","ts":"method","calls":0},

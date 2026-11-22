@@ -94,18 +94,23 @@ core class an instance, a core interface an object carrying it in `__interfaces`
 then (for an inherited shape) through each subclass that declares the name again. Results:
 - adapter says kept, the TS has no branch: **none**;
 - a kept constructor's branch only reads its arguments and sets field defaults (`this(...)` chain into an erased constructor,
-  which JSweet inlines and prints nothing for): **4**, the body-lost defects below; 2 more (the 18-argument `CatalogDoorOrWindow`
-  ones) were restored by Task 4 (`notes`, `body-restored`);
-- a kept shape the dispatcher hands to another shape: 1 defect (`TextStyle.deriveStyle(float)`, below); 2 harmless
+  which JSweet inlines and prints nothing for): 4 found, the body-lost defects 1-4 below, all fixed by Task 6 (the three
+  `CatalogPieceOfFurniture` ones are now `body-restored` notes, like the two 18-argument `CatalogDoorOrWindow` ones restored by
+  Task 4);
+- a kept shape the dispatcher hands to another shape: 1 defect found (`TextStyle.deriveStyle(float)`, defect 5 below, fixed: the
+  dispatcher now sends a number to `deriveStyle(Alignment)` only when it is one of the enum's values, a test the matcher reads, so
+  the float shape's entry is `direct deriveStyle$float (through the dispatcher: branch 2 may take it before branch 3)`: a size of
+  0, 1 or 2 is an alignment's value, and only the direct call is sure for it); 2 harmless
   (`XMLWriter.writeFloatAttribute(String, float)` and `writeLongAttribute(String, long)` reach their boxed twins `(String, Float)`
   and `(String, Long)`, which write the same text for a value that is not null: `shadowed-by-boxed-twin`); 3 by design
   (`FurnitureController.sortFurniture`, `toggleFurnitureSort` and `toggleFurnitureVisibleProperty` of a `SortableProperty`
   reach their `String` twins: a `*Property` enum is its name in the JS, `shadowed-by-property-twin`);
 - the Java superclass against the TS one (`hierarchy`, with JSweet's mappings: `Exception` to `Error`, `EventObject`,
-  `AbstractUndoableEdit` of j4ts, SAX's `DefaultHandler`): 2 differences. `XMLWriter` extends `java.io.FilterWriter` in Java and
+  `AbstractUndoableEdit` of j4ts, SAX's `DefaultHandler`, and `IllegalArgumentException` to the bridge of `src/core.js` that the core
+  throws): 1 difference. `XMLWriter` extends `java.io.FilterWriter` in Java and
   nothing in the TS: upstream's choice (the adapter maps `OutputStream` to `StringWriter`, gives the class its own `out` field,
-  `beforeTypeBody`, and its constructor, `@Replace`), listed as `intentional`. `IllegalHomonymException` extends
-  `IllegalArgumentException` in Java and nothing in the TS: a defect (`superclass-lost`, part of defect 4 below);
+  `beforeTypeBody`, and its constructor, `@Replace`), listed as `intentional`. `IllegalHomonymException`, which extended nothing in
+  the TS (`superclass-lost`, part of defect 4 below), now extends `IllegalArgumentException` (fixed by Task 6);
 - adapter says erased, the TS still takes the arguments: 17 (`erased-but-reachable`): 16 `KeepUses` listener shapes
   (`HomeObject.add/removePropertyChangeListener(listener)`, and the `*Property`-typed ones of `Home`, `HomeEnvironment` and the
   five wizard and photo controllers), whose calls reach the replaced `(String, listener)` body by design; and the 20-argument
@@ -121,17 +126,18 @@ then (for an inherited shape) through each subclass that declares the name again
 | Erased, by rule | 16 list with uses kept, 13 list, 9 + 8 + 7 keep-lists (`CatalogDoorOrWindow`, `CatalogPieceOfFurniture`, `CatalogLight`), 3 `substituteExecutable`, 27 members of erased types |
 | Replaced, by rule | 18 empty bodies, 5 `@Replace`, 2 function listeners |
 | Wave 1 | 519: 334 constructors and 185 shapes of 132 overloaded names; 466 kept, 8 replaced, 43 erased, 2 in erased types |
-| Wave 1 waiting for tests (`tests: []`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept) |
+| Wave 1 test slots (`tests`) | 477: the 474 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 11 filled by Task 6 (the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes: 3 constructors, the 3 `deriveStyle`), 466 still empty |
 | Wave 1 exempt (erased, no call reaches it) | 40 |
 | Later | 2838 |
 | Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified, 1 defect (in a file the build does not ship) |
-| Defect entries | 6 for 5 defects (defect 4 has two: the lost body and the lost superclass), plus 1 not live |
+| Defect entries | 6 for 5 defects found (defect 4 has two: the lost body and the lost superclass), all fixed by Task 6: 0 left, plus 1 not live |
 
 ## Defects
 
 Five defects (six entries: defect 4 is reported as `body-lost` and as `superclass-lost`) beyond the three already fixed (`docs/FORK.md`, "Defects fixed after the conversion"), all in kept shapes that no
 live call reaches today, so nothing the user does fails yet; each kept shape must behave as the Java's (the rule above), so Task 6
-fixes them, each with a failing test first. Under the checkpoint's 15: the plan goes on.
+fixes them, each with a failing test first. Under the checkpoint's 15: the plan goes on. **All five are fixed** (the Status column;
+`docs/FORK.md` has each fix): `node bin/lib/java-signatures.mjs --report` now reports no live defect.
 
 | # | Java shape (file:line at bb90e71) | TypeScript | What fails | Status |
 |---|---|---|---|---|
@@ -139,7 +145,7 @@ fixes them, each with a failing test first. Under the checkpoint's 15: the plan 
 | 2 | `CatalogPieceOfFurniture(String id, String name, String description, Content icon, Content planIcon, Content model, float width, float depth, float height, float elevation, boolean movable, float[][] modelRotation, String creator, boolean resizable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:191` (16) | `CatalogPieceOfFurniture.ts`, branch 10 | inlines #3, which is empty: same result | fixed (`fix(core): three kept piece constructors build their pieces (audit)`) |
 | 3 | `CatalogPieceOfFurniture(..., boolean movable, float[][] modelRotation, String creator, boolean resizable, boolean deformable, boolean texturable, BigDecimal price, BigDecimal valueAddedTaxPercentage)`, `CatalogPieceOfFurniture.java:224` (18, the 12th not a boolean: kept) | `CatalogPieceOfFurniture.ts`, branch 8 | its `this(...)` goes to the 20-argument constructor (line 262), erased: an empty piece | fixed (`fix(core): three kept piece constructors build their pieces (audit)`) |
 | 4 | `IllegalHomonymException(String s)`, `IllegalHomonymException.java:38`, and the class (`IllegalHomonymException.java:26`, `extends IllegalArgumentException`; the constructor's body is `super(s)`) | `IllegalHomonymException.ts`, the class and its constructor | the class has no superclass in the TS and the branch has no `super(s)`: the message is lost and the exception is not an `IllegalArgumentException` (nothing in the core or the JS uses the class) | fixed (`fix(core): IllegalHomonymException is an IllegalArgumentException with its message (audit)`) |
-| 5 | `TextStyle.deriveStyle(float fontSize)`, `TextStyle.java:164` | `TextStyle.ts`, `deriveStyle`'s dispatcher | `TextStyle.Alignment` is a JSweet enum, a number: the dispatcher's branch 2 (`typeof === 'number'`, `deriveStyle(Alignment)`) takes every number before branch 3 (`deriveStyle(float)`), so `deriveStyle(12)` returns a style whose alignment is 12 and whose size is unchanged; `deriveStyle$float` only runs when called by its mangled name (no live call passes a number today: the two JS calls pass a font name) | open |
+| 5 | `TextStyle.deriveStyle(float fontSize)`, `TextStyle.java:164` | `TextStyle.ts`, `deriveStyle`'s dispatcher | `TextStyle.Alignment` is a JSweet enum, a number: the dispatcher's branch 2 (`typeof === 'number'`, `deriveStyle(Alignment)`) takes every number before branch 3 (`deriveStyle(float)`), so `deriveStyle(12)` returns a style whose alignment is 12 and whose size is unchanged; `deriveStyle$float` only runs when called by its mangled name (no live call passes a number today: the two JS calls pass a font name) | fixed (`fix(core): TextStyle.deriveStyle(float) changes the size (audit)`) |
 
 Not live (listed, not counted): `sh3djs/src/viewHome.js`, in `HomePreviewComponent`, `new HomeController3D(home, previewComponent.preferences)`: no
 branch takes 2 arguments (the Java constructors take 5 and 6). `viewHome.js` is upstream's viewer entry, built for the

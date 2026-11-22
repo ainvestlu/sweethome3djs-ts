@@ -753,6 +753,27 @@ test('auditTypeScript reports a kept shape the dispatcher hands to another one, 
     [['shadowed-by-boxed-twin', `${S}#write(java.lang.String,float)`]]);
 });
 
+test('auditTypeScript reads a dispatcher test `E[p] !== undefined` as "p is a value of the enum E" (TextStyle.deriveStyle)', () => {
+  // the fix of TextStyle.deriveStyle (docs/AUDIT.md, defect 5): only a value of the enum goes to derive(Kind), any other number
+  // to derive(float); a plain number may be a value of the enum, so the float shape is sure only through derive$float
+  const guarded = TS_STYLED.replace(`        if (((typeof size === 'number') || size === null)) {
+            return <any>this.derive$com_eteks_sweethome3d_model_Styled_Kind(size);`,
+  `        if (((typeof size === 'number' && Styled.Kind[size] !== undefined) || size === null)) {
+            return <any>this.derive$com_eteks_sweethome3d_model_Styled_Kind(size);`);
+  assert.notEqual(guarded, TS_STYLED);
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Styled.java', text: STYLED }], adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Styled.ts', text: guarded }], js: [] });
+  const S = 'com.eteks.sweethome3d.model.Styled';
+  assert.equal(memberOf(audit.inventory, S, `derive(${S}.Kind)`).ts, `branch 1 -> derive$com_eteks_sweethome3d_model_Styled_Kind`);
+  assert.equal(memberOf(audit.inventory, S, 'derive(float)').ts, 'direct derive$float (through the dispatcher: branch 1 may take it before branch 2)');
+  assert.deepEqual(audit.defects.filter((d) => d.kind === 'shadowed'), []);
+  const at = (line) => `sh3djs/src/core/model/Styled.ts:${line}`;
+  // this.derive(2): a plain number may be a Kind, so the call is unverified, no longer a defect; this.derive(Styled.Kind.LEFT) is matched
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/core/model/Styled.ts')), []);
+  assert.deepEqual(audit.unverified.filter((u) => u.at.startsWith('sh3djs/src/core/model/Styled.ts')).map((u) => u.at), [at(48)]);
+  assert.equal(memberOf(audit.inventory, S, `derive(${S}.Kind)`).calls, 1);
+});
+
 test('auditTypeScript marks the calls of a JS file the build does not ship, and keeps the tests already listed', () => {
   const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
   const js = [{ path: 'sh3djs/src/Viewer.js', text: 'function viewer() {\n  new Base(1);\n}\n' },
