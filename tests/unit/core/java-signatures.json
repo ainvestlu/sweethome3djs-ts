@@ -149,8 +149,8 @@
     "wave1Erased": 45,
     "exempt": 40,
     "testSlots": 477,
-    "tested": 400,
-    "awaiting": 77,
+    "tested": 476,
+    "awaiting": 1,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -4433,7 +4433,7 @@
     "line": 30,
     "adapter": "kept",
     "members": [
-      {"id":"createObject3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.Selectable,boolean)","kind":"method","access":"public","line":37,"adapter":"kept","scope":"wave1","ts":"declared","calls":0,"tests":[],"awaiting":true},
+      {"id":"createObject3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.Selectable,boolean)","kind":"method","access":"public","line":37,"adapter":"kept","scope":"wave1","ts":"declared","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/Object3DFactory.test.mjs","test":"Object3DFactory.createObject3D(Home, Selectable, boolean) returns the 3D object of the item: one per kind of item, and an empty group for any other (O3F:31-37; HomeComponent3D.js:2940-2960)"}]},
       {"id":"createObject3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.Selectable,com.eteks.sweethome3d.model.UserPreferences,java.lang.Object,boolean)","kind":"method","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"declared","calls":0,"tests":[],"awaiting":true}
     ]
   },
@@ -4647,9 +4647,9 @@
       {"id":"setDuplicationActivated(boolean)","kind":"method","access":"public","line":411,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setEditionActivated(boolean)","kind":"method","access":"public","line":419,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"updateEditableProperty(com.eteks.sweethome3d.viewcontroller.PlanController.EditableProperty,java.lang.Object)","kind":"method","access":"public","line":426,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"pressMouse(float,float,int,boolean,boolean)","kind":"method","access":"public","line":433,"adapter":"kept","scope":"wave1","ts":"branch 3 -> pressMouse$float$float$int$boolean$boolean","calls":0,"tests":[],"awaiting":true},
+      {"id":"pressMouse(float,float,int,boolean,boolean)","kind":"method","access":"public","line":433,"adapter":"kept","scope":"wave1","ts":"branch 3 -> pressMouse$float$float$int$boolean$boolean","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.pressMouse(float, float, int, boolean, boolean) stores the press with shift for the alignment and the magnetism, and no pointer type (PC:433-465)"}]},
       {"id":"pressMouse(float,float,int,boolean,boolean,boolean,boolean)","kind":"method","access":"public","line":442,"adapter":"kept","scope":"wave1","ts":"branch 2 -> pressMouse$float$float$int$boolean$boolean$boolean$boolean","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanController.test.mjs","test":"a shift click on a wall toggles it in the selection and keeps the all-levels selection (PC:10069-10102, selectItems(List, boolean))"}]},
-      {"id":"pressMouse(float,float,int,boolean,boolean,boolean,boolean,com.eteks.sweethome3d.viewcontroller.View.PointerType)","kind":"method","access":"public","line":451,"adapter":"kept","scope":"wave1","ts":"branch 1 -> pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType","calls":5,"tests":[],"awaiting":true},
+      {"id":"pressMouse(float,float,int,boolean,boolean,boolean,boolean,com.eteks.sweethome3d.viewcontroller.View.PointerType)","kind":"method","access":"public","line":451,"adapter":"kept","scope":"wave1","ts":"branch 1 -> pressMouse$float$float$int$boolean$boolean$boolean$boolean$com_eteks_sweethome3d_viewcontroller_View_PointerType","calls":5,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.pressMouse(float, float, int, boolean, boolean, boolean, boolean, PointerType) stores every flag and the pointer type (PC:451-465)"}]},
       {"id":"releaseMouse(float,float)","kind":"method","access":"public","line":470,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveMouse(float,float)","kind":"method","access":"public","line":477,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"zoom(float)","kind":"method","access":"public","line":487,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4721,7 +4721,7 @@
       {"id":"reverseSelectedWallsDirection()","kind":"method","access":"public","line":1647,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"splitSelectedWall()","kind":"method","access":"public","line":1775,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"modifySelectedRooms()","kind":"method","access":"public","line":1899,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"createDimensionLine(float,float)","kind":"method","access":"protected","line":1910,"adapter":"kept","scope":"wave1","ts":"branch 2 -> createDimensionLine$float$float","calls":1,"tests":[],"awaiting":true},
+      {"id":"createDimensionLine(float,float)","kind":"method","access":"protected","line":1910,"adapter":"kept","scope":"wave1","ts":"branch 2 -> createDimensionLine$float$float","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.createDimensionLine(float, float) displays the dimension line editor for a new line at the point (PC:1910-1913)"}]},
       {"id":"createLabel(float,float)","kind":"method","access":"protected","line":1919,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"modifySelectedLabels()","kind":"method","access":"public","line":1927,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"modifySelectedPolylines()","kind":"method","access":"public","line":1938,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4744,8 +4744,8 @@
       {"id":"startDraggedItems(java.util.List,float,float)","kind":"method","access":"public","line":2607,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"stopDraggedItems()","kind":"method","access":"public","line":2634,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"adjustMagnetizedPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float)","kind":"method","access":"protected","line":2654,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"computeIntersection(float,float,float,float,float,float,float,float)","kind":"method","access":"package","static":true,"line":3120,"adapter":"kept","scope":"wave1","ts":"branch 1 -> computeIntersection$float$float$float$float$float$float$float$float","calls":0,"tests":[],"awaiting":true},
-      {"id":"addLevel()","kind":"method","access":"public","line":3744,"adapter":"kept","scope":"wave1","ts":"branch 2 -> addLevel$","calls":1,"tests":[],"awaiting":true},
+      {"id":"computeIntersection(float,float,float,float,float,float,float,float)","kind":"method","access":"package","static":true,"line":3120,"adapter":"kept","scope":"wave1","ts":"branch 1 -> computeIntersection$float$float$float$float$float$float$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines, or the end of the first when they are parallel or the other line is vertical (PC:3120-3153)"}]},
+      {"id":"addLevel()","kind":"method","access":"public","line":3744,"adapter":"kept","scope":"wave1","ts":"branch 2 -> addLevel$","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.addLevel() adds a first level for the existing items and a second one, and LevelAdditionUndoableEdit(PlanController, Home, UserPreferences, Selectable[], boolean, Level, Level, BackgroundImage, Level) undoes and redoes it (PC:3744-3850)"}]},
       {"id":"addLevelAtSameElevation()","kind":"method","access":"public","line":3751,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"createLevel(java.lang.String,float,float,float)","kind":"method","access":"protected","line":3855,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"toggleSelectedLevelViewability()","kind":"method","access":"public","line":3890,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4760,19 +4760,19 @@
       {"id":"isRoomPointsComputableAt(com.eteks.sweethome3d.model.Room,float,float)","kind":"method","access":"public","line":4713,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"recomputeSelectedRoomPoints(float,float)","kind":"method","access":"public","line":4726,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPointToSelectedRoom(float,float)","kind":"method","access":"public","line":4782,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"createDimensionLine(float,float,float,float,float)","kind":"method","access":"protected","line":4815,"adapter":"kept","scope":"wave1","ts":"branch 1 -> createDimensionLine$float$float$float$float$float","calls":3,"tests":[],"awaiting":true},
+      {"id":"createDimensionLine(float,float,float,float,float)","kind":"method","access":"protected","line":4815,"adapter":"kept","scope":"wave1","ts":"branch 1 -> createDimensionLine$float$float$float$float$float","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.createDimensionLine(float, float, float, float, float) makes a dimension line, adds it to the home and returns it (PC:4815-4821)"}]},
       {"id":"createPolyline(float[][])","kind":"method","access":"protected","line":4952,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"getSelectableItemAt(float,float)","kind":"method","access":"public","line":5007,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getSelectableItemAt$float$float","calls":4,"tests":[],"awaiting":true},
-      {"id":"getSelectableItemsAt(float,float)","kind":"method","access":"public","line":5026,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getSelectableItemsAt$float$float","calls":1,"tests":[],"awaiting":true},
+      {"id":"getSelectableItemAt(float,float)","kind":"method","access":"public","line":5007,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getSelectableItemAt$float$float","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.getSelectableItemAt(float, float) and getSelectableItemsAt(float, float) give the first item, or all the items, under the point in the order dimension line, wall, room (PC:5007-5028, 5033-5260)"}]},
+      {"id":"getSelectableItemsAt(float,float)","kind":"method","access":"public","line":5026,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getSelectableItemsAt$float$float","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.getSelectableItemAt(float, float) and getSelectableItemsAt(float, float) give the first item, or all the items, under the point in the order dimension line, wall, room (PC:5007-5028, 5033-5260)"}]},
       {"id":"getSelectableItemsIntersectingRectangle(float,float,float,float)","kind":"method","access":"protected","line":5281,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"deleteItems(java.util.List)","kind":"method","access":"public","line":5720,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveItems(java.util.List,float,float)","kind":"method","access":"public","line":6008,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"selectAndShowItems(java.util.List)","kind":"method","access":"protected","line":6150,"adapter":"kept","scope":"wave1","ts":"branch 2 -> selectAndShowItems$java_util_List","calls":0,"tests":[],"awaiting":true},
-      {"id":"selectItems(java.util.List)","kind":"method","access":"protected","line":6166,"adapter":"kept","scope":"wave1","ts":"branch 2 -> selectItems$java_util_List","calls":3,"tests":[],"awaiting":true},
+      {"id":"selectAndShowItems(java.util.List)","kind":"method","access":"protected","line":6150,"adapter":"kept","scope":"wave1","ts":"branch 2 -> selectAndShowItems$java_util_List","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.selectAndShowItems(List) selects the items without the all-levels flag and makes the selection visible; selectItems(List) does not show it (PC:6150-6180)"}]},
+      {"id":"selectItems(java.util.List)","kind":"method","access":"protected","line":6166,"adapter":"kept","scope":"wave1","ts":"branch 2 -> selectItems$java_util_List","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.selectAndShowItems(List) selects the items without the all-levels flag and makes the selection visible; selectItems(List) does not show it (PC:6150-6180)"}]},
       {"id":"selectItem(com.eteks.sweethome3d.model.Selectable)","kind":"method","access":"public","line":6185,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"toggleItemSelection(com.eteks.sweethome3d.model.Selectable)","kind":"method","access":"public","line":6193,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addItems(java.util.List)","kind":"method","access":"public","line":6214,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"addFurniture(java.util.List)","kind":"method","access":"public","line":6256,"adapter":"kept","scope":"wave1","ts":"branch 3 -> addFurniture$java_util_List","calls":0,"tests":[],"awaiting":true},
+      {"id":"addFurniture(java.util.List)","kind":"method","access":"public","line":6256,"adapter":"kept","scope":"wave1","ts":"branch 3 -> addFurniture$java_util_List","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.addFurniture(List) adds the furniture and binds a door or window to the walls that hold it, when magnetism is on (PC:6255-6272)"}]},
       {"id":"addWalls(java.util.List)","kind":"method","access":"public","line":6277,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addRooms(java.util.List)","kind":"method","access":"public","line":6403,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addDimensionLines(java.util.List)","kind":"method","access":"public","line":6535,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4836,7 +4836,7 @@
     "members": [
       {"id":"enter()","kind":"method","access":"public","line":10400,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getToolTipFeedbackText(com.eteks.sweethome3d.model.Wall,boolean)","kind":"method","access":"protected","line":10419,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"getWallAngleInDegrees(com.eteks.sweethome3d.model.Wall)","kind":"method","access":"protected","line":10441,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall","calls":0,"tests":[],"awaiting":true},
+      {"id":"getWallAngleInDegrees(com.eteks.sweethome3d.model.Wall)","kind":"method","access":"protected","line":10441,"adapter":"kept","scope":"wave1","ts":"branch 2 -> getWallAngleInDegrees$com_eteks_sweethome3d_model_Wall","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.AbstractWallState.getWallAngleInDegrees(Wall) is the angle of the wall, or its angle with the wall at its start (PC:10441-10475)"}]},
       {"id":"getArcExtent(float,float,float,float,float,float)","kind":"method","access":"protected","line":10481,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"showWallAngleFeedback(com.eteks.sweethome3d.model.Wall,boolean)","kind":"method","access":"protected","line":10523,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4849,7 +4849,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"AllLevelsViewabilityModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level[])","kind":"constructor","access":"public","line":3998,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"AllLevelsViewabilityModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level[])","kind":"constructor","access":"public","line":3998,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.AllLevelsViewabilityModificationUndoableEdit(PlanController, UserPreferences, Level, Level[]) hides the levels again on undo and shows them on redo (PC:3993-4019)"}]},
       {"id":"undo()","kind":"method","access":"public","line":4007,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":4014,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4931,7 +4931,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"CompassResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Compass,float)","kind":"constructor","access":"public","line":8434,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"CompassResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Compass,float)","kind":"constructor","access":"public","line":8434,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.CompassResizingUndoableEdit(PlanController, UserPreferences, float, Compass, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8428-8456)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8444,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8451,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4962,7 +4962,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"CompassRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Compass,float)","kind":"constructor","access":"public","line":8389,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"CompassRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Compass,float)","kind":"constructor","access":"public","line":8389,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.CompassRotationUndoableEdit(PlanController, UserPreferences, float, Compass, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8383-8411)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8399,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8406,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4974,7 +4974,7 @@
     "line": 9247,
     "adapter": "kept",
     "members": [
-      {"id":"ControllerState()","kind":"constructor","access":"protected","implicit":true,"line":9247,"adapter":"kept","scope":"wave1","ts":"method","calls":35,"tests":[],"awaiting":true},
+      {"id":"ControllerState()","kind":"constructor","access":"protected","implicit":true,"line":9247,"adapter":"kept","scope":"wave1","ts":"method","calls":35,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ControllerState() does nothing by default, and ControllerStateDecorator(ControllerState) forwards every call to its state (PC:9247-9407)"}]},
       {"id":"enter()","kind":"method","access":"public","line":9248,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"exit()","kind":"method","access":"public","line":9251,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getMode()","kind":"method","access":"public","line":9254,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -5003,7 +5003,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState",
     "adapter": "kept",
     "members": [
-      {"id":"ControllerStateDecorator(com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState)","kind":"constructor","access":"public","line":9312,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ControllerStateDecorator(com.eteks.sweethome3d.viewcontroller.PlanController.ControllerState)","kind":"constructor","access":"public","line":9312,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ControllerState() does nothing by default, and ControllerStateDecorator(ControllerState) forwards every call to its state (PC:9247-9407)"}]},
       {"id":"enter()","kind":"method","access":"public","line":9317,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"exit()","kind":"method","access":"public","line":9322,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getMode()","kind":"method","access":"public","line":9327,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -5073,7 +5073,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLineElevationModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8288,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DimensionLineElevationModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8288,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DimensionLineElevationModificationUndoableEdit(PlanController, UserPreferences, float, DimensionLine, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8282-8313)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8301,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8308,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5105,7 +5105,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLineHeightResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8244,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DimensionLineHeightResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8244,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DimensionLineHeightResizingUndoableEdit(PlanController, UserPreferences, float, DimensionLine, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8238-8266)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8254,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8261,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5137,7 +5137,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLineOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8156,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DimensionLineOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8156,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DimensionLineOffsetModificationUndoableEdit(PlanController, UserPreferences, float, DimensionLine, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8150-8178)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8166,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8173,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5188,7 +5188,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLinePitchRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8200,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DimensionLinePitchRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.DimensionLine,float)","kind":"constructor","access":"public","line":8200,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DimensionLinePitchRotationUndoableEdit(PlanController, UserPreferences, float, DimensionLine, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8194-8222)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8210,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8217,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5221,7 +5221,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLineResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.DimensionLine,float,float,boolean,boolean)","kind":"constructor","access":"public","line":8097,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DimensionLineResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.DimensionLine,float,float,boolean,boolean)","kind":"constructor","access":"public","line":8097,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DimensionLineResizingUndoableEdit(PlanController, UserPreferences, float, float, DimensionLine, float, float, boolean, boolean) moves the point back on undo, and for a reversed line swaps its ends first (PC:8087-8134, 6124-6145)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8112,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8124,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5234,7 +5234,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DimensionLinesCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.DimensionLine[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6584,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DimensionLinesCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.DimensionLine[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6584,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DimensionLinesCreationUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, boolean, DimensionLine[], Level, boolean) deletes the lines on undo and adds them on redo (PC:6575-6610)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6598,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6605,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5263,7 +5263,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DuplicationEndUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[])","kind":"constructor","access":"public","line":7188,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DuplicationEndUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[])","kind":"constructor","access":"public","line":7188,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DuplicationStartUndoableEdit(PlanController, Selectable[], boolean) selects the previous items on undo, and DuplicationEndUndoableEdit(PlanController, UserPreferences, Selectable[]) selects the duplicated ones on redo (PC:7163-7199)"}]},
       {"id":"redo()","kind":"method","access":"public","line":7195,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -5275,7 +5275,7 @@
     "extends": "javax.swing.undo.AbstractUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"DuplicationStartUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Selectable[],boolean)","kind":"constructor","access":"public","line":7168,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"DuplicationStartUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Selectable[],boolean)","kind":"constructor","access":"public","line":7168,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.DuplicationStartUndoableEdit(PlanController, Selectable[], boolean) selects the previous items on undo, and DuplicationEndUndoableEdit(PlanController, UserPreferences, Selectable[]) selects the duplicated ones on redo (PC:7163-7199)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7175,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -5295,7 +5295,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"FlippingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,boolean,com.eteks.sweethome3d.model.Selectable[],float[][],boolean)","kind":"constructor","access":"public","line":1155,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"FlippingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,boolean,com.eteks.sweethome3d.model.Selectable[],float[][],boolean)","kind":"constructor","access":"public","line":1155,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.FlippingUndoableEdit(PlanController, UserPreferences, boolean, Selectable[], float[][], boolean) flips the items again on undo and on redo (PC:1148-1179, 1184-1206)"}]},
       {"id":"undo()","kind":"method","access":"public","line":1167,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":1174,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5319,7 +5319,7 @@
     "extends": "javax.swing.undo.AbstractUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"ItemsDeletionEndUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home)","kind":"constructor","access":"public","line":5801,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ItemsDeletionEndUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home)","kind":"constructor","access":"public","line":5801,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ItemsDeletionStartUndoableEdit(PlanController, Home, boolean, Selectable[]) selects the deleted items on undo and stops following the selection on redo, ItemsDeletionEndUndoableEdit(PlanController, Home) follows it again on redo (PC:5767-5812)"}]},
       {"id":"redo()","kind":"method","access":"public","line":5808,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -5331,7 +5331,7 @@
     "extends": "javax.swing.undo.AbstractUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"ItemsDeletionStartUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,boolean,com.eteks.sweethome3d.model.Selectable[])","kind":"constructor","access":"public","line":5773,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ItemsDeletionStartUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,boolean,com.eteks.sweethome3d.model.Selectable[])","kind":"constructor","access":"public","line":5773,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ItemsDeletionStartUndoableEdit(PlanController, Home, boolean, Selectable[]) selects the deleted items on undo and stops following the selection on redo, ItemsDeletionEndUndoableEdit(PlanController, Home) follows it again on redo (PC:5767-5812)"}]},
       {"id":"undo()","kind":"method","access":"public","line":5782,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":5788,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5344,7 +5344,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"ItemsDeletionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,boolean,boolean,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[],com.eteks.sweethome3d.model.Room[],int[],com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.DimensionLine[],com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.Polyline[],int[],com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.Label[],com.eteks.sweethome3d.model.Level[])","kind":"constructor","access":"public","line":5906,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ItemsDeletionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,boolean,boolean,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[],com.eteks.sweethome3d.model.Room[],int[],com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.DimensionLine[],com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.Polyline[],int[],com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.Label[],com.eteks.sweethome3d.model.Level[])","kind":"constructor","access":"public","line":5906,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ItemsDeletionUndoableEdit(PlanController, UserPreferences, boolean, boolean, Selectable[], JoinedWall[], Room[], int[], Level[], DimensionLine[], Level[], Polyline[], int[], Level[], Label[], Level[]) adds every kind of item back on undo and deletes them on redo (PC:5889-5953)"}]},
       {"id":"undo()","kind":"method","access":"public","line":5933,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":5944,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5357,7 +5357,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"ItemsMovingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Selectable[],float,float)","kind":"constructor","access":"public","line":6995,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ItemsMovingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Selectable[],float,float)","kind":"constructor","access":"public","line":6995,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ItemsMovingUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, Selectable[], float, float) moves the items back and selects the old selection on undo, and moves them on redo (PC:6987-7031)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7008,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7014,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5369,7 +5369,7 @@
     "line": 8772,
     "adapter": "kept",
     "members": [
-      {"id":"JoinedWall(com.eteks.sweethome3d.model.Wall)","kind":"constructor","access":"public","line":8784,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[],"awaiting":true},
+      {"id":"JoinedWall(com.eteks.sweethome3d.model.Wall)","kind":"constructor","access":"public","line":8784,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.JoinedWall(Wall) records the wall, its level, its points and how its neighbours are joined (PC:8784-8863)"}]},
       {"id":"getWall()","kind":"method","access":"public","line":8801,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getLevel()","kind":"method","access":"public","line":8805,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getXStart()","kind":"method","access":"public","line":8809,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -5405,7 +5405,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LabelElevationModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Label,float)","kind":"constructor","access":"public","line":6938,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LabelElevationModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Label,float)","kind":"constructor","access":"public","line":6938,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LabelElevationModificationUndoableEdit(PlanController, UserPreferences, float, Label, float) is named after the direction and sets the old elevation on undo (PC:6932-6963)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6951,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6958,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5457,7 +5457,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LabelRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Label,float)","kind":"constructor","access":"public","line":6894,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LabelRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Label,float)","kind":"constructor","access":"public","line":6894,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LabelRotationUndoableEdit(PlanController, UserPreferences, float, Label, float) sets the old angle on undo and the new one on redo (PC:6888-6916)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6904,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6911,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5470,7 +5470,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LabelsCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.Label[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6822,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LabelsCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.Label[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6822,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LabelsCreationUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, boolean, Label[], Level, boolean) deletes the labels on undo and adds them on redo (PC:6813-6848)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6836,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6843,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5483,7 +5483,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LevelAdditionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.BackgroundImage,com.eteks.sweethome3d.model.Level)","kind":"constructor","access":"public","line":3811,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LevelAdditionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.BackgroundImage,com.eteks.sweethome3d.model.Level)","kind":"constructor","access":"public","line":3811,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.addLevel() adds a first level for the existing items and a second one, and LevelAdditionUndoableEdit(PlanController, Home, UserPreferences, Selectable[], boolean, Level, Level, BackgroundImage, Level) undoes and redoes it (PC:3744-3850)"}]},
       {"id":"undo()","kind":"method","access":"public","line":3826,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":3839,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5496,7 +5496,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LevelDeletionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level,java.lang.Float,boolean)","kind":"constructor","access":"public","line":4108,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LevelDeletionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level,java.lang.Float,boolean)","kind":"constructor","access":"public","line":4108,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LevelDeletionUndoableEdit(PlanController, Home, UserPreferences, Level, Level, Float, boolean) adds the level back on undo and deletes it on redo, with the remaining level (PC:4100-4140)"}]},
       {"id":"undo()","kind":"method","access":"public","line":4121,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":4132,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5509,7 +5509,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LevelViewabilityModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level)","kind":"constructor","access":"public","line":3903,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LevelViewabilityModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level)","kind":"constructor","access":"public","line":3903,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LevelViewabilityModificationUndoableEdit(PlanController, UserPreferences, Level) toggles the viewability of the level on undo and on redo (PC:3899-3923)"}]},
       {"id":"undo()","kind":"method","access":"public","line":3911,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":3918,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5522,7 +5522,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LevelsViewabilityModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level,boolean,com.eteks.sweethome3d.model.Level[])","kind":"constructor","access":"public","line":3951,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LevelsViewabilityModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Level,boolean,com.eteks.sweethome3d.model.Level[])","kind":"constructor","access":"public","line":3951,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LevelsViewabilityModificationUndoableEdit(PlanController, UserPreferences, Level, boolean, Level[]) restores the viewable levels on undo and hides them again on redo (PC:3945-3975)"}]},
       {"id":"undo()","kind":"method","access":"public","line":3961,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":3969,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5552,7 +5552,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LightPowerModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.HomeLight,float)","kind":"constructor","access":"public","line":7940,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LightPowerModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.HomeLight,float)","kind":"constructor","access":"public","line":7940,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LightPowerModificationUndoableEdit(PlanController, UserPreferences, float, HomeLight, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7934-7962)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7950,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7957,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5565,7 +5565,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LockingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Selectable[])","kind":"constructor","access":"public","line":956,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LockingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Selectable[])","kind":"constructor","access":"public","line":956,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.LockingUndoableEdit(PlanController, Home, UserPreferences, Selectable[], boolean, Selectable[]) unlocks the base plan on undo and locks it on redo, restoring the selections (PC:949-980)"}]},
       {"id":"undo()","kind":"method","access":"public","line":968,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":975,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5577,7 +5577,7 @@
     "line": 88,
     "adapter": "kept",
     "members": [
-      {"id":"Mode(java.lang.String)","kind":"constructor","access":"protected","line":100,"adapter":"kept","scope":"wave1","ts":"method","calls":7,"tests":[],"awaiting":true},
+      {"id":"Mode(java.lang.String)","kind":"constructor","access":"protected","line":100,"adapter":"kept","scope":"wave1","ts":"method","calls":7,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.Mode(String) is a protected constructor of a class that is not an enumeration, keeping the name as name() and toString() (PC:90-112)"}]},
       {"id":"name()","kind":"method","access":"public","line":104,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"toString()","kind":"method","access":"public","line":109,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5609,7 +5609,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureElevationModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float)","kind":"constructor","access":"public","line":7771,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureElevationModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float)","kind":"constructor","access":"public","line":7771,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureElevationModificationUndoableEdit(PlanController, UserPreferences, float, HomePieceOfFurniture, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7765-7796)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7784,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7791,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5660,7 +5660,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureMovingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,float,boolean,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float,float,float,float)","kind":"constructor","access":"public","line":7072,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureMovingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,float,boolean,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float,float,float,float)","kind":"constructor","access":"public","line":7072,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureMovingUndoableEdit(PlanController, UserPreferences, float, float, float, boolean, HomePieceOfFurniture, float, float, float, float, float) moves the piece and restores its angle and elevation, and the depth and wall binding of a door or window (PC:7059-7122)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7091,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7109,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5673,7 +5673,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureNameOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float)","kind":"constructor","access":"public","line":7990,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureNameOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float)","kind":"constructor","access":"public","line":7990,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureNameOffsetModificationUndoableEdit(PlanController, UserPreferences, float, float, HomePieceOfFurniture, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7982-8017)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8003,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8011,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5723,7 +5723,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureNameRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float)","kind":"constructor","access":"public","line":8040,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureNameRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float)","kind":"constructor","access":"public","line":8040,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureNameRotationUndoableEdit(PlanController, UserPreferences, float, HomePieceOfFurniture, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8034-8062)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8050,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8057,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5754,7 +5754,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurniturePitchRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,float,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float,float,float)","kind":"constructor","access":"public","line":7635,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurniturePitchRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,float,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float,float,float)","kind":"constructor","access":"public","line":7635,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurniturePitchRotationUndoableEdit(PlanController, UserPreferences, float, float, float, float, HomePieceOfFurniture, float, float, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7623-7677)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7652,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7659,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5788,7 +5788,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,java.lang.String,boolean,com.eteks.sweethome3d.viewcontroller.PlanController.ResizedPieceOfFurniture,float,float,float,float,float)","kind":"constructor","access":"public","line":7844,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,java.lang.String,boolean,com.eteks.sweethome3d.viewcontroller.PlanController.ResizedPieceOfFurniture,float,float,float,float,float)","kind":"constructor","access":"public","line":7844,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureResizingUndoableEdit(PlanController, UserPreferences, String, boolean, ResizedPieceOfFurniture, float, float, float, float, float) resets the size on undo and applies the new position and size on redo (PC:7834-7879, 7882-7918)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7859,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7866,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5819,7 +5819,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureRollRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,float,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float,float,float)","kind":"constructor","access":"public","line":7707,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureRollRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,float,float,com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float,float,float)","kind":"constructor","access":"public","line":7707,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureRollRotationUndoableEdit(PlanController, UserPreferences, float, float, float, float, HomePieceOfFurniture, float, float, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7695-7749)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7724,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7731,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5852,7 +5852,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,boolean,com.eteks.sweethome3d.model.HomePieceOfFurniture,float)","kind":"constructor","access":"public","line":7578,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PieceOfFurnitureRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,boolean,com.eteks.sweethome3d.model.HomePieceOfFurniture,float)","kind":"constructor","access":"public","line":7578,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PieceOfFurnitureRotationUndoableEdit(PlanController, UserPreferences, float, boolean, HomePieceOfFurniture, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7571-7605)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7590,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7600,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5864,8 +5864,8 @@
     "line": 9175,
     "adapter": "kept",
     "members": [
-      {"id":"PointMagnetizedToClosestWallOrRoomPoint(float,float)","kind":"constructor","access":"public","line":9184,"adapter":"kept","scope":"wave1","delegatesTo":["PointMagnetizedToClosestWallOrRoomPoint(com.eteks.sweethome3d.model.Room,int,float,float)"],"ts":"branch 2","calls":3,"tests":[],"awaiting":true},
-      {"id":"PointMagnetizedToClosestWallOrRoomPoint(com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":9188,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":2,"tests":[],"awaiting":true},
+      {"id":"PointMagnetizedToClosestWallOrRoomPoint(float,float)","kind":"constructor","access":"public","line":9184,"adapter":"kept","scope":"wave1","delegatesTo":["PointMagnetizedToClosestWallOrRoomPoint(com.eteks.sweethome3d.model.Room,int,float,float)"],"ts":"branch 2","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PointMagnetizedToClosestWallOrRoomPoint(float, float) is magnetized to a room point within the selection margin (PC:9175-9186, 9188-9206)"}]},
+      {"id":"PointMagnetizedToClosestWallOrRoomPoint(com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":9188,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PointMagnetizedToClosestWallOrRoomPoint(Room, int, float, float) ignores the point being edited of the edited room (PC:9188-9206)"}]},
       {"id":"getX()","kind":"method","access":"public","line":9228,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getY()","kind":"method","access":"public","line":9235,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isMagnetized()","kind":"method","access":"public","line":9239,"adapter":"kept","scope":"later","ts":"method","calls":0}
@@ -5878,8 +5878,8 @@
     "line": 8869,
     "adapter": "kept",
     "members": [
-      {"id":"PointWithAngleMagnetism(float,float,float,float,com.eteks.sweethome3d.model.LengthUnit,float)","kind":"constructor","access":"public","line":8884,"adapter":"kept","scope":"wave1","delegatesTo":["PointWithAngleMagnetism(float,float,float,float,com.eteks.sweethome3d.model.LengthUnit,float,int)"],"ts":"branch 2","calls":11,"tests":[],"awaiting":true},
-      {"id":"PointWithAngleMagnetism(float,float,float,float,com.eteks.sweethome3d.model.LengthUnit,float,int)","kind":"constructor","access":"public","line":8889,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":4,"tests":[],"awaiting":true},
+      {"id":"PointWithAngleMagnetism(float,float,float,float,com.eteks.sweethome3d.model.LengthUnit,float)","kind":"constructor","access":"public","line":8884,"adapter":"kept","scope":"wave1","delegatesTo":["PointWithAngleMagnetism(float,float,float,float,com.eteks.sweethome3d.model.LengthUnit,float,int)"],"ts":"branch 2","calls":11,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PointWithAngleMagnetism(float, float, float, float, LengthUnit, float) magnetizes a point to the 15 degree directions and to lengths (PC:8869-8890)"}]},
+      {"id":"PointWithAngleMagnetism(float,float,float,float,com.eteks.sweethome3d.model.LengthUnit,float,int)","kind":"constructor","access":"public","line":8889,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PointWithAngleMagnetism(float, float, float, float, LengthUnit, float, int) uses the given number of circle steps (PC:8889-8964)"}]},
       {"id":"getX()","kind":"method","access":"public","line":8969,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setX(float)","kind":"method","access":"protected","line":8976,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getY()","kind":"method","access":"public","line":8983,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -5953,7 +5953,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PolylineResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Polyline,int,float,float)","kind":"constructor","access":"public","line":8341,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PolylineResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Polyline,int,float,float)","kind":"constructor","access":"public","line":8341,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PolylineResizingUndoableEdit(PlanController, UserPreferences, float, float, Polyline, int, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:8332-8366)"}]},
       {"id":"undo()","kind":"method","access":"public","line":8354,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":8361,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -5966,7 +5966,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"PolylinesCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.Polyline[],int[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6696,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"PolylinesCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.Polyline[],int[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6696,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.PolylinesCreationUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, boolean, Polyline[], int[], Level, boolean) deletes the polylines on undo and adds them at their indices on redo (PC:6686-6724)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6712,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6719,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6003,7 +6003,7 @@
     "line": 8642,
     "adapter": "kept",
     "members": [
-      {"id":"ResizedPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"constructor","access":"public","line":8656,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"ResizedPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"constructor","access":"public","line":8656,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.ResizedPieceOfFurniture(HomePieceOfFurniture) keeps the position and size of a piece (and of the pieces of a group) and resets them (PC:8642-8766)"}]},
       {"id":"getPieceOfFurniture()","kind":"method","access":"public","line":8689,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getWidth()","kind":"method","access":"public","line":8693,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getDepth()","kind":"method","access":"public","line":8697,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -6021,7 +6021,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomAreaOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Room,float,float)","kind":"constructor","access":"public","line":7482,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomAreaOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Room,float,float)","kind":"constructor","access":"public","line":7482,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomAreaOffsetModificationUndoableEdit(PlanController, UserPreferences, float, float, Room, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7474-7509)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7495,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7503,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6071,7 +6071,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomAreaRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Room,float)","kind":"constructor","access":"public","line":7531,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomAreaRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Room,float)","kind":"constructor","access":"public","line":7531,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomAreaRotationUndoableEdit(PlanController, UserPreferences, float, Room, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7525-7553)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7541,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7548,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6124,7 +6124,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomNameOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Room,float,float)","kind":"constructor","access":"public","line":7384,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomNameOffsetModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Room,float,float)","kind":"constructor","access":"public","line":7384,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomNameOffsetModificationUndoableEdit(PlanController, UserPreferences, float, float, Room, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7376-7411)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7397,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7405,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6174,7 +6174,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomNameRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Room,float)","kind":"constructor","access":"public","line":7433,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomNameRotationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,com.eteks.sweethome3d.model.Room,float)","kind":"constructor","access":"public","line":7433,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomNameRotationUndoableEdit(PlanController, UserPreferences, float, Room, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7427-7455)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7443,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7450,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6187,7 +6187,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomPointAdditionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":4613,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomPointAdditionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":4613,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomPointAdditionUndoableEdit(PlanController, UserPreferences, Selectable[], Room, int, float, float) removes the point on undo and adds it again on redo (PC:4605-4637)"}]},
       {"id":"undo()","kind":"method","access":"public","line":4625,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":4632,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6200,7 +6200,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomPointDeletionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":4683,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomPointDeletionUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":4683,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomPointDeletionUndoableEdit(PlanController, UserPreferences, Selectable[], Room, int, float, float) adds the point back on undo and removes it on redo (PC:4675-4708)"}]},
       {"id":"undo()","kind":"method","access":"public","line":4696,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":4703,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6213,7 +6213,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.PlanController.PointWithAngleMagnetism",
     "adapter": "kept",
     "members": [
-      {"id":"RoomPointWithAngleMagnetism(com.eteks.sweethome3d.model.Room,int,float,float,float,float)","kind":"constructor","access":"public","line":9093,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[],"awaiting":true}
+      {"id":"RoomPointWithAngleMagnetism(com.eteks.sweethome3d.model.Room,int,float,float,float,float)","kind":"constructor","access":"public","line":9093,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomPointWithAngleMagnetism(Room, int, float, float, float, float) snaps the point to the abscissa of a room point within a few pixels (PC:9092-9170)"}]}
     ]
   },
   {
@@ -6224,7 +6224,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomPointsModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.Room,float[][],float[][])","kind":"constructor","access":"public","line":4753,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomPointsModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.Room,float[][],float[][])","kind":"constructor","access":"public","line":4753,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomPointsModificationUndoableEdit(PlanController, UserPreferences, Selectable[], Room, float[][], float[][]) sets the old points on undo and the new ones on redo (PC:4746-4776)"}]},
       {"id":"undo()","kind":"method","access":"public","line":4764,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":4771,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6257,7 +6257,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":7332,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Room,int,float,float)","kind":"constructor","access":"public","line":7332,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomResizingUndoableEdit(PlanController, UserPreferences, float, float, Room, int, float, float) sets the old values on undo and the new ones on redo, and selects the item (PC:7323-7357)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7345,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7352,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6270,7 +6270,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"RoomsCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.Room[],int[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6457,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"RoomsCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.model.Room[],int[],com.eteks.sweethome3d.model.Level,boolean)","kind":"constructor","access":"public","line":6457,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.RoomsCreationUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, boolean, Room[], int[], Level, boolean) deletes the rooms on undo and adds them at their indices on redo (PC:6447-6485)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6473,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6480,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6319,7 +6319,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"TextStyleModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.TextStyle[],com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.TextStyle[])","kind":"constructor","access":"public","line":2224,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"TextStyleModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.TextStyle[],com.eteks.sweethome3d.model.Selectable[],com.eteks.sweethome3d.model.TextStyle[])","kind":"constructor","access":"public","line":2224,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.TextStyleModificationUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, TextStyle[], Selectable[], TextStyle[]) sets the old styles on undo and the new ones on redo, one per text of each item (PC:2216-2249, 2254-2272)"}]},
       {"id":"undo()","kind":"method","access":"public","line":2237,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":2244,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6332,7 +6332,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"UnlockingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean)","kind":"constructor","access":"public","line":1033,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"UnlockingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean)","kind":"constructor","access":"public","line":1033,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.UnlockingUndoableEdit(PlanController, Home, UserPreferences, Selectable[], boolean) locks the base plan on undo and unlocks it on redo (PC:1027-1055)"}]},
       {"id":"undo()","kind":"method","access":"public","line":1043,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":1050,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6345,7 +6345,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"WallArcExtentModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,java.lang.Float,com.eteks.sweethome3d.model.Wall,java.lang.Float)","kind":"constructor","access":"public","line":7281,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"WallArcExtentModificationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,java.lang.Float,com.eteks.sweethome3d.model.Wall,java.lang.Float)","kind":"constructor","access":"public","line":7281,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallArcExtentModificationUndoableEdit(PlanController, UserPreferences, Float, Wall, Float) sets the old arc extent on undo and the new one on redo (PC:7275-7303)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7291,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7298,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6419,7 +6419,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.PlanController.PointWithAngleMagnetism",
     "adapter": "kept",
     "members": [
-      {"id":"WallPointWithAngleMagnetism(com.eteks.sweethome3d.model.Wall,float,float,float,float)","kind":"constructor","access":"public","line":9003,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[],"awaiting":true}
+      {"id":"WallPointWithAngleMagnetism(com.eteks.sweethome3d.model.Wall,float,float,float,float)","kind":"constructor","access":"public","line":9003,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallPointWithAngleMagnetism(Wall, float, float, float, float) snaps the point to the abscissa of a wall end within a few pixels (PC:9002-9077)"}]}
     ]
   },
   {
@@ -6450,7 +6450,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"WallResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Wall,boolean,float,float)","kind":"constructor","access":"public","line":7233,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"WallResizingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,float,float,com.eteks.sweethome3d.model.Wall,boolean,float,float)","kind":"constructor","access":"public","line":7233,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallResizingUndoableEdit(PlanController, UserPreferences, float, float, Wall, boolean, float, float) moves the start or end point back on undo and again on redo (PC:7224-7258)"}]},
       {"id":"undo()","kind":"method","access":"public","line":7246,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":7253,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6463,7 +6463,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"WallSplittingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall,boolean)","kind":"constructor","access":"public","line":1864,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"WallSplittingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall,boolean)","kind":"constructor","access":"public","line":1864,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallSplittingUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, boolean, JoinedWall, JoinedWall, JoinedWall, boolean) puts the split wall back on undo and the two halves on redo (PC:1854-1894)"}]},
       {"id":"undo()","kind":"method","access":"public","line":1880,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":1888,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6476,7 +6476,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"WallsCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[],boolean)","kind":"constructor","access":"public","line":6324,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"WallsCreationUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,boolean,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[],boolean)","kind":"constructor","access":"public","line":6324,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallsCreationUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, boolean, JoinedWall[], boolean) deletes the walls on undo and adds and joins them on redo (PC:6316-6350, 6356-6398)"}]},
       {"id":"undo()","kind":"method","access":"public","line":6338,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":6345,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6489,7 +6489,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"WallsDirectionReversingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Wall[])","kind":"constructor","access":"public","line":1668,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"WallsDirectionReversingUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.model.Wall[])","kind":"constructor","access":"public","line":1668,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallsDirectionReversingUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, Wall[]) reverses the walls again on undo and on redo (PC:1662-1690, 1695-1740)"}]},
       {"id":"undo()","kind":"method","access":"public","line":1678,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":1685,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6502,7 +6502,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"WallsJoiningUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[],float[])","kind":"constructor","access":"public","line":1551,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"WallsJoiningUndoableEdit(com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.model.Selectable[],boolean,com.eteks.sweethome3d.viewcontroller.PlanController.JoinedWall[],float[])","kind":"constructor","access":"public","line":1551,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.WallsJoiningUndoableEdit(PlanController, UserPreferences, Selectable[], boolean, JoinedWall[], float[]) restores the joins and ends on undo, joins at the point on redo (PC:1544-1596)"}]},
       {"id":"undo()","kind":"method","access":"public","line":1563,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"redo()","kind":"method","access":"public","line":1592,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
