@@ -8,7 +8,8 @@
 # node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools.
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
 # The one exception: the originals of the ported upstream JUnit tests, tests/unit/upstream-junit/*.java, kept for reference
-# (docs/FORK.md, "Upstream JUnit tests"); nothing compiles or runs them.
+# (docs/FORK.md, "Upstream JUnit tests"); nothing compiles or runs them. Exactly 10 .java files and resources/homeTest.xml, pinned
+# below by sha256: a modified file, or any other file in that folder (a new .java included), fails.
 # It then runs the typing ratchet (bin/lib/count-any.mjs --check) on the copy: the count of `any` and of @ts-expect-error in
 # sh3djs/src/core must equal sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
 # It regenerates the Java signature inventory and call-site audit from the copy (bin/lib/java-signatures.mjs --check, the Java
@@ -61,6 +62,29 @@ banned="${banned%$'\n'}"
 if [ -n "$banned" ]; then
   echo "$banned" >&2
   echo "check-build: the files above are tracked: Java, JAR and Ant files are not allowed (the core is TypeScript, docs/FORK.md)" >&2
+  exit 1
+fi
+
+# The upstream JUnit originals: exactly these tracked files in tests/unit/upstream-junit/, byte for byte (sha256 of the copy)
+UPSTREAM_JUNIT_PINS='954e0612e738ffd1578b5f476afab1aa6c5647309b03fa8fe5db3c55f3d73ccd  HomeControllerTest.java
+788ba26e262eedc719a1831414a28bd0f09bf7c1edd46bda6573414561352533  HomeFileRecorderTest.java
+b2a995343dcac73950b108243f4d3834eafd8891e05284be5ebe4712109b4989  HomeFurniturePanelTest.java
+55af74f4dce151389ce58fbac4c6ebbbee0cb4c66064f5d5c93f27eb71c83964  HomeTest.java
+b93df1e18a30115de1e9d9dca1716604b47794281808044cd4ccd0f8edc96b9f  LevelTest.java
+fe89bb8c65702da0c6a1d027594f99790eadf822e25cd8afa5bc76367b47fa74  PlanControllerTest.java
+8469c12966e9f4998db33f9f3bdecde3f5deee9606036a6b35397272bfcdb620  RoomTest.java
+d31b5ca6fb2d20e3a2eb852967c2191975eaf14936638cfa1139e05a4c03ef3f  UserPreferencesPanelTest.java
+5c3adee8b4f92efb65df76f1afe37998e95cf5830ea113eeb6c50e66af49791e  WallPanelTest.java
+25da0a4aeea52d276b4fe4b117dfb9e89ba0ab706f4ca4abe603778fd5a04e19  WizardControllerTest.java
+3dbca770d30cebe17e601ecc6efe4156f86662452cda33802eb6e84940ea89e1  resources/homeTest.xml'
+tracked_junit="$(git -c core.quotePath=false ls-files tests/unit/upstream-junit | sed 's#^tests/unit/upstream-junit/##' | sort)"
+pinned_junit="$(printf '%s\n' "$UPSTREAM_JUNIT_PINS" | sed 's/^[0-9a-f]*  //' | sort)"
+if [ "$tracked_junit" != "$pinned_junit" ]; then
+  echo "check-build: tests/unit/upstream-junit/ must hold exactly the pinned files (tracked: $(printf '%s' "$tracked_junit" | tr '\n' ' '))" >&2
+  exit 1
+fi
+if ! (cd "$COPY/tests/unit/upstream-junit" && printf '%s\n' "$UPSTREAM_JUNIT_PINS" | sha256sum -c --quiet - >&2); then
+  echo "check-build: a file of tests/unit/upstream-junit/ differs from its pinned sha256 (the originals are byte-identical to upstream's, docs/FORK.md)" >&2
   exit 1
 fi
 

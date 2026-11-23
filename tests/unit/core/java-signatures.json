@@ -147,7 +147,7 @@
     "wave1": 519,
     "wave1Kept": 474,
     "wave1Erased": 45,
-    "exempt": 41,
+    "exempt": 43,
     "testSlots": 476,
     "tested": 476,
     "awaiting": 0,
@@ -3488,7 +3488,7 @@
     "implements": ["java.lang.Cloneable"],
     "adapter": "erased(list \"com.eteks.sweethome3d.viewcontroller.HomeController.Update*\")",
     "members": [
-      {"id":"Update(java.lang.String,java.lang.String)","kind":"constructor","access":"public","line":3696,"adapter":"erased(type erased)","scope":"wave1","ts":"none","calls":0},
+      {"id":"Update(java.lang.String,java.lang.String)","kind":"constructor","access":"public","line":3696,"adapter":"erased(type erased)","scope":"wave1","ts":"none","calls":0,"exempt":"erased (type erased), no call reaches it"},
       {"id":"getId()","kind":"method","access":"public","line":3701,"adapter":"erased(type erased)","scope":"later","ts":"none","calls":0},
       {"id":"setId(java.lang.String)","kind":"method","access":"public","line":3705,"adapter":"erased(type erased)","scope":"later","ts":"none","calls":0},
       {"id":"getVersion()","kind":"method","access":"public","line":3709,"adapter":"erased(type erased)","scope":"later","ts":"none","calls":0},
@@ -3521,7 +3521,7 @@
     "extends": "org.xml.sax.helpers.DefaultHandler",
     "adapter": "erased(list \"com.eteks.sweethome3d.viewcontroller.HomeController.Update*\")",
     "members": [
-      {"id":"UpdatesHandler(java.net.URL)","kind":"constructor","access":"public","line":3521,"adapter":"erased(type erased)","scope":"wave1","ts":"none","calls":0},
+      {"id":"UpdatesHandler(java.net.URL)","kind":"constructor","access":"public","line":3521,"adapter":"erased(type erased)","scope":"wave1","ts":"none","calls":0,"exempt":"erased (type erased), no call reaches it"},
       {"id":"startElement(java.lang.String,java.lang.String,java.lang.String,org.xml.sax.Attributes)","kind":"method","access":"public","line":3549,"adapter":"erased(type erased)","scope":"later","ts":"none","calls":0},
       {"id":"characters(char[],int,int)","kind":"method","access":"public","line":3648,"adapter":"erased(type erased)","scope":"later","ts":"none","calls":0},
       {"id":"endElement(java.lang.String,java.lang.String,java.lang.String)","kind":"method","access":"public","line":3657,"adapter":"erased(type erased)","scope":"later","ts":"none","calls":0}

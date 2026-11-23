@@ -81,6 +81,11 @@ record never drifts. The file is validated too (every core file present, no extr
 
 Never edit it by hand. Two clean runs write byte-identical files (`cmp`).
 
+**Coverage drops.** `--write` prints every file whose covered count (lines, branches or functions) fell against the previous record
+(`coverage record: DROP <file> <metric>: covered a of b, was c of d`) and exits 1 without writing, unless `--allow-drop` is passed
+(`node bin/lib/coverage-record.mjs --write --allow-drop`, after `npm run test:suites`). A drop needs a stated reason in the commit
+message (a deleted dead branch, a function removed with its tests); a lost test is not one.
+
 **Why functions too.** c8 counts comment-only and type-only lines of a `.ts` file as covered, so the line percentage is inflated
 (`HomeXMLHandler.ts` shows 43 % of lines with 0 % of functions). Interface-only files (`View.ts`, `ShelfUnit.ts`, ...) have no code and
 are recorded at 100/100/100 as they are.
@@ -96,7 +101,7 @@ method checked against the dispatchers; `docs/AUDIT.md` explains it and lists th
 `bin/lib/java-signatures.mjs` (`npm run audit:signatures`; the Java is read from git history) and `bin/check-build` checks that the
 committed file is what the sources generate, so a change to the core that adds, removes or changes a checked call (or what a dispatcher
 does) needs `npm run audit:signatures` in the same commit; the file holds no TS or JS line number, so moving code does not. Its unit tests, `tests/unit/java-signatures.test.mjs`, run on small Java and TypeScript fixtures (part of `npm test`).
-A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tests: [...]`, the tests that call it, or `exempt`: an erased shape nothing calls, or a shape "declared only" (an interface shape that no method of the TS or JS sources implements with that many parameters).
+A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tests: [...]`, the tests that call it, or `exempt` (the record check fails a wave-1 entry of a kept class with neither, and recounts its totals from the members, not from the stored `summary`): an erased shape nothing calls, or a shape "declared only" (an interface shape that no method of the TS or JS sources implements with that many parameters).
 
 **Referencing a test.** Each item of `tests` is `{"file": "tests/unit/core/model/Wall.test.mjs", "test": "<the exact title>"}`
 (a subtest: `"parent > child"`); the test's own code, or a helper of its file, must make the call (a shape the core reaches by

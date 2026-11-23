@@ -234,6 +234,36 @@ Gates: `bin/build`, `bin/check-build`, `npm run e2e` (9 passed).
 
 Each entry: the Java it was converted from (commit bb90e71), the TypeScript before, the TypeScript after, and the test that proves it.
 
+**Index of this step's fixes** (`git log 8f39d73..HEAD`). Known bug 2, the catalogue search regex, is not counted toward the cap of 15;
+the 15 counted are, in order:
+
+| # | Fix | Commit |
+|---|---|---|
+| (bug 2) | Catalogue search splits on punctuation (the `\p{Punct}` regex) | b4a143a |
+| 1 | The catalogue comparator gets a collation key (`matchesFilter` threw) | 479ebf4 |
+| 2 | Importing a door or window through the wizard threw `invalid overload` (the 20-argument constructor restored) | d0461e4 |
+| 3 | The two kept 18-argument `CatalogDoorOrWindow` constructors built empty pieces | d0461e4 |
+| 4-6 | Three kept `CatalogPieceOfFurniture` constructors built empty pieces | 64b4dc9 |
+| 7 | `IllegalHomonymException` lost its message and its superclass | f897bcd |
+| 8 | `TextStyle.deriveStyle(float)` never changed the size | ca0a28d |
+| 9 | Unknown enum names in a saved home were read as undefined | 09bbe9e |
+| 10 | A saved video aspect ratio never loaded | 662cb79 |
+| 11 | The photo and video controllers did not follow the aspect ratio | 8a72cfa |
+| 12 | The recorder exceptions lost their class | c9fcd13 |
+| 13 | The furniture catalog controller leaked its listeners | dcf8e8c |
+| 14 | `Arrays.equals` compared the elements with `!=` (7 sites) | 44ea1a8 |
+| 15 | `UserPreferences.getAutoCompletionStrings` threw | 44ea1a8 |
+
+**Findings left unfixed** (the cap was used; listed so the next wave sees them):
+- `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
+- `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
+- `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
+  `List.equals` (`UserPreferences.java:1221`) (same place).
+- `sh3djs/src/core/model/ObjectProperty.ts:193`, `fromDescription` reads `ObjectProperty.Type[name]`: an unknown type gives `undefined`
+  where Java (`ObjectProperty.java:130`) throws `IllegalArgumentException`. Dead code (no caller); its tests come with the later scope.
+- `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
+  "Reach"): the photo and video actions do nothing in the page.
+
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
 Scope first: the catalogue and texture searches the page shows are separate hand-written JS (`FurnitureCatalogListPanel.js`,
@@ -481,7 +511,7 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
 that can run against the JS core are ported to `tests/unit/core/upstream/<Name>.test.mjs`; the original Java of each ported file is
-kept byte-identical in `tests/unit/upstream-junit/` (GPL notice inside; `bin/check-build` allows these `.java` files and no other; the zip is not committed, and its one resource a port reads,
+kept byte-identical in `tests/unit/upstream-junit/` (GPL notice inside; `bin/check-build` pins these 10 `.java` files and `resources/homeTest.xml` by sha256, and fails on a modified file or any other file in that folder, a new `.java` included; the zip is not committed, and its one resource a port reads,
 `resources/homeTest.xml`, sits beside them). Each port names its upstream file in its header and keeps the GPL notice of the Java
 file; the scenarios and their expected values are upstream's, in upstream's order. How they are organised: `docs/TESTING.md`,
 "Ported upstream tests".
@@ -506,7 +536,7 @@ calls on the controller (cited in the port), and the Swing-only assertions (focu
 | `WallPanelTest` | `testHomePieceOfFurniturePanel` (its name upstream; the wall panel; the spinner as `setDistanceToEndPoint`) | none |
 | `BackgroundImageWizardTest` | no | Swing wizard panel driven by abbot |
 | `CatalogTreeTest` | no | Swing `JTree` (`FurnitureCatalogTree`) and Java's file-based `DefaultFurnitureCatalog` |
-| `FurnitureTableTest` | no | Swing `JTable` (`FurnitureTable`): rows, renderers, sort and filter live in the table model |
+| `FurnitureTableTest` | no | Swing `JTable` (`FurnitureTable`): rows and renderers are the table's; its sort scenario is portable like `LevelTest`'s (the sort lives in the core's furniture controller and model) and is left for the next wave |
 | `HomeCameraTest` | no | Swing panels, Java 3D `HomeComponent3D`, abbot |
 | `IconManagerTest` | no | Swing `IconManager` (Java icons) |
 | `ImportedFurnitureWizardTest` | no | Swing wizard, Java 3D preview |

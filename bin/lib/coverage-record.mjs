@@ -8,7 +8,9 @@
 // Usage (run by npm test and `npm run coverage:record`, after c8 wrote the summary):
 //   node bin/lib/coverage-record.mjs --check [<root>]   compare the summary under <root> with <root>'s record; exit 1 on any
 //                                                       difference, above or below, naming the file and found vs recorded
-//   node bin/lib/coverage-record.mjs --write [<root>]   write the record from the summary (`npm run coverage:record`)
+//   node bin/lib/coverage-record.mjs --write [<root>] [--allow-drop]
+//                                                       write the record from the summary (`npm run coverage:record`); lists every
+//                                                       file whose covered count fell and exits 1 without writing, unless --allow-drop
 // <root> defaults to the repo root.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, sep, isAbsolute } from 'node:path';
@@ -114,6 +116,23 @@ export function compareProblems(found, recorded) {
   return problems;
 }
 
+/**
+ * The files whose covered count fell (lines, branches or functions) from <recorded> to <found>, as strings; a rise, a changed
+ * total with no fall, and a file new to the record are not drops. `--write` refuses any (docs/TESTING.md, "Coverage drops").
+ */
+export function dropProblems(found, recorded) {
+  const problems = [];
+  for (const f of Object.keys(found).sort()) {
+    if (!(f in recorded)) continue;
+    for (const m of METRICS) {
+      const a = found[f][m];
+      const b = recorded[f][m];
+      if (a.covered < b.covered) problems.push(`${f} ${m}: covered ${a.covered} of ${a.total}, was ${b.covered} of ${b.total}`);
+    }
+  }
+  return problems;
+}
+
 /** Everything `--check` verifies: the record's validity, then the comparison. */
 export function checkProblems(found, recorded, files) {
   const bad = recordProblems(recorded, files);
@@ -126,7 +145,8 @@ function readJson(file) {
 }
 
 if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
+  const allowDrop = process.argv.includes('--allow-drop');
+  const args = process.argv.slice(2).filter((a) => a !== '--allow-drop');
   const mode = args[0];
   if (mode !== '--check' && mode !== '--write') {
     console.error('usage: node bin/lib/coverage-record.mjs --check|--write [<root>]');
@@ -144,6 +164,16 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   if (mode === '--write') {
+    let previous = null;
+    try { previous = readJson(join(root, RECORD_PATH)); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    const drops = previous ? dropProblems(found, previous) : [];
+    if (drops.length) {
+      for (const d of drops) console.error(`coverage record: DROP ${d}`);
+      if (!allowDrop) {
+        console.error('coverage record: coverage fell, so the record is not written; restore the tests, or pass --allow-drop and state the reason in the commit (docs/TESTING.md)');
+        process.exit(1);
+      }
+    }
     writeFileSync(join(root, RECORD_PATH), `${JSON.stringify(found, null, 2)}\n`);
     console.log(`coverage record: ${RECORD_PATH} written (${files.length} files)`);
   } else {

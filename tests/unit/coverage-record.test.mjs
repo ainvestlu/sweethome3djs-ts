@@ -1,10 +1,12 @@
 // Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record and its exact comparison.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems } from '../../bin/lib/coverage-record.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems } from '../../bin/lib/coverage-record.mjs';
 
 const count = (covered, total) => ({ covered, total });
 const entry = (l = [3, 4], b = [1, 2], f = [2, 2]) => ({ lines: count(...l), branches: count(...b), functions: count(...f) });
@@ -119,6 +121,45 @@ test('coreFiles lists the .ts files under sh3djs/src/core, types/ and declaratio
       writeFileSync(join(root, 'sh3djs/src/core', f), '');
     }
     assert.deepEqual(coreFiles(root), ['sh3djs/src/core/io/Alpha.ts', 'sh3djs/src/core/io/Zed.ts', 'sh3djs/src/core/model/Wall.ts', 'sh3djs/src/core/zz.ts']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('dropProblems lists every file whose covered count fell (lines, branches or functions); a rise or an unchanged total is no drop', () => {
+  const was = record();
+  const now = { [A]: entry([2, 4], [1, 2], [1, 2]), [B]: entry([1, 5], [0, 0], [0, 1]) };
+  assert.deepEqual(dropProblems(now, was), [
+    `${A} lines: covered 2 of 4, was 3 of 4`,
+    `${A} functions: covered 1 of 2, was 2 of 2`,
+  ]);
+  assert.deepEqual(dropProblems(was, was), []);
+  assert.deepEqual(dropProblems(record(), { ...was, [A]: entry([1, 4], [0, 2], [0, 2]) }), []);
+  assert.deepEqual(dropProblems({ ...was, 'sh3djs/src/core/model/C.ts': entry() }, was), []); // a new file is no drop
+});
+
+test('coverage-record --write refuses a drop (exit 1, record untouched) unless --allow-drop is passed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cov-write-'));
+  const script = fileURLToPath(new URL('../../bin/lib/coverage-record.mjs', import.meta.url));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    mkdirSync(join(root, '.coverage'), { recursive: true });
+    mkdirSync(join(root, 'tests/unit/core'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), '');
+    const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
+    writeFileSync(join(root, '.coverage/coverage-summary.json'), JSON.stringify({
+      [join(root, A)]: { lines: metric(2, 4), branches: metric(1, 2), functions: metric(2, 2) },
+    }));
+    const recordFile = join(root, 'tests/unit/core/coverage.json');
+    const before = `${JSON.stringify({ [A]: entry() }, null, 2)}\n`;
+    writeFileSync(recordFile, before);
+    const refused = spawnSync(process.execPath, [script, '--write', root], { encoding: 'utf8' });
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /sh3djs\/src\/core\/model\/A\.ts lines: covered 2 of 4, was 3 of 4/);
+    assert.equal(readFileSync(recordFile, 'utf8'), before);
+    const allowed = spawnSync(process.execPath, [script, '--write', root, '--allow-drop'], { encoding: 'utf8' });
+    assert.equal(allowed.status, 0);
+    assert.equal(JSON.parse(readFileSync(recordFile, 'utf8'))[A].lines.covered, 2);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

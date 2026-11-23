@@ -8,10 +8,10 @@ Recorded in `sh3djs/typing-debt.json` (outside `sh3djs/src/core/`, so nothing th
 
 | What | Recorded | Rule |
 |---|---|---|
-| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded | 4005 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded | 3971 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-expect-error` comments (the 12 of `model/CatalogDoorOrWindow.ts`, `docs/FORK.md` "TypeScript 5.9.3", went with the fix of its constructors, "Defects fixed after the conversion") | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
-| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-11-22, after the `IllegalHomonymException` fix, whose `super(null)` is one: the bridge declares `message: string`) | 9246 | recorded, not ratcheted (the core is compiled non-strict) |
+| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-11-23, measured at the end of the core unit tests, step 1c; it includes the `super(null)` of `IllegalHomonymException`: the bridge declares `message: string`) | 9152 | recorded, not ratcheted (the core is compiled non-strict) |
 
 An `any` is every `any` type keyword the TypeScript parser sees: `: any`, `<any>x`, `x as any`, `any[]`, `Array<any>`,
 `Map<string, any>`. Comments, strings and identifiers such as `company` or `anyway` are not counted. Directives are counted
@@ -19,7 +19,7 @@ only when they are written in a comment.
 
 ## Measuring
 
-    node bin/lib/count-any.mjs            # {"any":4005,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
+    node bin/lib/count-any.mjs            # {"any":3971,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
     node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
     npx tsc --strict --noEmit -p sh3djs/tsconfig.core.json | grep -c 'error TS'     # the strict count
 

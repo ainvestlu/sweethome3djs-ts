@@ -571,6 +571,15 @@ test('auditTypeScript marks an erased wave-1 shape that nothing calls exempt, an
   assert.equal('tests' in later || 'exempt' in later, false);
 });
 
+test('auditTypeScript marks a wave-1 member of an erased type that nothing calls exempt, with its own reason', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [] });
+  const info = memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base.UpdateInfo', 'UpdateInfo()');
+  assert.equal(info.scope, 'wave1');
+  assert.equal(info.exempt, 'erased (type erased), no call reaches it');
+  assert.equal(info.tests, undefined);
+});
+
 test('auditTypeScript reports a kept constructor whose TS branch only sets field defaults, and notes one a fix restored', () => {
   const java = [{ path: MODEL + 'CatalogDoorOrWindow.java', text: DOOR.replace('this(name, width, 1, false)', 'this(name, width, 1)') }];
   const inventory = buildInventory({ java, adapters: ADAPTERS });
@@ -1007,6 +1016,7 @@ function record({ members = null, defects = [], unverified = [], awaitingCount =
     unverified,
     classes: [{
       java: 'com.eteks.sweethome3d.model.Base',
+      adapter: 'kept',
       members: members || [
         { id: 'Base(java.lang.String)', scope: 'wave1', tests: [ref('the name is kept')] },
         { id: 'Base(int)', scope: 'wave1', tests: [], awaiting: true },
@@ -1021,7 +1031,8 @@ const UNVERIFIED = { file: 'sh3djs/src/App.js', function: 'app', call: 'new Base
 
 test('checkRecord passes a record whose wave-1 entries are tested, exempt or awaiting, with no live defect and every unverified call resolved', () => {
   const ok = record({ unverified: [{ ...UNVERIFIED, resolved: 'x is a string (App.js:3)' }] });
-  assert.deepEqual(checkRecord(ok, { testNames: NAMES, allowlists: [] }), { errors: [], notes: [] });
+  assert.deepEqual(checkRecord(ok, { testNames: NAMES, allowlists: [] }),
+    { errors: [], notes: [], totals: { testSlots: 2, tested: 1, awaiting: 1, exempt: 1 } });
 });
 
 test('checkRecord fails a wave-1 entry with neither a test reference nor an exemption, unless it is on the allowlist', () => {
@@ -1030,6 +1041,23 @@ test('checkRecord fails a wave-1 entry with neither a test reference nor an exem
   delete r.classes[0].members[1].awaiting;
   assert.deepEqual(checkRecord(r, { testNames: NAMES }).errors,
     ['com.eteks.sweethome3d.model.Base#Base(int): wave 1 needs a test reference or an exemption, and it is not on the allowlist']);
+});
+
+test('checkRecord fails a wave-1 entry of a kept class that has no "tests" and no "exempt" at all (a removed field)', () => {
+  const r = record();
+  delete r.classes[0].members[0].tests;
+  assert.deepEqual(checkRecord(r, { testNames: NAMES }).errors,
+    ['com.eteks.sweethome3d.model.Base#Base(java.lang.String): wave 1 has neither a "tests" array nor an "exempt" reason']);
+  // a later member needs neither, and a member of an erased class is not asked for tests
+  const ok = record();
+  ok.classes.push({ java: 'com.eteks.sweethome3d.model.Gone', adapter: 'erased(type erased)', members: [{ id: 'Gone()', scope: 'wave1' }] });
+  assert.deepEqual(checkRecord(ok, { testNames: NAMES }).errors, []);
+});
+
+test('checkRecord recounts the totals from the members, whatever the stored summary says', () => {
+  const r = record({ awaitingCount: 99 });
+  r.summary = { tested: 99, testSlots: 99, awaiting: 99, exempt: 99 };
+  assert.deepEqual(checkRecord(r, { testNames: NAMES }).totals, { testSlots: 2, tested: 1, awaiting: 1, exempt: 1 });
 });
 
 test('checkRecord fails a reference to a test the run did not pass, to a file that ran nothing, or that is not {file, test}', () => {
@@ -1080,7 +1108,8 @@ test('checkRecord fails an allowlist entry missing from any committed allowlist,
   // a shrinking allowlist passes
   assert.deepEqual(checkRecord(record(), { testNames: NAMES, allowlists }).errors, []);
   // no history (the copy of bin/check-build): nothing to compare, said in a note
-  assert.deepEqual(checkRecord(grown, { testNames: NAMES, allowlists: null }),
+  const noHistory = checkRecord(grown, { testNames: NAMES, allowlists: null });
+  assert.deepEqual({ errors: noHistory.errors, notes: noHistory.notes },
     { errors: [], notes: ['no git history here: the check that the allowlist only shrinks is skipped (bin/check-build runs it with --git)'] });
 });
 

@@ -3,7 +3,7 @@
 A browser home-design editor, free to change features, catalogues and workflows. It is forked once (no upstream tracking) from Sweet Home 3D JS 7.5.2 and
 the Sweet Home 3D 7.5 core, which was converted once from Java to TypeScript (`sh3djs/src/core/`).
 
-Status: Step 1 (fork and build) and Step 1b (Java removed, the core builds with TypeScript 5.9.3, the `any` ratchet in place) are done. Standalone, with no logins, and nothing is deployed. Design:
+Status: Step 1 (fork and build), Step 1b (Java removed, the core builds with TypeScript 5.9.3, the `any` ratchet in place) and Step 1c (core unit tests, first wave) are done. Standalone, with no logins, and nothing is deployed. Design:
 `docs/superpowers/specs/2026-11-20-render-fork-design.md`.
 
 ## Licence
@@ -19,16 +19,17 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
     bin/       build, check-build, dev-serve
     tests/e2e/ Playwright e2e tests (smoke, baseline)
     tests/unit/ node:test unit tests (the core's suites, the harness, the typing-debt counter, the coverage record)
-    docs/      FORK.md, INSTALL.md, TYPING.md, TESTING.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
+    docs/      FORK.md, INSTALL.md, TYPING.md, TESTING.md, AUDIT.md, FEATURES.md, FEASIBILITY.md, superpowers/{specs,plans}
 
-Steps 1 and 1b (fork, build, Java removal) are done; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
+Steps 1, 1b and 1c (fork, build, Java removal, core unit tests) are done; Steps 2 and 3 (security and backend, a custom interface) are pending (`CLAUDE.md`).
 
 ## Commands
 
     npm ci               # (also needed by npm test) esbuild 0.25.12, typescript 5.9.3, @playwright/test 1.63.0 (exact pins)
     npm test             # node:test unit tests under c8, then the exact per-file coverage record (tests/unit/core/coverage.json)
     npm run coverage:record  # rewrite the coverage record after changing tests (docs/TESTING.md)
+    npm run audit:signatures  # regenerate the Java signature inventory after a core edit (docs/AUDIT.md)
     npm run build        # bin/build: tsc the core, then bundle and minify
-    npm run check:build  # bin/check-build: committed output equals the build of the sources, the `any` / `@ts-expect-error` counts equal `sh3djs/typing-debt.json`, and `npm test` (coverage record included) passes on the copy
+    npm run check:build  # bin/check-build: committed output equals the build of the sources, the `any` / `@ts-expect-error` counts equal `sh3djs/typing-debt.json`, the signature inventory equals what the sources generate (`--check`), `npm test` (coverage record included) passes on the copy, the allowlist history holds (`--check-record --git`), and the upstream JUnit originals match their sha256
     npm run dev          # bin/dev-serve: php -S on 127.0.0.1 only
     npm run e2e          # Playwright e2e tests (Chromium 1243)

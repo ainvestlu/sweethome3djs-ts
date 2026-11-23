@@ -2188,7 +2188,12 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   for (const c of out) {
     for (const e of c.members) {
       e.calls = callCount.get(`${c.java}#${e.id}`) || 0;
-      if (e.scope !== 'wave1' || c.adapter !== 'kept') continue;
+      if (e.scope !== 'wave1') continue;
+      if (c.adapter !== 'kept') {
+        // a member of an erased type (HomeController.Update*): no class in the TS, so nothing to test unless a live call reaches it
+        if (e.calls === 0) e.exempt = 'erased (type erased), no call reaches it';
+        continue;
+      }
       if (e.adapter.startsWith('erased') && e.calls === 0) {
         e.exempt = `${e.adapter}, no call reaches it`;
       } else if (e.ts === 'declared' && implementedArity(e.id) < paramCountOf(e.id)) {
@@ -2440,10 +2445,19 @@ export function checkRecord(record, { testNames = null, allowlists = null } = {}
     }
   };
   if (!allowlists) notes.push('no git history here: the check that the allowlist only shrinks is skipped (bin/check-build runs it with --git)');
+  // the totals, recounted from the members: the stored summary is never trusted
+  const totals = { testSlots: 0, tested: 0, awaiting: 0, exempt: 0 };
   for (const c of record.classes) {
     for (const m of c.members) {
       const what = `${c.java}#${m.id}`;
+      if (Array.isArray(m.tests)) { totals.testSlots++; if (m.tests.length > 0) totals.tested++; }
+      if (m.awaiting === true) totals.awaiting++;
+      if (m.exempt !== undefined) totals.exempt++;
       if (m.awaiting !== undefined && m.awaiting !== true) errors.push(`${what}: "awaiting" must be true or absent`);
+      if (m.scope === 'wave1' && c.adapter === 'kept' && !Array.isArray(m.tests) && (typeof m.exempt !== 'string' || m.exempt === '')) {
+        errors.push(`${what}: wave 1 has neither a "tests" array nor an "exempt" reason`);
+        continue;
+      }
       if (!Array.isArray(m.tests)) {
         if (m.awaiting !== undefined) errors.push(`${what}: on the allowlist ("awaiting") but it needs no test (${m.exempt !== undefined ? 'exempt' : `scope ${m.scope}`})`);
         continue;
@@ -2466,7 +2480,7 @@ export function checkRecord(record, { testNames = null, allowlists = null } = {}
     if (u.resolved !== undefined && (typeof u.resolved !== 'string' || !u.resolved.trim())) errors.push(`unverified call ${describeSite(u)}: "resolved" must be a non-empty reason`);
     else if (u.resolved === undefined && u.live !== false) errors.push(`unverified call not classified: ${describeSite(u)}: ${u.detail}; read the call and add "resolved": "<why it reaches the right shape>"`);
   }
-  return { errors, notes };
+  return { errors, notes, totals };
 }
 
 /** The commit that introduced the allowlist (`awaiting`): its history starts there (readAllowlistHistory). */
@@ -2558,7 +2572,7 @@ function main(argv) {
     }
     // the allowlist history needs the repository's history: the tree's own .git (npm test), or --git (bin/check-build's copy)
     const allowlists = existsSync(join(gitDir, '.git')) ? readAllowlistHistory(gitDir) : null;
-    const { errors, notes } = checkRecord(record, { testNames: names.passed, allowlists });
+    const { errors, notes, totals } = checkRecord(record, { testNames: names.passed, allowlists });
     for (const n of notes) console.log(`java-signatures: ${n}`);
     for (const e of errors) console.error(`java-signatures: ${e}`);
     if (errors.length) {
@@ -2566,7 +2580,7 @@ function main(argv) {
       return 1;
     }
     const s = record.summary;
-    console.log(`java-signatures: record check passed: ${s.tested} of ${s.testSlots} wave-1 entries tested, ${s.awaiting} awaiting, ${s.exempt} exempt, ${s.unverifiedResolved} unverified calls resolved, no live defect`);
+    console.log(`java-signatures: record check passed: ${totals.tested} of ${totals.testSlots} wave-1 entries tested, ${totals.awaiting} awaiting, ${totals.exempt} exempt, ${s.unverifiedResolved} unverified calls resolved, no live defect`);
     return 0;
   }
   if (argv.includes('--report')) {

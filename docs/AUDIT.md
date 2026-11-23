@@ -60,7 +60,7 @@ overload still counts for its class's dispatcher; a class without a constructor 
 | `calls` | matched live call sites that reach this shape |
 | `tests` | wave 1, not exempt: the tests that call it, each `{"file": "tests/unit/...", "test": "<exact title>"}` |
 | `awaiting` | `true` on a wave-1 entry with no test yet: the allowlist, which only shrinks (empty at the end of Task 7) |
-| `exempt` | wave 1, why it needs no test: erased and reached by no call, or **declared only** (an interface shape the TypeScript only declares, whose name no method of the TS or JS sources takes that many parameters for: `Object3DFactory.createObject3D(Home, Selectable, UserPreferences, Object, boolean)`, the 3-argument `Object3DBranchFactory.prototype.createObject3D` of `sh3djs/src/HomeComponent3D.js:2940` being the only implementation, with callers passing 3 arguments) |
+| `exempt` | wave 1, why it needs no test: erased and reached by no call (a member of an erased type reads `erased (type erased), no call reaches it`), or **declared only** (an interface shape the TypeScript only declares, whose name no method of the TS or JS sources takes that many parameters for: `Object3DFactory.createObject3D(Home, Selectable, UserPreferences, Object, boolean)`, the 3-argument `Object3DBranchFactory.prototype.createObject3D` of `sh3djs/src/HomeComponent3D.js:2940` being the only implementation, with callers passing 3 arguments) |
 
 The top of the file has the adapter rules with their lines (`rules`), the `summary`, the class-set check (`classSet`: the Java
 top-level types the adapter keeps are exactly the TS files; both lists are empty), and the `defects`, `unverified` calls and
@@ -120,6 +120,14 @@ then (for an inherited shape) through each subclass that declares the name again
   five wizard and photo controllers), whose calls reach the replaced `(String, listener)` body by design; and the 20-argument
   `CatalogDoorOrWindow` constructor, restored by Task 4 for the furniture import wizard.
 
+## Findings left unfixed
+
+Found while testing, not fixed (the step's defect cap was used; no core logic changes in the last wave): `docs/FORK.md`, "Defects fixed
+after the conversion", ends with the list. One concerns the audit: `sh3djs/src/core/model/ObjectProperty.ts:193`, `fromDescription`,
+reads `ObjectProperty.Type[attributes[0]]`: an unknown type name gives `undefined` where Java (`ObjectProperty.java:130`, `Type.valueOf`)
+throws `IllegalArgumentException`. It has no caller (dead code today), so the later wave that tests the remaining members of that class
+decides.
+
 ## Counts (2026-11-22)
 
 | | |
@@ -131,7 +139,7 @@ then (for an inherited shape) through each subclass that declares the name again
 | Replaced, by rule | 18 empty bodies, 5 `@Replace`, 2 function listeners |
 | Wave 1 | 519: 334 constructors and 185 shapes of 132 overloaded names; 466 kept, 8 replaced, 43 erased, 2 in erased types |
 | Wave 1 test slots (`tests`) | 476: the 473 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 476 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`; 134 by Task 7b's tests of the model package, and 3 `TextStyle` constructors that now have their own explicit tests as well; 151 by Task 7c's tests: the 27 io entries and the 124 of the viewcontroller classes whose file name starts with A to H; 142 by Task 7d's tests of the viewcontroller classes from I to Z), 0 on the allowlist (`awaiting`), the last entry having become exempt as declared only |
-| Wave 1 exempt (40 erased with no call reaching them, 1 declared only) | 41 |
+| Wave 1 exempt (40 erased with no call reaching them, 1 declared only, 2 constructors of the erased `HomeController.Update*` types: `exempt` "erased (type erased), no call reaches it") | 43: wave 1 (519) = 476 tested + 43 exempt |
 | Later | 2838 |
 | Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship) |
 | Defect entries | 6 for 5 defects found (defect 4 has two: the lost body and the lost superclass), all fixed by Task 6: 0 left, plus 1 not live |
@@ -252,6 +260,8 @@ The list below is the one Task 6 left (the JSON is authoritative).
 runs it on its copy too), checks what the regeneration cannot decide, on the committed file. It fails when:
 - a wave-1 entry that needs tests (a `tests` array) has no test reference and is not on the allowlist (`"awaiting": true`); or is
   on the allowlist and has a reference (take it off); or `awaiting` sits on an exempt or later entry;
+- a wave-1 entry of a kept class has neither a `tests` array nor an `exempt` reason (a field removed by hand); its totals are recounted from the
+  members, never read from the stored `summary`;
 - a test reference is not exactly `{"file": "<repo-relative test file>", "test": "<exact title>"}`, or the run did not pass a
   test of that title in that file. The titles come from the run itself: `npm run test:suites` adds the reporter
   `tests/unit/support/test-names-reporter.mjs`, which writes the passed tests per file to `.coverage/test-names.json` (a subtest

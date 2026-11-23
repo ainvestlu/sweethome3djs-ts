@@ -18,7 +18,9 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
   today (`@Replace` methods are tested as written, citing the adapter). The coverage record `tests/unit/core/coverage.json` (lines,
   branches and functions per core file) is exact: `npm test` fails when the run is above or below it; regenerate it only with
   `npm run coverage:record`, in the commit that changes the tests. A core class is refactored only when its file is at 100 % of lines,
-  branches and functions in the record.
+  branches and functions in the record. A core edit regenerates the signature inventory (`npm run audit:signatures`) and the coverage
+  record (`npm run coverage:record`) in the same commit; `npm test` also refuses a drop in coverage unless `--allow-drop` is given with a
+  reason in the commit (`docs/TESTING.md`).
 - **Pins:** npm versions exact (`esbuild` 0.25.12, `typescript` 5.9.3, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
   `npx playwright install` (Chromium 1243 is already installed).
 - **Commit identity:** `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`; end messages with the
@@ -29,5 +31,7 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 Step 1 (fork and build) is done: the upstream code is imported, `bin/build` builds it (Node only: tsc and esbuild, no Java, no Ant),
 `bin/dev-serve` serves a localhost harness and the e2e smoke test passes. Step 1b (remove Java) is done: Java, JSweet and Ant are
 removed, the core is TypeScript in `sh3djs/src/core/` and builds with TypeScript 5.9.3 (target ES5), and its typing debt is recorded and
-ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test` (the unit suites under c8, then the exact coverage record), `bin/build`, `bin/check-build` (it runs the typing ratchet and `npm test` on its copy of the tracked files), `npm run e2e`.
+ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test` (the unit suites under c8, then the exact coverage record), `bin/build`, `bin/check-build` (it runs the typing ratchet, the signature inventory check (`--check`), `npm test` and the history check of the allowlist (`--check-record --git`) on its copy of the tracked files, and pins the upstream JUnit originals by sha256), `npm run e2e`.
+Step 1c (core unit tests, first wave) is done: `docs/TESTING.md` (suites, coverage record, ported upstream JUnit tests), `docs/AUDIT.md`
+(signature audit), `docs/FORK.md` (the defects fixed).
 Steps 2 (security and logins study, host backend, typed JS) and 3 (a custom interface) are pending.
