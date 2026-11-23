@@ -60,3 +60,32 @@ test('deriveStyle$float takes any size, 0, 1 and 2 included (TS:164-169)', () =>
     assert.deepEqual(fields(style.deriveStyle$float(size)), { fontName: null, fontSize: size, bold: false, italic: false, alignment: CENTER });
   }
 });
+
+// The constructors, each built and then read back. TextStyle.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/TextStyle.java`),
+// cited TJ:<line>.
+
+test('TextStyle(float) is a plain centered style of that size', () => {
+  // TJ:47-49: this(fontSize, false, false) -> TJ:51-53: this(null, fontSize, ...) -> TJ:59-61: Alignment.CENTER
+  assert.deepEqual(fields(new TextStyle(18)), { fontName: null, fontSize: 18, bold: false, italic: false, alignment: CENTER });
+  assert.equal(new TextStyle(12.5).getFontSize(), 12.5);
+});
+
+test('TextStyle(float, boolean, boolean) keeps the size, bold and italic, without font name and centered', () => {
+  // TJ:51-53: this(null, fontSize, bold, italic)
+  assert.deepEqual(fields(new TextStyle(18, true, false)), { fontName: null, fontSize: 18, bold: true, italic: false, alignment: CENTER });
+  assert.deepEqual(fields(new TextStyle(24, false, true)), { fontName: null, fontSize: 24, bold: false, italic: true, alignment: CENTER });
+  assert.deepEqual(fields(new TextStyle(10, true, true)), { fontName: null, fontSize: 10, bold: true, italic: true, alignment: CENTER });
+});
+
+test('TextStyle(String, float, boolean, boolean) keeps the font name, the size, bold and italic, centered', () => {
+  // TJ:59-61: this(fontName, fontSize, bold, italic, Alignment.CENTER)
+  assert.deepEqual(fields(new TextStyle('Arial', 18, true, false)), { fontName: 'Arial', fontSize: 18, bold: true, italic: false, alignment: CENTER });
+  assert.deepEqual(fields(new TextStyle(null, 18, false, true)), { fontName: null, fontSize: 18, bold: false, italic: true, alignment: CENTER });
+});
+
+test('TextStyle(String, float, boolean, boolean, Alignment) keeps every value', () => {
+  // TJ:67-69 and the private constructor TJ:71-80 store each value
+  assert.deepEqual(fields(new TextStyle('Courier', 14, false, true, RIGHT)), { fontName: 'Courier', fontSize: 14, bold: false, italic: true, alignment: RIGHT });
+  assert.deepEqual(fields(new TextStyle('Courier', 14, true, true, LEFT)), { fontName: 'Courier', fontSize: 14, bold: true, italic: true, alignment: LEFT });
+  assert.deepEqual(fields(new TextStyle(null, 9, false, false, CENTER)), { fontName: null, fontSize: 9, bold: false, italic: false, alignment: CENTER });
+});
