@@ -1,0 +1,23 @@
+<?xml version='1.0'?>
+<home version='7400' name='Casa Fixture ñ' camera='topCamera' wallHeight='250'>
+  <furnitureVisibleProperty name='NAME'/>
+  <furnitureVisibleProperty name='WIDTH'/>
+  <furnitureVisibleProperty name='DEPTH'/>
+  <furnitureVisibleProperty name='HEIGHT'/>
+  <furnitureVisibleProperty name='VISIBLE'/>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'/>
+  <compass x='-100' y='50' diameter='100' northDirection='0' longitude='0' latitude='0.8982627941775124' timeZone='UTC'/>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50' y='50' z='170' yaw='5.497787143782138' pitch='0.19634954084936207' fieldOfView='1.0995574287564276' time='1795345200000'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='260.7800000000001' y='1214.3901814455849' z='1028.6' yaw='3.141592653589793' pitch='0.7853981633974483' fieldOfView='1.0995574287564276' time='1795345200000'/>
+  <pieceOfFurniture id='pieceOfFurniture-a7255b5c-a8c0-4bb6-ac21-1d8394c34222' catalogId='eTeks#bath' name='Bath' creator='eTeks' model='jar:http://127.0.0.1:8295/lib/resources/models/bath.zip!/bath.obj' icon='http://127.0.0.1:8295/lib/resources/models/bath.png' x='260.78' y='214.3901814455847' width='60' depth='73.7' height='57.2' modelRotation='0 0 -1 0 1 0 1 0 0' modelSize='139580' license='GNU GPL / CC-BY' movable='false'/>
+  <wall id='wall-2f400e12-9abf-40be-b573-ecc9ec397ffe' wallAtStart='wall-30fcba49-d63a-4cc8-9f5a-3c626ff80b8e' wallAtEnd='wall-c0538328-8fb5-4a49-a72a-9ad6253aa150' xStart='99.5' yStart='95.5601814455847' xEnd='399.5' yEnd='95.5601814455847' height='250' thickness='7.5' pattern='hatchUp'/>
+  <wall id='wall-c0538328-8fb5-4a49-a72a-9ad6253aa150' wallAtStart='wall-2f400e12-9abf-40be-b573-ecc9ec397ffe' wallAtEnd='wall-19441b71-3ccc-46b9-8b0f-5a91347ad8b3' xStart='399.5' yStart='95.5601814455847' xEnd='399.5' yEnd='395.5601814455847' height='250' thickness='7.5' pattern='hatchUp'/>
+  <wall id='wall-19441b71-3ccc-46b9-8b0f-5a91347ad8b3' wallAtStart='wall-c0538328-8fb5-4a49-a72a-9ad6253aa150' wallAtEnd='wall-30fcba49-d63a-4cc8-9f5a-3c626ff80b8e' xStart='399.5' yStart='395.5601814455847' xEnd='99.5' yEnd='395.5601814455847' height='250' thickness='7.5' pattern='hatchUp'/>
+  <wall id='wall-30fcba49-d63a-4cc8-9f5a-3c626ff80b8e' wallAtStart='wall-19441b71-3ccc-46b9-8b0f-5a91347ad8b3' wallAtEnd='wall-2f400e12-9abf-40be-b573-ecc9ec397ffe' xStart='99.5' yStart='395.5601814455847' xEnd='99.5' yEnd='95.5601814455847' height='250' thickness='7.5' pattern='hatchUp'/>
+  <room id='room-414ba7b5-f5e0-40fc-997a-457cfc3a261f' areaVisible='true' ceilingFlat='true'>
+    <point x='395.75' y='99.3101814455847'/>
+    <point x='395.75' y='391.8101814455847'/>
+    <point x='103.25' y='391.8101814455847'/>
+    <point x='103.25' y='99.3101814455847'/>
+  </room>
+</home>

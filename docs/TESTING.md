@@ -145,6 +145,44 @@ at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fix
 the signature audit once (a few seconds of `npm test`), with the Java read from git history: `bin/check-build`, whose copy has no
 `.git`, sets `RENDER_JAVA_GIT` to the repository for its `npm test`.
 
+## The golden round trip
+
+`tests/unit/core/golden/` proves "same as before" for the `.sh3x` format while the model is refactored: an **equivalence oracle**,
+generated from the tree at the start of Step 1d, **not Java expected values** (the expected-values rule above is about the latter).
+`homes.mjs` builds five homes that together hold every element `HomeXMLExporter` writes, each with its optional attributes at
+values other than their defaults where the model allows (`structure`: levels, walls with both sides' textures and baseboards, rooms;
+`annotations`: polylines, dimension lines, labels with styles; `furniture`: a piece with every attribute, a door or window with
+sashes, a light with light sources, a shelf unit, a group; `settings`: environment with a video path, background image, print with
+printed levels, compass, stored cameras; `read-differences`, below). The sixth case is the e2e fixture: `casa-fixture.home.xml`
+is the `Home.xml` entry of `tests/e2e/fixtures/home-bb90e71/Casa Fixture ñ.sh3x` (a test checks it is), read and written again.
+
+`roundtrip.test.mjs` (part of `npm test`), for each case:
+- the XML `HomeXMLExporter` writes equals `golden/<name>.xml` byte for byte;
+- that golden file read back with `HomeXMLHandler` (as `HomeRecorder.js` reads a `Home.xml`) and written again equals
+  `golden/<name>.reread.xml`, which exists only where the re-export differs, else `golden/<name>.xml` itself;
+- every element of `ELEMENTS` (the elements and attributes of `HomeXMLExporter.java` at bb90e71, cited `HXE:<line>`) and every
+  `attribute` role of `ROLES` appears in some golden file, and no other element does.
+
+Ids are given to every constructor that takes one; the others come from the `crypto` stub of `browser-stubs.mjs` (a seeded
+sequence of UUIDs). Camera times, the compass's position and time zone are set explicitly (their defaults read the clock and
+the zone); the run passes under any `TZ`.
+
+`read-differences` holds what the reader does not give back as written, so its `.reread.xml` differs. As the Java does: a piece
+made from a catalogue door or window that is not a `HomeDoorOrWindow` (read back as a door or window), a group's price, the
+transformations of a piece that is not deformable, the name, renderer and properties of the observer and top cameras. Against the
+Java: an attribute value with two of the same escaped character (`"…"`) keeps the second one escaped, because
+`HomeXMLHandler.startElement` decodes only the first occurrence of each entity (upstream's `SAXParserJSweetAdapter` prints
+`String.replace`, which replaces all occurrences in Java and one in JavaScript). That is a conversion defect, recorded here and
+not fixed yet: its fix changes `read-differences.reread.xml`. `homes.mjs` cites each case.
+
+    npm run golden:write                                   # writes the golden files that do not exist yet
+    npm run golden:write -- --replace "<defect number>"    # also replaces or removes changed ones
+
+`bin/lib/golden.mjs` compiles the core, writes the files from the current tree and prints each file it writes or removes. It
+refuses (exit 1, nothing written) to change or remove a file without `--replace`, whose value must be a defect number of the
+index of `docs/FORK.md`, "Defects fixed after the conversion". **The golden files change only in a commit that fixes a defect by
+the process above and records it in `docs/FORK.md`**; a refactoring commit never changes them.
+
 ## The signature audit
 
 `tests/unit/core/java-signatures.json` lists every Java constructor and method of the core with what upstream's JSweet adapter did with it

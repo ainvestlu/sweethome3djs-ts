@@ -17,6 +17,11 @@
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
 //                   the clock
+//   'crypto'        tests/unit/core/golden/roundtrip.test.mjs and bin/lib/golden.mjs (through tests/unit/core/golden/homes.mjs):
+//                   crypto.randomUUID, which UUID.randomUUID (sh3djs/src/core.js:850-860) calls for every id the model makes
+//                   itself (HomeObject.createId). The browser returns a random version-4 UUID; the stub returns a seeded
+//                   sequence of version-4 UUIDs (the seed 1, then 2, ... in the last group), so that two runs build the
+//                   same homes with the same ids. Without it the core falls back to Math.random
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,12 +77,21 @@ function storage() {
   };
 }
 
+// Version-4 UUIDs (variant 10xx) numbered from 1: 00000000-0000-4000-8000-000000000001, ...
+function seededRandomUUID() {
+  let next = 1;
+  return () => `00000000-0000-4000-8000-${(next++).toString(16).padStart(12, '0')}`;
+}
+
 const STUBS = {
   XMLHttpRequest(context) {
     context.XMLHttpRequest = resourceRequestClass([]);
   },
   localStorage(context) {
     context.localStorage = storage();
+  },
+  crypto(context) {
+    context.crypto = { randomUUID: seededRandomUUID() };
   },
   setTimeout(context) {
     context.timers = [];
@@ -89,7 +103,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'localStorage', 'setTimeout'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'localStorage', 'setTimeout', 'crypto'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global

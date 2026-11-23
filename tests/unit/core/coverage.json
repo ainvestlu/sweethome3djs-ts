@@ -1,16 +1,16 @@
 {
   "sh3djs/src/core/io/HomeXMLExporter.ts": {
     "lines": {
-      "covered": 1119,
+      "covered": 1499,
       "total": 1570
     },
     "branches": {
-      "covered": 117,
-      "total": 204
+      "covered": 216,
+      "total": 328
     },
     "functions": {
-      "covered": 59,
-      "total": 107
+      "covered": 102,
+      "total": 108
     },
     "setAside": {
       "branches": {
@@ -25,15 +25,15 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1618,
+      "covered": 1940,
       "total": 1977
     },
     "branches": {
-      "covered": 357,
-      "total": 605
+      "covered": 785,
+      "total": 896
     },
     "functions": {
-      "covered": 44,
+      "covered": 53,
       "total": 56
     },
     "setAside": {
@@ -73,11 +73,11 @@
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
     "lines": {
-      "covered": 276,
+      "covered": 278,
       "total": 282
     },
     "branches": {
-      "covered": 66,
+      "covered": 67,
       "total": 87
     },
     "functions": {
@@ -145,12 +145,12 @@
   },
   "sh3djs/src/core/model/Baseboard.ts": {
     "lines": {
-      "covered": 148,
+      "covered": 150,
       "total": 162
     },
     "branches": {
-      "covered": 19,
-      "total": 36
+      "covered": 27,
+      "total": 40
     },
     "functions": {
       "covered": 8,
@@ -193,15 +193,15 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 485,
+      "covered": 492,
       "total": 504
     },
     "branches": {
-      "covered": 75,
-      "total": 151
+      "covered": 79,
+      "total": 155
     },
     "functions": {
-      "covered": 23,
+      "covered": 24,
       "total": 25
     },
     "setAside": {
@@ -221,8 +221,8 @@
       "total": 456
     },
     "branches": {
-      "covered": 292,
-      "total": 481
+      "covered": 296,
+      "total": 483
     },
     "functions": {
       "covered": 9,
@@ -269,8 +269,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 153,
-      "total": 252
+      "covered": 156,
+      "total": 254
     },
     "functions": {
       "covered": 5,
@@ -505,15 +505,15 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 728,
+      "covered": 735,
       "total": 830
     },
     "branches": {
-      "covered": 77,
-      "total": 159
+      "covered": 78,
+      "total": 160
     },
     "functions": {
-      "covered": 32,
+      "covered": 33,
       "total": 44
     },
     "setAside": {
@@ -625,12 +625,12 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 2045,
+      "covered": 2049,
       "total": 2424
     },
     "branches": {
-      "covered": 245,
-      "total": 533
+      "covered": 247,
+      "total": 534
     },
     "functions": {
       "covered": 107,
@@ -697,12 +697,12 @@
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 506,
+      "covered": 507,
       "total": 527
     },
     "branches": {
-      "covered": 64,
-      "total": 121
+      "covered": 66,
+      "total": 122
     },
     "functions": {
       "covered": 25,
@@ -721,15 +721,15 @@
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 961,
+      "covered": 987,
       "total": 994
     },
     "branches": {
-      "covered": 99,
-      "total": 266
+      "covered": 109,
+      "total": 272
     },
     "functions": {
-      "covered": 45,
+      "covered": 47,
       "total": 47
     },
     "setAside": {
@@ -745,15 +745,15 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1274,
+      "covered": 1282,
       "total": 1487
     },
     "branches": {
-      "covered": 136,
-      "total": 241
+      "covered": 138,
+      "total": 244
     },
     "functions": {
-      "covered": 61,
+      "covered": 62,
       "total": 78
     },
     "setAside": {
@@ -769,12 +769,12 @@
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 178,
+      "covered": 180,
       "total": 195
     },
     "branches": {
-      "covered": 28,
-      "total": 50
+      "covered": 30,
+      "total": 51
     },
     "functions": {
       "covered": 5,
@@ -841,15 +841,15 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 2291,
+      "covered": 2333,
       "total": 2689
     },
     "branches": {
-      "covered": 327,
-      "total": 685
+      "covered": 348,
+      "total": 699
     },
     "functions": {
-      "covered": 135,
+      "covered": 139,
       "total": 226
     },
     "setAside": {
@@ -941,8 +941,8 @@
       "total": 634
     },
     "branches": {
-      "covered": 68,
-      "total": 274
+      "covered": 69,
+      "total": 275
     },
     "functions": {
       "covered": 14,
@@ -1009,12 +1009,12 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 394,
+      "covered": 398,
       "total": 414
     },
     "branches": {
-      "covered": 42,
-      "total": 62
+      "covered": 44,
+      "total": 63
     },
     "functions": {
       "covered": 26,
@@ -1033,11 +1033,11 @@
   },
   "sh3djs/src/core/model/Level.ts": {
     "lines": {
-      "covered": 282,
+      "covered": 285,
       "total": 285
     },
     "branches": {
-      "covered": 33,
+      "covered": 34,
       "total": 52
     },
     "functions": {
@@ -1181,8 +1181,8 @@
       "total": 321
     },
     "branches": {
-      "covered": 35,
-      "total": 56
+      "covered": 38,
+      "total": 59
     },
     "functions": {
       "covered": 14,
@@ -1249,12 +1249,12 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 989,
+      "covered": 1005,
       "total": 1124
     },
     "branches": {
-      "covered": 137,
-      "total": 328
+      "covered": 147,
+      "total": 337
     },
     "functions": {
       "covered": 37,
@@ -1301,8 +1301,8 @@
       "total": 994
     },
     "branches": {
-      "covered": 156,
-      "total": 203
+      "covered": 158,
+      "total": 205
     },
     "functions": {
       "covered": 63,
