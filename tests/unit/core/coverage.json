@@ -113,11 +113,11 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 477,
+      "covered": 485,
       "total": 504
     },
     "branches": {
-      "covered": 72,
+      "covered": 75,
       "total": 151
     },
     "functions": {
@@ -365,15 +365,15 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1980,
+      "covered": 1989,
       "total": 2424
     },
     "branches": {
-      "covered": 210,
-      "total": 478
+      "covered": 212,
+      "total": 485
     },
     "functions": {
-      "covered": 102,
+      "covered": 103,
       "total": 125
     }
   },
@@ -481,8 +481,8 @@
       "total": 232
     },
     "branches": {
-      "covered": 88,
-      "total": 111
+      "covered": 89,
+      "total": 112
     },
     "functions": {
       "covered": 17,
@@ -495,8 +495,8 @@
       "total": 2689
     },
     "branches": {
-      "covered": 298,
-      "total": 654
+      "covered": 300,
+      "total": 656
     },
     "functions": {
       "covered": 131,
@@ -757,15 +757,15 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 749,
+      "covered": 817,
       "total": 994
     },
     "branches": {
-      "covered": 78,
-      "total": 116
+      "covered": 100,
+      "total": 138
     },
     "functions": {
-      "covered": 25,
+      "covered": 41,
       "total": 70
     }
   },
@@ -911,15 +911,15 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1292,
+      "covered": 1368,
       "total": 1579
     },
     "branches": {
-      "covered": 122,
-      "total": 351
+      "covered": 152,
+      "total": 379
     },
     "functions": {
-      "covered": 52,
+      "covered": 63,
       "total": 75
     }
   },
@@ -929,8 +929,8 @@
       "total": 340
     },
     "branches": {
-      "covered": 43,
-      "total": 47
+      "covered": 41,
+      "total": 45
     },
     "functions": {
       "covered": 17,
@@ -953,15 +953,15 @@
   },
   "sh3djs/src/core/viewcontroller/BaseboardChoiceController.ts": {
     "lines": {
-      "covered": 235,
+      "covered": 261,
       "total": 295
     },
     "branches": {
-      "covered": 18,
-      "total": 19
+      "covered": 29,
+      "total": 31
     },
     "functions": {
-      "covered": 12,
+      "covered": 17,
       "total": 20
     }
   },
@@ -1065,15 +1065,15 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 2017,
+      "covered": 2027,
       "total": 2467
     },
     "branches": {
-      "covered": 275,
-      "total": 404
+      "covered": 276,
+      "total": 411
     },
     "functions": {
-      "covered": 116,
+      "covered": 117,
       "total": 148
     }
   },
@@ -1177,15 +1177,15 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
     "lines": {
-      "covered": 1600,
+      "covered": 1633,
       "total": 1708
     },
     "branches": {
-      "covered": 157,
-      "total": 406
+      "covered": 174,
+      "total": 418
     },
     "functions": {
-      "covered": 86,
+      "covered": 89,
       "total": 98
     }
   },
@@ -1317,29 +1317,29 @@
   },
   "sh3djs/src/core/viewcontroller/PhotoController.ts": {
     "lines": {
-      "covered": 207,
+      "covered": 226,
       "total": 235
     },
     "branches": {
-      "covered": 17,
-      "total": 23
+      "covered": 26,
+      "total": 29
     },
     "functions": {
-      "covered": 8,
+      "covered": 12,
       "total": 14
     }
   },
   "sh3djs/src/core/viewcontroller/PhotosController.ts": {
     "lines": {
-      "covered": 170,
+      "covered": 209,
       "total": 212
     },
     "branches": {
-      "covered": 11,
-      "total": 24
+      "covered": 31,
+      "total": 41
     },
     "functions": {
-      "covered": 5,
+      "covered": 13,
       "total": 14
     }
   },
@@ -1387,15 +1387,15 @@
   },
   "sh3djs/src/core/viewcontroller/RoomController.ts": {
     "lines": {
-      "covered": 730,
+      "covered": 1157,
       "total": 1972
     },
     "branches": {
-      "covered": 11,
-      "total": 12
+      "covered": 95,
+      "total": 120
     },
     "functions": {
-      "covered": 0,
+      "covered": 48,
       "total": 79
     }
   },
@@ -1457,29 +1457,29 @@
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
     "lines": {
-      "covered": 433,
+      "covered": 670,
       "total": 765
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 61,
+      "total": 79
     },
     "functions": {
-      "covered": 0,
+      "covered": 42,
       "total": 57
     }
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {
     "lines": {
-      "covered": 377,
+      "covered": 412,
       "total": 428
     },
     "branches": {
-      "covered": 24,
-      "total": 30
+      "covered": 45,
+      "total": 49
     },
     "functions": {
-      "covered": 16,
+      "covered": 27,
       "total": 32
     }
   },
@@ -1527,15 +1527,15 @@
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
     "lines": {
-      "covered": 711,
+      "covered": 1322,
       "total": 1924
     },
     "branches": {
-      "covered": 8,
-      "total": 9
+      "covered": 141,
+      "total": 215
     },
     "functions": {
-      "covered": 0,
+      "covered": 62,
       "total": 88
     }
   },

@@ -16,6 +16,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { contentManager, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
@@ -175,4 +176,69 @@ test('the defaults of the modifiable piece constructor (CPF:773-775) are kept', 
   assert.deepEqual(plain(piece.getPropertyNames()), []);
   // CPF:775, 848: modifiable, so that the imported piece can be modified and deleted from the catalog
   assert.equal(piece.isModifiable(), true);
+});
+
+// The public constructors (IFWC:102-153), each reaching the private one (IFWC:158-186) with the others null. IFWC = the Java file
+// ImportedFurnitureWizardController.java at bb90e71; the steps view receives piece, model name, home != null (IFWC:350-351).
+const constructorShapes = [
+  ['ImportedFurnitureWizardController(UserPreferences, ViewFactory, ContentManager)', 'IFWC:102-106',
+    (c) => new ImportedFurnitureWizardController(c.preferences, c.factory, c.manager), { piece: null, modelName: null, withHome: false }],
+  ['ImportedFurnitureWizardController(String, UserPreferences, ViewFactory, ContentManager)', 'IFWC:112-117',
+    (c) => new ImportedFurnitureWizardController('door.obj', c.preferences, c.factory, c.manager), { piece: null, modelName: 'door.obj', withHome: false }],
+  ['ImportedFurnitureWizardController(CatalogPieceOfFurniture, UserPreferences, ViewFactory, ContentManager)', 'IFWC:122-127',
+    (c) => new ImportedFurnitureWizardController(c.piece, c.preferences, c.factory, c.manager), { piece: 'piece', modelName: null, withHome: false }],
+  ['ImportedFurnitureWizardController(Home, UserPreferences, FurnitureController, ViewFactory, ContentManager, UndoableEditSupport)', 'IFWC:132-139',
+    (c) => new ImportedFurnitureWizardController(c.home, c.preferences, c.furnitureController, c.factory, c.manager, c.undo), { piece: null, modelName: null, withHome: true }],
+  ['ImportedFurnitureWizardController(Home, String, UserPreferences, FurnitureController, ViewFactory, ContentManager, UndoableEditSupport)', 'IFWC:145-153',
+    (c) => new ImportedFurnitureWizardController(c.home, 'door.obj', c.preferences, c.furnitureController, c.factory, c.manager, c.undo),
+    { piece: null, modelName: 'door.obj', withHome: true }],
+];
+for (const [name, cite, make, expected] of constructorShapes) {
+  test(`${name} keeps what it is given, titles the wizard and enters the model step (${cite}, 158-186)`, () => {
+    const preferences = testPreferences(page);
+    preferences.setUnit(page.LengthUnit.CENTIMETER);
+    const factory = recordingViewFactory({ createImportedFurnitureWizardStepsView: () => ({ getIcon: () => icon }) }); // finish() reads the icon (IFWC:726-728)
+    const home = new page.Home();
+    const undo = undoRecorder(page);
+    const manager = contentManager();
+    const piece = new page.CatalogPieceOfFurniture('Chair', null, null, 40, 40, 90, 0, true, null, null, null, 0, null, null, 0, 0, 1, false);
+    const furnitureController = new page.FurnitureController(home, preferences, factory, manager, undo);
+    const controller = make({ preferences, factory, manager, piece, home, undo, furnitureController });
+    // IFWC:176-179: "modify" only with a piece to modify
+    assert.equal(controller.getTitle(), expected.piece === 'piece' ? 'modifyFurnitureWizard.title' : 'importFurnitureWizard.title');
+    assert.equal(controller.getStep(), page.ImportedFurnitureWizardController.Step.MODEL); // IFWC:185 and the model step's enter
+    assert.deepEqual([controller.isBackStepEnabled(), controller.isNextStepEnabled(), controller.isLastStep()], [false, false, false]);
+    const stepsViews = factory.calls.filter((call) => call[0] === 'createImportedFurnitureWizardStepsView');
+    assert.equal(stepsViews.length, 1);
+    assert.equal(stepsViews[0][1], expected.piece === 'piece' ? piece : null);
+    assert.equal(stepsViews[0][2], expected.modelName);
+    assert.equal(stepsViews[0][3], expected.withHome); // IFWC:351: this.home != null
+    assert.equal(stepsViews[0][4], preferences);
+    assert.equal(stepsViews[0][5], controller);
+    // the home, when there is one, receives the finished piece (IFWC:210-213): the home, the controller and the undo support were kept
+    if (expected.withHome) {
+      controller.setName('Chair');
+      controller.setModel(new URLContent('test://chair.obj'));
+      controller.finish();
+      assert.equal(home.getFurniture().length, 1);
+      assert.equal(undo.edits.length, 1);
+    } else {
+      assert.equal(controller.home, null);
+    }
+  });
+}
+
+test('ImportedFurnitureWizardController.ImportedFurnitureWizardStepState() enters its step, shows the steps view and the wizard icon (IFWC:817-836)', () => {
+  const preferences = testPreferences(page);
+  const factory = recordingViewFactory();
+  const controller = new ImportedFurnitureWizardController(preferences, factory, contentManager());
+  const { Step, ImportedFurnitureWizardStepState } = ImportedFurnitureWizardController;
+  class IconLike extends ImportedFurnitureWizardStepState {
+    getStep() { return Step.ICON; }
+  }
+  const state = new IconLike(controller);
+  state.enter(); // IFWC:823-825
+  assert.equal(controller.getStep(), Step.ICON);
+  assert.equal(state.getView(), controller.getStepsView()); // IFWC:828-830
+  assert.equal(state.getIcon(), 'resources/importedFurnitureWizard.png'); // IFWC:818, 833-835
 });
