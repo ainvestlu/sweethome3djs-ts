@@ -147,10 +147,10 @@
     "wave1": 519,
     "wave1Kept": 474,
     "wave1Erased": 45,
-    "exempt": 40,
-    "testSlots": 477,
+    "exempt": 41,
+    "testSlots": 476,
     "tested": 476,
-    "awaiting": 1,
+    "awaiting": 0,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -4434,7 +4434,7 @@
     "adapter": "kept",
     "members": [
       {"id":"createObject3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.Selectable,boolean)","kind":"method","access":"public","line":37,"adapter":"kept","scope":"wave1","ts":"declared","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/Object3DFactory.test.mjs","test":"Object3DFactory.createObject3D(Home, Selectable, boolean) returns the 3D object of the item: one per kind of item, and an empty group for any other (O3F:31-37; HomeComponent3D.js:2940-2960)"}]},
-      {"id":"createObject3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.Selectable,com.eteks.sweethome3d.model.UserPreferences,java.lang.Object,boolean)","kind":"method","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"declared","calls":0,"tests":[],"awaiting":true}
+      {"id":"createObject3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.Selectable,com.eteks.sweethome3d.model.UserPreferences,java.lang.Object,boolean)","kind":"method","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"declared","calls":0,"exempt":"declared only, no class implements it"}
     ]
   },
   {
@@ -4744,7 +4744,7 @@
       {"id":"startDraggedItems(java.util.List,float,float)","kind":"method","access":"public","line":2607,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"stopDraggedItems()","kind":"method","access":"public","line":2634,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"adjustMagnetizedPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,float,float)","kind":"method","access":"protected","line":2654,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"computeIntersection(float,float,float,float,float,float,float,float)","kind":"method","access":"package","static":true,"line":3120,"adapter":"kept","scope":"wave1","ts":"branch 1 -> computeIntersection$float$float$float$float$float$float$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines, or the end of the first when they are parallel or the other line is vertical (PC:3120-3153)"}]},
+      {"id":"computeIntersection(float,float,float,float,float,float,float,float)","kind":"method","access":"package","static":true,"line":3120,"adapter":"kept","scope":"wave1","ts":"branch 1 -> computeIntersection$float$float$float$float$float$float$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines (a vertical one crossing at its abscissa), or the end of the first when they are parallel or nearly (PC:3120-3153)"}]},
       {"id":"addLevel()","kind":"method","access":"public","line":3744,"adapter":"kept","scope":"wave1","ts":"branch 2 -> addLevel$","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PlanControllerEdits.test.mjs","test":"PlanController.addLevel() adds a first level for the existing items and a second one, and LevelAdditionUndoableEdit(PlanController, Home, UserPreferences, Selectable[], boolean, Level, Level, BackgroundImage, Level) undoes and redoes it (PC:3744-3850)"}]},
       {"id":"addLevelAtSameElevation()","kind":"method","access":"public","line":3751,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"createLevel(java.lang.String,float,float,float)","kind":"method","access":"protected","line":3855,"adapter":"kept","scope":"later","ts":"method","calls":0},

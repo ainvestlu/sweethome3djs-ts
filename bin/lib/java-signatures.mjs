@@ -2167,12 +2167,34 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   }
 
   // --- 3. counts and wave-1 slots ---
+  // the most parameters of any method (or function assigned to a property) the sources define under each name, interfaces left out
+  const arityOfName = new Map();
+  const noteArity = (name, count) => arityOfName.set(name, Math.max(arityOfName.get(name) ?? -1, count));
+  for (const sf of program.getSourceFiles()) {
+    if (sf.isDeclarationFile) continue;
+    const scan = (n) => {
+      if (ts.isMethodDeclaration(n) && n.body && n.name) noteArity(n.name.getText(sf), n.parameters.length);
+      else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(n.left)
+        && (ts.isFunctionExpression(n.right) || ts.isArrowFunction(n.right))) noteArity(n.left.name.text, n.right.parameters.length);
+      else if (ts.isPropertyAssignment(n) && (ts.isFunctionExpression(n.initializer) || ts.isArrowFunction(n.initializer))) {
+        noteArity(n.name.getText(sf), n.initializer.parameters.length);
+      }
+      ts.forEachChild(n, scan);
+    };
+    scan(sf);
+  }
+  const implementedArity = (id) => arityOfName.get(id.slice(0, id.indexOf('('))) ?? -1;
+  const paramCountOf = (id) => { const list = id.slice(id.indexOf('(') + 1, id.lastIndexOf(')')); return list === '' ? 0 : list.split(',').length; };
   for (const c of out) {
     for (const e of c.members) {
       e.calls = callCount.get(`${c.java}#${e.id}`) || 0;
       if (e.scope !== 'wave1' || c.adapter !== 'kept') continue;
       if (e.adapter.startsWith('erased') && e.calls === 0) {
         e.exempt = `${e.adapter}, no call reaches it`;
+      } else if (e.ts === 'declared' && implementedArity(e.id) < paramCountOf(e.id)) {
+        // an interface shape the TypeScript only declares and no class of the TS or JS sources implements (no method of that name takes
+        // that many parameters): there is no code to call
+        e.exempt = 'declared only, no class implements it';
       } else {
         // kept or replaced, or erased but called (its uses kept by the adapter, or the shape restored in the TS): tested
         e.tests = keepTests.get(`${c.java}#${e.id}`) || [];

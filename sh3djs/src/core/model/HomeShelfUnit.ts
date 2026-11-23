@@ -128,7 +128,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
      * @param {com.eteks.sweethome3d.model.BoxBounds[]} shelfBoxes
      */
     public setShelfBoxes(shelfBoxes: BoxBounds[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(shelfBoxes, this.shelfBoxes)){
+        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(shelfBoxes, this.shelfBoxes)){
             const oldShelfBoxes: BoxBounds[] = this.shelfBoxes.length === 0 ? this.shelfBoxes : /* clone */this.shelfBoxes.slice(0);
             this.shelfBoxes = shelfBoxes.length === 0 ? shelfBoxes : /* clone */shelfBoxes.slice(0);
             this.firePropertyChange(/* name */"SHELF_BOXES", oldShelfBoxes, shelfBoxes);

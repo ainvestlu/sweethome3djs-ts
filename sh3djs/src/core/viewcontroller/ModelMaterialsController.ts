@@ -259,7 +259,7 @@ class ModelMaterialsController implements Controller {
      * @param {com.eteks.sweethome3d.model.HomeMaterial[]} materials
      */
     public setMaterials(materials: HomeMaterial[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(this.materials, materials)){
+        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(this.materials, materials)){
             const oldMaterials: HomeMaterial[] = this.materials;
             this.materials = materials;
             this.propertyChangeSupport.firePropertyChange(/* name */"MATERIALS", oldMaterials, materials);

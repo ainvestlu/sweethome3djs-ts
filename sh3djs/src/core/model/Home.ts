@@ -1842,7 +1842,7 @@ class Home {
      * @param {ObjectProperty[]} furnitureAdditionalProperties
      */
     public setFurnitureAdditionalProperties(furnitureAdditionalProperties: Array<ObjectProperty>) {
-        if (furnitureAdditionalProperties !== this.furnitureAdditionalProperties && (furnitureAdditionalProperties == null || !/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(furnitureAdditionalProperties, this.furnitureAdditionalProperties))){
+        if (furnitureAdditionalProperties !== this.furnitureAdditionalProperties && (furnitureAdditionalProperties == null || !/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(furnitureAdditionalProperties, this.furnitureAdditionalProperties))){
             const oldFurnitureAdditionalProperties: Array<ObjectProperty> = this.furnitureAdditionalProperties;
             this.furnitureAdditionalProperties = <any>(furnitureAdditionalProperties.slice(0));
             const furnitureVisiblePropertyNames: Array<string> = <any>(this.getFurnitureVisiblePropertyNames().slice(0));

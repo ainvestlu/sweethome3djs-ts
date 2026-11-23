@@ -715,7 +715,7 @@ class HomeFurnitureController implements Controller {
             if (model != null){
                 for(let i: number = 1; i < /* size */(<number>selectedFurnitureWithoutGroups.length); i++) {{
                     const piece: HomePieceOfFurniture = /* get */selectedFurnitureWithoutGroups[i];
-                    if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(modelMaterials, piece.getModelMaterials()) || model !== piece.getModel()){
+                    if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(modelMaterials, piece.getModelMaterials()) || model !== piece.getModel()){
                         modelMaterials = null;
                         model = null;
                         creator = null;
@@ -1528,7 +1528,7 @@ class HomeFurnitureController implements Controller {
     }
 
     public setModelTransformations$com_eteks_sweethome3d_model_Transformation_A(modelTransformations: Transformation[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(modelTransformations, this.modelTransformations)){
+        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(modelTransformations, this.modelTransformations)){
             const oldModelTransformations: Transformation[] = this.modelTransformations;
             this.modelTransformations = modelTransformations;
             this.propertyChangeSupport.firePropertyChange(/* name */"MODEL_TRANSFORMATIONS", oldModelTransformations, modelTransformations);

@@ -72,7 +72,7 @@ method checked against the dispatchers; `docs/AUDIT.md` explains it and lists th
 `bin/lib/java-signatures.mjs` (`npm run audit:signatures`; the Java is read from git history) and `bin/check-build` checks that the
 committed file is what the sources generate, so a change to the core that adds, removes or changes a checked call (or what a dispatcher
 does) needs `npm run audit:signatures` in the same commit; the file holds no TS or JS line number, so moving code does not. Its unit tests, `tests/unit/java-signatures.test.mjs`, run on small Java and TypeScript fixtures (part of `npm test`).
-A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tests: [...]`, the tests that call it, or `exempt`.
+A wave-1 entry (a constructor, or a shape of an overloaded name) has either `tests: [...]`, the tests that call it, or `exempt`: an erased shape nothing calls, or a shape "declared only" (an interface shape that no method of the TS or JS sources implements with that many parameters).
 
 **Referencing a test.** Each item of `tests` is `{"file": "tests/unit/core/model/Wall.test.mjs", "test": "<the exact title>"}`
 (a subtest: `"parent > child"`); the test's own code, or a helper of its file, must make the call (a shape the core reaches by
@@ -82,12 +82,12 @@ from `.coverage/test-names.json` (written by the reporter `tests/unit/support/te
 renamed, skipped or failing test fails it, and so do titles from a run made on other test files than the tree's (the file
 records their digests: run `npm test` again after editing a test).
 
-**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (1 after Task 7d: the model, io and viewcontroller packages are tested; the entry left is `Object3DFactory.createObject3D(Home, Selectable, UserPreferences, Object, boolean)`, which nothing implements in the JS edition and the core only declares). It may only shrink:
+**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (none left since Task 7d: the model, io and viewcontroller packages are tested or exempt). It may only shrink:
 the record check fails when an entry with no test reference is not on it, when an entry on it has a reference, and when an entry
 is on it that is missing from the allowlist of any committed version of the inventory since the allowlist began (read from git
 history, by `npm test` in the repository and by `bin/check-build`): a growth that slipped into a commit fails every later run. Writing a test for an entry:
 add the test, put its reference in the entry's `tests`, remove the entry's `"awaiting": true`, run `npm run coverage:record`,
-and commit the three together (`npm run audit:signatures` keeps both fields). The wave ends with no `awaiting` left, but for that entry, which is waiting for an implementation or a decision (`docs/AUDIT.md`). The live
+and commit the three together (`npm run audit:signatures` keeps both fields). The wave ends with no `awaiting` left. The live
 unverified calls each carry `resolved`, the reason, read by hand, why the call reaches its shape; a new or changed one fails the
 check until it is read.
 
@@ -96,6 +96,7 @@ check until it is read.
 What the tests found about the converted core, for whoever writes the page (`docs/FEATURES.md`, Known limits):
 - Pass **functions** as collection listeners (`addFurnitureListener`, `addWallsListener`, ...) and keep the one you added to remove it:
   an object is wrapped in a new closure at each call and its removal never matches. Property listeners are fine either way.
+- Java comparisons of boxed `Float`/`Integer` values with `!=` are read by value in the JS, which is what the Java means.
 - For a font size call `deriveStyle$float`: through the `deriveStyle` dispatcher 0, 1 and 2 are read as an `Alignment`.
 - The furniture import and modify wizard does not block, so nothing can wait for the pieces it adds; `getRecentHomes()` is always empty.
 

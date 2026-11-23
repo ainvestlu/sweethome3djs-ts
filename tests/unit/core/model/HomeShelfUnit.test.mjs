@@ -64,3 +64,14 @@ test('HomeShelfUnit(String, ShelfUnit, String[]) keeps the id and copies the nam
   assertShelf(unit);
   assert.deepEqual(plain(unit.getPropertyNames()), ['b']);
 });
+
+test('HomeShelfUnit.setShelfBoxes(BoxBounds[]) fires SHELF_BOXES once for an equal array of other BoxBounds objects (HS:123-133)', () => {
+  const unit = new HomeShelfUnit(catalogShelf());
+  const events = [];
+  unit.addPropertyChangeListener('SHELF_BOXES', (event) => events.push(event));
+  unit.setShelfBoxes(pageArray(page, [new BoxBounds(0, 0, 0, 90, 30, 2)]));
+  unit.setShelfBoxes(pageArray(page, [new BoxBounds(0, 0, 0, 90, 30, 2)])); // HS:124: Arrays.equals -> BoxBounds.equals
+  assert.equal(events.length, 1);
+  unit.setShelfBoxes(pageArray(page, [new BoxBounds(0, 0, 0, 95, 30, 2)]));
+  assert.equal(events.length, 2);
+});

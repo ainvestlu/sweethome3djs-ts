@@ -1192,3 +1192,36 @@ test('staleTestNames refuses the names of a run whose test files differ from the
     rmSync(dir, { recursive: true });
   }
 });
+
+test('auditTypeScript marks a declared-only interface shape that no class implements exempt, and one a class method of enough parameters implements is not', () => {
+  const DRAWER = `package com.eteks.sweethome3d.model;
+
+public interface Drawer {
+  public abstract void draw(int a);
+  public abstract void draw(int a, int b);
+}
+`;
+  const TS_DRAWER = `interface Drawer {
+    draw(a?: any, b?: any): any;
+}
+`;
+  const PEN = `class Pen implements Drawer {
+    public draw(a: any) {
+    }
+}
+`;
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Drawer.java', text: DRAWER }], adapters: ADAPTERS });
+  const audit = auditTypeScript({
+    inventory,
+    ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Drawer.ts', text: TS_DRAWER }, { path: 'sh3djs/src/core/model/Pen.ts', text: PEN }],
+    js: [],
+  });
+  const D = 'com.eteks.sweethome3d.model.Drawer';
+  const called = memberOf(audit.inventory, D, 'draw(int)');
+  assert.equal(called.ts, 'declared');
+  assert.equal(called.exempt, undefined); // Pen.draw(a) implements it: it is tested
+  assert.deepEqual(called.tests, []);
+  const uncalled = memberOf(audit.inventory, D, 'draw(int,int)');
+  assert.equal(uncalled.exempt, 'declared only, no class implements it'); // no draw takes two parameters
+  assert.equal(uncalled.tests, undefined);
+});

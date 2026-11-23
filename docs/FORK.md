@@ -446,10 +446,36 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 - After: one function per selector, `const listener = (ev) => addedFurnitureListener.collectionChanged(ev)`, passed to both calls, in the
   three places (`any` 3997 → 3985).
 - Proof: `tests/unit/core/viewcontroller/FurnitureCatalogController.test.mjs`, "remove the listener they added to the catalog" (red before the
-  fix: the catalog's listener list, internal state, was the only thing observable). The same template is at 58 other sites of the core
-  where an object is passed as a collection listener (`docs/FEATURES.md`, Known limits).
+  fix: the catalog's listener list, internal state, was the only thing observable). The same template wraps
+  an object listener at 51 other lines of the core, none of them another live add/remove mismatch (the controllers' pairs pass functions, the
+  model classes wrap inside their own add and remove, the rest are add-only or weak-reference self-removals that never run); the rule
+  matters for page code (`docs/FEATURES.md`, Known limits).
 
 **Note, not a defect.** A whole float is written `"250"` where Java writes `"250.0"` (JS has one number type). `parseFloat` and `Float.parseFloat` read both, and upstream's JS edition writes the same.
+
+### Arrays.equals compared the elements with != (2026-11-23, viewcontroller tests; defect 14)
+
+- Java: `Arrays.equals(a, b)` (and `List.equals`) compares the elements with their `equals()`: `HomeMaterial`, `Transformation`, `BoxBounds` and
+  `ObjectProperty` override it.
+- Before: JSweet's `/* equals */((a1, a2) => ...)` template compared the elements with `!=`, so two equal arrays of distinct objects were
+  different. 7 sites: `ModelMaterialsController.setMaterials`, `HomeFurnitureController` (the materials of the selected pieces in
+  `updateProperties`, line 718; `setModelTransformations`, line 1531), `HomePieceOfFurniture.setModelMaterials` and `setModelTransformations`,
+  `HomeShelfUnit.setShelfBoxes`, `Home.setFurnitureAdditionalProperties`. User-visible: two pieces whose materials are equal but distinct
+  objects (any two pieces painted together, after saving and reopening: the XML handler makes new `HomeMaterial` objects per piece) gave the
+  furniture dialog no paint and no model materials (Java: `MODEL_MATERIALS` and the model); an equal array fired its event again.
+- After: the element comparison is `a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i]))`, the template's null handling kept (`any` 3985 → 3971).
+  The other uses of the template compare elements without an `equals` (numbers, strings, points).
+- Proof: red before the fix, in `HomeFurnitureController.test.mjs` (paint and materials of two pieces; `setModelTransformations`),
+  `ModelMaterialsController.test.mjs`, `HomePieceOfFurniture.test.mjs` (materials, transformations), `HomeShelfUnit.test.mjs` and `Home.test.mjs`.
+
+### UserPreferences.getAutoCompletionStrings threw (2026-11-23, viewcontroller tests; defect 15)
+
+- Java: `UserPreferences.java:1185-1191`: the list of the property, or an empty list.
+- Before: `sh3djs/src/UserPreferences.js` (hand-written, upstream's) called `.get(property)` on the plain object set at line 74: a TypeError at
+  each call, and so for `LabelController.createLabel` once a text was kept. Identical upstream; not called by the page today.
+- After: `this.autoCompletionStrings [property]` with the empty-list fallback.
+- Proof: `LabelController.test.mjs`, "UserPreferences.getAutoCompletionStrings(String)" (red before the fix, through the real `UserPreferences.js`),
+  and the auto-completion check of `createLabel`.
 
 ## Sizes
 

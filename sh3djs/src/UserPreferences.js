@@ -982,7 +982,7 @@ UserPreferences.prototype.getDefaultTextStyle = function(selectableClass) {
  * @ignore
  */
 UserPreferences.prototype.getAutoCompletionStrings = function(property) {
-  var propertyAutoCompletionStrings = this.autoCompletionStrings.get(property);
+  var propertyAutoCompletionStrings = this.autoCompletionStrings [property];
   if (propertyAutoCompletionStrings !== undefined) {
     return propertyAutoCompletionStrings.slice(0);
   } else {

@@ -1595,7 +1595,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setModelMaterials(modelMaterials: HomeMaterial[]) {
         if (this.isTexturable()){
-            if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(modelMaterials, this.modelMaterials)){
+            if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(modelMaterials, this.modelMaterials)){
                 const oldModelMaterials: HomeMaterial[] = this.modelMaterials;
                 this.modelMaterials = modelMaterials != null ? /* clone */modelMaterials.slice(0) : null;
                 this.firePropertyChange(/* name */"MODEL_MATERIALS", oldModelMaterials, modelMaterials);
@@ -2085,7 +2085,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @param {com.eteks.sweethome3d.model.Transformation[]} modelTransformations the transformations of the 3D model or <code>null</code> if no transformation shouldn't be applied
      */
     public setModelTransformations(modelTransformations: Transformation[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(modelTransformations, this.modelTransformations)){
+        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(modelTransformations, this.modelTransformations)){
             const oldModelTransformations: Transformation[] = this.modelTransformations;
             this.modelTransformations = modelTransformations != null && modelTransformations.length > 0 ? /* clone */modelTransformations.slice(0) : null;
             this.firePropertyChange(/* name */"MODEL_MATERIALS", oldModelTransformations, modelTransformations);

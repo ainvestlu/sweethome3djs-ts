@@ -84,3 +84,30 @@ test('a HomePieceOfFurniture copied from a HomePieceOfFurniture keeps its place 
   assert.deepEqual(plain(copy.getPropertyNames()), ['a']);
   assert.equal(copy.getCatalogId(), 'chair-1'); // HPF:440, 472
 });
+
+// Arrays.equals compares the elements with their equals() (defect 14: the converted template compared them with !=, so two equal
+// arrays of distinct elements fired the event again)
+const eventsOf = (target, name) => {
+  const events = [];
+  target.addPropertyChangeListener(name, (event) => events.push([event.getOldValue(), event.getNewValue()]));
+  return events;
+};
+
+test('HomePieceOfFurniture.setModelMaterials(HomeMaterial[]) fires MODEL_MATERIALS once for an equal array of other HomeMaterial objects (HPF:1078-1090)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = eventsOf(piece, 'MODEL_MATERIALS');
+  piece.setModelMaterials(pageArray(page, [new page.HomeMaterial('Wood', 0xFF8800, null, null)]));
+  piece.setModelMaterials(pageArray(page, [new page.HomeMaterial('Wood', 0xFF8800, null, null)])); // HPF:1080: Arrays.equals -> HomeMaterial.equals
+  assert.equal(events.length, 1);
+  piece.setModelMaterials(pageArray(page, [new page.HomeMaterial('Wood', 0x00FF00, null, null)]));
+  assert.equal(events.length, 2);
+});
+
+test('HomePieceOfFurniture.setModelTransformations(Transformation[]) fires once for equal transformations, under the name MODEL_MATERIALS as in Java (HPF:1574-1582)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = eventsOf(piece, 'MODEL_MATERIALS'); // HPF:1580: upstream fires it under that name
+  const matrix = () => pageArray(page, [[1, 0, 0, 5], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]);
+  piece.setModelTransformations(pageArray(page, [new page.Transformation('Move', matrix())]));
+  piece.setModelTransformations(pageArray(page, [new page.Transformation('Move', matrix())])); // HPF:1575
+  assert.equal(events.length, 1);
+});

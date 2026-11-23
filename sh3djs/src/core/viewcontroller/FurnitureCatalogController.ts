@@ -186,8 +186,8 @@ class FurnitureCatalogController implements Controller {
     public importFurniture$() {
         if (this.preferences != null){
             const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-                    // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
-                    const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
+            // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
+            const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
             this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
             new ImportedFurnitureWizardController(this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
             addedFurnitureListener.selectAddedFurniture();
@@ -234,8 +234,8 @@ class FurnitureCatalogController implements Controller {
      */
     public dropFiles(importableModels: Array<string>) {
         const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-                    // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
-                    const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
+        // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
+        const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
         this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
         for(let index = 0; index < importableModels.length; index++) {
             let model = importableModels[index];

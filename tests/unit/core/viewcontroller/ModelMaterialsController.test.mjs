@@ -53,3 +53,12 @@ test('ModelMaterialsController.setModel(Content) and setMaterials(HomeMaterial[]
   controller.setBackFaceShown(false);
   assert.equal(controller.getModelFlags(), 4);
 });
+
+test('ModelMaterialsController.setMaterials(HomeMaterial[]) fires MATERIALS once for an equal array of other HomeMaterial objects (MMC:221-227)', () => {
+  const controller = new ModelMaterialsController('Materials', preferences, recordingViewFactory(), manager);
+  const listener = recorder();
+  controller.addPropertyChangeListener('MATERIALS', listener);
+  controller.setMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]));
+  controller.setMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)])); // MMC:222: Arrays.equals -> HomeMaterial.equals
+  assert.equal(listener.events.length, 1);
+});

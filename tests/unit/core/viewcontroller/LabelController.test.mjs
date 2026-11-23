@@ -76,12 +76,8 @@ test('LabelController.createLabel(String, float, float) makes the label and adds
 test('LabelController.createLabel() adds the typed label with its style, selects it and posts one undoable edit (LC:410-457)', () => {
   const home = new Home();
   const undo = undoRecorder(page);
-  // the preferences double records the auto-completion strings: UserPreferences.js's getAutoCompletionStrings (hand-written, not
-  // the core) calls .get on a plain object, so the strings cannot be read back
-  const completions = [];
-  const recordingPreferences = testPreferences(page);
-  recordingPreferences.addAutoCompletionString = (property, string) => completions.push([property, string]);
-  const controller = new LabelController(home, 120, 80, recordingPreferences, recordingViewFactory(), undo);
+  const completionPreferences = testPreferences(page); // the real UserPreferences.js keeps the strings
+  const controller = new LabelController(home, 120, 80, completionPreferences, recordingViewFactory(), undo);
   controller.createLabel(); // LC:413: no text yet: nothing
   assert.equal(home.getLabels().length, 0);
   assert.equal(undo.edits.length, 0);
@@ -108,7 +104,7 @@ test('LabelController.createLabel() adds the typed label with its style, selects
   assert.deepEqual(plain(home.getSelectedItems()), [label]); // LC:446: doAddAndSelectLabel
   assert.equal(undo.edits.length, 1); // LC:447-452
   assert.equal(undo.edits[0].getPresentationName(), 'undoCreateLabelName');
-  assert.deepEqual(completions, [['LabelText', 'Garden']]); // LC:453-455: a text of one line
+  assert.deepEqual(plain(completionPreferences.getAutoCompletionStrings('LabelText')), ['Garden']); // LC:453-455: a text of one line
   undo.edits[0].undo();
   assert.equal(home.getLabels().length, 0);
   undo.edits[0].redo();
@@ -116,7 +112,7 @@ test('LabelController.createLabel() adds the typed label with its style, selects
   // a text with a line break is not kept for auto-completion (LC:453)
   controller.setText('Two\nlines');
   controller.createLabel();
-  assert.deepEqual(completions, [['LabelText', 'Garden']]);
+  assert.deepEqual(plain(completionPreferences.getAutoCompletionStrings('LabelText')), ['Garden']);
 });
 
 test('LabelController.ModifiedLabel(Label) keeps the label values and puts them back on reset (LC:691-718)', () => {
@@ -137,4 +133,17 @@ test('LabelController.ModifiedLabel(Label) keeps the label values and puts them 
   assert.equal(label.getColor(), 0x112233);
   assert.equal(label.getPitch(), 0.125);
   assert.equal(label.getElevation(), 7);
+});
+
+test('UserPreferences.getAutoCompletionStrings(String) answers the strings of the property, newest first, and an empty list for another property (UserPreferences.java:1185-1215; UserPreferences.js, loaded as application source)', () => {
+  // the hand-written UserPreferences.js called .get on a plain object (defect 15)
+  const preferences = testPreferences(page);
+  assert.deepEqual(plain(preferences.getAutoCompletionStrings('LabelText')), []); // UP:1187-1191: nothing yet
+  preferences.addAutoCompletionString('LabelText', 'one'); // UP:1197-1208: added in front
+  preferences.addAutoCompletionString('LabelText', 'two');
+  preferences.addAutoCompletionString('LabelText', 'one'); // already there: unchanged
+  preferences.addAutoCompletionString('LabelText', '');
+  assert.deepEqual(plain(preferences.getAutoCompletionStrings('LabelText')), ['two', 'one']);
+  assert.deepEqual(plain(preferences.getAutoCompletionStrings('Other')), []);
+  assert.deepEqual(plain(preferences.getAutoCompletedProperties()), ['LabelText']); // UP:1230-1236
 });

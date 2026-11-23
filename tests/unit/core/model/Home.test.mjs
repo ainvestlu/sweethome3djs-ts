@@ -266,3 +266,14 @@ test('Home.addPropertyChangeListener(String, listener) hears that property until
   home.setName('Second');
   assert.equal(events.length, 1);
 });
+
+test('Home.setFurnitureAdditionalProperties(List) fires once for an equal list of other ObjectProperty objects (Home.java:1668-1672)', () => {
+  const home = new Home();
+  const events = [];
+  home.addPropertyChangeListener('FURNITURE_ADDITIONAL_PROPERTIES', (event) => events.push(event));
+  home.setFurnitureAdditionalProperties([new page.ObjectProperty('first')]);
+  home.setFurnitureAdditionalProperties([new page.ObjectProperty('first')]); // Home.java:1670: List.equals -> ObjectProperty.equals
+  assert.equal(events.length, 1);
+  home.setFurnitureAdditionalProperties([new page.ObjectProperty('second')]);
+  assert.equal(events.length, 2);
+});

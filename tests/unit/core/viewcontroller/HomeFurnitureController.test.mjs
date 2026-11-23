@@ -292,3 +292,32 @@ test('HomeFurnitureController.ModifiedFurnitureGroup(HomeFurnitureGroup) remembe
   assert.deepEqual([first.getX(), first.getY(), first.getWidth(), first.getDepth(), second.getX(), second.getWidth()], before);
   assert.equal(first.getColor(), 0x112233); // HFC:2380-2385: the color of the group's pieces
 });
+
+test('HomeFurnitureController(...) keeps the model, the materials and the paint of selected pieces whose materials are equal HomeMaterial objects (HFC:586-630)', () => {
+  // the XML handler makes new HomeMaterial objects for each piece: equal, not identical (defect 14)
+  const wood = () => pageArray(page, [new page.HomeMaterial('Wood', 0xFF8800, null, null)]);
+  const [a, b] = [chair(), chair()];
+  a.setModelMaterials(wood());
+  b.setModelMaterials(wood());
+  const { controller } = setUp([a, b]);
+  const materials = controller.getModelMaterialsController();
+  assert.notEqual(materials.getModel(), null); // HFC:592-598: equal materials and the same model: kept
+  assert.equal(materials.getMaterials().length, 1);
+  assert.equal(controller.getPaint(), HomeFurnitureController.FurniturePaint.MODEL_MATERIALS); // HFC:628-629
+  // different materials: neither (HFC:594-596) and no paint
+  const other = chair();
+  other.setModelMaterials(pageArray(page, [new page.HomeMaterial('Wood', 0x00FF00, null, null)]));
+  const differing = setUp([a, other]).controller;
+  assert.equal(differing.getModelMaterialsController().getModel(), null);
+  assert.equal(differing.getPaint(), null); // HFC:632-633
+});
+
+test('HomeFurnitureController.setModelTransformations(Transformation[]) fires MODEL_TRANSFORMATIONS once for equal transformations (HFC:1444-1452)', () => {
+  const { controller } = setUp();
+  const events = [];
+  controller.addPropertyChangeListener('MODEL_TRANSFORMATIONS', (event) => events.push(event));
+  const matrix = () => pageArray(page, [[1, 0, 0, 5], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]);
+  controller.setModelTransformations(pageArray(page, [new Transformation('Move', matrix())]));
+  controller.setModelTransformations(pageArray(page, [new Transformation('Move', matrix())])); // HFC:1445: Arrays.equals -> Transformation.equals
+  assert.equal(events.length, 1);
+});

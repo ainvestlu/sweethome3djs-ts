@@ -963,7 +963,7 @@ test('PlanController.PointWithAngleMagnetism(float, float, float, float, LengthU
   const { PointWithAngleMagnetism } = PlanController;
   const unit = page.LengthUnit.CENTIMETER;
   // PC:8893-8896: same x: only the length is magnetized, and the point keeps its side of the start. With maxLengthDelta 0.3 the
-  // precision is 0.1 (LengthUnit.java:1023-1044: 0.3 * 2 = 0.6 > 0.5: precision 0.5)
+  // the precision is 0.5 (LengthUnit.java:1023-1044: 0.3 * 2 = 0.6 > 0.5)
   const vertical = new PointWithAngleMagnetism(10, 10, 10, 30.2, unit, 0.3);
   assert.equal(vertical.getX(), 10);
   near(vertical.getY(), 10 + 20.0, 1e-4); // 20.2 rounded to a multiple of 0.5: 20
@@ -1097,7 +1097,7 @@ test('PlanController.pressMouse(float, float, int, boolean, boolean, boolean, bo
   assert.equal(controller.getPointerTypeLastMousePress(), page.View.PointerType.TOUCH); // PC:463
 });
 
-test('PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines, or the end of the first when they are parallel or the other line is vertical (PC:3120-3153)', () => {
+test('PlanController.computeIntersection(float, float, float, float, float, float, float, float) is the crossing of two lines (a vertical one crossing at its abscissa), or the end of the first when they are parallel or nearly (PC:3120-3153)', () => {
   const intersection = (...args) => plain(PlanController.computeIntersection(...args));
   assert.deepEqual(intersection(0, 0, 100, 100, 0, 100, 100, 0), [50, 50]); // PC:3143-3149: slopes 1 and -1
   assert.deepEqual(intersection(0, 0, 100, 0, 0, 50, 100, 50), [100, 0]); // PC:3122-3123, 3127: parallel: (xPoint2, yPoint2)
