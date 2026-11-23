@@ -113,15 +113,15 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 465,
+      "covered": 477,
       "total": 504
     },
     "branches": {
-      "covered": 70,
-      "total": 149
+      "covered": 72,
+      "total": 151
     },
     "functions": {
-      "covered": 21,
+      "covered": 23,
       "total": 25
     }
   },
@@ -365,15 +365,15 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1969,
+      "covered": 1980,
       "total": 2424
     },
     "branches": {
-      "covered": 204,
-      "total": 473
+      "covered": 210,
+      "total": 478
     },
     "functions": {
-      "covered": 101,
+      "covered": 102,
       "total": 125
     }
   },
@@ -467,8 +467,8 @@
       "total": 160
     },
     "branches": {
-      "covered": 20,
-      "total": 28
+      "covered": 21,
+      "total": 29
     },
     "functions": {
       "covered": 6,
@@ -547,12 +547,12 @@
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
     "lines": {
-      "covered": 610,
+      "covered": 612,
       "total": 634
     },
     "branches": {
-      "covered": 64,
-      "total": 270
+      "covered": 68,
+      "total": 274
     },
     "functions": {
       "covered": 14,
@@ -589,29 +589,29 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 357,
+      "covered": 376,
       "total": 414
     },
     "branches": {
-      "covered": 31,
-      "total": 52
+      "covered": 37,
+      "total": 57
     },
     "functions": {
-      "covered": 22,
+      "covered": 24,
       "total": 29
     }
   },
   "sh3djs/src/core/model/Level.ts": {
     "lines": {
-      "covered": 256,
+      "covered": 282,
       "total": 285
     },
     "branches": {
-      "covered": 21,
-      "total": 39
+      "covered": 32,
+      "total": 51
     },
     "functions": {
-      "covered": 14,
+      "covered": 19,
       "total": 19
     }
   },
@@ -687,15 +687,15 @@
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
     "lines": {
-      "covered": 241,
+      "covered": 249,
       "total": 321
     },
     "branches": {
-      "covered": 20,
-      "total": 43
+      "covered": 22,
+      "total": 45
     },
     "functions": {
-      "covered": 9,
+      "covered": 11,
       "total": 19
     }
   },
@@ -729,15 +729,15 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 933,
+      "covered": 976,
       "total": 1124
     },
     "branches": {
-      "covered": 111,
-      "total": 293
+      "covered": 134,
+      "total": 321
     },
     "functions": {
-      "covered": 28,
+      "covered": 35,
       "total": 53
     }
   },
@@ -845,8 +845,8 @@
       "total": 388
     },
     "branches": {
-      "covered": 72,
-      "total": 141
+      "covered": 73,
+      "total": 142
     },
     "functions": {
       "covered": 13,
@@ -1205,43 +1205,43 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts": {
     "lines": {
-      "covered": 340,
+      "covered": 624,
       "total": 674
     },
     "branches": {
-      "covered": 12,
-      "total": 15
+      "covered": 69,
+      "total": 136
     },
     "functions": {
-      "covered": 0,
+      "covered": 37,
       "total": 43
     }
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
     "lines": {
-      "covered": 383,
+      "covered": 688,
       "total": 822
     },
     "branches": {
-      "covered": 5,
-      "total": 6
+      "covered": 62,
+      "total": 93
     },
     "functions": {
-      "covered": 0,
+      "covered": 30,
       "total": 40
     }
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {
     "lines": {
-      "covered": 332,
+      "covered": 538,
       "total": 656
     },
     "branches": {
-      "covered": 4,
-      "total": 5
+      "covered": 67,
+      "total": 74
     },
     "functions": {
-      "covered": 0,
+      "covered": 28,
       "total": 39
     }
   },
@@ -1261,15 +1261,15 @@
   },
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts": {
     "lines": {
-      "covered": 257,
+      "covered": 297,
       "total": 297
     },
     "branches": {
-      "covered": 12,
-      "total": 15
+      "covered": 35,
+      "total": 37
     },
     "functions": {
-      "covered": 9,
+      "covered": 24,
       "total": 24
     }
   },
@@ -1289,29 +1289,29 @@
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
     "lines": {
-      "covered": 217,
+      "covered": 362,
       "total": 400
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 49,
+      "total": 50
     },
     "functions": {
-      "covered": 0,
+      "covered": 26,
       "total": 30
     }
   },
   "sh3djs/src/core/viewcontroller/PageSetupController.ts": {
     "lines": {
-      "covered": 132,
+      "covered": 185,
       "total": 187
     },
     "branches": {
-      "covered": 3,
-      "total": 4
+      "covered": 16,
+      "total": 18
     },
     "functions": {
-      "covered": 0,
+      "covered": 11,
       "total": 12
     }
   },
@@ -1373,15 +1373,15 @@
   },
   "sh3djs/src/core/viewcontroller/PolylineController.ts": {
     "lines": {
-      "covered": 374,
+      "covered": 643,
       "total": 804
     },
     "branches": {
-      "covered": 4,
-      "total": 5
+      "covered": 55,
+      "total": 77
     },
     "functions": {
-      "covered": 0,
+      "covered": 28,
       "total": 39
     }
   },
@@ -1401,15 +1401,15 @@
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
     "lines": {
-      "covered": 230,
+      "covered": 270,
       "total": 292
     },
     "branches": {
-      "covered": 17,
-      "total": 58
+      "covered": 38,
+      "total": 78
     },
     "functions": {
-      "covered": 5,
+      "covered": 13,
       "total": 15
     }
   },
@@ -1443,15 +1443,15 @@
   },
   "sh3djs/src/core/viewcontroller/TransferableView.ts": {
     "lines": {
-      "covered": 71,
+      "covered": 75,
       "total": 75
     },
     "branches": {
-      "covered": 5,
-      "total": 5
+      "covered": 9,
+      "total": 9
     },
     "functions": {
-      "covered": 3,
+      "covered": 5,
       "total": 5
     }
   },
@@ -1541,15 +1541,15 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 406,
+      "covered": 419,
       "total": 419
     },
     "branches": {
-      "covered": 46,
-      "total": 47
+      "covered": 55,
+      "total": 56
     },
     "functions": {
-      "covered": 31,
+      "covered": 39,
       "total": 39
     }
   },

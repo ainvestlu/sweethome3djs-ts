@@ -149,8 +149,8 @@
     "wave1Erased": 45,
     "exempt": 40,
     "testSlots": 477,
-    "tested": 334,
-    "awaiting": 143,
+    "tested": 372,
+    "awaiting": 105,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -4137,9 +4137,9 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"ImportedTextureWizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":65,"adapter":"kept","scope":"wave1","delegatesTo":["ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 4","calls":2,"tests":[],"awaiting":true},
-      {"id":"ImportedTextureWizardController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":75,"adapter":"kept","scope":"wave1","delegatesTo":["ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 2","calls":1,"tests":[],"awaiting":true},
-      {"id":"ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":85,"adapter":"kept","scope":"wave1","delegatesTo":["ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 3","calls":1,"tests":[],"awaiting":true},
+      {"id":"ImportedTextureWizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":65,"adapter":"kept","scope":"wave1","delegatesTo":["ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 4","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedTextureWizardController.test.mjs","test":"ImportedTextureWizardController(UserPreferences, ViewFactory, ContentManager) goes to the private constructor with the other argument null, titles the wizard and enters the image step (ITWC:65-69, 92-112)"}]},
+      {"id":"ImportedTextureWizardController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":75,"adapter":"kept","scope":"wave1","delegatesTo":["ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 2","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedTextureWizardController.test.mjs","test":"ImportedTextureWizardController(String, UserPreferences, ViewFactory, ContentManager) goes to the private constructor with the other argument null, titles the wizard and enters the image step (ITWC:75-80, 92-112)"}]},
+      {"id":"ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":85,"adapter":"kept","scope":"wave1","delegatesTo":["ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 3","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedTextureWizardController.test.mjs","test":"ImportedTextureWizardController(CatalogTexture, UserPreferences, ViewFactory, ContentManager) goes to the private constructor with the other argument null, titles the wizard and enters the image step (ITWC:85-90, 92-112)"}]},
       {"id":"finish()","kind":"method","access":"public","line":118,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getContentManager()","kind":"method","access":"public","line":132,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getStepState()","kind":"method","access":"protected","line":140,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4173,7 +4173,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.WizardController.WizardControllerStepState",
     "adapter": "kept",
     "members": [
-      {"id":"ImportedTextureWizardStepState()","kind":"constructor","access":"protected","implicit":true,"line":329,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"ImportedTextureWizardStepState()","kind":"constructor","access":"protected","implicit":true,"line":329,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedTextureWizardController.test.mjs","test":"ImportedTextureWizardController.ImportedTextureWizardStepState() enters its step, shows the steps view and the wizard icon (ITWC:329-348)"}]},
       {"id":"getStep()","kind":"method","access":"public","line":332,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"enter()","kind":"method","access":"public","line":335,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getView()","kind":"method","access":"public","line":340,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4204,7 +4204,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.ImportedTextureWizardStepState",
     "adapter": "kept",
     "members": [
-      {"id":"TextureAttributesStepState()","kind":"constructor","access":"public","line":389,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[],"awaiting":true},
+      {"id":"TextureAttributesStepState()","kind":"constructor","access":"public","line":389,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedTextureWizardController.test.mjs","test":"ImportedTextureWizardController.TextureAttributesStepState() follows the name and category, keeps the ratio between width and height, and stops on exit (ITWC:384-444)"}]},
       {"id":"enter()","kind":"method","access":"public","line":414,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getStep()","kind":"method","access":"public","line":428,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"goBackToPreviousStep()","kind":"method","access":"public","line":433,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4219,7 +4219,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.ImportedTextureWizardStepState",
     "adapter": "kept",
     "members": [
-      {"id":"TextureImageStepState()","kind":"constructor","access":"public","line":354,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[],"awaiting":true},
+      {"id":"TextureImageStepState()","kind":"constructor","access":"public","line":354,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedTextureWizardController.test.mjs","test":"ImportedTextureWizardController.TextureImageStepState() enables the next step with an image and goes to the attributes step (ITWC:353-379)"}]},
       {"id":"enter()","kind":"method","access":"public","line":364,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getStep()","kind":"method","access":"public","line":371,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"goToNextStep()","kind":"method","access":"public","line":376,"adapter":"kept","scope":"later","ts":"method","calls":0}
@@ -4233,8 +4233,8 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"LabelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":70,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":2,"tests":[],"awaiting":true},
-      {"id":"LabelController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":88,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":1,"tests":[],"awaiting":true},
+      {"id":"LabelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":70,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected labels, and nothing when none is selected (LC:70-83, 110-220)"}]},
+      {"id":"LabelController(com.eteks.sweethome3d.model.Home,float,float,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":88,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController(Home, float, float, UserPreferences, ViewFactory, UndoableEditSupport) starts a label at (x, y) with the default style (LC:88-105)"}]},
       {"id":"updateProperties()","kind":"method","access":"protected","line":110,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getView()","kind":"method","access":"public","line":225,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":236,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4256,8 +4256,8 @@
       {"id":"isPitchEnabled()","kind":"method","access":"public","line":375,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setElevation(java.lang.Float)","kind":"method","access":"public","line":382,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevation()","kind":"method","access":"public","line":393,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"createLabel(java.lang.String,float,float)","kind":"method","access":"protected","line":401,"adapter":"kept","scope":"wave1","ts":"branch 1 -> createLabel$java_lang_String$float$float","calls":0,"tests":[],"awaiting":true},
-      {"id":"createLabel()","kind":"method","access":"public","line":410,"adapter":"kept","scope":"wave1","ts":"branch 2 -> createLabel$","calls":0,"tests":[],"awaiting":true},
+      {"id":"createLabel(java.lang.String,float,float)","kind":"method","access":"protected","line":401,"adapter":"kept","scope":"wave1","ts":"branch 1 -> createLabel$java_lang_String$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.createLabel(String, float, float) makes the label and adds it to the home (LC:401-405)"}]},
+      {"id":"createLabel()","kind":"method","access":"public","line":410,"adapter":"kept","scope":"wave1","ts":"branch 2 -> createLabel$","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.createLabel() adds the typed label with its style, selects it and posts one undoable edit (LC:410-457)"}]},
       {"id":"isLabelPartOfBasePlan(com.eteks.sweethome3d.model.Label)","kind":"method","access":"protected","line":528,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"modifyLabels()","kind":"method","access":"public","line":535,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4293,7 +4293,7 @@
     "line": 691,
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedLabel(com.eteks.sweethome3d.model.Label)","kind":"constructor","access":"public","line":699,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModifiedLabel(com.eteks.sweethome3d.model.Label)","kind":"constructor","access":"public","line":699,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LabelController.test.mjs","test":"LabelController.ModifiedLabel(Label) keeps the label values and puts them back on reset (LC:691-718)"}]},
       {"id":"getLabel()","kind":"method","access":"public","line":708,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"reset()","kind":"method","access":"public","line":712,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4314,7 +4314,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"LevelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":68,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"LevelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":68,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LevelController.test.mjs","test":"LevelController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected level and a clone of the levels (LVC:68-79, 116-143)"}]},
       {"id":"getView()","kind":"method","access":"public","line":84,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":95,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.LevelController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":102,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4325,9 +4325,9 @@
       {"id":"getName()","kind":"method","access":"public","line":173,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setViewable(java.lang.Boolean)","kind":"method","access":"public","line":181,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getViewable()","kind":"method","access":"public","line":197,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setElevation(java.lang.Float)","kind":"method","access":"public","line":204,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
+      {"id":"setElevation(java.lang.Float)","kind":"method","access":"public","line":204,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LevelController.test.mjs","test":"LevelController.setElevation(Float) moves the selected level to the elevation and numbers it after the levels already there (LVC:204-250)"}]},
       {"id":"getElevation()","kind":"method","access":"public","line":255,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setElevationIndex(java.lang.Integer)","kind":"method","access":"public","line":263,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
+      {"id":"setElevationIndex(java.lang.Integer)","kind":"method","access":"public","line":263,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/LevelController.test.mjs","test":"LevelController.setElevationIndex(Integer) moves the selected level among those at its elevation (LVC:263-300)"}]},
       {"id":"getElevationIndex()","kind":"method","access":"public","line":318,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setFloorThickness(java.lang.Float)","kind":"method","access":"public","line":325,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getFloorThickness()","kind":"method","access":"public","line":340,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4357,7 +4357,7 @@
     "line": 558,
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedLevel(com.eteks.sweethome3d.model.Level)","kind":"constructor","access":"public","line":567,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModifiedLevel(com.eteks.sweethome3d.model.Level)","kind":"constructor","access":"public","line":567,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/LevelController.test.mjs","test":"LevelController.ModifiedLevel(Level) keeps the level values and puts the name, visibility, thickness and height back on reset (LVC:560-595)"}]},
       {"id":"getLevel()","kind":"method","access":"public","line":577,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevation()","kind":"method","access":"public","line":581,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevationIndex()","kind":"method","access":"public","line":585,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4380,7 +4380,7 @@
     "extends": "javax.swing.undo.AbstractUndoableEdit",
     "adapter": "kept",
     "members": [
-      {"id":"LocalizedUndoableEdit(com.eteks.sweethome3d.model.UserPreferences,java.lang.Class,java.lang.String)","kind":"constructor","access":"public","line":36,"adapter":"kept","scope":"wave1","ts":"method","calls":81,"tests":[],"awaiting":true},
+      {"id":"LocalizedUndoableEdit(com.eteks.sweethome3d.model.UserPreferences,java.lang.Class,java.lang.String)","kind":"constructor","access":"public","line":36,"adapter":"kept","scope":"wave1","ts":"method","calls":81,"tests":[{"file":"tests/unit/core/viewcontroller/LocalizedUndoableEdit.test.mjs","test":"LocalizedUndoableEdit(UserPreferences, Class, String) names itself with the localized string of the controller class and the key (LUE:36-47)"}]},
       {"id":"getPresentationName()","kind":"method","access":"public","line":45,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -4392,7 +4392,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"ModelMaterialsController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":59,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModelMaterialsController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":59,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ModelMaterialsController.test.mjs","test":"ModelMaterialsController(String, UserPreferences, ViewFactory, ContentManager) keeps its title and makes its view and texture controller once (MMC:59-68, 73-79, 239-254)"}]},
       {"id":"getView()","kind":"method","access":"public","line":73,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.ModelMaterialsController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":84,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removePropertyChangeListener(com.eteks.sweethome3d.viewcontroller.ModelMaterialsController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":91,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4445,7 +4445,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"ObserverCameraController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory)","kind":"constructor","access":"public","line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ObserverCameraController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory)","kind":"constructor","access":"public","line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController(Home, UserPreferences, ViewFactory) takes the observer camera and the minimum elevation (OCC:65-74, 111-125)"}]},
       {"id":"getView()","kind":"method","access":"public","line":79,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":90,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.ObserverCameraController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":97,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -4461,18 +4461,18 @@
       {"id":"isElevationAdjusted()","kind":"method","access":"public","line":203,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setElevationAdjusted(boolean)","kind":"method","access":"public","line":211,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isObserverCameraElevationAdjustedEditable()","kind":"method","access":"public","line":230,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setYawInDegrees(int)","kind":"method","access":"public","line":237,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
+      {"id":"setYawInDegrees(int)","kind":"method","access":"public","line":237,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setYawInDegrees(int) sets the yaw in radians, and setYaw(float) the degrees (OCC:237-276)"}]},
       {"id":"getYawInDegrees()","kind":"method","access":"public","line":255,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setYaw(float)","kind":"method","access":"public","line":263,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"setYaw(float)","kind":"method","access":"public","line":263,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setYawInDegrees(int) sets the yaw in radians, and setYaw(float) the degrees (OCC:237-276)"}]},
       {"id":"getYaw()","kind":"method","access":"public","line":282,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setPitchInDegrees(int)","kind":"method","access":"public","line":289,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
+      {"id":"setPitchInDegrees(int)","kind":"method","access":"public","line":289,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setPitchInDegrees(int) sets the pitch in radians, and setPitch(float) the degrees (OCC:289-328)"}]},
       {"id":"getPitchInDegrees()","kind":"method","access":"public","line":307,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setPitch(float)","kind":"method","access":"public","line":315,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"setPitch(float)","kind":"method","access":"public","line":315,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setPitchInDegrees(int) sets the pitch in radians, and setPitch(float) the degrees (OCC:289-328)"}]},
       {"id":"getPitch()","kind":"method","access":"public","line":334,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setFieldOfViewInDegrees(int)","kind":"method","access":"public","line":341,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
-      {"id":"setFieldOfViewInDegrees(int,boolean)","kind":"method","access":"public","line":345,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"setFieldOfViewInDegrees(int)","kind":"method","access":"public","line":341,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setFieldOfViewInDegrees(int) and setFieldOfViewInDegrees(int, boolean) set the field of view, the second only when asked to (OCC:341-381)"}]},
+      {"id":"setFieldOfViewInDegrees(int,boolean)","kind":"method","access":"public","line":345,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setFieldOfViewInDegrees(int) and setFieldOfViewInDegrees(int, boolean) set the field of view, the second only when asked to (OCC:341-381)"}]},
       {"id":"getFieldOfViewInDegrees()","kind":"method","access":"public","line":360,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setFieldOfView(float)","kind":"method","access":"public","line":368,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"setFieldOfView(float)","kind":"method","access":"public","line":368,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/ObserverCameraController.test.mjs","test":"ObserverCameraController.setFieldOfViewInDegrees(int) and setFieldOfViewInDegrees(int, boolean) set the field of view, the second only when asked to (OCC:341-381)"}]},
       {"id":"getFieldOfView()","kind":"method","access":"public","line":387,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"modifyObserverCamera()","kind":"method","access":"public","line":394,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -4493,7 +4493,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"PageSetupController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":58,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[],"awaiting":true},
+      {"id":"PageSetupController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":58,"adapter":"kept","scope":"wave1","ts":"method","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/PageSetupController.test.mjs","test":"PageSetupController(Home, UserPreferences, ViewFactory, UndoableEditSupport) starts from the print of the home (PSC:58-69)"}]},
       {"id":"getView()","kind":"method","access":"public","line":74,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":85,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.PageSetupController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":92,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -6562,7 +6562,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"PolylineController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":73,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"PolylineController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":73,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/PolylineController.test.mjs","test":"PolylineController(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits nothing when no polyline is selected (PLC:73-85, 124-137)"}]},
       {"id":"getView()","kind":"method","access":"public","line":90,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":101,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.PolylineController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":108,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -6602,7 +6602,7 @@
     "line": 673,
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedPolyline(com.eteks.sweethome3d.model.Polyline)","kind":"constructor","access":"public","line":686,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModifiedPolyline(com.eteks.sweethome3d.model.Polyline)","kind":"constructor","access":"public","line":686,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/PolylineController.test.mjs","test":"PolylineController.ModifiedPolyline(Polyline) keeps the polyline values and puts them back on reset (PLC:673-715)"}]},
       {"id":"getPolyline()","kind":"method","access":"public","line":700,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"reset()","kind":"method","access":"public","line":704,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -6769,9 +6769,9 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"TextureChoiceController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":53,"adapter":"kept","scope":"wave1","delegatesTo":["TextureChoiceController(java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 3","calls":9,"tests":[],"awaiting":true},
-      {"id":"TextureChoiceController(java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":60,"adapter":"kept","scope":"wave1","delegatesTo":["TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 2","calls":1,"tests":[],"awaiting":true},
-      {"id":"TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":68,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[],"awaiting":true},
+      {"id":"TextureChoiceController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":53,"adapter":"kept","scope":"wave1","delegatesTo":["TextureChoiceController(java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 3","calls":9,"tests":[{"file":"tests/unit/core/viewcontroller/TextureChoiceController.test.mjs","test":"TextureChoiceController(String, UserPreferences, ViewFactory, ContentManager) keeps the title, the fit area text and the rotation flag the chain gives it (TCC:53-58)"}]},
+      {"id":"TextureChoiceController(java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":60,"adapter":"kept","scope":"wave1","delegatesTo":["TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)"],"ts":"branch 2","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/TextureChoiceController.test.mjs","test":"TextureChoiceController(String, boolean, UserPreferences, ViewFactory, ContentManager) keeps the title, the fit area text and the rotation flag the chain gives it (TCC:60-66)"}]},
+      {"id":"TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)","kind":"constructor","access":"public","line":68,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/TextureChoiceController.test.mjs","test":"TextureChoiceController(String, String, boolean, UserPreferences, ViewFactory, ContentManager) keeps the title, the fit area text and the rotation flag the chain gives it (TCC:68-81)"}]},
       {"id":"getView()","kind":"method","access":"public","line":86,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.TextureChoiceController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":97,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removePropertyChangeListener(com.eteks.sweethome3d.viewcontroller.TextureChoiceController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":104,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -6780,8 +6780,8 @@
       {"id":"getDialogTitle()","kind":"method","access":"public","line":130,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getFitAreaText()","kind":"method","access":"public","line":138,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isRotationSupported()","kind":"method","access":"public","line":146,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"importTexture()","kind":"method","access":"public","line":153,"adapter":"kept","scope":"wave1","ts":"branch 2 -> importTexture$","calls":1,"tests":[],"awaiting":true},
-      {"id":"importTexture(java.lang.String)","kind":"method","access":"public","line":161,"adapter":"kept","scope":"wave1","ts":"branch 1 -> importTexture$java_lang_String","calls":0,"tests":[],"awaiting":true},
+      {"id":"importTexture()","kind":"method","access":"public","line":153,"adapter":"kept","scope":"wave1","ts":"branch 2 -> importTexture$","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/TextureChoiceController.test.mjs","test":"TextureChoiceController.importTexture() and importTexture(String) show the import wizard over the view, the second with the texture name (TCC:153-164)"}]},
+      {"id":"importTexture(java.lang.String)","kind":"method","access":"public","line":161,"adapter":"kept","scope":"wave1","ts":"branch 1 -> importTexture$java_lang_String","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/TextureChoiceController.test.mjs","test":"TextureChoiceController.importTexture() and importTexture(String) show the import wizard over the view, the second with the texture name (TCC:153-164)"}]},
       {"id":"modifyTexture(com.eteks.sweethome3d.model.CatalogTexture)","kind":"method","access":"public","line":169,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"deleteTexture(com.eteks.sweethome3d.model.CatalogTexture)","kind":"method","access":"public","line":177,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addRecentTexture(com.eteks.sweethome3d.model.TextureImage)","kind":"method","access":"public","line":187,"adapter":"kept","scope":"later","ts":"method","calls":0}
@@ -6836,7 +6836,7 @@
     "line": 31,
     "adapter": "kept",
     "members": [
-      {"id":"DataType(java.lang.String)","kind":"constructor","access":"protected","line":38,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"DataType(java.lang.String)","kind":"constructor","access":"protected","line":38,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/TransferableView.test.mjs","test":"TransferableView.DataType(String) is a protected constructor, called by a subclass, that keeps the name as name() and toString() (TV:31-50)"}]},
       {"id":"name()","kind":"method","access":"public","line":42,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"toString()","kind":"method","access":"public","line":47,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -7197,11 +7197,11 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"WizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory)","kind":"constructor","access":"public","line":62,"adapter":"kept","scope":"wave1","ts":"method","calls":11,"tests":[],"awaiting":true},
+      {"id":"WizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory)","kind":"constructor","access":"public","line":62,"adapter":"kept","scope":"wave1","ts":"method","calls":11,"tests":[{"file":"tests/unit/core/viewcontroller/WizardController.test.mjs","test":"WizardController(UserPreferences, ViewFactory) starts with nothing enabled, and makes its dialog view once (WC:62-85, 89-95)"}]},
       {"id":"getView()","kind":"method","access":"public","line":89,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":100,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.WizardController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":107,"adapter":"kept","scope":"wave1","ts":"method","calls":21,"tests":[],"awaiting":true},
-      {"id":"removePropertyChangeListener(com.eteks.sweethome3d.viewcontroller.WizardController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":114,"adapter":"kept","scope":"wave1","ts":"method","calls":18,"tests":[],"awaiting":true},
+      {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.WizardController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":107,"adapter":"kept","scope":"wave1","ts":"method","calls":21,"tests":[{"file":"tests/unit/core/viewcontroller/WizardController.test.mjs","test":"WizardController.addPropertyChangeListener(Property, PropertyChangeListener) and removePropertyChangeListener(Property, PropertyChangeListener) listen to one property (WC:107-116)"}]},
+      {"id":"removePropertyChangeListener(com.eteks.sweethome3d.viewcontroller.WizardController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":114,"adapter":"kept","scope":"wave1","ts":"method","calls":18,"tests":[{"file":"tests/unit/core/viewcontroller/WizardController.test.mjs","test":"WizardController.addPropertyChangeListener(Property, PropertyChangeListener) and removePropertyChangeListener(Property, PropertyChangeListener) listen to one property (WC:107-116)"}]},
       {"id":"isBackStepEnabled()","kind":"method","access":"public","line":132,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isNextStepEnabled()","kind":"method","access":"public","line":150,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isLastStep()","kind":"method","access":"public","line":167,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -7233,7 +7233,7 @@
     "line": 288,
     "adapter": "kept",
     "members": [
-      {"id":"WizardControllerStepState()","kind":"constructor","access":"public","line":296,"adapter":"kept","scope":"wave1","ts":"method","calls":3,"tests":[],"awaiting":true},
+      {"id":"WizardControllerStepState()","kind":"constructor","access":"public","line":296,"adapter":"kept","scope":"wave1","ts":"method","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/WizardController.test.mjs","test":"WizardController.WizardControllerStepState() starts as a step with nothing set and fires its three properties (WC:288-366)"}]},
       {"id":"enter()","kind":"method","access":"public","line":314,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"exit()","kind":"method","access":"public","line":317,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getView()","kind":"method","access":"public","line":320,"adapter":"kept","scope":"later","ts":"method","calls":0},

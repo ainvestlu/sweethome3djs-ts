@@ -1,0 +1,55 @@
+// Unit tests of the core's ModelMaterialsController (sh3djs/src/core/viewcontroller/ModelMaterialsController.ts).
+// Expected values: ModelMaterialsController.java at bb90e71
+// (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/ModelMaterialsController.java`), cited MMC:<line>.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCore, pageArray } from '../../support/core.mjs';
+import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+
+const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture } = page;
+const preferences = testPreferences(page);
+const manager = contentManager();
+
+test('ModelMaterialsController(String, UserPreferences, ViewFactory, ContentManager) keeps its title and makes its view and texture controller once (MMC:59-68, 73-79, 239-254)', () => {
+  const factory = recordingViewFactory();
+  const controller = new ModelMaterialsController('Materials', preferences, factory, manager);
+  assert.equal(controller.getDialogTitle(), 'Materials'); // MMC:239-241
+  assert.deepEqual([controller.getModel(), controller.getMaterials(), controller.getModelCreator(), controller.getModelRotation(),
+    controller.getModelTransformations()], [null, null, null, null, null]);
+  assert.deepEqual([controller.getModelWidth(), controller.getModelDepth(), controller.getModelHeight(), controller.getModelFlags()], [0, 0, 0, 0]);
+  controller.getView();
+  controller.getView();
+  assert.deepEqual(factory.calls, [['createModelMaterialsView', preferences, controller]]); // MMC:75-77: once
+  // MMC:246-253: the texture sub controller is titled with the "textureTitle" string (the test preferences answer the key)
+  const textures = controller.getTextureController();
+  assert.ok(textures instanceof TextureChoiceController);
+  assert.equal(controller.getTextureController(), textures);
+  assert.equal(textures.getDialogTitle(), 'textureTitle');
+});
+
+test('ModelMaterialsController.setModel(Content) and setMaterials(HomeMaterial[]) fire MODEL and MATERIALS on a change (MMC:84-105, 221-227)', () => {
+  const controller = new ModelMaterialsController('Materials', preferences, recordingViewFactory(), manager);
+  const listener = recorder();
+  controller.addPropertyChangeListener('MODEL', listener); // MMC:84-86
+  controller.addPropertyChangeListener('MATERIALS', listener);
+  const model = new URLContent('test://model.obj');
+  controller.setModel(model);
+  controller.setModel(model);
+  const materials = pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]);
+  controller.setMaterials(materials);
+  assert.equal(listener.events.length, 2);
+  assert.deepEqual(listener.events[0], ['MODEL', null, model]);
+  assert.equal(listener.events[1][0], 'MATERIALS');
+  assert.equal(controller.getMaterials(), materials);
+  controller.removePropertyChangeListener('MODEL', listener); // MMC:91-93
+  controller.setModel(null);
+  assert.equal(listener.events.length, 2);
+  // the back face flag is the SHOW_BACK_FACE bit of the model flags (MMC:190-199)
+  controller.setModelFlags(4);
+  controller.setBackFaceShown(true);
+  assert.equal(controller.getModelFlags(), 4 | PieceOfFurniture.SHOW_BACK_FACE);
+  assert.equal(controller.isBackFaceShown(), true);
+  controller.setBackFaceShown(false);
+  assert.equal(controller.getModelFlags(), 4);
+});
