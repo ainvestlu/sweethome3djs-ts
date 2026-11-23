@@ -7,12 +7,18 @@
 //                  whose block is exactly one statement `this.<id> = <expr>;` (the same <id>): JSweet's field initializers
 //   dispatch       the condition of an `if` of an overload dispatch chain (`if` / `else if` ... `else throw new Error('invalid
 //                  overload')`, as `dispatcherOf` of bin/lib/java-signatures.mjs recognises it), from the `if` keyword to the
-//                  then-block, never into a branch body
+//                  then-block, never into a branch body; and only the operands no Java call can reach (refined 2026-11-23:
+//                  operands Java can reach are real): an operand that tests one parameter whose Java type is a primitive in
+//                  every kept Java shape the branch stands for (`null` or another kind is then impossible in Java), or any
+//                  operand of a branch that stands for no kept shape. The shapes come from the signature audit
+//                  (`dispatchShapes` of bin/lib/java-signatures.mjs, private shapes included); an operand that names no
+//                  single parameter, a branch the audit cannot place for sure, or a dispatcher it does not know is real
 //   overloadThrow  that final `else throw ...`, from the end of the last then-block (where c8 starts its range) to the throw's end
-//   lazyStatic     a `static` method whose name ends in `_$LI$` (a lazy static initializer): the whole method, so its body and
-//                  the method itself as a function
+//   lazyStatic     a `static` method whose name ends in `_$LI$` (a lazy static initializer): the method itself and its code,
+//                  except the functions nested in it (a comparator's arrows survive the leftover's removal: they are real)
 // An uncovered item of c8's file coverage (a branch location, a line, a function) is set aside with a kind when its whole range,
-// leading and trailing white space ignored, lies inside one range of that kind; every other uncovered item is real.
+// leading and trailing white space ignored, lies inside one range of that kind (and, for dispatch, passes the test above);
+// every other uncovered item is real.
 import { createRequire } from 'node:module';
 import { dispatcherOf } from './java-signatures.mjs';
 
@@ -20,6 +26,7 @@ const ts = createRequire(import.meta.url)('typescript');
 
 export const KINDS = ['fieldDefault', 'dispatch', 'lazyStatic', 'overloadThrow'];
 const METRIC_ORDER = { branch: 0, line: 1, function: 2 };
+const JAVA_PRIMITIVES = new Set(['byte', 'short', 'int', 'long', 'float', 'double', 'boolean', 'char']);
 
 /** `this.<id>` -> <id>, else null. */
 function thisField(node) {
@@ -49,26 +56,58 @@ function isFieldDefault(node) {
     && st.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken && thisField(st.expression.left) === id;
 }
 
+/** `Outer.Inner` for a class in namespaces, as the signature audit names TS classes (its tsQualifiedName). */
+function tsClassName(node) {
+  const names = [node.name.text];
+  for (let p = node.parent; p; p = p.parent) if (ts.isModuleDeclaration(p)) names.unshift(p.name.text);
+  return names.join('.');
+}
+
+/** The key the signature audit gives a dispatcher: `<TS class>#constructor`, `#<name>` or `#static:<name>`; null otherwise. */
+function dispatcherKey(fn) {
+  const owner = fn.parent;
+  if (!owner || !(ts.isClassDeclaration(owner) || ts.isClassExpression(owner)) || !owner.name) return null;
+  if (ts.isConstructorDeclaration(fn)) return `${tsClassName(owner)}#constructor`;
+  if (ts.isMethodDeclaration(fn) && ts.isIdentifier(fn.name)) {
+    const isStatic = (ts.getCombinedModifierFlags(fn) & ts.ModifierFlags.Static) !== 0;
+    return `${tsClassName(owner)}#${isStatic ? 'static:' : ''}${fn.name.text}`;
+  }
+  return null;
+}
+
 function isLazyStatic(node) {
   return ts.isMethodDeclaration(node) && ts.isIdentifier(node.name) && node.name.text.endsWith('_$LI$')
     && (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static) !== 0;
 }
 
-/** The ranges of the four shapes in <sf>, as {kind, start, end} source offsets (end exclusive). */
+/**
+ * The ranges of the four shapes in <sf>, as {kind, start, end} source offsets (end exclusive); a lazyStatic range has
+ * `holes` (its nested functions), a dispatch range its condition (`test`), `dispatcher` ({key, params}) and 1-based `branch`.
+ */
 export function shapeRanges(sf) {
   const ranges = [];
   const visit = (node) => {
     if (isFieldDefault(node)) {
       ranges.push({ kind: 'fieldDefault', start: node.thenStatement.getStart(sf), end: node.thenStatement.end });
     }
-    if (isLazyStatic(node)) ranges.push({ kind: 'lazyStatic', start: node.getStart(sf), end: node.end });
+    if (isLazyStatic(node)) {
+      const holes = [];
+      const nested = (n) => {
+        if (ts.isFunctionLike(n)) holes.push({ start: n.getStart(sf), end: n.end });
+        else ts.forEachChild(n, nested);
+      };
+      ts.forEachChild(node, nested);
+      ranges.push({ kind: 'lazyStatic', start: node.getStart(sf), end: node.end, holes });
+    }
     if (ts.isFunctionLike(node) && node.body && ts.isBlock(node.body)) {
       const branches = dispatcherOf(node.body);
       if (branches) {
-        for (const { test } of branches) {
+        const dispatcher = { key: dispatcherKey(node), params: node.parameters.map((p) => (ts.isIdentifier(p.name) ? p.name.text : null)) };
+        branches.forEach(({ test }, i) => {
           const ifStatement = test.parent;
-          ranges.push({ kind: 'dispatch', start: ifStatement.getStart(sf), end: ifStatement.thenStatement.getStart(sf) });
-        }
+          ranges.push({ kind: 'dispatch', start: ifStatement.getStart(sf), end: ifStatement.thenStatement.getStart(sf), test,
+            dispatcher, branch: i + 1 });
+        });
         const last = branches[branches.length - 1].test.parent;
         ranges.push({ kind: 'overloadThrow', start: last.thenStatement.end, end: last.elseStatement.end });
       }
@@ -80,14 +119,38 @@ export function shapeRanges(sf) {
 }
 
 /**
- * The set-aside items of one file: <sourceText> is the .ts file, <fileCoverage> its entry of c8's coverage-final.json (locations
- * in .ts coordinates: 1-based lines, 0-based columns, a column of -1 read as 0). Counts are of uncovered items only:
- * `branches` per kind, `lines` and `functions` in all; `items` lists each one ({metric, kind, line, column}), sorted by line,
- * column (then branch, line, function).
+ * True when no Java call reaches the operand at [a, b) of a dispatch range: see the header. <shapes> is the file's map of
+ * dispatchShapes (or null: nothing is known, every operand is real).
  */
-export function classifyUncovered(sourceText, fileName, fileCoverage) {
+function javaUnreachable(range, a, b, shapes) {
+  const slot = shapes && range.dispatcher.key ? shapes.get(range.dispatcher.key) : null;
+  if (!slot || slot.ambiguous === 'all' || slot.ambiguous.has(range.branch)) return false;
+  const kept = slot.branches.get(range.branch) || [];
+  if (kept.length === 0) return true;
+  const mentioned = new Set();
+  const visit = (n) => {
+    if (n.end <= a || n.getStart() >= b) return;
+    if (ts.isIdentifier(n) && n.getStart() >= a && n.end <= b && range.dispatcher.params.includes(n.text)
+      && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n)) mentioned.add(n.text);
+    ts.forEachChild(n, visit);
+  };
+  visit(range.test);
+  if (mentioned.size !== 1) return false;
+  const at = range.dispatcher.params.indexOf([...mentioned][0]);
+  return kept.every((types) => at < types.length && JAVA_PRIMITIVES.has(types[at]));
+}
+
+/**
+ * The set-aside items of one file: <sourceText> is the .ts file, <fileCoverage> its entry of c8's coverage-final.json (locations
+ * in .ts coordinates: 1-based lines, 0-based columns, a column of -1 read as 0), <shapesOf>(fileName) the file's map of
+ * `dispatchShapes` (bin/lib/java-signatures.mjs), asked only when an uncovered item lies in a dispatch condition; without it,
+ * every such item is real. Counts are of uncovered items only: `branches` per kind, `lines` and `functions` in all; `items`
+ * lists each one ({metric, kind, line, column}), sorted by line, column (then branch, line, function).
+ */
+export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf = null) {
   const sf = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const ranges = shapeRanges(sf);
+  let shapes; // the file's dispatch shapes, asked for once, when first needed
   const starts = sf.getLineStarts();
   const offset = ({ line, column }) => {
     const i = Math.min(Math.max(line - 1, 0), starts.length - 1);
@@ -101,8 +164,14 @@ export function classifyUncovered(sourceText, fileName, fileCoverage) {
     let b = offset(loc.end);
     while (a < b && /\s/.test(sourceText[a])) a++;
     while (b > a && /\s/.test(sourceText[b - 1])) b--;
-    const hit = ranges.find((r) => r.start <= a && b <= r.end);
-    return hit ? hit.kind : null;
+    const inside = (r) => r.start <= a && b <= r.end;
+    const hit = ranges.find((r) => inside(r) && !(r.holes || []).some(inside));
+    if (!hit) return null;
+    if (hit.kind === 'dispatch') {
+      if (shapes === undefined) shapes = shapesOf ? shapesOf(fileName) : null;
+      if (!javaUnreachable(hit, a, b, shapes)) return null;
+    }
+    return hit.kind;
   };
   const result = { branches: Object.fromEntries(KINDS.map((k) => [k, 0])), lines: 0, functions: 0, items: [] };
   const add = (metric, kind, loc) => {

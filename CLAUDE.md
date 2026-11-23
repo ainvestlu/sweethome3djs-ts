@@ -18,9 +18,9 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
   today (`@Replace` methods are tested as written, citing the adapter). The coverage record `tests/unit/core/coverage.json` (lines,
   branches, functions and set-aside counts per core file) is exact: `npm test` fails when the run is above or below it; regenerate it only with
   `npm run coverage:record`, in the commit that changes the tests. A core class is refactored in three stages, each its own commit(s)
-  passing every gate: 1. cover (100 % of lines and functions and of the real branches; the four leftover kinds, field-default guards,
-  dispatch operands, lazy statics and overload throws, are set aside by the checker `bin/lib/set-aside.mjs`, never by hand, and the
-  record's `setAside` stores the counts); 2. remove the leftovers (100 % / 100 % / 100 %, nothing set aside, every stage-1 test
+  passing every gate: 1. cover (100 % of lines and functions and of the real branches; the four leftover kinds, field-default
+  guards, dispatch operands Java cannot reach, lazy statics and overload throws, are set aside by the checker
+  `bin/lib/set-aside.mjs`, never by hand, and the record's `setAside` stores the counts); 2. remove the leftovers (100 % / 100 % / 100 %, nothing set aside, every stage-1 test
   unchanged); 3. refactor (100 % / 100 % / 100 % before and after every commit). `npm run refactor:status` shows each model file's
   stage (`docs/TESTING.md`, "Refactoring a class: the three stages"). A core edit regenerates the signature inventory
   (`npm run audit:signatures`) and the coverage record (`npm run coverage:record`) in the same commit; `npm test` also refuses a drop

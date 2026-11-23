@@ -14,11 +14,14 @@
 //   node bin/lib/coverage-record.mjs --write [<root>] [--allow-drop]
 //                                                       write the record from the summary (`npm run coverage:record`); lists every
 //                                                       file whose covered count fell and exits 1 without writing, unless --allow-drop
-// <root> defaults to the repo root.
+// <root> defaults to the repo root. The set-aside counts need the Java shapes of the dispatchers (dispatchShapes of
+// bin/lib/java-signatures.mjs), read from the git history of $RENDER_JAVA_GIT, default <root> (bin/check-build runs npm test
+// in a copy without .git and points it at the repository).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyUncovered, KINDS } from './set-aside.mjs';
+import { dispatchShapes } from './java-signatures.mjs';
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
@@ -47,10 +50,11 @@ export function coreFiles(root) {
 /**
  * The record measured by a c8 json-summary under <root>: its absolute keys become repo-relative, sorted; each file keeps
  * lines, branches and functions as {covered, total}, and setAside from classifyUncovered on the file's entry of c8's
- * coverage-final.json (<finalCoverage>, same absolute keys) and its source (<readSource>(absolute path)). Throws when a key
- * is outside <root>, a metric is missing or the file has no entry in <finalCoverage>.
+ * coverage-final.json (<finalCoverage>, same absolute keys), its source (<readSource>(absolute path)) and the Java shapes of its
+ * dispatchers (<shapesOf>(repo-relative path), see classifyUncovered). Throws when a key is outside <root>, a metric is missing
+ * or the file has no entry in <finalCoverage>.
  */
-export function recordFromSummary(summary, root, finalCoverage, readSource = (file) => readFileSync(file, 'utf8')) {
+export function recordFromSummary(summary, root, finalCoverage, readSource = (file) => readFileSync(file, 'utf8'), shapesOf = null) {
   const record = {};
   for (const key of Object.keys(summary).sort()) {
     if (key === 'total') continue;
@@ -64,7 +68,7 @@ export function recordFromSummary(summary, root, finalCoverage, readSource = (fi
     }
     const fileCoverage = finalCoverage[key];
     if (typeof fileCoverage !== 'object' || fileCoverage === null) throw new Error(`coverage-final.json has no entry for ${rel}`);
-    const aside = classifyUncovered(readSource(key), rel, fileCoverage);
+    const aside = classifyUncovered(readSource(key), rel, fileCoverage, shapesOf);
     entry.setAside = { branches: aside.branches, lines: aside.lines, functions: aside.functions };
     record[rel] = entry;
   }
@@ -157,6 +161,18 @@ export function recordProblems(record, files) {
   return problems;
 }
 
+/**
+ * A shapesOf callback for classifyUncovered over the tree <root>: dispatchShapes, computed once, when a file first needs it,
+ * with the Java from the history of <git>.
+ */
+export function treeShapes(root, git = root) {
+  let all = null;
+  return (rel) => {
+    if (all === null) all = dispatchShapes({ tree: root, git });
+    return all.get(rel) || null;
+  };
+}
+
 /** Problems (strings) of the measured record against the recorded one; empty = identical. Both must be valid records. */
 export function compareProblems(found, recorded) {
   const problems = [];
@@ -218,7 +234,8 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   const root = args[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..');
-  const found = recordFromSummary(readJson(join(root, SUMMARY_PATH)), root, readJson(join(root, FINAL_PATH)));
+  const found = recordFromSummary(readJson(join(root, SUMMARY_PATH)), root, readJson(join(root, FINAL_PATH)), undefined,
+    treeShapes(root, process.env.RENDER_JAVA_GIT || root));
   const files = coreFiles(root);
   const measured = [];
   for (const f of files) if (!(f in found)) measured.push(`${f}: not measured by this run`);

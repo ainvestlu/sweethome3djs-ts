@@ -114,13 +114,22 @@ ignored) lies inside one of these ranges:
 - **fieldDefault**: the then-block of an `if` with no `else`, in a constructor, whose condition is `this.<id> === undefined` and whose
   block is exactly one statement `this.<id> = <expr>;` (the same `<id>`): JSweet's field initializers.
 - **dispatch**: the condition of an `if` of an overload dispatch chain (`if` / `else if` … ending in `else throw new Error('invalid
-  overload')`, the chain `dispatcherOf` of `bin/lib/java-signatures.mjs` recognises), from the `if` to its then-block: the operands
-  only Java-impossible arguments reach (`null` for a `float`, an `__interfaces` test). Never a range that reaches into a branch body.
+  overload')`, the chain `dispatcherOf` of `bin/lib/java-signatures.mjs` recognises), from the `if` to its then-block, never a range
+  that reaches into a branch body; and of its operands only those no Java call can reach: an operand that tests one parameter whose
+  Java type is a primitive in every kept Java shape the branch stands for (`|| x === null` for a `float`: `null`, or another kind,
+  is impossible in Java), or any operand of a branch that stands for no kept shape at all. Every other operand is real and stage 1
+  covers it with a Java-legal call: `null` for a `String`, an object or a boxed `Integer`/`Float`, the `instanceof` operand of a
+  non-null object. The branch's shapes and their Java parameter types come from the signature audit (`dispatchShapes` of
+  `bin/lib/java-signatures.mjs`: each kept Java shape, private ones and inherited ones included, run through the TS dispatcher); an
+  operand that names no single parameter, a branch the audit cannot place for sure, or a dispatcher it does not know, is real.
+  (Refined 2026-11-23: operands Java can reach are real.)
 - **overloadThrow**: that final `else throw …` (c8 starts its range at the closing brace before `else`).
-- **lazyStatic**: a `static` method whose name ends in `_$LI$` (a lazy static initializer): its body and the method itself as a function.
+- **lazyStatic**: a `static` method whose name ends in `_$LI$` (a lazy static initializer): the method itself as a function and its
+  code (the `== null` guard), except the functions nested in it, with their branches and lines (a comparator's arrows outlive the
+  leftover: they are real).
 
 Near misses are real: a guard with an `else`, in a method, assigning another field or with two statements; a chain ending in another
-`throw`; a non-static `x_$LI$`. Lines and functions are set aside only inside the four ranges; a line c8 maps from column 0 is inside
+`throw`; a dispatch operand Java can reach; a non-static `x_$LI$`; a function nested in a lazy static. Lines and functions are set aside only inside the four ranges; a line c8 maps from column 0 is inside
 when its code is (a guard written on one line is therefore never a set-aside line: the line holds the condition too).
 
 **In the record.** Each file's entry has `setAside: {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}`,
@@ -132,7 +141,9 @@ nothing set aside (an interface-only file is there already); otherwise at stage 
     npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside items, `line:column kind metric` (after npm test)
 
 The checker's tests are `tests/unit/set-aside.test.mjs` (one fixture per shape and per near miss, and a frozen copy of `Baseboard.ts`
-at 197aa6d with its coverage in `tests/unit/fixtures/set-aside/`).
+at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fixtures/set-aside/`). The record's dispatch counts run
+the signature audit once (a few seconds of `npm test`), with the Java read from git history: `bin/check-build`, whose copy has no
+`.git`, sets `RENDER_JAVA_GIT` to the repository for its `npm test`.
 
 ## The signature audit
 

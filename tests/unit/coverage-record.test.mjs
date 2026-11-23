@@ -253,3 +253,25 @@ test('coverage-record --write refuses a drop (exit 1, record untouched) unless -
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('recordFromSummary passes the Java shapes of each file\'s dispatchers to the checker, asked only for a dispatch item', () => {
+  const root = '/r';
+  const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
+  const src = "class A {\n    constructor(a?: any) {\n        if (((typeof a === 'number') || a === null)) {\n        } else throw new Error('invalid overload');\n    }\n}\n";
+  const operand = { start: { line: 3, column: 36 }, end: { line: 3, column: 50 } }; //  || a === null
+  const summary = { '/r/sh3djs/src/core/model/A.ts': { lines: metric(4, 4), branches: metric(0, 1), functions: metric(1, 1) } };
+  const final = { '/r/sh3djs/src/core/model/A.ts': { ...emptyCoverage(), branchMap: { 0: { loc: operand, locations: [operand] } }, b: { 0: [0] } } };
+  const asked = [];
+  const shapesOf = (types) => (rel) => {
+    asked.push(rel);
+    return new Map([['A#constructor', { branches: new Map([[1, [types]]]), ambiguous: new Set() }]]);
+  };
+  const primitive = recordFromSummary(summary, root, final, () => src, shapesOf(['float']));
+  assert.deepEqual(primitive[A].setAside, aside({ dispatch: 1 }));
+  assert.deepEqual(asked, [A]);
+  const boxed = recordFromSummary(summary, root, final, () => src, shapesOf(['java.lang.Float']));
+  assert.deepEqual(boxed[A].setAside, aside());
+  asked.length = 0;
+  recordFromSummary(summary, root, { '/r/sh3djs/src/core/model/A.ts': emptyCoverage() }, () => src, shapesOf(['float']));
+  assert.deepEqual(asked, []); // nothing uncovered in a dispatch condition: the audit is not run
+});

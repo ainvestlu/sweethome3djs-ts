@@ -6,11 +6,12 @@
 //                                                    stage (stageOf) and, per metric, covered/total and the set-aside count
 //   node bin/lib/refactor-status.mjs --file <path>   the set-aside items of that core file (`line:column kind metric`), classified
 //                                                    from the last run's .coverage/coverage-final.json (run `npm test` first)
+//                                                    and the Java shapes of the dispatchers (a few seconds: the audit runs)
 // Exit 0; 2 on a usage error or a missing input.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf } from './coverage-record.mjs';
+import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, treeShapes } from './coverage-record.mjs';
 import { classifyUncovered, KINDS } from './set-aside.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -48,7 +49,7 @@ function items(path) {
   const final = JSON.parse(readFileSync(finalPath, 'utf8'));
   const fileCoverage = final[abs];
   if (!fileCoverage) fail(`${rel} is not measured by the last run (${FINAL_PATH})`);
-  const result = classifyUncovered(readFileSync(abs, 'utf8'), rel, fileCoverage);
+  const result = classifyUncovered(readFileSync(abs, 'utf8'), rel, fileCoverage, treeShapes(ROOT));
   for (const i of result.items) console.log(`${i.line}:${i.column} ${i.kind} ${i.metric}`);
   console.log(`${rel}: ${result.items.length} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
     + `lines ${result.lines}; functions ${result.functions})`);

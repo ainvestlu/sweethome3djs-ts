@@ -3,7 +3,8 @@
 // coverage (the shape of one entry of .coverage/coverage-final.json) with the shape's range uncovered; each near miss is counted
 // as real. The last test runs on a frozen copy of the real tree: tests/unit/fixtures/set-aside/Baseboard-197aa6d.ts is
 // sh3djs/src/core/model/Baseboard.ts at 197aa6d, and Baseboard-197aa6d.coverage.json its entry of that tree's coverage-final.json
-// (path made repo-relative), so the test does not move when the live file is refactored.
+// (path made repo-relative), and Baseboard-197aa6d.shapes.json the Java shapes of its dispatcher branches as
+// dispatchShapes (bin/lib/java-signatures.mjs) gives them, so the test does not move when the live file is refactored.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -41,6 +42,18 @@ function coverage({ branches = [], statements = [], functions = [] }) {
     out.b[i] = [n];
   });
   return out;
+}
+
+/**
+ * A <shapesOf> callback for classifyUncovered from a plain object, `{ '<Class>#<key>': { branches: { <n>: [[types]] },
+ * ambiguous: [n] | 'all' } }`, in the shape dispatchShapes gives for one file.
+ */
+function shapesOf(plain) {
+  const map = new Map(Object.entries(plain).map(([k, v]) => [k, {
+    branches: new Map(Object.entries(v.branches).map(([n, list]) => [Number(n), list])),
+    ambiguous: v.ambiguous === 'all' ? 'all' : new Set(v.ambiguous || []),
+  }]));
+  return () => map;
 }
 
 const none = { fieldDefault: 0, dispatch: 0, lazyStatic: 0, overloadThrow: 0 };
@@ -140,14 +153,36 @@ test('fieldDefault near misses are real: a guard with an else, in a method, assi
   assert.deepEqual(r.items, []);
 });
 
-test('dispatch: the uncovered operands of the conditions of a chain ending in `else throw new Error(\'invalid overload\')`', () => {
-  const r = classifyUncovered(DISPATCH, 'A.ts', coverage({ branches: [
-    [rangeOf(DISPATCH, ' || a === null'), 0],
-    [rangeOf(DISPATCH, ' || a === null', 1), 0],
-    [rangeOf(DISPATCH, ' || b === null'), 0],
-    [rangeOf(DISPATCH, ' b === undefined'), 3],
-  ] }));
-  assert.deepEqual(summary(r), counts({ dispatch: 3 }));
+// the Java shapes of DISPATCH: A(float) at branch 1, A(String, int) at branch 2
+const DISPATCH_SHAPES = { 'A#constructor': { branches: { 1: [['float']], 2: [['java.lang.String', 'int']] } } };
+const DISPATCH_OPERANDS = () => coverage({ branches: [
+  [rangeOf(DISPATCH, ' || a === null'), 0],
+  [rangeOf(DISPATCH, ' || a === null', 1), 0],
+  [rangeOf(DISPATCH, ' || b === null'), 0],
+  [rangeOf(DISPATCH, ' b === undefined'), 3],
+] });
+
+test('dispatch: an uncovered operand testing a parameter that is a Java primitive in the branch\'s shapes is set aside; a String one is real', () => {
+  const r = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(), shapesOf(DISPATCH_SHAPES));
+  // `|| a === null` of branch 1 (Java float: null impossible) and `|| b === null` of branch 2 (Java int) are set aside;
+  // `|| a === null` of branch 2 is a null String, which Java can pass: real
+  assert.deepEqual(summary(r), counts({ dispatch: 2 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), [
+    '4:36 dispatch branch',
+    '8:86 dispatch branch',
+  ]);
+  // a boxed Java type (Integer) is not a primitive: null is a Java value
+  const boxed = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { branches: { 1: [['java.lang.Float']], 2: [['java.lang.String', 'java.lang.Integer']] } } }));
+  assert.deepEqual(summary(boxed), counts());
+  // a branch two shapes reach: set aside only when the parameter is primitive in both
+  const two = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { branches: { 1: [['float'], ['java.lang.Float']], 2: [['java.lang.String', 'int'], ['java.lang.String', 'long']] } } }));
+  assert.deepEqual(two.items.map((i) => `${i.line}:${i.column}`), ['8:86']);
+});
+
+test('dispatch: every operand of a branch that stands for no kept Java shape is set aside', () => {
+  const r = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(), shapesOf({ 'A#constructor': { branches: { 1: [['float']] } } }));
   assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), [
     '4:36 dispatch branch',
     '8:43 dispatch branch',
@@ -155,10 +190,48 @@ test('dispatch: the uncovered operands of the conditions of a chain ending in `e
   ]);
 });
 
+test('dispatch near misses are real: no shapes known, a dispatcher or branch the audit cannot place, an operand of two parameters', () => {
+  assert.deepEqual(summary(classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS())), counts());
+  assert.deepEqual(summary(classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(), shapesOf({}))), counts());
+  assert.deepEqual(summary(classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { ...DISPATCH_SHAPES['A#constructor'], ambiguous: 'all' } }))), counts());
+  const one = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { ...DISPATCH_SHAPES['A#constructor'], ambiguous: [1] } }));
+  assert.deepEqual(one.items.map((i) => `${i.line}:${i.column}`), ['8:86']);
+  const src = `class A {
+    public constructor(a?: any, b?: any) {
+        if (((typeof a === 'number') || a === b)) {
+            let __args = arguments;
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({ branches: [[rangeOf(src, ' || a === b'), 0]] }),
+    shapesOf({ 'A#constructor': { branches: { 1: [['float', 'float']] } } }));
+  assert.deepEqual(summary(r), counts());
+});
+
+test('dispatch: the instanceof operand of an object parameter is real (Java passes a non-null object)', () => {
+  const src = `class A {
+    public constructor(t?: any, n?: any) {
+        if (((t != null && t instanceof <any>B) || t === null) && ((typeof n === 'number') || n === null)) {
+            let __args = arguments;
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({ branches: [
+    [rangeOf(src, ' && t instanceof <any>B'), 0],
+    [rangeOf(src, ' || t === null'), 0],
+    [rangeOf(src, ' || n === null'), 0],
+  ] }), shapesOf({ 'A#constructor': { branches: { 1: [['p.B', 'float']] } } }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), ['3:90 dispatch branch']);
+});
+
 test('overloadThrow: the final `else throw`, whose range c8 starts at the closing brace before `else`', () => {
   const r = classifyUncovered(DISPATCH, 'A.ts', coverage({ branches: [
     [{ start: { line: 11, column: 9 }, end: { line: 11, column: 51 } }, 0],
-  ] }));
+  ] }), shapesOf(DISPATCH_SHAPES));
   assert.deepEqual(summary(r), counts({ overloadThrow: 1 }));
   assert.deepEqual(r.items, [{ metric: 'branch', kind: 'overloadThrow', line: 11, column: 9 }]);
 });
@@ -168,13 +241,13 @@ test('dispatch near misses are real: a range reaching into a branch body, a stat
     [{ start: rangeOf(DISPATCH, ' || a === null').start, end: rangeOf(DISPATCH, 'let __args').end }, 0],
     [{ start: { line: 7, column: 9 }, end: { line: 11, column: 51 } }, 0], // the else of the first if: the second branch's body
     [rangeOf(DISPATCH, 'this.x = b;'), 0],
-  ], statements: [[lineRange(DISPATCH, 10), 0]] }));
+  ], statements: [[lineRange(DISPATCH, 10), 0]] }), shapesOf({ 'A#constructor': { branches: {} } }));
   assert.deepEqual(summary(intoBody), counts());
   const other = DISPATCH.replace('invalid overload', 'other');
   const r = classifyUncovered(other, 'A.ts', coverage({ branches: [
     [rangeOf(other, ' || a === null'), 0],
     [{ start: { line: 11, column: 9 }, end: { line: 11, column: 40 } }, 0],
-  ] }));
+  ] }), shapesOf({ 'A#constructor': { branches: {} } }));
   assert.deepEqual(summary(r), counts());
   assert.equal(r.items.length, 0);
 });
@@ -193,8 +266,14 @@ test('dispatch: a chain in a method is recognised as in a constructor', () => {
   const r = classifyUncovered(src, 'A.ts', coverage({ branches: [
     [rangeOf(src, ' || a === null'), 0],
     [{ start: { line: 7, column: 9 }, end: { line: 7, column: 51 } }, 0],
-  ] }));
+  ] }), shapesOf({ 'A#m': { branches: { 1: [['int']], 2: [[]] } } }));
   assert.deepEqual(summary(r), counts({ dispatch: 1, overloadThrow: 1 }));
+  // the key of a static method is `static:<name>`: an instance key does not apply to it
+  const statik = src.replace('public m(', 'public static m(');
+  assert.deepEqual(summary(classifyUncovered(statik, 'A.ts', coverage({ branches: [[rangeOf(statik, ' || a === null'), 0]] }),
+    shapesOf({ 'A#m': { branches: { 1: [['int']] } } }))), counts());
+  assert.deepEqual(summary(classifyUncovered(statik, 'A.ts', coverage({ branches: [[rangeOf(statik, ' || a === null'), 0]] }),
+    shapesOf({ 'A#static:m': { branches: { 1: [['int']] } } }))), counts({ dispatch: 1 }));
 });
 
 test('lazyStatic: the body of a static `x_$LI$` method and the method itself, as branches, lines and functions', () => {
@@ -240,6 +319,23 @@ test('lazyStatic near misses are real: a method named x_$LI$ that is not static,
   assert.deepEqual(summary(r), counts());
 });
 
+test('lazyStatic near miss: a function nested in a lazy static initializer (a comparator\'s arrow) is real, with its branches and lines', () => {
+  const src = `class A {
+    static C: any; public static C_$LI$(): any { if (A.C == null) { A.C = { compare: (a, b) => a - b, equals: (a, b) => { return a === b ? true : false; } }; }  return A.C; }
+}
+`;
+  const equals = rangeOf(src, '(a, b) => { return a === b ? true : false; }');
+  const r = classifyUncovered(src, 'A.ts', coverage({
+    branches: [[equals, 0], [rangeOf(src, ' true'), 0], [rangeOf(src, '{ A.C = {'), 4]],
+    functions: [[equals, 0], [rangeOf(src, '(a, b) => a - b'), 0]],
+  }));
+  assert.deepEqual(summary(r), counts());
+  // the initializer's own `== null` guard stays set aside, though the arrows lie in it
+  const guard = rangeOf(src, '{ A.C = { compare: (a, b) => a - b, equals: (a, b) => { return a === b ? true : false; } }; }');
+  const g = classifyUncovered(src, 'A.ts', coverage({ branches: [[guard, 0]] }));
+  assert.deepEqual(summary(g), counts({ lazyStatic: 1 }));
+});
+
 test('an uncovered statement, branch or function outside the four shapes is real; covered items are never counted', () => {
   const src = `class A {
     x: number;
@@ -281,23 +377,30 @@ test('the real tree (Baseboard.ts at 197aa6d): guards, dispatch operands and the
   const dir = new URL('./fixtures/set-aside/', import.meta.url);
   const src = readFileSync(new URL('Baseboard-197aa6d.ts', dir), 'utf8');
   const cov = JSON.parse(readFileSync(new URL('Baseboard-197aa6d.coverage.json', dir), 'utf8'));
-  const r = classifyUncovered(src, 'Baseboard.ts', cov);
-  assert.deepEqual(summary(r), counts({ fieldDefault: 4, dispatch: 6, overloadThrow: 1 }));
+  const shapes = JSON.parse(readFileSync(new URL('Baseboard-197aa6d.shapes.json', dir), 'utf8'));
+  // branch 1: the private Baseboard(float, float, Integer, HomeTexture, boolean); branch 2: the public 4-parameter one
+  assert.deepEqual(shapes['Baseboard#constructor'].branches, {
+    1: [['float', 'float', 'java.lang.Integer', 'com.eteks.sweethome3d.model.HomeTexture', 'boolean']],
+    2: [['float', 'float', 'java.lang.Integer', 'com.eteks.sweethome3d.model.HomeTexture']],
+  });
+  const r = classifyUncovered(src, 'Baseboard.ts', cov, shapesOf(shapes));
+  assert.deepEqual(summary(r), counts({ fieldDefault: 4, dispatch: 4, overloadThrow: 1 }));
+  // set aside: `|| thickness === null` and `|| height === null` (Java float); real: `&& texture instanceof HomeTexture` at
+  // 41:192 and 54:199 (Java passes a non-null HomeTexture)
   assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), [
     '41:44 dispatch branch',
     '41:100 dispatch branch',
-    '41:192 dispatch branch',
     '54:51 dispatch branch',
     '54:107 dispatch branch',
-    '54:199 dispatch branch',
     '73:46 fieldDefault branch',
     '74:43 fieldDefault branch',
     '75:42 fieldDefault branch',
     '76:44 fieldDefault branch',
     '77:9 overloadThrow branch',
   ]);
-  // what stays real: `if (cached)` (51), the cache lookup (92, 94), the operands of equals' return (142), hashCode (151)
-  assert.equal(Object.values(cov.b).flat().filter((n) => n === 0).length, 17); // 11 set aside, 6 real
-  assert.equal(r.items.some((i) => [51, 92, 94, 142, 151].includes(i.line)), false);
+  // what stays real: the texture operands (41, 54), `if (cached)` (51), the cache lookup (92, 94), the operands of equals'
+  // return (142), hashCode (151)
+  assert.equal(Object.values(cov.b).flat().filter((n) => n === 0).length, 17); // 9 set aside, 8 real
+  assert.equal(r.items.some((i) => [51, 92, 94, 142, 151].includes(i.line) || i.column === 192 || i.column === 199), false);
   assert.equal(Object.values(cov.f).filter((n) => n === 0).length, 1); // hashCode, not set aside (functions: 0)
 });

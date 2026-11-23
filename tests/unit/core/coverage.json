@@ -15,7 +15,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 34,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 0
       },
@@ -87,7 +87,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 15,
+        "dispatch": 7,
         "lazyStatic": 0,
         "overloadThrow": 3
       },
@@ -135,7 +135,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 9,
-        "dispatch": 16,
+        "dispatch": 14,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -159,7 +159,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 4,
-        "dispatch": 6,
+        "dispatch": 4,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -207,7 +207,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 44,
-        "dispatch": 25,
+        "dispatch": 23,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -231,7 +231,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 36,
-        "dispatch": 149,
+        "dispatch": 85,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -279,7 +279,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 12,
-        "dispatch": 78,
+        "dispatch": 44,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -303,7 +303,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 663,
-        "dispatch": 166,
+        "dispatch": 89,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -351,7 +351,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 36,
-        "dispatch": 14,
+        "dispatch": 8,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -375,7 +375,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 4,
+        "dispatch": 1,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -399,7 +399,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 3,
-        "dispatch": 5,
+        "dispatch": 1,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -495,7 +495,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 4,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -620,7 +620,7 @@
         "overloadThrow": 0
       },
       "lines": 0,
-      "functions": 1
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Home.ts": {
@@ -639,7 +639,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 196,
-        "dispatch": 6,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 4
       },
@@ -711,7 +711,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 44,
-        "dispatch": 3,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -735,7 +735,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 144,
-        "dispatch": 13,
+        "dispatch": 9,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -759,7 +759,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 66,
-        "dispatch": 11,
+        "dispatch": 3,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -783,7 +783,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 12,
-        "dispatch": 3,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -807,7 +807,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 5,
-        "dispatch": 2,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -831,7 +831,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 3,
-        "dispatch": 3,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -855,7 +855,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 204,
-        "dispatch": 3,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -879,7 +879,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 14,
-        "dispatch": 20,
+        "dispatch": 18,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -927,7 +927,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 8,
-        "dispatch": 3,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -951,7 +951,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 180,
-        "dispatch": 11,
+        "dispatch": 5,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1023,7 +1023,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 10,
-        "dispatch": 6,
+        "dispatch": 4,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1047,7 +1047,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 8,
-        "dispatch": 8,
+        "dispatch": 6,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1167,7 +1167,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 28,
-        "dispatch": 9,
+        "dispatch": 5,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1263,7 +1263,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 140,
-        "dispatch": 29,
+        "dispatch": 12,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -1287,7 +1287,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 1,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1311,7 +1311,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 24,
-        "dispatch": 6,
+        "dispatch": 4,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -1383,7 +1383,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 2,
-        "dispatch": 4,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1455,7 +1455,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 50,
-        "dispatch": 13,
+        "dispatch": 12,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -1532,7 +1532,7 @@
         "overloadThrow": 0
       },
       "lines": 0,
-      "functions": 1
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Transformation.ts": {
@@ -1767,7 +1767,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 15,
+        "dispatch": 7,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -1815,7 +1815,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 7,
-        "dispatch": 4,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -1839,7 +1839,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 7,
-        "dispatch": 47,
+        "dispatch": 2,
         "lazyStatic": 0,
         "overloadThrow": 8
       },
@@ -1935,7 +1935,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 64,
-        "dispatch": 22,
+        "dispatch": 5,
         "lazyStatic": 0,
         "overloadThrow": 5
       },
@@ -1959,7 +1959,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 10,
-        "dispatch": 9,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1983,7 +1983,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 59,
-        "dispatch": 19,
+        "dispatch": 10,
         "lazyStatic": 0,
         "overloadThrow": 5
       },
@@ -2031,7 +2031,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 185,
-        "dispatch": 27,
+        "dispatch": 6,
         "lazyStatic": 0,
         "overloadThrow": 4
       },
@@ -2079,7 +2079,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 45,
-        "dispatch": 12,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -2103,7 +2103,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 10,
+        "dispatch": 3,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -2319,7 +2319,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 6,
-        "dispatch": 80,
+        "dispatch": 64,
         "lazyStatic": 0,
         "overloadThrow": 12
       },
@@ -2415,7 +2415,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 27,
-        "dispatch": 11,
+        "dispatch": 1,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -2511,7 +2511,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 6,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 1
       },

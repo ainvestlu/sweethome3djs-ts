@@ -1,0 +1,24 @@
+{
+  "Baseboard#constructor": {
+    "branches": {
+      "1": [
+        [
+          "float",
+          "float",
+          "java.lang.Integer",
+          "com.eteks.sweethome3d.model.HomeTexture",
+          "boolean"
+        ]
+      ],
+      "2": [
+        [
+          "float",
+          "float",
+          "java.lang.Integer",
+          "com.eteks.sweethome3d.model.HomeTexture"
+        ]
+      ]
+    },
+    "ambiguous": []
+  }
+}

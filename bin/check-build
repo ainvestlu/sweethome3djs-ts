@@ -16,7 +16,8 @@
 # read from this repository's history) and compares it with the committed tests/unit/core/java-signatures.json (docs/AUDIT.md).
 # It also runs `npm test` on the copy: the unit suites of tests/unit/ and, after them, the exact per-file coverage record
 # (tests/unit/core/coverage.json, bin/lib/coverage-record.mjs; docs/TESTING.md), so the committed record cannot drift from the
-# committed tests. It needs the tracked record: a new, uncommitted tests/unit/core/coverage.json is not in the copy.
+# committed tests. It needs the tracked record: a new, uncommitted tests/unit/core/coverage.json is not in the copy. The record's
+# set-aside counts read the Java from the repository's history (RENDER_JAVA_GIT=<repo> for that npm test).
 # npm test ends with the record check of the signature inventory (bin/lib/java-signatures.mjs --check-record: every wave-1
 # entry tested, exempt or on the allowlist of entries awaiting tests, no live defect, every live unverified call classified);
 # check-build runs it once more with the repository's history (--git), which the copy cannot read: the allowlist must be
@@ -103,7 +104,8 @@ if ! node "$COPY/bin/lib/java-signatures.mjs" --check --tree "$COPY" --git "$ROO
 fi
 
 # The unit tests and the coverage record, on the copy (what will be committed)
-if ! (cd "$COPY" && npm test) > "$COPY/test.log" 2>&1; then
+# (RENDER_JAVA_GIT: the coverage record's set-aside counts need the Java shapes, read from the repository's history)
+if ! (cd "$COPY" && RENDER_JAVA_GIT="$ROOT" npm test) > "$COPY/test.log" 2>&1; then
   cat "$COPY/test.log" >&2
   echo "check-build: npm test failed in the temporary copy (a failing suite, or the coverage record differs: docs/TESTING.md)" >&2
   exit 1

@@ -1317,7 +1317,7 @@ function makeProgram(files) {
  * slots (`tests: []` for a kept or replaced shape, `exempt` for an erased one nothing calls); the defects; the unverified
  * calls; and counts.
  */
-export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), keepAwaiting = new Set(), shipped = null }) {
+export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = new Map(), keepAwaiting = new Set(), shipped = null, shapes = null }) {
   // a JS file the build does not ship (shipped: the set of its paths; null: all) holds no live call
   const live = (at) => shipped === null || !at.startsWith('sh3djs/src/') || at.startsWith('sh3djs/src/core/') || shipped.has(at.slice(0, at.lastIndexOf(':')));
   const all = [...tsFiles, ...js];
@@ -1609,6 +1609,55 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       }
     }
   }
+  // --- the kept Java shapes each dispatcher branch stands for (dispatchShapes, bin/lib/set-aside.mjs): only when <shapes> is
+  // given, which it fills; nothing above or below reads it. Private shapes count here (a private constructor is a branch Java
+  // calls), and so do the inherited shapes a subclass dispatcher takes.
+  if (shapes) {
+    for (const c of out) {
+      const t = javaType(c.java);
+      const tsClass = tsClasses.get(c.java);
+      if (!t || !tsClass || tsClass.kind !== 'class' || c.adapter !== 'kept') continue;
+      const path = tsClass.path.startsWith('/virtual/') ? tsClass.path.slice('/virtual/'.length) : tsClass.path;
+      if (!shapes.has(path)) shapes.set(path, new Map());
+      const own = t.members.filter((m) => !m.adapter.startsWith('erased'));
+      const inherited = inventory.ancestorsOf(c.java).flatMap((a) => (javaType(a) ? javaType(a).members : []))
+        .filter((m) => m.kind === 'method' && m.access !== 'private' && !m.static && !m.adapter.startsWith('erased')
+          && !own.some((o) => o.kind === 'method' && o.name === m.name && o.types.join(',') === m.types.join(',')));
+      for (const m of [...own, ...inherited]) {
+        const key = m.kind === 'constructor' ? 'constructor' : (m.static ? 'static:' : '') + m.name;
+        const fn = m.kind === 'constructor' ? tsClass.ctor : tsClass.methods.get(key);
+        if (!fn || !fn.branches) continue;
+        const types = [...m.types];
+        const args = m.types.map((ty, i) => javaValue(ty, inventory, m.elemTypes[i]));
+        if (m.kind === 'constructor' && fn.params[0] === '__parent') {
+          types.unshift(t.outer);
+          args.unshift({ k: 'object', cls: t.outer });
+        }
+        const map = shapes.get(path);
+        const fnKey = `${tsClass.tsName}#${key}`;
+        if (!map.has(fnKey)) map.set(fnKey, { branches: new Map(), ambiguous: new Set() });
+        const slot = map.get(fnKey);
+        let r;
+        try {
+          r = dispatch(fn, args, c.java, m.kind === 'constructor' ? null : m.name);
+        } catch {
+          r = { result: 'unverified', detail: '' };
+        }
+        const numbers = (text) => [...String(text || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1]));
+        if (r.result === 'matched') {
+          for (const n of numbers(r.label)) {
+            if (!slot.branches.has(n)) slot.branches.set(n, []);
+            slot.branches.get(n).push(types);
+          }
+        } else if (r.result === 'unverified') {
+          const named = [...String(r.detail || '').matchAll(/branch (\d+)/g)].map((x) => Number(x[1]));
+          if (named.length) for (const n of named) slot.ambiguous.add(n);
+          else slot.ambiguous = 'all';
+        }
+      }
+    }
+  }
+
   // inherited shapes through a subclass that declares the name again: JSweet's subclass dispatcher must hand each inherited
   // shape to super (an override with a plain method, or a dispatcher without that branch, loses it for the subclass)
   const inheritedChecked = new Set();
@@ -2247,6 +2296,28 @@ export function javaSources() {
   const extraTypes = names.filter((n) => n.endsWith('.java')).map((n) => n.slice(JAVA_ROOT.length, -'.java'.length).replace(/\//g, '.'));
   const adapters = ADAPTER_FILES.map((f) => ({ path: ADAPTER_DIR + f, text: git(['show', `${SOURCE_COMMIT}:${ADAPTER_DIR}${f}`]) }));
   return { java, extraTypes, adapters };
+}
+
+/**
+ * The kept Java shapes each overload dispatcher of the core stands for, for the set-aside checker (bin/lib/set-aside.mjs):
+ * Map(<repo-relative .ts path> -> Map(`<TS class>#<constructor | name | static:name>` -> {branches: Map(<1-based branch> ->
+ * [<Java parameter types, aligned with the TS parameters>, ...]), ambiguous: Set(<branch>) | 'all'})). A shape the audit's
+ * dispatcher cannot place for sure makes the branches it names (or the whole dispatcher) ambiguous. The Java is read from
+ * <git>'s history (default the repo root); the TS from <tree>. The inventory file is not touched.
+ */
+export function dispatchShapes({ tree = ROOT, git: repo = null } = {}) {
+  const saved = gitDir;
+  if (repo) gitDir = repo;
+  try {
+    const { java, extraTypes, adapters } = javaSources();
+    const inventory = buildInventory({ java, adapters, extraTypes });
+    const scripts = scriptSources({ tree });
+    const shapes = new Map();
+    auditTypeScript({ inventory, ts: scripts.ts, js: scripts.js, shipped: scripts.shipped, shapes });
+    return shapes;
+  } finally {
+    gitDir = saved;
+  }
 }
 
 /** The TS of the core (in the build's order, declaration files included) and the hand-written JS, from a tree or a commit. */
