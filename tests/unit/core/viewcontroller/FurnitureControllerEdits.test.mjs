@@ -30,7 +30,7 @@ const homeWith = (...pieces) => {
   return home;
 };
 
-test('FurnitureController.FurnitureAdditionUndoableEdit(...) undoes an addition by deleting the pieces and redoes it at their indices (FC:276-326, 339-355)', () => {
+test('FurnitureController.FurnitureAdditionUndoableEdit(...) undoes an addition by deleting the pieces and redoes it at their indices (FC:264-306)', () => {
   const a = piece('A', 10, 10);
   const b = piece('B', 50, 10);
   const home = homeWith(a);
@@ -38,17 +38,17 @@ test('FurnitureController.FurnitureAdditionUndoableEdit(...) undoes an addition 
   home.setBasePlanLocked(false);
   const edit = new FurnitureController.FurnitureAdditionUndoableEdit(home, preferences, pageArray(page, [a]), true, false,
     pageArray(page, [b]), pageArray(page, [1]), null, null, null, false);
-  assert.equal(edit.getPresentationName(), 'undoAddFurnitureName'); // FC:292
-  edit.undo(); // FC:307-311
+  assert.equal(edit.getPresentationName(), 'undoAddFurnitureName'); // FC:281
+  edit.undo(); // FC:294-299: doDeleteFurniture (FC:453-462), then the old selection
   assert.deepEqual(names(home.getFurniture()), ['A']);
-  assert.equal(home.isBasePlanLocked(), true); // the old base plan lock is restored (FC:309)
+  assert.equal(home.isBasePlanLocked(), true); // the old base plan lock is restored (FC:460)
   assert.deepEqual(names(home.getSelectedItems()), ['A']); // the old selection
-  edit.redo(); // FC:314-318
+  edit.redo(); // FC:301-306
   assert.deepEqual(names(home.getFurniture()), ['A', 'B']);
   assert.deepEqual(names(home.getSelectedItems()), ['B']);
 });
 
-test('FurnitureController.FurnitureDeletionUndoableEdit(...) undoes a deletion by adding the pieces back at their indices (FC:421-470)', () => {
+test('FurnitureController.FurnitureDeletionUndoableEdit(...) undoes a deletion by adding the pieces back at their indices (FC:411-451)', () => {
   const a = piece('A', 10, 10);
   const b = piece('B', 50, 10);
   const c = piece('C', 90, 10);
@@ -57,13 +57,13 @@ test('FurnitureController.FurnitureDeletionUndoableEdit(...) undoes a deletion b
     pageArray(page, [b]), pageArray(page, [1]), pageArray(page, [null]), pageArray(page, [null]));
   assert.equal(edit.getPresentationName(), 'undoDeleteSelectionName');
   edit.undo();
-  assert.deepEqual(names(home.getFurniture()), ['A', 'B', 'C']); // FC:451-454
+  assert.deepEqual(names(home.getFurniture()), ['A', 'B', 'C']); // FC:437-443
   assert.deepEqual(names(home.getSelectedItems()), ['A', 'B']); // the old selection
-  edit.redo(); // FC:458-462
+  edit.redo(); // FC:445-450
   assert.deepEqual(names(home.getFurniture()), ['A', 'C']);
 });
 
-test('FurnitureController.FurnitureGroupingUndoableEdit(...) undoes a grouping by restoring the pieces and redoes it (FC:930-1000)', () => {
+test('FurnitureController.FurnitureGroupingUndoableEdit(...) undoes a grouping by restoring the pieces and redoes it (FC:913-979)', () => {
   const a = piece('A', 10, 10);
   const b = piece('B', 50, 10);
   const group = new HomeFurnitureGroup(pageArray(page, [a, b]), 'Group');
@@ -72,9 +72,9 @@ test('FurnitureController.FurnitureGroupingUndoableEdit(...) undoes a grouping b
     pageArray(page, [a, b]), pageArray(page, [0, 1]), pageArray(page, [null, null]), pageArray(page, [null, null]),
     pageArray(page, [0, 0]), pageArray(page, [true, true]), group, 0, null, pageArray(page, [0, 0]), true);
   assert.equal(edit.getPresentationName(), 'undoGroupName');
-  edit.undo(); // FC:968-978: the group is deleted, the pieces are back at their indices
+  edit.undo(); // FC:955-965: the group is deleted, the pieces are back at their indices
   assert.deepEqual(names(home.getFurniture()), ['A', 'B']);
-  edit.redo(); // FC:981-992: the pieces are grouped again
+  edit.redo(); // FC:967-978: the pieces are grouped again
   assert.deepEqual(names(home.getFurniture()), ['Group']);
   assert.deepEqual(names(group.getFurniture()), ['A', 'B']);
 });

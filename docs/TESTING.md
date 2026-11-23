@@ -91,6 +91,14 @@ and commit the three together (`npm run audit:signatures` keeps both fields). Th
 unverified calls each carry `resolved`, the reason, read by hand, why the call reaches its shape; a new or changed one fails the
 check until it is read.
 
+## Rules for page/UI code
+
+What the tests found about the converted core, for whoever writes the page (`docs/FEATURES.md`, Known limits):
+- Pass **functions** as collection listeners (`addFurnitureListener`, `addWallsListener`, ...) and keep the one you added to remove it:
+  an object is wrapped in a new closure at each call and its removal never matches. Property listeners are fine either way.
+- For a font size call `deriveStyle$float`: through the `deriveStyle` dispatcher 0, 1 and 2 are read as an `Alignment`.
+- The furniture import and modify wizard does not block, so nothing can wait for the pieces it adds; `getRecentHomes()` is always empty.
+
 ## Known npm advisories
 
 `npm audit` reports 4 moderate advisories in c8's dependency chain (glob, minimatch, test-exclude, c8). They are dev-only, and the

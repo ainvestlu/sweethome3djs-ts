@@ -21,7 +21,7 @@
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
 //                                        UserPreferences.js); not measured by c8, which reports the core only
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
-//   pageObject(page, entries), pageError(page, message) an Object (a Java Map) and an Error made in the page's realm
+//   pageObject(page, entries), pageError(page, message), pageErrorClass(page) an Object (a Java Map) and an Error made in the page's realm
 //
 // loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.core.json and of every
 // file it lists with the one written at compile time).
@@ -222,6 +222,11 @@ export function pageObject(page, entries = {}) {
   return Object.assign(new PageObject(), entries);
 }
 
+/** The page's own Error class (what `instanceof` of the page's errors tests). */
+export function pageErrorClass(page) {
+  return vm.runInContext('Error', page);
+}
+
 /**
  * An Error of the given page's realm (the test's Error is another realm's: `instanceof Error` inside the core, and a cause check
  * of a constructor, tell them apart). Without a message the Error has none, as `new Error()` of the page.
@@ -229,7 +234,7 @@ export function pageObject(page, entries = {}) {
  * @param {string} [message]
  */
 export function pageError(page, message) {
-  const PageError = vm.runInContext('Error', page);
+  const PageError = pageErrorClass(page);
   return message === undefined ? new PageError() : new PageError(message);
 }
 

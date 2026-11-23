@@ -300,6 +300,12 @@ RecorderException` was false, and a `DamagedHomeRecorderException` had no `getDa
 `NotEnoughSpaceRecorderException` alone already reset its prototype. `RecorderException(String, Throwable)` also dropped its cause.
 `docs/FORK.md`, "Defects fixed after the conversion" (the 12th of the wave), has the fix and its test.
 
+## Found by the viewcontroller tests (Task 7d)
+
+One more defect, **fixed**: `FurnitureCatalogController` leaked its `AddedFurnitureSelector` listeners (the 13th of the wave): an object
+passed as a collection listener is wrapped in a new closure at each call, so the remove never matched. `docs/FORK.md`, "Defects fixed
+after the conversion", has the fix and its test; the same template is at 58 other sites (`docs/FEATURES.md`, Known limits).
+
 ## How a call is matched
 
 Calls checked: `new X(...)`, `super(...)` (the base class's constructor), `x.m(...)`, `x['m'](...)`, `super.m(...)`,

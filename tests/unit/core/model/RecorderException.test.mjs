@@ -6,11 +6,11 @@
 // what the tests below read as "no message".
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore, pageArray, pageError, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageError, pageErrorClass, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 // the page's own Error constructor (the test's Error is another realm's)
-const PageError = pageError(page).constructor;
+const PageError = pageErrorClass(page);
 const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, URLContent } = page;
 
 test('RecorderException() has no message', () => {

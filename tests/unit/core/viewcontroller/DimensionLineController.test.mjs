@@ -108,7 +108,7 @@ for (const [setter, property, key, other, linkingOrientation, value] of POINT_SE
     // The orientation that links the two points: the end moves along (DLC:333-335 and the five alike)
     const { controller } = creationController();
     controller.setOrientation(linkingOrientation);
-    const listener = recorder(page);
+    const listener = recorder();
     controller.addPropertyChangeListener(property, listener);
     controller[setter](value);
     assert.equal(listener.events.length, 1);
@@ -135,7 +135,7 @@ test('setDistanceToEndPoint(Float) moves the end point along the line (DLC:512-5
   controller.setYEnd(200 - 40); // the plan angle: atan2(yStart - yEnd, xEnd - xStart) = atan2(40, 30)
   controller.setElevationEnd(0); // flat: the vertical angle is 0
   near(controller.getDistanceToEndPoint(), 50);
-  const listener = recorder(page);
+  const listener = recorder();
   controller.addPropertyChangeListener('DISTANCE_TO_END_POINT', listener);
   controller.setDistanceToEndPoint(100);
   // DLC:533-538: xEnd = xStart + d cos(plan) cos(vertical), yEnd = yStart - d sin(plan) cos(vertical), elevation = d sin(vertical)
@@ -151,7 +151,7 @@ test('setDistanceToEndPoint(Float) moves the end point along the line (DLC:512-5
 
 test('setOrientation(DimensionLineOrientation) sets the pitch of a plan line and rebuilds the end point (DLC:559-605)', () => {
   const { controller } = creationController();
-  const listener = recorder(page);
+  const listener = recorder();
   controller.addPropertyChangeListener('ORIENTATION', listener);
   controller.setOrientation(DimensionLineOrientation.PLAN);
   // DLC:565-569: a pitch that is neither 0 nor PI / 2 becomes 0; DLC:575-579: the end is the start moved along x by the distance

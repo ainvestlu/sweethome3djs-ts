@@ -12,7 +12,7 @@
 //                               overrides[name](...args): `invokeLater` runs its Runnable at once
 //   contentManager()            a ContentManager double (the interface mark, and getPresentationName answering "presented:<name>")
 //   plainView(name)             a View double carrying the interface mark (an argument whose overload is chosen by that mark)
-//   recorder(page)              a PropertyChangeListener that records [propertyName, oldValue, newValue]
+//   recorder()                  a PropertyChangeListener that records [propertyName, oldValue, newValue]
 //   undoRecorder(page)          a javax.swing.undo.UndoableEditSupport whose posted edits are kept in .edits
 export const noView = {
   displayView() {},
@@ -101,7 +101,7 @@ export function plainView(name) {
   return new TestView();
 }
 
-export function recorder(page) {
+export function recorder() {
   const events = [];
   const listener = (ev) => events.push([ev.getPropertyName(), ev.getOldValue(), ev.getNewValue()]);
   listener.events = events;

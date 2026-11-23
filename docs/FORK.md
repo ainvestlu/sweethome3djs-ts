@@ -434,6 +434,23 @@ Found by the explicit constructor tests of the model package (`docs/AUDIT.md`, "
 
 Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 
+### The furniture catalog controller leaked its listeners (2026-11-23, viewcontroller tests)
+
+- Java: `FurnitureCatalogController.modifySelectedFurniture`, `importFurniture()` and `dropFiles` add an `AddedFurnitureSelector` to the
+  catalog's furniture listeners and remove the same object afterwards (`FurnitureCatalogController.java:201-210, 236-243, 270-280`).
+- Before: the converted calls passed the selector object to `addFurnitureListener` / `removeFurnitureListener`. JSweet wraps an object
+  listener in a new closure at each call (`((funcInst) => typeof funcInst == 'function' ? funcInst : (ev) => funcInst.collectionChanged.call(funcInst, ev))(x)`,
+  also inside the catalog's own add and remove), so the closure removed was never the one added (`CollectionChangeSupport` removes by
+  `indexOf`): each import left a listener, the catalog's count going 1, 2, 3 on repeated imports. Live but harmless (each stale selector
+  only collected pieces of later imports in a list nobody reads).
+- After: one function per selector, `const listener = (ev) => addedFurnitureListener.collectionChanged(ev)`, passed to both calls, in the
+  three places (`any` 3997 → 3985).
+- Proof: `tests/unit/core/viewcontroller/FurnitureCatalogController.test.mjs`, "remove the listener they added to the catalog" (red before the
+  fix: the catalog's listener list, internal state, was the only thing observable). The same template is at 58 other sites of the core
+  where an object is passed as a collection listener (`docs/FEATURES.md`, Known limits).
+
+**Note, not a defect.** A whole float is written `"250"` where Java writes `"250.0"` (JS has one number type). `parseFloat` and `Float.parseFloat` read both, and upstream's JS edition writes the same.
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.

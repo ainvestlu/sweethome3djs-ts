@@ -82,7 +82,7 @@ test('setPrice(BigDecimal) sets the price, and the default value added tax of a 
   const { controller } = setUp();
   assert.equal(controller.isPriceEditable(), true); // HFC:396-405: the preferences have a currency
   assert.equal(controller.isValueAddedTaxPercentageEditable(), true);
-  const listener = recorder(page);
+  const listener = recorder();
   controller.addPropertyChangeListener('PRICE', listener);
   assert.equal(controller.getPrice(), null);
   assert.equal(controller.getValueAddedTaxPercentage(), null);
@@ -100,8 +100,8 @@ test('setPrice(BigDecimal) sets the price, and the default value added tax of a 
 
 test('setAngleInDegrees(Integer) sets the angle in radians (HFC:1085-1104)', () => {
   const { controller } = setUp();
-  const degrees = recorder(page);
-  const radians = recorder(page);
+  const degrees = recorder();
+  const radians = recorder();
   controller.addPropertyChangeListener('ANGLE_IN_DEGREES', degrees);
   controller.addPropertyChangeListener('ANGLE', radians);
   controller.setAngleInDegrees(90);
@@ -126,7 +126,7 @@ test('setAngle(Float) sets the angle in degrees, rounded and in 0-359 (HFC:1115-
 
 test('setAngle(Float, boolean) leaves the angle in degrees alone when asked (HFC:1119-1139)', () => {
   const { controller } = setUp();
-  const degrees = recorder(page);
+  const degrees = recorder();
   controller.addPropertyChangeListener('ANGLE_IN_DEGREES', degrees);
   controller.setAngle(Math.PI, false);
   near(controller.getAngle(), Math.PI);
@@ -146,7 +146,7 @@ for (const [setter, getter, others, value] of SIZES) {
   test(`${setter}(Float) sets the size, and the two others in the same ratio when proportional (HFC:1247-1421)`, () => {
     const { controller } = setUp();
     const name = setter.slice(3).toUpperCase(); // WIDTH, DEPTH, HEIGHT
-    const listener = recorder(page);
+    const listener = recorder();
     controller.addPropertyChangeListener(name, listener);
     controller.setProportional(true);
     controller[setter](value);
@@ -170,7 +170,7 @@ for (const [setter, getter, others, value] of SIZES) {
 
 test('setModelTransformations(Transformation[]) sets the transformations; a transformed model is proportional and not deformable (HFC:1444-1456)', () => {
   const { controller } = setUp();
-  const listener = recorder(page);
+  const listener = recorder();
   controller.addPropertyChangeListener('MODEL_TRANSFORMATIONS', listener);
   const matrix = [[1, 0, 0, 5], [0, 1, 0, 0], [0, 0, 1, 0]];
   const transformations = [new Transformation('Move', pageArray(page, matrix))];

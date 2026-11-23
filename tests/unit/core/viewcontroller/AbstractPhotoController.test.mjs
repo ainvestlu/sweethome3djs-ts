@@ -65,7 +65,7 @@ test('AbstractPhotoController.EnvironmentChangeListener(AbstractPhotoController)
 
 test('addPropertyChangeListener(Property, PropertyChangeListener) and removePropertyChangeListener (APC:118-127)', () => {
   const controller = newController();
-  const listener = recorder(page);
+  const listener = recorder();
   controller.addPropertyChangeListener('WIDTH', listener);
   controller.setAspectRatio(AspectRatio.FREE_RATIO);
   controller.setWidth(500);
@@ -80,7 +80,7 @@ test('addPropertyChangeListener(Property, PropertyChangeListener) and removeProp
 test('setWidth(int) sets the width, the environment and the height that follows the ratio (APC:170-190)', () => {
   const home = new Home();
   const controller = newController(home);
-  const listener = recorder(page);
+  const listener = recorder();
   controller.addPropertyChangeListener('HEIGHT', listener);
   controller.setAspectRatio(AspectRatio.RATIO_16_9);
   controller.setWidth(1600);

@@ -32,10 +32,10 @@ test('XMLWriter(OutputStream) writes the XML declaration to its output (XW:41-44
   assert.equal(writer.out, out);
 });
 
-test('writeAttribute(String, String) writes the attribute in single quotes with the entities replaced (XW:93-95, 211-213)', () => {
+test('writeAttribute(String, String) writes the attribute in single quotes with the entities replaced (XW:93-95, 217-219)', () => {
   const { out, writer } = open();
   writer.writeAttribute('a', "x&y<z'w\"v\nu");
-  // XW:211-213: & < ' " and the line feed
+  // XW:217-219: & < ' " and the line feed
   assert.equal(out.toString(), `${HEADER}<e a='x&amp;y&lt;z&apos;w&quot;v&#10;u'`);
 });
 
@@ -97,12 +97,12 @@ test('writeFloatAttribute(String, Float) writes the value and skips null (XW:166
   assert.equal(out.toString(), `${HEADER}<e some='7.75'`);
 });
 
-test('write(int) writes the character as the text of the element, closing the start tag (XW:224-226, 200-207)', () => {
+test('write(int) writes the character as the text of the element, closing the start tag (XW:224-226, 205-212)', () => {
   const { out, writer } = open();
-  writer.write(60); // '<': replaced by its entity (XW:211)
+  writer.write(60); // '<': replaced by its entity (XW:211, 217-219)
   writer.write(65);
   writer.writeEndElement();
-  // XW:200-206: the start tag is closed once, an element with text has no indentation before its end tag
+  // XW:205-211: the start tag is closed once, an element with text has no indentation before its end tag
   assert.equal(out.toString(), `${HEADER}<e>&lt;A</e>`);
 });
 

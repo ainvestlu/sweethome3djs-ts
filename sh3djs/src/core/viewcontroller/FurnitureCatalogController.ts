@@ -172,10 +172,12 @@ class FurnitureCatalogController implements Controller {
                 const piece: CatalogPieceOfFurniture = /* get */this.selectedFurniture[0];
                 if (piece.isModifiable()){
                     const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-                    this.preferences.getFurnitureCatalog().addFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));
+                    // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
+                    const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
+                    this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
                     new ImportedFurnitureWizardController(piece, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
                     addedFurnitureListener.selectAddedFurniture();
-                    this.preferences.getFurnitureCatalog().removeFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));
+                    this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener$listener);
                 }
             }
         }
@@ -184,10 +186,12 @@ class FurnitureCatalogController implements Controller {
     public importFurniture$() {
         if (this.preferences != null){
             const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-            this.preferences.getFurnitureCatalog().addFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));
+                    // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
+                    const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
+            this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
             new ImportedFurnitureWizardController(this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
             addedFurnitureListener.selectAddedFurniture();
-            this.preferences.getFurnitureCatalog().removeFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));
+            this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener$listener);
         }
     }
 
@@ -230,7 +234,9 @@ class FurnitureCatalogController implements Controller {
      */
     public dropFiles(importableModels: Array<string>) {
         const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-        this.preferences.getFurnitureCatalog().addFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));
+                    // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
+                    const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
+        this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
         for(let index = 0; index < importableModels.length; index++) {
             let model = importableModels[index];
             {
@@ -238,7 +244,7 @@ class FurnitureCatalogController implements Controller {
             }
         }
         addedFurnitureListener.selectAddedFurniture();
-        this.preferences.getFurnitureCatalog().removeFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));
+        this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener$listener);
     }
 }
 FurnitureCatalogController["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController";

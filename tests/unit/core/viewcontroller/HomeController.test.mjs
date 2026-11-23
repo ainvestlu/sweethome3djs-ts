@@ -2,7 +2,8 @@
 // Expected values: HomeController.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/HomeController.java`), cited HC:<line>.
 // Doubles (tests/unit/support/controller-doubles.mjs): the application is a HomeApplication subclass over the test preferences with a
-// home recorder that knows every home; the home view is a recording view whose invokeLater runs at once; the plan view answers the
+// home recorder double (the core never calls its `exists`: the adapter erases HomeRecorder.exists, SweetHome3DJSweetAdapter.java:157, so
+// HomeController clears recentHomes whatever it answers); the home view is a recording view whose invokeLater runs at once; the plan view answers the
 // scale and the furniture-size capability the plan controller asks it; the catalogs of the preferences are real, empty ones.
 // open(), close(), save() and saveAs() are replaced with empty bodies in upstream's JS edition (the adapter,
 // `git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`, substituteExecutable at 667-697):
@@ -33,7 +34,7 @@ function context({ named = false } = {}) {
       return '1.2.3';
     }
     getHomeRecorder() {
-      return { exists: () => true };
+      return {}; // nothing of the recorder is called by the core (exists is erased)
     }
   }
   const application = new TestApplication();

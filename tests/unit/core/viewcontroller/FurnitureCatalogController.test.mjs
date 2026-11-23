@@ -99,3 +99,25 @@ test('importFurniture() shows the import wizard over the catalog view and select
   assert.deepEqual(shown, [catalogView]); // FCC:239-240: displayView(getView())
   assert.deepEqual(plain(controller.getSelectedFurniture()), added); // FCC:241, 224-230: the added pieces are selected
 });
+
+test('importFurniture(), modifySelectedFurniture() and dropFiles(String[]) remove the listener they added to the catalog (FCC:196-213, 234-246, 269-283)', () => {
+  // The Java adds the AddedFurnitureSelector to the catalog and removes it after the wizard (FCC:236-241: addFurnitureListener,
+  // displayView, selectAddedFurniture, removeFurnitureListener), so the catalog ends with the listeners it had. The only thing
+  // observable is the catalog's own listener list (CollectionChangeSupport.collectionListeners, internal state): nothing in the
+  // public API counts listeners, and a leaked one is invisible until it selects pieces of a later import.
+  const { catalog, preferences, a } = setUp();
+  const factory = recordingViewFactory();
+  const controller = new FurnitureCatalogController(catalog, preferences, factory, null);
+  const listeners = () => catalog.furnitureChangeSupport.collectionListeners.length;
+  const initial = listeners();
+  controller.importFurniture();
+  assert.equal(listeners(), initial);
+  controller.importFurniture();
+  assert.equal(listeners(), initial);
+  a.isModifiable = () => true; // FCC:198: a modifiable selected piece
+  controller.setSelectedFurniture(pageArray(page, [a]));
+  controller.modifySelectedFurniture();
+  assert.equal(listeners(), initial);
+  controller.dropFiles(['one.obj', 'two.obj']);
+  assert.equal(listeners(), initial);
+});
