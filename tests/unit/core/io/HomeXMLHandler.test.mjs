@@ -196,3 +196,23 @@ test('JoinedWall(Wall, String, String) stores the wall and the ids of its neighb
   assert.equal(joined.getWallAtStartId(), 'wall-a'); // HXH:2022, 2030-2032
   assert.equal(joined.getWallAtEndId(), null); // HXH:2023, 2034-2036
 });
+
+test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &amp; last (HXH:535, defect 16)', () => {
+  // HXH:534-536: Java stores attributes.getValue(i), every entity decoded by the SAX parser. jsXmlSaxParser leaves &quot; &lt;
+  // &gt; &amp; undecoded, so upstream's adapter (SAXParserJSweetAdapter.java:63-67 at bb90e71, "Fix jsXmlSaxParser which doesn't
+  // replace quot lt gt amp entities") appends .replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"):
+  // Java's String.replace(CharSequence, CharSequence) replaces every occurrence. Through that chain, &amp; decoded last, the raw
+  // value 'say &quot;a&quot; &amp; &amp; &lt;b&gt;&lt;c&gt; &amp;quot;x&amp;lt;' gives 'say "a" & & <b><c> &quot;x&lt;' (an escaped
+  // entity stays one entity, as an XML parser reads it)
+  const raw = 'say &quot;a&quot; &amp; &amp; &lt;b&gt;&lt;c&gt; &amp;quot;x&amp;lt;';
+  const decoded = 'say "a" & & <b><c> &quot;x&lt;';
+  const read = readHome(`<?xml version="1.0"?>
+<home version="7400" name="${raw}" wallHeight="250">
+  <property name="note" value="${raw}"/>
+  <pieceOfFurniture name="${raw}" description="${raw}" x="1" y="2" width="3" depth="4" height="5" model="test://m.obj" icon="test://i.png"/>
+</home>`);
+  assert.equal(read.getName(), decoded);
+  assert.equal(read.getProperty('note'), decoded);
+  assert.equal(read.getFurniture()[0].getName(), decoded);
+  assert.equal(read.getFurniture()[0].getDescription(), decoded);
+});

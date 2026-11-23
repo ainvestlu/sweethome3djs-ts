@@ -1,5 +1,5 @@
 <?xml version='1.0'?>
-<home version='7400' name='Casa &quot;uno&amp;quot; y &amp;quot;dos&amp;quot;' camera='topCamera' wallHeight='250'>
+<home version='7400' name='Casa &quot;uno&quot; y &quot;dos&quot;' camera='topCamera' wallHeight='250'>
   <furnitureVisibleProperty name='NAME'/>
   <furnitureVisibleProperty name='WIDTH'/>
   <furnitureVisibleProperty name='DEPTH'/>

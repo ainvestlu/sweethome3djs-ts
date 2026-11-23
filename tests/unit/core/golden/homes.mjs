@@ -407,15 +407,14 @@ function settingsHome(page) {
  * - a piece made from a catalogue door or window that is not a HomeDoorOrWindow: the only piece whose doorOrWindow attribute
  *   is written (HXE:424-425); it is read back as a door or window (HXH:1257-1270, with the default cut-out shape) and written
  *   as a doorOrWindow element, not bound to a wall (HomeDoorOrWindow.java:51; HXH:1433-1436 sets the flag only for a
- *   doorOrWindow element);
+ *   doorOrWindow element), and without its horizontallyRotatable='false' (written for a piece that is not a door or window
+ *   only, HXE:424-427);
  * - a group's price (written, HXE:432-441, when none of its pieces has one; HXH:1325-1335 does not read it);
  * - the transformations of a piece that is not deformable (written, HXE:536-548; read only for a deformable piece, HXH:1424-1427);
  * - the name, renderer and properties of the observer and top cameras (written, HXE:318-336; HXH:632-642 copies the
  *   position, time and lens, and fixedSize, into the home's own cameras).
- * Against the Java (a defect of the conversion, reported, not fixed here): an attribute value with two of the same escaped
- * character ("…" written as &quot;…&quot;) is read with the second one left escaped, because HomeXMLHandler.startElement
- * decodes only the first occurrence of each entity (upstream's SAXParserJSweetAdapter writes String.replace, which replaces
- * one occurrence in JavaScript and all of them in Java; the Java SAX parser decodes every entity).
+ * The home's name repeats an escaped character ("…" written as &quot;…&quot;): it reads back as written since defect 16
+ * (docs/FORK.md; HomeXMLHandler.startElement decoded only the first occurrence of each entity before), and stays as a guard.
  */
 function readDifferencesHome(page) {
   const home = new page.Home(250);

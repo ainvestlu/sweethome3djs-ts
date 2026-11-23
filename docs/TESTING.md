@@ -169,18 +169,19 @@ the zone); the run passes under any `TZ`.
 
 `read-differences` holds what the reader does not give back as written, so its `.reread.xml` differs. As the Java does: a piece
 made from a catalogue door or window that is not a `HomeDoorOrWindow` (read back as a door or window), a group's price, the
-transformations of a piece that is not deformable, the name, renderer and properties of the observer and top cameras. Against the
-Java: an attribute value with two of the same escaped character (`"…"`) keeps the second one escaped, because
-`HomeXMLHandler.startElement` decodes only the first occurrence of each entity (upstream's `SAXParserJSweetAdapter` prints
-`String.replace`, which replaces all occurrences in Java and one in JavaScript). That is a conversion defect, recorded here and
-not fixed yet: its fix changes `read-differences.reread.xml`. `homes.mjs` cites each case.
+transformations of a piece that is not deformable, the name, renderer and properties of the observer and top cameras. The door
+read back as a door or window also loses its `horizontallyRotatable='false'` (written only for a piece that is not a door or
+window) and is not bound to a wall. Its name repeats an escaped character (`"…"`): before defect 16 (`docs/FORK.md`) the reader
+decoded only the first occurrence of each entity of an attribute value, and the fix changed `read-differences.reread.xml` (the
+first replacement of a golden file, `--replace 16`); the name now reads back as written. `homes.mjs` cites each case.
 
     npm run golden:write                                   # writes the golden files that do not exist yet
     npm run golden:write -- --replace "<defect number>"    # also replaces or removes changed ones
 
 `bin/lib/golden.mjs` compiles the core, writes the files from the current tree and prints each file it writes or removes. It
-refuses (exit 1, nothing written) to change or remove a file without `--replace`, whose value must be a defect number of the
-index of `docs/FORK.md`, "Defects fixed after the conversion". **The golden files change only in a commit that fixes a defect by
+refuses (exit 1, nothing written) to change or remove a file without `--replace`, whose value must be a defect number that the
+commit being made adds to the index of `docs/FORK.md`, "Defects fixed after the conversion": in the working tree's index and not
+in `git show HEAD:docs/FORK.md`'s. **The golden files change only in a commit that fixes a defect by
 the process above and records it in `docs/FORK.md`**; a refactoring commit never changes them.
 
 ## The signature audit

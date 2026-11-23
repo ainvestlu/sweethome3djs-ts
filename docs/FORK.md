@@ -253,6 +253,10 @@ the 15 counted are, in order:
 | 13 | The furniture catalog controller leaked its listeners | dcf8e8c |
 | 14 | `Arrays.equals` compared the elements with `!=` (7 sites) | 44ea1a8 |
 | 15 | `UserPreferences.getAutoCompletionStrings` threw | 44ea1a8 |
+| 16 | Step 1d: an attribute value of a saved home kept every repeated `&quot;` `&lt;` `&gt;` `&amp;` escaped | `git log --grep "(defect 16)"` |
+
+Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
+ends with, since a commit cannot hold its own id.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them):
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
@@ -506,6 +510,24 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 - After: `this.autoCompletionStrings [property]` with the empty-list fallback.
 - Proof: `LabelController.test.mjs`, "UserPreferences.getAutoCompletionStrings(String)" (red before the fix, through the real `UserPreferences.js`),
   and the auto-completion check of `createLabel`.
+
+### Attribute values decoded only the first entity of each kind (2026-11-23, golden round trip; defect 16)
+
+- Java: `HomeXMLHandler.java:534-536` stores `attributes.getValue(i)`, which the SAX parser gives with every entity decoded. In the JS
+  edition jsXmlSaxParser leaves `&quot;` `&lt;` `&gt;` `&amp;` undecoded in attribute values, so upstream's
+  `sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SAXParserJSweetAdapter.java:63-67` (bb90e71) appends
+  `.replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")`: Java's `String.replace(CharSequence,
+  CharSequence)` replaces every occurrence, `&amp;` last.
+- Before: `sh3djs/src/core/io/HomeXMLHandler.ts:611`, the same chain as JavaScript `String.prototype.replace` with string patterns,
+  which replaces the first occurrence only. A name, description, property value or any other attribute with two or more `"`, `<`,
+  `>` or `&` was read with the second one and later still escaped (`Casa "uno" y "dos"` read as `Casa "uno&quot; y &quot;dos&quot;`),
+  and saved again with `&amp;quot;`: the text grew at each save. Text content (a label's text) was fine: the adapter's `getCharacters`
+  `@Replace` uses `/g` regexes.
+- After: the four replaces take `/&quot;/g`, `/&lt;/g`, `/&gt;/g`, `/&amp;/g`, in the same order (`any` unchanged).
+- Proof: `tests/unit/core/io/HomeXMLHandler.test.mjs`, "startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &amp;
+  last" (red before the fix: `say "a&quot; & &amp; <b>&lt;c&gt; &amp;quot;x&amp;lt;`). The golden round trip found it
+  (`docs/TESTING.md`, "The golden round trip"): `tests/unit/core/golden/read-differences.reread.xml` changed with this fix
+  (`npm run golden:write -- --replace 16`).
 
 ## Upstream JUnit tests (2026-11-23)
 

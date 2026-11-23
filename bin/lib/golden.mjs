@@ -6,10 +6,12 @@
 //   npm run golden:write                                  write the files that do not exist yet; refuses (exit 1, nothing written)
 //                                                         when a file would change or be removed
 //   npm run golden:write -- --replace "<defect number>"   also replace and remove files: only in the commit that fixes that defect,
-//                                                         a number of the index of docs/FORK.md, "Defects fixed after the conversion"
+//                                                         a number the working tree's docs/FORK.md adds to the index of "Defects
+//                                                         fixed after the conversion" (in that index, not in HEAD's)
 //
 // It prints each file it writes or removes ("new", "changed", "removed"), or that none changed. The golden files are an
 // equivalence oracle of today's behaviour, not Java expected values: they change only with a defect fix recorded in docs/FORK.md.
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,14 +68,27 @@ export function goldenChanges(existing, files) {
   return changes;
 }
 
-/** Why the changes cannot be written: replacing or removing a file needs --replace with a defect number of docs/FORK.md. */
+/**
+ * Why the changes cannot be written: replacing or removing a file needs --replace with a defect number that the commit being made
+ * adds to docs/FORK.md's index: in `defects.working` (the working tree's index) and not in `defects.committed` (HEAD's).
+ */
 export function writeProblems(changes, replace, defects) {
   if (replace !== undefined) {
-    return defects.has(replace) ? []
-      : [`golden: --replace ${replace} is not a defect number of the index of docs/FORK.md, "Defects fixed after the conversion"`];
+    if (!defects.working.has(replace)) {
+      return [`golden: --replace ${replace} is not a defect number of the index of docs/FORK.md, "Defects fixed after the conversion"`];
+    }
+    return defects.committed.has(replace)
+      ? [`golden: --replace ${replace} is a defect already committed in docs/FORK.md (HEAD): only the commit that fixes a defect changes the golden files`]
+      : [];
   }
   return changes.filter(({ change }) => change !== 'new').map(({ file, change }) =>
     `golden: refusing to ${change === 'changed' ? 'change' : 'remove'} ${file} without --replace "<docs/FORK.md defect number>"`);
+}
+
+/** docs/FORK.md as committed in HEAD of the repository at `root`, or null when it cannot be read (no repository, no such file). */
+export function committedFork(root) {
+  const git = spawnSync('git', ['show', 'HEAD:./docs/FORK.md'], { cwd: root, encoding: 'utf8' });
+  return git.error || git.status !== 0 ? null : git.stdout;
 }
 
 /** The golden files of the current tree: [{ file, content }] (<name>.xml, then <name>.reread.xml where it differs). */
@@ -94,11 +109,11 @@ export async function goldenFiles() {
 }
 
 async function main(argv) {
-  // As npm test runs the suites (package.json, test:suites): the output must not depend on the machine's zone or locale
-  Object.assign(process.env, { TZ: 'UTC', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' });
+  // The zone of npm test (package.json, test:suites); Node applies a TZ set at run time, before the first date is made
+  process.env.TZ = 'UTC';
   const index = argv.indexOf('--replace');
   const replace = index < 0 ? undefined : argv[index + 1] ?? '';
-  const unknown = argv.filter((arg, i) => !(i === index || (index >= 0 && i === index + 1)));
+  const unknown = argv.filter((_, i) => !(i === index || (index >= 0 && i === index + 1)));
   if (unknown.length > 0) {
     console.error(`golden: unknown arguments ${unknown.join(' ')} (usage: node bin/lib/golden.mjs [--replace "<defect number>"])`);
     return 1;
@@ -108,7 +123,13 @@ async function main(argv) {
   const existing = new Map(fs.readdirSync(GOLDEN_DIR).filter((file) => file.endsWith('.xml') && file !== FIXTURE.source)
     .map((file) => [file, fs.readFileSync(path.join(GOLDEN_DIR, file), 'utf8')]));
   const changes = goldenChanges(existing, files);
-  const problems = writeProblems(changes, replace, defectNumbers(fs.readFileSync(FORK, 'utf8')));
+  const committed = committedFork(ROOT);
+  if (replace !== undefined && committed === null) {
+    console.error('golden: cannot read docs/FORK.md of HEAD (git show HEAD:docs/FORK.md): --replace needs the repository');
+    return 1;
+  }
+  const problems = writeProblems(changes, replace,
+    { working: defectNumbers(fs.readFileSync(FORK, 'utf8')), committed: defectNumbers(committed ?? '') });
   if (problems.length > 0) {
     problems.forEach((problem) => console.error(problem));
     console.error('golden: nothing written');

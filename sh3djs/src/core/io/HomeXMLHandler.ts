@@ -608,7 +608,7 @@ class HomeXMLHandler extends DefaultHandler {
         /* push */(this.elements.push(name)>0);
         const attributesMap: any = <any>({});
         for(let i: number = 0; i < attributes.getLength(); i++) {{
-            /* put */(attributesMap[attributes.getQName(i)] = attributes.getValue(i).replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"));
+            /* put */(attributesMap[attributes.getQName(i)] = attributes.getValue(i).replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
         };}
         /* push */(this.attributes.push(attributesMap)>0);
         if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)){
