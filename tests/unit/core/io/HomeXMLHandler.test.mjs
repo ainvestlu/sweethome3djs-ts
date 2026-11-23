@@ -174,3 +174,25 @@ test('an unknown alignment leaves CENTER (HXH:1775-1782)', () => {
     assert.equal(label.getStyle().getAlignment(), TextStyle.Alignment.CENTER, name);
   }
 });
+
+test('HomeXMLHandler() builds its own DefaultUserPreferences (HXH:505-511)', () => {
+  // HXH:505-507: this(null); HXH:510: preferences != null ? preferences : new DefaultUserPreferences(false, null)
+  const handler = new HomeXMLHandler();
+  assert.ok(handler.preferences instanceof page.DefaultUserPreferences);
+  assert.ok(handler.preferences instanceof page.UserPreferences);
+});
+
+test('HomeXMLHandler(UserPreferences) keeps the given preferences (HXH:509-511)', () => {
+  const preferences = new TestPreferences();
+  assert.equal(new HomeXMLHandler(preferences).preferences, preferences);
+  // null is the same as no argument (HXH:510)
+  assert.ok(new HomeXMLHandler(null).preferences instanceof page.DefaultUserPreferences);
+});
+
+test('JoinedWall(Wall, String, String) stores the wall and the ids of its neighbours (HXH:2020-2036)', () => {
+  const wall = new page.Wall(0, 0, 100, 0, 7.5, 250);
+  const joined = new HomeXMLHandler.JoinedWall(wall, 'wall-a', null);
+  assert.equal(joined.getWall(), wall); // HXH:2021, 2026-2028
+  assert.equal(joined.getWallAtStartId(), 'wall-a'); // HXH:2022, 2030-2032
+  assert.equal(joined.getWallAtEndId(), null); // HXH:2023, 2034-2036
+});

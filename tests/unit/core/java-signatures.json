@@ -149,8 +149,8 @@
     "wave1Erased": 45,
     "exempt": 40,
     "testSlots": 477,
-    "tested": 183,
-    "awaiting": 294,
+    "tested": 210,
+    "awaiting": 267,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -270,12 +270,12 @@
     "extends": "com.eteks.sweethome3d.io.ObjectXMLExporter",
     "adapter": "kept",
     "members": [
-      {"id":"HomeXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"HomeXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter() makes an exporter (HXE:65, implicit constructor of a class with field initializers)"}]},
       {"id":"setSavedContentNames(java.util.Map)","kind":"method","access":"package","line":73,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getId(java.lang.Object)","kind":"method","access":"protected","line":81,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"public","line":97,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeElement$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":1,"tests":[],"awaiting":true},
-      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":113,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":131,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":0,"tests":[],"awaiting":true},
+      {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"public","line":97,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeElement$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeElement(XMLWriter, Home) stores the level and wall ids, then writes the home element (HXE:97-107)"}]},
+      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":113,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeAttributes(XMLWriter, Home) writes the version, name, camera, selected level and wall height (HXE:113-125)"}]},
+      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":131,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeChildren(XMLWriter, Home) writes properties, visible properties, environment, compass, cameras, then the items (HXE:131-176)"}]},
       {"id":"writeEnvironment(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomeEnvironment)","kind":"method","access":"protected","line":182,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeBackgroundImage(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.BackgroundImage)","kind":"method","access":"protected","line":224,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writePrint(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePrint)","kind":"method","access":"protected","line":246,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -303,9 +303,9 @@
     "extends": "com.eteks.sweethome3d.io.ObjectXMLExporter",
     "adapter": "kept",
     "members": [
-      {"id":"PieceOfFurnitureExporter()","kind":"constructor","access":"public","line":377,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
-      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":381,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":471,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[],"awaiting":true}
+      {"id":"PieceOfFurnitureExporter()","kind":"constructor","access":"public","line":377,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.PieceOfFurnitureExporter() makes the exporter of the pieces of its home exporter (HXE:377-379)"}]},
+      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":381,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"PieceOfFurnitureExporter.writeAttributes(XMLWriter, HomePieceOfFurniture) writes the identity, size, position and non default flags (HXE:381-467)"}]},
+      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":471,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"PieceOfFurnitureExporter.writeChildren(XMLWriter, HomePieceOfFurniture) writes the sub-elements of each kind and the properties (HXE:471-555)"}]}
     ]
   },
   {
@@ -316,8 +316,8 @@
     "extends": "org.xml.sax.helpers.DefaultHandler",
     "adapter": "kept",
     "members": [
-      {"id":"HomeXMLHandler()","kind":"constructor","access":"public","line":505,"adapter":"kept","scope":"wave1","delegatesTo":["HomeXMLHandler(com.eteks.sweethome3d.model.UserPreferences)"],"ts":"branch 2","calls":1,"tests":[],"awaiting":true},
-      {"id":"HomeXMLHandler(com.eteks.sweethome3d.model.UserPreferences)","kind":"constructor","access":"public","line":509,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[],"awaiting":true},
+      {"id":"HomeXMLHandler()","kind":"constructor","access":"public","line":505,"adapter":"kept","scope":"wave1","delegatesTo":["HomeXMLHandler(com.eteks.sweethome3d.model.UserPreferences)"],"ts":"branch 2","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLHandler.test.mjs","test":"HomeXMLHandler() builds its own DefaultUserPreferences (HXH:505-511)"}]},
+      {"id":"HomeXMLHandler(com.eteks.sweethome3d.model.UserPreferences)","kind":"constructor","access":"public","line":509,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLHandler.test.mjs","test":"HomeXMLHandler(UserPreferences) keeps the given preferences (HXH:509-511)"}]},
       {"id":"setContentContext(com.eteks.sweethome3d.io.HomeContentContext)","kind":"method","access":"package","line":516,"adapter":"erased(list \"com.eteks.sweethome3d.io.HomeXMLHandler.setContentContext(**)\")","scope":"later","ts":"none","calls":0},
       {"id":"startDocument()","kind":"method","access":"public","line":521,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"startElement(java.lang.String,java.lang.String,java.lang.String,org.xml.sax.Attributes)","kind":"method","access":"public","line":531,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -348,7 +348,7 @@
     "line": 2015,
     "adapter": "kept",
     "members": [
-      {"id":"JoinedWall(com.eteks.sweethome3d.model.Wall,java.lang.String,java.lang.String)","kind":"constructor","access":"public","line":2020,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"JoinedWall(com.eteks.sweethome3d.model.Wall,java.lang.String,java.lang.String)","kind":"constructor","access":"public","line":2020,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLHandler.test.mjs","test":"JoinedWall(Wall, String, String) stores the wall and the ids of its neighbours (HXH:2020-2036)"}]},
       {"id":"getWall()","kind":"method","access":"public","line":2026,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getWallAtStartId()","kind":"method","access":"public","line":2030,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getWallAtEndId()","kind":"method","access":"public","line":2034,"adapter":"kept","scope":"later","ts":"method","calls":0}
@@ -361,11 +361,11 @@
     "line": 28,
     "adapter": "kept",
     "members": [
-      {"id":"ObjectXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":28,"adapter":"kept","scope":"wave1","ts":"implicit","calls":17,"tests":[],"awaiting":true},
-      {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"public","line":35,"adapter":"kept","scope":"wave1","ts":"method","calls":17,"tests":[],"awaiting":true},
+      {"id":"ObjectXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":28,"adapter":"kept","scope":"wave1","ts":"implicit","calls":17,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter() makes an exporter whose attributes and children are empty"}]},
+      {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"public","line":35,"adapter":"kept","scope":"wave1","ts":"method","calls":17,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter.writeElement(XMLWriter, Object) writes the tag, the attributes, the children, then the end (OXE:35-40)"}]},
       {"id":"getTag(java.lang.Object)","kind":"method","access":"protected","line":47,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"protected","line":59,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
-      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"protected","line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true}
+      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"protected","line":59,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter.writeAttributes(XMLWriter, Object) writes nothing by default (OXE:59-60)"}]},
+      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"protected","line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter.writeChildren(XMLWriter, Object) writes nothing by default (OXE:65-66)"}]}
     ]
   },
   {
@@ -376,25 +376,25 @@
     "extends": "java.io.FilterWriter",
     "adapter": "kept",
     "members": [
-      {"id":"XMLWriter(java.io.OutputStream)","kind":"constructor","access":"public","line":41,"adapter":"replaced(@Replace)","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"XMLWriter(java.io.OutputStream)","kind":"constructor","access":"public","line":41,"adapter":"replaced(@Replace)","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"XMLWriter(OutputStream) writes the XML declaration to its output (XW:41-44, adapter @Replace)"}]},
       {"id":"writeStartElement(java.lang.String)","kind":"method","access":"public","line":49,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeEndElement()","kind":"method","access":"public","line":65,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"writeAttribute(java.lang.String,java.lang.String)","kind":"method","access":"public","line":93,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeAttribute$java_lang_String$java_lang_String","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeAttribute(java.lang.String,java.lang.String,java.lang.String)","kind":"method","access":"public","line":101,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttribute$java_lang_String$java_lang_String$java_lang_String","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeIntegerAttribute(java.lang.String,int)","kind":"method","access":"public","line":112,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeIntegerAttribute$java_lang_String$int","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeIntegerAttribute(java.lang.String,int,int)","kind":"method","access":"public","line":120,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeIntegerAttribute$java_lang_String$int$int","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeLongAttribute(java.lang.String,long)","kind":"method","access":"public","line":130,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeLongAttribute$java_lang_String$java_lang_Long (reaches writeLongAttribute(java.lang.String,java.lang.Long))","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeLongAttribute(java.lang.String,java.lang.Long)","kind":"method","access":"public","line":138,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeLongAttribute$java_lang_String$java_lang_Long","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeFloatAttribute(java.lang.String,float)","kind":"method","access":"public","line":148,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeFloatAttribute$java_lang_String$java_lang_Float (reaches writeFloatAttribute(java.lang.String,java.lang.Float))","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeFloatAttribute(java.lang.String,float,float)","kind":"method","access":"public","line":156,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeFloatAttribute$java_lang_String$float$float","calls":0,"tests":[],"awaiting":true},
-      {"id":"writeFloatAttribute(java.lang.String,java.lang.Float)","kind":"method","access":"public","line":166,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeFloatAttribute$java_lang_String$java_lang_Float","calls":0,"tests":[],"awaiting":true},
+      {"id":"writeAttribute(java.lang.String,java.lang.String)","kind":"method","access":"public","line":93,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeAttribute$java_lang_String$java_lang_String","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeAttribute(String, String) writes the attribute in single quotes with the entities replaced (XW:93-95, 211-213)"}]},
+      {"id":"writeAttribute(java.lang.String,java.lang.String,java.lang.String)","kind":"method","access":"public","line":101,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttribute$java_lang_String$java_lang_String$java_lang_String","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeAttribute(String, String, String) skips a value equal to the default (XW:101-107)"}]},
+      {"id":"writeIntegerAttribute(java.lang.String,int)","kind":"method","access":"public","line":112,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeIntegerAttribute$java_lang_String$int","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeIntegerAttribute(String, int) writes the value (XW:112-114)"}]},
+      {"id":"writeIntegerAttribute(java.lang.String,int,int)","kind":"method","access":"public","line":120,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeIntegerAttribute$java_lang_String$int$int","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeIntegerAttribute(String, int, int) skips the default value (XW:120-124)"}]},
+      {"id":"writeLongAttribute(java.lang.String,long)","kind":"method","access":"public","line":130,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeLongAttribute$java_lang_String$java_lang_Long (reaches writeLongAttribute(java.lang.String,java.lang.Long))","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeLongAttribute(String, long) writes the value, zero included (XW:130-132)"}]},
+      {"id":"writeLongAttribute(java.lang.String,java.lang.Long)","kind":"method","access":"public","line":138,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeLongAttribute$java_lang_String$java_lang_Long","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeLongAttribute(String, Long) writes the value and skips null (XW:138-142)"}]},
+      {"id":"writeFloatAttribute(java.lang.String,float)","kind":"method","access":"public","line":148,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeFloatAttribute$java_lang_String$java_lang_Float (reaches writeFloatAttribute(java.lang.String,java.lang.Float))","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeFloatAttribute(String, float) writes the value (XW:148-150)"}]},
+      {"id":"writeFloatAttribute(java.lang.String,float,float)","kind":"method","access":"public","line":156,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeFloatAttribute$java_lang_String$float$float","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeFloatAttribute(String, float, float) skips the default value (XW:156-160)"}]},
+      {"id":"writeFloatAttribute(java.lang.String,java.lang.Float)","kind":"method","access":"public","line":166,"adapter":"kept","scope":"wave1","ts":"branch 2 -> writeFloatAttribute$java_lang_String$java_lang_Float","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"writeFloatAttribute(String, Float) writes the value and skips null (XW:166-170)"}]},
       {"id":"writeBigDecimalAttribute(java.lang.String,java.math.BigDecimal)","kind":"method","access":"public","line":176,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeBooleanAttribute(java.lang.String,boolean,boolean)","kind":"method","access":"public","line":186,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeColorAttribute(java.lang.String,java.lang.Integer)","kind":"method","access":"public","line":196,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeText(java.lang.String)","kind":"method","access":"public","line":205,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"write(int)","kind":"method","access":"public","line":224,"adapter":"kept","scope":"wave1","ts":"branch 3 -> write$int","calls":0,"tests":[],"awaiting":true},
-      {"id":"write(char[],int,int)","kind":"method","access":"public","line":231,"adapter":"kept","scope":"wave1","ts":"branch 1 -> write$char_A$int$int","calls":0,"tests":[],"awaiting":true},
-      {"id":"write(java.lang.String,int,int)","kind":"method","access":"public","line":238,"adapter":"kept","scope":"wave1","ts":"branch 2 -> write$java_lang_String$int$int","calls":0,"tests":[],"awaiting":true}
+      {"id":"write(int)","kind":"method","access":"public","line":224,"adapter":"kept","scope":"wave1","ts":"branch 3 -> write$int","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"write(int) writes the character as the text of the element, closing the start tag (XW:224-226, 200-207)"}]},
+      {"id":"write(char[],int,int)","kind":"method","access":"public","line":231,"adapter":"kept","scope":"wave1","ts":"branch 1 -> write$char_A$int$int","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"write(char[], int, int) writes length characters from the offset (XW:231-233)"}]},
+      {"id":"write(java.lang.String,int,int)","kind":"method","access":"public","line":238,"adapter":"kept","scope":"wave1","ts":"branch 2 -> write$java_lang_String$int$int","calls":0,"tests":[{"file":"tests/unit/core/io/XMLWriter.test.mjs","test":"write(String, int, int) writes length characters from the offset (XW:238-240)"}]}
     ]
   },
   {
