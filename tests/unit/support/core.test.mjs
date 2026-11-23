@@ -81,9 +81,11 @@ test('loadCore installs only the browser stubs a test names, and refuses an unkn
   assert.deepEqual([found.status, found.readyState, found.responseText.startsWith('{')], [200, page.XMLHttpRequest.DONE, true]);
   assert.equal(get('https://www.sweethome3d.com/libjs/resources/nothing.json').status, 404);
   assert.equal(get('https://www.sweethome3d.com/libjs/../package.json').status, 404);
+  assert.equal(get('https://www.sweethome3d.com/libjs/resources/../src/core.js').status, 404);
+  assert.equal(get('https://www.sweethome3d.com/libjs/src/core.js').status, 404);
   assert.equal(get('https://elsewhere.test/a.json').status, 404);
   assert.throws(() => new page.XMLHttpRequest().open('GET', 'https://www.sweethome3d.com/libjs/a.json', true), /synchronous/);
-  assert.equal(page.XMLHttpRequest.requests.length, 4);
+  assert.equal(page.XMLHttpRequest.requests.length, 6);
   // localStorage: a string map recording the writes
   assert.equal(page.localStorage.getItem('k'), null);
   page.localStorage.setItem('k', 5);

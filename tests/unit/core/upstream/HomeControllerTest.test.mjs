@@ -38,7 +38,8 @@
 //    table shows them, that the values upstream expects identify;
 //  - java.awt.geom.Rectangle2D (surrounding rectangles) is a bounds record computed from the points; Java's float arithmetic is
 //    exact where the JS edition computes in doubles, so the rectangle comparisons that upstream makes exact (assertEquals of two
-//    Rectangle2D, of floats from a rotation) use a delta of 1E-3, which is upstream's own delta (10E-4f) for the alignments.
+//    Rectangle2D, of floats from a rotation) compare the two sides rounded to a float (Math.fround), as Java holds them; the
+//    alignments use upstream's own delta of 10E-4f.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
@@ -412,7 +413,7 @@ test('testFurnitureGroup', () => {
   rotatedGroupRectangle.height = Math.max(...corners.map((p) => p[1])) - rotatedGroupRectangle.y;
   groupRectangle = getSurroundingRectangle(group);
   for (const key of ['x', 'y', 'width', 'height']) {
-    near(groupRectangle[key], rotatedGroupRectangle[key], 1E-3, `Surrounding group rectangle is incorrect (${key})`);
+    assert.equal(Math.fround(groupRectangle[key]), Math.fround(rotatedGroupRectangle[key]), `Surrounding group rectangle is incorrect (${key})`);
   }
 
   const rotatedPiecesRectangle = addRectangle(getSurroundingRectangle(piece1), getSurroundingRectangle(piece2));

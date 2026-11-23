@@ -24,9 +24,9 @@ import { fileURLToPath } from 'node:url';
 const SH3DJS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs');
 // The folder of the scripts when there is no document (ZIPTools.getScriptFolder, sh3djs/src/URLContent.js:1107-1128)
 export const SCRIPT_FOLDER = 'https://www.sweethome3d.com/libjs/';
-// The folder of the repository the request's path (after SCRIPT_FOLDER) is read from: sh3djs/, whose resources/ is what
+// The folder the request's path (after SCRIPT_FOLDER + 'resources/') is read from: sh3djs/resources/, what
 // bin/build copies into the page's lib/resources/
-const FILES_ROOT = SH3DJS;
+const FILES_ROOT = path.join(SH3DJS, 'resources');
 
 // A fresh XMLHttpRequest class whose instances answer from files and record the requested URLs in `requests`
 function resourceRequestClass(requests) {
@@ -44,7 +44,7 @@ function resourceRequestClass(requests) {
 
     send() {
       requests.push(this.url);
-      const file = this.url.startsWith(SCRIPT_FOLDER) ? path.join(FILES_ROOT, this.url.slice(SCRIPT_FOLDER.length)) : null;
+      const file = this.url.startsWith(SCRIPT_FOLDER + 'resources/') ? path.join(FILES_ROOT, this.url.slice((SCRIPT_FOLDER + 'resources/').length)) : null;
       this.readyState = ResourceXMLHttpRequest.DONE;
       if (file !== null && file.startsWith(FILES_ROOT + path.sep) && fs.existsSync(file)) {
         this.status = 200;

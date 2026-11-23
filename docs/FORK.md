@@ -525,8 +525,8 @@ calls on the controller (cited in the port), and the Swing-only assertions (focu
 
 Not defects: the ports needed one place each where Java's exact float result cannot be asked of the JS edition, which computes in
 doubles (JSweet maps `float` to `number`); each is commented in its port (`RoomTest`: one corner of the second room, one float step;
-`HomeControllerTest`: the rotated group's rectangle, with upstream's own delta of 10E-4f). Every other expected value is compared
-exactly. No defect was found by the ports: all 18 scenarios pass against the converted core.
+`HomeControllerTest`: the rotated group's rectangle, compared after rounding to a float, as Java's exact `Rectangle2D.equals` holds it).
+Upstream's own deltas and `Math.fround` comparisons are used where the Java uses floats; every other expected value is compared exactly. No defect was found by the ports: all 18 scenarios pass against the converted core.
 
 ## Sizes
 
