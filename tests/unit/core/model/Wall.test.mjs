@@ -2,9 +2,10 @@
 // Expected values: Wall.java and HomeObject.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Wall.java`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
-const { Wall, Level } = loadCore();
+const page = loadCore();
+const { Wall, Level } = page;
 
 test('the 6-argument constructor keeps the ends, the thickness and the height', () => {
   // Wall.java:91-93 delegates to the 8-argument constructor (Wall.java:123-133), which stores each value
@@ -98,4 +99,97 @@ test('clone is independent of its original and keeps its id', () => {
   assert.equal(wall.getThickness(), 10);
   assert.equal(wall.getWallAtEnd(), other);
   assert.deepEqual(plain(wall.getPoints()), [[0, -5], [500, -5], [500, 5], [0, 5]]);
+});
+
+// More Wall.java lines (the same file as above), cited WJ:<line>.
+const { Baseboard, CatalogTexture, URLContent } = page;
+const pattern = new CatalogTexture('p1', 'hatchUp', new URLContent('test://hatch.png'), 10, 10, null);
+
+/** WJ:125-131: what the 8-argument constructor stores, which every shorter shape ends in. */
+function assertWall(wall, { height, wallPattern }) {
+  assert.deepEqual([wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd()], [1, 2, 301, 402]);
+  assert.equal(wall.getThickness(), 10);
+  assert.equal(wall.getHeight(), height);
+  assert.equal(wall.getPattern(), wallPattern);
+}
+
+test('Wall(5 floats) has a height of 0 and no pattern', () => {
+  // Wall.java:82-84: this(xStart, yStart, xEnd, yEnd, thickness, 0) -> WJ:91-93 (null pattern)
+  const wall = new Wall(1, 2, 301, 402, 10);
+  assertWall(wall, { height: 0, wallPattern: null });
+  assert.match(wall.getId(), /^wall-/);
+});
+
+test('Wall(String, 6 floats) keeps the id and has no pattern', () => {
+  // Wall.java:101-103: this(id, xStart, yStart, xEnd, yEnd, thickness, height, null)
+  const wall = new Wall('wall-fixed', 1, 2, 301, 402, 10, 250);
+  assert.equal(wall.getId(), 'wall-fixed');
+  assertWall(wall, { height: 250, wallPattern: null });
+});
+
+test('Wall(6 floats, TextureImage) keeps the pattern and makes the id', () => {
+  // Wall.java:112-114: this(createId("wall"), ..., pattern)
+  const wall = new Wall(1, 2, 301, 402, 10, 250, pattern);
+  assert.match(wall.getId(), /^wall-/);
+  assertWall(wall, { height: 250, wallPattern: pattern });
+});
+
+test('Wall(String, 6 floats, TextureImage) keeps the id and the pattern', () => {
+  // Wall.java:123-132
+  const wall = new Wall('wall-fixed', 1, 2, 301, 402, 10, 250, pattern);
+  assert.equal(wall.getId(), 'wall-fixed');
+  assertWall(wall, { height: 250, wallPattern: pattern });
+});
+
+test('getPoints(boolean) adds the baseboards to the sides only when asked', () => {
+  // Wall.java:774-788: includeBaseboards and a baseboard on a side: the points of getShapePoints(true), else those of (false);
+  // WJ:996-999 adds the left baseboard's thickness to the left side, and the right one's to the right side. getInstance keeps the
+  // thickness and height in the order given (Baseboard.java:65-68; the public constructor crosses them, see Baseboard.test.mjs)
+  const wall = new Wall(0, 0, 500, 0, 10, 250);
+  wall.setLeftSideBaseboard(Baseboard.getInstance(2, 10, null, null));
+  wall.setRightSideBaseboard(Baseboard.getInstance(3, 10, null, null));
+  assert.deepEqual(plain(wall.getPoints(false)), [[0, -5], [500, -5], [500, 5], [0, 5]]);
+  assert.deepEqual(plain(wall.getPoints(true)), [[0, -7], [500, -7], [500, 8], [0, 8]]);
+  assert.deepEqual(plain(wall.getPoints()), [[0, -5], [500, -5], [500, 5], [0, 5]]); // Wall.java:766-768: getPoints(false)
+  // a wall without baseboard has the same points either way
+  const plainWall = new Wall(0, 0, 500, 0, 10, 250);
+  assert.deepEqual(plain(plainWall.getPoints(true)), plain(plainWall.getPoints(false)));
+});
+
+test('Wall.duplicate(List) copies the walls with new ids and keeps the joins between the copies', () => {
+  // Wall.java:1199-1207: each wall.duplicate(), then updateBoundWalls (WJ:1224-1237) joins the copies as the originals are joined
+  const first = new Wall(0, 0, 500, 0, 10, 250);
+  const second = new Wall(500, 0, 500, 400, 10, 250);
+  first.setWallAtEnd(second);
+  second.setWallAtStart(first);
+  const copies = Wall.duplicate(pageArray(page, [first, second]));
+  assert.equal(copies.length, 2);
+  assert.notEqual(copies[0], first);
+  assert.notEqual(copies[0].getId(), first.getId());
+  assert.match(copies[0].getId(), /^wall-/);
+  assert.deepEqual([copies[1].getXStart(), copies[1].getYEnd()], [500, 400]);
+  assert.equal(copies[0].getWallAtEnd(), copies[1]);
+  assert.equal(copies[1].getWallAtStart(), copies[0]);
+  assert.equal(copies[0].getWallAtStart(), null);
+  // a wall joined to a wall that is not in the list loses that join
+  const alone = Wall.duplicate(pageArray(page, [first]));
+  assert.equal(alone[0].getWallAtEnd(), null);
+});
+
+test('Wall.clone(List) clones the walls, ids included, and keeps the joins between the clones', () => {
+  // Wall.java:1214-1222: each wall.clone() (same id), then updateBoundWalls
+  const first = new Wall(0, 0, 500, 0, 10, 250);
+  const second = new Wall(500, 0, 500, 400, 10, 250);
+  first.setWallAtEnd(second);
+  second.setWallAtStart(first);
+  const clones = Wall.clone(pageArray(page, [first, second]));
+  assert.equal(clones.length, 2);
+  assert.notEqual(clones[0], first);
+  assert.equal(clones[0].getId(), first.getId());
+  assert.equal(clones[1].getId(), second.getId());
+  assert.equal(clones[0].getWallAtEnd(), clones[1]);
+  assert.equal(clones[1].getWallAtStart(), clones[0]);
+  assert.equal(first.getWallAtEnd(), second); // the originals keep theirs
+  const alone = Wall.clone(pageArray(page, [first]));
+  assert.equal(alone[0].getWallAtEnd(), null);
 });

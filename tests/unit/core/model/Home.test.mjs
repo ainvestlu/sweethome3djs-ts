@@ -167,3 +167,102 @@ test('getSelectableViewableItems leaves out the items of a level that is not vie
   level.setViewable(false);
   assert.deepEqual(plain(home.getSelectableViewableItems()), [home.getCompass()]);
 });
+
+// Home.java lines cited as HJ:<line> below (the same file as above).
+const { Polyline } = page;
+const polyline = () => new Polyline(pageArray(page, [[0, 0], [10, 0]]));
+
+test('Home(List) holds a copy of the furniture, with walls 250 high', () => {
+  // Home.java:155-157: this(furniture, 250); HJ:159-162: furniture = new ArrayList(furniture)
+  const table = piece('Table');
+  const chair = piece('Chair');
+  const list = pageArray(page, [table, chair]);
+  const home = new Home(list);
+  assert.deepEqual(plain(home.getFurniture()), [table, chair]);
+  assert.equal(home.getWallHeight(), 250);
+  assert.equal(home.getWalls().length, 0);
+  // a copy: a later change of the list does not reach the home (HJ:160)
+  list.pop();
+  assert.equal(home.getFurniture().length, 2);
+});
+
+test('Home(Home) copies the data of the other home, its items cloned and its listeners not', () => {
+  // Home.java:184-189: wallHeight = home.getWallHeight(); copyHomeData(home, this) (HJ:1980-2102: name, deep copy of the items and
+  // of the selection, cameras, environment, compass), initListenersSupport(this)
+  const source = new Home(300);
+  source.setName('House');
+  const wall = new Wall(0, 0, 500, 0, 10, 250);
+  source.addWall(wall);
+  source.addRoom(room());
+  const table = piece('Table');
+  source.addPieceOfFurniture(table);
+  source.setSelectedItems(pageArray(page, [wall]));
+  const sourceEvents = [];
+  source.addWallsListener((event) => sourceEvents.push(event));
+  const copy = new Home(source);
+  assert.equal(copy.getWallHeight(), 300);
+  assert.equal(copy.getName(), 'House'); // HJ:1983
+  assert.equal(copy.getWalls().length, 1);
+  assert.notEqual(copy.getWalls()[0], wall); // Wall.clone(source.walls), HJ:2013
+  assert.deepEqual([copy.getWalls()[0].getXStart(), copy.getWalls()[0].getXEnd(), copy.getWalls()[0].getThickness()], [0, 500, 10]);
+  assert.equal(copy.getRooms().length, 1);
+  assert.notEqual(copy.getRooms()[0], source.getRooms()[0]); // HJ:2003
+  assert.equal(copy.getFurniture().length, 1);
+  assert.notEqual(copy.getFurniture()[0], table); // HJ:2000
+  assert.equal(copy.getFurniture()[0].getName(), 'Table');
+  // the selected wall is selected in the copy, as its clone (HJ:2013-2018)
+  assert.deepEqual(plain(copy.getSelectedItems()), [copy.getWalls()[0]]);
+  // each home has its own items and its own listeners
+  copy.addWall(new Wall(0, 0, 0, 100, 10, 250));
+  assert.equal(source.getWalls().length, 1);
+  assert.equal(sourceEvents.length, 0);
+  assert.equal(copy.getObserverCamera() === source.getObserverCamera(), false); // HJ:2085
+});
+
+test('addPolyline(Polyline) appends the polyline, gives it the selected level and fires ADD', () => {
+  // Home.java:1140-1142: addPolyline(polyline, this.polylines.size()); HJ:1154-1160: add at the index, setLevel(selectedLevel),
+  // fireCollectionChanged(polyline, ADD) (no index: -1)
+  const home = new Home();
+  const level = new Level('Level 0', 0, 12, 250);
+  home.addLevel(level);
+  home.setSelectedLevel(level);
+  const { events, listener } = recorder();
+  home.addPolylinesListener(listener);
+  const first = polyline();
+  const second = polyline();
+  home.addPolyline(first);
+  home.addPolyline(second);
+  assert.deepEqual(plain(home.getPolylines()), [first, second]);
+  assert.equal(first.getLevel(), level);
+  assert.deepEqual(events, [['ADD', first, -1, home], ['ADD', second, -1, home]]);
+});
+
+test('addPolyline(Polyline, int) inserts the polyline at the index', () => {
+  // Home.java:1154-1160: this.polylines.add(index, polyline)
+  const home = new Home();
+  const first = polyline();
+  const second = polyline();
+  const inserted = polyline();
+  home.addPolyline(first);
+  home.addPolyline(second);
+  home.addPolyline(inserted, 1);
+  assert.deepEqual(plain(home.getPolylines()), [first, inserted, second]);
+  home.addPolyline(polyline(), 0);
+  assert.equal(home.getPolylines().length, 4);
+  assert.notEqual(home.getPolylines()[0], first);
+});
+
+test('Home.addPropertyChangeListener(String, listener) hears that property until removePropertyChangeListener(String, listener)', () => {
+  // Home.java:1908-1910: propertyChangeSupport.addPropertyChangeListener(propertyName, listener); HJ:1915-1917 the removal;
+  // setName fires "NAME" (HJ:1429-1436)
+  const home = new Home();
+  const events = [];
+  const listener = (event) => events.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]);
+  home.addPropertyChangeListener('NAME', listener);
+  home.setName('First');
+  home.setModified(true); // HJ:1448-1454 fires "MODIFIED", another property: not heard
+  assert.deepEqual(events, [['NAME', null, 'First']]);
+  home.removePropertyChangeListener('NAME', listener);
+  home.setName('Second');
+  assert.equal(events.length, 1);
+});

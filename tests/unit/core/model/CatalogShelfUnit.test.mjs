@@ -1,0 +1,73 @@
+// Unit tests of the core's CatalogShelfUnit constructor (sh3djs/src/core/model/CatalogShelfUnit.ts).
+// Expected values: CatalogShelfUnit.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/CatalogShelfUnit.java`),
+// cited CS:<line>, and CatalogPieceOfFurniture.java, cited CPF:<line>.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { loadCore, pageArray, plain } from '../../support/core.mjs';
+
+const page = loadCore();
+const { CatalogShelfUnit, BoxBounds, URLContent, Big } = page;
+const PageObject = vm.runInContext('Object', page);
+const pageMap = (entries) => Object.assign(new PageObject(), entries);
+
+const icon = new URLContent('test://icon.png');
+const planIcon = new URLContent('test://plan-icon.png');
+const model = new URLContent('test://shelf.obj');
+const extra = new URLContent('test://extra.bin');
+const ROTATION = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const price = new Big('120');
+const vat = new Big('0.21');
+
+function shelf(shelfElevations, shelfBoxes) {
+  // CS:78-89: the 34 arguments of the constructor, in the order of the Java signature
+  return new CatalogShelfUnit('shelf-1', 'Shelf', 'A shelf', 'info', 'CC-BY', pageArray(page, ['shelf']), 1234567890123, 4.5,
+    icon, planIcon, model, 80, 30, 180, 0, 1, shelfElevations, shelfBoxes, true, null, pageArray(page, ROTATION), 0, 4096, 'eTeks',
+    true, true, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }), pageMap({ extra }));
+}
+
+test('CatalogShelfUnit(34 arguments) passes the piece values on and keeps copies of the shelf elevations and boxes', () => {
+  // CS:78-93 super(id, ..., contents) is the CatalogPieceOfFurniture constructor of CPF:612-628
+  const elevations = pageArray(page, [30, 70, 110]);
+  const boxes = pageArray(page, [new BoxBounds(0, 0, 0, 80, 30, 2), new BoxBounds(0, 0, 40, 80, 30, 42)]);
+  const unit = shelf(elevations, boxes);
+  assert.equal(unit.getId(), 'shelf-1');
+  assert.equal(unit.getName(), 'Shelf');
+  assert.equal(unit.getDescription(), 'A shelf');
+  assert.equal(unit.getInformation(), 'info');
+  assert.equal(unit.getLicense(), 'CC-BY');
+  assert.deepEqual(plain(unit.getTags()), ['shelf']);
+  assert.equal(unit.getCreationDate(), 1234567890123);
+  assert.equal(unit.getGrade(), 4.5);
+  assert.equal(unit.getIcon(), icon);
+  assert.equal(unit.getPlanIcon(), planIcon);
+  assert.equal(unit.getModel(), model);
+  assert.deepEqual([unit.getWidth(), unit.getDepth(), unit.getHeight(), unit.getElevation(), unit.getDropOnTopElevation()], [80, 30, 180, 0, 1]);
+  assert.equal(unit.isMovable(), true);
+  assert.equal(unit.getModelSize(), 4096);
+  assert.equal(unit.getCreator(), 'eTeks');
+  assert.equal(unit.isHorizontallyRotatable(), false);
+  assert.equal(unit.getPrice(), price);
+  assert.equal(unit.getCurrency(), 'EUR');
+  assert.equal(unit.getProperty('brand'), 'Acme');
+  assert.equal(unit.getContentProperty('extra'), extra);
+  // CS:94-99: the elevations and the boxes
+  assert.deepEqual(plain(unit.getShelfElevations()), [30, 70, 110]); // CS:105-109
+  assert.equal(unit.getShelfBoxes().length, 2); // CS:114-116
+  assert.equal(unit.getShelfBoxes()[1].equals(new BoxBounds(0, 0, 40, 80, 30, 42)), true);
+  // a copy: later changes of the arrays given do not reach the piece, nor those of the array got
+  elevations[0] = 999;
+  assert.deepEqual(plain(unit.getShelfElevations()), [30, 70, 110]);
+  unit.getShelfElevations()[1] = 888;
+  assert.deepEqual(plain(unit.getShelfElevations()), [30, 70, 110]);
+});
+
+test('CatalogShelfUnit with null or empty shelf arrays gives empty ones', () => {
+  // CS:94-99: shelfElevations != null && length > 0 ? clone : EMPTY_SHELF_ELEVATIONS (and the same for the boxes)
+  const none = shelf(null, null);
+  assert.deepEqual(plain(none.getShelfElevations()), []);
+  assert.deepEqual(plain(none.getShelfBoxes()), []);
+  const empty = shelf(pageArray(page, []), pageArray(page, []));
+  assert.deepEqual(plain(empty.getShelfElevations()), []);
+  assert.deepEqual(plain(empty.getShelfBoxes()), []);
+});

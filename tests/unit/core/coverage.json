@@ -85,12 +85,12 @@
   },
   "sh3djs/src/core/model/Baseboard.ts": {
     "lines": {
-      "covered": 146,
+      "covered": 148,
       "total": 162
     },
     "branches": {
-      "covered": 16,
-      "total": 34
+      "covered": 19,
+      "total": 36
     },
     "functions": {
       "covered": 8,
@@ -113,15 +113,15 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 437,
+      "covered": 439,
       "total": 504
     },
     "branches": {
-      "covered": 60,
-      "total": 138
+      "covered": 62,
+      "total": 141
     },
     "functions": {
-      "covered": 15,
+      "covered": 16,
       "total": 25
     }
   },
@@ -131,8 +131,8 @@
       "total": 456
     },
     "branches": {
-      "covered": 255,
-      "total": 464
+      "covered": 257,
+      "total": 465
     },
     "functions": {
       "covered": 9,
@@ -155,57 +155,57 @@
   },
   "sh3djs/src/core/model/CatalogLight.ts": {
     "lines": {
-      "covered": 92,
+      "covered": 253,
       "total": 253
     },
     "branches": {
-      "covered": 3,
-      "total": 3
+      "covered": 153,
+      "total": 252
     },
     "functions": {
-      "covered": 2,
+      "covered": 5,
       "total": 5
     }
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 1300,
+      "covered": 2533,
       "total": 2660
     },
     "branches": {
-      "covered": 392,
-      "total": 754
+      "covered": 645,
+      "total": 1532
     },
     "functions": {
-      "covered": 59,
-      "total": 69
+      "covered": 63,
+      "total": 77
     }
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
     "lines": {
-      "covered": 88,
+      "covered": 98,
       "total": 98
     },
     "branches": {
-      "covered": 3,
-      "total": 3
+      "covered": 14,
+      "total": 15
     },
     "functions": {
-      "covered": 2,
+      "covered": 5,
       "total": 5
     }
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
     "lines": {
-      "covered": 296,
+      "covered": 403,
       "total": 422
     },
     "branches": {
-      "covered": 51,
-      "total": 77
+      "covered": 75,
+      "total": 133
     },
     "functions": {
-      "covered": 20,
+      "covered": 22,
       "total": 28
     }
   },
@@ -253,16 +253,16 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 985,
+      "covered": 1013,
       "total": 1083
     },
     "branches": {
-      "covered": 31,
-      "total": 53
+      "covered": 45,
+      "total": 68
     },
     "functions": {
-      "covered": 14,
-      "total": 28
+      "covered": 19,
+      "total": 29
     }
   },
   "sh3djs/src/core/model/Content.ts": {
@@ -365,110 +365,110 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1587,
+      "covered": 1839,
       "total": 2424
     },
     "branches": {
-      "covered": 115,
-      "total": 306
+      "covered": 148,
+      "total": 401
     },
     "functions": {
-      "covered": 65,
+      "covered": 72,
       "total": 125
     }
   },
   "sh3djs/src/core/model/HomeApplication.ts": {
     "lines": {
-      "covered": 116,
+      "covered": 139,
       "total": 152
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 12,
+      "total": 13
     },
     "functions": {
-      "covered": 0,
+      "covered": 8,
       "total": 13
     }
   },
   "sh3djs/src/core/model/HomeDescriptor.ts": {
     "lines": {
-      "covered": 55,
+      "covered": 68,
       "total": 68
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 5,
+      "total": 5
     },
     "functions": {
-      "covered": 0,
+      "covered": 4,
       "total": 4
     }
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 251,
+      "covered": 437,
       "total": 527
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 35,
+      "total": 88
     },
     "functions": {
-      "covered": 0,
+      "covered": 12,
       "total": 29
     }
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 667,
+      "covered": 910,
       "total": 994
     },
     "branches": {
-      "covered": 50,
-      "total": 153
+      "covered": 86,
+      "total": 257
     },
     "functions": {
-      "covered": 29,
+      "covered": 37,
       "total": 47
     }
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 565,
+      "covered": 1022,
       "total": 1487
     },
     "branches": {
-      "covered": 3,
-      "total": 4
+      "covered": 67,
+      "total": 165
     },
     "functions": {
-      "covered": 0,
+      "covered": 21,
       "total": 78
     }
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 92,
+      "covered": 172,
       "total": 195
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 27,
+      "total": 49
     },
     "functions": {
-      "covered": 0,
+      "covered": 4,
       "total": 8
     }
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
     "lines": {
-      "covered": 112,
+      "covered": 136,
       "total": 160
     },
     "branches": {
-      "covered": 7,
-      "total": 13
+      "covered": 20,
+      "total": 28
     },
     "functions": {
       "covered": 6,
@@ -477,40 +477,40 @@
   },
   "sh3djs/src/core/model/HomeObject.ts": {
     "lines": {
-      "covered": 140,
+      "covered": 226,
       "total": 232
     },
     "branches": {
-      "covered": 15,
-      "total": 24
+      "covered": 86,
+      "total": 109
     },
     "functions": {
-      "covered": 7,
-      "total": 15
+      "covered": 17,
+      "total": 19
     }
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 1460,
+      "covered": 2153,
       "total": 2689
     },
     "branches": {
-      "covered": 122,
-      "total": 341
+      "covered": 248,
+      "total": 590
     },
     "functions": {
-      "covered": 46,
-      "total": 224
+      "covered": 112,
+      "total": 225
     }
   },
   "sh3djs/src/core/model/HomePrint.ts": {
     "lines": {
-      "covered": 254,
+      "covered": 283,
       "total": 283
     },
     "branches": {
-      "covered": 21,
-      "total": 62
+      "covered": 34,
+      "total": 71
     },
     "functions": {
       "covered": 15,
@@ -533,26 +533,26 @@
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
     "lines": {
-      "covered": 74,
+      "covered": 135,
       "total": 149
     },
     "branches": {
-      "covered": 1,
-      "total": 1
+      "covered": 26,
+      "total": 43
     },
     "functions": {
-      "covered": 0,
+      "covered": 3,
       "total": 6
     }
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
     "lines": {
-      "covered": 207,
+      "covered": 604,
       "total": 634
     },
     "branches": {
-      "covered": 14,
-      "total": 24
+      "covered": 63,
+      "total": 266
     },
     "functions": {
       "covered": 13,
@@ -589,15 +589,15 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 331,
+      "covered": 357,
       "total": 414
     },
     "branches": {
-      "covered": 22,
-      "total": 42
+      "covered": 29,
+      "total": 50
     },
     "functions": {
-      "covered": 16,
+      "covered": 22,
       "total": 29
     }
   },
@@ -649,8 +649,8 @@
       "total": 118
     },
     "branches": {
-      "covered": 9,
-      "total": 23
+      "covered": 10,
+      "total": 24
     },
     "functions": {
       "covered": 6,
@@ -687,15 +687,15 @@
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
     "lines": {
-      "covered": 208,
+      "covered": 210,
       "total": 321
     },
     "branches": {
-      "covered": 13,
-      "total": 32
+      "covered": 15,
+      "total": 35
     },
     "functions": {
-      "covered": 3,
+      "covered": 4,
       "total": 19
     }
   },
@@ -729,15 +729,15 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 927,
+      "covered": 933,
       "total": 1124
     },
     "branches": {
-      "covered": 109,
-      "total": 292
+      "covered": 111,
+      "total": 293
     },
     "functions": {
-      "covered": 27,
+      "covered": 28,
       "total": 53
     }
   },
@@ -757,15 +757,15 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 704,
+      "covered": 749,
       "total": 994
     },
     "branches": {
-      "covered": 70,
-      "total": 108
+      "covered": 78,
+      "total": 116
     },
     "functions": {
-      "covered": 23,
+      "covered": 25,
       "total": 70
     }
   },
@@ -911,15 +911,15 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 916,
+      "covered": 1274,
       "total": 1579
     },
     "branches": {
-      "covered": 57,
-      "total": 171
+      "covered": 113,
+      "total": 342
     },
     "functions": {
-      "covered": 38,
+      "covered": 43,
       "total": 75
     }
   },

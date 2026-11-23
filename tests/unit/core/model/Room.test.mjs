@@ -92,3 +92,17 @@ test('addPoint appends or inserts, and refuses an index out of range', () => {
   assert.throws(() => triangle.addPoint(0, 0, -1), (error) => error.message === 'Invalid index -1');
   assert.equal(triangle.getPointCount(), 5);
 });
+
+test('Room(String, float[][]) keeps the id and has the same defaults', () => {
+  // Room.java:87-98: super(id), the points copied, the defaults of Room.java:93-97
+  const rectangle = new Room('room-fixed', pageArray(page, RECTANGLE));
+  assert.equal(rectangle.getId(), 'room-fixed');
+  assert.deepEqual(plain(rectangle.getPoints()), RECTANGLE);
+  assert.equal(rectangle.isAreaVisible(), true);
+  assert.equal(rectangle.getNameYOffset(), -40);
+  assert.equal(rectangle.isFloorVisible(), true);
+  assert.equal(rectangle.isCeilingVisible(), true);
+  assert.equal(rectangle.isCeilingFlat(), true);
+  // Room.java:89-91 applies to this shape too
+  assert.throws(() => new Room('room-short', pageArray(page, [[0, 0]])), (error) => error instanceof IllegalStateException);
+});

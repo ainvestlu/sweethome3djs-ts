@@ -70,3 +70,46 @@ test('matchesFilter runs: the comparator has a collation key (Collator PRIMARY s
   assert.equal(texture('Casa Arbol').matchesFilter('ÁRBOL'), true);
   assert.equal(texture('Red chair').matchesFilter('table'), false);
 });
+
+// The constructors. CatalogTexture.java at bb90e71, cited CT:<line> (the same file as above).
+const { URLContent } = page;
+const image = new URLContent('test://wood.png');
+
+test('CatalogTexture(String, Content, float, float) is an unmodifiable texture without id nor creator', () => {
+  // CT:64-66: this(null, name, image, width, height, null) -> CT:77-82: this(..., creator, false) -> CT:107-119
+  const wood = new CatalogTexture('Wood', image, 30, 40);
+  assert.equal(wood.getId(), null); // CT:125
+  assert.equal(wood.getName(), 'Wood'); // CT:132
+  assert.equal(wood.getImage(), image); // CT:139
+  assert.equal(wood.getIcon(), image); // CT:148-149: the image is the icon
+  assert.equal(wood.getWidth(), 30); // CT:155
+  assert.equal(wood.getHeight(), 40); // CT:162
+  assert.equal(wood.getCreator(), null); // CT:170
+  assert.equal(wood.isModifiable(), false); // CT:177
+  assert.equal(wood.getCategory(), null); // CT:184
+});
+
+test('CatalogTexture(String, Content, float, float, boolean) keeps the modifiable flag', () => {
+  // CT:92-96: this(null, name, image, width, height, null, modifiable)
+  const modifiable = new CatalogTexture('Wood', image, 30, 40, true);
+  assert.equal(modifiable.getId(), null);
+  assert.equal(modifiable.getName(), 'Wood');
+  assert.equal(modifiable.getImage(), image);
+  assert.deepEqual([modifiable.getWidth(), modifiable.getHeight()], [30, 40]);
+  assert.equal(modifiable.getCreator(), null);
+  assert.equal(modifiable.isModifiable(), true);
+  assert.equal(new CatalogTexture('Wood', image, 30, 40, false).isModifiable(), false);
+});
+
+test('CatalogTexture(String, String, Content, float, float, String, boolean) keeps every value', () => {
+  // CT:107-119
+  const texture = new CatalogTexture('wood-1', 'Wood', image, 30, 40, 'Someone', true);
+  assert.equal(texture.getId(), 'wood-1');
+  assert.equal(texture.getName(), 'Wood');
+  assert.equal(texture.getImage(), image);
+  assert.deepEqual([texture.getWidth(), texture.getHeight()], [30, 40]);
+  assert.equal(texture.getCreator(), 'Someone');
+  assert.equal(texture.isModifiable(), true);
+  // the 6-argument shape (CT:77-82) is unmodifiable
+  assert.equal(new CatalogTexture('wood-2', 'Wood', image, 30, 40, 'Someone').isModifiable(), false);
+});

@@ -75,7 +75,7 @@ from `.coverage/test-names.json` (written by the reporter `tests/unit/support/te
 renamed, skipped or failing test fails it, and so do titles from a run made on other test files than the tree's (the file
 records their digests: run `npm test` again after editing a test).
 
-**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (374 after the value classes of Task 7b). It may only shrink:
+**The allowlist.** The entries still waiting for their tests carry `"awaiting": true` (294 after Task 7b: the model package is done, 267 viewcontroller and 27 io are left). It may only shrink:
 the record check fails when an entry with no test reference is not on it, when an entry on it has a reference, and when an entry
 is on it that is missing from the allowlist of any committed version of the inventory since the allowlist began (read from git
 history, by `npm test` in the repository and by `bin/check-build`): a growth that slipped into a commit fails every later run. Writing a test for an entry:

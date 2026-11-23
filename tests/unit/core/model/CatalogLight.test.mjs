@@ -1,0 +1,97 @@
+// Unit tests of the core's CatalogLight constructors (sh3djs/src/core/model/CatalogLight.ts), one per shape.
+// Expected values: CatalogLight.java and CatalogPieceOfFurniture.java at bb90e71
+// (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/CatalogLight.java`), cited CL:<line> and CPF:<line>.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { loadCore, pageArray, plain } from '../../support/core.mjs';
+
+const page = loadCore();
+const { CatalogLight, LightSource, URLContent, Big } = page;
+
+// A Java Map is an Object of the page in the JS edition (the dispatcher tests `instanceof Object` of the page's realm)
+const PageObject = vm.runInContext('Object', page);
+const pageMap = (entries) => Object.assign(new PageObject(), entries);
+
+const icon = new URLContent('test://icon.png');
+const planIcon = new URLContent('test://plan-icon.png');
+const model = new URLContent('test://lamp.obj');
+const extra = new URLContent('test://extra.bin');
+const ROTATION = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
+const TAGS = ['lamp', 'oak'];
+const price = new Big('49.5');
+const vat = new Big('0.21');
+const source = new LightSource(0.25, 0.5, 0.75, 0xFFFFFF, 10);
+const sources = () => pageArray(page, [source]);
+
+/** The values of a light, through its getters. */
+function fields(light) {
+  return {
+    id: light.getId(), name: light.getName(), description: light.getDescription(), information: light.getInformation(),
+    license: light.getLicense(), tags: plain(light.getTags()), creationDate: light.getCreationDate(), grade: light.getGrade(),
+    icon: light.getIcon(), planIcon: light.getPlanIcon(), model: light.getModel(),
+    size: [light.getWidth(), light.getDepth(), light.getHeight()], elevation: light.getElevation(),
+    dropOnTopElevation: light.getDropOnTopElevation(), movable: light.isMovable(), doorOrWindow: light.isDoorOrWindow(),
+    staircaseCutOutShape: light.getStaircaseCutOutShape(), color: light.getColor(), modelRotation: plain(light.getModelRotation()),
+    modelFlags: light.getModelFlags(), modelSize: light.getModelSize(), creator: light.getCreator(),
+    resizable: light.isResizable(), deformable: light.isDeformable(), texturable: light.isTexturable(),
+    horizontallyRotatable: light.isHorizontallyRotatable(), price: light.getPrice(), valueAddedTaxPercentage: light.getValueAddedTaxPercentage(),
+    currency: light.getCurrency(), propertyNames: plain(light.getPropertyNames()).sort(),
+    lightSources: plain(light.getLightSources()), lightSourceMaterialNames: plain(light.getLightSourceMaterialNames()),
+  };
+}
+
+// What every shape below has once its chain reaches the 33-argument constructor (CL:522-545, which calls CPF:612): no license
+// unless given, not a door or window, no color, the values of the arguments for the rest
+const BASE = {
+  id: 'lamp-1', name: 'Lamp', description: 'A lamp', information: 'info', license: null, tags: TAGS, creationDate: 1234567890123, grade: 4.5,
+  icon, planIcon, model, size: [20, 21, 60], elevation: 5, dropOnTopElevation: 0.5, movable: true, doorOrWindow: false,
+  staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z', color: null, modelRotation: ROTATION, modelFlags: 1, modelSize: 2048, creator: 'eTeks',
+  resizable: true, deformable: false, texturable: true, horizontallyRotatable: false, price, valueAddedTaxPercentage: vat, currency: 'EUR',
+  propertyNames: [], lightSources: [source], lightSourceMaterialNames: [],
+};
+
+test('29 arguments with backFaceShown and model size (CL:355-367): the properties are null', () => {
+  // CL:363-366: this(..., backFaceShown, modelSize, creator, ..., currency, null) -> CL:408; CL:417-421 backFaceShown ? SHOW_BACK_FACE : 0 -> CL:464
+  const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
+    20, 21, 60, 5, 0.5, true, sources(), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 2048, 'eTeks', true, false, true, false,
+    price, vat, 'EUR');
+  assert.deepEqual(fields(light), BASE);
+  assert.equal(light.isBackFaceShown(), true);
+});
+
+test('30 arguments with properties (CL:408-422): the properties are kept', () => {
+  // CL:417-421: modelFlags = backFaceShown ? SHOW_BACK_FACE : 0, the properties passed on
+  const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
+    20, 21, 60, 5, 0.5, true, sources(), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 2048, 'eTeks', true, false, true, false,
+    price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+  assert.deepEqual(fields(light), { ...BASE, propertyNames: ['brand'] });
+  assert.equal(light.getProperty('brand'), 'Acme');
+  const hidden = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
+    20, 21, 60, 5, 0.5, true, sources(), 'M0,0 L1,0 L1,1 Z', null, false, 2048, 'eTeks', true, false, true, false,
+    price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+  assert.equal(hidden.getModelFlags(), 0);
+});
+
+test('31 arguments with the light source material names and model flags (CL:464-478): no license, no content', () => {
+  // CL:473-477: this(id, name, description, information, null /* license */, tags, ..., properties, null /* contents */) -> CL:522
+  const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
+    20, 21, 60, 5, 0.5, true, sources(), pageArray(page, ['bulb', 'shade']), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 2048,
+    'eTeks', true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+  assert.deepEqual(fields(light), { ...BASE, propertyNames: ['brand'], lightSourceMaterialNames: ['bulb', 'shade'] });
+});
+
+test('33 arguments with the license, the properties and the contents (CL:522-545)', () => {
+  // CL:522-545: the light sources and the material names are copied (an empty or null array gives the shared empty one),
+  // the rest goes to the CatalogPieceOfFurniture constructor of CPF:612-628
+  const content = extra;
+  const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', 'CC-BY', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon,
+    model, 20, 21, 60, 5, 0.5, true, sources(), pageArray(page, ['bulb']), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 2048,
+    'eTeks', true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }), pageMap({ extra: content }));
+  assert.deepEqual(fields(light), { ...BASE, license: 'CC-BY', propertyNames: ['brand', 'extra'], lightSourceMaterialNames: ['bulb'] });
+  assert.equal(light.getContentProperty('extra'), content);
+  const bare = new CatalogLight('lamp-2', 'Lamp', null, null, null, pageArray(page, []), null, null, icon, null, model,
+    20, 21, 60, 5, 1, true, null, null, null, null, 0, null, null, true, true, true, true, null, null, null, null, null);
+  assert.deepEqual(plain(bare.getLightSources()), []);
+  assert.deepEqual(plain(bare.getLightSourceMaterialNames()), []);
+});

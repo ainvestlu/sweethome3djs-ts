@@ -7,6 +7,7 @@
 // compared after rounding both sides to a float (Math.fround). The other inputs are exact in a float.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -255,4 +256,167 @@ test('a null model rotation becomes the identity, and a given one is copied (CPF
   const identity = new CatalogPieceOfFurniture('chair-3', 'Chair', null, icon, null, model, 45, 50, 90, 0, true,
     null, null, true, price, vat);
   assert.deepEqual(plain(identity.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+});
+
+// The constructors with the id, information, tags, creation date and grade (CPF:262-628), one test per shape. The Java chain of each
+// ends in the private constructor (CPF:778-849) and its defaults are cited: CPF:313-315 (license, doorOrWindow, color, content,
+// icon yaw/pitch/scale, proportional, modifiable), CPF:459-461, 512-515, 566-569, 623-627 (the chain between them).
+// A Java Map is an Object of the page in the JS edition: the dispatcher tests `instanceof Object` of the page's realm, which a
+// literal of the test's realm does not satisfy
+const PageObject = vm.runInContext('Object', page);
+const pageMap = (entries) => Object.assign(new PageObject(), entries);
+const TAGS = ['oak', 'chair'];
+const CREATION_DATE = 1234567890123;
+const GRADE = 4.5;
+/** The values a long constructor gives, shared by the shapes below. */
+function longPiece(overrides = {}) {
+  return {
+    id: 'chair-9',
+    name: 'Chair',
+    description: 'A chair',
+    information: 'info',
+    license: null,
+    tags: TAGS,
+    creationDate: CREATION_DATE,
+    grade: GRADE,
+    icon,
+    planIcon,
+    model,
+    width: 45,
+    depth: 50,
+    height: 90,
+    elevation: 2,
+    dropOnTopElevation: 0.5,
+    movable: true,
+    doorOrWindow: false,
+    staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z',
+    color: null,
+    modelRotation: ROTATION,
+    modelFlags: 1,
+    backFaceShown: true,
+    modelSize: null,
+    creator: 'eTeks',
+    resizable: true,
+    deformable: false,
+    texturable: true,
+    horizontallyRotatable: true,
+    price,
+    valueAddedTaxPercentage: vat,
+    currency: 'EUR',
+    propertyNames: [],
+    iconYaw: DEFAULT_ICON_YAW,
+    iconPitch: 0,
+    iconScale: 1,
+    proportional: true,
+    modifiable: false,
+    ...overrides,
+  };
+}
+
+test('26 arguments with drop on top elevation and back face (CPF:399-411): no model size, horizontally rotatable, no property', () => {
+  // CPF:408-410 passes null for the model size and true for horizontallyRotatable down to CPF:450; CPF:512-513 turns backFaceShown
+  // into the model flag SHOW_BACK_FACE (0x01); CPF:623-627 gives no license, no contents and the default icon values
+  const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 'eTeks',
+    true, false, true, price, vat, 'EUR');
+  assert.deepEqual(fields(piece), longPiece());
+  // a false backFaceShown gives the model flags 0
+  const hidden = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, null, null, false, 'eTeks', true, false, true, price, vat, 'EUR');
+  assert.equal(hidden.getModelFlags(), 0);
+  assert.equal(hidden.isBackFaceShown(), false);
+});
+
+test('28 arguments with model size and horizontallyRotatable (CPF:450-462): no property', () => {
+  // CPF:459-461 passes everything on, with properties null (CPF:502)
+  const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 4096, 'eTeks',
+    true, false, true, false, price, vat, 'EUR');
+  assert.deepEqual(fields(piece), longPiece({ modelSize: 4096, horizontallyRotatable: false }));
+});
+
+test('29 arguments with backFaceShown and properties (CPF:502-516): the properties are kept', () => {
+  // CPF:512-515 modelFlags = backFaceShown ? SHOW_BACK_FACE : 0, then the properties go to CPF:556
+  const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 4096, 'eTeks',
+    true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+  assert.deepEqual(fields(piece), longPiece({ modelSize: 4096, horizontallyRotatable: false, propertyNames: ['brand'] }));
+  assert.equal(piece.getProperty('brand'), 'Acme');
+});
+
+test('29 arguments with model flags and properties (CPF:556-570): no license and no content', () => {
+  // CPF:566-569: this(id, ..., information, null /* license */, tags, ..., modelFlags, ..., properties, null /* contents */) -> CPF:612
+  const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 5, 4096, 'eTeks',
+    true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+  assert.deepEqual(fields(piece), longPiece({ modelFlags: 5, backFaceShown: true, modelSize: 4096, horizontallyRotatable: false,
+    propertyNames: ['brand'] }));
+  const noBackFace = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, null, null, 4, null, 'eTeks', true, false, true, true, price, vat, 'EUR', null);
+  assert.equal(noBackFace.getModelFlags(), 4);
+  assert.equal(noBackFace.isBackFaceShown(), false); // CPF:1047-1048: (modelFlags & 0x01) == 0x01
+});
+
+test('31 arguments with license, properties and contents (CPF:612-628): the license and both maps are kept', () => {
+  // CPF:623-627: doorOrWindow false, no color, default icon values; CPF:803-830 merges properties and contents in one map
+  const content = new URLContent('test://extra.bin');
+  const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', 'CC-BY', pageArray(page, TAGS), CREATION_DATE, GRADE,
+    icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 4096, 'eTeks',
+    true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }), pageMap({ extra: content }));
+  assert.deepEqual(fields(piece), longPiece({ license: 'CC-BY', modelSize: 4096, horizontallyRotatable: false,
+    propertyNames: ['brand', 'extra'] }));
+  assert.equal(piece.getProperty('brand'), 'Acme');
+  assert.equal(piece.getContentProperty('extra'), content);
+});
+
+test('16 arguments with a name, an icon and a model (CPF:734-743): a piece of the 3D importer, made now, with an icon pitch of -PI/16', () => {
+  // CPF:739-742: id, description, information and license null, no tag, creationDate = now, no grade, no plan icon, drop on top
+  // elevation 1f, not a door or window, resizable, deformable, texturable, horizontally rotatable, no price nor currency,
+  // no property, icon pitch (float)(-Math.PI / 16), icon scale 1, modifiable
+  const before = Date.now();
+  const piece = new CatalogPieceOfFurniture('Chair', icon, model, 45, 50, 90, 2, true, 'M0,0 L1,0 L1,1 Z', 0xFF112233 | 0,
+    pageArray(page, ROTATION), true, 4096, 'eTeks', 0.75, false);
+  const after = Date.now();
+  assert.ok(piece.getCreationDate() >= before && piece.getCreationDate() <= after, 'creation date is the time of the call');
+  assert.deepEqual({ ...fields(piece), creationDate: null }, {
+    ...DEFAULT_CATALOG,
+    id: null,
+    name: 'Chair',
+    description: null,
+    information: null,
+    license: null,
+    tags: [],
+    creationDate: null,
+    grade: null,
+    icon,
+    planIcon: null,
+    model,
+    width: 45,
+    depth: 50,
+    height: 90,
+    elevation: 2,
+    dropOnTopElevation: 1,
+    movable: true,
+    doorOrWindow: false,
+    staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z',
+    color: 0xFF112233 | 0,
+    modelRotation: ROTATION,
+    modelFlags: 1,
+    backFaceShown: true,
+    modelSize: 4096,
+    creator: 'eTeks',
+    resizable: true,
+    deformable: true,
+    texturable: true,
+    horizontallyRotatable: true,
+    price: null,
+    valueAddedTaxPercentage: null,
+    currency: null,
+    propertyNames: [],
+    iconYaw: 0.75,
+    iconPitch: Math.fround(-Math.PI / 16),
+    iconScale: 1,
+    proportional: false,
+    modifiable: true,
+  });
 });

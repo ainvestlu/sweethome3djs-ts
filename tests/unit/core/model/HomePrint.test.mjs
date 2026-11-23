@@ -1,0 +1,49 @@
+// Unit tests of the core's HomePrint constructors (sh3djs/src/core/model/HomePrint.ts).
+// Expected values: HomePrint.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomePrint.java`), cited HP:<line>.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCore, pageArray, plain } from '../../support/core.mjs';
+
+const page = loadCore();
+const { HomePrint, Level } = page;
+const { PaperOrientation } = HomePrint;
+
+/** The values of a print, through its getters (HP:112-200). */
+function paper(print) {
+  return [print.getPaperOrientation(), print.getPaperWidth(), print.getPaperHeight(), print.getPaperTopMargin(),
+    print.getPaperLeftMargin(), print.getPaperBottomMargin(), print.getPaperRightMargin()];
+}
+
+test('HomePrint(13 arguments) prints no list of levels', () => {
+  // HP:56-71: this(..., furniturePrinted, planPrinted, null /* printedLevels */, view3DPrinted, planScale, headerFormat, footerFormat)
+  const print = new HomePrint(PaperOrientation.LANDSCAPE, 842, 595, 20, 15, 10, 5, true, false, true, 0.5, 'header', 'footer');
+  assert.deepEqual(paper(print), [PaperOrientation.LANDSCAPE, 842, 595, 20, 15, 10, 5]);
+  assert.equal(print.isFurniturePrinted(), true); // HP:161
+  assert.equal(print.isPlanPrinted(), false); // HP:168
+  assert.equal(print.getPrintedLevels(), null); // HP:100-102, HP:176
+  assert.equal(print.isView3DPrinted(), true); // HP:183
+  assert.equal(print.getPlanScale(), 0.5); // HP:191
+  assert.equal(print.getHeaderFormat(), 'header'); // HP:198
+  assert.equal(print.getFooterFormat(), 'footer');
+  const noScale = new HomePrint(PaperOrientation.PORTRAIT, 595, 842, 0, 0, 0, 0, false, true, false, null, null, null);
+  assert.equal(noScale.getPlanScale(), null);
+  assert.equal(noScale.getHeaderFormat(), null);
+  assert.equal(noScale.getFooterFormat(), null);
+});
+
+test('HomePrint(14 arguments) keeps the printed levels in an unmodifiable list', () => {
+  // HP:77-107: printedLevels != null ? Collections.unmodifiableList(printedLevels) : null
+  const level = new Level('Level 0', 0, 12, 250);
+  const levels = pageArray(page, [level]);
+  const print = new HomePrint(PaperOrientation.REVERSE_LANDSCAPE, 842, 595, 20, 15, 10, 5, false, true, levels, false, 2, 'h', 'f');
+  assert.deepEqual(paper(print), [PaperOrientation.REVERSE_LANDSCAPE, 842, 595, 20, 15, 10, 5]);
+  assert.equal(print.isFurniturePrinted(), false);
+  assert.equal(print.isPlanPrinted(), true);
+  assert.deepEqual(plain(print.getPrintedLevels()), [level]);
+  assert.equal(print.isView3DPrinted(), false);
+  assert.equal(print.getPlanScale(), 2);
+  assert.equal(print.getHeaderFormat(), 'h');
+  assert.equal(print.getFooterFormat(), 'f');
+  const none = new HomePrint(PaperOrientation.PORTRAIT, 595, 842, 0, 0, 0, 0, false, true, null, false, null, null, null);
+  assert.equal(none.getPrintedLevels(), null);
+});
