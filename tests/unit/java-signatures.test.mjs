@@ -1385,6 +1385,7 @@ function familyCalls(f, base, anything) {
   anything.place$java_lang_String("a");
   anything.move$float(1);
   f.mark("m");
+  f.derive(2);
 }
 `;
 const F = 'com.eteks.sweethome3d.model.Family';
@@ -1437,6 +1438,10 @@ test('auditTypeScript maps a form-2 family onto its overload signatures, and che
   assert.equal(memberOf(audit.inventory, F, 'mark(float[])').ts, 'overload 2');
   assert.equal(memberOf(audit.inventory, F, 'mark(java.lang.String)').calls, 1);
   assert.equal(memberOf(audit.inventory, F, 'mark(float[])').calls, 1);
+  // ... but nothing shows that the chain runs either Java shape in the branch of its overload: both are reported
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'shadowed').map((d) => d.member).sort(),
+    [`${F}#mark(float[])`, `${F}#mark(java.lang.String)`]);
+  assert.match(familyDefects(audit).find((d) => d.member === `${F}#mark(float[])`).detail, /branches 1, 2 may take arguments of its Java types/);
   const calls = familyDefects(audit).filter((d) => d.kind === 'call' && d.at.startsWith('sh3djs/src/Family.js')).map((d) => d.at);
   // f.place(true) and f.place(1): one argument that is not a string, so the plain else, which stands for place(Base) only
   // (f.place(1, 2) is taken by the arguments.length branch)
@@ -1456,8 +1461,75 @@ test('auditTypeScript maps each shape of a form-3 split onto the method its @jav
   assert.equal(size.ts, '@java deriveWithSize');
   assert.equal(kind.calls, 1);
   assert.equal(size.calls, 1);
-  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'kept-without-branch' || d.kind === 'shadowed'), []);
+  assert.deepEqual(familyDefects(audit).filter((d) => (d.kind === 'kept-without-branch' || d.kind === 'shadowed') && d.member.includes('#derive(')), []);
   assert.deepEqual(audit.diagnostics, []);
+  // the wrong rename: f.derive(2) meant deriveWithSize, but a number is not a Kind (Java would have run derive(float))
+  const wrong = familyDefects(audit).filter((d) => d.kind === 'call' && d.at === jsAt(18));
+  assert.equal(wrong.length, 1);
+  assert.match(wrong[0].detail, /argument 1 is a number, not a Kind/);
+});
+
+test('auditTypeScript checks a plain function against the Java types of every shape of its name: an untagged form-3 split is a defect', () => {
+  // probe A: the @java tags left out; derive(float) would land on derive(kind: Family.Kind), which a float does not fit
+  const untagged = TS_FAMILY.replace('    /** @java derive(com.eteks.sweethome3d.model.Family.Kind) */\n', '').replace('    /** @java derive(float) */\n', '');
+  assert.notEqual(untagged, TS_FAMILY);
+  const audit = familyAudit(untagged);
+  assert.equal(memberOf(audit.inventory, F, `derive(${F}.Kind)`).ts, 'method');
+  assert.equal(memberOf(audit.inventory, F, 'derive(float)').ts, 'missing');
+  const lost = familyDefects(audit).filter((d) => d.kind === 'kept-without-branch');
+  assert.deepEqual(lost.map((d) => d.member), [`${F}#derive(float)`]);
+  assert.equal(lost[0].detail, 'the plain TS method derive does not take arguments of its Java types: argument 1 is number, it declares Family.Kind');
+  // the telescoping resize and constructor still take every shape of their names
+  assert.equal(memberOf(audit.inventory, F, 'resize(float)').ts, '@java resize');
+  assert.equal(memberOf(audit.inventory, F, 'Family(java.lang.String)').ts, 'method');
+});
+
+test('auditTypeScript reports a @java tag on a member whose name is neither the Java name nor <javaName>With...', () => {
+  // probe D: deriveWithSize tagged with resize(float); resize keeps its own tag, derive(float) is left with no member
+  const misnamed = TS_FAMILY.replace('/** @java derive(float) */', '/** @java resize(float) */');
+  assert.notEqual(misnamed, TS_FAMILY);
+  const audit = familyAudit(misnamed);
+  assert.equal(audit.diagnostics.length, 1);
+  assert.match(audit.diagnostics[0], /^sh3djs\/src\/core\/model\/Family\.ts:\d+: @java resize\(float\): deriveWithSize is neither resize nor resizeWith<ParamName>$/);
+  assert.deepEqual(checkProblems({ diagnostics: audit.diagnostics }), audit.diagnostics);
+  assert.equal(memberOf(audit.inventory, F, 'resize(float)').ts, '@java resize');
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'kept-without-branch').map((d) => d.member), [`${F}#derive(float)`]);
+  // a constructor shape belongs to the constructor or a static factory <Class>With...; a method shape not to the constructor
+  const factories = TS_FAMILY.replace('    public constructor(name: string, size: number = 1) {\n    }\n',
+    `    /** @java derive(float) */
+    public constructor(name: string, size: number = 1) {
+    }
+
+    /** @java Family(java.lang.String) */
+    public static FamilyWithName(name: string): Family {
+        return new Family(name);
+    }
+
+    /** @java Family(java.lang.String,float) */
+    public static create(name: string, size: number): Family {
+        return new Family(name, size);
+    }
+`);
+  assert.notEqual(factories, TS_FAMILY);
+  const made = familyAudit(factories);
+  assert.deepEqual(made.diagnostics.map((d) => d.replace(/^[^:]+:\d+: /, '')), [
+    '@java derive(float): constructor is not derive',
+    '@java Family(java.lang.String,float): static create is neither Family nor FamilyWith<ParamName>',
+  ]);
+  assert.equal(memberOf(made.inventory, F, 'Family(java.lang.String)').ts, '@java static FamilyWithName');
+});
+
+test('auditTypeScript reports the kept shapes a form-2 chain hands to the branch of another overload', () => {
+  // probe C: the first test takes every non-null argument, so place(Base) and place(float, float) run the string branch
+  const greedy = TS_FAMILY.replace("        if (typeof arg === 'string') {\n        } else if (arguments.length === 2) {",
+    "        if (arg != null) {\n        } else if (arguments.length === 2) {");
+  assert.notEqual(greedy, TS_FAMILY);
+  const audit = familyAudit(greedy);
+  const shadowed = familyDefects(audit).filter((d) => d.kind === 'shadowed' && d.member.includes('#place('));
+  assert.deepEqual(shadowed.map((d) => d.member).sort(), [`${F}#place(com.eteks.sweethome3d.model.Base)`, `${F}#place(float,float)`]);
+  assert.match(shadowed.find((d) => d.member.endsWith('#place(float,float)')).detail, /branch 1 of place, the branch of place\(java\.lang\.String\)/);
+  // the fixture as written: each shape has a branch of its own
+  assert.deepEqual(familyDefects(familyAudit()).filter((d) => d.kind === 'shadowed' && d.member.includes('#place(')), []);
 });
 
 test('auditTypeScript reports a @java tag naming a shape the Java does not have, which fails --check, and a tagged member that cannot take its shape', () => {

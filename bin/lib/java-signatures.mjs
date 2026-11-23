@@ -1542,8 +1542,23 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     }
     return null;
   };
+  // the name a member implementing a Java shape must have (plan, "Forms a refactored overload family may take"): a method
+  // shape, its Java name or `<javaName>With<ParamName>`; a constructor shape, the constructor or a static factory
+  // `<Class>With<ParamName>`; a problem text, or null
+  const withName = (name, javaName) => name.startsWith(javaName + 'With') && /^[A-Z]/.test(name.slice(javaName.length + 4));
+  const tagNameProblem = (key, shape) => {
+    const isCtor = shape.member.kind === 'constructor';
+    const javaName = isCtor ? javaType(shape.owner).simple : shape.member.name;
+    if (key === 'constructor') return isCtor ? null : `constructor is not ${javaName}`;
+    const isStatic = key.startsWith('static:');
+    const name = isStatic ? key.slice('static:'.length) : key;
+    const what = `${isStatic ? 'static ' : ''}${name}`;
+    if (isCtor) return isStatic && withName(name, javaName) ? null : `${what} is neither ${javaName} nor ${javaName}With<ParamName>`;
+    return name === javaName || withName(name, javaName) ? null : `${what} is neither ${javaName} nor ${javaName}With<ParamName>`;
+  };
   // every @java tag of each TS class: Map(qname -> Map(<Java shape id> -> {fn, sig, overload, label, at, shape})); a tag that
-  // names no Java shape of the class (or names one another member of the class already names) is a diagnostic
+  // names no Java shape of the class, sits on a member of another name, or names a shape another member of the class already
+  // names, is a diagnostic
   const tagIndex = new Map();
   for (const c of tsClasses.values()) {
     if (c.kind === 'enum') continue;
@@ -1558,6 +1573,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           const id = parsed[1].replace(/\s+/g, '');
           const shape = javaShapeById(c.qname, id);
           if (!shape) { diagnostics.push(`${at}: @java ${tag.text}: ${c.qname} has no Java shape ${id}`); continue; }
+          const misnamed = tagNameProblem(key, shape);
+          if (misnamed) { diagnostics.push(`${at}: @java ${tag.text}: ${misnamed}`); continue; }
           if (byId.has(id)) { diagnostics.push(`${at}: @java ${tag.text}: already named at ${byId.get(id).at}`); continue; }
           byId.set(id, { fn, sig, overload, at, shape, label: `@java ${what}${overload === null ? '' : ` overload ${overload + 1}`}` });
         }
@@ -1598,6 +1615,14 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       score += s;
     }
     return score;
+  };
+  // why a signature does not take the arguments of a Java shape (javaFit below -1): their count, or the first argument a
+  // declared type does not accept
+  const javaMisfit = (sig, args) => {
+    if (!arityAdmits(sig, args.length)) return `${args.length} argument(s), it takes ${arityText(sig)}`;
+    const fixed = sig.params.length - (sig.rest ? 1 : 0);
+    const i = args.findIndex((a, k) => k < fixed && acceptance(declaredValue(sig, k), a) < 0);
+    return i >= 0 ? `argument ${i + 1} is ${kindText(args[i])}${args[i].enum ? ` (${args[i].enum.slice(PKG_PREFIX.length)})` : ''}, it declares ${sig.paramTypes[i].getText()}` : null;
   };
   // the Java-typed arguments of a shape, the enclosing instance first for a TS constructor that takes `__parent`
   const javaArgsOf = (member, owner, fn) => {
@@ -1659,15 +1684,24 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     if (best < 0) return { result: 'defect', detail: 'no overload signature takes arguments of its Java types' };
     const top = scores.map((x, i) => (x === best ? i : -1)).filter((i) => i >= 0);
     if (top.length > 1) return { result: 'unverified', detail: `overloads ${top.map((i) => i + 1).join(', ')} take arguments of its Java types alike` };
-    return { result: 'matched', label: `overload ${top[0] + 1}`, reached };
+    return { result: 'matched', label: `overload ${top[0] + 1}`, reached, form2: { fn, overload: top[0] } };
   };
+  // a plain function that stands for two or more kept Java shapes of its name (form 1, or a split left untagged): it must
+  // take the Java types of each (javaFit: a declared type must accept the argument, not merely not clash with it)
+  const keptShapesNamed = (q, m) => {
+    const t = javaType(q);
+    return t ? t.members.filter((x) => x.kind === m.kind && !x.adapter.startsWith('erased')
+      && (m.kind === 'constructor' || (x.name === m.name && !!x.static === !!m.static))).length : 0;
+  };
+  const plainMisfit = (fn, args, what) => (javaFit(fn, args) < 0
+    ? { result: 'defect', detail: `the plain TS ${what} does not take arguments of its Java types: ${javaMisfit(fn, args)}` } : null);
   // a Java shape through the member its @java tag names
   const viaTag = (tagged, args, reached) => {
     if (javaFit(tagged.sig, args) < 0) {
       // the file, not the line: the committed inventory holds no TS line (a diagnostic does, as it must be fixed at once)
-      return { result: 'defect', detail: `${tagged.label} (${tagged.at.slice(0, tagged.at.lastIndexOf(':'))}) does not take arguments of its Java types: ${misfit(tagged.sig, args) || 'a declared type rules one out'}` };
+      return { result: 'defect', detail: `${tagged.label} (${tagged.at.slice(0, tagged.at.lastIndexOf(':'))}) does not take arguments of its Java types: ${javaMisfit(tagged.sig, args)}` };
     }
-    return { result: 'matched', label: tagged.label, reached };
+    return { result: 'matched', label: tagged.label, reached, ...(tagged.overload === null ? {} : { form2: { fn: tagged.fn, overload: tagged.overload } }) };
   };
   // the Java shape a call of a plain function carrying @java tags reaches: the tagged shape of that many parameters, or its
   // only one
@@ -1820,6 +1854,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   };
 
   // --- 1. each Java shape through the TS ---
+  // the kept shapes mapped onto each form-2 function, with the branch of its chain their Java-typed arguments reach
+  const formTwoRuns = new Map();
   for (const c of out) {
     const t = javaType(c.java);
     const tsClass = tsClasses.get(c.java);
@@ -1845,7 +1881,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         const ctor = tsClass.ctor;
         // a non-static inner class: JSweet passes the enclosing instance first, as __parent
         if (ctor && ctor.params[0] === '__parent') args.unshift({ k: 'object', cls: t.outer });
-        r = ctor ? (ctor.overloads ? viaOverloads(ctor, args, { owner: c.java, member: m }) : dispatch(ctor, args, c.java, null))
+        r = ctor ? (ctor.overloads ? viaOverloads(ctor, args, { owner: c.java, member: m })
+          : (!ctor.branches && keptShapesNamed(c.java, m) >= 2 && plainMisfit(ctor, args, 'constructor')) || dispatch(ctor, args, c.java, null))
           : (m.params.length === 0 ? { result: 'matched', label: 'implicit' } : { result: 'defect', detail: 'the TS class has no constructor' });
       } else if (tsClass.kind === 'interface' || tsClass.kind === 'enum') {
         entry.ts = tsClass.methods.has(m.static ? `static:${m.name}` : m.name) || tagged ? 'declared' : (tsClass.kind === 'enum' ? 'n/a' : 'missing');
@@ -1859,7 +1896,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (!found) r = mangled ? { result: 'matched', label: 'direct', reached: { owner: c.java, member: m } } : { result: 'defect', detail: 'no TS method of that name' };
         else if (found.method.overloads) r = viaOverloads(found.method, args, { owner: c.java, member: m });
         else {
-          r = dispatch(found.method, args, found.owner, m.name);
+          r = (!found.method.branches && keptShapesNamed(c.java, m) >= 2 && plainMisfit(found.method, args, `method ${m.name}`))
+            || dispatch(found.method, args, found.owner, m.name);
           // the dispatcher cannot take these arguments, or may hand them to another shape first (a value test such as
           // TextStyle.deriveStyle's `TextStyle.Alignment[fontName] !== undefined`): only a direct call of the implementation is sure
           if (r.result !== 'matched' && mangled) {
@@ -1877,6 +1915,16 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         } else if (predicted) {
           notes.push({ kind: 'body-restored', member: `${c.java}#${entry.id}`, detail: `${predicted.detail}; the TS ${r.label} has a body (fixed after the conversion)` });
         }
+      }
+      if (r.result === 'matched' && r.form2 && kept) {
+        // the hand-written chain must run the shape in a branch of its own: run its Java-typed arguments through it
+        const { fn, overload } = r.form2;
+        // (the tag path leaves `args` without the enclosing instance a `__parent` constructor takes first)
+        const chainArgs = entry.kind === 'constructor' && fn.params[0] === '__parent' && args.length === m.types.length
+          ? [{ k: 'object', cls: t.outer }, ...args] : args;
+        const reachedBranch = fn.chain ? chainBranch(fn.chain, chainArgs, fn.params) : null;
+        if (!formTwoRuns.has(fn)) formTwoRuns.set(fn, []);
+        formTwoRuns.get(fn).push({ c, entry, m, overload, run: reachedBranch, label: r.label, name: entry.kind === 'constructor' ? 'the constructor' : m.name });
       }
       if (r.result === 'matched') {
         entry.ts = r.label;
@@ -1970,6 +2018,24 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           shadowing(c, { id: `${memberId(m)} (inherited from ${a.slice(PKG_PREFIX.length)})`, line: c.line }, m, r.reached.member, `${r.label} of ${c.java.slice(PKG_PREFIX.length)}`, 'inherited-unreachable');
         }
       }
+    }
+  }
+
+  // a form-2 chain must run each kept shape mapped onto it in a branch that certainly takes its Java-typed arguments and that
+  // stands for no other overload signature; otherwise the shape is shadowed, as with a JSweet dispatcher
+  for (const runs of formTwoRuns.values()) {
+    const byBranch = new Map();
+    for (const x of runs) {
+      if (!x.run) continue;
+      if (!x.run.certain) {
+        defects.push({ kind: 'shadowed', member: `${x.c.java}#${x.entry.id}`, at: `${x.c.file}:${x.entry.line}`,
+          detail: `kept (${x.label}), but branches ${[...x.run.taken].map((b) => b + 1).join(', ')} may take arguments of its Java types: the chain of ${x.name} cannot be shown to run it` });
+        continue;
+      }
+      const first = byBranch.get(x.run.index);
+      if (!first) { byBranch.set(x.run.index, x); continue; }
+      if (first.overload === x.overload) continue;
+      shadowing(x.c, x.entry, x.m, first.m, `branch ${x.run.index + 1} of ${x.name}, the branch of ${memberId(first.m)}`);
     }
   }
 

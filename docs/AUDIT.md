@@ -365,14 +365,22 @@ take"):
 
 1. **Telescoping**: one signature with optional or default parameters, `resize(width: number, depth = 0, height = 0)` for
    `resize(float)`, `resize(float, float)` and `resize(float, float, float)`. A shape maps onto it (`ts`: `method`) when its
-   parameter count lies between the required and the declared count and no declared type rules out an argument of its Java
-   type, as for any plain function (constructors included: their optional parameters count as optional).
+   parameter count lies between the required and the declared count (constructors included: their optional parameters count
+   as optional) and, when two or more kept shapes share the name, every declared type accepts the argument of its Java type
+   (the same test as for an overload signature below; a lone shape keeps the weaker test of any plain function, no declared
+   type certainly ruling the argument out). So a split left untagged is caught: `derive(float)` does not map onto
+   `derive(kind: Family.Kind)`, a number of no enum not being a `Kind` (`kept-without-branch`).
 2. **Runtime-distinguishable**: TypeScript overload signatures, one per kept shape in Java order, then an implementation whose
    body starts with an `if` / `else if` / `else` chain testing one parameter (`typeof`, `instanceof`, `== null`) or
    `arguments.length`, the last branch a plain `else`. A shape maps onto the overload signature whose declared types take its
    Java types (`ts`: `overload N`): the arity must fit and every declared type must accept the argument (a union when one of its
    members does; a class its subclasses; an enum only its own values), the signature taking it with the most exact types winning;
-   two that take it alike leave it `uncertain`, none is `missing`. The chain is recognised only in a function that has overload
+   two that take it alike leave it `uncertain`, none is `missing`. The chain must then run the shape: its Java-typed arguments
+   are evaluated through the chain, and the branch they reach must certainly take them (a test the evaluator cannot decide,
+   such as `Array.isArray(arg)`, leaves the shape `shadowed`: "the chain cannot be shown to run it") and must not be the branch
+   of a shape mapped onto another overload signature (`shadowed`, as two constructor shapes on one JSweet branch; a boxed twin is
+   a note). A chain whose first test is `arg != null` thus reports `place(Base)` and `place(float, float)`, both handed to the
+   string branch. The chain is recognised only in a function that has overload
    signatures, and never as a JSweet dispatcher (`dispatcherOf` keeps meaning the chain ending in
    `throw new Error('invalid overload')`, whose operands the coverage set-aside checker counts), so nothing of it is set aside.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
@@ -385,9 +393,11 @@ significant): `/** @java deriveStyle(float) */`, `@java TextStyle(java.lang.Stri
 constructor, a static factory or one overload signature. A tag wins over the other rules: the shape maps onto the tagged member
 (`ts`: `@java <member>`, with `overload N` when the tag is on an overload signature), which must take arguments of the shape's
 Java types (else `kept-without-branch`, naming the tag). A tag that is not a signature, names a shape that neither the class nor
-its ancestors have in the Java (private shapes count), or names one another member of the class already names, is a
-diagnostic (`diagnostics` in the file, with the tag's file and line): `--check` and `--write` fail on it (`checkProblems`),
-whatever the committed file says.
+its ancestors have in the Java (private shapes count), sits on a member of the wrong name, or names one another member of the
+class already names, is a diagnostic. The right name: for a method shape, its Java name or `<javaName>With<ParamName>`
+(`deriveStyleWithFontSize`); for a constructor shape, the constructor or a static factory `<Class>With<ParamName>`; a
+constructor tagged with a method shape is wrong too. Each diagnostic goes to `diagnostics` in the file, with the tag's file and
+line; `--check` and `--write` fail on it (`checkProblems`), whatever the committed file says.
 
 **How calls resolve.** A call of a refactored function (overload signatures or `@java` tags) is checked whatever its name (a
 form-3 name such as `deriveStyleWithFontSize` is not a Java name), and an untyped receiver's call is checked when any core class
@@ -401,8 +411,9 @@ has a dispatcher or a refactored function of that name, as for dispatchers today
 - form 2, a call in the JS (or one the checker cannot place): the chain is evaluated with the abstract argument values (the same
   evaluator as a JSweet dispatcher's tests, plus `arguments.length`; the plain `else` takes what the tests before it leave). The
   branch it reaches stands for the overload signatures whose declared types reach that branch; the call is matched when one of
-  them takes the arguments, a **defect** when none does (in the fixtures of `tests/unit/java-signatures.test.mjs`: `f.place(true)` reaching the `else` that stands for `place(Base)`, or
-  `f.place(1)` reaching it with one argument), unverified when a branch before the one that certainly takes it may take it;
+  them takes the arguments, a **defect** when none does (in the fixtures of `tests/unit/java-signatures.test.mjs`:
+  `f.place(true)` reaching the `else` that stands for `place(Base)`, or `f.place(1)` reaching it with one argument),
+  unverified when a branch before the one that certainly takes it may take it;
 - a **removed mangled name**: a call of `x.deriveStyle$float(...)` (any JSweet mangled name of a Java shape) that no core class
   declares any more (on a typed receiver: neither its class, its superclasses nor its subclasses) is a `call` defect: the JS
   would throw. This is what lists every caller to rename when a family collapses (spec, "Removing the leftovers").
