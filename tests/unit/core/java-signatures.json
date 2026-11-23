@@ -149,8 +149,8 @@
     "wave1Erased": 45,
     "exempt": 40,
     "testSlots": 477,
-    "tested": 243,
-    "awaiting": 234,
+    "tested": 264,
+    "awaiting": 213,
     "later": 2838,
     "callsMatched": 2213,
     "callsDefect": 1,
@@ -3558,8 +3558,8 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":75,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[],"awaiting":true},
-      {"id":"HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":100,"adapter":"kept","scope":"wave1","delegatesTo":["HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)"],"ts":"branch 1","calls":1,"tests":[],"awaiting":true},
+      {"id":"HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":75,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeController3D.test.mjs","test":"HomeController3D(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) starts in the state of the home camera and follows camera changes (HC3:75-93, 115-120)"}]},
+      {"id":"HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.viewcontroller.PlanController,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":100,"adapter":"kept","scope":"wave1","delegatesTo":["HomeController3D(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)"],"ts":"branch 1","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeController3D.test.mjs","test":"HomeController3D(Home, PlanController, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits furniture from the 3D view through the plan controller (HC3:100-109, 389-391, 567-)"}]},
       {"id":"getView()","kind":"method","access":"public","line":183,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"viewFromTop()","kind":"method","access":"public","line":194,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"viewFromObserver()","kind":"method","access":"public","line":201,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3595,7 +3595,7 @@
     "line": 445,
     "adapter": "kept",
     "members": [
-      {"id":"CameraControllerState()","kind":"constructor","access":"protected","implicit":true,"line":445,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"CameraControllerState()","kind":"constructor","access":"protected","implicit":true,"line":445,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeController3D.test.mjs","test":"HomeController3D.CameraControllerState() ignores every camera and mouse command and is not an editing state (HC3:445-508)"}]},
       {"id":"enter()","kind":"method","access":"public","line":446,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"exit()","kind":"method","access":"public","line":449,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveCamera(float)","kind":"method","access":"public","line":452,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3624,7 +3624,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.HomeController3D.CameraControllerState",
     "adapter": "kept",
     "members": [
-      {"id":"EditingCameraState()","kind":"constructor","access":"protected","implicit":true,"line":510,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"EditingCameraState()","kind":"constructor","access":"protected","implicit":true,"line":510,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/HomeController3D.test.mjs","test":"HomeController3D.EditingCameraState() edits furniture only while its moved items are set (HC3:510-580)"}]},
       {"id":"isEditingState()","kind":"method","access":"public","line":532,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveCamera(float)","kind":"method","access":"public","line":536,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveCameraSideways(float)","kind":"method","access":"public","line":540,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3670,7 +3670,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.HomeController3D.EditingCameraState",
     "adapter": "kept",
     "members": [
-      {"id":"TopCameraState(com.eteks.sweethome3d.model.UserPreferences)","kind":"constructor","access":"public","line":924,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"TopCameraState(com.eteks.sweethome3d.model.UserPreferences)","kind":"constructor","access":"public","line":924,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/HomeController3D.test.mjs","test":"HomeController3D.TopCameraState(UserPreferences) follows the preference of an aerial view centered on the selection (HC3:924-926, 990-993)"}]},
       {"id":"enter()","kind":"method","access":"public","line":949,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setAerialViewCenteredOnSelectionEnabled(boolean)","kind":"method","access":"public","line":990,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"moveCamera(float)","kind":"method","access":"public","line":1245,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3690,7 +3690,7 @@
     "implements": ["java.beans.PropertyChangeListener"],
     "adapter": "kept",
     "members": [
-      {"id":"UserPreferencesChangeListener(com.eteks.sweethome3d.viewcontroller.HomeController3D.TopCameraState)","kind":"constructor","access":"public","line":1364,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"UserPreferencesChangeListener(com.eteks.sweethome3d.viewcontroller.HomeController3D.TopCameraState)","kind":"constructor","access":"public","line":1364,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeController3D.test.mjs","test":"HomeController3D.UserPreferencesChangeListener(TopCameraState) copies the preference to the top camera state (HC3:1361-1378)"}]},
       {"id":"propertyChange(java.beans.PropertyChangeEvent)","kind":"method","access":"public","line":1368,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -3702,8 +3702,8 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":151,"adapter":"kept","scope":"wave1","delegatesTo":["HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)"],"ts":"branch 2","calls":0,"tests":[],"awaiting":true},
-      {"id":"HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":161,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":3,"tests":[],"awaiting":true},
+      {"id":"HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":151,"adapter":"kept","scope":"wave1","delegatesTo":["HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)"],"ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"HomeFurnitureController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the selected furniture (HFC:151-156)"}]},
+      {"id":"HomeFurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":161,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"HomeFurnitureController(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits the selected furniture (HFC:161-170)"}]},
       {"id":"getTextureController()","kind":"method","access":"public","line":179,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getModelMaterialsController()","kind":"method","access":"public","line":198,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getView()","kind":"method","access":"public","line":237,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3722,7 +3722,7 @@
       {"id":"getDescription()","kind":"method","access":"public","line":930,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setAdditionalProperties(java.util.Map)","kind":"method","access":"public","line":938,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getAdditionalProperties()","kind":"method","access":"public","line":953,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setPrice(java.math.BigDecimal)","kind":"method","access":"public","line":961,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"setPrice(java.math.BigDecimal)","kind":"method","access":"public","line":961,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setPrice(BigDecimal) sets the price, and the default value added tax of a single piece that has none (HFC:961-980)"}]},
       {"id":"getPrice()","kind":"method","access":"public","line":986,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isPriceEditable()","kind":"method","access":"public","line":994,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setValueAddedTaxPercentage(java.math.BigDecimal)","kind":"method","access":"public","line":1002,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3734,10 +3734,10 @@
       {"id":"getY()","kind":"method","access":"public","line":1060,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setElevation(java.lang.Float)","kind":"method","access":"public","line":1067,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevation()","kind":"method","access":"public","line":1078,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setAngleInDegrees(java.lang.Integer)","kind":"method","access":"public","line":1085,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"setAngleInDegrees(java.lang.Integer)","kind":"method","access":"public","line":1085,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setAngleInDegrees(Integer) sets the angle in radians (HFC:1085-1104)"}]},
       {"id":"getAngleInDegrees()","kind":"method","access":"public","line":1107,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setAngle(java.lang.Float)","kind":"method","access":"public","line":1115,"adapter":"kept","scope":"wave1","ts":"method","calls":3,"tests":[],"awaiting":true},
-      {"id":"setAngle(java.lang.Float,boolean)","kind":"method","access":"public","line":1119,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[],"awaiting":true},
+      {"id":"setAngle(java.lang.Float)","kind":"method","access":"public","line":1115,"adapter":"kept","scope":"wave1","ts":"method","calls":3,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setAngle(Float) sets the angle in degrees, rounded and in 0-359 (HFC:1115-1139)"}]},
+      {"id":"setAngle(java.lang.Float,boolean)","kind":"method","access":"public","line":1119,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setAngle(Float, boolean) leaves the angle in degrees alone when asked (HFC:1119-1139)"}]},
       {"id":"getAngle()","kind":"method","access":"public","line":1138,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isRollAndPitchEditable()","kind":"method","access":"public","line":1146,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setRoll(java.lang.Float)","kind":"method","access":"public","line":1154,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3750,11 +3750,11 @@
       {"id":"isBasePlanItemEditable()","kind":"method","access":"public","deprecated":"javadoc","line":1222,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setBasePlanItem(java.lang.Boolean)","kind":"method","access":"public","line":1229,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getBasePlanItem()","kind":"method","access":"public","line":1240,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setWidth(java.lang.Float)","kind":"method","access":"public","line":1247,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setWidth$java_lang_Float","calls":0,"tests":[],"awaiting":true},
+      {"id":"setWidth(java.lang.Float)","kind":"method","access":"public","line":1247,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setWidth$java_lang_Float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setWidth(Float) sets the size, and the two others in the same ratio when proportional (HFC:1247-1421)"}]},
       {"id":"getWidth()","kind":"method","access":"public","line":1288,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setDepth(java.lang.Float)","kind":"method","access":"public","line":1295,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setDepth$java_lang_Float","calls":0,"tests":[],"awaiting":true},
+      {"id":"setDepth(java.lang.Float)","kind":"method","access":"public","line":1295,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setDepth$java_lang_Float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setDepth(Float) sets the size, and the two others in the same ratio when proportional (HFC:1247-1421)"}]},
       {"id":"getDepth()","kind":"method","access":"public","line":1336,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setHeight(java.lang.Float)","kind":"method","access":"public","line":1343,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setHeight$java_lang_Float","calls":0,"tests":[],"awaiting":true},
+      {"id":"setHeight(java.lang.Float)","kind":"method","access":"public","line":1343,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setHeight$java_lang_Float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setHeight(Float) sets the size, and the two others in the same ratio when proportional (HFC:1247-1421)"}]},
       {"id":"getHeight()","kind":"method","access":"public","line":1382,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setProportional(boolean)","kind":"method","access":"public","line":1389,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"isProportional()","kind":"method","access":"public","line":1400,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3762,8 +3762,8 @@
       {"id":"getColor()","kind":"method","access":"public","line":1418,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setPaint(com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.FurniturePaint)","kind":"method","access":"public","line":1425,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getPaint()","kind":"method","access":"public","line":1436,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"setModelTransformations(com.eteks.sweethome3d.model.Transformation[])","kind":"method","access":"public","line":1444,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setModelTransformations$com_eteks_sweethome3d_model_Transformation_A","calls":0,"tests":[],"awaiting":true},
-      {"id":"setModelTransformations(com.eteks.sweethome3d.model.Transformation[],float,float,float,float,float,float)","kind":"method","access":"public","line":1458,"adapter":"kept","scope":"wave1","ts":"branch 1 -> setModelTransformations$com_eteks_sweethome3d_model_Transformation_A$float$float$float$float$float$float","calls":0,"tests":[],"awaiting":true},
+      {"id":"setModelTransformations(com.eteks.sweethome3d.model.Transformation[])","kind":"method","access":"public","line":1444,"adapter":"kept","scope":"wave1","ts":"branch 2 -> setModelTransformations$com_eteks_sweethome3d_model_Transformation_A","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setModelTransformations(Transformation[]) sets the transformations; a transformed model is proportional and not deformable (HFC:1444-1456)"}]},
+      {"id":"setModelTransformations(com.eteks.sweethome3d.model.Transformation[],float,float,float,float,float,float)","kind":"method","access":"public","line":1458,"adapter":"kept","scope":"wave1","ts":"branch 1 -> setModelTransformations$com_eteks_sweethome3d_model_Transformation_A$float$float$float$float$float$float","calls":0,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"setModelTransformations(Transformation[], float x6) sets them with the location and size, and moves the wall cut-out of a door (HFC:1458-1529)"}]},
       {"id":"getModelTransformations()","kind":"method","access":"public","line":1531,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getModelPresetTransformationsNames()","kind":"method","access":"public","line":1539,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getModelPresetTransformations(int)","kind":"method","access":"public","line":1547,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -3826,7 +3826,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.ModifiedPieceOfFurniture",
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedDoorOrWindow(com.eteks.sweethome3d.model.HomeDoorOrWindow)","kind":"constructor","access":"public","line":2273,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModifiedDoorOrWindow(com.eteks.sweethome3d.model.HomeDoorOrWindow)","kind":"constructor","access":"public","line":2273,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"HomeFurnitureController.ModifiedDoorOrWindow(HomeDoorOrWindow) also remembers the wall cut-out and the sashes (HFC:2263-2300)"}]},
       {"id":"reset()","kind":"method","access":"public","line":2285,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -3838,7 +3838,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.ModifiedPieceOfFurniture",
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedFurnitureGroup(com.eteks.sweethome3d.model.HomeFurnitureGroup)","kind":"constructor","access":"public","line":2329,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModifiedFurnitureGroup(com.eteks.sweethome3d.model.HomeFurnitureGroup)","kind":"constructor","access":"public","line":2329,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"HomeFurnitureController.ModifiedFurnitureGroup(HomeFurnitureGroup) remembers the location, size and paint of the furniture of the group (HFC:2319-2395)"}]},
       {"id":"reset()","kind":"method","access":"public","line":2355,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -3850,7 +3850,7 @@
     "extends": "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.ModifiedPieceOfFurniture",
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedLight(com.eteks.sweethome3d.model.HomeLight)","kind":"constructor","access":"public","line":2305,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[],"awaiting":true},
+      {"id":"ModifiedLight(com.eteks.sweethome3d.model.HomeLight)","kind":"constructor","access":"public","line":2305,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"HomeFurnitureController.ModifiedLight(HomeLight) also remembers the power (HFC:2302-2317)"}]},
       {"id":"reset()","kind":"method","access":"public","line":2310,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
   },
@@ -3861,7 +3861,7 @@
     "line": 2135,
     "adapter": "kept",
     "members": [
-      {"id":"ModifiedPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"constructor","access":"public","line":2165,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[],"awaiting":true},
+      {"id":"ModifiedPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"constructor","access":"public","line":2165,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/HomeFurnitureController.test.mjs","test":"HomeFurnitureController.ModifiedPieceOfFurniture(HomePieceOfFurniture) remembers the values of the piece and resets them (HFC:2135-2260)"}]},
       {"id":"getPieceOfFurniture()","kind":"method","access":"public","line":2208,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"reset()","kind":"method","access":"public","line":2212,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]

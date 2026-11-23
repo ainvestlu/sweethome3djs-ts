@@ -7,6 +7,7 @@
 //                               (a function of the arguments) or a view double without behaviour; its constructor carries the
 //                               `__interfaces` mark the controllers' overload tests look for, as JSweet marks implementations
 //   noView                      a view double that does nothing (every View/DialogView method the controllers call)
+//   contentManager()            a ContentManager double (the interface mark only: the controllers keep it and hand it to sub-controllers)
 //   recorder(page)              a PropertyChangeListener that records [propertyName, oldValue, newValue]
 //   undoRecorder(page)          a javax.swing.undo.UndoableEditSupport whose posted edits are kept in .edits
 export const noView = {
@@ -47,6 +48,12 @@ export function recordingViewFactory(views = {}) {
   const factory = new RecordingViewFactory();
   factory.calls = calls;
   return factory;
+}
+
+export function contentManager() {
+  class TestContentManager {}
+  TestContentManager.__interfaces = ['com.eteks.sweethome3d.viewcontroller.ContentManager'];
+  return new TestContentManager();
 }
 
 export function recorder(page) {
