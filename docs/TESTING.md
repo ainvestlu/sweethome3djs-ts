@@ -21,7 +21,7 @@ realm and the page's; `pageObject(page, entries)` makes an Object of the page's 
 dispatchers test `instanceof Object` of the page's realm) and `pageError(page, message?)` an Error of that realm (its `.constructor` is the
 page's Error, for `instanceof`). `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
 that `sweethome3d.min.js` appends to it (`APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`, read from there), in their page order: for a
-core class that needs one, such as a controller, whose preferences must be a `UserPreferences`. c8 does not measure them. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it.
+core class that needs one, such as a controller, whose preferences must be a `UserPreferences`. c8 does not measure them. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it (`loadCore({ stubs: [...] })`).
 `.c8rc.json` includes only `.test-build/SweetHome3D.js`: c8 then reports every `.ts` file of its source map. Do not switch it to
 including the `.ts` files with `--exclude-after-remap`: c8 12.0.0 then reports every file at 100 % (a bug).
 
@@ -44,6 +44,30 @@ only what today's TypeScript returns: a test that copies the output of the code 
 the methods upstream replaced on purpose in its JS edition (`@Replace`): they are tested as written, citing the adapter
 (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`). A defect a test proves is fixed
 minimally and gets a line in `docs/FORK.md`, "Defects fixed after the conversion".
+
+## Ported upstream tests
+
+`tests/unit/core/upstream/<UpstreamName>.test.mjs` are ports of the JUnit tests of upstream's `SweetHome3D-7.5-src.zip` that can run
+against the JS core; `docs/FORK.md`, "Upstream JUnit tests", classifies all 28 files (ported or not, with the reason). The originals
+of the ported files are in `tests/unit/upstream-junit/` (byte-identical, GPL notice inside, with the resource a port reads).
+A port keeps upstream's GPL notice, names the Java file in its header, and has the scenarios and expected values of upstream in
+upstream's order, citing the Java line of each. Rules:
+- Preferences and catalogue: `tests/unit/support/test-preferences.mjs` (`javaDefaultPreferences(page)`, `javaCatalog`, `javaTexturesCatalog`):
+  the values of Java's `DefaultUserPreferences` and the catalogue pieces upstream looks up (Java dimensions), each cited to the Java
+  or properties file at bb90e71. Load the page with `loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] })`.
+- A Swing interaction is replaced by the controller call the Swing component's own code makes (cited: `HomePane.createActions`,
+  `WizardPane`, a spinner's change listener, a table's selection listener); Swing-only assertions are left out and said so in the port's header.
+- Views are the doubles of `controller-doubles.mjs`, with only the answers the controller asks (a plan view's scale and pixel length
+  as `PlanComponent` gives them, a home view's enabled actions: a Swing action starts disabled).
+- A scenario that fails is a defect of the core (fix it minimally, a line in `docs/FORK.md`) or a porting mistake; it is never weakened.
+  Where Java's float arithmetic cannot be matched exactly by doubles, the port says so at that assertion.
+
+`tests/unit/core/DefaultUserPreferences.test.mjs` tests the page's JS preferences (`UserPreferences.js`: `UserPreferences`,
+`DefaultUserPreferences`, `RecordedUserPreferences`), which have no Java counterpart: its expectations are what the file says and what
+the JSON resources hold (read by the test with `fs`). The page code reads its resources with a synchronous `XMLHttpRequest`, stores
+with `localStorage` and schedules with `setTimeout`: `loadCore({ stubs: ['XMLHttpRequest', 'localStorage', 'setTimeout'] })` installs
+the minimal stubs of `browser-stubs.mjs` (the XHR answers from `sh3djs/resources/` under the folder `ZIPTools.getScriptFolder()` gives
+without a document, and records the URLs; the timers are recorded and never run).
 
 ## The coverage record
 

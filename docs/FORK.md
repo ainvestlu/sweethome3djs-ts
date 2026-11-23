@@ -477,6 +477,57 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 - Proof: `LabelController.test.mjs`, "UserPreferences.getAutoCompletionStrings(String)" (red before the fix, through the real `UserPreferences.js`),
   and the auto-completion check of `createLabel`.
 
+## Upstream JUnit tests (2026-11-23)
+
+Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
+that can run against the JS core are ported to `tests/unit/core/upstream/<Name>.test.mjs`; the original Java of each ported file is
+kept byte-identical in `tests/unit/upstream-junit/` (GPL notice inside; `bin/check-build` allows these `.java` files and no other; the zip is not committed, and its one resource a port reads,
+`resources/homeTest.xml`, sits beside them). Each port names its upstream file in its header and keeps the GPL notice of the Java
+file; the scenarios and their expected values are upstream's, in upstream's order. How they are organised: `docs/TESTING.md`,
+"Ported upstream tests".
+
+A scenario is **portable** when the class under test is in the JS core (or in the hand-written JS of the page) and nothing Swing,
+Java 3D or desktop I/O is needed to run it. Where a scenario drives a Swing component, a port calls what that component's own code
+calls on the controller (cited in the port), and the Swing-only assertions (focus, caret, rendered cell text) are not reproduced.
+`UserPreferences` and the catalogue pieces come from `tests/unit/support/test-preferences.mjs`: the values of Java's
+`DefaultUserPreferences` and the pieces upstream looks up in the default catalogue, with their Java dimensions.
+
+| Upstream file | Ported | Scenarios not ported, and why |
+|---|---|---|
+| `HomeTest` | yes: `testHomeWalls`, `testProperties` | none |
+| `PlanControllerTest` | yes: `testPlanContoller`, `testRoundWallsSplitting`, `testFurnitureGroupResizing` | none |
+| `HomeControllerTest` | `testHomeFurniture`, `testHomeFurnitureUndoableActions`, `testZoomAndAligment`, `testFurnitureVisibleProperties` (columns, not cell texts), `testFurnitureGroup` | `testDamagedFile`: `HomeController.open()` is an empty body in the JS edition (adapter) and `HomeFileRecorder` is Java desktop file I/O |
+| `RoomTest` | `testRoomWallsSplit`, `testRoomArea` | `testRoomCreation`: clicks pixels of a Swing `PlanComponent` and fills a `RoomPanel` |
+| `WizardControllerTest` | yes: `testWizardController` (the `WizardPane` buttons as a double) | none |
+| `LevelTest` | `testLevelsOrder` (table rows as the sorted furniture) | `testLevels`: `HomePane`, robot clicks on a `PlanComponent`, `LevelPanel`, `WallPanel`, `HomeFileRecorder` |
+| `UserPreferencesPanelTest` | `testLengthUnit` | `testUserPreferencesPanel`, `testLanguageChange`: Swing `UserPreferencesPanel` and dialog |
+| `HomeFileRecorderTest` | `testReadXMLFile` (through `HomeXMLHandler`, as `HomeRecorder.js` reads home XML) | `testWriteReadHome`, `testXMLEntryConsistency`, `testRepairedFile`: write and read `.sh3d` archives with Java's `HomeFileRecorder` (no counterpart in the core) |
+| `HomeFurniturePanelTest` | `testHomePieceOfFurniturePanel` (steps 1 to 3 as upstream; the dialog's spinner as the controller calls it triggers) | the robot's focus, tab, key and caret assertions on the Swing panel |
+| `WallPanelTest` | `testHomePieceOfFurniturePanel` (its name upstream; the wall panel; the spinner as `setDistanceToEndPoint`) | none |
+| `BackgroundImageWizardTest` | no | Swing wizard panel driven by abbot |
+| `CatalogTreeTest` | no | Swing `JTree` (`FurnitureCatalogTree`) and Java's file-based `DefaultFurnitureCatalog` |
+| `FurnitureTableTest` | no | Swing `JTable` (`FurnitureTable`): rows, renderers, sort and filter live in the table model |
+| `HomeCameraTest` | no | Swing panels, Java 3D `HomeComponent3D`, abbot |
+| `IconManagerTest` | no | Swing `IconManager` (Java icons) |
+| `ImportedFurnitureWizardTest` | no | Swing wizard, Java 3D preview |
+| `ImportedTextureWizardTest` | no | Swing wizard, abbot |
+| `ModelManagerTest` | no | Java 3D loaders (`ModelManager` of the `j3d` package, no counterpart: the JS `ModelManager` is hand-written WebGL code) |
+| `OBJWriterTest` | no | Java 3D `OBJWriter` and `OBJLoader`, `HomeFileRecorder` |
+| `OperatingSystemTest` | no | `OperatingSystem` is not in the JS core |
+| `PackageDependenciesTest` | no | scans Java source packages |
+| `PhotoCreationTest` | no | `testSunLocation`: `Compass.getSunAzimuth` and `getSunElevation` are not in the JS core; the other two: Swing, Java 3D, file chooser |
+| `PlanComponentTest` | no | Swing `PlanComponent` with robot mouse and keyboard |
+| `PlanComponentWithFurnitureTest` | no | Swing `PlanComponent`, Java 3D |
+| `PrintTest` | no | Swing print preview |
+| `TestUtilities` | no | not a test: reflection helpers for Swing fields |
+| `ThreadedTaskControllerTest` | no | `ThreadedTaskController` is not in the JS core (only its view interface), and the scenarios are Java threads and Swing windows |
+| `TransferHandlerTest` | no | Swing `TransferHandler` and the clipboard |
+
+Not defects: the ports needed one place each where Java's exact float result cannot be asked of the JS edition, which computes in
+doubles (JSweet maps `float` to `number`); each is commented in its port (`RoomTest`: one corner of the second room, one float step;
+`HomeControllerTest`: the rotated group's rectangle, with upstream's own delta of 10E-4f). Every other expected value is compared
+exactly. No defect was found by the ports: all 18 scenarios pass against the converted core.
+
 ## Sizes
 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.

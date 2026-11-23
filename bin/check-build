@@ -7,6 +7,8 @@
 # whether the output you are about to commit matches your sources; on a clean tree that is the same as checking HEAD.
 # node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools.
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
+# The one exception: the originals of the ported upstream JUnit tests, tests/unit/upstream-junit/*.java, kept for reference
+# (docs/FORK.md, "Upstream JUnit tests"); nothing compiles or runs them.
 # It then runs the typing ratchet (bin/lib/count-any.mjs --check) on the copy: the count of `any` and of @ts-expect-error in
 # sh3djs/src/core must equal sh3djs/typing-debt.json, and no @ts-ignore / @ts-nocheck may exist (docs/TYPING.md).
 # It regenerates the Java signature inventory and call-site audit from the copy (bin/lib/java-signatures.mjs --check, the Java
@@ -45,7 +47,12 @@ git ls-files -z | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar 
 git -c core.quotePath=false ls-files -z > "$COPY.names"
 trap 'rm -rf "$COPY" "$COPY.names"' EXIT
 rc=0
-grep -zE '\.(java|jar)$|(^|/)build\.xml$' "$COPY.names" > "$COPY.hits" || rc=$?
+grep -zE '\.(java|jar)$|(^|/)build\.xml$' "$COPY.names" > "$COPY.hits.all" || rc=$?
+if [ "$rc" -ge 2 ]; then echo "check-build: grep failed (exit $rc) while looking for Java, JAR and Ant files" >&2; rm -f "$COPY.hits.all"; exit 1; fi
+# The reference copies of the ported upstream JUnit tests are the one place a .java file may be tracked
+rc=0
+grep -zvE '^tests/unit/upstream-junit/[^/]+\.java$' "$COPY.hits.all" > "$COPY.hits" || rc=$?
+rm -f "$COPY.hits.all"
 if [ "$rc" -ge 2 ]; then echo "check-build: grep failed (exit $rc) while looking for Java, JAR and Ant files" >&2; rm -f "$COPY.hits"; exit 1; fi
 banned=""
 while IFS= read -r -d '' f; do if [ -e "$ROOT/$f" ]; then banned="$banned$f"$'\n'; fi; done < "$COPY.hits"

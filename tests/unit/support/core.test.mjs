@@ -64,3 +64,36 @@ test('pageObject makes an Object of the page realm holding the entries; pageErro
   assert.equal(error.message, 'boom');
   assert.equal(pageError(page).message, '');
 });
+
+test('loadCore installs only the browser stubs a test names, and refuses an unknown one', () => {
+  const bare = loadCore();
+  assert.equal(vm.runInContext('typeof XMLHttpRequest + typeof localStorage + typeof setTimeout', bare), 'undefinedundefinedundefined');
+  assert.throws(() => loadCore({ stubs: ['fetch'] }), /no browser stub named fetch/);
+  const page = loadCore({ stubs: ['XMLHttpRequest', 'localStorage', 'setTimeout'] });
+  // XMLHttpRequest: a synchronous GET answered from sh3djs/, 404 elsewhere, asynchronous refused, requests recorded
+  const get = (url) => {
+    const request = new page.XMLHttpRequest();
+    request.open('GET', url, false);
+    request.send();
+    return request;
+  };
+  const found = get('https://www.sweethome3d.com/libjs/resources/localization.json');
+  assert.deepEqual([found.status, found.readyState, found.responseText.startsWith('{')], [200, page.XMLHttpRequest.DONE, true]);
+  assert.equal(get('https://www.sweethome3d.com/libjs/resources/nothing.json').status, 404);
+  assert.equal(get('https://www.sweethome3d.com/libjs/../package.json').status, 404);
+  assert.equal(get('https://elsewhere.test/a.json').status, 404);
+  assert.throws(() => new page.XMLHttpRequest().open('GET', 'https://www.sweethome3d.com/libjs/a.json', true), /synchronous/);
+  assert.equal(page.XMLHttpRequest.requests.length, 4);
+  // localStorage: a string map recording the writes
+  assert.equal(page.localStorage.getItem('k'), null);
+  page.localStorage.setItem('k', 5);
+  assert.equal(page.localStorage.getItem('k'), '5');
+  page.localStorage.removeItem('k');
+  assert.equal(page.localStorage.getItem('k'), null);
+  assert.deepEqual(page.localStorage.writes, [['k', '5']]);
+  // setTimeout: recorded, never run
+  let ran = false;
+  page.setTimeout(() => { ran = true; }, 500);
+  page.clearTimeout(1);
+  assert.deepEqual([page.timers.length, page.timers[0][1], ran], [1, 500, false]);
+});

@@ -2,16 +2,103 @@
 // before it runs the page's scripts, because Node's vm context does not have them.
 //
 // Measured 2026-11-22: every script the page loads before sweethome3d.min.js, and the compiled core, run in a bare vm
-// context (only JavaScript's own built-ins, with window and self pointing at the context), so no stub is needed yet.
-// The list stays minimal: a stub is added only when a test needs it, with a comment naming that test and what the browser
-// does that the stub imitates. A stub never stands in for code of the page itself.
+// context (only JavaScript's own built-ins, with window and self pointing at the context), so those two names are the only
+// ones installed for every test. The others are installed only for the test that names them (loadCore's `stubs` option), each
+// with a comment naming the test that needs it and what the browser does that the stub imitates. A stub never stands in for
+// code of the page itself.
+//
+//   always:         window, self
+//   'XMLHttpRequest' tests/unit/core/DefaultUserPreferences.test.mjs: the synchronous GET that CoreTools.loadJSON sends for
+//                   the JSON resources (localization, furniture and textures catalogues). The stub answers from the files of
+//                   sh3djs/resources/ the request names under the folder ZIPTools.getScriptFolder() gives when the page has no
+//                   <script> tag (https://www.sweethome3d.com/libjs/, URLContent.js), 404 for any other URL, and records each
+//                   URL in `requests`. No asynchronous request: it throws, so a test cannot depend on one by mistake.
+//   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
+//   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
+//                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
+//                   the clock
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SH3DJS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs');
+// The folder of the scripts when there is no document (ZIPTools.getScriptFolder, sh3djs/src/URLContent.js:1107-1128)
+export const SCRIPT_FOLDER = 'https://www.sweethome3d.com/libjs/';
+// The folder of the repository the request's path (after SCRIPT_FOLDER) is read from: sh3djs/, whose resources/ is what
+// bin/build copies into the page's lib/resources/
+const FILES_ROOT = SH3DJS;
+
+// A fresh XMLHttpRequest class whose instances answer from files and record the requested URLs in `requests`
+function resourceRequestClass(requests) {
+  return class ResourceXMLHttpRequest {
+    static DONE = 4;
+    static requests = requests;
+
+    open(method, url, async) {
+      if (async) {
+        throw new Error('stub XMLHttpRequest: only synchronous requests are supported');
+      }
+      this.method = method;
+      this.url = url;
+    }
+
+    send() {
+      requests.push(this.url);
+      const file = this.url.startsWith(SCRIPT_FOLDER) ? path.join(FILES_ROOT, this.url.slice(SCRIPT_FOLDER.length)) : null;
+      this.readyState = ResourceXMLHttpRequest.DONE;
+      if (file !== null && file.startsWith(FILES_ROOT + path.sep) && fs.existsSync(file)) {
+        this.status = 200;
+        this.statusText = 'OK';
+        this.responseText = fs.readFileSync(file, 'utf8');
+      } else {
+        this.status = 404;
+        this.statusText = 'Not Found';
+        this.responseText = '';
+      }
+    }
+  };
+}
+
+function storage() {
+  const values = new Map();
+  return {
+    writes: [],
+    getItem: (key) => (values.has(key) ? values.get(key) : null),
+    setItem(key, value) {
+      values.set(key, String(value));
+      this.writes.push([key, String(value)]);
+    },
+    removeItem: (key) => values.delete(key),
+  };
+}
+
+const STUBS = {
+  XMLHttpRequest(context) {
+    context.XMLHttpRequest = resourceRequestClass([]);
+  },
+  localStorage(context) {
+    context.localStorage = storage();
+  },
+  setTimeout(context) {
+    context.timers = [];
+    context.setTimeout = (callback, delay) => context.timers.push([callback, delay]);
+    context.clearTimeout = () => {};
+  },
+};
 
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'localStorage', 'setTimeout'
  */
-export function installBrowserStubs(context) {
+export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global
   context.window = context;
   context.self = context;
+  for (const name of names) {
+    if (!Object.hasOwn(STUBS, name)) {
+      throw new Error(`unit-test harness: no browser stub named ${name} (${Object.keys(STUBS).join(', ')})`);
+    }
+    STUBS[name](context);
+  }
 }

@@ -17,6 +17,8 @@
 //
 //   node tests/unit/support/core.mjs     compiles the core into .test-build/ (`npm test` does it first)
 //   loadCore()                           a fresh global object of the page with the libraries and the core loaded
+//   loadCore({ stubs: [...] })           the same with the named optional browser stubs of browser-stubs.mjs ('XMLHttpRequest',
+//                                        'localStorage', 'setTimeout'), for the test that names them
 //   loadCore({ application: [...] })     the same, then the named hand-written sources of sh3djs/src/ that follow the core in
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
 //                                        UserPreferences.js); not measured by c8, which reports the core only
@@ -139,11 +141,12 @@ function run(context, code, filename) {
 /**
  * Returns a new global object of the page (a vm context) in which the page's libraries and the core have run, in the page's
  * order. Each call starts from scratch.
- * @param {{ application?: string[] }} [options] application: hand-written sources of sh3djs/src/ to run after the core, a
- *   subset of the ones sweethome3d.min.js appends to it, in that order (a test needing one names it)
+ * @param {{ application?: string[], stubs?: string[] }} [options] application: hand-written sources of sh3djs/src/ to run after the
+ *   core, a subset of the ones sweethome3d.min.js appends to it, in that order (a test needing one names it); stubs: optional
+ *   browser stubs of browser-stubs.mjs to install before the page's scripts run (a test needing one names it)
  * @returns {import('node:vm').Context}
  */
-export function loadCore({ application = [] } = {}) {
+export function loadCore({ application = [], stubs = [] } = {}) {
   const order = applicationSources();
   let previous = -1;
   for (const file of application) {
@@ -163,7 +166,7 @@ export function loadCore({ application = [] } = {}) {
     fail('the compiled core is older than its sources: run `npm test` (or `node tests/unit/support/core.mjs`)');
   }
   const context = vm.createContext({});
-  installBrowserStubs(context);
+  installBrowserStubs(context, stubs);
   for (const script of pageScripts()) {
     if (script === CORE_SCRIPT) {
       run(context, fs.readFileSync(COMPILED_CORE, 'utf8'), COMPILED_CORE);
