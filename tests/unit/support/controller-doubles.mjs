@@ -2,12 +2,16 @@
 // manager) and nothing of what draws. Each function takes the page returned by loadCore({ application: ['LengthUnit.js',
 // 'UserPreferences.js'] }); the real core classes are used everywhere else.
 //
-//   testPreferences(page)       a UserPreferences (the real hand-written class) whose localized strings are their keys, in English
+//   testPreferences(page)       a UserPreferences (the real hand-written class) whose localized strings are their keys ("key:arg1,arg2"
+//                               when the call has format arguments), in English
 //   recordingViewFactory(views) a ViewFactory whose createXxx methods record their arguments in .calls and answer views.createXxx
 //                               (a function of the arguments) or a view double without behaviour; its constructor carries the
 //                               `__interfaces` mark the controllers' overload tests look for, as JSweet marks implementations
 //   noView                      a view double that does nothing (every View/DialogView method the controllers call)
-//   contentManager()            a ContentManager double (the interface mark only: the controllers keep it and hand it to sub-controllers)
+//   recordingView(overrides)    a view double whose every method records [name, ...args] in .calls and answers undefined, or
+//                               overrides[name](...args): `invokeLater` runs its Runnable at once
+//   contentManager()            a ContentManager double (the interface mark, and getPresentationName answering "presented:<name>")
+//   plainView(name)             a View double carrying the interface mark (an argument whose overload is chosen by that mark)
 //   recorder(page)              a PropertyChangeListener that records [propertyName, oldValue, newValue]
 //   undoRecorder(page)          a javax.swing.undo.UndoableEditSupport whose posted edits are kept in .edits
 export const noView = {
@@ -20,8 +24,8 @@ export const noView = {
 export function testPreferences(page) {
   page.Locale.setDefault('en');
   class TestPreferences extends page.UserPreferences {
-    getLocalizedString(_resourceClass, resourceKey) {
-      return resourceKey;
+    getLocalizedString(_resourceClass, resourceKey, ...args) {
+      return args.length === 0 ? resourceKey : `${resourceKey}:${args.join(',')}`;
     }
   }
   return new TestPreferences();
@@ -50,10 +54,51 @@ export function recordingViewFactory(views = {}) {
   return factory;
 }
 
+export function recordingView(overrides = {}) {
+  const calls = [];
+  const target = { calls };
+  return new Proxy(target, {
+    get(object, name) {
+      if (name in object) {
+        return object[name];
+      }
+      if (typeof name !== 'string') {
+        return undefined;
+      }
+      return (...args) => {
+        calls.push([name, ...args]);
+        if (overrides[name]) {
+          return overrides[name](...args);
+        }
+        if (name === 'invokeLater') {
+          args[0]();
+        }
+        return undefined;
+      };
+    },
+  });
+}
+
 export function contentManager() {
-  class TestContentManager {}
+  class TestContentManager {
+    getPresentationName(name) {
+      return `presented:${name}`;
+    }
+  }
   TestContentManager.__interfaces = ['com.eteks.sweethome3d.viewcontroller.ContentManager'];
   return new TestContentManager();
+}
+
+/** A view of the plain View interface (the controllers' overload tests look for the mark), with a name for the assertions. */
+export function plainView(name) {
+  class TestView {
+    constructor() {
+      this.name = name;
+    }
+    displayView() {}
+  }
+  TestView.__interfaces = ['com.eteks.sweethome3d.viewcontroller.View'];
+  return new TestView();
 }
 
 export function recorder(page) {
