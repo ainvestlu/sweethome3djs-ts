@@ -25,6 +25,11 @@ core class that needs one, such as a controller, whose preferences must be a `Us
 `.c8rc.json` includes only `.test-build/SweetHome3D.js`: c8 then reports every `.ts` file of its source map. Do not switch it to
 including the `.ts` files with `--exclude-after-remap`: c8 12.0.0 then reports every file at 100 % (a bug).
 
+Controller tests take their doubles from `tests/unit/support/controller-doubles.mjs` (its header lists them): real core classes everywhere,
+and doubles only for what the application provides (a `UserPreferences` subclass answering localized strings with their keys, a
+recording view factory, recording views, a content manager, an undo-edit recorder). A view the controller picks an overload by
+(`instanceof` of an interface) carries the `__interfaces` mark, as JSweet marks implementations.
+
 ## Adding a suite
 
 Create `tests/unit/core/<folder>/<Class>.test.mjs` (the folder of the class under `sh3djs/src/core/`), `import test from 'node:test'`,
