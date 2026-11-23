@@ -56,7 +56,7 @@ overload still counts for its class's dispatcher; a class without a constructor 
 | `deprecated` | `javadoc` when the Javadoc carries `@deprecated` (information only: it does not erase, below) |
 | `scope` | `wave1`: a constructor, or a shape of a method name overloaded in its class or across its hierarchy (ancestors and descendants, the core's own types); `later`: every other member, tested class by class later |
 | `delegatesTo` | a constructor's `this(...)` chain, resolved by Java overload rules |
-| `ts` | the TypeScript the member's Java-typed arguments reach: `branch N` of the constructor's dispatcher, `branch N -> name$mangled` of a method's, `method` (a plain function), `direct` (only the mangled implementation), `none` (erased, nothing takes them), `missing` (a defect) |
+| `ts` | the TypeScript the member's Java-typed arguments reach: `branch N` of the constructor's dispatcher, `branch N -> name$mangled` of a method's, `method` (a plain function), `direct` (only the mangled implementation), `overload N` (the Nth TypeScript overload signature of a refactored function), `@java <member>` (the member whose `@java` tag names this shape: `@java deriveStyleWithFontSize`, `@java constructor`, `@java deriveStyle overload 2`), `none` (erased, nothing takes them), `missing` (a defect); "Refactored overload families" below |
 | `calls` | matched live call sites that reach this shape |
 | `tests` | wave 1, not exempt: the tests that call it, each `{"file": "tests/unit/...", "test": "<exact title>"}` |
 | `awaiting` | `true` on a wave-1 entry with no test yet: the allowlist, which only shrinks (empty at the end of Task 7) |
@@ -349,8 +349,61 @@ the numeric shape); **unverified** otherwise. A plain function (no dispatcher) c
 Through an interface type, every core class implementing it must take the call; with no receiver type, every core class with an
 instance method of that name is a candidate.
 
-Live calls still not followed: calls through a function value (`f.apply(...)`, `f.call(...)` other than the two forms above, a
+Refactored functions (stage 2) are matched as "Refactored overload families" below says. Live calls still not followed: calls through a function value (`f.apply(...)`, `f.call(...)` other than the two forms above, a
 method stored in a variable or passed as a callback, the listeners the core calls back); calls whose method name is computed
 at run time other than the actions (none found in the shipped JS). Other limits: private members are not in the inventory (their
 calls are still checked against the TS); the viewer-only rules of the adapter are ignored (another build); types outside the core
 (Java 3D, `java.awt.geom`, the browser) are compared by name only.
+
+## Refactored overload families
+
+Stage 2 of a class (`docs/TESTING.md`, "Refactoring a class: the three stages") replaces JSweet's dispatchers by plain
+TypeScript. Every kept Java shape stays callable, so the inventory keeps mapping each one, and each call, onto the TypeScript; on
+a tree where nothing is refactored yet it is byte-identical to what it was before the audit learnt these forms. A family takes
+one of three forms (plan `docs/superpowers/plans/2026-11-23-model-refactor-batch1.md`, "Forms a refactored overload family may
+take"):
+
+1. **Telescoping**: one signature with optional or default parameters, `resize(width: number, depth = 0, height = 0)` for
+   `resize(float)`, `resize(float, float)` and `resize(float, float, float)`. A shape maps onto it (`ts`: `method`) when its
+   parameter count lies between the required and the declared count and no declared type rules out an argument of its Java
+   type, as for any plain function (constructors included: their optional parameters count as optional).
+2. **Runtime-distinguishable**: TypeScript overload signatures, one per kept shape in Java order, then an implementation whose
+   body starts with an `if` / `else if` / `else` chain testing one parameter (`typeof`, `instanceof`, `== null`) or
+   `arguments.length`, the last branch a plain `else`. A shape maps onto the overload signature whose declared types take its
+   Java types (`ts`: `overload N`): the arity must fit and every declared type must accept the argument (a union when one of its
+   members does; a class its subclasses; an enum only its own values), the signature taking it with the most exact types winning;
+   two that take it alike leave it `uncertain`, none is `missing`. The chain is recognised only in a function that has overload
+   signatures, and never as a JSweet dispatcher (`dispatcherOf` keeps meaning the chain ending in
+   `throw new Error('invalid overload')`, whose operands the coverage set-aside checker counts), so nothing of it is set aside.
+3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
+   the most live callers, each other one `<javaName>With<ParamName>` (`deriveStyleWithFontSize`); constructors get static
+   factories named the same way. These map through their `@java` tags.
+
+**The `@java` tag.** Every TypeScript member whose name, parameter list or form differs from JSweet's output carries one TSDoc
+tag per Java shape it implements, written as the inventory writes the shape's id (qualified, erased types; spaces are not
+significant): `/** @java deriveStyle(float) */`, `@java TextStyle(java.lang.String,float)`. It may sit on a method, a
+constructor, a static factory or one overload signature. A tag wins over the other rules: the shape maps onto the tagged member
+(`ts`: `@java <member>`, with `overload N` when the tag is on an overload signature), which must take arguments of the shape's
+Java types (else `kept-without-branch`, naming the tag). A tag that is not a signature, names a shape that neither the class nor
+its ancestors have in the Java (private shapes count), or names one another member of the class already names, is a
+diagnostic (`diagnostics` in the file, with the tag's file and line): `--check` and `--write` fail on it (`checkProblems`),
+whatever the committed file says.
+
+**How calls resolve.** A call of a refactored function (overload signatures or `@java` tags) is checked whatever its name (a
+form-3 name such as `deriveStyleWithFontSize` is not a Java name), and an untyped receiver's call is checked when any core class
+has a dispatcher or a refactored function of that name, as for dispatchers today:
+- a plain signature (forms 1 and 3): the argument count against the required and declared counts and the declared types, as for
+  any plain function; the call counts for the tagged shape of that many parameters (or the only tagged one; untagged, the Java
+  shape of that name and count);
+- form 2, a call in the TypeScript: the overload signature the checker resolves it to (`getResolvedSignature`), the arguments
+  then checked against it; when an argument is typed `any` the checker's choice says nothing about the value, so the call is
+  checked as in the JS;
+- form 2, a call in the JS (or one the checker cannot place): the chain is evaluated with the abstract argument values (the same
+  evaluator as a JSweet dispatcher's tests, plus `arguments.length`; the plain `else` takes what the tests before it leave). The
+  branch it reaches stands for the overload signatures whose declared types reach that branch; the call is matched when one of
+  them takes the arguments, a **defect** when none does (in the fixtures of `tests/unit/java-signatures.test.mjs`: `f.place(true)` reaching the `else` that stands for `place(Base)`, or
+  `f.place(1)` reaching it with one argument), unverified when a branch before the one that certainly takes it may take it;
+- a **removed mangled name**: a call of `x.deriveStyle$float(...)` (any JSweet mangled name of a Java shape) that no core class
+  declares any more (on a typed receiver: neither its class, its superclasses nor its subclasses) is a `call` defect: the JS
+  would throw. This is what lists every caller to rename when a family collapses (spec, "Removing the leftovers").
+

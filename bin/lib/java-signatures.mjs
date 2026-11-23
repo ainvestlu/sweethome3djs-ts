@@ -22,6 +22,11 @@
 //     checker gives its arguments (else the Java types of fields, results and parameters): matched, a defect ("call": no
 //     branch can take it), or unverified (an argument or the receiver has no type the dispatcher's tests can decide).
 //     Calls in a hand-written file the build does not ship (bin/lib/build-dist.mjs) are marked `live: false`.
+//   - the functions stage 2 writes by hand in place of a dispatcher (docs/AUDIT.md, "Refactored overload families"): a plain
+//     signature with optional parameters (form 1), TypeScript overload signatures over an if/else chain ending in a plain
+//     `else` (form 2), separate methods (form 3), and the `@java <Java shape>` TSDoc tags that name the shapes each member
+//     implements (a tag naming no Java shape is a diagnostic that fails --check and --write); a call of a JSweet mangled
+//     name no core class declares any more is a "call" defect.
 //
 // Scope ("wave 1", docs/superpowers/specs/2026-11-22-core-unit-tests-design.md, option 2): constructors, and every shape of
 // a method name overloaded in its class or across its hierarchy; every other member is listed with scope "later". Private
@@ -901,6 +906,8 @@ function evaluate(expr, env, params, world) {
       const left = evaluate(e.left, env, params, world);
       return left === YES ? YES : or(left, evaluate(e.right, env, params, world));
     }
+    const argc = argumentsLengthTest(e, env);
+    if (argc !== null) return argc;
     const strictEq = op === ts.SyntaxKind.EqualsEqualsEqualsToken;
     const strictNe = op === ts.SyntaxKind.ExclamationEqualsEqualsToken;
     const looseEq = op === ts.SyntaxKind.EqualsEqualsToken;
@@ -976,6 +983,30 @@ function evaluate(expr, env, params, world) {
   if (e.kind === ts.SyntaxKind.TrueKeyword) return YES;
   if (e.kind === ts.SyntaxKind.FalseKeyword) return NO;
   return MAYBE;
+}
+
+/**
+ * `arguments.length <op> N` (or `N <op> arguments.length`) for a form-2 chain, whose environment holds the argument count
+ * (`#argc`); null for any other expression, or when the count is not known (a JSweet dispatcher's environment).
+ */
+function argumentsLengthTest(e, env) {
+  if (env['#argc'] === undefined) return null;
+  const isLength = (x) => ts.isPropertyAccessExpression(x) && x.name.text === 'length' && ts.isIdentifier(x.expression) && x.expression.text === 'arguments';
+  let [a, b] = [unwrap(e.left), unwrap(e.right)];
+  let op = e.operatorToken.kind;
+  const K = ts.SyntaxKind;
+  const mirror = { [K.LessThanToken]: K.GreaterThanToken, [K.GreaterThanToken]: K.LessThanToken,
+    [K.LessThanEqualsToken]: K.GreaterThanEqualsToken, [K.GreaterThanEqualsToken]: K.LessThanEqualsToken };
+  if (isLength(b) && ts.isNumericLiteral(a)) { [a, b] = [b, a]; op = mirror[op] || op; }
+  if (!isLength(a) || !ts.isNumericLiteral(b)) return null;
+  const n = env['#argc'];
+  const v = Number(b.text);
+  const holds = {
+    [K.EqualsEqualsEqualsToken]: n === v, [K.EqualsEqualsToken]: n === v, [K.ExclamationEqualsEqualsToken]: n !== v,
+    [K.ExclamationEqualsToken]: n !== v, [K.LessThanToken]: n < v, [K.LessThanEqualsToken]: n <= v, [K.GreaterThanToken]: n > v,
+    [K.GreaterThanEqualsToken]: n >= v,
+  }[op];
+  return holds === undefined ? null : holds ? YES : NO;
 }
 
 /**
@@ -1153,6 +1184,31 @@ export function dispatcherOf(body) {
   return null;
 }
 
+/**
+ * The hand-written dispatch chain of a refactored overload family (form 2, docs/AUDIT.md "Refactored overload families"): the
+ * `if` / `else if` / `else` chain the body starts with, its last branch a plain `else` (test null), or null. Recognised only in
+ * a function that has TypeScript overload signatures; never a JSweet chain (`dispatcherOf`, which the set-aside checker uses).
+ */
+function formTwoChainOf(body) {
+  const first = body && body.statements.length ? body.statements[0] : null;
+  if (!first || !ts.isIfStatement(first)) return null;
+  const branches = [];
+  let s = first;
+  while (s && ts.isIfStatement(s)) {
+    branches.push({ test: s.expression, body: s.thenStatement });
+    s = s.elseStatement;
+  }
+  if (!s || (ts.isThrowStatement(s) && /invalid overload/.test(s.getText()))) return null;
+  branches.push({ test: null, body: s });
+  return branches;
+}
+
+/** The `@java <Java signature>` tags of a declaration's TSDoc: [{text, node}], the text as written after the tag. */
+function javaTagsOf(node) {
+  return ts.getJSDocTags(node).filter((t) => t.tagName.text === 'java')
+    .map((t) => ({ text: (ts.getTextOfJSDocComment(t.comment) || '').trim(), node: t }));
+}
+
 /** The call a method dispatcher's branch hands over to: `this.m$sig(...)`, `super.m(...)`, `Class.m$sig(...)`. */
 function branchTarget(body) {
   let found = null;
@@ -1251,22 +1307,41 @@ function indexTypeScript(program, coreFiles) {
           entry.node = n;
           for (const h of n.heritageClauses || []) if (h.token === ts.SyntaxKind.ExtendsKeyword) entry.extendsNode = h.types[0].expression;
         }
+        // the declarations of each name in this class body: TypeScript overload signatures (no body) come before their
+        // implementation; a static and an instance method may share a name (a Java static overload): two keys
+        const groups = new Map();
         for (const member of n.members) {
-          if (ts.isConstructorDeclaration(member) && member.body) {
-            entry.ctor = { params: member.parameters.map((p) => p.name.getText()), node: member,
-              paramTypes: member.parameters.map((p) => p.type || null),
-              branches: dispatcherOf(member.body), rest: member.parameters.some((p) => p.dotDotDotToken) };
-          } else if ((ts.isMethodDeclaration(member) || ts.isMethodSignature(member)) && member.name && ts.isIdentifier(member.name)) {
-            const name = member.name.text;
-            const record = { name, params: member.parameters.map((p) => p.name.getText()), node: member,
-              paramTypes: member.parameters.map((p) => p.type || null),
-              optional: member.parameters.map((p) => !!p.questionToken || !!p.initializer), rest: member.parameters.some((p) => p.dotDotDotToken),
-              branches: member.body ? dispatcherOf(member.body) : null,
-              static: !!(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) };
-            // a static and an instance method may share a name (a Java static overload): two keys
-            const key = record.static ? `static:${name}` : name;
-            if (!entry.methods.has(key)) entry.methods.set(key, record);
+          let key = null;
+          if (ts.isConstructorDeclaration(member)) key = 'constructor';
+          else if ((ts.isMethodDeclaration(member) || ts.isMethodSignature(member)) && member.name && ts.isIdentifier(member.name)) {
+            key = (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static ? 'static:' : '') + member.name.text;
           }
+          if (key === null) continue;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(member);
+        }
+        const signatureOf = (d) => ({ node: d, params: d.parameters.map((p) => p.name.getText()),
+          paramTypes: d.parameters.map((p) => p.type || null),
+          optional: d.parameters.map((p) => !!p.questionToken || !!p.initializer), rest: d.parameters.some((p) => p.dotDotDotToken),
+          javaTags: javaTagsOf(d) });
+        for (const [key, decls] of groups) {
+          // overload signatures: the bodiless declarations before the implementation, in a class (form 2)
+          const impl = ts.isClassDeclaration(n) ? decls.find((d) => d.body) : null;
+          const sigs = impl ? decls.slice(0, decls.indexOf(impl)).filter((d) => !d.body) : [];
+          const overloads = sigs.length ? sigs.map(signatureOf) : null;
+          if (key === 'constructor') {
+            if (!impl && !decls.some((d) => d.body)) continue;
+            const member = impl || decls.find((d) => d.body);
+            entry.ctor = { ...signatureOf(member), branches: overloads ? null : dispatcherOf(member.body), overloads,
+              chain: overloads ? formTwoChainOf(member.body) : null };
+            continue;
+          }
+          const member = overloads ? impl : decls[0];
+          const record = { name: member.name.text, ...signatureOf(member),
+            branches: member.body && !overloads ? dispatcherOf(member.body) : null, overloads,
+            chain: overloads ? formTwoChainOf(member.body) : null,
+            static: !!(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) };
+          if (!entry.methods.has(key)) entry.methods.set(key, record);
         }
         classes.set(qname, entry);
       }
@@ -1456,18 +1531,179 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     return shapes.length === 1 ? { owner: q, member: shapes[0] } : null;
   };
 
+  // --- refactored overload families (docs/AUDIT.md, "Refactored overload families"): the three forms and the @java tag ---
+  const diagnostics = [];
+  // the Java shape `id` of q or of one of its ancestors (private shapes included: a tag may name one)
+  const javaShapeById = (q, id) => {
+    for (const a of [q, ...inventory.ancestorsOf(q)]) {
+      const t = javaType(a);
+      const member = t ? t.members.find((x) => memberId(x) === id) : null;
+      if (member) return { owner: a, member };
+    }
+    return null;
+  };
+  // every @java tag of each TS class: Map(qname -> Map(<Java shape id> -> {fn, sig, overload, label, at, shape})); a tag that
+  // names no Java shape of the class (or names one another member of the class already names) is a diagnostic
+  const tagIndex = new Map();
+  for (const c of tsClasses.values()) {
+    if (c.kind === 'enum') continue;
+    const byId = new Map();
+    for (const [key, fn] of [...(c.ctor ? [['constructor', c.ctor]] : []), ...c.methods]) {
+      const what = key === 'constructor' ? 'constructor' : key.startsWith('static:') ? `static ${key.slice('static:'.length)}` : key;
+      for (const [sig, overload] of [[fn, null], ...(fn.overloads || []).map((o, i) => [o, i])]) {
+        for (const tag of sig.javaTags || []) {
+          const at = where(tag.node);
+          const parsed = /^([\w$]+\([^()]*\))/.exec(tag.text);
+          if (!parsed) { diagnostics.push(`${at}: @java ${tag.text}: not a Java signature, name(type,...)`); continue; }
+          const id = parsed[1].replace(/\s+/g, '');
+          const shape = javaShapeById(c.qname, id);
+          if (!shape) { diagnostics.push(`${at}: @java ${tag.text}: ${c.qname} has no Java shape ${id}`); continue; }
+          if (byId.has(id)) { diagnostics.push(`${at}: @java ${tag.text}: already named at ${byId.get(id).at}`); continue; }
+          byId.set(id, { fn, sig, overload, at, shape, label: `@java ${what}${overload === null ? '' : ` overload ${overload + 1}`}` });
+        }
+      }
+    }
+    if (byId.size) tagIndex.set(c.qname, byId);
+  }
+  const taggedOf = (q, id) => (tagIndex.has(q) ? tagIndex.get(q).get(id) || null : null);
+  // a function written by hand in stage 2 (overload signatures or @java tags): its calls are audited whatever its name
+  const refactored = (fn) => !!fn && (!!fn.overloads || (fn.javaTags || []).length > 0);
+  const arityText = (sig) => {
+    const fixed = sig.params.length - (sig.rest ? 1 : 0);
+    const required = sig.optional.filter((o, i) => !o && i < fixed).length;
+    return sig.rest ? `${required} or more` : required === sig.params.length ? `${required}` : `${required} to ${sig.params.length}`;
+  };
+  const arityAdmits = (sig, n) => {
+    const fixed = sig.params.length - (sig.rest ? 1 : 0);
+    const required = sig.optional.filter((o, i) => !o && i < fixed).length;
+    return sig.rest ? n >= required : n >= required && n <= sig.params.length;
+  };
+  const declaredValue = (sig, i) => (sig.paramTypes[i] ? valueOfType(checker.getTypeFromTypeNode(sig.paramTypes[i])) : null);
+  // why argument values cannot run a signature (their count, or an argument its declared type rules out), or null
+  const misfit = (sig, args) => {
+    if (!arityAdmits(sig, args.length)) return `${args.length} argument(s), it takes ${arityText(sig)}`;
+    const fixed = sig.params.length - (sig.rest ? 1 : 0);
+    const clash = args.findIndex((a, i) => i < fixed && sig.paramTypes[i] && clashes(a, declaredValue(sig, i)));
+    return clash >= 0 ? `argument ${clash + 1} is ${kindText(args[clash])}, it declares ${sig.paramTypes[clash].getText()}` : null;
+  };
+  // how a signature takes the arguments of a Java shape: -1 when its count or a declared type rules them out, else a score
+  // (2 per argument of exactly the declared type, 1 per argument the declared type merely accepts)
+  const javaFit = (sig, args) => {
+    if (!arityAdmits(sig, args.length)) return -1;
+    const fixed = sig.params.length - (sig.rest ? 1 : 0);
+    let score = 0;
+    for (let i = 0; i < args.length && i < fixed; i++) {
+      const s = acceptance(declaredValue(sig, i), args[i]);
+      if (s < 0) return -1;
+      score += s;
+    }
+    return score;
+  };
+  // the Java-typed arguments of a shape, the enclosing instance first for a TS constructor that takes `__parent`
+  const javaArgsOf = (member, owner, fn) => {
+    const args = member.types.map((ty, i) => javaValue(ty, inventory, member.elemTypes[i]));
+    if (member.kind === 'constructor' && fn.params[0] === '__parent') args.unshift({ k: 'object', cls: javaType(owner).outer });
+    return args;
+  };
+  // the branch of a form-2 chain that takes the arguments (a plain `else` takes what the tests before it leave): {index,
+  // certain, taken: the branches that may take them}; the chain may test `arguments.length`
+  const chainBranch = (chain, args, params) => {
+    const env = { '#argc': args.length };
+    params.forEach((p, i) => { env[p] = i < args.length ? args[i] : V.undef; });
+    const taken = new Set();
+    for (let i = 0; i < chain.length; i++) {
+      const r = chain[i].test === null ? YES : evaluateTest(chain[i].test, env, params, world);
+      if (r === NO) continue;
+      taken.add(i);
+      if (r === YES) return { index: i, certain: taken.size === 1, taken };
+    }
+    return { index: chain.length - 1, certain: false, taken };
+  };
+  // the branches of a form-2 chain that the declared parameter types of an overload signature reach
+  const overloadBranchCache = new Map();
+  const overloadBranches = (fn, sig) => {
+    if (overloadBranchCache.has(sig)) return overloadBranchCache.get(sig);
+    const out = new Set();
+    const fixed = sig.params.length - (sig.rest ? 1 : 0);
+    const values = sig.params.slice(0, fixed).map((_, i) => declaredValue(sig, i) || V.unknown);
+    for (let n = 0; n <= fixed; n++) if (arityAdmits(sig, n)) for (const b of chainBranch(fn.chain, values.slice(0, n), fn.params).taken) out.add(b);
+    overloadBranchCache.set(sig, out);
+    return out;
+  };
+  // the Java shape an overload signature stands for: the one its @java tag names, else the kept Java shape (of its class, or
+  // inherited) whose types it takes best, when only one does
+  const overloadShapeCache = new Map();
+  const overloadShape = (fn, i, ownerQ, name) => {
+    const sig = fn.overloads[i];
+    if (overloadShapeCache.has(sig)) return overloadShapeCache.get(sig);
+    const tagged = tagIndex.has(ownerQ) ? [...tagIndex.get(ownerQ).values()].filter((e) => e.sig === sig) : [];
+    let shape = tagged.length ? tagged[0].shape : null;
+    if (!shape && javaType(ownerQ)) {
+      const own = javaType(ownerQ).members.filter((m) => !m.adapter.startsWith('erased')
+        && (name === null ? m.kind === 'constructor' : m.kind === 'method' && m.name === name && !!m.static === !!fn.static));
+      const inherited = name === null || fn.static ? [] : inventory.ancestorsOf(ownerQ).flatMap((a) => (javaType(a) ? javaType(a).members.map((m) => ({ a, m })) : []))
+        .filter(({ m }) => m.kind === 'method' && m.name === name && m.access !== 'private' && !m.static && !m.adapter.startsWith('erased'));
+      const candidates = [...own.map((m) => ({ owner: ownerQ, member: m })), ...inherited.map(({ a, m }) => ({ owner: a, member: m }))];
+      const scores = candidates.map((c) => javaFit(sig, javaArgsOf(c.member, ownerQ, fn)));
+      const best = Math.max(-1, ...scores);
+      const top = candidates.filter((_, k) => scores[k] === best);
+      if (best >= 0 && top.length === 1) shape = top[0];
+    }
+    overloadShapeCache.set(sig, shape);
+    return shape;
+  };
+  // a Java shape through the overload signatures of a form-2 function: the one that takes its arguments best
+  const viaOverloads = (fn, args, reached) => {
+    const scores = fn.overloads.map((sig) => javaFit(sig, args));
+    const best = Math.max(-1, ...scores);
+    if (best < 0) return { result: 'defect', detail: 'no overload signature takes arguments of its Java types' };
+    const top = scores.map((x, i) => (x === best ? i : -1)).filter((i) => i >= 0);
+    if (top.length > 1) return { result: 'unverified', detail: `overloads ${top.map((i) => i + 1).join(', ')} take arguments of its Java types alike` };
+    return { result: 'matched', label: `overload ${top[0] + 1}`, reached };
+  };
+  // a Java shape through the member its @java tag names
+  const viaTag = (tagged, args, reached) => {
+    if (javaFit(tagged.sig, args) < 0) {
+      // the file, not the line: the committed inventory holds no TS line (a diagnostic does, as it must be fixed at once)
+      return { result: 'defect', detail: `${tagged.label} (${tagged.at.slice(0, tagged.at.lastIndexOf(':'))}) does not take arguments of its Java types: ${misfit(tagged.sig, args) || 'a declared type rules one out'}` };
+    }
+    return { result: 'matched', label: tagged.label, reached };
+  };
+  // the Java shape a call of a plain function carrying @java tags reaches: the tagged shape of that many parameters, or its
+  // only one
+  const taggedReach = (fn, args, ownerQ) => {
+    const shapes = tagIndex.has(ownerQ) ? [...tagIndex.get(ownerQ).values()].filter((e) => e.sig === fn).map((e) => e.shape) : [];
+    const exact = shapes.filter((x) => x.member.params.length === args.length);
+    return exact.length === 1 ? exact[0] : shapes.length === 1 ? shapes[0] : null;
+  };
+  // the JSweet mangled names of the Java shapes (`deriveStyle$float`): a call of one the TS no longer declares throws
+  const javaMangled = new Set();
+  for (const t of inventory.index.values()) for (const m of t.members || []) if (m.kind === 'method') javaMangled.add(mangledName(m.name, m.types));
+  const declaresName = (c, name) => !!c && (c.methods.has(name) || c.methods.has(`static:${name}`));
+  const mangledGone = (q, name) => {
+    if (!javaMangled.has(name)) return null;
+    if (q && tsClasses.has(q) && tsClasses.get(q).kind === 'class') {
+      for (let c = q; c; c = superOf.get(c)) if (declaresName(tsClasses.get(c), name)) return null;
+      if ((subclassesOf.get(q) || []).some((sub) => declaresName(tsClasses.get(sub), name))) return null;
+      return `no method ${name} on ${q.slice(PKG_PREFIX.length)}, its superclasses or subclasses: a JSweet mangled name the TS no longer has`;
+    }
+    if ([...tsClasses.values()].some((c) => declaresName(c, name))) return null;
+    return `no core class has a method ${name}: a JSweet mangled name the TS no longer has`;
+  };
+
   /**
    * Dispatches abstract arguments through a TS method or constructor: { result: 'matched'|'defect'|'unverified', reached:
-   * {owner, member}|null, label, detail }.
+   * {owner, member}|null, label, detail }. `site`: the call node, for a form-2 function called from the TS (the checker's
+   * resolved overload signature).
    */
-  const dispatch = (fn, args, ownerQ, name, depth = 0) => {
+  const dispatch = (fn, args, ownerQ, name, depth = 0, site = null) => {
     // an argument that may be one of several kinds (a union): each combination is dispatched on its own, since a test
     // like `typeof p === 'string' || p === null` holds for each member of string | null, not for an unknown value
     const unionAt = args.findIndex((a) => a && a.union && a.k === 'unknown');
     if (unionAt >= 0) {
       const combos = args.reduce((n, a) => n * (a && a.union ? a.union.length : 1), 1);
       if (combos <= 64) {
-        const results = args[unionAt].union.map((member) => dispatch(fn, args.map((a, i) => (i === unionAt ? member : a)), ownerQ, name, depth));
+        const results = args[unionAt].union.map((member) => dispatch(fn, args.map((a, i) => (i === unionAt ? member : a)), ownerQ, name, depth, site));
         if (results.every((r) => r.result === 'matched')) {
           const same = results.every((r) => r.label === results[0].label);
           return same ? results[0] : { result: 'matched', label: results.map((r) => r.label).join(' | '), reached: results[0].reached, branch: results[0].branch };
@@ -1479,6 +1715,47 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       }
     }
     if (depth > 8) return { result: 'unverified', detail: 'dispatch too deep' };
+    if (fn.overloads) {
+      // form 2. A TS call: the overload signature the checker resolves it to, unless an argument is typed any (the checker
+      // then takes the first overload whatever the value is at run time)
+      const typed = (a) => !(checker.getTypeAtLocation(a).flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown));
+      if (site && !rel(site.getSourceFile()).endsWith('.js') && [...(site.arguments || [])].every(typed)) {
+        const resolved = checker.getResolvedSignature(site);
+        const i = resolved ? fn.overloads.findIndex((o) => o.node === resolved.declaration) : -1;
+        if (i >= 0) {
+          const why = misfit(fn.overloads[i], args);
+          if (why) return { result: 'defect', detail: `overload ${i + 1}: ${why}` };
+          return { result: 'matched', label: `overload ${i + 1}`, reached: overloadShape(fn, i, ownerQ, name) };
+        }
+      }
+      // a JS call: the hand-written chain, then the overload signatures that the branch it reaches stands for
+      if (args.length > fn.params.length && !fn.rest) return { result: 'defect', detail: `${args.length} arguments, the implementation has ${fn.params.length} parameters` };
+      let candidates = fn.overloads.map((_, i) => i);
+      let path = null;
+      let certain = true;
+      if (fn.chain) {
+        const r = chainBranch(fn.chain, args, fn.params);
+        certain = r.certain;
+        path = certain ? `branch ${r.index + 1}` : `branches ${[...r.taken].map((b) => b + 1).join(', ')}`;
+        const target = certain ? branchTarget(fn.chain[r.index].body) : null;
+        if (target && target.via === 'super' && target.name === name) {
+          const parent = tsMethod(superOf.get(ownerQ), name, fn.static);
+          if (!parent) return { result: 'defect', detail: `${path} calls super.${name}, which no superclass declares` };
+          const inner = dispatch(parent.method, args, parent.owner, name, depth + 1, site);
+          return { ...inner, label: `${path} -> super: ${inner.label || ''}`.trim() };
+        }
+        candidates = candidates.filter((i) => [...overloadBranches(fn, fn.overloads[i])].some((b) => r.taken.has(b)));
+      }
+      const fitting = candidates.filter((i) => !misfit(fn.overloads[i], args));
+      if (!fitting.length) {
+        const of = candidates.length ? `overload ${candidates.map((i) => i + 1).join(', ')}` : 'no overload signature';
+        return { result: 'defect', detail: path ? `${path} stands for ${of}, which does not take these arguments` : 'no overload signature takes these arguments' };
+      }
+      if (!certain) return { result: 'unverified', detail: `${path} may take it` };
+      const reached = fitting.map((i) => overloadShape(fn, i, ownerQ, name));
+      const same = reached.every((x) => x && reached[0] && x.member === reached[0].member);
+      return { result: 'matched', label: fitting.length === 1 ? `overload ${fitting[0] + 1}` : path || 'overloads', reached: same ? reached[0] : null };
+    }
     if (!fn.branches) {
       // a plain function: JS does not check counts; a count other than the declared one is a call no Java shape has
       const fixed = fn.params.length - (fn.rest ? 1 : 0);
@@ -1491,7 +1768,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       if (clash >= 0) {
         return { result: 'defect', detail: `argument ${clash + 1} is ${kindText(args[clash])}, the TS ${name === null ? 'constructor' : 'method'} declares ${fn.paramTypes[clash].getText()}` };
       }
-      return { result: 'matched', label: 'method', reached: name === null ? null : shapeOfPlain(ownerQ, name, args.length, fn.static) };
+      const tagged = (fn.javaTags || []).length ? taggedReach(fn, args, ownerQ) : null;
+      return { result: 'matched', label: 'method', reached: tagged || (name === null ? null : shapeOfPlain(ownerQ, name, args.length, fn.static)) };
     }
     const env = {};
     fn.params.forEach((p, i) => { env[p] = i < args.length ? args[i] : V.undef; });
@@ -1508,7 +1786,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       if (target && target.via === 'super' && target.name === name) {
         const parent = tsMethod(superOf.get(ownerQ), name, fn.static);
         if (!parent) return { result: 'defect', detail: `${label} calls super.${name}, which no superclass declares` };
-        const inner = dispatch(parent.method, args, parent.owner, name, depth + 1);
+        const inner = dispatch(parent.method, args, parent.owner, name, depth + 1, site);
         return { ...inner, label: `${label} -> super: ${inner.label || ''}`.trim() };
       }
       if (target && target.name.startsWith(name + '$')) {
@@ -1557,15 +1835,20 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         }
         continue;
       }
-      if (entry.kind === 'constructor') {
+      // a member carrying `@java <this shape>` implements it, whatever its name and form (the tag wins)
+      const tagged = taggedOf(c.java, entry.id);
+      if (tagged && tsClass.kind === 'class') {
+        r = viaTag(tagged, tagged.sig.params[0] === '__parent' && entry.kind === 'constructor' ? [{ k: 'object', cls: t.outer }, ...args] : args,
+          { owner: c.java, member: m });
+      } else if (entry.kind === 'constructor') {
         if (t.kind !== 'class') { entry.ts = 'n/a'; continue; }
         const ctor = tsClass.ctor;
         // a non-static inner class: JSweet passes the enclosing instance first, as __parent
         if (ctor && ctor.params[0] === '__parent') args.unshift({ k: 'object', cls: t.outer });
-        r = ctor ? dispatch(ctor, args, c.java, null) : (m.params.length === 0 ? { result: 'matched', label: 'implicit' }
-          : { result: 'defect', detail: 'the TS class has no constructor' });
+        r = ctor ? (ctor.overloads ? viaOverloads(ctor, args, { owner: c.java, member: m }) : dispatch(ctor, args, c.java, null))
+          : (m.params.length === 0 ? { result: 'matched', label: 'implicit' } : { result: 'defect', detail: 'the TS class has no constructor' });
       } else if (tsClass.kind === 'interface' || tsClass.kind === 'enum') {
-        entry.ts = tsClass.methods.has(m.static ? `static:${m.name}` : m.name) ? 'declared' : (tsClass.kind === 'enum' ? 'n/a' : 'missing');
+        entry.ts = tsClass.methods.has(m.static ? `static:${m.name}` : m.name) || tagged ? 'declared' : (tsClass.kind === 'enum' ? 'n/a' : 'missing');
         if (kept && entry.ts === 'missing' && entry.scope === 'wave1') {
           defects.push({ kind: 'kept-without-branch', member: `${c.java}#${entry.id}`, at: `${c.file}:${entry.line}`, detail: 'the TS interface does not declare it' });
         }
@@ -1574,6 +1857,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         const found = tsMethod(c.java, m.name, !!m.static);
         const mangled = tsClasses.get(c.java).methods.get((m.static ? 'static:' : '') + mangledName(m.name, m.types));
         if (!found) r = mangled ? { result: 'matched', label: 'direct', reached: { owner: c.java, member: m } } : { result: 'defect', detail: 'no TS method of that name' };
+        else if (found.method.overloads) r = viaOverloads(found.method, args, { owner: c.java, member: m });
         else {
           r = dispatch(found.method, args, found.owner, m.name);
           // the dispatcher cannot take these arguments, or may hand them to another shape first (a value test such as
@@ -1693,7 +1977,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   for (const c of out) {
     const byBranch = new Map();
     for (const e of c.members) {
-      if (e.kind !== 'constructor' || !/^branch \d+$/.test(e.ts || '') || e.adapter.startsWith('erased')) continue;
+      if (e.kind !== 'constructor' || !/^(branch|overload) \d+$/.test(e.ts || '') || e.adapter.startsWith('erased')) continue;
       if (!byBranch.has(e.ts)) byBranch.set(e.ts, []);
       byBranch.get(e.ts).push(e.id);
     }
@@ -1707,7 +1991,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
 
   // --- 2. call sites ---
   const dispatcherNames = new Map();
-  for (const c of tsClasses.values()) for (const [name, m] of c.methods) if (m.branches && !m.static) {
+  for (const c of tsClasses.values()) for (const [name, m] of c.methods) if ((m.branches || refactored(m)) && !m.static) {
     if (!dispatcherNames.has(name)) dispatcherNames.set(name, []);
     dispatcherNames.get(name).push(c.qname);
   }
@@ -1996,6 +2280,40 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     if (v.k === 'array') return `${v.elem && v.elem.k !== 'unknown' ? kindText(v.elem) : ''}[]`;
     return v.k === 'unknown' ? '?' : v.k;
   }
+  /**
+   * How a declared TS parameter type (its abstract value; null: no type) takes an argument of a Java type (javaValue): -1 not
+   * at all, 1 it accepts it, 2 it is exactly that type.
+   */
+  function acceptance(d, j) {
+    if (!d) return 1;
+    if (d.union) return Math.max(-1, ...d.union.map((u) => acceptance(u, j)));
+    switch (d.k) {
+      case 'unknown': case 'nonnull': return 1;
+      case 'number': return j.k !== 'number' ? -1 : d.enum ? (j.enum === d.enum ? 2 : -1) : j.enum ? 1 : 2;
+      case 'string': case 'boolean': return j.k === d.k ? 2 : -1;
+      case 'function': return j.k === 'function' || (j.k === 'object' && j.iface) ? 1 : -1;
+      case 'array': {
+        if (j.k !== 'array') return -1;
+        if (!d.elem || d.elem.k === 'unknown' || !j.elem || j.elem.k === 'unknown') return 1;
+        return acceptance(d.elem, j.elem);
+      }
+      case 'object': {
+        if (d.cls === 'java.lang.Object') return j.k === 'object' && j.cls === 'java.lang.Object' ? 2 : 1;
+        if (j.k !== 'object') return -1;
+        if (d.cls && j.cls) {
+          if (d.cls === j.cls) return 2;
+          if (world.isCoreClass(d.cls) && world.isCoreClass(j.cls)) return world.isSubclass(j.cls, d.cls) ? 1 : -1;
+          if (world.javaClass(d.cls) && world.javaClass(j.cls)) return world.javaSubtype(j.cls, d.cls) ? 1 : -1;
+          return d.cls.endsWith('.' + j.cls) || j.cls.endsWith('.' + d.cls) ? 2 : -1;
+        }
+        if (d.iface && j.iface) return j.iface === d.iface ? 2 : world.ifaceExtends(j.iface, d.iface) ? 1 : -1;
+        if (d.iface && j.cls) return (world.isCoreClass(j.cls) ? world.implementsIface(j.cls, d.iface) : world.javaSubtype(j.cls, d.iface)) ? 1 : -1;
+        if (d.cls && j.iface) return -1;
+        return 1;
+      }
+      default: return -1;
+    }
+  }
   /** True when an argument value certainly is not of the declared type (a number for a string, a string for a Wall, ...). */
   function clashes(arg, declared) {
     if (!arg || arg.union || declared.union) return false;
@@ -2063,9 +2381,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     while (!tsClasses.get(owner).ctor && superOf.get(owner)) owner = superOf.get(owner);
     const ctor = tsClasses.get(owner).ctor;
     if (!ctor) r = values.length === 0 ? { result: 'matched', label: 'implicit' } : { result: 'defect', detail: `${values.length} argument(s), the class has no constructor` };
-    else r = dispatch(ctor, values, owner, null);
+    else r = dispatch(ctor, values, owner, null, 0, node);
     if (r.result === 'matched' && !ctor) { const c = outByClass.get(q); const e = c && c.members.find((m) => m.kind === 'constructor' && m.implicit); record(e ? `${q}#${e.id}` : null, node, r, shortCall(node), values); return; }
-    record(r.result === 'matched' ? (ctor && !ctor.branches ? plainCtorKey(owner, values.length) : ctorKey(owner, r)) : null, node, r, shortCall(node), values);
+    const key = r.result !== 'matched' ? null : r.reached ? `${r.reached.owner}#${memberId(r.reached.member)}`
+      : ctor.overloads ? null : !ctor.branches ? plainCtorKey(owner, values.length) : ctorKey(owner, r);
+    record(key, node, r, shortCall(node), values);
   };
   const plainCtorKey = (q, n) => {
     const c = outByClass.get(q);
@@ -2079,13 +2399,13 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
    * call is not audited (not a core method, or not a wave-1 name): { r: dispatch result, key: the reached member's key }.
    * `byName`: the method is named by a string (an action), so a missing method is a defect whatever the name.
    */
-  const evalMethodCall = (q, name, values, receiverKnown, isStatic = false, byName = false) => {
+  const evalMethodCall = (q, name, values, receiverKnown, isStatic = false, byName = false, site = null) => {
     if (!receiverKnown) {
       const owners = [...tsClasses.values()].filter((c) => c.kind === 'class' && c.methods.has(name) && !c.methods.get(name).static).map((c) => c.qname);
       if (byName && !owners.length) return { r: { result: 'unverified', detail: `the receiver has no known type, and no core class has a method ${name}` } };
       if (!dispatcherNames.has(name)) return byName ? { r: { result: 'matched' } } : null;
       // every core class with an instance method of that name, dispatched or plain, may be the receiver
-      const results = owners.map((o) => dispatch(tsClasses.get(o).methods.get(name), values, o, name));
+      const results = owners.map((o) => dispatch(tsClasses.get(o).methods.get(name), values, o, name, 0, site));
       if (results.every((r) => r.result === 'matched')) return { r: { result: 'matched' } };
       return { r: { result: 'unverified', detail: `the receiver has no known type; ${name} dispatches in ${owners.map((o) => o.slice(PKG_PREFIX.length)).join(', ')}: ${results.map((r) => r.result).join(', ')}` } };
     }
@@ -2093,9 +2413,9 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     if (!cls) return null;
     if (cls.kind === 'interface') {
       // a call through an interface type: every core class implementing it that declares the method
-      if (!wave1Name(q, name) && !byName) return null;
       const impls = [...tsClasses.values()].filter((c) => c.kind === 'class' && ifacesOfClass(c.qname).includes(q) && tsMethod(c.qname, name));
-      const results = impls.map((c) => { const f = tsMethod(c.qname, name); return dispatch(f.method, values, f.owner, name); });
+      if (!wave1Name(q, name) && !byName && !impls.some((c) => refactored(tsMethod(c.qname, name).method))) return null;
+      const results = impls.map((c) => { const f = tsMethod(c.qname, name); return dispatch(f.method, values, f.owner, name, 0, site); });
       if (!results.length) return byName ? { r: { result: 'defect', detail: `no class implementing ${q.slice(PKG_PREFIX.length)} has a method ${name}` } } : null;
       if (results.every((r) => r.result === 'matched')) return { r: { result: 'matched' } };
       if (results.every((r) => r.result === 'defect')) return { r: { result: 'defect', detail: results[0].detail + ` (every class implementing ${q.slice(PKG_PREFIX.length)})` } };
@@ -2103,9 +2423,9 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     }
     const found = tsMethod(q, name, isStatic);
     if (byName && !found) return { r: { result: 'defect', detail: `no method ${name} on ${q.slice(PKG_PREFIX.length)} or its superclasses: the action throws` } };
-    if (!wave1Name(q, name)) return byName && found ? { r: { result: 'matched' } } : null;
+    if (!wave1Name(q, name) && !(found && refactored(found.method))) return byName && found ? { r: { result: 'matched' } } : null;
     if (!found) return null;
-    let r = dispatch(found.method, values, found.owner, name);
+    let r = dispatch(found.method, values, found.owner, name, 0, site);
     // a plain number reaching a shape that takes a Java enum (also a number in JS): Java would have chosen the shape
     // with the numeric parameter, which the TS never runs (TextStyle.deriveStyle(float) / deriveStyle(Alignment))
     if (r.result === 'matched' && r.reached) {
@@ -2123,15 +2443,21 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     const extra = byName ? { via: `action: ${name}` } : {};
     if (byName) calls.byName++;
     if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node), null, extra); return; }
-    if (name.includes('$')) { calls.direct++; return; }
-    const out = evalMethodCall(q, name, values, receiverKnown, isStatic, byName);
+    if (name.includes('$')) {
+      // a direct call of a JSweet implementation (`deriveStyle$float(...)`): a defect once stage 2 has removed it
+      const gone = mangledGone(receiverKnown ? q : null, name);
+      if (gone) record(null, node, { result: 'defect', detail: gone }, shortCall(node), values, extra);
+      else calls.direct++;
+      return;
+    }
+    const out = evalMethodCall(q, name, values, receiverKnown, isStatic, byName, node);
     if (out) record(out.key || null, node, out.r, shortCall(node), values, extra);
   };
   // a receiver of a union type (x: Base | Sub): the call is dispatched in each class of the union
   const checkUnionMethodCall = (owners, name, args, node) => {
     const values = args.map((a) => valueOfArg(a));
     if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node)); return; }
-    const outs = owners.map((o) => evalMethodCall(o.q, name, values, true, o.isStatic)).filter(Boolean);
+    const outs = owners.map((o) => evalMethodCall(o.q, name, values, true, o.isStatic, false, node)).filter(Boolean);
     if (!outs.length) return;
     if (outs.every((o) => o.r.result === 'matched')) {
       record(null, node, { result: 'matched' }, shortCall(node), values);
@@ -2205,6 +2531,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
                 const q = receiverClass(recv);
                 if (q) checkMethodCall(q, name, [...n.arguments], n, true, false);
                 else checkMethodCall(null, name, [...n.arguments], n, false);
+              } else if (name.includes('$')) {
+                // a typed receiver whose type no longer declares the name: a removed JSweet implementation (stage 2)
+                const v = valueOfType(recvType);
+                const q = v.k === 'object' ? v.cls || v.iface : null;
+                checkMethodCall(q && tsClasses.has(q) ? q : null, name, [...n.arguments], n, !!(q && tsClasses.has(q)));
               }
             }
           }
@@ -2259,7 +2590,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   }
   unverified.sort((a, b) => compareAt(a.at, b.at));
   defects.sort((a, b) => (a.kind === b.kind ? compareAt(a.at, b.at) : a.kind < b.kind ? -1 : 1));
-  return { inventory: { classes: out }, defects, unverified, calls, notes, hierarchy };
+  return { inventory: { classes: out }, defects, unverified, calls, notes, hierarchy, diagnostics };
 }
 
 function compareAt(a, b) {
@@ -2312,12 +2643,22 @@ export function dispatchShapes({ tree = ROOT, git: repo = null } = {}) {
     const { java, extraTypes, adapters } = javaSources();
     const inventory = buildInventory({ java, adapters, extraTypes });
     const scripts = scriptSources({ tree });
-    const shapes = new Map();
-    auditTypeScript({ inventory, ts: scripts.ts, js: scripts.js, shipped: scripts.shipped, shapes });
-    return shapes;
+    return dispatchShapesOf({ inventory, ts: scripts.ts, js: scripts.js, shipped: scripts.shipped });
   } finally {
     gitDir = saved;
   }
+}
+
+/** dispatchShapes on given sources: an inventory (buildInventory) and the TS and JS files auditTypeScript takes. */
+export function dispatchShapesOf({ inventory, ts: tsFiles, js = [], shipped = null }) {
+  const shapes = new Map();
+  auditTypeScript({ inventory, ts: tsFiles, js, shipped, shapes });
+  return shapes;
+}
+
+/** The diagnostics of a generated record that fail --check: a `@java` tag naming no Java shape (docs/AUDIT.md). */
+export function checkProblems(record) {
+  return (record.diagnostics || []).filter((d) => /: @java /.test(d));
 }
 
 /** The TS of the core (in the build's order, declaration files included) and the hand-written JS, from a tree or a commit. */
@@ -2420,7 +2761,7 @@ export function generate({ tree = ROOT, at = null, edits = existingEdits(ROOT), 
     }).sort(compareSites),
     hierarchy: audit.hierarchy,
     notes: audit.notes.sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)),
-    diagnostics: inventory.diagnostics,
+    diagnostics: [...inventory.diagnostics, ...audit.diagnostics],
     classes: classes.map((c) => ({ ...c, members: c.members })).sort((a, b) => (a.java < b.java ? -1 : 1)),
   };
 }
@@ -2609,21 +2950,30 @@ export function staleTestNames(testFiles, root) {
 function main(argv) {
   const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
   if (opt('--git')) gitDir = resolve(opt('--git'));
+  // a @java tag naming no Java shape fails --write (after writing) and --check, whatever the committed file says
+  const tagProblems = (record) => {
+    const problems = checkProblems(record);
+    for (const p of problems) console.error(`java-signatures: ${p}`);
+    if (problems.length) console.error(`${problems.length} @java tag(s) name no Java shape of their class (docs/AUDIT.md, "Refactored overload families")`);
+    return problems.length;
+  };
   if (argv.includes('--write')) {
-    writeFileSync(join(ROOT, INVENTORY_PATH), serialize(generate()));
+    const record = generate();
+    writeFileSync(join(ROOT, INVENTORY_PATH), serialize(record));
     const s = JSON.parse(readFileSync(join(ROOT, INVENTORY_PATH), 'utf8')).summary;
     console.log(`${INVENTORY_PATH}: ${s.classes} classes, ${s.wave1} wave-1 entries, ${s.defects} defects (+${s.defectsNotLive} in files the build does not ship), ${s.callsUnverified} unverified calls`);
-    return 0;
+    return tagProblems(record) ? 1 : 0;
   }
   if (argv.includes('--check')) {
     const tree = resolve(opt('--tree') || ROOT);
-    const expected = serialize(generate({ tree, edits: existingEdits(tree) }));
+    const record = generate({ tree, edits: existingEdits(tree) });
+    const expected = serialize(record);
     const actual = readFileSync(join(tree, INVENTORY_PATH), 'utf8');
     if (expected !== actual) {
       console.error(`${INVENTORY_PATH} is not what the sources generate: run npm run audit:signatures and review the diff`);
       return 1;
     }
-    return 0;
+    return tagProblems(record) ? 1 : 0;
   }
   if (argv.includes('--check-record')) {
     const tree = resolve(opt('--tree') || ROOT);
@@ -2657,9 +3007,10 @@ function main(argv) {
   if (argv.includes('--report')) {
     const record = generate({ at: opt('--at'), withLines: true });
     for (const d of record.defects) console.log(`DEFECT${d.live === false ? ' (not shipped)' : ''} ${d.kind} ${d.at}${d.member ? ' ' + d.member : ''}${d.call ? ` ${d.call} (in ${d.function})` : ''}${d.via ? ` [${d.via}]` : ''}: ${d.detail}`);
+    for (const d of record.diagnostics) console.log(`DIAGNOSTIC ${d}`);
     for (const u of record.unverified) console.log(`UNVERIFIED${u.live === false ? ' (not shipped)' : ''} ${u.at} ${u.call} (in ${u.function})${u.via ? ` [${u.via}]` : ''}: ${u.detail}`);
     console.log(JSON.stringify(record.summary));
-    return record.summary.defects ? 1 : 0;
+    return record.summary.defects || checkProblems(record).length ? 1 : 0;
   }
   console.error('usage: node bin/lib/java-signatures.mjs --write | --check [--tree <dir>] [--git <repo>] | --check-record [--tree <dir>] [--names <file>] [--git <repo>] | --report [--at <rev>]');
   return 2;

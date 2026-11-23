@@ -3,7 +3,7 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJava, parseAdapters, buildInventory, auditTypeScript, checkRecord, editsOf, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { extractJava, parseAdapters, buildInventory, auditTypeScript, checkRecord, checkProblems, dispatchShapesOf, editsOf, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
 import { testFileDigests } from '../../bin/lib/test-files.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -1253,4 +1253,257 @@ public interface Drawer {
   const uncalled = memberOf(audit.inventory, D, 'draw(int,int)');
   assert.equal(uncalled.exempt, 'declared only, no class implements it'); // no draw takes two parameters
   assert.equal(uncalled.tests, undefined);
+});
+
+// ---- refactored overload families (stage 2 of docs/TESTING.md, "Refactoring a class: the three stages"): the three forms of
+// docs/AUDIT.md, "Refactored overload families", and the @java tag ----
+
+const FAMILY = `package com.eteks.sweethome3d.model;
+
+public class Family {
+  public Family(String name) {
+    this(name, 1);
+  }
+
+  public Family(String name, float size) {
+  }
+
+  public void resize(float width) {
+    resize(width, 0);
+  }
+
+  public void resize(float width, float depth) {
+    resize(width, depth, 0);
+  }
+
+  public void resize(float width, float depth, float height) {
+  }
+
+  public void place(String name) {
+  }
+
+  public void place(Base base) {
+  }
+
+  public void place(float x, float y) {
+  }
+
+  public void derive(float size) {
+  }
+
+  public void derive(Kind kind) {
+  }
+
+  public void mark(String name) {
+  }
+
+  public void mark(float[] values) {
+  }
+
+  public enum Kind { LEFT, RIGHT }
+}
+`;
+// Family as stage 2 leaves it: the constructors and resize telescoped into optional parameters (form 1; the constructor
+// without @java tags, resize with them), place dispatched by hand behind overload signatures (form 2), derive split (form 3)
+const TS_FAMILY = `class Family {
+    public constructor(name: string, size: number = 1) {
+    }
+
+    /**
+     * Resizes.
+     * @java resize(float)
+     * @java resize(float, float)
+     * @java resize(float,float,float)
+     */
+    public resize(width: number, depth: number = 0, height: number = 0): void {
+    }
+
+    public place(name: string): void;
+    public place(base: Base): void;
+    public place(x: number, y: number): void;
+    public place(arg: string | Base | number, y?: number): void {
+        if (typeof arg === 'string') {
+        } else if (arguments.length === 2) {
+        } else {
+        }
+    }
+
+    public mark(name: string): void;
+    public mark(values: number[]): void;
+    public mark(arg: string | number[]): void {
+        if (Array.isArray(arg)) {
+        } else {
+        }
+    }
+
+    /** @java derive(com.eteks.sweethome3d.model.Family.Kind) */
+    public derive(kind: Family.Kind): void {
+    }
+
+    /** @java derive(float) */
+    public deriveWithSize(size: number): void {
+    }
+
+    public uses(base: Base, anything: any) {
+        this.place(<any>base);
+        this.place(anything);
+        this.mark("m");
+        this.mark([1]);
+        this.resize(1);
+        this.resize(1, 2);
+        this.resize(1, 2, 3);
+        this.place("a");
+        this.place(base);
+        this.place(1, 2);
+        this.derive(Family.Kind.LEFT);
+        this.deriveWithSize(2);
+        new Family("x");
+        new Family("x", 2);
+    }
+}
+
+namespace Family {
+    export enum Kind {
+        LEFT, RIGHT
+    }
+}
+`;
+const JS_FAMILY = `/**
+ * @param {Family} f
+ * @param {Base} base
+ */
+function familyCalls(f, base, anything) {
+  f.resize(1, 2, 3, 4);
+  f.place("a");
+  f.place(base);
+  f.place(true);
+  f.place(1, 2);
+  f.place(1);
+  f.place(anything);
+  new Family("y");
+  f.derive$float(2);
+  anything.place$java_lang_String("a");
+  anything.move$float(1);
+  f.mark("m");
+}
+`;
+const F = 'com.eteks.sweethome3d.model.Family';
+const familyAudit = (tsText = TS_FAMILY, jsText = JS_FAMILY) => {
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Family.java', text: FAMILY }], adapters: ADAPTERS });
+  return auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Family.ts', text: tsText }],
+    js: [{ path: 'sh3djs/src/Family.js', text: jsText }], shipped: new Set(['sh3djs/src/Family.js']) });
+};
+const jsAt = (line) => `sh3djs/src/Family.js:${line}`;
+const familyDefects = (audit) => audit.defects.filter((d) => (d.at && (d.at.includes('Family.ts') || d.at.includes('Family.js'))) || (d.member && d.member.startsWith(F)));
+
+test('auditTypeScript maps each shape of a telescoping family collapsed to optional parameters, and checks its calls by count', () => {
+  const audit = familyAudit();
+  // the constructor carries no @java tag: its required and optional parameters admit both Java arities (plain signature)
+  for (const id of ['Family(java.lang.String)', 'Family(java.lang.String,float)']) {
+    const e = memberOf(audit.inventory, F, id);
+    assert.equal(e.ts, 'method', id);
+    assert.deepEqual(e.tests, [], id);
+  }
+  // resize carries one @java tag per shape (spaces in the tag are not significant)
+  for (const id of ['resize(float)', 'resize(float,float)', 'resize(float,float,float)']) {
+    const e = memberOf(audit.inventory, F, id);
+    assert.equal(e.ts, '@java resize', id);
+    assert.deepEqual(e.tests, [], id);
+    assert.equal(e.calls, 1, id);
+  }
+  assert.equal(memberOf(audit.inventory, F, 'Family(java.lang.String)').calls, 2);
+  assert.equal(memberOf(audit.inventory, F, 'Family(java.lang.String,float)').calls, 1);
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'kept-without-branch'), []);
+  // f.resize(1, 2, 3, 4): the plain signature takes 3 at most
+  const resize = familyDefects(audit).filter((d) => d.kind === 'call' && d.at === jsAt(6));
+  assert.equal(resize.length, 1);
+  assert.match(resize[0].detail, /4 argument\(s\), the TS method takes 3/);
+});
+
+test('auditTypeScript maps a form-2 family onto its overload signatures, and checks calls by type (TS) and through the hand-written chain (JS)', () => {
+  const audit = familyAudit();
+  assert.equal(memberOf(audit.inventory, F, 'place(java.lang.String)').ts, 'overload 1');
+  assert.equal(memberOf(audit.inventory, F, 'place(com.eteks.sweethome3d.model.Base)').ts, 'overload 2');
+  assert.equal(memberOf(audit.inventory, F, 'place(float,float)').ts, 'overload 3');
+  // each shape: the TS call (the checker's resolved signature) and the JS call (the chain, then the overloads of its branch);
+  // this.place(<any>base) too: an argument typed any goes through the chain (the checker would pick overload 1, a string)
+  for (const [id, n] of [['place(java.lang.String)', 2], ['place(com.eteks.sweethome3d.model.Base)', 3], ['place(float,float)', 2]]) {
+    assert.equal(memberOf(audit.inventory, F, id).calls, n, id);
+    assert.deepEqual(memberOf(audit.inventory, F, id).tests, [], id);
+  }
+  // mark's chain tests Array.isArray, which the evaluator cannot decide: the TS calls are matched through their resolved
+  // signatures, the JS call f.mark("m") is unverified
+  assert.equal(memberOf(audit.inventory, F, 'mark(java.lang.String)').ts, 'overload 1');
+  assert.equal(memberOf(audit.inventory, F, 'mark(float[])').ts, 'overload 2');
+  assert.equal(memberOf(audit.inventory, F, 'mark(java.lang.String)').calls, 1);
+  assert.equal(memberOf(audit.inventory, F, 'mark(float[])').calls, 1);
+  const calls = familyDefects(audit).filter((d) => d.kind === 'call' && d.at.startsWith('sh3djs/src/Family.js')).map((d) => d.at);
+  // f.place(true) and f.place(1): one argument that is not a string, so the plain else, which stands for place(Base) only
+  // (f.place(1, 2) is taken by the arguments.length branch)
+  assert.ok(calls.includes(jsAt(9)) && calls.includes(jsAt(11)), calls.join(', '));
+  assert.ok(!calls.includes(jsAt(7)) && !calls.includes(jsAt(8)) && !calls.includes(jsAt(10)), calls.join(', '));
+  // f.place(anything): an argument of no known type, which the chain cannot place (nor this.place(anything) in the TS)
+  assert.deepEqual(audit.unverified.filter((u) => u.at.startsWith('sh3djs/src/Family.js')).map((u) => u.at), [jsAt(12), jsAt(17)]);
+  assert.deepEqual(audit.unverified.filter((u) => u.at.includes('Family.ts')).map((u) => u.site.call), ['this.place(anything)']);
+  assert.deepEqual(familyDefects(audit).filter((d) => d.at && d.at.includes('Family.ts')), []);
+});
+
+test('auditTypeScript maps each shape of a form-3 split onto the method its @java tag names', () => {
+  const audit = familyAudit();
+  const kind = memberOf(audit.inventory, F, `derive(${F}.Kind)`);
+  const size = memberOf(audit.inventory, F, 'derive(float)');
+  assert.equal(kind.ts, '@java derive');
+  assert.equal(size.ts, '@java deriveWithSize');
+  assert.equal(kind.calls, 1);
+  assert.equal(size.calls, 1);
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'kept-without-branch' || d.kind === 'shadowed'), []);
+  assert.deepEqual(audit.diagnostics, []);
+});
+
+test('auditTypeScript reports a @java tag naming a shape the Java does not have, which fails --check, and a tagged member that cannot take its shape', () => {
+  // deriveWithSize names derive(double), which Family does not have; a new deriveWithText(size: string) names derive(float)
+  const wrong = TS_FAMILY.replace('/** @java derive(float) */\n    public deriveWithSize',
+    '/** @java derive(float) */\n    public deriveWithText(size: string): void {\n    }\n\n    /** @java derive(double) */\n    public deriveWithSize');
+  assert.notEqual(wrong, TS_FAMILY);
+  const audit = familyAudit(wrong);
+  assert.equal(audit.diagnostics.length, 1);
+  assert.match(audit.diagnostics[0], /^sh3djs\/src\/core\/model\/Family\.ts:\d+: @java derive\(double\): com\.eteks\.sweethome3d\.model\.Family has no Java shape derive\(double\)$/);
+  assert.deepEqual(checkProblems({ diagnostics: audit.diagnostics }), audit.diagnostics);
+  assert.deepEqual(checkProblems({ diagnostics: ['Base.java:3: cannot resolve this(x)'] }), []);
+  // derive(float) is tagged on deriveWithText(size: string), which a float never fits
+  const lost = audit.defects.filter((d) => d.kind === 'kept-without-branch' && d.member === `${F}#derive(float)`);
+  assert.equal(lost.length, 1);
+  assert.match(lost[0].detail, /^@java deriveWithText \(sh3djs\/src\/core\/model\/Family\.ts\) does not take arguments of its Java types: argument 1 is number, it declares string$/);
+});
+
+test('auditTypeScript reports a live call of a JSweet mangled name the TS no longer has', () => {
+  const audit = familyAudit();
+  const gone = audit.defects.filter((d) => d.kind === 'call' && (d.at === jsAt(14) || d.at === jsAt(15)));
+  // f.derive$float(2) (a typed receiver) and anything.place$java_lang_String("a") (no receiver type: no class has it)
+  assert.deepEqual(gone.map((d) => [d.at, d.live]), [[jsAt(14), undefined], [jsAt(15), undefined]]);
+  assert.match(gone[0].detail, /derive\$float/);
+  // anything.move$float(1): Base still has it, a direct call of the implementation as before
+  assert.equal(audit.defects.some((d) => d.at === jsAt(16)), false);
+});
+
+test('dispatchShapesOf gives the kept Java shapes of each JSweet dispatcher branch, never a hand-written form-2 chain (ruling A)', () => {
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Family.java', text: FAMILY }, { path: MODEL + 'Styled.java', text: STYLED }], adapters: ADAPTERS });
+  const guarded = TS_STYLED.replace("if (((typeof size === 'number') || size === null)) {\n            return <any>this.derive$com",
+    "if (((typeof size === 'number' && Styled.Kind[size] !== undefined) || size === null)) {\n            return <any>this.derive$com");
+  assert.notEqual(guarded, TS_STYLED);
+  const shapes = dispatchShapesOf({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Family.ts', text: TS_FAMILY },
+    { path: 'sh3djs/src/core/model/Styled.ts', text: guarded }], js: [] });
+  const base = shapes.get('sh3djs/src/core/model/Base.ts');
+  const plain = (slot) => ({ branches: Object.fromEntries(slot.branches), ambiguous: slot.ambiguous === 'all' ? 'all' : [...slot.ambiguous] });
+  assert.deepEqual(plain(base.get('Base#constructor')), { branches: { 1: [['java.lang.String', 'float']], 2: [['java.lang.String']] }, ambiguous: [] });
+  assert.deepEqual(plain(base.get('Base#move')), { branches: { 1: [['float', 'float']], 2: [['float']] }, ambiguous: [] });
+  // Sub's dispatcher takes its own shared(String) and, through super, Base's shared(int)
+  assert.deepEqual(plain(shapes.get('sh3djs/src/core/model/Sub.ts').get('Sub#shared')),
+    { branches: { 1: [['java.lang.String']], 2: [['int']] }, ambiguous: [] });
+  // derive(float) may be taken by branch 1 before its own branch 2 (a number may be a Kind): both branches it names are ambiguous
+  const derive = plain(shapes.get('sh3djs/src/core/model/Styled.ts').get('Styled#derive'));
+  assert.deepEqual(derive.ambiguous, [1, 2]);
+  assert.deepEqual(derive.branches, { 1: [['com.eteks.sweethome3d.model.Styled.Kind']] });
+  // Family has no JSweet dispatcher left: its form-2 place and its plain functions are not listed
+  assert.deepEqual([...(shapes.get('sh3djs/src/core/model/Family.ts') || new Map()).keys()], []);
 });
