@@ -16,11 +16,15 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 - **Core unit tests** (`tests/unit/core/`, `docs/TESTING.md`): every expected value comes from the Java at bb90e71
   (`git show bb90e71:sh3d/src/...`) or upstream's JUnit tests, cited as file:line in the test, never only from what the TypeScript returns
   today (`@Replace` methods are tested as written, citing the adapter). The coverage record `tests/unit/core/coverage.json` (lines,
-  branches and functions per core file) is exact: `npm test` fails when the run is above or below it; regenerate it only with
-  `npm run coverage:record`, in the commit that changes the tests. A core class is refactored only when its file is at 100 % of lines,
-  branches and functions in the record. A core edit regenerates the signature inventory (`npm run audit:signatures`) and the coverage
-  record (`npm run coverage:record`) in the same commit; `npm test` also refuses a drop in coverage unless `--allow-drop` is given with a
-  reason in the commit (`docs/TESTING.md`).
+  branches, functions and set-aside counts per core file) is exact: `npm test` fails when the run is above or below it; regenerate it only with
+  `npm run coverage:record`, in the commit that changes the tests. A core class is refactored in three stages, each its own commit(s)
+  passing every gate: 1. cover (100 % of lines and functions and of the real branches; the four leftover kinds, field-default guards,
+  dispatch operands, lazy statics and overload throws, are set aside by the checker `bin/lib/set-aside.mjs`, never by hand, and the
+  record's `setAside` stores the counts); 2. remove the leftovers (100 % / 100 % / 100 %, nothing set aside, every stage-1 test
+  unchanged); 3. refactor (100 % / 100 % / 100 % before and after every commit). `npm run refactor:status` shows each model file's
+  stage (`docs/TESTING.md`, "Refactoring a class: the three stages"). A core edit regenerates the signature inventory
+  (`npm run audit:signatures`) and the coverage record (`npm run coverage:record`) in the same commit; `npm test` also refuses a drop
+  in coverage unless `--allow-drop` is given with a reason in the commit (`docs/TESTING.md`).
 - **Pins:** npm versions exact (`esbuild` 0.25.12, `typescript` 5.9.3, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
   `npx playwright install` (Chromium 1243 is already installed).
 - **Commit identity:** `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit ...`; end messages with the

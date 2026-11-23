@@ -1,0 +1,60 @@
+// bin/lib/refactor-status.mjs: the refactoring stage of each model file, from the coverage record (docs/TESTING.md,
+// "Refactoring a class: the three stages").
+//
+// Usage (npm run refactor:status [-- --file <path>]):
+//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts of tests/unit/core/coverage.json, its
+//                                                    stage (stageOf) and, per metric, covered/total and the set-aside count
+//   node bin/lib/refactor-status.mjs --file <path>   the set-aside items of that core file (`line:column kind metric`), classified
+//                                                    from the last run's .coverage/coverage-final.json (run `npm test` first)
+// Exit 0; 2 on a usage error or a missing input.
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf } from './coverage-record.mjs';
+import { classifyUncovered, KINDS } from './set-aside.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const MODEL = 'sh3djs/src/core/model/';
+
+function fail(message) {
+  console.error(`refactor-status: ${message}`);
+  process.exit(2);
+}
+
+function status() {
+  const record = JSON.parse(readFileSync(join(ROOT, RECORD_PATH), 'utf8'));
+  const files = Object.keys(record).filter((f) => f.startsWith(MODEL) && !f.slice(MODEL.length).includes('/'));
+  const stages = [0, 0, 0];
+  const width = Math.max(...files.map((f) => f.length - MODEL.length));
+  const cell = 18;
+  console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}(covered/total +set aside)`);
+  for (const f of files) {
+    const entry = record[f];
+    const stage = stageOf(entry);
+    stages[stage]++;
+    const cells = METRICS.map((m) => `${entry[m].covered}/${entry[m].total} +${setAsideOf(entry, m)}`);
+    console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('').trimEnd()}`);
+  }
+  const kinds = Object.fromEntries(KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].setAside.branches[k], 0)]));
+  console.log(`${files.length} model files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}; set-aside branches: `
+    + KINDS.map((k) => `${k} ${kinds[k]}`).join(', '));
+}
+
+function items(path) {
+  const abs = resolve(ROOT, path);
+  const rel = relative(ROOT, abs).split(sep).join('/');
+  const finalPath = join(ROOT, FINAL_PATH);
+  if (!existsSync(finalPath)) fail(`${FINAL_PATH} is missing: run npm test first`);
+  const final = JSON.parse(readFileSync(finalPath, 'utf8'));
+  const fileCoverage = final[abs];
+  if (!fileCoverage) fail(`${rel} is not measured by the last run (${FINAL_PATH})`);
+  const result = classifyUncovered(readFileSync(abs, 'utf8'), rel, fileCoverage);
+  for (const i of result.items) console.log(`${i.line}:${i.column} ${i.kind} ${i.metric}`);
+  console.log(`${rel}: ${result.items.length} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
+    + `lines ${result.lines}; functions ${result.functions})`);
+}
+
+const args = process.argv.slice(2);
+if (args.length === 0) status();
+else if (args[0] === '--file' && args.length === 2) items(args[1]);
+else fail('usage: node bin/lib/refactor-status.mjs [--file <path>]');

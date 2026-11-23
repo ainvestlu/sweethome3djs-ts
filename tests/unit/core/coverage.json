@@ -11,6 +11,16 @@
     "functions": {
       "covered": 59,
       "total": 107
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 34,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
@@ -25,6 +35,16 @@
     "functions": {
       "covered": 44,
       "total": 56
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 9,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/io/ObjectXMLExporter.ts": {
@@ -39,6 +59,16 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
@@ -53,6 +83,16 @@
     "functions": {
       "covered": 26,
       "total": 26
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 15,
+        "lazyStatic": 0,
+        "overloadThrow": 3
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
@@ -67,6 +107,16 @@
     "functions": {
       "covered": 2,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/BackgroundImage.ts": {
@@ -81,6 +131,16 @@
     "functions": {
       "covered": 12,
       "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 9,
+        "dispatch": 16,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Baseboard.ts": {
@@ -95,6 +155,16 @@
     "functions": {
       "covered": 8,
       "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 4,
+        "dispatch": 6,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
@@ -109,6 +179,16 @@
     "functions": {
       "covered": 8,
       "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Camera.ts": {
@@ -123,6 +203,16 @@
     "functions": {
       "covered": 23,
       "total": 25
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 44,
+        "dispatch": 25,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
@@ -137,6 +227,16 @@
     "functions": {
       "covered": 9,
       "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 36,
+        "dispatch": 149,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CatalogItem.ts": {
@@ -151,6 +251,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CatalogLight.ts": {
@@ -165,6 +275,16 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 12,
+        "dispatch": 78,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
@@ -179,6 +299,16 @@
     "functions": {
       "covered": 65,
       "total": 77
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 663,
+        "dispatch": 166,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
@@ -193,6 +323,16 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
@@ -207,6 +347,16 @@
     "functions": {
       "covered": 24,
       "total": 28
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 36,
+        "dispatch": 14,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CollectionChangeSupport.ts": {
@@ -221,6 +371,16 @@
     "functions": {
       "covered": 6,
       "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 4,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CollectionEvent.ts": {
@@ -235,6 +395,16 @@
     "functions": {
       "covered": 4,
       "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 3,
+        "dispatch": 5,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/CollectionListener.ts": {
@@ -249,6 +419,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Compass.ts": {
@@ -263,6 +443,16 @@
     "functions": {
       "covered": 26,
       "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 12,
+        "dispatch": 6,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Content.ts": {
@@ -277,6 +467,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/DamagedHomeRecorderException.ts": {
@@ -291,6 +491,16 @@
     "functions": {
       "covered": 3,
       "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 4,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
@@ -305,6 +515,16 @@
     "functions": {
       "covered": 32,
       "total": 44
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 56,
+        "dispatch": 21,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/DoorOrWindow.ts": {
@@ -319,6 +539,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Elevatable.ts": {
@@ -333,6 +563,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/FurnitureCatalog.ts": {
@@ -347,6 +587,16 @@
     "functions": {
       "covered": 8,
       "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/FurnitureCategory.ts": {
@@ -361,6 +611,16 @@
     "functions": {
       "covered": 12,
       "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 1
     }
   },
   "sh3djs/src/core/model/Home.ts": {
@@ -375,6 +635,16 @@
     "functions": {
       "covered": 107,
       "total": 125
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 196,
+        "dispatch": 6,
+        "lazyStatic": 0,
+        "overloadThrow": 4
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeApplication.ts": {
@@ -389,6 +659,16 @@
     "functions": {
       "covered": 8,
       "total": 13
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeDescriptor.ts": {
@@ -403,6 +683,16 @@
     "functions": {
       "covered": 4,
       "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
@@ -417,6 +707,16 @@
     "functions": {
       "covered": 25,
       "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 44,
+        "dispatch": 3,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
@@ -431,6 +731,16 @@
     "functions": {
       "covered": 45,
       "total": 47
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 144,
+        "dispatch": 13,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
@@ -445,6 +755,16 @@
     "functions": {
       "covered": 61,
       "total": 78
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 66,
+        "dispatch": 11,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeLight.ts": {
@@ -459,6 +779,16 @@
     "functions": {
       "covered": 5,
       "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 12,
+        "dispatch": 3,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
@@ -473,6 +803,16 @@
     "functions": {
       "covered": 7,
       "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 5,
+        "dispatch": 2,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeObject.ts": {
@@ -487,6 +827,16 @@
     "functions": {
       "covered": 17,
       "total": 19
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 3,
+        "dispatch": 3,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
@@ -501,6 +851,16 @@
     "functions": {
       "covered": 135,
       "total": 226
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 204,
+        "dispatch": 3,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomePrint.ts": {
@@ -515,6 +875,16 @@
     "functions": {
       "covered": 15,
       "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 14,
+        "dispatch": 20,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
@@ -529,6 +899,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
@@ -543,6 +923,16 @@
     "functions": {
       "covered": 4,
       "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 8,
+        "dispatch": 3,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
@@ -557,6 +947,16 @@
     "functions": {
       "covered": 14,
       "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 180,
+        "dispatch": 11,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
@@ -571,6 +971,16 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/InterruptedRecorderException.ts": {
@@ -585,6 +995,16 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Label.ts": {
@@ -599,6 +1019,16 @@
     "functions": {
       "covered": 26,
       "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 10,
+        "dispatch": 6,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Level.ts": {
@@ -613,6 +1043,16 @@
     "functions": {
       "covered": 19,
       "total": 19
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 8,
+        "dispatch": 8,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Library.ts": {
@@ -627,6 +1067,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Light.ts": {
@@ -641,6 +1091,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/LightSource.ts": {
@@ -655,6 +1115,16 @@
     "functions": {
       "covered": 6,
       "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 5,
+        "dispatch": 8,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts": {
@@ -669,6 +1139,16 @@
     "functions": {
       "covered": 2,
       "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/ObjectProperty.ts": {
@@ -683,6 +1163,16 @@
     "functions": {
       "covered": 8,
       "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 28,
+        "dispatch": 9,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
@@ -697,6 +1187,16 @@
     "functions": {
       "covered": 14,
       "total": 19
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 3,
+        "dispatch": 12,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/PatternsCatalog.ts": {
@@ -711,6 +1211,16 @@
     "functions": {
       "covered": 6,
       "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 1,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/PieceOfFurniture.ts": {
@@ -725,6 +1235,16 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Polyline.ts": {
@@ -739,6 +1259,16 @@
     "functions": {
       "covered": 37,
       "total": 53
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 140,
+        "dispatch": 29,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/RecorderException.ts": {
@@ -753,6 +1283,16 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 1,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Room.ts": {
@@ -767,6 +1307,16 @@
     "functions": {
       "covered": 63,
       "total": 70
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 24,
+        "dispatch": 6,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Sash.ts": {
@@ -781,6 +1331,16 @@
     "functions": {
       "covered": 6,
       "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Selectable.ts": {
@@ -795,6 +1355,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/SelectionEvent.ts": {
@@ -809,6 +1379,16 @@
     "functions": {
       "covered": 3,
       "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 2,
+        "dispatch": 4,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/SelectionListener.ts": {
@@ -823,6 +1403,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/ShelfUnit.ts": {
@@ -837,6 +1427,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/TextStyle.ts": {
@@ -851,6 +1451,16 @@
     "functions": {
       "covered": 13,
       "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 50,
+        "dispatch": 13,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/TextureImage.ts": {
@@ -865,6 +1475,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/TexturesCatalog.ts": {
@@ -879,6 +1499,16 @@
     "functions": {
       "covered": 8,
       "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
@@ -893,6 +1523,16 @@
     "functions": {
       "covered": 12,
       "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 1
     }
   },
   "sh3djs/src/core/model/Transformation.ts": {
@@ -907,6 +1547,16 @@
     "functions": {
       "covered": 4,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/model/Wall.ts": {
@@ -921,6 +1571,16 @@
     "functions": {
       "covered": 72,
       "total": 75
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 175,
+        "dispatch": 33,
+        "lazyStatic": 0,
+        "overloadThrow": 3
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts": {
@@ -935,6 +1595,16 @@
     "functions": {
       "covered": 17,
       "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/BackgroundImageWizardController.ts": {
@@ -949,6 +1619,16 @@
     "functions": {
       "covered": 32,
       "total": 44
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/BaseboardChoiceController.ts": {
@@ -963,6 +1643,16 @@
     "functions": {
       "covered": 17,
       "total": 20
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/CompassController.ts": {
@@ -977,6 +1667,16 @@
     "functions": {
       "covered": 22,
       "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ContentManager.ts": {
@@ -991,6 +1691,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Controller.ts": {
@@ -1005,6 +1715,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/DialogView.ts": {
@@ -1019,6 +1739,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
@@ -1033,6 +1763,16 @@
     "functions": {
       "covered": 45,
       "total": 52
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 15,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ExportableView.ts": {
@@ -1047,6 +1787,16 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
@@ -1061,6 +1811,16 @@
     "functions": {
       "covered": 19,
       "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 7,
+        "dispatch": 4,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
@@ -1075,6 +1835,16 @@
     "functions": {
       "covered": 136,
       "total": 156
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 7,
+        "dispatch": 47,
+        "lazyStatic": 0,
+        "overloadThrow": 8
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureView.ts": {
@@ -1089,6 +1859,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HelpView.ts": {
@@ -1103,6 +1883,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts": {
@@ -1117,6 +1907,16 @@
     "functions": {
       "covered": 22,
       "total": 31
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
@@ -1131,6 +1931,16 @@
     "functions": {
       "covered": 104,
       "total": 172
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 64,
+        "dispatch": 22,
+        "lazyStatic": 0,
+        "overloadThrow": 5
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
@@ -1145,6 +1955,16 @@
     "functions": {
       "covered": 66,
       "total": 119
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 10,
+        "dispatch": 9,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
@@ -1159,6 +1979,16 @@
     "functions": {
       "covered": 98,
       "total": 115
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 59,
+        "dispatch": 19,
+        "lazyStatic": 0,
+        "overloadThrow": 5
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeView.ts": {
@@ -1173,6 +2003,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
@@ -1187,6 +2027,16 @@
     "functions": {
       "covered": 89,
       "total": 98
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 185,
+        "dispatch": 27,
+        "lazyStatic": 0,
+        "overloadThrow": 4
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts": {
@@ -1201,6 +2051,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts": {
@@ -1215,6 +2075,16 @@
     "functions": {
       "covered": 37,
       "total": 43
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 45,
+        "dispatch": 12,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
@@ -1229,6 +2099,16 @@
     "functions": {
       "covered": 30,
       "total": 40
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 10,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {
@@ -1243,6 +2123,16 @@
     "functions": {
       "covered": 28,
       "total": 39
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts": {
@@ -1257,6 +2147,16 @@
     "functions": {
       "covered": 2,
       "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts": {
@@ -1271,6 +2171,16 @@
     "functions": {
       "covered": 24,
       "total": 24
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts": {
@@ -1285,6 +2195,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
@@ -1299,6 +2219,16 @@
     "functions": {
       "covered": 26,
       "total": 30
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PageSetupController.ts": {
@@ -1313,6 +2243,16 @@
     "functions": {
       "covered": 11,
       "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PhotoController.ts": {
@@ -1327,6 +2267,16 @@
     "functions": {
       "covered": 12,
       "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PhotosController.ts": {
@@ -1341,6 +2291,16 @@
     "functions": {
       "covered": 13,
       "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
@@ -1355,6 +2315,16 @@
     "functions": {
       "covered": 555,
       "total": 1072
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 6,
+        "dispatch": 80,
+        "lazyStatic": 0,
+        "overloadThrow": 12
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PlanView.ts": {
@@ -1369,6 +2339,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PolylineController.ts": {
@@ -1383,6 +2363,16 @@
     "functions": {
       "covered": 28,
       "total": 39
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/RoomController.ts": {
@@ -1397,6 +2387,16 @@
     "functions": {
       "covered": 70,
       "total": 81
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
@@ -1411,6 +2411,16 @@
     "functions": {
       "covered": 13,
       "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 27,
+        "dispatch": 11,
+        "lazyStatic": 0,
+        "overloadThrow": 2
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceView.ts": {
@@ -1425,6 +2435,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ThreadedTaskView.ts": {
@@ -1439,6 +2459,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TransferableView.ts": {
@@ -1453,6 +2483,16 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
@@ -1467,6 +2507,16 @@
     "functions": {
       "covered": 42,
       "total": 57
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 6,
+        "lazyStatic": 0,
+        "overloadThrow": 1
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {
@@ -1481,6 +2531,16 @@
     "functions": {
       "covered": 27,
       "total": 32
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/View.ts": {
@@ -1495,6 +2555,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/View3D.ts": {
@@ -1509,6 +2579,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ViewFactory.ts": {
@@ -1523,6 +2603,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
@@ -1537,6 +2627,16 @@
     "functions": {
       "covered": 67,
       "total": 88
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
@@ -1551,6 +2651,16 @@
     "functions": {
       "covered": 39,
       "total": 39
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   },
   "sh3djs/src/core/zz-static-init.ts": {
@@ -1565,6 +2675,16 @@
     "functions": {
       "covered": 0,
       "total": 0
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
     }
   }
 }

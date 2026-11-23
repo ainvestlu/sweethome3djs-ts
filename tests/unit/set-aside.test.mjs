@@ -1,0 +1,303 @@
+// Unit tests of bin/lib/set-aside.mjs: the checker that sets aside the uncovered coverage items of the four conversion leftovers
+// (docs/TESTING.md, "Refactoring a class: the three stages"). Each shape gets a small TypeScript source and a hand-made c8 file
+// coverage (the shape of one entry of .coverage/coverage-final.json) with the shape's range uncovered; each near miss is counted
+// as real. The last test runs on a frozen copy of the real tree: tests/unit/fixtures/set-aside/Baseboard-197aa6d.ts is
+// sh3djs/src/core/model/Baseboard.ts at 197aa6d, and Baseboard-197aa6d.coverage.json its entry of that tree's coverage-final.json
+// (path made repo-relative), so the test does not move when the live file is refactored.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { classifyUncovered } from '../../bin/lib/set-aside.mjs';
+
+/** The c8 location of the <nth> occurrence of <snippet> in <src> (1-based lines, 0-based columns). */
+function rangeOf(src, snippet, nth = 0) {
+  let at = -1;
+  for (let i = 0; i <= nth; i++) {
+    at = src.indexOf(snippet, at + 1);
+    if (at < 0) throw new Error(`fixture: ${JSON.stringify(snippet)} #${nth} not found`);
+  }
+  const pos = (offset) => {
+    const before = src.slice(0, offset).split('\n');
+    return { line: before.length, column: before[before.length - 1].length };
+  };
+  return { start: pos(at), end: pos(at + snippet.length) };
+}
+
+/** The c8 location of the whole line <line> (1-based), as c8 maps a line: from column 0 to its end. */
+function lineRange(src, line) {
+  return { start: { line, column: 0 }, end: { line, column: src.split('\n')[line - 1].length } };
+}
+
+/** A hand-made IstanbulFileCoverage: each argument a list of [location, count]. */
+function coverage({ branches = [], statements = [], functions = [] }) {
+  const out = { path: 'fixture.ts', statementMap: {}, s: {}, fnMap: {}, f: {}, branchMap: {}, b: {} };
+  statements.forEach(([loc, n], i) => { out.statementMap[i] = loc; out.s[i] = n; });
+  functions.forEach(([loc, n], i) => {
+    out.fnMap[i] = { name: `f${i}`, decl: loc, loc, line: loc.start.line };
+    out.f[i] = n;
+  });
+  branches.forEach(([loc, n], i) => {
+    out.branchMap[i] = { type: 'branch', line: loc.start.line, loc, locations: [loc] };
+    out.b[i] = [n];
+  });
+  return out;
+}
+
+const none = { fieldDefault: 0, dispatch: 0, lazyStatic: 0, overloadThrow: 0 };
+const counts = (kinds = {}, lines = 0, functions = 0) => ({ branches: { ...none, ...kinds }, lines, functions });
+const summary = (r) => ({ branches: r.branches, lines: r.lines, functions: r.functions });
+
+const DISPATCH = `class A {
+    x: number;
+    public constructor(a?: any, b?: any) {
+        if (((typeof a === 'number') || a === null) && b === undefined) {
+            let __args = arguments;
+            if (this.x === undefined) { this.x = 0; }
+            this.x = a;
+        } else if (((typeof a === 'string') || a === null) && ((typeof b === 'number') || b === null)) {
+            let __args = arguments;
+            this.x = b;
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+
+test('fieldDefault: the then-block of `if (this.x === undefined) { this.x = <expr>; }` in a constructor is set aside', () => {
+  const src = `class A {
+    x: number;
+    y: string;
+    constructor() {
+        if (this.x === undefined) { this.x = 0; }
+        {
+            if (this.y === undefined) { this.y = null; }
+        }
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({ branches: [
+    [rangeOf(src, '{ this.x = 0; }'), 0],
+    [rangeOf(src, '{ this.y = null; }'), 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({ fieldDefault: 2 }));
+  assert.deepEqual(r.items, [
+    { metric: 'branch', kind: 'fieldDefault', line: 5, column: 34 },
+    { metric: 'branch', kind: 'fieldDefault', line: 7, column: 38 },
+  ]);
+});
+
+test('fieldDefault: a line inside a multi-line then-block is set aside; the whole guard line is not', () => {
+  const src = `class A {
+    x: number;
+    constructor() {
+        if (this.x === undefined) {
+            this.x = 0;
+        }
+        if (this.x === undefined) { this.x = 1; }
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({ statements: [
+    [lineRange(src, 5), 0],
+    [lineRange(src, 6), 0],
+    [lineRange(src, 7), 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({}, 2));
+  assert.deepEqual(r.items, [
+    { metric: 'line', kind: 'fieldDefault', line: 5, column: 0 },
+    { metric: 'line', kind: 'fieldDefault', line: 6, column: 0 },
+  ]);
+});
+
+test('fieldDefault near misses are real: a guard with an else, in a method, assigning another field, with two statements', () => {
+  const src = `class A {
+    x: number;
+    y: number;
+    constructor() {
+        if (this.x === undefined) { this.x = 0; } else { this.x = 1; }
+        if (this.x === undefined) { this.y = 0; }
+        if (this.y === undefined) { this.y = 0; this.x = 0; }
+        if (this.y == undefined) { this.y = 0; }
+        if (that.y === undefined) { that.y = 0; }
+        if (this.y === undefined) { this.y += 0; }
+        if (this.y === undefined) this.y = 0;
+    }
+    m() {
+        if (this.x === undefined) { this.x = 0; }
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({ branches: [
+    [rangeOf(src, '{ this.x = 0; }'), 0],
+    [rangeOf(src, '{ this.y = 0; }'), 0],
+    [rangeOf(src, '{ this.y = 0; this.x = 0; }'), 0],
+    [rangeOf(src, '{ this.y = 0; }', 1), 0],
+    [rangeOf(src, '{ that.y = 0; }'), 0],
+    [rangeOf(src, '{ this.y += 0; }'), 0],
+    [rangeOf(src, 'this.y = 0;', 3), 0], // a then-statement that is not a block
+    [rangeOf(src, '{ this.x = 0; }', 1), 0],
+  ] }));
+  assert.deepEqual(summary(r), counts());
+  assert.deepEqual(r.items, []);
+});
+
+test('dispatch: the uncovered operands of the conditions of a chain ending in `else throw new Error(\'invalid overload\')`', () => {
+  const r = classifyUncovered(DISPATCH, 'A.ts', coverage({ branches: [
+    [rangeOf(DISPATCH, ' || a === null'), 0],
+    [rangeOf(DISPATCH, ' || a === null', 1), 0],
+    [rangeOf(DISPATCH, ' || b === null'), 0],
+    [rangeOf(DISPATCH, ' b === undefined'), 3],
+  ] }));
+  assert.deepEqual(summary(r), counts({ dispatch: 3 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), [
+    '4:36 dispatch branch',
+    '8:43 dispatch branch',
+    '8:86 dispatch branch',
+  ]);
+});
+
+test('overloadThrow: the final `else throw`, whose range c8 starts at the closing brace before `else`', () => {
+  const r = classifyUncovered(DISPATCH, 'A.ts', coverage({ branches: [
+    [{ start: { line: 11, column: 9 }, end: { line: 11, column: 51 } }, 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({ overloadThrow: 1 }));
+  assert.deepEqual(r.items, [{ metric: 'branch', kind: 'overloadThrow', line: 11, column: 9 }]);
+});
+
+test('dispatch near misses are real: a range reaching into a branch body, a statement of a branch body, a chain ending in another throw', () => {
+  const intoBody = classifyUncovered(DISPATCH, 'A.ts', coverage({ branches: [
+    [{ start: rangeOf(DISPATCH, ' || a === null').start, end: rangeOf(DISPATCH, 'let __args').end }, 0],
+    [{ start: { line: 7, column: 9 }, end: { line: 11, column: 51 } }, 0], // the else of the first if: the second branch's body
+    [rangeOf(DISPATCH, 'this.x = b;'), 0],
+  ], statements: [[lineRange(DISPATCH, 10), 0]] }));
+  assert.deepEqual(summary(intoBody), counts());
+  const other = DISPATCH.replace('invalid overload', 'other');
+  const r = classifyUncovered(other, 'A.ts', coverage({ branches: [
+    [rangeOf(other, ' || a === null'), 0],
+    [{ start: { line: 11, column: 9 }, end: { line: 11, column: 40 } }, 0],
+  ] }));
+  assert.deepEqual(summary(r), counts());
+  assert.equal(r.items.length, 0);
+});
+
+test('dispatch: a chain in a method is recognised as in a constructor', () => {
+  const src = `class A {
+    public m(a?: any): any {
+        if (((typeof a === 'number') || a === null)) {
+            return 1;
+        } else if (a === undefined) {
+            return 2;
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({ branches: [
+    [rangeOf(src, ' || a === null'), 0],
+    [{ start: { line: 7, column: 9 }, end: { line: 7, column: 51 } }, 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({ dispatch: 1, overloadThrow: 1 }));
+});
+
+test('lazyStatic: the body of a static `x_$LI$` method and the method itself, as branches, lines and functions', () => {
+  const src = `class A {
+    static cache: Array<A>; public static cache_$LI$(): Array<A> { if (A.cache == null) { A.cache = []; }  return A.cache; }
+
+    static other: number;
+    public static other_$LI$(): number {
+        if (A.other == null) {
+            A.other = 1;
+        }
+        return A.other;
+    }
+}
+`;
+  const one = rangeOf(src, 'public static cache_$LI$(): Array<A> { if (A.cache == null) { A.cache = []; }  return A.cache; }');
+  const two = { start: rangeOf(src, 'public static other_$LI$').start, end: { line: 10, column: 5 } };
+  const r = classifyUncovered(src, 'A.ts', coverage({
+    branches: [[one, 0], [rangeOf(src, '{ A.cache = []; }'), 0], [two, 0]],
+    functions: [[one, 0], [two, 0]],
+    statements: [5, 6, 7, 8, 9, 10].map((l) => [lineRange(src, l), 0]).concat([[lineRange(src, 2), 0]]),
+  }));
+  // line 2 also holds the field declaration `static cache: Array<A>;`, outside the method: it stays real
+  assert.deepEqual(summary(r), counts({ lazyStatic: 3 }, 6, 2));
+  assert.equal(r.items.filter((i) => i.line === 2 && i.metric === 'line').length, 0);
+  assert.deepEqual(r.items.slice(0, 3), [
+    { metric: 'branch', kind: 'lazyStatic', line: 2, column: 28 },
+    { metric: 'function', kind: 'lazyStatic', line: 2, column: 28 },
+    { metric: 'branch', kind: 'lazyStatic', line: 2, column: 88 },
+  ]);
+});
+
+test('lazyStatic near misses are real: a method named x_$LI$ that is not static, a static method with another name', () => {
+  const src = `class A {
+    public cache_$LI$(): number { if (this.c == null) { this.c = 1; }  return this.c; }
+    public static cache_LI(): number { if (A.c == null) { A.c = 1; }  return A.c; }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({
+    branches: [[rangeOf(src, '{ this.c = 1; }'), 0], [rangeOf(src, '{ A.c = 1; }'), 0]],
+    functions: [[rangeOf(src, 'public cache_$LI$(): number { if (this.c == null) { this.c = 1; }  return this.c; }'), 0]],
+  }));
+  assert.deepEqual(summary(r), counts());
+});
+
+test('an uncovered statement, branch or function outside the four shapes is real; covered items are never counted', () => {
+  const src = `class A {
+    x: number;
+    constructor() {
+        if (this.x === undefined) { this.x = 0; }
+        if (this.x > 1) { this.x = 2; }
+    }
+    f() { return 1; }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({
+    branches: [[rangeOf(src, '{ this.x = 2; }'), 0], [rangeOf(src, '{ this.x = 0; }'), 4]],
+    functions: [[rangeOf(src, 'f() { return 1; }'), 0]],
+    statements: [[lineRange(src, 5), 0], [lineRange(src, 7), 0], [lineRange(src, 4), 2]],
+  }));
+  assert.deepEqual(r, { ...counts(), items: [] });
+});
+
+test('a column of -1 is read as 0; a line is uncovered only when every statement starting on it is', () => {
+  const src = `class A {
+    x: number;
+    constructor() {
+        if (this.x === undefined) {
+            this.x = 0;
+        }
+    }
+}
+`;
+  const r = classifyUncovered(src, 'A.ts', coverage({
+    branches: [[{ start: { line: 5, column: -1 }, end: { line: 5, column: 23 } }, 0]],
+    statements: [[lineRange(src, 5), 0], [{ start: { line: 5, column: 12 }, end: { line: 5, column: 23 } }, 1]],
+  }));
+  // the branch starts at column -1 of line 5, read as 0: inside the multi-line then-block
+  assert.deepEqual(summary(r), counts({ fieldDefault: 1 }));
+  assert.deepEqual(r.items, [{ metric: 'branch', kind: 'fieldDefault', line: 5, column: 0 }]);
+});
+
+test('the real tree (Baseboard.ts at 197aa6d): guards, dispatch operands and the throw are set aside, the cache and hashCode stay real', () => {
+  const dir = new URL('./fixtures/set-aside/', import.meta.url);
+  const src = readFileSync(new URL('Baseboard-197aa6d.ts', dir), 'utf8');
+  const cov = JSON.parse(readFileSync(new URL('Baseboard-197aa6d.coverage.json', dir), 'utf8'));
+  const r = classifyUncovered(src, 'Baseboard.ts', cov);
+  assert.deepEqual(summary(r), counts({ fieldDefault: 4, dispatch: 6, overloadThrow: 1 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), [
+    '41:44 dispatch branch',
+    '41:100 dispatch branch',
+    '41:192 dispatch branch',
+    '54:51 dispatch branch',
+    '54:107 dispatch branch',
+    '54:199 dispatch branch',
+    '73:46 fieldDefault branch',
+    '74:43 fieldDefault branch',
+    '75:42 fieldDefault branch',
+    '76:44 fieldDefault branch',
+    '77:9 overloadThrow branch',
+  ]);
+  // what stays real: `if (cached)` (51), the cache lookup (92, 94), the operands of equals' return (142), hashCode (151)
+  assert.equal(Object.values(cov.b).flat().filter((n) => n === 0).length, 17); // 11 set aside, 6 real
+  assert.equal(r.items.some((i) => [51, 92, 94, 142, 151].includes(i.line)), false);
+  assert.equal(Object.values(cov.f).filter((n) => n === 0).length, 1); // hashCode, not set aside (functions: 0)
+});

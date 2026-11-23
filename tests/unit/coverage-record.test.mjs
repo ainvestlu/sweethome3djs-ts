@@ -1,4 +1,5 @@
-// Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record and its exact comparison.
+// Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record (set-aside counts included), its exact
+// comparison and the refactoring stage of an entry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -6,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems } from '../../bin/lib/coverage-record.mjs';
+import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf } from '../../bin/lib/coverage-record.mjs';
 
 const count = (covered, total) => ({ covered, total });
-const entry = (l = [3, 4], b = [1, 2], f = [2, 2]) => ({ lines: count(...l), branches: count(...b), functions: count(...f) });
+const aside = (branches = {}, lines = 0, functions = 0) => ({
+  branches: { fieldDefault: 0, dispatch: 0, lazyStatic: 0, overloadThrow: 0, ...branches }, lines, functions,
+});
+const entry = (l = [3, 4], b = [1, 2], f = [2, 2], a = aside()) => ({
+  lines: count(...l), branches: count(...b), functions: count(...f), setAside: a,
+});
 const A = 'sh3djs/src/core/model/A.ts';
 const B = 'sh3djs/src/core/model/B.ts';
 const record = () => ({ [A]: entry(), [B]: entry([0, 5], [0, 0], [0, 1]) });
@@ -49,13 +55,56 @@ test('missing or extra metrics and counts are refused', () => {
   assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions/);
   r = record();
   r[A].statements = count(1, 1);
-  assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions/);
+  assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions, setAside/);
   r = record();
   r[A].lines = { covered: 1 };
   assert.match(recordProblems(r, files).join('\n'), /lines must have exactly the keys covered, total/);
   r = record();
   r[A].lines = { covered: 1, total: 2, skipped: 0 };
   assert.match(recordProblems(r, files).join('\n'), /lines must have exactly the keys covered, total/);
+});
+
+test('a missing or malformed setAside is refused: keys, kinds, non-negative integers', () => {
+  let r = record();
+  delete r[A].setAside;
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside`]);
+  for (const bad of [null, 3, [], { branches: aside().branches, lines: 0 }, { ...aside(), statements: 0 }]) {
+    r = record();
+    r[A].setAside = bad;
+    assert.match(recordProblems(r, files).join('\n'), /setAside must have exactly the keys branches, lines, functions/, JSON.stringify(bad));
+  }
+  for (const branches of [null, { fieldDefault: 0, dispatch: 0, lazyStatic: 0 }, { ...aside().branches, other: 0 }]) {
+    r = record();
+    r[A].setAside = { ...aside(), branches };
+    assert.match(recordProblems(r, files).join('\n'),
+      /setAside\.branches must have exactly the keys fieldDefault, dispatch, lazyStatic, overloadThrow/, JSON.stringify(branches));
+  }
+  for (const bad of [-1, 1.5, '1', null]) {
+    r = record();
+    r[A].setAside = aside({ dispatch: bad });
+    assert.match(recordProblems(r, files).join('\n'), /setAside\.branches\.dispatch must be a non-negative integer/, JSON.stringify(bad));
+    r = record();
+    r[A].setAside = aside({}, bad);
+    assert.match(recordProblems(r, files).join('\n'), /setAside\.lines must be a non-negative integer/, JSON.stringify(bad));
+    r = record();
+    r[A].setAside = aside({}, 0, bad);
+    assert.match(recordProblems(r, files).join('\n'), /setAside\.functions must be a non-negative integer/, JSON.stringify(bad));
+  }
+});
+
+test('covered + set aside above total is refused for each metric', () => {
+  let r = record();
+  r[A].setAside = aside({ fieldDefault: 1, overloadThrow: 1 }); // branches 1/2 covered, 2 set aside
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} setAside: branches covered 1 + set aside 2 is above total 2`]);
+  r = record();
+  r[A].setAside = aside({ dispatch: 1 }, 2, 1); // lines 3/4 + 2, functions 2/2 + 1
+  assert.deepEqual(recordProblems(r, files), [
+    `tests/unit/core/coverage.json: ${A} setAside: lines covered 3 + set aside 2 is above total 4`,
+    `tests/unit/core/coverage.json: ${A} setAside: functions covered 2 + set aside 1 is above total 2`,
+  ]);
+  r = record();
+  r[A].setAside = aside({ lazyStatic: 1 }, 1);
+  assert.deepEqual(recordProblems(r, files), []);
 });
 
 test('a record that is not an object, or an entry that is not, is refused', () => {
@@ -85,6 +134,29 @@ test('the comparison reports files above and below the record with found against
   assert.deepEqual(compareProblems(total, record()), [`${A} branches: found 1/3, different total than the record 1/2`]);
 });
 
+test('the comparison reports every set-aside count that differs from the record', () => {
+  const found = record();
+  found[A].setAside = aside({ fieldDefault: 1, overloadThrow: 0 }, 1);
+  const recorded = record();
+  recorded[A].setAside = aside({ overloadThrow: 1 }, 0, 0);
+  assert.deepEqual(compareProblems(found, recorded), [
+    `${A} setAside.branches.fieldDefault: found 1, the record 0`,
+    `${A} setAside.branches.overloadThrow: found 0, the record 1`,
+    `${A} setAside.lines: found 1, the record 0`,
+  ]);
+  assert.deepEqual(dropProblems(found, recorded), []); // drops compare covered counts only
+});
+
+test('stageOf: 0 below stage 1, 1 when covered + set aside = total with something set aside, 2 at 100 % with nothing set aside', () => {
+  assert.equal(stageOf(entry()), 0);
+  assert.equal(stageOf(entry([4, 4], [1, 2], [2, 2], aside({ dispatch: 1 }))), 1);
+  assert.equal(stageOf(entry([3, 4], [0, 2], [1, 2], aside({ fieldDefault: 1, lazyStatic: 1 }, 1, 1))), 1);
+  assert.equal(stageOf(entry([3, 4], [2, 2], [2, 2], aside())), 0); // a real line uncovered
+  assert.equal(stageOf(entry([4, 4], [1, 2], [1, 2], aside({ dispatch: 1 }))), 0); // a real function uncovered
+  assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2])), 2);
+  assert.equal(stageOf(entry([0, 0], [0, 0], [0, 0])), 2); // an interface-only file
+});
+
 test('the comparison reports files measured but not recorded and recorded but not measured', () => {
   const found = record();
   delete found[B];
@@ -98,7 +170,9 @@ test('checkProblems reports an invalid record before comparing', () => {
   assert.match(checkProblems(record(), r, files)[0], /above total/);
 });
 
-test('recordFromSummary makes repo-relative sorted keys with lines, branches and functions only', () => {
+const emptyCoverage = () => ({ statementMap: {}, s: {}, fnMap: {}, f: {}, branchMap: {}, b: {} });
+
+test('recordFromSummary makes repo-relative sorted keys with lines, branches, functions and the set-aside counts', () => {
   const root = '/r';
   const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
   const summary = {
@@ -106,11 +180,23 @@ test('recordFromSummary makes repo-relative sorted keys with lines, branches and
     '/r/sh3djs/src/core/model/B.ts': { lines: metric(0, 5), statements: metric(0, 5), branches: metric(0, 0), functions: metric(0, 1) },
     '/r/sh3djs/src/core/model/A.ts': { lines: metric(3, 4), statements: metric(3, 4), branches: metric(1, 2), functions: metric(2, 2) },
   };
-  const out = recordFromSummary(summary, root);
+  const srcA = 'class A {\n    x: number;\n    constructor() {\n        if (this.x === undefined) { this.x = 0; } \n    }\n}\n';
+  const guard = { start: { line: 4, column: 34 }, end: { line: 4, column: 49 } }; // { this.x = 0; }
+  const final = {
+    '/r/sh3djs/src/core/model/A.ts': { ...emptyCoverage(), branchMap: { 0: { loc: guard, locations: [guard] } }, b: { 0: [0] } },
+    '/r/sh3djs/src/core/model/B.ts': emptyCoverage(),
+  };
+  const sources = { '/r/sh3djs/src/core/model/A.ts': srcA, '/r/sh3djs/src/core/model/B.ts': '' };
+  const read = (file) => sources[file];
+  const out = recordFromSummary(summary, root, final, read);
   assert.deepEqual(Object.keys(out), [A, B]);
-  assert.deepEqual(out, record());
-  assert.throws(() => recordFromSummary({ '/elsewhere/X.ts': summary['/r/sh3djs/src/core/model/A.ts'] }, root), /outside/);
-  assert.throws(() => recordFromSummary({ '/r/sh3djs/src/core/model/A.ts': { lines: metric(1, 1) } }, root), /no "branches"/);
+  const expected = record();
+  expected[A].setAside = aside({ fieldDefault: 1 });
+  assert.deepEqual(out, expected);
+  assert.throws(() => recordFromSummary({ '/elsewhere/X.ts': summary['/r/sh3djs/src/core/model/A.ts'] }, root, final, read), /outside/);
+  assert.throws(() => recordFromSummary({ '/r/sh3djs/src/core/model/A.ts': { lines: metric(1, 1) } }, root, final, read), /no "branches"/);
+  assert.throws(() => recordFromSummary(summary, root, { '/r/sh3djs/src/core/model/A.ts': final['/r/sh3djs/src/core/model/A.ts'] }, read),
+    /coverage-final\.json has no entry for sh3djs\/src\/core\/model\/B\.ts/);
 });
 
 test('coreFiles lists the .ts files under sh3djs/src/core, types/ and declaration files excluded, sorted', () => {
@@ -150,6 +236,7 @@ test('coverage-record --write refuses a drop (exit 1, record untouched) unless -
     writeFileSync(join(root, '.coverage/coverage-summary.json'), JSON.stringify({
       [join(root, A)]: { lines: metric(2, 4), branches: metric(1, 2), functions: metric(2, 2) },
     }));
+    writeFileSync(join(root, '.coverage/coverage-final.json'), JSON.stringify({ [join(root, A)]: emptyCoverage() }));
     const recordFile = join(root, 'tests/unit/core/coverage.json');
     const before = `${JSON.stringify({ [A]: entry() }, null, 2)}\n`;
     writeFileSync(recordFile, before);
@@ -159,7 +246,9 @@ test('coverage-record --write refuses a drop (exit 1, record untouched) unless -
     assert.equal(readFileSync(recordFile, 'utf8'), before);
     const allowed = spawnSync(process.execPath, [script, '--write', root, '--allow-drop'], { encoding: 'utf8' });
     assert.equal(allowed.status, 0);
-    assert.equal(JSON.parse(readFileSync(recordFile, 'utf8'))[A].lines.covered, 2);
+    const written = JSON.parse(readFileSync(recordFile, 'utf8'))[A];
+    assert.equal(written.lines.covered, 2);
+    assert.deepEqual(written.setAside, aside());
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

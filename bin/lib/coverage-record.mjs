@@ -1,11 +1,14 @@
 // bin/lib/coverage-record.mjs: the unit-test coverage of the core, recorded per file and compared exactly (docs/TESTING.md).
 //
 // The record, tests/unit/core/coverage.json, maps each core file (repo-relative path, sh3djs/src/core/**/*.ts, `types/`
-// excluded, every one listed) to {lines, branches, functions}, each {covered, total}: what `npm test` measured (c8's
-// .coverage/coverage-summary.json). Lines alone would not do: c8 counts comment-only and type-only lines as covered, so a
-// file whose code never runs can still show a high line percentage; the function counts show it.
+// excluded, every one listed) to {lines, branches, functions, setAside}: lines, branches and functions each {covered, total},
+// what `npm test` measured (c8's .coverage/coverage-summary.json). Lines alone would not do: c8 counts comment-only and
+// type-only lines as covered, so a file whose code never runs can still show a high line percentage; the function counts show
+// it. setAside is {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}: how many of the uncovered
+// items are conversion leftovers (bin/lib/set-aside.mjs, from c8's .coverage/coverage-final.json and the .ts source), which
+// give each file its refactoring stage (stageOf; docs/TESTING.md, "Refactoring a class: the three stages").
 //
-// Usage (run by npm test and `npm run coverage:record`, after c8 wrote the summary):
+// Usage (run by npm test and `npm run coverage:record`, after c8 wrote the summary and coverage-final.json):
 //   node bin/lib/coverage-record.mjs --check [<root>]   compare the summary under <root> with <root>'s record; exit 1 on any
 //                                                       difference, above or below, naming the file and found vs recorded
 //   node bin/lib/coverage-record.mjs --write [<root>] [--allow-drop]
@@ -15,10 +18,14 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { classifyUncovered, KINDS } from './set-aside.mjs';
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
+export const FINAL_PATH = '.coverage/coverage-final.json';
 export const METRICS = ['lines', 'branches', 'functions'];
+const ENTRY_KEYS = [...METRICS, 'setAside'];
+const SET_ASIDE_KEYS = ['branches', 'lines', 'functions'];
 
 /** The core's .ts files under <root>, repo-relative with '/', sorted; the declaration files of types/ are not core code. */
 export function coreFiles(root) {
@@ -39,9 +46,11 @@ export function coreFiles(root) {
 
 /**
  * The record measured by a c8 json-summary under <root>: its absolute keys become repo-relative, sorted; each file keeps
- * lines, branches and functions as {covered, total}. Throws when a key is outside <root> or a metric is missing.
+ * lines, branches and functions as {covered, total}, and setAside from classifyUncovered on the file's entry of c8's
+ * coverage-final.json (<finalCoverage>, same absolute keys) and its source (<readSource>(absolute path)). Throws when a key
+ * is outside <root>, a metric is missing or the file has no entry in <finalCoverage>.
  */
-export function recordFromSummary(summary, root) {
+export function recordFromSummary(summary, root, finalCoverage, readSource = (file) => readFileSync(file, 'utf8')) {
   const record = {};
   for (const key of Object.keys(summary).sort()) {
     if (key === 'total') continue;
@@ -53,16 +62,65 @@ export function recordFromSummary(summary, root) {
       if (typeof v !== 'object' || v === null) throw new Error(`coverage summary: ${rel} has no "${m}"`);
       entry[m] = { covered: v.covered, total: v.total };
     }
+    const fileCoverage = finalCoverage[key];
+    if (typeof fileCoverage !== 'object' || fileCoverage === null) throw new Error(`coverage-final.json has no entry for ${rel}`);
+    const aside = classifyUncovered(readSource(key), rel, fileCoverage);
+    entry.setAside = { branches: aside.branches, lines: aside.lines, functions: aside.functions };
     record[rel] = entry;
   }
   return record;
 }
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
+const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const sameKeys = (v, keys) => Object.keys(v).sort().join(',') === [...keys].sort().join(',');
+
+/** The set-aside count of <entry> for <metric>: the sum of the four kinds for branches. */
+export function setAsideOf(entry, metric) {
+  const a = entry.setAside[metric];
+  return metric === 'branches' ? KINDS.reduce((sum, k) => sum + a[k], 0) : a;
+}
+
+/**
+ * The refactoring stage a valid record entry allows (docs/TESTING.md, "Refactoring a class: the three stages"): 2 when lines,
+ * branches and functions are all at 100 % with nothing set aside; 1 when, for each metric, covered + set aside = total and
+ * something is set aside; 0 otherwise (stage 1 not reached).
+ */
+export function stageOf(entry) {
+  const aside = METRICS.map((m) => setAsideOf(entry, m));
+  const full = METRICS.every((m, i) => entry[m].covered + aside[i] === entry[m].total);
+  if (!full) return 0;
+  return aside.some((n) => n > 0) ? 1 : 2;
+}
+
+/** Problems (strings) of an entry's setAside, given its validated covered/total counts. */
+function setAsideProblems(k, entry) {
+  const a = entry.setAside;
+  const where = `${RECORD_PATH}: ${k} setAside`;
+  if (!isObject(a) || !sameKeys(a, SET_ASIDE_KEYS)) return [`${where} must have exactly the keys ${SET_ASIDE_KEYS.join(', ')}`];
+  if (!isObject(a.branches) || !sameKeys(a.branches, KINDS)) return [`${where}.branches must have exactly the keys ${KINDS.join(', ')}`];
+  const problems = [];
+  for (const kind of KINDS) {
+    if (!isCount(a.branches[kind])) problems.push(`${where}.branches.${kind} must be a non-negative integer, it is ${JSON.stringify(a.branches[kind])}`);
+  }
+  for (const m of ['lines', 'functions']) {
+    if (!isCount(a[m])) problems.push(`${where}.${m} must be a non-negative integer, it is ${JSON.stringify(a[m])}`);
+  }
+  if (problems.length) return problems;
+  for (const m of METRICS) {
+    const v = entry[m];
+    if (!isObject(v) || !isCount(v.covered) || !isCount(v.total) || v.covered > v.total) continue;
+    const n = setAsideOf(entry, m);
+    if (v.covered + n > v.total) problems.push(`${where}: ${m} covered ${v.covered} + set aside ${n} is above total ${v.total}`);
+  }
+  return problems;
+}
 
 /**
  * Problems (strings) of the record itself: an object keyed by exactly the core files (<files>), each exactly
- * {lines, branches, functions}, each exactly {covered, total}, non-negative integers, covered <= total.
+ * {lines, branches, functions, setAside}, the first three exactly {covered, total}, non-negative integers, covered <= total;
+ * setAside exactly {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}, non-negative integers,
+ * covered + set aside <= total for each metric.
  */
 export function recordProblems(record, files) {
   if (typeof record !== 'object' || record === null || Array.isArray(record)) {
@@ -76,11 +134,11 @@ export function recordProblems(record, files) {
   for (const k of keys) {
     const entry = record[k];
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
-      problems.push(`${RECORD_PATH}: ${k} must be an object with exactly ${METRICS.join(', ')}`);
+      problems.push(`${RECORD_PATH}: ${k} must be an object with exactly ${ENTRY_KEYS.join(', ')}`);
       continue;
     }
-    if (Object.keys(entry).sort().join(',') !== [...METRICS].sort().join(',')) {
-      problems.push(`${RECORD_PATH}: ${k} must have exactly the keys ${METRICS.join(', ')}`);
+    if (!sameKeys(entry, ENTRY_KEYS)) {
+      problems.push(`${RECORD_PATH}: ${k} must have exactly the keys ${ENTRY_KEYS.join(', ')}`);
     }
     for (const m of METRICS) {
       const v = entry[m];
@@ -94,6 +152,7 @@ export function recordProblems(record, files) {
         problems.push(`${RECORD_PATH}: ${k} ${m} covered ${v.covered} is above total ${v.total}`);
       }
     }
+    if ('setAside' in entry) problems.push(...setAsideProblems(k, entry));
   }
   return problems;
 }
@@ -109,6 +168,12 @@ export function compareProblems(found, recorded) {
       if (a.covered === b.covered && a.total === b.total) continue;
       const side = a.covered > b.covered ? 'above' : a.covered < b.covered ? 'below' : 'different total than';
       problems.push(`${f} ${m}: found ${a.covered}/${a.total}, ${side} the record ${b.covered}/${b.total}`);
+    }
+    const counts = (e) => [...KINDS.map((kind) => [`branches.${kind}`, e.setAside.branches[kind]]), ['lines', e.setAside.lines],
+      ['functions', e.setAside.functions]];
+    const was = new Map(counts(recorded[f]));
+    for (const [name, n] of counts(found[f])) {
+      if (n !== was.get(name)) problems.push(`${f} setAside.${name}: found ${n}, the record ${was.get(name)}`);
     }
   }
   for (const f of Object.keys(found).sort()) if (!(f in recorded)) problems.push(`${f}: measured but not in the record`);
@@ -153,7 +218,7 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   const root = args[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..');
-  const found = recordFromSummary(readJson(join(root, SUMMARY_PATH)), root);
+  const found = recordFromSummary(readJson(join(root, SUMMARY_PATH)), root, readJson(join(root, FINAL_PATH)));
   const files = coreFiles(root);
   const measured = [];
   for (const f of files) if (!(f in found)) measured.push(`${f}: not measured by this run`);

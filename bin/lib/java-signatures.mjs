@@ -1137,8 +1137,8 @@ function mangledName(name, types) {
   return name + types.map((t) => '$' + t.replace(/\[\]/g, '_A').replace(/\./g, '_')).join('');
 }
 
-/** The dispatch chain (`if` ... `else throw new Error('invalid overload')`) of a function body, or null. */
-function dispatcherOf(body) {
+/** The dispatch chain (`if` ... `else throw new Error('invalid overload')`) of a function body, or null; also used by bin/lib/set-aside.mjs. */
+export function dispatcherOf(body) {
   if (!body) return null;
   for (const statement of body.statements) {
     if (!ts.isIfStatement(statement)) continue;

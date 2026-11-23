@@ -11,7 +11,8 @@
     "test:suites": "export TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 && rm -rf .coverage && node tests/unit/support/core.mjs && c8 node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tests/unit/support/test-names-reporter.mjs --test-reporter-destination=.coverage/test-names.json \"tests/unit/**/*.test.mjs\"",
     "test": "npm run test:suites && node bin/lib/coverage-record.mjs --check && node bin/lib/java-signatures.mjs --check-record",
     "coverage:record": "npm run test:suites && node bin/lib/coverage-record.mjs --write",
-    "audit:signatures": "node bin/lib/java-signatures.mjs --write"
+    "audit:signatures": "node bin/lib/java-signatures.mjs --write",
+    "refactor:status": "node bin/lib/refactor-status.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -12,7 +12,8 @@ it can be refactored with a safety net. This page: running them, adding a suite,
 runs `npm run test:suites` (the harness compile, then `c8 node --test`, which also writes the titles of the passed tests to
 `.coverage/test-names.json`), then `node bin/lib/coverage-record.mjs --check`, then the record check of the signature audit
 (`node bin/lib/java-signatures.mjs --check-record`, below).
-c8 12.0.0 (exact pin) writes the text table and `.coverage/coverage-summary.json` (both git-ignored; `npm run test:suites` deletes `.coverage/` first, so the record check can only read this run's summary); the core compiled for the tests
+c8 12.0.0 (exact pin) writes the text table, `.coverage/coverage-summary.json` and `.coverage/coverage-final.json` (the per-item report the
+set-aside checker reads; all git-ignored; `npm run test:suites` deletes `.coverage/` first, so the record check can only read this run's reports); the core compiled for the tests
 is in `.test-build/` (git-ignored). `bin/check-build` runs `npm test` on its copy of the tracked files too.
 
 The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's
@@ -72,10 +73,12 @@ without a document, and records the URLs; the timers are recorded and never run)
 ## The coverage record
 
 `tests/unit/core/coverage.json` holds, for every core `.ts` file (`types/` excluded; keys are repo-relative paths, sorted), the
-covered/total counts of **lines, branches and functions** that `npm test` measures. It is exact, like the typing ratchet
+covered/total counts of **lines, branches and functions** that `npm test` measures, and `setAside`: how many of the uncovered items
+are conversion leftovers (below, "Refactoring a class: the three stages"). It is exact, like the typing ratchet
 (`docs/TYPING.md`): `npm test` fails when any count differs from the record, above or below, naming the file, the metric and found
-against recorded. Lower coverage is a lost test; higher coverage is a gain that must be written down, in the same commit, so the
-record never drifts. The file is validated too (every core file present, no extra key, non-negative integers, covered not above total).
+against recorded, and when any set-aside count differs. Lower coverage is a lost test; higher coverage is a gain that must be written
+down, in the same commit, so the record never drifts. The file is validated too (every core file present, no extra key, non-negative
+integers, covered not above total, `setAside` with exactly its keys and covered + set aside not above total for each metric).
 
     npm run coverage:record     # runs the suites, then rewrites the record from the run
 
@@ -90,8 +93,46 @@ message (a deleted dead branch, a function removed with its tests); a lost test 
 (`HomeXMLHandler.ts` shows 43 % of lines with 0 % of functions). Interface-only files (`View.ts`, `ShelfUnit.ts`, ...) have no code and
 are recorded at 100/100/100 as they are.
 
-**The 100 % rule.** A core class is refactored only when its file is at 100 % of lines, branches and functions in the record: the
-tests then pin its behaviour before any change.
+## Refactoring a class: the three stages
+
+Spec: `docs/superpowers/specs/2026-11-23-model-refactor-design.md` (the rule as the user approved it, 2026-11-23). Per class, three
+stages, each a separate commit (or commits) that passes every gate:
+
+1. **Cover.** Tests bring the file to 100 % of lines, 100 % of functions and 100 % of its *real* branches. Expected values
+   come from the Java at bb90e71, cited, as in Step 1c. Branches of the four leftover kinds below are **set aside** by a
+   mechanical checker, never by hand; every set-aside branch is listed, and the record stores the counts. A line or
+   function that lies entirely inside one of the four shapes (for example a guard's assignment reachable only through a
+   dispatch condition Java cannot satisfy) is set aside the same way; nothing outside the four shapes is.
+2. **Remove the leftovers.** The four kinds are removed from the file. After this stage the file is at 100 % of
+   lines, branches and functions with **nothing set aside**, and every test from stage 1 passes unchanged.
+3. **Refactor.** Only now: the clean rewrite, with the file at 100 % / 100 % / 100 % before and after every commit.
+
+**The four shapes.** The checker, `bin/lib/set-aside.mjs` (`classifyUncovered`), reads the TypeScript syntax tree of the file (the
+pinned `typescript`, never regular expressions over lines) and the file's entry of `.coverage/coverage-final.json` (c8's locations, in
+`.ts` coordinates). An uncovered branch, line or function is set aside with a kind only when its whole range (white space at its ends
+ignored) lies inside one of these ranges:
+- **fieldDefault**: the then-block of an `if` with no `else`, in a constructor, whose condition is `this.<id> === undefined` and whose
+  block is exactly one statement `this.<id> = <expr>;` (the same `<id>`): JSweet's field initializers.
+- **dispatch**: the condition of an `if` of an overload dispatch chain (`if` / `else if` … ending in `else throw new Error('invalid
+  overload')`, the chain `dispatcherOf` of `bin/lib/java-signatures.mjs` recognises), from the `if` to its then-block: the operands
+  only Java-impossible arguments reach (`null` for a `float`, an `__interfaces` test). Never a range that reaches into a branch body.
+- **overloadThrow**: that final `else throw …` (c8 starts its range at the closing brace before `else`).
+- **lazyStatic**: a `static` method whose name ends in `_$LI$` (a lazy static initializer): its body and the method itself as a function.
+
+Near misses are real: a guard with an `else`, in a method, assigning another field or with two statements; a chain ending in another
+`throw`; a non-static `x_$LI$`. Lines and functions are set aside only inside the four ranges; a line c8 maps from column 0 is inside
+when its code is (a guard written on one line is therefore never a set-aside line: the line holds the condition too).
+
+**In the record.** Each file's entry has `setAside: {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}`,
+written by `npm run coverage:record` and compared exactly by `npm test`, like the covered counts. A file is at **stage 1** when, for
+lines, branches and functions, covered + set aside = total and something is set aside; at **stage 2** when all three are at 100 % with
+nothing set aside (an interface-only file is there already); otherwise at stage 0 (`stageOf` in `bin/lib/coverage-record.mjs`).
+
+    npm run refactor:status                                         # each model file: stage, then covered/total +set aside per metric
+    npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside items, `line:column kind metric` (after npm test)
+
+The checker's tests are `tests/unit/set-aside.test.mjs` (one fixture per shape and per near miss, and a frozen copy of `Baseboard.ts`
+at 197aa6d with its coverage in `tests/unit/fixtures/set-aside/`).
 
 ## The signature audit
 
