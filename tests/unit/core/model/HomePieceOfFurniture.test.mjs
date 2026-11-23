@@ -3,13 +3,10 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomePieceOfFurniture.java`), cited HPF:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { HomePieceOfFurniture, CatalogPieceOfFurniture, URLContent, Big } = page;
-const PageObject = vm.runInContext('Object', page);
-const pageMap = (entries) => Object.assign(new PageObject(), entries);
 
 const icon = new URLContent('test://icon.png');
 const model = new URLContent('test://chair.obj');
@@ -18,7 +15,7 @@ const extra = new URLContent('test://extra.bin');
 // A catalog piece with two text properties and a content one (the 31-argument constructor, CatalogPieceOfFurniture.java:612-628)
 const catalogPiece = () => new CatalogPieceOfFurniture('chair-1', 'Chair', 'A chair', 'info', 'CC-BY', pageArray(page, ['chair']),
   1234567890123, 4.5, icon, null, model, 45, 50, 90, 2, 0.5, true, null, null, 0, 4096, 'eTeks', true, true, true, true,
-  new Big('99.9'), new Big('0.21'), 'EUR', pageMap({ a: '1', b: '2' }), pageMap({ c: extra }));
+  new Big('99.9'), new Big('0.21'), 'EUR', pageObject(page, { a: '1', b: '2' }), pageObject(page, { c: extra }));
 
 /** HPF:411-437 and 470-489 for a catalog piece: the values copied, the position at the center of the footprint. */
 function assertCopiedFromCatalog(piece) {

@@ -3,15 +3,11 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/CatalogLight.java`), cited CL:<line> and CPF:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogLight, LightSource, URLContent, Big } = page;
 
-// A Java Map is an Object of the page in the JS edition (the dispatcher tests `instanceof Object` of the page's realm)
-const PageObject = vm.runInContext('Object', page);
-const pageMap = (entries) => Object.assign(new PageObject(), entries);
 
 const icon = new URLContent('test://icon.png');
 const planIcon = new URLContent('test://plan-icon.png');
@@ -64,12 +60,12 @@ test('30 arguments with properties (CL:408-422): the properties are kept', () =>
   // CL:417-421: modelFlags = backFaceShown ? SHOW_BACK_FACE : 0, the properties passed on
   const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
     20, 21, 60, 5, 0.5, true, sources(), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 2048, 'eTeks', true, false, true, false,
-    price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+    price, vat, 'EUR', pageObject(page, { brand: 'Acme' }));
   assert.deepEqual(fields(light), { ...BASE, propertyNames: ['brand'] });
   assert.equal(light.getProperty('brand'), 'Acme');
   const hidden = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
     20, 21, 60, 5, 0.5, true, sources(), 'M0,0 L1,0 L1,1 Z', null, false, 2048, 'eTeks', true, false, true, false,
-    price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+    price, vat, 'EUR', pageObject(page, { brand: 'Acme' }));
   assert.equal(hidden.getModelFlags(), 0);
 });
 
@@ -77,7 +73,7 @@ test('31 arguments with the light source material names and model flags (CL:464-
   // CL:473-477: this(id, name, description, information, null /* license */, tags, ..., properties, null /* contents */) -> CL:522
   const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon, model,
     20, 21, 60, 5, 0.5, true, sources(), pageArray(page, ['bulb', 'shade']), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 2048,
-    'eTeks', true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+    'eTeks', true, false, true, false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }));
   assert.deepEqual(fields(light), { ...BASE, propertyNames: ['brand'], lightSourceMaterialNames: ['bulb', 'shade'] });
 });
 
@@ -87,7 +83,7 @@ test('33 arguments with the license, the properties and the contents (CL:522-545
   const content = extra;
   const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', 'CC-BY', pageArray(page, TAGS), 1234567890123, 4.5, icon, planIcon,
     model, 20, 21, 60, 5, 0.5, true, sources(), pageArray(page, ['bulb']), 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 2048,
-    'eTeks', true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }), pageMap({ extra: content }));
+    'eTeks', true, false, true, false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }), pageObject(page, { extra: content }));
   assert.deepEqual(fields(light), { ...BASE, license: 'CC-BY', propertyNames: ['brand', 'extra'], lightSourceMaterialNames: ['bulb'] });
   assert.equal(light.getContentProperty('extra'), content);
   const bare = new CatalogLight('lamp-2', 'Lamp', null, null, null, pageArray(page, []), null, null, icon, null, model,

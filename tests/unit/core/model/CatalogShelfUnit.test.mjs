@@ -3,13 +3,10 @@
 // cited CS:<line>, and CatalogPieceOfFurniture.java, cited CPF:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogShelfUnit, BoxBounds, URLContent, Big } = page;
-const PageObject = vm.runInContext('Object', page);
-const pageMap = (entries) => Object.assign(new PageObject(), entries);
 
 const icon = new URLContent('test://icon.png');
 const planIcon = new URLContent('test://plan-icon.png');
@@ -23,7 +20,7 @@ function shelf(shelfElevations, shelfBoxes) {
   // CS:78-89: the 34 arguments of the constructor, in the order of the Java signature
   return new CatalogShelfUnit('shelf-1', 'Shelf', 'A shelf', 'info', 'CC-BY', pageArray(page, ['shelf']), 1234567890123, 4.5,
     icon, planIcon, model, 80, 30, 180, 0, 1, shelfElevations, shelfBoxes, true, null, pageArray(page, ROTATION), 0, 4096, 'eTeks',
-    true, true, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }), pageMap({ extra }));
+    true, true, true, false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }), pageObject(page, { extra }));
 }
 
 test('CatalogShelfUnit(34 arguments) passes the piece values on and keeps copies of the shelf elevations and boxes', () => {

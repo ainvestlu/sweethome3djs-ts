@@ -21,6 +21,7 @@
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
 //                                        UserPreferences.js); not measured by c8, which reports the core only
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
+//   pageObject(page, entries), pageError(page, message) an Object (a Java Map) and an Error made in the page's realm
 //
 // loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.core.json and of every
 // file it lists with the one written at compile time).
@@ -208,6 +209,28 @@ export function pageArray(page, value) {
     return fail('pageArray needs a page returned by loadCore()');
   }
   return Array.isArray(value) ? PageArray.from(value, (item) => pageArray(page, item)) : value;
+}
+
+/**
+ * A plain Object of the given page holding the entries: what a Java Map is in the JS edition. The core's dispatchers tell a Map
+ * from other arguments with `instanceof Object` of the page's realm, which an object literal of the test does not satisfy.
+ * @param {import('node:vm').Context} page a loadCore() result
+ * @param {Record<string, unknown>} [entries]
+ */
+export function pageObject(page, entries = {}) {
+  const PageObject = vm.runInContext('Object', page);
+  return Object.assign(new PageObject(), entries);
+}
+
+/**
+ * An Error of the given page's realm (the test's Error is another realm's: `instanceof Error` inside the core, and a cause check
+ * of a constructor, tell them apart). Without a message the Error has none, as `new Error()` of the page.
+ * @param {import('node:vm').Context} page a loadCore() result
+ * @param {string} [message]
+ */
+export function pageError(page, message) {
+  const PageError = vm.runInContext('Error', page);
+  return message === undefined ? new PageError() : new PageError(message);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

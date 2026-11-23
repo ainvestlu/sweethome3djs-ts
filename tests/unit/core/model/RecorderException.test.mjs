@@ -6,12 +6,11 @@
 // what the tests below read as "no message".
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageError, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-// the page's own Error (the test's Error is another realm's, which `instanceof` and the constructor's cause check tell apart)
-const PageError = vm.runInContext('Error', page);
+// the page's own Error constructor (the test's Error is another realm's)
+const PageError = pageError(page).constructor;
 const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, URLContent } = page;
 
 test('RecorderException() has no message', () => {
@@ -32,7 +31,7 @@ test('RecorderException(String) keeps the message', () => {
 
 test('RecorderException(String, Throwable) keeps the message', () => {
   // RE:47-49: super(message, cause); the message is the first argument
-  const cause = new PageError('low level');
+  const cause = pageError(page, 'low level');
   const error = new RecorderException('cannot write', cause);
   assert.ok(error instanceof PageError);
   assert.ok(error instanceof RecorderException);

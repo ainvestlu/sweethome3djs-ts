@@ -6,8 +6,9 @@ import { loadCore } from '../../support/core.mjs';
 
 const { Compass } = loadCore();
 
-// Greenwich (CO:673-674, key "Etc/GMT"), the point CO:1066-1069 falls back to when the default zone ("UTC" under TZ=UTC) has none:
-// CO:1070-1071 latitude and longitude = (float)Math.toRadians(degrees)
+// Greenwich (CO:673-674, key "Etc/GMT"): CO:1024 maps "UTC", the default zone's ID under TZ=UTC, straight to it
+// (timeZoneGeographicPoints.put("UTC", greenwich)); the "Etc/GMT" fallback of CO:1066-1069 is not reached. CO:1070-1071: latitude and
+// longitude = (float)Math.toRadians(degrees)
 const GREENWICH_LATITUDE = 51.466667 * Math.PI / 180;
 
 test('Compass(float, float, float) is visible, in the default time zone, at the geographic point of that zone', () => {

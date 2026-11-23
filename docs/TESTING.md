@@ -17,7 +17,9 @@ is in `.test-build/` (git-ignored). `bin/check-build` runs `npm test` on its cop
 
 The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's
 pre-core scripts of `dev/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
-realm and the page's. `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
+realm and the page's; `pageObject(page, entries)` makes an Object of the page's realm (what a Java Map is in the JS edition: the core's
+dispatchers test `instanceof Object` of the page's realm) and `pageError(page, message?)` an Error of that realm (its `.constructor` is the
+page's Error, for `instanceof`). `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
 that `sweethome3d.min.js` appends to it (`APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`, read from there), in their page order: for a
 core class that needs one, such as a controller, whose preferences must be a `UserPreferences`. c8 does not measure them. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it.
 `.c8rc.json` includes only `.test-build/SweetHome3D.js`: c8 then reports every `.ts` file of its source map. Do not switch it to

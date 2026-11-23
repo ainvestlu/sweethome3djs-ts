@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOURCES, pageScripts, scriptSources } from './core.mjs';
+import vm from 'node:vm';
+import { SOURCES, loadCore, pageError, pageObject, pageScripts, scriptSources } from './core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -49,4 +50,17 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
       assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
     }
   }
+});
+
+test('pageObject makes an Object of the page realm holding the entries; pageError an Error of that realm', () => {
+  const page = loadCore();
+  const object = pageObject(page, { a: 1 });
+  assert.ok(vm.runInContext('(o) => o instanceof Object && o.a === 1', page)(object));
+  assert.ok(!(object instanceof Object)); // another realm's
+  assert.deepEqual(Object.keys(pageObject(page)), []);
+  const error = pageError(page, 'boom');
+  assert.ok(vm.runInContext('(e) => e instanceof Error', page)(error));
+  assert.ok(!(error instanceof Error));
+  assert.equal(error.message, 'boom');
+  assert.equal(pageError(page).message, '');
 });

@@ -7,8 +7,7 @@
 // compared after rounding both sides to a float (Math.fround). The other inputs are exact in a float.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogPieceOfFurniture, URLContent, Big } = page;
@@ -261,10 +260,6 @@ test('a null model rotation becomes the identity, and a given one is copied (CPF
 // The constructors with the id, information, tags, creation date and grade (CPF:262-628), one test per shape. The Java chain of each
 // ends in the private constructor (CPF:778-849) and its defaults are cited: CPF:313-315 (license, doorOrWindow, color, content,
 // icon yaw/pitch/scale, proportional, modifiable), CPF:459-461, 512-515, 566-569, 623-627 (the chain between them).
-// A Java Map is an Object of the page in the JS edition: the dispatcher tests `instanceof Object` of the page's realm, which a
-// literal of the test's realm does not satisfy
-const PageObject = vm.runInContext('Object', page);
-const pageMap = (entries) => Object.assign(new PageObject(), entries);
 const TAGS = ['oak', 'chair'];
 const CREATION_DATE = 1234567890123;
 const GRADE = 4.5;
@@ -339,7 +334,7 @@ test('29 arguments with backFaceShown and properties (CPF:502-516): the properti
   // CPF:512-515 modelFlags = backFaceShown ? SHOW_BACK_FACE : 0, then the properties go to CPF:556
   const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
     icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), true, 4096, 'eTeks',
-    true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+    true, false, true, false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }));
   assert.deepEqual(fields(piece), longPiece({ modelSize: 4096, horizontallyRotatable: false, propertyNames: ['brand'] }));
   assert.equal(piece.getProperty('brand'), 'Acme');
 });
@@ -348,7 +343,7 @@ test('29 arguments with model flags and properties (CPF:556-570): no license and
   // CPF:566-569: this(id, ..., information, null /* license */, tags, ..., modelFlags, ..., properties, null /* contents */) -> CPF:612
   const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
     icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 5, 4096, 'eTeks',
-    true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }));
+    true, false, true, false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }));
   assert.deepEqual(fields(piece), longPiece({ modelFlags: 5, backFaceShown: true, modelSize: 4096, horizontallyRotatable: false,
     propertyNames: ['brand'] }));
   const noBackFace = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', pageArray(page, TAGS), CREATION_DATE, GRADE,
@@ -362,7 +357,7 @@ test('31 arguments with license, properties and contents (CPF:612-628): the lice
   const content = new URLContent('test://extra.bin');
   const piece = new CatalogPieceOfFurniture('chair-9', 'Chair', 'A chair', 'info', 'CC-BY', pageArray(page, TAGS), CREATION_DATE, GRADE,
     icon, planIcon, model, 45, 50, 90, 2, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 4096, 'eTeks',
-    true, false, true, false, price, vat, 'EUR', pageMap({ brand: 'Acme' }), pageMap({ extra: content }));
+    true, false, true, false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }), pageObject(page, { extra: content }));
   assert.deepEqual(fields(piece), longPiece({ license: 'CC-BY', modelSize: 4096, horizontallyRotatable: false,
     propertyNames: ['brand', 'extra'] }));
   assert.equal(piece.getProperty('brand'), 'Acme');

@@ -11,8 +11,7 @@
 // compared after rounding both sides to a float (Math.fround). The other inputs are exact in a float.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogDoorOrWindow, PieceOfFurniture, Sash, URLContent, Big } = page;
@@ -335,7 +334,7 @@ test('32 arguments (CDW:416-430): no properties, the back face boolean turned in
 });
 
 test('33 arguments with the back face boolean (CDW:474-489)', () => {
-  const properties = vm.runInContext('({ supplier: "AInvest" })', page);
+  const properties = pageObject(page, { supplier: 'AInvest' });
   const piece = new CatalogDoorOrWindow(...head(false), ...middle(),
     pageArray(page, ROTATION), false, 4096, 'AInvest', true, false, true, price, vat, 'EUR', properties);
   assert.deepEqual(fields(piece), {
@@ -352,7 +351,7 @@ test('33 arguments with the back face boolean (CDW:474-489)', () => {
 });
 
 test('33 arguments with model flags (CDW:533-548)', () => {
-  const properties = vm.runInContext('({ supplier: "AInvest", finish: "oak" })', page);
+  const properties = pageObject(page, { supplier: 'AInvest', finish: 'oak' });
   const flags = SHOW_BACK_FACE | PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL;
   const piece = new CatalogDoorOrWindow(...head(false), ...middle(),
     pageArray(page, ROTATION), flags, 4096, 'AInvest', true, false, true, price, vat, 'EUR', properties);
@@ -370,8 +369,8 @@ test('33 arguments with model flags (CDW:533-548)', () => {
 });
 
 test('35 arguments (CDW:594-615): every value as given, properties and contents merged', () => {
-  const properties = vm.runInContext('({ supplier: "AInvest" })', page);
-  const contents = vm.runInContext('(content) => ({ handleModel: content })', page)(planIcon);
+  const properties = pageObject(page, { supplier: 'AInvest' });
+  const contents = pageObject(page, { handleModel: planIcon });
   const piece = new CatalogDoorOrWindow(...head(true), ...middle(),
     pageArray(page, ROTATION), SHOW_BACK_FACE, 4096, 'AInvest', true, false, true, price, vat, 'EUR', properties, contents);
   assert.deepEqual(fields(piece), {
