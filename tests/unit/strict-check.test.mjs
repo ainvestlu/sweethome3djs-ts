@@ -1,0 +1,60 @@
+// Unit tests of bin/lib/strict-check.mjs: the strict list of finished core files (docs/TYPING.md, "The strict list").
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { strictProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+
+const GOOD = 'sh3djs/src/core/model/Good.ts';
+const BAD = 'sh3djs/src/core/model/Bad.ts';
+
+function tree(files) {
+  const root = mkdtempSync(join(tmpdir(), 'strict-check-'));
+  const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
+  put('sh3djs/tsconfig.core.json', JSON.stringify({ compilerOptions: { target: 'ES5', outFile: '.tsc-out/x.js', types: [] }, files: Object.keys(files).map((f) => f.slice('sh3djs/'.length)) }));
+  for (const [rel, text] of Object.entries(files)) put(rel, text);
+  return { root, put };
+}
+
+test('a listed file with an implicit any is one problem naming it; an unlisted file with errors is none', () => {
+  const { root } = tree({ [GOOD]: 'var a: number = 1;\n', [BAD]: 'function f(x) { return x; }\n' });
+  try {
+    assert.deepEqual(strictProblems(root, [GOOD]), []);
+    assert.deepEqual(strictProblems(root, []), []);
+    const problems = strictProblems(root, [BAD]);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /^sh3djs\/src\/core\/model\/Bad\.ts:1:12 TS7006 /);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('listProblems: sorted, unique, every entry an existing core file', () => {
+  const core = [GOOD, BAD];
+  assert.deepEqual(listProblems([], core), []);
+  assert.deepEqual(listProblems([BAD, GOOD], core), []);
+  assert.match(listProblems([GOOD, BAD], core).join('\n'), /must be sorted/);
+  assert.match(listProblems([BAD, BAD], core).join('\n'), /duplicate/);
+  assert.match(listProblems(['sh3djs/src/core/model/Nope.ts'], core).join('\n'), /Nope\.ts is not a core file/);
+  assert.match(listProblems('x', core).join('\n'), /must be an array/);
+  assert.match(listProblems([3], core).join('\n'), /strings/);
+});
+
+test('historyProblems: a path of an earlier committed list missing now is a problem, unless the file left the core', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'strict-history-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' }).trim();
+  try {
+    git('init', '-q');
+    mkdirSync(join(dir, 'sh3djs'), { recursive: true });
+    const commit = (list) => { writeFileSync(join(dir, LIST_PATH), JSON.stringify(list)); git('add', '.'); git('commit', '-q', '-m', 'list'); };
+    commit([BAD]);
+    commit([BAD, GOOD]);
+    commit([GOOD]);
+    const core = [BAD, GOOD];
+    assert.deepEqual(historyProblems(dir, [GOOD], core), [`${LIST_PATH}: ${BAD} was on the list and is missing now (a file never leaves it)`]);
+    assert.deepEqual(historyProblems(dir, [BAD, GOOD], core), []);
+    assert.deepEqual(historyProblems(dir, [GOOD], [GOOD]), []); // Bad.ts no longer exists in the core
+    const bare = mkdtempSync(join(tmpdir(), 'strict-nogit-'));
+    try { assert.throws(() => historyProblems(bare, [GOOD], core), /history/); } finally { rmSync(bare, { recursive: true }); }
+  } finally { rmSync(dir, { recursive: true }); }
+});

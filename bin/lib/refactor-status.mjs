@@ -4,6 +4,7 @@
 // Usage (npm run refactor:status [-- --file <path>]):
 //   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts of tests/unit/core/coverage.json, its
 //                                                    stage (stageOf) and, per metric, covered/total and the set-aside count
+//   (stage 3 = stage 2 and listed in sh3djs/strict-files.json)
 //   node bin/lib/refactor-status.mjs --file <path>   the set-aside items of that core file (`line:column kind metric`), classified
 //                                                    from the last run's .coverage/coverage-final.json (run `npm test` first)
 //                                                    and the Java shapes of the dispatchers (a few seconds: the audit runs)
@@ -12,6 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, treeShapes } from './coverage-record.mjs';
+import { readList } from './strict-check.mjs';
 import { classifyUncovered, KINDS } from './set-aside.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -25,19 +27,21 @@ function fail(message) {
 function status() {
   const record = JSON.parse(readFileSync(join(ROOT, RECORD_PATH), 'utf8'));
   const files = Object.keys(record).filter((f) => f.startsWith(MODEL) && !f.slice(MODEL.length).includes('/'));
-  const stages = [0, 0, 0];
+  const strict = new Set(readList(ROOT));
+  const stages = [0, 0, 0, 0];
   const width = Math.max(...files.map((f) => f.length - MODEL.length));
   const cell = 18;
   console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}(covered/total +set aside)`);
   for (const f of files) {
     const entry = record[f];
-    const stage = stageOf(entry);
+    // stage 3: stage 2 and on the strict list (sh3djs/strict-files.json; stageOf itself stays 0-2)
+    const stage = stageOf(entry) === 2 && strict.has(f) ? 3 : stageOf(entry);
     stages[stage]++;
     const cells = METRICS.map((m) => `${entry[m].covered}/${entry[m].total} +${setAsideOf(entry, m)}`);
     console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('').trimEnd()}`);
   }
   const kinds = Object.fromEntries(KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].setAside.branches[k], 0)]));
-  console.log(`${files.length} model files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}; set-aside branches: `
+  console.log(`${files.length} model files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}, stage 3 ${stages[3]}; set-aside branches: `
     + KINDS.map((k) => `${k} ${kinds[k]}`).join(', '));
 }
 

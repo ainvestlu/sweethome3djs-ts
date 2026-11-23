@@ -1,0 +1,109 @@
+// bin/lib/strict-check.mjs: the strict list of finished core files (docs/TYPING.md, "The strict list").
+//
+// sh3djs/strict-files.json lists, sorted, the core files that a stage 3 commit finished: each must compile with no
+// `tsc --strict` error, and never leaves the list. The build itself stays non-strict (`alwaysStrict` would add "use strict" to
+// the single concatenated output): the strict pass is a separate --noEmit program over sh3djs/tsconfig.core.json's files with
+// `types: []`, keeping only the diagnostics whose file is listed.
+//
+// Usage:
+//   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error
+//   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
+// Exit 0: fine; 1: problems, one per line; 2: usage.
+import { createRequire } from 'node:module';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { coreFiles } from './coverage-record.mjs';
+
+const ts = createRequire(import.meta.url)('typescript');
+
+export const LIST_PATH = 'sh3djs/strict-files.json';
+const CONFIG = 'sh3djs/tsconfig.core.json';
+
+/** The list's own problems: an array of strings, sorted, unique, each an existing core .ts file (<coreFiles>, repo-relative). */
+export function listProblems(list, core) {
+  if (!Array.isArray(list)) return [`${LIST_PATH}: must be an array of paths`];
+  if (list.some((e) => typeof e !== 'string')) return [`${LIST_PATH}: entries must be strings`];
+  const out = [];
+  const known = new Set(core);
+  list.forEach((e, i) => {
+    if (!known.has(e)) out.push(`${LIST_PATH}: ${e} is not a core file`);
+    if (i > 0 && list[i - 1] === e) out.push(`${LIST_PATH}: duplicate entry ${e}`);
+  });
+  const sorted = [...list].sort();
+  if (list.some((e, i) => e !== sorted[i])) out.push(`${LIST_PATH}: entries must be sorted`);
+  return out;
+}
+
+/**
+ * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of
+ * <root>/sh3djs/tsconfig.core.json's files, strict, no emit, `types: []`; diagnostics of unlisted files are dropped.
+ */
+export function strictProblems(root, files) {
+  if (files.length === 0) return [];
+  const configPath = join(root, CONFIG);
+  const read = ts.readConfigFile(configPath, ts.sys.readFile);
+  if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
+  const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
+  const options = { ...parsed.options, strict: true, noEmit: true, types: [] };
+  const program = ts.createProgram({ rootNames: parsed.fileNames, options });
+  const listed = new Set(files.map((f) => resolve(root, f)));
+  const out = [];
+  for (const sf of program.getSourceFiles()) {
+    if (!listed.has(resolve(sf.fileName))) continue;
+    for (const d of [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)]) {
+      const { line, character } = sf.getLineAndCharacterOfPosition(d.start ?? 0);
+      const rel = relative(root, sf.fileName).split(sep).join('/');
+      out.push(`${rel}:${line + 1}:${character + 1} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Every path of any committed version of the list under git repository <repo> must be in <list>, unless it is no longer in
+ * <core> (the file was deleted). Throws when the history cannot be read (no repository, shallow clone): never skipped silently.
+ */
+export function historyProblems(repo, list, core) {
+  const run = (args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+  let revs;
+  try {
+    revs = run(['log', '--format=%H', 'HEAD', '--', LIST_PATH]).split('\n').filter(Boolean);
+  } catch (e) {
+    throw new Error(`the strict list history cannot be read from ${repo} (git log -- ${LIST_PATH}): ${String(e.stderr || e.message).trim()}`);
+  }
+  const ever = new Set();
+  for (const rev of revs) for (const p of JSON.parse(run(['show', `${rev}:${LIST_PATH}`]))) ever.add(p);
+  const now = new Set(list);
+  const known = new Set(core);
+  return [...ever].sort().filter((p) => !now.has(p) && known.has(p))
+    .map((p) => `${LIST_PATH}: ${p} was on the list and is missing now (a file never leaves it)`);
+}
+
+export function readList(root) {
+  return JSON.parse(readFileSync(join(root, LIST_PATH), 'utf8'));
+}
+
+function main(argv) {
+  const mode = argv[0];
+  if ((mode !== '--check' && mode !== '--history') || argv.length > 2) {
+    console.error('usage: node bin/lib/strict-check.mjs --check [<root>] | --history [<repo>]');
+    return 2;
+  }
+  const root = resolve(argv[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..'));
+  const core = coreFiles(root);
+  const list = readList(root);
+  let problems;
+  if (mode === '--check') {
+    problems = listProblems(list, core);
+    if (problems.length === 0) problems = strictProblems(root, list);
+  } else {
+    if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
+    problems = historyProblems(root, list, core);
+  }
+  for (const p of problems) console.error(p);
+  return problems.length === 0 ? 0 : 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

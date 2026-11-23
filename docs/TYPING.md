@@ -33,6 +33,18 @@ same commit**. The check is exact: `check-build` fails when a count is below the
 which number to write), so a removed `any` can never be silently replaced by a new one. A number is never raised: a change that needs a new `any` or `@ts-expect-error` is a change to rethink. Never write `@ts-ignore` or
 `@ts-nocheck`. When the strict error count changes, update the table above with the date.
 
+## The strict list
+
+`sh3djs/strict-files.json` is the sorted list of the core files that are finished: each compiles with no `tsc --strict` error.
+A file joins the list in its stage 3 commit (the last stage of a class refactoring, `docs/TESTING.md`), which also shows it as
+stage 3 in `npm run refactor:status`. It never leaves: a file stays strict-clean for good.
+
+The build stays non-strict (`alwaysStrict` would add `"use strict"` to the single concatenated output). `bin/lib/strict-check.mjs`
+runs a separate `--noEmit --strict` program over `sh3djs/tsconfig.core.json`'s files with `types: []` and keeps only the
+diagnostics of listed files (`node bin/lib/strict-check.mjs --check`). `bin/check-build` runs it on the copy, and runs
+`--history` against the repository: every path of any committed version of the list must still be listed, unless the file no
+longer exists in the core. The list starts empty and begins its history at the commit that created it.
+
 ## Known limits of the declarations
 
 - **`IllegalArgumentException` is declared an `Error`, and is not one.** `sh3djs/src/core/types/sweethome3djs.d.ts:29` declares
