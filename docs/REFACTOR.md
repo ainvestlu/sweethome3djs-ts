@@ -15,7 +15,7 @@ class updates its rows and the total.
 | `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
 | `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
-| `Camera.ts` | 505 | 30 | 414 | 0 | 2 |
+| `Camera.ts` | 505 | 30 | 328 | 0 | 3 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
 | `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
 | `CatalogLight.ts` | 256 | 148 | 256 | 148 | 0 |
@@ -56,7 +56,7 @@ class updates its rows and the total.
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
-| `ObserverCamera.ts` | 322 | 16 | 316 | 1 | 2 |
+| `ObserverCamera.ts` | 322 | 16 | 253 | 0 | 3 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
@@ -73,7 +73,7 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23777 | 1478 | |
+| **62 files** | 24625 | 1724 | 23628 | 1477 | |
 
 ## Next plan (batch 2): carried from plan 1
 

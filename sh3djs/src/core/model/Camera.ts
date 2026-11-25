@@ -18,42 +18,37 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a camera at given location and angles.
- * @param {string} id
- * @param {number} x
- * @param {number} y
- * @param {number} z
- * @param {number} yaw
- * @param {number} pitch
- * @param {number} fieldOfView
- * @param {number} time
- * @param {Camera.Lens} lens
- * @class
- * @extends HomeObject
+ * Camera characteristics in home.
  * @author Emmanuel Puybaret
  */
 class Camera extends HomeObject {
-    /*private*/ name: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Camera";
 
-    /*private*/ x: number;
+    /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
+    public static readonly __transients: string[] = ['lens', 'propertyChangeSupport'];
 
-    /*private*/ y: number;
+    private name: string | null;
 
-    /*private*/ z: number;
+    private x: number;
 
-    /*private*/ yaw: number;
+    private y: number;
 
-    /*private*/ pitch: number;
+    private z: number;
 
-    /*private*/ fieldOfView: number;
+    private yaw: number;
 
-    /*private*/ time: number;
+    private pitch: number;
 
-    /*private*/ lens: Camera.Lens;
+    private fieldOfView: number;
 
-    /*private*/ lensName: string;
+    private time: number;
 
-    /*private*/ renderer: string;
+    private lens: Camera.Lens | null;
+
+    /** The name of the lens, what a saved home keeps, so that a lens added later reads back. */
+    private lensName: string | null;
+
+    private renderer: string | null;
 
     /**
      * Creates a camera at given location and angles at midday and using a pinhole lens.
@@ -133,192 +128,135 @@ class Camera extends HomeObject {
     }
 
     /**
-     * Returns the time of midday today in milliseconds since the Epoch in UTC time zone.
-     * @return {number}
-     * @private
+     * Returns the time of midday today in milliseconds since the Epoch. Java's is in the UTC zone; the adapter's
+     * <code>GregorianCalendar</code> rule makes it the browser's zone (docs/FORK.md, "Findings left unfixed").
      */
-    static midday(): number {
-        const midday: Date = new Date();
-        midday.setHours(12);
-        midday.setMinutes(0);
-        midday.setSeconds(0);
-        midday.setMilliseconds(0);
+    private static midday(): number {
+        const midday = new Date();
+        midday.setHours(12, 0, 0, 0);
         return midday.getTime();
     }
 
-    /**
-     * Returns the name of this camera.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of this camera. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Sets the name of this camera and notifies listeners of this change.
-     * @param {string} name
-     */
-    public setName(name: string) {
-        if (name !== this.name && (name == null || !(name === this.name))){
-            const oldName: string = this.name;
+    /** Sets the name of this camera and fires a <code>NAME</code> change when it is another one. */
+    public setName(name: string | null): void {
+        if (name !== this.name) {
+            const oldName = this.name;
             this.name = name;
-            this.firePropertyChange(/* name */"NAME", oldName, name);
+            this.firePropertyChange("NAME", oldName, name);
         }
     }
 
-    /**
-     * Returns the yaw angle in radians of this camera.
-     * @return {number}
-     */
+    /** Returns the yaw angle in radians of this camera. */
     public getYaw(): number {
         return this.yaw;
     }
 
-    /**
-     * Sets the yaw angle in radians of this camera and notifies listeners of this change.
-     * Yaw axis is vertical axis.
-     * @param {number} yaw
-     */
-    public setYaw(yaw: number) {
-        if (yaw !== this.yaw){
-            const oldYaw: number = this.yaw;
+    /** Sets the yaw angle in radians of this camera (around the vertical axis) and fires a <code>YAW</code> change. */
+    public setYaw(yaw: number): void {
+        if (yaw !== this.yaw) {
+            const oldYaw = this.yaw;
             this.yaw = yaw;
-            this.firePropertyChange(/* name */"YAW", oldYaw, yaw);
+            this.firePropertyChange("YAW", oldYaw, yaw);
         }
     }
 
-    /**
-     * Returns the pitch angle in radians of this camera.
-     * @return {number}
-     */
+    /** Returns the pitch angle in radians of this camera. */
     public getPitch(): number {
         return this.pitch;
     }
 
-    /**
-     * Sets the pitch angle in radians of this camera and notifies listeners of this change.
-     * Pitch axis is horizontal transverse axis.
-     * @param {number} pitch
-     */
-    public setPitch(pitch: number) {
-        if (pitch !== this.pitch){
-            const oldPitch: number = this.pitch;
+    /** Sets the pitch angle in radians of this camera (around the horizontal transverse axis) and fires a <code>PITCH</code> change. */
+    public setPitch(pitch: number): void {
+        if (pitch !== this.pitch) {
+            const oldPitch = this.pitch;
             this.pitch = pitch;
-            this.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
+            this.firePropertyChange("PITCH", oldPitch, pitch);
         }
     }
 
-    /**
-     * Returns the field of view in radians of this camera.
-     * @return {number}
-     */
+    /** Returns the field of view in radians of this camera. */
     public getFieldOfView(): number {
         return this.fieldOfView;
     }
 
-    /**
-     * Sets the field of view in radians of this camera and notifies listeners of this change.
-     * @param {number} fieldOfView
-     */
-    public setFieldOfView(fieldOfView: number) {
-        if (fieldOfView !== this.fieldOfView){
-            const oldFieldOfView: number = this.fieldOfView;
+    /** Sets the field of view in radians of this camera and fires a <code>FIELD_OF_VIEW</code> change. */
+    public setFieldOfView(fieldOfView: number): void {
+        if (fieldOfView !== this.fieldOfView) {
+            const oldFieldOfView = this.fieldOfView;
             this.fieldOfView = fieldOfView;
-            this.firePropertyChange(/* name */"FIELD_OF_VIEW", oldFieldOfView, fieldOfView);
+            this.firePropertyChange("FIELD_OF_VIEW", oldFieldOfView, fieldOfView);
         }
     }
 
-    /**
-     * Returns the abscissa of this camera.
-     * @return {number}
-     */
+    /** Returns the abscissa of this camera. */
     public getX(): number {
         return this.x;
     }
 
-    /**
-     * Sets the abscissa of this camera and notifies listeners of this change.
-     * @param {number} x
-     */
-    public setX(x: number) {
-        if (x !== this.x){
-            const oldX: number = this.x;
+    /** Sets the abscissa of this camera and fires an <code>X</code> change. */
+    public setX(x: number): void {
+        if (x !== this.x) {
+            const oldX = this.x;
             this.x = x;
-            this.firePropertyChange(/* name */"X", oldX, x);
+            this.firePropertyChange("X", oldX, x);
         }
     }
 
-    /**
-     * Returns the ordinate of this camera.
-     * @return {number}
-     */
+    /** Returns the ordinate of this camera. */
     public getY(): number {
         return this.y;
     }
 
-    /**
-     * Sets the ordinate of this camera and notifies listeners of this change.
-     * @param {number} y
-     */
-    public setY(y: number) {
-        if (y !== this.y){
-            const oldY: number = this.y;
+    /** Sets the ordinate of this camera and fires a <code>Y</code> change. */
+    public setY(y: number): void {
+        if (y !== this.y) {
+            const oldY = this.y;
             this.y = y;
-            this.firePropertyChange(/* name */"Y", oldY, y);
+            this.firePropertyChange("Y", oldY, y);
         }
     }
 
-    /**
-     * Returns the elevation of this camera.
-     * @return {number}
-     */
+    /** Returns the elevation of this camera. */
     public getZ(): number {
         return this.z;
     }
 
-    /**
-     * Sets the elevation of this camera and notifies listeners of this change.
-     * @param {number} z
-     */
-    public setZ(z: number) {
-        if (z !== this.z){
-            const oldZ: number = this.z;
+    /** Sets the elevation of this camera and fires a <code>Z</code> change. */
+    public setZ(z: number): void {
+        if (z !== this.z) {
+            const oldZ = this.z;
             this.z = z;
-            this.firePropertyChange(/* name */"Z", oldZ, z);
+            this.firePropertyChange("Z", oldZ, z);
         }
     }
 
-    /**
-     * Returns the time in milliseconds when this camera is used.
-     * @return {number} a time in milliseconds since the Epoch in UTC time zone
-     */
+    /** Returns the time in milliseconds since the Epoch when this camera is used. */
     public getTime(): number {
         return this.time;
     }
 
-    /**
-     * Sets the use time in milliseconds since the Epoch in UTC time zone,
-     * and notifies listeners of this change.
-     * @param {number} time
-     */
-    public setTime(time: number) {
-        if (this.time !== time){
-            const oldTime: number = this.time;
+    /** Sets the time in milliseconds since the Epoch when this camera is used and fires a <code>TIME</code> change. */
+    public setTime(time: number): void {
+        if (time !== this.time) {
+            const oldTime = this.time;
             this.time = time;
-            this.firePropertyChange(/* name */"TIME", oldTime, time);
+            this.firePropertyChange("TIME", oldTime, time);
         }
     }
 
     /**
-     * Returns a time expressed in UTC time zone converted to the given time zone.
-     * @param {number} utcTime
-     * @param {string} timeZone
-     * @return {number}
+     * Returns the time <code>utcTime</code>, whose fields are read in the UTC zone, with the same fields in the zone
+     * <code>timeZone</code>. The adapter's <code>GregorianCalendar</code> rule makes both zones the browser's, so the time comes
+     * back unchanged (docs/FORK.md, "Findings left unfixed").
      */
     public static convertTimeToTimeZone(utcTime: number, timeZone: string): number {
-        const utcCalendar: Date = new Date();
-        utcCalendar.setTime(utcTime);
-        const convertedCalendar: Date = new Date();
+        const utcCalendar = new Date(utcTime);
+        const convertedCalendar = new Date();
         // Calendar.set only records a field and the time comes from all of them: set together, today's day cannot move the month
         // (defect 39)
         convertedCalendar.setFullYear(utcCalendar.getFullYear(), utcCalendar.getMonth(), utcCalendar.getDate());
@@ -327,56 +265,44 @@ class Camera extends HomeObject {
         return convertedCalendar.getTime();
     }
 
-    /**
-     * Returns the lens of this camera.
-     * @return {Camera.Lens}
-     */
-    public getLens(): Camera.Lens {
+    /** Returns the lens of this camera. */
+    public getLens(): Camera.Lens | null {
         return this.lens;
     }
 
     /**
-     * Sets the lens of this camera and notifies listeners of this change.
-     * @param {Camera.Lens} lens
+     * Sets the lens of this camera and fires a <code>LENS</code> change when it is another one.
+     * @throws TypeError (Java's NullPointerException) if <code>lens</code> is null and the lens is not, after storing it
      */
-    public setLens(lens: Camera.Lens) {
-        if (lens !== this.lens){
-            const oldLens: Camera.Lens = this.lens;
+    public setLens(lens: Camera.Lens | null): void {
+        if (lens !== this.lens) {
+            const oldLens = this.lens;
             this.lens = lens;
             if (lens == null) {
                 // Java's this.lens.name() (defect 38)
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera$Lens.name()" because "this.lens" is null');
             }
-            this.lensName = /* Enum.name */Camera.Lens[this.lens];
-            this.firePropertyChange(/* name */"LENS", oldLens, lens);
+            this.lensName = Camera.Lens[lens];
+            this.firePropertyChange("LENS", oldLens, lens);
         }
     }
 
-    /**
-     * Sets the rendering engine used to create photos.
-     * @param {string} renderer
-     */
-    public setRenderer(renderer: string) {
-        if (renderer !== this.renderer && (renderer == null || !(renderer === this.renderer))){
-            const oldRenderer: string = this.renderer;
+    /** Sets the rendering engine used to create photos and fires a <code>RENDERER</code> change when it is another one. */
+    public setRenderer(renderer: string | null): void {
+        if (renderer !== this.renderer) {
+            const oldRenderer = this.renderer;
             this.renderer = renderer;
-            this.firePropertyChange(/* name */"RENDERER", oldRenderer, renderer);
+            this.firePropertyChange("RENDERER", oldRenderer, renderer);
         }
     }
 
-    /**
-     * Returns the rendering engine used to create photos.
-     * @return {string}
-     */
-    public getRenderer(): string {
+    /** Returns the rendering engine used to create photos. */
+    public getRenderer(): string | null {
         return this.renderer;
     }
 
-    /**
-     * Sets the location and angles of this camera from the <code>camera</code> in parameter.
-     * @param {Camera} camera
-     */
-    public setCamera(camera: Camera) {
+    /** Sets the location and angles of this camera from the <code>camera</code> in parameter. */
+    public setCamera(camera: Camera): void {
         this.setX(camera.getX());
         this.setY(camera.getY());
         this.setZ(camera.getZ());
@@ -385,32 +311,18 @@ class Camera extends HomeObject {
         this.setFieldOfView(camera.getFieldOfView());
     }
 
-    /**
-     * Returns a clone of this camera.
-     * @return {Camera}
-     */
+    /** Returns a clone of this camera. */
     public clone(): Camera {
         return super.clone() as Camera;
     }
 }
-Camera["__class"] = "com.eteks.sweethome3d.model.Camera";
-
 
 namespace Camera {
-
     /**
      * The kind of lens that can be used with a camera.
      * @author Emmanuel Puybaret
-     * @enum
-     * @property {Camera.Lens} PINHOLE
-     * @property {Camera.Lens} NORMAL
-     * @property {Camera.Lens} FISHEYE
-     * @property {Camera.Lens} SPHERICAL
-     * @class
      */
     export enum Lens {
         PINHOLE, NORMAL, FISHEYE, SPHERICAL
     }
 }
-Camera['__transients'] = ['lens', 'propertyChangeSupport'];
-
