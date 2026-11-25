@@ -387,9 +387,18 @@ take"):
    Java shape maps onto takes arguments no Java shape has: `overload-without-shape`, a defect. The chain is recognised only in a function that has overload
    signatures, and never as a JSweet dispatcher (`dispatcherOf` keeps meaning the chain ending in
    `throw new Error('invalid overload')`, whose operands the coverage set-aside checker counts), so nothing of it is set aside.
+   In a constructor of a derived class, the chain repeats `super(...)` in each branch: the audit recognises the chain only as the
+   first statement of the body, so no `super(...)` can come before it, and each branch hands the superclass its own arguments.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
-   the most live callers, each other one `<javaName>With<ParamName>` (`deriveStyleWithFontSize`); constructors get static
-   factories named the same way. These map through their `@java` tags.
+   the most live callers, each other one `<javaName>With<ParamName>` (for a family `scale(float)` with 9 live callers and
+   `scale(Unit)` with 2: `scale` and `scaleWithUnit`); constructors get static factories named the same way. These map through
+   their `@java` tags.
+   **The one exception, `TextStyle.deriveStyle`** (plan 1, Task 8 brief): the Java name stayed on `deriveStyle(String)`, which has
+   the fewest live callers (4, against 11 for `deriveStyleWithFontSize(float)` and 10 for `deriveStyleWithAlignment(Alignment)`,
+   counted by the final review of plan 1). The reason: the hand-written page JS calls `deriveStyle` with a font name, and only the
+   size and the alignment, both numbers, could not be told apart, so the String shape kept the name its JS callers already use and
+   the two numeric shapes, which needed new names anyway, took them. It is not a precedent: batch 2 applies the rule as written,
+   and departs from it only with a ruling stating its own reason.
 
 **The `@java` tag.** Every TypeScript member whose name, parameter list or form differs from JSweet's output carries one TSDoc
 tag per Java shape it implements, written as the inventory writes the shape's id (qualified, erased types; spaces are not

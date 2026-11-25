@@ -22,8 +22,9 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
   guards, dispatch operands Java cannot reach, lazy statics and overload throws, are set aside by the checker
   `bin/lib/set-aside.mjs`, never by hand, and the record's `setAside` stores the counts); 2. remove the leftovers (100 % / 100 % / 100 %, nothing set aside, no leftover left in the source, which the record's
   `leftovers` counts, every stage-1 test unchanged); in every stage, two branches of tsc's ES5 output no call runs (`super(...) || this`, a namespace's `X || (X = {})`) are
-  recorded apart by the checker as `emitted` and left out of the 100 % (Ruling H, 2026-11-25); 3. refactor (100 % / 100 % / 100 % before and after every commit). `npm run refactor:status` shows each model file's
-  stage (`docs/TESTING.md`, "Refactoring a class: the three stages"). A core edit regenerates the signature inventory
+  recorded apart by the checker as `emitted` and left out of the 100 % (Ruling H, 2026-11-25); 3. refactor (100 % / 100 % / 100 % before and after every commit; the stage-3 commit adds the file to the strict list
+  `sh3djs/strict-files.json`, sorted, which it never leaves: each listed file compiles with no `tsc --strict` error,
+  `docs/TYPING.md`, "The strict list"). `npm run refactor:status` shows each model file's stage (3 = stage 2 and on the strict list) (`docs/TESTING.md`, "Refactoring a class: the three stages"). A core edit regenerates the signature inventory
   (`npm run audit:signatures`) and the coverage record (`npm run coverage:record`) in the same commit; `npm test` also refuses a drop
   in coverage unless `--allow-drop` is given with a reason in the commit (`docs/TESTING.md`).
 - **Pins:** npm versions exact (`esbuild` 0.25.12, `typescript` 5.9.3, `@playwright/test` 1.63.0, `--save-exact`). No Docker. Never run
@@ -36,8 +37,8 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 Step 1 (fork and build) is done: the upstream code is imported, `bin/build` builds it (Node only: tsc and esbuild, no Java, no Ant),
 `bin/dev-serve` serves a localhost harness and the e2e smoke test passes. Step 1b (remove Java) is done: Java, JSweet and Ant are
 removed, the core is TypeScript in `sh3djs/src/core/` and builds with TypeScript 5.9.3 (target ES5), and its typing debt is recorded and
-ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test` (the unit suites under c8, then the exact coverage record), `bin/build`, `bin/check-build` (it runs the typing ratchet, the signature inventory check (`--check`), `npm test` and the history check of the allowlist (`--check-record --git`) on its copy of the tracked files, and pins the upstream JUnit originals by sha256), `npm run e2e`.
+ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test` (the unit suites under c8, then the exact coverage record), `bin/build`, `bin/check-build` (it runs the typing ratchet, the signature inventory check (`--check`), `npm test` and the history check of the allowlist (`--check-record --git`) on its copy of the tracked files, pins the upstream JUnit originals by sha256, and runs `bin/lib/strict-check.mjs`: `--check` on the copy, the strict list well formed and strict-clean, and `--history` against the repository, no file ever listed has left it), `npm run e2e`.
 Step 1c (core unit tests, first wave) is done: `docs/TESTING.md` (suites, coverage record, ported upstream JUnit tests), `docs/AUDIT.md`
 (signature audit), `docs/FORK.md` (the defects fixed).
-Step 1d (model refactor, `docs/REFACTOR.md`) is in progress: plan 1 is done (29 of the 62 model files at stage 3, defects 16-30 fixed, `docs/FORK.md`; tooling added: tsc's ES5 emit branches recorded apart as `emitted`, shared JDK bridges in `sh3djs/src/core.js` for later batches to reuse). The next batch of model classes needs its own plan.
+Step 1d (model refactor, `docs/REFACTOR.md`) is in progress: plan 1 is done (29 of the 62 model files at stage 3, defects 16-30 fixed, `docs/FORK.md`; tooling added: tsc's ES5 emit branches recorded apart as `emitted`, shared JDK bridges in `sh3djs/src/core.js` for later batches to reuse). The next batch of model classes needs its own plan; what plan 1 carried over is in `docs/REFACTOR.md`, "Next plan (batch 2): carried from plan 1".
 Steps 2 (security and logins study, host backend, typed JS) and 3 (a custom interface) are pending.
