@@ -239,7 +239,8 @@ What the tests found about the converted core, for whoever writes the page (`doc
 - Pass **functions** as collection listeners (`addFurnitureListener`, `addWallsListener`, ...) and keep the one you added to remove it:
   an object is wrapped in a new closure at each call and its removal never matches. Property listeners are fine either way.
 - Java comparisons of boxed `Float`/`Integer` values with `!=` are read by value in the JS, which is what the Java means.
-- For a font size call `deriveStyle$float`: through the `deriveStyle` dispatcher 0, 1 and 2 are read as an `Alignment`.
+- For a font size call `deriveStyleWithFontSize`, for an alignment `deriveStyleWithAlignment`: `deriveStyle` takes a font name only
+  (a size and an alignment are both numbers in the JS, so each Java `deriveStyle` shape has its own method).
 - The furniture import and modify wizard does not block, so nothing can wait for the pieces it adds; `getRecentHomes()` is always empty.
 
 ## Known npm advisories

@@ -684,7 +684,7 @@ class DimensionLineController implements Controller {
         const dimensionLine: DimensionLine = this.createDimensionLine$float$float$float$float$float$float$float(this.getXStart(), this.getYStart(), this.getElevationStart(), this.getXEnd(), this.getYEnd(), this.getElevationEnd(), this.getOffset());
         const fontSize: number = this.getLengthFontSize();
         if (fontSize != null){
-            const style: TextStyle = this.preferences.getDefaultTextStyle(DimensionLine).deriveStyle$float(fontSize);
+            const style: TextStyle = this.preferences.getDefaultTextStyle(DimensionLine).deriveStyleWithFontSize(fontSize);
             dimensionLine.setLengthStyle(style);
         }
         dimensionLine.setColor(this.getColor());
@@ -807,7 +807,7 @@ class DimensionLineController implements Controller {
                     dimensionLine.setOffset(offset);
                 }
                 if (lengthFontSize != null){
-                    dimensionLine.setLengthStyle(dimensionLine.getLengthStyle() != null ? dimensionLine.getLengthStyle().deriveStyle$float(lengthFontSize) : defaultStyle.deriveStyle$float(lengthFontSize));
+                    dimensionLine.setLengthStyle(dimensionLine.getLengthStyle() != null ? dimensionLine.getLengthStyle().deriveStyleWithFontSize(lengthFontSize) : defaultStyle.deriveStyleWithFontSize(lengthFontSize));
                 }
                 if (color != null){
                     dimensionLine.setColor(color);

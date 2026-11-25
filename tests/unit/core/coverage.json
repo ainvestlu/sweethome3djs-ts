@@ -1681,23 +1681,23 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 395,
-      "total": 395
+      "covered": 260,
+      "total": 260
     },
     "branches": {
-      "covered": 90,
-      "total": 156
+      "covered": 55,
+      "total": 56
     },
     "functions": {
-      "covered": 16,
-      "total": 16
+      "covered": 14,
+      "total": 14
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 50,
-        "dispatch": 13,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -3109,8 +3109,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 92,
-      "total": 92
+      "covered": 90,
+      "total": 90
     },
     "branches": {
       "covered": 0,

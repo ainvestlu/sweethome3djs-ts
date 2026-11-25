@@ -3,10 +3,10 @@
 // cited TS:<line>.
 //
 // deriveStyle has three Java shapes, (String) at TS:152, (float) at TS:164 and (Alignment) at TS:175. TextStyle.Alignment is a
-// JSweet enum, a number in the JS edition (LEFT 0, CENTER 1, RIGHT 2), so the dispatcher can tell a size from an alignment only by
-// the value: a number that is one of the enum's values is an alignment, any other number a size (TextStyle.ts, deriveStyle).
-// A size of 0, 1 or 2 cannot go through the dispatcher; the core and upstream's JS call deriveStyle$float directly
-// (PlanComponent.js: "Call directly the overloaded deriveStyle method that takes a float parameter").
+// number in the JS edition (LEFT 0, CENTER 1, RIGHT 2), so a size and an alignment cannot be told apart at run time: since the
+// model refactor's stage 2 each shape has its own method, deriveStyle(String), deriveStyleWithFontSize(float) and
+// deriveStyleWithAlignment(Alignment) (the plan's form 3); the tests written for the former dispatcher and its mangled
+// deriveStyle$float call them by these names (ruling C: same arguments, assertions and titles).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
@@ -29,23 +29,23 @@ function fields(style) {
 test('deriveStyle(float) changes the size and keeps the alignment (TS:164-169)', () => {
   // new TextStyle(18): TS:47-61, no font name, not bold nor italic, centered
   const style = new TextStyle(18);
-  assert.deepEqual(fields(style.deriveStyle(12)), { fontName: null, fontSize: 12, bold: false, italic: false, alignment: CENTER });
+  assert.deepEqual(fields(style.deriveStyleWithFontSize(12)), { fontName: null, fontSize: 12, bold: false, italic: false, alignment: CENTER });
   const left = new TextStyle('Arial', 24, true, false, LEFT);
-  assert.deepEqual(fields(left.deriveStyle(10.5)), { fontName: 'Arial', fontSize: 10.5, bold: true, italic: false, alignment: LEFT });
-  assert.deepEqual(fields(left.deriveStyle(36)), { fontName: 'Arial', fontSize: 36, bold: true, italic: false, alignment: LEFT });
+  assert.deepEqual(fields(left.deriveStyleWithFontSize(10.5)), { fontName: 'Arial', fontSize: 10.5, bold: true, italic: false, alignment: LEFT });
+  assert.deepEqual(fields(left.deriveStyleWithFontSize(36)), { fontName: 'Arial', fontSize: 36, bold: true, italic: false, alignment: LEFT });
 });
 
 test('deriveStyle(float) of the same size returns the style itself (TS:165-166)', () => {
   const style = new TextStyle(18);
-  assert.equal(style.deriveStyle(18), style);
+  assert.equal(style.deriveStyleWithFontSize(18), style);
 });
 
 test('deriveStyle(Alignment) changes the alignment and keeps the size (TS:175-180)', () => {
   const style = new TextStyle('Arial', 18, false, true);
-  assert.deepEqual(fields(style.deriveStyle(LEFT)), { fontName: 'Arial', fontSize: 18, bold: false, italic: true, alignment: LEFT });
-  assert.deepEqual(fields(style.deriveStyle(RIGHT)), { fontName: 'Arial', fontSize: 18, bold: false, italic: true, alignment: RIGHT });
+  assert.deepEqual(fields(style.deriveStyleWithAlignment(LEFT)), { fontName: 'Arial', fontSize: 18, bold: false, italic: true, alignment: LEFT });
+  assert.deepEqual(fields(style.deriveStyleWithAlignment(RIGHT)), { fontName: 'Arial', fontSize: 18, bold: false, italic: true, alignment: RIGHT });
   // TS:176-177: the same alignment returns the style itself
-  assert.equal(style.deriveStyle(CENTER), style);
+  assert.equal(style.deriveStyleWithAlignment(CENTER), style);
 });
 
 test('deriveStyle(String) changes the font name (TS:152-158)', () => {
@@ -57,7 +57,7 @@ test('deriveStyle(String) changes the font name (TS:152-158)', () => {
 test('deriveStyle$float takes any size, 0, 1 and 2 included (TS:164-169)', () => {
   const style = new TextStyle(18);
   for (const size of [0, 1, 2]) {
-    assert.deepEqual(fields(style.deriveStyle$float(size)), { fontName: null, fontSize: size, bold: false, italic: false, alignment: CENTER });
+    assert.deepEqual(fields(style.deriveStyleWithFontSize(size)), { fontName: null, fontSize: size, bold: false, italic: false, alignment: CENTER });
   }
 });
 
@@ -166,7 +166,7 @@ test('a derived style is a new instance, added to the cache only when no equal s
   // a style equal to one made by a public constructor is found too
   const made = new TextStyle('Cache 2', 22, false, false, LEFT);
   before = cache.length;
-  const sized = style.deriveStyle(22);
+  const sized = style.deriveStyleWithFontSize(22);
   assert.equal(cache.length, before);
   assert.notEqual(sized, made);
   assert.equal(sized.equals(made), true);
@@ -231,13 +231,13 @@ test('a null alignment is kept, compared and derived as Java does (TJ:67-82, 175
   // TJ:176-177: deriveStyle((Alignment) null) of a style without alignment returns it; TJ:179: of a centered style, a style
   // without alignment; the other derivations keep the null alignment (TJ:157, 168, 190, 201). Printed by TextStyle.java at bb90e71
   // compiled and run with OpenJDK 21: true, null, LEFT, null.
-  assert.equal(unaligned.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(null), unaligned);
-  assert.equal(new TextStyle('Null 1', 12, false, false).deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(null).getAlignment(), null);
-  assert.equal(unaligned.deriveStyle(LEFT).getAlignment(), LEFT);
+  assert.equal(unaligned.deriveStyleWithAlignment(null), unaligned);
+  assert.equal(new TextStyle('Null 1', 12, false, false).deriveStyleWithAlignment(null).getAlignment(), null);
+  assert.equal(unaligned.deriveStyleWithAlignment(LEFT).getAlignment(), LEFT);
   assert.equal(unaligned.deriveBoldStyle(true).getAlignment(), null);
   assert.equal(unaligned.deriveItalicStyle(true).getAlignment(), null);
   assert.equal(unaligned.deriveStyle('Null 2').getAlignment(), null);
-  assert.equal(unaligned.deriveStyle$float(14).getAlignment(), null);
+  assert.equal(unaligned.deriveStyleWithFontSize(14).getAlignment(), null);
 });
 
 test('a null font name is kept by the private constructor and given by deriveStyle((String) null) (TJ:71-82, 152-159)', () => {

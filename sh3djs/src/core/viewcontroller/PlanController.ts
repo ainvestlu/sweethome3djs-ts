@@ -1299,16 +1299,16 @@ class PlanController extends FurnitureController implements Controller {
                 room.setAreaXOffset(-room.getAreaXOffset());
                 if (nameStyle != null){
                     if (nameStyle.getAlignment() === TextStyle.Alignment.LEFT){
-                        room.setNameStyle(nameStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.RIGHT));
+                        room.setNameStyle(nameStyle.deriveStyleWithAlignment(TextStyle.Alignment.RIGHT));
                     } else if (nameStyle.getAlignment() === TextStyle.Alignment.RIGHT){
-                        room.setNameStyle(nameStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.LEFT));
+                        room.setNameStyle(nameStyle.deriveStyleWithAlignment(TextStyle.Alignment.LEFT));
                     }
                 }
                 if (areaStyle != null){
                     if (areaStyle.getAlignment() === TextStyle.Alignment.LEFT){
-                        room.setAreaStyle(areaStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.RIGHT));
+                        room.setAreaStyle(areaStyle.deriveStyleWithAlignment(TextStyle.Alignment.RIGHT));
                     } else if (areaStyle.getAlignment() === TextStyle.Alignment.RIGHT){
-                        room.setAreaStyle(areaStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.LEFT));
+                        room.setAreaStyle(areaStyle.deriveStyleWithAlignment(TextStyle.Alignment.LEFT));
                     }
                 }
             } else {
@@ -1380,9 +1380,9 @@ class PlanController extends FurnitureController implements Controller {
             const style: TextStyle = label.getStyle();
             if (style != null){
                 if (style.getAlignment() === TextStyle.Alignment.LEFT){
-                    label.setStyle(style.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.RIGHT));
+                    label.setStyle(style.deriveStyleWithAlignment(TextStyle.Alignment.RIGHT));
                 } else if (style.getAlignment() === TextStyle.Alignment.RIGHT){
-                    label.setStyle(style.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.LEFT));
+                    label.setStyle(style.deriveStyleWithAlignment(TextStyle.Alignment.LEFT));
                 }
             }
         } else if (item != null && item instanceof <any>Compass){
@@ -1410,9 +1410,9 @@ class PlanController extends FurnitureController implements Controller {
             const nameStyle: TextStyle = piece.getNameStyle();
             if (nameStyle != null){
                 if (nameStyle.getAlignment() === TextStyle.Alignment.LEFT){
-                    piece.setNameStyle(nameStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.RIGHT));
+                    piece.setNameStyle(nameStyle.deriveStyleWithAlignment(TextStyle.Alignment.RIGHT));
                 } else if (nameStyle.getAlignment() === TextStyle.Alignment.RIGHT){
-                    piece.setNameStyle(nameStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(TextStyle.Alignment.LEFT));
+                    piece.setNameStyle(nameStyle.deriveStyleWithAlignment(TextStyle.Alignment.LEFT));
                 }
             }
         } else {
@@ -1976,30 +1976,30 @@ class PlanController extends FurnitureController implements Controller {
                         /* add */(itemsWithText.push(label)>0);
                         const oldLabelStyle: TextStyle = this.getItemTextStyle(item, label.getStyle());
                         /* add */(oldTextStyles.push(oldLabelStyle)>0);
-                        /* add */(textStyles.push(oldLabelStyle.deriveStyle$float(Math.round(oldLabelStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Math.round(oldLabelStyle.getFontSize() * factor)))>0);
                     } else if (item != null && item instanceof <any>HomePieceOfFurniture){
                         const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
                         if (piece.isVisible()){
                             /* add */(itemsWithText.push(piece)>0);
                             const oldNameStyle: TextStyle = this.getItemTextStyle(piece, piece.getNameStyle());
                             /* add */(oldTextStyles.push(oldNameStyle)>0);
-                            /* add */(textStyles.push(oldNameStyle.deriveStyle$float(Math.round(oldNameStyle.getFontSize() * factor)))>0);
+                            /* add */(textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.round(oldNameStyle.getFontSize() * factor)))>0);
                         }
                     } else if (item != null && item instanceof <any>Room){
                         const room: Room = <Room><any>item;
                         /* add */(itemsWithText.push(room)>0);
                         const oldNameStyle: TextStyle = this.getItemTextStyle(room, room.getNameStyle());
                         /* add */(oldTextStyles.push(oldNameStyle)>0);
-                        /* add */(textStyles.push(oldNameStyle.deriveStyle$float(Math.round(oldNameStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.round(oldNameStyle.getFontSize() * factor)))>0);
                         const oldAreaStyle: TextStyle = this.getItemTextStyle(room, room.getAreaStyle());
                         /* add */(oldTextStyles.push(oldAreaStyle)>0);
-                        /* add */(textStyles.push(oldAreaStyle.deriveStyle$float(Math.round(oldAreaStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Math.round(oldAreaStyle.getFontSize() * factor)))>0);
                     } else if (item != null && item instanceof <any>DimensionLine){
                         const dimensionLine: DimensionLine = <DimensionLine><any>item;
                         /* add */(itemsWithText.push(dimensionLine)>0);
                         const oldLengthStyle: TextStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                         /* add */(oldTextStyles.push(oldLengthStyle)>0);
-                        /* add */(textStyles.push(oldLengthStyle.deriveStyle$float(Math.round(oldLengthStyle.getFontSize() * factor)))>0);
+                        /* add */(textStyles.push(oldLengthStyle.deriveStyleWithFontSize(Math.round(oldLengthStyle.getFontSize() * factor)))>0);
                     }
                 }
             }

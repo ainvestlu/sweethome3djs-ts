@@ -38,180 +38,43 @@ class TextStyle {
 
     /*private*/ alignment: TextStyle.Alignment;
 
-    static textStylesCache: Array<TextStyle>; public static textStylesCache_$LI$(): Array<TextStyle> { if (TextStyle.textStylesCache == null) { TextStyle.textStylesCache = []; }  return TextStyle.textStylesCache; }
+    static textStylesCache: Array<TextStyle> = [];
 
-    public constructor(fontName?: any, fontSize?: any, bold?: any, italic?: any, alignment?: any, cached?: any) {
-        if (((typeof fontName === 'string') || fontName === null) && ((typeof fontSize === 'number') || fontSize === null) && ((typeof bold === 'boolean') || bold === null) && ((typeof italic === 'boolean') || italic === null) && ((typeof alignment === 'number') || alignment === null) && ((typeof cached === 'boolean') || cached === null)) {
-            let __args = arguments;
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontSize === undefined) { this.fontSize = 0; } 
-            if (this.bold === undefined) { this.bold = false; } 
-            if (this.italic === undefined) { this.italic = false; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-            this.fontName = fontName;
-            this.fontSize = fontSize;
-            this.bold = bold;
-            this.italic = italic;
+    /**
+     * Creates a text style from its font size and style, without font name, centered: TextStyle.java:47-53, where
+     * <code>TextStyle(float)</code> is <code>this(fontSize, false, false)</code>.
+     * @java TextStyle(float)
+     * @java TextStyle(float,boolean,boolean)
+     */
+    public constructor(fontSize: number, bold?: boolean, italic?: boolean);
+    /**
+     * Creates a text style from its font's name, its size, style and alignment: TextStyle.java:59-82, where the 4-argument
+     * shape is centered (<code>Alignment.CENTER</code>) and every public shape is cached (<code>cached</code> true); the
+     * 6-argument shape is private in Java (the uncached styles of <code>getInstance</code>).
+     * @java TextStyle(java.lang.String,float,boolean,boolean)
+     * @java TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)
+     * @java TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)
+     */
+    public constructor(fontName: string | null, fontSize: number, bold: boolean, italic: boolean, alignment?: TextStyle.Alignment | null, cached?: boolean);
+    public constructor(fontNameOrSize: string | number | null, fontSizeOrBold?: number | boolean, boldOrItalic?: boolean, italic?: boolean,
+                       alignment: TextStyle.Alignment | null = TextStyle.Alignment.CENTER, cached: boolean = true) {
+        // a size first is TextStyle(float) or TextStyle(float, boolean, boolean): this(null, fontSize, bold, italic) (TJ:47-53)
+        if (typeof fontNameOrSize === 'number') {
+            this.fontName = null;
+            this.fontSize = fontNameOrSize;
+            this.bold = fontSizeOrBold === undefined ? false : fontSizeOrBold as boolean;
+            this.italic = boldOrItalic === undefined ? false : boldOrItalic;
+            this.alignment = TextStyle.Alignment.CENTER;
+        } else {
+            this.fontName = fontNameOrSize;
+            this.fontSize = fontSizeOrBold as number;
+            this.bold = boldOrItalic as boolean;
+            this.italic = italic as boolean;
             this.alignment = alignment;
-            if (cached){
-                /* add */(TextStyle.textStylesCache_$LI$().push(this)>0);
-            }
-        } else if (((typeof fontName === 'string') || fontName === null) && ((typeof fontSize === 'number') || fontSize === null) && ((typeof bold === 'boolean') || bold === null) && ((typeof italic === 'boolean') || italic === null) && ((typeof alignment === 'number') || alignment === null) && cached === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let cached: any = true;
-                if (this.fontName === undefined) { this.fontName = null; } 
-                if (this.fontSize === undefined) { this.fontSize = 0; } 
-                if (this.bold === undefined) { this.bold = false; } 
-                if (this.italic === undefined) { this.italic = false; } 
-                if (this.alignment === undefined) { this.alignment = null; } 
-                this.fontName = fontName;
-                this.fontSize = fontSize;
-                this.bold = bold;
-                this.italic = italic;
-                this.alignment = alignment;
-                if (cached){
-                    /* add */(TextStyle.textStylesCache_$LI$().push(this)>0);
-                }
-            }
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontSize === undefined) { this.fontSize = 0; } 
-            if (this.bold === undefined) { this.bold = false; } 
-            if (this.italic === undefined) { this.italic = false; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-        } else if (((typeof fontName === 'string') || fontName === null) && ((typeof fontSize === 'number') || fontSize === null) && ((typeof bold === 'boolean') || bold === null) && ((typeof italic === 'boolean') || italic === null) && alignment === undefined && cached === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let alignment: any = TextStyle.Alignment.CENTER;
-                {
-                    let __args = arguments;
-                    let cached: any = true;
-                    if (this.fontName === undefined) { this.fontName = null; } 
-                    if (this.fontSize === undefined) { this.fontSize = 0; } 
-                    if (this.bold === undefined) { this.bold = false; } 
-                    if (this.italic === undefined) { this.italic = false; } 
-                    if (this.alignment === undefined) { this.alignment = null; } 
-                    this.fontName = fontName;
-                    this.fontSize = fontSize;
-                    this.bold = bold;
-                    this.italic = italic;
-                    this.alignment = alignment;
-                    if (cached){
-                        /* add */(TextStyle.textStylesCache_$LI$().push(this)>0);
-                    }
-                }
-                if (this.fontName === undefined) { this.fontName = null; } 
-                if (this.fontSize === undefined) { this.fontSize = 0; } 
-                if (this.bold === undefined) { this.bold = false; } 
-                if (this.italic === undefined) { this.italic = false; } 
-                if (this.alignment === undefined) { this.alignment = null; } 
-            }
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontSize === undefined) { this.fontSize = 0; } 
-            if (this.bold === undefined) { this.bold = false; } 
-            if (this.italic === undefined) { this.italic = false; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-        } else if (((typeof fontName === 'number') || fontName === null) && ((typeof fontSize === 'boolean') || fontSize === null) && ((typeof bold === 'boolean') || bold === null) && italic === undefined && alignment === undefined && cached === undefined) {
-            let __args = arguments;
-            let fontSize: any = __args[0];
-            let bold: any = __args[1];
-            let italic: any = __args[2];
-            {
-                let __args = arguments;
-                let fontName: any = null;
-                {
-                    let __args = arguments;
-                    let alignment: any = TextStyle.Alignment.CENTER;
-                    {
-                        let __args = arguments;
-                        let cached: any = true;
-                        if (this.fontName === undefined) { this.fontName = null; } 
-                        if (this.fontSize === undefined) { this.fontSize = 0; } 
-                        if (this.bold === undefined) { this.bold = false; } 
-                        if (this.italic === undefined) { this.italic = false; } 
-                        if (this.alignment === undefined) { this.alignment = null; } 
-                        this.fontName = fontName;
-                        this.fontSize = fontSize;
-                        this.bold = bold;
-                        this.italic = italic;
-                        this.alignment = alignment;
-                        if (cached){
-                            /* add */(TextStyle.textStylesCache_$LI$().push(this)>0);
-                        }
-                    }
-                    if (this.fontName === undefined) { this.fontName = null; } 
-                    if (this.fontSize === undefined) { this.fontSize = 0; } 
-                    if (this.bold === undefined) { this.bold = false; } 
-                    if (this.italic === undefined) { this.italic = false; } 
-                    if (this.alignment === undefined) { this.alignment = null; } 
-                }
-                if (this.fontName === undefined) { this.fontName = null; } 
-                if (this.fontSize === undefined) { this.fontSize = 0; } 
-                if (this.bold === undefined) { this.bold = false; } 
-                if (this.italic === undefined) { this.italic = false; } 
-                if (this.alignment === undefined) { this.alignment = null; } 
-            }
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontSize === undefined) { this.fontSize = 0; } 
-            if (this.bold === undefined) { this.bold = false; } 
-            if (this.italic === undefined) { this.italic = false; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-        } else if (((typeof fontName === 'number') || fontName === null) && fontSize === undefined && bold === undefined && italic === undefined && alignment === undefined && cached === undefined) {
-            let __args = arguments;
-            let fontSize: any = __args[0];
-            {
-                let __args = arguments;
-                let bold: any = false;
-                let italic: any = false;
-                {
-                    let __args = arguments;
-                    let fontName: any = null;
-                    {
-                        let __args = arguments;
-                        let alignment: any = TextStyle.Alignment.CENTER;
-                        {
-                            let __args = arguments;
-                            let cached: any = true;
-                            if (this.fontName === undefined) { this.fontName = null; } 
-                            if (this.fontSize === undefined) { this.fontSize = 0; } 
-                            if (this.bold === undefined) { this.bold = false; } 
-                            if (this.italic === undefined) { this.italic = false; } 
-                            if (this.alignment === undefined) { this.alignment = null; } 
-                            this.fontName = fontName;
-                            this.fontSize = fontSize;
-                            this.bold = bold;
-                            this.italic = italic;
-                            this.alignment = alignment;
-                            if (cached){
-                                /* add */(TextStyle.textStylesCache_$LI$().push(this)>0);
-                            }
-                        }
-                        if (this.fontName === undefined) { this.fontName = null; } 
-                        if (this.fontSize === undefined) { this.fontSize = 0; } 
-                        if (this.bold === undefined) { this.bold = false; } 
-                        if (this.italic === undefined) { this.italic = false; } 
-                        if (this.alignment === undefined) { this.alignment = null; } 
-                    }
-                    if (this.fontName === undefined) { this.fontName = null; } 
-                    if (this.fontSize === undefined) { this.fontSize = 0; } 
-                    if (this.bold === undefined) { this.bold = false; } 
-                    if (this.italic === undefined) { this.italic = false; } 
-                    if (this.alignment === undefined) { this.alignment = null; } 
-                }
-                if (this.fontName === undefined) { this.fontName = null; } 
-                if (this.fontSize === undefined) { this.fontSize = 0; } 
-                if (this.bold === undefined) { this.bold = false; } 
-                if (this.italic === undefined) { this.italic = false; } 
-                if (this.alignment === undefined) { this.alignment = null; } 
-            }
-            if (this.fontName === undefined) { this.fontName = null; } 
-            if (this.fontSize === undefined) { this.fontSize = 0; } 
-            if (this.bold === undefined) { this.bold = false; } 
-            if (this.italic === undefined) { this.italic = false; } 
-            if (this.alignment === undefined) { this.alignment = null; } 
-        } else throw new Error('invalid overload');
+        }
+        if (cached){
+            TextStyle.textStylesCache.push(this);
+        }
     }
 
     /**
@@ -226,15 +89,15 @@ class TextStyle {
      */
     getInstance(fontName: string, fontSize: number, bold: boolean, italic: boolean, alignment: TextStyle.Alignment): TextStyle {
         const textStyle: TextStyle = new TextStyle(fontName, fontSize, bold, italic, alignment, false);
-        for(let i: number = /* size */(<number>TextStyle.textStylesCache_$LI$().length) - 1; i >= 0; i--) {{
-            const cachedTextStyle: TextStyle = /* get *//* get */TextStyle.textStylesCache_$LI$()[i];
+        for(let i: number = /* size */(<number>TextStyle.textStylesCache.length) - 1; i >= 0; i--) {{
+            const cachedTextStyle: TextStyle = /* get *//* get */TextStyle.textStylesCache[i];
             if (cachedTextStyle == null){
-                /* remove */TextStyle.textStylesCache_$LI$().splice(i, 1)[0];
+                /* remove */TextStyle.textStylesCache.splice(i, 1)[0];
             } else if (cachedTextStyle.equals(textStyle)){
                 return textStyle;
             }
         };}
-        /* add */(TextStyle.textStylesCache_$LI$().push(textStyle)>0);
+        /* add */(TextStyle.textStylesCache.push(textStyle)>0);
         return textStyle;
     }
 
@@ -278,7 +141,13 @@ class TextStyle {
         return this.alignment;
     }
 
-    public deriveStyle$java_lang_String(fontName: string): TextStyle {
+    /**
+     * Returns a derived style of this text style with a given font name.
+     * @param {string} fontName
+     * @return {TextStyle}
+     * @java deriveStyle(java.lang.String)
+     */
+    public deriveStyle(fontName: string | null): TextStyle {
         if (this.getFontName() === fontName || (fontName != null && (fontName === this.getFontName()))){
             return this;
         } else {
@@ -287,23 +156,13 @@ class TextStyle {
     }
 
     /**
-     * Returns a derived style of this text style with a given font name.
-     * @param {string} fontName
+     * Returns a derived style of this text style with a given font size (TextStyle.java's <code>deriveStyle(float)</code>: a size
+     * and an alignment are both numbers here, so each has its own name).
+     * @param {number} fontSize
      * @return {TextStyle}
+     * @java deriveStyle(float)
      */
-    public deriveStyle(fontName?: any): TextStyle {
-        if (((typeof fontName === 'string') || fontName === null)) {
-            return <any>this.deriveStyle$java_lang_String(fontName);
-        } else if (((typeof fontName === 'number' && TextStyle.Alignment[fontName] !== undefined) || fontName === null)) {
-            // TextStyle.Alignment is a number in JS: only one of its values is an alignment, any other number is a size
-            // (TextStyle.java:164 at bb90e71, deriveStyle(float), was never reached; docs/FORK.md, "Defects fixed after the conversion")
-            return <any>this.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(fontName);
-        } else if (((typeof fontName === 'number') || fontName === null)) {
-            return <any>this.deriveStyle$float(fontName);
-        } else throw new Error('invalid overload');
-    }
-
-    public deriveStyle$float(fontSize: number): TextStyle {
+    public deriveStyleWithFontSize(fontSize: number): TextStyle {
         if (this.getFontSize() === fontSize){
             return this;
         } else {
@@ -311,7 +170,13 @@ class TextStyle {
         }
     }
 
-    public deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(alignment: TextStyle.Alignment): TextStyle {
+    /**
+     * Returns a derived style of this text style with a given alignment (TextStyle.java's <code>deriveStyle(Alignment)</code>).
+     * @param {TextStyle.Alignment} alignment
+     * @return {TextStyle}
+     * @java deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment)
+     */
+    public deriveStyleWithAlignment(alignment: TextStyle.Alignment | null): TextStyle {
         if (this.getAlignment() === alignment){
             return this;
         } else {

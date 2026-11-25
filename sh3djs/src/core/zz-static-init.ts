@@ -69,8 +69,6 @@ ExportableView.FormatType.SVG_$LI$();
 
 TexturesCategory.COMPARATOR_$LI$();
 
-TextStyle.textStylesCache_$LI$();
-
 FurnitureCategory.COMPARATOR_$LI$();
 
 CatalogTexture.recentFilters_$LI$();

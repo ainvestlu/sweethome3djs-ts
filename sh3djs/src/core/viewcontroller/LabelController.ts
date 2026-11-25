@@ -454,13 +454,13 @@ class LabelController implements Controller {
             if (fontName != null || fontSize != null || this.getPitch() != null){
                 let style: TextStyle = this.preferences.getDefaultTextStyle(Label);
                 if (fontName != null){
-                    style = style.deriveStyle$java_lang_String(fontName);
+                    style = style.deriveStyle(fontName);
                 }
                 if (fontSize != null){
-                    style = style.deriveStyle$float(fontSize);
+                    style = style.deriveStyleWithFontSize(fontSize);
                 }
                 if (alignment != null){
-                    style = style.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(alignment);
+                    style = style.deriveStyleWithAlignment(alignment);
                 }
                 label.setStyle(style);
             }
@@ -579,13 +579,13 @@ class LabelController implements Controller {
                     label.setText(text);
                 }
                 if (alignment != null){
-                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(alignment) : defaultStyle.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(alignment));
+                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyleWithAlignment(alignment) : defaultStyle.deriveStyleWithAlignment(alignment));
                 }
                 if (fontNameSet){
-                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyle$java_lang_String(fontName) : defaultStyle.deriveStyle$java_lang_String(fontName));
+                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyle(fontName) : defaultStyle.deriveStyle(fontName));
                 }
                 if (fontSize != null){
-                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyle$float(fontSize) : defaultStyle.deriveStyle$float(fontSize));
+                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyleWithFontSize(fontSize) : defaultStyle.deriveStyleWithFontSize(fontSize));
                 }
                 if (color != null){
                     label.setColor(color);

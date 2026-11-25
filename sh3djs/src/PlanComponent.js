@@ -3380,9 +3380,9 @@ PlanComponent.prototype.paintText = function(g2D, selectableClass, text, style, 
   var font;
   if (outlineColor != null) {
     stroke = new java.awt.BasicStroke(style.getFontSize() * 0.05);
-    // Call directly the overloaded deriveStyle method that takes a float parameter 
+    // Call deriveStyleWithFontSize, the deriveStyle method that takes a float parameter, 
     // to avoid confusion with the one that takes a TextStyle.Alignment parameter
-    var outlineStyle = style.deriveStyle$float(style.getFontSize() - stroke.getLineWidth());
+    var outlineStyle = style.deriveStyleWithFontSize(style.getFontSize() - stroke.getLineWidth());
     font = this.getFont(defaultFont, outlineStyle);
     g2D.setStroke(stroke);
   } else {
@@ -4967,9 +4967,9 @@ PlanComponent.prototype.paintDimensionLines = function(g2D, dimensionLines, sele
         if (feedback && plan.getFont() != null
             || !horizontalDimensionLine
                 && dimensionLine == selectedDimensionLineWithIndicators) {
-          // Call directly the overloaded deriveStyle method that takes a float parameter 
+          // Call deriveStyleWithFontSize, the deriveStyle method that takes a float parameter, 
           // to avoid confusion with the one that takes a TextStyle.Alignment parameter
-          lengthStyle = lengthStyle.deriveStyle$float(parseInt(new Font(plan.getFont()).size) / planScale);
+          lengthStyle = lengthStyle.deriveStyleWithFontSize(parseInt(new Font(plan.getFont()).size) / planScale);
         }
         var font = plan.getFont(previousFont, lengthStyle);
         var lengthFontMetrics = plan.getFontMetrics(font, lengthStyle);
