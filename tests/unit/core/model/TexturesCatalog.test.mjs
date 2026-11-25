@@ -287,3 +287,12 @@ test('a JS subclass made with TexturesCatalog.call(this) gets the catalog\'s sta
   assert.equal(sources.length, 1);
   assert.equal(catalog.getCategoriesCount(), 0);
 });
+
+test('removing a listener object never added leaves a null listener in place (TC:67-69, CollectionChangeSupport remove) (defect 28)', () => {
+  // Java's remove(listener) takes out only an occurrence of that object: the null added before stays, and the next event
+  // calls it (NullPointerException in Java, a TypeError here)
+  const catalog = new TexturesCatalog();
+  catalog.addTexturesListener(null);
+  catalog.removeTexturesListener({ collectionChanged() {} });
+  assert.throws(() => catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1)), (e) => e instanceof PageTypeError);
+});

@@ -67,7 +67,10 @@ class TexturesCatalog {
      * @param {Object} listener
      */
     public removeTexturesListener(listener: CollectionListener<CatalogTexture>) {
-        this.texturesChangeSupport.removeCollectionListener(this.texturesListenerFunction(listener, false));
+        const listenerFunction = this.texturesListenerFunction(listener, false);
+        if (listenerFunction !== undefined) {
+            this.texturesChangeSupport.removeCollectionListener(listenerFunction);
+        }
     }
 
     /**
@@ -87,7 +90,7 @@ class TexturesCatalog {
         }
         if (index === wrappers.length) {
             if (!adding) {
-                return null; // never added: CollectionChangeSupport ignores it
+                return undefined; // never added: nothing to remove (a null added before stays)
             }
             wrappers.push({ listener: listener, wrapper: (ev: CollectionEvent<CatalogTexture>) => listener.collectionChanged(ev), count: 0 });
         }
