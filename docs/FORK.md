@@ -268,6 +268,7 @@ the 15 counted are, in order:
 | 28 | Step 1d: a texture listener object added to `TexturesCatalog` could not be removed | `git log --grep "(defect 28)"` |
 | 29 | Step 1d: `getPattern(int)`, `TexturesCatalog.getCategory(int)` and `TexturesCategory.getTexture(int)` returned undefined for an index out of range | `git log --grep "(defect 29)"` |
 | 30 | Step 1d: `TexturesCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | `git log --grep "(defect 30)"` |
+| 31 | Step 1d plan 2: `PieceOfFurniture.IDENTITY_ROTATION` was undefined until a core call first asked for it (`HomePieceOfFurniture3D.js` reads it directly) | `git log --grep "(defect 31)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -820,6 +821,22 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - After: the first category `equals` to the emptied one is removed.
 - Proof: the `(defect 30)` test of `tests/unit/core/model/TexturesCatalog.test.mjs`, red before the fix (`1 !== 0`). Golden files
   unchanged. With it the step's cap of 15 is reached: later mismatches go to "Findings left unfixed".
+
+### PieceOfFurniture.IDENTITY_ROTATION was undefined until first asked for (2026-11-25, model refactor plan 2; defect 31)
+
+- Java: `PieceOfFurniture.java:37`, `public static final float [][] IDENTITY_ROTATION = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}`, an interface
+  constant set when the interface is loaded.
+- Before: JSweet made it a lazy static, `export let IDENTITY_ROTATION` set only by `IDENTITY_ROTATION_$LI$()`, which only
+  `CatalogPieceOfFurniture`'s constructors (a piece made without a rotation) and `HomeFurnitureGroup.getModelRotation` call, and
+  `zz-static-init.ts` did not. The hand-written `HomePieceOfFurniture3D.js:84` reads the field itself, for the user data of the box shown
+  while a model loads: until one of those calls had run in the page it got `undefined`, so an `update()` during that wait compared the
+  piece's rotation with `undefined` (`Object3DBranch.areModelRotationsEqual`) and started the model load again, where Java's
+  constant matches a piece whose rotation is the identity and the piece is only moved.
+- After: a plain namespace constant (`export const IDENTITY_ROTATION`), set when the core loads; the 12 readers of `IDENTITY_ROTATION_$LI$()`
+  (`CatalogPieceOfFurniture.ts`, `HomeFurnitureGroup.ts`) read the constant, a rename and nothing else. Nothing in the core files before
+  `PieceOfFurniture.ts` in `tsconfig.core.json` reads it while the core loads (they read it in constructors and methods only).
+- Proof: `tests/unit/core/model/PieceOfFurniture.test.mjs`, red before the change (`actual: undefined` on a freshly loaded core). Golden
+  files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

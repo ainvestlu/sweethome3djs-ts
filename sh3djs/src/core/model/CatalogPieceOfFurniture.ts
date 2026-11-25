@@ -239,7 +239,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                 }
             }
             if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
             } else {
                 this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
             }
@@ -359,7 +359,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                     }
                 }
                 if (modelRotation == null){
-                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                 } else {
                     this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                 }
@@ -537,7 +537,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                             }
                         }
                         if (modelRotation == null){
-                            this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                            this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                         } else {
                             this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                         }
@@ -792,7 +792,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                         }
                     }
                     if (modelRotation == null){
-                        this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                        this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                     } else {
                         this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                     }
@@ -1012,7 +1012,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                                 }
                             }
                             if (modelRotation == null){
-                                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                             } else {
                                 this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                             }
@@ -1314,7 +1314,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                                     }
                                 }
                                 if (modelRotation == null){
-                                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                                 } else {
                                     this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                                 }
@@ -1651,7 +1651,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                     }
                 }
                 if (modelRotation == null){
-                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                 } else {
                     this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                 }
@@ -1756,7 +1756,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             this.currency = null;
             this.properties = /* emptyMap */{};
             if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
             } else {
                 this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
             }
@@ -1896,7 +1896,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                     }
                 }
                 if (modelRotation == null){
-                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
                 } else {
                     this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
                 }
@@ -2000,7 +2000,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             this.currency = null;
             this.properties = /* emptyMap */{};
             if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
             } else {
                 this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
             }
@@ -2066,7 +2066,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             this.currency = null;
             this.properties = /* emptyMap */{};
             if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
             } else {
                 this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
             }

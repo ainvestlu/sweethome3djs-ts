@@ -1028,8 +1028,8 @@
       "total": 1487
     },
     "branches": {
-      "covered": 138,
-      "total": 244
+      "covered": 139,
+      "total": 245
     },
     "functions": {
       "covered": 62,
@@ -1688,12 +1688,12 @@
       "total": 259
     },
     "branches": {
-      "covered": 3,
-      "total": 3
-    },
-    "functions": {
       "covered": 1,
       "total": 1
+    },
+    "functions": {
+      "covered": 0,
+      "total": 0
     },
     "setAside": {
       "branches": {
@@ -1711,7 +1711,7 @@
     },
     "leftovers": {
       "dispatchChain": 0,
-      "lazyStatic": 1,
+      "lazyStatic": 0,
       "fieldDefault": 0
     }
   },

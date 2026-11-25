@@ -793,7 +793,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @return {float[][]}
      */
     public getModelRotation(): number[][] {
-        return PieceOfFurniture.IDENTITY_ROTATION_$LI$();
+        return PieceOfFurniture.IDENTITY_ROTATION;
     }
 
     /**

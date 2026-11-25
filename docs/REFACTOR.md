@@ -3,8 +3,9 @@
 Spec: `docs/superpowers/specs/2026-11-23-model-refactor-design.md`. One row per file of `sh3djs/src/core/model/`: its lines and its
 `any` count at 197aa6d (the start of Step 1d) and now, and the stage it has reached (`npm run refactor:status`; docs/TESTING.md,
 "Refactoring a class: the three stages": 0 not yet covered, 1 covered with the leftovers set aside or still in the source, 2
-leftovers removed from the source, 3 rewritten and on the strict list `sh3djs/strict-files.json`). `PieceOfFurniture.ts` reads 1
-since 2026-11-25 (Ruling U): covered, but its namespace still holds the lazy static `IDENTITY_ROTATION_$LI$`. Lines are `wc -l` (`git show 197aa6d:<path> | wc -l` for the
+leftovers removed from the source, 3 rewritten and on the strict list `sh3djs/strict-files.json`). `PieceOfFurniture.ts` read 1
+from 2026-11-25 (Ruling U) until plan 2, Task 3: covered, but its namespace held the lazy static `IDENTITY_ROTATION_$LI$`, now a plain
+namespace constant (defect 31). Lines are `wc -l` (`git show 197aa6d:<path> | wc -l` for the
 baseline); `any` is the count of `bin/lib/count-any.mjs` (`any` type keywords, read from the syntax tree). Each stage commit of a
 class updates its rows and the total.
 
@@ -57,7 +58,7 @@ class updates its rows and the total.
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 322 | 16 | 0 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
-| `PieceOfFurniture.ts` | 261 | 0 | 261 | 0 | 1 |
+| `PieceOfFurniture.ts` | 261 | 0 | 261 | 0 | 2 |
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |

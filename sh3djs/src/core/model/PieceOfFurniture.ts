@@ -245,7 +245,7 @@ namespace PieceOfFurniture {
     /**
      * Identity model rotation matrix.
      */
-    export let IDENTITY_ROTATION: number[][]; export function IDENTITY_ROTATION_$LI$(): number[][] { if (PieceOfFurniture.IDENTITY_ROTATION == null) { PieceOfFurniture.IDENTITY_ROTATION = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; }  return PieceOfFurniture.IDENTITY_ROTATION; };
+    export const IDENTITY_ROTATION: number[][] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
     /**
      * The flag used to specify that the back faces of a 3D model should be shown.

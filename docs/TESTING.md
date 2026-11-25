@@ -164,7 +164,7 @@ ignored) lies inside one of these ranges:
   guard changes no count; plan 2, Task 1.)
 - **overloadThrow**: that final `else throw …` (c8 starts its range at the closing brace before `else`).
 - **lazyStatic**: a lazy static initializer, in either form JSweet emits: a `static` method whose name ends in `_$LI$`, or a function
-  of that name declared directly in a namespace (a Java interface's static, `PieceOfFurniture.IDENTITY_ROTATION_$LI$`): the method
+  of that name declared directly in a namespace (a Java interface's static, as `PieceOfFurniture.IDENTITY_ROTATION_$LI$` was until plan 2, Task 3): the method
   or function itself and its code (the `== null` guard), except the functions nested in it, with their branches and lines (a
   comparator's arrows outlive the leftover: they are real).
 
@@ -190,7 +190,7 @@ covered counts, and `leftovers: {dispatchChain, lazyStatic, fieldDefault}` (belo
 branches and functions, covered + set aside (+ emitted, for branches) = total and something is set aside or a leftover is still in
 its source; at **stage 2** when nothing is set aside, no leftover is in its source, and all three are at 100 %, the emitted branches
 apart (covered + emitted = total for branches; an interface-only file with no code is there already, but not one that still holds a
-leftover: `PieceOfFurniture.ts`, an interface whose namespace keeps `IDENTITY_ROTATION_$LI$`, is at stage 1); otherwise at stage 0
+leftover: `PieceOfFurniture.ts`, an interface whose namespace kept `IDENTITY_ROTATION_$LI$`, was at stage 1 until plan 2, Task 3); otherwise at stage 0
 (`stageOf` in `bin/lib/coverage-record.mjs`). Stage 3 is stage 2 and on the strict list (`docs/TYPING.md`). The strict list is
 also a gate on the stage: `npm test`'s `coverage-record --check` fails, naming `<file>: on the strict list but at stage <n>`, for
 every file of `sh3djs/strict-files.json` whose measured entry is below stage 2 (a file goes on the list in its stage 3 commit and
