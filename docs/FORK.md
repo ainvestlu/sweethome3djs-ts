@@ -254,6 +254,7 @@ the 15 counted are, in order:
 | 14 | `Arrays.equals` compared the elements with `!=` (7 sites) | 44ea1a8 |
 | 15 | `UserPreferences.getAutoCompletionStrings` threw | 44ea1a8 |
 | 16 | Step 1d: an attribute value of a saved home kept every repeated `&quot;` `&lt;` `&gt;` `&amp;` escaped | `git log --grep "(defect 16)"` |
+| 17 | Step 1d: `RecorderException(String, Throwable)` refused a cause made by a `src/core.js` bridge (`invalid overload`) | 94a817e |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -528,6 +529,22 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   last" (red before the fix: `say "a&quot; & &amp; <b>&lt;c&gt; &amp;quot;x&amp;lt;`). The golden round trip found it
   (`docs/TESTING.md`, "The golden round trip"): `tests/unit/core/golden/read-differences.reread.xml` changed with this fix
   (`npm run golden:write -- --replace 16`).
+
+### RecorderException refused a Throwable cause that is not a JS Error (2026-11-25, model refactor review; defect 17)
+
+- Java: `RecorderException(String message, Throwable cause)` is `super(message, cause)` (`RecorderException.java:47-49`): any
+  Throwable is a cause, `IllegalArgumentException` included.
+- Before (up to 05b4301): JSweet's dispatcher of `sh3djs/src/core/model/RecorderException.ts` took the two-argument shape only for a
+  `null` cause, a JavaScript `Error`, or an object whose `__classes` lists `java.lang.Throwable`. The JS edition's Java exceptions of
+  `src/core.js` (`IllegalArgumentException`, `NullPointerException`, ...) are plain functions, neither, so
+  `new RecorderException('m', new IllegalArgumentException('x'))` threw `invalid overload`. No caller in the core or `sh3djs/src/*.js`
+  constructs a `RecorderException`, so nothing in the page failed.
+- After: 94a817e (stage 2 of the model refactor) replaced the dispatcher by one constructor with optional parameters, which keeps any
+  cause as the standard `cause` of the Error. The fix came with the dispatcher's removal and was recognised as a defect in review;
+  the test that pins it landed after it (96ee65e).
+- Proof: `tests/unit/core/model/RecorderException.test.mjs`, "RecorderException(String, Throwable) keeps a cause made by a bridge of
+  src/core.js (an IllegalArgumentException, not a JS Error) (defect 17)" (it throws `invalid overload` on the tree before 94a817e).
+  Golden files unchanged (no home holds an exception).
 
 ## Upstream JUnit tests (2026-11-23)
 
