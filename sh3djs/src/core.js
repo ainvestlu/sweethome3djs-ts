@@ -118,6 +118,30 @@ System.arraycopy = function(srcPts, srcOff, dstPts, dstOff, size) {
   }
 }
 
+/**
+ * Returns the identity hash code of the given object, 0 for null: an int, the same at every call on the same object, whatever
+ * its own hashCode method. Java leaves the value unspecified; here each object gets the next value of a counter at its first call.
+ * Adapted from java.lang.System.identityHashCode
+ * @param {Object} x an object or null
+ * @return {number}
+ */
+System.identityHashCode = (function() {
+  var hashes = new WeakMap();
+  var lastHash = 0;
+  return function(x) {
+    if (x == null) {
+      return 0;
+    }
+    var hash = hashes.get(x);
+    if (hash === undefined) {
+      lastHash = (lastHash + 1) | 0;
+      hash = lastHash;
+      hashes.set(x, hash);
+    }
+    return hash;
+  };
+})();
+
 
 /**
  * Float class.

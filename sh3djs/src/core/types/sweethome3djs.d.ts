@@ -98,6 +98,15 @@ declare class NoSuchElementException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
+ * @private
+ */
+declare namespace System {
+    /** Returns the identity hash code of <code>x</code> (an object), 0 for null: an int, the same at every call on the same object. */
+    function identityHashCode(x: object | null): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
  * @private
  */

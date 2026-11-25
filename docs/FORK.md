@@ -262,6 +262,7 @@ the 15 counted are, in order:
 | 22 | Step 1d: `Transformation.equals` returned a value where Java throws (an argument without a name, a shorter row) | `git log --grep "(defect 22)"` |
 | 23 | Step 1d: `TextStyle.hashCode()` summed unsigned float bits, never wrapped to an int, and accepted a null alignment | `git log --grep "(defect 23)"` |
 | 24 | Step 1d: `Baseboard.hashCode()` summed unsigned float bits, hashed the color's digits and never wrapped to an int | `git log --grep "(defect 24)"` |
+| 25 | Step 1d: `CatalogTexture.equals` and `hashCode` called themselves until the stack overflowed | `git log --grep "(defect 25)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -694,6 +695,22 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   colors, negative, NaN, -0 and large sizes, sums that wrap both ways, and textures of a given hash code (a `HomeTexture` subclass,
   as the stub `HomeTexture` of the Java run), each expected value printed by `Baseboard.java` at bb90e71 compiled and run with
   OpenJDK 21. Golden files unchanged.
+
+### CatalogTexture.equals and hashCode overflowed the stack (2026-11-25, model refactor; defect 25)
+
+- Java: `CatalogTexture.java:199-210`, `equals` returns `super.equals(obj)` and `hashCode` returns `super.hashCode()`: `Object`'s, the
+  identity (`this == obj`) and the identity hash (`java.lang.System.identityHashCode`: an int, the same at every call on the same object,
+  its value unspecified). Checked with `CatalogTexture.java` at bb90e71 compiled and run with OpenJDK 21 (`equals` of itself true, of a
+  texture made with the same values false, of null false).
+- Before: JSweet turned `super.equals(obj)` into its generic helper `o1 && o1.equals ? o1.equals(o2) : o1 === o2` applied to `this`, and
+  `super.hashCode()` into `o.hashCode ? o.hashCode() : …` applied to `this`: both call the very method that contains them, so every call
+  threw `RangeError: Maximum call stack size exceeded`. No live caller: the `equals` calls on textures in the core and the page are
+  `HomeTexture`'s, and nothing hashes a `CatalogTexture` (`indexOf` compares with `===`). Found by the model refactor's stage 1 (the first
+  test of `equals` and `hashCode`). `CatalogPieceOfFurniture.ts:2485` and `:2493` hold the same two helpers (its batch).
+- After: `equals` is `this === obj`; `hashCode` is `System.identityHashCode(this)`, a new shared bridge of `src/core.js` (declared in
+  `sweethome3djs.d.ts`): 0 for null, else the next value of a counter at an object's first call, kept in a `WeakMap`.
+- Proof: the `(defect 25)` tests of `tests/unit/core/model/CatalogTexture.test.mjs` and `tests/unit/core/System.test.mjs`, red before the
+  fix (`RangeError: Maximum call stack size exceeded`, `System.identityHashCode is not a function`). Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

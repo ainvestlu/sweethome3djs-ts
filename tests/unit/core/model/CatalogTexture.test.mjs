@@ -113,3 +113,18 @@ test('CatalogTexture(String, String, Content, float, float, String, boolean) kee
   // the 6-argument shape (CT:77-82) is unmodifiable
   assert.equal(new CatalogTexture('wood-2', 'Wood', image, 30, 40, 'Someone').isModifiable(), false);
 });
+
+test('equals(Object) is Object.equals, the identity, and hashCode() the identity hash (CT:199-210) (defect 25)', () => {
+  // CT:200-202 return super.equals(obj): Object.equals is `this == obj`; CT:207-210 return super.hashCode(): Object.hashCode, the
+  // value of System.identityHashCode(this) (java.lang.System.identityHashCode), an int the same at every call
+  const wood = new CatalogTexture('wood-1', 'Wood', image, 30, 40, 'Someone');
+  const twin = new CatalogTexture('wood-1', 'Wood', image, 30, 40, 'Someone');
+  assert.equal(wood.equals(wood), true);
+  assert.equal(wood.equals(twin), false); // the same values, another object
+  assert.equal(wood.equals(null), false);
+  assert.equal(wood.equals('Wood'), false);
+  const hash = wood.hashCode();
+  assert.equal(hash, hash | 0);
+  assert.equal(wood.hashCode(), hash);
+  assert.equal(hash, page.System.identityHashCode(wood));
+});

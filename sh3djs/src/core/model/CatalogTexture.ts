@@ -292,7 +292,8 @@ class CatalogTexture implements TextureImage, CatalogItem {
      * @return {boolean}
      */
     public equals(obj: any): boolean {
-        return /* equals */(<any>((o1: any, o2: any) => o1 && o1.equals ? o1.equals(o2) : o1 === o2)(this,obj));
+        // Java: super.equals(obj), Object.equals, the identity (JSweet's helper called this very method again)
+        return this === obj;
     }
 
     /**
@@ -300,7 +301,8 @@ class CatalogTexture implements TextureImage, CatalogItem {
      * @return {number}
      */
     public hashCode(): number {
-        return /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this));
+        // Java: super.hashCode(), Object.hashCode, the identity hash (JSweet's helper called this very method again)
+        return System.identityHashCode(this);
     }
 
     /**
