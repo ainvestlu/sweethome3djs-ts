@@ -122,8 +122,10 @@ class BoxBounds {
      * @return {number}
      */
     public hashCode(): number {
-        let hashCode: number = /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.xLower) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.yLower) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.zLower);
-        hashCode += 31 * (/* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.xUpper) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.yUpper) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.zUpper));
+        // Float.floatToIntBits is a signed int and Java's int arithmetic wraps at 32 bits (docs/FORK.md, defect 19)
+        const floatToIntBits = (f: number): number => { const buf = new ArrayBuffer(4); (new Float32Array(buf))[0] = f; return (new Int32Array(buf))[0]; };
+        let hashCode: number = (floatToIntBits(this.xLower) + floatToIntBits(this.yLower) + floatToIntBits(this.zLower)) | 0;
+        hashCode = (hashCode + 31 * ((floatToIntBits(this.xUpper) + floatToIntBits(this.yUpper) + floatToIntBits(this.zUpper)) | 0)) | 0;
         return hashCode;
     }
 }

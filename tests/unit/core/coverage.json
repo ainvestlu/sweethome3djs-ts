@@ -197,16 +197,16 @@
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
     "lines": {
-      "covered": 124,
-      "total": 130
+      "covered": 130,
+      "total": 132
     },
     "branches": {
-      "covered": 11,
-      "total": 12
+      "covered": 13,
+      "total": 14
     },
     "functions": {
-      "covered": 8,
-      "total": 9
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {

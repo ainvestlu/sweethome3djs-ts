@@ -19,3 +19,16 @@ test('BoxBounds(6 floats) keeps the lower and upper corners in the order x, y, z
   assert.equal(bounds.equals(new BoxBounds(1, 2, 3, 4, 5, 6)), true);
   assert.equal(bounds.equals(new BoxBounds(1, 2, 3, 4, 5, 7)), false);
 });
+
+test('hashCode() is the int of BX:116-122: Float.floatToIntBits of each coordinate, summed in int arithmetic (defect 19)', () => {
+  // BX:116-122: hashCode = floatToIntBits(xLower) + floatToIntBits(yLower) + floatToIntBits(zLower);
+  //             hashCode += 31 * (floatToIntBits(xUpper) + floatToIntBits(yUpper) + floatToIntBits(zUpper)).
+  // java.lang.Float.floatToIntBits returns the IEEE 754 single bits as a signed int (NaN collapsed to 0x7fc00000), and Java's
+  // int + and * wrap at 32 bits. Expected values: printed by BoxBounds.java at bb90e71, compiled and run with OpenJDK 21.
+  assert.equal(new BoxBounds(1, 2, 3, 4, 5, 6).hashCode(), 970981376);
+  assert.equal(new BoxBounds(-1, -2.5, 0, 0.1, 100, -0).hashCode(), -1851470637);
+  assert.equal(new BoxBounds(0, 0, 0, 0, 0, 0).hashCode(), 0);
+  assert.equal(new BoxBounds(NaN, 0, 0, 0, 0, 0).hashCode(), 2143289344); // 0x7fc00000
+  assert.equal(new BoxBounds(-0, 0, 0, 0, 0, 0).hashCode(), -2147483648); // 0x80000000
+  assert.equal(new BoxBounds(-1e30, 3e38, -0.5, 1e-40, Infinity, -Infinity).hashCode(), -1865587154);
+});

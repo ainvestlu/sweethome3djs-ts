@@ -256,6 +256,7 @@ the 15 counted are, in order:
 | 16 | Step 1d: an attribute value of a saved home kept every repeated `&quot;` `&lt;` `&gt;` `&amp;` escaped | `git log --grep "(defect 16)"` |
 | 17 | Step 1d: `RecorderException(String, Throwable)` refused a cause made by a `src/core.js` bridge (`invalid overload`) | 94a817e |
 | 18 | Step 1d: the `EventObject` bridge of `src/core.js` kept a null source (`SelectionEvent`, `CollectionEvent`, `PropertyChangeEvent`) | `git log --grep "(defect 18)"` |
+| 19 | Step 1d: `BoxBounds.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 19)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -566,6 +567,21 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   `tests/unit/core/model/SelectionEvent.test.mjs`, `CollectionEvent.test.mjs` (both shapes of each) and
   `CollectionChangeSupport.test.mjs` (a support of null source firing to a listener): all five red before the fix ("Missing
   expected exception"). Golden files unchanged (every home's events have a source).
+
+### BoxBounds.hashCode was not Java's int (2026-11-25, model refactor; defect 19)
+
+- Java: `BoxBounds.java:115-123`, `floatToIntBits(xLower) + floatToIntBits(yLower) + floatToIntBits(zLower)`, then
+  `hashCode += 31 * (floatToIntBits(xUpper) + floatToIntBits(yUpper) + floatToIntBits(zUpper))`. `java.lang.Float.floatToIntBits`
+  returns the single-precision bits as a signed `int` (a NaN as `0x7fc00000`), and Java's `int` `+` and `*` wrap at 32 bits.
+- Before: JSweet's inline `floatToIntBits` read the bits through a `Uint32Array` (unsigned: `-1f` gave 3212836864, not -1082130432),
+  and the sums were JavaScript numbers, never wrapped: `new BoxBounds(1, 2, 3, 4, 5, 6).hashCode()` was 104050196480, Java's is
+  970981376. No live caller: nothing in the core, `sh3djs/src/*.js` or `dev/` hashes a `BoxBounds` (the shelf boxes are only read
+  and written). Found by the model refactor's stage 1 (the first test of `hashCode`, expected values from the Java).
+- After: the bits read through an `Int32Array`, and each Java `int` sum and product wrapped with `| 0` (every intermediate value stays
+  below 2^53, so the double arithmetic is exact before the wrap).
+- Proof: the `(defect 19)` test of `tests/unit/core/model/BoxBounds.test.mjs`, red before the fix (`actual: 104050196480, expected:
+  970981376`): six bounds, NaN, -0, infinities, a denormal and large values, each expected value printed by `BoxBounds.java` at
+  bb90e71 compiled and run with OpenJDK 21. Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 
