@@ -269,7 +269,7 @@ the 15 counted are, in order:
 | 29 | Step 1d: `getPattern(int)`, `TexturesCatalog.getCategory(int)` and `TexturesCategory.getTexture(int)` returned undefined for an index out of range | `git log --grep "(defect 29)"` |
 | 30 | Step 1d: `TexturesCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | `git log --grep "(defect 30)"` |
 | 31 | Step 1d plan 2: `PieceOfFurniture.IDENTITY_ROTATION` was undefined until a core call first asked for it (`HomePieceOfFurniture3D.js` reads it directly) | `git log --grep "(defect 31)"` |
-| 32 | Step 1d plan 2: `HomeObject`'s properties were a plain object: the names null and "null" were one key, and a name of an `Object.prototype` member read that member (another property lost, `__proto__` never stored) | `git log --grep "(defect 32)"` |
+| 32 | Step 1d plan 2: `HomeObject`'s properties were read as a plain object: the names null and "null" were one key, and a name of an `Object.prototype` member read that member (another property lost, `__proto__` never stored) | `git log --grep "(defect 32)"` |
 | 33 | Step 1d plan 2: the `PropertyChangeSupport` bridge removed every registration of a listener, and took a null or empty property name for none | `git log --grep "(defect 33)"` |
 | 34 | Step 1d plan 2: `HomeObject.setProperty` named a refused value's class by the source text of its constructor | `git log --grep "(defect 34)"` |
 
@@ -852,14 +852,24 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   map by a new one holding only `toString` (the other property lost), with an event from that function; `setProperty("__proto__",
   "x")` stored nothing (it set the object's prototype) and fired an event from `Object.prototype`; removing `constructor`, never set,
   fired an event. Found by the model refactor (Task 3's lead on `getProperty(null)`, checked on `HomeObject`).
-- After: the properties with a name are a dictionary without prototype (`Object.create(null)`, at each place a map is made: the
-  first property, the copy for a second one, `clone`), so every name is a key of its own and `__proto__` an ordinary one; the property
-  named null has its own field, `nullNamedProperty`, read and written for a null name, listed first by `getPropertyNames` and copied
-  by `clone` with the other own fields. It is `undefined` when there is no such property, so the incremental recorder's JSON of a
-  home, which leaves undefined fields out, is unchanged; `HomeRecorder.searchContents` walks it like the other fields when it holds a
-  content.
+- After: the properties with a name stay a plain object (`{}`), as the incremental recorder needs: it writes a content's class
+  (`_type`) only when the content's parent is a map, `parent.constructor === Object` (`IncrementalHomeRecorder.js:715-720`), and the
+  server rebuilds a content property from it. The object is read by its own keys only (`Object.prototype.hasOwnProperty.call`) and
+  written with `Object.defineProperty` (enumerable, writable, configurable), so `toString`, `constructor` or `__proto__` is a key of its
+  own (an assignment to `__proto__` would set the prototype); the copies of `clone` are made the same way. The property named null
+  has its own field, `nullNamedProperty`, read and written for a null name, listed first by `getPropertyNames` (a HashMap's order)
+  and copied by `clone` with the other own fields; it is `undefined` when there is no such property.
+- What the recorders send: unchanged for every property with a name. A property named null, which before went in the properties
+  as the key "null", now goes as the field `nullNamedProperty` of the object (the incremental recorder copies every own field that is
+  not transient, `IncrementalHomeRecorder.js:722-734`; an undefined field is left out of the JSON), a field the server's
+  `HomeObject` does not have. Kept so deliberately: JSON keys are strings, so no form of the recorder's output can carry Java's null
+  key, and sending it as "null" is the confusion this defect removes (the server would read it back as the property "null"); no
+  live code sets a property named null. `HomeRecorder.searchContents` walks the field like the others when it holds a content. A
+  content stored under the name `__proto__` (impossible before the fix) would be replaced by `searchContents` with an assignment,
+  which sets the map's prototype: an edge left as it is (page code).
 - Proof: the two `(defect 32)` tests of `tests/unit/core/model/HomeObject.test.mjs` (the values printed by OpenJDK 21 running
-  `HomeObject.java` of bb90e71), red before the change. Golden files unchanged.
+  `HomeObject.java` of bb90e71), red before the change; `tests/unit/core/IncrementalHomeRecorder.test.mjs` runs the shipped recorder
+  on a home object's content property (its `_type` written) and on a property named null (the field above). Golden files unchanged.
 
 ### The PropertyChangeSupport bridge's listener registry (2026-11-25, model refactor plan 2; defect 33)
 

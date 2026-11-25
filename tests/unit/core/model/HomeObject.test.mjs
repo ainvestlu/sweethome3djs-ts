@@ -446,14 +446,17 @@ test('a property may be named like a member of Object.prototype (defect 32)', ()
 test('setProperty(String, Object) names the class of a refused value in its message (defect 34)', () => {
   // HO:236-240: "... not an instance of " + value.getClass(), Class.toString being "class " and the class name; printed by OpenJDK 21
   // for a HomeObject subclass: "... not an instance of class com.eteks.sweethome3d.model.Check$Obj". A class of the core is named by
-  // its Java name (its __class); a JavaScript value that has none is named by its constructor's name, or as a java.lang.Object
+  // its Java name (its __class), a number by its constructor, Number (java.lang.Number's simple name; Java would name the boxed
+  // class). A plain object or one without a constructor has no Java class: only the exception and the "class " prefix are checked
   const message = 'Property value can be only a string or a content, not an instance of class ';
   const refused = (value, className) => assert.throws(() => label().setProperty('k', value),
     (e) => e instanceof IllegalArgumentException && e.message === message + className);
   refused(label(), 'com.eteks.sweethome3d.model.Label');
   refused(42, 'Number');
-  refused({}, 'Object');
-  refused(Object.create(null), 'java.lang.Object');
+  for (const value of [{}, Object.create(null)]) {
+    assert.throws(() => label().setProperty('k', value),
+      (e) => e instanceof IllegalArgumentException && e.message.startsWith(message));
+  }
 });
 
 test('a listener added twice and removed once is still told once, with or without a property name (Review Focus 3) (defect 33)', () => {

@@ -32,8 +32,10 @@ abstract class HomeObject {
     private id: string;
 
     /**
-     * The properties with a name: a dictionary without prototype, so that every name is a key of its own (docs/FORK.md, defect 32),
-     * or <code>null</code> when there is none.
+     * The properties with a name, or <code>null</code> when there is none: a plain object (the incremental recorder marks the type
+     * of a content only in an object whose constructor is <code>Object</code>), read by its own keys only and written with
+     * <code>Object.defineProperty</code>, so that every name, <code>__proto__</code> and the names of Object.prototype's members
+     * included, is a key of its own (docs/FORK.md, defect 32).
      */
     private properties: HomeObject.Properties | null = null;
 
@@ -156,8 +158,7 @@ abstract class HomeObject {
         } else if (this.properties == null) {
             return null;
         }
-        const value: string | Content | undefined = this.properties[name];
-        return value === undefined ? null : value;
+        return Object.prototype.hasOwnProperty.call(this.properties, name) ? this.properties[name] : null;
     }
 
     /**
@@ -224,9 +225,9 @@ abstract class HomeObject {
                 this.nullNamedProperty = value;
             } else {
                 if (this.properties == null) {
-                    this.properties = HomeObject.newProperties();
+                    this.properties = {};
                 }
-                this.properties[name] = value;
+                HomeObject.putProperty(this.properties, name, value);
             }
             // Event fired only if not null value changed
             this.firePropertyChange(name, oldValue, value);
@@ -246,10 +247,11 @@ abstract class HomeObject {
     }
 
     /**
-     * Returns a new empty dictionary of properties, without prototype.
+     * Stores <code>value</code> as the own property <code>name</code> of <code>properties</code>, whatever the name
+     * (an assignment to <code>__proto__</code> would set the object's prototype).
      */
-    private static newProperties(): HomeObject.Properties {
-        return Object.create(null) as HomeObject.Properties;
+    private static putProperty(properties: HomeObject.Properties, name: string, value: string | Content): void {
+        Object.defineProperty(properties, name, { value: value, enumerable: true, writable: true, configurable: true });
     }
 
     /**
@@ -299,9 +301,9 @@ abstract class HomeObject {
             target[field] = source[field];
         }
         if (this.properties != null) {
-            const properties = HomeObject.newProperties();
+            const properties: HomeObject.Properties = {};
             for (const name of Object.keys(this.properties)) {
-                properties[name] = this.properties[name];
+                HomeObject.putProperty(properties, name, this.properties[name]);
             }
             clone.properties = properties;
         }

@@ -41,7 +41,7 @@ class updates its rows and the total.
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
 | `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
 | `HomeMaterial.ts` | 162 | 23 | 162 | 23 | 0 |
-| `HomeObject.ts` | 233 | 30 | 322 | 0 | 3 |
+| `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
 | `HomePieceOfFurniture.ts` | 2690 | 96 | 2690 | 96 | 0 |
 | `HomePrint.ts` | 285 | 19 | 285 | 19 | 0 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
@@ -73,7 +73,7 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24055 | 1543 | |
+| **62 files** | 24625 | 1724 | 24057 | 1543 | |
 
 ## Next plan (batch 2): carried from plan 1
 
