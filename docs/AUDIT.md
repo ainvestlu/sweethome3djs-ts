@@ -382,7 +382,10 @@ take"):
    a note), unless each of the two signatures stands for its own shape (its `@java` tag, or its best fit, is the shape mapped
    onto it) and the two shapes differ only by trailing parameters (the Java types of one are the first ones of the other):
    then they share the branch as a Java `this(...)` chain shares a body (`TextStyle(float)` and
-   `TextStyle(float, boolean, boolean)`; refined 2026-11-25, Ruling P). A chain whose first test is `arg != null` thus reports
+   `TextStyle(float, boolean, boolean)`; refined 2026-11-25, Ruling P). Each shape is checked against every shape already on the
+   branch, so `(String)`, `(String, float)` and `(String, Base)` on one branch report the third, in any order (Ruling Q). Two
+   kept shapes mapped onto one overload signature are an `overload-shared` defect: form 2 takes one signature per kept shape (a
+   telescoping family on one signature with optional parameters is form 1). A chain whose first test is `arg != null` thus reports
    `place(Base)` and `place(float, float)`, both handed to the string branch. An overload signature of a kept class that no kept
    Java shape maps onto takes arguments no Java shape has: `overload-without-shape`, a defect. The chain is recognised only in a function that has overload
    signatures, and never as a JSweet dispatcher (`dispatcherOf` keeps meaning the chain ending in

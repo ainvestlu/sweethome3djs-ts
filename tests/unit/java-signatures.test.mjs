@@ -1595,6 +1595,64 @@ test('Ruling P near misses: an overload signature no Java shape maps onto, two s
   assert.deepEqual(withPrivate.diagnostics, []);
 });
 
+// Family with a third constructor, Family(String, Base): three shapes on the first branch of the constructor's chain (Ruling Q)
+const FAMILY_BASE = FAMILY.replace('  public Family(String name, float size) {\n  }\n',
+  '  public Family(String name, float size) {\n  }\n\n  public Family(String name, Base base) {\n  }\n');
+const FAMILY_BASE_FIRST = FAMILY.replace('  public Family(String name, float size) {\n  }\n',
+  '  public Family(String name, Base base) {\n  }\n\n  public Family(String name, float size) {\n  }\n');
+const threeConstructors = TS_FAMILY.replace('    public constructor(name: string, size: number = 1) {\n    }\n',
+  `    /** @java Family(java.lang.String) */
+    public constructor(name: string);
+    /** @java Family(java.lang.String,float) */
+    public constructor(name: string, size: number);
+    /** @java Family(java.lang.String,com.eteks.sweethome3d.model.Base) */
+    public constructor(name: string, base: Base);
+    public constructor(name: string, sizeOrBase?: number | Base) {
+        if (typeof name === 'string') {
+        } else {
+        }
+    }
+`);
+
+test('Ruling Q: every shape already on a branch must telescope with the next one, whatever their order', () => {
+  assert.notEqual(FAMILY_BASE, FAMILY);
+  assert.notEqual(FAMILY_BASE_FIRST, FAMILY);
+  assert.notEqual(threeConstructors, TS_FAMILY);
+  // Family(String) first, then (String, float) and (String, Base): each telescopes with Family(String), but not with each other
+  const shadowed = (javaText) => familyDefects(familyAudit(threeConstructors, JS_FAMILY, javaText))
+    .filter((d) => d.kind === 'shadowed' && d.member.includes('#Family('));
+  const afterFloat = shadowed(FAMILY_BASE);
+  assert.deepEqual(afterFloat.map((d) => d.member), [`${F}#Family(java.lang.String,com.eteks.sweethome3d.model.Base)`]);
+  assert.match(afterFloat[0].detail, /branch 1 of the constructor, the branch of Family\(java\.lang\.String,float\)/);
+  // the same shapes in the other Java order: the later of the two is reported
+  const afterBase = shadowed(FAMILY_BASE_FIRST);
+  assert.deepEqual(afterBase.map((d) => d.member), [`${F}#Family(java.lang.String,float)`]);
+  assert.match(afterBase[0].detail, /the branch of Family\(java\.lang\.String,com\.eteks\.sweethome3d\.model\.Base\)/);
+});
+
+test('Ruling Q: two kept shapes on one overload signature are reported; a form-1 signature with optional parameters is not', () => {
+  // Family(String) and Family(String, float) tagged on one overload signature (Task 8's first TextStyle constructors)
+  const shared = familyAudit(TS_FAMILY.replace('    public constructor(name: string, size: number = 1) {\n    }\n',
+    `    /**
+     * @java Family(java.lang.String)
+     * @java Family(java.lang.String,float)
+     */
+    public constructor(name: string, size?: number);
+    public constructor(name: string, size: number = 1) {
+        if (typeof name === 'string') {
+        } else {
+        }
+    }
+`));
+  const problems = familyDefects(shared).filter((d) => d.member && d.member.includes('#Family('));
+  assert.deepEqual(problems.map((d) => [d.kind, d.member]), [['overload-shared', `${F}#Family(java.lang.String,float)`]]);
+  assert.match(problems[0].detail, /overload 1 of the constructor is already the signature of Family\(java\.lang\.String\): form 2 takes one overload signature per kept Java shape$/);
+  // the fixture as written: the constructor (plain, optional size) and resize (three @java tags on one plain signature) are form 1
+  const plain = familyAudit();
+  assert.deepEqual(familyDefects(plain).filter((d) => d.kind === 'overload-shared'), []);
+  assert.deepEqual(familyDefects(plain).filter((d) => d.member && (d.member.includes('#Family(') || d.member.includes('#resize('))), []);
+});
+
 test('auditTypeScript reports a @java tag naming a shape the Java does not have, which fails --check, and a tagged member that cannot take its shape', () => {
   // deriveWithSize names derive(double), which Family does not have; a new deriveWithText(size: string) names derive(float)
   const wrong = TS_FAMILY.replace('/** @java derive(float) */\n    public deriveWithSize',

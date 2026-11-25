@@ -27,7 +27,8 @@
 //     `else` (form 2), separate methods (form 3), and the `@java <Java shape>` TSDoc tags that name the shapes each member
 //     implements (a tag naming no Java shape is a diagnostic that fails --check and --write); a call of a JSweet mangled
 //     name no core class declares any more is a "call" defect; an overload signature no kept Java shape maps onto is an
-//     "overload-without-shape" defect (Ruling P; a signature tagged with a private Java shape stands for it).
+//     "overload-without-shape" defect (Ruling P; a signature tagged with a private Java shape stands for it), and a second kept
+//     shape mapped onto one overload signature an "overload-shared" defect (Ruling Q).
 //
 // Scope ("wave 1", docs/superpowers/specs/2026-11-22-core-unit-tests-design.md, option 2): constructors, and every shape of
 // a method name overloaded in its class or across its hierarchy; every other member is listed with scope "later". Private
@@ -2055,18 +2056,27 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   };
   for (const [fn, runs] of formTwoRuns) {
     const byBranch = new Map();
+    const byOverload = new Map();
     for (const x of runs) {
+      // (Ruling Q) form 2 takes one overload signature per kept Java shape: a second shape mapped onto one is reported (a
+      // telescoping family on one signature with optional parameters is form 1, with no overload signatures)
+      const owner = byOverload.get(x.overload);
+      if (owner) {
+        defects.push({ kind: 'overload-shared', member: `${x.c.java}#${x.entry.id}`, at: `${x.c.file}:${x.entry.line}`,
+          detail: `kept (${x.label}), but overload ${x.overload + 1} of ${x.name} is already the signature of ${memberId(owner.m)}: form 2 takes one overload signature per kept Java shape` });
+      } else byOverload.set(x.overload, x);
       if (!x.run) continue;
       if (!x.run.certain) {
         defects.push({ kind: 'shadowed', member: `${x.c.java}#${x.entry.id}`, at: `${x.c.file}:${x.entry.line}`,
           detail: `kept (${x.label}), but branches ${[...x.run.taken].map((b) => b + 1).join(', ')} may take arguments of its Java types: the chain of ${x.name} cannot be shown to run it` });
         continue;
       }
-      const first = byBranch.get(x.run.index);
-      if (!first) { byBranch.set(x.run.index, x); continue; }
-      if (first.overload === x.overload) continue;
-      if (telescoping(first.m, x.m) && ownShape(fn, first) && ownShape(fn, x)) continue;
-      shadowing(x.c, x.entry, x.m, first.m, `branch ${x.run.index + 1} of ${x.name}, the branch of ${memberId(first.m)}`);
+      // every shape already placed on the branch, not only the first (Ruling Q): each pair must be a telescoping one
+      if (!byBranch.has(x.run.index)) byBranch.set(x.run.index, []);
+      const placed = byBranch.get(x.run.index);
+      const clash = placed.find((y) => y.overload !== x.overload && !(telescoping(y.m, x.m) && ownShape(fn, y) && ownShape(fn, x)));
+      placed.push(x);
+      if (clash) shadowing(x.c, x.entry, x.m, clash.m, `branch ${x.run.index + 1} of ${x.name}, the branch of ${memberId(clash.m)}`);
     }
   }
 
