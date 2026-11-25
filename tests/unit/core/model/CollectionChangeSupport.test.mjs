@@ -7,10 +7,12 @@
 // or of CollectionEvent's constructor, the two calls inside the class reach.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CollectionChangeSupport, CollectionEvent } = page;
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 function recorder(support) {
   const events = [];
@@ -148,4 +150,41 @@ test('a listener that changes the listeners during a fire does not change who th
   support.removeCollectionListener(first);
   support.fireCollectionChanged('x', 0, CollectionEvent.Type.DELETE);
   assert.deepEqual(calls, ['late']);
+});
+
+// Review Focus 4: a null listener. CCS:47-49 adds it as given (ArrayList.add keeps null); CCS:83-84 then calls
+// listener.collectionChanged(event) on it: a NullPointerException, after the listeners before it ran (OpenJDK 21, with
+// CollectionChangeSupport.java at bb90e71: "Cannot invoke "com.eteks.sweethome3d.model.CollectionListener.collectionChanged(
+// com.eteks.sweethome3d.model.CollectionEvent)" because "listener" is null", the local's name as javac -g keeps it).
+// CCS:55-57 ArrayList.remove(Object) removes the first null, and ignores null when none was added.
+const nullListener = (e) => e instanceof PageTypeError && e.message === 'Cannot invoke '
+  + '"com.eteks.sweethome3d.model.CollectionListener.collectionChanged(com.eteks.sweethome3d.model.CollectionEvent)" because "listener" is null';
+
+test('addCollectionListener(null) keeps the null, and a fire then throws a NullPointerException after the listeners before it (CCS:47-49, 83-84)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  support.addCollectionListener(() => calls.push('before'));
+  support.addCollectionListener(null);
+  support.addCollectionListener(() => calls.push('after'));
+  assert.throws(() => support.fireCollectionChanged('x', CollectionEvent.Type.ADD), nullListener);
+  assert.deepEqual(calls, ['before']);
+  assert.throws(() => support.fireCollectionChanged('x', 2, CollectionEvent.Type.DELETE), nullListener);
+  assert.deepEqual(calls, ['before', 'before']);
+});
+
+test('removeCollectionListener(null) removes the first null added and ignores null when none is left (CCS:55-57, ArrayList.remove(Object))', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  support.removeCollectionListener(null); // none added: ignored
+  support.addCollectionListener(null);
+  support.addCollectionListener(() => calls.push('listener'));
+  support.addCollectionListener(null);
+  support.removeCollectionListener(null);
+  // the first null is gone: the listener runs, then the second null throws
+  assert.throws(() => support.fireCollectionChanged('x', CollectionEvent.Type.ADD), nullListener);
+  assert.deepEqual(calls, ['listener']);
+  support.removeCollectionListener(null);
+  support.removeCollectionListener(null);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['listener', 'listener']);
 });

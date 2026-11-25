@@ -22,6 +22,6 @@
  * @author Emmanuel Puybaret
  */
 interface SelectionListener {
-    /** Invoked when selection changed. */
-    selectionChanged(selectionEvent: SelectionEvent): void;
+    /** Invoked when selection changed; the event may be null, as Java allows (PlanController passes null). */
+    selectionChanged(selectionEvent: SelectionEvent | null): void;
 }

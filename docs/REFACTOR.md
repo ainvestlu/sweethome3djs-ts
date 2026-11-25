@@ -21,7 +21,7 @@ class updates its rows and the total.
 | `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
 | `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
 | `CatalogTexture.ts` | 425 | 39 | 297 | 0 | 3 |
-| `CollectionChangeSupport.ts` | 87 | 9 | 87 | 0 | 3 |
+| `CollectionChangeSupport.ts` | 87 | 9 | 92 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 29 | 0 | 3 |
 | `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
@@ -72,4 +72,4 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 122 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24022 | 1573 | |
+| **62 files** | 24625 | 1724 | 24027 | 1573 | |

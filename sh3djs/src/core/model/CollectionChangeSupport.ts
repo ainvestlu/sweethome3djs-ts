@@ -27,7 +27,8 @@ class CollectionChangeSupport<T> {
 
     private readonly source: unknown;
 
-    private readonly collectionListeners: Array<CollectionListener<T>>;
+    /** The listeners in the order added; a null one is kept, as Java's list keeps it, and throws at the next event. */
+    private readonly collectionListeners: Array<CollectionListener<T> | null>;
 
     /**
      * Creates a collection change support.
@@ -38,8 +39,8 @@ class CollectionChangeSupport<T> {
         this.collectionListeners = [];
     }
 
-    /** Adds the <code>listener</code> in parameter to the list of listeners that may be notified. */
-    public addCollectionListener(listener: CollectionListener<T>): void {
+    /** Adds the <code>listener</code> in parameter to the list of listeners that may be notified (null too, as in Java). */
+    public addCollectionListener(listener: CollectionListener<T> | null): void {
         this.collectionListeners.push(listener);
     }
 
@@ -47,7 +48,7 @@ class CollectionChangeSupport<T> {
      * Removes the <code>listener</code> in parameter to the list of listeners that may be notified.
      * If it doesn't exist, it's simply ignored; if it was added several times, its first occurrence goes.
      */
-    public removeCollectionListener(listener: CollectionListener<T>): void {
+    public removeCollectionListener(listener: CollectionListener<T> | null): void {
         const index = this.collectionListeners.indexOf(listener);
         if (index >= 0) {
             this.collectionListeners.splice(index, 1);
@@ -79,6 +80,10 @@ class CollectionChangeSupport<T> {
                 const event = new CollectionEvent<T>(this.source, item, indexOrEventType as number, eventType as CollectionEvent.Type | null);
                 // a copy, so that a listener may change the listeners safely
                 for (const listener of this.collectionListeners.slice(0)) {
+                    if (listener == null) {
+                        throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.CollectionListener.collectionChanged('
+                            + 'com.eteks.sweethome3d.model.CollectionEvent)" because "listener" is null');
+                    }
                     listener(event);
                 }
             }
