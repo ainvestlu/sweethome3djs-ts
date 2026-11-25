@@ -260,6 +260,7 @@ the 15 counted are, in order:
 | 20 | Step 1d: `Transformation.hashCode()` returned a string (the name's hash followed by the source text of a function) | `git log --grep "(defect 20)"` |
 | 21 | Step 1d: the `AspectRatio` wrapper's `compareTo(null)` returned the ordinal instead of throwing | `git log --grep "(defect 21)"` |
 | 22 | Step 1d: `Transformation.equals` returned a value where Java throws (an argument without a name, a shorter row) | `git log --grep "(defect 22)"` |
+| 23 | Step 1d: `TextStyle.hashCode()` summed unsigned float bits, never wrapped to an int, and accepted a null alignment | `git log --grep "(defect 23)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -647,6 +648,30 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   `move.equals(unnamed)` gave false, two unnamed transformations true, a shorter row false); with it the Java-nullable paths that
   already matched Java (a null matrix on either side, an empty matrix against a null one, `hashCode()` without a name). Golden files
   unchanged.
+
+### TextStyle.hashCode was not Java's int (2026-11-25, model refactor; defect 23)
+
+- Java: `TextStyle.java:226-239`, `Float.floatToIntBits(this.fontSize)`, plus `this.fontName.hashCode()` when there is a name, plus 1
+  if bold, plus 1 if italic, plus `this.alignment.hashCode()`, in Java's `int` arithmetic (every sum wraps at 32 bits).
+  `Float.floatToIntBits` is signed (a NaN as `0x7fc00000`); `Alignment.hashCode()` is `java.lang.Enum`'s, the identity hash of
+  `Object`, which Java leaves unspecified (it differs from run to run), and a null alignment (Java-legal: `new TextStyle(name, size,
+  bold, italic, null)`) throws a `NullPointerException` there.
+- Before: JSweet's inline `floatToIntBits` read the bits through a `Uint32Array` (unsigned: a size of -1 gave 3212836864, not
+  -1082130432), the sums were JavaScript numbers, never wrapped (`"Times New Roman"`, 1e30, italic, CENTER gave 2400435598, beyond
+  an int), and the alignment's hash was replaced by `hashCode += 0`, so a null alignment gave a number. Live caller: the font cache
+  of `PlanComponent.getFont` (`sh3djs/src/PlanComponent.js:2311` and `:2342`, `CoreTools.getFromMap` / `putToMap` compare the
+  keys' `hashCode()` before `equals`): equal styles hashed equal before and after, so the cache finds the same fonts; every style the
+  page builds has an alignment (`HomeXMLHandler.createTextStyle` defaults to CENTER, `UserPreferences.js:84-85` use the 1-argument
+  constructor). Found by the model refactor's stage 1 (the first test of `hashCode`, expected values from the Java).
+- After: the bits from the shared `Float.floatToIntBits` bridge of `src/core.js` (as defects 19 and 20), the name's
+  `String.hashCode` computed as `31 * h + c` over its UTF-16 code units (in place of JSweet's generic helper, whose branch for an
+  object with a `hashCode()` no `String` can reach), each `int` sum wrapped with `| 0`; the alignment still adds 0 (any constant per
+  alignment meets Java's contract, and 0 keeps every hash the page computed with an alignment), but it is read first, so a null one
+  throws a `TypeError`, as Java's `NullPointerException`.
+- Proof: the `(defect 23)` test of `tests/unit/core/model/TextStyle.test.mjs`, red before the fix (`3212836864 is not a Java int`;
+  the null alignment gave 1158242403 instead of throwing): for each alignment, styles with names (accented, empty), negative, NaN,
+  -0 and large sizes, compared with the style of size 0 without name of the same alignment (the difference is what Java fixes), each
+  expected value printed by `TextStyle.java` at bb90e71 compiled and run with OpenJDK 21. Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

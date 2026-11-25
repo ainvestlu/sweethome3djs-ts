@@ -89,3 +89,39 @@ test('TextStyle(String, float, boolean, boolean, Alignment) keeps every value', 
   assert.deepEqual(fields(new TextStyle('Courier', 14, true, true, LEFT)), { fontName: 'Courier', fontSize: 14, bold: true, italic: true, alignment: LEFT });
   assert.deepEqual(fields(new TextStyle(null, 9, false, false, CENTER)), { fontName: null, fontSize: 9, bold: false, italic: false, alignment: CENTER });
 });
+
+test('hashCode() is the int of TJ:226-239 and throws for a null alignment (defect 23)', () => {
+  // TJ:227-237: Float.floatToIntBits(fontSize), plus fontName.hashCode() when there is a name, plus 1 if bold, plus 1 if italic, plus
+  // alignment.hashCode(), in Java's int arithmetic (every sum wraps at 32 bits). Alignment.hashCode() is java.lang.Enum's, the identity
+  // hash of Object, which Java leaves unspecified (it differs from run to run), so each style is compared with the style of size 0
+  // without name, bold or italic of the same alignment (floatToIntBits(0f) is 0): their difference, wrapped to an int, is the rest of
+  // TJ:227-236, which Java fixes. Expected values: printed by TextStyle.java at bb90e71 compiled and run with OpenJDK 21 (the same
+  // differences for LEFT, CENTER and RIGHT).
+  const isInt = (value) => Number.isInteger(value) && value >= -(2 ** 31) && value < 2 ** 31;
+  for (const alignment of [LEFT, CENTER, RIGHT]) {
+    const base = new TextStyle(null, 0, false, false, alignment).hashCode();
+    assert.ok(isInt(base));
+    const rest = (fontName, fontSize, bold, italic) => {
+      const hashCode = new TextStyle(fontName, fontSize, bold, italic, alignment).hashCode();
+      assert.ok(isInt(hashCode), `${hashCode} is not a Java int`);
+      return (hashCode - base) | 0;
+    };
+    assert.equal(rest(null, 18, false, false), 1099956224); // floatToIntBits(18f)
+    assert.equal(rest(null, -1, false, false), -1082130432); // the sign bit makes a negative int
+    assert.equal(rest('Arial', 18, true, true), 1163485285);
+    assert.equal(rest('Arial', 18, true, false), 1163485284);
+    assert.equal(rest('Courier', 12.5, false, true), -577137138);
+    assert.equal(rest('Times New Roman', 24, false, false), 1602865859);
+    assert.equal(rest('Casa ñ', 10, false, false), -1191096035);
+    assert.equal(rest('zzzzzzzz', 1e30, true, false), -9351221);
+    assert.equal(rest('Times New Roman', 1e30, false, true), -1894531698); // the sum wraps past 2^31 - 1
+    assert.equal(rest('zzzzzzzz', -1, false, false), 1302813952); // the sum wraps below -2^31
+    assert.equal(rest(null, NaN, false, false), 2143289344); // 0x7fc00000
+    assert.equal(rest(null, -0, false, false), -2147483648); // -0 keeps its sign bit
+    assert.equal(rest('', 18, false, false), 1099956224); // "".hashCode() is 0
+    // equal styles hash equal (Object.hashCode's contract, TJ:209-220 and TJ:226-239)
+    assert.equal(new TextStyle('Arial', 18, true, false, alignment).hashCode(), new TextStyle('Arial', 18, true, false, alignment).hashCode());
+  }
+  // TJ:237 calls this.alignment.hashCode(): a null alignment throws a NullPointerException in Java
+  assert.throws(() => new TextStyle('Arial', 12, false, false, null).hashCode(), page.TypeError);
+});

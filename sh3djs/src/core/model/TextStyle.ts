@@ -359,21 +359,28 @@ class TextStyle {
     }
 
     /**
-     * Returns a hash code for this text style.
+     * Returns a hash code for this text style, in Java's int arithmetic (docs/FORK.md, defect 23).
      * @return {number}
      */
     public hashCode(): number {
-        let hashCode: number = /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.fontSize);
+        let hashCode: number = Float.floatToIntBits(this.fontSize);
         if (this.fontName != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.fontName));
+            // java.lang.String.hashCode: 31 * h + c over the UTF-16 code units
+            let nameHashCode = 0;
+            for (let i = 0; i < this.fontName.length; i++) {
+                nameHashCode = (31 * nameHashCode + this.fontName.charCodeAt(i)) | 0;
+            }
+            hashCode = (hashCode + nameHashCode) | 0;
         }
         if (this.bold){
-            hashCode++;
+            hashCode = (hashCode + 1) | 0;
         }
         if (this.italic){
-            hashCode++;
+            hashCode = (hashCode + 1) | 0;
         }
-        hashCode += 0;
+        // Java adds this.alignment.hashCode(), java.lang.Enum's identity hash, which Java leaves unspecified: 0 here for every
+        // alignment, as before; reading the alignment throws for a null one, as Java's NullPointerException
+        this.alignment.valueOf();
         return hashCode;
     }
 }
