@@ -169,12 +169,12 @@
   },
   "sh3djs/src/core/model/Baseboard.ts": {
     "lines": {
-      "covered": 160,
+      "covered": 163,
       "total": 163
     },
     "branches": {
-      "covered": 32,
-      "total": 44
+      "covered": 38,
+      "total": 47
     },
     "functions": {
       "covered": 9,
@@ -1097,8 +1097,8 @@
       "total": 634
     },
     "branches": {
-      "covered": 69,
-      "total": 275
+      "covered": 70,
+      "total": 276
     },
     "functions": {
       "covered": 14,

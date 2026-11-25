@@ -73,3 +73,115 @@ test('hashCode() is the int of BB:138-148 (defect 24)', () => {
   // equal baseboards hash equal (Object.hashCode's contract, BB:120-132 and BB:137-148)
   assert.equal(new Baseboard(3, 4, 0x123456, null).hashCode(), Baseboard.getInstance(4, 3, 0x123456, null).hashCode());
 });
+
+// The cache of baseboards (BB:42, a list of WeakReference<Baseboard>; in the JS edition the baseboards themselves, held strongly):
+// Baseboard.baseboardsCache, read by these tests. Each test uses its own sizes so that the baseboards of other tests never match.
+
+test('Baseboard(float, float, Integer, HomeTexture) keeps its color and texture and adds the baseboard to the cache (BB:47-60)', () => {
+  const cache = Baseboard.baseboardsCache;
+  const texture = new HomeTexture(catalogTexture);
+  const before = cache.length;
+  const baseboard = new Baseboard(11, 12, 0x00FF00, texture);
+  // BB:48: this(height, thickness, color, texture, true), BB:57-58 adds it
+  assert.equal(cache.length, before + 1);
+  assert.equal(cache[before], baseboard);
+  assert.equal(baseboard.getThickness(), 12); // crossed, BB:48
+  assert.equal(baseboard.getHeight(), 11);
+  assert.equal(baseboard.getColor(), 0x00FF00); // BB:54, 106-108
+  assert.equal(baseboard.getTexture(), texture); // BB:55, 113-115
+});
+
+test('the private Baseboard(float, float, Integer, HomeTexture, boolean) keeps the order and adds to the cache only when asked (BB:51-60)', () => {
+  const cache = Baseboard.baseboardsCache;
+  const texture = new HomeTexture(catalogTexture);
+  let before = cache.length;
+  const cached = new Baseboard(13, 14, null, texture, true);
+  // BB:52-53: no crossing in the private constructor
+  assert.equal(cached.getThickness(), 13);
+  assert.equal(cached.getHeight(), 14);
+  assert.equal(cached.getColor(), null);
+  assert.equal(cached.getTexture(), texture);
+  // BB:57-58: cached is true
+  assert.equal(cache.length, before + 1);
+  assert.equal(cache[before], cached);
+  before = cache.length;
+  const uncached = new Baseboard(15, 16, 0x123, null, false);
+  assert.equal(cache.length, before);
+  assert.equal(uncached.getThickness(), 15);
+  assert.equal(uncached.getHeight(), 16);
+  assert.equal(uncached.getColor(), 0x123);
+  assert.equal(uncached.getTexture(), null);
+});
+
+test('null color and null texture are kept by every constructor and by getInstance (BB:47-60, 74-87)', () => {
+  // Integer color and HomeTexture texture are objects in Java: null is a legal argument of each shape
+  for (const baseboard of [new Baseboard(17, 18, null, null), new Baseboard(17, 18, null, null, true),
+    new Baseboard(17, 18, null, null, false), Baseboard.getInstance(17, 18, null, null)]) {
+    assert.equal(baseboard.getColor(), null);
+    assert.equal(baseboard.getTexture(), null);
+  }
+});
+
+test('getInstance returns a new baseboard, added to the cache only when no equal baseboard is there (BB:74-87)', () => {
+  const cache = Baseboard.baseboardsCache;
+  // no equal baseboard in the cache: BB:85 adds the new one
+  let before = cache.length;
+  const first = Baseboard.getInstance(19, 20, 0x456, null);
+  assert.equal(cache.length, before + 1);
+  assert.equal(cache[before], first);
+  // an equal baseboard in the cache: BB:81-82 returns the new instance (not the cached one) and adds nothing
+  before = cache.length;
+  const again = Baseboard.getInstance(19, 20, 0x456, null);
+  assert.equal(cache.length, before);
+  assert.notEqual(again, first);
+  assert.equal(again.equals(first), true);
+  // a baseboard equal to one made by the public constructor (thickness and height crossed, BB:48) is found too
+  const made = new Baseboard(22, 21, null, null);
+  before = cache.length;
+  const found = Baseboard.getInstance(21, 22, null, null);
+  assert.equal(cache.length, before);
+  assert.notEqual(found, made);
+  assert.equal(found.equals(made), true);
+});
+
+test('a cleared entry of the cache is removed while looking for a baseboard (BB:77-80)', () => {
+  // BB:78-80: baseboardsCache.get(i).get() is null once the garbage collector cleared the WeakReference, and the entry is removed.
+  // The JS edition holds its baseboards strongly, so nothing clears an entry: the test puts a null entry in its place.
+  const cache = Baseboard.baseboardsCache;
+  cache.push(null);
+  const before = cache.length;
+  const baseboard = Baseboard.getInstance(23, 24, null, null);
+  // the null entry (the last one, read first, BB:77) is gone and the new baseboard added (BB:85)
+  assert.equal(cache.length, before);
+  assert.equal(cache.includes(null), false);
+  assert.equal(cache[cache.length - 1], baseboard);
+});
+
+test('equals(Object) compares the thickness, the height, the color and the texture (BB:120-132)', () => {
+  const texture = new HomeTexture(catalogTexture);
+  const baseboard = Baseboard.getInstance(1, 2, 0x123456, texture);
+  // BB:124-129: equal values, an equal texture of another instance (HomeTexture.equals)
+  assert.equal(baseboard.equals(Baseboard.getInstance(1, 2, 0x123456, new HomeTexture(catalogTexture))), true);
+  assert.equal(baseboard.equals(baseboard), true);
+  // each value differs
+  assert.equal(baseboard.equals(Baseboard.getInstance(3, 2, 0x123456, texture)), false); // BB:124
+  assert.equal(baseboard.equals(Baseboard.getInstance(1, 3, 0x123456, texture)), false); // BB:125
+  assert.equal(baseboard.equals(Baseboard.getInstance(1, 2, 0x654321, texture)), false); // BB:126-127
+  assert.equal(baseboard.equals(Baseboard.getInstance(1, 2, 0x123456, new HomeTexture(catalogTexture, 1.5))), false); // BB:128-129
+  // BB:126-127: a null color on either side
+  assert.equal(baseboard.equals(Baseboard.getInstance(1, 2, null, texture)), false);
+  assert.equal(Baseboard.getInstance(1, 2, null, texture).equals(baseboard), false);
+  assert.equal(Baseboard.getInstance(1, 2, null, texture).equals(Baseboard.getInstance(1, 2, null, texture)), true);
+  // BB:128-129: a null texture on either side
+  assert.equal(baseboard.equals(Baseboard.getInstance(1, 2, 0x123456, null)), false);
+  assert.equal(Baseboard.getInstance(1, 2, 0x123456, null).equals(baseboard), false);
+  assert.equal(Baseboard.getInstance(1, 2, 0x123456, null).equals(Baseboard.getInstance(1, 2, 0x123456, null)), true);
+  // BB:124-125 compare floats with ==: NaN equals nothing, not even itself; -0 equals 0
+  const nan = Baseboard.getInstance(NaN, 2, null, null);
+  assert.equal(nan.equals(nan), false);
+  assert.equal(Baseboard.getInstance(-0, 2, null, null).equals(Baseboard.getInstance(0, 2, null, null)), true);
+  // BB:122, 131: null and an object of another class are not equal
+  assert.equal(baseboard.equals(null), false);
+  assert.equal(baseboard.equals(texture), false);
+  assert.equal(baseboard.equals('baseboard'), false);
+});
