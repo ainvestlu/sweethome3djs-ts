@@ -353,7 +353,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                         {
                             const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
                             if (value != null){
-                                this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                this.setProperty(property, value);
                             }
                         }
                     }
@@ -369,7 +369,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                             {
                                 const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
                                 if (value != null){
-                                    this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                    this.setProperty(property, value);
                                 }
                             }
                         }
@@ -499,7 +499,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                             {
                                 const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
                                 if (value != null){
-                                    this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                    this.setProperty(property, value);
                                 }
                             }
                         }
@@ -515,7 +515,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                                 {
                                     const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
                                     if (value != null){
-                                        this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                        this.setProperty(property, value);
                                     }
                                 }
                             }
@@ -695,7 +695,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                             {
                                 const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
                                 if (value != null){
-                                    this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                    this.setProperty(property, value);
                                 }
                             }
                         }
@@ -711,7 +711,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                                 {
                                     const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
                                     if (value != null){
-                                        this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                        this.setProperty(property, value);
                                     }
                                 }
                             }
@@ -895,7 +895,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                                 {
                                     const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
                                     if (value != null){
-                                        this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                        this.setProperty(property, value);
                                     }
                                 }
                             }
@@ -911,7 +911,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                                     {
                                         const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
                                         if (value != null){
-                                            this.setProperty$java_lang_String$java_lang_Object(property, value);
+                                            this.setProperty(property, value);
                                         }
                                     }
                                 }

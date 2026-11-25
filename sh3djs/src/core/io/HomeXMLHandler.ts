@@ -1808,7 +1808,7 @@ class HomeXMLHandler extends DefaultHandler {
             for(let index = 0; index < array.length; index++) {
                 let property = array[index];
                 {
-                    object.setProperty$java_lang_String$java_lang_Object(property.getKey(), property.getValue());
+                    object.setProperty(property.getKey(), property.getValue());
                 }
             }
         }

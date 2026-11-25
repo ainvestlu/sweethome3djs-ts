@@ -18,7 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a new object with a unique ID prefixed by <code>object-</code>.
+ * An object with an ID and data where users can store their own properties.
  * @class
  * @author Emmanuel Puybaret
  */
@@ -27,9 +27,9 @@ abstract class HomeObject {
 
     /*private*/ id: string;
 
-    /*private*/ properties: any;
+    /*private*/ properties: any = null;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
 
     /**
      * Returns a new ID prefixed by the given string.
@@ -40,38 +40,70 @@ abstract class HomeObject {
         return prefix + "-" + UUID.randomUUID();
     }
 
-    public constructor(id?: any) {
-        if (((typeof id === 'string') || id === null)) {
-            let __args = arguments;
-            if (this.id === undefined) { this.id = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (id == null){
-                throw new IllegalArgumentException("ID must exist");
-            }
-            this.id = id;
-        } else if (id === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId(HomeObject.ID_DEFAULT_PREFIX);
-                if (this.id === undefined) { this.id = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (id == null){
-                    throw new IllegalArgumentException("ID must exist");
-                }
-                this.id = id;
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a new object with the given <code>id</code>, or with a unique ID prefixed by <code>object-</code>.
+     * @java HomeObject()
+     * @java HomeObject(java.lang.String)
+     */
+    public constructor(id: string = HomeObject.createId(HomeObject.ID_DEFAULT_PREFIX)) {
+        if (id == null){
+            throw new IllegalArgumentException("ID must exist");
+        }
+        this.id = id;
     }
 
-    public addPropertyChangeListener(propertyName: any, listener?: any) {  if (this.propertyChangeSupport == null) {    this.propertyChangeSupport = new PropertyChangeSupport(this);  }  if (listener === undefined) {    this.propertyChangeSupport.addPropertyChangeListener(propertyName);  } else {    this.propertyChangeSupport.addPropertyChangeListener(propertyName, listener);  }}
+    /**
+     * Adds the property change <code>listener</code> in parameter to this object, for every property or for one property name.
+     * @java addPropertyChangeListener(java.beans.PropertyChangeListener)
+     */
+    public addPropertyChangeListener(listener: any): void;
+    /** @java addPropertyChangeListener(java.lang.String,java.beans.PropertyChangeListener) */
+    public addPropertyChangeListener(propertyName: string, listener: any): void;
+    public addPropertyChangeListener(propertyNameOrListener: any, listener?: any): void {
+        if (arguments.length === 1) {
+            this.getPropertyChangeSupport().addPropertyChangeListener(propertyNameOrListener);
+        } else {
+            this.getPropertyChangeSupport().addPropertyChangeListener(propertyNameOrListener, listener);
+        }
+    }
 
-    public removePropertyChangeListener(propertyName: any, listener?: any) {  if (this.propertyChangeSupport != null) {    if (listener === undefined) {      this.propertyChangeSupport.removePropertyChangeListener(<any>propertyName);    } else {      this.propertyChangeSupport.removePropertyChangeListener(propertyName, listener);    }    if (this.propertyChangeSupport.getPropertyChangeListeners().length === 0) {      this.propertyChangeSupport = null;    }  }}
+    /**
+     * Removes the property change <code>listener</code> in parameter from this object.
+     * @java removePropertyChangeListener(java.beans.PropertyChangeListener)
+     */
+    public removePropertyChangeListener(listener: any): void;
+    /** @java removePropertyChangeListener(java.lang.String,java.beans.PropertyChangeListener) */
+    public removePropertyChangeListener(propertyName: string, listener: any): void;
+    public removePropertyChangeListener(propertyNameOrListener: any, listener?: any): void {
+        if (arguments.length === 1) {
+            this.changePropertyChangeSupport((support) => support.removePropertyChangeListener(propertyNameOrListener));
+        } else {
+            this.changePropertyChangeSupport((support) => support.removePropertyChangeListener(propertyNameOrListener, listener));
+        }
+    }
+
+    /**
+     * Returns the property change support of this object, made on the fly.
+     */
+    private getPropertyChangeSupport(): PropertyChangeSupport {
+        if (this.propertyChangeSupport == null) {
+            this.propertyChangeSupport = new PropertyChangeSupport(this);
+        }
+        return this.propertyChangeSupport;
+    }
+
+    /**
+     * Applies <code>change</code> to the property change support of this object if it exists, then drops the support once
+     * it has no listener left.
+     */
+    private changePropertyChangeSupport(change: (support: PropertyChangeSupport) => void): void {
+        if (this.propertyChangeSupport != null) {
+            change(this.propertyChangeSupport);
+            if (this.propertyChangeSupport.getPropertyChangeListeners().length === 0) {
+                this.propertyChangeSupport = null;
+            }
+        }
+    }
 
     /**
      * Fires a property change of {@link PropertyChangeEvent} class to listeners.
@@ -94,18 +126,31 @@ abstract class HomeObject {
     }
 
     /**
+     * Returns the value of the property <code>name</code> (Java's <code>Map.get</code>), or <code>null</code>.
+     */
+    private getPropertyValue(name: string): any {
+        if (this.properties == null) {
+            return null;
+        }
+        const value: any = this.properties[name];
+        return value === undefined ? null : value;
+    }
+
+    /**
+     * Returns <code>true</code> if <code>value</code> is a content.
+     */
+    private static isContent(value: any): boolean {
+        return value.constructor != null && value.constructor["__interfaces"] != null && value.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0;
+    }
+
+    /**
      * Returns the value of the property <code>name</code> associated with this object.
      * @return {string} the value of the property or <code>null</code> if it doesn't exist.
      * @param {string} name
      */
     public getProperty(name: string): string {
-        if (this.properties != null){
-            const propertyValue: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
-            if (typeof propertyValue === 'string'){
-                return <string>propertyValue;
-            }
-        }
-        return null;
+        const propertyValue: any = this.getPropertyValue(name);
+        return typeof propertyValue === 'string' ? propertyValue : null;
     }
 
     /**
@@ -114,13 +159,8 @@ abstract class HomeObject {
      * @param {string} name
      */
     public getContentProperty(name: string): Content {
-        if (this.properties != null){
-            const propertyValue: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
-            if (propertyValue != null && (propertyValue.constructor != null && propertyValue.constructor["__interfaces"] != null && propertyValue.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)){
-                return <Content><any>propertyValue;
-            }
-        }
-        return null;
+        const propertyValue: any = this.getPropertyValue(name);
+        return propertyValue != null && HomeObject.isContent(propertyValue) ? propertyValue : null;
     }
 
     /**
@@ -129,11 +169,8 @@ abstract class HomeObject {
      * @return {boolean}
      */
     public isContentProperty(name: string): boolean {
-        return this.properties != null && (/* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name) != null && (/* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor != null && /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor["__interfaces"] != null && /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0));
-    }
-
-    public setProperty$java_lang_String$java_lang_String(name: string, value: string) {
-        this.setProperty$java_lang_String$java_lang_Object(name, <any>value);
+        const propertyValue: any = this.getPropertyValue(name);
+        return propertyValue != null && HomeObject.isContent(propertyValue);
     }
 
     /**
@@ -142,44 +179,47 @@ abstract class HomeObject {
      * To avoid any issue with existing or future properties of Sweet Home 3D classes,
      * do not use property names written with only upper case letters.
      * @param {string} name   the name of the property to set
-     * @param {string} value  the new value of the property or <code>null</code> to remove an existing property
+     * @param {string} value  the new value of the property, a string or a content, or <code>null</code> to remove an existing property
+     * @throws IllegalArgumentException if the <code>value</code> isn't a string or a content
+     * @java setProperty(java.lang.String,java.lang.String)
+     * @java setProperty(java.lang.String,java.lang.Object)
      */
-    public setProperty(name?: any, value?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof value === 'string') || value === null)) {
-            return <any>this.setProperty$java_lang_String$java_lang_String(name, value);
-        } else if (((typeof name === 'string') || name === null) && ((value != null) || value === null)) {
-            return <any>this.setProperty$java_lang_String$java_lang_Object(name, value);
-        } else throw new Error('invalid overload');
-    }
-
-    public setProperty$java_lang_String$java_lang_Object(name: string, value: any) {
-        if (value != null && !((typeof value === 'string') || (value != null && (value.constructor != null && value.constructor["__interfaces"] != null && value.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)))){
+    public setProperty(name: string, value: any) {
+        if (value != null && !(typeof value === 'string' || HomeObject.isContent(value))) {
             throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of " + (<any>value.constructor));
         }
-        const oldValue: any = this.properties != null ? /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name) : null;
+        const oldValue: any = this.getPropertyValue(name);
         if (value == null){
-            if (this.properties != null && oldValue != null){
-                try {
-                    /* remove */(map => { let deleted = this.properties[name];delete this.properties[name];return deleted;})(this.properties);
-                    if (/* size */Object.keys(this.properties).length === 0){
-                        this.properties = null;
-                    }
-                } catch(ex) {
+            if (oldValue != null){
+                delete this.properties[name];
+                if (Object.keys(this.properties).length === 0){
                     this.properties = null;
                 }
                 this.firePropertyChange(name, oldValue, null);
             }
         } else {
-            if (this.properties == null || (/* size */Object.keys(this.properties).length === 1 && oldValue != null)){
-                this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>value; return o; })(name);
-            } else {
-                if (/* size */Object.keys(this.properties).length === 1){
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(this.properties));
-                }
-                /* put */(this.properties[name] = value);
+            if (this.properties == null || (Object.keys(this.properties).length === 1 && oldValue != null)){
+                // A new map for the first property or the replaced value of the only one (Java's singleton map)
+                this.properties = {};
+            } else if (Object.keys(this.properties).length === 1){
+                // Then a copy if the user needs more than a property (Java's HashMap)
+                this.properties = HomeObject.copyProperties(this.properties);
             }
+            this.properties[name] = value;
+            // Event fired only if not null value changed
             this.firePropertyChange(name, oldValue, value);
         }
+    }
+
+    /**
+     * Returns a copy of the given properties.
+     */
+    private static copyProperties(properties: any): any {
+        const copy: any = {};
+        for (const name in properties) {
+            copy[name] = properties[name];
+        }
+        return copy;
     }
 
     /**
@@ -187,45 +227,43 @@ abstract class HomeObject {
      * @return {string[]} a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
     public getPropertyNames(): Array<string> {
-        if (this.properties != null){
-            return /* keySet */Object.keys(this.properties);
-        } else {
-            return /* emptySet */[];
-        }
+        return this.properties != null ? Object.keys(this.properties) : [];
     }
 
     /**
-     * Returns a copy of this object with a new id.
+     * Returns a copy of this object with a new id: the letters at the start of this object's id, then a new unique part.
      * @return {HomeObject}
      */
     public duplicate(): HomeObject {
-        const copy: HomeObject = /* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const copy: HomeObject = this.clone();
         let index: number = 0;
-        let c: string;
-        while((index < this.id.length && (c => c.charCodeAt==null?<any>c:c.charCodeAt(0))((c = /* toLowerCase */this.id.charAt(index).toLowerCase())) >= 'a'.charCodeAt(0) && (c => c.charCodeAt==null?<any>c:c.charCodeAt(0))(c) <= 'z'.charCodeAt(0))) {{
+        let c: number;
+        while (index < this.id.length
+            && (c = this.id.charAt(index).toLowerCase().charCodeAt(0)) >= 'a'.charCodeAt(0)
+            && c <= 'z'.charCodeAt(0)) {
             index++;
-        }};
-        const prefix: string = index >= 0 ? this.id.substring(0, index) : HomeObject.ID_DEFAULT_PREFIX;
-        copy.id = HomeObject.createId(prefix);
+        }
+        copy.id = HomeObject.createId(this.id.substring(0, index));
         return copy;
     }
 
     /**
      * Returns a clone of this object.
-     * The returned object has the same id as this object.
+     * The returned object has the same id as this object, its own copy of the properties and no listener.
+     * As the conversion's <code>clone</code> made it, the clone's prototype is this object and it holds a copy of each of
+     * this object's own fields.
      * @return {HomeObject}
      */
     public clone(): HomeObject {
-        try {
-            const clone: HomeObject = <HomeObject>/* clone *//* clone */((o: any) => { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; })(this);
-            if (this.properties != null){
-                clone.properties = /* size */Object.keys(clone.properties).length === 1 ? /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(this.properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(this.properties)).next()) : <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(this.properties));
-            }
-            clone.propertyChangeSupport = null;
-            return clone;
-        } catch(ex) {
-            throw new IllegalStateException("Super class isn\'t cloneable");
+        const clone: HomeObject = Object.create(this);
+        for (const field of Object.keys(this)) {
+            clone[field] = this[field];
         }
+        if (this.properties != null) {
+            clone.properties = HomeObject.copyProperties(this.properties);
+        }
+        clone.propertyChangeSupport = null;
+        return clone;
     }
 }
 HomeObject["__class"] = "com.eteks.sweethome3d.model.HomeObject";

@@ -1941,7 +1941,7 @@ class HomeFurnitureController implements Controller {
                         for(let index1 = 0; index1 < array.length; index1++) {
                             let property = array[index1];
                             {
-                                piece.setProperty$java_lang_String$java_lang_Object(property.getKey(), property.getValue());
+                                piece.setProperty(property.getKey(), property.getValue());
                             }
                         }
                     }
@@ -2512,7 +2512,7 @@ namespace HomeFurnitureController {
             for(let index = 0; index < propertyNames.length; index++) {
                 let name = propertyNames[index];
                 {
-                    this.piece.setProperty$java_lang_String$java_lang_Object(name, /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name));
+                    this.piece.setProperty(name, /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name));
                 }
             }
             {
@@ -2521,7 +2521,7 @@ namespace HomeFurnitureController {
                     let entry = array[index];
                     {
                         if (!/* contains */(propertyNames.indexOf(<any>(entry.getKey())) >= 0)){
-                            this.piece.setProperty$java_lang_String$java_lang_Object(entry.getKey(), entry.getValue());
+                            this.piece.setProperty(entry.getKey(), entry.getValue());
                         }
                     }
                 }

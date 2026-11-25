@@ -108,7 +108,7 @@ test('setProperty(String, Object) takes a Content, which getContentProperty retu
   object.setProperty('text', 'a text');
   assert.equal(object.getContentProperty('text'), null); // not a Content
   // the Object shape also takes a text when called directly
-  object.setProperty$java_lang_String$java_lang_Object('direct', 'value');
+  object.setProperty('direct', 'value');
   assert.equal(object.getProperty('direct'), 'value');
 });
 
@@ -116,7 +116,7 @@ test('setProperty(String, Object) refuses a value that is neither a String nor a
   // HO:236-240: IllegalArgumentException("Property value can be only a string or a content, not an instance of " + class)
   const object = label();
   assert.throws(() => object.setProperty('number', 42), (e) => e instanceof IllegalArgumentException);
-  assert.throws(() => object.setProperty$java_lang_String$java_lang_Object('object', {}), (e) => e instanceof IllegalArgumentException);
+  assert.throws(() => object.setProperty('object', {}), (e) => e instanceof IllegalArgumentException);
   assert.equal(object.getProperty('number'), null);
 });
 

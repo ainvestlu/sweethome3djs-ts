@@ -174,8 +174,12 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 52 (after Step 1d's Task 10; 58 when they were classified) are in shipped code; 46 in the hand-written JS, 6 in the core (attribute
-maps of `HomeXMLHandler`, an anonymous class's captured local in `PlanController`). **Each one was read by hand and classified**
+All 116 are in shipped code: the 52 of Step 1d's Task 10 (58 when they were classified; 46 in the hand-written JS, 6 in the core:
+attribute maps of `HomeXMLHandler`, an anonymous class's captured local in `PlanController`), and 64 calls of
+`addPropertyChangeListener` / `removePropertyChangeListener` on an untyped receiver that the audit has read since `HomeObject`'s two
+listener families took form 2 (Step 1d plan 2, Task 4: an untyped receiver's call is checked once any core class has a refactored
+function of that name; the controllers' plain `(property, listener)` methods answer `defect` to a one-listener call, `HomeObject`
+`matched`, so each is unverified). **Each one was read by hand and classified**
 (Task 7): its entry in the JSON carries `resolved`, why the call reaches the shape it should, citing the code that fixes the
 argument or the receiver. None is a defect. In short:
 - 21 untyped receivers whose real class is known from the code: the controller a view factory method receives (only one
@@ -194,7 +198,17 @@ argument or the receiver. None is a defect. In short:
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
 The list below is the JSON's after Step 1d's Task 10 (the JSON is authoritative; the "Why" column is a short form of each entry's
-`detail`).
+`detail`). The 64 listener calls of plan 2, Task 4 are not listed one by one; their `resolved` names the receiver's class and where the
+code fixes it:
+- a HomeObject (one listener, `HomeObject`'s overload 1), 34: the camera of the home or of its `CAMERA` event (`DimensionLine3D.js`,
+  `HomeComponent3D.js`), the walls, rooms, polylines, dimension lines, labels and levels of the home's collection listeners
+  (`HomeComponent3D.js`) and of `HomeController3D`'s camera states, a piece of `PlanComponent.js`'s furniture listener;
+- a `Home` (`(String, listener)`, `Home.ts`), 11: `DimensionLine3D.js`, `SweetHome3DJSApplication.js`;
+- the page's `UserPreferences` (hand-written, its own `(property, listener)`), 14, among them the `ev.getSource()` of a listener
+  added to the preferences only (`ResourceAction.js`, `HomePane.js`, `PlanComponent.js`, `HomeController.ts`, `HomeController3D.ts`,
+  `FurnitureCatalogController.ts`);
+- a `ResourceAction` (`AbstractAction` of `graphics2d.js`, hand-written), 3 (`HomePane.js`);
+- a controller or the preferences given to `JSComponent.registerPropertyChangeListener` (`toolkit.js`), 2.
 
 | File (`sh3djs/src/`) | In | Call (normalised; rank if not the first) | Why |
 |---|---|---|---|
