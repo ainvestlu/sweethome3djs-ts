@@ -1389,8 +1389,8 @@ function familyCalls(f, base, anything) {
 }
 `;
 const F = 'com.eteks.sweethome3d.model.Family';
-const familyAudit = (tsText = TS_FAMILY, jsText = JS_FAMILY) => {
-  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Family.java', text: FAMILY }], adapters: ADAPTERS });
+const familyAudit = (tsText = TS_FAMILY, jsText = JS_FAMILY, javaText = FAMILY) => {
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Family.java', text: javaText }], adapters: ADAPTERS });
   return auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Family.ts', text: tsText }],
     js: [{ path: 'sh3djs/src/Family.js', text: jsText }], shipped: new Set(['sh3djs/src/Family.js']) });
 };
@@ -1580,6 +1580,19 @@ test('Ruling P near misses: an overload signature no Java shape maps onto, two s
   assert.equal(twice.diagnostics.length, 1);
   assert.match(twice.diagnostics[0], /: @java Family\(java\.lang\.String\): already named at sh3djs\/src\/core\/model\/Family\.ts:\d+$/);
   assert.deepEqual(checkProblems({ diagnostics: twice.diagnostics }), twice.diagnostics);
+  // a signature tagged with a private Java shape stands for it (private shapes are not listed, but a Java this(...) calls them)
+  const privateShape = FAMILY.replace('  public Family(String name, float size) {\n  }\n',
+    '  public Family(String name, float size) {\n  }\n\n  private Family(String name, float size, boolean extra) {\n  }\n');
+  assert.notEqual(privateShape, FAMILY);
+  const withPrivate = familyAudit(sharedConstructor(`    /** @java Family(java.lang.String) */
+    public constructor(name: string);
+    /** @java Family(java.lang.String,float) */
+    public constructor(name: string, size: number);
+    /** @java Family(java.lang.String,float,boolean) */
+    public constructor(name: string, size: number, extra: boolean);
+`), JS_FAMILY, privateShape);
+  assert.deepEqual(familyConstructorProblems(withPrivate), []);
+  assert.deepEqual(withPrivate.diagnostics, []);
 });
 
 test('auditTypeScript reports a @java tag naming a shape the Java does not have, which fails --check, and a tagged member that cannot take its shape', () => {

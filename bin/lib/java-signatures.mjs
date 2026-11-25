@@ -27,7 +27,7 @@
 //     `else` (form 2), separate methods (form 3), and the `@java <Java shape>` TSDoc tags that name the shapes each member
 //     implements (a tag naming no Java shape is a diagnostic that fails --check and --write); a call of a JSweet mangled
 //     name no core class declares any more is a "call" defect; an overload signature no kept Java shape maps onto is an
-//     "overload-without-shape" defect (Ruling P).
+//     "overload-without-shape" defect (Ruling P; a signature tagged with a private Java shape stands for it).
 //
 // Scope ("wave 1", docs/superpowers/specs/2026-11-22-core-unit-tests-design.md, option 2): constructors, and every shape of
 // a method name overloaded in its class or across its hierarchy; every other member is listed with scope "later". Private
@@ -2074,8 +2074,10 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     for (const fn of [tsClass.ctor, ...tsClass.methods.values()]) {
       if (!fn || !fn.overloads) continue;
       const used = new Set((formTwoRuns.get(fn) || []).map((x) => x.overload));
+      // a signature tagged with a Java shape of the class stands for it, a private one included (not listed, so never run)
+      const tagged = new Set(tagIndex.has(c.java) ? [...tagIndex.get(c.java).values()].map((e) => e.sig) : []);
       fn.overloads.forEach((sig, i) => {
-        if (used.has(i)) return;
+        if (used.has(i) || tagged.has(sig)) return;
         const sf = sig.node.getSourceFile();
         const line = sf.getLineAndCharacterOfPosition(sig.node.getStart(sf)).line + 1;
         const what = fn === tsClass.ctor ? 'the constructor' : fn.name;
