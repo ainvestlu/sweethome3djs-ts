@@ -45,3 +45,11 @@ test('PatternsCatalog.getPattern((String) null) throws as Java does: a NullPoint
   assert.throws(() => empty.getPattern(null),
     (e) => e instanceof IllegalArgumentException && e.message === 'No pattern with name null');
 });
+
+test('PatternsCatalog.getPattern(int) throws IndexOutOfBoundsException for an index out of range (PC:59-61) (defect 29)', () => {
+  // PC:60 this.patterns.get(index): java.util.ArrayList.get, "Index 2 out of bounds for length 2" (OpenJDK 21)
+  const catalog = new PatternsCatalog(pageArray(page, [hatchs, crossHatch]));
+  const outOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+  assert.throws(() => catalog.getPattern(2), outOfBounds('Index 2 out of bounds for length 2'));
+  assert.throws(() => catalog.getPattern(-1), outOfBounds('Index -1 out of bounds for length 2'));
+});

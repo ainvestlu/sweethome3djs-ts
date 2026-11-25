@@ -48,7 +48,7 @@ class PatternsCatalog {
     }
 
     public getPattern$int(index: number): TextureImage {
-        return /* get */this.patterns[index];
+        return /* get */this.patterns[Objects.checkIndex(index, this.patterns.length)];
     }
 
     public getPattern$java_lang_String(name: string): TextureImage {

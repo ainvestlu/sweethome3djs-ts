@@ -266,6 +266,7 @@ the 15 counted are, in order:
 | 26 | Step 1d: `CatalogTexture.compareTo` compared the names with case and accents (Java's collator is PRIMARY) | `git log --grep "(defect 26)"` |
 | 27 | Step 1d: `PatternsCatalog.getPattern((String) null)` threw `IllegalArgumentException` where Java throws a `NullPointerException` | `git log --grep "(defect 27)"` |
 | 28 | Step 1d: a texture listener object added to `TexturesCatalog` could not be removed | `git log --grep "(defect 28)"` |
+| 29 | Step 1d: `getPattern(int)`, `TexturesCatalog.getCategory(int)` and `TexturesCategory.getTexture(int)` returned undefined for an index out of range | `git log --grep "(defect 29)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -759,6 +760,29 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   listener object never added is ignored. The function calls `listener.collectionChanged(ev)`.
 - Proof: the `(defect 28)` tests of `tests/unit/core/model/TexturesCatalog.test.mjs`, red before the fix (`2 !== 1`: the removed object
   was still told; `4 !== 3` for one added twice and removed once). Golden files unchanged.
+
+### The texture catalogue's indexed getters returned undefined out of range (2026-11-25, model refactor; defect 29)
+
+- Java: `PatternsCatalog.java:59-61`, `TexturesCatalog.java:53-55` and `TexturesCategory.java:71-73` return `list.get(index)` of an
+  `ArrayList`, which throws an `IndexOutOfBoundsException` for an index below 0 or not below the size (`Objects.checkIndex`: `Index 2 out
+  of bounds for length 2`). Checked with the three classes at bb90e71 compiled and run with OpenJDK 21.
+- Before: JSweet's `/* get */list[index]` returned `undefined` for such an index. Live callers (`UserPreferences.js:1694`, `:1696`,
+  `:1711`, `:1713`, `:2048`, `:2050`) loop within the sizes, so the page behaves the same. Found by the model refactor's stage 1.
+- After: each getter reads `list[Objects.checkIndex(index, list.length)]`, through a new shared bridge of `src/core.js`
+  (`java.util.Objects.checkIndex`, declared in `sweethome3djs.d.ts`) that throws Java's exception with Java's message (an `Error` whose
+  `__classes` name `java.lang.IndexOutOfBoundsException`, as `Room` and `Polyline` throw theirs). The other `/* get */` sites of the core
+  keep JSweet's read until their batches.
+- Proof: the `(defect 29)` tests of `tests/unit/core/model/PatternsCatalog.test.mjs`, `TexturesCatalog.test.mjs` and
+  `tests/unit/core/Objects.test.mjs`, red before the fix (`Missing expected exception`, `Cannot read properties of undefined (reading
+  'checkIndex')`). Golden files unchanged.
+
+**Note, not a defect.** `getPatterns()`, `getCategories()` and `getTextures()` return `Collections.unmodifiableList(list)` in Java
+(`PatternsCatalog.java:45-47`, `TexturesCatalog.java:39-41`, `TexturesCategory.java:57-59`): a read-only view, which shows a category or
+texture added later (`add` inserts into the same list; `delete` copies the list first, so a view keeps a deleted one) and refuses
+writes (`UnsupportedOperationException`). The JS edition returns a copy (`slice(0)`), JSweet's representation of a Java `List` as a JS
+array, which the page code reads with `length` and `[i]`. No caller sees the difference: none in the core, `sh3djs/src/*.js` or `dev/`
+keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, `JSViewFactory.js:918`, `:1022`, `:1072` and
+`UserPreferences.js:1693`, `:1710` read the list at once; `JSViewFactory.js:918` extends its copy with `concat`).
 
 ## Upstream JUnit tests (2026-11-23)
 

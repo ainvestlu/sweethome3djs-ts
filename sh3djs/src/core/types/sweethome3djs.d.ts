@@ -107,6 +107,15 @@ declare namespace System {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.util.Objects (src/core.js).
+ * @private
+ */
+declare namespace Objects {
+    /** Returns <code>index</code> when it is within [0, <code>length</code>), else throws Java's IndexOutOfBoundsException. */
+    function checkIndex(index: number, length: number): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
  * @private
  */

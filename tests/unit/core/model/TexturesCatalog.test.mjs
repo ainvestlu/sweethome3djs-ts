@@ -78,3 +78,17 @@ test('a listener function is added and removed as it is (TC:60-69)', () => {
   catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Elm', null, 1, 1));
   assert.equal(types.length, 2);
 });
+
+test('getCategory(int) and getTexture(int) throw IndexOutOfBoundsException for an index out of range (TC:53-55, TG:71-73) (defect 29)', () => {
+  // TC:54 this.categories.get(index), TG:72 this.textures.get(index): java.util.ArrayList.get (messages printed by OpenJDK 21)
+  const outOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+  const catalog = new TexturesCatalog();
+  assert.throws(() => catalog.getCategory(0), outOfBounds('Index 0 out of bounds for length 0'));
+  catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Wood', null, 30, 40));
+  assert.throws(() => catalog.getCategory(1), outOfBounds('Index 1 out of bounds for length 1'));
+  assert.throws(() => catalog.getCategory(-1), outOfBounds('Index -1 out of bounds for length 1'));
+  const category = catalog.getCategory(0);
+  assert.equal(category.getTexture(0).getName(), 'Wood');
+  assert.throws(() => category.getTexture(5), outOfBounds('Index 5 out of bounds for length 1'));
+  assert.throws(() => category.getTexture(-1), outOfBounds('Index -1 out of bounds for length 1'));
+});

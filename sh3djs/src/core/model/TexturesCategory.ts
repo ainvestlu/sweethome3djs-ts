@@ -67,7 +67,7 @@ class TexturesCategory {
      * @return {CatalogTexture}
      */
     public getTexture(index: number): CatalogTexture {
-        return /* get */this.textures[index];
+        return /* get */this.textures[Objects.checkIndex(index, this.textures.length)];
     }
 
     /**

@@ -51,7 +51,7 @@ class TexturesCatalog {
      * @return {TexturesCategory}
      */
     public getCategory(index: number): TexturesCategory {
-        return /* get */this.categories[index];
+        return /* get */this.categories[Objects.checkIndex(index, this.categories.length)];
     }
 
     /**

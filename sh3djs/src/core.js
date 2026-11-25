@@ -144,6 +144,32 @@ System.identityHashCode = (function() {
 
 
 /**
+ * Objects class.
+ * Adapted from java.util.Objects
+ * @class
+ * @ignore
+ */
+var Objects = {}
+
+/**
+ * Returns <code>index</code> when it is within [0, <code>length</code>), else throws Java's IndexOutOfBoundsException
+ * ("Index <index> out of bounds for length <length>"), the check of java.util.ArrayList.get.
+ * Adapted from java.util.Objects.checkIndex
+ * @param {number} index
+ * @param {number} length
+ * @return {number}
+ */
+Objects.checkIndex = function(index, length) {
+  if (index < 0 || index >= length) {
+    throw Object.defineProperty(new Error("Index " + index + " out of bounds for length " + length), "__classes",
+        { configurable: true, value: ["java.lang.Throwable", "java.lang.IndexOutOfBoundsException", "java.lang.Object",
+                                      "java.lang.RuntimeException", "java.lang.Exception"] });
+  }
+  return index;
+}
+
+
+/**
  * Float class.
  * Adapted from java.lang.Float
  * @class
