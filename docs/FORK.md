@@ -273,7 +273,8 @@ the 15 counted are, in order:
 | 33 | Step 1d plan 2: the `PropertyChangeSupport` bridge removed every registration of a listener, and took a null or empty property name for none | `git log --grep "(defect 33)"` |
 | 34 | Step 1d plan 2: `HomeObject.setProperty` named a refused value's class by the source text of its constructor | `git log --grep "(defect 34)"` |
 | 35 | Step 1d plan 2: the `PropertyChangeSupport` bridge fired when the values differed by `!=`: two nulls were silent, two equal objects fired, NaN fired, 0 and -0 were silent | `git log --grep "(defect 35)"` |
-| 36 | Step 1d plan 2: the `PropertyChangeSupport` bridge told the listeners in the order they were added, not those with no property name first, and read its list while telling them | `git log --grep "(defect 36)"` |
+| 36 | Step 1d plan 2: the `PropertyChangeSupport` bridge told the listeners in the order they were added, not those with no property name first | `git log --grep "(defect 36)"` |
+| 37 | Step 1d plan 2: the `PropertyChangeSupport` bridge walked its live list while telling the listeners: one removed during an event could skip the next, one added during it was told it | `git log --grep "(defect 37)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -924,26 +925,43 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   not. A number and a string, or two numbers Java would box into different classes (`Integer` 1, `Float` 1), compare as the
   numbers they hold: Java's `Integer.equals(Float)` is false, here `1` and `1` are equal (a JavaScript number has no class).
 - Reach: a setter that fires only after its own `!=` or `!==` guard (most of the model) fires as before, except for an equal object
-  that is not the same one, now silent as in Java; no existing unit, golden or e2e test changed outcome.
+  that is not the same one, now silent as in Java. The unguarded fires now fire on null to null, as Java's do:
+  `UserPreferences.resetIgnoredActionTips` (`UserPreferences.js:965`, `firePropertyChange("IGNORED_ACTION_TIP", null, null)`, which
+  before was never delivered), and the `scene3d.js` setters (`Appearance3D.set*`, `Light3D.setColor`) when an unset value is set to
+  null again; their only listener (`HTMLCanvas3D.js:562`) just reassigns the geometry's field. No existing unit, golden or e2e test
+  changed outcome.
 - Proof: the three `(defect 35)` tests of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the change (each value printed
   by OpenJDK 21 running the same scenario: `null,null fires`, `URL equal silent`, `Float NaN,NaN silent`, `Float 0,-0 fires`,
-  `Integer 1,String 1 fires`, `TRUE,TRUE silent`, `int/boolean overloads [1->2, true->false]`). Golden files unchanged.
+  `Integer 1,String 1 fires`, `TRUE,TRUE silent`, `int/boolean overloads [1->2, true->false]`; `undefined` is checked as null; an
+  asymmetric `equals` shows the old value's method is asked, `Yes(old),No(new) silent`, `No(old),Yes(new) fires`). Golden files
+  unchanged.
 
 ### The PropertyChangeSupport bridge's order of listeners (2026-11-25, model refactor plan 2; defect 36)
 
 - Java: `PropertyChangeSupport.firePropertyChange(PropertyChangeEvent)` (OpenJDK 21) reads `common = this.map.get(null)` (the
   listeners added with no property name) and `named = name != null ? this.map.get(name) : null`, then `fire(common, event);
-  fire(named, event);`: the listeners of every property first, then those of the event's name, each list in the order of addition,
-  and both lists are copies (`ChangeListenerMap.get` returns an array) read before any listener is told.
-- Before: the bridge walked its one list of registrations in the order they were added, named and unnamed mixed, and walked the live
-  list: a listener that removed itself and the next one during the event made the bridge skip that next one, and a listener added
-  during the event for its name was told the same event.
-- After: the bridge collects the unnamed listeners and the listeners of the event's name (none for a null name) into two arrays before
-  telling any, then tells the unnamed ones, then the named ones. A listener removed during the event is still told it if it was
-  registered when the event was fired, and one added during it is told the next event, as in Java.
-- Proof: the two `(defect 36)` tests of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the change (printed by OpenJDK 21:
-  `order [unnamed, unnamed2, named, named2]`, `order Y [unnamed, unnamed2]`, `snapshot [first, second]`, then `[late]`). No existing
-  unit, golden or e2e test changed outcome.
+  fire(named, event);`: the listeners of every property first, then those of the event's name, each list in the order of addition.
+- Before: the bridge walked its one list of registrations in the order they were added, named and unnamed mixed.
+- After: the bridge tells the unnamed listeners, then the listeners of the event's name (none for a null name), each in the order of
+  addition.
+- Proof: the `(defect 36)` test of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the change (printed by OpenJDK 21:
+  `order [unnamed, unnamed2, named, named2]`, `order Y [unnamed, unnamed2]`, `order null name [unnamed, unnamed2]`). No existing unit,
+  golden or e2e test changed outcome. Commit 94a9556.
+
+### The PropertyChangeSupport bridge walked its live list during an event (2026-11-25, model refactor plan 2; defect 37)
+
+- Java: `PropertyChangeSupport.firePropertyChange(PropertyChangeEvent)` (OpenJDK 21) reads both arrays (`common`, `named`) from
+  `ChangeListenerMap.get` before telling any listener. `get` returns the stored array, but `ChangeListenerMap.add` and `remove` never
+  change an array in place: each stores a new one (copy on write). So the listeners told are those registered when the event was
+  fired: one removed during the event is still told it, one added during it is told from the next event.
+- Before: `sh3djs/src/core.js` walked its live registration list with an index: a listener that removed itself and the next one
+  during the event made the bridge skip that next one (the list shifted under the index), and a listener added during the event for
+  its name was told the same event.
+- After: the bridge copies the unnamed and the named listeners into two new arrays before telling any (the same change as defect 36,
+  commit 94a9556); a removal or an addition during the event changes only the registration list.
+- Proof: the `(defect 37)` test of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before 94a9556 (printed by OpenJDK 21: the
+  first unnamed listener removes itself and the second and adds a named one during the event, `snapshot [first, second]`, then the
+  next event `[late]`). No existing unit, golden or e2e test changed outcome.
 
 ## Upstream JUnit tests (2026-11-23)
 

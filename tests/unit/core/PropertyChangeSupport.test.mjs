@@ -76,12 +76,14 @@ test('the empty property name is a name like any other (defect 33)', () => {
   assert.deepEqual(events, ['', '']);
 });
 
-// Defects 35 and 36: java.beans.PropertyChangeSupport.firePropertyChange(String, Object, Object) and
+// Defects 35, 36 and 37: java.beans.PropertyChangeSupport.firePropertyChange(String, Object, Object) and
 // firePropertyChange(PropertyChangeEvent) (OpenJDK 21) fire `if (oldValue == null || newValue == null ||
 // !oldValue.equals(newValue))`, read the listeners added with no property name (`common = this.map.get(null)`) and those added
 // for the event's name (`named = name != null ? this.map.get(name) : null`) before telling any, then tell `common`, then `named`
 // (`fire(common, event); fire(named, event);`). The int and boolean overloads box their values and call the Object one; in
-// JavaScript they are the same call. Each value below was printed by OpenJDK 21 (Ruling L) running the same scenario.
+// JavaScript they are the same call. The arrays `ChangeListenerMap.get` returns are the stored ones, never changed in place:
+// `add` and `remove` store a new array, so the lists read before the event are the listeners told, whatever a listener adds or
+// removes meanwhile (defect 37). Each value below was printed by OpenJDK 21 (Ruling L) running the same scenario.
 function fires(oldValue, newValue) {
   const support = new PropertyChangeSupport({});
   const events = [];
@@ -94,6 +96,9 @@ test('two nulls fire, and a null with a value fires, as Java does (defect 35)', 
   assert.equal(fires(null, null), true); // OpenJDK 21: null,null fires
   assert.equal(fires(null, 'a'), true); // OpenJDK 21: null,a fires
   assert.equal(fires('a', null), true); // OpenJDK 21: a,null fires
+  // undefined is JavaScript's other form of Java's null
+  assert.equal(fires(undefined, null), true); // OpenJDK 21: null,null fires
+  assert.equal(fires(undefined, undefined), true); // OpenJDK 21: null,null fires
 });
 
 test('objects compare with their equals method, else by identity (defect 35)', () => {
@@ -108,6 +113,11 @@ test('objects compare with their equals method, else by identity (defect 35)', (
   const equalTo = (value) => ({ value, equals: (other) => other != null && other.value === value });
   assert.equal(fires(equalTo('a'), equalTo('a')), false);
   assert.equal(fires(equalTo('a'), equalTo('b')), true);
+  // OpenJDK 21: the old value's equals is asked (oldValue.equals(newValue)): Yes(old),No(new) silent, No(old),Yes(new) fires
+  const yes = { equals: () => true };
+  const no = { equals: () => false };
+  assert.equal(fires(yes, no), false);
+  assert.equal(fires(no, yes), true);
 });
 
 test('numbers compare as Float.equals and Double.equals, strings and booleans by value (defect 35)', () => {
@@ -139,7 +149,7 @@ test('the listeners added with no property name are told before those added for 
   assert.deepEqual(order, ['unnamed', 'unnamed2']); // OpenJDK 21
 });
 
-test('the listeners told are those registered when the event is fired (defect 36)', () => {
+test('the listeners told are those registered when the event is fired (defect 37)', () => {
   const support = new PropertyChangeSupport({});
   const told = [];
   const second = () => told.push('second');
