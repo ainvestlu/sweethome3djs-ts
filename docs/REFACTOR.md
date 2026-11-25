@@ -65,10 +65,10 @@ class updates its rows and the total.
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
 | `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
 | `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
-| `TextStyle.ts` | 390 | 29 | 209 | 0 | 3 |
+| `TextStyle.ts` | 390 | 29 | 219 | 0 | 3 |
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 121 | 7 | 0 |
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
 | `Transformation.ts` | 87 | 4 | 112 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24138 | 1647 | |
+| **62 files** | 24625 | 1724 | 24148 | 1647 | |

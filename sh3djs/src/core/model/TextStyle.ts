@@ -41,21 +41,31 @@ class TextStyle {
     private readonly alignment: TextStyle.Alignment | null;
 
     /**
-     * Creates a text style from its font size and style, without font name, centered (<code>TextStyle(float)</code> is
-     * <code>this(fontSize, false, false)</code>).
+     * Creates a text style from its font size, without font name, not bold nor italic, centered.
      * @java TextStyle(float)
+     */
+    public constructor(fontSize: number);
+    /**
+     * Creates a text style from its font size and style, without font name, centered.
      * @java TextStyle(float,boolean,boolean)
      */
-    public constructor(fontSize: number, bold?: boolean, italic?: boolean);
+    public constructor(fontSize: number, bold: boolean, italic: boolean);
     /**
-     * Creates a text style from its font's name, its size, style and alignment, centered without alignment, added to the cache
-     * unless <code>cached</code> is false (the 6-argument shape is private in Java: the uncached styles of
-     * <code>getInstance</code>).
+     * Creates a text style from its font's name, its size and style, centered.
      * @java TextStyle(java.lang.String,float,boolean,boolean)
+     */
+    public constructor(fontName: string | null, fontSize: number, bold: boolean, italic: boolean);
+    /**
+     * Creates a text style from its font's name, its size, style and alignment.
      * @java TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)
+     */
+    public constructor(fontName: string | null, fontSize: number, bold: boolean, italic: boolean, alignment: TextStyle.Alignment | null);
+    /**
+     * Creates a text style added to the cache only when <code>cached</code> is true (private in Java: the uncached styles of
+     * <code>getInstance</code>; every public shape is cached).
      * @java TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)
      */
-    public constructor(fontName: string | null, fontSize: number, bold: boolean, italic: boolean, alignment?: TextStyle.Alignment | null, cached?: boolean);
+    public constructor(fontName: string | null, fontSize: number, bold: boolean, italic: boolean, alignment: TextStyle.Alignment | null, cached: boolean);
     public constructor(fontNameOrSize: string | number | null, fontSizeOrBold?: number | boolean, boldOrItalic?: boolean, italic?: boolean,
                        alignment: TextStyle.Alignment | null = TextStyle.Alignment.CENTER, cached: boolean = true) {
         // a size first: TextStyle(float) or TextStyle(float, boolean, boolean), this(null, fontSize, bold, italic)
