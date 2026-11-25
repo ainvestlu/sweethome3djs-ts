@@ -120,6 +120,31 @@ System.arraycopy = function(srcPts, srcOff, dstPts, dstOff, size) {
 
 
 /**
+ * Float class.
+ * Adapted from java.lang.Float
+ * @class
+ * @ignore
+ */
+var Float = {}
+
+/**
+ * Returns the IEEE 754 single-precision bits of the given value as a signed int, every NaN as 0x7fc00000.
+ * Adapted from java.lang.Float.floatToIntBits
+ * @param {number} value
+ * @return {number}
+ */
+Float.floatToIntBits = function(value) {
+  if (value !== value) {
+    // NaN: Java collapses every NaN to the canonical one
+    return 0x7fc00000;
+  }
+  var buffer = new ArrayBuffer(4);
+  new Float32Array(buffer)[0] = value;
+  return new Int32Array(buffer)[0];
+}
+
+
+/**
  * Creates an EventObject instance.
  * Adapted from java.util.EventObject
  * @constructor

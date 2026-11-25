@@ -582,6 +582,8 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   and written). Found by the model refactor's stage 1 (the first test of `hashCode`, expected values from the Java).
 - After: the bits read through an `Int32Array`, and each Java `int` sum and product wrapped with `| 0` (every intermediate value stays
   below 2^53, so the double arithmetic is exact before the wrap).
+  Since then the bits come from the shared `Float.floatToIntBits` bridge of `src/core.js` (java.lang.Float, every NaN as
+  `0x7fc00000`; `tests/unit/core/Float.test.mjs`), with the same results.
 - Proof: the `(defect 19)` test of `tests/unit/core/model/BoxBounds.test.mjs`, red before the fix (`actual: 104050196480, expected:
   970981376`): six bounds, NaN, -0, infinities, a denormal and large values, each expected value printed by `BoxBounds.java` at
   bb90e71 compiled and run with OpenJDK 21. Golden files unchanged.
@@ -603,6 +605,7 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   generic helper, whose results for a string were already right but whose branch for an object with a `hashCode()` no `String` can
   reach) plus the matrix's `Arrays.deepHashCode`, with `Float.floatToIntBits` read through an `Int32Array` and each `int` sum and
   product wrapped with `| 0`.
+  Since then `Float.floatToIntBits` is the shared bridge of `src/core.js` (as for defect 19), with the same results.
 - Proof: the `(defect 20)` test of `tests/unit/core/model/Transformation.test.mjs`, red before the fix (the string above against
   `-1727115343`): five matrices (negative, fractional, NaN, -0 and large values, an accented name, the empty name and matrix), a null
   matrix and a null row, each expected value printed by `Transformation.java` at bb90e71 compiled and run with OpenJDK 21. Golden

@@ -98,6 +98,15 @@ declare class NoSuchElementException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
+ * @private
+ */
+declare namespace Float {
+    /** Returns the IEEE 754 single-precision bits of <code>value</code> as a signed int, every NaN as 0x7fc00000. */
+    function floatToIntBits(value: number): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of EventObject.
  * @author Renaud Pawlak
  * @param {Object} source

@@ -101,17 +101,12 @@ class Transformation {
                 if (row != null) {
                     rowHashCode = 1;
                     for (const value of row) {
-                        rowHashCode = (31 * rowHashCode + Transformation.floatToIntBits(value)) | 0;
+                        rowHashCode = (31 * rowHashCode + Float.floatToIntBits(value)) | 0;
                     }
                 }
                 matrixHashCode = (31 * matrixHashCode + rowHashCode) | 0;
             }
         }
         return (nameHashCode + matrixHashCode) | 0;
-    }
-
-    /** Java's <code>Float.floatToIntBits</code>: the single-precision bits of <code>value</code> as a signed int. */
-    private static floatToIntBits(value: number): number {
-        return new Int32Array(new Float32Array([value]).buffer)[0];
     }
 }

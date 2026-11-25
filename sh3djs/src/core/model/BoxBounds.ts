@@ -75,13 +75,8 @@ class BoxBounds {
      * those of the upper ones, in Java's int arithmetic (docs/FORK.md, defect 19).
      */
     public hashCode(): number {
-        const lower = (BoxBounds.floatToIntBits(this.xLower) + BoxBounds.floatToIntBits(this.yLower) + BoxBounds.floatToIntBits(this.zLower)) | 0;
-        const upper = (BoxBounds.floatToIntBits(this.xUpper) + BoxBounds.floatToIntBits(this.yUpper) + BoxBounds.floatToIntBits(this.zUpper)) | 0;
+        const lower = (Float.floatToIntBits(this.xLower) + Float.floatToIntBits(this.yLower) + Float.floatToIntBits(this.zLower)) | 0;
+        const upper = (Float.floatToIntBits(this.xUpper) + Float.floatToIntBits(this.yUpper) + Float.floatToIntBits(this.zUpper)) | 0;
         return (lower + 31 * upper) | 0;
-    }
-
-    /** Java's <code>Float.floatToIntBits</code>: the single-precision bits of <code>value</code> as a signed int. */
-    private static floatToIntBits(value: number): number {
-        return new Int32Array(new Float32Array([value]).buffer)[0];
     }
 }
