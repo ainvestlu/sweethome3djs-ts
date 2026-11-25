@@ -9,6 +9,7 @@
 // deriveStyle$float call them by these names (ruling C: same arguments, assertions and titles).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -122,8 +123,9 @@ test('hashCode() is the int of TJ:226-239 and throws for a null alignment (defec
     // equal styles hash equal (Object.hashCode's contract, TJ:209-220 and TJ:226-239)
     assert.equal(new TextStyle('Arial', 18, true, false, alignment).hashCode(), new TextStyle('Arial', 18, true, false, alignment).hashCode());
   }
-  // TJ:237 calls this.alignment.hashCode(): a null alignment throws a NullPointerException in Java
-  assert.throws(() => new TextStyle('Arial', 12, false, false, null).hashCode(), page.TypeError);
+  // TJ:237 calls this.alignment.hashCode(): a null alignment throws a NullPointerException in Java, a TypeError of the page here
+  // (the page's own TypeError, of its realm: page.TypeError is undefined)
+  assert.throws(() => new TextStyle('Arial', 12, false, false, null).hashCode(), (e) => e instanceof vm.runInContext('TypeError', page));
 });
 
 // The cache of styles (TJ:45, a list of WeakReference<TextStyle>; in the JS edition the styles themselves, held strongly):
