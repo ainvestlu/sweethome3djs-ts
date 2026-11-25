@@ -158,7 +158,10 @@ ignored) lies inside one of these ranges:
   fixture of `tests/unit/set-aside.test.mjs`, which only `set(float)` may reach after two guarded enum branches); one object,
   boxed, String or enum type there keeps it real (the branch of `Multi.put(float)`, which `put(Object)` may reach too). Every
   branch a shape may reach is one of its candidates, and a doubt inside a superclass's dispatcher names the subclass branch that
-  handed the arguments over. (Refined 2026-11-25, Ruling O.)
+  handed the arguments over. (Refined 2026-11-25, Ruling O.) A branch no kept shape is placed at stands for none only when the
+  audit placed every shape: when the audit's union wrapper counts a kind of a shape's argument as reaching no branch, it marks the
+  dispatcher `unplaced` and the operands of its empty branches stay real. (Java-typed arguments carry no union today, so this
+  guard changes no count; plan 2, Task 1.)
 - **overloadThrow**: that final `else throw …` (c8 starts its range at the closing brace before `else`).
 - **lazyStatic**: a lazy static initializer, in either form JSweet emits: a `static` method whose name ends in `_$LI$`, or a function
   of that name declared directly in a namespace (a Java interface's static, `PieceOfFurniture.IDENTITY_ROTATION_$LI$`): the method
@@ -188,7 +191,10 @@ branches and functions, covered + set aside (+ emitted, for branches) = total an
 its source; at **stage 2** when nothing is set aside, no leftover is in its source, and all three are at 100 %, the emitted branches
 apart (covered + emitted = total for branches; an interface-only file with no code is there already, but not one that still holds a
 leftover: `PieceOfFurniture.ts`, an interface whose namespace keeps `IDENTITY_ROTATION_$LI$`, is at stage 1); otherwise at stage 0
-(`stageOf` in `bin/lib/coverage-record.mjs`). Stage 3 is stage 2 and on the strict list (`docs/TYPING.md`).
+(`stageOf` in `bin/lib/coverage-record.mjs`). Stage 3 is stage 2 and on the strict list (`docs/TYPING.md`). The strict list is
+also a gate on the stage: `npm test`'s `coverage-record --check` fails, naming `<file>: on the strict list but at stage <n>`, for
+every file of `sh3djs/strict-files.json` whose measured entry is below stage 2 (a file goes on the list in its stage 3 commit and
+never leaves it, so a later change cannot bring it back to stage 1 unseen; `strictStageProblems`, plan 2, Task 1).
 
 **Leftovers still in the source** (refined 2026-11-25, Ruling U). The counts alone would grant stage 2 to a file whose leftovers are
 covered rather than removed, so the checker also counts, on the syntax tree, covered or not: **dispatchChain**, each JSweet dispatch
@@ -198,7 +204,12 @@ except one that ran both ways. A guard stays legitimately only in the superclass
 superclass constructor calling an overridable method can already have set the field, so the guard is real logic), and then a test
 must make it run both ways: c8 reports a then-block apart only when its count differs from the code around it, so a branch at
 exactly the guard's then-block with a count above 0 shows it was both taken and skipped. A guard always taken (no branch there) or
-never taken (count 0, set aside) is a leftover. `npm run refactor:status` prints each file's leftover count and the totals;
+never taken (count 0, set aside) is a leftover. That proof needs code after the guard in tsc's output of its block: a statement, or
+the `return _this;` tsc ends a derived class's constructor with. For a guard last in its block otherwise (a class without `extends`,
+or the last statement of a dispatcher branch), v8 compares the then-block with the block itself, whose count includes the calls
+that threw before the guard: a guard always taken by the calls that reached it then looks like one run both ways (measured with c8
+12.0.0, 2026-11-25), so it stays a leftover; keep a legitimate guard at the top level of the derived constructor, or with a statement
+after it (plan 2, Task 1). `npm run refactor:status` prints each file's leftover count and the totals;
 `--file` lists them as `line:column leftover <kind>`.
 
     npm run refactor:status                                         # each model file: stage, covered/total +set aside per metric, emitted, leftovers

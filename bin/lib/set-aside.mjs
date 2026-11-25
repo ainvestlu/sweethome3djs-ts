@@ -15,7 +15,9 @@
 //                  single parameter, a branch the audit cannot place for sure, or a dispatcher it does not know is real;
 //                  except (refined 2026-11-25, Ruling O) an operand of a branch the audit marks ambiguous, set aside when every
 //                  kept shape that may reach that branch (the shapes placed there and the candidates the audit's doubt names
-//                  for it) has a primitive at the tested parameter; one object, boxed, String or enum type there keeps it real
+//                  for it) has a primitive at the tested parameter; one object, boxed, String or enum type there keeps it real;
+//                  and a branch no kept shape is placed at keeps its operands real when the audit left a shape unplaced (a kind
+//                  of its union argument reached no branch: `unplaced`, refined 2026-11-25, plan 2)
 //   overloadThrow  that final `else throw ...`, from the end of the last then-block (where c8 starts its range) to the throw's end
 //   lazyStatic     a lazy static initializer: a `static` method whose name ends in `_$LI$`, or a function of that name declared
 //                  directly in a namespace (a Java interface's static, PieceOfFurniture.IDENTITY_ROTATION_$LI$): the method or
@@ -40,7 +42,10 @@
 // only covered): dispatchChain, each JSweet dispatch chain (`dispatcherOf`); lazyStatic, each lazy static initializer, in either
 // form; fieldDefault, each field-default guard except one that ran both ways (c8 reports a branch at exactly its then-block, with
 // a count above 0: the then-block ran, and since v8 reports a block apart only when its count differs from the code around it,
-// it was also skipped): the superclass case, real logic that stage 2 keeps.
+// it was also skipped): the superclass case, real logic that stage 2 keeps. That proof needs code after the guard in tsc's output
+// of its block (a statement, or the `return _this;` closing a derived class's constructor): for a guard last in its block, v8
+// compares the then-block with the block itself, whose count includes the calls that threw before the guard, so a guard always
+// taken by the calls that reached it looks the same as one run both ways, and it stays a leftover (refined 2026-11-25, plan 2).
 import { createRequire } from 'node:module';
 import { dispatcherOf } from './java-signatures.mjs';
 
@@ -62,6 +67,21 @@ function thisField(node) {
 function enclosingFunction(node) {
   for (let p = node.parent; p; p = p.parent) if (ts.isFunctionLike(p)) return p;
   return null;
+}
+
+/**
+ * True when code follows the field-default guard <node> in tsc's output of its block: a statement after it, or tsc's
+ * `return _this;` when the block is the body of a constructor of a class with an `extends` clause. v8 then has a continuation
+ * range after the guard, counting the calls that reached it, against which it reports the then-block; without one it compares
+ * the then-block with the block itself, whose count includes the calls that threw before the guard.
+ */
+function followedInOutput(node) {
+  const block = node.parent;
+  if (!block || !ts.isBlock(block)) return false;
+  if (block.statements.indexOf(node) < block.statements.length - 1) return true;
+  const fn = block.parent;
+  return !!fn && ts.isConstructorDeclaration(fn) && fn.body === block
+    && (fn.parent.heritageClauses || []).some((h) => h.token === ts.SyntaxKind.ExtendsKeyword);
 }
 
 /** True for `if (this.<id> === undefined) { this.<id> = <expr>; }` (no else) directly in a constructor. */
@@ -116,13 +136,14 @@ function isLazyStatic(node) {
  * The ranges of the four shapes in <sf>, as {kind, start, end} source offsets (end exclusive); a lazyStatic range has
  * `holes` (its nested functions), a dispatch range its condition (`test`), `dispatcher` ({key, params}) and 1-based `branch`;
  * a fieldDefault, lazyStatic and overloadThrow range has `at`, the offset of the shape as a leftover (its `if`, the initializer,
- * the first `if` of the chain).
+ * the first `if` of the chain); a fieldDefault range also `followed` (followedInOutput).
  */
 export function shapeRanges(sf) {
   const ranges = [];
   const visit = (node) => {
     if (isFieldDefault(node)) {
-      ranges.push({ kind: 'fieldDefault', start: node.thenStatement.getStart(sf), end: node.thenStatement.end, at: node.getStart(sf) });
+      ranges.push({ kind: 'fieldDefault', start: node.thenStatement.getStart(sf), end: node.thenStatement.end, at: node.getStart(sf),
+        followed: followedInOutput(node) });
     }
     if (isLazyStatic(node)) {
       const holes = [];
@@ -199,7 +220,11 @@ function javaUnreachable(range, a, b, shapes) {
     const candidates = (slot.candidates && slot.candidates.get(range.branch)) || [];
     if (candidates.length === 0) return false;
     kept = [...kept, ...candidates];
-  } else if (kept.length === 0) return true;
+  } else if (kept.length === 0) {
+    // a branch no kept shape is placed at stands for none only when the audit placed every shape: one whose union argument has a
+    // kind that reached no branch (`unplaced`, placeShape of bin/lib/java-signatures.mjs) may reach it, and the operand is real
+    return !slot.unplaced;
+  }
   const mentioned = new Set();
   const visit = (n) => {
     if (n.end <= a || n.getStart() >= b) return;
@@ -278,7 +303,9 @@ export function uncoveredItems(sourceText, fileName, fileCoverage, shapesOf = nu
   // not shown to run both ways. c8 reports a then-block apart only when its count differs from the code around it, so a branch
   // at exactly the then-block with a count above 0 means the guard was both taken and skipped (a superclass constructor set the
   // field first): real logic, which stage 2 may keep (docs/TESTING.md)
-  const ranBothWays = (r) => Object.entries(fileCoverage.branchMap).some(([id, branch]) => branch.locations.some((loc, i) => {
+  // (refined 2026-11-25, plan 2: only for a guard code follows in tsc's output, followedInOutput; the then-block of a guard last in
+  // its block is compared with the block's own count, which includes the calls that threw before the guard)
+  const ranBothWays = (r) => r.followed && Object.entries(fileCoverage.branchMap).some(([id, branch]) => branch.locations.some((loc, i) => {
     const [a, b] = trimmed(loc);
     return a === r.start && b === r.end && fileCoverage.b[id][i] > 0;
   }));

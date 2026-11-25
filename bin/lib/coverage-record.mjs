@@ -14,7 +14,8 @@
 //
 // Usage (run by npm test and `npm run coverage:record`, after c8 wrote the summary and coverage-final.json):
 //   node bin/lib/coverage-record.mjs --check [<root>]   compare the summary under <root> with <root>'s record; exit 1 on any
-//                                                       difference, above or below, naming the file and found vs recorded
+//                                                       difference, above or below, naming the file and found vs recorded, and
+//                                                       on any file of <root>'s sh3djs/strict-files.json below stage 2
 //   node bin/lib/coverage-record.mjs --write [<root>] [--allow-drop]
 //                                                       write the record from the summary (`npm run coverage:record`); lists every
 //                                                       file whose covered count fell and exits 1 without writing, unless --allow-drop
@@ -26,6 +27,7 @@ import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 import { dispatchShapes } from './java-signatures.mjs';
+import { readList } from './strict-check.mjs';
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
@@ -266,11 +268,21 @@ export function dropProblems(found, recorded) {
   return problems;
 }
 
-/** Everything `--check` verifies: the record's validity, then the comparison. */
-export function checkProblems(found, recorded, files) {
+/**
+ * The files of the strict list <strict> (sh3djs/strict-files.json) whose entry of <record> is below stage 2: a file goes on the
+ * list in the stage 3 commit and never leaves it, so it must stay at stage 2 or above (docs/TESTING.md, "Refactoring a class: the
+ * three stages"); a listed file the record does not hold is left to the other checks.
+ */
+export function strictStageProblems(record, strict) {
+  return strict.filter((f) => f in record && stageOf(record[f]) < 2)
+    .map((f) => `${f}: on the strict list but at stage ${stageOf(record[f])}`);
+}
+
+/** Everything `--check` verifies: the record's validity, then the comparison, then the stage of each file of the strict list <strict>. */
+export function checkProblems(found, recorded, files, strict = []) {
   const bad = recordProblems(recorded, files);
   if (bad.length) return bad;
-  return compareProblems(found, recorded);
+  return [...compareProblems(found, recorded), ...strictStageProblems(found, strict)];
 }
 
 function readJson(file) {
@@ -311,7 +323,7 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(join(root, RECORD_PATH), `${JSON.stringify(found, null, 2)}\n`);
     console.log(`coverage record: ${RECORD_PATH} written (${files.length} files)`);
   } else {
-    const problems = checkProblems(found, readJson(join(root, RECORD_PATH)), files);
+    const problems = checkProblems(found, readJson(join(root, RECORD_PATH)), files, readList(root));
     if (problems.length) {
       for (const p of problems) console.error(`coverage record: ${p}`);
       console.error('coverage record: the run must equal tests/unit/core/coverage.json exactly; after adding or changing tests run `npm run coverage:record` and commit the file (docs/TESTING.md)');

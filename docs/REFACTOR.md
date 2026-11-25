@@ -121,19 +121,25 @@ of the tree at the commit that wrote this section.
 
 **Tooling to land first in batch 2**
 - A `form2-without-chain` audit defect: a function with overload signatures whose body has no recognised form-2 chain is today silently
-  unchecked (`formTwoChainOf`, `bin/lib/java-signatures.mjs`).
+  unchecked (`formTwoChainOf`, `bin/lib/java-signatures.mjs`). *Done in plan 2, Task 1* (none in the tree; `docs/AUDIT.md`).
 - The `'all'` guard at `bin/lib/java-signatures.mjs:2001-2006`: once a slot's `ambiguous` is `'all'`, a later shape naming branches calls
-  `'all'.add(n)` (a TypeError; fail-loud, reached only after a too-deep dispatch or a caught throw).
+  `'all'.add(n)` (a TypeError; fail-loud, reached only after a too-deep dispatch or a caught throw). *Done in plan 2, Task 1*
+  (`placeShape`: `'all'` stays `'all'`).
 - `bin/lib/set-aside.mjs:202` (`javaUnreachable`, `kept.length === 0` sets every operand aside): prove the union wrapper's defect member,
-  counted as reaching no branch, can never feed it, or guard it.
-- A fixture of an untagged form-1 METHOD collapse (the fixtures cover the tagged and constructor cases).
-- `tagNameProblem` ignores static against instance: a subclass constructor tagged with a superclass shape passes.
+  counted as reaching no branch, can never feed it, or guard it. *Done in plan 2, Task 1*, guarded: the wrapper marks the shape's slot
+  `unplaced` and an empty branch's operands stay real (Java-typed arguments carry no union today: no count moved).
+- A fixture of an untagged form-1 METHOD collapse (the fixtures cover the tagged and constructor cases). *Done in plan 2, Task 1.*
+- `tagNameProblem` ignores static against instance: a subclass constructor tagged with a superclass shape passes. *Done in plan 2,
+  Task 1* (both: a constructor shape of another class, and a static shape on an instance member or back, are diagnostics).
 - `overload-shared` (`bin/lib/java-signatures.mjs:2065`) needs a ruling on boxed and `*Property` twins (which `shadowing()` treats as one
   shape) before `XMLWriter.writeFloatAttribute` / `writeLongAttribute` or the `FurnitureController` `*Property` families go form 2.
+  (Carried further by plan 2, ruling P2-E: nothing in batch 2 meets them.)
 - Optional: make the strict list a gate on the stage, `coverage-record --check` failing when a file on `sh3djs/strict-files.json` is not at
-  stage 2 (today `refactor:status` only shows it as stage 1).
-- Spec reading to confirm (Ruling U wording): a lazy static that must stay (the files' order cannot guarantee its dependencies) is kept as
-  hand-written logic without the `_$LI$` name, which the checker counts as a leftover.
+  stage 2 (today `refactor:status` only shows it as stage 1). *Done in plan 2, Task 1* (`docs/TESTING.md`).
+- (Added by plan 2.) The set-aside `ranBothWays` false negative: a field-default guard last in its block (no `extends`, or last in a
+  dispatcher branch), after a statement that throws on some calls, is reported by v8 as a then-block alone with a count above 0 even
+  when always taken, and was taken for a guard run both ways. *Done in plan 2, Task 1*: the proof needs code after the guard in tsc's
+  output (`docs/TESTING.md`, "Leftovers still in the source"; no count moved).
 
 **Docs**
 - `docs/TESTING.md`, the golden round trip (io/ wave): name the dropped `horizontallyRotatable` of `read-differences`, tell apart the two

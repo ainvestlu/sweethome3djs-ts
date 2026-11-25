@@ -28,7 +28,9 @@
 //     implements (a tag naming no Java shape is a diagnostic that fails --check and --write); a call of a JSweet mangled
 //     name no core class declares any more is a "call" defect; an overload signature no kept Java shape maps onto is an
 //     "overload-without-shape" defect (Ruling P; a signature tagged with a private Java shape stands for it), and a second kept
-//     shape mapped onto one overload signature an "overload-shared" defect (Ruling Q).
+//     shape mapped onto one overload signature an "overload-shared" defect (Ruling Q); a function with overload signatures
+//     whose body does not start with a form-2 chain is a "form2-without-chain" defect (nothing would check that it runs the
+//     shapes mapped onto them).
 //
 // Scope ("wave 1", docs/superpowers/specs/2026-11-22-core-unit-tests-design.md, option 2): constructors, and every shape of
 // a method name overloaded in its class or across its hierarchy; every other member is listed with scope "later". Private
@@ -1545,18 +1547,26 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     return null;
   };
   // the name a member implementing a Java shape must have (plan, "Forms a refactored overload family may take"): a method
-  // shape, its Java name or `<javaName>With<ParamName>`; a constructor shape, the constructor or a static factory
-  // `<Class>With<ParamName>`; a problem text, or null
+  // shape, its Java name or `<javaName>With<ParamName>`, static exactly when the Java method is; a constructor shape of the
+  // class <q> itself (a superclass's is not its subclass's), the constructor or a static factory `<Class>With<ParamName>`; a
+  // problem text, or null
   const withName = (name, javaName) => name.startsWith(javaName + 'With') && /^[A-Z]/.test(name.slice(javaName.length + 4));
-  const tagNameProblem = (key, shape) => {
+  const tagNameProblem = (q, key, shape) => {
     const isCtor = shape.member.kind === 'constructor';
     const javaName = isCtor ? javaType(shape.owner).simple : shape.member.name;
-    if (key === 'constructor') return isCtor ? null : `constructor is not ${javaName}`;
+    if (key === 'constructor' && !isCtor) return `constructor is not ${javaName}`;
     const isStatic = key.startsWith('static:');
     const name = isStatic ? key.slice('static:'.length) : key;
     const what = `${isStatic ? 'static ' : ''}${name}`;
-    if (isCtor) return isStatic && withName(name, javaName) ? null : `${what} is neither ${javaName} nor ${javaName}With<ParamName>`;
-    return name === javaName || withName(name, javaName) ? null : `${what} is neither ${javaName} nor ${javaName}With<ParamName>`;
+    const id = memberId(shape.member);
+    if (isCtor) {
+      if (key !== 'constructor' && !(isStatic && withName(name, javaName))) return `${what} is neither ${javaName} nor ${javaName}With<ParamName>`;
+      return shape.owner === q ? null : `${id} is a constructor of ${shape.owner.slice(PKG_PREFIX.length)}, not of ${q.slice(PKG_PREFIX.length)}`;
+    }
+    if (name !== javaName && !withName(name, javaName)) return `${what} is neither ${javaName} nor ${javaName}With<ParamName>`;
+    if (isStatic && !shape.member.static) return `${what} is static, ${id} is an instance method`;
+    if (!isStatic && shape.member.static) return `${what} is an instance method, ${id} is static`;
+    return null;
   };
   // every @java tag of each TS class: Map(qname -> Map(<Java shape id> -> {fn, sig, overload, label, at, shape})); a tag that
   // names no Java shape of the class, sits on a member of another name, or names a shape another member of the class already
@@ -1575,7 +1585,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           const id = parsed[1].replace(/\s+/g, '');
           const shape = javaShapeById(c.qname, id);
           if (!shape) { diagnostics.push(`${at}: @java ${tag.text}: ${c.qname} has no Java shape ${id}`); continue; }
-          const misnamed = tagNameProblem(key, shape);
+          const misnamed = tagNameProblem(c.qname, key, shape);
           if (misnamed) { diagnostics.push(`${at}: @java ${tag.text}: ${misnamed}`); continue; }
           if (byId.has(id)) { diagnostics.push(`${at}: @java ${tag.text}: already named at ${byId.get(id).at}`); continue; }
           byId.set(id, { fn, sig, overload, at, shape, label: `@java ${what}${overload === null ? '' : ` overload ${overload + 1}`}` });
@@ -1753,7 +1763,10 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           : r.result === 'matched' ? [...String(r.label || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1]))
             : r.result === 'unverified' ? 'all' : []));
         const maybes = reach.includes('all') ? 'all' : [...new Set(reach.flat())].sort((a, b) => a - b);
-        return { result: 'unverified', detail, ...(maybes === 'all' || maybes.length ? { maybes } : {}) };
+        // a kind no branch takes (a defect) is counted as reaching no branch: the shape is not placed whole (`unplaced`), so
+        // a branch no shape is placed at may still be one this kind reaches (bin/lib/set-aside.mjs keeps its operands real)
+        const unplaced = results.some((r) => r.result === 'defect');
+        return { result: 'unverified', detail, ...(maybes === 'all' || maybes.length ? { maybes } : {}), ...(unplaced ? { unplaced } : {}) };
       }
     }
     if (depth > 8) return { result: 'unverified', detail: 'dispatch too deep' };
@@ -1987,24 +2000,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         } catch {
           r = { result: 'unverified', detail: '' };
         }
-        const numbers = (text) => [...String(text || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1]));
-        if (r.result === 'matched') {
-          for (const n of numbers(r.label)) {
-            if (!slot.branches.has(n)) slot.branches.set(n, []);
-            slot.branches.get(n).push(types);
-          }
-        } else if (r.result === 'unverified') {
-          // every branch the shape may reach: `maybes` when dispatch lists them, else the branches its detail names
-          const named = r.maybes === 'all' ? [] : r.maybes || branchesNamed(r.detail);
-          if (named.length) {
-            for (const n of named) {
-              slot.ambiguous.add(n);
-              // the shape may reach each branch its doubt names: that branch's candidates (Ruling O)
-              if (!slot.candidates.has(n)) slot.candidates.set(n, []);
-              slot.candidates.get(n).push(types);
-            }
-          } else slot.ambiguous = 'all';
-        }
+        placeShape(slot, r, types);
       }
     }
   }
@@ -2087,6 +2083,14 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     if (!tsClass || tsClass.kind !== 'class' || c.adapter !== 'kept') continue;
     for (const fn of [tsClass.ctor, ...tsClass.methods.values()]) {
       if (!fn || !fn.overloads) continue;
+      if (!fn.chain) {
+        // overload signatures over a body that does not start with a form-2 chain: nothing shows that the body runs each Java
+        // shape mapped onto them (formTwoChainOf; a JSweet chain, ending in its throw, is not one either)
+        const sf = fn.node.getSourceFile();
+        const line = sf.getLineAndCharacterOfPosition(fn.node.getStart(sf)).line + 1;
+        defects.push({ kind: 'form2-without-chain', at: `${rel(sf)}:${line}`,
+          detail: `${fn === tsClass.ctor ? 'the constructor' : fn.name} of ${c.java.slice(PKG_PREFIX.length)} has overload signatures, but its body does not start with an if / else if / else chain ending in a plain else: the Java shapes mapped onto them are not checked` });
+      }
       const used = new Set((formTwoRuns.get(fn) || []).map((x) => x.overload));
       // a signature tagged with a Java shape of the class stands for it, a private one included (not listed, so never run)
       const tagged = new Set(tagIndex.has(c.java) ? [...tagIndex.get(c.java).values()].map((e) => e.sig) : []);
@@ -2761,8 +2765,9 @@ export function javaSources() {
  * The kept Java shapes each overload dispatcher of the core stands for, for the set-aside checker (bin/lib/set-aside.mjs):
  * Map(<repo-relative .ts path> -> Map(`<TS class>#<constructor | name | static:name>` -> {branches: Map(<1-based branch> ->
  * [<Java parameter types, aligned with the TS parameters>, ...]), ambiguous: Set(<branch>) | 'all', candidates: Map(<branch> ->
- * [<Java parameter types>, ...])}). A shape the audit's dispatcher cannot place for sure makes the branches it names (or the
- * whole dispatcher) ambiguous, and is a candidate of each branch it names (refined 2026-11-25, Ruling O). The Java is read from
+ * [<Java parameter types>, ...]), unplaced?: true}). A shape the audit's dispatcher cannot place for sure makes the branches it names (or the
+ * whole dispatcher) ambiguous, and is a candidate of each branch it names (refined 2026-11-25, Ruling O); `unplaced` when a kind
+ * of a shape's union argument reached no branch (placeShape). The Java is read from
  * <git>'s history (default the repo root); the TS from <tree>. The inventory file is not touched.
  */
 export function dispatchShapes({ tree = ROOT, git: repo = null } = {}) {
@@ -2784,6 +2789,34 @@ export function dispatchShapes({ tree = ROOT, git: repo = null } = {}) {
  */
 export function branchesNamed(detail) {
   return [...String(detail || '').matchAll(/\bbranch(?:es)? (\d+(?:, \d+)*)/g)].flatMap((x) => x[1].split(', ').map(Number));
+}
+
+/**
+ * Records in <slot> (one dispatcher's entry of dispatchShapes) the dispatch result <r> of a kept Java shape of parameter types
+ * <types>: a match at each branch its label names; a doubt at each branch it may reach (`maybes`, else the branches its detail
+ * names: each such branch ambiguous, with the shape among its candidates, Ruling O), or at any branch when it names none
+ * (`ambiguous` becomes 'all' and stays so: a later doubt naming branches changes nothing); and `unplaced: true` once a shape's
+ * result says a kind of its union argument reached no branch (dispatch), which keeps the operands of an empty branch real.
+ */
+export function placeShape(slot, r, types) {
+  if (r.result === 'matched') {
+    for (const n of [...String(r.label || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1]))) {
+      if (!slot.branches.has(n)) slot.branches.set(n, []);
+      slot.branches.get(n).push(types);
+    }
+  } else if (r.result === 'unverified') {
+    // every branch the shape may reach: `maybes` when dispatch lists them, else the branches its detail names
+    const named = r.maybes === 'all' ? [] : r.maybes || branchesNamed(r.detail);
+    if (named.length) {
+      for (const n of named) {
+        if (slot.ambiguous !== 'all') slot.ambiguous.add(n);
+        // the shape may reach each branch its doubt names: that branch's candidates (Ruling O)
+        if (!slot.candidates.has(n)) slot.candidates.set(n, []);
+        slot.candidates.get(n).push(types);
+      }
+    } else slot.ambiguous = 'all';
+  }
+  if (r.unplaced) slot.unplaced = true;
 }
 
 /** dispatchShapes on given sources: an inventory (buildInventory) and the TS and JS files auditTypeScript takes. */

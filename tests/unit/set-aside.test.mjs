@@ -48,13 +48,14 @@ function coverage({ branches = [], statements = [], functions = [] }) {
 
 /**
  * A <shapesOf> callback for classifyUncovered from a plain object, `{ '<Class>#<key>': { branches: { <n>: [[types]] },
- * ambiguous: [n] | 'all', candidates: { <n>: [[types]] } } }`, in the shape dispatchShapes gives for one file.
+ * ambiguous: [n] | 'all', candidates: { <n>: [[types]] }, unplaced?: true } }`, in the shape dispatchShapes gives for one file.
  */
 function shapesOf(plain) {
   const map = new Map(Object.entries(plain).map(([k, v]) => [k, {
     branches: new Map(Object.entries(v.branches).map(([n, list]) => [Number(n), list])),
     ambiguous: v.ambiguous === 'all' ? 'all' : new Set(v.ambiguous || []),
     candidates: new Map(Object.entries(v.candidates || {}).map(([n, list]) => [Number(n), list])),
+    ...(v.unplaced ? { unplaced: true } : {}),
   }]));
   return () => map;
 }
@@ -193,6 +194,16 @@ test('dispatch: every operand of a branch that stands for no kept Java shape is 
     '8:43 dispatch branch',
     '8:86 dispatch branch',
   ]);
+});
+
+test('dispatch: a branch no kept shape is placed at keeps its operands real when a union member of a shape reached no branch', () => {
+  // the audit's union wrapper (dispatch, bin/lib/java-signatures.mjs) counts a member whose kind no branch takes as reaching no
+  // branch and marks the slot `unplaced`: that member is a Java call the audit did not place, so an empty branch proves nothing
+  const r = uncoveredItems(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { branches: { 1: [['float']] }, unplaced: true } }));
+  // branch 1's `|| a === null` still tests a float (primitive in its one shape): set aside; branch 2's operands are real
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), ['4:36 dispatch branch']);
+  assert.deepEqual(r.real.filter((i) => i.metric === 'branch').map((i) => `${i.line}:${i.column}`), ['8:43', '8:86']);
 });
 
 test('dispatch: an operand of an ambiguous branch is set aside when every shape that may reach it is primitive there (Ruling O)', () => {
@@ -549,6 +560,73 @@ test('leftovers: every JSweet chain, lazy static and field-default guard still i
   // a hand-written chain (form 2: a plain `else`) is not a leftover
   const form2 = src.replace("} else throw new Error('invalid overload');", '} else { this.x = 2; }');
   assert.equal(uncoveredItems(form2, 'A.ts', coverage({})).leftovers.dispatchChain, 0);
+});
+
+// A field-default guard that is the last statement of its block, after a statement that throws on some calls (Check.check):
+// v8 compares the then-block's count with the code around it, and with nothing after the guard in its block, that is the count
+// of the block itself, calls that threw before the guard included. Measured with c8 12.0.0 on tsc 5.9.3's ES5 output (2026-11-25):
+// a constructor of a derived class ends in tsc's `return _this;`, mapped to its closing brace, so a continuation range follows
+// the guard there and the then-block is reported apart only when its count differs from that continuation's.
+const LAST_GUARD = `class A extends P {
+    x: number;
+    public constructor(n: number) {
+        super();
+        this.a = Check.check(n);
+        if (this.x === undefined) { this.x = 0; }
+    }
+}
+class B {
+    x: number;
+    public constructor(n: number) {
+        this.a = Check.check(n);
+        if (this.x === undefined) { this.x = 0; }
+    }
+}
+class C extends P {
+    x: number;
+    public constructor(n?: any) {
+        super();
+        if (typeof n === 'number') {
+            this.a = Check.check(n);
+            if (this.x === undefined) { this.x = 0; }
+        } else throw new Error('invalid overload');
+    }
+}
+class D {
+    x: number;
+    public constructor(n: number) {
+        this.a = Check.check(n);
+        if (this.x === undefined) { this.x = 0; }
+        this.a = 2;
+    }
+}
+`;
+
+test('leftovers: a field-default guard last in a derived constructor, after a statement that throws, run both ways, is not a leftover', () => {
+  // A: 3 calls, one throws in Check.check, one finds x set by P, one takes the guard: c8 gives the then-block 1 and the
+  // continuation at the constructor's closing brace (tsc's `return _this;`) 2
+  const closing = { start: { line: 7, column: -1 }, end: { line: 7, column: 5 } };
+  const r = uncoveredItems(LAST_GUARD, 'A.ts', coverage({ branches: [[rangeOf(LAST_GUARD, '{ this.x = 0; }'), 1], [closing, 2],
+    [rangeOf(LAST_GUARD, '{ this.x = 0; }', 1), 0], [rangeOf(LAST_GUARD, '{ this.x = 0; }', 2), 0], [rangeOf(LAST_GUARD, '{ this.x = 0; }', 3), 0]] }));
+  assert.deepEqual(r.leftoverItems.filter((i) => i.kind === 'fieldDefault').map((i) => i.line), [13, 22, 30]);
+  // always taken there instead (one call throws, two take it): the then-block and the continuation both count 2, and v8 reports
+  // them as one range, from the then-block to the closing brace: not at the then-block, a leftover
+  const taken = uncoveredItems(LAST_GUARD, 'A.ts', coverage({ branches: [[{ start: rangeOf(LAST_GUARD, '{ this.x = 0; }').start, end: closing.end }, 2]] }));
+  assert.deepEqual(taken.leftoverItems.filter((i) => i.kind === 'fieldDefault').map((i) => i.line), [6, 13, 22, 30]);
+});
+
+test('leftovers: a then-block alone with a count above 0 proves nothing for a guard last in its block (no continuation after it)', () => {
+  // B, not derived (nothing follows the guard in tsc's output): one call throws, two take the guard; c8 reports the then-block
+  // alone with 2 against the constructor's 3, as it would for a guard run both ways: a leftover
+  const b = uncoveredItems(LAST_GUARD, 'A.ts', coverage({ branches: [[rangeOf(LAST_GUARD, '{ this.x = 0; }', 1), 2]] }));
+  assert.ok(b.leftoverItems.some((i) => i.kind === 'fieldDefault' && i.line === 13), JSON.stringify(b.leftoverItems));
+  // C, derived, but the guard is last in a dispatcher branch: v8 compares it with the branch, which counts the calls that threw
+  const c = uncoveredItems(LAST_GUARD, 'A.ts', coverage({ branches: [[rangeOf(LAST_GUARD, '{ this.x = 0; }', 2), 2]] }));
+  assert.ok(c.leftoverItems.some((i) => i.kind === 'fieldDefault' && i.line === 22), JSON.stringify(c.leftoverItems));
+  // D, not derived, a statement after the guard: its continuation range separates the calls that threw, so a then-block alone
+  // with a count above 0 ran both ways (always taken, v8 merges the then-block with the continuation, as for A)
+  const d = uncoveredItems(LAST_GUARD, 'A.ts', coverage({ branches: [[rangeOf(LAST_GUARD, '{ this.x = 0; }', 3), 1]] }));
+  assert.ok(!d.leftoverItems.some((i) => i.kind === 'fieldDefault' && i.line === 30), JSON.stringify(d.leftoverItems));
 });
 
 test('lazyStatic near miss: a function nested in a lazy static initializer (a comparator\'s arrow) is real, with its branches and lines', () => {

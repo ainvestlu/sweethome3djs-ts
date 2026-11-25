@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf } from '../../bin/lib/coverage-record.mjs';
+import { coreFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
 
 const count = (covered, total) => ({ covered, total });
 const aside = (branches = {}, lines = 0, functions = 0) => ({
@@ -243,6 +243,48 @@ test('checkProblems reports an invalid record before comparing', () => {
   const r = record();
   r[A].lines = count(9, 4);
   assert.match(checkProblems(record(), r, files)[0], /above total/);
+});
+
+test('checkProblems reports a file on the strict list whose entry is below stage 2 (the strict list gates the stage)', () => {
+  // A at stage 0 (a line uncovered), B at stage 2 (an interface-only file): only A is reported
+  const found = record();
+  found[B] = entry([0, 0], [0, 0], [0, 0]);
+  assert.equal(stageOf(found[A]), 0);
+  assert.equal(stageOf(found[B]), 2);
+  assert.deepEqual(checkProblems(found, found, files, [A, B]), [`${A}: on the strict list but at stage 0`]);
+  // stage 1: a leftover still in the source
+  found[A] = entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ fieldDefault: 1 }));
+  assert.deepEqual(checkProblems(found, found, files, [A, B]), [`${A}: on the strict list but at stage 1`]);
+  assert.deepEqual(strictStageProblems(found, [A, B]), [`${A}: on the strict list but at stage 1`]);
+  // off the list, or at stage 2, nothing; without a list, nothing
+  assert.deepEqual(checkProblems(found, found, files, [B]), []);
+  assert.deepEqual(checkProblems(found, found, files), []);
+});
+
+test('coverage-record --check reads sh3djs/strict-files.json and fails a listed file below stage 2', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cov-check-'));
+  const script = fileURLToPath(new URL('../../bin/lib/coverage-record.mjs', import.meta.url));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    mkdirSync(join(root, '.coverage'), { recursive: true });
+    mkdirSync(join(root, 'tests/unit/core'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/A.ts'), '');
+    const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
+    writeFileSync(join(root, '.coverage/coverage-summary.json'), JSON.stringify({
+      [join(root, A)]: { lines: metric(3, 4), branches: metric(1, 2), functions: metric(2, 2) },
+    }));
+    writeFileSync(join(root, '.coverage/coverage-final.json'), JSON.stringify({ [join(root, A)]: emptyCoverage() }));
+    writeFileSync(join(root, 'tests/unit/core/coverage.json'), `${JSON.stringify({ [A]: entry() }, null, 2)}\n`);
+    writeFileSync(join(root, 'sh3djs/strict-files.json'), '[]\n');
+    const unlisted = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(unlisted.status, 0, unlisted.stderr);
+    writeFileSync(join(root, 'sh3djs/strict-files.json'), `${JSON.stringify([A])}\n`);
+    const listed = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(listed.status, 1);
+    assert.match(listed.stderr, /coverage record: sh3djs\/src\/core\/model\/A\.ts: on the strict list but at stage 0/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 const emptyCoverage = () => ({ statementMap: {}, s: {}, fnMap: {}, f: {}, branchMap: {}, b: {} });

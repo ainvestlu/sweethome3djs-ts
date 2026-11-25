@@ -387,6 +387,9 @@ take"):
    Java shape maps onto takes arguments no Java shape has: `overload-without-shape`, a defect. The chain is recognised only in a function that has overload
    signatures, and never as a JSweet dispatcher (`dispatcherOf` keeps meaning the chain ending in
    `throw new Error('invalid overload')`, whose operands the coverage set-aside checker counts), so nothing of it is set aside.
+   A function with overload signatures whose body does not start with such a chain (a body of other statements, a statement
+   before the chain, or a chain ending in JSweet's `throw`) would leave every shape mapped onto its signatures unchecked:
+   `form2-without-chain`, a defect at the implementation's line (plan 2, Task 1).
    In a constructor of a derived class, the chain repeats `super(...)` in each branch: the audit recognises the chain only as the
    first statement of the body, so no `super(...)` can come before it, and each branch hands the superclass its own arguments.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
@@ -408,8 +411,11 @@ constructor, a static factory or one overload signature. A tag wins over the oth
 Java types (else `kept-without-branch`, naming the tag). A tag that is not a signature, names a shape that neither the class nor
 its ancestors have in the Java (private shapes count), sits on a member of the wrong name, or names one another member of the
 class already names, is a diagnostic. The right name: for a method shape, its Java name or `<javaName>With<ParamName>`
-(`deriveStyleWithFontSize`); for a constructor shape, the constructor or a static factory `<Class>With<ParamName>`; a
-constructor tagged with a method shape is wrong too. Each diagnostic goes to `diagnostics` in the file, with the tag's file and
+(`deriveStyleWithFontSize`), on a static member exactly when the Java method is static (`static deriveWithSize is static,
+derive(float) is an instance method`, and the other way round); for a constructor shape, the constructor or a static factory
+`<Class>With<ParamName>` of that constructor's own class (a subclass constructor tagged with its superclass's shape:
+`Base(java.lang.String) is a constructor of model.Base, not of model.Sub`); a constructor tagged with a method shape is wrong
+too. Each diagnostic goes to `diagnostics` in the file, with the tag's file and
 line; `--check` and `--write` fail on it (`checkProblems`), whatever the committed file says.
 
 **How calls resolve.** A call of a refactored function (overload signatures or `@java` tags) is checked whatever its name (a

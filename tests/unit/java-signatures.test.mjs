@@ -3,7 +3,7 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, placeShape, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
 import { testFileDigests } from '../../bin/lib/test-files.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -1421,6 +1421,55 @@ test('auditTypeScript maps each shape of a telescoping family collapsed to optio
   assert.match(resize[0].detail, /4 argument\(s\), the TS method takes 3/);
 });
 
+test('auditTypeScript maps each shape of an untagged telescoping method onto its plain signature, and matches calls of each arity', () => {
+  // resize collapsed to optional parameters with no @java tag: each Java shape takes the plain signature (its arity lies between
+  // the required and the declared count, and each declared type accepts a float), and each call reaches the shape of its arity
+  const untagged = TS_FAMILY.replace(`    /**
+     * Resizes.
+     * @java resize(float)
+     * @java resize(float, float)
+     * @java resize(float,float,float)
+     */
+`, '    /** Resizes. */\n');
+  assert.notEqual(untagged, TS_FAMILY);
+  const audit = familyAudit(untagged);
+  for (const id of ['resize(float)', 'resize(float,float)', 'resize(float,float,float)']) {
+    const e = memberOf(audit.inventory, F, id);
+    assert.equal(e.ts, 'method', id);
+    assert.deepEqual(e.tests, [], id);
+    assert.equal(e.calls, 1, id);
+  }
+  assert.deepEqual(familyDefects(audit).filter((d) => d.member && d.member.includes('#resize(')), []);
+  assert.deepEqual(audit.diagnostics, []);
+  // f.resize(1, 2, 3, 4) still takes more than the plain signature declares
+  const four = familyDefects(audit).filter((d) => d.kind === 'call' && d.at === jsAt(6));
+  assert.equal(four.length, 1);
+  assert.match(four[0].detail, /4 argument\(s\), the TS method takes 3/);
+});
+
+test('auditTypeScript reports a function with overload signatures whose body holds no form-2 chain (form2-without-chain)', () => {
+  // place keeps its three overload signatures, but its body does not start with an if / else if / else chain ending in a plain
+  // else: nothing would check that the body runs each shape mapped onto them
+  const chainless = TS_FAMILY.replace("        if (typeof arg === 'string') {\n        } else if (arguments.length === 2) {\n        } else {\n        }\n",
+    '        this.mark("m");\n');
+  assert.notEqual(chainless, TS_FAMILY);
+  const found = familyDefects(familyAudit(chainless)).filter((d) => d.kind === 'form2-without-chain');
+  assert.equal(found.length, 1);
+  assert.match(found[0].at, /^sh3djs\/src\/core\/model\/Family\.ts:\d+$/);
+  assert.equal(found[0].detail, 'place of model.Family has overload signatures, but its body does not start with an if / else if / else chain ending in a plain else: the Java shapes mapped onto them are not checked');
+  // a statement before the chain, and a chain ending in a JSweet throw, are not form-2 chains either
+  const late = TS_FAMILY.replace("        if (typeof arg === 'string') {\n        } else if (arguments.length === 2) {",
+    "        this.mark(\"m\");\n        if (typeof arg === 'string') {\n        } else if (arguments.length === 2) {");
+  assert.notEqual(late, TS_FAMILY);
+  assert.equal(familyDefects(familyAudit(late)).filter((d) => d.kind === 'form2-without-chain').length, 1);
+  const thrown = TS_FAMILY.replace("        } else if (arguments.length === 2) {\n        } else {\n        }\n",
+    "        } else if (arguments.length === 2) {\n        } else throw new Error('invalid overload');\n");
+  assert.notEqual(thrown, TS_FAMILY);
+  assert.equal(familyDefects(familyAudit(thrown)).filter((d) => d.kind === 'form2-without-chain').length, 1);
+  // the fixture as written: place and mark start with their chains
+  assert.deepEqual(familyDefects(familyAudit()).filter((d) => d.kind === 'form2-without-chain'), []);
+});
+
 test('auditTypeScript maps a form-2 family onto its overload signatures, and checks calls by type (TS) and through the hand-written chain (JS)', () => {
   const audit = familyAudit();
   assert.equal(memberOf(audit.inventory, F, 'place(java.lang.String)').ts, 'overload 1');
@@ -1517,6 +1566,43 @@ test('auditTypeScript reports a @java tag on a member whose name is neither the 
     '@java Family(java.lang.String,float): static create is neither Family nor FamilyWith<ParamName>',
   ]);
   assert.equal(memberOf(made.inventory, F, 'Family(java.lang.String)').ts, '@java static FamilyWithName');
+});
+
+test('auditTypeScript reports a @java tag naming a constructor of another class, or a static shape on an instance member and back', () => {
+  // Sub's constructor tagged with Base(String): javaShapeById finds it among Sub's ancestors, but a constructor is its class's own
+  const subTagged = TS_SUB.replace('    public constructor() {', '    /** @java Base(java.lang.String) */\n    public constructor() {');
+  assert.notEqual(subTagged, TS_SUB);
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const sub = auditTypeScript({ inventory, ts: TS_FILES.map((f) => (f.text === TS_SUB ? { ...f, text: subTagged } : f)) });
+  assert.deepEqual(sub.diagnostics.map((d) => d.replace(/^[^:]+:\d+: /, '')), [
+    '@java Base(java.lang.String): Base(java.lang.String) is a constructor of model.Base, not of model.Sub',
+  ]);
+  // the same on a static factory of Sub named after Base
+  const factory = TS_SUB.replace('    public shared$java_lang_String', `    /** @java Base(java.lang.String) */
+    public static BaseWithName(name: string): Sub {
+        return new Sub();
+    }
+
+    public shared$java_lang_String`);
+  assert.notEqual(factory, TS_SUB);
+  const made = auditTypeScript({ inventory, ts: TS_FILES.map((f) => (f.text === TS_SUB ? { ...f, text: factory } : f)) });
+  assert.deepEqual(made.diagnostics.map((d) => d.replace(/^[^:]+:\d+: /, '')), [
+    '@java Base(java.lang.String): Base(java.lang.String) is a constructor of model.Base, not of model.Sub',
+  ]);
+  // Family: an instance shape (derive(float)) on a static method, a static shape (count(int)) on an instance method
+  const statics = FAMILY.replace('  public enum Kind', '  public static void count(int n) {\n  }\n\n  public enum Kind');
+  assert.notEqual(statics, FAMILY);
+  const swapped = TS_FAMILY.replace('    /** @java derive(float) */\n    public deriveWithSize', '    /** @java derive(float) */\n    public static deriveWithSize')
+    .replace('    public uses(base: Base', '    /** @java count(int) */\n    public count(n: number): void {\n    }\n\n    public uses(base: Base')
+    .replace('        this.deriveWithSize(2);\n', '        Family.deriveWithSize(2);\n');
+  assert.notEqual(swapped, TS_FAMILY);
+  assert.deepEqual(familyAudit(swapped, JS_FAMILY, statics).diagnostics.map((d) => d.replace(/^[^:]+:\d+: /, '')), [
+    '@java derive(float): static deriveWithSize is static, derive(float) is an instance method',
+    '@java count(int): count is an instance method, count(int) is static',
+  ]);
+  // the fixtures as written: no diagnostic
+  assert.deepEqual(auditTypeScript({ inventory, ts: TS_FILES }).diagnostics, []);
+  assert.deepEqual(familyAudit().diagnostics, []);
 });
 
 test('auditTypeScript reports the kept shapes a form-2 chain hands to the branch of another overload', () => {
@@ -1721,4 +1807,27 @@ test('dispatchShapesOf names the shapes that may reach each ambiguous branch as 
   assert.deepEqual(Object.fromEntries(shapes.get('sh3djs/src/core/model/Styled.ts').get('Styled#derive').candidates), { 1: [['float']], 2: [['float']] });
   // a dispatcher without doubt has no candidates
   assert.deepEqual([...shapes.get('sh3djs/src/core/model/Base.ts').get('Base#constructor').candidates], []);
+});
+
+test('placeShape keeps a slot whose ambiguous is \'all\' at \'all\' when a later shape names branches, and marks a shape left unplaced', () => {
+  const slot = { branches: new Map(), ambiguous: new Set(), candidates: new Map() };
+  // a doubt that names no branch (a caught throw, or too deep): any branch may take it
+  placeShape(slot, { result: 'unverified', detail: '' }, ['float']);
+  assert.equal(slot.ambiguous, 'all');
+  // a later doubt naming branches 1 and 2 leaves it 'all' (it used to call 'all'.add, a TypeError)
+  assert.doesNotThrow(() => placeShape(slot, { result: 'unverified', detail: 'only branches 1, 2 may take it', maybes: [1, 2] }, ['int']));
+  assert.equal(slot.ambiguous, 'all');
+  placeShape(slot, { result: 'unverified', detail: 'branch 1 may take it before branch 2' }, ['long']);
+  assert.equal(slot.ambiguous, 'all');
+  // a matched shape is placed at its branch whatever the doubt
+  placeShape(slot, { result: 'matched', label: 'branch 2 -> f$int' }, ['int']);
+  assert.deepEqual(Object.fromEntries(slot.branches), { 2: [['int']] });
+  assert.equal(slot.unplaced, undefined);
+  // a union argument one kind of which no branch takes (the union wrapper of dispatch: `unplaced`): the slot says so, which
+  // keeps an empty branch's operands real (bin/lib/set-aside.mjs)
+  const other = { branches: new Map(), ambiguous: new Set(), candidates: new Map() };
+  placeShape(other, { result: 'unverified', detail: 'for one of the kinds the argument may have: no branch of the dispatcher takes these arguments', maybes: [1], unplaced: true }, ['float']);
+  assert.deepEqual([...other.ambiguous], [1]);
+  assert.deepEqual(Object.fromEntries(other.candidates), { 1: [['float']] });
+  assert.equal(other.unplaced, true);
 });
