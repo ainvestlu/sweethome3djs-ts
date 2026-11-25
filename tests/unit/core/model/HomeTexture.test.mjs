@@ -1,10 +1,13 @@
-// Unit tests of the core's HomeTexture constructors (sh3djs/src/core/model/HomeTexture.ts).
+// Unit tests of the core's HomeTexture (sh3djs/src/core/model/HomeTexture.ts): its constructors, setFittingArea, equals and hashCode.
 // Expected values: HomeTexture.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomeTexture.java`), cited HT:<line>.
+// The values marked "printed by OpenJDK 21" were checked by running HomeTexture.java and CatalogTexture.java of bb90e71 (Ruling L).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
-const { HomeTexture, CatalogTexture, URLContent } = loadCore();
+const page = loadCore();
+const { HomeTexture, CatalogTexture, URLContent } = page;
 const image = new URLContent('test://wood.png');
 // a CatalogTexture is a TextureImage with an id (CatalogTexture.java:125)
 const catalogTexture = new CatalogTexture('catalog-wood', 'Wood', image, 30, 40, 'Someone');
@@ -67,4 +70,157 @@ test('HomeTexture of a HomeTexture keeps the catalog id', () => {
   const copy = new HomeTexture(new HomeTexture(catalogTexture, 0.25, 0.75, 0.5, 2, true, false));
   assert.equal(copy.getCatalogId(), 'catalog-wood');
   assert.equal(copy.getName(), 'Wood');
+});
+
+// The six Java constructors (HT:50-133), each as a call of the TextureImage it copies, and the values HT:114-133 then stores.
+const SHAPES = [
+  { shape: '(TextureImage)', make: (t) => new HomeTexture(t), // HT:50-52
+    values: { xOffset: 0, yOffset: 0, angle: 0, scale: 1, fittingArea: false, leftToRightOriented: true } },
+  { shape: '(TextureImage, float)', make: (t) => new HomeTexture(t, 1.5), // HT:60-64
+    values: { xOffset: 0, yOffset: 0, angle: 1.5, scale: 1, fittingArea: false, leftToRightOriented: true } },
+  { shape: '(TextureImage, float, boolean)', make: (t) => new HomeTexture(t, 1.5, false), // HT:73-75
+    values: { xOffset: 0, yOffset: 0, angle: 1.5, scale: 1, fittingArea: false, leftToRightOriented: false } },
+  { shape: '(TextureImage, float, float, boolean)', make: (t) => new HomeTexture(t, 0.5, 2, false), // HT:85-87
+    values: { xOffset: 0, yOffset: 0, angle: 0.5, scale: 2, fittingArea: false, leftToRightOriented: false } },
+  { shape: '(TextureImage, float, float, float, float, boolean)', make: (t) => new HomeTexture(t, 0.25, 0.75, 0.5, 2, false), // HT:99-101
+    values: { xOffset: 0.25, yOffset: 0.75, angle: 0.5, scale: 2, fittingArea: false, leftToRightOriented: false } },
+  { shape: '(TextureImage, float, float, float, float, boolean, boolean)', make: (t) => new HomeTexture(t, 0.25, 0.75, 0.5, 2, true, true), // HT:114
+    values: { xOffset: 0.25, yOffset: 0.75, angle: 0.5, scale: 2, fittingArea: true, leftToRightOriented: true } },
+];
+
+/**
+ * A TextureImage that is neither a HomeTexture nor a CatalogTexture (a Java class of its own implementing TextureImage,
+ * TextureImage.java). The JS edition tells a TextureImage by its constructor's __interfaces, as JSweet writes them.
+ */
+class OtherTexture {
+  getName() { return 'Wood'; }
+  getCreator() { return 'Someone'; }
+  getImage() { return image; }
+  getWidth() { return 30; }
+  getHeight() { return 40; }
+}
+OtherTexture.__interfaces = ['com.eteks.sweethome3d.model.TextureImage'];
+
+test('every constructor takes the catalog id of a HomeTexture, the id of a CatalogTexture and none of another TextureImage', () => {
+  // HT:126-132: the catalog id of a HomeTexture (getCatalogId, HT:148), the id of a CatalogTexture (CatalogTexture.java:125),
+  // null for any other TextureImage; HT:115-125 copy the image data and store the placement values the same way for each
+  const homeTexture = new HomeTexture(catalogTexture);
+  for (const { shape, make, values } of SHAPES) {
+    const fromHome = make(homeTexture);
+    assertTexture(fromHome, values);
+    assert.equal(fromHome.getCatalogId(), 'catalog-wood', shape);
+    const fromCatalog = make(catalogTexture);
+    assertTexture(fromCatalog, values);
+    assert.equal(fromCatalog.getCatalogId(), 'catalog-wood', shape);
+    const fromOther = make(new OtherTexture());
+    assert.equal(fromOther.getCatalogId(), null, shape);
+    assert.equal(fromOther.getName(), 'Wood', shape);
+    assert.equal(fromOther.getCreator(), 'Someone', shape);
+    assert.equal(fromOther.getImage(), image, shape);
+    assert.equal(fromOther.getWidth(), 30, shape);
+    assert.equal(fromOther.getHeight(), 40, shape);
+    // a HomeTexture copied from a HomeTexture without catalog id has none (HT:127 copies null)
+    assert.equal(make(fromOther).getCatalogId(), null, shape);
+  }
+});
+
+test('every constructor throws a NullPointerException for a null texture', () => {
+  // HT:115: texture.getName() on a null TextureImage, a Java-legal argument of every shape (OpenJDK 21: NullPointerException,
+  // "Cannot invoke \"com.eteks.sweethome3d.model.TextureImage.getName()\" because \"<parameter1>\" is null"); the JS edition's
+  // NullPointerException is a TypeError (docs/TESTING.md, "Java exceptions in the core")
+  const TypeError = vm.runInContext('TypeError', page);
+  for (const { shape, make } of SHAPES) {
+    assert.throws(() => make(null), (e) => e instanceof TypeError, shape);
+  }
+});
+
+test('setFittingArea changes isFittingArea', () => {
+  // HT:224-234
+  const texture = new HomeTexture(catalogTexture);
+  assert.equal(texture.isFittingArea(), false);
+  texture.setFittingArea(true);
+  assert.equal(texture.isFittingArea(), true);
+  texture.setFittingArea(false);
+  assert.equal(texture.isFittingArea(), false);
+});
+
+/** A Content equal to any content of the same number, whose hashCode() is that number (an implementation of Content.java). */
+class NumberedContent {
+  constructor(number) {
+    this.number = number;
+  }
+
+  equals(object) {
+    return object instanceof NumberedContent && object.number === this.number;
+  }
+
+  hashCode() {
+    return this.number;
+  }
+}
+
+/** Java: new CatalogTexture("wood-id", name, image, width, height, "Someone"), the TextureImage the textures below copy. */
+const catalog = (name, content, width, height) => new CatalogTexture('wood-id', name, content, width, height, 'Someone');
+
+test('equals(Object) compares the name, the image, the sizes and the placement values, not the catalog id nor the creator', () => {
+  // HT:249-269
+  const wood = catalog('Wood', new NumberedContent(5), 30, 40);
+  const texture = new HomeTexture(wood, 0.25, 0.75, 0.5, 2, true, false);
+  assert.equal(texture.equals(texture), true); // HT:250
+  // equal values in another instance, an equal image of another instance (HT:257 calls the image's equals)
+  assert.equal(texture.equals(new HomeTexture(catalog('Wood', new NumberedContent(5), 30, 40), 0.25, 0.75, 0.5, 2, true, false)), true);
+  // the catalog id and the creator are not compared (printed by OpenJDK 21: true)
+  assert.equal(new HomeTexture(wood).equals(new HomeTexture(new CatalogTexture('other-id', 'Wood', new NumberedContent(5), 30, 40, 'Another'))), true);
+  assert.equal(new HomeTexture(wood).equals(new HomeTexture(new OtherTexture())), false); // another image
+  // each compared value differs
+  assert.equal(texture.equals(new HomeTexture(catalog('Oak', new NumberedContent(5), 30, 40), 0.25, 0.75, 0.5, 2, true, false)), false); // HT:254-255
+  assert.equal(texture.equals(new HomeTexture(catalog('Wood', new NumberedContent(6), 30, 40), 0.25, 0.75, 0.5, 2, true, false)), false); // HT:256-257
+  assert.equal(texture.equals(new HomeTexture(catalog('Wood', new NumberedContent(5), 31, 40), 0.25, 0.75, 0.5, 2, true, false)), false); // HT:258
+  assert.equal(texture.equals(new HomeTexture(catalog('Wood', new NumberedContent(5), 30, 41), 0.25, 0.75, 0.5, 2, true, false)), false); // HT:259
+  assert.equal(texture.equals(new HomeTexture(wood, 0.5, 0.75, 0.5, 2, true, false)), false); // HT:260
+  assert.equal(texture.equals(new HomeTexture(wood, 0.25, 0.5, 0.5, 2, true, false)), false); // HT:261
+  assert.equal(texture.equals(new HomeTexture(wood, 0.25, 0.75, 0.5, 2, false, false)), false); // HT:262
+  assert.equal(texture.equals(new HomeTexture(wood, 0.25, 0.75, 0.5, 2, true, true)), false); // HT:263
+  assert.equal(texture.equals(new HomeTexture(wood, 0.25, 0.75, 1, 2, true, false)), false); // HT:264
+  assert.equal(texture.equals(new HomeTexture(wood, 0.25, 0.75, 0.5, 3, true, false)), false); // HT:265
+  // setFittingArea changes what equals compares (HT:232-234, 262)
+  const fitting = new HomeTexture(wood, 0.25, 0.75, 0.5, 2, false, false);
+  fitting.setFittingArea(true);
+  assert.equal(texture.equals(fitting), true);
+  // HT:254-257: a null name or a null image on either side, and on both
+  const noName = new HomeTexture(catalog(null, new NumberedContent(5), 30, 40));
+  const noImage = new HomeTexture(catalog('Wood', null, 30, 40));
+  assert.equal(noName.equals(new HomeTexture(wood)), false);
+  assert.equal(new HomeTexture(wood).equals(noName), false);
+  assert.equal(noName.equals(new HomeTexture(catalog(null, new NumberedContent(5), 30, 40))), true);
+  assert.equal(noImage.equals(new HomeTexture(wood)), false);
+  assert.equal(new HomeTexture(wood).equals(noImage), false);
+  assert.equal(noImage.equals(new HomeTexture(catalog('Wood', null, 30, 40))), true);
+  // HT:256-257: an image without an equals method of its own is compared as Object.equals does, by identity
+  const plainImage = {};
+  assert.equal(new HomeTexture(catalog('Wood', plainImage, 30, 40)).equals(new HomeTexture(catalog('Wood', plainImage, 30, 40))), true);
+  assert.equal(new HomeTexture(catalog('Wood', {}, 30, 40)).equals(new HomeTexture(catalog('Wood', {}, 30, 40))), false);
+  // HT:258-265 compare floats with ==: NaN equals nothing, not even itself in another instance; -0 equals 0 (printed by OpenJDK 21:
+  // false, true)
+  assert.equal(new HomeTexture(wood, NaN).equals(new HomeTexture(wood, NaN)), false);
+  assert.equal(new HomeTexture(wood, -0).equals(new HomeTexture(wood, 0)), true);
+  // HT:252, 266-267: null and an object of another class are not equal
+  assert.equal(texture.equals(null), false);
+  assert.equal(new HomeTexture(wood).equals(wood), false);
+  assert.equal(texture.equals('texture'), false);
+});
+
+test('hashCode() is the same for equal textures and ignores the catalog id, the creator, fittingArea and leftToRightOriented', () => {
+  // HT:275-284: the name, the image and the six floats, nothing else (Object.hashCode's contract with equals, HT:249-269)
+  const wood = catalog('Wood', new NumberedContent(5), 30, 40);
+  const texture = new HomeTexture(wood, 0.25, 0.75, 0.5, 2, true, false);
+  assert.equal(texture.hashCode(), new HomeTexture(catalog('Wood', new NumberedContent(5), 30, 40), 0.25, 0.75, 0.5, 2, true, false).hashCode());
+  assert.equal(texture.hashCode(), new HomeTexture(wood, 0.25, 0.75, 0.5, 2, false, true).hashCode());
+  assert.equal(new HomeTexture(wood).hashCode(),
+    new HomeTexture(new CatalogTexture('other-id', 'Wood', new NumberedContent(5), 30, 40, 'Another')).hashCode());
+  // a null name and a null image add nothing (HT:276-277): only the six floats' bits remain
+  assert.equal(new HomeTexture(new CatalogTexture(null, null, null, 0, 0, null)).hashCode(), 1065353216); // Float.floatToIntBits(1f), the scale
+  // an image is hashed by its own hashCode(), the same at each call (HT:277)
+  const plain = new HomeTexture(catalog('Wood', {}, 30, 40));
+  assert.equal(plain.hashCode(), plain.hashCode());
 });

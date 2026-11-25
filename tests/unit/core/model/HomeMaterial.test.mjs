@@ -1,5 +1,6 @@
-// Unit tests of the core's HomeMaterial constructors (sh3djs/src/core/model/HomeMaterial.ts).
+// Unit tests of the core's HomeMaterial (sh3djs/src/core/model/HomeMaterial.ts): its constructors, equals and hashCode.
 // Expected values: HomeMaterial.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomeMaterial.java`), cited HM:<line>.
+// The values marked "printed by OpenJDK 21" were checked by running HomeMaterial.java and HomeTexture.java of bb90e71 (Ruling L).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
@@ -29,4 +30,69 @@ test('HomeMaterial(String, String, Integer, HomeTexture, Float) keeps the key', 
   assert.equal(material.getColor(), 0xFF112233);
   assert.equal(material.getTexture(), texture);
   assert.equal(material.getShininess(), 0.5);
+});
+
+test('null name, key, color, texture and shininess are kept by both constructors', () => {
+  // HM:42-56: each parameter is an object (String, Integer, HomeTexture, Float), null a legal argument, stored as it is
+  for (const material of [new HomeMaterial(null, null, null, null), new HomeMaterial(null, null, null, null, null)]) {
+    assert.equal(material.getName(), null);
+    assert.equal(material.getKey(), null);
+    assert.equal(material.getColor(), null);
+    assert.equal(material.getTexture(), null);
+    assert.equal(material.getShininess(), null);
+  }
+  const keyOnly = new HomeMaterial(null, 'frame-key', null, null, null);
+  assert.equal(keyOnly.getName(), null);
+  assert.equal(keyOnly.getKey(), 'frame-key');
+});
+
+test('equals(Object) compares the name, the key with the other key or this name, the color, the texture and the shininess', () => {
+  // HM:110-125
+  const material = new HomeMaterial('Frame', 'frame-key', 0x112233, texture, 0.5);
+  assert.equal(material.equals(material), true);
+  // equal values in another instance, an equal texture of another instance (HM:119-120, HomeTexture.equals)
+  const otherTexture = new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null));
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', 0x112233, otherTexture, 0.5)), true);
+  // each compared value differs
+  assert.equal(material.equals(new HomeMaterial('Door', 'frame-key', 0x112233, texture, 0.5)), false); // HM:113-114
+  assert.equal(material.equals(new HomeMaterial('Frame', 'door-key', 0x112233, texture, 0.5)), false); // HM:115-116
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', 0x332211, texture, 0.5)), false); // HM:117-118
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', 0x112233, new HomeTexture(otherTexture, 1.5), 0.5)), false); // HM:119-120
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', 0x112233, texture, 0.25)), false); // HM:121-122
+  // HM:113-122: a null value on either side, and on both
+  const bare = new HomeMaterial(null, null, null, null, null);
+  assert.equal(bare.equals(new HomeMaterial(null, null, null, null, null)), true);
+  assert.equal(material.equals(new HomeMaterial(null, 'frame-key', 0x112233, texture, 0.5)), false);
+  assert.equal(new HomeMaterial(null, 'frame-key', 0x112233, texture, 0.5).equals(material), false);
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', null, texture, 0.5)), false);
+  assert.equal(new HomeMaterial('Frame', 'frame-key', null, texture, 0.5).equals(material), false);
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', 0x112233, null, 0.5)), false);
+  assert.equal(new HomeMaterial('Frame', 'frame-key', 0x112233, null, 0.5).equals(material), false);
+  assert.equal(material.equals(new HomeMaterial('Frame', 'frame-key', 0x112233, texture, null)), false);
+  assert.equal(new HomeMaterial('Frame', 'frame-key', 0x112233, texture, null).equals(material), false);
+  // HM:115-116: the other key is compared with this key by identity (==), then with this NAME (upstream's own test), so equals is
+  // not symmetric. Printed by OpenJDK 21: ("k2", "k1").equals(("k2", "k2")) true, the other way false. A JavaScript string has no
+  // identity: two equal keys pass the == test, as two Java string literals do (one interned object; OpenJDK 21: true), where two
+  // equal keys made apart (new String("k")) are not == in Java (OpenJDK 21: false)
+  const k1 = new HomeMaterial('k2', 'k1', null, null, null);
+  const k2 = new HomeMaterial('k2', 'k2', null, null, null);
+  assert.equal(k1.equals(k2), true);
+  assert.equal(k2.equals(k1), false);
+  assert.equal(new HomeMaterial('a', 'k', null, null, null).equals(new HomeMaterial('a', 'k', null, null, null)), true);
+  // the other key against this name when this key is null
+  assert.equal(new HomeMaterial('a', null, null, null, null).equals(new HomeMaterial('a', 'a', null, null, null)), true);
+  assert.equal(new HomeMaterial('a', 'a', null, null, null).equals(new HomeMaterial('a', null, null, null, null)), false);
+  // HM:111, 124: null and an object of another class are not equal
+  assert.equal(material.equals(null), false);
+  assert.equal(material.equals(texture), false);
+  assert.equal(material.equals('Frame'), false);
+});
+
+test('hashCode() is the same for equal materials, and 0 without any value', () => {
+  // HM:132-150: each value that is not null adds its hash code (Object.hashCode's contract with equals, HM:110-125)
+  assert.equal(new HomeMaterial(null, null, null, null, null).hashCode(), 0); // HM:133, 149 (printed by OpenJDK 21: 0)
+  assert.equal(new HomeMaterial(null, null, null, null).hashCode(), 0);
+  const otherTexture = new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null));
+  assert.equal(new HomeMaterial('Frame', 'frame-key', 0x112233, texture, 0.5).hashCode(),
+    new HomeMaterial('Frame', 'frame-key', 0x112233, otherTexture, 0.5).hashCode());
 });
