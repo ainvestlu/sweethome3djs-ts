@@ -27,6 +27,8 @@ class TexturesCatalog {
 
     /*private*/ texturesChangeSupport: CollectionChangeSupport<CatalogTexture>;
 
+    /*private*/ texturesListenerWrappers: Array<{ listener: any, wrapper: CollectionListener<CatalogTexture>, count: number }>;
+
     /**
      * Returns the categories list sorted by name.
      * @return {TexturesCategory[]} a list of categories.
@@ -57,7 +59,7 @@ class TexturesCatalog {
      * @param {Object} listener
      */
     public addTexturesListener(listener: CollectionListener<CatalogTexture>) {
-        this.texturesChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.texturesChangeSupport.addCollectionListener(this.texturesListenerFunction(listener, true));
     }
 
     /**
@@ -65,7 +67,36 @@ class TexturesCatalog {
      * @param {Object} listener
      */
     public removeTexturesListener(listener: CollectionListener<CatalogTexture>) {
-        this.texturesChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.texturesChangeSupport.removeCollectionListener(this.texturesListenerFunction(listener, false));
+    }
+
+    /**
+     * Returns the function given to the change support for <code>listener</code>: a function or null as it is, and for a listener
+     * object (Java's CollectionListener) the same function at each call while the object is added, so that removing the object
+     * removes what adding it added (docs/FORK.md, defect 28).
+     * @private
+     */
+    /*private*/ texturesListenerFunction(listener: any, adding: boolean): CollectionListener<CatalogTexture> {
+        if (listener == null || typeof listener === 'function') {
+            return listener;
+        }
+        const wrappers = this.texturesListenerWrappers;
+        let index = 0;
+        while (index < wrappers.length && wrappers[index].listener !== listener) {
+            index++;
+        }
+        if (index === wrappers.length) {
+            if (!adding) {
+                return null; // never added: CollectionChangeSupport ignores it
+            }
+            wrappers.push({ listener: listener, wrapper: (ev: CollectionEvent<CatalogTexture>) => listener.collectionChanged(ev), count: 0 });
+        }
+        const entry = wrappers[index];
+        entry.count += adding ? 1 : -1;
+        if (entry.count === 0) {
+            wrappers.splice(index, 1);
+        }
+        return entry.wrapper;
     }
 
     /**
@@ -114,6 +145,7 @@ class TexturesCatalog {
     constructor() {
         this.categories = <any>([]);
         this.texturesChangeSupport = <any>(new CollectionChangeSupport<CatalogTexture>(this));
+        this.texturesListenerWrappers = [];
     }
 }
 TexturesCatalog["__class"] = "com.eteks.sweethome3d.model.TexturesCatalog";

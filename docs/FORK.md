@@ -265,6 +265,7 @@ the 15 counted are, in order:
 | 25 | Step 1d: `CatalogTexture.equals` and `hashCode` called themselves until the stack overflowed | `git log --grep "(defect 25)"` |
 | 26 | Step 1d: `CatalogTexture.compareTo` compared the names with case and accents (Java's collator is PRIMARY) | `git log --grep "(defect 26)"` |
 | 27 | Step 1d: `PatternsCatalog.getPattern((String) null)` threw `IllegalArgumentException` where Java throws a `NullPointerException` | `git log --grep "(defect 27)"` |
+| 28 | Step 1d: a texture listener object added to `TexturesCatalog` could not be removed | `git log --grep "(defect 28)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -743,6 +744,21 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 - After: a null name throws a `TypeError` (Java's `NullPointerException`, its message) when the loop reaches a pattern.
 - Proof: the `(defect 27)` test of `tests/unit/core/model/PatternsCatalog.test.mjs`, red before the fix (the error was not a
   `TypeError`). Golden files unchanged.
+
+### A texture listener object could not be removed (2026-11-25, model refactor; defect 28)
+
+- Java: `TexturesCatalog.java:60-69` hands the listener to `CollectionChangeSupport`, whose list removes the first occurrence of the same
+  object (`remove(listener)`) and ignores a listener it does not hold; each held occurrence gets every event.
+- Before: JSweet's wrapper, `(funcInst) => typeof funcInst == 'function' ? funcInst : (ev) => funcInst.collectionChanged.call(funcInst, ev)`,
+  made a new closure at each `addTexturesListener` and `removeTexturesListener` call, so the closure removed was never the one added: a
+  listener object kept receiving events after its removal (`docs/FEATURES.md`, Known limits; the controllers' case was defect 13). The
+  closure the remove call made was never run. Live callers pass functions (`TextureChoiceComponent.js:189`/`:297`, `UserPreferences.js:1588`,
+  `HomeController.ts:562`), which were never wrapped, so the page behaves the same. Found by the model refactor's stage 1.
+- After: a function or null goes to the change support as it is (as before); a listener object gets one function while it is added
+  (an entry with a count of its additions in the catalog), so removing it removes what adding it added, its first occurrence, and a
+  listener object never added is ignored. The function calls `listener.collectionChanged(ev)`.
+- Proof: the `(defect 28)` tests of `tests/unit/core/model/TexturesCatalog.test.mjs`, red before the fix (`2 !== 1`: the removed object
+  was still told; `4 !== 3` for one added twice and removed once). Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

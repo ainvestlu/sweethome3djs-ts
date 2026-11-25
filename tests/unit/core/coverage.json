@@ -397,8 +397,8 @@
       "total": 425
     },
     "branches": {
-      "covered": 86,
-      "total": 144
+      "covered": 92,
+      "total": 148
     },
     "functions": {
       "covered": 27,
@@ -1737,16 +1737,16 @@
   },
   "sh3djs/src/core/model/TexturesCatalog.ts": {
     "lines": {
-      "covered": 115,
-      "total": 119
+      "covered": 147,
+      "total": 151
     },
     "branches": {
-      "covered": 21,
-      "total": 25
+      "covered": 37,
+      "total": 41
     },
     "functions": {
-      "covered": 8,
-      "total": 9
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {
