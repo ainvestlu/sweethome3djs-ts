@@ -277,6 +277,9 @@ the 15 counted are, in order:
 | 37 | Step 1d plan 2: the `PropertyChangeSupport` bridge walked its live list while telling the listeners: one removed during an event could skip the next, one added during it was told it | `git log --grep "(defect 37)"` |
 | 38 | Step 1d plan 2: `Camera.setLens(null)` fired `LENS` and stored an undefined lens name where Java stores the null lens and throws a `NullPointerException` | `git log --grep "(defect 38)"` |
 | 39 | Step 1d plan 2: `Camera.convertTimeToTimeZone` set the year, the month and the day one by one on today's date, so on a day the target month lacks (the 29th to the 31st) the month moved on | `git log --grep "(defect 39)"` |
+| 40 | Step 1d plan 2: `HomeTexture.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 40)"` |
+| 41 | Step 1d plan 2: `HomeMaterial.hashCode()` hashed the digits of the color and of the shininess and never wrapped to an int | `git log --grep "(defect 41)"` |
+| 42 | Step 1d plan 2: `HomeMaterial.equals` compared the shininess with `===`, where Java's `Float.equals` takes NaN as equal to NaN and 0 as unlike -0 | `git log --grep "(defect 42)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -1001,6 +1004,56 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - Reach: no caller in the tree (the method is kept: a public Java shape). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 39)` test of `tests/unit/core/model/Camera.test.mjs`, red before the change, which runs the conversion on January
   31 with the `clock` stub of `tests/unit/support/browser-stubs.mjs` (printed by OpenJDK 21: 1581323415250 and 1617667199999 unchanged).
+
+### HomeTexture.hashCode was not Java's int (2026-11-26, model refactor plan 2; defect 40)
+
+- Java: `HomeTexture.java:275-284`, `this.name.hashCode()` when there is a name, plus `this.image.hashCode()` when there is an image,
+  plus `Float.floatToIntBits` of the width, the height, the two offsets, the angle and the scale, in Java's `int` arithmetic (every
+  sum wraps at 32 bits). `Float.floatToIntBits` is signed (a NaN as `0x7fc00000`).
+- Before: JSweet's inline `floatToIntBits` read the bits through a `Uint32Array` (unsigned) and the sum was a JavaScript number, never
+  wrapped: a texture named `Wood`, 30 x 40, of an image whose hash is 5, gave 3283696338 where Java gives -1011270958 (the same
+  modulo 2^32). Live callers: `Baseboard.hashCode` (whose own sum wraps, so its value was already Java's) and the top view icon keys
+  of `PlanComponent.js:6655`, which add `37 * piece.getTexture().hashCode()` and compare keys by hash then `equals`
+  (`CoreTools.getFromMap`): equal textures hashed equal before and after, so the same icons are found. Found by the model refactor's
+  stage 1 (the first test of `hashCode` with values from the Java), with the Baseboard hash test of a real `HomeTexture` that plan 1
+  carried (docs/REFACTOR.md).
+- After: the shared `Float.floatToIntBits` and `JavaString.hashCode` bridges of `src/core.js` (the name's hash was already Java's, through
+  JSweet's generic helper), the whole sum wrapped with `| 0` (exact before the wrap: eight ints sum below 2^53).
+- Proof: the `(defect 40)` tests of `tests/unit/core/model/HomeTexture.test.mjs` and `Baseboard.test.mjs`, red before the fix
+  (`3283696338 is not a Java int`): names (accented, empty, none), images of given hash codes (Integer.MAX_VALUE included), negative,
+  NaN, -0, non-float and large values, and baseboards of those textures, each expected value printed by `HomeTexture.java`,
+  `CatalogTexture.java` and `Baseboard.java` at bb90e71 compiled and run with OpenJDK 21. Golden files unchanged.
+
+### HomeMaterial.hashCode was not Java's int (2026-11-26, model refactor plan 2; defect 41)
+
+- Java: `HomeMaterial.java:131-150`, the sum of `hashCode()` of each value that is not null: `String.hashCode()` of the name and of the key,
+  `Integer.hashCode()` of the color (the value itself), `HomeTexture.hashCode()` of the texture and `Float.hashCode()` of the shininess
+  (`Float.floatToIntBits`), in Java's `int` arithmetic.
+- Before: JSweet's generic helper hashed the decimal text of the color and of the shininess (a number has no `hashCode()`: the
+  shininess 0.5 was hashed as `"0.5"`), and `hashCode +=` never wrapped: `("Frame", 0xFF112233, texture, 0.5f)` gave 4508746986, Java
+  98178642. Live caller: the top view icon keys of `PlanComponent.js:6688`, which add `37 * material.hashCode()` and compare keys by
+  hash then `equals`: equal materials hashed equal before and after. Found by the model refactor's stage 1 (the first test of
+  `hashCode` with values from the Java).
+- After: the `JavaString.hashCode` bridge for the name and the key, the color added as its value, `texture.hashCode()`, the shininess's
+  `Float.floatToIntBits`, each sum wrapped with `| 0`.
+- Proof: the `(defect 41)` test of `tests/unit/core/model/HomeMaterial.test.mjs`, red before the fix (`4508746986 is not a Java int`):
+  every value alone and together, colors -1 and Integer.MAX_VALUE, NaN, -0 and large shininess, sums that wrap, textures of known
+  hash codes, each expected value printed by `HomeMaterial.java` and `HomeTexture.java` at bb90e71 compiled and run with OpenJDK 21.
+  Golden files unchanged.
+
+### HomeMaterial.equals compared the shininess with === (2026-11-26, model refactor plan 2; defect 42)
+
+- Java: `HomeMaterial.java:121-122`, `material.shininess == this.shininess || (material.shininess != null &&
+  material.shininess.equals(this.shininess))` on `Float` objects: the first test is identity, `Float.equals` compares
+  `Float.floatToIntBits`, so a NaN shininess equals a NaN shininess and 0 differs from -0 (OpenJDK 21: true, false, false).
+- Before: both tests were `===` on numbers: NaN never equal to NaN, 0 equal to -0.
+- After: null against null, else the float bits of the two values through the `Float.floatToIntBits` bridge (Java's identity test only
+  ever holds for values whose bits are equal).
+- Reach: `HomeFurnitureController.ts:718` and `ModelMaterialsController.ts:262` compare material arrays with `equals`, and the top view
+  icon keys of `PlanComponent.js:6745`: only materials whose shininess is NaN or a signed zero compare otherwise (the page writes
+  `shininess / 128`, `ModelMaterialsComponent.js:791`, and reads `parseOptionalFloat`). No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the `(defect 42)` test of `tests/unit/core/model/HomeMaterial.test.mjs`, red before the fix (printed by OpenJDK 21).
 
 ## Upstream JUnit tests (2026-11-23)
 

@@ -1,6 +1,7 @@
 // Unit tests of the core's Baseboard (sh3djs/src/core/model/Baseboard.ts): its two constructors, getInstance and the cache of
 // baseboards, the getters, equals and hashCode.
-// Expected values: Baseboard.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Baseboard.java`), cited BB:<line>.
+// Expected values: Baseboard.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Baseboard.java`), cited BB:<line>,
+// and HomeTexture.java at bb90e71, cited HT:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
@@ -185,4 +186,22 @@ test('equals(Object) compares the thickness, the height, the color and the textu
   assert.equal(baseboard.equals(null), false);
   assert.equal(baseboard.equals(texture), false);
   assert.equal(baseboard.equals('baseboard'), false);
+});
+
+test('hashCode() with a real HomeTexture is Java\'s (defect 40)', () => {
+  // BB:139-147 adds texture.hashCode(), HomeTexture's own (HT:275-284): with a real texture, the baseboard's hash is Java's once the
+  // texture's is. Expected values: printed by Baseboard.java, HomeTexture.java and CatalogTexture.java at bb90e71 compiled and run
+  // with OpenJDK 21, the textures copied from new CatalogTexture("wood-id", name, image, width, height, "Someone") whose image has a
+  // given hashCode() (an implementation of Content.java)
+  const numbered = (number) => ({ hashCode: () => number }); // a Content of the given hashCode()
+  const plain = new HomeTexture(new CatalogTexture('wood-id', 'Wood', numbered(5), 30, 40, 'Someone')); // HT: -1011270958
+  const placed = new HomeTexture(new CatalogTexture('wood-id', 'Wood', numbered(5), 30, 40, 'Someone'), 0.25, 0.75, 0.5, 2, true, false);
+  const large = new HomeTexture(new CatalogTexture('wood-id', 'Bois clair \u00e9', numbered(2147483647), 1e30, 1e30, 'Someone'), -1, -1, true);
+  const odd = new HomeTexture(new CatalogTexture('wood-id', '', numbered(-7), -1, -1, 'Someone'), -0, NaN, 0, 1, false, true);
+  assert.equal(plain.hashCode(), -1011270958);
+  assert.equal(new Baseboard(0, 0, null, plain).hashCode(), -1011270958);
+  assert.equal(new Baseboard(1, 2, 7, plain).hashCode(), 1127824089);
+  assert.equal(new Baseboard(1e30, 1e30, 2147483647, large).hashCode(), -889360601);
+  assert.equal(new Baseboard(-1, -1, -16711936, odd).hashCode(), 1010892537);
+  assert.equal(Baseboard.getInstance(1, 2, null, placed).hashCode(), 7944914);
 });

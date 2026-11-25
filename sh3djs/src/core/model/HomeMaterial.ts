@@ -128,7 +128,10 @@ class HomeMaterial {
     public equals(object: any): boolean {
         if (object != null && object instanceof <any>HomeMaterial){
             const material: HomeMaterial = <HomeMaterial>object;
-            return (material.name === this.name || (material.name != null && (material.name === this.name))) && (material.key === this.key || (material.key != null && (material.key === this.name))) && (material.color === this.color || (material.color != null && (material.color === this.color))) && (material.texture === this.texture || (material.texture != null && material.texture.equals(this.texture))) && (material.shininess === this.shininess || (material.shininess != null && (material.shininess === this.shininess)));
+            return (material.name === this.name || (material.name != null && (material.name === this.name))) && (material.key === this.key || (material.key != null && (material.key === this.name))) && (material.color === this.color || (material.color != null && (material.color === this.color))) && (material.texture === this.texture || (material.texture != null && material.texture.equals(this.texture))) && (material.shininess == null
+                    // HM:121-122, Float.equals: the float bits (NaN equals NaN, 0 and -0 differ; docs/FORK.md, defect 42)
+                    ? this.shininess == null
+                    : this.shininess != null && Float.floatToIntBits(material.shininess) === Float.floatToIntBits(this.shininess));
         }
         return false;
     }
@@ -138,21 +141,24 @@ class HomeMaterial {
      * @return {number}
      */
     public hashCode(): number {
+        // HM:133-149, every sum wrapped to Java's int (docs/FORK.md, defect 41)
         let hashCode: number = 0;
         if (this.name != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.name));
+            hashCode = (hashCode + JavaString.hashCode(this.name)) | 0;
         }
         if (this.key != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.key));
+            hashCode = (hashCode + JavaString.hashCode(this.key)) | 0;
         }
         if (this.color != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.color));
+            // java.lang.Integer.hashCode is the value
+            hashCode = (hashCode + this.color) | 0;
         }
         if (this.texture != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.texture));
+            hashCode = (hashCode + this.texture.hashCode()) | 0;
         }
         if (this.shininess != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.shininess));
+            // java.lang.Float.hashCode is Float.floatToIntBits
+            hashCode = (hashCode + Float.floatToIntBits(this.shininess)) | 0;
         }
         return hashCode;
     }

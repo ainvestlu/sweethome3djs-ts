@@ -627,7 +627,15 @@ class HomeTexture implements TextureImage {
      * @return {number}
      */
     public hashCode(): number {
-        return (this.name != null ? /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.name)) : 0) + (this.image != null ? /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.image)) : 0) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.width) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.height) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.xOffset) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.yOffset) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.angle) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.scale);
+        // HT:276-283, every sum wrapped to Java's int (docs/FORK.md, defect 40)
+        return ((this.name != null ? JavaString.hashCode(this.name) : 0)
+            + (this.image != null ? /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.image)) : 0)
+            + Float.floatToIntBits(this.width)
+            + Float.floatToIntBits(this.height)
+            + Float.floatToIntBits(this.xOffset)
+            + Float.floatToIntBits(this.yOffset)
+            + Float.floatToIntBits(this.angle)
+            + Float.floatToIntBits(this.scale)) | 0;
     }
 }
 HomeTexture["__class"] = "com.eteks.sweethome3d.model.HomeTexture";

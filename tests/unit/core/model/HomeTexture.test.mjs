@@ -224,3 +224,28 @@ test('hashCode() is the same for equal textures and ignores the catalog id, the 
   const plain = new HomeTexture(catalog('Wood', {}, 30, 40));
   assert.equal(plain.hashCode(), plain.hashCode());
 });
+
+test('hashCode() is the int of HT:275-284 (defect 40)', () => {
+  // HT:276-283: name.hashCode() when there is a name, plus image.hashCode() when there is an image, plus Float.floatToIntBits of
+  // the width, the height, the two offsets, the angle and the scale, in Java's int arithmetic (every sum wraps at 32 bits).
+  // Expected values: printed by HomeTexture.java at bb90e71 compiled and run with OpenJDK 21, the textures copied from
+  // new CatalogTexture("wood-id", name, image, width, height, "Someone") with an image of a given hashCode() (NumberedContent).
+  const isInt = (value) => Number.isInteger(value) && value >= -(2 ** 31) && value < 2 ** 31;
+  const hashCode = (texture) => {
+    const value = texture.hashCode();
+    assert.ok(isInt(value), `${value} is not a Java int`);
+    return value;
+  };
+  const wood = catalog('Wood', new NumberedContent(5), 30, 40);
+  assert.equal(hashCode(new HomeTexture(wood)), -1011270958);
+  assert.equal(hashCode(new HomeTexture(wood, 0.25, 0.75, 0.5, 2, true, false)), -2131150126);
+  assert.equal(hashCode(new HomeTexture(wood, 0, 0, 0, 1, true, false)), -1011270958); // fittingArea and orientation not hashed
+  assert.equal(hashCode(new HomeTexture(wood, 1.5)), 58276562);
+  assert.equal(hashCode(new HomeTexture(wood, 1.5, 3, true)), 70859474);
+  assert.equal(hashCode(new HomeTexture(wood, 0.1, 0.2, 0.3, 0.4, true)), 2109291219); // values that are not floats: their float bits
+  assert.equal(hashCode(new HomeTexture(new CatalogTexture(null, null, null, 0, 0, null))), 1065353216); // no name, no image
+  // an accented name, an image hash of Integer.MAX_VALUE, sizes of 1e30 and a negative angle and scale: the sum wraps
+  assert.equal(hashCode(new HomeTexture(catalog('Bois clair \u00e9', new NumberedContent(2147483647), 1e30, 1e30), -1, -1, true)), 1751746964);
+  // an empty name, -0 (its sign bit) and NaN (0x7fc00000)
+  assert.equal(hashCode(new HomeTexture(catalog('', new NumberedContent(-7), -1, -1), -0, NaN, 0, 1, false, true)), -1103101959);
+});

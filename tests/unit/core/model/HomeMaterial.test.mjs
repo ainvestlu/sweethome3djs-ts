@@ -96,3 +96,43 @@ test('hashCode() is the same for equal materials, and 0 without any value', () =
   assert.equal(new HomeMaterial('Frame', 'frame-key', 0x112233, texture, 0.5).hashCode(),
     new HomeMaterial('Frame', 'frame-key', 0x112233, otherTexture, 0.5).hashCode());
 });
+
+test('hashCode() is the int of HM:132-150 (defect 41)', () => {
+  // HM:133-149: the hash codes of the values that are not null, summed in Java's int arithmetic (every sum wraps at 32 bits):
+  // String.hashCode() of the name and the key, Integer.hashCode() of the color (its value), HomeTexture.hashCode() of the texture,
+  // Float.hashCode() of the shininess (Float.floatToIntBits). Expected values: printed by HomeMaterial.java and HomeTexture.java at
+  // bb90e71 compiled and run with OpenJDK 21; colors given as Java ints (HomeXMLHandler.parseOptionalColor returns them so,
+  // `parseInt(color, 16) | 0`), the textures copied from new CatalogTexture("wood-id", name, image, width, height, "Someone") with an
+  // image of a given hashCode()
+  const isInt = (value) => Number.isInteger(value) && value >= -(2 ** 31) && value < 2 ** 31;
+  const hashCode = (material) => {
+    const value = material.hashCode();
+    assert.ok(isInt(value), `${value} is not a Java int`);
+    return value;
+  };
+  const numbered = (number) => ({ hashCode: () => number }); // a Content of the given hashCode()
+  const wood = new CatalogTexture('wood-id', 'Wood', numbered(5), 30, 40, 'Someone');
+  const plain = new HomeTexture(wood); // hashCode -1011270958 (HomeTexture.test.mjs, defect 40)
+  const placed = new HomeTexture(wood, 0.25, 0.75, 0.5, 2, true, false); // -2131150126
+  const large = new HomeTexture(new CatalogTexture('wood-id', 'Bois clair \u00e9', numbered(2147483647), 1e30, 1e30, 'Someone'), -1, -1, true); // 1751746964
+  assert.equal(hashCode(new HomeMaterial('Frame', 0xFF112233 | 0, plain, 0.5)), 98178642);
+  assert.equal(hashCode(new HomeMaterial('Frame', 'frame-key', 0xFF112233 | 0, placed, 0.25)), -486124463);
+  assert.equal(hashCode(new HomeMaterial('Frame', 'frame-key', -1, null, NaN)), -1539573941); // NaN: 0x7fc00000
+  assert.equal(hashCode(new HomeMaterial(null, null, 2147483647, null, -0)), -1); // -0: its sign bit; the sum wraps
+  assert.equal(hashCode(new HomeMaterial('\u00e9', 'k', 0x7FFFFFFF, large, 1e30)), 1504935345);
+  assert.equal(hashCode(new HomeMaterial('Bare', null, null, 0)), 2063058); // HM:42-44, no key
+  assert.equal(hashCode(new HomeMaterial(null, 'frame-key', null, null, null)), 543964671); // the key alone
+  assert.equal(hashCode(new HomeMaterial(null, null, null, null, null)), 0);
+});
+
+test('equals(Object) compares the shininess as Float.equals does (defect 42)', () => {
+  // HM:121-122: material.shininess == this.shininess (the same Float object) || material.shininess.equals(this.shininess), and
+  // Float.equals compares Float.floatToIntBits: NaN equals NaN, 0 and -0 differ. Printed by HomeMaterial.java at bb90e71 compiled
+  // and run with OpenJDK 21: NaN and NaN true, 0 and -0 false both ways, 0.5 and 0.5 true
+  assert.equal(new HomeMaterial('m', 1, null, NaN).equals(new HomeMaterial('m', 1, null, NaN)), true);
+  assert.equal(new HomeMaterial('m', 1, null, 0).equals(new HomeMaterial('m', 1, null, -0)), false);
+  assert.equal(new HomeMaterial('m', 1, null, -0).equals(new HomeMaterial('m', 1, null, 0)), false);
+  assert.equal(new HomeMaterial('m', 1, null, 0.5).equals(new HomeMaterial('m', 1, null, 0.5)), true);
+  assert.equal(new HomeMaterial('m', 1, null, NaN).equals(new HomeMaterial('m', 1, null, null)), false);
+  assert.equal(new HomeMaterial('m', 1, null, null).equals(new HomeMaterial('m', 1, null, NaN)), false);
+});

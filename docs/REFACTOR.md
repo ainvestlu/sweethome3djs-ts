@@ -126,7 +126,8 @@ of the tree at the commit that wrote this section.
   `CollectionListenerObject<T>` (`CollectionListener.ts`) as well as a function or null, one wrapper function per object counted per
   addition; `TexturesCatalog` delegates to it and keeps only its `NULL_LISTENER` (its own null message).
 - A Baseboard hash test with a real `HomeTexture`, once `HomeTexture.hashCode` is fixed (HomeTexture's task: with a real texture,
-  Baseboard's hash equals Java's whenever HomeTexture's does).
+  Baseboard's hash equals Java's whenever HomeTexture's does). *Done in plan 2, Task 7* (defect 40: `Baseboard.test.mjs`, "hashCode() with a
+  real HomeTexture is Java's", values printed by OpenJDK 21).
 
 **Tooling to land first in batch 2**
 - A `form2-without-chain` audit defect: a function with overload signatures whose body has no recognised form-2 chain is today silently
