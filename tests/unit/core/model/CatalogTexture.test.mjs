@@ -163,3 +163,9 @@ test('a category sorts its textures with compareTo: names at PRIMARY strength, t
   assert.equal(order.length, 4);
   [bois, modifiableBois, wood, modifiableWood].forEach((texture, i) => assert.equal(order[i], texture, `position ${i}`));
 });
+
+test('a texture without a name is searched as the text "null" (CT:282-284)', () => {
+  // CT:283 search.append(getName()): StringBuilder.append((String) null) appends "null" (OpenJDK 21: matchesFilter("null") is true)
+  assert.equal(new CatalogTexture(null, image, 1, 1).matchesFilter('null'), true);
+  assert.equal(new CatalogTexture(null, image, 1, 1).matchesFilter('oak'), false);
+});

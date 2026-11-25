@@ -397,12 +397,12 @@
       "total": 425
     },
     "branches": {
-      "covered": 92,
-      "total": 148
+      "covered": 94,
+      "total": 142
     },
     "functions": {
       "covered": 27,
-      "total": 28
+      "total": 27
     },
     "setAside": {
       "branches": {

@@ -228,6 +228,35 @@ JavaString.hashCode = function(value) {
 
 
 /**
+ * Creates an empty StringBuilder instance.
+ * Adapted from java.lang.StringBuilder
+ * @constructor
+ * @ignore
+ */
+function StringBuilder() {
+  this.str = "";
+}
+
+/**
+ * Appends <code>value</code> ("null" for null, as Java's append(String)) and returns this builder.
+ * @param {string} value
+ * @return {StringBuilder}
+ */
+StringBuilder.prototype.append = function(value) {
+  this.str += value;
+  return this;
+}
+
+/**
+ * Returns the characters appended to this builder.
+ * @return {string}
+ */
+StringBuilder.prototype.toString = function() {
+  return this.str;
+}
+
+
+/**
  * Float class.
  * Adapted from java.lang.Float
  * @class

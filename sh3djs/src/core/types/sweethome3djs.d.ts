@@ -134,6 +134,17 @@ declare namespace JavaString {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.StringBuilder (src/core.js).
+ * @private
+ */
+declare class StringBuilder {
+    public constructor();
+    /** Appends <code>value</code> ("null" for null) and returns this builder. */
+    public append(value: string | null): StringBuilder;
+    public toString(): string;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
  * @private
  */

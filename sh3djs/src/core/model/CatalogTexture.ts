@@ -383,18 +383,18 @@ class CatalogTexture implements TextureImage, CatalogItem {
      */
     /*private*/ getTextureCollationKey(): number[] {
         if (this.filterCollationKey == null){
-            const search: { str: string, toString: Function } = { str: "", toString: function() { return this.str; } };
-            /* append */(sb => { sb.str += <any>this.getName(); return sb; })(search);
-            /* append */(sb => { sb.str += <any>'|'; return sb; })(search);
+            const search: StringBuilder = new StringBuilder();
+            search.append(this.getName());
+            search.append('|');
             if (this.getCategory() != null){
-                /* append */(sb => { sb.str += <any>this.getCategory().getName(); return sb; })(search);
-                /* append */(sb => { sb.str += <any>'|'; return sb; })(search);
+                search.append(this.getCategory().getName());
+                search.append('|');
             }
             if (this.getCreator() != null){
-                /* append */(sb => { sb.str += <any>this.getCreator(); return sb; })(search);
-                /* append */(sb => { sb.str += <any>'|'; return sb; })(search);
+                search.append(this.getCreator());
+                search.append('|');
             }
-            this.filterCollationKey = CatalogTexture.COMPARATOR_$LI$().getCollationKey(/* toString */search.str).toByteArray();
+            this.filterCollationKey = CatalogTexture.COMPARATOR_$LI$().getCollationKey(search.toString()).toByteArray();
         }
         return this.filterCollationKey;
     }
