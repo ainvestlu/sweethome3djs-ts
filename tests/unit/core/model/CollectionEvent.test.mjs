@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 
-const { CollectionEvent } = loadCore();
+const page = loadCore();
+const { CollectionEvent } = page;
 const { Type } = CollectionEvent;
 
 test('CollectionEvent(Object, item, Type) has the index -1', () => {
@@ -29,4 +30,13 @@ test('CollectionEvent(Object, item, int, Type) keeps the index', () => {
   assert.equal(event.getType(), Type.DELETE);
   // an index of 0 is an index, not a missing argument
   assert.equal(new CollectionEvent(source, item, 0, Type.ADD).getIndex(), 0);
+});
+
+// Defect 18 (docs/FORK.md): java.util.EventObject(Object) (OpenJDK 8, the superclass of CE:29) begins
+// `if (source == null) throw new IllegalArgumentException("null source");`, so both shapes refuse a null source at super(source)
+// (CE:57; CE:46 delegates to it).
+test('CollectionEvent(Object, item, Type) and CollectionEvent(Object, item, int, Type) refuse a null source (CE:57 super(source), java.util.EventObject: IllegalArgumentException "null source") (defect 18)', () => {
+  const refused = (e) => e instanceof page.IllegalArgumentException && e.message === 'null source';
+  assert.throws(() => new CollectionEvent(null, { name: 'item' }, Type.ADD), refused);
+  assert.throws(() => new CollectionEvent(null, { name: 'item' }, 2, Type.DELETE), refused);
 });

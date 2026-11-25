@@ -255,6 +255,7 @@ the 15 counted are, in order:
 | 15 | `UserPreferences.getAutoCompletionStrings` threw | 44ea1a8 |
 | 16 | Step 1d: an attribute value of a saved home kept every repeated `&quot;` `&lt;` `&gt;` `&amp;` escaped | `git log --grep "(defect 16)"` |
 | 17 | Step 1d: `RecorderException(String, Throwable)` refused a cause made by a `src/core.js` bridge (`invalid overload`) | 94a817e |
+| 18 | Step 1d: the `EventObject` bridge of `src/core.js` kept a null source (`SelectionEvent`, `CollectionEvent`, `PropertyChangeEvent`) | `git log --grep "(defect 18)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -545,6 +546,26 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 - Proof: `tests/unit/core/model/RecorderException.test.mjs`, "RecorderException(String, Throwable) keeps a cause made by a bridge of
   src/core.js (an IllegalArgumentException, not a JS Error) (defect 17)" (it throws `invalid overload` on the tree before 94a817e).
   Golden files unchanged (no home holds an exception).
+
+### The EventObject bridge kept a null source (2026-11-25, model refactor; defect 18)
+
+- Java: `java.util.EventObject(Object source)` (OpenJDK 8, which `src/core.js` says it translates, core.js:26) begins
+  `if (source == null) throw new IllegalArgumentException("null source");`. Its subclasses pass their source to it:
+  `SelectionEvent` (`SelectionEvent.java:45`, also through `:37`), `CollectionEvent` (`CollectionEvent.java:57`, also through `:46`),
+  `java.beans.PropertyChangeEvent` (`super(source)`); `CollectionChangeSupport` keeps any source (`CollectionChangeSupport.java:39`)
+  and builds a `CollectionEvent` with it for each fire that has a listener (`:77-78`).
+- Before: `function EventObject(source) { this.source = source; }` (`sh3djs/src/core.js`, hand-written, upstream's): every one of these
+  events was built with a null (or missing) source. No live caller passes one: every `new SelectionEvent(`, `new CollectionEvent(` and
+  `new CollectionChangeSupport(` of the core passes `this` or `home` (`Home.ts`, `FurnitureCatalog.ts`, `TexturesCatalog.ts`,
+  `HomeApplication.ts`, `FurnitureCatalogController.ts`, `CollectionChangeSupport.ts`), the 33 `new PropertyChangeSupport(` of the core
+  and the JS pass `this` (32) or `home` (1), and no hand-written JS builds these events itself. Found by the model refactor's
+  stage 1: the dispatchers' `source === null` operands are Java-reachable (Ruling D), and the JDK is "the Java" (Ruling K).
+- After: the bridge throws `new IllegalArgumentException("null source")` when `source == null` (null or undefined, JavaScript's missing
+  argument), then keeps it as before.
+- Proof: `tests/unit/core/EventObject.test.mjs` (EventObject, PropertyChangeEvent), and the `(defect 18)` tests of
+  `tests/unit/core/model/SelectionEvent.test.mjs`, `CollectionEvent.test.mjs` (both shapes of each) and
+  `CollectionChangeSupport.test.mjs` (a support of null source firing to a listener): all five red before the fix ("Missing
+  expected exception"). Golden files unchanged (every home's events have a source).
 
 ## Upstream JUnit tests (2026-11-23)
 

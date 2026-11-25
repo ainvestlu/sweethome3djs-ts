@@ -25,3 +25,12 @@ test('SelectionEvent(Object, List, List) keeps the old and the new selection', (
   assert.deepEqual(plain(event.getOldSelectedItems()), ['a']);
   assert.deepEqual(plain(event.getSelectedItems()), ['b', 'c']);
 });
+
+// Defect 18 (docs/FORK.md): java.util.EventObject(Object) (OpenJDK 8, the superclass of SE:29) begins
+// `if (source == null) throw new IllegalArgumentException("null source");`, so both shapes refuse a null source at super(source)
+// (SE:45; SE:37 delegates to it).
+test('SelectionEvent(Object, List) and SelectionEvent(Object, List, List) refuse a null source (SE:45 super(source), java.util.EventObject: IllegalArgumentException "null source") (defect 18)', () => {
+  const refused = (e) => e instanceof page.IllegalArgumentException && e.message === 'null source';
+  assert.throws(() => new SelectionEvent(null, pageArray(page, ['a'])), refused);
+  assert.throws(() => new SelectionEvent(null, pageArray(page, ['a']), pageArray(page, ['b'])), refused);
+});

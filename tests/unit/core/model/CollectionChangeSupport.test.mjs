@@ -50,3 +50,17 @@ test('fireCollectionChanged(item, index, type) builds CollectionEvent(source, it
     [source, 7, 3, CollectionEvent.Type.ADD],
   ]);
 });
+
+// Defect 18 (docs/FORK.md): CCS:38-41 keeps any source, null included, but CCS:78 builds a CollectionEvent with it, and
+// java.util.EventObject(Object) (OpenJDK 8, CollectionEvent's superclass) begins
+// `if (source == null) throw new IllegalArgumentException("null source");`. With no listener no event is built (CCS:77).
+test('a support of null source fires nothing without listener and refuses to build the event with one (CCS:77-78, java.util.EventObject: IllegalArgumentException "null source") (defect 18)', () => {
+  const support = new CollectionChangeSupport(null);
+  support.fireCollectionChanged({ name: 'an item' }, CollectionEvent.Type.ADD);
+  support.fireCollectionChanged({ name: 'an item' }, 0, CollectionEvent.Type.ADD);
+  const events = recorder(support);
+  const refused = (e) => e instanceof page.IllegalArgumentException && e.message === 'null source';
+  assert.throws(() => support.fireCollectionChanged({ name: 'an item' }, CollectionEvent.Type.ADD), refused);
+  assert.throws(() => support.fireCollectionChanged({ name: 'an item' }, 0, CollectionEvent.Type.DELETE), refused);
+  assert.equal(events.length, 0);
+});

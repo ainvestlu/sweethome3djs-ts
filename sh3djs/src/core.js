@@ -125,6 +125,9 @@ System.arraycopy = function(srcPts, srcOff, dstPts, dstOff, size) {
  * @constructor
  */
 function EventObject(source) {
+  if (source == null) {
+    throw new IllegalArgumentException("null source");
+  }
   this.source = source;
 }
 
