@@ -174,42 +174,44 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 58 are in shipped code; 49 in the hand-written JS, 9 in the core (attribute maps of `HomeXMLHandler`, a generic `T` in
-`CollectionChangeSupport`, an anonymous class's captured local in `PlanController`). **Each one was read by hand and classified**
+All 52 (after Step 1d's Task 10; 58 when they were classified) are in shipped code; 46 in the hand-written JS, 6 in the core (attribute
+maps of `HomeXMLHandler`, an anonymous class's captured local in `PlanController`). **Each one was read by hand and classified**
 (Task 7): its entry in the JSON carries `resolved`, why the call reaches the shape it should, citing the code that fixes the
 argument or the receiver. None is a defect. In short:
-- 22 untyped receivers whose real class is known from the code: the controller a view factory method receives (only one
+- 21 untyped receivers whose real class is known from the code: the controller a view factory method receives (only one
   controller class creates that view: `createLabelView` is called by `LabelController` alone, so `controller.createLabel()` is
   `LabelController`'s), the `HomeController3D` of the 3D view, the `WallController` of the wall dialog, a `Wall3D`'s wall, the
   pieces of a furniture listener, a `ModelPreviewComponent` (a hand-written class, no core dispatcher at all);
-- 27 untyped arguments whose value is fixed by the code around them: a `JSSpinner` value (a number or null), a resource string, a
+- 25 untyped arguments whose value is fixed by the code around them: a `JSSpinner` value (a number or null), a resource string, a
   `URLContent` (Content in its `__interfaces`), a `Room`'s points from `Ground3D.getPoints`, a camera's getters, an enum value;
-- the 9 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
-  `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createPrint, createTextStyle, createTexture, createMaterial),
-  `tests/unit/core/model/CollectionChangeSupport.test.mjs` (both calls), `tests/unit/core/viewcontroller/PlanController.test.mjs`
-  (the comparator of `joinSelectedWalls`, twice; `RectangleSelectionState.releaseMouse`).
+- the 6 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
+  `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createPrint, createTextStyle, createMaterial),
+  `tests/unit/core/viewcontroller/PlanController.test.mjs` (the comparator of `joinSelectedWalls`, twice;
+  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed six of the 58 for sure: the two calls of
+  `CollectionChangeSupport`, `createTexture`, the `CatalogTexture` calls of `ModelManager.js` and `UserPreferences.js`, and
+  `DimensionLine3D.js`'s `deriveStyle` (now `TextStyle.deriveStyle(String)` alone).
 
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
-The list below is the one Task 6 left (the JSON is authoritative).
+The list below is the JSON's after Step 1d's Task 10 (the JSON is authoritative; the "Why" column is a short form of each entry's
+`detail`).
 
 | File (`sh3djs/src/`) | In | Call (normalised; rank if not the first) | Why |
 |---|---|---|---|
-| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties` | `new ObjectProperty(propertyName,type)` | one branch left (3), untyped argument 2 |
+| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties` | `new ObjectProperty(propertyName,type)` | branches 3, 4 left, untyped argument 2 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogDoorOrWindow(id,name,description,information,li…` | one branch left (1), untyped arguments 2, 9-11, 34, 35 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogLight(id,name,description,information,license,t…` | one branch left (1), untyped arguments 2, 9-11, 32, 33 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogPieceOfFurniture(id,name,description,informatio…` | one branch left (2), untyped arguments 2, 9-11, 30, 31 |
-| `DefaultTexturesCatalog.js` | `DefaultTexturesCatalog.prototype.readTexture` | `new CatalogTexture(id,name,image,width,height,creator)` | one branch left (2), untyped arguments 2, 3 |
-| `DimensionLine3D.js` | `DimensionLine3D.prototype.update` | `lengthStyle.deriveStyle(this.getUserPreferences().getDefau…` | untyped receiver; 1 candidate class (unverified) |
+| `DefaultTexturesCatalog.js` | `DefaultTexturesCatalog.prototype.readTexture` | `new CatalogTexture(id,name,image,width,height,creator)` | branches 1, 2 left, untyped arguments 2, 3 |
 | `DimensionLine3D.js` | `DimensionLine3D.prototype.update` | `new Label(lengthText,0,zTranslation)` | one branch left (2), untyped argument 1 |
-| `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.setSelectedFurniture(selectedValues,false…` | one branch left (1), untyped argument 1 |
-| `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.sortFurniture(newSort.columnName)` | one branch left (1), untyped argument 1 |
+| `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.setSelectedFurniture(selectedValues,false)` | one branch left (1), untyped argument 1 |
+| `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.sortFurniture(newSort.columnName)` | branches 1, 2 left, untyped argument 1 |
 | `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` | one branch left (2), untyped argument 1 |
 | `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` (2) | one branch left (2), untyped argument 1 |
 | `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` (3) | one branch left (2), untyped argument 1 |
 | `HomeComponent3D.js` | `HomeComponent3D.prototype.addMouseListeners` | `controller.pressMouse(ev.canvasX,ev.canvasY,clickCount,mou…` | untyped receiver; 17 candidate classes (matched, unverified, defect) |
 | `HomeComponent3D.js` | `HomeComponent3D.prototype.addMouseListeners` | `controller.pressMouse(ev.canvasX,ev.canvasY,ev.clickCount,…` | untyped receiver; 17 candidate classes (matched, unverified, defect) |
-| `HomeComponent3D.js` | `HomeComponent3D.prototype.computeViewPlatformTransform` | `new Camera(cameraX,cameraY,cameraZ,cameraYaw,cameraPitch,0…` | one branch left (4), untyped arguments 1-5 |
+| `HomeComponent3D.js` | `HomeComponent3D.prototype.computeViewPlatformTransform` | `new Camera(cameraX,cameraY,cameraZ,cameraYaw,cameraPitch,0)` | one branch left (4), untyped arguments 1-5 |
 | `HomeComponent3D.js` | `HomeComponent3D.prototype.moveCameraWithAnimation` | `new Camera(finalCamera.getX(),finalCamera.getY(),finalCame…` | one branch left (4), untyped arguments 1-6 |
 | `HomeComponent3D.js` | `HomeComponent3D.prototype.moveCameraWithAnimation` | `new Camera(this.cameraInterpolator.initialCamera.getX()+(t…` | one branch left (4), untyped arguments 1-6 |
 | `HomeComponent3D.js` | `updatePieceOfFurnitureGeometry` | `oldPiece.setDepth(oldValue)` | untyped receiver; 5 candidate classes (matched, unverified) |
@@ -228,31 +230,26 @@ The list below is the one Task 6 left (the JSON is authoritative).
 | `JSViewFactory.js` | `initTopPanel` | `controller.getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
 | `JSViewFactory.js` | `patternChangeListener` | `controller.getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
 | `JSViewFactory.js` | `patternChangeListener` | `controller.getPattern()` (2) | untyped receiver; 4 candidate classes (defect, matched) |
-| `ModelManager.js` | `ModelManager.prototype.getMaterials` | `new CatalogTexture(null,textureImageName,textureImage,-1,-…` | one branch left (2), untyped argument 2 |
 | `ModelManager.js` | `ModelManager.prototype.getMaterials` | `new HomeMaterial(materialName,color,texture,shininess)` | one branch left (2), untyped argument 1 |
 | `ModelMaterialsComponent.js` | `JSModelMaterialsSelectorDialog.prototype.initMaterialsList` | `new HomeMaterial(materialsList.defaultMaterials[index].get…` | one branch left (2), untyped argument 1 |
 | `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setModel` | `new CatalogPieceOfFurniture(null,null,model,size[0],size[2…` | one branch left (7), untyped arguments 4-6 |
 | `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setModelTransformations` | `this.previewedPiece.setModelTransformations(transformation…` | untyped receiver; 4 candidate classes (matched, unverified) |
 | `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setPresetModelTransformations` | `this.previewedPiece.setModelTransformations(transformation…` | untyped receiver; 4 candidate classes (matched, unverified) |
 | `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | one branch left (1), untyped arguments 5-7 |
-| `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | one branch left (2), untyped arguments 3, 5-7 |
+| `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | branches 2, 3 left, untyped arguments 3, 5-7 |
 | `PlanComponent.js` | `PlanComponent.prototype.paintPointsResizeIndicators` | `item.containsPoint(point[0]+Math.cos(angle),point[1]+Math.…` | untyped receiver; 9 candidate classes (matched, unverified) |
 | `PlanComponent.js` | `PlanComponent.prototype.paintWalls` | `areaEntry.getKey()[0].getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
-| `SweetHome3DJSApplication.js` | `SweetHome3DJSApplication.prototype.createHomeController` | `new HomeController(home,this,this.getViewFactory())` | one branch left (4), untyped argument 3 |
+| `SweetHome3DJSApplication.js` | `SweetHome3DJSApplication.prototype.createHomeController` | `new HomeController(home,this,this.getViewFactory())` | branches 4, 5 left, untyped argument 3 |
 | `TextureChoiceComponent.js` | `JSTextureDialog.prototype.getSelectedTexture` | `new HomeTexture(this.selectedTextureModel.texture,this.sel…` | one branch left (1), untyped argument 1 |
-| `UserPreferences.js` | `RecordedUserPreferences.prototype.readModifiableTexture` | `new CatalogTexture(null,name,image,width,height,creator,tr…` | one branch left (1), untyped arguments 2, 6 |
 | `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
 | `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
 | `Wall3D.js` | `Wall3D.prototype.createWallSelectionGeometry` | `wall.getPoints(true)` | untyped receiver; 8 candidate classes (defect, matched) |
 | `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createMaterial` | `new HomeMaterial(((m,k)=>m[k]===undefined?null:m[k])(attri…` | one branch left (1), untyped arguments 1, 2 |
 | `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createPrint` | `new HomePrint(paperOrientation,this.parseFloat(attributes,…` | one branch left (2), untyped arguments 12, 13 |
-| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTextStyle` | `new TextStyle(((m,k)=>m[k]===undefined?null:m[k])(attribut…` | one branch left (2), untyped argument 1 |
-| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTexture` | `new CatalogTexture(catalogId,((m,k)=>m[k]===undefined?null…` | one branch left (2), untyped arguments 2, 6 |
-| `core/model/CollectionChangeSupport.ts` | `CollectionChangeSupport.fireCollectionChanged$java_lang_Object$com_eteks_sweethome3d_model_CollectionEvent_Type` | `this.fireCollectionChanged(item,-1,eventType)` | one branch left (1), untyped argument 1 |
-| `core/model/CollectionChangeSupport.ts` | `CollectionChangeSupport.fireCollectionChanged$java_lang_Object$int$com_eteks_sweethome3d_model_CollectionEvent_Type` | `new CollectionEvent<T>(this.source,item,index,eventType)` | one branch left (1), untyped argument 2 |
+| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTextStyle` | `new TextStyle(((m,k)=>m[k]===undefined?null:m[k])(attribut…` | branches 1, 2 left, untyped argument 1 |
 | `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall1.getXStart(),wall1…` | one branch left (1), untyped arguments 5-8 |
 | `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall2.getXStart(),wall2…` | one branch left (1), untyped arguments 5-8 |
-| `core/viewcontroller/PlanController.ts` | `PlanController.RectangleSelectionState.releaseMouse` | `this.__parent.selectItems(this.selectedItemsMousePressed,t…` | one branch left (1), untyped argument 2 |
+| `core/viewcontroller/PlanController.ts` | `PlanController.RectangleSelectionState.releaseMouse` | `this.__parent.selectItems(this.selectedItemsMousePressed,t…` | branches 1, 2 left, untyped argument 2 |
 
 ## The record check
 

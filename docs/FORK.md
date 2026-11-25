@@ -762,9 +762,12 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   listener object kept receiving events after its removal (`docs/FEATURES.md`, Known limits; the controllers' case was defect 13). The
   closure the remove call made was never run. Live callers pass functions (`TextureChoiceComponent.js:189`/`:297`, `UserPreferences.js:1588`,
   `HomeController.ts:562`), which were never wrapped, so the page behaves the same. Found by the model refactor's stage 1.
-- After: a function or null goes to the change support as it is (as before); a listener object gets one function while it is added
-  (an entry with a count of its additions in the catalog), so removing it removes what adding it added, its first occurrence, and a
-  listener object never added is ignored. The function calls `listener.collectionChanged(ev)`.
+- After: a function goes to the change support as it is (as before); a listener object gets one function while it is added (an entry
+  with a count of its additions in the catalog), so removing it removes what adding it added, its first occurrence, and a listener
+  object never added is ignored (follow-up 322c4ab: it no longer takes out a null listener). The function calls
+  `listener.collectionChanged(ev)`. A null listener goes in as `TexturesCatalog.NULL_LISTENER` since the stage-3 rewrite (49e491e), a
+  function that throws Java's `NullPointerException` message as a `TypeError` when an event reaches it, as the null Java keeps in its
+  list does; removing null takes it out again.
 - Proof: the `(defect 28)` tests of `tests/unit/core/model/TexturesCatalog.test.mjs`, red before the fix (`2 !== 1`: the removed object
   was still told; `4 !== 3` for one added twice and removed once). Golden files unchanged.
 
