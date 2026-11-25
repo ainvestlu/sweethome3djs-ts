@@ -265,12 +265,12 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 504,
-      "total": 504
+      "covered": 413,
+      "total": 413
     },
     "branches": {
-      "covered": 113,
-      "total": 201
+      "covered": 52,
+      "total": 53
     },
     "functions": {
       "covered": 25,
@@ -278,10 +278,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 44,
-        "dispatch": 23,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -291,9 +291,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 88
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
@@ -1618,12 +1618,12 @@
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
     "lines": {
-      "covered": 321,
-      "total": 321
+      "covered": 315,
+      "total": 315
     },
     "branches": {
-      "covered": 58,
-      "total": 77
+      "covered": 49,
+      "total": 51
     },
     "functions": {
       "covered": 20,
@@ -1631,10 +1631,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 3,
-        "dispatch": 12,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1644,9 +1644,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 9
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/PatternsCatalog.ts": {

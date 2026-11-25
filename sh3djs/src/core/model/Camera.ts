@@ -55,172 +55,81 @@ class Camera extends HomeObject {
 
     /*private*/ renderer: string;
 
-    public constructor(id?: any, x?: any, y?: any, z?: any, yaw?: any, pitch?: any, fieldOfView?: any, time?: any, lens?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof yaw === 'number') || yaw === null) && ((typeof pitch === 'number') || pitch === null) && ((typeof fieldOfView === 'number') || fieldOfView === null) && ((typeof time === 'number') || time === null) && ((typeof lens === 'number') || lens === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.name === undefined) { this.name = null; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.z === undefined) { this.z = 0; } 
-            if (this.yaw === undefined) { this.yaw = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-            if (this.time === undefined) { this.time = 0; } 
-            if (this.lens === undefined) { this.lens = null; } 
-            if (this.lensName === undefined) { this.lensName = null; } 
-            if (this.renderer === undefined) { this.renderer = null; } 
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.yaw = yaw;
-            this.pitch = pitch;
-            this.fieldOfView = fieldOfView;
-            this.time = time;
-            this.lens = lens;
-        } else if (((typeof id === 'number') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof yaw === 'number') || yaw === null) && ((typeof pitch === 'number') || pitch === null) && ((typeof fieldOfView === 'number') || fieldOfView === null) && ((typeof time === 'number') || time === null) && lens === undefined) {
-            let __args = arguments;
-            let x: any = __args[0];
-            let y: any = __args[1];
-            let z: any = __args[2];
-            let yaw: any = __args[3];
-            let pitch: any = __args[4];
-            let fieldOfView: any = __args[5];
-            let time: any = __args[6];
-            let lens: any = __args[7];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("camera");
-                super(id);
-                if (this.name === undefined) { this.name = null; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.z === undefined) { this.z = 0; } 
-                if (this.yaw === undefined) { this.yaw = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-                if (this.time === undefined) { this.time = 0; } 
-                if (this.lens === undefined) { this.lens = null; } 
-                if (this.lensName === undefined) { this.lensName = null; } 
-                if (this.renderer === undefined) { this.renderer = null; } 
-                this.x = x;
-                this.y = y;
-                this.z = z;
-                this.yaw = yaw;
-                this.pitch = pitch;
-                this.fieldOfView = fieldOfView;
-                this.time = time;
-                this.lens = lens;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.z === undefined) { this.z = 0; } 
-            if (this.yaw === undefined) { this.yaw = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-            if (this.time === undefined) { this.time = 0; } 
-            if (this.lens === undefined) { this.lens = null; } 
-            if (this.lensName === undefined) { this.lensName = null; } 
-            if (this.renderer === undefined) { this.renderer = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof yaw === 'number') || yaw === null) && ((typeof pitch === 'number') || pitch === null) && ((typeof fieldOfView === 'number') || fieldOfView === null) && time === undefined && lens === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let time: any = Camera.midday();
-                let lens: any = Camera.Lens.PINHOLE;
-                super(id);
-                if (this.name === undefined) { this.name = null; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.z === undefined) { this.z = 0; } 
-                if (this.yaw === undefined) { this.yaw = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-                if (this.time === undefined) { this.time = 0; } 
-                if (this.lens === undefined) { this.lens = null; } 
-                if (this.lensName === undefined) { this.lensName = null; } 
-                if (this.renderer === undefined) { this.renderer = null; } 
-                this.x = x;
-                this.y = y;
-                this.z = z;
-                this.yaw = yaw;
-                this.pitch = pitch;
-                this.fieldOfView = fieldOfView;
-                this.time = time;
-                this.lens = lens;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.z === undefined) { this.z = 0; } 
-            if (this.yaw === undefined) { this.yaw = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-            if (this.time === undefined) { this.time = 0; } 
-            if (this.lens === undefined) { this.lens = null; } 
-            if (this.lensName === undefined) { this.lensName = null; } 
-            if (this.renderer === undefined) { this.renderer = null; } 
-        } else if (((typeof id === 'number') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof yaw === 'number') || yaw === null) && ((typeof pitch === 'number') || pitch === null) && fieldOfView === undefined && time === undefined && lens === undefined) {
-            let __args = arguments;
-            let x: any = __args[0];
-            let y: any = __args[1];
-            let z: any = __args[2];
-            let yaw: any = __args[3];
-            let pitch: any = __args[4];
-            let fieldOfView: any = __args[5];
-            {
-                let __args = arguments;
-                let time: any = Camera.midday();
-                let lens: any = Camera.Lens.PINHOLE;
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("camera");
-                    super(id);
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.x === undefined) { this.x = 0; } 
-                    if (this.y === undefined) { this.y = 0; } 
-                    if (this.z === undefined) { this.z = 0; } 
-                    if (this.yaw === undefined) { this.yaw = 0; } 
-                    if (this.pitch === undefined) { this.pitch = 0; } 
-                    if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-                    if (this.time === undefined) { this.time = 0; } 
-                    if (this.lens === undefined) { this.lens = null; } 
-                    if (this.lensName === undefined) { this.lensName = null; } 
-                    if (this.renderer === undefined) { this.renderer = null; } 
-                    this.x = x;
-                    this.y = y;
-                    this.z = z;
-                    this.yaw = yaw;
-                    this.pitch = pitch;
-                    this.fieldOfView = fieldOfView;
-                    this.time = time;
-                    this.lens = lens;
-                }
-                if (this.name === undefined) { this.name = null; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.z === undefined) { this.z = 0; } 
-                if (this.yaw === undefined) { this.yaw = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-                if (this.time === undefined) { this.time = 0; } 
-                if (this.lens === undefined) { this.lens = null; } 
-                if (this.lensName === undefined) { this.lensName = null; } 
-                if (this.renderer === undefined) { this.renderer = null; } 
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.z === undefined) { this.z = 0; } 
-            if (this.yaw === undefined) { this.yaw = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.fieldOfView === undefined) { this.fieldOfView = 0; } 
-            if (this.time === undefined) { this.time = 0; } 
-            if (this.lens === undefined) { this.lens = null; } 
-            if (this.lensName === undefined) { this.lensName = null; } 
-            if (this.renderer === undefined) { this.renderer = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a camera at given location and angles at midday and using a pinhole lens.
+     * @java Camera(float,float,float,float,float,float)
+     */
+    public constructor(x: number, y: number, z: number, yaw: number, pitch: number, fieldOfView: number);
+    /**
+     * Creates a camera at given location and angles at midday and using a pinhole lens.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java Camera(java.lang.String,float,float,float,float,float,float)
+     */
+    public constructor(id: string | null, x: number, y: number, z: number, yaw: number, pitch: number, fieldOfView: number);
+    /**
+     * Creates a camera at given location and angles.
+     * @java Camera(float,float,float,float,float,float,long,com.eteks.sweethome3d.model.Camera.Lens)
+     */
+    public constructor(x: number, y: number, z: number, yaw: number, pitch: number, fieldOfView: number, time: number,
+                       lens: Camera.Lens | null);
+    /**
+     * Creates a camera at given location and angles.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java Camera(java.lang.String,float,float,float,float,float,float,long,com.eteks.sweethome3d.model.Camera.Lens)
+     */
+    public constructor(id: string | null, x: number, y: number, z: number, yaw: number, pitch: number, fieldOfView: number,
+                       time: number, lens: Camera.Lens | null);
+    public constructor(idOrX: string | number | null, xOrY: number, yOrZ: number, zOrYaw: number, yawOrPitch: number,
+                       pitchOrFieldOfView: number, fieldOfViewOrTime?: number, timeOrLens?: number | null, lens?: Camera.Lens | null) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401)
+        if (arguments.length === 6) {
+            super(HomeObject.createId("camera"));
+            this.name = null;
+            this.x = idOrX as number;
+            this.y = xOrY;
+            this.z = yOrZ;
+            this.yaw = zOrYaw;
+            this.pitch = yawOrPitch;
+            this.fieldOfView = pitchOrFieldOfView;
+            this.time = Camera.midday();
+            this.lens = Camera.Lens.PINHOLE;
+        } else if (arguments.length === 7) {
+            super(idOrX as string | null);
+            this.name = null;
+            this.x = xOrY;
+            this.y = yOrZ;
+            this.z = zOrYaw;
+            this.yaw = yawOrPitch;
+            this.pitch = pitchOrFieldOfView;
+            this.fieldOfView = fieldOfViewOrTime as number;
+            this.time = Camera.midday();
+            this.lens = Camera.Lens.PINHOLE;
+        } else if (arguments.length === 8) {
+            super(HomeObject.createId("camera"));
+            this.name = null;
+            this.x = idOrX as number;
+            this.y = xOrY;
+            this.z = yOrZ;
+            this.yaw = zOrYaw;
+            this.pitch = yawOrPitch;
+            this.fieldOfView = pitchOrFieldOfView;
+            this.time = fieldOfViewOrTime as number;
+            this.lens = timeOrLens as Camera.Lens | null;
+        } else {
+            super(idOrX as string | null);
+            this.name = null;
+            this.x = xOrY;
+            this.y = yOrZ;
+            this.z = zOrYaw;
+            this.yaw = yawOrPitch;
+            this.pitch = pitchOrFieldOfView;
+            this.fieldOfView = fieldOfViewOrTime as number;
+            this.time = timeOrLens as number;
+            this.lens = lens as Camera.Lens | null;
+        }
+        this.lensName = null;
+        this.renderer = null;
     }
 
     /**
@@ -230,11 +139,11 @@ class Camera extends HomeObject {
      */
     static midday(): number {
         const midday: Date = new Date();
-        /* set */((d, p) => d["UTC"]?d.setUTCHours(p):d.setHours(p))(midday, 12);
-        /* set */((d, p) => d["UTC"]?d.setUTCMinutes(p):d.setMinutes(p))(midday, 0);
-        /* set */((d, p) => d["UTC"]?d.setUTCSeconds(p):d.setSeconds(p))(midday, 0);
-        /* set */((d, p) => d["UTC"]?d.setUTCMilliseconds(p):d.setMilliseconds(p))(midday, 0);
-        return /* getTimeInMillis */midday.getTime();
+        midday.setHours(12);
+        midday.setMinutes(0);
+        midday.setSeconds(0);
+        midday.setMilliseconds(0);
+        return midday.getTime();
     }
 
     /**
@@ -408,16 +317,16 @@ class Camera extends HomeObject {
      */
     public static convertTimeToTimeZone(utcTime: number, timeZone: string): number {
         const utcCalendar: Date = new Date();
-        /* setTimeInMillis */utcCalendar.setTime(utcTime);
+        utcCalendar.setTime(utcTime);
         const convertedCalendar: Date = new Date();
-        /* set */((d, p) => d["UTC"]?d.setUTCFullYear(p):d.setFullYear(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCFullYear():d.getFullYear())(utcCalendar));
-        /* set */((d, p) => d["UTC"]?d.setUTCMonth(p):d.setMonth(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCMonth():d.getMonth())(utcCalendar));
-        /* set */((d, p) => d["UTC"]?d.setUTCDate(p):d.setDate(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCDate():d.getDate())(utcCalendar));
-        /* set */((d, p) => d["UTC"]?d.setUTCHours(p):d.setHours(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCHours():d.getHours())(utcCalendar));
-        /* set */((d, p) => d["UTC"]?d.setUTCMinutes(p):d.setMinutes(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCMinutes():d.getMinutes())(utcCalendar));
-        /* set */((d, p) => d["UTC"]?d.setUTCSeconds(p):d.setSeconds(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCSeconds():d.getSeconds())(utcCalendar));
-        /* set */((d, p) => d["UTC"]?d.setUTCMilliseconds(p):d.setMilliseconds(p))(convertedCalendar, /* get */(d => d["UTC"]?d.getUTCMilliseconds():d.getMilliseconds())(utcCalendar));
-        return /* getTimeInMillis */convertedCalendar.getTime();
+        convertedCalendar.setFullYear(utcCalendar.getFullYear());
+        convertedCalendar.setMonth(utcCalendar.getMonth());
+        convertedCalendar.setDate(utcCalendar.getDate());
+        convertedCalendar.setHours(utcCalendar.getHours());
+        convertedCalendar.setMinutes(utcCalendar.getMinutes());
+        convertedCalendar.setSeconds(utcCalendar.getSeconds());
+        convertedCalendar.setMilliseconds(utcCalendar.getMilliseconds());
+        return convertedCalendar.getTime();
     }
 
     /**
@@ -479,7 +388,7 @@ class Camera extends HomeObject {
      * @return {Camera}
      */
     public clone(): Camera {
-        return <Camera>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        return super.clone() as Camera;
     }
 }
 Camera["__class"] = "com.eteks.sweethome3d.model.Camera";

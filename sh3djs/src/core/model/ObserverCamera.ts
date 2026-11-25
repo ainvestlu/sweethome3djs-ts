@@ -39,36 +39,30 @@ class ObserverCamera extends Camera implements Selectable {
 
     /*private*/ rectangleShapeCache: java.awt.Shape;
 
-    public constructor(id?: any, x?: any, y?: any, z?: any, yaw?: any, pitch?: any, fieldOfView?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof yaw === 'number') || yaw === null) && ((typeof pitch === 'number') || pitch === null) && ((typeof fieldOfView === 'number') || fieldOfView === null)) {
-            let __args = arguments;
-            super(id, x, y, z, yaw, pitch, fieldOfView);
-            if (this.fixedSize === undefined) { this.fixedSize = false; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.rectangleShapeCache === undefined) { this.rectangleShapeCache = null; } 
-            this.planScale = 1;
-        } else if (((typeof id === 'number') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof yaw === 'number') || yaw === null) && ((typeof pitch === 'number') || pitch === null) && fieldOfView === undefined) {
-            let __args = arguments;
-            let x: any = __args[0];
-            let y: any = __args[1];
-            let z: any = __args[2];
-            let yaw: any = __args[3];
-            let pitch: any = __args[4];
-            let fieldOfView: any = __args[5];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("observerCamera");
-                super(id, x, y, z, yaw, pitch, fieldOfView);
-                if (this.fixedSize === undefined) { this.fixedSize = false; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                if (this.rectangleShapeCache === undefined) { this.rectangleShapeCache = null; } 
-                this.planScale = 1;
-            }
-            if (this.fixedSize === undefined) { this.fixedSize = false; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.rectangleShapeCache === undefined) { this.rectangleShapeCache = null; } 
-            this.planScale = 1;
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a camera at given location and angle.
+     * @java ObserverCamera(float,float,float,float,float,float)
+     */
+    public constructor(x: number, y: number, z: number, yaw: number, pitch: number, fieldOfView: number);
+    /**
+     * Creates a camera at given location and angle.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java ObserverCamera(java.lang.String,float,float,float,float,float,float)
+     */
+    public constructor(id: string | null, x: number, y: number, z: number, yaw: number, pitch: number, fieldOfView: number);
+    public constructor(idOrX: string | number | null, xOrY: number, yOrZ: number, zOrYaw: number, yawOrPitch: number,
+                       pitchOrFieldOfView: number, fieldOfView?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401)
+        if (arguments.length === 6) {
+            super(HomeObject.createId("observerCamera"), idOrX as number, xOrY, yOrZ, zOrYaw, yawOrPitch, pitchOrFieldOfView);
+        } else {
+            super(idOrX as string | null, xOrY, yOrZ, zOrYaw, yawOrPitch, pitchOrFieldOfView, fieldOfView as number);
+        }
+        this.fixedSize = false;
+        this.shapeCache = null;
+        this.rectangleShapeCache = null;
+        this.planScale = 1;
     }
 
     /**
@@ -312,7 +306,7 @@ class ObserverCamera extends Camera implements Selectable {
      * @return {ObserverCamera}
      */
     public clone(): ObserverCamera {
-        return <ObserverCamera>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        return super.clone() as ObserverCamera;
     }
 }
 ObserverCamera["__class"] = "com.eteks.sweethome3d.model.ObserverCamera";
