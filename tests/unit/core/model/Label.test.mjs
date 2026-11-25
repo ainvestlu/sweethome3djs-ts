@@ -1,10 +1,22 @@
-// Unit tests of the core's Label constructors (sh3djs/src/core/model/Label.ts).
-// Expected values: Label.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Label.java`), cited LB:<line>.
+// Unit tests of the core's Label (sh3djs/src/core/model/Label.ts): its two constructors, the setters and their events, the angles,
+// the level methods, the Selectable methods and clone.
+// Expected values: Label.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Label.java`), cited LB:<line>, and
+// its superclass HomeObject.java at bb90e71, cited HO:<line>; Rectangle2D is java.awt.geom.Rectangle2D (contains(x, y): x0 <= x < x0 +
+// width, the same for y). The values marked "printed by OpenJDK 21" were checked by running Label.java of bb90e71 (Ruling L).
+// Label's angle and pitch are Java floats: the JS edition computes in doubles, so they are compared rounded to a float (Math.fround).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../../support/core.mjs';
+import { loadCore, plain } from '../../support/core.mjs';
 
-const { Label } = loadCore();
+const page = loadCore();
+const { Label, Level, TextStyle, IllegalArgumentException } = page;
+
+/** The events a listener added to <code>label</code> hears, as [name, old value, new value]. */
+function events(label) {
+  const heard = [];
+  label.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  return heard;
+}
 
 test('Label(String, float, float) keeps the text and the position and makes the id', () => {
   // LB:54-56: this(createId("label"), text, x, y); LB:62-67 stores text, x, y; the other fields (LB:43-49) are never set
@@ -29,4 +41,239 @@ test('Label(String, String, float, float) keeps the id first, then the text and 
   assert.equal(label.getText(), 'Bedroom');
   assert.equal(label.getX(), 10);
   assert.equal(label.getY(), 20);
+});
+
+test('Label(String, String, float, float) leaves the other fields at their Java defaults', () => {
+  // LB:62-67 sets text, x, y only: style, color, outlineColor, pitch and level stay null, angle and elevation 0 (LB:43-49)
+  const label = new Label('l-1', 'Bedroom', 10, 20);
+  assert.equal(label.getStyle(), null);
+  assert.equal(label.getColor(), null);
+  assert.equal(label.getOutlineColor(), null);
+  assert.equal(label.getAngle(), 0);
+  assert.equal(label.getPitch(), null);
+  assert.equal(label.getElevation(), 0);
+  assert.equal(label.getLevel(), null);
+  assert.equal(label.getGroundElevation(), 0);
+});
+
+test('Label keeps a null text and refuses a null id', () => {
+  // LB:64 stores the text as given; LB:55 / LB:63 super(id); HO:70-72 throws IllegalArgumentException("ID must exist") for a null id
+  assert.equal(new Label(null, 1, 2).getText(), null);
+  const label = new Label('l-1', null, 1, 2);
+  assert.equal(label.getId(), 'l-1');
+  assert.equal(label.getText(), null);
+  assert.throws(() => new Label(null, 'text', 1, 2), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+});
+
+test('Label.setText fires TEXT when the text changes, null included, and nothing for an equal text', () => {
+  // LB:80-87: text != this.text && (text == null || !text.equals(this.text))
+  const label = new Label('l-1', 'Kitchen', 1, 2);
+  const heard = events(label);
+  label.setText('Kitchen');
+  label.setText(['Kit', 'chen'].join(''));
+  assert.deepEqual(heard, []);
+  label.setText('Hall');
+  label.setText(null);
+  label.setText(null);
+  label.setText('Kitchen');
+  assert.deepEqual(heard, [['TEXT', 'Kitchen', 'Hall'], ['TEXT', 'Hall', null], ['TEXT', null, 'Kitchen']]);
+});
+
+test('Label.setX, setY and setElevation fire their property when the value changes', () => {
+  // LB:100-106 X, LB:119-125 Y, LB:154-160 ELEVATION
+  const label = new Label('l-1', 'Kitchen', 1, 2);
+  const heard = events(label);
+  label.setX(1);
+  label.setY(2);
+  label.setElevation(0);
+  assert.deepEqual(heard, []);
+  label.setX(5);
+  label.setY(6);
+  label.setElevation(80);
+  assert.deepEqual(heard, [['X', 1, 5], ['Y', 2, 6], ['ELEVATION', 0, 80]]);
+  assert.equal(label.getX(), 5);
+  assert.equal(label.getY(), 6);
+  assert.equal(label.getElevation(), 80);
+});
+
+test('Label.setStyle, setColor, setOutlineColor and setLevel fire their property when the value is another one, null included', () => {
+  // LB:173-179 STYLE, LB:194-200 COLOR, LB:215-221 OUTLINE_COLOR, LB:288-294 LEVEL; a color is an Integer (LB:44-45)
+  const label = new Label('l-1', 'Kitchen', 1, 2);
+  const style = new TextStyle(18);
+  const level = new Level('lv-1', 'Ground', 0, 12, 250);
+  const heard = events(label);
+  label.setStyle(null);
+  label.setColor(null);
+  label.setOutlineColor(null);
+  label.setLevel(null);
+  assert.deepEqual(heard, []);
+  label.setStyle(style);
+  label.setStyle(style);
+  label.setColor(0xFF0000);
+  label.setColor(0xFF0000);
+  label.setOutlineColor(0x00FF00);
+  label.setLevel(level);
+  label.setLevel(level);
+  assert.equal(label.getStyle(), style);
+  assert.equal(label.getColor(), 0xFF0000);
+  assert.equal(label.getOutlineColor(), 0x00FF00);
+  assert.equal(label.getLevel(), level);
+  label.setStyle(null);
+  label.setColor(null);
+  label.setOutlineColor(null);
+  label.setLevel(null);
+  assert.deepEqual(heard, [
+    ['STYLE', null, style], ['COLOR', null, 0xFF0000], ['OUTLINE_COLOR', null, 0x00FF00], ['LEVEL', null, level],
+    ['STYLE', style, null], ['COLOR', 0xFF0000, null], ['OUTLINE_COLOR', 0x00FF00, null], ['LEVEL', level, null]]);
+});
+
+test('Label.setAngle keeps the angle between 0 and 2 PI and fires ANGLE when it changes', () => {
+  // LB:236-244: angle = (float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI), TWICE_PI = 2 * Math.PI (LB:32); printed by OpenJDK 21
+  const label = new Label('l-1', 'Kitchen', 1, 2);
+  const heard = events(label);
+  const angles = [[-1, 5.2831855], [7, 0.7168147], [Math.fround(-Math.PI / 2), 4.712389], [100, 5.7522206],
+    [Math.fround(2 * Math.PI), 1.7484555E-7]];
+  for (const [angle, expected] of angles) {
+    label.setAngle(angle);
+    assert.equal(Math.fround(label.getAngle()), Math.fround(expected), `setAngle(${angle})`);
+  }
+  assert.deepEqual(heard.map(([name]) => name), ['ANGLE', 'ANGLE', 'ANGLE', 'ANGLE', 'ANGLE']);
+  assert.equal(heard[0][1], 0);
+  assert.equal(Math.fround(heard[0][2]), Math.fround(5.2831855));
+  label.setAngle(0);
+  label.setAngle(-0); // (-0 % TWICE_PI + TWICE_PI) % TWICE_PI is 0: printed by OpenJDK 21
+  label.setAngle(0);
+  assert.equal(heard.length, 6);
+  assert.ok(Object.is(label.getAngle(), 0));
+});
+
+test('Label.setPitch keeps a pitch between 0 and 2 PI, keeps null, and fires PITCH when it changes', () => {
+  // LB:262-273: a non-null pitch becomes (float)((pitch % TWICE_PI + TWICE_PI) % TWICE_PI); printed by OpenJDK 21
+  const label = new Label('l-1', 'Kitchen', 1, 2);
+  const heard = events(label);
+  label.setPitch(null);
+  assert.deepEqual(heard, []);
+  label.setPitch(-1);
+  assert.equal(Math.fround(label.getPitch()), Math.fround(5.2831855));
+  label.setPitch(7);
+  assert.equal(Math.fround(label.getPitch()), Math.fround(0.7168147));
+  label.setPitch(0);
+  label.setPitch(0);
+  assert.equal(label.getPitch(), 0);
+  label.setPitch(null);
+  label.setPitch(null);
+  assert.equal(label.getPitch(), null);
+  assert.deepEqual(heard.map(([name, oldValue, newValue]) => [name, oldValue === null ? null : Math.fround(oldValue),
+    newValue === null ? null : Math.fround(newValue)]), [
+    ['PITCH', null, Math.fround(5.2831855)], ['PITCH', Math.fround(5.2831855), Math.fround(0.7168147)],
+    ['PITCH', Math.fround(0.7168147), 0], ['PITCH', 0, null]]);
+});
+
+test('Label.getGroundElevation adds the elevation of its level to its own', () => {
+  // LB:132-138; printed by OpenJDK 21
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  label.setElevation(100);
+  assert.equal(label.getGroundElevation(), 100);
+  label.setLevel(new Level('lv-1', 'Ground', 0, 12, 250));
+  assert.equal(label.getGroundElevation(), 100);
+  label.setElevation(251);
+  label.setLevel(new Level('lv-2', 'Up', 250, 12, 250));
+  assert.equal(label.getGroundElevation(), 501);
+});
+
+test('Label.isAtLevel is true at its own level, at a level of the same elevation with a greater index, or one its elevation reaches', () => {
+  // LB:302-315; printed by OpenJDK 21
+  const ground = new Level('g', 'Ground', 0, 12, 250);
+  ground.setElevationIndex(0);
+  const ground2 = new Level('g2', 'Ground 2', 0, 12, 250);
+  ground2.setElevationIndex(1);
+  const up = new Level('up', 'Up', 250, 12, 250);
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  assert.equal(label.isAtLevel(null), true); // this.level == level, both null
+  assert.equal(label.isAtLevel(ground), false); // no level: false
+  label.setLevel(ground);
+  label.setElevation(100);
+  assert.equal(label.isAtLevel(ground), true);
+  assert.equal(label.isAtLevel(ground2), true); // same elevation, 0 < 1
+  assert.equal(label.isAtLevel(up), false); // 0 + 100 > 250 is false
+  assert.equal(label.isAtLevel(null), false);
+  label.setElevation(250);
+  assert.equal(label.isAtLevel(up), false); // 0 + 250 > 250 is false
+  label.setElevation(251);
+  assert.equal(label.isAtLevel(up), true);
+  label.setLevel(ground2);
+  assert.equal(label.isAtLevel(ground), false); // same elevation, 1 < 0 is false
+  label.setLevel(up);
+  assert.equal(label.isAtLevel(ground), false); // 250 < 0 is false
+});
+
+test('Label.getPoints returns its point', () => {
+  // LB:321-323
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  assert.deepEqual(plain(label.getPoints()), [[10, 20]]);
+  assert.notEqual(label.getPoints(), label.getPoints());
+});
+
+test('Label.intersectsRectangle is true when its point is in the rectangle, the far sides excluded', () => {
+  // LB:330-335: Rectangle2D.Float(x0, y0, 0, 0), add(x1, y1), contains(x, y); printed by OpenJDK 21
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  assert.equal(label.intersectsRectangle(0, 0, 10, 30), false);
+  assert.equal(label.intersectsRectangle(10, 20, 30, 40), true);
+  assert.equal(label.intersectsRectangle(30, 40, 0, 0), true);
+  assert.equal(label.intersectsRectangle(10, 20, 10, 20), false);
+  assert.equal(label.intersectsRectangle(0, 0, 30, 20), false);
+  assert.equal(label.intersectsRectangle(11, 0, 30, 40), false);
+});
+
+test('Label.containsPoint is true within the margin on both axes', () => {
+  // LB:341-343: Math.abs(x - this.x) <= margin && Math.abs(y - this.y) <= margin; printed by OpenJDK 21
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  assert.equal(label.containsPoint(12, 18, 2), true);
+  assert.equal(label.containsPoint(12.5, 20, 2), false);
+  assert.equal(label.containsPoint(10, 20, 0), true);
+  assert.equal(label.containsPoint(10, 23, 2), false);
+});
+
+test('Label.move moves its point and fires X then Y', () => {
+  // LB:348-351: setX(getX() + dx); setY(getY() + dy)
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  const heard = events(label);
+  label.move(5, -5);
+  assert.equal(label.getX(), 15);
+  assert.equal(label.getY(), 15);
+  label.move(0, 0);
+  assert.deepEqual(heard, [['X', 10, 15], ['Y', 20, 15]]);
+});
+
+test('Label.clone keeps the id and every field but the level, and tells none of the original\'s listeners', () => {
+  // LB:357-361: (Label)super.clone(), then clone.level = null; HO:313-322: a field copy whose propertyChangeSupport is null
+  const label = new Label('l-1', 'Kitchen', 10, 20);
+  const style = new TextStyle(18);
+  const level = new Level('lv-1', 'Ground', 0, 12, 250);
+  label.setStyle(style);
+  label.setColor(0xFF0000);
+  label.setOutlineColor(0x0000FF);
+  label.setAngle(1);
+  label.setPitch(0.5);
+  label.setElevation(30);
+  label.setLevel(level);
+  const heard = events(label);
+  const clone = label.clone();
+  assert.notEqual(clone, label);
+  assert.ok(clone instanceof Label);
+  assert.equal(clone.getId(), 'l-1');
+  assert.equal(clone.getText(), 'Kitchen');
+  assert.equal(clone.getX(), 10);
+  assert.equal(clone.getY(), 20);
+  assert.equal(clone.getStyle(), style);
+  assert.equal(clone.getColor(), 0xFF0000);
+  assert.equal(clone.getOutlineColor(), 0x0000FF);
+  assert.equal(clone.getAngle(), 1);
+  assert.equal(clone.getPitch(), 0.5);
+  assert.equal(clone.getElevation(), 30);
+  assert.equal(clone.getLevel(), null);
+  assert.equal(label.getLevel(), level);
+  clone.setText('Copy');
+  assert.deepEqual(heard, []);
+  assert.equal(label.getText(), 'Kitchen');
 });

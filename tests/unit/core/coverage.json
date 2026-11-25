@@ -170,8 +170,8 @@
       "total": 210
     },
     "branches": {
-      "covered": 16,
-      "total": 42
+      "covered": 15,
+      "total": 41
     },
     "functions": {
       "covered": 12,
@@ -1387,15 +1387,15 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 398,
+      "covered": 414,
       "total": 414
     },
     "branches": {
-      "covered": 44,
-      "total": 63
+      "covered": 67,
+      "total": 83
     },
     "functions": {
-      "covered": 26,
+      "covered": 29,
       "total": 29
     },
     "setAside": {
@@ -1424,8 +1424,8 @@
       "total": 285
     },
     "branches": {
-      "covered": 34,
-      "total": 52
+      "covered": 43,
+      "total": 59
     },
     "functions": {
       "covered": 19,
