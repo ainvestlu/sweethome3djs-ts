@@ -53,3 +53,16 @@ test('PatternsCatalog.getPattern(int) throws IndexOutOfBoundsException for an in
   assert.throws(() => catalog.getPattern(2), outOfBounds('Index 2 out of bounds for length 2'));
   assert.throws(() => catalog.getPattern(-1), outOfBounds('Index -1 out of bounds for length 2'));
 });
+
+test('PatternsCatalog(null) throws, as Java copies the list (PC:37-39)', () => {
+  // PC:38 new ArrayList<TextureImage>(patterns): a null list throws a NullPointerException in Java (OpenJDK 21), a TypeError here
+  assert.throws(() => new PatternsCatalog(null), (e) => e instanceof PageTypeError);
+});
+
+test('PatternsCatalog keeps its own copy of the list it is given (PC:38)', () => {
+  const patterns = pageArray(page, [hatchs]);
+  const catalog = new PatternsCatalog(patterns);
+  patterns.push(crossHatch);
+  assert.equal(catalog.getPatternsCount(), 1);
+  assert.equal(catalog.getPattern('hatchUp'), hatchs);
+});

@@ -2,13 +2,14 @@
 // Expected values: CatalogTexture.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/CatalogTexture.java`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
 const { CatalogTexture } = page;
 
 // The constructor (id, name, image, width, height, creator) with only the name set: matching then looks at the name alone
-// (CatalogTexture.java getTextureCollationKey, ~278)
+// (CatalogTexture.java:278-296, getTextureCollationKey)
 function texture(name) {
   return new CatalogTexture('t', name, null, 10, 10, null);
 }
@@ -162,6 +163,61 @@ test('a category sorts its textures with compareTo: names at PRIMARY strength, t
   const order = [...catalog.getCategory(0).getTextures()];
   assert.equal(order.length, 4);
   [bois, modifiableBois, wood, modifiableWood].forEach((texture, i) => assert.equal(order[i], texture, `position ${i}`));
+});
+
+// Review Focus 4: every object parameter Java lets be null. CT:64-119: the constructors keep the values they are given.
+test('every constructor keeps a null id, name, image and creator (CT:64-119)', () => {
+  const all = new CatalogTexture(null, null, null, 30, 40, null, true); // CT:107-119
+  assert.deepEqual([all.getId(), all.getName(), all.getImage(), all.getIcon(), all.getCreator()], [null, null, null, null, null]);
+  assert.deepEqual([all.getWidth(), all.getHeight(), all.isModifiable()], [30, 40, true]);
+  const six = new CatalogTexture(null, null, null, 30, 40, null); // CT:77-82
+  assert.deepEqual([six.getId(), six.getName(), six.getImage(), six.getCreator(), six.isModifiable()], [null, null, null, null, false]);
+  const noName = new CatalogTexture('wood-1', null, image, 30, 40, 'Someone'); // the second argument null: still the (String id, String name, ...) shape
+  assert.deepEqual([noName.getId(), noName.getName(), noName.getImage(), noName.getCreator()], ['wood-1', null, image, 'Someone']);
+  const noImage = new CatalogTexture('Wood', null, 30, 40); // CT:64-66: the second argument null, the (String name, Content image, ...) shape
+  assert.deepEqual([noImage.getId(), noImage.getName(), noImage.getImage(), noImage.getWidth(), noImage.getHeight()], [null, 'Wood', null, 30, 40]);
+  const five = new CatalogTexture(null, null, 30, 40, true); // CT:92-96
+  assert.deepEqual([five.getId(), five.getName(), five.getImage(), five.isModifiable()], [null, null, null, true]);
+  const fiveNoImage = new CatalogTexture('Wood', null, 30, 40, false);
+  assert.deepEqual([fiveNoImage.getName(), fiveNoImage.getImage(), fiveNoImage.isModifiable()], ['Wood', null, false]);
+  const sevenNoName = new CatalogTexture('wood-1', null, image, 30, 40, null, false);
+  assert.deepEqual([sevenNoName.getId(), sevenNoName.getName(), sevenNoName.getImage(), sevenNoName.getCreator()], ['wood-1', null, image, null]);
+});
+
+test('matchesFilter looks at the name, the category name and the creator (CT:232-246, 278-296)', () => {
+  // CT:282-292: name|category|creator|, the category and the creator only when not null (OpenJDK 21 prints the same results)
+  const { TexturesCatalog, TexturesCategory } = page;
+  const oak = new CatalogTexture('oak-1', 'Oak', image, 30, 40, 'Ana');
+  new TexturesCatalog().add(new TexturesCategory('Floors'), oak);
+  assert.equal(oak.matchesFilter('floors'), true);
+  assert.equal(oak.matchesFilter('ana'), true);
+  assert.equal(oak.matchesFilter('oak floors ana'), true);
+  assert.equal(oak.matchesFilter('oak walls'), false); // CT:240-242: the first criterion that fails stops the loop
+  assert.equal(oak.matchesFilter('walls oak'), false);
+  const noCreator = new CatalogTexture('Elm', image, 30, 40);
+  assert.equal(noCreator.matchesFilter('elm'), true);
+  assert.equal(noCreator.matchesFilter('ana'), false);
+  // CT:252-254: an empty filter is no criterion, so it matches (0 == 0)
+  assert.equal(noCreator.matchesFilter(''), true);
+  // the same filter twice: CT:255 reads the criteria kept by the first call (recentFilters)
+  assert.equal(oak.matchesFilter('floors'), true);
+  // CT:252 filter.length(): a null filter throws a NullPointerException in Java, a TypeError here
+  assert.throws(() => oak.matchesFilter(null), (e) => e instanceof vm.runInContext('TypeError', page));
+});
+
+test('a criterion found only past a partial match is still found (CT:301-314, isSubCollationKey)', () => {
+  // CT:306-307: a first key unit equal but a later one different restarts the search one unit further (OpenJDK 21 prints the same)
+  assert.equal(new CatalogTexture('aab', image, 1, 1).matchesFilter('ab'), true);
+  assert.equal(new CatalogTexture('abab', image, 1, 1).matchesFilter('abb'), false);
+  // a criterion longer than the text can never match (CT:303: i < n - m + 1)
+  assert.equal(new CatalogTexture('ab', image, 1, 1).matchesFilter('abc'), false);
+});
+
+test('compareTo(null) throws, as Java reads texture.name (CT:216)', () => {
+  // Java: NullPointerException ("Cannot read field "name" because "<parameter1>" is null", OpenJDK 21); a TypeError here
+  assert.throws(() => new CatalogTexture('Wood', image, 1, 1).compareTo(null), (e) => e instanceof vm.runInContext('TypeError', page));
+  // a null name of either side: Collator.compare(null, …) throws a NullPointerException (RuleBasedCollator.compare)
+  assert.throws(() => new CatalogTexture(null, image, 1, 1).compareTo(new CatalogTexture('a', image, 1, 1)), (e) => e instanceof vm.runInContext('TypeError', page));
 });
 
 test('a texture without a name is searched as the text "null" (CT:282-284)', () => {

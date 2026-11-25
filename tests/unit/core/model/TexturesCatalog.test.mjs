@@ -122,3 +122,168 @@ test('TexturesCategory.hashCode() is its name\'s String.hashCode (TG:121-124)', 
   assert.equal(new TexturesCategory('Revestimientos ñandú').hashCode(), 550149921);
   assert.throws(() => new TexturesCategory(null).hashCode(), (e) => e instanceof vm.runInContext('TypeError', page));
 });
+
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
+
+test('TexturesCatalog.delete removes the texture, then its emptied category, and tells the listeners (TC:101-121)', () => {
+  const catalog = new TexturesCatalog();
+  const events = [];
+  catalog.addTexturesListener((ev) => events.push([ev.getItem().getName(), ev.getIndex(), ev.getType()]));
+  const oak = new CatalogTexture('Oak', null, 1, 1);
+  const pine = new CatalogTexture('Pine', null, 1, 1);
+  catalog.add(new TexturesCategory('Floors'), oak);
+  catalog.add(new TexturesCategory('Floors'), pine);
+  const before = catalog.getCategories();
+  catalog.delete(pine); // TC:105-107: its index in its category, then TG:101-110
+  assert.deepEqual(events.pop(), ['Pine', 1, page.CollectionEvent.Type.DELETE]); // TC:115
+  assert.equal(catalog.getCategoriesCount(), 1); // the category keeps oak
+  catalog.delete(oak); // TC:109-113: the emptied category goes, from a copy of the list
+  assert.deepEqual(events.pop(), ['Oak', 0, page.CollectionEvent.Type.DELETE]);
+  assert.equal(catalog.getCategoriesCount(), 0);
+  assert.equal(before.length, 1); // a list read before is not changed by the delete
+  assert.equal(oak.getCategory().getName(), 'Floors'); // TC:101-121 never clears the texture's category
+});
+
+test('TexturesCatalog.delete throws IllegalArgumentException for a texture it does not hold (TC:120)', () => {
+  const catalog = new TexturesCatalog();
+  const refused = (name) => (e) => e instanceof page.IllegalArgumentException && e.message === `catalog doesn't contain texture ${name}`;
+  // TC:104: a texture without category
+  assert.throws(() => catalog.delete(new CatalogTexture('Ash', null, 1, 1)), refused('Ash'));
+  // TC:106: a texture whose category no longer holds it (deleted twice)
+  const oak = new CatalogTexture('Oak', null, 1, 1);
+  catalog.add(new TexturesCategory('Floors'), oak);
+  catalog.delete(oak);
+  assert.throws(() => catalog.delete(oak), refused('Oak'));
+  // TC:101 texture.getCategory(): a null texture throws a NullPointerException in Java, a TypeError here
+  assert.throws(() => catalog.delete(null), (e) => e instanceof PageTypeError);
+});
+
+test('TexturesCatalog.delete of a texture of another catalog empties that catalog\'s category and still tells its own listeners (TC:101-121)', () => {
+  // TC:105-107 work on the texture's category, wherever it is; TC:112 categories.remove(category) finds nothing here; TC:115 fires
+  const owner = new TexturesCatalog();
+  const other = new TexturesCatalog();
+  const events = [];
+  other.addTexturesListener((ev) => events.push(ev.getType()));
+  const oak = new CatalogTexture('Oak', null, 1, 1);
+  owner.add(new TexturesCategory('Floors'), oak);
+  other.delete(oak);
+  assert.deepEqual(events, [page.CollectionEvent.Type.DELETE]);
+  assert.equal(owner.getCategory(0).getTexturesCount(), 0);
+  assert.equal(owner.getCategoriesCount(), 1);
+  assert.equal(other.getCategoriesCount(), 0);
+});
+
+test('TexturesCatalog.add with a null category or texture throws as Java does (TC:78-92)', () => {
+  const catalog = new TexturesCatalog();
+  // TC:79-82: an empty list: binarySearch compares nothing, then category.getName() throws (NullPointerException in Java)
+  assert.throws(() => catalog.add(null, new CatalogTexture('Oak', null, 1, 1)), (e) => e instanceof PageTypeError);
+  catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1));
+  // TC:79 with categories: TexturesCategory.compareTo reads the null category's name (TG:130)
+  assert.throws(() => catalog.add(null, new CatalogTexture('Elm', null, 1, 1)), (e) => e instanceof PageTypeError);
+  // a null texture: the new category is inserted first (TC:81-83), then TG:88 texture.setCategory throws; Java leaves the empty
+  // category in the catalog (OpenJDK 21)
+  assert.throws(() => catalog.add(new TexturesCategory('Walls'), null), (e) => e instanceof PageTypeError);
+  assert.equal(catalog.getCategoriesCount(), 2);
+  assert.equal(catalog.getCategory(1).getName(), 'Walls');
+  assert.equal(catalog.getCategory(1).getTexturesCount(), 0);
+});
+
+test('a null texture listener is kept and removed like any listener (TC:60-69, CollectionChangeSupport)', () => {
+  // Java: the list holds null; an event then calls null.collectionChanged: NullPointerException (a TypeError here)
+  const catalog = new TexturesCatalog();
+  catalog.addTexturesListener(null);
+  assert.throws(() => catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1)), (e) => e instanceof PageTypeError);
+  catalog.removeTexturesListener(null);
+  catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Elm', null, 1, 1)); // no listener left
+  assert.equal(catalog.getCategory(0).getTexturesCount(), 2);
+});
+
+test('two listener objects are told and removed each on its own (TC:60-69) (defect 28)', () => {
+  const catalog = new TexturesCatalog();
+  const told = [];
+  const first = { collectionChanged() { told.push('first'); } };
+  const second = { collectionChanged() { told.push('second'); } };
+  catalog.addTexturesListener(first);
+  catalog.addTexturesListener(second);
+  catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1));
+  assert.deepEqual(told, ['first', 'second']);
+  catalog.removeTexturesListener(second);
+  catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Elm', null, 1, 1));
+  assert.deepEqual(told, ['first', 'second', 'first']);
+});
+
+test('TexturesCategory.equals compares the names with the default Collator, TERTIARY (TG:115-119)', () => {
+  // TG:35 COMPARATOR = Collator.getInstance(): case and accents count; values printed by OpenJDK 21 (en_US)
+  const floors = new TexturesCategory('Floors');
+  assert.equal(floors.equals(floors), true);
+  assert.equal(floors.equals(new TexturesCategory('Floors')), true);
+  assert.equal(floors.equals(new TexturesCategory('floors')), false);
+  assert.equal(new TexturesCategory('Café').equals(new TexturesCategory('Cafe')), false);
+  assert.equal(floors.equals(null), false);
+  assert.equal(floors.equals('Floors'), false);
+  // a null name on either side: Collator.equals(String, String) throws a NullPointerException (RuleBasedCollator.compare)
+  assert.throws(() => new TexturesCategory(null).equals(floors), (e) => e instanceof PageTypeError);
+  assert.throws(() => floors.equals(new TexturesCategory(null)), (e) => e instanceof PageTypeError);
+});
+
+test('TexturesCategory.compareTo compares the names with the default Collator (TG:129-131)', () => {
+  // values printed by OpenJDK 21 (en_US): lowercase before uppercase at TERTIARY strength
+  const compare = (a, b) => new TexturesCategory(a).compareTo(new TexturesCategory(b));
+  assert.equal(compare('Bricks', 'Floors'), -1);
+  assert.equal(compare('Floors', 'Bricks'), 1);
+  assert.equal(compare('Floors', 'floors'), 1);
+  assert.equal(compare('floors', 'Floors'), -1);
+  assert.equal(compare('Floors', 'Floors'), 0);
+  // TG:130 category.name: a null category throws a NullPointerException in Java, a TypeError here
+  assert.throws(() => new TexturesCategory('Floors').compareTo(null), (e) => e instanceof PageTypeError);
+  assert.throws(() => compare('Floors', null), (e) => e instanceof PageTypeError);
+});
+
+test('TexturesCategory finds its textures by identity and refuses to delete one it does not hold (TG:79-110)', () => {
+  const category = new TexturesCategory('Floors');
+  const oak = new CatalogTexture('Oak', null, 1, 1);
+  category.add(oak); // TG:87-94 (package-private in Java, called by TexturesCatalog.add)
+  assert.equal(oak.getCategory(), category); // TG:88
+  assert.equal(category.getIndexOfTexture(oak), 0); // TG:79-81, List.indexOf with CatalogTexture.equals, the identity
+  assert.equal(category.getIndexOfTexture(new CatalogTexture('Oak', null, 1, 1)), -1);
+  assert.equal(category.getIndexOfTexture(null), -1);
+  const before = category.getTextures();
+  // TG:101-106: IllegalArgumentException(name + " doesn't contain texture " + texture.getName())
+  assert.throws(() => category.delete(new CatalogTexture('Elm', null, 1, 1)),
+    (e) => e instanceof page.IllegalArgumentException && e.message === "Floors doesn't contain texture Elm");
+  // TG:103-105 with a null texture: texture.getName() throws a NullPointerException in Java, a TypeError here
+  assert.throws(() => category.delete(null), (e) => e instanceof PageTypeError);
+  category.delete(oak); // TG:107-109: from a copy of the list
+  assert.equal(category.getTexturesCount(), 0);
+  assert.equal(before.length, 1);
+});
+
+// Review Focus 3: the page subclasses TexturesCatalog as sh3djs/src/DefaultTexturesCatalog.js:29-53 does,
+// `TexturesCatalog.call(this)` then `DefaultTexturesCatalog.prototype = Object.create(TexturesCatalog.prototype)`.
+test('a JS subclass made with TexturesCatalog.call(this) gets the catalog\'s state and methods (DefaultTexturesCatalog.js:29-53)', () => {
+  const Subclass = vm.runInContext(`(function () {
+    function Subclass() {
+      TexturesCatalog.call(this);
+    }
+    Subclass.prototype = Object.create(TexturesCatalog.prototype);
+    Subclass.prototype.constructor = Subclass;
+    return Subclass;
+  })()`, page);
+  const catalog = new Subclass();
+  const other = new Subclass();
+  assert.ok(catalog instanceof TexturesCatalog);
+  assert.equal(catalog.getCategoriesCount(), 0); // TC:31
+  const sources = [];
+  const listener = { collectionChanged(ev) { sources.push(ev.getSource()); } };
+  catalog.addTexturesListener(listener); // TC:32-33: the change support has the subclass instance as its source
+  const oak = new CatalogTexture('Oak', null, 1, 1);
+  catalog.add(new TexturesCategory('Floors'), oak);
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0], catalog);
+  assert.equal(catalog.getCategory(0).getTexture(0), oak);
+  assert.equal(other.getCategoriesCount(), 0); // each instance has its own lists
+  catalog.removeTexturesListener(listener);
+  catalog.delete(oak);
+  assert.equal(sources.length, 1);
+  assert.equal(catalog.getCategoriesCount(), 0);
+});

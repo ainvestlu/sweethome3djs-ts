@@ -393,12 +393,12 @@
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
     "lines": {
-      "covered": 417,
+      "covered": 425,
       "total": 425
     },
     "branches": {
-      "covered": 94,
-      "total": 142
+      "covered": 101,
+      "total": 146
     },
     "functions": {
       "covered": 27,
@@ -1737,12 +1737,12 @@
   },
   "sh3djs/src/core/model/TexturesCatalog.ts": {
     "lines": {
-      "covered": 147,
+      "covered": 151,
       "total": 151
     },
     "branches": {
-      "covered": 29,
-      "total": 32
+      "covered": 38,
+      "total": 38
     },
     "functions": {
       "covered": 10,
@@ -1765,15 +1765,15 @@
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
     "lines": {
-      "covered": 133,
+      "covered": 137,
       "total": 137
     },
     "branches": {
-      "covered": 15,
-      "total": 16
+      "covered": 22,
+      "total": 22
     },
     "functions": {
-      "covered": 12,
+      "covered": 14,
       "total": 14
     },
     "setAside": {
