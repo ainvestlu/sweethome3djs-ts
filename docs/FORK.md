@@ -314,6 +314,14 @@ ends with, since a commit cannot hold its own id.
   `camera.getTime()` of each camera, `HomeXMLHandler.ts:710, 715` reads it back, and `HomeController3D.ts:179` compares stored cameras
   by it; so each camera the page creates is saved with noon of the browser's zone, which desktop Sweet Home 3D reads as that instant, a
   time shifted by the zone's offset from its own UTC noon. It is also read by the photo and video controllers, whose views are stubs.
+- `sh3djs/src/core/model/HomeMaterial.ts`, `equals`: Java (`HomeMaterial.java:115-116`) tests `material.key == this.key`, the identity
+  of two `String` objects, before `material.key.equals(this.name)`. A JavaScript string has no identity, so two equal keys created
+  separately pass that test in the JS and fail it in Java (OpenJDK 21: two `new String("k")` keys give `equals` false, two literal keys,
+  one interned object, true). Reach: `HomeFurnitureController.ts:718` and `ModelMaterialsController.ts:262` compare material arrays
+  with `equals`; for materials whose key differs from their name, desktop Java sees equal materials read separately as unequal, the JS
+  sees them as equal. Unfixable by the design of the language (no string identity in JavaScript); the JS gives Java's result for one
+  shared `String` object. Found in plan 2, Task 7 (ruling PF-14); `tests/unit/core/model/HomeMaterial.test.mjs` pins the shared-object
+  case and states the difference.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -1050,9 +1058,11 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - After: null against null, else the float bits of the two values through the `Float.floatToIntBits` bridge (Java's identity test only
   ever holds for values whose bits are equal).
 - Reach: `HomeFurnitureController.ts:718` and `ModelMaterialsController.ts:262` compare material arrays with `equals`, and the top view
-  icon keys of `PlanComponent.js:6745`: only materials whose shininess is NaN or a signed zero compare otherwise (the page writes
-  `shininess / 128`, `ModelMaterialsComponent.js:791`, and reads `parseOptionalFloat`). No existing unit, golden or e2e test changed
-  outcome.
+  icon keys of `PlanComponent.js:6745`. Materials compare otherwise when their shininess is NaN or a signed zero, and when the two
+  values are JavaScript numbers that differ but round to the same float (0.1 and 0.1 + 1e-12): `===` kept those apart, the float bits
+  take them as equal, as Java does, where both are one float value (OpenJDK 21: `(float) 0.1` and `(float) (0.1 + 1e-12)` give
+  `equals` true). The page writes `shininess / 128` (`ModelMaterialsComponent.js:791`) and reads `parseOptionalFloat`, both doubles.
+  No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 42)` test of `tests/unit/core/model/HomeMaterial.test.mjs`, red before the fix (printed by OpenJDK 21).
 
 ## Upstream JUnit tests (2026-11-23)

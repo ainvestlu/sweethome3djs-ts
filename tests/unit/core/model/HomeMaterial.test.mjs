@@ -135,4 +135,7 @@ test('equals(Object) compares the shininess as Float.equals does (defect 42)', (
   assert.equal(new HomeMaterial('m', 1, null, 0.5).equals(new HomeMaterial('m', 1, null, 0.5)), true);
   assert.equal(new HomeMaterial('m', 1, null, NaN).equals(new HomeMaterial('m', 1, null, null)), false);
   assert.equal(new HomeMaterial('m', 1, null, null).equals(new HomeMaterial('m', 1, null, NaN)), false);
+  // two JavaScript numbers that round to the same float are one Java Float value: (float) 0.1 and (float) (0.1 + 1e-12) have the
+  // same bits (printed by OpenJDK 21: equals true)
+  assert.equal(new HomeMaterial('m', 1, null, 0.1).equals(new HomeMaterial('m', 1, null, 0.1 + 1e-12)), true);
 });
