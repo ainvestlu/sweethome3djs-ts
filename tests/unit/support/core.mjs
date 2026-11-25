@@ -18,7 +18,7 @@
 //   node tests/unit/support/core.mjs     compiles the core into .test-build/ (`npm test` does it first)
 //   loadCore()                           a fresh global object of the page with the libraries and the core loaded
 //   loadCore({ stubs: [...] })           the same with the named optional browser stubs of browser-stubs.mjs ('XMLHttpRequest',
-//                                        'localStorage', 'setTimeout', 'crypto'), for the test that names them
+//                                        'localStorage', 'setTimeout', 'crypto', 'clock'), for the test that names them
 //   loadCore({ application: [...] })     the same, then the named hand-written sources of sh3djs/src/ that follow the core in
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
 //                                        UserPreferences.js); not measured by c8, which reports the core only

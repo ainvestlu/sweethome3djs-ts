@@ -319,13 +319,11 @@ class Camera extends HomeObject {
         const utcCalendar: Date = new Date();
         utcCalendar.setTime(utcTime);
         const convertedCalendar: Date = new Date();
-        convertedCalendar.setFullYear(utcCalendar.getFullYear());
-        convertedCalendar.setMonth(utcCalendar.getMonth());
-        convertedCalendar.setDate(utcCalendar.getDate());
-        convertedCalendar.setHours(utcCalendar.getHours());
-        convertedCalendar.setMinutes(utcCalendar.getMinutes());
-        convertedCalendar.setSeconds(utcCalendar.getSeconds());
-        convertedCalendar.setMilliseconds(utcCalendar.getMilliseconds());
+        // Calendar.set only records a field and the time comes from all of them: set together, today's day cannot move the month
+        // (defect 39)
+        convertedCalendar.setFullYear(utcCalendar.getFullYear(), utcCalendar.getMonth(), utcCalendar.getDate());
+        convertedCalendar.setHours(utcCalendar.getHours(), utcCalendar.getMinutes(), utcCalendar.getSeconds(),
+            utcCalendar.getMilliseconds());
         return convertedCalendar.getTime();
     }
 
@@ -345,6 +343,10 @@ class Camera extends HomeObject {
         if (lens !== this.lens){
             const oldLens: Camera.Lens = this.lens;
             this.lens = lens;
+            if (lens == null) {
+                // Java's this.lens.name() (defect 38)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera$Lens.name()" because "this.lens" is null');
+            }
             this.lensName = /* Enum.name */Camera.Lens[this.lens];
             this.firePropertyChange(/* name */"LENS", oldLens, lens);
         }

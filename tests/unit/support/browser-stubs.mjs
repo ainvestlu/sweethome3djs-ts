@@ -22,9 +22,15 @@
 //                   itself (HomeObject.createId). The browser returns a random version-4 UUID; the stub returns a seeded
 //                   sequence of version-4 UUIDs (the seed 1, then 2, ... in the last group), so that two runs build the
 //                   same homes with the same ids. Without it the core falls back to Math.random
+//   'clock'         tests/unit/core/model/Camera.test.mjs: the time `new Date()` and `Date.now()` read, which Camera.midday and
+//                   Camera.convertTimeToTimeZone start from. The browser reads the system clock; the stub's Date is a subclass of
+//                   the page's own Date that takes `clock.now` (milliseconds since the Epoch, set by the test on the page's
+//                   `clock`) when it is given no argument, so that a test picks the day the code runs on. Any other use of Date is
+//                   the page's own
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const SH3DJS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs');
 // The folder of the scripts when there is no document (ZIPTools.getScriptFolder, sh3djs/src/URLContent.js:1107-1128)
@@ -98,12 +104,30 @@ const STUBS = {
     context.setTimeout = (callback, delay) => context.timers.push([callback, delay]);
     context.clearTimeout = () => {};
   },
+  clock(context) {
+    context.clock = { now: 0 };
+    // Made in the page's realm, so that its instances are the page's Dates
+    context.Date = vm.runInContext(`(function (clock) {
+      return class Date extends globalThis.Date {
+        constructor(...args) {
+          if (args.length === 0) {
+            super(clock.now);
+          } else {
+            super(...args);
+          }
+        }
+        static now() {
+          return clock.now;
+        }
+      };
+    })`, context)(context.clock);
+  },
 };
 
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'localStorage', 'setTimeout', 'crypto'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'localStorage', 'setTimeout', 'crypto', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global

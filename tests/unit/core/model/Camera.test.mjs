@@ -6,9 +6,11 @@
 // floats; the values below are floats already, so they compare equal as they are.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
-const { Camera, ObserverCamera, IllegalArgumentException } = loadCore();
+const page = loadCore();
+const { Camera, ObserverCamera, IllegalArgumentException } = page;
 const { Lens } = Camera;
 const DAY = 24 * 3600 * 1000;
 
@@ -199,4 +201,30 @@ test('Camera.convertTimeToTimeZone gives back a time of the UTC zone unchanged',
   // CA:291-302: the year, month, day, hour, minute, second and millisecond of the time in UTC, set in a calendar of the given zone;
   // for "UTC" the same instant (printed by OpenJDK 21: 1580115612345, 2020-01-27T09:00:12.345Z)
   assert.equal(Camera.convertTimeToTimeZone(1580115612345, 'UTC'), 1580115612345);
+});
+
+test('Camera.setLens(null) stores null, then throws a NullPointerException before the lens name and the event (defect 38)', () => {
+  // CA:317-324: this.lens = lens, then this.lens.name() throws; printed by OpenJDK 21: NullPointerException 'Cannot invoke
+  // "com.eteks.sweethome3d.model.Camera$Lens.name()" because "this.lens" is null', lens now null, no event
+  const camera = new Camera('c', 1, 2, 3, 4, 5, 6, 7, Lens.NORMAL);
+  camera.setLens(Lens.FISHEYE);
+  const heard = events(camera);
+  assert.throws(() => camera.setLens(null), (e) => e instanceof vm.runInContext('TypeError', page)
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.Camera$Lens.name()" because "this.lens" is null');
+  assert.equal(camera.getLens(), null);
+  assert.equal(camera.lensName, 'FISHEYE');
+  assert.deepEqual(heard, []);
+  camera.setLens(null); // null != null is false (CA:318): nothing happens
+  assert.deepEqual(heard, []);
+});
+
+test('Camera.convertTimeToTimeZone sets the day after the month, whatever day it runs on (defect 39)', () => {
+  // CA:291-302: Calendar.set only records each field, and getTimeInMillis computes the time from all of them, so the day of the
+  // calendar's creation never moves another field: for "UTC" the same instant (printed by OpenJDK 21: 1581323415250,
+  // 2020-02-10T08:30:15.250Z). Run here on January 31 (the 'clock' stub of tests/unit/support/browser-stubs.mjs), a day that
+  // February and April do not have
+  const clockPage = loadCore({ stubs: ['clock'] });
+  clockPage.clock.now = Date.UTC(2026, 0, 31, 10);
+  assert.equal(clockPage.Camera.convertTimeToTimeZone(1581323415250, 'UTC'), 1581323415250);
+  assert.equal(clockPage.Camera.convertTimeToTimeZone(Date.UTC(2021, 3, 5, 23, 59, 59, 999), 'UTC'), Date.UTC(2021, 3, 5, 23, 59, 59, 999));
 });

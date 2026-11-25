@@ -275,6 +275,8 @@ the 15 counted are, in order:
 | 35 | Step 1d plan 2: the `PropertyChangeSupport` bridge fired when the values differed by `!=`: two nulls were silent, two equal objects fired, NaN fired, 0 and -0 were silent | `git log --grep "(defect 35)"` |
 | 36 | Step 1d plan 2: the `PropertyChangeSupport` bridge told the listeners in the order they were added, not those with no property name first | `git log --grep "(defect 36)"` |
 | 37 | Step 1d plan 2: the `PropertyChangeSupport` bridge walked its live list while telling the listeners: one removed during an event could skip the next, one added during it was told it | `git log --grep "(defect 37)"` |
+| 38 | Step 1d plan 2: `Camera.setLens(null)` fired `LENS` and stored an undefined lens name where Java stores the null lens and throws a `NullPointerException` | `git log --grep "(defect 38)"` |
+| 39 | Step 1d plan 2: `Camera.convertTimeToTimeZone` set the year, the month and the day one by one on today's date, so on a day the target month lacks (the 29th to the 31st) the month moved on | `git log --grep "(defect 39)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -299,6 +301,13 @@ ends with, since a commit cannot hold its own id.
   sees it. Found after the cap (final review of Step 1d plan 1).
 - `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
   "Reach"): the photo and video actions do nothing in the page.
+- `sh3djs/src/core/model/Camera.ts`, `midday` and `convertTimeToTimeZone`: Java builds both calendars in a given zone
+  (`Camera.java:108`, UTC; `:292-294`, UTC and the `timeZone` argument), but the adapter writes every `new GregorianCalendar(...)` whose
+  argument is not the literal `"UTC"` as `new Date()`, "the user's locale" (`SweetHome3DJSweetAdapter.java:342-356`, upstream's JS
+  edition on purpose: "a hack until we have actual locale support"). So a new camera's time is noon in the browser's zone, not noon UTC
+  (the same under `TZ=UTC`, where `npm test` runs), and `convertTimeToTimeZone` ignores its zone and gives the time back (OpenJDK 21:
+  `convertTimeToTimeZone(1581323415250, "Europe/Paris")` is 1581319815250, an hour earlier). Left as the adapter writes it (found in plan 2,
+  Task 6); `convertTimeToTimeZone` has no caller, the camera time is read only by the photo and video controllers, whose views are stubs.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -962,6 +971,33 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - Proof: the `(defect 37)` test of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before 94a9556 (printed by OpenJDK 21: the
   first unnamed listener removes itself and the second and adds a named one during the event, `snapshot [first, second]`, then the
   next event `[late]`). No existing unit, golden or e2e test changed outcome.
+
+### Camera.setLens(null) fired and stored no lens name (2026-11-25, model refactor plan 2; defect 38)
+
+- Java: `Camera.setLens(Lens)` (`Camera.java:317-324`): when `lens != this.lens`, it stores the lens, then `this.lensName =
+  this.lens.name()`, which throws a `NullPointerException` for a null lens (OpenJDK 21: `Cannot invoke
+  "com.eteks.sweethome3d.model.Camera$Lens.name()" because "this.lens" is null`): the lens is null afterwards, the lens name (what a
+  saved home keeps, `:57-59`) is the old one, and no `LENS` event is fired.
+- Before: `Camera.Lens[null]` is `undefined`, so the TypeScript stored the null lens and an undefined lens name and fired `LENS`.
+- After: the lens is stored, then a null lens throws that `TypeError` (`docs/TESTING.md`, "Java exceptions in the core") before the lens
+  name and the event. A null lens set again is still silent (`null != null` is false).
+- Reach: every caller passes a lens read from a camera or an enum (`HomeController3D.ts`, `PhotoController.ts`, `HomeXMLHandler.ts`,
+  whose `enumValueOf` throws on an unknown name before); none passes null. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 38)` test of `tests/unit/core/model/Camera.test.mjs`, red before the change (printed by OpenJDK 21).
+
+### Camera.convertTimeToTimeZone moved the month on the 29th to the 31st (2026-11-25, model refactor plan 2; defect 39)
+
+- Java: `Camera.convertTimeToTimeZone(long, String)` (`Camera.java:291-302`) sets the year, month, day, hour, minute, second and
+  millisecond of a new calendar (made today) with `Calendar.set`, which only records each field; `getTimeInMillis` then computes the time
+  from all of them, so today's date never moves another field (OpenJDK 21: `convertTimeToTimeZone(1581323415250, "UTC")`, February 10,
+  2020, is 1581323415250 whatever the day).
+- Before: the conversion set them one by one on a JavaScript `Date` of today: on January 31, `setFullYear(2020)` then `setMonth(1)`
+  made February 31, that is March 2, and `setDate(10)` March 10.
+- After: `setFullYear(year, month, day)`, then `setHours(hour, minute, second, millisecond)`, as `Calendar` computes them at once. The
+  zone stays the browser's (the adapter's rule, "Findings left unfixed" above).
+- Reach: no caller in the tree (the method is kept: a public Java shape). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 39)` test of `tests/unit/core/model/Camera.test.mjs`, red before the change, which runs the conversion on January
+  31 with the `clock` stub of `tests/unit/support/browser-stubs.mjs` (printed by OpenJDK 21: 1581323415250 and 1617667199999 unchanged).
 
 ## Upstream JUnit tests (2026-11-23)
 

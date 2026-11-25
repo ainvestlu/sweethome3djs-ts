@@ -265,12 +265,12 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 413,
-      "total": 413
+      "covered": 415,
+      "total": 415
     },
     "branches": {
-      "covered": 52,
-      "total": 53
+      "covered": 54,
+      "total": 55
     },
     "functions": {
       "covered": 25,
