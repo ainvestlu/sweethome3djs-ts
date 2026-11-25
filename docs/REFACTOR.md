@@ -49,8 +49,8 @@ class updates its rows and the total.
 | `HomeTexture.ts` | 637 | 66 | 637 | 66 | 0 |
 | `IllegalHomonymException.ts` | 45 | 1 | 39 | 0 | 3 |
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
-| `Label.ts` | 415 | 9 | 415 | 9 | 0 |
-| `Level.ts` | 286 | 11 | 286 | 11 | 0 |
+| `Label.ts` | 415 | 9 | 400 | 2 | 2 |
+| `Level.ts` | 286 | 11 | 269 | 2 | 2 |
 | `Library.ts` | 74 | 0 | 48 | 0 | 3 |
 | `Light.ts` | 39 | 0 | 33 | 0 | 3 |
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
@@ -73,7 +73,7 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24057 | 1543 | |
+| **62 files** | 24625 | 1724 | 24025 | 1527 | |
 
 ## Next plan (batch 2): carried from plan 1
 

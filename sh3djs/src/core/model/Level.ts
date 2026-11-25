@@ -45,60 +45,43 @@ class Level extends HomeObject {
 
     /*private*/ elevationIndex: number;
 
-    public constructor(id?: any, name?: any, elevation?: any, floorThickness?: any, height?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof floorThickness === 'number') || floorThickness === null) && ((typeof height === 'number') || height === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.name === undefined) { this.name = null; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.floorThickness === undefined) { this.floorThickness = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.viewable === undefined) { this.viewable = false; } 
-            if (this.elevationIndex === undefined) { this.elevationIndex = 0; } 
-            this.name = name;
-            this.elevation = elevation;
-            this.floorThickness = floorThickness;
+    /**
+     * Creates a home level with a new ID.
+     * @param {string} name  the name of the level
+     * @param {number} elevation the elevation of the bottom of the level
+     * @param {number} floorThickness the floor thickness of the level
+     * @param {number} height the height of the level
+     * @java Level(java.lang.String,float,float,float)
+     */
+    public constructor(name: string, elevation: number, floorThickness: number, height: number);
+    /**
+     * Creates a home level.
+     * @param {string} id    the ID of the level
+     * @param {string} name  the name of the level
+     * @param {number} elevation the elevation of the bottom of the level
+     * @param {number} floorThickness the floor thickness of the level
+     * @param {number} height the height of the level
+     * @java Level(java.lang.String,java.lang.String,float,float,float)
+     */
+    public constructor(id: string, name: string, elevation: number, floorThickness: number, height: number);
+    public constructor(idOrName: any, nameOrElevation: any, elevationOrFloorThickness: number, floorThicknessOrHeight: number, height?: number) {
+        if (arguments.length === 4) {
+            super(HomeObject.createId("level"));
+            this.name = idOrName;
+            this.elevation = nameOrElevation;
+            this.floorThickness = elevationOrFloorThickness;
+            this.height = floorThicknessOrHeight;
+        } else {
+            super(idOrName);
+            this.name = nameOrElevation;
+            this.elevation = elevationOrFloorThickness;
+            this.floorThickness = floorThicknessOrHeight;
             this.height = height;
-            this.visible = true;
-            this.viewable = true;
-            this.elevationIndex = -1;
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'number') || name === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof floorThickness === 'number') || floorThickness === null) && height === undefined) {
-            let __args = arguments;
-            let name: any = __args[0];
-            let elevation: any = __args[1];
-            let floorThickness: any = __args[2];
-            let height: any = __args[3];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("level");
-                super(id);
-                if (this.name === undefined) { this.name = null; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.floorThickness === undefined) { this.floorThickness = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-                if (this.visible === undefined) { this.visible = false; } 
-                if (this.viewable === undefined) { this.viewable = false; } 
-                if (this.elevationIndex === undefined) { this.elevationIndex = 0; } 
-                this.name = name;
-                this.elevation = elevation;
-                this.floorThickness = floorThickness;
-                this.height = height;
-                this.visible = true;
-                this.viewable = true;
-                this.elevationIndex = -1;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.floorThickness === undefined) { this.floorThickness = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.viewable === undefined) { this.viewable = false; } 
-            if (this.elevationIndex === undefined) { this.elevationIndex = 0; } 
-        } else throw new Error('invalid overload');
+        }
+        this.backgroundImage = null;
+        this.visible = true;
+        this.viewable = true;
+        this.elevationIndex = -1;
     }
 
     /**
@@ -278,7 +261,7 @@ class Level extends HomeObject {
      * @return {Level}
      */
     public clone(): Level {
-        return <Level>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        return <Level>super.clone();
     }
 }
 Level["__class"] = "com.eteks.sweethome3d.model.Level";

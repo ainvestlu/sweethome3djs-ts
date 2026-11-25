@@ -1387,23 +1387,23 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 414,
-      "total": 414
+      "covered": 399,
+      "total": 399
     },
     "branches": {
-      "covered": 67,
-      "total": 83
+      "covered": 58,
+      "total": 58
     },
     "functions": {
-      "covered": 29,
-      "total": 29
+      "covered": 28,
+      "total": 28
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 10,
-        "dispatch": 4,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1413,19 +1413,19 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
-      "lazyStatic": 1,
-      "fieldDefault": 30
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/Level.ts": {
     "lines": {
-      "covered": 285,
-      "total": 285
+      "covered": 268,
+      "total": 268
     },
     "branches": {
-      "covered": 43,
-      "total": 59
+      "covered": 35,
+      "total": 35
     },
     "functions": {
       "covered": 19,
@@ -1433,10 +1433,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 8,
-        "dispatch": 6,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1446,9 +1446,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 24
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/Library.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 78,
-      "total": 78
+      "covered": 76,
+      "total": 76
     },
     "branches": {
       "covered": 0,

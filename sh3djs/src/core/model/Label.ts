@@ -28,7 +28,7 @@
  * @author Emmanuel Puybaret
  */
 class Label extends HomeObject implements Selectable, Elevatable {
-    static TWICE_PI: number; public static TWICE_PI_$LI$(): number { if (Label.TWICE_PI == null) { Label.TWICE_PI = 2 * Math.PI; }  return Label.TWICE_PI; }
+    static TWICE_PI: number = 2 * Math.PI;
 
     /*private*/ text: string;
 
@@ -50,57 +50,42 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /*private*/ level: Level;
 
-    public constructor(id?: any, text?: any, x?: any, y?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof text === 'string') || text === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.text === undefined) { this.text = null; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.style === undefined) { this.style = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.outlineColor === undefined) { this.outlineColor = null; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.pitch === undefined) { this.pitch = null; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.level === undefined) { this.level = null; } 
-            this.text = text;
-            this.x = x;
+    /**
+     * Creates a label with the given <code>text</code> and a new ID.
+     * @param {string} text
+     * @param {number} x
+     * @param {number} y
+     * @java Label(java.lang.String,float,float)
+     */
+    public constructor(text: string, x: number, y: number);
+    /**
+     * Creates a label with the given <code>text</code>.
+     * @param {string} id
+     * @param {string} text
+     * @param {number} x
+     * @param {number} y
+     * @java Label(java.lang.String,java.lang.String,float,float)
+     */
+    public constructor(id: string, text: string, x: number, y: number);
+    public constructor(idOrText: any, textOrX: any, xOrY: number, y?: number) {
+        if (arguments.length === 3) {
+            super(HomeObject.createId("label"));
+            this.text = idOrText;
+            this.x = textOrX;
+            this.y = xOrY;
+        } else {
+            super(idOrText);
+            this.text = textOrX;
+            this.x = xOrY;
             this.y = y;
-        } else if (((typeof id === 'string') || id === null) && ((typeof text === 'number') || text === null) && ((typeof x === 'number') || x === null) && y === undefined) {
-            let __args = arguments;
-            let text: any = __args[0];
-            let x: any = __args[1];
-            let y: any = __args[2];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("label");
-                super(id);
-                if (this.text === undefined) { this.text = null; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.style === undefined) { this.style = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.outlineColor === undefined) { this.outlineColor = null; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.pitch === undefined) { this.pitch = null; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.level === undefined) { this.level = null; } 
-                this.text = text;
-                this.x = x;
-                this.y = y;
-            }
-            if (this.text === undefined) { this.text = null; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.style === undefined) { this.style = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.outlineColor === undefined) { this.outlineColor = null; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.pitch === undefined) { this.pitch = null; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.level === undefined) { this.level = null; } 
-        } else throw new Error('invalid overload');
+        }
+        this.style = null;
+        this.color = null;
+        this.outlineColor = null;
+        this.angle = 0;
+        this.pitch = null;
+        this.elevation = 0;
+        this.level = null;
     }
 
     /**
@@ -278,7 +263,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      * @param {number} angle
      */
     public setAngle(angle: number) {
-        angle = <number>((angle % Label.TWICE_PI_$LI$() + Label.TWICE_PI_$LI$()) % Label.TWICE_PI_$LI$());
+        angle = <number>((angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
         if (angle !== this.angle){
             const oldAngle: number = this.angle;
             this.angle = angle;
@@ -303,7 +288,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      */
     public setPitch(pitch: number) {
         if (pitch != null){
-            pitch = <number>((pitch % Label.TWICE_PI_$LI$() + Label.TWICE_PI_$LI$()) % Label.TWICE_PI_$LI$());
+            pitch = <number>((pitch % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
         }
         if (pitch !== this.pitch && (pitch == null || !(pitch === this.pitch))){
             const oldPitch: number = this.pitch;
@@ -403,7 +388,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      * @return {Label}
      */
     public clone(): Label {
-        const clone: Label = <Label>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone: Label = <Label>super.clone();
         clone.level = null;
         return clone;
     }

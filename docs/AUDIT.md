@@ -174,7 +174,7 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 116 are in shipped code: the 52 of Step 1d's Task 10 (58 when they were classified; 46 in the hand-written JS, 6 in the core:
+All 115 are in shipped code: the 51 of Step 1d's Task 10 (58 when they were classified; 45 in the hand-written JS, 6 in the core:
 attribute maps of `HomeXMLHandler`, an anonymous class's captured local in `PlanController`), and 64 calls of
 `addPropertyChangeListener` / `removePropertyChangeListener` on an untyped receiver that the audit has read since `HomeObject`'s two
 listener families took form 2 (Step 1d plan 2, Task 4: an untyped receiver's call is checked once any core class has a refactored
@@ -191,9 +191,10 @@ argument or the receiver. None is a defect. In short:
 - the 6 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
   `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createPrint, createTextStyle, createMaterial),
   `tests/unit/core/viewcontroller/PlanController.test.mjs` (the comparator of `joinSelectedWalls`, twice;
-  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed six of the 58 for sure: the two calls of
-  `CollectionChangeSupport`, `createTexture`, the `CatalogTexture` calls of `ModelManager.js` and `UserPreferences.js`, and
-  `DimensionLine3D.js`'s `deriveStyle` (now `TextStyle.deriveStyle(String)` alone).
+  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed seven of the 58 for sure: the two calls of
+  `CollectionChangeSupport`, `createTexture`, the `CatalogTexture` calls of `ModelManager.js` and `UserPreferences.js`,
+  `DimensionLine3D.js`'s `deriveStyle` (now `TextStyle.deriveStyle(String)` alone) and its `new Label(lengthText,0,zTranslation)`
+  (three arguments: `Label`'s overload 1, `Label(String, float, float)`, since plan 2, Task 5).
 
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
@@ -217,7 +218,6 @@ code fixes it:
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogLight(id,name,description,information,license,t…` | one branch left (1), untyped arguments 2, 9-11, 32, 33 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogPieceOfFurniture(id,name,description,informatio…` | one branch left (2), untyped arguments 2, 9-11, 30, 31 |
 | `DefaultTexturesCatalog.js` | `DefaultTexturesCatalog.prototype.readTexture` | `new CatalogTexture(id,name,image,width,height,creator)` | branches 1, 2 left, untyped arguments 2, 3 |
-| `DimensionLine3D.js` | `DimensionLine3D.prototype.update` | `new Label(lengthText,0,zTranslation)` | one branch left (2), untyped argument 1 |
 | `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.setSelectedFurniture(selectedValues,false)` | one branch left (1), untyped argument 1 |
 | `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.sortFurniture(newSort.columnName)` | branches 1, 2 left, untyped argument 1 |
 | `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` | one branch left (2), untyped argument 1 |
