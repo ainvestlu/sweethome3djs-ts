@@ -11,7 +11,7 @@ class updates its rows and the total.
 |---|---:|---:|---:|---:|---:|
 | `AspectRatio.ts` | 60 | 1 | 71 | 0 | 3 |
 | `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
-| `Baseboard.ts` | 164 | 16 | 165 | 12 | 1 |
+| `Baseboard.ts` | 164 | 16 | 155 | 2 | 2 |
 | `BoxBounds.ts` | 132 | 2 | 82 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 505 | 30 | 0 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
@@ -71,4 +71,4 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
 | `Transformation.ts` | 87 | 4 | 112 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24151 | 1643 | |
+| **62 files** | 24625 | 1724 | 24141 | 1633 | |

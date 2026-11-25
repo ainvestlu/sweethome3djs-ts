@@ -35,46 +35,36 @@ class Baseboard {
 
     /*private*/ texture: HomeTexture;
 
-    static baseboardsCache: Array<Baseboard>; public static baseboardsCache_$LI$(): Array<Baseboard> { if (Baseboard.baseboardsCache == null) { Baseboard.baseboardsCache = []; }  return Baseboard.baseboardsCache; }
+    static baseboardsCache: Array<Baseboard> = [];
 
-    public constructor(thickness?: any, height?: any, color?: any, texture?: any, cached?: any) {
-        if (((typeof thickness === 'number') || thickness === null) && ((typeof height === 'number') || height === null) && ((typeof color === 'number') || color === null) && ((texture != null && texture instanceof <any>HomeTexture) || texture === null) && ((typeof cached === 'boolean') || cached === null)) {
-            let __args = arguments;
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
+    /**
+     * Creates a baseboard. Baseboard.java:47-49 calls <code>this(height, thickness, color, texture, true)</code> on the private
+     * constructor, whose parameters are <code>(thickness, height, ...)</code>: the first argument becomes the height and the
+     * second the thickness, as in upstream's Java.
+     * @java Baseboard(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture)
+     */
+    public constructor(thickness: number, height: number, color: number | null, texture: HomeTexture | null);
+    /**
+     * Creates a baseboard added to the cache only when <code>cached</code> is true (private in Java: the uncached baseboards of
+     * <code>getInstance</code>).
+     * @java Baseboard(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture,boolean)
+     */
+    public constructor(thickness: number, height: number, color: number | null, texture: HomeTexture | null, cached: boolean);
+    public constructor(thickness: number, height: number, color: number | null, texture: HomeTexture | null, cached?: boolean) {
+        if (cached === undefined) {
+            // the public shape: this(height, thickness, color, texture, true)
+            this.height = thickness;
+            this.thickness = height;
+            cached = true;
+        } else {
             this.height = height;
             this.thickness = thickness;
-            this.color = color;
-            this.texture = texture;
-            if (cached){
-                /* add */(Baseboard.baseboardsCache_$LI$().push(this)>0);
-            }
-        } else if (((typeof thickness === 'number') || thickness === null) && ((typeof height === 'number') || height === null) && ((typeof color === 'number') || color === null) && ((texture != null && texture instanceof <any>HomeTexture) || texture === null) && cached === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let thickness: any = __args[1];
-                let height: any = __args[0];
-                let cached: any = true;
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-                this.height = height;
-                this.thickness = thickness;
-                this.color = color;
-                this.texture = texture;
-                if (cached){
-                    /* add */(Baseboard.baseboardsCache_$LI$().push(this)>0);
-                }
-            }
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-        } else throw new Error('invalid overload');
+        }
+        this.color = color;
+        this.texture = texture;
+        if (cached){
+            /* add */(Baseboard.baseboardsCache.push(this)>0);
+        }
     }
 
     /**
@@ -87,15 +77,15 @@ class Baseboard {
      */
     public static getInstance(thickness: number, height: number, color: number, texture: HomeTexture): Baseboard {
         const baseboard: Baseboard = new Baseboard(thickness, height, color, texture, false);
-        for(let i: number = /* size */(<number>Baseboard.baseboardsCache_$LI$().length) - 1; i >= 0; i--) {{
-            const cachedBaseboard: Baseboard = /* get *//* get */Baseboard.baseboardsCache_$LI$()[i];
+        for(let i: number = /* size */(<number>Baseboard.baseboardsCache.length) - 1; i >= 0; i--) {{
+            const cachedBaseboard: Baseboard = /* get *//* get */Baseboard.baseboardsCache[i];
             if (cachedBaseboard == null){
-                /* remove */Baseboard.baseboardsCache_$LI$().splice(i, 1)[0];
+                /* remove */Baseboard.baseboardsCache.splice(i, 1)[0];
             } else if (cachedBaseboard.equals(baseboard)){
                 return baseboard;
             }
         };}
-        /* add */(Baseboard.baseboardsCache_$LI$().push(baseboard)>0);
+        /* add */(Baseboard.baseboardsCache.push(baseboard)>0);
         return baseboard;
     }
 

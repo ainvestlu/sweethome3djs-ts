@@ -169,23 +169,23 @@
   },
   "sh3djs/src/core/model/Baseboard.ts": {
     "lines": {
-      "covered": 163,
-      "total": 163
+      "covered": 153,
+      "total": 153
     },
     "branches": {
-      "covered": 38,
-      "total": 47
+      "covered": 29,
+      "total": 29
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 8,
+      "total": 8
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 4,
-        "dispatch": 4,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -3109,8 +3109,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 90,
-      "total": 90
+      "covered": 88,
+      "total": 88
     },
     "branches": {
       "covered": 0,

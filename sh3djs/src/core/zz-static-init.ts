@@ -86,5 +86,3 @@ CatalogPieceOfFurniture.COMPARATOR_$LI$();
 CatalogPieceOfFurniture.EMPTY_CRITERIA_$LI$();
 
 CatalogPieceOfFurniture.__static_initialize();
-
-Baseboard.baseboardsCache_$LI$();

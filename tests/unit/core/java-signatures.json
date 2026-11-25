@@ -435,7 +435,7 @@
     "implements": ["java.io.Serializable"],
     "adapter": "kept",
     "members": [
-      {"id":"Baseboard(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","delegatesTo":["Baseboard(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture,boolean)"],"ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/Baseboard.test.mjs","test":"Baseboard(float, float, Integer, HomeTexture) stores what the Java public constructor passes on, thickness and height crossed"}]},
+      {"id":"Baseboard(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","delegatesTo":["Baseboard(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture,boolean)"],"ts":"@java constructor overload 1","calls":0,"tests":[{"file":"tests/unit/core/model/Baseboard.test.mjs","test":"Baseboard(float, float, Integer, HomeTexture) stores what the Java public constructor passes on, thickness and height crossed"}]},
       {"id":"getInstance(float,float,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture)","kind":"method","access":"public","static":true,"line":74,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getThickness()","kind":"method","access":"public","line":92,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getHeight()","kind":"method","access":"public","line":99,"adapter":"kept","scope":"later","ts":"method","calls":0},
