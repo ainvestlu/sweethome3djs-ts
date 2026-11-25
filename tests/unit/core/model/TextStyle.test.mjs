@@ -125,3 +125,128 @@ test('hashCode() is the int of TJ:226-239 and throws for a null alignment (defec
   // TJ:237 calls this.alignment.hashCode(): a null alignment throws a NullPointerException in Java
   assert.throws(() => new TextStyle('Arial', 12, false, false, null).hashCode(), page.TypeError);
 });
+
+// The cache of styles (TJ:45, a list of WeakReference<TextStyle>; in the JS edition the styles themselves, held strongly):
+// TextStyle.textStylesCache, read by these tests. Each test uses its own font names so that the styles of other tests never match.
+
+test('every public constructor adds the new style to the cache, the private one only when asked (TJ:47-82)', () => {
+  const cache = TextStyle.textStylesCache;
+  const added = (build) => {
+    const before = cache.length;
+    const style = build();
+    return cache.length === before + 1 && cache[before] === style;
+  };
+  // TJ:47-69: each public constructor ends in this(..., true), and TJ:79-80 adds the style
+  assert.equal(added(() => new TextStyle(31)), true);
+  assert.equal(added(() => new TextStyle(31, true, false)), true);
+  assert.equal(added(() => new TextStyle('Cache 1', 31, false, true)), true);
+  assert.equal(added(() => new TextStyle('Cache 1', 31, false, true, RIGHT)), true);
+  // the private TextStyle(String, float, boolean, boolean, Alignment, boolean) adds it only when cached is true (TJ:79)
+  assert.equal(added(() => new TextStyle('Cache 1', 32, true, true, LEFT, true)), true);
+  const before = cache.length;
+  const uncached = new TextStyle('Cache 1', 33, true, true, LEFT, false);
+  assert.equal(cache.length, before);
+  assert.deepEqual(fields(uncached), { fontName: 'Cache 1', fontSize: 33, bold: true, italic: true, alignment: LEFT });
+});
+
+test('a derived style is a new instance, added to the cache only when no equal style is there (TJ:98-110)', () => {
+  const cache = TextStyle.textStylesCache;
+  const style = new TextStyle('Cache 2', 20, false, false, LEFT);
+  // no equal style in the cache: TJ:108 adds the new one
+  let before = cache.length;
+  const derived = style.deriveBoldStyle(true);
+  assert.equal(cache.length, before + 1);
+  assert.equal(cache[before], derived);
+  // an equal style in the cache: TJ:104-105 returns the new instance (not the cached one) and adds nothing
+  before = cache.length;
+  const again = style.deriveBoldStyle(true);
+  assert.equal(cache.length, before);
+  assert.notEqual(again, derived);
+  assert.equal(again.equals(derived), true);
+  // a style equal to one made by a public constructor is found too
+  const made = new TextStyle('Cache 2', 22, false, false, LEFT);
+  before = cache.length;
+  const sized = style.deriveStyle(22);
+  assert.equal(cache.length, before);
+  assert.notEqual(sized, made);
+  assert.equal(sized.equals(made), true);
+});
+
+test('a cleared entry of the cache is removed while looking for a style (TJ:100-103)', () => {
+  // TJ:101-103: textStylesCache.get(i).get() is null once the garbage collector cleared the WeakReference, and the entry is
+  // removed. The JS edition holds its styles strongly, so nothing clears an entry: the test puts a null entry in its place.
+  const cache = TextStyle.textStylesCache;
+  const style = new TextStyle('Cache 3', 20, false, false, CENTER);
+  cache.push(null);
+  const before = cache.length;
+  const derived = style.deriveItalicStyle(true);
+  // the null entry (the last one, read first, TJ:100) is gone and the new style added (TJ:108)
+  assert.equal(cache.length, before);
+  assert.equal(cache.includes(null), false);
+  assert.equal(cache[cache.length - 1], derived);
+});
+
+test('deriveBoldStyle and deriveItalicStyle change only that style, or return the style itself (TJ:186-203)', () => {
+  const style = new TextStyle('Derive 1', 15, false, true, RIGHT);
+  // TJ:187-188 and TJ:198-199: the same value returns the style itself
+  assert.equal(style.deriveBoldStyle(false), style);
+  assert.equal(style.deriveItalicStyle(true), style);
+  // TJ:190 and TJ:201: the other values kept
+  assert.deepEqual(fields(style.deriveBoldStyle(true)), { fontName: 'Derive 1', fontSize: 15, bold: true, italic: true, alignment: RIGHT });
+  assert.deepEqual(fields(style.deriveItalicStyle(false)), { fontName: 'Derive 1', fontSize: 15, bold: false, italic: false, alignment: RIGHT });
+});
+
+test('equals(Object) compares the name, the size, bold, italic and the alignment (TJ:209-220)', () => {
+  const style = new TextStyle('Equals 1', 18, true, false, LEFT);
+  assert.equal(style.equals(style), true);
+  assert.equal(style.equals(new TextStyle('Equals 1', 18, true, false, LEFT)), true);
+  // TJ:210: null and other kinds of objects are not TextStyle instances
+  assert.equal(style.equals(null), false);
+  assert.equal(style.equals('Equals 1'), false);
+  assert.equal(style.equals(18), false);
+  // TJ:212-217: each value counts
+  assert.equal(style.equals(new TextStyle('Equals 2', 18, true, false, LEFT)), false);
+  assert.equal(style.equals(new TextStyle('Equals 1', 19, true, false, LEFT)), false);
+  assert.equal(style.equals(new TextStyle('Equals 1', 18, false, false, LEFT)), false);
+  assert.equal(style.equals(new TextStyle('Equals 1', 18, true, true, LEFT)), false);
+  assert.equal(style.equals(new TextStyle('Equals 1', 18, true, false, CENTER)), false);
+  // TJ:212-213: two null names are equal, a null name and a name are not, both ways ("Equals 1".equals(null) is false)
+  assert.equal(new TextStyle(18).equals(new TextStyle(null, 18, false, false)), true);
+  assert.equal(new TextStyle(18).equals(new TextStyle('Equals 1', 18, false, false)), false);
+  assert.equal(new TextStyle('Equals 1', 18, false, false).equals(new TextStyle(18)), false);
+  // TJ:214: float ==, so a NaN size is equal to nothing, itself included, and -0 equals 0 (printed by TextStyle.java at bb90e71
+  // compiled and run with OpenJDK 21: false, true)
+  const nan = new TextStyle(NaN);
+  assert.equal(nan.equals(nan), false);
+  assert.equal(new TextStyle(-0).equals(new TextStyle(0)), true);
+});
+
+test('a null alignment is kept, compared and derived as Java does (TJ:67-82, 175-181, 209-220)', () => {
+  // TJ:67-69: the 5-argument constructor takes any Alignment, null included, and TJ:77 stores it
+  const unaligned = new TextStyle('Null 1', 12, false, false, null);
+  assert.deepEqual(fields(unaligned), { fontName: 'Null 1', fontSize: 12, bold: false, italic: false, alignment: null });
+  // TJ:217: null == null
+  assert.equal(unaligned.equals(new TextStyle('Null 1', 12, false, false, null)), true);
+  assert.equal(unaligned.equals(new TextStyle('Null 1', 12, false, false)), false);
+  // TJ:176-177: deriveStyle((Alignment) null) of a style without alignment returns it; TJ:179: of a centered style, a style
+  // without alignment; the other derivations keep the null alignment (TJ:157, 168, 190, 201). Printed by TextStyle.java at bb90e71
+  // compiled and run with OpenJDK 21: true, null, LEFT, null.
+  assert.equal(unaligned.deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(null), unaligned);
+  assert.equal(new TextStyle('Null 1', 12, false, false).deriveStyle$com_eteks_sweethome3d_model_TextStyle_Alignment(null).getAlignment(), null);
+  assert.equal(unaligned.deriveStyle(LEFT).getAlignment(), LEFT);
+  assert.equal(unaligned.deriveBoldStyle(true).getAlignment(), null);
+  assert.equal(unaligned.deriveItalicStyle(true).getAlignment(), null);
+  assert.equal(unaligned.deriveStyle('Null 2').getAlignment(), null);
+  assert.equal(unaligned.deriveStyle$float(14).getAlignment(), null);
+});
+
+test('a null font name is kept by the private constructor and given by deriveStyle((String) null) (TJ:71-82, 152-159)', () => {
+  // TJ:71-73: the private constructor stores a null name
+  assert.deepEqual(fields(new TextStyle(null, 11, true, false, RIGHT, false)), { fontName: null, fontSize: 11, bold: true, italic: false, alignment: RIGHT });
+  // TJ:153-154: a named style derived with a null name is not itself (null == "Null 3" is false, and the null test stops TJ:154),
+  // so TJ:157 gives the same style without a name
+  const named = new TextStyle('Null 3', 13, false, true, LEFT);
+  assert.deepEqual(fields(named.deriveStyle(null)), { fontName: null, fontSize: 13, bold: false, italic: true, alignment: LEFT });
+  // TJ:153: the same name, another String instance, is equal by equals: the style itself
+  assert.equal(named.deriveStyle(['Null', '3'].join(' ')), named);
+});
