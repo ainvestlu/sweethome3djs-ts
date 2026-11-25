@@ -20,242 +20,135 @@
 /**
  * A piece of furniture.
  * @author Emmanuel Puybaret
- * @class
  */
 interface PieceOfFurniture {
-    /**
-     * Returns the name of this piece of furniture.
-     * @return {string}
-     */
+    /** Returns the name of this piece of furniture. */
     getName(): string;
 
-    /**
-     * Returns the description of this piece of furniture.
-     * @return {string}
-     */
-    getDescription(): string;
+    /** Returns the description of this piece of furniture, or <code>null</code>. */
+    getDescription(): string | null;
 
-    /**
-     * Returns the additional information associated to this piece, or <code>null</code>.
-     * @return {string}
-     */
-    getInformation(): string;
+    /** Returns the additional information associated to this piece, or <code>null</code>. */
+    getInformation(): string | null;
 
-    /**
-     * Returns the license of this piece of furniture.
-     * @return {string}
-     */
-    getLicense(): string;
+    /** Returns the license of this piece of furniture, or <code>null</code>. */
+    getLicense(): string | null;
 
-    /**
-     * Returns the depth of this piece of furniture.
-     * @return {number}
-     */
+    /** Returns the depth of this piece of furniture. */
     getDepth(): number;
 
-    /**
-     * Returns the height of this piece of furniture.
-     * @return {number}
-     */
+    /** Returns the height of this piece of furniture. */
     getHeight(): number;
 
-    /**
-     * Returns the width of this piece of furniture.
-     * @return {number}
-     */
+    /** Returns the width of this piece of furniture. */
     getWidth(): number;
 
-    /**
-     * Returns the elevation of this piece of furniture.
-     * @return {number}
-     */
+    /** Returns the elevation of this piece of furniture. */
     getElevation(): number;
 
     /**
-     * Returns the elevation at which should be placed an object dropped on this piece.
-     * @return {number} a percentage of the height of this piece. A negative value means that the piece
-     * should be ignored when an object is dropped on it.
+     * Returns the elevation at which should be placed an object dropped on this piece: a percentage of the height of this piece.
+     * A negative value means that the piece should be ignored when an object is dropped on it.
      */
     getDropOnTopElevation(): number;
 
-    /**
-     * Returns <code>true</code> if this piece of furniture is movable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this piece of furniture is movable. */
     isMovable(): boolean;
 
     /**
-     * Returns <code>true</code> if this piece of furniture is a door or a window.
-     * As this method existed before {@linkplain DoorOrWindow DoorOrWindow} interface,
-     * you shouldn't rely on the value returned by this method to guess if a piece
-     * is an instance of <code>DoorOrWindow</code> class.
-     * @return {boolean}
+     * Returns <code>true</code> if this piece of furniture is a door or a window. As this method existed before the
+     * {@link DoorOrWindow} interface, don't rely on it to guess if a piece implements <code>DoorOrWindow</code>.
      */
     isDoorOrWindow(): boolean;
 
-    /**
-     * Returns the icon of this piece of furniture.
-     * @return {Object}
-     */
+    /** Returns the icon of this piece of furniture. */
     getIcon(): Content;
 
-    /**
-     * Returns the icon of this piece of furniture displayed in plan or <code>null</code>.
-     * @return {Object}
-     */
-    getPlanIcon(): Content;
+    /** Returns the icon of this piece of furniture displayed in plan, or <code>null</code>. */
+    getPlanIcon(): Content | null;
 
-    /**
-     * Returns the 3D model of this piece of furniture.
-     * @return {Object}
-     */
+    /** Returns the 3D model of this piece of furniture. */
     getModel(): Content;
 
-    /**
-     * Returns flags that should apply on the model of this piece of furniture.
-     * @return {number}
-     */
+    /** Returns the flags that apply on the model of this piece of furniture ({@link PieceOfFurniture.SHOW_BACK_FACE}, ...). */
     getModelFlags(): number;
 
-    /**
-     * Returns the size of the 3D model of this piece of furniture or <code>null</code> if not known.
-     * @return {number}
-     */
-    getModelSize(): number;
+    /** Returns the size of the 3D model of this piece of furniture, or <code>null</code> if not known. */
+    getModelSize(): number | null;
 
-    /**
-     * Returns the rotation 3 by 3 matrix of this piece of furniture that ensures
-     * its model is correctly oriented.
-     * @return {float[][]}
-     */
+    /** Returns the 3 by 3 rotation matrix of this piece of furniture that ensures its model is correctly oriented. */
     getModelRotation(): number[][];
 
     /**
-     * Returns the shape used to cut out upper levels when they intersect with the piece
-     * like a staircase.
-     * @return {string}
+     * Returns the shape used to cut out upper levels when they intersect with the piece like a staircase, or <code>null</code>.
      */
-    getStaircaseCutOutShape(): string;
+    getStaircaseCutOutShape(): string | null;
 
-    /**
-     * Returns the creator of this piece or <code>null</code>.
-     * @return {string}
-     */
-    getCreator(): string;
+    /** Returns the creator of this piece, or <code>null</code>. */
+    getCreator(): string | null;
 
-    /**
-     * Returns <code>true</code> if the back face of the piece of furniture
-     * model should be displayed.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the back face of the piece of furniture model should be displayed. */
     isBackFaceShown(): boolean;
 
-    /**
-     * Returns the color of this piece of furniture.
-     * @return {number}
-     */
-    getColor(): number;
+    /** Returns the color of this piece of furniture, or <code>null</code>. */
+    getColor(): number | null;
 
-    /**
-     * Returns <code>true</code> if this piece is resizable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this piece is resizable. */
     isResizable(): boolean;
 
-    /**
-     * Returns <code>true</code> if this piece is deformable. The width, depth and height
-     * of a deformable piece may change independently from each other.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the width, depth and height of this piece may change independently from each other. */
     isDeformable(): boolean;
 
-    /**
-     * Returns <code>true</code> if the width and depth of this piece may
-     * be changed independently from each other.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the width and depth of this piece may be changed independently from each other. */
     isWidthDepthDeformable(): boolean;
 
-    /**
-     * Returns <code>false</code> if this piece should always keep the same color or texture.
-     * @return {boolean}
-     */
+    /** Returns <code>false</code> if this piece should always keep the same color or texture. */
     isTexturable(): boolean;
 
-    /**
-     * Returns <code>false</code> if this piece should not rotate around an horizontal axis.
-     * @return {boolean}
-     */
+    /** Returns <code>false</code> if this piece should not rotate around an horizontal axis. */
     isHorizontallyRotatable(): boolean;
 
-    /**
-     * Returns the price of this piece of furniture or <code>null</code>.
-     * @return {Big}
-     */
-    getPrice(): Big;
+    /** Returns the price of this piece of furniture, or <code>null</code>. */
+    getPrice(): Big | null;
+
+    /** Returns the Value Added Tax percentage applied to the price of this piece of furniture, or <code>null</code>. */
+    getValueAddedTaxPercentage(): Big | null;
 
     /**
-     * Returns the Value Added Tax percentage applied to the price of this piece of furniture.
-     * @return {Big}
+     * Returns the price currency, noted with ISO 4217 code, or <code>null</code> if it has no price or the default currency
+     * should be used.
      */
-    getValueAddedTaxPercentage(): Big;
+    getCurrency(): string | null;
 
     /**
-     * Returns the price currency, noted with ISO 4217 code, or <code>null</code>
-     * if it has no price or default currency should be used.
-     * @return {string}
+     * Returns the value of the additional property <code>name</code> of this piece, or <code>null</code> if it doesn't exist
+     * or if it's not a string.
      */
-    getCurrency(): string;
+    getProperty(name: string | null): string | null;
+
+    /** Returns the names of the additional properties of this piece. */
+    getPropertyNames(): string[];
 
     /**
-     * Returns the value of an additional property <code>name</code> of this piece.
-     * @return {string} the value of the property or <code>null</code> if it doesn't exist or if it's not a string.
-     * @param {string} name
+     * Returns the value of the additional content <code>name</code> associated to this piece, or <code>null</code> if it
+     * doesn't exist or if it's not a content.
      */
-    getProperty(name: string): string;
+    getContentProperty(name: string | null): Content | null;
 
-    /**
-     * Returns the names of the additional properties of this piece.
-     * @return {string[]} a collection of all the names of the properties
-     */
-    getPropertyNames(): Array<string>;
-
-    /**
-     * Returns the value of an additional content <code>name</code> associated to this piece.
-     * @return {Object} the value of the content or <code>null</code> if it doesn't exist or if it's not a content.
-     * @param {string} name
-     */
-    getContentProperty(name: string): Content;
-
-    /**
-     * Returns <code>true</code> if the type of given additional property is a content.
-     * @param {string} name
-     * @return {boolean}
-     */
-    isContentProperty(name: string): boolean;
+    /** Returns <code>true</code> if the type of the additional property <code>name</code> is a content. */
+    isContentProperty(name: string | null): boolean;
 }
 
 namespace PieceOfFurniture {
-
-    /**
-     * The default cut out shape that covers a 1 unit wide square.
-     */
+    /** The default cut out shape that covers a 1 unit wide square. */
     export const DEFAULT_CUT_OUT_SHAPE: string = "M0,0 v1 h1 v-1 z";
 
-    /**
-     * Identity model rotation matrix.
-     */
+    /** Identity model rotation matrix. */
     export const IDENTITY_ROTATION: number[][] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
-    /**
-     * The flag used to specify that the back faces of a 3D model should be shown.
-     */
+    /** The flag used to specify that the back faces of a 3D model should be shown. */
     export const SHOW_BACK_FACE: number = 1;
 
-    /**
-     * The flag used to specify that the shapes of a 3D model which uses a material prefixed by "edge_color" should be hidden.
-     */
+    /** The flag used to specify that the shapes of a 3D model which uses a material prefixed by "edge_color" should be hidden. */
     export const HIDE_EDGE_COLOR_MATERIAL: number = 2;
 }
-
-

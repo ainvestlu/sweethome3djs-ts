@@ -29,7 +29,7 @@ class updates its rows and the total.
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
 | `DimensionLine.ts` | 831 | 30 | 831 | 30 | 0 |
-| `DoorOrWindow.ts` | 70 | 0 | 70 | 0 | 2 |
+| `DoorOrWindow.ts` | 70 | 0 | 53 | 0 | 3 |
 | `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
 | `FurnitureCatalog.ts` | 148 | 7 | 148 | 7 | 0 |
 | `FurnitureCategory.ts` | 139 | 8 | 139 | 8 | 0 |
@@ -52,13 +52,13 @@ class updates its rows and the total.
 | `Label.ts` | 415 | 9 | 415 | 9 | 0 |
 | `Level.ts` | 286 | 11 | 286 | 11 | 0 |
 | `Library.ts` | 74 | 0 | 48 | 0 | 3 |
-| `Light.ts` | 39 | 0 | 39 | 0 | 2 |
+| `Light.ts` | 39 | 0 | 33 | 0 | 3 |
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 322 | 16 | 0 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
-| `PieceOfFurniture.ts` | 261 | 0 | 261 | 0 | 2 |
+| `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |
@@ -66,14 +66,14 @@ class updates its rows and the total.
 | `Selectable.ts` | 67 | 0 | 42 | 0 | 3 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
 | `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
-| `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
+| `ShelfUnit.ts` | 38 | 0 | 30 | 0 | 3 |
 | `TextStyle.ts` | 390 | 29 | 216 | 0 | 3 |
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 113 | 0 | 3 |
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24104 | 1573 | |
+| **62 files** | 24625 | 1724 | 23966 | 1573 | |
 
 ## Next plan (batch 2): carried from plan 1
 

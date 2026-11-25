@@ -20,20 +20,14 @@
 /**
  * A piece of furniture that contains one or more light sources.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Light extends PieceOfFurniture {
     /**
-     * Returns the sources managed by this light. Each light source point
-     * is a percentage of the width, the depth and the height of this light.
-     * @return {com.eteks.sweethome3d.model.LightSource[]} a copy of light sources array.
+     * Returns a copy of the sources managed by this light. Each light source point is a percentage of the width, the depth and
+     * the height of this light.
      */
     getLightSources(): LightSource[];
 
-    /**
-     * Returns the material names of the light sources in the 3D model managed by this light.
-     * @return {java.lang.String[]} a copy of light source material names array.
-     */
+    /** Returns a copy of the material names of the light sources in the 3D model managed by this light. */
     getLightSourceMaterialNames(): string[];
 }
-

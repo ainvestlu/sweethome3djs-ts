@@ -18,21 +18,13 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * A piece of furniture whith shelves.
+ * A piece of furniture with shelves.
  * @author Emmanuel Puybaret
- * @class
  */
 interface ShelfUnit extends PieceOfFurniture {
-    /**
-     * Returns the elevation(s) at which other objects can be placed on this shelf unit.
-     * @return {float[]}
-     */
-    getShelfElevations(): number[];
+    /** Returns the elevation(s) at which other objects can be placed on this shelf unit, or <code>null</code>. */
+    getShelfElevations(): number[] | null;
 
-    /**
-     * Returns the coordinates of the shelf box(es) in which other objects can be placed in this shelf unit.
-     * @return {com.eteks.sweethome3d.model.BoxBounds[]}
-     */
+    /** Returns the coordinates of the shelf box(es) in which other objects can be placed in this shelf unit. */
     getShelfBoxes(): BoxBounds[];
 }
-

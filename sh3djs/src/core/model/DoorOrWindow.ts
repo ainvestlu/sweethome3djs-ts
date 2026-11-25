@@ -20,51 +20,34 @@
 /**
  * A piece of furniture used as a door or a window.
  * @author Emmanuel Puybaret
- * @class
  */
 interface DoorOrWindow extends PieceOfFurniture {
-    /**
-     * Returns the default thickness of the wall in which this door or window should be placed.
-     * @return {number} a value in percentage of the depth of this door or window.
-     */
+    /** Returns the default thickness of the wall in which this door or window should be placed, in percentage of its depth. */
     getWallThickness(): number;
 
-    /**
-     * Returns the default distance that should lie outside of this door or window.
-     * @return {number} a distance in percentage of the depth of this door or the window.
-     */
+    /** Returns the default distance that should lie outside of this door or window, in percentage of its depth. */
     getWallDistance(): number;
 
-    /**
-     * Returns a copy of the sashes attached to this door or window.
-     * If no sash is defined an empty array is returned.
-     * @return {com.eteks.sweethome3d.model.Sash[]}
-     */
+    /** Returns a copy of the sashes attached to this door or window, an empty array if it has none. */
     getSashes(): Sash[];
 
     /**
-     * Returns the shape used to cut out walls that intersect this new door or window.
-     * @return {string} <code>null</code> or a shape defined with the syntax of the d attribute of a
-     * <a href="http://www.w3.org/TR/SVG/paths.html">SVG path element</a>
-     * that fits in a square spreading from (0, 0) to (1, 1) which will be
-     * scaled afterwards to the real size of this door or window.
+     * Returns the shape used to cut out walls that intersect this door or window, or <code>null</code>: the d attribute of an
+     * <a href="http://www.w3.org/TR/SVG/paths.html">SVG path element</a> that fits in a square from (0, 0) to (1, 1), scaled
+     * afterwards to the real size of this door or window.
      */
-    getCutOutShape(): string;
+    getCutOutShape(): string | null;
 
     /**
-     * Returns <code>true</code> if this door or window should cut out the both sides
-     * of the walls it intersects, even if its front or back side are within the wall thickness.
-     * @return {boolean}
+     * Returns <code>true</code> if this door or window should cut out both sides of the walls it intersects, even if its front
+     * or back side are within the wall thickness.
      */
     isWallCutOutOnBothSides(): boolean;
 
     /**
-     * Returns <code>false</code> if the width and depth of the new door or window may
-     * not be changed independently from each other. When <code>false</code>, this door or window
-     * will also make a hole in the wall when it's placed whatever its depth if its
-     * {@link #isBoundToWall() bouldToWall} flag is <code>true</code>.
-     * @return {boolean}
+     * Returns <code>false</code> if the width and depth of this door or window may not be changed independently from each other.
+     * When <code>false</code>, this door or window also makes a hole in the wall when it's placed, whatever its depth, if its
+     * <code>boundToWall</code> flag is <code>true</code>.
      */
     isWidthDepthDeformable(): boolean;
 }
-

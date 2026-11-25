@@ -727,8 +727,8 @@
   },
   "sh3djs/src/core/model/DoorOrWindow.ts": {
     "lines": {
-      "covered": 69,
-      "total": 69
+      "covered": 53,
+      "total": 53
     },
     "branches": {
       "covered": 0,
@@ -1486,8 +1486,8 @@
   },
   "sh3djs/src/core/model/Light.ts": {
     "lines": {
-      "covered": 38,
-      "total": 38
+      "covered": 33,
+      "total": 33
     },
     "branches": {
       "covered": 0,
@@ -1684,8 +1684,8 @@
   },
   "sh3djs/src/core/model/PieceOfFurniture.ts": {
     "lines": {
-      "covered": 259,
-      "total": 259
+      "covered": 154,
+      "total": 154
     },
     "branches": {
       "covered": 1,
@@ -1948,8 +1948,8 @@
   },
   "sh3djs/src/core/model/ShelfUnit.ts": {
     "lines": {
-      "covered": 37,
-      "total": 37
+      "covered": 30,
+      "total": 30
     },
     "branches": {
       "covered": 0,
