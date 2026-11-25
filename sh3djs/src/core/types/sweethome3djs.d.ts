@@ -180,19 +180,19 @@ interface PropertyChangeListener {
 declare class PropertyChangeSupport {
     public constructor(source: any);
 
-    public addPropertyChangeListener(listener: PropertyChangeListener);
+    public addPropertyChangeListener(listener: PropertyChangeListener | ((event: PropertyChangeEvent) => void) | null);
 
-    public addPropertyChangeListener(propertyName: string, listener: PropertyChangeListener);
+    public addPropertyChangeListener(propertyName: string | null, listener: PropertyChangeListener | ((event: PropertyChangeEvent) => void) | null);
 
-    public removePropertyChangeListener(listener: PropertyChangeListener);
+    public removePropertyChangeListener(listener: PropertyChangeListener | ((event: PropertyChangeEvent) => void) | null);
 
-    public removePropertyChangeListener(propertyName: string, listener: PropertyChangeListener);
+    public removePropertyChangeListener(propertyName: string | null, listener: PropertyChangeListener | ((event: PropertyChangeEvent) => void) | null);
 
     public getPropertyChangeListeners(propertyName: string): Array<PropertyChangeListener>;
 
     public getPropertyChangeListeners(): Array<PropertyChangeListener>;
 
-    public firePropertyChange(propertyName: string, oldValue: any, newValue: any);
+    public firePropertyChange(propertyName: string | null, oldValue: any, newValue: any);
 }
 
 /**

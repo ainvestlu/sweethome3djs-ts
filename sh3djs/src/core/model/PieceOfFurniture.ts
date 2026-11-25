@@ -126,8 +126,8 @@ interface PieceOfFurniture {
      */
     getProperty(name: string | null): string | null;
 
-    /** Returns the names of the additional properties of this piece. */
-    getPropertyNames(): string[];
+    /** Returns the names of the additional properties of this piece (a home piece may have one named null, HomeObject.java:46). */
+    getPropertyNames(): Array<string | null>;
 
     /**
      * Returns the value of the additional content <code>name</code> associated to this piece, or <code>null</code> if it
