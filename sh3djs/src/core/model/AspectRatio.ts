@@ -51,7 +51,8 @@ class AspectRatio_$WRAPPER {
     }
     public name(): string { return this._$name; }
     public ordinal(): number { return this._$ordinal; }
-    public compareTo(other: any): number { return this._$ordinal - (isNaN(other)?other._$ordinal:other); }
+    // java.lang.Enum.compareTo: a constant (a number here) or its wrapper; a null throws, as Java's NullPointerException (defect 21)
+    public compareTo(other: any): number { return this._$ordinal - (typeof other === 'number' ? other : other._$ordinal); }
 }
 AspectRatio["__class"] = "com.eteks.sweethome3d.model.AspectRatio";
 AspectRatio["_$wrappers"] = {0: new AspectRatio_$WRAPPER(0, "FREE_RATIO", null), 1: new AspectRatio_$WRAPPER(1, "VIEW_3D_RATIO", null), 2: new AspectRatio_$WRAPPER(2, "RATIO_4_3", 4.0 / 3), 3: new AspectRatio_$WRAPPER(3, "RATIO_3_2", 1.5), 4: new AspectRatio_$WRAPPER(4, "RATIO_16_9", 16.0 / 9), 5: new AspectRatio_$WRAPPER(5, "RATIO_2_1", 2.0 / 1.0), 6: new AspectRatio_$WRAPPER(6, "RATIO_24_10", 2.4), 7: new AspectRatio_$WRAPPER(7, "SQUARE_RATIO", 1.0)};

@@ -113,8 +113,8 @@
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
-      "covered": 57,
-      "total": 57
+      "covered": 58,
+      "total": 58
     },
     "branches": {
       "covered": 9,

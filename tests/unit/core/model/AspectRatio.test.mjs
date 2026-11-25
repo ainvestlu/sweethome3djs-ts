@@ -49,3 +49,11 @@ test('compareTo(AspectRatio) is the difference of the ordinals (java.lang.Enum),
   assert.equal(wrapper(AspectRatio.SQUARE_RATIO).compareTo(AspectRatio.FREE_RATIO), 7);
   assert.equal(ratio4x3.compareTo(AspectRatio.RATIO_4_3), 0);
 });
+
+test('compareTo(null) throws, as java.lang.Enum.compareTo does (a NullPointerException) (defect 21)', () => {
+  // java.lang.Enum.compareTo(E o) reads o's class and ordinal: a null o throws (java.lang.Comparable: "NullPointerException - if
+  // the specified object is null"; RATIO_4_3.compareTo(null) throws java.lang.NullPointerException with AspectRatio.java at bb90e71
+  // compiled and run with OpenJDK 21)
+  assert.throws(() => wrapper(AspectRatio.RATIO_4_3).compareTo(null));
+  assert.throws(() => wrapper(AspectRatio.FREE_RATIO).compareTo(null));
+});

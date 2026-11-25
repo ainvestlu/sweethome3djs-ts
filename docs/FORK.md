@@ -258,6 +258,7 @@ the 15 counted are, in order:
 | 18 | Step 1d: the `EventObject` bridge of `src/core.js` kept a null source (`SelectionEvent`, `CollectionEvent`, `PropertyChangeEvent`) | `git log --grep "(defect 18)"` |
 | 19 | Step 1d: `BoxBounds.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 19)"` |
 | 20 | Step 1d: `Transformation.hashCode()` returned a string (the name's hash followed by the source text of a function) | `git log --grep "(defect 20)"` |
+| 21 | Step 1d: the `AspectRatio` wrapper's `compareTo(null)` returned the ordinal instead of throwing | `git log --grep "(defect 21)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -605,6 +606,20 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   `-1727115343`): five matrices (negative, fractional, NaN, -0 and large values, an accented name, the empty name and matrix), a null
   matrix and a null row, each expected value printed by `Transformation.java` at bb90e71 compiled and run with OpenJDK 21. Golden
   files unchanged.
+
+### AspectRatio.compareTo(null) did not throw (2026-11-25, model refactor; defect 21)
+
+- Java: `AspectRatio` is an enum (`AspectRatio.java:26`), so `compareTo` is `java.lang.Enum.compareTo(E o)`, which reads `o`'s class
+  and ordinal: a null `o` throws a `NullPointerException` (`java.lang.Comparable`: "NullPointerException - if the specified object is
+  null"; checked with `AspectRatio.java` at bb90e71 compiled and run with OpenJDK 21).
+- Before: the JSweet wrapper's `compareTo` (`AspectRatio.ts`) was `this._$ordinal - (isNaN(other) ? other._$ordinal : other)`:
+  `isNaN(null)` is false, so `compareTo(null)` returned the constant's ordinal minus `null`, the ordinal itself. No live caller: nothing
+  in the core, `sh3djs/src/*.js` or `dev/` calls the wrapper's `compareTo`. Found by the model refactor (Review Focus 4: a null for
+  each object parameter Java takes).
+- After: `typeof other === 'number' ? other : other._$ordinal`: a constant (a number) or its wrapper as before, and a null throws (a
+  `TypeError` reading `_$ordinal`, where Java throws its `NullPointerException`).
+- Proof: the `(defect 21)` test of `tests/unit/core/model/AspectRatio.test.mjs`, red before the fix ("Missing expected exception").
+  Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 
