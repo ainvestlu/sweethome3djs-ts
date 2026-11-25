@@ -47,12 +47,13 @@ function coverage({ branches = [], statements = [], functions = [] }) {
 
 /**
  * A <shapesOf> callback for classifyUncovered from a plain object, `{ '<Class>#<key>': { branches: { <n>: [[types]] },
- * ambiguous: [n] | 'all' } }`, in the shape dispatchShapes gives for one file.
+ * ambiguous: [n] | 'all', candidates: { <n>: [[types]] } } }`, in the shape dispatchShapes gives for one file.
  */
 function shapesOf(plain) {
   const map = new Map(Object.entries(plain).map(([k, v]) => [k, {
     branches: new Map(Object.entries(v.branches).map(([n, list]) => [Number(n), list])),
     ambiguous: v.ambiguous === 'all' ? 'all' : new Set(v.ambiguous || []),
+    candidates: new Map(Object.entries(v.candidates || {}).map(([n, list]) => [Number(n), list])),
   }]));
   return () => map;
 }
@@ -191,6 +192,34 @@ test('dispatch: every operand of a branch that stands for no kept Java shape is 
     '8:43 dispatch branch',
     '8:86 dispatch branch',
   ]);
+});
+
+test('dispatch: an operand of an ambiguous branch is set aside when every shape that may reach it is primitive there (Ruling O)', () => {
+  // branch 1 ambiguous: A(float) may reach it (a candidate of the audit's doubt), and nothing else; branch 2 holds A(String, int)
+  const r = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { ...DISPATCH_SHAPES['A#constructor'], branches: { 2: [['java.lang.String', 'int']] }, ambiguous: [1],
+      candidates: { 1: [['float']] } } }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`), [
+    '4:36 dispatch branch',
+    '8:86 dispatch branch',
+  ]);
+  // the shapes placed at the branch count with the candidates: a float placed there and a float candidate, still set aside
+  const both = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+    shapesOf({ 'A#constructor': { ...DISPATCH_SHAPES['A#constructor'], ambiguous: [1], candidates: { 1: [['long']] } } }));
+  assert.deepEqual(both.items.map((i) => `${i.line}:${i.column}`), ['4:36', '8:86']);
+});
+
+test('dispatch near misses of Ruling O are real: a candidate or a placed shape with an object, boxed, String or enum type there', () => {
+  for (const type of ['p.B', 'java.lang.Float', 'java.lang.String', 'p.A.Kind']) {
+    // a candidate of another type
+    const candidate = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+      shapesOf({ 'A#constructor': { branches: { 2: [['java.lang.String', 'int']] }, ambiguous: [1], candidates: { 1: [['float'], [type]] } } }));
+    assert.deepEqual(candidate.items.map((i) => `${i.line}:${i.column}`), ['8:86'], type);
+    // a shape placed at the branch of another type, with a float candidate
+    const placed = classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(),
+      shapesOf({ 'A#constructor': { branches: { 1: [[type]], 2: [['java.lang.String', 'int']] }, ambiguous: [1], candidates: { 1: [['float']] } } }));
+    assert.deepEqual(placed.items.map((i) => `${i.line}:${i.column}`), ['8:86'], type);
+  }
 });
 
 test('dispatch near misses are real: no shapes known, a dispatcher or branch the audit cannot place, an operand of two parameters', () => {

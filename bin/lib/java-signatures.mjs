@@ -1967,7 +1967,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         }
         const map = shapes.get(path);
         const fnKey = `${tsClass.tsName}#${key}`;
-        if (!map.has(fnKey)) map.set(fnKey, { branches: new Map(), ambiguous: new Set() });
+        if (!map.has(fnKey)) map.set(fnKey, { branches: new Map(), ambiguous: new Set(), candidates: new Map() });
         const slot = map.get(fnKey);
         let r;
         try {
@@ -1983,8 +1983,14 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           }
         } else if (r.result === 'unverified') {
           const named = [...String(r.detail || '').matchAll(/branch (\d+)/g)].map((x) => Number(x[1]));
-          if (named.length) for (const n of named) slot.ambiguous.add(n);
-          else slot.ambiguous = 'all';
+          if (named.length) {
+            for (const n of named) {
+              slot.ambiguous.add(n);
+              // the shape may reach each branch its doubt names: that branch's candidates (Ruling O)
+              if (!slot.candidates.has(n)) slot.candidates.set(n, []);
+              slot.candidates.get(n).push(types);
+            }
+          } else slot.ambiguous = 'all';
         }
       }
     }
@@ -2698,8 +2704,9 @@ export function javaSources() {
 /**
  * The kept Java shapes each overload dispatcher of the core stands for, for the set-aside checker (bin/lib/set-aside.mjs):
  * Map(<repo-relative .ts path> -> Map(`<TS class>#<constructor | name | static:name>` -> {branches: Map(<1-based branch> ->
- * [<Java parameter types, aligned with the TS parameters>, ...]), ambiguous: Set(<branch>) | 'all'})). A shape the audit's
- * dispatcher cannot place for sure makes the branches it names (or the whole dispatcher) ambiguous. The Java is read from
+ * [<Java parameter types, aligned with the TS parameters>, ...]), ambiguous: Set(<branch>) | 'all', candidates: Map(<branch> ->
+ * [<Java parameter types>, ...])}). A shape the audit's dispatcher cannot place for sure makes the branches it names (or the
+ * whole dispatcher) ambiguous, and is a candidate of each branch it names (refined 2026-11-25, Ruling O). The Java is read from
  * <git>'s history (default the repo root); the TS from <tree>. The inventory file is not touched.
  */
 export function dispatchShapes({ tree = ROOT, git: repo = null } = {}) {

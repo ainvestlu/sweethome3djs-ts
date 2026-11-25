@@ -12,7 +12,10 @@
 //                  every kept Java shape the branch stands for (`null` or another kind is then impossible in Java), or any
 //                  operand of a branch that stands for no kept shape. The shapes come from the signature audit
 //                  (`dispatchShapes` of bin/lib/java-signatures.mjs, private shapes included); an operand that names no
-//                  single parameter, a branch the audit cannot place for sure, or a dispatcher it does not know is real
+//                  single parameter, a branch the audit cannot place for sure, or a dispatcher it does not know is real;
+//                  except (refined 2026-11-25, Ruling O) an operand of a branch the audit marks ambiguous, set aside when every
+//                  kept shape that may reach that branch (the shapes placed there and the candidates the audit's doubt names
+//                  for it) has a primitive at the tested parameter; one object, boxed, String or enum type there keeps it real
 //   overloadThrow  that final `else throw ...`, from the end of the last then-block (where c8 starts its range) to the throw's end
 //   lazyStatic     a `static` method whose name ends in `_$LI$` (a lazy static initializer): the method itself and its code,
 //                  except the functions nested in it (a comparator's arrows survive the leftover's removal: they are real)
@@ -168,9 +171,15 @@ export function emittedRanges(sf) {
  */
 function javaUnreachable(range, a, b, shapes) {
   const slot = shapes && range.dispatcher.key ? shapes.get(range.dispatcher.key) : null;
-  if (!slot || slot.ambiguous === 'all' || slot.ambiguous.has(range.branch)) return false;
-  const kept = slot.branches.get(range.branch) || [];
-  if (kept.length === 0) return true;
+  if (!slot || slot.ambiguous === 'all') return false;
+  let kept = slot.branches.get(range.branch) || [];
+  if (slot.ambiguous.has(range.branch)) {
+    // an ambiguous branch: the shapes placed there and the candidates the audit's doubt names for it may reach it (Ruling O);
+    // without a candidate the doubt names nothing to test against, and the operand is real
+    const candidates = (slot.candidates && slot.candidates.get(range.branch)) || [];
+    if (candidates.length === 0) return false;
+    kept = [...kept, ...candidates];
+  } else if (kept.length === 0) return true;
   const mentioned = new Set();
   const visit = (n) => {
     if (n.end <= a || n.getStart() >= b) return;

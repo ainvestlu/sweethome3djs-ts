@@ -1579,3 +1579,16 @@ test('dispatchShapesOf gives the kept Java shapes of each JSweet dispatcher bran
   // Family has no JSweet dispatcher left: its form-2 place and its plain functions are not listed
   assert.deepEqual([...(shapes.get('sh3djs/src/core/model/Family.ts') || new Map()).keys()], []);
 });
+
+test('dispatchShapesOf names the shapes that may reach each ambiguous branch as its candidates (Ruling O)', () => {
+  const inventory = buildInventory({ java: [...JAVA, { path: MODEL + 'Family.java', text: FAMILY }, { path: MODEL + 'Styled.java', text: STYLED }], adapters: ADAPTERS });
+  const guarded = TS_STYLED.replace("if (((typeof size === 'number') || size === null)) {\n            return <any>this.derive$com",
+    "if (((typeof size === 'number' && Styled.Kind[size] !== undefined) || size === null)) {\n            return <any>this.derive$com");
+  assert.notEqual(guarded, TS_STYLED);
+  const shapes = dispatchShapesOf({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Family.ts', text: TS_FAMILY },
+    { path: 'sh3djs/src/core/model/Styled.ts', text: guarded }], js: [] });
+  // derive(float) may be taken by branch 1 or by its own branch 2: a candidate of both; derive(Kind), placed at branch 1, is none
+  assert.deepEqual(Object.fromEntries(shapes.get('sh3djs/src/core/model/Styled.ts').get('Styled#derive').candidates), { 1: [['float']], 2: [['float']] });
+  // a dispatcher without doubt has no candidates
+  assert.deepEqual([...shapes.get('sh3djs/src/core/model/Base.ts').get('Base#constructor').candidates], []);
+});
