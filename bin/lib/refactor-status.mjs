@@ -3,18 +3,19 @@
 //
 // Usage (npm run refactor:status [-- --file <path>]):
 //   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts of tests/unit/core/coverage.json, its
-//                                                    stage (stageOf) and, per metric, covered/total and the set-aside count
+//                                                    stage (stageOf) and, per metric, covered/total and the set-aside count,
+//                                                    then the emitted branches (tsc's ES5 output no call runs, recorded apart)
 //   (stage 3 = stage 2 and listed in sh3djs/strict-files.json)
-//   node bin/lib/refactor-status.mjs --file <path>   the set-aside items of that core file (`line:column kind metric`), classified
+//   node bin/lib/refactor-status.mjs --file <path>   the set-aside and emitted items of that core file (`line:column kind metric`), classified
 //                                                    from the last run's .coverage/coverage-final.json (run `npm test` first)
 //                                                    and the Java shapes of the dispatchers (a few seconds: the audit runs)
 // Exit 0; 2 on a usage error or a missing input.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, treeShapes } from './coverage-record.mjs';
+import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, emittedOf, treeShapes } from './coverage-record.mjs';
 import { readList } from './strict-check.mjs';
-import { classifyUncovered, KINDS } from './set-aside.mjs';
+import { classifyUncovered, KINDS, EMITTED_KINDS } from './set-aside.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const MODEL = 'sh3djs/src/core/model/';
@@ -31,18 +32,19 @@ function status() {
   const stages = [0, 0, 0, 0];
   const width = Math.max(...files.map((f) => f.length - MODEL.length));
   const cell = 18;
-  console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}(covered/total +set aside)`);
+  console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}emitted  (covered/total +set aside)`);
   for (const f of files) {
     const entry = record[f];
     // stage 3: stage 2 and on the strict list (sh3djs/strict-files.json; stageOf itself stays 0-2)
     const stage = stageOf(entry) === 2 && strict.has(f) ? 3 : stageOf(entry);
     stages[stage]++;
     const cells = METRICS.map((m) => `${entry[m].covered}/${entry[m].total} +${setAsideOf(entry, m)}`);
-    console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('').trimEnd()}`);
+    console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('')}${emittedOf(entry, 'branches')}`);
   }
   const kinds = Object.fromEntries(KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].setAside.branches[k], 0)]));
+  const emitted = Object.fromEntries(EMITTED_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].emitted[k], 0)]));
   console.log(`${files.length} model files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}, stage 3 ${stages[3]}; set-aside branches: `
-    + KINDS.map((k) => `${k} ${kinds[k]}`).join(', '));
+    + KINDS.map((k) => `${k} ${kinds[k]}`).join(', ') + '; emitted branches: ' + EMITTED_KINDS.map((k) => `${k} ${emitted[k]}`).join(', '));
 }
 
 function items(path) {
@@ -55,8 +57,9 @@ function items(path) {
   if (!fileCoverage) fail(`${rel} is not measured by the last run (${FINAL_PATH})`);
   const result = classifyUncovered(readFileSync(abs, 'utf8'), rel, fileCoverage, treeShapes(ROOT));
   for (const i of result.items) console.log(`${i.line}:${i.column} ${i.kind} ${i.metric}`);
-  console.log(`${rel}: ${result.items.length} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
-    + `lines ${result.lines}; functions ${result.functions})`);
+  const emitted = EMITTED_KINDS.reduce((n, k) => n + result.emitted[k], 0);
+  console.log(`${rel}: ${result.items.length - emitted} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
+    + `lines ${result.lines}; functions ${result.functions}); ${emitted} emitted (${EMITTED_KINDS.map((k) => `${k} ${result.emitted[k]}`).join(', ')})`);
 }
 
 const args = process.argv.slice(2);

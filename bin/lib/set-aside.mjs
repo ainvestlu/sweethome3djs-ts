@@ -19,12 +19,24 @@
 // An uncovered item of c8's file coverage (a branch location, a line, a function) is set aside with a kind when its whole range,
 // leading and trailing white space ignored, lies inside one range of that kind (and, for dispatch, passes the test above);
 // every other uncovered item is real.
+//
+// Apart from the four leftovers, it finds two branches of tsc's own ES5 output that no call can run (refined 2026-11-25, Ruling H:
+// recorded apart, as `emitted`, and never removed by a refactoring stage, since tsc emits them for any such source):
+//   superReturn    the `|| this` of `_this = _super.call(this, ...) || this`, which c8 maps right after a `super(...)` call
+//                  statement of a constructor of a class with an `extends` clause: the range from the end of the call to the end
+//                  of the statement (its `;`). The operand runs only when the superclass constructor returns nothing, never for
+//                  `Error` (it returns a new Error) or for a derived TS class (its constructor ends `return _this;`)
+//   namespaceMerge the `(X = {})` of `(function (X) {...})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
+//                  declaration (not ambient): the operand runs only when nothing named X exists yet, never for a class with a
+//                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first
+// Only an uncovered branch counts as emitted (lines and functions are never there); one inside a leftover range keeps that kind.
 import { createRequire } from 'node:module';
 import { dispatcherOf } from './java-signatures.mjs';
 
 const ts = createRequire(import.meta.url)('typescript');
 
 export const KINDS = ['fieldDefault', 'dispatch', 'lazyStatic', 'overloadThrow'];
+export const EMITTED_KINDS = ['superReturn', 'namespaceMerge'];
 const METRIC_ORDER = { branch: 0, line: 1, function: 2 };
 const JAVA_PRIMITIVES = new Set(['byte', 'short', 'int', 'long', 'float', 'double', 'boolean', 'char']);
 
@@ -118,6 +130,38 @@ export function shapeRanges(sf) {
   return ranges;
 }
 
+/** True when <node> is in an ambient context (`declare namespace`, or inside one): tsc emits nothing for it. */
+function isAmbient(node) {
+  for (let p = node; p; p = p.parent) {
+    if (ts.canHaveModifiers(p) && (ts.getCombinedModifierFlags(p) & ts.ModifierFlags.Ambient) !== 0) return true;
+  }
+  return false;
+}
+
+/**
+ * The ranges of the two tsc emit branches in <sf> (see the header), as {kind, start, end} source offsets (end exclusive): for a
+ * `super(...);` statement directly in a constructor of a class with an `extends` clause, the text after the call (its `;`);
+ * for a non-ambient `namespace X { ... }`, its closing brace.
+ */
+export function emittedRanges(sf) {
+  const ranges = [];
+  const visit = (node) => {
+    if (ts.isExpressionStatement(node) && ts.isCallExpression(node.expression)
+      && node.expression.expression.kind === ts.SyntaxKind.SuperKeyword && node.expression.end < node.end) {
+      const fn = enclosingFunction(node);
+      const owner = fn && ts.isConstructorDeclaration(fn) ? fn.parent : null;
+      const extended = owner && (owner.heritageClauses || []).some((h) => h.token === ts.SyntaxKind.ExtendsKeyword);
+      if (extended) ranges.push({ kind: 'superReturn', start: node.expression.end, end: node.end });
+    }
+    if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name) && node.body && ts.isModuleBlock(node.body) && !isAmbient(node)) {
+      ranges.push({ kind: 'namespaceMerge', start: node.body.end - 1, end: node.body.end });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return ranges;
+}
+
 /**
  * True when no Java call reaches the operand at [a, b) of a dispatch range: see the header. <shapes> is the file's map of
  * dispatchShapes (or null: nothing is known, every operand is real).
@@ -144,8 +188,9 @@ function javaUnreachable(range, a, b, shapes) {
  * The set-aside items of one file: <sourceText> is the .ts file, <fileCoverage> its entry of c8's coverage-final.json (locations
  * in .ts coordinates: 1-based lines, 0-based columns, a column of -1 read as 0), <shapesOf>(fileName) the file's map of
  * `dispatchShapes` (bin/lib/java-signatures.mjs), asked only when an uncovered item lies in a dispatch condition; without it,
- * every such item is real. Counts are of uncovered items only: `branches` per kind, `lines` and `functions` in all; `items`
- * lists each one ({metric, kind, line, column}), sorted by line, column (then branch, line, function).
+ * every such item is real. Counts are of uncovered items only: `branches` per kind, `lines` and `functions` in all, `emitted` per
+ * emitted kind (branches); `items` lists each one ({metric, kind, line, column}), sorted by line, column (then branch, line,
+ * function).
  */
 export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf = null) {
   const sf = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -158,12 +203,16 @@ export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf =
     while (lineEnd > starts[i] && (sourceText[lineEnd - 1] === '\n' || sourceText[lineEnd - 1] === '\r')) lineEnd--;
     return Math.min(starts[i] + Math.max(column, 0), lineEnd);
   };
-  /** The kind of the shape range that holds <loc> whole (white space at its ends ignored), or null. */
-  const kindOf = (loc) => {
+  const trimmed = (loc) => {
     let a = offset(loc.start);
     let b = offset(loc.end);
     while (a < b && /\s/.test(sourceText[a])) a++;
     while (b > a && /\s/.test(sourceText[b - 1])) b--;
+    return [a, b];
+  };
+  /** The kind of the shape range that holds <loc> whole (white space at its ends ignored), or null. */
+  const kindOf = (loc) => {
+    const [a, b] = trimmed(loc);
     const inside = (r) => r.start <= a && b <= r.end;
     const hit = ranges.find((r) => inside(r) && !(r.holes || []).some(inside));
     if (!hit) return null;
@@ -173,9 +222,19 @@ export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf =
     }
     return hit.kind;
   };
-  const result = { branches: Object.fromEntries(KINDS.map((k) => [k, 0])), lines: 0, functions: 0, items: [] };
+  let emitted; // the file's emitted ranges, found once, when first needed
+  /** The emitted kind whose range holds the branch location <loc> whole (white space at its ends ignored), or null. */
+  const emittedOf = (loc) => {
+    if (emitted === undefined) emitted = emittedRanges(sf);
+    const [a, b] = trimmed(loc);
+    const hit = emitted.find((r) => a < b && r.start <= a && b <= r.end);
+    return hit ? hit.kind : null;
+  };
+  const result = { branches: Object.fromEntries(KINDS.map((k) => [k, 0])), lines: 0, functions: 0,
+    emitted: Object.fromEntries(EMITTED_KINDS.map((k) => [k, 0])), items: [] };
   const add = (metric, kind, loc) => {
-    if (metric === 'branch') result.branches[kind]++;
+    if (EMITTED_KINDS.includes(kind)) result.emitted[kind]++;
+    else if (metric === 'branch') result.branches[kind]++;
     else if (metric === 'line') result.lines++;
     else result.functions++;
     result.items.push({ metric, kind, line: loc.start.line, column: Math.max(loc.start.column, 0) });
@@ -184,7 +243,7 @@ export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf =
   for (const [id, branch] of Object.entries(fileCoverage.branchMap)) {
     branch.locations.forEach((loc, i) => {
       if (fileCoverage.b[id][i] !== 0) return;
-      const kind = kindOf(loc);
+      const kind = kindOf(loc) || emittedOf(loc);
       if (kind) add('branch', kind, loc);
     });
   }

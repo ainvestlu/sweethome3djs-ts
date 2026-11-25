@@ -1,5 +1,5 @@
-// Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record (set-aside counts included), its exact
-// comparison and the refactoring stage of an entry.
+// Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record (set-aside and emitted counts included), its
+// exact comparison and the refactoring stage of an entry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -13,8 +13,9 @@ const count = (covered, total) => ({ covered, total });
 const aside = (branches = {}, lines = 0, functions = 0) => ({
   branches: { fieldDefault: 0, dispatch: 0, lazyStatic: 0, overloadThrow: 0, ...branches }, lines, functions,
 });
-const entry = (l = [3, 4], b = [1, 2], f = [2, 2], a = aside()) => ({
-  lines: count(...l), branches: count(...b), functions: count(...f), setAside: a,
+const emit = (kinds = {}) => ({ superReturn: 0, namespaceMerge: 0, ...kinds });
+const entry = (l = [3, 4], b = [1, 2], f = [2, 2], a = aside(), e = emit()) => ({
+  lines: count(...l), branches: count(...b), functions: count(...f), setAside: a, emitted: e,
 });
 const A = 'sh3djs/src/core/model/A.ts';
 const B = 'sh3djs/src/core/model/B.ts';
@@ -55,7 +56,7 @@ test('missing or extra metrics and counts are refused', () => {
   assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions/);
   r = record();
   r[A].statements = count(1, 1);
-  assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions, setAside/);
+  assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions, setAside, emitted/);
   r = record();
   r[A].lines = { covered: 1 };
   assert.match(recordProblems(r, files).join('\n'), /lines must have exactly the keys covered, total/);
@@ -67,7 +68,7 @@ test('missing or extra metrics and counts are refused', () => {
 test('a missing or malformed setAside is refused: keys, kinds, non-negative integers', () => {
   let r = record();
   delete r[A].setAside;
-  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside`]);
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted`]);
   for (const bad of [null, 3, [], { branches: aside().branches, lines: 0 }, { ...aside(), statements: 0 }]) {
     r = record();
     r[A].setAside = bad;
@@ -105,6 +106,26 @@ test('covered + set aside above total is refused for each metric', () => {
   r = record();
   r[A].setAside = aside({ lazyStatic: 1 }, 1);
   assert.deepEqual(recordProblems(r, files), []);
+});
+
+test('a missing or malformed emitted is refused: keys, non-negative integers, covered + set aside + emitted above total', () => {
+  const r = record();
+  delete r[A].emitted;
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted`]);
+  for (const bad of [null, [], {}, { superReturn: 0 }, { ...emit(), extra: 0 }]) {
+    r[A].emitted = bad;
+    assert.deepEqual(recordProblems(r, files),
+      [`tests/unit/core/coverage.json: ${A} emitted must have exactly the keys superReturn, namespaceMerge`], JSON.stringify(bad));
+  }
+  for (const bad of [-1, 1.5, '1', null]) {
+    r[A].emitted = emit({ namespaceMerge: bad });
+    assert.match(recordProblems(r, files).join('\n'), /emitted\.namespaceMerge must be a non-negative integer/, JSON.stringify(bad));
+  }
+  r[A].emitted = emit({ superReturn: 1 }); // branches 1/2 covered, 1 emitted: valid
+  assert.deepEqual(recordProblems(r, files), []);
+  r[A].setAside = aside({ dispatch: 1 });
+  assert.deepEqual(recordProblems(r, files),
+    [`tests/unit/core/coverage.json: ${A} emitted: branches covered 1 + set aside 1 + emitted 1 is above total 2`]);
 });
 
 test('a record that is not an object, or an entry that is not, is refused', () => {
@@ -147,6 +168,17 @@ test('the comparison reports every set-aside count that differs from the record'
   assert.deepEqual(dropProblems(found, recorded), []); // drops compare covered counts only
 });
 
+test('the comparison reports every emitted count that differs from the record', () => {
+  const found = record();
+  found[A].emitted = emit({ superReturn: 1 });
+  const recorded = record();
+  recorded[A].emitted = emit({ namespaceMerge: 1 });
+  assert.deepEqual(compareProblems(found, recorded), [
+    `${A} emitted.superReturn: found 1, the record 0`,
+    `${A} emitted.namespaceMerge: found 0, the record 1`,
+  ]);
+});
+
 test('stageOf: 0 below stage 1, 1 when covered + set aside = total with something set aside, 2 at 100 % with nothing set aside', () => {
   assert.equal(stageOf(entry()), 0);
   assert.equal(stageOf(entry([4, 4], [1, 2], [2, 2], aside({ dispatch: 1 }))), 1);
@@ -155,6 +187,13 @@ test('stageOf: 0 below stage 1, 1 when covered + set aside = total with somethin
   assert.equal(stageOf(entry([4, 4], [1, 2], [1, 2], aside({ dispatch: 1 }))), 0); // a real function uncovered
   assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2])), 2);
   assert.equal(stageOf(entry([0, 0], [0, 0], [0, 0])), 2); // an interface-only file
+});
+
+test('stageOf: emitted branches count toward stage 1 and stage 2 but are not set aside', () => {
+  assert.equal(stageOf(entry([4, 4], [1, 2], [2, 2], aside(), emit({ superReturn: 1 }))), 2);
+  assert.equal(stageOf(entry([4, 4], [0, 2], [2, 2], aside({ overloadThrow: 1 }), emit({ namespaceMerge: 1 }))), 1);
+  assert.equal(stageOf(entry([4, 4], [0, 3], [2, 2], aside({ overloadThrow: 1 }), emit({ namespaceMerge: 1 }))), 0); // a real branch
+  assert.equal(stageOf(entry([4, 4], [0, 2], [2, 2], aside(), emit({ superReturn: 1 }))), 0); // a real branch
 });
 
 test('the comparison reports files measured but not recorded and recorded but not measured', () => {
@@ -274,4 +313,19 @@ test('recordFromSummary passes the Java shapes of each file\'s dispatchers to th
   asked.length = 0;
   recordFromSummary(summary, root, { '/r/sh3djs/src/core/model/A.ts': emptyCoverage() }, () => src, shapesOf(['float']));
   assert.deepEqual(asked, []); // nothing uncovered in a dispatch condition: the audit is not run
+});
+
+test('recordFromSummary records the emitted branches apart from the set-aside ones', () => {
+  const root = '/r';
+  const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
+  const src = 'class A extends Error {\n    constructor() {\n        super();\n    }\n}\nnamespace A {\n    export const x = 1;\n}\n';
+  const afterSuper = { start: { line: 3, column: 15 }, end: { line: 3, column: 16 } }; // the `;` of super();
+  const brace = { start: { line: 8, column: 0 }, end: { line: 8, column: 1 } }; // the namespace's }
+  const summary = { '/r/sh3djs/src/core/model/A.ts': { lines: metric(4, 4), branches: metric(0, 2), functions: metric(1, 1) } };
+  const final = { '/r/sh3djs/src/core/model/A.ts': { ...emptyCoverage(),
+    branchMap: { 0: { loc: afterSuper, locations: [afterSuper] }, 1: { loc: brace, locations: [brace] } }, b: { 0: [0], 1: [0] } } };
+  const out = recordFromSummary(summary, root, final, () => src);
+  assert.deepEqual(out[A].setAside, aside());
+  assert.deepEqual(out[A].emitted, emit({ superReturn: 1, namespaceMerge: 1 }));
+  assert.equal(stageOf(out[A]), 2);
 });

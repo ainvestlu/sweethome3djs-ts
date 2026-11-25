@@ -1,5 +1,5 @@
 // Unit tests of bin/lib/set-aside.mjs: the checker that sets aside the uncovered coverage items of the four conversion leftovers
-// (docs/TESTING.md, "Refactoring a class: the three stages"). Each shape gets a small TypeScript source and a hand-made c8 file
+// and finds the two branches of tsc's ES5 output recorded apart as emitted (docs/TESTING.md, "Refactoring a class: the three stages"). Each shape gets a small TypeScript source and a hand-made c8 file
 // coverage (the shape of one entry of .coverage/coverage-final.json) with the shape's range uncovered; each near miss is counted
 // as real. The last test runs on a frozen copy of the real tree: tests/unit/fixtures/set-aside/Baseboard-197aa6d.ts is
 // sh3djs/src/core/model/Baseboard.ts at 197aa6d, and Baseboard-197aa6d.coverage.json its entry of that tree's coverage-final.json
@@ -57,8 +57,10 @@ function shapesOf(plain) {
 }
 
 const none = { fieldDefault: 0, dispatch: 0, lazyStatic: 0, overloadThrow: 0 };
-const counts = (kinds = {}, lines = 0, functions = 0) => ({ branches: { ...none, ...kinds }, lines, functions });
-const summary = (r) => ({ branches: r.branches, lines: r.lines, functions: r.functions });
+const noneEmitted = { superReturn: 0, namespaceMerge: 0 };
+const counts = (kinds = {}, lines = 0, functions = 0, emitted = {}) => ({ branches: { ...none, ...kinds }, lines, functions,
+  emitted: { ...noneEmitted, ...emitted } });
+const summary = (r) => ({ branches: r.branches, lines: r.lines, functions: r.functions, emitted: r.emitted });
 
 const DISPATCH = `class A {
     x: number;
@@ -371,6 +373,98 @@ test('a column of -1 is read as 0; a line is uncovered only when every statement
   // the branch starts at column -1 of line 5, read as 0: inside the multi-line then-block
   assert.deepEqual(summary(r), counts({ fieldDefault: 1 }));
   assert.deepEqual(r.items, [{ metric: 'branch', kind: 'fieldDefault', line: 5, column: 0 }]);
+});
+
+const EMITTED = `class B extends Error {
+    constructor(m?: string) {
+        if (m === undefined) {
+            super();
+        } else {
+            super(m);
+        }
+    }
+}
+namespace B {
+    export enum Type { ONE, TWO }
+}
+`;
+
+test('superReturn: the `;` after a `super(...)` statement of a derived class constructor, where c8 maps `|| this`, is emitted', () => {
+  const r = classifyUncovered(EMITTED, 'B.ts', coverage({ branches: [
+    [rangeOf(EMITTED, ';', 0), 0],
+    [rangeOf(EMITTED, ';', 1), 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({}, 0, 0, { superReturn: 2 }));
+  assert.deepEqual(r.items, [
+    { metric: 'branch', kind: 'superReturn', line: 4, column: 19 },
+    { metric: 'branch', kind: 'superReturn', line: 6, column: 20 },
+  ]);
+});
+
+test('namespaceMerge: the closing brace of a namespace, where c8 maps `(X = {})`, is emitted; nested namespaces too', () => {
+  const src = `${EMITTED}namespace C {
+    export namespace D {
+        export const x = 1;
+    }
+}
+`;
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [
+    [lineRange(src, 12), 0],
+    [{ start: { line: 16, column: 4 }, end: { line: 16, column: 5 } }, 0],
+    [lineRange(src, 17), 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({}, 0, 0, { namespaceMerge: 3 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), ['12:0 namespaceMerge', '16:4 namespaceMerge', '17:0 namespaceMerge']);
+});
+
+test('emitted near misses are real: a super property call, a super call of a class without extends or not as a statement, a range wider than the `;`, braces of a class, a function, a declared namespace or a namespace\'s opening brace', () => {
+  const src = `class E extends Error {
+    constructor() {
+        super();
+        super.toString();
+        const f = () => super.toString();
+        (super());
+    }
+    m() {
+        return super.toString();
+    }
+}
+class F {
+    constructor() {
+        super();
+    }
+}
+function g() {
+    return 1;
+}
+declare namespace H {
+    const y: number;
+}
+namespace I {
+    export const z = 1;
+}
+`;
+  const r = classifyUncovered(src, 'E.ts', coverage({ branches: [
+    [rangeOf(src, ';', 1), 0], // super.toString();
+    [rangeOf(src, ';', 2), 0], // the arrow's statement
+    [rangeOf(src, ';', 3), 0], // (super()); a parenthesized call
+    [rangeOf(src, ';', 4), 0], // return super.toString();
+    [rangeOf(src, 'super();', 1), 0], // class F has no extends clause
+    [rangeOf(src, 'super();', 0), 0], // the whole statement, not only after the call
+    [lineRange(src, 11), 0], // class E's }
+    [lineRange(src, 19), 0], // function g's }
+    [lineRange(src, 22), 0], // declare namespace H's }
+    [rangeOf(src, '{\n    export const z'), 0], // namespace I's {
+  ] }));
+  assert.deepEqual(r, { ...counts(), items: [] });
+});
+
+test('emitted: a covered branch at those places is never counted', () => {
+  const r = classifyUncovered(EMITTED, 'B.ts', coverage({ branches: [
+    [rangeOf(EMITTED, ';', 0), 3],
+    [lineRange(EMITTED, 12), 1],
+  ] }));
+  assert.deepEqual(r, { ...counts(), items: [] });
 });
 
 test('the real tree (Baseboard.ts at 197aa6d): guards, dispatch operands and the throw are set aside, the cache and hashCode stay real', () => {

@@ -74,11 +74,13 @@ without a document, and records the URLs; the timers are recorded and never run)
 
 `tests/unit/core/coverage.json` holds, for every core `.ts` file (`types/` excluded; keys are repo-relative paths, sorted), the
 covered/total counts of **lines, branches and functions** that `npm test` measures, and `setAside`: how many of the uncovered items
-are conversion leftovers (below, "Refactoring a class: the three stages"). It is exact, like the typing ratchet
+are conversion leftovers and `emitted`: how many are branches of tsc's ES5 output no call can run (below, "Refactoring a class:
+the three stages"). It is exact, like the typing ratchet
 (`docs/TYPING.md`): `npm test` fails when any count differs from the record, above or below, naming the file, the metric and found
-against recorded, and when any set-aside count differs. Lower coverage is a lost test; higher coverage is a gain that must be written
+against recorded, and when any set-aside or emitted count differs. Lower coverage is a lost test; higher coverage is a gain that must be written
 down, in the same commit, so the record never drifts. The file is validated too (every core file present, no extra key, non-negative
-integers, covered not above total, `setAside` with exactly its keys and covered + set aside not above total for each metric).
+integers, covered not above total, `setAside` with exactly its keys and covered + set aside not above total for each metric,
+`emitted` with exactly its keys and branches covered + set aside + emitted not above total).
 
     npm run coverage:record     # runs the suites, then rewrites the record from the run
 
@@ -107,6 +109,8 @@ stages, each a separate commit (or commits) that passes every gate:
    lines, branches and functions with **nothing set aside**, and every test from stage 1 passes unchanged.
 3. **Refactor.** Only now: the clean rewrite, with the file at 100 % / 100 % / 100 % before and after every commit.
 
+In all three stages, 100 % of branches leaves out the emitted branches (below): tsc's ES5 output, not a leftover, recorded apart.
+
 **The four shapes.** The checker, `bin/lib/set-aside.mjs` (`classifyUncovered`), reads the TypeScript syntax tree of the file (the
 pinned `typescript`, never regular expressions over lines) and the file's entry of `.coverage/coverage-final.json` (c8's locations, in
 `.ts` coordinates). An uncovered branch, line or function is set aside with a kind only when its whole range (white space at its ends
@@ -132,13 +136,26 @@ Near misses are real: a guard with an `else`, in a method, assigning another fie
 `throw`; a dispatch operand Java can reach; a non-static `x_$LI$`; a function nested in a lazy static. Lines and functions are set aside only inside the four ranges; a line c8 maps from column 0 is inside
 when its code is (a guard written on one line is therefore never a set-aside line: the line holds the condition too).
 
-**In the record.** Each file's entry has `setAside: {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}`,
-written by `npm run coverage:record` and compared exactly by `npm test`, like the covered counts. A file is at **stage 1** when, for
-lines, branches and functions, covered + set aside = total and something is set aside; at **stage 2** when all three are at 100 % with
-nothing set aside (an interface-only file is there already); otherwise at stage 0 (`stageOf` in `bin/lib/coverage-record.mjs`).
+**Emitted branches, recorded apart.** Two uncovered branches are neither leftovers nor real logic: tsc's own ES5 output, which no
+call can run and no stage can remove (refined 2026-11-25, Ruling H). The checker finds them on the syntax tree too:
+- **superReturn**: the `|| this` of `_this = _super.call(this, …) || this`, which c8 maps right after a `super(...)` call statement
+  of a constructor of a class with an `extends` clause (the range from the end of the call to the end of the statement: its `;`).
+  It runs only when the superclass constructor returns nothing; `Error` returns a new Error and a derived TS class `return _this;`.
+- **namespaceMerge**: the `(X = {})` of `(function (X) {…})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
+  (not ambient). It runs only when nothing named `X` exists yet: never for a class with a namespace of the same name, nor for
+  `HomeRecorder`, whose function `sh3djs/src/HomeRecorder.js` (in `lib/recorderworker.min.js`) defines before the core.
+Only branches count (an uncovered branch whose whole range lies there); a `super.m()` call, a `super()` of a class without `extends`,
+a parenthesized `(super())`, a range wider than the `;`, the `}` of a class, a function or a `declare namespace` are real.
 
-    npm run refactor:status                                         # each model file: stage, then covered/total +set aside per metric
-    npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside items, `line:column kind metric` (after npm test)
+**In the record.** Each file's entry has `setAside: {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}`
+and `emitted: {superReturn, namespaceMerge}`, written by `npm run coverage:record` and compared exactly by `npm test`, like the
+covered counts. A file is at **stage 1** when, for lines, branches and functions, covered + set aside (+ emitted, for branches) =
+total and something is set aside; at **stage 2** when nothing is set aside and all three are at 100 %, the emitted branches apart
+(covered + emitted = total for branches; an interface-only file is there already); otherwise at stage 0 (`stageOf` in
+`bin/lib/coverage-record.mjs`).
+
+    npm run refactor:status                                         # each model file: stage, covered/total +set aside per metric, emitted
+    npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside and emitted items, `line:column kind metric` (after npm test)
 
 The checker's tests are `tests/unit/set-aside.test.mjs` (one fixture per shape and per near miss, and a frozen copy of `Baseboard.ts`
 at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fixtures/set-aside/`). The record's dispatch counts run

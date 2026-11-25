@@ -21,6 +21,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
@@ -45,6 +49,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/io/ObjectXMLExporter.ts": {
@@ -69,6 +77,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
@@ -93,6 +105,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
@@ -117,6 +133,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/BackgroundImage.ts": {
@@ -141,6 +161,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Baseboard.ts": {
@@ -165,6 +189,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
@@ -189,6 +217,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Camera.ts": {
@@ -213,6 +245,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
@@ -237,6 +273,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CatalogItem.ts": {
@@ -261,6 +301,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CatalogLight.ts": {
@@ -285,6 +329,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
@@ -309,6 +357,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
@@ -333,6 +385,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
@@ -357,6 +413,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CollectionChangeSupport.ts": {
@@ -381,6 +441,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/CollectionEvent.ts": {
@@ -405,6 +469,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/CollectionListener.ts": {
@@ -429,6 +497,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Compass.ts": {
@@ -453,6 +525,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/Content.ts": {
@@ -477,6 +553,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/DamagedHomeRecorderException.ts": {
@@ -501,6 +581,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 2,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
@@ -525,6 +609,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/DoorOrWindow.ts": {
@@ -549,6 +637,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Elevatable.ts": {
@@ -573,6 +665,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/FurnitureCatalog.ts": {
@@ -597,6 +693,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/FurnitureCategory.ts": {
@@ -621,6 +721,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Home.ts": {
@@ -645,6 +749,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/HomeApplication.ts": {
@@ -669,6 +777,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomeDescriptor.ts": {
@@ -693,6 +805,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
@@ -717,6 +833,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 4,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
@@ -741,6 +861,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
@@ -765,6 +889,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 4,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/HomeLight.ts": {
@@ -789,6 +917,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 4,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
@@ -813,6 +945,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomeObject.ts": {
@@ -837,6 +973,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
@@ -861,6 +1001,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/HomePrint.ts": {
@@ -885,6 +1029,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
@@ -909,6 +1057,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
@@ -933,6 +1085,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 4,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
@@ -957,6 +1113,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
@@ -981,6 +1141,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/InterruptedRecorderException.ts": {
@@ -1005,6 +1169,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 2,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Label.ts": {
@@ -1029,6 +1197,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Level.ts": {
@@ -1053,6 +1225,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Library.ts": {
@@ -1077,6 +1253,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Light.ts": {
@@ -1101,6 +1281,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/LightSource.ts": {
@@ -1125,6 +1309,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts": {
@@ -1149,6 +1337,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/ObjectProperty.ts": {
@@ -1173,6 +1365,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
@@ -1197,6 +1393,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 2,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/PatternsCatalog.ts": {
@@ -1221,6 +1421,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/PieceOfFurniture.ts": {
@@ -1245,6 +1449,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Polyline.ts": {
@@ -1269,6 +1477,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/RecorderException.ts": {
@@ -1293,6 +1505,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 3,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Room.ts": {
@@ -1317,6 +1533,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Sash.ts": {
@@ -1341,6 +1561,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Selectable.ts": {
@@ -1365,6 +1589,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/SelectionEvent.ts": {
@@ -1389,6 +1617,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/SelectionListener.ts": {
@@ -1413,6 +1645,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/ShelfUnit.ts": {
@@ -1437,6 +1673,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/TextStyle.ts": {
@@ -1461,6 +1701,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/TextureImage.ts": {
@@ -1485,6 +1729,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/TexturesCatalog.ts": {
@@ -1509,6 +1757,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
@@ -1533,6 +1785,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Transformation.ts": {
@@ -1557,6 +1813,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/model/Wall.ts": {
@@ -1581,6 +1841,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts": {
@@ -1605,6 +1869,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/BackgroundImageWizardController.ts": {
@@ -1629,6 +1897,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 3,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/BaseboardChoiceController.ts": {
@@ -1653,6 +1925,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/CompassController.ts": {
@@ -1677,6 +1953,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/ContentManager.ts": {
@@ -1701,6 +1981,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Controller.ts": {
@@ -1725,6 +2009,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/DialogView.ts": {
@@ -1749,6 +2037,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
@@ -1773,6 +2065,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/ExportableView.ts": {
@@ -1797,6 +2093,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
@@ -1821,6 +2121,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
@@ -1845,6 +2149,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 16,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureView.ts": {
@@ -1869,6 +2177,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HelpView.ts": {
@@ -1893,6 +2205,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts": {
@@ -1917,6 +2233,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
@@ -1941,6 +2261,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 3,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
@@ -1965,6 +2289,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 2,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/HomeFurnitureController.ts": {
@@ -1989,6 +2317,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/HomeView.ts": {
@@ -2013,6 +2345,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
@@ -2037,6 +2373,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 5,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts": {
@@ -2061,6 +2401,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts": {
@@ -2085,6 +2429,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 2,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
@@ -2109,6 +2457,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {
@@ -2133,6 +2485,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts": {
@@ -2157,6 +2513,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts": {
@@ -2181,6 +2541,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts": {
@@ -2205,6 +2569,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
@@ -2229,6 +2597,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PageSetupController.ts": {
@@ -2253,6 +2625,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/PhotoController.ts": {
@@ -2277,6 +2653,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/PhotosController.ts": {
@@ -2301,6 +2681,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
@@ -2325,6 +2709,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 63,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/PlanView.ts": {
@@ -2349,6 +2737,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PolylineController.ts": {
@@ -2373,6 +2765,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/RoomController.ts": {
@@ -2397,6 +2793,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
@@ -2421,6 +2821,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceView.ts": {
@@ -2445,6 +2849,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ThreadedTaskView.ts": {
@@ -2469,6 +2877,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TransferableView.ts": {
@@ -2493,6 +2905,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
@@ -2517,6 +2933,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {
@@ -2541,6 +2961,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/View.ts": {
@@ -2565,6 +2989,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/View3D.ts": {
@@ -2589,6 +3017,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ViewFactory.ts": {
@@ -2613,6 +3045,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
@@ -2637,6 +3073,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
@@ -2661,6 +3101,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/zz-static-init.ts": {
@@ -2685,6 +3129,10 @@
       },
       "lines": 0,
       "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
     }
   }
 }
