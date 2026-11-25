@@ -22,8 +22,8 @@
  * @author Emmanuel Puybaret
  */
 interface PieceOfFurniture {
-    /** Returns the name of this piece of furniture. */
-    getName(): string;
+    /** Returns the name of this piece of furniture, or <code>null</code> (a home piece's name may be set to <code>null</code>). */
+    getName(): string | null;
 
     /** Returns the description of this piece of furniture, or <code>null</code>. */
     getDescription(): string | null;
@@ -61,14 +61,14 @@ interface PieceOfFurniture {
      */
     isDoorOrWindow(): boolean;
 
-    /** Returns the icon of this piece of furniture. */
-    getIcon(): Content;
+    /** Returns the icon of this piece of furniture, or <code>null</code> (a furniture group). */
+    getIcon(): Content | null;
 
     /** Returns the icon of this piece of furniture displayed in plan, or <code>null</code>. */
     getPlanIcon(): Content | null;
 
-    /** Returns the 3D model of this piece of furniture. */
-    getModel(): Content;
+    /** Returns the 3D model of this piece of furniture, or <code>null</code> (a furniture group). */
+    getModel(): Content | null;
 
     /** Returns the flags that apply on the model of this piece of furniture ({@link PieceOfFurniture.SHOW_BACK_FACE}, ...). */
     getModelFlags(): number;

@@ -198,7 +198,8 @@ test('stageOf: emitted branches count toward stage 1 and stage 2 but are not set
 });
 
 test('stageOf: a leftover still in the source keeps a file at stage 1 though covered with nothing set aside (Ruling U)', () => {
-  // PieceOfFurniture.ts's IDENTITY_ROTATION_$LI$, covered on both sides, read stage 2 before the leftovers were counted
+  // PieceOfFurniture.ts's IDENTITY_ROTATION_$LI$ (gone since plan 2, Task 3) was covered on both sides and read stage 2 before the
+  // leftovers were counted
   assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ lazyStatic: 1 }))), 1);
   assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ dispatchChain: 1 }))), 1);
   assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ fieldDefault: 2 }))), 1);

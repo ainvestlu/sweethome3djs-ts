@@ -835,8 +835,8 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - After: a plain namespace constant (`export const IDENTITY_ROTATION`), set when the core loads; the 12 readers of `IDENTITY_ROTATION_$LI$()`
   (`CatalogPieceOfFurniture.ts`, `HomeFurnitureGroup.ts`) read the constant, a rename and nothing else. Nothing in the core files before
   `PieceOfFurniture.ts` in `tsconfig.core.json` reads it while the core loads (they read it in constructors and methods only).
-- Proof: `tests/unit/core/model/PieceOfFurniture.test.mjs`, red before the change (`actual: undefined` on a freshly loaded core). Golden
-  files unchanged.
+- Proof: the two `(defect 31)` tests of `tests/unit/core/model/PieceOfFurniture.test.mjs`, red before the change (`actual: undefined` on
+  a freshly loaded core). Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 
