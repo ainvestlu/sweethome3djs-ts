@@ -128,9 +128,11 @@ ignored) lies inside one of these ranges:
   operand that names no single parameter, a branch the audit cannot place for sure, or a dispatcher it does not know, is real.
   (Refined 2026-11-23: operands Java can reach are real.) A branch the audit marks ambiguous (a shape it cannot place for sure
   names it among the branches that may take it) is the exception: its operand is set aside when every kept shape that may reach
-  it, the shapes placed there and those candidates, has a primitive at the tested parameter (`TextStyle.deriveStyle`'s float
-  branch, which only `deriveStyle(float)` may reach); one object, boxed, String or enum type there keeps it real. (Refined
-  2026-11-25, Ruling O.)
+  it, the shapes placed there and those candidates, has a primitive at the tested parameter (the float branch of the `Multi.set`
+  fixture of `tests/unit/set-aside.test.mjs`, which only `set(float)` may reach after two guarded enum branches); one object,
+  boxed, String or enum type there keeps it real (the branch of `Multi.put(float)`, which `put(Object)` may reach too). Every
+  branch a shape may reach is one of its candidates, and a doubt inside a superclass's dispatcher names the subclass branch that
+  handed the arguments over. (Refined 2026-11-25, Ruling O.)
 - **overloadThrow**: that final `else throw …` (c8 starts its range at the closing brace before `else`).
 - **lazyStatic**: a `static` method whose name ends in `_$LI$` (a lazy static initializer): the method itself as a function and its
   code (the `== null` guard), except the functions nested in it, with their branches and lines (a comparator's arrows outlive the
