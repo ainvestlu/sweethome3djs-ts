@@ -18,50 +18,34 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a home descriptor.
- * @param {string} name name of the home
- * @param {Object} content content that allows to read home data
- * @param {Object} icon icon of the home
- * @class
+ * A descriptor that gives access to some data of a home not yet created.
  * @author Emmanuel Puybaret
  */
 class HomeDescriptor {
-    /*private*/ name: string;
-
-    /*private*/ content: Content;
-
-    /*private*/ icon: Content;
-
-    public constructor(name: string, content: Content, icon: Content) {
-        this.name = name;
-        this.content = content;
-        this.icon = icon;
-    }
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeDescriptor";
 
     /**
-     * Returns the name of this home.
-     * @return {string}
+     * Creates a home descriptor.
+     * @param name    name of the home
+     * @param content content that allows to read home data
+     * @param icon    icon of the home
      */
-    public getName(): string {
+    public constructor(private readonly name: string | null, private readonly content: Content | null,
+                       private readonly icon: Content | null) {
+    }
+
+    /** Returns the name of this home. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Returns the content to read this home.
-     * @return {Object}
-     */
-    public getContent(): Content {
+    /** Returns the content to read this home. */
+    public getContent(): Content | null {
         return this.content;
     }
 
-    /**
-     * Returns the icon of this home.
-     * @return {Object}
-     */
-    public getIcon(): Content {
+    /** Returns the icon of this home. */
+    public getIcon(): Content | null {
         return this.icon;
     }
 }
-HomeDescriptor["__class"] = "com.eteks.sweethome3d.model.HomeDescriptor";
-
-

@@ -19,8 +19,8 @@
  */
 /**
  * Content for files, images...
+ * Java's <code>openStream()</code> is not part of the JS edition (upstream's adapter erases it; <code>URLContent</code> has
+ * none), so any object is a content here.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Content {}
-

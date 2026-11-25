@@ -20,20 +20,11 @@
 /**
  * An object that belongs to a level.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Elevatable {
-    /**
-     * Returns the level of this object.
-     * @return {Level}
-     */
-    getLevel(): Level;
+    /** Returns the level of this object, or <code>null</code> if it belongs to no level. */
+    getLevel(): Level | null;
 
-    /**
-     * Returns <code>true</code> if this object can be viewed at the given level.
-     * @param {Level} level
-     * @return {boolean}
-     */
-    isAtLevel(level: Level): boolean;
+    /** Returns <code>true</code> if this object can be viewed at the given level, which may be <code>null</code> (no level). */
+    isAtLevel(level: Level | null): boolean;
 }
-

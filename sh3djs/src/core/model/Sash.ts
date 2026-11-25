@@ -18,76 +18,45 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a window sash.
- * @param {number} xAxis
- * @param {number} yAxis
- * @param {number} width
- * @param {number} startAngle
- * @param {number} endAngle
- * @class
+ * A sash (moving part) of a door or a window.
  * @author Emmanuel Puybaret
  */
 class Sash {
-    /*private*/ xAxis: number;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Sash";
 
-    /*private*/ yAxis: number;
-
-    /*private*/ width: number;
-
-    /*private*/ startAngle: number;
-
-    /*private*/ endAngle: number;
-
-    public constructor(xAxis: number, yAxis: number, width: number, startAngle: number, endAngle: number) {
-        this.xAxis = xAxis;
-        this.yAxis = yAxis;
-        this.width = width;
-        this.startAngle = startAngle;
-        this.endAngle = endAngle;
+    /** Creates a window sash. */
+    public constructor(private readonly xAxis: number, private readonly yAxis: number, private readonly width: number,
+                       private readonly startAngle: number, private readonly endAngle: number) {
     }
 
     /**
-     * Returns the abscissa of the axis around which this sash turns, relatively to
-     * the top left corner of the window or the door.
-     * @return {number} a value in percentage of the width of the door or the window.
+     * Returns the abscissa of the axis around which this sash turns, relatively to the top left corner of the window or the door,
+     * in percentage of the width of the door or the window.
      */
     public getXAxis(): number {
         return this.xAxis;
     }
 
     /**
-     * Returns the ordinate of the axis around which this sash turns, relatively to
-     * the top left corner of the window or the door.
-     * @return {number} a value in percentage of the depth of the door or the window.
+     * Returns the ordinate of the axis around which this sash turns, relatively to the top left corner of the window or the door,
+     * in percentage of the depth of the door or the window.
      */
     public getYAxis(): number {
         return this.yAxis;
     }
 
-    /**
-     * Returns the width of this sash.
-     * @return {number} a value in percentage of the width of the door or the window.
-     */
+    /** Returns the width of this sash, in percentage of the width of the door or the window. */
     public getWidth(): number {
         return this.width;
     }
 
-    /**
-     * Returns the opening start angle of this sash.
-     * @return {number} an angle in radians.
-     */
+    /** Returns the opening start angle of this sash, in radians. */
     public getStartAngle(): number {
         return this.startAngle;
     }
 
-    /**
-     * Returns the opening end angle of this sash.
-     * @return {number} an angle in radians.
-     */
+    /** Returns the opening end angle of this sash, in radians. */
     public getEndAngle(): number {
         return this.endAngle;
     }
 }
-Sash["__class"] = "com.eteks.sweethome3d.model.Sash";
-
-

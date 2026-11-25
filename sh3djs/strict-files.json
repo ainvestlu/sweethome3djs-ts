@@ -1,13 +1,25 @@
 [
+  "sh3djs/src/core/model/AspectRatio.ts",
+  "sh3djs/src/core/model/BoxBounds.ts",
+  "sh3djs/src/core/model/CatalogItem.ts",
   "sh3djs/src/core/model/CollectionChangeSupport.ts",
   "sh3djs/src/core/model/CollectionEvent.ts",
   "sh3djs/src/core/model/CollectionListener.ts",
+  "sh3djs/src/core/model/Content.ts",
   "sh3djs/src/core/model/DamagedHomeRecorderException.ts",
+  "sh3djs/src/core/model/Elevatable.ts",
+  "sh3djs/src/core/model/HomeDescriptor.ts",
   "sh3djs/src/core/model/HomeRecorder.ts",
   "sh3djs/src/core/model/IllegalHomonymException.ts",
   "sh3djs/src/core/model/InterruptedRecorderException.ts",
+  "sh3djs/src/core/model/Library.ts",
+  "sh3djs/src/core/model/LightSource.ts",
   "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts",
   "sh3djs/src/core/model/RecorderException.ts",
+  "sh3djs/src/core/model/Sash.ts",
+  "sh3djs/src/core/model/Selectable.ts",
   "sh3djs/src/core/model/SelectionEvent.ts",
-  "sh3djs/src/core/model/SelectionListener.ts"
+  "sh3djs/src/core/model/SelectionListener.ts",
+  "sh3djs/src/core/model/TextureImage.ts",
+  "sh3djs/src/core/model/Transformation.ts"
 ]

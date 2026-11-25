@@ -9,13 +9,13 @@ class updates its rows and the total.
 
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
-| `AspectRatio.ts` | 60 | 1 | 59 | 1 | 2 |
+| `AspectRatio.ts` | 60 | 1 | 71 | 0 | 3 |
 | `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
 | `Baseboard.ts` | 164 | 16 | 164 | 16 | 0 |
-| `BoxBounds.ts` | 132 | 2 | 128 | 2 | 2 |
+| `BoxBounds.ts` | 132 | 2 | 87 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 505 | 30 | 0 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
-| `CatalogItem.ts` | 44 | 0 | 44 | 0 | 2 |
+| `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
 | `CatalogLight.ts` | 256 | 148 | 256 | 148 | 0 |
 | `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
 | `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
@@ -24,16 +24,16 @@ class updates its rows and the total.
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 29 | 0 | 3 |
 | `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
-| `Content.ts` | 26 | 0 | 26 | 0 | 2 |
+| `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
 | `DimensionLine.ts` | 831 | 30 | 831 | 30 | 0 |
 | `DoorOrWindow.ts` | 70 | 0 | 70 | 0 | 2 |
-| `Elevatable.ts` | 39 | 0 | 39 | 0 | 2 |
+| `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
 | `FurnitureCatalog.ts` | 148 | 7 | 148 | 7 | 0 |
 | `FurnitureCategory.ts` | 139 | 8 | 139 | 8 | 0 |
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
 | `HomeApplication.ts` | 154 | 12 | 154 | 12 | 0 |
-| `HomeDescriptor.ts` | 70 | 0 | 67 | 0 | 2 |
+| `HomeDescriptor.ts` | 70 | 0 | 51 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
 | `HomeEnvironment.ts` | 995 | 44 | 995 | 44 | 0 |
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
@@ -49,9 +49,9 @@ class updates its rows and the total.
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
 | `Label.ts` | 415 | 9 | 415 | 9 | 0 |
 | `Level.ts` | 286 | 11 | 286 | 11 | 0 |
-| `Library.ts` | 74 | 0 | 74 | 0 | 2 |
+| `Library.ts` | 74 | 0 | 48 | 0 | 3 |
 | `Light.ts` | 39 | 0 | 39 | 0 | 2 |
-| `LightSource.ts` | 120 | 6 | 97 | 0 | 2 |
+| `LightSource.ts` | 120 | 6 | 61 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 322 | 16 | 0 |
@@ -60,15 +60,15 @@ class updates its rows and the total.
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |
-| `Sash.ts` | 98 | 0 | 93 | 0 | 2 |
-| `Selectable.ts` | 67 | 0 | 67 | 0 | 2 |
+| `Sash.ts` | 98 | 0 | 62 | 0 | 3 |
+| `Selectable.ts` | 67 | 0 | 42 | 0 | 3 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
 | `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
 | `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
 | `TextStyle.ts` | 390 | 29 | 390 | 29 | 0 |
-| `TextureImage.ts` | 56 | 0 | 56 | 0 | 2 |
+| `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 121 | 7 | 0 |
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
-| `Transformation.ts` | 87 | 4 | 105 | 2 | 2 |
+| `Transformation.ts` | 87 | 4 | 102 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24517 | 1681 | |
+| **62 files** | 24625 | 1724 | 24314 | 1676 | |

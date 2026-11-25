@@ -20,37 +20,20 @@
 /**
  * An image used as texture.
  * @author Emmanuel Puybaret
- * @class
  */
 interface TextureImage {
-    /**
-     * Returns the name of this texture image.
-     * @return {string}
-     */
+    /** Returns the name of this texture image. */
     getName(): string;
 
-    /**
-     * Returns the creator of this texture.
-     * @return {string}
-     */
+    /** Returns the creator of this texture. */
     getCreator(): string;
 
-    /**
-     * Returns the content of the image used for this texture.
-     * @return {Object}
-     */
+    /** Returns the content of the image used for this texture. */
     getImage(): Content;
 
-    /**
-     * Returns the width of the image in centimeters.
-     * @return {number}
-     */
+    /** Returns the width of the image in centimeters. */
     getWidth(): number;
 
-    /**
-     * Returns the height of the image in centimeters.
-     * @return {number}
-     */
+    /** Returns the height of the image in centimeters. */
     getHeight(): number;
 }
-

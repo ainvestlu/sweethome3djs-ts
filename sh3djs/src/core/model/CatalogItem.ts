@@ -20,25 +20,14 @@
 /**
  * An item of a catalog.
  * @author Emmanuel Puybaret
- * @class
  */
 interface CatalogItem {
-    /**
-     * Returns the name of this catalog item.
-     * @return {string}
-     */
+    /** Returns the name of this catalog item. */
     getName(): string;
 
-    /**
-     * Returns the icon of this catalog item.
-     * @return {Object}
-     */
+    /** Returns the icon of this catalog item. */
     getIcon(): Content;
 
-    /**
-     * Returns the creator of this catalog item or <code>null</code>.
-     * @return {string}
-     */
-    getCreator(): string;
+    /** Returns the creator of this catalog item or <code>null</code>. */
+    getCreator(): string | null;
 }
-

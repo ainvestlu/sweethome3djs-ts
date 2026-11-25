@@ -113,12 +113,12 @@
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
-      "covered": 58,
-      "total": 58
+      "covered": 71,
+      "total": 71
     },
     "branches": {
-      "covered": 9,
-      "total": 9
+      "covered": 10,
+      "total": 11
     },
     "functions": {
       "covered": 5,
@@ -136,7 +136,7 @@
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 0
+      "namespaceMerge": 1
     }
   },
   "sh3djs/src/core/model/BackgroundImage.ts": {
@@ -197,12 +197,12 @@
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
     "lines": {
-      "covered": 126,
-      "total": 126
+      "covered": 87,
+      "total": 87
     },
     "branches": {
-      "covered": 19,
-      "total": 19
+      "covered": 17,
+      "total": 17
     },
     "functions": {
       "covered": 10,
@@ -281,8 +281,8 @@
   },
   "sh3djs/src/core/model/CatalogItem.ts": {
     "lines": {
-      "covered": 43,
-      "total": 43
+      "covered": 33,
+      "total": 33
     },
     "branches": {
       "covered": 0,
@@ -533,8 +533,8 @@
   },
   "sh3djs/src/core/model/Content.ts": {
     "lines": {
-      "covered": 25,
-      "total": 25
+      "covered": 26,
+      "total": 26
     },
     "branches": {
       "covered": 0,
@@ -645,8 +645,8 @@
   },
   "sh3djs/src/core/model/Elevatable.ts": {
     "lines": {
-      "covered": 38,
-      "total": 38
+      "covered": 30,
+      "total": 30
     },
     "branches": {
       "covered": 0,
@@ -785,8 +785,8 @@
   },
   "sh3djs/src/core/model/HomeDescriptor.ts": {
     "lines": {
-      "covered": 65,
-      "total": 65
+      "covered": 51,
+      "total": 51
     },
     "branches": {
       "covered": 5,
@@ -1233,8 +1233,8 @@
   },
   "sh3djs/src/core/model/Library.ts": {
     "lines": {
-      "covered": 73,
-      "total": 73
+      "covered": 48,
+      "total": 48
     },
     "branches": {
       "covered": 0,
@@ -1289,8 +1289,8 @@
   },
   "sh3djs/src/core/model/LightSource.ts": {
     "lines": {
-      "covered": 95,
-      "total": 95
+      "covered": 61,
+      "total": 61
     },
     "branches": {
       "covered": 8,
@@ -1541,8 +1541,8 @@
   },
   "sh3djs/src/core/model/Sash.ts": {
     "lines": {
-      "covered": 91,
-      "total": 91
+      "covered": 62,
+      "total": 62
     },
     "branches": {
       "covered": 7,
@@ -1569,8 +1569,8 @@
   },
   "sh3djs/src/core/model/Selectable.ts": {
     "lines": {
-      "covered": 66,
-      "total": 66
+      "covered": 42,
+      "total": 42
     },
     "branches": {
       "covered": 0,
@@ -1709,8 +1709,8 @@
   },
   "sh3djs/src/core/model/TextureImage.ts": {
     "lines": {
-      "covered": 55,
-      "total": 55
+      "covered": 39,
+      "total": 39
     },
     "branches": {
       "covered": 0,
@@ -1793,12 +1793,12 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 103,
-      "total": 103
+      "covered": 102,
+      "total": 102
     },
     "branches": {
-      "covered": 20,
-      "total": 20
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 6,

@@ -20,55 +20,29 @@
 /**
  * A library able to provide additional capabilities to Sweet Home 3D.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Library {
-    /**
-     * Returns the location where this library is stored.
-     * @return {string}
-     */
+    /** Returns the location where this library is stored. */
     getLocation(): string;
 
-    /**
-     * Returns the id of this library.
-     * @return {string}
-     */
+    /** Returns the id of this library. */
     getId(): string;
 
-    /**
-     * Returns the type of this library.
-     * @return {string}
-     */
+    /** Returns the type of this library. */
     getType(): string;
 
-    /**
-     * Returns the name of this library.
-     * @return {string}
-     */
+    /** Returns the name of this library. */
     getName(): string;
 
-    /**
-     * Returns the description of this library.
-     * @return {string}
-     */
+    /** Returns the description of this library. */
     getDescription(): string;
 
-    /**
-     * Returns the version of this library.
-     * @return {string}
-     */
+    /** Returns the version of this library. */
     getVersion(): string;
 
-    /**
-     * Returns the license of this library.
-     * @return {string}
-     */
+    /** Returns the license of this library. */
     getLicense(): string;
 
-    /**
-     * Returns the provider of this library.
-     * @return {string}
-     */
+    /** Returns the provider of this library. */
     getProvider(): string;
 }
-

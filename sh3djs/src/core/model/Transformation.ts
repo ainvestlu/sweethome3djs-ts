@@ -18,80 +18,75 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a material instance from parameters.
- * @param {string} name
- * @param {float[][]} matrix
- * @class
+ * The transformation applied to some model parts.
  * @author Emmanuel Puybaret
  */
 class Transformation {
-    /*private*/ name: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Transformation";
 
-    /*private*/ matrix: number[][];
+    private readonly name: string | null;
 
-    public constructor(name: string, matrix: number[][]) {
+    private readonly matrix: number[][] | null;
+
+    /** Creates a transformation from its name and its matrix, kept as given (null included, as in Java). */
+    public constructor(name: string | null, matrix: number[][] | null) {
         this.name = name;
         this.matrix = matrix;
     }
 
-    /**
-     * Returns the name of this transformation.
-     * @return {string} the name of the transformation.
-     */
-    public getName(): string {
+    /** Returns the name of this transformation. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Returns the matrix of this transformation.
-     * @return {float[][]} a 4x3 float array.
-     */
+    /** Returns a copy of the first 3 rows and 4 columns of the matrix of this transformation. */
     public getMatrix(): number[][] {
-        return [[this.matrix[0][0], this.matrix[0][1], this.matrix[0][2], this.matrix[0][3]], [this.matrix[1][0], this.matrix[1][1], this.matrix[1][2], this.matrix[1][3]], [this.matrix[2][0], this.matrix[2][1], this.matrix[2][2], this.matrix[2][3]]];
+        // a null matrix throws here, as Java's NullPointerException
+        const matrix = this.matrix as number[][];
+        return [[matrix[0][0], matrix[0][1], matrix[0][2], matrix[0][3]],
+                [matrix[1][0], matrix[1][1], matrix[1][2], matrix[1][3]],
+                [matrix[2][0], matrix[2][1], matrix[2][2], matrix[2][3]]];
     }
 
-    /**
-     * Returns <code>true</code> if this transformation is equal to <code>object</code>.
-     * @param {Object} object
-     * @return {boolean}
-     */
-    public equals(object: any): boolean {
-        if (object != null && object instanceof <any>Transformation){
-            const transformation: Transformation = <Transformation>object;
-            if (transformation.name === this.name){
-                for(let i: number = 0; i < this.matrix.length; i++) {{
-                    for(let j: number = 0; j < this.matrix[i].length; j++) {{
-                        if (transformation.matrix[i][j] !== this.matrix[i][j]){
-                            return false;
-                        }
-                    };}
-                };}
-                return true;
+    /** Returns <code>true</code> if <code>object</code> is a transformation with the same name and the same matrix values. */
+    public equals(object: unknown): boolean {
+        if (object instanceof Transformation && object.name === this.name) {
+            // a null matrix throws here, as Java's NullPointerException
+            const matrix = this.matrix as number[][];
+            const otherMatrix = object.matrix as number[][];
+            for (let i = 0; i < matrix.length; i++) {
+                for (let j = 0; j < matrix[i].length; j++) {
+                    if (otherMatrix[i][j] !== matrix[i][j]) {
+                        return false;
+                    }
+                }
             }
+            return true;
         }
         return false;
     }
 
     /**
-     * Returns a hash code for this transformation.
-     * @return {number}
+     * Returns a hash code for this transformation: the name's <code>String.hashCode</code> plus the matrix's
+     * <code>Arrays.deepHashCode</code>, in Java's int arithmetic (docs/FORK.md, defect 20).
      */
     public hashCode(): number {
-        // String.hashCode + Arrays.deepHashCode of the float[][] in Java's int arithmetic (docs/FORK.md, defect 20)
-        let nameHashCode: number = 0;
-        for (let i: number = 0; i < this.name.length; i++) {
-            nameHashCode = (31 * nameHashCode + this.name.charCodeAt(i)) | 0;
+        // a null name throws here, as Java's NullPointerException
+        const name = this.name as string;
+        let nameHashCode = 0;
+        for (let i = 0; i < name.length; i++) {
+            nameHashCode = (31 * nameHashCode + name.charCodeAt(i)) | 0;
         }
-        const floatToIntBits = (f: number): number => { const buf = new ArrayBuffer(4); (new Float32Array(buf))[0] = f; return (new Int32Array(buf))[0]; };
-        let matrixHashCode: number = 0;
+        // a null matrix or row hashes to 0
+        let matrixHashCode = 0;
         if (this.matrix != null) {
             matrixHashCode = 1;
-            for (let i: number = 0; i < this.matrix.length; i++) {
-                let rowHashCode: number = 0;
-                if (this.matrix[i] != null) {
+            for (const row of this.matrix) {
+                let rowHashCode = 0;
+                if (row != null) {
                     rowHashCode = 1;
-                    for (let j: number = 0; j < this.matrix[i].length; j++) {
-                        rowHashCode = (31 * rowHashCode + floatToIntBits(this.matrix[i][j])) | 0;
+                    for (const value of row) {
+                        rowHashCode = (31 * rowHashCode + Transformation.floatToIntBits(value)) | 0;
                     }
                 }
                 matrixHashCode = (31 * matrixHashCode + rowHashCode) | 0;
@@ -99,7 +94,9 @@ class Transformation {
         }
         return (nameHashCode + matrixHashCode) | 0;
     }
+
+    /** Java's <code>Float.floatToIntBits</code>: the single-precision bits of <code>value</code> as a signed int. */
+    private static floatToIntBits(value: number): number {
+        return new Int32Array(new Float32Array([value]).buffer)[0];
+    }
 }
-Transformation["__class"] = "com.eteks.sweethome3d.model.Transformation";
-
-

@@ -18,25 +18,11 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a new light source.
- * @param {number} x
- * @param {number} y
- * @param {number} z
- * @param {number} color
- * @param {number} diameter
- * @class
+ * A light source of a {@link Light light}.
  * @author Emmanuel Puybaret
  */
 class LightSource {
-    /*private*/ x: number;
-
-    /*private*/ y: number;
-
-    /*private*/ z: number;
-
-    /*private*/ color: number;
-
-    /*private*/ diameter: number;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.LightSource";
 
     /**
      * Creates a new light source. LightSource.java:40-42 gives the 4-argument shape a null diameter
@@ -44,54 +30,32 @@ class LightSource {
      * @java LightSource(float,float,float,int)
      * @java LightSource(float,float,float,int,java.lang.Float)
      */
-    public constructor(x: number, y: number, z: number, color: number, diameter: number | null = null) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.color = color;
-        this.diameter = diameter;
+    public constructor(private readonly x: number, private readonly y: number, private readonly z: number,
+                       private readonly color: number, private readonly diameter: number | null = null) {
     }
 
-    /**
-     * Returns the abscissa of this source.
-     * @return {number}
-     */
+    /** Returns the abscissa of this source. */
     public getX(): number {
         return this.x;
     }
 
-    /**
-     * Returns the ordinate of this source.
-     * @return {number}
-     */
+    /** Returns the ordinate of this source. */
     public getY(): number {
         return this.y;
     }
 
-    /**
-     * Returns the elevation of this source.
-     * @return {number}
-     */
+    /** Returns the elevation of this source. */
     public getZ(): number {
         return this.z;
     }
 
-    /**
-     * Returns the RGB color code of this source.
-     * @return {number}
-     */
+    /** Returns the RGB color code of this source. */
     public getColor(): number {
         return this.color;
     }
 
-    /**
-     * Returns the diameter of this source or <code>null</code> if it's not defined.
-     * @return {number}
-     */
-    public getDiameter(): number {
+    /** Returns the diameter of this source or <code>null</code> if it's not defined. */
+    public getDiameter(): number | null {
         return this.diameter;
     }
 }
-LightSource["__class"] = "com.eteks.sweethome3d.model.LightSource";
-
-

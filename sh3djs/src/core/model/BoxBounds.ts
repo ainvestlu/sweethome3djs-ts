@@ -18,111 +18,70 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the bounds of a box from the coordinates of its lower and upper corners.
- * @param {number} xLower
- * @param {number} yLower
- * @param {number} zLower
- * @param {number} xUpper
- * @param {number} yUpper
- * @param {number} zUpper
- * @class
+ * Bounds of a box.
  * @author Emmanuel Puybaret
  */
 class BoxBounds {
-    /*private*/ xLower: number;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.BoxBounds";
 
-    /*private*/ yLower: number;
-
-    /*private*/ zLower: number;
-
-    /*private*/ xUpper: number;
-
-    /*private*/ yUpper: number;
-
-    /*private*/ zUpper: number;
-
-    public constructor(xLower: number, yLower: number, zLower: number, xUpper: number, yUpper: number, zUpper: number) {
-        this.xLower = xLower;
-        this.yLower = yLower;
-        this.zLower = zLower;
-        this.xUpper = xUpper;
-        this.yUpper = yUpper;
-        this.zUpper = zUpper;
+    /** Creates the bounds of a box from the coordinates of its lower and upper corners. */
+    public constructor(private readonly xLower: number, private readonly yLower: number, private readonly zLower: number,
+                       private readonly xUpper: number, private readonly yUpper: number, private readonly zUpper: number) {
     }
 
-    /**
-     * Returns the abscissa of the lower corner of these bounds.
-     * @return {number}
-     */
+    /** Returns the abscissa of the lower corner of these bounds. */
     public getXLower(): number {
         return this.xLower;
     }
 
-    /**
-     * Returns the ordinate of the lower corner of these bounds.
-     * @return {number}
-     */
+    /** Returns the ordinate of the lower corner of these bounds. */
     public getYLower(): number {
         return this.yLower;
     }
 
-    /**
-     * Returns the elevation of the lower corner of these bounds.
-     * @return {number}
-     */
+    /** Returns the elevation of the lower corner of these bounds. */
     public getZLower(): number {
         return this.zLower;
     }
 
-    /**
-     * Returns the abscissa of the upper corner of these bounds.
-     * @return {number}
-     */
+    /** Returns the abscissa of the upper corner of these bounds. */
     public getXUpper(): number {
         return this.xUpper;
     }
 
-    /**
-     * Returns the ordinate of the upper corner of these bounds.
-     * @return {number}
-     */
+    /** Returns the ordinate of the upper corner of these bounds. */
     public getYUpper(): number {
         return this.yUpper;
     }
 
-    /**
-     * Returns the elevation of the upper corner of these bounds.
-     * @return {number}
-     */
+    /** Returns the elevation of the upper corner of these bounds. */
     public getZUpper(): number {
         return this.zUpper;
     }
 
-    /**
-     * Returns <code>true</code> if these bounds are equal to <code>object</code>.
-     * @param {Object} object
-     * @return {boolean}
-     */
-    public equals(object: any): boolean {
-        if (object != null && object instanceof <any>BoxBounds){
-            const bounds: BoxBounds = <BoxBounds>object;
-            return bounds.xLower === this.xLower && bounds.yLower === this.yLower && bounds.zLower === this.zLower && bounds.xUpper === this.xUpper && bounds.yUpper === this.yUpper && bounds.zUpper === this.zUpper;
-        }
-        return false;
+    /** Returns <code>true</code> if <code>object</code> is bounds with the same six coordinates. */
+    public equals(object: unknown): boolean {
+        return object instanceof BoxBounds
+            && object.xLower === this.xLower
+            && object.yLower === this.yLower
+            && object.zLower === this.zLower
+            && object.xUpper === this.xUpper
+            && object.yUpper === this.yUpper
+            && object.zUpper === this.zUpper;
     }
 
     /**
-     * Returns a hash code for these bounds.
-     * @return {number}
+     * Returns a hash code for these bounds: the <code>Float.floatToIntBits</code> of the lower coordinates, plus 31 times
+     * those of the upper ones, in Java's int arithmetic (docs/FORK.md, defect 19).
      */
     public hashCode(): number {
-        // Float.floatToIntBits is a signed int and Java's int arithmetic wraps at 32 bits (docs/FORK.md, defect 19)
-        const floatToIntBits = (f: number): number => { const buf = new ArrayBuffer(4); (new Float32Array(buf))[0] = f; return (new Int32Array(buf))[0]; };
-        let hashCode: number = (floatToIntBits(this.xLower) + floatToIntBits(this.yLower) + floatToIntBits(this.zLower)) | 0;
-        hashCode = (hashCode + 31 * ((floatToIntBits(this.xUpper) + floatToIntBits(this.yUpper) + floatToIntBits(this.zUpper)) | 0)) | 0;
-        return hashCode;
+        const lower = (BoxBounds.floatToIntBits(this.xLower) + BoxBounds.floatToIntBits(this.yLower) + BoxBounds.floatToIntBits(this.zLower)) | 0;
+        const upper = (BoxBounds.floatToIntBits(this.xUpper) + BoxBounds.floatToIntBits(this.yUpper) + BoxBounds.floatToIntBits(this.zUpper)) | 0;
+        return (lower + 31 * upper) | 0;
+    }
+
+    /** Java's <code>Float.floatToIntBits</code>: the single-precision bits of <code>value</code> as a signed int. */
+    private static floatToIntBits(value: number): number {
+        return new Int32Array(new Float32Array([value]).buffer)[0];
     }
 }
-BoxBounds["__class"] = "com.eteks.sweethome3d.model.BoxBounds";
-
-

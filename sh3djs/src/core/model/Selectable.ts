@@ -20,48 +20,23 @@
 /**
  * An object that is selectable in home.
  * @author Emmanuel Puybaret
- * @class
  */
 interface Selectable {
-    /**
-     * Returns the points of the shape surrounding this object.
-     * @return {float[][]} an array of the (x,y) coordinates of the rectangle.
-     */
+    /** Returns the points of the shape surrounding this object: an array of the (x,y) coordinates of the rectangle. */
     getPoints(): number[][];
 
     /**
-     * Returns <code>true</code> if this object intersects
-     * with the horizontal rectangle which opposite corners are at points
+     * Returns <code>true</code> if this object intersects with the horizontal rectangle which opposite corners are at points
      * (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
-     * @param {number} x0
-     * @param {number} y0
-     * @param {number} x1
-     * @param {number} y1
-     * @return {boolean}
      */
     intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean;
 
-    /**
-     * Returns <code>true</code> if this object contains the point at
-     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this object contains the point at (<code>x</code>, <code>y</code>) with a given <code>margin</code>. */
     containsPoint(x: number, y: number, margin: number): boolean;
 
-    /**
-     * Moves this object of (<code>dx</code>, <code>dy</code>) units.
-     * @param {number} dx
-     * @param {number} dy
-     */
-    move(dx: number, dy: number);
+    /** Moves this object of (<code>dx</code>, <code>dy</code>) units. */
+    move(dx: number, dy: number): void;
 
-    /**
-     * Returns a clone of this object.
-     * @return {Object}
-     */
+    /** Returns a clone of this object. */
     clone(): Selectable;
 }
-
