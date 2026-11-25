@@ -38,44 +38,33 @@ class HomeMaterial {
 
     /*private*/ shininess: number;
 
-    public constructor(name?: any, key?: any, color?: any, texture?: any, shininess?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof key === 'string') || key === null) && ((typeof color === 'number') || color === null) && ((texture != null && texture instanceof <any>HomeTexture) || texture === null) && ((typeof shininess === 'number') || shininess === null)) {
-            let __args = arguments;
-            if (this.name === undefined) { this.name = null; } 
-            if (this.key === undefined) { this.key = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.shininess === undefined) { this.shininess = null; } 
+    /**
+     * Creates a material instance from parameters, without key.
+     * @java HomeMaterial(java.lang.String,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture,java.lang.Float)
+     */
+    public constructor(name: string | null, color: number | null, texture: HomeTexture | null, shininess: number | null);
+    /**
+     * Creates a material instance from parameters.
+     * @java HomeMaterial(java.lang.String,java.lang.String,java.lang.Integer,com.eteks.sweethome3d.model.HomeTexture,java.lang.Float)
+     */
+    public constructor(name: string | null, key: string | null, color: number | null, texture: HomeTexture | null, shininess: number | null);
+    public constructor(name: string | null, keyOrColor: string | number | null, colorOrTexture: number | HomeTexture | null,
+                       textureOrShininess: HomeTexture | number | null, shininess?: number | null) {
+        if (arguments.length === 4) {
+            // HM:42-44: this(name, null, color, texture, shininess)
             this.name = name;
-            this.key = key;
-            this.color = color;
-            this.texture = texture;
-            this.shininess = shininess;
-        } else if (((typeof name === 'string') || name === null) && ((typeof key === 'number') || key === null) && ((color != null && color instanceof <any>HomeTexture) || color === null) && ((typeof texture === 'number') || texture === null) && shininess === undefined) {
-            let __args = arguments;
-            let color: any = __args[1];
-            let texture: any = __args[2];
-            let shininess: any = __args[3];
-            {
-                let __args = arguments;
-                let key: any = null;
-                if (this.name === undefined) { this.name = null; } 
-                if (this.key === undefined) { this.key = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.shininess === undefined) { this.shininess = null; } 
-                this.name = name;
-                this.key = key;
-                this.color = color;
-                this.texture = texture;
-                this.shininess = shininess;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.key === undefined) { this.key = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.shininess === undefined) { this.shininess = null; } 
-        } else throw new Error('invalid overload');
+            this.key = null;
+            this.color = <number | null>keyOrColor;
+            this.texture = <HomeTexture | null>colorOrTexture;
+            this.shininess = <number | null>textureOrShininess;
+        } else {
+            // HM:50-56
+            this.name = name;
+            this.key = <string | null>keyOrColor;
+            this.color = <number | null>colorOrTexture;
+            this.texture = <HomeTexture | null>textureOrShininess;
+            this.shininess = <number | null>shininess;
+        }
     }
 
     /**

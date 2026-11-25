@@ -54,451 +54,92 @@ class HomeTexture implements TextureImage {
 
     /*private*/ leftToRightOriented: boolean;
 
-    public constructor(texture?: any, xOffset?: any, yOffset?: any, angle?: any, scale?: any, fittingArea?: any, leftToRightOriented?: any) {
-        if (((texture != null && (texture.constructor != null && texture.constructor["__interfaces"] != null && texture.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || texture === null) && ((typeof xOffset === 'number') || xOffset === null) && ((typeof yOffset === 'number') || yOffset === null) && ((typeof angle === 'number') || angle === null) && ((typeof scale === 'number') || scale === null) && ((typeof fittingArea === 'boolean') || fittingArea === null) && ((typeof leftToRightOriented === 'boolean') || leftToRightOriented === null)) {
-            let __args = arguments;
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.xOffset === undefined) { this.xOffset = 0; } 
-            if (this.yOffset === undefined) { this.yOffset = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.scale === undefined) { this.scale = 0; } 
-            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-            this.name = texture.getName();
-            this.creator = texture.getCreator();
-            this.image = texture.getImage();
-            this.width = texture.getWidth();
-            this.height = texture.getHeight();
-            this.xOffset = xOffset;
-            this.yOffset = yOffset;
-            this.angle = angle;
-            this.scale = scale;
-            this.fittingArea = fittingArea;
-            this.leftToRightOriented = leftToRightOriented;
-            if (texture != null && texture instanceof <any>HomeTexture){
-                this.catalogId = (<HomeTexture><any>texture).getCatalogId();
-            } else if (texture != null && texture instanceof <any>CatalogTexture){
-                this.catalogId = (<CatalogTexture><any>texture).getId();
-            } else {
-                this.catalogId = null;
-            }
-        } else if (((texture != null && (texture.constructor != null && texture.constructor["__interfaces"] != null && texture.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || texture === null) && ((typeof xOffset === 'number') || xOffset === null) && ((typeof yOffset === 'number') || yOffset === null) && ((typeof angle === 'number') || angle === null) && ((typeof scale === 'number') || scale === null) && ((typeof fittingArea === 'boolean') || fittingArea === null) && leftToRightOriented === undefined) {
-            let __args = arguments;
-            let leftToRightOriented: any = __args[5];
-            {
-                let __args = arguments;
-                let fittingArea: any = false;
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.xOffset === undefined) { this.xOffset = 0; } 
-                if (this.yOffset === undefined) { this.yOffset = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.scale === undefined) { this.scale = 0; } 
-                if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                this.name = texture.getName();
-                this.creator = texture.getCreator();
-                this.image = texture.getImage();
-                this.width = texture.getWidth();
-                this.height = texture.getHeight();
-                this.xOffset = xOffset;
-                this.yOffset = yOffset;
-                this.angle = angle;
-                this.scale = scale;
-                this.fittingArea = fittingArea;
-                this.leftToRightOriented = leftToRightOriented;
-                if (texture != null && texture instanceof <any>HomeTexture){
-                    this.catalogId = (<HomeTexture><any>texture).getCatalogId();
-                } else if (texture != null && texture instanceof <any>CatalogTexture){
-                    this.catalogId = (<CatalogTexture><any>texture).getId();
-                } else {
-                    this.catalogId = null;
-                }
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.xOffset === undefined) { this.xOffset = 0; } 
-            if (this.yOffset === undefined) { this.yOffset = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.scale === undefined) { this.scale = 0; } 
-            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-        } else if (((texture != null && (texture.constructor != null && texture.constructor["__interfaces"] != null && texture.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || texture === null) && ((typeof xOffset === 'number') || xOffset === null) && ((typeof yOffset === 'number') || yOffset === null) && ((typeof angle === 'boolean') || angle === null) && scale === undefined && fittingArea === undefined && leftToRightOriented === undefined) {
-            let __args = arguments;
-            let angle: any = __args[1];
-            let scale: any = __args[2];
-            let leftToRightOriented: any = __args[3];
-            {
-                let __args = arguments;
-                let xOffset: any = 0;
-                let yOffset: any = 0;
-                {
-                    let __args = arguments;
-                    let fittingArea: any = false;
-                    if (this.catalogId === undefined) { this.catalogId = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.image === undefined) { this.image = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.xOffset === undefined) { this.xOffset = 0; } 
-                    if (this.yOffset === undefined) { this.yOffset = 0; } 
-                    if (this.angle === undefined) { this.angle = 0; } 
-                    if (this.scale === undefined) { this.scale = 0; } 
-                    if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                    if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                    this.name = texture.getName();
-                    this.creator = texture.getCreator();
-                    this.image = texture.getImage();
-                    this.width = texture.getWidth();
-                    this.height = texture.getHeight();
-                    this.xOffset = xOffset;
-                    this.yOffset = yOffset;
-                    this.angle = angle;
-                    this.scale = scale;
-                    this.fittingArea = fittingArea;
-                    this.leftToRightOriented = leftToRightOriented;
-                    if (texture != null && texture instanceof <any>HomeTexture){
-                        this.catalogId = (<HomeTexture><any>texture).getCatalogId();
-                    } else if (texture != null && texture instanceof <any>CatalogTexture){
-                        this.catalogId = (<CatalogTexture><any>texture).getId();
-                    } else {
-                        this.catalogId = null;
-                    }
-                }
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.xOffset === undefined) { this.xOffset = 0; } 
-                if (this.yOffset === undefined) { this.yOffset = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.scale === undefined) { this.scale = 0; } 
-                if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.xOffset === undefined) { this.xOffset = 0; } 
-            if (this.yOffset === undefined) { this.yOffset = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.scale === undefined) { this.scale = 0; } 
-            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-        } else if (((texture != null && (texture.constructor != null && texture.constructor["__interfaces"] != null && texture.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || texture === null) && ((typeof xOffset === 'number') || xOffset === null) && ((typeof yOffset === 'boolean') || yOffset === null) && angle === undefined && scale === undefined && fittingArea === undefined && leftToRightOriented === undefined) {
-            let __args = arguments;
-            let angle: any = __args[1];
-            let leftToRightOriented: any = __args[2];
-            {
-                let __args = arguments;
-                let scale: any = 1;
-                {
-                    let __args = arguments;
-                    let xOffset: any = 0;
-                    let yOffset: any = 0;
-                    {
-                        let __args = arguments;
-                        let fittingArea: any = false;
-                        if (this.catalogId === undefined) { this.catalogId = null; } 
-                        if (this.name === undefined) { this.name = null; } 
-                        if (this.creator === undefined) { this.creator = null; } 
-                        if (this.image === undefined) { this.image = null; } 
-                        if (this.width === undefined) { this.width = 0; } 
-                        if (this.height === undefined) { this.height = 0; } 
-                        if (this.xOffset === undefined) { this.xOffset = 0; } 
-                        if (this.yOffset === undefined) { this.yOffset = 0; } 
-                        if (this.angle === undefined) { this.angle = 0; } 
-                        if (this.scale === undefined) { this.scale = 0; } 
-                        if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                        if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                        this.name = texture.getName();
-                        this.creator = texture.getCreator();
-                        this.image = texture.getImage();
-                        this.width = texture.getWidth();
-                        this.height = texture.getHeight();
-                        this.xOffset = xOffset;
-                        this.yOffset = yOffset;
-                        this.angle = angle;
-                        this.scale = scale;
-                        this.fittingArea = fittingArea;
-                        this.leftToRightOriented = leftToRightOriented;
-                        if (texture != null && texture instanceof <any>HomeTexture){
-                            this.catalogId = (<HomeTexture><any>texture).getCatalogId();
-                        } else if (texture != null && texture instanceof <any>CatalogTexture){
-                            this.catalogId = (<CatalogTexture><any>texture).getId();
-                        } else {
-                            this.catalogId = null;
-                        }
-                    }
-                    if (this.catalogId === undefined) { this.catalogId = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.image === undefined) { this.image = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.xOffset === undefined) { this.xOffset = 0; } 
-                    if (this.yOffset === undefined) { this.yOffset = 0; } 
-                    if (this.angle === undefined) { this.angle = 0; } 
-                    if (this.scale === undefined) { this.scale = 0; } 
-                    if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                    if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                }
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.xOffset === undefined) { this.xOffset = 0; } 
-                if (this.yOffset === undefined) { this.yOffset = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.scale === undefined) { this.scale = 0; } 
-                if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.xOffset === undefined) { this.xOffset = 0; } 
-            if (this.yOffset === undefined) { this.yOffset = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.scale === undefined) { this.scale = 0; } 
-            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-        } else if (((texture != null && (texture.constructor != null && texture.constructor["__interfaces"] != null && texture.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || texture === null) && ((typeof xOffset === 'number') || xOffset === null) && yOffset === undefined && angle === undefined && scale === undefined && fittingArea === undefined && leftToRightOriented === undefined) {
-            let __args = arguments;
-            let angle: any = __args[1];
-            {
-                let __args = arguments;
-                let leftToRightOriented: any = true;
-                {
-                    let __args = arguments;
-                    let scale: any = 1;
-                    {
-                        let __args = arguments;
-                        let xOffset: any = 0;
-                        let yOffset: any = 0;
-                        {
-                            let __args = arguments;
-                            let fittingArea: any = false;
-                            if (this.catalogId === undefined) { this.catalogId = null; } 
-                            if (this.name === undefined) { this.name = null; } 
-                            if (this.creator === undefined) { this.creator = null; } 
-                            if (this.image === undefined) { this.image = null; } 
-                            if (this.width === undefined) { this.width = 0; } 
-                            if (this.height === undefined) { this.height = 0; } 
-                            if (this.xOffset === undefined) { this.xOffset = 0; } 
-                            if (this.yOffset === undefined) { this.yOffset = 0; } 
-                            if (this.angle === undefined) { this.angle = 0; } 
-                            if (this.scale === undefined) { this.scale = 0; } 
-                            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                            this.name = texture.getName();
-                            this.creator = texture.getCreator();
-                            this.image = texture.getImage();
-                            this.width = texture.getWidth();
-                            this.height = texture.getHeight();
-                            this.xOffset = xOffset;
-                            this.yOffset = yOffset;
-                            this.angle = angle;
-                            this.scale = scale;
-                            this.fittingArea = fittingArea;
-                            this.leftToRightOriented = leftToRightOriented;
-                            if (texture != null && texture instanceof <any>HomeTexture){
-                                this.catalogId = (<HomeTexture><any>texture).getCatalogId();
-                            } else if (texture != null && texture instanceof <any>CatalogTexture){
-                                this.catalogId = (<CatalogTexture><any>texture).getId();
-                            } else {
-                                this.catalogId = null;
-                            }
-                        }
-                        if (this.catalogId === undefined) { this.catalogId = null; } 
-                        if (this.name === undefined) { this.name = null; } 
-                        if (this.creator === undefined) { this.creator = null; } 
-                        if (this.image === undefined) { this.image = null; } 
-                        if (this.width === undefined) { this.width = 0; } 
-                        if (this.height === undefined) { this.height = 0; } 
-                        if (this.xOffset === undefined) { this.xOffset = 0; } 
-                        if (this.yOffset === undefined) { this.yOffset = 0; } 
-                        if (this.angle === undefined) { this.angle = 0; } 
-                        if (this.scale === undefined) { this.scale = 0; } 
-                        if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                        if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                    }
-                    if (this.catalogId === undefined) { this.catalogId = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.image === undefined) { this.image = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.xOffset === undefined) { this.xOffset = 0; } 
-                    if (this.yOffset === undefined) { this.yOffset = 0; } 
-                    if (this.angle === undefined) { this.angle = 0; } 
-                    if (this.scale === undefined) { this.scale = 0; } 
-                    if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                    if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                }
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.xOffset === undefined) { this.xOffset = 0; } 
-                if (this.yOffset === undefined) { this.yOffset = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.scale === undefined) { this.scale = 0; } 
-                if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.xOffset === undefined) { this.xOffset = 0; } 
-            if (this.yOffset === undefined) { this.yOffset = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.scale === undefined) { this.scale = 0; } 
-            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-        } else if (((texture != null && (texture.constructor != null && texture.constructor["__interfaces"] != null && texture.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || texture === null) && xOffset === undefined && yOffset === undefined && angle === undefined && scale === undefined && fittingArea === undefined && leftToRightOriented === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let angle: any = 0;
-                {
-                    let __args = arguments;
-                    let leftToRightOriented: any = true;
-                    {
-                        let __args = arguments;
-                        let scale: any = 1;
-                        {
-                            let __args = arguments;
-                            let xOffset: any = 0;
-                            let yOffset: any = 0;
-                            {
-                                let __args = arguments;
-                                let fittingArea: any = false;
-                                if (this.catalogId === undefined) { this.catalogId = null; } 
-                                if (this.name === undefined) { this.name = null; } 
-                                if (this.creator === undefined) { this.creator = null; } 
-                                if (this.image === undefined) { this.image = null; } 
-                                if (this.width === undefined) { this.width = 0; } 
-                                if (this.height === undefined) { this.height = 0; } 
-                                if (this.xOffset === undefined) { this.xOffset = 0; } 
-                                if (this.yOffset === undefined) { this.yOffset = 0; } 
-                                if (this.angle === undefined) { this.angle = 0; } 
-                                if (this.scale === undefined) { this.scale = 0; } 
-                                if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                                if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                                this.name = texture.getName();
-                                this.creator = texture.getCreator();
-                                this.image = texture.getImage();
-                                this.width = texture.getWidth();
-                                this.height = texture.getHeight();
-                                this.xOffset = xOffset;
-                                this.yOffset = yOffset;
-                                this.angle = angle;
-                                this.scale = scale;
-                                this.fittingArea = fittingArea;
-                                this.leftToRightOriented = leftToRightOriented;
-                                if (texture != null && texture instanceof <any>HomeTexture){
-                                    this.catalogId = (<HomeTexture><any>texture).getCatalogId();
-                                } else if (texture != null && texture instanceof <any>CatalogTexture){
-                                    this.catalogId = (<CatalogTexture><any>texture).getId();
-                                } else {
-                                    this.catalogId = null;
-                                }
-                            }
-                            if (this.catalogId === undefined) { this.catalogId = null; } 
-                            if (this.name === undefined) { this.name = null; } 
-                            if (this.creator === undefined) { this.creator = null; } 
-                            if (this.image === undefined) { this.image = null; } 
-                            if (this.width === undefined) { this.width = 0; } 
-                            if (this.height === undefined) { this.height = 0; } 
-                            if (this.xOffset === undefined) { this.xOffset = 0; } 
-                            if (this.yOffset === undefined) { this.yOffset = 0; } 
-                            if (this.angle === undefined) { this.angle = 0; } 
-                            if (this.scale === undefined) { this.scale = 0; } 
-                            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                        }
-                        if (this.catalogId === undefined) { this.catalogId = null; } 
-                        if (this.name === undefined) { this.name = null; } 
-                        if (this.creator === undefined) { this.creator = null; } 
-                        if (this.image === undefined) { this.image = null; } 
-                        if (this.width === undefined) { this.width = 0; } 
-                        if (this.height === undefined) { this.height = 0; } 
-                        if (this.xOffset === undefined) { this.xOffset = 0; } 
-                        if (this.yOffset === undefined) { this.yOffset = 0; } 
-                        if (this.angle === undefined) { this.angle = 0; } 
-                        if (this.scale === undefined) { this.scale = 0; } 
-                        if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                        if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                    }
-                    if (this.catalogId === undefined) { this.catalogId = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.image === undefined) { this.image = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.xOffset === undefined) { this.xOffset = 0; } 
-                    if (this.yOffset === undefined) { this.yOffset = 0; } 
-                    if (this.angle === undefined) { this.angle = 0; } 
-                    if (this.scale === undefined) { this.scale = 0; } 
-                    if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                    if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-                }
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.xOffset === undefined) { this.xOffset = 0; } 
-                if (this.yOffset === undefined) { this.yOffset = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.scale === undefined) { this.scale = 0; } 
-                if (this.fittingArea === undefined) { this.fittingArea = false; } 
-                if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.xOffset === undefined) { this.xOffset = 0; } 
-            if (this.yOffset === undefined) { this.yOffset = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.scale === undefined) { this.scale = 0; } 
-            if (this.fittingArea === undefined) { this.fittingArea = false; } 
-            if (this.leftToRightOriented === undefined) { this.leftToRightOriented = false; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a home texture from an existing one, not turned, at scale 1, left to right oriented.
+     * @param texture the texture from which data are copied
+     * @java HomeTexture(com.eteks.sweethome3d.model.TextureImage)
+     */
+    public constructor(texture: TextureImage);
+    /**
+     * Creates a home texture from an existing one with a customized angle, left to right oriented.
+     * @param angle the rotation angle applied to the texture
+     * @java HomeTexture(com.eteks.sweethome3d.model.TextureImage,float)
+     */
+    public constructor(texture: TextureImage, angle: number);
+    /**
+     * Creates a home texture from an existing one with a customized angle and orientation.
+     * @param leftToRightOriented orientation used on the texture when applied on objects seen from front
+     * @java HomeTexture(com.eteks.sweethome3d.model.TextureImage,float,boolean)
+     */
+    public constructor(texture: TextureImage, angle: number, leftToRightOriented: boolean);
+    /**
+     * Creates a home texture from an existing one with a customized angle, scale and orientation.
+     * @param scale the scale applied to the texture
+     * @java HomeTexture(com.eteks.sweethome3d.model.TextureImage,float,float,boolean)
+     */
+    public constructor(texture: TextureImage, angle: number, scale: number, leftToRightOriented: boolean);
+    /**
+     * Creates a home texture from an existing one with customized offsets, angle, scale and orientation.
+     * @param xOffset the offset applied to the texture along X axis in percentage of its width
+     * @param yOffset the offset applied to the texture along Y axis in percentage of its height
+     * @java HomeTexture(com.eteks.sweethome3d.model.TextureImage,float,float,float,float,boolean)
+     */
+    public constructor(texture: TextureImage, xOffset: number, yOffset: number, angle: number, scale: number, leftToRightOriented: boolean);
+    /**
+     * Creates a home texture from an existing one with customized parameters.
+     * @param fittingArea if <code>true</code> the texture will fit at its best the area to which it's applied
+     * @java HomeTexture(com.eteks.sweethome3d.model.TextureImage,float,float,float,float,boolean,boolean)
+     */
+    public constructor(texture: TextureImage, xOffset: number, yOffset: number, angle: number, scale: number, fittingArea: boolean,
+                       leftToRightOriented: boolean);
+    public constructor(texture: TextureImage, xOffset?: number, yOffset?: number | boolean, angle?: number | boolean, scale?: number,
+                       fittingArea?: boolean, leftToRightOriented?: boolean) {
+        // The parameters are those of the 7-argument shape; a shorter shape's arguments are moved to their places with the
+        // defaults its this(...) call gives (HT:50-101)
+        if (arguments.length <= 3) {
+            // (texture[, angle[, leftToRightOriented]]), HT:50-75: this(texture, 0, 0, angle, 1, false, leftToRightOriented), the
+            // angle 0 and left to right by default
+            leftToRightOriented = yOffset === undefined ? true : <boolean>yOffset;
+            angle = xOffset === undefined ? 0 : xOffset;
+            xOffset = 0;
+            yOffset = 0;
+            scale = 1;
+            fittingArea = false;
+        } else if (arguments.length === 4) {
+            // (texture, angle, scale, leftToRightOriented), HT:85-87: this(texture, 0, 0, angle, scale, false, leftToRightOriented)
+            leftToRightOriented = <boolean>angle;
+            angle = xOffset;
+            scale = <number>yOffset;
+            xOffset = 0;
+            yOffset = 0;
+            fittingArea = false;
+        } else if (arguments.length === 6) {
+            // (texture, xOffset, yOffset, angle, scale, leftToRightOriented), HT:99-101: fittingArea false
+            leftToRightOriented = fittingArea;
+            fittingArea = false;
+        } else {
+            // (texture, xOffset, yOffset, angle, scale, fittingArea, leftToRightOriented), HT:114: each argument in its place
+        }
+        // HT:115-132; the catalog id first, the order of the fields of the instance (a null texture throws at getName, as Java's
+        // NullPointerException)
+        if (texture instanceof HomeTexture) {
+            this.catalogId = texture.getCatalogId();
+        } else if (texture instanceof CatalogTexture) {
+            this.catalogId = texture.getId();
+        } else {
+            this.catalogId = null;
+        }
+        this.name = texture.getName();
+        this.creator = texture.getCreator();
+        this.image = texture.getImage();
+        this.width = texture.getWidth();
+        this.height = texture.getHeight();
+        this.xOffset = <number>xOffset;
+        this.yOffset = <number>yOffset;
+        this.angle = <number>angle;
+        this.scale = <number>scale;
+        this.fittingArea = <boolean>fittingArea;
+        this.leftToRightOriented = <boolean>leftToRightOriented;
     }
 
     /**

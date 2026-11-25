@@ -1090,12 +1090,12 @@
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
     "lines": {
-      "covered": 166,
-      "total": 166
+      "covered": 155,
+      "total": 155
     },
     "branches": {
-      "covered": 48,
-      "total": 54
+      "covered": 34,
+      "total": 34
     },
     "functions": {
       "covered": 8,
@@ -1103,10 +1103,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 5,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1116,9 +1116,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 15
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeObject.ts": {
@@ -1288,12 +1288,12 @@
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
     "lines": {
-      "covered": 642,
-      "total": 642
+      "covered": 283,
+      "total": 283
     },
     "branches": {
-      "covered": 314,
-      "total": 500
+      "covered": 60,
+      "total": 60
     },
     "functions": {
       "covered": 16,
@@ -1301,10 +1301,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 180,
-        "dispatch": 5,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1314,9 +1314,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 252
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
