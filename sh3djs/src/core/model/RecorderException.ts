@@ -18,38 +18,38 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a <code>RecorderException</code> with its message
- * and the internal cause that initiated this exception.
- * @param {string} message
- * @param {Error} cause
- * @class
- * @extends Error
+ * Exception thrown by methods that access to data in IO layer.
  * @author Emmanuel Puybaret
- * @ignore
  */
 // An ES5 `class extends Error` returns the Error that `super(...)` made, whose prototype is Error's: without the setPrototypeOf
-// after each super(...), instanceof RecorderException and its subclasses' methods are lost (docs/FORK.md, "Defects fixed after the conversion")
+// after super(...), instanceof RecorderException and its subclasses' methods are lost (docs/FORK.md, "Defects fixed after the
+// conversion"). new.target is the class actually built, so the subclasses need no setPrototypeOf of their own.
 class RecorderException extends Error {
+    public static readonly __class: string = "com.eteks.sweethome3d.model.RecorderException";
+
+    /** The internal cause that initiated this exception (Java's getCause()), when one was given. */
+    public readonly cause?: Error | null;
+
     /**
-     * The three Java constructors (RecorderException.java:32-49) telescope: a missing message or cause is Java's null (Throwable()
-     * and Throwable(String) leave the message and the cause null), here left unset (an Error without a message has the empty one).
+     * Creates a <code>RecorderException</code> with its message and the internal cause that initiated this exception. The
+     * three Java constructors (RecorderException.java:32-49) telescope: a missing message or cause is Java's null, here left
+     * unset (an Error without a message has the empty one).
      * @java RecorderException()
      * @java RecorderException(java.lang.String)
      * @java RecorderException(java.lang.String,java.lang.Throwable)
      */
-    public constructor(message?: string, cause?: Error) {
-        super(message);
-        (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype);
+    public constructor(message?: string | null, cause?: Error | null) {
+        // Error turns the message into a string itself (null into "null"); the null is set back below
+        super(message === undefined ? undefined : String(message));
+        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
+        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
         if (message !== undefined) {
-            // a null message stays null (Error(null) would make it "null")
-            this.message = message;
+            // Java's message may be null
+            (this as { message: string | null }).message = message;
         }
         if (cause !== undefined) {
-            // RecorderException.java:47-49 super(message, cause): the cause is kept as the standard `cause` of a JavaScript Error
-            (<{ cause: unknown }><unknown>this).cause = cause;
+            // RecorderException.java:47-49 super(message, cause): kept as the standard `cause` of a JavaScript Error
+            this.cause = cause;
         }
     }
 }
-RecorderException["__class"] = "com.eteks.sweethome3d.model.RecorderException";
-
-

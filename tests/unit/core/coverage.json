@@ -561,8 +561,8 @@
   },
   "sh3djs/src/core/model/DamagedHomeRecorderException.ts": {
     "lines": {
-      "covered": 65,
-      "total": 65
+      "covered": 55,
+      "total": 55
     },
     "branches": {
       "covered": 4,
@@ -1037,8 +1037,8 @@
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
     "lines": {
-      "covered": 49,
-      "total": 49
+      "covered": 37,
+      "total": 37
     },
     "branches": {
       "covered": 2,
@@ -1121,8 +1121,8 @@
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
     "lines": {
-      "covered": 41,
-      "total": 41
+      "covered": 39,
+      "total": 39
     },
     "branches": {
       "covered": 3,
@@ -1149,8 +1149,8 @@
   },
   "sh3djs/src/core/model/InterruptedRecorderException.ts": {
     "lines": {
-      "covered": 40,
-      "total": 40
+      "covered": 36,
+      "total": 36
     },
     "branches": {
       "covered": 2,
@@ -1317,8 +1317,8 @@
   },
   "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts": {
     "lines": {
-      "covered": 46,
-      "total": 46
+      "covered": 38,
+      "total": 38
     },
     "branches": {
       "covered": 3,
@@ -1485,12 +1485,12 @@
   },
   "sh3djs/src/core/model/RecorderException.ts": {
     "lines": {
-      "covered": 53,
-      "total": 53
+      "covered": 55,
+      "total": 55
     },
     "branches": {
-      "covered": 4,
-      "total": 5
+      "covered": 6,
+      "total": 7
     },
     "functions": {
       "covered": 1,

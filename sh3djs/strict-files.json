@@ -1,1 +1,8 @@
-[]
+[
+  "sh3djs/src/core/model/DamagedHomeRecorderException.ts",
+  "sh3djs/src/core/model/HomeRecorder.ts",
+  "sh3djs/src/core/model/IllegalHomonymException.ts",
+  "sh3djs/src/core/model/InterruptedRecorderException.ts",
+  "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts",
+  "sh3djs/src/core/model/RecorderException.ts"
+]

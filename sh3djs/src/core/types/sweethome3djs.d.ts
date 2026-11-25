@@ -27,7 +27,7 @@
  * @private
  */
 declare class IllegalArgumentException extends Error {
-    public constructor(message: string);
+    public constructor(message: string | null);
 }
 
 /**

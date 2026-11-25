@@ -20,29 +20,19 @@
 /**
  * Exception thrown when there's not enough space to save a home.
  * @author Emmanuel Puybaret
- * @param {string} message
- * @param {number} missingSpace
- * @class
- * @extends RecorderException
- * @ignore
  */
 class NotEnoughSpaceRecorderException extends RecorderException {
-    /*private*/ missingSpace: number;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.NotEnoughSpaceRecorderException";
 
-    public constructor(message: string, missingSpace: number) {
+    private readonly missingSpace: number;
+
+    public constructor(message: string | null, missingSpace: number) {
         super(message);
-        (<any>Object).setPrototypeOf(this, NotEnoughSpaceRecorderException.prototype);
         this.missingSpace = missingSpace;
     }
 
-    /**
-     * Returns the length of the missing space to save a home.
-     * @return {number}
-     */
+    /** Returns the length of the missing space to save a home. */
     public getMissingSpace(): number {
         return this.missingSpace;
     }
 }
-NotEnoughSpaceRecorderException["__class"] = "com.eteks.sweethome3d.model.NotEnoughSpaceRecorderException";
-
-

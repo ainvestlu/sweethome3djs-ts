@@ -18,50 +18,38 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates an exception for the given damaged home with the invalid content it may contains.
- * @param {Home} damagedHome
- * @param {*[]} invalidContent
- * @param {string} message
- * @class
- * @extends RecorderException
+ * Exception thrown when a home data read in IO layer is damaged with possible invalid content in dependencies.
  * @author Emmanuel Puybaret
- * @ignore
  */
 class DamagedHomeRecorderException extends RecorderException {
-    /*private*/ damagedHome: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.DamagedHomeRecorderException";
 
-    /*private*/ invalidContent: Array<Content>;
+    private readonly damagedHome: Home | null;
+
+    private readonly invalidContent: Array<Content> | null;
 
     /**
-     * The two Java constructors (DamagedHomeRecorderException.java:38-54) telescope: without a message, super() (a missing message
-     * is RecorderException's none).
+     * Creates an exception for the given damaged home with the invalid content it may contain. The two Java constructors
+     * (DamagedHomeRecorderException.java:38-54) telescope: without a message, RecorderException's none.
      * @java DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)
      * @java DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)
      */
-    public constructor(damagedHome: Home, invalidContent: Array<Content>, message?: string) {
+    public constructor(damagedHome: Home | null, invalidContent: Array<Content> | null, message?: string | null) {
         super(message);
-        (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, DamagedHomeRecorderException.prototype);
         this.damagedHome = damagedHome;
         this.invalidContent = invalidContent;
     }
 
     /**
-     * Returns the damaged home containing some possible invalid content.
-     * This home can be handled and saved correctly only once the invalid content will be removed.
-     * @return {Home}
+     * Returns the damaged home containing some possible invalid content. This home can be handled and saved correctly only once
+     * the invalid content is removed.
      */
-    public getDamagedHome(): Home {
+    public getDamagedHome(): Home | null {
         return this.damagedHome;
     }
 
-    /**
-     * Returns the invalid content in the damaged home.
-     * @return {*[]}
-     */
-    public getInvalidContent(): Array<Content> {
+    /** Returns the invalid content in the damaged home. */
+    public getInvalidContent(): Array<Content> | null {
         return this.invalidContent;
     }
 }
-DamagedHomeRecorderException["__class"] = "com.eteks.sweethome3d.model.DamagedHomeRecorderException";
-
-

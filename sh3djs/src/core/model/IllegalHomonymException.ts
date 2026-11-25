@@ -18,26 +18,22 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a <code>IllegalHomonymException</code> with its message.
- * @param {string} s
- * @class
- * @extends IllegalArgumentException
+ * Exception thrown when a method didn't accept an homonym.
  * @author Emmanuel Puybaret
- * @ignore
  */
 // IllegalHomonymException.java:26 at bb90e71 extends IllegalArgumentException (the bridge of src/core.js that the core throws for
 // it); JSweet emitted no superclass and no super(s), so the message was lost (docs/FORK.md, "Defects fixed after the conversion")
 class IllegalHomonymException extends IllegalArgumentException {
+    public static readonly __class: string = "com.eteks.sweethome3d.model.IllegalHomonymException";
+
     /**
-     * The two Java constructors telescope: IllegalHomonymException.java:38-40 super(s); IllegalHomonymException.java:32-33 the
-     * implicit super(), Throwable's message null, so a missing message is null.
+     * Creates an <code>IllegalHomonymException</code> with its message. The two Java constructors telescope:
+     * IllegalHomonymException.java:38-40 super(s); IllegalHomonymException.java:32-33 the implicit super(), Throwable's message
+     * null, so a missing message is null.
      * @java IllegalHomonymException()
      * @java IllegalHomonymException(java.lang.String)
      */
-    public constructor(s: string = null) {
+    public constructor(s: string | null = null) {
         super(s);
     }
 }
-IllegalHomonymException["__class"] = "com.eteks.sweethome3d.model.IllegalHomonymException";
-
-

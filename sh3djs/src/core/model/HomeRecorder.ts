@@ -20,32 +20,18 @@
 /**
  * Homes recorder.
  * @author Emmanuel Puybaret
- * @class
  */
+// In the page, HomeRecorder is the constructor of the hand-written src/HomeRecorder.js (in lib/recorderworker.min.js, run before
+// the core), which DirectHomeRecorder.js and IncrementalHomeRecorder.js subclass with HomeRecorder.call(this, configuration): the
+// namespace below adds Type to that function (its `HomeRecorder || (HomeRecorder = {})` keeps the function), it must not replace it
 interface HomeRecorder {}
 
 namespace HomeRecorder {
-
-    /**
-     * Recorder type used as a hint to select a home recorder.
-     * @enum
-     * @property {HomeRecorder.Type} DEFAULT
-     * The default recorder type.
-     * @property {HomeRecorder.Type} COMPRESSED
-     * A recorder type able to compress home data.
-     * @class
-     */
+    /** Recorder type used as a hint to select a home recorder. */
     export enum Type {
-        
-        /**
-         * The default recorder type.
-         */
-        DEFAULT, 
-        /**
-         * A recorder type able to compress home data.
-         */
+        /** The default recorder type. */
+        DEFAULT,
+        /** A recorder type able to compress home data. */
         COMPRESSED
     }
 }
-
-

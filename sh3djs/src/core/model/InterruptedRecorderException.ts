@@ -18,25 +18,19 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a <code>InterruptedRecorderException</code> from its message.
- * @param {string} message
- * @class
- * @extends RecorderException
+ * Exception thrown when a thread is interrupted during an access to data in IO layer.
  * @author Emmanuel Puybaret
- * @ignore
  */
 class InterruptedRecorderException extends RecorderException {
+    public static readonly __class: string = "com.eteks.sweethome3d.model.InterruptedRecorderException";
+
     /**
-     * The two Java constructors (InterruptedRecorderException.java:32-41) telescope: without a message, super() (a missing message
-     * is RecorderException's none).
+     * Creates an <code>InterruptedRecorderException</code> from its message. The two Java constructors
+     * (InterruptedRecorderException.java:32-41) telescope: without a message, RecorderException's none.
      * @java InterruptedRecorderException()
      * @java InterruptedRecorderException(java.lang.String)
      */
-    public constructor(message?: string) {
+    public constructor(message?: string | null) {
         super(message);
-        (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, InterruptedRecorderException.prototype);
     }
 }
-InterruptedRecorderException["__class"] = "com.eteks.sweethome3d.model.InterruptedRecorderException";
-
-
