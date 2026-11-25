@@ -74,13 +74,14 @@ without a document, and records the URLs; the timers are recorded and never run)
 
 `tests/unit/core/coverage.json` holds, for every core `.ts` file (`types/` excluded; keys are repo-relative paths, sorted), the
 covered/total counts of **lines, branches and functions** that `npm test` measures, and `setAside`: how many of the uncovered items
-are conversion leftovers and `emitted`: how many are branches of tsc's ES5 output no call can run (below, "Refactoring a class:
-the three stages"). It is exact, like the typing ratchet
+are conversion leftovers, `emitted`: how many are branches of tsc's ES5 output no call can run, and `leftovers`: how many JSweet
+leftovers are still in the source, covered or not (below, "Refactoring a class: the three stages"). It is exact, like the typing ratchet
 (`docs/TYPING.md`): `npm test` fails when any count differs from the record, above or below, naming the file, the metric and found
-against recorded, and when any set-aside or emitted count differs. Lower coverage is a lost test; higher coverage is a gain that must be written
+against recorded, and when any set-aside, emitted or leftover count differs. Lower coverage is a lost test; higher coverage is a gain that must be written
 down, in the same commit, so the record never drifts. The file is validated too (every core file present, no extra key, non-negative
 integers, covered not above total, `setAside` with exactly its keys and covered + set aside not above total for each metric,
-`emitted` with exactly its keys and branches covered + set aside + emitted not above total).
+`emitted` with exactly its keys and branches covered + set aside + emitted not above total, `leftovers` with exactly its keys,
+non-negative integers).
 
     npm run coverage:record     # runs the suites, then rewrites the record from the run
 
@@ -106,7 +107,9 @@ stages, each a separate commit (or commits) that passes every gate:
    function that lies entirely inside one of the four shapes (for example a guard's assignment reachable only through a
    dispatch condition Java cannot satisfy) is set aside the same way; nothing outside the four shapes is.
 2. **Remove the leftovers.** The four kinds are removed from the file. After this stage the file is at 100 % of
-   lines, branches and functions with **nothing set aside**, and every test from stage 1 passes unchanged.
+   lines, branches and functions with **nothing set aside**, **no leftover left in its source** (below, "Leftovers still in the
+   source"), and every test from stage 1 passes unchanged. Covering a leftover is not removing it: a lazy static whose guard
+   `zz-static-init.ts` runs both ways sets nothing aside, and the file stays at stage 1 until it is gone.
 3. **Refactor.** Only now: the clean rewrite, with the file at 100 % / 100 % / 100 % before and after every commit.
 
 In all three stages, 100 % of branches leaves out the emitted branches (below): tsc's ES5 output, not a leftover, recorded apart.
@@ -134,12 +137,14 @@ ignored) lies inside one of these ranges:
   branch a shape may reach is one of its candidates, and a doubt inside a superclass's dispatcher names the subclass branch that
   handed the arguments over. (Refined 2026-11-25, Ruling O.)
 - **overloadThrow**: that final `else throw …` (c8 starts its range at the closing brace before `else`).
-- **lazyStatic**: a `static` method whose name ends in `_$LI$` (a lazy static initializer): the method itself as a function and its
-  code (the `== null` guard), except the functions nested in it, with their branches and lines (a comparator's arrows outlive the
-  leftover: they are real).
+- **lazyStatic**: a lazy static initializer, in either form JSweet emits: a `static` method whose name ends in `_$LI$`, or a function
+  of that name declared directly in a namespace (a Java interface's static, `PieceOfFurniture.IDENTITY_ROTATION_$LI$`): the method
+  or function itself and its code (the `== null` guard), except the functions nested in it, with their branches and lines (a
+  comparator's arrows outlive the leftover: they are real).
 
 Near misses are real: a guard with an `else`, in a method, assigning another field or with two statements; a chain ending in another
-`throw`; a dispatch operand Java can reach; a non-static `x_$LI$`; a function nested in a lazy static. Lines and functions are set aside only inside the four ranges; a line c8 maps from column 0 is inside
+`throw`; a dispatch operand Java can reach; a non-static `x_$LI$`; a function `x_$LI$` outside a namespace or nested in a function; a
+function nested in a lazy static. Lines and functions are set aside only inside the four ranges; a line c8 maps from column 0 is inside
 when its code is (a guard written on one line is therefore never a set-aside line: the line holds the condition too).
 
 **Emitted branches, recorded apart.** Two uncovered branches are neither leftovers nor real logic: tsc's own ES5 output, which no
@@ -155,14 +160,28 @@ a parenthesized `(super())`, a range wider than the `;`, the `}` of a class, a f
 
 **In the record.** Each file's entry has `setAside: {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}`
 and `emitted: {superReturn, namespaceMerge}`, written by `npm run coverage:record` and compared exactly by `npm test`, like the
-covered counts. A file is at **stage 1** when, for lines, branches and functions, covered + set aside (+ emitted, for branches) =
-total and something is set aside; at **stage 2** when nothing is set aside and all three are at 100 %, the emitted branches apart
-(covered + emitted = total for branches; an interface-only file is there already); otherwise at stage 0 (`stageOf` in
-`bin/lib/coverage-record.mjs`).
+covered counts, and `leftovers: {dispatchChain, lazyStatic, fieldDefault}` (below). A file is at **stage 1** when, for lines,
+branches and functions, covered + set aside (+ emitted, for branches) = total and something is set aside or a leftover is still in
+its source; at **stage 2** when nothing is set aside, no leftover is in its source, and all three are at 100 %, the emitted branches
+apart (covered + emitted = total for branches; an interface-only file with no code is there already, but not one that still holds a
+leftover: `PieceOfFurniture.ts`, an interface whose namespace keeps `IDENTITY_ROTATION_$LI$`, is at stage 1); otherwise at stage 0
+(`stageOf` in `bin/lib/coverage-record.mjs`). Stage 3 is stage 2 and on the strict list (`docs/TYPING.md`).
 
-    npm run refactor:status                                         # each model file: stage, covered/total +set aside per metric, emitted
+**Leftovers still in the source** (refined 2026-11-25, Ruling U). The counts alone would grant stage 2 to a file whose leftovers are
+covered rather than removed, so the checker also counts, on the syntax tree, covered or not: **dispatchChain**, each JSweet dispatch
+chain (the chain `dispatcherOf` recognises, ending in `throw new Error('invalid overload')`; a hand-written form-2 chain ends in a plain
+`else` and is not one); **lazyStatic**, each lazy static initializer, in either form; **fieldDefault**, each field-default guard,
+except one that ran both ways. A guard stays legitimately only in the superclass case (the spec's "Removing the leftovers": a
+superclass constructor calling an overridable method can already have set the field, so the guard is real logic), and then a test
+must make it run both ways: c8 reports a then-block apart only when its count differs from the code around it, so a branch at
+exactly the guard's then-block with a count above 0 shows it was both taken and skipped. A guard always taken (no branch there) or
+never taken (count 0, set aside) is a leftover. `npm run refactor:status` prints each file's leftover count and the totals;
+`--file` lists them as `line:column leftover <kind>`.
+
+    npm run refactor:status                                         # each model file: stage, covered/total +set aside per metric, emitted, leftovers
     npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside and emitted items, `line:column kind metric`, then its
-                                                                    # real uncovered items, `line:column real metric` (after npm test)
+                                                                    # real uncovered items, `line:column real metric`, then the leftovers
+                                                                    # in its source, `line:column leftover kind` (after npm test)
 
 The checker's tests are `tests/unit/set-aside.test.mjs` (one fixture per shape and per near miss, and a frozen copy of `Baseboard.ts`
 at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fixtures/set-aside/`). The record's dispatch counts run

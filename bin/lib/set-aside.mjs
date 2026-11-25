@@ -17,8 +17,10 @@
 //                  kept shape that may reach that branch (the shapes placed there and the candidates the audit's doubt names
 //                  for it) has a primitive at the tested parameter; one object, boxed, String or enum type there keeps it real
 //   overloadThrow  that final `else throw ...`, from the end of the last then-block (where c8 starts its range) to the throw's end
-//   lazyStatic     a `static` method whose name ends in `_$LI$` (a lazy static initializer): the method itself and its code,
-//                  except the functions nested in it (a comparator's arrows survive the leftover's removal: they are real)
+//   lazyStatic     a lazy static initializer: a `static` method whose name ends in `_$LI$`, or a function of that name declared
+//                  directly in a namespace (a Java interface's static, PieceOfFurniture.IDENTITY_ROTATION_$LI$): the method or
+//                  function itself and its code, except the functions nested in it (a comparator's arrows survive the
+//                  leftover's removal: they are real)
 // An uncovered item of c8's file coverage (a branch location, a line, a function) is set aside with a kind when its whole range,
 // leading and trailing white space ignored, lies inside one range of that kind (and, for dispatch, passes the test above);
 // every other uncovered item is real.
@@ -33,6 +35,12 @@
 //                  declaration (not ambient): the operand runs only when nothing named X exists yet, never for a class with a
 //                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first
 // Only an uncovered branch counts as emitted (lines and functions are never there); one inside a leftover range keeps that kind.
+//
+// It also counts the leftovers still in the source, covered or not (refined 2026-11-25, Ruling U: stage 2 needs them gone, not
+// only covered): dispatchChain, each JSweet dispatch chain (`dispatcherOf`); lazyStatic, each lazy static initializer, in either
+// form; fieldDefault, each field-default guard except one that ran both ways (c8 reports a branch at exactly its then-block, with
+// a count above 0: the then-block ran, and since v8 reports a block apart only when its count differs from the code around it,
+// it was also skipped): the superclass case, real logic that stage 2 keeps.
 import { createRequire } from 'node:module';
 import { dispatcherOf } from './java-signatures.mjs';
 
@@ -40,6 +48,7 @@ const ts = createRequire(import.meta.url)('typescript');
 
 export const KINDS = ['fieldDefault', 'dispatch', 'lazyStatic', 'overloadThrow'];
 export const EMITTED_KINDS = ['superReturn', 'namespaceMerge'];
+export const LEFTOVER_KINDS = ['dispatchChain', 'lazyStatic', 'fieldDefault'];
 const METRIC_ORDER = { branch: 0, line: 1, function: 2 };
 const JAVA_PRIMITIVES = new Set(['byte', 'short', 'int', 'long', 'float', 'double', 'boolean', 'char']);
 
@@ -90,20 +99,30 @@ function dispatcherKey(fn) {
   return null;
 }
 
+/**
+ * True for a lazy static initializer, in either form JSweet emits: a `static` method of a class whose name ends in `_$LI$`, or a
+ * function declaration of that name directly in a namespace block (a static of a Java interface, emitted in the namespace that
+ * merges with the TS interface: `export function IDENTITY_ROTATION_$LI$()` of PieceOfFurniture.ts).
+ */
 function isLazyStatic(node) {
+  if (ts.isFunctionDeclaration(node)) {
+    return !!node.name && node.name.text.endsWith('_$LI$') && !!node.body && ts.isModuleBlock(node.parent);
+  }
   return ts.isMethodDeclaration(node) && ts.isIdentifier(node.name) && node.name.text.endsWith('_$LI$')
     && (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static) !== 0;
 }
 
 /**
  * The ranges of the four shapes in <sf>, as {kind, start, end} source offsets (end exclusive); a lazyStatic range has
- * `holes` (its nested functions), a dispatch range its condition (`test`), `dispatcher` ({key, params}) and 1-based `branch`.
+ * `holes` (its nested functions), a dispatch range its condition (`test`), `dispatcher` ({key, params}) and 1-based `branch`;
+ * a fieldDefault, lazyStatic and overloadThrow range has `at`, the offset of the shape as a leftover (its `if`, the initializer,
+ * the first `if` of the chain).
  */
 export function shapeRanges(sf) {
   const ranges = [];
   const visit = (node) => {
     if (isFieldDefault(node)) {
-      ranges.push({ kind: 'fieldDefault', start: node.thenStatement.getStart(sf), end: node.thenStatement.end });
+      ranges.push({ kind: 'fieldDefault', start: node.thenStatement.getStart(sf), end: node.thenStatement.end, at: node.getStart(sf) });
     }
     if (isLazyStatic(node)) {
       const holes = [];
@@ -112,7 +131,7 @@ export function shapeRanges(sf) {
         else ts.forEachChild(n, nested);
       };
       ts.forEachChild(node, nested);
-      ranges.push({ kind: 'lazyStatic', start: node.getStart(sf), end: node.end, holes });
+      ranges.push({ kind: 'lazyStatic', start: node.getStart(sf), end: node.end, holes, at: node.getStart(sf) });
     }
     if (ts.isFunctionLike(node) && node.body && ts.isBlock(node.body)) {
       const branches = dispatcherOf(node.body);
@@ -124,7 +143,8 @@ export function shapeRanges(sf) {
             dispatcher, branch: i + 1 });
         });
         const last = branches[branches.length - 1].test.parent;
-        ranges.push({ kind: 'overloadThrow', start: last.thenStatement.end, end: last.elseStatement.end });
+        ranges.push({ kind: 'overloadThrow', start: last.thenStatement.end, end: last.elseStatement.end,
+          at: branches[0].test.parent.getStart(sf) });
       }
     }
     ts.forEachChild(node, visit);
@@ -202,14 +222,16 @@ function javaUnreachable(range, a, b, shapes) {
  * function).
  */
 export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf = null) {
-  const { real, ...result } = uncoveredItems(sourceText, fileName, fileCoverage, shapesOf);
+  const { real, leftovers, leftoverItems, ...result } = uncoveredItems(sourceText, fileName, fileCoverage, shapesOf);
   return result;
 }
 
 /**
  * classifyUncovered's result plus `real`: the uncovered items that are neither set aside nor emitted ({metric, line, column},
  * sorted like `items`), what stage 1 must still cover (`npm run refactor:status -- --file <path>` lists both). A line is real when
- * every statement starting on it is uncovered and the line is not set aside.
+ * every statement starting on it is uncovered and the line is not set aside. Plus `leftovers`: per LEFTOVER_KINDS, the leftovers
+ * still in the source whether covered or not (see the header), which bar stage 2; and `leftoverItems`, each of them
+ * ({kind, line, column}, sorted).
  */
 export function uncoveredItems(sourceText, fileName, fileCoverage, shapesOf = null) {
   const sf = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -250,7 +272,24 @@ export function uncoveredItems(sourceText, fileName, fileCoverage, shapesOf = nu
     return hit ? hit.kind : null;
   };
   const result = { branches: Object.fromEntries(KINDS.map((k) => [k, 0])), lines: 0, functions: 0,
-    emitted: Object.fromEntries(EMITTED_KINDS.map((k) => [k, 0])), items: [], real: [] };
+    emitted: Object.fromEntries(EMITTED_KINDS.map((k) => [k, 0])), leftovers: Object.fromEntries(LEFTOVER_KINDS.map((k) => [k, 0])),
+    items: [], real: [], leftoverItems: [] };
+  // the leftovers still in the source, covered or not: each JSweet dispatch chain, each lazy static, and each field-default guard
+  // not shown to run both ways. c8 reports a then-block apart only when its count differs from the code around it, so a branch
+  // at exactly the then-block with a count above 0 means the guard was both taken and skipped (a superclass constructor set the
+  // field first): real logic, which stage 2 may keep (docs/TESTING.md)
+  const ranBothWays = (r) => Object.entries(fileCoverage.branchMap).some(([id, branch]) => branch.locations.some((loc, i) => {
+    const [a, b] = trimmed(loc);
+    return a === r.start && b === r.end && fileCoverage.b[id][i] > 0;
+  }));
+  for (const r of ranges) {
+    const kind = r.kind === 'overloadThrow' ? 'dispatchChain' : r.kind;
+    if (!LEFTOVER_KINDS.includes(kind) || (kind === 'fieldDefault' && ranBothWays(r))) continue;
+    result.leftovers[kind]++;
+    const { line, character } = sf.getLineAndCharacterOfPosition(r.at);
+    result.leftoverItems.push({ kind, line: line + 1, column: character });
+  }
+  result.leftoverItems.sort((x, y) => x.line - y.line || x.column - y.column);
   const addReal = (metric, loc) => result.real.push({ metric, line: loc.start.line, column: Math.max(loc.start.column, 0) });
   const add = (metric, kind, loc) => {
     if (EMITTED_KINDS.includes(kind)) result.emitted[kind]++;

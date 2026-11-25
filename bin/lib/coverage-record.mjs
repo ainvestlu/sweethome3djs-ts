@@ -8,7 +8,9 @@
 // items are conversion leftovers (bin/lib/set-aside.mjs, from c8's .coverage/coverage-final.json and the .ts source), which
 // give each file its refactoring stage (stageOf; docs/TESTING.md, "Refactoring a class: the three stages"). emitted is
 // {superReturn, namespaceMerge}: how many uncovered branches are tsc's own ES5 output that no call can run (set-aside.mjs;
-// refined 2026-11-25, Ruling H), recorded apart from the leftovers because no stage removes them.
+// refined 2026-11-25, Ruling H), recorded apart from the leftovers because no stage removes them. leftovers is
+// {dispatchChain, lazyStatic, fieldDefault}: how many JSweet leftovers are still in the source, covered or not (a field-default
+// guard that ran both ways apart; set-aside.mjs, refined 2026-11-25, Ruling U): stage 2 needs them removed, not only covered.
 //
 // Usage (run by npm test and `npm run coverage:record`, after c8 wrote the summary and coverage-final.json):
 //   node bin/lib/coverage-record.mjs --check [<root>]   compare the summary under <root> with <root>'s record; exit 1 on any
@@ -22,14 +24,14 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classifyUncovered, KINDS, EMITTED_KINDS } from './set-aside.mjs';
+import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 import { dispatchShapes } from './java-signatures.mjs';
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
 export const FINAL_PATH = '.coverage/coverage-final.json';
 export const METRICS = ['lines', 'branches', 'functions'];
-const ENTRY_KEYS = [...METRICS, 'setAside', 'emitted'];
+const ENTRY_KEYS = [...METRICS, 'setAside', 'emitted', 'leftovers'];
 const SET_ASIDE_KEYS = ['branches', 'lines', 'functions'];
 
 /** The core's .ts files under <root>, repo-relative with '/', sorted; the declaration files of types/ are not core code. */
@@ -52,7 +54,7 @@ export function coreFiles(root) {
 /**
  * The record measured by a c8 json-summary under <root>: its absolute keys become repo-relative, sorted; each file keeps
  * lines, branches and functions as {covered, total}, and setAside from classifyUncovered on the file's entry of c8's
- * coverage-final.json (<finalCoverage>, same absolute keys), and emitted from the same call, its source (<readSource>(absolute path)) and the Java shapes of its
+ * coverage-final.json (<finalCoverage>, same absolute keys), and emitted and leftovers from the same call, its source (<readSource>(absolute path)) and the Java shapes of its
  * dispatchers (<shapesOf>(repo-relative path), see classifyUncovered). Throws when a key is outside <root>, a metric is missing
  * or the file has no entry in <finalCoverage>.
  */
@@ -70,9 +72,10 @@ export function recordFromSummary(summary, root, finalCoverage, readSource = (fi
     }
     const fileCoverage = finalCoverage[key];
     if (typeof fileCoverage !== 'object' || fileCoverage === null) throw new Error(`coverage-final.json has no entry for ${rel}`);
-    const aside = classifyUncovered(readSource(key), rel, fileCoverage, shapesOf);
+    const aside = uncoveredItems(readSource(key), rel, fileCoverage, shapesOf);
     entry.setAside = { branches: aside.branches, lines: aside.lines, functions: aside.functions };
     entry.emitted = aside.emitted;
+    entry.leftovers = aside.leftovers;
     record[rel] = entry;
   }
   return record;
@@ -93,16 +96,22 @@ export function emittedOf(entry, metric) {
   return metric === 'branches' ? EMITTED_KINDS.reduce((sum, k) => sum + entry.emitted[k], 0) : 0;
 }
 
+/** The number of leftovers still in the source of <entry>: the sum of its leftovers counts. */
+export function leftoversOf(entry) {
+  return LEFTOVER_KINDS.reduce((sum, k) => sum + entry.leftovers[k], 0);
+}
+
 /**
  * The refactoring stage a valid record entry allows (docs/TESTING.md, "Refactoring a class: the three stages"): 2 when nothing
- * is set aside and lines, branches and functions are all at 100 %, the emitted branches apart; 1 when, for each metric,
- * covered + set aside + emitted = total and something is set aside; 0 otherwise (stage 1 not reached).
+ * is set aside, no leftover is left in the source and lines, branches and functions are all at 100 %, the emitted branches apart;
+ * 1 when, for each metric, covered + set aside + emitted = total and something is set aside or a leftover is still in the source
+ * (covered, it sets nothing aside, yet stage 2 must remove it); 0 otherwise (stage 1 not reached).
  */
 export function stageOf(entry) {
   const aside = METRICS.map((m) => setAsideOf(entry, m));
   const full = METRICS.every((m, i) => entry[m].covered + aside[i] + emittedOf(entry, m) === entry[m].total);
   if (!full) return 0;
-  return aside.some((n) => n > 0) ? 1 : 2;
+  return aside.some((n) => n > 0) || leftoversOf(entry) > 0 ? 1 : 2;
 }
 
 /** Problems (strings) of an entry's setAside, given its validated covered/total counts. */
@@ -149,12 +158,21 @@ function emittedProblems(k, entry) {
   return problems;
 }
 
+/** Problems (strings) of an entry's leftovers counts. */
+function leftoversProblems(k, entry) {
+  const v = entry.leftovers;
+  const where = `${RECORD_PATH}: ${k} leftovers`;
+  if (!isObject(v) || !sameKeys(v, LEFTOVER_KINDS)) return [`${where} must have exactly the keys ${LEFTOVER_KINDS.join(', ')}`];
+  return LEFTOVER_KINDS.filter((kind) => !isCount(v[kind]))
+    .map((kind) => `${where}.${kind} must be a non-negative integer, it is ${JSON.stringify(v[kind])}`);
+}
+
 /**
  * Problems (strings) of the record itself: an object keyed by exactly the core files (<files>), each exactly
- * {lines, branches, functions, setAside, emitted}, the first three exactly {covered, total}, non-negative integers, covered <= total;
+ * {lines, branches, functions, setAside, emitted, leftovers}, the first three exactly {covered, total}, non-negative integers, covered <= total;
  * setAside exactly {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}, non-negative integers,
  * covered + set aside <= total for each metric; emitted exactly {superReturn, namespaceMerge}, non-negative integers, branches
- * covered + set aside + emitted <= total.
+ * covered + set aside + emitted <= total; leftovers exactly {dispatchChain, lazyStatic, fieldDefault}, non-negative integers.
  */
 export function recordProblems(record, files) {
   if (typeof record !== 'object' || record === null || Array.isArray(record)) {
@@ -188,6 +206,7 @@ export function recordProblems(record, files) {
     }
     if ('setAside' in entry) problems.push(...setAsideProblems(k, entry));
     if ('emitted' in entry && 'setAside' in entry) problems.push(...emittedProblems(k, entry));
+    if ('leftovers' in entry) problems.push(...leftoversProblems(k, entry));
   }
   return problems;
 }
@@ -218,7 +237,8 @@ export function compareProblems(found, recorded) {
     }
     const counts = (e) => [...KINDS.map((kind) => [`setAside.branches.${kind}`, e.setAside.branches[kind]]),
       ['setAside.lines', e.setAside.lines], ['setAside.functions', e.setAside.functions],
-      ...EMITTED_KINDS.map((kind) => [`emitted.${kind}`, e.emitted[kind]])];
+      ...EMITTED_KINDS.map((kind) => [`emitted.${kind}`, e.emitted[kind]]),
+      ...LEFTOVER_KINDS.map((kind) => [`leftovers.${kind}`, e.leftovers[kind]])];
     const was = new Map(counts(recorded[f]));
     for (const [name, n] of counts(found[f])) {
       if (n !== was.get(name)) problems.push(`${f} ${name}: found ${n}, the record ${was.get(name)}`);

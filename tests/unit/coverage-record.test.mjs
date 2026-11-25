@@ -1,5 +1,5 @@
-// Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record (set-aside and emitted counts included), its
-// exact comparison and the refactoring stage of an entry.
+// Unit tests of bin/lib/coverage-record.mjs: the validation of the coverage record (set-aside, emitted and leftover counts
+// included), its exact comparison and the refactoring stage of an entry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
@@ -14,8 +14,9 @@ const aside = (branches = {}, lines = 0, functions = 0) => ({
   branches: { fieldDefault: 0, dispatch: 0, lazyStatic: 0, overloadThrow: 0, ...branches }, lines, functions,
 });
 const emit = (kinds = {}) => ({ superReturn: 0, namespaceMerge: 0, ...kinds });
-const entry = (l = [3, 4], b = [1, 2], f = [2, 2], a = aside(), e = emit()) => ({
-  lines: count(...l), branches: count(...b), functions: count(...f), setAside: a, emitted: e,
+const left = (kinds = {}) => ({ dispatchChain: 0, lazyStatic: 0, fieldDefault: 0, ...kinds });
+const entry = (l = [3, 4], b = [1, 2], f = [2, 2], a = aside(), e = emit(), o = left()) => ({
+  lines: count(...l), branches: count(...b), functions: count(...f), setAside: a, emitted: e, leftovers: o,
 });
 const A = 'sh3djs/src/core/model/A.ts';
 const B = 'sh3djs/src/core/model/B.ts';
@@ -56,7 +57,7 @@ test('missing or extra metrics and counts are refused', () => {
   assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions/);
   r = record();
   r[A].statements = count(1, 1);
-  assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions, setAside, emitted/);
+  assert.match(recordProblems(r, files).join('\n'), /exactly the keys lines, branches, functions, setAside, emitted, leftovers/);
   r = record();
   r[A].lines = { covered: 1 };
   assert.match(recordProblems(r, files).join('\n'), /lines must have exactly the keys covered, total/);
@@ -68,7 +69,7 @@ test('missing or extra metrics and counts are refused', () => {
 test('a missing or malformed setAside is refused: keys, kinds, non-negative integers', () => {
   let r = record();
   delete r[A].setAside;
-  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted`]);
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted, leftovers`]);
   for (const bad of [null, 3, [], { branches: aside().branches, lines: 0 }, { ...aside(), statements: 0 }]) {
     r = record();
     r[A].setAside = bad;
@@ -111,7 +112,7 @@ test('covered + set aside above total is refused for each metric', () => {
 test('a missing or malformed emitted is refused: keys, non-negative integers, covered + set aside + emitted above total', () => {
   const r = record();
   delete r[A].emitted;
-  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted`]);
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted, leftovers`]);
   for (const bad of [null, [], {}, { superReturn: 0 }, { ...emit(), extra: 0 }]) {
     r[A].emitted = bad;
     assert.deepEqual(recordProblems(r, files),
@@ -196,6 +197,41 @@ test('stageOf: emitted branches count toward stage 1 and stage 2 but are not set
   assert.equal(stageOf(entry([4, 4], [0, 2], [2, 2], aside(), emit({ superReturn: 1 }))), 0); // a real branch
 });
 
+test('stageOf: a leftover still in the source keeps a file at stage 1 though covered with nothing set aside (Ruling U)', () => {
+  // PieceOfFurniture.ts's IDENTITY_ROTATION_$LI$, covered on both sides, read stage 2 before the leftovers were counted
+  assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ lazyStatic: 1 }))), 1);
+  assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ dispatchChain: 1 }))), 1);
+  assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left({ fieldDefault: 2 }))), 1);
+  assert.equal(stageOf(entry([3, 4], [2, 2], [2, 2], aside(), emit(), left({ lazyStatic: 1 }))), 0); // a real line uncovered
+  assert.equal(stageOf(entry([4, 4], [2, 2], [2, 2], aside(), emit(), left())), 2);
+});
+
+test('a missing or malformed leftovers is refused: keys, non-negative integers', () => {
+  const r = record();
+  delete r[A].leftovers;
+  assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: ${A} must have exactly the keys lines, branches, functions, setAside, emitted, leftovers`]);
+  for (const bad of [null, [], {}, { ...left(), extra: 0 }]) {
+    r[A].leftovers = bad;
+    assert.deepEqual(recordProblems(r, files),
+      [`tests/unit/core/coverage.json: ${A} leftovers must have exactly the keys dispatchChain, lazyStatic, fieldDefault`], JSON.stringify(bad));
+  }
+  for (const bad of [-1, 1.5, '1', null]) {
+    r[A].leftovers = left({ lazyStatic: bad });
+    assert.match(recordProblems(r, files).join('\n'), /leftovers\.lazyStatic must be a non-negative integer/, JSON.stringify(bad));
+  }
+});
+
+test('the comparison reports every leftover count that differs from the record', () => {
+  const found = record();
+  found[A].leftovers = left({ lazyStatic: 1 });
+  const recorded = record();
+  recorded[A].leftovers = left({ fieldDefault: 2 });
+  assert.deepEqual(compareProblems(found, recorded), [
+    `${A} leftovers.lazyStatic: found 1, the record 0`,
+    `${A} leftovers.fieldDefault: found 0, the record 2`,
+  ]);
+});
+
 test('the comparison reports files measured but not recorded and recorded but not measured', () => {
   const found = record();
   delete found[B];
@@ -231,6 +267,7 @@ test('recordFromSummary makes repo-relative sorted keys with lines, branches, fu
   assert.deepEqual(Object.keys(out), [A, B]);
   const expected = record();
   expected[A].setAside = aside({ fieldDefault: 1 });
+  expected[A].leftovers = left({ fieldDefault: 1 });
   assert.deepEqual(out, expected);
   assert.throws(() => recordFromSummary({ '/elsewhere/X.ts': summary['/r/sh3djs/src/core/model/A.ts'] }, root, final, read), /outside/);
   assert.throws(() => recordFromSummary({ '/r/sh3djs/src/core/model/A.ts': { lines: metric(1, 1) } }, root, final, read), /no "branches"/);
@@ -328,4 +365,15 @@ test('recordFromSummary records the emitted branches apart from the set-aside on
   assert.deepEqual(out[A].setAside, aside());
   assert.deepEqual(out[A].emitted, emit({ superReturn: 1, namespaceMerge: 1 }));
   assert.equal(stageOf(out[A]), 2);
+});
+
+test('recordFromSummary records the leftovers still in the source: a covered lazy static in a namespace keeps the file at stage 1', () => {
+  const root = '/r';
+  const metric = (c, t) => ({ total: t, covered: c, skipped: 0, pct: 0 });
+  const src = 'interface P {}\nnamespace P {\n    export let R: number; export function R_$LI$(): number { if (P.R == null) { P.R = 1; }  return P.R; };\n}\n';
+  const summary = { '/r/sh3djs/src/core/model/A.ts': { lines: metric(3, 3), branches: metric(2, 2), functions: metric(1, 1) } };
+  const out = recordFromSummary(summary, root, { '/r/sh3djs/src/core/model/A.ts': emptyCoverage() }, () => src);
+  assert.deepEqual(out[A].setAside, aside());
+  assert.deepEqual(out[A].leftovers, left({ lazyStatic: 1 }));
+  assert.equal(stageOf(out[A]), 1);
 });

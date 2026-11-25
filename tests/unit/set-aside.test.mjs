@@ -489,6 +489,68 @@ test('lazyStatic near misses are real: a method named x_$LI$ that is not static,
   assert.deepEqual(summary(r), counts());
 });
 
+test('lazyStatic: a function `x_$LI$` declared in a namespace (a Java interface\'s static, as PieceOfFurniture.ts) is set aside', () => {
+  const src = `interface P {}
+namespace P {
+    export let ROT: number[][]; export function ROT_$LI$(): number[][] { if (P.ROT == null) { P.ROT = [[1]]; }  return P.ROT; };
+}
+`;
+  const fn = rangeOf(src, 'export function ROT_$LI$(): number[][] { if (P.ROT == null) { P.ROT = [[1]]; }  return P.ROT; }');
+  const r = uncoveredItems(src, 'P.ts', coverage({ branches: [[rangeOf(src, '{ P.ROT = [[1]]; }'), 0]], functions: [[fn, 0]] }));
+  assert.deepEqual(summary(r), counts({ lazyStatic: 1 }, 0, 1));
+  assert.deepEqual(r.leftovers, { dispatchChain: 0, lazyStatic: 1, fieldDefault: 0 });
+});
+
+test('lazyStatic near misses are real: a function `x_$LI$` outside a namespace, or nested in a function of one', () => {
+  const src = `function TOP_$LI$(): number { if (c == null) { c = 1; }  return c; }
+namespace P {
+    export function outer(): number { function IN_$LI$(): number { if (d == null) { d = 1; }  return d; } return IN_$LI$(); }
+}
+`;
+  const r = uncoveredItems(src, 'P.ts', coverage({
+    branches: [[rangeOf(src, '{ c = 1; }'), 0], [rangeOf(src, '{ d = 1; }'), 0]],
+    functions: [[rangeOf(src, 'function IN_$LI$(): number { if (d == null) { d = 1; }  return d; }'), 0]],
+  }));
+  assert.deepEqual(summary(r), counts());
+  assert.deepEqual(r.leftovers, { dispatchChain: 0, lazyStatic: 0, fieldDefault: 0 });
+});
+
+test('leftovers: every JSweet chain, lazy static and field-default guard still in the source, covered or not, but a guard that ran both ways', () => {
+  const src = `class A extends B {
+    x: number; y: number; z: number;
+    static S: number; public static S_$LI$(): number { if (A.S == null) { A.S = 1; }  return A.S; }
+    public constructor(a?: any) {
+        super();
+        if (this.x === undefined) { this.x = 0; }
+        if (this.y === undefined) { this.y = 0; }
+        if (this.z === undefined) { this.z = 0; }
+        if (typeof a === 'number') {
+            this.x = a;
+        } else if (a === undefined) {
+            this.x = 1;
+        } else throw new Error('invalid overload');
+    }
+}
+`;
+  // x: its then-block never ran (0, set aside); y: c8 has no branch there (always taken, as v8 reports it); z: a branch at exactly
+  // its then-block with a count of 2 (taken and skipped: the superclass case); everything else covered
+  const r = uncoveredItems(src, 'A.ts', coverage({ branches: [[rangeOf(src, '{ this.x = 0; }'), 0], [rangeOf(src, '{ this.z = 0; }'), 2]] }));
+  assert.deepEqual(summary(r), counts({ fieldDefault: 1 }));
+  assert.deepEqual(r.leftovers, { dispatchChain: 1, lazyStatic: 1, fieldDefault: 2 });
+  assert.deepEqual(r.leftoverItems, [
+    { kind: 'lazyStatic', line: 3, column: 22 },
+    { kind: 'fieldDefault', line: 6, column: 8 },
+    { kind: 'fieldDefault', line: 7, column: 8 },
+    { kind: 'dispatchChain', line: 9, column: 8 },
+  ]);
+  // a branch inside the then-block, not at it, proves nothing
+  const inner = uncoveredItems(src, 'A.ts', coverage({ branches: [[rangeOf(src, 'this.z = 0;'), 2]] }));
+  assert.equal(inner.leftovers.fieldDefault, 3);
+  // a hand-written chain (form 2: a plain `else`) is not a leftover
+  const form2 = src.replace("} else throw new Error('invalid overload');", '} else { this.x = 2; }');
+  assert.equal(uncoveredItems(form2, 'A.ts', coverage({})).leftovers.dispatchChain, 0);
+});
+
 test('lazyStatic near miss: a function nested in a lazy static initializer (a comparator\'s arrow) is real, with its branches and lines', () => {
   const src = `class A {
     static C: any; public static C_$LI$(): any { if (A.C == null) { A.C = { compare: (a, b) => a - b, equals: (a, b) => { return a === b ? true : false; } }; }  return A.C; }
@@ -698,7 +760,7 @@ test('uncoveredItems: the uncovered items neither set aside nor emitted are real
   ]);
   assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`),
     ['4:15 superReturn branch', '5:34 fieldDefault branch', '6:0 fieldDefault line']);
-  const { real, ...rest } = r;
+  const { real, leftovers, leftoverItems, ...rest } = r;
   assert.deepEqual(classifyUncovered(src, 'A.ts', cov), rest);
 });
 
@@ -716,7 +778,7 @@ test('uncoveredItems on the real tree (Baseboard.ts at 197aa6d): the 8 real bran
   assert.equal(r.items.length + r.real.filter((i) => i.metric === 'branch').length, 17);
 });
 
-test('refactor-status --file prints the set-aside and emitted items, then the real ones, then the counts', () => {
+test('refactor-status --file prints the set-aside and emitted items, then the real ones, then the leftovers in the source, then the counts', () => {
   const src = 'class A extends Error {\n    constructor() {\n        super();\n    }\n    f() { return 1; }\n}\n';
   const cov = coverage({
     branches: [[rangeOf(src, ';', 0), 0]],
@@ -728,6 +790,15 @@ test('refactor-status --file prints the set-aside and emitted items, then the re
     '5:4 real function',
     '5:10 real line',
     'sh3djs/src/core/model/A.ts: 0 set aside (branches: fieldDefault 0, dispatch 0, lazyStatic 0, overloadThrow 0; lines 0; '
-      + 'functions 0); 1 emitted (superReturn 1, namespaceMerge 0); 2 real (branches 0, lines 1, functions 1)',
+      + 'functions 0); 1 emitted (superReturn 1, namespaceMerge 0); 2 real (branches 0, lines 1, functions 1); '
+      + '0 leftovers in the source (dispatchChain 0, lazyStatic 0, fieldDefault 0)',
+  ]);
+  // a leftover still in the source is listed, covered or not (here a lazy static covered on both sides)
+  const lazy = 'interface P {}\nnamespace P {\n    export let R: number; export function R_$LI$(): number { if (P.R == null) { P.R = 1; }  return P.R; };\n}\n';
+  assert.deepEqual(fileReport(lazy, 'sh3djs/src/core/model/P.ts', coverage({})).slice(-2), [
+    '3:26 leftover lazyStatic',
+    'sh3djs/src/core/model/P.ts: 0 set aside (branches: fieldDefault 0, dispatch 0, lazyStatic 0, overloadThrow 0; lines 0; '
+      + 'functions 0); 0 emitted (superReturn 0, namespaceMerge 0); 0 real (branches 0, lines 0, functions 0); '
+      + '1 leftovers in the source (dispatchChain 0, lazyStatic 1, fieldDefault 0)',
   ]);
 });

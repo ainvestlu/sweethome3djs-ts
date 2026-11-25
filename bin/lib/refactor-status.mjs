@@ -5,8 +5,10 @@
 //   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts of tests/unit/core/coverage.json, its
 //                                                    stage (stageOf) and, per metric, covered/total and the set-aside count,
 //                                                    then the emitted branches (tsc's ES5 output no call runs, recorded apart)
+//                                                    and the leftovers still in the source (covered or not: stage 2 removes them)
 //   (stage 3 = stage 2 and listed in sh3djs/strict-files.json)
 //   node bin/lib/refactor-status.mjs --file <path>   the set-aside and emitted items of that core file (`line:column kind metric`),
+//                                                    the leftovers still in its source (`line:column leftover kind`),
 //                                                    then its real uncovered items (`line:column real metric`: what stage 1 must
 //                                                    still cover; lines, branches and functions neither set aside nor emitted), classified
 //                                                    from the last run's .coverage/coverage-final.json (run `npm test` first)
@@ -15,9 +17,9 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, emittedOf, treeShapes } from './coverage-record.mjs';
+import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, emittedOf, leftoversOf, treeShapes } from './coverage-record.mjs';
 import { readList } from './strict-check.mjs';
-import { uncoveredItems, KINDS, EMITTED_KINDS } from './set-aside.mjs';
+import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const MODEL = 'sh3djs/src/core/model/';
@@ -34,19 +36,22 @@ function status() {
   const stages = [0, 0, 0, 0];
   const width = Math.max(...files.map((f) => f.length - MODEL.length));
   const cell = 18;
-  console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}emitted  (covered/total +set aside)`);
+  console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}emitted  leftovers  (covered/total +set aside)`);
   for (const f of files) {
     const entry = record[f];
     // stage 3: stage 2 and on the strict list (sh3djs/strict-files.json; stageOf itself stays 0-2)
     const stage = stageOf(entry) === 2 && strict.has(f) ? 3 : stageOf(entry);
     stages[stage]++;
     const cells = METRICS.map((m) => `${entry[m].covered}/${entry[m].total} +${setAsideOf(entry, m)}`);
-    console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('')}${emittedOf(entry, 'branches')}`);
+    console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('')}`
+      + `${String(emittedOf(entry, 'branches')).padEnd(9)}${leftoversOf(entry)}`);
   }
   const kinds = Object.fromEntries(KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].setAside.branches[k], 0)]));
   const emitted = Object.fromEntries(EMITTED_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].emitted[k], 0)]));
+  const leftovers = Object.fromEntries(LEFTOVER_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].leftovers[k], 0)]));
   console.log(`${files.length} model files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}, stage 3 ${stages[3]}; set-aside branches: `
-    + KINDS.map((k) => `${k} ${kinds[k]}`).join(', ') + '; emitted branches: ' + EMITTED_KINDS.map((k) => `${k} ${emitted[k]}`).join(', '));
+    + KINDS.map((k) => `${k} ${kinds[k]}`).join(', ') + '; emitted branches: ' + EMITTED_KINDS.map((k) => `${k} ${emitted[k]}`).join(', ')
+    + '; leftovers in the source: ' + LEFTOVER_KINDS.map((k) => `${k} ${leftovers[k]}`).join(', '));
 }
 
 function items(path) {
@@ -63,7 +68,7 @@ function items(path) {
 /**
  * The lines `--file` prints for one core file (<sourceText>, its repo-relative path <rel>, its entry of coverage-final.json and the
  * shapesOf callback of classifyUncovered): each set-aside or emitted item `line:column kind metric`, then each real uncovered item
- * `line:column real metric`, then a summary line with the counts.
+ * `line:column real metric`, then each leftover still in the source `line:column leftover kind`, then a summary line with the counts.
  */
 export function fileReport(sourceText, rel, fileCoverage, shapesOf = null) {
   const result = uncoveredItems(sourceText, rel, fileCoverage, shapesOf);
@@ -72,9 +77,11 @@ export function fileReport(sourceText, rel, fileCoverage, shapesOf = null) {
   return [
     ...result.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`),
     ...result.real.map((i) => `${i.line}:${i.column} real ${i.metric}`),
+    ...result.leftoverItems.map((i) => `${i.line}:${i.column} leftover ${i.kind}`),
     `${rel}: ${result.items.length - emitted} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
       + `lines ${result.lines}; functions ${result.functions}); ${emitted} emitted (${EMITTED_KINDS.map((k) => `${k} ${result.emitted[k]}`).join(', ')}); `
-      + `${result.real.length} real (branches ${realCount('branch')}, lines ${realCount('line')}, functions ${realCount('function')})`,
+      + `${result.real.length} real (branches ${realCount('branch')}, lines ${realCount('line')}, functions ${realCount('function')}); `
+      + `${result.leftoverItems.length} leftovers in the source (${LEFTOVER_KINDS.map((k) => `${k} ${result.leftovers[k]}`).join(', ')})`,
   ];
 }
 
