@@ -39,4 +39,5 @@ removed, the core is TypeScript in `sh3djs/src/core/` and builds with TypeScript
 ratcheted (`docs/TYPING.md`). Gates, from the repo root: `npm ci`, `npm test` (the unit suites under c8, then the exact coverage record), `bin/build`, `bin/check-build` (it runs the typing ratchet, the signature inventory check (`--check`), `npm test` and the history check of the allowlist (`--check-record --git`) on its copy of the tracked files, and pins the upstream JUnit originals by sha256), `npm run e2e`.
 Step 1c (core unit tests, first wave) is done: `docs/TESTING.md` (suites, coverage record, ported upstream JUnit tests), `docs/AUDIT.md`
 (signature audit), `docs/FORK.md` (the defects fixed).
+Step 1d (model refactor, `docs/REFACTOR.md`) is in progress: plan 1 is done (29 of the 62 model files at stage 3, defects 16-30 fixed, `docs/FORK.md`; tooling added: tsc's ES5 emit branches recorded apart as `emitted`, shared JDK bridges in `sh3djs/src/core.js` for later batches to reuse). The next batch of model classes needs its own plan.
 Steps 2 (security and logins study, host backend, typed JS) and 3 (a custom interface) are pending.
