@@ -38,3 +38,26 @@ test('hashCode() is the int of TR:93: name.hashCode() + Arrays.deepHashCode(matr
   assert.equal(move(null).hashCode(), 2404337); // "Move".hashCode()
   assert.equal(new Transformation('Move', pageArray(page, [null, [1, 2]])).hashCode(), -257640589);
 });
+
+test('equals(Object) is false for another kind of object, null or another name (TR:70-85)', () => {
+  const matrix = [[1, 0, 0, 5], [0, 1, 0, 6], [0, 0, 1, 7]];
+  const transformation = new Transformation('Move', pageArray(page, matrix));
+  // TR:71: an object that is not a Transformation, null included (instanceof is false for null)
+  assert.equal(transformation.equals(null), false);
+  assert.equal(transformation.equals('Move'), false);
+  // TR:73: the names must be equal
+  assert.equal(transformation.equals(new Transformation('Other', pageArray(page, matrix))), false);
+  assert.equal(transformation.equals(transformation), true);
+});
+
+test('a null name and a null matrix are kept (TR:40-43)', () => {
+  // TR:40-43 stores whatever it is given; TR:50 returns the name
+  const unnamed = new Transformation(null, pageArray(page, [[1]]));
+  assert.equal(unnamed.getName(), null);
+  // TR:73 `transformation.name.equals(this.name)`: "Move".equals(null) is false (Java prints false)
+  assert.equal(new Transformation('Move', pageArray(page, [[1]])).equals(unnamed), false);
+  // TR:60 reads this.matrix[0][0]: Java throws a NullPointerException for a null matrix
+  const noMatrix = new Transformation('Move', null);
+  assert.equal(noMatrix.getName(), 'Move');
+  assert.throws(() => noMatrix.getMatrix());
+});

@@ -17,3 +17,11 @@ test('HomeDescriptor(String, Content, Content) keeps the name, the content and t
   const bare = new HomeDescriptor('Other', content, null);
   assert.equal(bare.getIcon(), null);
 });
+
+test('HomeDescriptor(String, Content, Content) keeps a null name and a null content', () => {
+  // HD:37-41 stores whatever it is given
+  const descriptor = new HomeDescriptor(null, null, null);
+  assert.equal(descriptor.getName(), null); // HD:46
+  assert.equal(descriptor.getContent(), null); // HD:53
+  assert.equal(descriptor.getIcon(), null); // HD:60
+});

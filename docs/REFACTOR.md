@@ -9,10 +9,10 @@ class updates its rows and the total.
 
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
-| `AspectRatio.ts` | 60 | 1 | 60 | 1 | 0 |
+| `AspectRatio.ts` | 60 | 1 | 60 | 1 | 2 |
 | `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
 | `Baseboard.ts` | 164 | 16 | 164 | 16 | 0 |
-| `BoxBounds.ts` | 132 | 2 | 132 | 2 | 0 |
+| `BoxBounds.ts` | 132 | 2 | 134 | 2 | 2 |
 | `Camera.ts` | 505 | 30 | 505 | 30 | 0 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
 | `CatalogItem.ts` | 44 | 0 | 44 | 0 | 2 |
@@ -69,6 +69,6 @@ class updates its rows and the total.
 | `TextureImage.ts` | 56 | 0 | 56 | 0 | 2 |
 | `TexturesCatalog.ts` | 121 | 7 | 121 | 7 | 0 |
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
-| `Transformation.ts` | 87 | 4 | 87 | 4 | 0 |
+| `Transformation.ts` | 87 | 4 | 107 | 2 | 2 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24535 | 1689 | |
+| **62 files** | 24625 | 1724 | 24557 | 1687 | |

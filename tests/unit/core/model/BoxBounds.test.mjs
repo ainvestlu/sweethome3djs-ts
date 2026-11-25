@@ -32,3 +32,21 @@ test('hashCode() is the int of BX:116-122: Float.floatToIntBits of each coordina
   assert.equal(new BoxBounds(-0, 0, 0, 0, 0, 0).hashCode(), -2147483648); // 0x80000000
   assert.equal(new BoxBounds(-1e30, 3e38, -0.5, 1e-40, Infinity, -Infinity).hashCode(), -1865587154);
 });
+
+test('equals(Object) is true only for bounds with the same six coordinates (BX:98-109)', () => {
+  const bounds = new BoxBounds(1, 2, 3, 4, 5, 6);
+  // BX:99: an object that is not a BoxBounds, null included (instanceof is false for null)
+  assert.equal(bounds.equals(null), false);
+  assert.equal(bounds.equals('bounds'), false);
+  assert.equal(bounds.equals(bounds), true);
+  // BX:101-106: each coordinate counts
+  assert.equal(bounds.equals(new BoxBounds(9, 2, 3, 4, 5, 6)), false);
+  assert.equal(bounds.equals(new BoxBounds(1, 9, 3, 4, 5, 6)), false);
+  assert.equal(bounds.equals(new BoxBounds(1, 2, 9, 4, 5, 6)), false);
+  assert.equal(bounds.equals(new BoxBounds(1, 2, 3, 9, 5, 6)), false);
+  assert.equal(bounds.equals(new BoxBounds(1, 2, 3, 4, 9, 6)), false);
+  assert.equal(bounds.equals(new BoxBounds(1, 2, 3, 4, 5, 9)), false);
+  // float == : -0 equals 0, NaN equals nothing (Java prints true and false for these two)
+  assert.equal(new BoxBounds(0, 0, 0, 0, 0, 0).equals(new BoxBounds(-0, 0, 0, 0, 0, 0)), true);
+  assert.equal(new BoxBounds(NaN, 0, 0, 0, 0, 0).equals(new BoxBounds(NaN, 0, 0, 0, 0, 0)), false);
+});

@@ -117,11 +117,11 @@
       "total": 58
     },
     "branches": {
-      "covered": 4,
-      "total": 4
+      "covered": 9,
+      "total": 9
     },
     "functions": {
-      "covered": 2,
+      "covered": 5,
       "total": 5
     },
     "setAside": {
@@ -197,12 +197,12 @@
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
     "lines": {
-      "covered": 130,
+      "covered": 132,
       "total": 132
     },
     "branches": {
-      "covered": 13,
-      "total": 14
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 10,
@@ -1793,12 +1793,12 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 103,
+      "covered": 105,
       "total": 105
     },
     "branches": {
-      "covered": 16,
-      "total": 17
+      "covered": 20,
+      "total": 20
     },
     "functions": {
       "covered": 6,

@@ -23,3 +23,10 @@ test('LightSource(3 floats, int, Float) keeps the diameter', () => {
   assert.equal(source.getColor(), 0xFF8800);
   assert.equal(source.getDiameter(), 12.5);
 });
+
+test('LightSource(3 floats, int, Float) keeps a null diameter', () => {
+  // LS:48-54: the Float diameter may be null, as LS:41 passes it
+  const source = new LightSource(0.25, 0.5, 0.75, 0xFF8800, null);
+  assert.deepEqual([source.getX(), source.getY(), source.getZ(), source.getColor()], [0.25, 0.5, 0.75, 0xFF8800]);
+  assert.equal(source.getDiameter(), null); // LS:88
+});
