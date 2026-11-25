@@ -1793,12 +1793,12 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 102,
-      "total": 102
+      "covered": 117,
+      "total": 117
     },
     "branches": {
-      "covered": 19,
-      "total": 19
+      "covered": 25,
+      "total": 25
     },
     "functions": {
       "covered": 6,

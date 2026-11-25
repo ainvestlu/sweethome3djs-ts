@@ -69,6 +69,6 @@ class updates its rows and the total.
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 121 | 7 | 0 |
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
-| `Transformation.ts` | 87 | 4 | 102 | 0 | 3 |
+| `Transformation.ts` | 87 | 4 | 117 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24314 | 1676 | |
+| **62 files** | 24625 | 1724 | 24329 | 1676 | |

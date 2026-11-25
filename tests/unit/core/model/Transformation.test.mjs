@@ -54,10 +54,37 @@ test('a null name and a null matrix are kept (TR:40-43)', () => {
   // TR:40-43 stores whatever it is given; TR:50 returns the name
   const unnamed = new Transformation(null, pageArray(page, [[1]]));
   assert.equal(unnamed.getName(), null);
-  // TR:73 `transformation.name.equals(this.name)`: "Move".equals(null) is false (Java prints false)
-  assert.equal(new Transformation('Move', pageArray(page, [[1]])).equals(unnamed), false);
+  // TR:73 `transformation.name.equals(this.name)` with an argument named "Move": "Move".equals(null) is false
+  assert.equal(unnamed.equals(new Transformation('Move', pageArray(page, [[1]]))), false);
   // TR:60 reads this.matrix[0][0]: Java throws a NullPointerException for a null matrix
   const noMatrix = new Transformation('Move', null);
   assert.equal(noMatrix.getName(), 'Move');
   assert.throws(() => noMatrix.getMatrix());
+});
+
+test('equals(Object) throws where Java does: an argument without a name, a shorter row, a null matrix (TR:70-85) (defect 22)', () => {
+  const move = new Transformation('Move', pageArray(page, [[1]]));
+  const unnamed = new Transformation(null, pageArray(page, [[1]]));
+  // TR:73 `transformation.name.equals(this.name)` reads the argument's name: Java throws a NullPointerException when it is null
+  assert.throws(() => move.equals(unnamed));
+  assert.throws(() => unnamed.equals(new Transformation(null, pageArray(page, [[1]]))));
+  // TR:74-76 walks this matrix and reads transformation.matrix[i][j]: past the end of a shorter row, or of fewer rows, Java
+  // throws an ArrayIndexOutOfBoundsException
+  const longer = (matrix) => new Transformation('M', pageArray(page, matrix));
+  assert.throws(() => longer([[1, 2]]).equals(longer([[1]])));
+  assert.throws(() => longer([[1], [2]]).equals(longer([[1]])));
+  // the walk stops at the first difference (TR:76-77), before the end of the shorter row, and ignores what this matrix lacks
+  assert.equal(longer([[1, 2]]).equals(longer([[9]])), false);
+  assert.equal(longer([[1]]).equals(longer([[1, 2], [3]])), true);
+  assert.equal(longer([[]]).equals(longer([])), true); // an empty row reads nothing of the argument
+  // a null matrix: TR:74 reads this.matrix.length, TR:76 transformation.matrix[i]: Java throws a NullPointerException, unless the
+  // names differ (TR:73) or this matrix has no row
+  assert.throws(() => new Transformation('M', null).equals(longer([[1]])));
+  assert.throws(() => longer([[1]]).equals(new Transformation('M', null)));
+  assert.equal(new Transformation('M', null).equals(new Transformation('N', pageArray(page, [[1]]))), false);
+  assert.equal(longer([]).equals(new Transformation('M', null)), true);
+});
+
+test('hashCode() of a transformation without a name throws, as Java (TR:93 this.name.hashCode(): a NullPointerException)', () => {
+  assert.throws(() => new Transformation(null, pageArray(page, [[1]])).hashCode());
 });

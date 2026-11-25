@@ -259,6 +259,7 @@ the 15 counted are, in order:
 | 19 | Step 1d: `BoxBounds.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 19)"` |
 | 20 | Step 1d: `Transformation.hashCode()` returned a string (the name's hash followed by the source text of a function) | `git log --grep "(defect 20)"` |
 | 21 | Step 1d: the `AspectRatio` wrapper's `compareTo(null)` returned the ordinal instead of throwing | `git log --grep "(defect 21)"` |
+| 22 | Step 1d: `Transformation.equals` returned a value where Java throws (an argument without a name, a shorter row) | `git log --grep "(defect 22)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -620,6 +621,29 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   `TypeError` reading `_$ordinal`, where Java throws its `NullPointerException`).
 - Proof: the `(defect 21)` test of `tests/unit/core/model/AspectRatio.test.mjs`, red before the fix ("Missing expected exception").
   Golden files unchanged.
+
+### Transformation.equals returned a value where Java throws (2026-11-25, model refactor review; defect 22)
+
+- Java: `Transformation.java:70-85`. TR:73 is `transformation.name.equals(this.name)`, a call on the argument's name, so an argument
+  whose name is null throws a `NullPointerException` (also when both names are null); TR:74-76 walks this matrix and reads
+  `transformation.matrix[i][j]`, so an argument with fewer rows or a shorter row throws an `ArrayIndexOutOfBoundsException` once the walk
+  gets past its end (the walk stops earlier at a differing value, and an empty row of this matrix reads nothing). Checked with
+  `Transformation.java` at bb90e71 compiled and run with OpenJDK 21.
+- Before: the converted `equals` compared the names with `===` (`"Move"` against null gave false, two null names true) and read
+  `otherMatrix[i][j]` as `undefined` past a row's end, so it returned false; an argument with fewer rows threw a `TypeError` by chance.
+  Live callers: the `Arrays.equals` of `HomePieceOfFurniture.setModelTransformations` and `HomeFurnitureController`, and
+  `PlanComponent.js`'s top-view icon key. Every builder of transformations (`HomeXMLHandler`, `HomeFurnitureController`,
+  `ModelPreviewComponent.js`) makes 3 rows of 4 values with a name; only a saved home's `transformation` element without a `name`
+  attribute gives a null name, which Java's `equals` refuses the same way. Found by the Task 7 review (the
+  stage-1 test that asserted `false` for `move.equals(unnamed)` had the call direction backwards; it now asserts
+  `unnamed.equals(move)`, Java's `"Move".equals(null)`).
+- After: the argument's name is dereferenced (`valueOf()`), so a null one throws a `TypeError`, as Java's `NullPointerException`
+  (the pattern of `getMatrix` and `hashCode`); reading past the end of the argument's rows or of one of them throws a `RangeError` with
+  Java's message (`Index 1 out of bounds for length 1`), as Java's `ArrayIndexOutOfBoundsException`.
+- Proof: the `(defect 22)` test of `tests/unit/core/model/Transformation.test.mjs`, red before the fix (`Missing expected exception`:
+  `move.equals(unnamed)` gave false, two unnamed transformations true, a shorter row false); with it the Java-nullable paths that
+  already matched Java (a null matrix on either side, an empty matrix against a null one, `hashCode()` without a name). Golden files
+  unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

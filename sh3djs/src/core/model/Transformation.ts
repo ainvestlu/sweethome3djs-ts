@@ -48,20 +48,35 @@ class Transformation {
                 [matrix[2][0], matrix[2][1], matrix[2][2], matrix[2][3]]];
     }
 
-    /** Returns <code>true</code> if <code>object</code> is a transformation with the same name and the same matrix values. */
+    /**
+     * Returns <code>true</code> if <code>object</code> is a transformation with the same name and the same matrix values. Where
+     * Java throws, this throws too (docs/FORK.md, defect 22).
+     */
     public equals(object: unknown): boolean {
-        if (object instanceof Transformation && object.name === this.name) {
-            // a null matrix throws here, as Java's NullPointerException
-            const matrix = this.matrix as number[][];
-            const otherMatrix = object.matrix as number[][];
-            for (let i = 0; i < matrix.length; i++) {
-                for (let j = 0; j < matrix[i].length; j++) {
-                    if (otherMatrix[i][j] !== matrix[i][j]) {
-                        return false;
+        if (object instanceof Transformation) {
+            // TR:73 calls equals on the argument's name: a null name throws here, as Java's NullPointerException
+            const name = object.name as string;
+            if (name.valueOf() === this.name) {
+                // a null matrix throws here, as Java's NullPointerException
+                const matrix = this.matrix as number[][];
+                const otherMatrix = object.matrix as number[][];
+                for (let i = 0; i < matrix.length; i++) {
+                    for (let j = 0; j < matrix[i].length; j++) {
+                        // TR:76 reads transformation.matrix[i][j]: past the end of the argument's rows or of one of them, Java
+                        // throws an ArrayIndexOutOfBoundsException
+                        if (i >= otherMatrix.length) {
+                            throw new RangeError("Index " + i + " out of bounds for length " + otherMatrix.length);
+                        }
+                        if (j >= otherMatrix[i].length) {
+                            throw new RangeError("Index " + j + " out of bounds for length " + otherMatrix[i].length);
+                        }
+                        if (otherMatrix[i][j] !== matrix[i][j]) {
+                            return false;
+                        }
                     }
                 }
+                return true;
             }
-            return true;
         }
         return false;
     }
