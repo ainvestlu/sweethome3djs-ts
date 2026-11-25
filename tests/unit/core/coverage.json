@@ -1981,12 +1981,12 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 221,
-      "total": 221
+      "covered": 216,
+      "total": 216
     },
     "branches": {
-      "covered": 52,
-      "total": 53
+      "covered": 51,
+      "total": 52
     },
     "functions": {
       "covered": 14,
@@ -2113,16 +2113,16 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 112,
-      "total": 112
+      "covered": 131,
+      "total": 131
     },
     "branches": {
-      "covered": 24,
-      "total": 24
+      "covered": 33,
+      "total": 33
     },
     "functions": {
-      "covered": 5,
-      "total": 5
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {

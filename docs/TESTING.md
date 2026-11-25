@@ -46,6 +46,28 @@ the methods upstream replaced on purpose in its JS edition (`@Replace`): they ar
 (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`). A defect a test proves is fixed
 minimally and gets a line in `docs/FORK.md`, "Defects fixed after the conversion".
 
+**Citations.** A test cites the Java it reads with one prefix per Java file, declared in the file's header comment (`TR:<line>` for
+`Transformation.java`; never `TS:`, which reads as TypeScript), and never two prefixes for one file. A value of the JDK itself
+(`java.lang.String.hashCode`, `java.util.Arrays.deepHashCode`, an exception's class and message) has no line to cite: the test names
+the JDK API and its documented behaviour, and, when the value was checked by running the bb90e71 Java, says "printed by OpenJDK 21"
+(Ruling L: running the Java is a confirmation aid only; no test or gate needs a JDK).
+
+## Java exceptions in the core
+
+Where the Java throws, the core throws the matching JavaScript error, in one way (settled 2026-11-25, final review of Step 1d plan 1):
+- **NullPointerException** is a `TypeError`. When the value's TS type admits null, check it and throw explicitly,
+  `if (x == null) { throw new TypeError('<OpenJDK 21's helpful message>'); }`; never cast a nullable value to a non-null type
+  (`x as string`) to let the runtime throw by chance. A parameter whose null in Java only ends in a NullPointerException may be typed
+  non-null; a JS caller passing null then gets the runtime's `TypeError`, which a test still pins.
+- **IndexOutOfBoundsException and its subclasses** (`ArrayIndexOutOfBoundsException`, `StringIndexOutOfBoundsException`) are an
+  `Error` whose `__classes` lists the Java class and its superclasses, as JSweet wrote them and `Objects.checkIndex` (`sh3djs/src/core.js`)
+  does: `['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
+  'java.lang.Exception']`, with `java.lang.ArrayIndexOutOfBoundsException` added after `Throwable` for an array; the message is
+  OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
+- **IllegalArgumentException** and the other bridged exceptions are the bridges of `sh3djs/src/core.js` (`new IllegalArgumentException(...)`).
+- A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:
+  the page runs in its own realm, and `page.TypeError` is undefined) or the `__classes` and the message.
+
 ## Ported upstream tests
 
 `tests/unit/core/upstream/<UpstreamName>.test.mjs` are ports of the JUnit tests of upstream's `SweetHome3D-7.5-src.zip` that can run

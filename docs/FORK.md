@@ -285,6 +285,11 @@ ends with, since a commit cannot hold its own id.
   `toString`, `__proto__` and `hasOwnProperty`; the JS throws a `TypeError` for `constructor` and `hasOwnProperty`, answers true for
   `oak` with `toString` and false for `__proto__` with `__proto__`. Found after the cap (Ruling S); `matchesFilter` has no live caller
   (see defect 1). `CatalogPieceOfFurniture.ts` has the same cache.
+- `sh3djs/src/core/model/Transformation.ts`, `getMatrix`: Java (`Transformation.java:59-63`) reads `this.matrix[r][c]` for rows 0-2 and
+  columns 0-3, so a matrix with fewer than 3 rows or a row shorter than 4 throws an `ArrayIndexOutOfBoundsException` (OpenJDK 21: `Index 2
+  out of bounds for length 2` for a first row of 2 values); the JS copies `undefined` cells for a short row (and throws a `TypeError` for a
+  missing row). Longer rows are cut to 4 values in both. Every builder makes 3 rows of 4 values (defect 22's "Before"), so no live caller
+  sees it. Found after the cap (final review of Step 1d plan 1).
 - `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
   "Reach"): the photo and video actions do nothing in the page.
 
@@ -661,6 +666,11 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   `move.equals(unnamed)` gave false, two unnamed transformations true, a shorter row false); with it the Java-nullable paths that
   already matched Java (a null matrix on either side, an empty matrix against a null one, `hashCode()` without a name). Golden files
   unchanged.
+- Later (2026-11-25, final review of Step 1d plan 1): the out-of-bounds reads throw an `Error` whose `__classes` names
+  `java.lang.ArrayIndexOutOfBoundsException` and `java.lang.IndexOutOfBoundsException` (the form of `Objects.checkIndex`, `Room` and
+  `Polyline`), not a `RangeError`, and each null dereference is an explicit `throw new TypeError(...)` with OpenJDK 21's message
+  instead of a cast to a non-null type; the defect 22 test checks the page's `TypeError` and the `__classes` (it accepted any error
+  before). The rule: `docs/TESTING.md`, "Java exceptions in the core".
 
 ### TextStyle.hashCode was not Java's int (2026-11-25, model refactor; defect 23)
 

@@ -39,10 +39,15 @@ class Transformation {
         return this.name;
     }
 
-    /** Returns a copy of the first 3 rows and 4 columns of the matrix of this transformation. */
+    /**
+     * Returns a copy of the first 3 rows and 4 columns of the matrix of this transformation. A null matrix throws, as Java's
+     * NullPointerException (TR:60); a shorter matrix or row does not throw as Java does (docs/FORK.md, "Findings left unfixed").
+     */
     public getMatrix(): number[][] {
-        // a null matrix throws here, as Java's NullPointerException
-        const matrix = this.matrix as number[][];
+        if (this.matrix == null) {
+            throw new TypeError('Cannot load from object array because "this.matrix" is null');
+        }
+        const matrix = this.matrix;
         return [[matrix[0][0], matrix[0][1], matrix[0][2], matrix[0][3]],
                 [matrix[1][0], matrix[1][1], matrix[1][2], matrix[1][3]],
                 [matrix[2][0], matrix[2][1], matrix[2][2], matrix[2][3]]];
@@ -54,21 +59,29 @@ class Transformation {
      */
     public equals(object: unknown): boolean {
         if (object instanceof Transformation) {
-            // TR:73 calls equals on the argument's name: a null name throws here, as Java's NullPointerException
-            const name = object.name as string;
-            if (name.valueOf() === this.name) {
-                // a null matrix throws here, as Java's NullPointerException
-                const matrix = this.matrix as number[][];
-                const otherMatrix = object.matrix as number[][];
+            // TR:73 calls equals on the argument's name: a null name throws, as Java's NullPointerException
+            if (object.name == null) {
+                throw new TypeError('Cannot invoke "String.equals(Object)" because "transformation.name" is null');
+            }
+            if (object.name.valueOf() === this.name) {
+                // TR:74 reads this.matrix.length: a null matrix throws, as Java's NullPointerException
+                if (this.matrix == null) {
+                    throw new TypeError('Cannot read the array length because "this.matrix" is null');
+                }
+                const matrix = this.matrix;
+                const otherMatrix = object.matrix;
                 for (let i = 0; i < matrix.length; i++) {
                     for (let j = 0; j < matrix[i].length; j++) {
-                        // TR:76 reads transformation.matrix[i][j]: past the end of the argument's rows or of one of them, Java
-                        // throws an ArrayIndexOutOfBoundsException
+                        // TR:76 reads transformation.matrix[i][j]: a null matrix throws a NullPointerException, and past the end
+                        // of the argument's rows or of one of them, an ArrayIndexOutOfBoundsException
+                        if (otherMatrix == null) {
+                            throw new TypeError('Cannot load from object array because "transformation.matrix" is null');
+                        }
                         if (i >= otherMatrix.length) {
-                            throw new RangeError("Index " + i + " out of bounds for length " + otherMatrix.length);
+                            throw Transformation.arrayIndexOutOfBounds(i, otherMatrix.length);
                         }
                         if (j >= otherMatrix[i].length) {
-                            throw new RangeError("Index " + j + " out of bounds for length " + otherMatrix[i].length);
+                            throw Transformation.arrayIndexOutOfBounds(j, otherMatrix[i].length);
                         }
                         if (otherMatrix[i][j] !== matrix[i][j]) {
                             return false;
@@ -86,12 +99,11 @@ class Transformation {
      * <code>Arrays.deepHashCode</code>, in Java's int arithmetic (docs/FORK.md, defect 20).
      */
     public hashCode(): number {
-        // a null name throws here, as Java's NullPointerException
-        const name = this.name as string;
-        let nameHashCode = 0;
-        for (let i = 0; i < name.length; i++) {
-            nameHashCode = (31 * nameHashCode + name.charCodeAt(i)) | 0;
+        // TR:93 this.name.hashCode(): a null name throws, as Java's NullPointerException
+        if (this.name == null) {
+            throw new TypeError('Cannot invoke "String.hashCode()" because "this.name" is null');
         }
+        const nameHashCode = JavaString.hashCode(this.name);
         // a null matrix or row hashes to 0
         let matrixHashCode = 0;
         if (this.matrix != null) {
@@ -108,5 +120,12 @@ class Transformation {
             }
         }
         return (nameHashCode + matrixHashCode) | 0;
+    }
+
+    /** Java's ArrayIndexOutOfBoundsException for <code>index</code> in an array of <code>length</code>, worded as OpenJDK 21 does. */
+    private static arrayIndexOutOfBounds(index: number, length: number): Error {
+        return Object.defineProperty(new Error("Index " + index + " out of bounds for length " + length), '__classes', { configurable: true,
+            value: ['java.lang.Throwable', 'java.lang.ArrayIndexOutOfBoundsException', 'java.lang.IndexOutOfBoundsException',
+                    'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception'] });
     }
 }

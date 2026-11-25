@@ -2,10 +2,15 @@
 // Expected values: Transformation.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Transformation.java`), cited TR:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { Transformation } = page;
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
+// Java's ArrayIndexOutOfBoundsException, with OpenJDK 21's message (printed by Transformation.java at bb90e71 run with OpenJDK 21)
+const outOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.ArrayIndexOutOfBoundsException')
+  && e.__classes.includes('java.lang.IndexOutOfBoundsException');
 
 test('Transformation(String, float[][]) keeps the name and gives back the first 3 rows of 4 values of the matrix', () => {
   // TR:40-43 stores name and matrix; TR:50 getName; TR:59-63 getMatrix copies rows 0-2, columns 0-3
@@ -59,32 +64,32 @@ test('a null name and a null matrix are kept (TR:40-43)', () => {
   // TR:60 reads this.matrix[0][0]: Java throws a NullPointerException for a null matrix
   const noMatrix = new Transformation('Move', null);
   assert.equal(noMatrix.getName(), 'Move');
-  assert.throws(() => noMatrix.getMatrix());
+  assert.throws(() => noMatrix.getMatrix(), (e) => e instanceof PageTypeError);
 });
 
 test('equals(Object) throws where Java does: an argument without a name, a shorter row, a null matrix (TR:70-85) (defect 22)', () => {
   const move = new Transformation('Move', pageArray(page, [[1]]));
   const unnamed = new Transformation(null, pageArray(page, [[1]]));
   // TR:73 `transformation.name.equals(this.name)` reads the argument's name: Java throws a NullPointerException when it is null
-  assert.throws(() => move.equals(unnamed));
-  assert.throws(() => unnamed.equals(new Transformation(null, pageArray(page, [[1]]))));
+  assert.throws(() => move.equals(unnamed), (e) => e instanceof PageTypeError);
+  assert.throws(() => unnamed.equals(new Transformation(null, pageArray(page, [[1]]))), (e) => e instanceof PageTypeError);
   // TR:74-76 walks this matrix and reads transformation.matrix[i][j]: past the end of a shorter row, or of fewer rows, Java
   // throws an ArrayIndexOutOfBoundsException
   const longer = (matrix) => new Transformation('M', pageArray(page, matrix));
-  assert.throws(() => longer([[1, 2]]).equals(longer([[1]])));
-  assert.throws(() => longer([[1], [2]]).equals(longer([[1]])));
+  assert.throws(() => longer([[1, 2]]).equals(longer([[1]])), outOfBounds('Index 1 out of bounds for length 1'));
+  assert.throws(() => longer([[1], [2]]).equals(longer([[1]])), outOfBounds('Index 1 out of bounds for length 1'));
   // the walk stops at the first difference (TR:76-77), before the end of the shorter row, and ignores what this matrix lacks
   assert.equal(longer([[1, 2]]).equals(longer([[9]])), false);
   assert.equal(longer([[1]]).equals(longer([[1, 2], [3]])), true);
   assert.equal(longer([[]]).equals(longer([])), true); // an empty row reads nothing of the argument
   // a null matrix: TR:74 reads this.matrix.length, TR:76 transformation.matrix[i]: Java throws a NullPointerException, unless the
   // names differ (TR:73) or this matrix has no row
-  assert.throws(() => new Transformation('M', null).equals(longer([[1]])));
-  assert.throws(() => longer([[1]]).equals(new Transformation('M', null)));
+  assert.throws(() => new Transformation('M', null).equals(longer([[1]])), (e) => e instanceof PageTypeError);
+  assert.throws(() => longer([[1]]).equals(new Transformation('M', null)), (e) => e instanceof PageTypeError);
   assert.equal(new Transformation('M', null).equals(new Transformation('N', pageArray(page, [[1]]))), false);
   assert.equal(longer([]).equals(new Transformation('M', null)), true);
 });
 
 test('hashCode() of a transformation without a name throws, as Java (TR:93 this.name.hashCode(): a NullPointerException)', () => {
-  assert.throws(() => new Transformation(null, pageArray(page, [[1]])).hashCode());
+  assert.throws(() => new Transformation(null, pageArray(page, [[1]])).hashCode(), (e) => e instanceof PageTypeError);
 });

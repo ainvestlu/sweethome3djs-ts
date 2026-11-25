@@ -191,12 +191,7 @@ class TextStyle {
     public hashCode(): number {
         let hashCode = Float.floatToIntBits(this.fontSize);
         if (this.fontName != null) {
-            // java.lang.String.hashCode: 31 * h + c over the UTF-16 code units
-            let nameHashCode = 0;
-            for (let i = 0; i < this.fontName.length; i++) {
-                nameHashCode = (31 * nameHashCode + this.fontName.charCodeAt(i)) | 0;
-            }
-            hashCode = (hashCode + nameHashCode) | 0;
+            hashCode = (hashCode + JavaString.hashCode(this.fontName)) | 0;
         }
         if (this.bold) {
             hashCode = (hashCode + 1) | 0;

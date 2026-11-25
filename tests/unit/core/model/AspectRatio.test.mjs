@@ -8,9 +8,12 @@
 // edition holds the double, so a value is compared rounded to a float (Math.fround), as Java holds it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
-const { AspectRatio } = loadCore();
+const page = loadCore();
+const { AspectRatio } = page;
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 const wrapper = (constant) => AspectRatio._$wrappers[constant];
 
 // AR:27-34, in declaration order, with the value each constant is built with
@@ -54,6 +57,6 @@ test('compareTo(null) throws, as java.lang.Enum.compareTo does (a NullPointerExc
   // java.lang.Enum.compareTo(E o) reads o's class and ordinal: a null o throws (java.lang.Comparable: "NullPointerException - if
   // the specified object is null"; RATIO_4_3.compareTo(null) throws java.lang.NullPointerException with AspectRatio.java at bb90e71
   // compiled and run with OpenJDK 21)
-  assert.throws(() => wrapper(AspectRatio.RATIO_4_3).compareTo(null));
-  assert.throws(() => wrapper(AspectRatio.FREE_RATIO).compareTo(null));
+  assert.throws(() => wrapper(AspectRatio.RATIO_4_3).compareTo(null), (e) => e instanceof PageTypeError);
+  assert.throws(() => wrapper(AspectRatio.FREE_RATIO).compareTo(null), (e) => e instanceof PageTypeError);
 });
