@@ -24,9 +24,26 @@
 class BoxBounds {
     public static readonly __class: string = "com.eteks.sweethome3d.model.BoxBounds";
 
+    private readonly xLower: number;
+
+    private readonly yLower: number;
+
+    private readonly zLower: number;
+
+    private readonly xUpper: number;
+
+    private readonly yUpper: number;
+
+    private readonly zUpper: number;
+
     /** Creates the bounds of a box from the coordinates of its lower and upper corners. */
-    public constructor(private readonly xLower: number, private readonly yLower: number, private readonly zLower: number,
-                       private readonly xUpper: number, private readonly yUpper: number, private readonly zUpper: number) {
+    public constructor(xLower: number, yLower: number, zLower: number, xUpper: number, yUpper: number, zUpper: number) {
+        this.xLower = xLower;
+        this.yLower = yLower;
+        this.zLower = zLower;
+        this.xUpper = xUpper;
+        this.yUpper = yUpper;
+        this.zUpper = zUpper;
     }
 
     /** Returns the abscissa of the lower corner of these bounds. */

@@ -133,8 +133,8 @@
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
-      "covered": 71,
-      "total": 71
+      "covered": 80,
+      "total": 80
     },
     "branches": {
       "covered": 10,
@@ -232,8 +232,8 @@
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
     "lines": {
-      "covered": 82,
-      "total": 82
+      "covered": 99,
+      "total": 99
     },
     "branches": {
       "covered": 16,
@@ -496,16 +496,16 @@
   },
   "sh3djs/src/core/model/CollectionChangeSupport.ts": {
     "lines": {
-      "covered": 92,
-      "total": 92
+      "covered": 152,
+      "total": 152
     },
     "branches": {
-      "covered": 13,
-      "total": 13
+      "covered": 34,
+      "total": 34
     },
     "functions": {
-      "covered": 4,
-      "total": 4
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {
@@ -562,8 +562,8 @@
   },
   "sh3djs/src/core/model/CollectionListener.ts": {
     "lines": {
-      "covered": 29,
-      "total": 29
+      "covered": 38,
+      "total": 38
     },
     "branches": {
       "covered": 0,
@@ -925,8 +925,8 @@
   },
   "sh3djs/src/core/model/HomeDescriptor.ts": {
     "lines": {
-      "covered": 51,
-      "total": 51
+      "covered": 59,
+      "total": 59
     },
     "branches": {
       "covered": 5,
@@ -1519,8 +1519,8 @@
   },
   "sh3djs/src/core/model/LightSource.ts": {
     "lines": {
-      "covered": 61,
-      "total": 61
+      "covered": 75,
+      "total": 75
     },
     "branches": {
       "covered": 8,
@@ -1816,8 +1816,8 @@
   },
   "sh3djs/src/core/model/Sash.ts": {
     "lines": {
-      "covered": 62,
-      "total": 62
+      "covered": 76,
+      "total": 76
     },
     "branches": {
       "covered": 7,
@@ -2047,16 +2047,16 @@
   },
   "sh3djs/src/core/model/TexturesCatalog.ts": {
     "lines": {
-      "covered": 166,
-      "total": 166
+      "covered": 113,
+      "total": 113
     },
     "branches": {
-      "covered": 34,
-      "total": 34
+      "covered": 23,
+      "total": 23
     },
     "functions": {
-      "covered": 11,
-      "total": 11
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -2080,8 +2080,8 @@
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
     "lines": {
-      "covered": 122,
-      "total": 122
+      "covered": 121,
+      "total": 121
     },
     "branches": {
       "covered": 26,

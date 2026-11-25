@@ -24,14 +24,28 @@
 class LightSource {
     public static readonly __class: string = "com.eteks.sweethome3d.model.LightSource";
 
+    private readonly x: number;
+
+    private readonly y: number;
+
+    private readonly z: number;
+
+    private readonly color: number;
+
+    private readonly diameter: number | null;
+
     /**
      * Creates a new light source. LightSource.java:40-42 gives the 4-argument shape a null diameter
      * (`this(x, y, z, color, null)`).
      * @java LightSource(float,float,float,int)
      * @java LightSource(float,float,float,int,java.lang.Float)
      */
-    public constructor(private readonly x: number, private readonly y: number, private readonly z: number,
-                       private readonly color: number, private readonly diameter: number | null = null) {
+    public constructor(x: number, y: number, z: number, color: number, diameter: number | null = null) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.color = color;
+        this.diameter = diameter;
     }
 
     /** Returns the abscissa of this source. */

@@ -24,9 +24,23 @@
 class Sash {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Sash";
 
+    private readonly xAxis: number;
+
+    private readonly yAxis: number;
+
+    private readonly width: number;
+
+    private readonly startAngle: number;
+
+    private readonly endAngle: number;
+
     /** Creates a window sash. */
-    public constructor(private readonly xAxis: number, private readonly yAxis: number, private readonly width: number,
-                       private readonly startAngle: number, private readonly endAngle: number) {
+    public constructor(xAxis: number, yAxis: number, width: number, startAngle: number, endAngle: number) {
+        this.xAxis = xAxis;
+        this.yAxis = yAxis;
+        this.width = width;
+        this.startAngle = startAngle;
+        this.endAngle = endAngle;
     }
 
     /**

@@ -27,7 +27,16 @@ enum AspectRatio {
 
 /** The object of one <code>AspectRatio</code> constant: its value, name and ordinal. */
 class AspectRatio_$WRAPPER {
-    public constructor(protected _$ordinal: number, protected _$name: string, private readonly value: number | null) {
+    protected _$ordinal: number;
+
+    protected _$name: string;
+
+    private readonly value: number | null;
+
+    public constructor(_$ordinal: number, _$name: string, value: number | null) {
+        this._$ordinal = _$ordinal;
+        this._$name = _$name;
+        this.value = value;
     }
 
     /** Returns the value of this aspect ratio (width / height) or <code>null</code> if it's not known. */

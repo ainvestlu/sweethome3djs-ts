@@ -33,12 +33,6 @@ class TexturesCatalog {
 
     private readonly texturesChangeSupport: CollectionChangeSupport<CatalogTexture> = new CollectionChangeSupport<CatalogTexture>(this);
 
-    /**
-     * The listener objects added (Java's CollectionListener, which page code may pass as an object), each with the one function the
-     * change support holds for it while it is added, and the count of its additions (docs/FORK.md, defect 28).
-     */
-    private readonly listenerObjects: TexturesListenerEntry[] = [];
-
     /** Returns a copy of the categories list, sorted by name (Java: an unmodifiable view). */
     public getCategories(): TexturesCategory[] {
         return this.categories.slice(0);
@@ -57,52 +51,17 @@ class TexturesCatalog {
         return this.categories[Objects.checkIndex(index, this.categories.length)];
     }
 
-    /** Adds the texture <code>listener</code> in parameter to this catalog. */
-    public addTexturesListener(listener: CollectionListener<CatalogTexture> | TexturesListenerObject | null): void {
-        let listenerFunction: CollectionListener<CatalogTexture>;
-        if (listener == null) {
-            listenerFunction = TexturesCatalog.NULL_LISTENER;
-        } else if (typeof listener === 'function') {
-            listenerFunction = listener;
-        } else {
-            let entry = this.findListenerObject(listener);
-            if (entry == null) {
-                const listenerObject = listener;
-                entry = { listener: listenerObject, wrapper: (ev) => listenerObject.collectionChanged(ev), count: 0 };
-                this.listenerObjects.push(entry);
-            }
-            entry.count++;
-            listenerFunction = entry.wrapper;
-        }
-        this.texturesChangeSupport.addCollectionListener(listenerFunction);
+    /**
+     * Adds the texture <code>listener</code> in parameter to this catalog. A listener object is held by the change support, one function
+     * per object while it is added (docs/FORK.md, defect 28); null goes in as <code>NULL_LISTENER</code>.
+     */
+    public addTexturesListener(listener: CollectionListener<CatalogTexture> | CollectionListenerObject<CatalogTexture> | null): void {
+        this.texturesChangeSupport.addCollectionListener(listener == null ? TexturesCatalog.NULL_LISTENER : listener);
     }
 
     /** Removes the texture <code>listener</code> in parameter from this catalog; a listener object never added is ignored. */
-    public removeTexturesListener(listener: CollectionListener<CatalogTexture> | TexturesListenerObject | null): void {
-        if (listener == null) {
-            this.texturesChangeSupport.removeCollectionListener(TexturesCatalog.NULL_LISTENER);
-        } else if (typeof listener === 'function') {
-            this.texturesChangeSupport.removeCollectionListener(listener);
-        } else {
-            const entry = this.findListenerObject(listener);
-            if (entry != null) {
-                entry.count--;
-                if (entry.count === 0) {
-                    this.listenerObjects.splice(this.listenerObjects.indexOf(entry), 1);
-                }
-                this.texturesChangeSupport.removeCollectionListener(entry.wrapper);
-            }
-        }
-    }
-
-    /** Returns the entry of a listener object while it is added, else null. */
-    private findListenerObject(listener: TexturesListenerObject): TexturesListenerEntry | null {
-        for (const entry of this.listenerObjects) {
-            if (entry.listener === listener) {
-                return entry;
-            }
-        }
-        return null;
+    public removeTexturesListener(listener: CollectionListener<CatalogTexture> | CollectionListenerObject<CatalogTexture> | null): void {
+        this.texturesChangeSupport.removeCollectionListener(listener == null ? TexturesCatalog.NULL_LISTENER : listener);
     }
 
     /**
@@ -151,16 +110,4 @@ class TexturesCatalog {
         }
         throw new IllegalArgumentException("catalog doesn't contain texture " + texture.getName());
     }
-}
-
-/** A texture listener given as an object, Java's <code>CollectionListener&lt;CatalogTexture&gt;</code> implemented by a class. */
-interface TexturesListenerObject {
-    collectionChanged(ev: CollectionEvent<CatalogTexture>): void;
-}
-
-/** A listener object added to a TexturesCatalog, the one function the change support holds for it, and the count of its additions. */
-interface TexturesListenerEntry {
-    listener: TexturesListenerObject;
-    wrapper: CollectionListener<CatalogTexture>;
-    count: number;
 }

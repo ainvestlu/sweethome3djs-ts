@@ -27,3 +27,12 @@ interface CollectionListener<T> {
     /** Called when an item is added or deleted from a collection. */
     (ev: CollectionEvent<T>): void;
 }
+
+/**
+ * A listener given as an object: Java's <code>CollectionListener</code> implemented by a class, as page code may pass it.
+ * {@link CollectionChangeSupport} holds one function per such object while it is added.
+ */
+interface CollectionListenerObject<T> {
+    /** Called when an item is added or deleted from a collection. */
+    collectionChanged(ev: CollectionEvent<T>): void;
+}

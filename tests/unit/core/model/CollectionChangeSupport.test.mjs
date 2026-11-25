@@ -188,3 +188,96 @@ test('removeCollectionListener(null) removes the first null added and ignores nu
   support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
   assert.deepEqual(calls, ['listener', 'listener']);
 });
+
+// Review Focus 3: a listener given as an object, Java's CollectionListener implemented by a class (page code passes one, the
+// core's subclasses hand theirs on). CCS:47-49 adds the object itself to the list and CCS:55-57 ArrayList.remove(Object) takes out
+// its first occurrence, or nothing when the list does not hold it; CCS:83-84 calls listener.collectionChanged(event) on each
+// occurrence, in the list's order. The support keeps one function per object while it is added, counted per addition (the
+// registry TexturesCatalog held until plan 2, docs/FORK.md defect 28).
+test('a listener object is told through its collectionChanged method, with itself as this (CCS:47-49, 83-84)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  const listener = { collectionChanged(event) { calls.push([this, event.getItem(), event.getIndex()]); } };
+  support.addCollectionListener(listener);
+  support.fireCollectionChanged('x', 4, CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, [[listener, 'x', 4]]);
+});
+
+test('a listener object added twice and removed once is still told once of each event (CCS:47-49, 55-57, ArrayList.remove(Object))', () => {
+  const support = new CollectionChangeSupport({});
+  let count = 0;
+  const listener = { collectionChanged() { count++; } };
+  support.addCollectionListener(listener);
+  support.addCollectionListener(listener);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.equal(count, 2); // the list holds it twice
+  support.removeCollectionListener(listener); // its first occurrence
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.equal(count, 3);
+});
+
+test('a listener object added twice and removed twice is told nothing more, and a third removal is ignored (CCS:55-57)', () => {
+  const support = new CollectionChangeSupport({});
+  let count = 0;
+  const listener = { collectionChanged() { count++; } };
+  support.addCollectionListener(listener);
+  support.addCollectionListener(listener);
+  support.removeCollectionListener(listener);
+  support.removeCollectionListener(listener);
+  support.removeCollectionListener(listener); // no longer held: ignored
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.equal(count, 0);
+  // added again after its last removal, it is told again, once
+  support.addCollectionListener(listener);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.equal(count, 1);
+});
+
+test('removing a listener object never added is ignored, and leaves the others, a null one included, in place (CCS:55-57)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  support.addCollectionListener({ collectionChanged() { calls.push('object'); } });
+  support.addCollectionListener(() => calls.push('function'));
+  support.removeCollectionListener({ collectionChanged() { calls.push('never added'); } });
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['object', 'function']);
+  support.addCollectionListener(null);
+  support.removeCollectionListener({ collectionChanged() {} });
+  assert.throws(() => support.fireCollectionChanged('x', CollectionEvent.Type.ADD), nullListener);
+});
+
+test('functions and listener objects mixed are told in the order added, and removing one keeps the others\' order (CCS:47-49, 55-57, 81-85)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  const first = { collectionChanged() { calls.push('first object'); } };
+  const second = () => calls.push('second function');
+  const third = { collectionChanged() { calls.push('third object'); } };
+  support.addCollectionListener(first);
+  support.addCollectionListener(second);
+  support.addCollectionListener(third);
+  support.addCollectionListener(first);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['first object', 'second function', 'third object', 'first object']);
+  calls.length = 0;
+  support.removeCollectionListener(first); // its first occurrence, at the head
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['second function', 'third object', 'first object']);
+  calls.length = 0;
+  support.removeCollectionListener(third);
+  support.removeCollectionListener(second);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['first object']);
+});
+
+test('a null listener among listener objects throws at the next event, after the listeners before it (CCS:47-49, 83-84)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  support.addCollectionListener({ collectionChanged() { calls.push('before'); } });
+  support.addCollectionListener(null);
+  support.addCollectionListener({ collectionChanged() { calls.push('after'); } });
+  assert.throws(() => support.fireCollectionChanged('x', 1, CollectionEvent.Type.ADD), nullListener);
+  assert.deepEqual(calls, ['before']);
+  support.removeCollectionListener(null);
+  support.fireCollectionChanged('x', 1, CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['before', 'before', 'after']);
+});

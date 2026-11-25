@@ -42,12 +42,11 @@ class TexturesCategory {
 
     private readonly name: string | null;
 
-    private textures: CatalogTexture[];
+    private textures: CatalogTexture[] = [];
 
     /** Creates a category without textures. */
     public constructor(name: string | null) {
         this.name = name;
-        this.textures = [];
     }
 
     /** Returns the name of this category. */

@@ -10,10 +10,10 @@ class updates its rows and the total.
 
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
-| `AspectRatio.ts` | 60 | 1 | 71 | 0 | 3 |
+| `AspectRatio.ts` | 60 | 1 | 80 | 0 | 3 |
 | `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
 | `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
-| `BoxBounds.ts` | 132 | 2 | 82 | 0 | 3 |
+| `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 505 | 30 | 0 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
 | `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
@@ -21,9 +21,9 @@ class updates its rows and the total.
 | `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
 | `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
 | `CatalogTexture.ts` | 425 | 39 | 297 | 0 | 3 |
-| `CollectionChangeSupport.ts` | 87 | 9 | 92 | 0 | 3 |
+| `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
-| `CollectionListener.ts` | 33 | 0 | 29 | 0 | 3 |
+| `CollectionListener.ts` | 33 | 0 | 38 | 0 | 3 |
 | `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
@@ -34,7 +34,7 @@ class updates its rows and the total.
 | `FurnitureCategory.ts` | 139 | 8 | 139 | 8 | 0 |
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
 | `HomeApplication.ts` | 154 | 12 | 154 | 12 | 0 |
-| `HomeDescriptor.ts` | 70 | 0 | 51 | 0 | 3 |
+| `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
 | `HomeEnvironment.ts` | 995 | 44 | 995 | 44 | 0 |
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
@@ -52,7 +52,7 @@ class updates its rows and the total.
 | `Level.ts` | 286 | 11 | 286 | 11 | 0 |
 | `Library.ts` | 74 | 0 | 48 | 0 | 3 |
 | `Light.ts` | 39 | 0 | 39 | 0 | 2 |
-| `LightSource.ts` | 120 | 6 | 61 | 0 | 3 |
+| `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 322 | 16 | 0 |
@@ -61,18 +61,18 @@ class updates its rows and the total.
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |
-| `Sash.ts` | 98 | 0 | 62 | 0 | 3 |
+| `Sash.ts` | 98 | 0 | 76 | 0 | 3 |
 | `Selectable.ts` | 67 | 0 | 42 | 0 | 3 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
 | `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
 | `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
 | `TextStyle.ts` | 390 | 29 | 216 | 0 | 3 |
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
-| `TexturesCatalog.ts` | 121 | 7 | 166 | 0 | 3 |
-| `TexturesCategory.ts` | 139 | 8 | 122 | 0 | 3 |
+| `TexturesCatalog.ts` | 121 | 7 | 113 | 0 | 3 |
+| `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24027 | 1573 | |
+| **62 files** | 24625 | 1724 | 24104 | 1573 | |
 
 ## Next plan (batch 2): carried from plan 1
 
@@ -88,6 +88,7 @@ of the tree at the commit that wrote this section.
   on, compares it) or a live caller passes null (`CollectionChangeSupport.addCollectionListener`, `SelectionListener.selectionChanged`,
   `TexturesCatalog.addTexturesListener`); one whose null only ends in a NullPointerException may stay non-null.
 - *Fields*: pick one form and keep it (Minor 11 below); until then, a new file follows declared fields assigned in the constructor.
+  *Ruled in plan 2, Task 2*: `docs/TESTING.md`, "Field convention".
 - *Test citations*: one prefix per Java file, declared in the test file's header, never `TS:`; a JDK value names the JDK API and, when run,
   "printed by OpenJDK 21" (Ruling L); `docs/TESTING.md`, "Citations".
 - *Shared bridges*: when the Java calls a JDK method that `sh3djs/src/core.js` bridges (`JavaString.hashCode`, `Float.floatToIntBits`,
@@ -100,7 +101,11 @@ of the tree at the commit that wrote this section.
 - Minor 11, style conventions vary: TS parameter properties in `LightSource.ts:33`, `Sash.ts:28`, `HomeDescriptor.ts:33` against
   declared fields elsewhere; field initializers against constructor assignments; `CatalogTexture.ts:297` assigns `__interfaces` below the
   class because the audit reads only that form (`CatalogTexture.ts:28` declares it). Pick one convention, teach the audit the other
-  `__interfaces` form if it is the static initializer, and align the 29 files in one commit.
+  `__interfaces` form if it is the static initializer, and align the 29 files in one commit. *Done in plan 2, Task 2*
+  (`docs/TESTING.md`, "Field convention": declared fields, a field initializer when the first value depends on no constructor
+  parameter, else a constructor assignment; `__interfaces` keeps `CatalogTexture`'s form, so the audit is unchanged. Changed:
+  the parameter properties of `AspectRatio.ts` (`AspectRatio_$WRAPPER`), `BoxBounds.ts`, `HomeDescriptor.ts`, `LightSource.ts`,
+  `Sash.ts`; the constant first values of `CollectionChangeSupport.collectionListeners` and `TexturesCategory.textures`.)
 - Minor 12, `Collections.binarySearch` (`sh3djs/src/core.js`, declared `sweethome3djs.d.ts:124`) covers only `(List, Object)`; the
   comparator form `binarySearch(List, Object, Comparator)` is still a JSweet inline helper at `Home.ts:850` and in the other files that sort
   with a comparator (about 5 sites): add the overload, tested against the JDK, before those files' stage 3. `FurnitureCategory.ts:89` and
@@ -116,6 +121,9 @@ of the tree at the commit that wrote this section.
   and its test.
 - `TexturesCatalog.ts:156-165` (`TexturesListenerObject`, `TexturesListenerEntry`): the listener-object registry is class-specific; lift
   it into a shared helper (for example in `CollectionChangeSupport`) before the about 49 other listener-wrapper sites go through stage 2.
+  *Done in plan 2, Task 2*: `CollectionChangeSupport.addCollectionListener` / `removeCollectionListener` take a
+  `CollectionListenerObject<T>` (`CollectionListener.ts`) as well as a function or null, one wrapper function per object counted per
+  addition; `TexturesCatalog` delegates to it and keeps only its `NULL_LISTENER` (its own null message).
 - A Baseboard hash test with a real `HomeTexture`, once `HomeTexture.hashCode` is fixed (HomeTexture's task: with a real texture,
   Baseboard's hash equals Java's whenever HomeTexture's does).
 

@@ -222,6 +222,17 @@ at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fix
 the signature audit once (a few seconds of `npm test`), with the Java read from git history: `bin/check-build`, whose copy has no
 `.git`, sets `RENDER_JAVA_GIT` to the repository for its `npm test`.
 
+**Field convention** (stage 3, ruled 2026-11-25, plan 2, Task 2; the 29 files of the strict list follow it). A rewritten class declares
+its fields in the class body, never as TypeScript parameter properties (`constructor(private readonly x: number)`). A field whose first
+value depends on no constructor parameter gets a field initializer (`private readonly listeners: Listener[] = [];`, also one built from
+`this`); a field set from a constructor parameter is declared without a value and assigned in the constructor. A field whose first value depends on which Java constructor shape was called
+(a constant in one branch, a parameter in another) counts as set from a parameter. `__interfaces` keeps `CatalogTexture`'s form:
+declared in the class (`public static __interfaces: string[];`, so that strict mode accepts the assignment) and assigned below it
+(`CatalogTexture["__interfaces"] = [...]`), the only form the signature audit and the core's interface checks read. A listener that
+Java declares as an interface and page code may pass as an object goes to a support class that holds one function per object, as
+`CollectionChangeSupport` does for `CollectionListenerObject` (removing it removes what adding it added; an object never added is
+ignored), never through a JSweet `funcInst` wrapper made at each call.
+
 ## The golden round trip
 
 `tests/unit/core/golden/` proves "same as before" for the `.sh3x` format while the model is refactored: an **equivalence oracle**,

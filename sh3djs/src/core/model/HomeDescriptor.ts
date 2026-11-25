@@ -24,14 +24,22 @@
 class HomeDescriptor {
     public static readonly __class: string = "com.eteks.sweethome3d.model.HomeDescriptor";
 
+    private readonly name: string | null;
+
+    private readonly content: Content | null;
+
+    private readonly icon: Content | null;
+
     /**
      * Creates a home descriptor.
      * @param name    name of the home
      * @param content content that allows to read home data
      * @param icon    icon of the home
      */
-    public constructor(private readonly name: string | null, private readonly content: Content | null,
-                       private readonly icon: Content | null) {
+    public constructor(name: string | null, content: Content | null, icon: Content | null) {
+        this.name = name;
+        this.content = content;
+        this.icon = icon;
     }
 
     /** Returns the name of this home. */

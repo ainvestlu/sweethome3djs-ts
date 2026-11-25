@@ -777,7 +777,9 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   object never added is ignored (follow-up 322c4ab: it no longer takes out a null listener). The function calls
   `listener.collectionChanged(ev)`. A null listener goes in as `TexturesCatalog.NULL_LISTENER` since the stage-3 rewrite (49e491e), a
   function that throws Java's `NullPointerException` message as a `TypeError` when an event reaches it, as the null Java keeps in its
-  list does; removing null takes it out again.
+  list does; removing null takes it out again. Since plan 2, Task 2 the registry (one function per listener object, counted per
+  addition) lives in `CollectionChangeSupport`, which takes a `CollectionListenerObject` as well as a function or null;
+  `TexturesCatalog` delegates to it and keeps its `NULL_LISTENER`.
 - Proof: the `(defect 28)` tests of `tests/unit/core/model/TexturesCatalog.test.mjs`, red before the fix (`2 !== 1`: the removed object
   was still told; `4 !== 3` for one added twice and removed once). Golden files unchanged.
 
