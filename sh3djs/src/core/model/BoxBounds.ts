@@ -42,12 +42,6 @@ class BoxBounds {
     /*private*/ zUpper: number;
 
     public constructor(xLower: number, yLower: number, zLower: number, xUpper: number, yUpper: number, zUpper: number) {
-        if (this.xLower === undefined) { this.xLower = 0; }
-        if (this.yLower === undefined) { this.yLower = 0; }
-        if (this.zLower === undefined) { this.zLower = 0; }
-        if (this.xUpper === undefined) { this.xUpper = 0; }
-        if (this.yUpper === undefined) { this.yUpper = 0; }
-        if (this.zUpper === undefined) { this.zUpper = 0; }
         this.xLower = xLower;
         this.yLower = yLower;
         this.zLower = zLower;

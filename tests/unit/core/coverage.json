@@ -113,8 +113,8 @@
   },
   "sh3djs/src/core/model/AspectRatio.ts": {
     "lines": {
-      "covered": 58,
-      "total": 58
+      "covered": 57,
+      "total": 57
     },
     "branches": {
       "covered": 9,
@@ -197,8 +197,8 @@
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
     "lines": {
-      "covered": 132,
-      "total": 132
+      "covered": 126,
+      "total": 126
     },
     "branches": {
       "covered": 19,
@@ -785,8 +785,8 @@
   },
   "sh3djs/src/core/model/HomeDescriptor.ts": {
     "lines": {
-      "covered": 68,
-      "total": 68
+      "covered": 65,
+      "total": 65
     },
     "branches": {
       "covered": 5,
@@ -1289,12 +1289,12 @@
   },
   "sh3djs/src/core/model/LightSource.ts": {
     "lines": {
-      "covered": 118,
-      "total": 118
+      "covered": 95,
+      "total": 95
     },
     "branches": {
-      "covered": 10,
-      "total": 24
+      "covered": 8,
+      "total": 8
     },
     "functions": {
       "covered": 6,
@@ -1302,10 +1302,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 5,
-        "dispatch": 8,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1541,8 +1541,8 @@
   },
   "sh3djs/src/core/model/Sash.ts": {
     "lines": {
-      "covered": 96,
-      "total": 96
+      "covered": 91,
+      "total": 91
     },
     "branches": {
       "covered": 7,
@@ -1793,8 +1793,8 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 105,
-      "total": 105
+      "covered": 103,
+      "total": 103
     },
     "branches": {
       "covered": 20,

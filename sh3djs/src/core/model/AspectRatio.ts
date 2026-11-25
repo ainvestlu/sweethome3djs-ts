@@ -39,7 +39,6 @@ class AspectRatio_$WRAPPER {
     /*private*/ value;
 
     constructor(protected _$ordinal: number, protected _$name: string, value) {
-        if (this.value === undefined) { this.value = null; }
         this.value = value;
     }
 

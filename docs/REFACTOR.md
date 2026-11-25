@@ -9,10 +9,10 @@ class updates its rows and the total.
 
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
-| `AspectRatio.ts` | 60 | 1 | 60 | 1 | 2 |
+| `AspectRatio.ts` | 60 | 1 | 59 | 1 | 2 |
 | `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
 | `Baseboard.ts` | 164 | 16 | 164 | 16 | 0 |
-| `BoxBounds.ts` | 132 | 2 | 134 | 2 | 2 |
+| `BoxBounds.ts` | 132 | 2 | 128 | 2 | 2 |
 | `Camera.ts` | 505 | 30 | 505 | 30 | 0 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
 | `CatalogItem.ts` | 44 | 0 | 44 | 0 | 2 |
@@ -33,7 +33,7 @@ class updates its rows and the total.
 | `FurnitureCategory.ts` | 139 | 8 | 139 | 8 | 0 |
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
 | `HomeApplication.ts` | 154 | 12 | 154 | 12 | 0 |
-| `HomeDescriptor.ts` | 70 | 0 | 70 | 0 | 2 |
+| `HomeDescriptor.ts` | 70 | 0 | 67 | 0 | 2 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
 | `HomeEnvironment.ts` | 995 | 44 | 995 | 44 | 0 |
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
@@ -51,7 +51,7 @@ class updates its rows and the total.
 | `Level.ts` | 286 | 11 | 286 | 11 | 0 |
 | `Library.ts` | 74 | 0 | 74 | 0 | 2 |
 | `Light.ts` | 39 | 0 | 39 | 0 | 2 |
-| `LightSource.ts` | 120 | 6 | 120 | 6 | 1 |
+| `LightSource.ts` | 120 | 6 | 97 | 0 | 2 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 322 | 16 | 0 |
@@ -60,7 +60,7 @@ class updates its rows and the total.
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |
-| `Sash.ts` | 98 | 0 | 98 | 0 | 2 |
+| `Sash.ts` | 98 | 0 | 93 | 0 | 2 |
 | `Selectable.ts` | 67 | 0 | 67 | 0 | 2 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
 | `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
@@ -69,6 +69,6 @@ class updates its rows and the total.
 | `TextureImage.ts` | 56 | 0 | 56 | 0 | 2 |
 | `TexturesCatalog.ts` | 121 | 7 | 121 | 7 | 0 |
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
-| `Transformation.ts` | 87 | 4 | 107 | 2 | 2 |
+| `Transformation.ts` | 87 | 4 | 105 | 2 | 2 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24557 | 1687 | |
+| **62 files** | 24625 | 1724 | 24517 | 1681 | |

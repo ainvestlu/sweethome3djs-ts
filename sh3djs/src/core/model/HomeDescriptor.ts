@@ -33,9 +33,6 @@ class HomeDescriptor {
     /*private*/ icon: Content;
 
     public constructor(name: string, content: Content, icon: Content) {
-        if (this.name === undefined) { this.name = null; }
-        if (this.content === undefined) { this.content = null; }
-        if (this.icon === undefined) { this.icon = null; }
         this.name = name;
         this.content = content;
         this.icon = icon;

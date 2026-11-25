@@ -38,41 +38,18 @@ class LightSource {
 
     /*private*/ diameter: number;
 
-    public constructor(x?: any, y?: any, z?: any, color?: any, diameter?: any) {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof color === 'number') || color === null) && ((typeof diameter === 'number') || diameter === null)) {
-            let __args = arguments;
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.z === undefined) { this.z = 0; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.diameter === undefined) { this.diameter = null; } 
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.color = color;
-            this.diameter = diameter;
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof z === 'number') || z === null) && ((typeof color === 'number') || color === null) && diameter === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let diameter: any = null;
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.z === undefined) { this.z = 0; } 
-                if (this.color === undefined) { this.color = 0; } 
-                if (this.diameter === undefined) { this.diameter = null; } 
-                this.x = x;
-                this.y = y;
-                this.z = z;
-                this.color = color;
-                this.diameter = diameter;
-            }
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.z === undefined) { this.z = 0; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.diameter === undefined) { this.diameter = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a new light source. LightSource.java:40-42 gives the 4-argument shape a null diameter
+     * (`this(x, y, z, color, null)`).
+     * @java LightSource(float,float,float,int)
+     * @java LightSource(float,float,float,int,java.lang.Float)
+     */
+    public constructor(x: number, y: number, z: number, color: number, diameter: number | null = null) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.color = color;
+        this.diameter = diameter;
     }
 
     /**

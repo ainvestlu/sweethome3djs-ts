@@ -30,8 +30,6 @@ class Transformation {
     /*private*/ matrix: number[][];
 
     public constructor(name: string, matrix: number[][]) {
-        if (this.name === undefined) { this.name = null; }
-        if (this.matrix === undefined) { this.matrix = null; }
         this.name = name;
         this.matrix = matrix;
     }

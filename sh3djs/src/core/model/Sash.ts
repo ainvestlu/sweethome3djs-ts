@@ -39,11 +39,6 @@ class Sash {
     /*private*/ endAngle: number;
 
     public constructor(xAxis: number, yAxis: number, width: number, startAngle: number, endAngle: number) {
-        if (this.xAxis === undefined) { this.xAxis = 0; }
-        if (this.yAxis === undefined) { this.yAxis = 0; }
-        if (this.width === undefined) { this.width = 0; }
-        if (this.startAngle === undefined) { this.startAngle = 0; }
-        if (this.endAngle === undefined) { this.endAngle = 0; }
         this.xAxis = xAxis;
         this.yAxis = yAxis;
         this.width = width;
