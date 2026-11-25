@@ -19,15 +19,11 @@
  */
 /**
  * A listener notified when items are added or removed from a collection.
- * <code>T</code> is the type of item stored in the collection.
+ * <code>T</code> is the type of item stored in the collection. In this edition a listener is the function that Java's
+ * <code>collectionChanged(CollectionEvent)</code> method would be.
  * @author Emmanuel Puybaret
- * @class
  */
 interface CollectionListener<T> {
-    /**
-     * Called when an item is added or deleted from a collection.
-     * @param {CollectionEvent} ev
-     */
-    (ev: CollectionEvent<T>);
+    /** Called when an item is added or deleted from a collection. */
+    (ev: CollectionEvent<T>): void;
 }
-

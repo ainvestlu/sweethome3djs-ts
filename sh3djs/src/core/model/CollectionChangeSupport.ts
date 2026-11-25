@@ -18,69 +18,70 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a collection change support.
- * @param {Object} source  the collection to which data will be added.
- * @class
+ * A helper class for {@link CollectionListener CollectionListener} management.
+ * <code>T</code> is the type of item stored in the collection.
  * @author Emmanuel Puybaret
  */
 class CollectionChangeSupport<T> {
-    /*private*/ source: any;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.CollectionChangeSupport";
 
-    /*private*/ collectionListeners: Array<CollectionListener<T>>;
+    private readonly source: unknown;
 
-    public constructor(source: any) {
-        this.source = source;
-        this.collectionListeners = <any>([]);
-    }
+    private readonly collectionListeners: Array<CollectionListener<T>>;
 
     /**
-     * Adds the <code>listener</code> in parameter to the list of listeners that may be notified.
-     * @param {Object} listener  the listener to add
+     * Creates a collection change support.
+     * @param source  the collection to which data will be added.
      */
-    public addCollectionListener(listener: CollectionListener<T>) {
-        /* add */(this.collectionListeners.push(listener)>0);
+    public constructor(source: unknown) {
+        this.source = source;
+        this.collectionListeners = [];
+    }
+
+    /** Adds the <code>listener</code> in parameter to the list of listeners that may be notified. */
+    public addCollectionListener(listener: CollectionListener<T>): void {
+        this.collectionListeners.push(listener);
     }
 
     /**
      * Removes the <code>listener</code> in parameter to the list of listeners that may be notified.
-     * @param {Object} listener  the listener to remove. If it doesn't exist, it's simply ignored.
+     * If it doesn't exist, it's simply ignored; if it was added several times, its first occurrence goes.
      */
-    public removeCollectionListener(listener: CollectionListener<T>) {
-        /* remove */(a => { let index = a.indexOf(listener); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.collectionListeners);
+    public removeCollectionListener(listener: CollectionListener<T>): void {
+        const index = this.collectionListeners.indexOf(listener);
+        if (index >= 0) {
+            this.collectionListeners.splice(index, 1);
+        }
     }
 
     /**
-     * Fires a collection event about <code>item</code>.
-     * @param {Object} item     the added ore deleted item
-     * @param {CollectionEvent.Type} eventType <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
+     * Fires a collection event about <code>item</code>, with the index -1.
+     * @param item      the added or deleted item
+     * @param eventType <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
      * @java fireCollectionChanged(java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)
      */
-    public fireCollectionChanged(item: T, eventType: CollectionEvent.Type): void;
+    public fireCollectionChanged(item: T, eventType: CollectionEvent.Type | null): void;
     /**
      * Fires a collection event about <code>item</code> at a given <code>index</code>.
-     * @param {Object} item     the added ore deleted item
-     * @param {number} index    the optional index at which the item was added or deleted
-     * @param {CollectionEvent.Type} eventType <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
+     * @param item      the added or deleted item
+     * @param index     the optional index at which the item was added or deleted
+     * @param eventType <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
      * @java fireCollectionChanged(java.lang.Object,int,com.eteks.sweethome3d.model.CollectionEvent.Type)
      */
-    public fireCollectionChanged(item: T, index: number, eventType: CollectionEvent.Type): void;
-    public fireCollectionChanged(item: T, indexOrEventType: number, eventType?: CollectionEvent.Type): void {
+    public fireCollectionChanged(item: T, index: number, eventType: CollectionEvent.Type | null): void;
+    public fireCollectionChanged(item: T, indexOrEventType: number | null, eventType?: CollectionEvent.Type | null): void {
+        // an int and a Type are both numbers here: only the argument count tells the two shapes apart
         if (arguments.length === 2) {
-            this.fireCollectionChanged(item, -1, <CollectionEvent.Type>indexOrEventType);
+            this.fireCollectionChanged(item, -1, indexOrEventType as CollectionEvent.Type | null);
         } else {
-            if (!/* isEmpty */(this.collectionListeners.length == 0)){
-                const event: CollectionEvent<T> = <any>(new CollectionEvent<T>(this.source, item, indexOrEventType, eventType));
-                const listeners: CollectionListener<T>[] = /* toArray */this.collectionListeners.slice(0);
-                for(let index1 = 0; index1 < listeners.length; index1++) {
-                    let listener = listeners[index1];
-                    {
-                        listener(event);
-                    }
+            if (this.collectionListeners.length > 0) {
+                // three arguments: the index (a Java int, never null) and the type
+                const event = new CollectionEvent<T>(this.source, item, indexOrEventType as number, eventType as CollectionEvent.Type | null);
+                // a copy, so that a listener may change the listeners safely
+                for (const listener of this.collectionListeners.slice(0)) {
+                    listener(event);
                 }
             }
         }
     }
 }
-CollectionChangeSupport["__class"] = "com.eteks.sweethome3d.model.CollectionChangeSupport";
-
-

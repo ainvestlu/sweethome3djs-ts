@@ -20,9 +20,9 @@ class updates its rows and the total.
 | `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
 | `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
 | `CatalogTexture.ts` | 425 | 39 | 425 | 39 | 0 |
-| `CollectionChangeSupport.ts` | 87 | 9 | 86 | 4 | 2 |
-| `CollectionEvent.ts` | 108 | 6 | 102 | 3 | 2 |
-| `CollectionListener.ts` | 33 | 0 | 33 | 0 | 2 |
+| `CollectionChangeSupport.ts` | 87 | 9 | 87 | 0 | 3 |
+| `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
+| `CollectionListener.ts` | 33 | 0 | 29 | 0 | 3 |
 | `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 2 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
@@ -62,8 +62,8 @@ class updates its rows and the total.
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |
 | `Sash.ts` | 98 | 0 | 98 | 0 | 2 |
 | `Selectable.ts` | 67 | 0 | 67 | 0 | 2 |
-| `SelectionEvent.ts` | 77 | 9 | 74 | 12 | 2 |
-| `SelectionListener.ts` | 32 | 0 | 32 | 0 | 2 |
+| `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
+| `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
 | `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
 | `TextStyle.ts` | 390 | 29 | 390 | 29 | 0 |
 | `TextureImage.ts` | 56 | 0 | 56 | 0 | 2 |
@@ -71,4 +71,4 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 139 | 8 | 0 |
 | `Transformation.ts` | 87 | 4 | 87 | 4 | 0 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24563 | 1708 | |
+| **62 files** | 24625 | 1724 | 24535 | 1689 | |

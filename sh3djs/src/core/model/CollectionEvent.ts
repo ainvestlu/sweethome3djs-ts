@@ -18,33 +18,41 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates an event for an item with its index.
- * @param {Object} source the object to which an item was added or deleted
- * @param {Object} item   the added or deleted item
- * @param {number} index  the index at which the item was added or deleted, or -1 if unknown
- * @param {CollectionEvent.Type} type   <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
- * @class
- * @extends EventObject
+ * Type of event notified when an item is added or deleted from a list.
+ * <code>T</code> is the type of item stored in the collection.
  * @author Emmanuel Puybaret
  */
 class CollectionEvent<T> extends EventObject {
-    /*private*/ item: T;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.CollectionEvent";
 
-    /*private*/ index: number;
+    public static readonly __transients: string[] = ['source'];
 
-    /*private*/ type: CollectionEvent.Type;
+    private readonly item: T;
+
+    private readonly index: number;
+
+    private readonly type: CollectionEvent.Type | null;
 
     /**
-     * Creates an event for an item that has no index.
+     * Creates an event for an item that has no index: its index is -1 (CollectionEvent.java:45-47,
+     * `this(source, item, -1, type)`).
+     * @param source the object to which an item was added or deleted
+     * @param item   the added or deleted item
+     * @param type   <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
      * @java CollectionEvent(java.lang.Object,java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)
      */
-    public constructor(source: any, item: T, type: CollectionEvent.Type);
+    public constructor(source: unknown, item: T, type: CollectionEvent.Type | null);
     /**
      * Creates an event for an item with its index.
+     * @param source the object to which an item was added or deleted
+     * @param item   the added or deleted item
+     * @param index  the index at which the item was added or deleted, or -1 if unknown
+     * @param type   <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
      * @java CollectionEvent(java.lang.Object,java.lang.Object,int,com.eteks.sweethome3d.model.CollectionEvent.Type)
      */
-    public constructor(source: any, item: T, index: number, type: CollectionEvent.Type);
-    public constructor(source: any, item: T, indexOrType: number, type?: CollectionEvent.Type) {
+    public constructor(source: unknown, item: T, index: number, type: CollectionEvent.Type | null);
+    public constructor(source: unknown, item: T, indexOrType: number | null, type?: CollectionEvent.Type | null) {
+        // an int and a Type are both numbers here: only the argument count tells the two shapes apart
         if (arguments.length === 3) {
             super(source);
             this.item = item;
@@ -53,50 +61,31 @@ class CollectionEvent<T> extends EventObject {
         } else {
             super(source);
             this.item = item;
-            this.index = indexOrType;
-            this.type = type;
+            // four arguments: the index (a Java int, never null) and the type
+            this.index = indexOrType as number;
+            this.type = type as CollectionEvent.Type | null;
         }
     }
 
-    /**
-     * Returns the added or deleted item.
-     * @return {Object}
-     */
+    /** Returns the added or deleted item. */
     public getItem(): T {
         return this.item;
     }
 
-    /**
-     * Returns the index of the item in collection or -1 if this index is unknown.
-     * @return {number}
-     */
+    /** Returns the index of the item in collection or -1 if this index is unknown. */
     public getIndex(): number {
         return this.index;
     }
 
-    /**
-     * Returns the type of event.
-     * @return {CollectionEvent.Type}
-     */
-    public getType(): CollectionEvent.Type {
+    /** Returns the type of event. */
+    public getType(): CollectionEvent.Type | null {
         return this.type;
     }
 }
-CollectionEvent["__class"] = "com.eteks.sweethome3d.model.CollectionEvent";
-
 
 namespace CollectionEvent {
-
-    /**
-     * The type of change in the collection.
-     * @enum
-     * @property {CollectionEvent.Type} ADD
-     * @property {CollectionEvent.Type} DELETE
-     * @class
-     */
+    /** The type of change in the collection. */
     export enum Type {
         ADD, DELETE
     }
 }
-CollectionEvent['__transients'] = ['source'];
-

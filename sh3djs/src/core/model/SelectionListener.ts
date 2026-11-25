@@ -20,13 +20,8 @@
 /**
  * Listener implemented to receive notifications of selection changes in {@link Home}.
  * @author Emmanuel Puybaret
- * @class
  */
 interface SelectionListener {
-    /**
-     * Invoked when selection changed.
-     * @param {SelectionEvent} selectionEvent
-     */
-    selectionChanged(selectionEvent: SelectionEvent);
+    /** Invoked when selection changed. */
+    selectionChanged(selectionEvent: SelectionEvent): void;
 }
-

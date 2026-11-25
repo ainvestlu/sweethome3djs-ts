@@ -18,30 +18,30 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates an event with an associated list of selected items.
- * @param {Object} source
- * @param {? extends java.lang.Object[]} oldSelectedItems
- * @param {? extends java.lang.Object[]} selectedItems
- * @class
- * @extends EventObject
+ * Type of event notified when selection changes in home or furniture catalog.
  * @author Emmanuel Puybaret
  */
 class SelectionEvent extends EventObject {
-    /*private*/ oldSelectedItems: Array<any>;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.SelectionEvent";
 
-    /*private*/ selectedItems: Array<any>;
+    public static readonly __transients: string[] = ['source'];
+
+    private readonly oldSelectedItems: Array<unknown> | null;
+
+    private readonly selectedItems: Array<unknown> | null;
 
     /**
-     * Creates an event with an associated list of selected items.
+     * Creates an event with an associated list of selected items and no old selection
+     * (SelectionEvent.java:36-38, `this(source, null, selectedItems)`).
      * @java SelectionEvent(java.lang.Object,java.util.List)
      */
-    public constructor(source: any, selectedItems: Array<any>);
+    public constructor(source: unknown, selectedItems: Array<unknown> | null);
     /**
-     * Creates an event with an associated list of selected items.
+     * Creates an event with the previous and the new list of selected items.
      * @java SelectionEvent(java.lang.Object,java.util.List,java.util.List)
      */
-    public constructor(source: any, oldSelectedItems: Array<any>, selectedItems: Array<any>);
-    public constructor(source: any, oldOrSelectedItems: Array<any>, selectedItems?: Array<any>) {
+    public constructor(source: unknown, oldSelectedItems: Array<unknown> | null, selectedItems: Array<unknown> | null);
+    public constructor(source: unknown, oldOrSelectedItems: Array<unknown> | null, selectedItems?: Array<unknown> | null) {
         if (arguments.length === 2) {
             super(source);
             this.oldSelectedItems = null;
@@ -49,26 +49,17 @@ class SelectionEvent extends EventObject {
         } else {
             super(source);
             this.oldSelectedItems = oldOrSelectedItems;
-            this.selectedItems = selectedItems;
+            this.selectedItems = selectedItems as Array<unknown> | null; // given: three arguments
         }
     }
 
-    /**
-     * Returns the previously selected items or <code>null</code> if not known.
-     * @return {? extends java.lang.Object[]}
-     */
-    public getOldSelectedItems(): Array<any> {
+    /** Returns the previously selected items or <code>null</code> if not known. */
+    public getOldSelectedItems(): Array<unknown> | null {
         return this.oldSelectedItems;
     }
 
-    /**
-     * Returns the selected items.
-     * @return {? extends java.lang.Object[]}
-     */
-    public getSelectedItems(): Array<any> {
+    /** Returns the selected items. */
+    public getSelectedItems(): Array<unknown> | null {
         return this.selectedItems;
     }
 }
-SelectionEvent["__class"] = "com.eteks.sweethome3d.model.SelectionEvent";
-SelectionEvent['__transients'] = ['source'];
-
