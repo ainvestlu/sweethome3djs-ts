@@ -22,3 +22,19 @@ test('Transformation(String, float[][]) keeps the name and gives back the first 
   assert.equal(transformation.equals(new Transformation('Move', pageArray(page, [[1, 0, 0, 5], [0, 1, 0, 6], [0, 0, 1, 7]]))), true);
   assert.equal(transformation.equals(new Transformation('Move', pageArray(page, [[1, 0, 0, 5], [0, 1, 0, 6], [0, 0, 1, 8]]))), false);
 });
+
+test('hashCode() is the int of TR:93: name.hashCode() + Arrays.deepHashCode(matrix) (defect 20)', () => {
+  // TR:93: this.name.hashCode() + Arrays.deepHashCode(this.matrix). java.lang.String.hashCode is s[0]*31^(n-1) + ... + s[n-1] over
+  // the UTF-16 chars; java.util.Arrays.deepHashCode of a float[][] is 31 * result + Arrays.hashCode(row) from 1 (a null array or
+  // row hashes to 0), and Arrays.hashCode(float[]) is 31 * result + Float.floatToIntBits(e) from 1; every sum wraps at 32 bits.
+  // Expected values: printed by Transformation.java at bb90e71, compiled and run with OpenJDK 21.
+  const move = (matrix) => new Transformation('Move', matrix == null ? null : pageArray(page, matrix));
+  assert.equal(move([[1, 0, 0, 5], [0, 1, 0, 6], [0, 0, 1, 7]]).hashCode(), -1727115343);
+  assert.equal(new Transformation('Rotate', pageArray(page, [[0.5, -0.25, 0, 0], [0, 1, 0, 0], [0, 0, 1, -12.5]])).hashCode(), 1790011707);
+  assert.equal(new Transformation('', pageArray(page, [])).hashCode(), 1);
+  assert.equal(new Transformation('Casa ñ', pageArray(page, [[1]])).hashCode(), -1218358949);
+  assert.equal(move([[NaN, -0, 0, 1e30]]).hashCode(), 1505540699);
+  // a null matrix or row hashes to 0 (Arrays.deepHashCode, Arrays.hashCode(float[]))
+  assert.equal(move(null).hashCode(), 2404337); // "Move".hashCode()
+  assert.equal(new Transformation('Move', pageArray(page, [null, [1, 2]])).hashCode(), -257640589);
+});

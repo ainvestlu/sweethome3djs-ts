@@ -257,6 +257,7 @@ the 15 counted are, in order:
 | 17 | Step 1d: `RecorderException(String, Throwable)` refused a cause made by a `src/core.js` bridge (`invalid overload`) | 94a817e |
 | 18 | Step 1d: the `EventObject` bridge of `src/core.js` kept a null source (`SelectionEvent`, `CollectionEvent`, `PropertyChangeEvent`) | `git log --grep "(defect 18)"` |
 | 19 | Step 1d: `BoxBounds.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 19)"` |
+| 20 | Step 1d: `Transformation.hashCode()` returned a string (the name's hash followed by the source text of a function) | `git log --grep "(defect 20)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -582,6 +583,28 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
 - Proof: the `(defect 19)` test of `tests/unit/core/model/BoxBounds.test.mjs`, red before the fix (`actual: 104050196480, expected:
   970981376`): six bounds, NaN, -0, infinities, a denormal and large values, each expected value printed by `BoxBounds.java` at
   bb90e71 compiled and run with OpenJDK 21. Golden files unchanged.
+
+### Transformation.hashCode returned a string (2026-11-25, model refactor; defect 20)
+
+- Java: `Transformation.java:91-94`, `this.name.hashCode() + Arrays.deepHashCode(this.matrix)`: `java.util.Arrays.deepHashCode` of a
+  `float[][]` is `31 * result + Arrays.hashCode(row)` from 1 (a null array or row: 0), `Arrays.hashCode(float[])` is
+  `31 * result + Float.floatToIntBits(e)` from 1, and every `int` sum wraps at 32 bits.
+- Before: JSweet's inline `deepHashCode` was an immediately called function that returned its inner function instead of calling it on
+  the matrix, so `hashCode()` was the name's hash concatenated with that function's source text
+  (`"2404337function deepHashCode(array) {…"` for "Move"); called, it would also have hashed each element as `(e * 1000) | 0`.
+  Live caller: `PlanComponent.HomePieceOfFurnitureTopViewIconKey` (`sh3djs/src/PlanComponent.js:6670-6679`), the key of the plan's
+  top-view icon cache, adds `37 * transformation.hashCode()` for a piece with a plan icon and model transformations: that was `NaN`,
+  and its `| 0` made the transformations add 0 to the key's hash. Equal keys hashed equal before and after (the cache's `equals`
+  compares the transformations), so nothing a user sees changes; keys that differ only by their transformations now hash apart.
+  Found by the model refactor's stage 1 (the first test of `hashCode`, expected values from the Java).
+- After: the method computes TR:93 itself: the name's `String.hashCode` (`31 * h + c` over its UTF-16 code units, in place of JSweet's
+  generic helper, whose results for a string were already right but whose branch for an object with a `hashCode()` no `String` can
+  reach) plus the matrix's `Arrays.deepHashCode`, with `Float.floatToIntBits` read through an `Int32Array` and each `int` sum and
+  product wrapped with `| 0`.
+- Proof: the `(defect 20)` test of `tests/unit/core/model/Transformation.test.mjs`, red before the fix (the string above against
+  `-1727115343`): five matrices (negative, fractional, NaN, -0 and large values, an accented name, the empty name and matrix), a null
+  matrix and a null row, each expected value printed by `Transformation.java` at bb90e71 compiled and run with OpenJDK 21. Golden
+  files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

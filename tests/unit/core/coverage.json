@@ -1793,16 +1793,16 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 81,
-      "total": 85
+      "covered": 103,
+      "total": 105
     },
     "branches": {
-      "covered": 9,
-      "total": 10
+      "covered": 16,
+      "total": 17
     },
     "functions": {
-      "covered": 4,
-      "total": 5
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {

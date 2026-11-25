@@ -79,7 +79,27 @@ class Transformation {
      * @return {number}
      */
     public hashCode(): number {
-        return /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.name)) + /* deepHashCode */(function(array) { function deepHashCode(array) {  if (array == null) return 0;  var hashCode = 1;  for (var i = 0; i < array.length; i++) {     var elementHashCode = 1;    if (Array.isArray(array[i])) elementHashCode = deepHashCode(array[i]);    else if (typeof array[i] == 'number') elementHashCode = (array[i] * 1000) | 0;    hashCode = 31 * hashCode + elementHashCode;  }  return hashCode;}return deepHashCode;})(this.matrix);
+        // String.hashCode + Arrays.deepHashCode of the float[][] in Java's int arithmetic (docs/FORK.md, defect 20)
+        let nameHashCode: number = 0;
+        for (let i: number = 0; i < this.name.length; i++) {
+            nameHashCode = (31 * nameHashCode + this.name.charCodeAt(i)) | 0;
+        }
+        const floatToIntBits = (f: number): number => { const buf = new ArrayBuffer(4); (new Float32Array(buf))[0] = f; return (new Int32Array(buf))[0]; };
+        let matrixHashCode: number = 0;
+        if (this.matrix != null) {
+            matrixHashCode = 1;
+            for (let i: number = 0; i < this.matrix.length; i++) {
+                let rowHashCode: number = 0;
+                if (this.matrix[i] != null) {
+                    rowHashCode = 1;
+                    for (let j: number = 0; j < this.matrix[i].length; j++) {
+                        rowHashCode = (31 * rowHashCode + floatToIntBits(this.matrix[i][j])) | 0;
+                    }
+                }
+                matrixHashCode = (31 * matrixHashCode + rowHashCode) | 0;
+            }
+        }
+        return (nameHashCode + matrixHashCode) | 0;
     }
 }
 Transformation["__class"] = "com.eteks.sweethome3d.model.Transformation";
