@@ -384,3 +384,108 @@ for (const [name, prefix, build] of SUBCLASSES) {
     assert.equal(clone.getProperty('k'), 'v');
   });
 }
+
+test('a property named "null" is not the property named null, which a HashMap keeps apart (defect 32)', () => {
+  // HO:179-187, 235-285 on a HashMap / singletonMap: get(null) reads the null key only. Printed by OpenJDK 21: after
+  // setProperty("null", "v"), getProperty(null) is null; after setProperty(null, "n"), the names are [null, "null"]; removing "null"
+  // leaves the property named null; the events are "null": null -> v, null: null -> n, "null": v -> null, null: n -> null
+  const object = label();
+  const events = [];
+  object.addPropertyChangeListener((event) => events.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  object.setProperty('null', 'v');
+  assert.equal(object.getProperty(null), null);
+  assert.equal(object.getProperty('null'), 'v');
+  assert.deepEqual(plain(object.getPropertyNames()), ['null']);
+  object.setProperty(null, 'n');
+  assert.equal(object.getProperty(null), 'n');
+  assert.equal(object.getProperty('null'), 'v');
+  assert.deepEqual(plain(object.getPropertyNames()), [null, 'null']); // HashMap: the null key first
+  object.setProperty('null', null);
+  assert.equal(object.getProperty(null), 'n');
+  assert.deepEqual(plain(object.getPropertyNames()), [null]);
+  const clone = object.clone(); // HO:316-320: the null key copied
+  object.setProperty(null, null);
+  assert.deepEqual(plain(object.getPropertyNames()), []);
+  assert.deepEqual(events, [['null', null, 'v'], [null, null, 'n'], ['null', 'v', null], [null, 'n', null]]);
+  assert.equal(clone.getProperty(null), 'n');
+  assert.deepEqual(plain(clone.getPropertyNames()), [null]);
+});
+
+test('a property may be named like a member of Object.prototype (defect 32)', () => {
+  // HO:179-285 on a HashMap: every String is a key like any other. Printed by OpenJDK 21: nothing is set for toString, constructor,
+  // hasOwnProperty, __proto__ or valueOf; after a = 1, toString = t, __proto__ = x the names are [__proto__, a, toString] with
+  // those values, each event from null; removing constructor fires nothing, removing toString fires t -> null
+  const object = label();
+  const events = [];
+  object.addPropertyChangeListener((event) => events.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  for (const name of ['toString', 'constructor', 'hasOwnProperty', '__proto__', 'valueOf']) {
+    assert.equal(object.getProperty(name), null, name);
+    assert.equal(object.getContentProperty(name), null, name);
+    assert.equal(object.isContentProperty(name), false, name);
+  }
+  object.setProperty('a', '1');
+  object.setProperty('toString', 't');
+  object.setProperty('__proto__', 'x');
+  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['__proto__', 'a', 'toString']);
+  assert.deepEqual([object.getProperty('a'), object.getProperty('toString'), object.getProperty('__proto__')], ['1', 't', 'x']);
+  assert.deepEqual(events, [['a', null, '1'], ['toString', null, 't'], ['__proto__', null, 'x']]);
+  const clone = object.clone();
+  assert.equal(clone.getProperty('__proto__'), 'x');
+  assert.deepEqual(plain(clone.getPropertyNames()).sort(), ['__proto__', 'a', 'toString']);
+  events.length = 0;
+  object.setProperty('constructor', null);
+  object.setProperty('toString', null);
+  assert.deepEqual(events, [['toString', 't', null]]);
+  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['__proto__', 'a']);
+  const content = new URLContent('test://data.bin');
+  object.setProperty('constructor', content);
+  assert.equal(object.getContentProperty('constructor'), content);
+  assert.equal(object.isContentProperty('constructor'), true);
+});
+
+test('setProperty(String, Object) names the class of a refused value in its message (defect 34)', () => {
+  // HO:236-240: "... not an instance of " + value.getClass(), Class.toString being "class " and the class name; printed by OpenJDK 21
+  // for a HomeObject subclass: "... not an instance of class com.eteks.sweethome3d.model.Check$Obj". A class of the core is named by
+  // its Java name (its __class); a JavaScript value that has none is named by its constructor's name, or as a java.lang.Object
+  const message = 'Property value can be only a string or a content, not an instance of class ';
+  const refused = (value, className) => assert.throws(() => label().setProperty('k', value),
+    (e) => e instanceof IllegalArgumentException && e.message === message + className);
+  refused(label(), 'com.eteks.sweethome3d.model.Label');
+  refused(42, 'Number');
+  refused({}, 'Object');
+  refused(Object.create(null), 'java.lang.Object');
+});
+
+test('a listener added twice and removed once is still told once, with or without a property name (Review Focus 3) (defect 33)', () => {
+  // AD:705-729 hands the listener to PropertyChangeSupport, which removes one registration (OpenJDK); printed by OpenJDK 21: [X, other X]
+  const object = label();
+  const events = [];
+  const listener = (event) => events.push(event.getPropertyName());
+  const other = { propertyChange: (event) => events.push(`other ${event.getPropertyName()}`) };
+  object.addPropertyChangeListener(listener);
+  object.addPropertyChangeListener(listener);
+  object.removePropertyChangeListener(listener);
+  object.addPropertyChangeListener('X', other);
+  object.addPropertyChangeListener('X', other);
+  object.removePropertyChangeListener('X', other);
+  object.setX(5);
+  assert.deepEqual(events, ['X', 'other X']);
+});
+
+test('a null property name adds and removes no listener, and the empty name is a name (Review Focus 4) (defect 33)', () => {
+  // AD:705-729 -> java.beans.PropertyChangeSupport, which ignores a null property name; printed by OpenJDK 21 with setProperty:
+  // nothing for the null-named addition, the listener for every property kept after a null-named removal, "" told only for ""
+  const object = label();
+  const events = [];
+  const listener = (event) => events.push(event.getPropertyName());
+  const other = (event) => events.push(`other ${event.getPropertyName()}`);
+  object.addPropertyChangeListener(null, listener);
+  object.setProperty('k', '1');
+  object.addPropertyChangeListener(listener);
+  object.removePropertyChangeListener(null, listener);
+  object.setProperty('k', '2');
+  object.addPropertyChangeListener('', other);
+  object.setProperty('k', '3');
+  object.setProperty('', 'e');
+  assert.deepEqual(events, ['k', 'k', '', 'other ']);
+});

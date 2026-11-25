@@ -27,7 +27,17 @@ abstract class HomeObject {
 
     /*private*/ id: string;
 
+    /**
+     * The properties with a name: a dictionary without prototype, so that every name is a key of its own (docs/FORK.md, defect 32),
+     * or <code>null</code> when there is none.
+     */
     /*private*/ properties: any = null;
+
+    /**
+     * The value of the property named <code>null</code>, which Java's map keeps apart from the one named "null", or
+     * <code>undefined</code> when there is none (an undefined field is left out of the JSON of the incremental recorder).
+     */
+    /*private*/ nullNamedProperty: string | Content = undefined;
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
 
@@ -129,7 +139,9 @@ abstract class HomeObject {
      * Returns the value of the property <code>name</code> (Java's <code>Map.get</code>), or <code>null</code>.
      */
     private getPropertyValue(name: string): any {
-        if (this.properties == null) {
+        if (name == null) {
+            return this.nullNamedProperty === undefined ? null : this.nullNamedProperty;
+        } else if (this.properties == null) {
             return null;
         }
         const value: any = this.properties[name];
@@ -186,36 +198,56 @@ abstract class HomeObject {
      */
     public setProperty(name: string, value: any) {
         if (value != null && !(typeof value === 'string' || HomeObject.isContent(value))) {
-            throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of " + (<any>value.constructor));
+            throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of class " + HomeObject.getClassName(value));
         }
         const oldValue: any = this.getPropertyValue(name);
         if (value == null){
             if (oldValue != null){
-                delete this.properties[name];
-                if (Object.keys(this.properties).length === 0){
-                    this.properties = null;
+                if (name == null) {
+                    this.nullNamedProperty = undefined;
+                } else {
+                    delete this.properties[name];
+                    if (Object.keys(this.properties).length === 0){
+                        this.properties = null;
+                    }
                 }
                 this.firePropertyChange(name, oldValue, null);
             }
         } else {
-            if (this.properties == null || (Object.keys(this.properties).length === 1 && oldValue != null)){
-                // A new map for the first property or the replaced value of the only one (Java's singleton map)
-                this.properties = {};
-            } else if (Object.keys(this.properties).length === 1){
-                // Then a copy if the user needs more than a property (Java's HashMap)
-                this.properties = HomeObject.copyProperties(this.properties);
+            if (name == null) {
+                this.nullNamedProperty = value;
+            } else {
+                if (this.properties == null || (Object.keys(this.properties).length === 1 && oldValue != null)){
+                    // A new map for the first property or the replaced value of the only one (Java's singleton map)
+                    this.properties = Object.create(null);
+                } else if (Object.keys(this.properties).length === 1){
+                    // Then a copy if the user needs more than a property (Java's HashMap)
+                    this.properties = HomeObject.copyProperties(this.properties);
+                }
+                this.properties[name] = value;
             }
-            this.properties[name] = value;
             // Event fired only if not null value changed
             this.firePropertyChange(name, oldValue, value);
         }
     }
 
     /**
-     * Returns a copy of the given properties.
+     * Returns the name of the class of <code>value</code>: its Java name for a class of the core (<code>__class</code>), else
+     * the name of its constructor, or <code>java.lang.Object</code> for an object without one.
+     */
+    private static getClassName(value: Object): string {
+        const type = value.constructor as Function & { __class?: string, name?: string };
+        if (type == null) {
+            return "java.lang.Object";
+        }
+        return type.__class != null ? type.__class : type.name;
+    }
+
+    /**
+     * Returns a copy of the given properties, a dictionary without prototype.
      */
     private static copyProperties(properties: any): any {
-        const copy: any = {};
+        const copy: any = Object.create(null);
         for (const name in properties) {
             copy[name] = properties[name];
         }
@@ -227,7 +259,9 @@ abstract class HomeObject {
      * @return {string[]} a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
     public getPropertyNames(): Array<string> {
-        return this.properties != null ? Object.keys(this.properties) : [];
+        const names: Array<string> = this.properties != null ? Object.keys(this.properties) : [];
+        // A HashMap lists its null key first
+        return this.nullNamedProperty === undefined ? names : [null].concat(names);
     }
 
     /**

@@ -359,9 +359,12 @@ PropertyChangeSupport.prototype.addPropertyChangeListener = function(propertyNam
     // One parameter
     listener = propertyName;
     propertyName = null;
+  } else if (propertyName == null) {
+    // As in Java, a listener of a null property name is ignored
+    return;
   }
   if (listener) {
-    if (propertyName) {
+    if (propertyName != null) {
       this.listeners.push({ "listener": listener, "propertyName": propertyName });
     } else {
       this.listeners.push({ "listener": listener });
@@ -378,12 +381,17 @@ PropertyChangeSupport.prototype.removePropertyChangeListener = function(property
     // One parameter
     listener = propertyName;
     propertyName = undefined;
+  } else if (propertyName == null) {
+    // As in Java, a null property name removes nothing
+    return;
   }
   if (listener) {
-    for (var i = this.listeners.length - 1; i >= 0; i--) {
+    // As in Java, one registration of the listener is removed: a listener added twice is still notified once
+    for (var i = 0; i < this.listeners.length; i++) {
       if (this.listeners[i].propertyName == propertyName
           && this.listeners[i].listener === listener) {
         this.listeners.splice(i, 1);
+        break;
       }
     }
   }

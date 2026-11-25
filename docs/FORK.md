@@ -269,6 +269,9 @@ the 15 counted are, in order:
 | 29 | Step 1d: `getPattern(int)`, `TexturesCatalog.getCategory(int)` and `TexturesCategory.getTexture(int)` returned undefined for an index out of range | `git log --grep "(defect 29)"` |
 | 30 | Step 1d: `TexturesCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | `git log --grep "(defect 30)"` |
 | 31 | Step 1d plan 2: `PieceOfFurniture.IDENTITY_ROTATION` was undefined until a core call first asked for it (`HomePieceOfFurniture3D.js` reads it directly) | `git log --grep "(defect 31)"` |
+| 32 | Step 1d plan 2: `HomeObject`'s properties were a plain object: the names null and "null" were one key, and a name of an `Object.prototype` member read that member (another property lost, `__proto__` never stored) | `git log --grep "(defect 32)"` |
+| 33 | Step 1d plan 2: the `PropertyChangeSupport` bridge removed every registration of a listener, and took a null or empty property name for none | `git log --grep "(defect 33)"` |
+| 34 | Step 1d plan 2: `HomeObject.setProperty` named a refused value's class by the source text of its constructor | `git log --grep "(defect 34)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -837,6 +840,57 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   `PieceOfFurniture.ts` in `tsconfig.core.json` reads it while the core loads (they read it in constructors and methods only).
 - Proof: the two `(defect 31)` tests of `tests/unit/core/model/PieceOfFurniture.test.mjs`, red before the change (`actual: undefined` on
   a freshly loaded core). Golden files unchanged.
+
+### HomeObject's property names null, "null" and those of Object.prototype (2026-11-25, model refactor plan 2; defect 32)
+
+- Java: `HomeObject.java:46`, `Map<String, Object> properties`, a `Collections.singletonMap` then a `HashMap` (`:258-268`): every
+  String is a key of its own and so is null (`HashMap.get(null)` reads only the null key, `keySet()` lists it first); `getProperty`,
+  `getContentProperty`, `isContentProperty` and `setProperty` read and write the map (`:179-273`), `clone` copies it (`:316-320`).
+- Before: a plain object (`{}`, JSweet's map idiom): the name null was the key "null", so `getProperty(null)` read the property
+  named "null" and `getPropertyNames()` gave "null" for null; and a name of an `Object.prototype` member read the prototype's
+  member: `setProperty("toString", "t")` on an object holding one other property saw an old value (the function) and replaced the
+  map by a new one holding only `toString` (the other property lost), with an event from that function; `setProperty("__proto__",
+  "x")` stored nothing (it set the object's prototype) and fired an event from `Object.prototype`; removing `constructor`, never set,
+  fired an event. Found by the model refactor (Task 3's lead on `getProperty(null)`, checked on `HomeObject`).
+- After: the properties with a name are a dictionary without prototype (`Object.create(null)`, at each place a map is made: the
+  first property, the copy for a second one, `clone`), so every name is a key of its own and `__proto__` an ordinary one; the property
+  named null has its own field, `nullNamedProperty`, read and written for a null name, listed first by `getPropertyNames` and copied
+  by `clone` with the other own fields. It is `undefined` when there is no such property, so the incremental recorder's JSON of a
+  home, which leaves undefined fields out, is unchanged; `HomeRecorder.searchContents` walks it like the other fields when it holds a
+  content.
+- Proof: the two `(defect 32)` tests of `tests/unit/core/model/HomeObject.test.mjs` (the values printed by OpenJDK 21 running
+  `HomeObject.java` of bb90e71), red before the change. Golden files unchanged.
+
+### The PropertyChangeSupport bridge's listener registry (2026-11-25, model refactor plan 2; defect 33)
+
+- Java: `java.beans.PropertyChangeSupport` (OpenJDK 8, which `src/core.js` says it translates, core.js:26):
+  `addPropertyChangeListener(String, listener)` and `removePropertyChangeListener(String, listener)` return at once when the property
+  name is null; any other string, the empty one included, is a name; a removal takes away one registration of the listener
+  (`ChangeListenerMap.remove` removes the first equal element, then breaks), so a listener added twice is told once after one removal.
+  `HomeObject`'s listener methods (upstream's `@Replace`, adapter :705-729) hand their arguments to it, as do the controllers and
+  the page's `UserPreferences`.
+- Before: `sh3djs/src/core.js` (hand-written, upstream's) removed every registration of the listener with that name; a null (or
+  empty) name added the listener for every property, and a removal with a null name removed the listener added for every property.
+- After: a null name adds and removes nothing; the empty name is kept as a name; a removal takes away the first registration of the
+  listener with that name only. Calls with one argument are unchanged.
+- Reach: no live call passes a null or empty property name (the names are string literals or `ev.getPropertyName()` of an event
+  that has one); a listener a live call adds twice to one object, if any, now stays after one removal, as in Java.
+- Proof: `tests/unit/core/PropertyChangeSupport.test.mjs` (four tests) and the two `(defect 33)` tests of
+  `tests/unit/core/model/HomeObject.test.mjs` (Review Focus 3 and 4 of plan 2), all red before the change (the scenarios printed by
+  OpenJDK 21). Golden files unchanged.
+
+### HomeObject.setProperty's message named the source text of a constructor (2026-11-25, model refactor plan 2; defect 34)
+
+- Java: `HomeObject.java:236-240`, `"Property value can be only a string or a content, not an instance of " + value.getClass()`,
+  `Class.toString()` giving "class " and the class name (OpenJDK 21 prints `... not an instance of class
+  com.eteks.sweethome3d.model.Check$Obj` for a HomeObject subclass).
+- Before: `... + value.constructor`, the source text of the value's constructor function (`function Label(id, text, x, y) { ...`
+  and its whole body), or `function Number() { [native code] }`.
+- After: "class " and the Java name of a class of the core (its `__class`, `com.eteks.sweethome3d.model.Label`); a JavaScript value,
+  which has no Java class, is named by its constructor's name (`Number`, `Object`), an object without a constructor
+  `java.lang.Object`.
+- Proof: the `(defect 34)` test of `tests/unit/core/model/HomeObject.test.mjs`, red before the change. No live caller passes such a
+  value (`HomeXMLHandler` and `HomeFurnitureController` pass strings and contents).
 
 ## Upstream JUnit tests (2026-11-23)
 
