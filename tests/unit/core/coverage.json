@@ -694,15 +694,15 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 735,
+      "covered": 739,
       "total": 830
     },
     "branches": {
-      "covered": 78,
-      "total": 160
+      "covered": 80,
+      "total": 163
     },
     "functions": {
-      "covered": 33,
+      "covered": 34,
       "total": 44
     },
     "setAside": {
@@ -958,15 +958,15 @@
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 507,
+      "covered": 511,
       "total": 527
     },
     "branches": {
-      "covered": 66,
-      "total": 122
+      "covered": 67,
+      "total": 123
     },
     "functions": {
-      "covered": 25,
+      "covered": 26,
       "total": 29
     },
     "setAside": {
@@ -996,7 +996,7 @@
     },
     "branches": {
       "covered": 109,
-      "total": 272
+      "total": 271
     },
     "functions": {
       "covered": 47,
@@ -1024,15 +1024,15 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1282,
+      "covered": 1308,
       "total": 1487
     },
     "branches": {
-      "covered": 139,
-      "total": 245
+      "covered": 142,
+      "total": 250
     },
     "functions": {
-      "covered": 62,
+      "covered": 64,
       "total": 78
     },
     "setAside": {
@@ -1057,15 +1057,15 @@
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 180,
+      "covered": 182,
       "total": 195
     },
     "branches": {
-      "covered": 30,
-      "total": 51
+      "covered": 32,
+      "total": 54
     },
     "functions": {
-      "covered": 5,
+      "covered": 6,
       "total": 8
     },
     "setAside": {
@@ -1127,8 +1127,8 @@
       "total": 232
     },
     "branches": {
-      "covered": 93,
-      "total": 115
+      "covered": 105,
+      "total": 123
     },
     "functions": {
       "covered": 17,
@@ -1255,15 +1255,15 @@
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
     "lines": {
-      "covered": 141,
+      "covered": 143,
       "total": 149
     },
     "branches": {
-      "covered": 31,
-      "total": 54
+      "covered": 33,
+      "total": 57
     },
     "functions": {
-      "covered": 4,
+      "covered": 5,
       "total": 6
     },
     "setAside": {
@@ -1391,8 +1391,8 @@
       "total": 414
     },
     "branches": {
-      "covered": 44,
-      "total": 63
+      "covered": 42,
+      "total": 61
     },
     "functions": {
       "covered": 26,
@@ -1717,15 +1717,15 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 1005,
+      "covered": 1009,
       "total": 1124
     },
     "branches": {
-      "covered": 147,
-      "total": 337
+      "covered": 149,
+      "total": 340
     },
     "functions": {
-      "covered": 37,
+      "covered": 38,
       "total": 53
     },
     "setAside": {

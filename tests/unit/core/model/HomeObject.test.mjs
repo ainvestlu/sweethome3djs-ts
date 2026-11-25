@@ -2,12 +2,21 @@
 // duplicate and clone. Expected values: HomeObject.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomeObject.java`), cited HO:<line>. HomeObject is abstract: the tests use a
 // subclass written here for the constructors and Label (Label.java: text, x, y) for everything else.
+// The two listener methods are upstream's replacements (@Replace) in its JS edition, tested as written, citing the adapter
+// (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`), AD:<line>; they hand the
+// listener to the page's PropertyChangeSupport (sh3djs/src/core.js), the bridge of java.beans.PropertyChangeSupport (OpenJDK).
+// The values marked "printed by OpenJDK 21" were checked by running HomeObject.java of bb90e71 (Ruling L).
+// Review Focus 1 builds each subclass with its shortest Java constructor, citing its createId line: Wall.java WL:, Room.java RM:,
+// Polyline.java PL:, DimensionLine.java DL:, Label.java LB:, Compass.java CP:, Camera.java CM:, ObserverCamera.java OC:, Level.java LV:,
+// HomeEnvironment.java HE:, HomePieceOfFurniture.java HPF:, HomeDoorOrWindow.java HDW:, HomeLight.java HL:,
+// HomeFurnitureGroup.java HG:, HomeShelfUnit.java HSU:.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore, plain } from '../../support/core.mjs';
+import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { HomeObject, Label, URLContent, IllegalArgumentException } = page;
+const UUID_SUFFIX = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 class TestObject extends HomeObject {
   constructor(id) {
@@ -140,3 +149,238 @@ test('clone() is a copy with the same id, its own properties and no listeners', 
   original.setX(3);
   assert.deepEqual(events, [3]);
 });
+
+test('getProperty, getContentProperty and isContentProperty of a name not set, while another one is, answer null and false', () => {
+  // HO:180-186, 195-201, 209-210: properties.get(name) is null for a missing name
+  const object = label();
+  object.setProperty('color', 'red');
+  assert.equal(object.getProperty('size'), null);
+  assert.equal(object.getContentProperty('size'), null);
+  assert.equal(object.isContentProperty('size'), false);
+  object.setProperty('data', new URLContent('test://data.bin'));
+  assert.equal(object.getContentProperty('missing'), null);
+  assert.equal(object.isContentProperty('missing'), false);
+});
+
+test('getProperty, getContentProperty, isContentProperty and getPropertyNames of an object without properties', () => {
+  // HO:180, 195, 209: properties is null; HO:283: an empty set
+  const object = label();
+  assert.equal(object.getProperty('color'), null);
+  assert.equal(object.getContentProperty('color'), null);
+  assert.equal(object.isContentProperty('color'), false);
+  assert.deepEqual(plain(object.getPropertyNames()), []);
+});
+
+test('a property may be named null, as a HashMap key may be (setProperty(String, String) and (String, Object))', () => {
+  // HO:235-273 with name null: HashMap and singletonMap take a null key; HO:179-211 read it back (printed by OpenJDK 21)
+  const object = label();
+  object.setProperty(null, 'n');
+  assert.equal(object.getProperty(null), 'n');
+  assert.equal(object.isContentProperty(null), false);
+  assert.equal(object.getContentProperty(null), null);
+  const content = new URLContent('test://data.bin');
+  object.setProperty(null, content);
+  assert.equal(object.getContentProperty(null), content);
+  assert.equal(object.isContentProperty(null), true);
+  assert.equal(object.getProperty(null), null);
+  object.setProperty(null, null); // HO:244-256: removed
+  assert.equal(object.getContentProperty(null), null);
+  assert.deepEqual(plain(object.getPropertyNames()), []);
+});
+
+test('setProperty keeps every property through the singleton map, the HashMap and back to none', () => {
+  // HO:258-262: a first property, or the replaced value of the only one, makes a singleton map; HO:264-268: a second one a HashMap;
+  // HO:247-250: removing the last one leaves no map
+  const object = label();
+  object.setProperty('a', '1');
+  object.setProperty('a', '2'); // the only property replaced
+  assert.equal(object.getProperty('a'), '2');
+  object.setProperty('b', '3'); // a second property: HashMap
+  object.setProperty('c', '4');
+  object.setProperty('b', '5'); // replaced in the HashMap
+  assert.deepEqual(plain(object.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  assert.deepEqual([object.getProperty('a'), object.getProperty('b'), object.getProperty('c')], ['2', '5', '4']);
+  object.setProperty('a', null);
+  object.setProperty('c', null);
+  assert.deepEqual(plain(object.getPropertyNames()), ['b']);
+  object.setProperty('b', null);
+  assert.deepEqual(plain(object.getPropertyNames()), []);
+  object.setProperty('d', '6'); // a new map after the last one went
+  assert.deepEqual(plain(object.getPropertyNames()), ['d']);
+});
+
+test('setProperty(name, null) of a property not set changes nothing and fires nothing', () => {
+  // HO:245: only an existing value is removed and notified
+  const object = label();
+  const events = [];
+  object.addPropertyChangeListener((event) => events.push(event.getPropertyName()));
+  object.setProperty('missing', null);
+  object.setProperty('a', '1');
+  object.setProperty('missing', null);
+  assert.deepEqual(events, ['a']);
+  assert.deepEqual(plain(object.getPropertyNames()), ['a']);
+});
+
+test('a listener object (propertyChange method) is told like a function, with or without a property name (Review Focus 3)', () => {
+  // AD:705-713: the listener goes to PropertyChangeSupport, which calls a function or the propertyChange method of an object
+  // (java.beans.PropertyChangeListener); AD:720-729 removes it
+  const object = label();
+  const all = [];
+  const named = [];
+  const listener = { propertyChange: (event) => all.push(event.getPropertyName()) };
+  const xListener = { propertyChange: (event) => named.push(event.getNewValue()) };
+  object.addPropertyChangeListener(listener);
+  object.addPropertyChangeListener('X', xListener);
+  object.setX(5);
+  object.setProperty('k', 'v');
+  assert.deepEqual(all, ['X', 'k']);
+  assert.deepEqual(named, [5]);
+  object.removePropertyChangeListener(listener);
+  object.removePropertyChangeListener('X', xListener);
+  object.setX(6);
+  assert.deepEqual(all, ['X', 'k']);
+  assert.deepEqual(named, [5]);
+});
+
+test('a listener added twice is told twice; removing a listener never added changes nothing (Review Focus 3)', () => {
+  // java.beans.PropertyChangeSupport keeps each addition and ignores the removal of an unknown listener (printed by OpenJDK 21)
+  const object = label();
+  const events = [];
+  const listener = (event) => events.push(event.getPropertyName());
+  const other = (event) => events.push(`other ${event.getPropertyName()}`);
+  object.removePropertyChangeListener(listener); // no support yet (AD:720)
+  object.removePropertyChangeListener('X', listener);
+  object.addPropertyChangeListener(listener);
+  object.addPropertyChangeListener(listener);
+  object.addPropertyChangeListener('X', other);
+  object.addPropertyChangeListener('X', other);
+  object.removePropertyChangeListener(other); // added with a name only: still told
+  object.removePropertyChangeListener('Y', other);
+  object.removePropertyChangeListener('X', listener); // added without a name only: still told
+  object.setX(5);
+  assert.deepEqual(events, ['X', 'X', 'other X', 'other X']);
+});
+
+test('a listener object added twice is told twice, and the support made again after the last listener went (Review Focus 3)', () => {
+  // AD:705-713 makes the support on the fly; AD:726-728 drops it when no listener is left
+  const object = label();
+  const events = [];
+  const listener = { propertyChange: (event) => events.push(event.getNewValue()) };
+  object.addPropertyChangeListener('X', listener);
+  object.removePropertyChangeListener('X', listener);
+  object.setX(5);
+  assert.deepEqual(events, []);
+  object.addPropertyChangeListener('X', listener);
+  object.addPropertyChangeListener('X', listener);
+  object.setX(6);
+  assert.deepEqual(events, [6, 6]);
+});
+
+test('a null listener is ignored, with or without a property name (Review Focus 4)', () => {
+  // java.beans.PropertyChangeSupport.addPropertyChangeListener / removePropertyChangeListener return at once for a null listener
+  const object = label();
+  const events = [];
+  object.addPropertyChangeListener(null);
+  object.addPropertyChangeListener('X', null);
+  object.setX(5); // nothing to tell, nothing thrown
+  object.addPropertyChangeListener((event) => events.push(event.getNewValue()));
+  object.removePropertyChangeListener(null);
+  object.removePropertyChangeListener('X', null);
+  object.setX(6);
+  assert.deepEqual(events, [6]);
+});
+
+test('duplicate() keeps the letters a to z, in any case, at the start of the id as the prefix of the new id', () => {
+  // HO:294-304: the prefix is the letters before the first character out of a-z (Character.toLowerCase); printed by OpenJDK 21:
+  // label-fixed -> label-<uuid>, pieceOfFurniture-1 -> pieceOfFurniture-<uuid>, Wall2-x -> Wall-<uuid>, abc -> abc-<uuid>,
+  // 123 -> -<uuid>, -x -> -<uuid>, élan-1 -> -<uuid>
+  const prefixes = [['label-fixed', 'label'], ['pieceOfFurniture-1', 'pieceOfFurniture'], ['Wall2-x', 'Wall'], ['abc', 'abc'],
+    ['123', ''], ['-x', ''], ['élan-1', '']];
+  for (const [id, prefix] of prefixes) {
+    const copy = new TestObject(id).duplicate();
+    assert.ok(UUID_SUFFIX.test(copy.getId()), copy.getId());
+    assert.equal(copy.getId().replace(UUID_SUFFIX, ''), prefix, id);
+  }
+});
+
+test('clone() copies a map of several properties, which the original then changes alone', () => {
+  // HO:316-320: a HashMap copy when there is more than one property (printed by OpenJDK 21: the clone keeps a=1, [a, b])
+  const original = label();
+  original.setProperty('a', '1');
+  original.setProperty('b', '2');
+  const copy = original.clone();
+  original.setProperty('a', '3');
+  original.setProperty('c', '4');
+  assert.equal(copy.getProperty('a'), '1');
+  assert.deepEqual(plain(copy.getPropertyNames()).sort(), ['a', 'b']);
+  const empty = label().clone(); // HO:316: no properties, none copied
+  assert.deepEqual(plain(empty.getPropertyNames()), []);
+});
+
+// Review Focus 1: each subclass of HomeObject, built with its shortest Java constructor, has an id made by HomeObject.createId with
+// its own prefix (HO:61-63, prefix + "-" + UUID); duplicate() gives a new id with the same prefix and the same properties
+// (HO:291-306), clone() the same id (HO:313-326). Each piece of furniture is made from a catalog piece of its kind.
+const icon = new URLContent('test://icon.png');
+const model = new URLContent('test://model.obj');
+const {
+  Wall, Room, Polyline, DimensionLine, Compass, Camera, ObserverCamera, Level, HomeEnvironment, HomePieceOfFurniture,
+  HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, HomeShelfUnit, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight,
+  CatalogShelfUnit, LightSource, BoxBounds, Sash,
+} = page;
+const catalogPiece = () => new CatalogPieceOfFurniture('Table', icon, model, 100, 80, 75, 0, true, null, null, null, 0, null, null,
+  0, 0, 1, false);
+const catalogWindow = () => new CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.75, 0.125,
+  pageArray(page, [new Sash(0.25, 0.5, 0.75, 0, Math.PI / 2)]), 0x336699, null, false, 2048, 'AInvest', 0.5, true);
+const catalogLight = () => new CatalogLight('lamp-1', 'Lamp', 'A lamp', null, pageArray(page, []), null, null, icon, null, model,
+  20, 21, 60, 5, 1, true, pageArray(page, [new LightSource(0.25, 0.5, 0.75, 0xFFFFFF, 10)]), null, null, false, null, 'eTeks', true,
+  true, true, true, null, null, null);
+const catalogShelf = () => new CatalogShelfUnit('shelf-1', 'Shelf', null, null, null, pageArray(page, []), null, null, icon, null,
+  model, 80, 30, 180, 0, 1, pageArray(page, [30, 70]), pageArray(page, [new BoxBounds(0, 0, 0, 80, 30, 2)]), true, null, null, 0,
+  null, null, true, true, true, true, null, null, null, null, null);
+const points = () => pageArray(page, [[0, 0], [100, 0], [100, 100]]);
+
+const SUBCLASSES = [
+  ['Wall', 'wall', () => new Wall(0, 0, 100, 0, 10)], // WL:82-84 -> WL:91-93 -> WL:112-113
+  ['Room', 'room', () => new Room(points())], // RM:80-81
+  ['Polyline', 'polyline', () => new Polyline(points())], // PL:95-97 -> PL:121-126
+  ['DimensionLine', 'dimensionLine', () => new DimensionLine(0, 0, 100, 0, 10)], // DL:65-67 -> DL:74-76
+  ['Label', 'label', () => new Label('text', 1, 2)], // LB:54-55
+  ['Compass', 'compass', () => new Compass(0, 0, 100)], // CP:71-72
+  ['Camera', 'camera', () => new Camera(1, 2, 3, 0.5, 0.25, 1)], // CM:65-67 -> CM:81-83
+  ['ObserverCamera', 'observerCamera', () => new ObserverCamera(1, 2, 3, 0.5, 0.25, 1)], // OC:54-55
+  ['Level', 'level', () => new Level('Ground floor', 0, 12, 250)], // LV:55-56
+  ['HomeEnvironment', 'environment', () => new HomeEnvironment()], // HE:85-86
+  ['HomePieceOfFurniture', 'pieceOfFurniture', () => new HomePieceOfFurniture(catalogPiece())], // HPF:375-377 -> HPF:386-387
+  ['HomeDoorOrWindow', 'doorOrWindow', () => new HomeDoorOrWindow(catalogWindow())], // HDW:58-60 -> HDW:69-70
+  ['HomeLight', 'light', () => new HomeLight(catalogLight())], // HL:49-51 -> HL:61-62
+  ['HomeFurnitureGroup', 'furnitureGroup',
+    () => new HomeFurnitureGroup(pageArray(page, [new HomePieceOfFurniture(catalogPiece())]), 'Group')], // HG:65-68 -> HG:77-80 -> HG:89-92
+  ['HomeShelfUnit', 'shelfUnit', () => new HomeShelfUnit(catalogShelf())], // HSU:46-48 -> HSU:57-58
+];
+
+for (const [name, prefix, build] of SUBCLASSES) {
+  test(`${name}: its id has the prefix "${prefix}", duplicate() a new id with that prefix and clone() the same id (Review Focus 1)`, () => {
+    const object = build();
+    assert.ok(object instanceof page[name]);
+    assert.equal(object.getId().replace(UUID_SUFFIX, ''), prefix);
+    assert.ok(UUID_SUFFIX.test(object.getId()), object.getId());
+    object.setProperty('k', 'v');
+    object.setProperty('data', icon);
+    const copy = object.duplicate();
+    assert.ok(copy instanceof page[name]);
+    assert.notEqual(copy, object);
+    assert.notEqual(copy.getId(), object.getId());
+    assert.equal(copy.getId().replace(UUID_SUFFIX, ''), prefix);
+    assert.equal(copy.getProperty('k'), 'v');
+    assert.equal(copy.getContentProperty('data'), icon);
+    const clone = object.clone();
+    assert.ok(clone instanceof page[name]);
+    assert.notEqual(clone, object);
+    assert.equal(clone.getId(), object.getId());
+    assert.deepEqual(plain(clone.getPropertyNames()).sort(), ['data', 'k']);
+    // each copy has its own properties (HO:316-320)
+    object.setProperty('k', 'changed');
+    assert.equal(copy.getProperty('k'), 'v');
+    assert.equal(clone.getProperty('k'), 'v');
+  });
+}
