@@ -1,0 +1,208 @@
+// Unit tests of the core's ObserverCamera (sh3djs/src/core/model/ObserverCamera.ts): the fields its constructors leave, its size by
+// elevation, scale and fixed size and the events of their changes, its points, shape tests, move and clone (its two constructors' values:
+// Camera.test.mjs).
+// Expected values: ObserverCamera.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/ObserverCamera.java`), cited
+// OC:<line>, its superclass Camera.java, cited CA:<line>, and HomeObject.java, cited HO:<line>. The shapes are those of java.awt.geom
+// (Ellipse2D.Float, Rectangle2D.Float, GeneralPath, AffineTransform.getRotateInstance). The values marked "printed by OpenJDK 21" were
+// checked by running ObserverCamera.java, Camera.java and HomeObject.java of bb90e71 (Ruling L). The sizes and the points are Java
+// floats: the JS edition computes in doubles, so the sizes are compared rounded to a float (Math.fround), and the points, which Java
+// computes through float sums (OC:281-283) before the rotation, to 1E-4 (a few float steps at these magnitudes).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCore, plain } from '../../support/core.mjs';
+
+const { ObserverCamera, IllegalArgumentException } = loadCore();
+
+/** The events a listener added to <code>camera</code> hears, as [name, old value, new value], numbers rounded to a float. */
+function events(camera) {
+  const heard = [];
+  const float = (value) => (typeof value === 'number' ? Math.fround(value) : value);
+  camera.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), float(event.getOldValue()),
+    float(event.getNewValue())]));
+  return heard;
+}
+
+/** The width, depth and height of <code>camera</code>, rounded to floats. */
+function size(camera) {
+  return [camera.getWidth(), camera.getDepth(), camera.getHeight()].map(Math.fround);
+}
+
+/** Checks that the points of <code>camera</code> are the <code>expected</code> Java floats, to 1E-4. */
+function assertPoints(camera, expected) {
+  const actual = plain(camera.getPoints()).map(plain);
+  assert.equal(actual.length, expected.length);
+  actual.forEach((point, i) => {
+    assert.equal(point.length, 2);
+    for (const k of [0, 1]) {
+      assert.ok(Math.abs(point[k] - expected[i][k]) <= 1E-4, `point ${i}: ${point} is not ${expected[i]}`);
+    }
+  });
+}
+
+/** Java float values, as Math.fround makes them. */
+function floats(values) {
+  return values.map((value) => (Array.isArray(value) ? floats(value) : Math.fround(value)));
+}
+
+test('ObserverCamera constructors leave the size free and the plan scale at 1', () => {
+  // OC:45, 47: fixedSize false, planScale 1, never set by the constructors (OC:54-64); getters OC:98, 125; the size of an elevation of
+  // 170 (OC:175-210): printed by OpenJDK 21, w 48.57143 d 19.428572 h 182.14285
+  for (const camera of [new ObserverCamera(50, 50, 170, 0, 0, 1), new ObserverCamera('obs-1', 50, 50, 170, 0, 0, 1)]) {
+    assert.equal(camera.isFixedSize(), false);
+    assert.equal(camera.getPlanScale(), 1);
+    assert.deepEqual(size(camera), floats([48.57143, 19.428572, 182.14285]));
+  }
+});
+
+test('ObserverCamera refuses a null id', () => {
+  // OC:63 super(id), CA:74 and CA:93 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
+  assert.throws(() => new ObserverCamera(null, 1, 2, 3, 4, 5, 6),
+    (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+});
+
+test('ObserverCamera\'s width and depth stay between their bounds, the height follows the elevation', () => {
+  // OC:175-210: width z * 4 / 14 within [20, 62.5], depth z * 8 / 70 within [8, 25], height z * 15 / 14; printed by OpenJDK 21:
+  // z 10: w 20.0 d 8.0 h 10.714286; z 300: w 62.5 d 25.0 h 321.42856
+  assert.deepEqual(size(new ObserverCamera(0, 0, 10, 0, 0, 1)), floats([20, 8, 10.714286]));
+  assert.deepEqual(size(new ObserverCamera(0, 0, 300, 0, 0, 1)), floats([62.5, 25, 321.42856]));
+});
+
+test('ObserverCamera.getPoints returns the corners of its rotated rectangle', () => {
+  // OC:216-224 and OC:278-293: the rectangle of the width and depth centred on (x, y), rotated by yaw around (x, y); the home's
+  // observer camera (Home.java: 50, 50, 170, 7 PI / 4); printed by OpenJDK 21
+  const camera = new ObserverCamera('o', 50, 50, 170, Math.fround(7 * Math.PI / 4), Math.fround(Math.PI / 16),
+    Math.fround(Math.PI * 63 / 180));
+  assertPoints(camera, [[25.95837, 60.30356], [60.30355, 25.958368], [74.041626, 39.69644], [39.69645, 74.04163]]);
+  assert.notEqual(camera.getPoints(), camera.getPoints());
+});
+
+test('ObserverCamera.setFixedSize fires the three sizes when it changes, nothing for the same value', () => {
+  // OC:80-92: WIDTH, DEPTH, HEIGHT from the sizes before to those after; fixed: 46.6, 18.6, 175 (OC:176-177, 190-191, 204-205);
+  // printed by OpenJDK 21
+  const camera = new ObserverCamera('o', 50, 50, 170, Math.fround(7 * Math.PI / 4), 0, 1);
+  const heard = events(camera);
+  camera.setFixedSize(false);
+  assert.deepEqual(heard, []);
+  camera.setFixedSize(true);
+  assert.equal(camera.isFixedSize(), true);
+  assert.deepEqual(size(camera), floats([46.6, 18.6, 175]));
+  assertPoints(camera, [[26.948322, 59.899498], [59.899494, 26.948317], [73.05168, 40.100502],
+    [40.10051, 73.05168]]);
+  assert.deepEqual(heard, [['WIDTH', ...floats([48.57143, 46.6])], ['DEPTH', ...floats([19.428572, 18.6])],
+    ['HEIGHT', ...floats([182.14285, 175])]]);
+});
+
+test('ObserverCamera.setZ fires Z, then the sizes that changed', () => {
+  // OC:159-169: the sizes before, setZ (CA:257-262), then WIDTH, DEPTH, HEIGHT; java.beans.PropertyChangeSupport fires nothing for
+  // equal old and new values; printed by OpenJDK 21: fixed [Z:170.0->100.0], then free [Z:100.0->170.0, WIDTH:28.571428->48.57143,
+  // DEPTH:11.428572->19.428572, HEIGHT:107.14286->182.14285], and nothing for the same elevation
+  const camera = new ObserverCamera('o', 50, 50, 170, 0, 0, 1);
+  camera.setFixedSize(true);
+  const heard = events(camera);
+  camera.setZ(100);
+  assert.deepEqual(heard, [['Z', 170, 100]]);
+  camera.setFixedSize(false);
+  heard.length = 0;
+  camera.setZ(100);
+  assert.deepEqual(heard, []);
+  camera.setZ(170);
+  assert.deepEqual(heard, [['Z', 100, 170], ['WIDTH', ...floats([28.571428, 48.57143])], ['DEPTH', ...floats([11.428572, 19.428572])],
+    ['HEIGHT', ...floats([107.14286, 182.14285])]]);
+});
+
+test('ObserverCamera.setPlanScale fires the three sizes when it changes; above 1 the size is the fixed one times the scale', () => {
+  // OC:107-127, OC:175-210; printed by OpenJDK 21: scale 2 [WIDTH:48.57143->93.2, DEPTH:19.428572->37.2, HEIGHT:182.14285->350.0],
+  // scale 0.5 [WIDTH:93.2->24.285715, DEPTH:37.2->9.714286, HEIGHT:350.0->91.07143], with their points
+  const camera = new ObserverCamera('o', 50, 50, 170, Math.fround(7 * Math.PI / 4), 0, 1);
+  const heard = events(camera);
+  camera.setPlanScale(1);
+  assert.deepEqual(heard, []);
+  camera.setPlanScale(2);
+  assert.equal(camera.getPlanScale(), 2);
+  assert.deepEqual(size(camera), floats([93.2, 37.2, 350]));
+  assertPoints(camera, [[3.8966415, 69.798996], [69.79898, 3.8966358], [96.103355, 30.201004],
+    [30.201017, 96.10336]]);
+  camera.setPlanScale(0.5);
+  assert.equal(camera.getPlanScale(), 0.5);
+  assert.deepEqual(size(camera), floats([24.285715, 9.714286, 91.07143]));
+  assertPoints(camera, [[37.979187, 55.15178], [55.15178, 37.97918], [62.020817, 44.848217],
+    [44.848225, 62.020817]]);
+  assert.deepEqual(heard, [
+    ['WIDTH', ...floats([48.57143, 93.2])], ['DEPTH', ...floats([19.428572, 37.2])], ['HEIGHT', ...floats([182.14285, 350])],
+    ['WIDTH', ...floats([93.2, 24.285715])], ['DEPTH', ...floats([37.2, 9.714286])], ['HEIGHT', ...floats([350, 91.07143])]]);
+});
+
+test('ObserverCamera.containsPoint and intersectsRectangle test its ellipse, or its rectangle above a plan scale of 1', () => {
+  // OC:231-249 and OC:254-273: an ellipse in the camera's rectangle at a plan scale up to 1, the rectangle above; containsPoint with
+  // a margin tests the square of side 2 * margin around the point; the rectangle of intersectsRectangle is made of two opposite
+  // corners in any order (Rectangle2D.add); printed by OpenJDK 21
+  const camera = new ObserverCamera(0, 0, 170, 0, 0, 1);
+  assertPoints(camera, [[-24.285715, -9.714286], [24.285715, -9.714286], [24.285715, 9.714286],
+    [-24.285715, 9.714286]]);
+  assert.deepEqual([camera.containsPoint(0, 0, 0), camera.containsPoint(22, 8, 0), camera.containsPoint(22, 8, 1),
+    camera.containsPoint(22, 8, 5), camera.containsPoint(100, 100, 0)], [true, false, false, true, false]);
+  assert.deepEqual([camera.intersectsRectangle(20, 7, 30, 30), camera.intersectsRectangle(30, 30, 20, 7),
+    camera.intersectsRectangle(-100, -100, 100, 100), camera.intersectsRectangle(40, 40, 50, 50), camera.intersectsRectangle(-1, -1, 1, 1)],
+  [false, false, true, false, true]);
+  camera.setPlanScale(2);
+  assert.deepEqual([camera.containsPoint(44, 17, 0), camera.containsPoint(40, 15, 0), camera.intersectsRectangle(44, 17, 50, 50)],
+    [true, true, true]);
+  camera.setPlanScale(1);
+  assert.deepEqual([camera.containsPoint(44, 17, 0), camera.containsPoint(22, 8, 0)], [false, false]);
+});
+
+test('ObserverCamera\'s shapes follow each change of its location, angle, elevation, fixed size and plan scale', () => {
+  // OC:132-169 (setYaw, setX, setY, setZ), OC:80-92 (setFixedSize) and OC:107-119 (setPlanScale) set shapeCache and
+  // rectangleShapeCache to null, so getShape and getRectangleShape (OC:254-293) build new shapes; printed by OpenJDK 21
+  const camera = new ObserverCamera(0, 0, 170, 0, 0, 1);
+  assertPoints(camera, [[-24.285715, -9.714286], [24.285715, -9.714286], [24.285715, 9.714286],
+    [-24.285715, 9.714286]]);
+  assert.equal(camera.containsPoint(0, 0, 0), true);
+  camera.setX(100);
+  assertPoints(camera, [[75.71429, -9.714286], [124.28572, -9.714286], [124.28572, 9.714286], [75.71429, 9.714286]]);
+  assert.deepEqual([camera.containsPoint(0, 0, 0), camera.containsPoint(100, 0, 0)], [false, true]);
+  camera.setY(100);
+  assertPoints(camera, [[75.71429, 90.28571], [124.28572, 90.28571], [124.28572, 109.71429], [75.71429, 109.71429]]);
+  assert.deepEqual([camera.containsPoint(100, 0, 0), camera.containsPoint(100, 100, 0)], [false, true]);
+  camera.setYaw(Math.fround(Math.PI / 2));
+  assertPoints(camera, [[109.71429, 75.71429], [109.71429, 124.28572], [90.28571, 124.28572], [90.28571, 75.71429]]);
+  assert.deepEqual([camera.containsPoint(100, 120, 0), camera.containsPoint(120, 100, 0)], [true, false]);
+  camera.setZ(300);
+  assertPoints(camera, [[112.5, 68.75], [112.5, 131.25], [87.5, 131.25], [87.5, 68.75]]);
+  assert.equal(camera.containsPoint(100, 129, 0), true);
+  camera.setFixedSize(true);
+  assertPoints(camera, [[109.3, 76.7], [109.3, 123.299995], [90.700005, 123.299995], [90.700005, 76.7]]);
+  assert.deepEqual([camera.containsPoint(100, 129, 0), camera.containsPoint(100, 122, 0)], [false, true]);
+  camera.setPlanScale(2);
+  assertPoints(camera, [[118.6, 53.4], [118.6, 146.6], [81.399994, 146.6], [81.399994, 53.4]]);
+});
+
+test('ObserverCamera.move moves its location, X then Y', () => {
+  // OC:298-301: setX(getX() + dx), setY(getY() + dy); printed by OpenJDK 21: [X:100.0->105.0, Y:100.0->95.0]
+  const camera = new ObserverCamera(100, 100, 300, Math.fround(Math.PI / 2), 0, 1);
+  camera.setFixedSize(true);
+  camera.setPlanScale(2);
+  const heard = events(camera);
+  camera.move(5, -5);
+  assert.deepEqual(heard, [['X', 100, 105], ['Y', 100, 95]]);
+  assertPoints(camera, [[123.6, 48.4], [123.6, 141.6], [86.399994, 141.6], [86.399994, 48.4]]);
+});
+
+test('ObserverCamera.clone keeps the id, the fixed size, the plan scale and the shape, and tells none of the original\'s listeners', () => {
+  // OC:307-309: (ObserverCamera)super.clone(), CA:365-367; HO:313-322: a field copy whose propertyChangeSupport is null; printed by
+  // OpenJDK 21: fixed true scale 2.0, the points of the original
+  const camera = new ObserverCamera(105, 95, 300, Math.fround(Math.PI / 2), 0, 1);
+  camera.setFixedSize(true);
+  camera.setPlanScale(2);
+  const heard = events(camera);
+  const clone = camera.clone();
+  assert.notEqual(clone, camera);
+  assert.ok(clone instanceof ObserverCamera);
+  assert.equal(clone.getId(), camera.getId());
+  assert.equal(clone.isFixedSize(), true);
+  assert.equal(clone.getPlanScale(), 2);
+  assertPoints(clone, [[123.6, 48.4], [123.6, 141.6], [86.399994, 141.6], [86.399994, 48.4]]);
+  clone.setX(0);
+  assert.deepEqual(heard, []);
+  assert.equal(camera.getX(), 105);
+});

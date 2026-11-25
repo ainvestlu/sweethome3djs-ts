@@ -265,15 +265,15 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 492,
+      "covered": 504,
       "total": 504
     },
     "branches": {
-      "covered": 79,
-      "total": 155
+      "covered": 113,
+      "total": 201
     },
     "functions": {
-      "covered": 24,
+      "covered": 25,
       "total": 25
     },
     "setAside": {
@@ -1618,16 +1618,16 @@
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
     "lines": {
-      "covered": 280,
+      "covered": 321,
       "total": 321
     },
     "branches": {
-      "covered": 38,
-      "total": 59
+      "covered": 58,
+      "total": 77
     },
     "functions": {
-      "covered": 14,
-      "total": 19
+      "covered": 20,
+      "total": 20
     },
     "setAside": {
       "branches": {
