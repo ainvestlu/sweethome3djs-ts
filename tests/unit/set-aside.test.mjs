@@ -8,7 +8,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classifyUncovered } from '../../bin/lib/set-aside.mjs';
+import { classifyUncovered, uncoveredItems } from '../../bin/lib/set-aside.mjs';
+import { fileReport } from '../../bin/lib/refactor-status.mjs';
 
 /** The c8 location of the <nth> occurrence of <snippet> in <src> (1-based lines, 0-based columns). */
 function rangeOf(src, snippet, nth = 0) {
@@ -497,4 +498,69 @@ test('the real tree (Baseboard.ts at 197aa6d): guards, dispatch operands and the
   assert.equal(Object.values(cov.b).flat().filter((n) => n === 0).length, 17); // 9 set aside, 8 real
   assert.equal(r.items.some((i) => [51, 92, 94, 142, 151].includes(i.line) || i.column === 192 || i.column === 199), false);
   assert.equal(Object.values(cov.f).filter((n) => n === 0).length, 1); // hashCode, not set aside (functions: 0)
+});
+
+test('uncoveredItems: the uncovered items neither set aside nor emitted are real, by metric, sorted; classifyUncovered leaves them out', () => {
+  const src = `class A extends Error {
+    x: number;
+    constructor() {
+        super();
+        if (this.x === undefined) {
+            this.x = 0;
+        }
+        if (this.x > 1) { this.x = 2; } this.x = 3;
+        this.x = 4;
+    }
+    f() { return 1; }
+    g() { return 2; }
+}
+`;
+  const cov = coverage({
+    branches: [[rangeOf(src, ';', 1), 0], [rangeOf(src, '{ this.x = 2; }'), 0], [rangeOf(src, '{\n            this.x = 0;\n        }'), 0],
+      [rangeOf(src, 'if (this.x > 1)'), 3]],
+    statements: [[lineRange(src, 6), 0], [rangeOf(src, 'this.x = 2;'), 0], [rangeOf(src, 'this.x = 3;'), 1], [lineRange(src, 9), 0],
+      [rangeOf(src, 'return 1;'), 0], [rangeOf(src, 'return 2;'), 2]],
+    functions: [[rangeOf(src, 'f() { return 1; }'), 0], [rangeOf(src, 'g() { return 2; }'), 4]],
+  });
+  const r = uncoveredItems(src, 'A.ts', cov);
+  assert.deepEqual(r.real, [
+    { metric: 'branch', line: 8, column: 24 }, // { this.x = 2; }
+    { metric: 'line', line: 9, column: 0 }, // this.x = 4; (line 8 has a covered statement, line 6 is a guard's: not real)
+    { metric: 'function', line: 11, column: 4 }, // f
+    { metric: 'line', line: 11, column: 10 }, // return 1;
+  ]);
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`),
+    ['4:15 superReturn branch', '5:34 fieldDefault branch', '6:0 fieldDefault line']);
+  const { real, ...rest } = r;
+  assert.deepEqual(classifyUncovered(src, 'A.ts', cov), rest);
+});
+
+test('uncoveredItems on the real tree (Baseboard.ts at 197aa6d): the 8 real branches, the 14 real lines and hashCode', () => {
+  const dir = new URL('./fixtures/set-aside/', import.meta.url);
+  const src = readFileSync(new URL('Baseboard-197aa6d.ts', dir), 'utf8');
+  const cov = JSON.parse(readFileSync(new URL('Baseboard-197aa6d.coverage.json', dir), 'utf8'));
+  const shapes = JSON.parse(readFileSync(new URL('Baseboard-197aa6d.shapes.json', dir), 'utf8'));
+  const r = uncoveredItems(src, 'Baseboard.ts', cov, shapesOf(shapes));
+  assert.deepEqual(r.real.filter((i) => i.metric === 'branch').map((i) => `${i.line}:${i.column}`),
+    ['41:192', '51:23', '54:199', '92:40', '94:57', '142:57', '142:93', '142:192']);
+  assert.deepEqual(r.real.filter((i) => i.metric === 'line').map((i) => i.line), [52, 53, 93, 95, 96, 152, 153, 154, 155, 156, 157, 158, 159, 160]);
+  assert.deepEqual(r.real.filter((i) => i.metric === 'function').map((i) => `${i.line}:${i.column}`), ['151:4']);
+  // the branches add up to c8's count: 17 uncovered = 9 set aside + 8 real
+  assert.equal(r.items.length + r.real.filter((i) => i.metric === 'branch').length, 17);
+});
+
+test('refactor-status --file prints the set-aside and emitted items, then the real ones, then the counts', () => {
+  const src = 'class A extends Error {\n    constructor() {\n        super();\n    }\n    f() { return 1; }\n}\n';
+  const cov = coverage({
+    branches: [[rangeOf(src, ';', 0), 0]],
+    statements: [[rangeOf(src, 'return 1;'), 0]],
+    functions: [[rangeOf(src, 'f() { return 1; }'), 0]],
+  });
+  assert.deepEqual(fileReport(src, 'sh3djs/src/core/model/A.ts', cov), [
+    '3:15 superReturn branch',
+    '5:4 real function',
+    '5:10 real line',
+    'sh3djs/src/core/model/A.ts: 0 set aside (branches: fieldDefault 0, dispatch 0, lazyStatic 0, overloadThrow 0; lines 0; '
+      + 'functions 0); 1 emitted (superReturn 1, namespaceMerge 0); 2 real (branches 0, lines 1, functions 1)',
+  ]);
 });

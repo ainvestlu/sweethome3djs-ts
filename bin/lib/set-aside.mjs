@@ -193,6 +193,16 @@ function javaUnreachable(range, a, b, shapes) {
  * function).
  */
 export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf = null) {
+  const { real, ...result } = uncoveredItems(sourceText, fileName, fileCoverage, shapesOf);
+  return result;
+}
+
+/**
+ * classifyUncovered's result plus `real`: the uncovered items that are neither set aside nor emitted ({metric, line, column},
+ * sorted like `items`), what stage 1 must still cover (`npm run refactor:status -- --file <path>` lists both). A line is real when
+ * every statement starting on it is uncovered and the line is not set aside.
+ */
+export function uncoveredItems(sourceText, fileName, fileCoverage, shapesOf = null) {
   const sf = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const ranges = shapeRanges(sf);
   let shapes; // the file's dispatch shapes, asked for once, when first needed
@@ -231,7 +241,8 @@ export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf =
     return hit ? hit.kind : null;
   };
   const result = { branches: Object.fromEntries(KINDS.map((k) => [k, 0])), lines: 0, functions: 0,
-    emitted: Object.fromEntries(EMITTED_KINDS.map((k) => [k, 0])), items: [] };
+    emitted: Object.fromEntries(EMITTED_KINDS.map((k) => [k, 0])), items: [], real: [] };
+  const addReal = (metric, loc) => result.real.push({ metric, line: loc.start.line, column: Math.max(loc.start.column, 0) });
   const add = (metric, kind, loc) => {
     if (EMITTED_KINDS.includes(kind)) result.emitted[kind]++;
     else if (metric === 'branch') result.branches[kind]++;
@@ -245,6 +256,7 @@ export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf =
       if (fileCoverage.b[id][i] !== 0) return;
       const kind = kindOf(loc) || emittedOf(loc);
       if (kind) add('branch', kind, loc);
+      else addReal('branch', loc);
     });
   }
   // a line, as c8 counts it (istanbul's line coverage): the statements starting on it, uncovered when none of them ran
@@ -257,16 +269,18 @@ export function classifyUncovered(sourceText, fileName, fileCoverage, shapesOf =
   for (const statements of lines.values()) {
     if (statements.some((st) => st.count !== 0)) continue;
     const kinds = statements.map((st) => kindOf(st.loc));
-    if (kinds[0] && kinds.every((k) => k === kinds[0])) {
-      const first = statements.reduce((m, st) => (st.loc.start.column < m.loc.start.column ? st : m));
-      add('line', kinds[0], first.loc);
-    }
+    const first = statements.reduce((m, st) => (st.loc.start.column < m.loc.start.column ? st : m));
+    if (kinds[0] && kinds.every((k) => k === kinds[0])) add('line', kinds[0], first.loc);
+    else addReal('line', first.loc);
   }
   for (const [id, fn] of Object.entries(fileCoverage.fnMap)) {
     if (fileCoverage.f[id] !== 0) continue;
     const kind = kindOf(fn.loc);
     if (kind) add('function', kind, fn.loc);
+    else addReal('function', fn.loc);
   }
-  result.items.sort((x, y) => x.line - y.line || x.column - y.column || METRIC_ORDER[x.metric] - METRIC_ORDER[y.metric]);
+  const order = (x, y) => x.line - y.line || x.column - y.column || METRIC_ORDER[x.metric] - METRIC_ORDER[y.metric];
+  result.items.sort(order);
+  result.real.sort(order);
   return result;
 }

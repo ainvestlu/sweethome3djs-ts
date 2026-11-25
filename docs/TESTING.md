@@ -155,7 +155,8 @@ total and something is set aside; at **stage 2** when nothing is set aside and a
 `bin/lib/coverage-record.mjs`).
 
     npm run refactor:status                                         # each model file: stage, covered/total +set aside per metric, emitted
-    npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside and emitted items, `line:column kind metric` (after npm test)
+    npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside and emitted items, `line:column kind metric`, then its
+                                                                    # real uncovered items, `line:column real metric` (after npm test)
 
 The checker's tests are `tests/unit/set-aside.test.mjs` (one fixture per shape and per near miss, and a frozen copy of `Baseboard.ts`
 at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fixtures/set-aside/`). The record's dispatch counts run

@@ -6,7 +6,9 @@
 //                                                    stage (stageOf) and, per metric, covered/total and the set-aside count,
 //                                                    then the emitted branches (tsc's ES5 output no call runs, recorded apart)
 //   (stage 3 = stage 2 and listed in sh3djs/strict-files.json)
-//   node bin/lib/refactor-status.mjs --file <path>   the set-aside and emitted items of that core file (`line:column kind metric`), classified
+//   node bin/lib/refactor-status.mjs --file <path>   the set-aside and emitted items of that core file (`line:column kind metric`),
+//                                                    then its real uncovered items (`line:column real metric`: what stage 1 must
+//                                                    still cover; lines, branches and functions neither set aside nor emitted), classified
 //                                                    from the last run's .coverage/coverage-final.json (run `npm test` first)
 //                                                    and the Java shapes of the dispatchers (a few seconds: the audit runs)
 // Exit 0; 2 on a usage error or a missing input.
@@ -15,7 +17,7 @@ import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RECORD_PATH, FINAL_PATH, METRICS, stageOf, setAsideOf, emittedOf, treeShapes } from './coverage-record.mjs';
 import { readList } from './strict-check.mjs';
-import { classifyUncovered, KINDS, EMITTED_KINDS } from './set-aside.mjs';
+import { uncoveredItems, KINDS, EMITTED_KINDS } from './set-aside.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const MODEL = 'sh3djs/src/core/model/';
@@ -55,14 +57,30 @@ function items(path) {
   const final = JSON.parse(readFileSync(finalPath, 'utf8'));
   const fileCoverage = final[abs];
   if (!fileCoverage) fail(`${rel} is not measured by the last run (${FINAL_PATH})`);
-  const result = classifyUncovered(readFileSync(abs, 'utf8'), rel, fileCoverage, treeShapes(ROOT));
-  for (const i of result.items) console.log(`${i.line}:${i.column} ${i.kind} ${i.metric}`);
-  const emitted = EMITTED_KINDS.reduce((n, k) => n + result.emitted[k], 0);
-  console.log(`${rel}: ${result.items.length - emitted} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
-    + `lines ${result.lines}; functions ${result.functions}); ${emitted} emitted (${EMITTED_KINDS.map((k) => `${k} ${result.emitted[k]}`).join(', ')})`);
+  for (const line of fileReport(readFileSync(abs, 'utf8'), rel, fileCoverage, treeShapes(ROOT))) console.log(line);
 }
 
-const args = process.argv.slice(2);
-if (args.length === 0) status();
-else if (args[0] === '--file' && args.length === 2) items(args[1]);
-else fail('usage: node bin/lib/refactor-status.mjs [--file <path>]');
+/**
+ * The lines `--file` prints for one core file (<sourceText>, its repo-relative path <rel>, its entry of coverage-final.json and the
+ * shapesOf callback of classifyUncovered): each set-aside or emitted item `line:column kind metric`, then each real uncovered item
+ * `line:column real metric`, then a summary line with the counts.
+ */
+export function fileReport(sourceText, rel, fileCoverage, shapesOf = null) {
+  const result = uncoveredItems(sourceText, rel, fileCoverage, shapesOf);
+  const emitted = EMITTED_KINDS.reduce((n, k) => n + result.emitted[k], 0);
+  const realCount = (metric) => result.real.filter((i) => i.metric === metric).length;
+  return [
+    ...result.items.map((i) => `${i.line}:${i.column} ${i.kind} ${i.metric}`),
+    ...result.real.map((i) => `${i.line}:${i.column} real ${i.metric}`),
+    `${rel}: ${result.items.length - emitted} set aside (branches: ${KINDS.map((k) => `${k} ${result.branches[k]}`).join(', ')}; `
+      + `lines ${result.lines}; functions ${result.functions}); ${emitted} emitted (${EMITTED_KINDS.map((k) => `${k} ${result.emitted[k]}`).join(', ')}); `
+      + `${result.real.length} real (branches ${realCount('branch')}, lines ${realCount('line')}, functions ${realCount('function')})`,
+  ];
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.length === 0) status();
+  else if (args[0] === '--file' && args.length === 2) items(args[1]);
+  else fail('usage: node bin/lib/refactor-status.mjs [--file <path>]');
+}

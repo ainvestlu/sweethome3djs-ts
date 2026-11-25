@@ -151,7 +151,7 @@ function emittedProblems(k, entry) {
 
 /**
  * Problems (strings) of the record itself: an object keyed by exactly the core files (<files>), each exactly
- * {lines, branches, functions, setAside}, the first three exactly {covered, total}, non-negative integers, covered <= total;
+ * {lines, branches, functions, setAside, emitted}, the first three exactly {covered, total}, non-negative integers, covered <= total;
  * setAside exactly {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}, non-negative integers,
  * covered + set aside <= total for each metric; emitted exactly {superReturn, namespaceMerge}, non-negative integers, branches
  * covered + set aside + emitted <= total.
