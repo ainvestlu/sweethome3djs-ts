@@ -1401,12 +1401,12 @@
   },
   "sh3djs/src/core/model/PatternsCatalog.ts": {
     "lines": {
-      "covered": 80,
-      "total": 80
+      "covered": 84,
+      "total": 84
     },
     "branches": {
-      "covered": 13,
-      "total": 15
+      "covered": 15,
+      "total": 17
     },
     "functions": {
       "covered": 6,

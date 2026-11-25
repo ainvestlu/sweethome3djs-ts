@@ -2,10 +2,12 @@
 // Expected values: PatternsCatalog.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/PatternsCatalog.java`), cited PC:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
 const { PatternsCatalog, CatalogTexture, URLContent, IllegalArgumentException } = page;
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 // a CatalogTexture is a TextureImage (it has a name)
 const hatchs = new CatalogTexture('p1', 'hatchUp', new URLContent('test://hatch-up.png'), 10, 10, null);
@@ -32,4 +34,14 @@ test('PatternsCatalog.getPattern(String) returns the pattern with that name and 
   assert.equal(catalog.getPattern('hatchUp'), hatchs);
   assert.throws(() => catalog.getPattern('unknown'),
     (e) => e instanceof IllegalArgumentException && e.message === 'No pattern with name unknown');
+});
+
+test('PatternsCatalog.getPattern((String) null) throws as Java does: a NullPointerException once a pattern is reached (PC:67-74) (defect 27)', () => {
+  // PC:69 name.equals(pattern.getName()) dereferences the null name at the first pattern: NullPointerException, a TypeError here;
+  // without any pattern the loop never runs and PC:73 throws IllegalArgumentException("No pattern with name null") (OpenJDK 21)
+  const catalog = new PatternsCatalog(pageArray(page, [hatchs, crossHatch]));
+  assert.throws(() => catalog.getPattern(null), (e) => e instanceof PageTypeError);
+  const empty = new PatternsCatalog(pageArray(page, []));
+  assert.throws(() => empty.getPattern(null),
+    (e) => e instanceof IllegalArgumentException && e.message === 'No pattern with name null');
 });

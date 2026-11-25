@@ -55,6 +55,10 @@ class PatternsCatalog {
         for(let index = 0; index < this.patterns.length; index++) {
             let pattern = this.patterns[index];
             {
+                if (name == null) {
+                    // Java: name.equals(pattern.getName()) dereferences the name
+                    throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null');
+                }
                 if (name === pattern.getName()){
                     return pattern;
                 }

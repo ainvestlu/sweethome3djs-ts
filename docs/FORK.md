@@ -264,6 +264,7 @@ the 15 counted are, in order:
 | 24 | Step 1d: `Baseboard.hashCode()` summed unsigned float bits, hashed the color's digits and never wrapped to an int | `git log --grep "(defect 24)"` |
 | 25 | Step 1d: `CatalogTexture.equals` and `hashCode` called themselves until the stack overflowed | `git log --grep "(defect 25)"` |
 | 26 | Step 1d: `CatalogTexture.compareTo` compared the names with case and accents (Java's collator is PRIMARY) | `git log --grep "(defect 26)"` |
+| 27 | Step 1d: `PatternsCatalog.getPattern((String) null)` threw `IllegalArgumentException` where Java throws a `NullPointerException` | `git log --grep "(defect 27)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -729,6 +730,19 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   (`TexturesCategory.java:35`).
 - Proof: the `(defect 26)` tests of `tests/unit/core/model/CatalogTexture.test.mjs`, red before the fix (`1 !== 0`; the category order
   wood, Wood instead of Wood, wood). Golden files unchanged.
+
+### PatternsCatalog.getPattern(null) threw the wrong exception (2026-11-25, model refactor; defect 27)
+
+- Java: `PatternsCatalog.java:67-74`, `getPattern(String name)` compares with `name.equals(pattern.getName())` (PC:69), so a null name
+  throws a `NullPointerException` at the first pattern; only a catalog without patterns reaches PC:73's
+  `IllegalArgumentException("No pattern with name null")`. Checked with `PatternsCatalog.java` at bb90e71 compiled and run with OpenJDK 21.
+- Before: the converted loop compared with `name === pattern.getName()`, so a null name ran through every pattern and always ended
+  in the `IllegalArgumentException` (and would have returned a pattern whose name is null). Live callers pass a name
+  (`UserPreferences.js:1204`, `:1514`, `:1523`, each inside a `catch` of any exception; `HomeXMLHandler.ts` checks the attribute for null
+  first), so the page behaves the same. Found by the model refactor (Review Focus 4: a null for each object parameter Java takes).
+- After: a null name throws a `TypeError` (Java's `NullPointerException`, its message) when the loop reaches a pattern.
+- Proof: the `(defect 27)` test of `tests/unit/core/model/PatternsCatalog.test.mjs`, red before the fix (the error was not a
+  `TypeError`). Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 
