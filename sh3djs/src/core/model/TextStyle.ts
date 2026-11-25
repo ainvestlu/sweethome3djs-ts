@@ -205,8 +205,10 @@ class TextStyle {
             hashCode = (hashCode + 1) | 0;
         }
         // Java adds this.alignment.hashCode(), java.lang.Enum's identity hash, which Java leaves unspecified: 0 here for every
-        // alignment; reading the alignment throws for a null one, as Java's NullPointerException
-        (this.alignment as TextStyle.Alignment).valueOf();
+        // alignment; a null one throws, as Java's NullPointerException
+        if (this.alignment == null) {
+            throw new TypeError('Cannot invoke "TextStyle.Alignment.hashCode()" because "this.alignment" is null');
+        }
         return hashCode;
     }
 }
