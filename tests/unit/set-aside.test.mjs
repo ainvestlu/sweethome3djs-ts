@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { classifyUncovered, uncoveredItems } from '../../bin/lib/set-aside.mjs';
 import { fileReport } from '../../bin/lib/refactor-status.mjs';
+import { buildInventory, dispatchShapesOf } from '../../bin/lib/java-signatures.mjs';
 
 /** The c8 location of the <nth> occurrence of <snippet> in <src> (1-based lines, 0-based columns). */
 function rangeOf(src, snippet, nth = 0) {
@@ -220,6 +221,107 @@ test('dispatch near misses of Ruling O are real: a candidate or a placed shape w
       shapesOf({ 'A#constructor': { branches: { 1: [[type]], 2: [['java.lang.String', 'int']] }, ambiguous: [1], candidates: { 1: [['float']] } } }));
     assert.deepEqual(placed.items.map((i) => `${i.line}:${i.column}`), ['8:86'], type);
   }
+});
+
+// A dispatcher whose branches a shape may reach several at a time (Ruling O, fix round 1): Multi.put(Object) may be taken by
+// branches 1 and 2 (an Object may be a string or a number) before its own branch 3; Multi.set(float) by the guarded enum branches
+// 1 and 2 before its own branch 3. The shapes come from the audit itself (dispatchShapesOf on the Java and TS fixtures).
+const MODEL_DIR = 'sh3d/src/com/eteks/sweethome3d/model/';
+const MULTI = `package com.eteks.sweethome3d.model;
+
+public class Multi {
+  public void put(String text) {
+  }
+
+  public void put(float size) {
+  }
+
+  public void put(Object value) {
+  }
+
+  public void set(float size) {
+  }
+
+  public void set(Kind kind) {
+  }
+
+  public void set(Mode mode) {
+  }
+
+  public enum Kind { A, B }
+
+  public enum Mode { X, Y, Z }
+}
+`;
+const TS_MULTI = `class Multi {
+    public put(value?: any) {
+        if (((typeof value === 'string') || value === null)) {
+            return <any>this.put$java_lang_String(value);
+        } else if (((typeof value === 'number') || value === null)) {
+            return <any>this.put$float(value);
+        } else if (((value != null) || value === null)) {
+            return <any>this.put$java_lang_Object(value);
+        } else throw new Error('invalid overload');
+    }
+
+    public put$java_lang_String(text: string) {
+    }
+
+    public put$float(size: number) {
+    }
+
+    public put$java_lang_Object(value: any) {
+    }
+
+    public set(size?: any) {
+        if (((typeof size === 'number' && Multi.Kind[size] !== undefined) || size === null)) {
+            return <any>this.set$com_eteks_sweethome3d_model_Multi_Kind(size);
+        } else if (((typeof size === 'number' && Multi.Mode[size] !== undefined) || size === null)) {
+            return <any>this.set$com_eteks_sweethome3d_model_Multi_Mode(size);
+        } else if (((typeof size === 'number') || size === null)) {
+            return <any>this.set$float(size);
+        } else throw new Error('invalid overload');
+    }
+
+    public set$float(size: number) {
+    }
+
+    public set$com_eteks_sweethome3d_model_Multi_Kind(kind: Multi.Kind) {
+    }
+
+    public set$com_eteks_sweethome3d_model_Multi_Mode(mode: Multi.Mode) {
+    }
+}
+Multi["__class"] = "com.eteks.sweethome3d.model.Multi";
+
+namespace Multi {
+    export enum Kind {
+        A, B
+    }
+
+    export enum Mode {
+        X, Y, Z
+    }
+}
+`;
+
+test('dispatch: every branch a shape may reach is one of its candidates, a later one included (Ruling O)', () => {
+  const inventory = buildInventory({ java: [{ path: MODEL_DIR + 'Multi.java', text: MULTI }], adapters: [] });
+  const shapes = dispatchShapesOf({ inventory, ts: [{ path: 'sh3djs/src/core/model/Multi.ts', text: TS_MULTI }], js: [] })
+    .get('sh3djs/src/core/model/Multi.ts');
+  const plain = (slot) => ({ ambiguous: [...slot.ambiguous], candidates: Object.fromEntries(slot.candidates) });
+  // put(Object) is a candidate of branch 2 too, not only of the first branch that may take it and of its own
+  assert.deepEqual(plain(shapes.get('Multi#put')), { ambiguous: [1, 2, 3],
+    candidates: { 1: [['java.lang.Object']], 2: [['java.lang.Object']], 3: [['java.lang.Object']] } });
+  assert.deepEqual(plain(shapes.get('Multi#set')), { ambiguous: [1, 2, 3], candidates: {
+    1: [['float'], ['com.eteks.sweethome3d.model.Multi.Mode']], 2: [['float'], ['com.eteks.sweethome3d.model.Multi.Mode']], 3: [['float']] } });
+  const operands = coverage({ branches: [
+    [rangeOf(TS_MULTI, ' || value === null', 1), 0], // put, branch 2 (put(float)): an Object, null included, may reach it
+    [rangeOf(TS_MULTI, ' || size === null', 2), 0], // set, branch 3: only set(float) may reach it
+  ] });
+  const r = classifyUncovered(TS_MULTI, 'Multi.ts', operands, () => shapes);
+  // the near miss stays real (the object-typed candidate); only the operand every candidate of which is primitive is set aside
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), [`${rangeOf(TS_MULTI, ' || size === null', 2).start.line}:${rangeOf(TS_MULTI, ' || size === null', 2).start.column} dispatch`]);
 });
 
 test('dispatch near misses are real: no shapes known, a dispatcher or branch the audit cannot place, an operand of two parameters', () => {

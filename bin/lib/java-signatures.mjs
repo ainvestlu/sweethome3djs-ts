@@ -1745,7 +1745,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (results.every((r) => r.result === 'defect')) return results[0];
         const failing = results.find((r) => r.result !== 'matched');
         const detail = failing.detail.startsWith('for one of the kinds') ? failing.detail : `for one of the kinds the argument may have: ${failing.detail}`;
-        return { result: 'unverified', detail };
+        // every branch one of the kinds may reach (dispatchShapesOf: the candidates of each, Ruling O), when each result names its own
+        const reach = results.map((r) => (r.maybes ? r.maybes
+          : r.result === 'matched' ? [...String(r.label || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1])) : []));
+        const maybes = reach.every((list) => list.length) ? [...new Set(reach.flat())].sort((a, b) => a - b) : undefined;
+        return { result: 'unverified', detail, ...(maybes ? { maybes } : {}) };
       }
     }
     if (depth > 8) return { result: 'unverified', detail: 'dispatch too deep' };
@@ -1808,12 +1812,14 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     const env = {};
     fn.params.forEach((p, i) => { env[p] = i < args.length ? args[i] : V.undef; });
     if (args.length > fn.params.length) return { result: 'defect', detail: `${args.length} arguments, the dispatcher has ${fn.params.length} parameters` };
-    let maybe = null;
+    // every branch whose test may hold, in order: each of them may take the arguments (`maybes`, read by dispatchShapesOf)
+    const maybes = [];
+    const listed = (list) => (list.length === 1 ? `branch ${list[0]}` : `branches ${list.join(', ')}`);
     for (let i = 0; i < fn.branches.length; i++) {
       const r = evaluateTest(fn.branches[i].test, env, fn.params, world);
       if (r === NO) continue;
-      if (r === MAYBE) { if (maybe === null) maybe = i + 1; continue; }
-      if (maybe !== null) return { result: 'unverified', detail: `branch ${maybe} may take it before branch ${i + 1}`, label: `branch ${i + 1}` };
+      if (r === MAYBE) { maybes.push(i + 1); continue; }
+      if (maybes.length) return { result: 'unverified', detail: `${listed(maybes)} may take it before branch ${i + 1}`, label: `branch ${i + 1}`, maybes: [...maybes, i + 1] };
       const label = `branch ${i + 1}`;
       if (name === null) return { result: 'matched', label, branch: i + 1 };
       const target = branchTarget(fn.branches[i].body);
@@ -1828,7 +1834,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       }
       return { result: 'matched', label, reached: null };
     }
-    if (maybe !== null) return { result: 'unverified', detail: `only branch ${maybe} may take it (the argument types are not known)` };
+    if (maybes.length) return { result: 'unverified', detail: `only ${listed(maybes)} may take it (the argument types are not known)`, maybes };
     return { result: 'defect', detail: 'no branch of the dispatcher takes these arguments' };
   };
 
@@ -1982,7 +1988,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
             slot.branches.get(n).push(types);
           }
         } else if (r.result === 'unverified') {
-          const named = [...String(r.detail || '').matchAll(/branch (\d+)/g)].map((x) => Number(x[1]));
+          // every branch the shape may reach: `maybes` when dispatch lists them, else the branches its detail names
+          const named = r.maybes || [...String(r.detail || '').matchAll(/branch (\d+)/g)].map((x) => Number(x[1]));
           if (named.length) {
             for (const n of named) {
               slot.ambiguous.add(n);
