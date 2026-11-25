@@ -1532,6 +1532,56 @@ test('auditTypeScript reports the kept shapes a form-2 chain hands to the branch
   assert.deepEqual(familyDefects(familyAudit()).filter((d) => d.kind === 'shadowed' && d.member.includes('#place(')), []);
 });
 
+// Family's two constructor shapes on one branch of a form-2 chain, each with its own overload signature (Ruling P)
+const sharedConstructor = (signatures) => TS_FAMILY.replace('    public constructor(name: string, size: number = 1) {\n    }\n',
+  `${signatures}    public constructor(name: string, size: number = 1, extra?: boolean) {
+        if (typeof name === 'string') {
+        } else {
+        }
+    }
+`);
+const familyConstructorProblems = (audit) => familyDefects(audit).filter((d) => (d.member && d.member.includes('#Family(')) || d.kind === 'overload-without-shape');
+
+test('auditTypeScript lets several overload signatures share a branch of a form-2 chain when each stands for its own Java shape (Ruling P)', () => {
+  const tagged = sharedConstructor(`    /** @java Family(java.lang.String) */
+    public constructor(name: string);
+    /** @java Family(java.lang.String,float) */
+    public constructor(name: string, size: number);
+`);
+  for (const ts of [tagged, tagged.replace(/ {4}\/\*\* @java Family\([^)]*\) \*\/\n/g, '')]) {
+    const audit = familyAudit(ts);
+    // both shapes reach the chain's first branch, as Family.java's this(name, 1) shares the 2-argument body (shapes of other
+    // types on one branch stay shadowed: the greedy place chain below)
+    assert.match(memberOf(audit.inventory, F, 'Family(java.lang.String)').ts, /overload 1$/);
+    assert.match(memberOf(audit.inventory, F, 'Family(java.lang.String,float)').ts, /overload 2$/);
+    assert.deepEqual(familyConstructorProblems(audit), []);
+    assert.deepEqual(audit.diagnostics, []);
+  }
+});
+
+test('Ruling P near misses: an overload signature no Java shape maps onto, two signatures tagged with one shape', () => {
+  // a third signature: no Java shape has three arguments
+  const extra = familyAudit(sharedConstructor(`    /** @java Family(java.lang.String) */
+    public constructor(name: string);
+    /** @java Family(java.lang.String,float) */
+    public constructor(name: string, size: number);
+    public constructor(name: string, size: number, extra: boolean);
+`));
+  const unmapped = familyConstructorProblems(extra);
+  assert.deepEqual(unmapped.map((d) => d.kind), ['overload-without-shape']);
+  assert.match(unmapped[0].at, /^sh3djs\/src\/core\/model\/Family\.ts:\d+$/);
+  assert.equal(unmapped[0].detail, 'overload 3 of the constructor of model.Family stands for no kept Java shape');
+  // two signatures tagged with one Java shape: the second tag is a diagnostic, which fails --check
+  const twice = familyAudit(sharedConstructor(`    /** @java Family(java.lang.String) */
+    public constructor(name: string);
+    /** @java Family(java.lang.String) */
+    public constructor(name: string, size: number);
+`));
+  assert.equal(twice.diagnostics.length, 1);
+  assert.match(twice.diagnostics[0], /: @java Family\(java\.lang\.String\): already named at sh3djs\/src\/core\/model\/Family\.ts:\d+$/);
+  assert.deepEqual(checkProblems({ diagnostics: twice.diagnostics }), twice.diagnostics);
+});
+
 test('auditTypeScript reports a @java tag naming a shape the Java does not have, which fails --check, and a tagged member that cannot take its shape', () => {
   // deriveWithSize names derive(double), which Family does not have; a new deriveWithText(size: string) names derive(float)
   const wrong = TS_FAMILY.replace('/** @java derive(float) */\n    public deriveWithSize',

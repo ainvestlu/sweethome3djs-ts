@@ -26,7 +26,8 @@
 //     signature with optional parameters (form 1), TypeScript overload signatures over an if/else chain ending in a plain
 //     `else` (form 2), separate methods (form 3), and the `@java <Java shape>` TSDoc tags that name the shapes each member
 //     implements (a tag naming no Java shape is a diagnostic that fails --check and --write); a call of a JSweet mangled
-//     name no core class declares any more is a "call" defect.
+//     name no core class declares any more is a "call" defect; an overload signature no kept Java shape maps onto is an
+//     "overload-without-shape" defect (Ruling P).
 //
 // Scope ("wave 1", docs/superpowers/specs/2026-11-22-core-unit-tests-design.md, option 2): constructors, and every shape of
 // a method name overloaded in its class or across its hierarchy; every other member is listed with scope "later". Private
@@ -2036,7 +2037,19 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
 
   // a form-2 chain must run each kept shape mapped onto it in a branch that certainly takes its Java-typed arguments and that
   // stands for no other overload signature; otherwise the shape is shadowed, as with a JSweet dispatcher
-  for (const runs of formTwoRuns.values()) {
+  // (Ruling P) several overload signatures may share a branch, as a Java this(...) chain shares a body, when each stands for its
+  // own Java shape (its @java tag, or its best fit, is the shape mapped onto it) and the shapes differ only by trailing
+  // parameters (the Java types of one are the first ones of the other): a telescoping group, which the branch's body tells
+  // apart by what was passed; shapes of other types on one branch stay shadowed
+  const ownShape = (fn, x) => {
+    const shape = overloadShape(fn, x.overload, x.c.java, x.entry.kind === 'constructor' ? null : x.m.name);
+    return !!shape && memberId(shape.member) === memberId(x.m);
+  };
+  const telescoping = (a, b) => {
+    const [short, long] = a.types.length <= b.types.length ? [a.types, b.types] : [b.types, a.types];
+    return short.every((t, i) => t === long[i]);
+  };
+  for (const [fn, runs] of formTwoRuns) {
     const byBranch = new Map();
     for (const x of runs) {
       if (!x.run) continue;
@@ -2048,7 +2061,27 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       const first = byBranch.get(x.run.index);
       if (!first) { byBranch.set(x.run.index, x); continue; }
       if (first.overload === x.overload) continue;
+      if (telescoping(first.m, x.m) && ownShape(fn, first) && ownShape(fn, x)) continue;
       shadowing(x.c, x.entry, x.m, first.m, `branch ${x.run.index + 1} of ${x.name}, the branch of ${memberId(first.m)}`);
+    }
+  }
+
+  // (Ruling P) every overload signature of a form-2 function of a kept class stands for a kept Java shape mapped onto it: a
+  // signature none is mapped onto takes arguments no Java shape has
+  for (const c of out) {
+    const tsClass = tsClasses.get(c.java);
+    if (!tsClass || tsClass.kind !== 'class' || c.adapter !== 'kept') continue;
+    for (const fn of [tsClass.ctor, ...tsClass.methods.values()]) {
+      if (!fn || !fn.overloads) continue;
+      const used = new Set((formTwoRuns.get(fn) || []).map((x) => x.overload));
+      fn.overloads.forEach((sig, i) => {
+        if (used.has(i)) return;
+        const sf = sig.node.getSourceFile();
+        const line = sf.getLineAndCharacterOfPosition(sig.node.getStart(sf)).line + 1;
+        const what = fn === tsClass.ctor ? 'the constructor' : fn.name;
+        defects.push({ kind: 'overload-without-shape', at: `${rel(sf)}:${line}`,
+          detail: `overload ${i + 1} of ${what} of ${c.java.slice(PKG_PREFIX.length)} stands for no kept Java shape` });
+      });
     }
   }
 

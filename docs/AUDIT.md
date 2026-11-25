@@ -379,8 +379,12 @@ take"):
    are evaluated through the chain, and the branch they reach must certainly take them (a test the evaluator cannot decide,
    such as `Array.isArray(arg)`, leaves the shape `shadowed`: "the chain cannot be shown to run it") and must not be the branch
    of a shape mapped onto another overload signature (`shadowed`, as two constructor shapes on one JSweet branch; a boxed twin is
-   a note). A chain whose first test is `arg != null` thus reports `place(Base)` and `place(float, float)`, both handed to the
-   string branch. The chain is recognised only in a function that has overload
+   a note), unless each of the two signatures stands for its own shape (its `@java` tag, or its best fit, is the shape mapped
+   onto it) and the two shapes differ only by trailing parameters (the Java types of one are the first ones of the other):
+   then they share the branch as a Java `this(...)` chain shares a body (`TextStyle(float)` and
+   `TextStyle(float, boolean, boolean)`; refined 2026-11-25, Ruling P). A chain whose first test is `arg != null` thus reports
+   `place(Base)` and `place(float, float)`, both handed to the string branch. An overload signature of a kept class that no kept
+   Java shape maps onto takes arguments no Java shape has: `overload-without-shape`, a defect. The chain is recognised only in a function that has overload
    signatures, and never as a JSweet dispatcher (`dispatcherOf` keeps meaning the chain ending in
    `throw new Error('invalid overload')`, whose operands the coverage set-aside checker counts), so nothing of it is set aside.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
