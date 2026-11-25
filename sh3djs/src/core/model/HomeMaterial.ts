@@ -18,25 +18,21 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a material instance from parameters.
- * @param {string} name
- * @param {string} key
- * @param {number} color
- * @param {HomeTexture} texture
- * @param {number} shininess
- * @class
+ * The color and other properties of a material.
  * @author Emmanuel Puybaret
  */
 class HomeMaterial {
-    /*private*/ name: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeMaterial";
 
-    /*private*/ key: string;
+    private readonly name: string | null;
 
-    /*private*/ color: number;
+    private readonly key: string | null;
 
-    /*private*/ texture: HomeTexture;
+    private readonly color: number | null;
 
-    /*private*/ shininess: number;
+    private readonly texture: HomeTexture | null;
+
+    private readonly shininess: number | null;
 
     /**
      * Creates a material instance from parameters, without key.
@@ -67,91 +63,70 @@ class HomeMaterial {
         }
     }
 
-    /**
-     * Returns the name of this material.
-     * @return {string} the name of the material or <code>null</code> if material has no name.
-     */
-    public getName(): string {
+    /** Returns the name of this material, or <code>null</code> if material has no name. */
+    public getName(): string | null {
         return this.name;
     }
 
     /**
-     * Returns the key of this material. If not <code>null</code>, this key should be used
-     * as the unique identifier to find this material among the ones available on a model,
-     * rather than the name of this material.
-     * @return {string} the key of the material or <code>null</code> if material has no key.
+     * Returns the key of this material, or <code>null</code> if material has no key. If not <code>null</code>, this key should be
+     * used as the unique identifier to find this material among the ones available on a model, rather than the name of this material.
      */
-    public getKey(): string {
+    public getKey(): string | null {
         return this.key;
     }
 
-    /**
-     * Returns the color of this material.
-     * @return {number} the color of the material as RGB code or <code>null</code> if material color is unchanged.
-     */
-    public getColor(): number {
+    /** Returns the color of this material as RGB code, or <code>null</code> if material color is unchanged. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Returns the texture of this material.
-     * @return {HomeTexture} the texture of the material or <code>null</code> if material texture is unchanged.
-     */
-    public getTexture(): HomeTexture {
+    /** Returns the texture of this material, or <code>null</code> if material texture is unchanged. */
+    public getTexture(): HomeTexture | null {
         return this.texture;
     }
 
-    /**
-     * Returns the shininess of this material.
-     * @return {number} a value between 0 (matt) and 1 (very shiny) or <code>null</code> if material shininess is unchanged.
-     */
-    public getShininess(): number {
+    /** Returns the shininess of this material, between 0 (matt) and 1 (very shiny), or <code>null</code> if unchanged. */
+    public getShininess(): number | null {
         return this.shininess;
     }
 
-    /**
-     * Returns <code>true</code> if this material is equal to <code>object</code>.
-     * @param {Object} object
-     * @return {boolean}
-     */
-    public equals(object: any): boolean {
-        if (object != null && object instanceof <any>HomeMaterial){
-            const material: HomeMaterial = <HomeMaterial>object;
-            return (material.name === this.name || (material.name != null && (material.name === this.name))) && (material.key === this.key || (material.key != null && (material.key === this.name))) && (material.color === this.color || (material.color != null && (material.color === this.color))) && (material.texture === this.texture || (material.texture != null && material.texture.equals(this.texture))) && (material.shininess == null
-                    // HM:121-122, Float.equals: the float bits (NaN equals NaN, 0 and -0 differ; docs/FORK.md, defect 42)
+    /** Returns <code>true</code> if this material is equal to <code>object</code>. */
+    public equals(object: unknown): boolean {
+        if (object instanceof HomeMaterial) {
+            return object.name === this.name
+                // HM:115-116: upstream compares the other key with this key, then with this name
+                && (object.key === this.key || object.key != null && object.key === this.name)
+                && object.color === this.color
+                && (object.texture === this.texture || object.texture != null && object.texture.equals(this.texture))
+                // HM:121-122, Float.equals: the float bits (NaN equals NaN, 0 and -0 differ; docs/FORK.md, defect 42)
+                && (object.shininess == null
                     ? this.shininess == null
-                    : this.shininess != null && Float.floatToIntBits(material.shininess) === Float.floatToIntBits(this.shininess));
+                    : this.shininess != null && Float.floatToIntBits(object.shininess) === Float.floatToIntBits(this.shininess));
         }
         return false;
     }
 
-    /**
-     * Returns a hash code for this material.
-     * @return {number}
-     */
+    /** Returns a hash code for this material, in Java's int arithmetic (docs/FORK.md, defect 41). */
     public hashCode(): number {
-        // HM:133-149, every sum wrapped to Java's int (docs/FORK.md, defect 41)
-        let hashCode: number = 0;
-        if (this.name != null){
+        let hashCode = 0;
+        if (this.name != null) {
             hashCode = (hashCode + JavaString.hashCode(this.name)) | 0;
         }
-        if (this.key != null){
+        if (this.key != null) {
             hashCode = (hashCode + JavaString.hashCode(this.key)) | 0;
         }
-        if (this.color != null){
+        if (this.color != null) {
             // java.lang.Integer.hashCode is the value
             hashCode = (hashCode + this.color) | 0;
         }
-        if (this.texture != null){
+        if (this.texture != null) {
             hashCode = (hashCode + this.texture.hashCode()) | 0;
         }
-        if (this.shininess != null){
+        if (this.shininess != null) {
             // java.lang.Float.hashCode is Float.floatToIntBits
             hashCode = (hashCode + Float.floatToIntBits(this.shininess)) | 0;
         }
         return hashCode;
     }
 }
-HomeMaterial["__class"] = "com.eteks.sweethome3d.model.HomeMaterial";
-
-

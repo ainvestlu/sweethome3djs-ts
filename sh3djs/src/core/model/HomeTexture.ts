@@ -18,41 +18,38 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a home texture from an existing one with customized parameters.
- * @param {Object} texture the texture from which data are copied
- * @param {number} xOffset the offset applied to the texture along X axis in percentage of its width
- * @param {number} yOffset the offset applied to the texture along Y axis in percentage of its height
- * @param {number} angle   the rotation angle applied to the texture
- * @param {number} scale   the scale applied to the texture
- * @param {boolean} fittingArea if <code>true</code> the texture will fit at its best the area to which it's applied
- * @param {boolean} leftToRightOriented orientation used on the texture when applied on objects seen from front
- * @class
+ * An image used as texture on home 3D objects.
  * @author Emmanuel Puybaret
  */
 class HomeTexture implements TextureImage {
-    /*private*/ catalogId: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeTexture";
 
-    /*private*/ name: string;
+    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
+    public static __interfaces: string[];
 
-    /*private*/ creator: string;
+    private readonly catalogId: string | null;
 
-    /*private*/ image: Content;
+    private readonly name: string | null;
 
-    /*private*/ width: number;
+    private readonly creator: string | null;
 
-    /*private*/ height: number;
+    private readonly image: Content | null;
 
-    /*private*/ xOffset: number;
+    private readonly width: number;
 
-    /*private*/ yOffset: number;
+    private readonly height: number;
 
-    /*private*/ angle: number;
+    private readonly xOffset: number;
 
-    /*private*/ scale: number;
+    private readonly yOffset: number;
 
-    /*private*/ fittingArea: boolean;
+    private readonly angle: number;
 
-    /*private*/ leftToRightOriented: boolean;
+    private readonly scale: number;
+
+    private fittingArea: boolean;
+
+    private readonly leftToRightOriented: boolean;
 
     /**
      * Creates a home texture from an existing one, not turned, at scale 1, left to right oriented.
@@ -142,135 +139,98 @@ class HomeTexture implements TextureImage {
         this.leftToRightOriented = <boolean>leftToRightOriented;
     }
 
-    /**
-     * Returns the catalog ID of this texture or <code>null</code> if it doesn't exist.
-     * @return {string}
-     */
-    public getCatalogId(): string {
+    /** Returns the catalog ID of this texture or <code>null</code> if it doesn't exist. */
+    public getCatalogId(): string | null {
         return this.catalogId;
     }
 
-    /**
-     * Returns the name of this texture.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of this texture. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Returns the creator of this texture.
-     * @return {string}
-     */
-    public getCreator(): string {
+    /** Returns the creator of this texture. */
+    public getCreator(): string | null {
         return this.creator;
     }
 
-    /**
-     * Returns the content of the image used for this texture.
-     * @return {Object}
-     */
-    public getImage(): Content {
+    /** Returns the content of the image used for this texture. */
+    public getImage(): Content | null {
         return this.image;
     }
 
-    /**
-     * Returns the width of the image in centimeters.
-     * @return {number}
-     */
+    /** Returns the width of the image in centimeters. */
     public getWidth(): number {
         return this.width;
     }
 
-    /**
-     * Returns the height of the image in centimeters.
-     * @return {number}
-     */
+    /** Returns the height of the image in centimeters. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Returns the offset applied to the texture along X axis in percentage of its width.
-     * @return {number}
-     */
+    /** Returns the offset applied to the texture along X axis in percentage of its width. */
     public getXOffset(): number {
         return this.xOffset;
     }
 
-    /**
-     * Returns the offset applied to the texture along Y axis in percentage of its height.
-     * @return {number}
-     */
+    /** Returns the offset applied to the texture along Y axis in percentage of its height. */
     public getYOffset(): number {
         return this.yOffset;
     }
 
-    /**
-     * Returns the angle of rotation in radians applied to this texture.
-     * @return {number}
-     */
+    /** Returns the angle of rotation in radians applied to this texture. */
     public getAngle(): number {
         return this.angle;
     }
 
-    /**
-     * Returns the scale applied to this texture.
-     * @return {number}
-     */
+    /** Returns the scale applied to this texture. */
     public getScale(): number {
         return this.scale;
     }
 
-    /**
-     * Returns <code>true</code> the texture should fit the area to which it's applied.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> the texture should fit the area to which it's applied. */
     public isFittingArea(): boolean {
         return this.fittingArea;
     }
 
-    /**
-     * Sets whether the texture should fit the area to which it's applied.
-     * @param {boolean} fittingArea
-     */
-    public setFittingArea(fittingArea: boolean) {
+    /** Sets whether the texture should fit the area to which it's applied. */
+    public setFittingArea(fittingArea: boolean): void {
         this.fittingArea = fittingArea;
     }
 
-    /**
-     * Returns <code>true</code> if the objects using this texture should take into account
-     * the orientation of the texture.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the objects using this texture should take into account the orientation of the texture. */
     public isLeftToRightOriented(): boolean {
         return this.leftToRightOriented;
     }
 
     /**
-     * Returns <code>true</code> if the object in parameter is equal to this texture.
-     * @param {Object} obj
-     * @return {boolean}
+     * Returns <code>true</code> if the object in parameter is a texture of the same name, image, sizes and placement values (not
+     * the catalog ID nor the creator).
      */
-    public equals(obj: any): boolean {
-        if (obj === this){
+    public equals(obj: unknown): boolean {
+        if (obj === this) {
             return true;
-        } else if (obj != null && obj instanceof <any>HomeTexture){
-            const texture: HomeTexture = <HomeTexture>obj;
-            return (texture.name === this.name || texture.name != null && (texture.name === this.name)) && (texture.image === this.image || texture.image != null && /* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(texture.image,this.image))) && texture.width === this.width && texture.height === this.height && texture.xOffset === this.xOffset && texture.yOffset === this.yOffset && texture.fittingArea === this.fittingArea && texture.leftToRightOriented === this.leftToRightOriented && texture.angle === this.angle && texture.scale === this.scale;
+        } else if (obj instanceof HomeTexture) {
+            return obj.name === this.name
+                && (obj.image === this.image || obj.image != null && HomeTexture.contentEquals(obj.image, this.image))
+                && obj.width === this.width
+                && obj.height === this.height
+                && obj.xOffset === this.xOffset
+                && obj.yOffset === this.yOffset
+                && obj.fittingArea === this.fittingArea
+                && obj.leftToRightOriented === this.leftToRightOriented
+                && obj.angle === this.angle
+                && obj.scale === this.scale;
         } else {
             return false;
         }
     }
 
-    /**
-     * Returns a hash code for this texture.
-     * @return {number}
-     */
+    /** Returns a hash code for this texture, in Java's int arithmetic (docs/FORK.md, defect 40). */
     public hashCode(): number {
-        // HT:276-283, every sum wrapped to Java's int (docs/FORK.md, defect 40)
         return ((this.name != null ? JavaString.hashCode(this.name) : 0)
-            + (this.image != null ? /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.image)) : 0)
+            + (this.image != null ? HomeTexture.contentHashCode(this.image) : 0)
             + Float.floatToIntBits(this.width)
             + Float.floatToIntBits(this.height)
             + Float.floatToIntBits(this.xOffset)
@@ -278,9 +238,24 @@ class HomeTexture implements TextureImage {
             + Float.floatToIntBits(this.angle)
             + Float.floatToIntBits(this.scale)) | 0;
     }
+
+    /**
+     * Returns <code>content.equals(other)</code>: the content's own <code>equals</code> (every content of the page is a
+     * <code>URLContent</code>), else <code>Object.equals</code>, the identity.
+     */
+    private static contentEquals(content: Content, other: Content | null): boolean {
+        const javaObject = <{ equals?(object: Content | null): boolean }>content;
+        return javaObject.equals ? javaObject.equals(other) : content === other;
+    }
+
+    /**
+     * Returns <code>content.hashCode()</code>: the content's own <code>hashCode</code>, else the hash of its
+     * <code>toString()</code> text, as the conversion computed it (Java's <code>Object.hashCode</code> is an identity hash whose
+     * value Java leaves unspecified).
+     */
+    private static contentHashCode(content: Content): number {
+        const javaObject = <{ hashCode?(): number }>content;
+        return javaObject.hashCode ? javaObject.hashCode() : JavaString.hashCode(content.toString());
+    }
 }
-HomeTexture["__class"] = "com.eteks.sweethome3d.model.HomeTexture";
 HomeTexture["__interfaces"] = ["com.eteks.sweethome3d.model.TextureImage"];
-
-
-

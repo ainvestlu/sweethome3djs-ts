@@ -1090,12 +1090,12 @@
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
     "lines": {
-      "covered": 155,
-      "total": 155
+      "covered": 132,
+      "total": 132
     },
     "branches": {
-      "covered": 34,
-      "total": 34
+      "covered": 29,
+      "total": 29
     },
     "functions": {
       "covered": 8,
@@ -1288,16 +1288,16 @@
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
     "lines": {
-      "covered": 283,
-      "total": 283
+      "covered": 261,
+      "total": 261
     },
     "branches": {
-      "covered": 60,
-      "total": 60
+      "covered": 56,
+      "total": 56
     },
     "functions": {
-      "covered": 16,
-      "total": 16
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {

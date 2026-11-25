@@ -40,13 +40,13 @@ class updates its rows and the total.
 | `HomeEnvironment.ts` | 995 | 44 | 995 | 44 | 0 |
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
 | `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
-| `HomeMaterial.ts` | 162 | 23 | 157 | 2 | 2 |
+| `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
 | `HomePieceOfFurniture.ts` | 2690 | 96 | 2690 | 96 | 0 |
 | `HomePrint.ts` | 285 | 19 | 285 | 19 | 0 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
 | `HomeShelfUnit.ts` | 150 | 15 | 150 | 15 | 0 |
-| `HomeTexture.ts` | 637 | 66 | 286 | 7 | 2 |
+| `HomeTexture.ts` | 637 | 66 | 261 | 0 | 3 |
 | `IllegalHomonymException.ts` | 45 | 1 | 39 | 0 | 3 |
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
 | `Label.ts` | 415 | 9 | 307 | 0 | 3 |
@@ -73,7 +73,7 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23272 | 1397 | |
+| **62 files** | 24625 | 1724 | 23222 | 1388 | |
 
 ## Next plan (batch 2): carried from plan 1
 
