@@ -40,3 +40,36 @@ test('CollectionEvent(Object, item, Type) and CollectionEvent(Object, item, int,
   assert.throws(() => new CollectionEvent(null, { name: 'item' }, Type.ADD), refused);
   assert.throws(() => new CollectionEvent(null, { name: 'item' }, 2, Type.DELETE), refused);
 });
+
+// Review Focus 4: null where Java takes an object (the item T, the Type enum), each shape (CE:45, 56: stored as given, CE:58-60)
+test('CollectionEvent(Object, item, Type) keeps a null item and a null type (CE:45-47, CE:58-60)', () => {
+  const source = {};
+  const noItem = new CollectionEvent(source, null, Type.ADD);
+  assert.equal(noItem.getItem(), null);
+  assert.equal(noItem.getIndex(), -1);
+  assert.equal(noItem.getType(), Type.ADD);
+  const item = { name: 'item' };
+  const noType = new CollectionEvent(source, item, null);
+  assert.equal(noType.getSource(), source);
+  assert.equal(noType.getItem(), item);
+  assert.equal(noType.getIndex(), -1);
+  assert.equal(noType.getType(), null);
+});
+
+test('CollectionEvent(Object, item, int, Type) keeps a null item and a null type (CE:56-61)', () => {
+  const source = {};
+  const noItem = new CollectionEvent(source, null, 4, Type.DELETE);
+  assert.equal(noItem.getItem(), null);
+  assert.equal(noItem.getIndex(), 4);
+  assert.equal(noItem.getType(), Type.DELETE);
+  const item = { name: 'item' };
+  const noType = new CollectionEvent(source, item, 4, null);
+  assert.equal(noType.getItem(), item);
+  assert.equal(noType.getIndex(), 4);
+  assert.equal(noType.getType(), null);
+});
+
+test('CollectionEvent.Type lists ADD and DELETE in the Java order (CE:33)', () => {
+  assert.deepEqual([Type.ADD, Type.DELETE], [0, 1]);
+  assert.deepEqual([Type[0], Type[1]], ['ADD', 'DELETE']);
+});

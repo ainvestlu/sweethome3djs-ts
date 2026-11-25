@@ -20,8 +20,8 @@ class updates its rows and the total.
 | `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
 | `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
 | `CatalogTexture.ts` | 425 | 39 | 425 | 39 | 0 |
-| `CollectionChangeSupport.ts` | 87 | 9 | 87 | 9 | 0 |
-| `CollectionEvent.ts` | 108 | 6 | 108 | 6 | 0 |
+| `CollectionChangeSupport.ts` | 87 | 9 | 87 | 9 | 1 |
+| `CollectionEvent.ts` | 108 | 6 | 108 | 6 | 1 |
 | `CollectionListener.ts` | 33 | 0 | 33 | 0 | 2 |
 | `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 2 |
@@ -62,7 +62,7 @@ class updates its rows and the total.
 | `Room.ts` | 995 | 13 | 995 | 13 | 0 |
 | `Sash.ts` | 98 | 0 | 98 | 0 | 2 |
 | `Selectable.ts` | 67 | 0 | 67 | 0 | 2 |
-| `SelectionEvent.ts` | 77 | 9 | 77 | 9 | 0 |
+| `SelectionEvent.ts` | 77 | 9 | 77 | 9 | 1 |
 | `SelectionListener.ts` | 32 | 0 | 32 | 0 | 2 |
 | `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
 | `TextStyle.ts` | 390 | 29 | 390 | 29 | 0 |

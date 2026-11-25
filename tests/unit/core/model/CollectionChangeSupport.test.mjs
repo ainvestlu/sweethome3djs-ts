@@ -64,3 +64,88 @@ test('a support of null source fires nothing without listener and refuses to bui
   assert.throws(() => support.fireCollectionChanged({ name: 'an item' }, 0, CollectionEvent.Type.DELETE), refused);
   assert.equal(events.length, 0);
 });
+
+// Review Focus 4: null where Java takes an object (the item T, the Type enum), each fireCollectionChanged shape
+test('fireCollectionChanged(item, type) passes a null item or a null type on (CCS:64-66, CCS:78)', () => {
+  const source = { name: 'the source' };
+  const support = new CollectionChangeSupport(source);
+  const events = recorder(support);
+  const item = { name: 'an item' };
+  support.fireCollectionChanged(null, CollectionEvent.Type.ADD);
+  support.fireCollectionChanged(item, null);
+  assert.deepEqual(events.map((e) => [e.getSource(), e.getItem(), e.getIndex(), e.getType()]), [
+    [source, null, -1, CollectionEvent.Type.ADD],
+    [source, item, -1, null],
+  ]);
+});
+
+test('fireCollectionChanged(item, index, type) passes a null item or a null type on (CCS:75-78)', () => {
+  const source = { name: 'the source' };
+  const support = new CollectionChangeSupport(source);
+  const events = recorder(support);
+  const item = { name: 'an item' };
+  support.fireCollectionChanged(null, 2, CollectionEvent.Type.DELETE);
+  support.fireCollectionChanged(item, 2, null);
+  assert.deepEqual(events.map((e) => [e.getSource(), e.getItem(), e.getIndex(), e.getType()]), [
+    [source, null, 2, CollectionEvent.Type.DELETE],
+    [source, item, 2, null],
+  ]);
+});
+
+test('each listener added is notified, in the order added, with the same event (CCS:47-49, 81-85)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  const first = (event) => calls.push(['first', event]);
+  const second = (event) => calls.push(['second', event]);
+  support.addCollectionListener(first);
+  support.addCollectionListener(second);
+  // a List keeps duplicates (CCS:48, ArrayList.add): a listener added twice is notified twice
+  support.addCollectionListener(first);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls.map(([name]) => name), ['first', 'second', 'first']);
+  assert.equal(calls[0][1], calls[1][1]);
+  assert.equal(calls[1][1], calls[2][1]);
+});
+
+test('removeCollectionListener removes the first occurrence and ignores a listener not added (CCS:51-57, ArrayList.remove(Object))', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  const first = () => calls.push('first');
+  const second = () => calls.push('second');
+  support.addCollectionListener(first);
+  support.addCollectionListener(second);
+  support.addCollectionListener(first);
+  support.removeCollectionListener(() => calls.push('never added'));
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['first', 'second', 'first']);
+  calls.length = 0;
+  support.removeCollectionListener(first);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['second', 'first']);
+  calls.length = 0;
+  support.removeCollectionListener(first);
+  support.removeCollectionListener(second);
+  support.removeCollectionListener(second);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, []);
+});
+
+test('a listener that changes the listeners during a fire does not change who this fire notifies (CCS:79-85, a copy)', () => {
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  const late = () => calls.push('late');
+  const second = () => calls.push('second');
+  const first = () => {
+    calls.push('first');
+    support.removeCollectionListener(second);
+    support.addCollectionListener(late);
+  };
+  support.addCollectionListener(first);
+  support.addCollectionListener(second);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['first', 'second']);
+  calls.length = 0;
+  support.removeCollectionListener(first);
+  support.fireCollectionChanged('x', 0, CollectionEvent.Type.DELETE);
+  assert.deepEqual(calls, ['late']);
+});
