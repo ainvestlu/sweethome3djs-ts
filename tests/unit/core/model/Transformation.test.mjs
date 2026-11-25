@@ -1,4 +1,4 @@
-// Unit tests of the core's Transformation constructor (sh3djs/src/core/model/Transformation.ts).
+// Unit tests of the core's Transformation (sh3djs/src/core/model/Transformation.ts): its constructor, getName, getMatrix, equals and hashCode.
 // Expected values: Transformation.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Transformation.java`), cited TR:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';

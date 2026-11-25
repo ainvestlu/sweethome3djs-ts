@@ -1,4 +1,4 @@
-// Unit tests of the core's BoxBounds constructor (sh3djs/src/core/model/BoxBounds.ts).
+// Unit tests of the core's BoxBounds (sh3djs/src/core/model/BoxBounds.ts): its constructor and getters, equals and hashCode.
 // Expected values: BoxBounds.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/BoxBounds.java`), cited BX:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';

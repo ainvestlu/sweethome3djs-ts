@@ -47,7 +47,8 @@ the methods upstream replaced on purpose in its JS edition (`@Replace`): they ar
 minimally and gets a line in `docs/FORK.md`, "Defects fixed after the conversion".
 
 **Citations.** A test cites the Java it reads with one prefix per Java file, declared in the file's header comment (`TR:<line>` for
-`Transformation.java`; never `TS:`, which reads as TypeScript), and never two prefixes for one file. A value of the JDK itself
+`Transformation.java`; never `TS:`, which reads as TypeScript), and never two prefixes for one file (the one exception: five titles of
+`TextStyle.test.mjs` keep an older `TS:`, as titles are what the signature audit's record names). A value of the JDK itself
 (`java.lang.String.hashCode`, `java.util.Arrays.deepHashCode`, an exception's class and message) has no line to cite: the test names
 the JDK API and its documented behaviour, and, when the value was checked by running the bb90e71 Java, says "printed by OpenJDK 21"
 (Ruling L: running the Java is a confirmation aid only; no test or gate needs a JDK).

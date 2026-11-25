@@ -1,8 +1,10 @@
-// Unit tests of the core's TextStyle.deriveStyle (sh3djs/src/core/model/TextStyle.ts), the signature audit's defect 5
-// (docs/AUDIT.md). Expected values: TextStyle.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/TextStyle.java`),
-// cited TS:<line>.
+// Unit tests of the core's TextStyle (sh3djs/src/core/model/TextStyle.ts): the deriveStyle shapes (the signature audit's defect 5,
+// docs/AUDIT.md), the constructors, the cache of styles, deriveBoldStyle and deriveItalicStyle, equals and hashCode.
+// Expected values: TextStyle.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/TextStyle.java`),
+// cited TJ:<line>. The titles of the first five tests, written before that prefix was settled, cite the same file as TS:<line>;
+// they are kept, since the signature audit's record names its tests by title (docs/TESTING.md, "Citations").
 //
-// deriveStyle has three Java shapes, (String) at TS:152, (float) at TS:164 and (Alignment) at TS:175. TextStyle.Alignment is a
+// deriveStyle has three Java shapes, (String) at TJ:152, (float) at TJ:164 and (Alignment) at TJ:175. TextStyle.Alignment is a
 // number in the JS edition (LEFT 0, CENTER 1, RIGHT 2), so a size and an alignment cannot be told apart at run time: since the
 // model refactor's stage 2 each shape has its own method, deriveStyle(String), deriveStyleWithFontSize(float) and
 // deriveStyleWithAlignment(Alignment) (the plan's form 3); the tests written for the former dispatcher and its mangled
@@ -16,7 +18,7 @@ const page = loadCore();
 const { TextStyle } = page;
 const { LEFT, CENTER, RIGHT } = TextStyle.Alignment;
 
-/** The values a TextStyle exposes (TS:115-146). */
+/** The values a TextStyle exposes (TJ:115-146). */
 function fields(style) {
   return {
     fontName: style.getFontName(),
@@ -28,7 +30,7 @@ function fields(style) {
 }
 
 test('deriveStyle(float) changes the size and keeps the alignment (TS:164-169)', () => {
-  // new TextStyle(18): TS:47-61, no font name, not bold nor italic, centered
+  // new TextStyle(18): TJ:47-61, no font name, not bold nor italic, centered
   const style = new TextStyle(18);
   assert.deepEqual(fields(style.deriveStyleWithFontSize(12)), { fontName: null, fontSize: 12, bold: false, italic: false, alignment: CENTER });
   const left = new TextStyle('Arial', 24, true, false, LEFT);
@@ -45,7 +47,7 @@ test('deriveStyle(Alignment) changes the alignment and keeps the size (TS:175-18
   const style = new TextStyle('Arial', 18, false, true);
   assert.deepEqual(fields(style.deriveStyleWithAlignment(LEFT)), { fontName: 'Arial', fontSize: 18, bold: false, italic: true, alignment: LEFT });
   assert.deepEqual(fields(style.deriveStyleWithAlignment(RIGHT)), { fontName: 'Arial', fontSize: 18, bold: false, italic: true, alignment: RIGHT });
-  // TS:176-177: the same alignment returns the style itself
+  // TJ:176-177: the same alignment returns the style itself
   assert.equal(style.deriveStyleWithAlignment(CENTER), style);
 });
 
@@ -62,8 +64,7 @@ test('deriveStyle$float takes any size, 0, 1 and 2 included (TS:164-169)', () =>
   }
 });
 
-// The constructors, each built and then read back. TextStyle.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/TextStyle.java`),
-// cited TJ:<line>.
+// The constructors, each built and then read back (TJ:<line>, as above).
 
 test('TextStyle(float) is a plain centered style of that size', () => {
   // TJ:47-49: this(fontSize, false, false) -> TJ:51-53: this(null, fontSize, ...) -> TJ:59-61: Alignment.CENTER
