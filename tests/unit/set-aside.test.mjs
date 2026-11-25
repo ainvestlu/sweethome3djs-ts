@@ -324,6 +324,42 @@ test('dispatch: every branch a shape may reach is one of its candidates, a later
   assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), [`${rangeOf(TS_MULTI, ' || size === null', 2).start.line}:${rangeOf(TS_MULTI, ' || size === null', 2).start.column} dispatch`]);
 });
 
+// A subclass dispatcher that hands its number branch to Multi.set (Ruling O, fix round 2): a doubt inside the superclass's
+// dispatcher is about the superclass's branches; for MultiSub.set it names the subclass branch that took the arguments.
+const MULTI_SUB = `package com.eteks.sweethome3d.model;
+
+public class MultiSub extends Multi {
+  public void set(String name) {
+  }
+}
+`;
+const TS_MULTI_SUB = `class MultiSub extends Multi {
+    public set$java_lang_String(name: string) {
+    }
+
+    public set(size?: any) {
+        if (((typeof size === 'string') || size === null)) {
+            return <any>this.set$java_lang_String(size);
+        } else if (((typeof size === 'number') || size === null)) {
+            super.set(size);
+        } else throw new Error('invalid overload');
+    }
+}
+MultiSub["__class"] = "com.eteks.sweethome3d.model.MultiSub";
+`;
+
+test('dispatch: a doubt in a superclass dispatcher names the subclass branch that handed the arguments over (Ruling O)', () => {
+  const inventory = buildInventory({ java: [{ path: MODEL_DIR + 'Multi.java', text: MULTI }, { path: MODEL_DIR + 'MultiSub.java', text: MULTI_SUB }], adapters: [] });
+  const shapes = dispatchShapesOf({ inventory, ts: [{ path: 'sh3djs/src/core/model/Multi.ts', text: TS_MULTI },
+    { path: 'sh3djs/src/core/model/MultiSub.ts', text: TS_MULTI_SUB }], js: [] });
+  const slot = shapes.get('sh3djs/src/core/model/MultiSub.ts').get('MultiSub#set');
+  // set(String) at branch 1; set(Kind) certainly through branch 2 into Multi's branch 1; set(float) and set(Mode) through branch 2
+  // into Multi's doubtful branches: candidates of MultiSub's branch 2, never of MultiSub's branch 1 or a branch 3 it lacks
+  assert.deepEqual(Object.fromEntries(slot.branches), { 1: [['java.lang.String']], 2: [['com.eteks.sweethome3d.model.Multi.Kind']] });
+  assert.deepEqual([...slot.ambiguous], [2]);
+  assert.deepEqual(Object.fromEntries(slot.candidates), { 2: [['float'], ['com.eteks.sweethome3d.model.Multi.Mode']] });
+});
+
 test('dispatch near misses are real: no shapes known, a dispatcher or branch the audit cannot place, an operand of two parameters', () => {
   assert.deepEqual(summary(classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS())), counts());
   assert.deepEqual(summary(classifyUncovered(DISPATCH, 'A.ts', DISPATCH_OPERANDS(), shapesOf({}))), counts());

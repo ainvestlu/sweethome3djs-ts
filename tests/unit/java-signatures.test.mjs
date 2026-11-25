@@ -3,7 +3,7 @@
 // tests does not have; check-build compares the committed inventory itself, `--check`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJava, parseAdapters, buildInventory, auditTypeScript, checkRecord, checkProblems, dispatchShapesOf, editsOf, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
+import { extractJava, parseAdapters, buildInventory, auditTypeScript, branchesNamed, checkRecord, checkProblems, dispatchShapesOf, editsOf, readTestNames, readAllowlistHistory, staleTestNames, siteKey } from '../../bin/lib/java-signatures.mjs';
 import { testFileDigests } from '../../bin/lib/test-files.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -1641,6 +1641,15 @@ test('dispatchShapesOf gives the kept Java shapes of each JSweet dispatcher bran
   assert.deepEqual(derive.branches, { 1: [['com.eteks.sweethome3d.model.Styled.Kind']] });
   // Family has no JSweet dispatcher left: its form-2 place and its plain functions are not listed
   assert.deepEqual([...(shapes.get('sh3djs/src/core/model/Family.ts') || new Map()).keys()], []);
+});
+
+test('branchesNamed reads the branches a dispatch detail names, in either wording (Ruling O)', () => {
+  assert.deepEqual(branchesNamed('branches 1, 2 may take it before branch 3'), [1, 2, 3]);
+  assert.deepEqual(branchesNamed('branch 2 may take it before branch 3'), [2, 3]);
+  assert.deepEqual(branchesNamed('for one of the kinds the argument may have: only branches 3, 4 may take it (the argument types are not known)'), [3, 4]);
+  assert.deepEqual(branchesNamed('only branch 1 may take it'), [1]);
+  assert.deepEqual(branchesNamed('dispatch too deep'), []);
+  assert.deepEqual(branchesNamed(undefined), []);
 });
 
 test('dispatchShapesOf names the shapes that may reach each ambiguous branch as its candidates (Ruling O)', () => {

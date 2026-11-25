@@ -1746,11 +1746,13 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (results.every((r) => r.result === 'defect')) return results[0];
         const failing = results.find((r) => r.result !== 'matched');
         const detail = failing.detail.startsWith('for one of the kinds') ? failing.detail : `for one of the kinds the argument may have: ${failing.detail}`;
-        // every branch one of the kinds may reach (dispatchShapesOf: the candidates of each, Ruling O), when each result names its own
+        // every branch one of the kinds may reach (dispatchShapesOf: the candidates of each, Ruling O): a matched kind its branch, a
+        // doubtful one its `maybes`, a defect none; a doubt that names no branch (too deep) may be any branch: 'all'
         const reach = results.map((r) => (r.maybes ? r.maybes
-          : r.result === 'matched' ? [...String(r.label || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1])) : []));
-        const maybes = reach.every((list) => list.length) ? [...new Set(reach.flat())].sort((a, b) => a - b) : undefined;
-        return { result: 'unverified', detail, ...(maybes ? { maybes } : {}) };
+          : r.result === 'matched' ? [...String(r.label || '').matchAll(/(?:^| \| )branch (\d+)/g)].map((x) => Number(x[1]))
+            : r.result === 'unverified' ? 'all' : []));
+        const maybes = reach.includes('all') ? 'all' : [...new Set(reach.flat())].sort((a, b) => a - b);
+        return { result: 'unverified', detail, ...(maybes === 'all' || maybes.length ? { maybes } : {}) };
       }
     }
     if (depth > 8) return { result: 'unverified', detail: 'dispatch too deep' };
@@ -1781,7 +1783,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           const parent = tsMethod(superOf.get(ownerQ), name, fn.static);
           if (!parent) return { result: 'defect', detail: `${path} calls super.${name}, which no superclass declares` };
           const inner = dispatch(parent.method, args, parent.owner, name, depth + 1, site);
-          return { ...inner, label: `${path} -> super: ${inner.label || ''}`.trim() };
+          // the superclass's branch numbers are not this chain's: a doubt there names this chain's branch, which took it
+          return { ...inner, label: `${path} -> super: ${inner.label || ''}`.trim(), maybes: inner.result === 'unverified' ? [r.index + 1] : undefined };
         }
         candidates = candidates.filter((i) => [...overloadBranches(fn, fn.overloads[i])].some((b) => r.taken.has(b)));
       }
@@ -1828,7 +1831,8 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         const parent = tsMethod(superOf.get(ownerQ), name, fn.static);
         if (!parent) return { result: 'defect', detail: `${label} calls super.${name}, which no superclass declares` };
         const inner = dispatch(parent.method, args, parent.owner, name, depth + 1, site);
-        return { ...inner, label: `${label} -> super: ${inner.label || ''}`.trim() };
+        // the superclass's branch numbers are not this dispatcher's: a doubt there names this dispatcher's branch, which took it
+        return { ...inner, label: `${label} -> super: ${inner.label || ''}`.trim(), maybes: inner.result === 'unverified' ? [i + 1] : undefined };
       }
       if (target && target.name.startsWith(name + '$')) {
         return { result: 'matched', label: `${label} -> ${target.name}`, reached: shapeOfMangled(ownerQ, target.name) };
@@ -1990,7 +1994,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
           }
         } else if (r.result === 'unverified') {
           // every branch the shape may reach: `maybes` when dispatch lists them, else the branches its detail names
-          const named = r.maybes || [...String(r.detail || '').matchAll(/branch (\d+)/g)].map((x) => Number(x[1]));
+          const named = r.maybes === 'all' ? [] : r.maybes || branchesNamed(r.detail);
           if (named.length) {
             for (const n of named) {
               slot.ambiguous.add(n);
@@ -2762,6 +2766,14 @@ export function dispatchShapes({ tree = ROOT, git: repo = null } = {}) {
   } finally {
     gitDir = saved;
   }
+}
+
+/**
+ * The branch numbers a dispatch detail names, in either wording: `branch 3`, `branches 1, 2` ("branches 1, 2 may take it before
+ * branch 3" gives [1, 2, 3]); none when it names none.
+ */
+export function branchesNamed(detail) {
+  return [...String(detail || '').matchAll(/\bbranch(?:es)? (\d+(?:, \d+)*)/g)].flatMap((x) => x[1].split(', ').map(Number));
 }
 
 /** dispatchShapes on given sources: an inventory (buildInventory) and the TS and JS files auditTypeScript takes. */
