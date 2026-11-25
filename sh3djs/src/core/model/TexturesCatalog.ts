@@ -136,7 +136,13 @@ class TexturesCatalog {
                 category.delete(texture);
                 if (category.getTexturesCount() === 0){
                     this.categories = <any>(this.categories.slice(0));
-                    /* remove */(a => { let index = a.indexOf(category); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.categories);
+                    // Java: categories.remove(category), List.remove(Object): the first category equal to it (same name, TexturesCategory.equals)
+                    for (let i = 0; i < this.categories.length; i++) {
+                        if (category.equals(this.categories[i])) {
+                            this.categories.splice(i, 1);
+                            break;
+                        }
+                    }
                 }
                 this.texturesChangeSupport.fireCollectionChanged(texture, textureIndex, CollectionEvent.Type.DELETE);
                 return;

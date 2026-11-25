@@ -267,6 +267,7 @@ the 15 counted are, in order:
 | 27 | Step 1d: `PatternsCatalog.getPattern((String) null)` threw `IllegalArgumentException` where Java throws a `NullPointerException` | `git log --grep "(defect 27)"` |
 | 28 | Step 1d: a texture listener object added to `TexturesCatalog` could not be removed | `git log --grep "(defect 28)"` |
 | 29 | Step 1d: `getPattern(int)`, `TexturesCatalog.getCategory(int)` and `TexturesCategory.getTexture(int)` returned undefined for an index out of range | `git log --grep "(defect 29)"` |
+| 30 | Step 1d: `TexturesCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | `git log --grep "(defect 30)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -783,6 +784,21 @@ writes (`UnsupportedOperationException`). The JS edition returns a copy (`slice(
 array, which the page code reads with `length` and `[i]`. No caller sees the difference: none in the core, `sh3djs/src/*.js` or `dev/`
 keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, `JSViewFactory.js:918`, `:1022`, `:1072` and
 `UserPreferences.js:1693`, `:1710` read the list at once; `JSViewFactory.js:918` extends its copy with `concat`).
+
+### TexturesCatalog.delete removed the emptied category by identity (2026-11-25, model refactor; defect 30)
+
+- Java: `TexturesCatalog.java:109-113`, once the texture's category is empty, `this.categories.remove(category)`:
+  `java.util.ArrayList.remove(Object)` takes out the first element `e` with `category.equals(e)`, and `TexturesCategory.equals`
+  (`TexturesCategory.java:115-119`) compares the names through the default Collator. Checked with the classes at bb90e71 compiled and run
+  with OpenJDK 21: `owner.add(Floors, oak); other.add(Floors, elm); other.delete(oak)` leaves `other` without categories (its own
+  `Floors`, still holding `elm`, is the one removed).
+- Before: JSweet's `remove` helper looked the category up with `indexOf`, the identity, so `other` kept its `Floors`. The two differ only
+  for a texture deleted through a catalog that is not its own: no live caller does that (`TextureChoiceController.ts:263` and
+  `UserPreferences.js:1698` delete through the texture's own catalog). Found while rewriting the class (stage 3), after the stage-1 test
+  of a delete through another catalog that had no category.
+- After: the first category `equals` to the emptied one is removed.
+- Proof: the `(defect 30)` test of `tests/unit/core/model/TexturesCatalog.test.mjs`, red before the fix (`1 !== 0`). Golden files
+  unchanged. With it the step's cap of 15 is reached: later mismatches go to "Findings left unfixed".
 
 ## Upstream JUnit tests (2026-11-23)
 

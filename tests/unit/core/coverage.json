@@ -1737,12 +1737,12 @@
   },
   "sh3djs/src/core/model/TexturesCatalog.ts": {
     "lines": {
-      "covered": 154,
-      "total": 154
+      "covered": 160,
+      "total": 160
     },
     "branches": {
-      "covered": 39,
-      "total": 39
+      "covered": 38,
+      "total": 38
     },
     "functions": {
       "covered": 10,

@@ -296,3 +296,19 @@ test('removing a listener object never added leaves a null listener in place (TC
   catalog.removeTexturesListener({ collectionChanged() {} });
   assert.throws(() => catalog.add(new TexturesCategory('Floors'), new CatalogTexture('Oak', null, 1, 1)), (e) => e instanceof PageTypeError);
 });
+
+test('TexturesCatalog.delete removes the first category equal to the emptied one, by name (TC:109-113) (defect 30)', () => {
+  // TC:112 this.categories.remove(category): java.util.ArrayList.remove(Object) takes out the first element o.equals(element), and
+  // TexturesCategory.equals (TG:115-119) compares the names. Deleting through another catalog a texture whose emptied category has
+  // the name of one of its categories removes that category (OpenJDK 21: other ends with 0 categories, elm still says Floors)
+  const owner = new TexturesCatalog();
+  const other = new TexturesCatalog();
+  const oak = new CatalogTexture('Oak', null, 1, 1);
+  const elm = new CatalogTexture('Elm', null, 1, 1);
+  owner.add(new TexturesCategory('Floors'), oak);
+  other.add(new TexturesCategory('Floors'), elm);
+  other.delete(oak);
+  assert.equal(other.getCategoriesCount(), 0);
+  assert.equal(elm.getCategory().getName(), 'Floors');
+  assert.equal(owner.getCategoriesCount(), 1);
+});
