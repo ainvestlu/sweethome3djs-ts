@@ -142,7 +142,7 @@ test('compareTo compares the names at the PRIMARY strength of CT:52-53, then put
   assert.equal(named('b', false).compareTo(named('a', false)), 1);
   assert.equal(named('Wood', false).compareTo(named('Woods', false)), -1);
   // java.text.Collator at PRIMARY strength: compare and equals ignore case and accents
-  const collator = CatalogTexture.COMPARATOR_$LI$();
+  const collator = CatalogTexture.COMPARATOR;
   assert.equal(collator.compare('Wood', 'wood'), 0);
   assert.equal(collator.equals('Wood', 'wood'), true);
   assert.equal(collator.equals('Pin', 'pïn'), true);

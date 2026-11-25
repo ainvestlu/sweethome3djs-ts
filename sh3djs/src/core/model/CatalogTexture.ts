@@ -30,10 +30,7 @@
  * @author Emmanuel Puybaret
  */
 class CatalogTexture implements TextureImage, CatalogItem {
-    static __static_initialized: boolean = false;
-    static __static_initialize() { if (!CatalogTexture.__static_initialized) { CatalogTexture.__static_initialized = true; CatalogTexture.__static_initializer_0(); } }
-
-    static EMPTY_CRITERIA: number[][]; public static EMPTY_CRITERIA_$LI$(): number[][] { CatalogTexture.__static_initialize(); if (CatalogTexture.EMPTY_CRITERIA == null) { CatalogTexture.EMPTY_CRITERIA = []; }  return CatalogTexture.EMPTY_CRITERIA; }
+    static EMPTY_CRITERIA: number[][] = [];
 
     /*private*/ id: string;
 
@@ -49,160 +46,84 @@ class CatalogTexture implements TextureImage, CatalogItem {
 
     /*private*/ modifiable: boolean;
 
-    /*private*/ category: TexturesCategory;
+    /*private*/ category: TexturesCategory = null;
 
-    /*private*/ filterCollationKey: number[];
+    /*private*/ filterCollationKey: number[] = null;
 
-    static COMPARATOR: any; public static COMPARATOR_$LI$(): any { CatalogTexture.__static_initialize();  return CatalogTexture.COMPARATOR; }
+    // Collator PRIMARY strength (Java: setStrength(Collator.PRIMARY)): compare and equals ignore case and accents, the 'base' sensitivity (docs/FORK.md, defect 26)
+    static COMPARATOR: any = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString(), undefined, { sensitivity: "base" }), equals: (o1, o2) => o1.toString().localeCompare(o2.toString(), undefined, { sensitivity: "base" }) === 0,
+        // Collator PRIMARY strength key (Java: setStrength(Collator.PRIMARY)): letters without accents or case; 2 bytes per UTF-16 unit, then 4 bytes isSubCollationKey ignores (docs/FORK.md, "Defects fixed after the conversion")
+        getCollationKey: (text: string) => ({ toByteArray: (): number[] => { const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); const bytes: number[] = []; for (let i = 0; i < primary.length; i++) { bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255); } bytes.push(0, 0, 0, 0); return bytes; } }) };
 
-    static recentFilters: any; public static recentFilters_$LI$(): any { CatalogTexture.__static_initialize();  return CatalogTexture.recentFilters; }
+    static recentFilters: any = {};
 
-    static  __static_initializer_0() {
-        // Collator PRIMARY strength (Java: setStrength(Collator.PRIMARY)): compare and equals ignore case and accents, the 'base' sensitivity (docs/FORK.md, defect 26)
-        CatalogTexture.COMPARATOR = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString(), undefined, { sensitivity: "base" }), equals: (o1, o2) => o1.toString().localeCompare(o2.toString(), undefined, { sensitivity: "base" }) === 0,
-            // Collator PRIMARY strength key (Java: setStrength(Collator.PRIMARY)): letters without accents or case; 2 bytes per UTF-16 unit, then 4 bytes isSubCollationKey ignores (docs/FORK.md, "Defects fixed after the conversion")
-            getCollationKey: (text: string) => ({ toByteArray: (): number[] => { const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); const bytes: number[] = []; for (let i = 0; i < primary.length; i++) { bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255); } bytes.push(0, 0, 0, 0); return bytes; } }) };
-        /* setStrength */CatalogTexture.COMPARATOR_$LI$();
-        CatalogTexture.recentFilters = {};
-    }
-
-    public constructor(id?: any, name?: any, image?: any, width?: any, height?: any, creator?: any, modifiable?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((image != null && (image.constructor != null && image.constructor["__interfaces"] != null && image.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || image === null) && ((typeof width === 'number') || width === null) && ((typeof height === 'number') || height === null) && ((typeof creator === 'string') || creator === null) && ((typeof modifiable === 'boolean') || modifiable === null)) {
-            let __args = arguments;
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            this.id = id;
-            this.name = name;
-            this.image = image;
-            this.width = width;
-            this.height = height;
+    /**
+     * Creates an unmodifiable catalog texture.
+     * @param name the name of this texture
+     * @param image the content of the image used for this texture
+     * @param width the width of the texture in centimeters
+     * @param height the height of the texture in centimeters
+     * @java CatalogTexture(java.lang.String,com.eteks.sweethome3d.model.Content,float,float)
+     */
+    public constructor(name: string | null, image: Content | null, width: number, height: number);
+    /**
+     * Creates a catalog texture.
+     * @param id the id of the texture
+     * @param name the name of this texture
+     * @param image the content of the image used for this texture
+     * @param width the width of the texture in centimeters
+     * @param height the height of the texture in centimeters
+     * @param creator the creator of this texture
+     * @java CatalogTexture(java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,float,float,java.lang.String)
+     */
+    public constructor(id: string | null, name: string | null, image: Content | null, width: number, height: number, creator: string | null);
+    /**
+     * Creates a catalog texture.
+     * @param name the name of this texture
+     * @param image the content of the image used for this texture
+     * @param width the width of the texture in centimeters
+     * @param height the height of the texture in centimeters
+     * @param modifiable <code>true</code> if this texture can be modified
+     * @java CatalogTexture(java.lang.String,com.eteks.sweethome3d.model.Content,float,float,boolean)
+     */
+    public constructor(name: string | null, image: Content | null, width: number, height: number, modifiable: boolean);
+    /**
+     * Creates a catalog texture.
+     * @param id the ID of this texture
+     * @param name the name of this texture
+     * @param image the content of the image used for this texture
+     * @param width the width of the texture in centimeters
+     * @param height the height of the texture in centimeters
+     * @param creator the creator of this texture
+     * @param modifiable <code>true</code> if this texture can be modified
+     * @java CatalogTexture(java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,float,float,java.lang.String,boolean)
+     */
+    public constructor(id: string | null, name: string | null, image: Content | null, width: number, height: number, creator: string | null, modifiable: boolean);
+    public constructor(idOrName: string | null, nameOrImage: string | Content | null, imageOrWidth: Content | number | null, widthOrHeight: number,
+                       heightOrModifiable?: number | boolean, creator?: string | null, modifiable: boolean = false) {
+        // The third argument tells the two kinds of shape apart for every Java-legal call: a float (never null) in the
+        // (name, image, width, height[, modifiable]) shapes, a Content or null in the (id, name, image, ...) ones. Not the second:
+        // a null second argument is Java-legal in both kinds (a null image, a null name), and live (HomeXMLHandler.createTexture
+        // passes a null name when the attribute is missing).
+        if (typeof imageOrWidth === 'number') {
+            // CT:64-66 and CT:92-96: this(null, name, image, width, height, null[, modifiable]), modifiable false by default
+            this.id = null;
+            this.name = <string>idOrName;
+            this.image = <Content>nameOrImage;
+            this.width = imageOrWidth;
+            this.height = widthOrHeight;
+            this.creator = null;
+            this.modifiable = heightOrModifiable === undefined ? false : <boolean>heightOrModifiable;
+        } else {
+            // CT:77-82 and CT:107-119: this(id, name, image, width, height, creator[, modifiable]), modifiable false by default
+            this.id = idOrName;
+            this.name = <string>nameOrImage;
+            this.image = imageOrWidth;
+            this.width = widthOrHeight;
+            this.height = <number>heightOrModifiable;
             this.creator = creator;
             this.modifiable = modifiable;
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((image != null && (image.constructor != null && image.constructor["__interfaces"] != null && image.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || image === null) && ((typeof width === 'number') || width === null) && ((typeof height === 'number') || height === null) && ((typeof creator === 'string') || creator === null) && modifiable === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let modifiable: any = false;
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                this.id = id;
-                this.name = name;
-                this.image = image;
-                this.width = width;
-                this.height = height;
-                this.creator = creator;
-                this.modifiable = modifiable;
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((name != null && (name.constructor != null && name.constructor["__interfaces"] != null && name.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || name === null) && ((typeof image === 'number') || image === null) && ((typeof width === 'number') || width === null) && ((typeof height === 'boolean') || height === null) && creator === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let name: any = __args[0];
-            let image: any = __args[1];
-            let width: any = __args[2];
-            let height: any = __args[3];
-            let modifiable: any = __args[4];
-            {
-                let __args = arguments;
-                let id: any = null;
-                let creator: any = null;
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                this.id = id;
-                this.name = name;
-                this.image = image;
-                this.width = width;
-                this.height = height;
-                this.creator = creator;
-                this.modifiable = modifiable;
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((name != null && (name.constructor != null && name.constructor["__interfaces"] != null && name.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || name === null) && ((typeof image === 'number') || image === null) && ((typeof width === 'number') || width === null) && height === undefined && creator === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let name: any = __args[0];
-            let image: any = __args[1];
-            let width: any = __args[2];
-            let height: any = __args[3];
-            {
-                let __args = arguments;
-                let id: any = null;
-                let creator: any = null;
-                {
-                    let __args = arguments;
-                    let modifiable: any = false;
-                    if (this.id === undefined) { this.id = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.image === undefined) { this.image = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.modifiable === undefined) { this.modifiable = false; } 
-                    if (this.category === undefined) { this.category = null; } 
-                    if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                    this.id = id;
-                    this.name = name;
-                    this.image = image;
-                    this.width = width;
-                    this.height = height;
-                    this.creator = creator;
-                    this.modifiable = modifiable;
-                }
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else throw new Error('invalid overload');
+        }
     }
 
     /**
@@ -312,7 +233,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
      * @return {number}
      */
     public compareTo(texture: CatalogTexture): number {
-        const nameComparison: number = CatalogTexture.COMPARATOR_$LI$().compare(this.name, texture.name);
+        const nameComparison: number = CatalogTexture.COMPARATOR.compare(this.name, texture.name);
         if (nameComparison !== 0){
             return nameComparison;
         } else {
@@ -351,9 +272,9 @@ class CatalogTexture implements TextureImage, CatalogItem {
      */
     /*private*/ getFilterCollationKeys(filter: string): number[][] {
         if (filter.length === 0){
-            return CatalogTexture.EMPTY_CRITERIA_$LI$();
+            return CatalogTexture.EMPTY_CRITERIA;
         }
-        let filterCollationKeys: number[][] = /* get */((m,k) => m[k]===undefined?null:m[k])(CatalogTexture.recentFilters_$LI$(), filter);
+        let filterCollationKeys: number[][] = /* get */((m,k) => m[k]===undefined?null:m[k])(CatalogTexture.recentFilters, filter);
         if (filterCollationKeys == null){
             // Java: filter.split("\\s|\\p{Punct}|\\|"): [ \t\n\x0B\f\r] or one of the 32 ASCII punctuation characters (docs/FORK.md, "Defects fixed after the conversion")
             const filterCriteria: string[] = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
@@ -362,16 +283,16 @@ class CatalogTexture implements TextureImage, CatalogItem {
                 let criterion = filterCriteria[index];
                 {
                     if (criterion.length > 0){
-                        /* add */(filterCriteriaCollationKeys.push(CatalogTexture.COMPARATOR_$LI$().getCollationKey(criterion).toByteArray())>0);
+                        /* add */(filterCriteriaCollationKeys.push(CatalogTexture.COMPARATOR.getCollationKey(criterion).toByteArray())>0);
                     }
                 }
             }
             if (/* size */(<number>filterCriteriaCollationKeys.length) === 0){
-                filterCollationKeys = CatalogTexture.EMPTY_CRITERIA_$LI$();
+                filterCollationKeys = CatalogTexture.EMPTY_CRITERIA;
             } else {
                 filterCollationKeys = /* toArray */filterCriteriaCollationKeys.slice(0);
             }
-            /* put */(CatalogTexture.recentFilters_$LI$()[filter] = filterCollationKeys);
+            /* put */(CatalogTexture.recentFilters[filter] = filterCollationKeys);
         }
         return filterCollationKeys;
     }
@@ -394,7 +315,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
                 search.append(this.getCreator());
                 search.append('|');
             }
-            this.filterCollationKey = CatalogTexture.COMPARATOR_$LI$().getCollationKey(search.toString()).toByteArray();
+            this.filterCollationKey = CatalogTexture.COMPARATOR.getCollationKey(search.toString()).toByteArray();
         }
         return this.filterCollationKey;
     }

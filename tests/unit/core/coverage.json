@@ -393,23 +393,23 @@
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
     "lines": {
-      "covered": 425,
-      "total": 425
+      "covered": 346,
+      "total": 346
     },
     "branches": {
-      "covered": 101,
-      "total": 146
+      "covered": 61,
+      "total": 61
     },
     "functions": {
-      "covered": 27,
-      "total": 27
+      "covered": 22,
+      "total": 22
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 36,
-        "dispatch": 8,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1401,23 +1401,23 @@
   },
   "sh3djs/src/core/model/PatternsCatalog.ts": {
     "lines": {
-      "covered": 84,
-      "total": 84
+      "covered": 80,
+      "total": 80
     },
     "branches": {
-      "covered": 15,
-      "total": 17
+      "covered": 12,
+      "total": 12
     },
     "functions": {
-      "covered": 6,
-      "total": 6
+      "covered": 4,
+      "total": 4
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 1,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1765,16 +1765,16 @@
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
     "lines": {
-      "covered": 137,
-      "total": 137
+      "covered": 135,
+      "total": 135
     },
     "branches": {
-      "covered": 22,
-      "total": 22
+      "covered": 20,
+      "total": 20
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
@@ -3109,8 +3109,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 88,
-      "total": 88
+      "covered": 78,
+      "total": 78
     },
     "branches": {
       "covered": 0,

@@ -67,17 +67,7 @@ ExportableView.FormatType.CSV_$LI$();
 
 ExportableView.FormatType.SVG_$LI$();
 
-TexturesCategory.COMPARATOR_$LI$();
-
 FurnitureCategory.COMPARATOR_$LI$();
-
-CatalogTexture.recentFilters_$LI$();
-
-CatalogTexture.COMPARATOR_$LI$();
-
-CatalogTexture.EMPTY_CRITERIA_$LI$();
-
-CatalogTexture.__static_initialize();
 
 CatalogPieceOfFurniture.recentFilters_$LI$();
 

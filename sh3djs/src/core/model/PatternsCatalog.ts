@@ -27,7 +27,6 @@ class PatternsCatalog {
     /*private*/ patterns: Array<TextureImage>;
 
     public constructor(patterns: Array<TextureImage>) {
-        if (this.patterns === undefined) { this.patterns = null; }
         this.patterns = <any>(patterns.slice(0));
     }
 
@@ -47,38 +46,35 @@ class PatternsCatalog {
         return /* size */(<number>this.patterns.length);
     }
 
-    public getPattern$int(index: number): TextureImage {
-        return /* get */this.patterns[Objects.checkIndex(index, this.patterns.length)];
-    }
-
-    public getPattern$java_lang_String(name: string): TextureImage {
-        for(let index = 0; index < this.patterns.length; index++) {
-            let pattern = this.patterns[index];
-            {
-                if (name == null) {
-                    // Java: name.equals(pattern.getName()) dereferences the name
-                    throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null');
-                }
-                if (name === pattern.getName()){
-                    return pattern;
-                }
-            }
-        }
-        throw new IllegalArgumentException("No pattern with name " + name);
-    }
-
+    /**
+     * Returns the pattern at a given <code>index</code>.
+     * @java getPattern(int)
+     */
+    public getPattern(index: number): TextureImage;
     /**
      * Returns the pattern with a given <code>name</code>.
      * @throws IllegalArgumentException if no pattern with the given <code>name</code> exists
-     * @param {string} name
-     * @return {Object}
+     * @java getPattern(java.lang.String)
      */
-    public getPattern(name?: any): TextureImage {
-        if (((typeof name === 'string') || name === null)) {
-            return <any>this.getPattern$java_lang_String(name);
-        } else if (((typeof name === 'number') || name === null)) {
-            return <any>this.getPattern$int(name);
-        } else throw new Error('invalid overload');
+    public getPattern(name: string | null): TextureImage;
+    public getPattern(indexOrName: number | string | null): TextureImage {
+        if (typeof indexOrName === 'number') {
+            return /* get */this.patterns[Objects.checkIndex(indexOrName, this.patterns.length)];
+        } else {
+            for(let index = 0; index < this.patterns.length; index++) {
+                let pattern = this.patterns[index];
+                {
+                    if (indexOrName == null) {
+                        // Java: name.equals(pattern.getName()) dereferences the name
+                        throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null');
+                    }
+                    if (indexOrName === pattern.getName()){
+                        return pattern;
+                    }
+                }
+            }
+            throw new IllegalArgumentException("No pattern with name " + indexOrName);
+        }
     }
 }
 PatternsCatalog["__class"] = "com.eteks.sweethome3d.model.PatternsCatalog";

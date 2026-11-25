@@ -28,11 +28,9 @@ class TexturesCategory {
 
     /*private*/ textures: Array<CatalogTexture>;
 
-    static COMPARATOR: any; public static COMPARATOR_$LI$(): any { if (TexturesCategory.COMPARATOR == null) { TexturesCategory.COMPARATOR = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString()), equals: (o1, o2) => o1.toString().localeCompare(o2.toString()) === 0 }; }  return TexturesCategory.COMPARATOR; }
+    static COMPARATOR: any = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString()), equals: (o1, o2) => o1.toString().localeCompare(o2.toString()) === 0 };
 
     public constructor(name: string) {
-        if (this.name === undefined) { this.name = null; }
-        if (this.textures === undefined) { this.textures = null; }
         this.name = name;
         this.textures = <any>([]);
     }
@@ -114,7 +112,7 @@ class TexturesCategory {
      * @return {boolean}
      */
     public equals(obj: any): boolean {
-        return (obj != null && obj instanceof <any>TexturesCategory) && TexturesCategory.COMPARATOR_$LI$().equals(this.name, (<TexturesCategory>obj).name);
+        return (obj != null && obj instanceof <any>TexturesCategory) && TexturesCategory.COMPARATOR.equals(this.name, (<TexturesCategory>obj).name);
     }
 
     /**
@@ -131,7 +129,7 @@ class TexturesCategory {
      * @return {number}
      */
     public compareTo(category: TexturesCategory): number {
-        return TexturesCategory.COMPARATOR_$LI$().compare(this.name, category.name);
+        return TexturesCategory.COMPARATOR.compare(this.name, category.name);
     }
 }
 TexturesCategory["__class"] = "com.eteks.sweethome3d.model.TexturesCategory";

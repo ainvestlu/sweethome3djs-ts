@@ -1484,7 +1484,7 @@ class HomeXMLHandler extends DefaultHandler {
         const pattern: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "pattern");
         if (pattern != null){
             try {
-                wall.setPattern(this.preferences.getPatternsCatalog().getPattern$java_lang_String(pattern));
+                wall.setPattern(this.preferences.getPatternsCatalog().getPattern(pattern));
             } catch(ex) {
             }
         }
