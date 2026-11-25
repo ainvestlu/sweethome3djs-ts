@@ -170,8 +170,8 @@
       "total": 210
     },
     "branches": {
-      "covered": 15,
-      "total": 41
+      "covered": 19,
+      "total": 43
     },
     "functions": {
       "covered": 12,
@@ -1193,7 +1193,7 @@
       "total": 283
     },
     "branches": {
-      "covered": 34,
+      "covered": 36,
       "total": 71
     },
     "functions": {
@@ -1585,15 +1585,15 @@
   },
   "sh3djs/src/core/model/ObjectProperty.ts": {
     "lines": {
-      "covered": 275,
+      "covered": 309,
       "total": 309
     },
     "branches": {
-      "covered": 38,
-      "total": 83
+      "covered": 80,
+      "total": 120
     },
     "functions": {
-      "covered": 8,
+      "covered": 10,
       "total": 10
     },
     "setAside": {

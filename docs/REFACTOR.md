@@ -12,7 +12,7 @@ class updates its rows and the total.
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `AspectRatio.ts` | 60 | 1 | 80 | 0 | 3 |
-| `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 0 |
+| `BackgroundImage.ts` | 212 | 10 | 212 | 10 | 1 |
 | `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 328 | 0 | 3 |

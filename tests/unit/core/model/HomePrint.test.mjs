@@ -47,3 +47,20 @@ test('HomePrint(14 arguments) keeps the printed levels in an unmodifiable list',
   const none = new HomePrint(PaperOrientation.PORTRAIT, 595, 842, 0, 0, 0, 0, false, true, null, false, null, null, null);
   assert.equal(none.getPrintedLevels(), null);
 });
+
+test('HomePrint keeps a null paper orientation in both constructors (Review Focus 4)', () => {
+  // HP:38 `PaperOrientation paperOrientation`, an object in Java: HP:91 stores null without a check, HP:112-114 returns it
+  const short = new HomePrint(null, 595, 842, 1, 2, 3, 4, true, true, true, null, null, null);
+  assert.deepEqual(paper(short), [null, 595, 842, 1, 2, 3, 4]);
+  assert.equal(short.getPrintedLevels(), null);
+  const long = new HomePrint(null, 595, 842, 1, 2, 3, 4, true, true, null, true, 1.5, 'h', null);
+  assert.deepEqual(paper(long), [null, 595, 842, 1, 2, 3, 4]);
+  assert.equal(long.getPlanScale(), 1.5);
+  assert.equal(long.getFooterFormat(), null);
+});
+
+test('HomePrint.PaperOrientation lists PORTRAIT, LANDSCAPE, REVERSE_LANDSCAPE in that order', () => {
+  // HP:34: enum PaperOrientation {PORTRAIT, LANDSCAPE, REVERSE_LANDSCAPE}; ordinal() is the declaration order
+  assert.deepEqual([PaperOrientation.PORTRAIT, PaperOrientation.LANDSCAPE, PaperOrientation.REVERSE_LANDSCAPE], [0, 1, 2]);
+  assert.deepEqual([0, 1, 2].map((ordinal) => PaperOrientation[ordinal]), ['PORTRAIT', 'LANDSCAPE', 'REVERSE_LANDSCAPE']); // name()
+});

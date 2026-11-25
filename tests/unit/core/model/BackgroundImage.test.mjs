@@ -47,3 +47,16 @@ test('BackgroundImage.getScale(5 floats) is the static form of the same division
   // two equal points: Java float division by 0.0 gives infinity (BI:137-141)
   assert.equal(BackgroundImage.getScale(10, 5, 5, 5, 5), Infinity);
 });
+
+test('BackgroundImage keeps a null image, in both constructors (Review Focus 4)', () => {
+  // BI:32 `Content image`, BI:61 `this.image = image`: Java stores null without a check; getImage returns it (BI:77-79)
+  const visible = new BackgroundImage(null, 10, 0, 0, 3, 4, 1, 2);
+  assert.equal(visible.getImage(), null);
+  assert.equal(visible.isVisible(), true); // BI:49-50
+  assert.equal(visible.getScale(), 2); // BI:123-141, the image takes no part
+  const hidden = new BackgroundImage(null, 10, 0, 0, 3, 4, 1, 2, false);
+  assert.equal(hidden.getImage(), null);
+  assert.equal(hidden.isVisible(), false); // BI:71, BI:161
+  assert.equal(hidden.getXOrigin(), 1); // BI:146
+  assert.equal(hidden.getYOrigin(), 2); // BI:153
+});
