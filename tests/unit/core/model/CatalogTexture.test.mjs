@@ -128,3 +128,38 @@ test('equals(Object) is Object.equals, the identity, and hashCode() the identity
   assert.equal(wood.hashCode(), hash);
   assert.equal(hash, page.System.identityHashCode(wood));
 });
+
+test('compareTo compares the names at the PRIMARY strength of CT:52-53, then puts the unmodifiable texture first (CT:215-224) (defect 26)', () => {
+  // CT:52-53 COMPARATOR = Collator.getInstance() with setStrength(Collator.PRIMARY): case and accents ignored; values printed by
+  // CatalogTexture.java at bb90e71 run on OpenJDK 21 (locale en_US)
+  const named = (name, modifiable) => new CatalogTexture(name, image, 30, 40, modifiable);
+  assert.equal(named('Wood', false).compareTo(named('wood', false)), 0);
+  assert.equal(named('Wood', false).compareTo(named('wood', true)), -1); // CT:220-222, same name: unmodifiable first
+  assert.equal(named('wood', true).compareTo(named('Wood', false)), 1);
+  assert.equal(named('Bois', false).compareTo(named('Böis', false)), 0);
+  assert.equal(named('a', false).compareTo(named('b', false)), -1);
+  assert.equal(named('b', false).compareTo(named('a', false)), 1);
+  assert.equal(named('Wood', false).compareTo(named('Woods', false)), -1);
+  // java.text.Collator at PRIMARY strength: compare and equals ignore case and accents
+  const collator = CatalogTexture.COMPARATOR_$LI$();
+  assert.equal(collator.compare('Wood', 'wood'), 0);
+  assert.equal(collator.equals('Wood', 'wood'), true);
+  assert.equal(collator.equals('Pin', 'pïn'), true);
+  assert.equal(collator.equals('a', 'b'), false);
+});
+
+test('a category sorts its textures with compareTo: names at PRIMARY strength, then unmodifiable first (TG:87-94, CT:215-224) (defect 26)', () => {
+  // TexturesCatalog.add (TC:78-92) -> TexturesCategory.add: binary search of the texture's position; the order printed by Java
+  const { TexturesCatalog, TexturesCategory } = page;
+  const catalog = new TexturesCatalog();
+  const modifiableWood = new CatalogTexture('wood', image, 1, 1, true);
+  const wood = new CatalogTexture('Wood', image, 1, 1);
+  const modifiableBois = new CatalogTexture('Bois', image, 1, 1, true);
+  const bois = new CatalogTexture('Böis', image, 1, 1);
+  for (const texture of [modifiableWood, wood, modifiableBois, bois]) {
+    catalog.add(new TexturesCategory('Floors'), texture);
+  }
+  const order = [...catalog.getCategory(0).getTextures()];
+  assert.equal(order.length, 4);
+  [bois, modifiableBois, wood, modifiableWood].forEach((texture, i) => assert.equal(order[i], texture, `position ${i}`));
+});

@@ -263,6 +263,7 @@ the 15 counted are, in order:
 | 23 | Step 1d: `TextStyle.hashCode()` summed unsigned float bits, never wrapped to an int, and accepted a null alignment | `git log --grep "(defect 23)"` |
 | 24 | Step 1d: `Baseboard.hashCode()` summed unsigned float bits, hashed the color's digits and never wrapped to an int | `git log --grep "(defect 24)"` |
 | 25 | Step 1d: `CatalogTexture.equals` and `hashCode` called themselves until the stack overflowed | `git log --grep "(defect 25)"` |
+| 26 | Step 1d: `CatalogTexture.compareTo` compared the names with case and accents (Java's collator is PRIMARY) | `git log --grep "(defect 26)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -711,6 +712,23 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   `sweethome3djs.d.ts`): 0 for null, else the next value of a counter at an object's first call, kept in a `WeakMap`.
 - Proof: the `(defect 25)` tests of `tests/unit/core/model/CatalogTexture.test.mjs` and `tests/unit/core/System.test.mjs`, red before the
   fix (`RangeError: Maximum call stack size exceeded`, `System.identityHashCode is not a function`). Golden files unchanged.
+
+### CatalogTexture.compareTo compared names with case and accents (2026-11-25, model refactor; defect 26)
+
+- Java: `CatalogTexture.java:52-53`, `COMPARATOR = Collator.getInstance(); COMPARATOR.setStrength(Collator.PRIMARY)`, which ignores case
+  and accents; `compareTo` (`CatalogTexture.java:215-224`) compares the names with it, then puts the unmodifiable texture first. Checked
+  with `CatalogTexture.java` at bb90e71 compiled and run with OpenJDK 21 (locale en_US): `"Wood"` against `"wood"` and `"Bois"` against
+  `"Böis"` compare 0 (`Collator.equals` true), so `Wood` (unmodifiable) sorts before `wood` (modifiable) whatever the order they are added in.
+- Before: the converted comparator's `compare` and `equals` were `localeCompare` with its default sensitivity, which tells case and
+  accents apart: `"Wood".compareTo("wood")` gave 1, so a category (`TexturesCategory.add`, a binary search with `compareTo`) put a
+  modifiable `wood` before an unmodifiable `Wood`. Live: the textures' order in a category of the page's texture catalog (the texture
+  dialog lists them in that order), for names that differ only by case or accents. Defect 1 (Step 1c) had given the same object its
+  PRIMARY `getCollationKey`; its search behaviour is unchanged. Found by the model refactor's stage 1 (Ruling K: the JDK is the Java).
+- After: `compare` and `equals` pass `{ sensitivity: "base" }` to `localeCompare` (letters differ, case and accents do not), as the
+  collation key already did. `TexturesCategory`'s own collator keeps the default (tertiary) strength, as its Java does
+  (`TexturesCategory.java:35`).
+- Proof: the `(defect 26)` tests of `tests/unit/core/model/CatalogTexture.test.mjs`, red before the fix (`1 !== 0`; the category order
+  wood, Wood instead of Wood, wood). Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 

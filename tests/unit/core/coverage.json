@@ -393,15 +393,15 @@
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
     "lines": {
-      "covered": 416,
-      "total": 424
+      "covered": 417,
+      "total": 425
     },
     "branches": {
-      "covered": 81,
-      "total": 140
+      "covered": 86,
+      "total": 144
     },
     "functions": {
-      "covered": 26,
+      "covered": 27,
       "total": 28
     },
     "setAside": {
