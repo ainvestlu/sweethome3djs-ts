@@ -19,7 +19,7 @@ class updates its rows and the total.
 | `CatalogLight.ts` | 256 | 148 | 256 | 148 | 0 |
 | `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
 | `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
-| `CatalogTexture.ts` | 425 | 39 | 349 | 4 | 2 |
+| `CatalogTexture.ts` | 425 | 39 | 298 | 0 | 3 |
 | `CollectionChangeSupport.ts` | 87 | 9 | 87 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 29 | 0 | 3 |
@@ -55,7 +55,7 @@ class updates its rows and the total.
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 322 | 16 | 0 |
-| `PatternsCatalog.ts` | 82 | 4 | 82 | 1 | 2 |
+| `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 261 | 0 | 2 |
 | `Polyline.ts` | 1125 | 70 | 1125 | 70 | 0 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
@@ -67,8 +67,8 @@ class updates its rows and the total.
 | `ShelfUnit.ts` | 38 | 0 | 38 | 0 | 2 |
 | `TextStyle.ts` | 390 | 29 | 221 | 0 | 3 |
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
-| `TexturesCatalog.ts` | 121 | 7 | 153 | 5 | 2 |
-| `TexturesCategory.ts` | 139 | 8 | 137 | 5 | 2 |
+| `TexturesCatalog.ts` | 121 | 7 | 166 | 0 | 3 |
+| `TexturesCategory.ts` | 139 | 8 | 122 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 112 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 24072 | 1588 | |
+| **62 files** | 24625 | 1724 | 24009 | 1573 | |

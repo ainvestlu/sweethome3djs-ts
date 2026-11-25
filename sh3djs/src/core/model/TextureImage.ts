@@ -23,13 +23,13 @@
  */
 interface TextureImage {
     /** Returns the name of this texture image. */
-    getName(): string;
+    getName(): string | null;
 
     /** Returns the creator of this texture. */
-    getCreator(): string;
+    getCreator(): string | null;
 
     /** Returns the content of the image used for this texture. */
-    getImage(): Content;
+    getImage(): Content | null;
 
     /** Returns the width of the image in centimeters. */
     getWidth(): number;

@@ -20,123 +20,124 @@
 /**
  * Textures catalog.
  * @author Emmanuel Puybaret
- * @class
  */
 class TexturesCatalog {
-    /*private*/ categories: Array<TexturesCategory>;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.TexturesCatalog";
 
-    /*private*/ texturesChangeSupport: CollectionChangeSupport<CatalogTexture>;
+    /** What a null texture listener stands for in the change support: Java keeps null in its list, and an event then throws. */
+    private static readonly NULL_LISTENER: CollectionListener<CatalogTexture> = () => {
+        throw new TypeError('Cannot invoke "CollectionListener.collectionChanged(CollectionEvent)" because "listener" is null');
+    };
 
-    /*private*/ texturesListenerWrappers: Array<{ listener: any, wrapper: CollectionListener<CatalogTexture>, count: number }>;
+    private categories: TexturesCategory[] = [];
+
+    private readonly texturesChangeSupport: CollectionChangeSupport<CatalogTexture> = new CollectionChangeSupport<CatalogTexture>(this);
 
     /**
-     * Returns the categories list sorted by name.
-     * @return {TexturesCategory[]} a list of categories.
+     * The listener objects added (Java's CollectionListener, which page code may pass as an object), each with the one function the
+     * change support holds for it while it is added, and the count of its additions (docs/FORK.md, defect 28).
      */
-    public getCategories(): Array<TexturesCategory> {
-        return /* unmodifiableList */this.categories.slice(0);
+    private readonly listenerObjects: TexturesListenerEntry[] = [];
+
+    /** Returns a copy of the categories list, sorted by name (Java: an unmodifiable view). */
+    public getCategories(): TexturesCategory[] {
+        return this.categories.slice(0);
     }
 
-    /**
-     * Returns the count of categories in this catalog.
-     * @return {number}
-     */
+    /** Returns the count of categories in this catalog. */
     public getCategoriesCount(): number {
-        return /* size */(<number>this.categories.length);
+        return this.categories.length;
     }
 
     /**
      * Returns the category at a given <code>index</code>.
-     * @param {number} index
-     * @return {TexturesCategory}
+     * @throws IndexOutOfBoundsException if <code>index</code> is out of range
      */
     public getCategory(index: number): TexturesCategory {
-        return /* get */this.categories[Objects.checkIndex(index, this.categories.length)];
+        return this.categories[Objects.checkIndex(index, this.categories.length)];
     }
 
-    /**
-     * Adds the texture <code>listener</code> in parameter to this catalog.
-     * @param {Object} listener
-     */
-    public addTexturesListener(listener: CollectionListener<CatalogTexture>) {
-        this.texturesChangeSupport.addCollectionListener(this.texturesListenerFunction(listener, true));
-    }
-
-    /**
-     * Removes the texture <code>listener</code> in parameter from this catalog.
-     * @param {Object} listener
-     */
-    public removeTexturesListener(listener: CollectionListener<CatalogTexture>) {
-        const listenerFunction = this.texturesListenerFunction(listener, false);
-        if (listenerFunction !== undefined) {
-            this.texturesChangeSupport.removeCollectionListener(listenerFunction);
-        }
-    }
-
-    /**
-     * Returns the function given to the change support for <code>listener</code>: a function or null as it is, and for a listener
-     * object (Java's CollectionListener) the same function at each call while the object is added, so that removing the object
-     * removes what adding it added (docs/FORK.md, defect 28).
-     * @private
-     */
-    /*private*/ texturesListenerFunction(listener: any, adding: boolean): CollectionListener<CatalogTexture> {
-        if (listener == null || typeof listener === 'function') {
-            return listener;
-        }
-        const wrappers = this.texturesListenerWrappers;
-        let index = 0;
-        while (index < wrappers.length && wrappers[index].listener !== listener) {
-            index++;
-        }
-        if (index === wrappers.length) {
-            if (!adding) {
-                return undefined; // never added: nothing to remove (a null added before stays)
-            }
-            wrappers.push({ listener: listener, wrapper: (ev: CollectionEvent<CatalogTexture>) => listener.collectionChanged(ev), count: 0 });
-        }
-        const entry = wrappers[index];
-        entry.count += adding ? 1 : -1;
-        if (entry.count === 0) {
-            wrappers.splice(index, 1);
-        }
-        return entry.wrapper;
-    }
-
-    /**
-     * Adds <code>texture</code> of a given <code>category</code> to this catalog.
-     * Once the <code>texture</code> is added, texture listeners added to this catalog will receive a
-     * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged} notification.
-     * @param {TexturesCategory} category the category of the texture.
-     * @param {CatalogTexture} texture  a texture.
-     */
-    public add(category: TexturesCategory, texture: CatalogTexture) {
-        const index: number = Collections.binarySearch(this.categories, category);
-        if (index < 0){
-            category = new TexturesCategory(category.getName());
-            /* add */this.categories.splice(-index - 1, 0, category);
+    /** Adds the texture <code>listener</code> in parameter to this catalog. */
+    public addTexturesListener(listener: CollectionListener<CatalogTexture> | TexturesListenerObject | null): void {
+        let listenerFunction: CollectionListener<CatalogTexture>;
+        if (listener == null) {
+            listenerFunction = TexturesCatalog.NULL_LISTENER;
+        } else if (typeof listener === 'function') {
+            listenerFunction = listener;
         } else {
-            category = /* get */this.categories[index];
+            let entry = this.findListenerObject(listener);
+            if (entry == null) {
+                const listenerObject = listener;
+                entry = { listener: listenerObject, wrapper: (ev) => listenerObject.collectionChanged(ev), count: 0 };
+                this.listenerObjects.push(entry);
+            }
+            entry.count++;
+            listenerFunction = entry.wrapper;
         }
-        category.add(texture);
-        this.texturesChangeSupport.fireCollectionChanged(texture, category.getIndexOfTexture(texture), CollectionEvent.Type.ADD);
+        this.texturesChangeSupport.addCollectionListener(listenerFunction);
+    }
+
+    /** Removes the texture <code>listener</code> in parameter from this catalog; a listener object never added is ignored. */
+    public removeTexturesListener(listener: CollectionListener<CatalogTexture> | TexturesListenerObject | null): void {
+        if (listener == null) {
+            this.texturesChangeSupport.removeCollectionListener(TexturesCatalog.NULL_LISTENER);
+        } else if (typeof listener === 'function') {
+            this.texturesChangeSupport.removeCollectionListener(listener);
+        } else {
+            const entry = this.findListenerObject(listener);
+            if (entry != null) {
+                entry.count--;
+                if (entry.count === 0) {
+                    this.listenerObjects.splice(this.listenerObjects.indexOf(entry), 1);
+                }
+                this.texturesChangeSupport.removeCollectionListener(entry.wrapper);
+            }
+        }
+    }
+
+    /** Returns the entry of a listener object while it is added, else null. */
+    private findListenerObject(listener: TexturesListenerObject): TexturesListenerEntry | null {
+        for (const entry of this.listenerObjects) {
+            if (entry.listener === listener) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     /**
-     * Deletes the <code>texture</code> from this catalog.
-     * If then texture category is empty, it will be removed from the categories of this catalog.
-     * Once the <code>texture</code> is deleted, texture listeners added to this catalog will receive a
-     * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged} notification.
-     * @param {CatalogTexture} texture a texture.
+     * Adds <code>texture</code> of a given <code>category</code> to this catalog: to the catalog's category of the same name, or to a
+     * new one (a copy of <code>category</code>) inserted at its sorted place. Then the texture listeners receive a
+     * <code>collectionChanged</code> notification.
      */
-    public delete(texture: CatalogTexture) {
-        const category: TexturesCategory = texture.getCategory();
-        if (category != null){
-            const textureIndex: number = category.getIndexOfTexture(texture);
-            if (textureIndex >= 0){
+    public add(category: TexturesCategory, texture: CatalogTexture): void {
+        const index = Collections.binarySearch(this.categories, category);
+        let catalogCategory: TexturesCategory;
+        if (index < 0) {
+            catalogCategory = new TexturesCategory(category.getName());
+            this.categories.splice(-index - 1, 0, catalogCategory);
+        } else {
+            catalogCategory = this.categories[index];
+        }
+        catalogCategory.add(texture);
+        this.texturesChangeSupport.fireCollectionChanged(texture, catalogCategory.getIndexOfTexture(texture), CollectionEvent.Type.ADD);
+    }
+
+    /**
+     * Deletes the <code>texture</code> from this catalog, and its category once empty. Then the texture listeners receive a
+     * <code>collectionChanged</code> notification.
+     * @throws IllegalArgumentException if the texture's category does not hold it
+     */
+    public delete(texture: CatalogTexture): void {
+        const category = texture.getCategory();
+        if (category != null) {
+            const textureIndex = category.getIndexOfTexture(texture);
+            if (textureIndex >= 0) {
                 category.delete(texture);
-                if (category.getTexturesCount() === 0){
-                    this.categories = <any>(this.categories.slice(0));
-                    // Java: categories.remove(category), List.remove(Object): the first category equal to it (same name, TexturesCategory.equals)
+                if (category.getTexturesCount() === 0) {
+                    // a copy of the list, so that a list returned by getCategories before is not changed
+                    this.categories = this.categories.slice(0);
+                    // Java: categories.remove(category), List.remove(Object): the first category equal to it, by name (defect 30)
                     for (let i = 0; i < this.categories.length; i++) {
                         if (category.equals(this.categories[i])) {
                             this.categories.splice(i, 1);
@@ -148,15 +149,18 @@ class TexturesCatalog {
                 return;
             }
         }
-        throw new IllegalArgumentException("catalog doesn\'t contain texture " + texture.getName());
-    }
-
-    constructor() {
-        this.categories = <any>([]);
-        this.texturesChangeSupport = <any>(new CollectionChangeSupport<CatalogTexture>(this));
-        this.texturesListenerWrappers = [];
+        throw new IllegalArgumentException("catalog doesn't contain texture " + texture.getName());
     }
 }
-TexturesCatalog["__class"] = "com.eteks.sweethome3d.model.TexturesCatalog";
 
+/** A texture listener given as an object, Java's <code>CollectionListener&lt;CatalogTexture&gt;</code> implemented by a class. */
+interface TexturesListenerObject {
+    collectionChanged(ev: CollectionEvent<CatalogTexture>): void;
+}
 
+/** A listener object added to a TexturesCatalog, the one function the change support holds for it, and the count of its additions. */
+interface TexturesListenerEntry {
+    listener: TexturesListenerObject;
+    wrapper: CollectionListener<CatalogTexture>;
+    count: number;
+}

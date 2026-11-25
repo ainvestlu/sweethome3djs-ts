@@ -18,36 +18,32 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a patterns catalog.
- * @param {*[]} patterns
- * @class
+ * A catalog of texture images used as patterns to fill plan areas.
  * @author Emmanuel Puybaret
  */
 class PatternsCatalog {
-    /*private*/ patterns: Array<TextureImage>;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.PatternsCatalog";
 
-    public constructor(patterns: Array<TextureImage>) {
-        this.patterns = <any>(patterns.slice(0));
+    private readonly patterns: TextureImage[];
+
+    /** Creates a patterns catalog holding a copy of <code>patterns</code>. */
+    public constructor(patterns: TextureImage[]) {
+        this.patterns = patterns.slice(0);
     }
 
-    /**
-     * Returns the patterns list.
-     * @return {*[]} a list of furniture.
-     */
-    public getPatterns(): Array<TextureImage> {
-        return /* unmodifiableList */this.patterns.slice(0);
+    /** Returns a copy of the patterns list (Java: an unmodifiable view). */
+    public getPatterns(): TextureImage[] {
+        return this.patterns.slice(0);
     }
 
-    /**
-     * Returns the count of patterns in this category.
-     * @return {number}
-     */
+    /** Returns the count of patterns in this catalog. */
     public getPatternsCount(): number {
-        return /* size */(<number>this.patterns.length);
+        return this.patterns.length;
     }
 
     /**
      * Returns the pattern at a given <code>index</code>.
+     * @throws IndexOutOfBoundsException if <code>index</code> is out of range
      * @java getPattern(int)
      */
     public getPattern(index: number): TextureImage;
@@ -59,24 +55,18 @@ class PatternsCatalog {
     public getPattern(name: string | null): TextureImage;
     public getPattern(indexOrName: number | string | null): TextureImage {
         if (typeof indexOrName === 'number') {
-            return /* get */this.patterns[Objects.checkIndex(indexOrName, this.patterns.length)];
+            return this.patterns[Objects.checkIndex(indexOrName, this.patterns.length)];
         } else {
-            for(let index = 0; index < this.patterns.length; index++) {
-                let pattern = this.patterns[index];
-                {
-                    if (indexOrName == null) {
-                        // Java: name.equals(pattern.getName()) dereferences the name
-                        throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null');
-                    }
-                    if (indexOrName === pattern.getName()){
-                        return pattern;
-                    }
+            for (const pattern of this.patterns) {
+                if (indexOrName == null) {
+                    // Java: name.equals(pattern.getName()) dereferences the name
+                    throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null');
+                }
+                if (indexOrName === pattern.getName()) {
+                    return pattern;
                 }
             }
             throw new IllegalArgumentException("No pattern with name " + indexOrName);
         }
     }
 }
-PatternsCatalog["__class"] = "com.eteks.sweethome3d.model.PatternsCatalog";
-
-

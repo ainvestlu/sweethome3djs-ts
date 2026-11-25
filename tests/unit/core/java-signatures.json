@@ -2303,7 +2303,7 @@
     "line": 30,
     "adapter": "kept",
     "members": [
-      {"id":"TexturesCatalog()","kind":"constructor","access":"public","implicit":true,"line":30,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/model/TexturesCatalog.test.mjs","test":"TexturesCatalog() starts without a category and keeps the categories sorted by name"}]},
+      {"id":"TexturesCatalog()","kind":"constructor","access":"public","implicit":true,"line":30,"adapter":"kept","scope":"wave1","ts":"implicit","calls":4,"tests":[{"file":"tests/unit/core/model/TexturesCatalog.test.mjs","test":"TexturesCatalog() starts without a category and keeps the categories sorted by name"}]},
       {"id":"getCategories()","kind":"method","access":"public","line":39,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getCategoriesCount()","kind":"method","access":"public","line":46,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getCategory(int)","kind":"method","access":"public","line":53,"adapter":"kept","scope":"later","ts":"method","calls":0},

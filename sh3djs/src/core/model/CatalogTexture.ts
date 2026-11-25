@@ -18,44 +18,75 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a catalog texture.
- * @param {string} id the ID of this texture
- * @param {string} name the name of this texture
- * @param {Object} image the content of the image used for this texture
- * @param {number} width the width of the texture in centimeters
- * @param {number} height the height of the texture in centimeters
- * @param {boolean} modifiable <code>true</code> if this texture can be modified
- * @param {string} creator
- * @class
+ * A texture in textures catalog.
  * @author Emmanuel Puybaret
  */
 class CatalogTexture implements TextureImage, CatalogItem {
-    static EMPTY_CRITERIA: number[][] = [];
+    public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogTexture";
 
-    /*private*/ id: string;
+    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
+    public static __interfaces: string[];
 
-    /*private*/ name: string;
+    private static readonly EMPTY_CRITERIA: number[][] = [];
 
-    /*private*/ image: Content;
+    /**
+     * java.text.Collator.getInstance() set to PRIMARY strength (CT:52-53): case and accents ignored, the 'base' sensitivity of
+     * localeCompare (docs/FORK.md, defect 26). A null string throws, as RuleBasedCollator.compare does (a NullPointerException).
+     */
+    private static readonly COMPARATOR = {
+        compare(source: string | null, target: string | null): number {
+            if (source == null || target == null) {
+                throw new TypeError("Collator.compare: a null string");
+            }
+            return source.localeCompare(target, undefined, { sensitivity: "base" });
+        },
+        equals(source: string | null, target: string | null): boolean {
+            return CatalogTexture.COMPARATOR.compare(source, target) === 0;
+        },
+        /**
+         * The PRIMARY collation key of <code>text</code>: letters without accents or case, 2 bytes per UTF-16 unit, then 4 bytes
+         * isSubCollationKey ignores. The bytes are not Java's collation weights; only what PRIMARY guarantees is relied on
+         * (docs/FORK.md, "Defects fixed after the conversion", defect 1).
+         */
+        getCollationKey(text: string): { toByteArray(): number[] } {
+            return {
+                toByteArray: (): number[] => {
+                    // String.normalize is ES2015, missing from the ES5 library the core is typed with
+                    const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+                    const bytes: number[] = [];
+                    for (let i = 0; i < primary.length; i++) {
+                        bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255);
+                    }
+                    bytes.push(0, 0, 0, 0);
+                    return bytes;
+                }
+            };
+        }
+    };
 
-    /*private*/ width: number;
+    /**
+     * The criteria keys of the filters met so far (CT:49, a weak map in Java). A plain object, as the conversion made it: see
+     * docs/FORK.md, "Findings left unfixed", for the filters named like an Object.prototype property.
+     */
+    private static readonly recentFilters: { [filter: string]: number[][] } = {};
 
-    /*private*/ height: number;
+    private readonly id: string | null;
 
-    /*private*/ creator: string;
+    private readonly name: string | null;
 
-    /*private*/ modifiable: boolean;
+    private readonly image: Content | null;
 
-    /*private*/ category: TexturesCategory = null;
+    private readonly width: number;
 
-    /*private*/ filterCollationKey: number[] = null;
+    private readonly height: number;
 
-    // Collator PRIMARY strength (Java: setStrength(Collator.PRIMARY)): compare and equals ignore case and accents, the 'base' sensitivity (docs/FORK.md, defect 26)
-    static COMPARATOR: any = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString(), undefined, { sensitivity: "base" }), equals: (o1, o2) => o1.toString().localeCompare(o2.toString(), undefined, { sensitivity: "base" }) === 0,
-        // Collator PRIMARY strength key (Java: setStrength(Collator.PRIMARY)): letters without accents or case; 2 bytes per UTF-16 unit, then 4 bytes isSubCollationKey ignores (docs/FORK.md, "Defects fixed after the conversion")
-        getCollationKey: (text: string) => ({ toByteArray: (): number[] => { const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); const bytes: number[] = []; for (let i = 0; i < primary.length; i++) { bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255); } bytes.push(0, 0, 0, 0); return bytes; } }) };
+    private readonly creator: string | null;
 
-    static recentFilters: any = {};
+    private readonly modifiable: boolean;
+
+    private category: TexturesCategory | null = null;
+
+    private filterCollationKey: number[] | null = null;
 
     /**
      * Creates an unmodifiable catalog texture.
@@ -67,35 +98,20 @@ class CatalogTexture implements TextureImage, CatalogItem {
      */
     public constructor(name: string | null, image: Content | null, width: number, height: number);
     /**
-     * Creates a catalog texture.
+     * Creates an unmodifiable catalog texture.
      * @param id the id of the texture
-     * @param name the name of this texture
-     * @param image the content of the image used for this texture
-     * @param width the width of the texture in centimeters
-     * @param height the height of the texture in centimeters
      * @param creator the creator of this texture
      * @java CatalogTexture(java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,float,float,java.lang.String)
      */
     public constructor(id: string | null, name: string | null, image: Content | null, width: number, height: number, creator: string | null);
     /**
-     * Creates a catalog texture.
-     * @param name the name of this texture
-     * @param image the content of the image used for this texture
-     * @param width the width of the texture in centimeters
-     * @param height the height of the texture in centimeters
+     * Creates a catalog texture without id nor creator.
      * @param modifiable <code>true</code> if this texture can be modified
      * @java CatalogTexture(java.lang.String,com.eteks.sweethome3d.model.Content,float,float,boolean)
      */
     public constructor(name: string | null, image: Content | null, width: number, height: number, modifiable: boolean);
     /**
      * Creates a catalog texture.
-     * @param id the ID of this texture
-     * @param name the name of this texture
-     * @param image the content of the image used for this texture
-     * @param width the width of the texture in centimeters
-     * @param height the height of the texture in centimeters
-     * @param creator the creator of this texture
-     * @param modifiable <code>true</code> if this texture can be modified
      * @java CatalogTexture(java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,float,float,java.lang.String,boolean)
      */
     public constructor(id: string | null, name: string | null, image: Content | null, width: number, height: number, creator: string | null, modifiable: boolean);
@@ -108,8 +124,8 @@ class CatalogTexture implements TextureImage, CatalogItem {
         if (typeof imageOrWidth === 'number') {
             // CT:64-66 and CT:92-96: this(null, name, image, width, height, null[, modifiable]), modifiable false by default
             this.id = null;
-            this.name = <string>idOrName;
-            this.image = <Content>nameOrImage;
+            this.name = idOrName;
+            this.image = <Content | null>nameOrImage;
             this.width = imageOrWidth;
             this.height = widthOrHeight;
             this.creator = null;
@@ -117,124 +133,82 @@ class CatalogTexture implements TextureImage, CatalogItem {
         } else {
             // CT:77-82 and CT:107-119: this(id, name, image, width, height, creator[, modifiable]), modifiable false by default
             this.id = idOrName;
-            this.name = <string>nameOrImage;
+            this.name = <string | null>nameOrImage;
             this.image = imageOrWidth;
             this.width = widthOrHeight;
             this.height = <number>heightOrModifiable;
-            this.creator = creator;
+            this.creator = <string | null>creator;
             this.modifiable = modifiable;
         }
     }
 
-    /**
-     * Returns the ID of this texture or <code>null</code>.
-     * @return {string}
-     */
-    public getId(): string {
+    /** Returns the ID of this texture or <code>null</code>. */
+    public getId(): string | null {
         return this.id;
     }
 
-    /**
-     * Returns the name of this texture.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of this texture. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Returns the content of the image used for this texture.
-     * @return {Object}
-     */
-    public getImage(): Content {
+    /** Returns the content of the image used for this texture. */
+    public getImage(): Content | null {
         return this.image;
     }
 
-    /**
-     * Returns the icon of this texture.
-     * @return {Object} the image of this texture.
-     */
-    public getIcon(): Content {
+    /** Returns the icon of this texture: its image. */
+    public getIcon(): Content | null {
         return this.getImage();
     }
 
-    /**
-     * Returns the width of the image in centimeters.
-     * @return {number}
-     */
+    /** Returns the width of the image in centimeters. */
     public getWidth(): number {
         return this.width;
     }
 
-    /**
-     * Returns the height of the image in centimeters.
-     * @return {number}
-     */
+    /** Returns the height of the image in centimeters. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Returns the creator of this texture or <code>null</code>.
-     * @return {string}
-     */
-    public getCreator(): string {
+    /** Returns the creator of this texture or <code>null</code>. */
+    public getCreator(): string | null {
         return this.creator;
     }
 
-    /**
-     * Returns <code>true</code> if this texture is modifiable (not read from resources).
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this texture is modifiable (not read from resources). */
     public isModifiable(): boolean {
         return this.modifiable;
     }
 
-    /**
-     * Returns the category of this texture.
-     * @return {TexturesCategory}
-     */
-    public getCategory(): TexturesCategory {
+    /** Returns the category of this texture. */
+    public getCategory(): TexturesCategory | null {
         return this.category;
     }
 
-    /**
-     * Sets the category of this texture.
-     * @param {TexturesCategory} category
-     * @private
-     */
-    setCategory(category: TexturesCategory) {
+    /** Sets the category of this texture (package-private in Java: called by <code>TexturesCategory.add</code>). */
+    setCategory(category: TexturesCategory): void {
         this.category = category;
     }
 
     /**
-     * Returns true if this texture and the one in parameter are the same objects.
+     * Returns true if this texture and the one in parameter are the same objects (Object.equals, the identity).
      * Note that, from version 3.6, two textures can have the same name.
-     * @param {Object} obj
-     * @return {boolean}
      */
-    public equals(obj: any): boolean {
-        // Java: super.equals(obj), Object.equals, the identity (JSweet's helper called this very method again)
+    public equals(obj: unknown): boolean {
         return this === obj;
     }
 
-    /**
-     * Returns default hash code.
-     * @return {number}
-     */
+    /** Returns default hash code: Object.hashCode, the identity hash (docs/FORK.md, defect 25). */
     public hashCode(): number {
-        // Java: super.hashCode(), Object.hashCode, the identity hash (JSweet's helper called this very method again)
         return System.identityHashCode(this);
     }
 
-    /**
-     * Compares the names of this texture and the one in parameter.
-     * @param {CatalogTexture} texture
-     * @return {number}
-     */
+    /** Compares the names of this texture and the one in parameter, then puts the unmodifiable texture first. */
     public compareTo(texture: CatalogTexture): number {
-        const nameComparison: number = CatalogTexture.COMPARATOR.compare(this.name, texture.name);
-        if (nameComparison !== 0){
+        const nameComparison = CatalogTexture.COMPARATOR.compare(this.name, texture.name);
+        if (nameComparison !== 0) {
             return nameComparison;
         } else {
             return this.modifiable === texture.modifiable ? 0 : (this.modifiable ? 1 : -1);
@@ -245,74 +219,59 @@ class CatalogTexture implements TextureImage, CatalogItem {
      * Returns <code>true</code> if this texture matches the given <code>filter</code> text.
      * Each substring of the <code>filter</code> is considered as a search criterion that can match
      * the name, the category name or the creator of this texture.
-     * @param {string} filter
-     * @return {boolean}
      */
     public matchesFilter(filter: string): boolean {
-        const filterCriteriaCollationKeys: number[][] = this.getFilterCollationKeys(filter);
-        let checkedCriteria: number = 0;
-        if (filterCriteriaCollationKeys.length > 0){
-            const furnitureCollationKey: number[] = this.getTextureCollationKey();
-            for(let i: number = 0; i < filterCriteriaCollationKeys.length; i++) {{
-                if (this.isSubCollationKey(furnitureCollationKey, filterCriteriaCollationKeys[i], 0)){
+        const filterCriteriaCollationKeys = this.getFilterCollationKeys(filter);
+        let checkedCriteria = 0;
+        if (filterCriteriaCollationKeys.length > 0) {
+            const textureCollationKey = this.getTextureCollationKey();
+            for (let i = 0; i < filterCriteriaCollationKeys.length; i++) {
+                if (this.isSubCollationKey(textureCollationKey, filterCriteriaCollationKeys[i], 0)) {
                     checkedCriteria++;
                 } else {
                     break;
                 }
-            };}
+            }
         }
         return checkedCriteria === filterCriteriaCollationKeys.length;
     }
 
-    /**
-     * Returns the collation key bytes of each criterion in the given <code>filter</code>.
-     * @param {string} filter
-     * @return {byte[][]}
-     * @private
-     */
-    /*private*/ getFilterCollationKeys(filter: string): number[][] {
-        if (filter.length === 0){
+    /** Returns the collation key bytes of each criterion in the given <code>filter</code>. */
+    private getFilterCollationKeys(filter: string): number[][] {
+        if (filter.length === 0) {
             return CatalogTexture.EMPTY_CRITERIA;
         }
-        let filterCollationKeys: number[][] = /* get */((m,k) => m[k]===undefined?null:m[k])(CatalogTexture.recentFilters, filter);
-        if (filterCollationKeys == null){
+        const recentFilterKeys = CatalogTexture.recentFilters[filter];
+        let filterCollationKeys = recentFilterKeys === undefined ? null : recentFilterKeys;
+        if (filterCollationKeys == null) {
             // Java: filter.split("\\s|\\p{Punct}|\\|"): [ \t\n\x0B\f\r] or one of the 32 ASCII punctuation characters (docs/FORK.md, "Defects fixed after the conversion")
-            const filterCriteria: string[] = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
-            const filterCriteriaCollationKeys: Array<number[]> = <any>([]);
-            for(let index = 0; index < filterCriteria.length; index++) {
-                let criterion = filterCriteria[index];
-                {
-                    if (criterion.length > 0){
-                        /* add */(filterCriteriaCollationKeys.push(CatalogTexture.COMPARATOR.getCollationKey(criterion).toByteArray())>0);
-                    }
+            const filterCriteria = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
+            const filterCriteriaCollationKeys: number[][] = [];
+            for (const criterion of filterCriteria) {
+                if (criterion.length > 0) {
+                    filterCriteriaCollationKeys.push(CatalogTexture.COMPARATOR.getCollationKey(criterion).toByteArray());
                 }
             }
-            if (/* size */(<number>filterCriteriaCollationKeys.length) === 0){
-                filterCollationKeys = CatalogTexture.EMPTY_CRITERIA;
-            } else {
-                filterCollationKeys = /* toArray */filterCriteriaCollationKeys.slice(0);
-            }
-            /* put */(CatalogTexture.recentFilters[filter] = filterCollationKeys);
+            filterCollationKeys = filterCriteriaCollationKeys.length === 0 ? CatalogTexture.EMPTY_CRITERIA : filterCriteriaCollationKeys;
+            CatalogTexture.recentFilters[filter] = filterCollationKeys;
         }
         return filterCollationKeys;
     }
 
-    /**
-     * Returns the collation key bytes used to compare the given <code>texture</code> with filter.
-     * @return {byte[]}
-     * @private
-     */
-    /*private*/ getTextureCollationKey(): number[] {
-        if (this.filterCollationKey == null){
-            const search: StringBuilder = new StringBuilder();
+    /** Returns the collation key bytes of the name, category name and creator of this texture, compared with filters. */
+    private getTextureCollationKey(): number[] {
+        if (this.filterCollationKey == null) {
+            const search = new StringBuilder();
             search.append(this.getName());
             search.append('|');
-            if (this.getCategory() != null){
-                search.append(this.getCategory().getName());
+            const category = this.getCategory();
+            if (category != null) {
+                search.append(category.getName());
                 search.append('|');
             }
-            if (this.getCreator() != null){
-                search.append(this.getCreator());
+            const creator = this.getCreator();
+            if (creator != null) {
+                search.append(creator);
                 search.append('|');
             }
             this.filterCollationKey = CatalogTexture.COMPARATOR.getCollationKey(search.toString()).toByteArray();
@@ -320,30 +279,20 @@ class CatalogTexture implements TextureImage, CatalogItem {
         return this.filterCollationKey;
     }
 
-    /**
-     * Returns <code>true</code> if the given filter collation key is a sub part of the first array collator key.
-     * @param {byte[]} collationKey
-     * @param {byte[]} filterCollationKey
-     * @param {number} start
-     * @return {boolean}
-     * @private
-     */
-    /*private*/ isSubCollationKey(collationKey: number[], filterCollationKey: number[], start: number): boolean {
-        for(let i: number = start, n: number = collationKey.length - 4, m: number = filterCollationKey.length - 4; i < n && i < n - m + 1; i++) {{
-            if (collationKey[i] === filterCollationKey[0]){
-                for(let j: number = 1; j < m; j++) {{
-                    if (collationKey[i + j] !== filterCollationKey[j]){
+    /** Returns <code>true</code> if the given filter collation key is a sub part of the first array collator key. */
+    private isSubCollationKey(collationKey: number[], filterCollationKey: number[], start: number): boolean {
+        // Ignore the last 4 bytes of the collator key
+        for (let i = start, n = collationKey.length - 4, m = filterCollationKey.length - 4; i < n && i < n - m + 1; i++) {
+            if (collationKey[i] === filterCollationKey[0]) {
+                for (let j = 1; j < m; j++) {
+                    if (collationKey[i + j] !== filterCollationKey[j]) {
                         return this.isSubCollationKey(collationKey, filterCollationKey, i + 1);
                     }
-                };}
+                }
                 return true;
             }
-        };}
+        }
         return false;
     }
 }
-CatalogTexture["__class"] = "com.eteks.sweethome3d.model.CatalogTexture";
-CatalogTexture["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.TextureImage"];
-
-
-
+CatalogTexture["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem", "com.eteks.sweethome3d.model.TextureImage"];

@@ -18,120 +18,105 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Create a category.
- * @param {string} name the name of the category.
- * @class
+ * Category of textures.
  * @author Emmanuel Puybaret
  */
 class TexturesCategory {
-    /*private*/ name: string;
-
-    /*private*/ textures: Array<CatalogTexture>;
-
-    static COMPARATOR: any = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString()), equals: (o1, o2) => o1.toString().localeCompare(o2.toString()) === 0 };
-
-    public constructor(name: string) {
-        this.name = name;
-        this.textures = <any>([]);
-    }
+    public static readonly __class: string = "com.eteks.sweethome3d.model.TexturesCategory";
 
     /**
-     * Returns the name of this category.
-     * @return {string}
+     * java.text.Collator.getInstance() at its default (TERTIARY) strength: letters, accents and case count. A null string throws,
+     * as RuleBasedCollator.compare does (a NullPointerException in Java).
      */
-    public getName(): string {
+    private static readonly COMPARATOR = {
+        compare(source: string | null, target: string | null): number {
+            if (source == null || target == null) {
+                throw new TypeError("Collator.compare: a null string");
+            }
+            return source.localeCompare(target);
+        },
+        equals(source: string | null, target: string | null): boolean {
+            return TexturesCategory.COMPARATOR.compare(source, target) === 0;
+        }
+    };
+
+    private readonly name: string | null;
+
+    private textures: CatalogTexture[];
+
+    /** Creates a category without textures. */
+    public constructor(name: string | null) {
+        this.name = name;
+        this.textures = [];
+    }
+
+    /** Returns the name of this category. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Returns the textures list of this category sorted by name.
-     * @return {CatalogTexture[]} a list of furniture.
-     */
-    public getTextures(): Array<CatalogTexture> {
-        return /* unmodifiableList */this.textures.slice(0);
+    /** Returns a copy of the textures list of this category, sorted by name (Java: an unmodifiable view). */
+    public getTextures(): CatalogTexture[] {
+        return this.textures.slice(0);
     }
 
-    /**
-     * Returns the count of textures in this category.
-     * @return {number}
-     */
+    /** Returns the count of textures in this category. */
     public getTexturesCount(): number {
-        return /* size */(<number>this.textures.length);
+        return this.textures.length;
     }
 
     /**
      * Returns the texture at a given <code>index</code>.
-     * @param {number} index
-     * @return {CatalogTexture}
+     * @throws IndexOutOfBoundsException if <code>index</code> is out of range
      */
     public getTexture(index: number): CatalogTexture {
-        return /* get */this.textures[Objects.checkIndex(index, this.textures.length)];
+        return this.textures[Objects.checkIndex(index, this.textures.length)];
     }
 
-    /**
-     * Returns the index of the given <code>texture</code>.
-     * @param {CatalogTexture} texture
-     * @return {number}
-     */
-    public getIndexOfTexture(texture: CatalogTexture): number {
-        return this.textures.indexOf(texture);
+    /** Returns the index of the given <code>texture</code> (the same object), or -1 (always for null: the list holds no null). */
+    public getIndexOfTexture(texture: CatalogTexture | null): number {
+        return texture == null ? -1 : this.textures.indexOf(texture);
     }
 
-    /**
-     * Adds a texture to this category.
-     * @param {CatalogTexture} texture the texture to add.
-     * @private
-     */
-    add(texture: CatalogTexture) {
+    /** Adds a texture to this category at its sorted place (package-private in Java: called by <code>TexturesCatalog.add</code>). */
+    add(texture: CatalogTexture): void {
         texture.setCategory(this);
-        let index: number = Collections.binarySearch(this.textures, texture);
-        if (index < 0){
+        let index = Collections.binarySearch(this.textures, texture);
+        if (index < 0) {
             index = -index - 1;
         }
-        /* add */this.textures.splice(index, 0, texture);
+        this.textures.splice(index, 0, texture);
     }
 
     /**
-     * Deletes a texture from this category.
-     * @param {CatalogTexture} texture the texture to remove.
+     * Deletes a texture from this category (package-private in Java: called by <code>TexturesCatalog.delete</code>).
      * @throws IllegalArgumentException if the texture doesn't exist in this category.
-     * @private
      */
-    delete(texture: CatalogTexture) {
-        const textureIndex: number = this.textures.indexOf(texture);
-        if (textureIndex === -1){
-            throw new IllegalArgumentException(this.name + " doesn\'t contain texture " + texture.getName());
+    delete(texture: CatalogTexture): void {
+        const textureIndex = this.textures.indexOf(texture);
+        if (textureIndex === -1) {
+            throw new IllegalArgumentException(this.name + " doesn't contain texture " + texture.getName());
         }
-        this.textures = <any>(this.textures.slice(0));
-        /* remove */this.textures.splice(textureIndex, 1)[0];
+        // a copy of the list, so that a list returned by getTextures before is not changed
+        this.textures = this.textures.slice(0);
+        this.textures.splice(textureIndex, 1);
     }
 
-    /**
-     * Returns true if this category and the one in parameter have the same name.
-     * @param {Object} obj
-     * @return {boolean}
-     */
-    public equals(obj: any): boolean {
-        return (obj != null && obj instanceof <any>TexturesCategory) && TexturesCategory.COMPARATOR.equals(this.name, (<TexturesCategory>obj).name);
+    /** Returns true if this category and the one in parameter have the same name. */
+    public equals(obj: unknown): boolean {
+        return obj instanceof TexturesCategory && TexturesCategory.COMPARATOR.equals(this.name, obj.name);
     }
 
-    /**
-     * 
-     * @return {number}
-     */
+    /** Returns the hash code of the name (java.lang.String.hashCode). */
     public hashCode(): number {
+        if (this.name == null) {
+            throw new TypeError('Cannot invoke "String.hashCode()" because "this.name" is null');
+        }
         return JavaString.hashCode(this.name);
     }
 
-    /**
-     * Compares the names of this category and the one in parameter.
-     * @param {TexturesCategory} category
-     * @return {number}
-     */
+    /** Compares the names of this category and the one in parameter. */
     public compareTo(category: TexturesCategory): number {
         return TexturesCategory.COMPARATOR.compare(this.name, category.name);
     }
 }
-TexturesCategory["__class"] = "com.eteks.sweethome3d.model.TexturesCategory";
-
-

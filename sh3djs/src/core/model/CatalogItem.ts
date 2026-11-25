@@ -23,10 +23,10 @@
  */
 interface CatalogItem {
     /** Returns the name of this catalog item. */
-    getName(): string;
+    getName(): string | null;
 
     /** Returns the icon of this catalog item. */
-    getIcon(): Content;
+    getIcon(): Content | null;
 
     /** Returns the creator of this catalog item or <code>null</code>. */
     getCreator(): string | null;

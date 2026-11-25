@@ -279,6 +279,12 @@ ends with, since a commit cannot hold its own id.
   `List.equals` (`UserPreferences.java:1221`) (same place).
 - `sh3djs/src/core/model/ObjectProperty.ts:193`, `fromDescription` reads `ObjectProperty.Type[name]`: an unknown type gives `undefined`
   where Java (`ObjectProperty.java:130`) throws `IllegalArgumentException`. Dead code (no caller); its tests come with the later scope.
+- `sh3djs/src/core/model/CatalogTexture.ts`, `getFilterCollationKeys`: the cache of filters (`recentFilters`, a weak map in Java,
+  `CatalogTexture.java:49`, `:255`, `:270`) is a plain object, so a filter named like an `Object.prototype` property reads the
+  prototype's value: OpenJDK 21 gives `matchesFilter(f)` true for a texture named `f` and false for one named `oak`, for `constructor`,
+  `toString`, `__proto__` and `hasOwnProperty`; the JS throws a `TypeError` for `constructor` and `hasOwnProperty`, answers true for
+  `oak` with `toString` and false for `__proto__` with `__proto__`. Found after the cap (Ruling S); `matchesFilter` has no live caller
+  (see defect 1). `CatalogPieceOfFurniture.ts` has the same cache.
 - `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
   "Reach"): the photo and video actions do nothing in the page.
 
