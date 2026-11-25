@@ -3,6 +3,7 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/TexturesCatalog.java`), cited TC:<line> and TG:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -91,4 +92,33 @@ test('getCategory(int) and getTexture(int) throw IndexOutOfBoundsException for a
   assert.equal(category.getTexture(0).getName(), 'Wood');
   assert.throws(() => category.getTexture(5), outOfBounds('Index 5 out of bounds for length 1'));
   assert.throws(() => category.getTexture(-1), outOfBounds('Index -1 out of bounds for length 1'));
+});
+
+test('TexturesCatalog.add puts a new category at its sorted place as a copy, and adds to the category it already has (TC:78-92)', () => {
+  // TC:79 Collections.binarySearch(categories, category) with TexturesCategory.compareTo (TG:129-131, the names through the default
+  // Collator); TC:81-83 a new TexturesCategory(category.getName()) inserted at -index - 1; TC:85 else the catalog's own category
+  const catalog = new TexturesCatalog();
+  const floors = new TexturesCategory('Floors');
+  catalog.add(floors, wood);
+  catalog.add(new TexturesCategory('Walls'), new CatalogTexture('Plaster', null, 1, 1));
+  catalog.add(new TexturesCategory('Bricks'), brick);
+  catalog.add(new TexturesCategory('Doors'), new CatalogTexture('Oak', null, 1, 1));
+  assert.deepEqual([0, 1, 2, 3].map((i) => catalog.getCategory(i).getName()), ['Bricks', 'Doors', 'Floors', 'Walls']);
+  const kept = catalog.getCategory(2);
+  assert.notEqual(kept, floors); // TC:82: a copy of the category given, never the given object
+  assert.equal(floors.getTexturesCount(), 0);
+  assert.equal(wood.getCategory(), kept); // TG:88: the texture belongs to the catalog's category
+  const pine = new CatalogTexture('Pine', null, 1, 1);
+  catalog.add(new TexturesCategory('Floors'), pine); // TC:85: the category already there
+  assert.equal(catalog.getCategoriesCount(), 4);
+  assert.equal(pine.getCategory(), kept);
+  assert.deepEqual([...kept.getTextures()].map((t) => t.getName()), ['Pine', 'Wood']);
+});
+
+test('TexturesCategory.hashCode() is its name\'s String.hashCode (TG:121-124)', () => {
+  // java.lang.String.hashCode, printed by OpenJDK 21; a null name throws (TG:123 this.name.hashCode(): NullPointerException)
+  assert.equal(new TexturesCategory('Floors').hashCode(), 2107197959);
+  assert.equal(new TexturesCategory('').hashCode(), 0);
+  assert.equal(new TexturesCategory('Revestimientos ñandú').hashCode(), 550149921);
+  assert.throws(() => new TexturesCategory(null).hashCode(), (e) => e instanceof vm.runInContext('TypeError', page));
 });

@@ -107,7 +107,7 @@ class TexturesCatalog {
      * @param {CatalogTexture} texture  a texture.
      */
     public add(category: TexturesCategory, texture: CatalogTexture) {
-        const index: number = /* binarySearch */((l, key) => { let comp = (a,b)=> {if(a.compareTo) return (<number>a.compareTo(b)); else return a.localeCompare(b);}; let low = 0; let high = l.length-1; while (low <= high) { let mid = (low + high) >>> 1; let midVal = l[mid]; let cmp = comp(midVal, key); if (cmp < 0) low = mid + 1; else if (cmp > 0) high = mid - 1; else return mid; } return -(low + 1); })(this.categories, category);
+        const index: number = Collections.binarySearch(this.categories, category);
         if (index < 0){
             category = new TexturesCategory(category.getName());
             /* add */this.categories.splice(-index - 1, 0, category);

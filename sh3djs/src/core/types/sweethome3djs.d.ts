@@ -116,6 +116,24 @@ declare namespace Objects {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.util.Collections (src/core.js).
+ * @private
+ */
+declare namespace Collections {
+    /** Returns the index of <code>key</code> in <code>list</code> sorted by its elements' compareTo, else -(insertion point) - 1. */
+    function binarySearch<T extends { compareTo(other: K): number }, K>(list: Array<T>, key: K): number;
+}
+
+/**
+ * A bridge to the JavaScript implementation of the java.lang.String methods a JavaScript string lacks (src/core.js).
+ * @private
+ */
+declare namespace JavaString {
+    /** Returns the hash code of <code>value</code>, java.lang.String.hashCode (an int). */
+    function hashCode(value: string): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
  * @private
  */

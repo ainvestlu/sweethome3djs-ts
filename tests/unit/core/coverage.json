@@ -1741,12 +1741,12 @@
       "total": 151
     },
     "branches": {
-      "covered": 37,
-      "total": 41
+      "covered": 29,
+      "total": 32
     },
     "functions": {
-      "covered": 11,
-      "total": 11
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {
@@ -1765,16 +1765,16 @@
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
     "lines": {
-      "covered": 131,
+      "covered": 133,
       "total": 137
     },
     "branches": {
-      "covered": 22,
-      "total": 24
+      "covered": 15,
+      "total": 16
     },
     "functions": {
       "covered": 12,
-      "total": 15
+      "total": 14
     },
     "setAside": {
       "branches": {

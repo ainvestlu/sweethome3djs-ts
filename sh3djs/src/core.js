@@ -170,6 +170,64 @@ Objects.checkIndex = function(index, length) {
 
 
 /**
+ * Collections class.
+ * Adapted from java.util.Collections
+ * @class
+ * @ignore
+ */
+var Collections = {}
+
+/**
+ * Returns the index of <code>key</code> in <code>list</code>, sorted in the order of its elements' <code>compareTo</code>,
+ * or -(insertion point) - 1 when no element compares equal to it. Each step compares <code>list[mid].compareTo(key)</code>.
+ * Adapted from java.util.Collections.binarySearch(List, Object) (indexedBinarySearch)
+ * @param {Object[]} list
+ * @param {Object} key
+ * @return {number}
+ */
+Collections.binarySearch = function(list, key) {
+  var low = 0;
+  var high = list.length - 1;
+  while (low <= high) {
+    var mid = (low + high) >>> 1;
+    var cmp = list[mid].compareTo(key);
+    if (cmp < 0) {
+      low = mid + 1;
+    } else if (cmp > 0) {
+      high = mid - 1;
+    } else {
+      return mid;
+    }
+  }
+  return -(low + 1);
+}
+
+
+/**
+ * The methods of java.lang.String a JavaScript string lacks (named JavaString to leave JavaScript's String untouched).
+ * Adapted from java.lang.String
+ * @class
+ * @ignore
+ */
+var JavaString = {}
+
+/**
+ * Returns the hash code of <code>value</code>: s[0]*31^(n-1) + ... + s[n-1] over its UTF-16 code units, in int arithmetic.
+ * A null value throws a TypeError, as Java's NullPointerException.
+ * Adapted from java.lang.String.hashCode
+ * @param {string} value
+ * @return {number}
+ */
+JavaString.hashCode = function(value) {
+  var hash = 0;
+  for (var i = 0, n = value.length; i < n; i++) {
+    hash = (((hash << 5) - hash) + value.charCodeAt(i)) | 0; // 31 * hash + c, wrapped to an int
+  }
+  return hash;
+}
+
+
+/**
  * Float class.
  * Adapted from java.lang.Float
  * @class

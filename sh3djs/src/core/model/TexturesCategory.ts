@@ -86,7 +86,7 @@ class TexturesCategory {
      */
     add(texture: CatalogTexture) {
         texture.setCategory(this);
-        let index: number = /* binarySearch */((l, key) => { let comp = (a,b)=> {if(a.compareTo) return (<number>a.compareTo(b)); else return a.localeCompare(b);}; let low = 0; let high = l.length-1; while (low <= high) { let mid = (low + high) >>> 1; let midVal = l[mid]; let cmp = comp(midVal, key); if (cmp < 0) low = mid + 1; else if (cmp > 0) high = mid - 1; else return mid; } return -(low + 1); })(this.textures, texture);
+        let index: number = Collections.binarySearch(this.textures, texture);
         if (index < 0){
             index = -index - 1;
         }
@@ -122,7 +122,7 @@ class TexturesCategory {
      * @return {number}
      */
     public hashCode(): number {
-        return /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.name));
+        return JavaString.hashCode(this.name);
     }
 
     /**
