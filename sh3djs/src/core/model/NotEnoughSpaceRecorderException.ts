@@ -32,7 +32,6 @@ class NotEnoughSpaceRecorderException extends RecorderException {
     public constructor(message: string, missingSpace: number) {
         super(message);
         (<any>Object).setPrototypeOf(this, NotEnoughSpaceRecorderException.prototype);
-        if (this.missingSpace === undefined) { this.missingSpace = 0; }
         this.missingSpace = missingSpace;
     }
 

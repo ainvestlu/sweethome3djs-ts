@@ -561,12 +561,12 @@
   },
   "sh3djs/src/core/model/DamagedHomeRecorderException.ts": {
     "lines": {
-      "covered": 72,
-      "total": 72
+      "covered": 65,
+      "total": 65
     },
     "branches": {
-      "covered": 15,
-      "total": 18
+      "covered": 4,
+      "total": 5
     },
     "functions": {
       "covered": 3,
@@ -577,13 +577,13 @@
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
     },
     "emitted": {
-      "superReturn": 2,
+      "superReturn": 1,
       "namespaceMerge": 0
     }
   },
@@ -1121,12 +1121,12 @@
   },
   "sh3djs/src/core/model/IllegalHomonymException.ts": {
     "lines": {
-      "covered": 43,
-      "total": 43
+      "covered": 41,
+      "total": 41
     },
     "branches": {
-      "covered": 5,
-      "total": 6
+      "covered": 3,
+      "total": 3
     },
     "functions": {
       "covered": 1,
@@ -1137,7 +1137,7 @@
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1149,12 +1149,12 @@
   },
   "sh3djs/src/core/model/InterruptedRecorderException.ts": {
     "lines": {
-      "covered": 41,
-      "total": 41
+      "covered": 40,
+      "total": 40
     },
     "branches": {
-      "covered": 5,
-      "total": 8
+      "covered": 2,
+      "total": 3
     },
     "functions": {
       "covered": 1,
@@ -1165,13 +1165,13 @@
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
     },
     "emitted": {
-      "superReturn": 2,
+      "superReturn": 1,
       "namespaceMerge": 0
     }
   },
@@ -1317,8 +1317,8 @@
   },
   "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts": {
     "lines": {
-      "covered": 47,
-      "total": 47
+      "covered": 46,
+      "total": 46
     },
     "branches": {
       "covered": 3,
@@ -1485,12 +1485,12 @@
   },
   "sh3djs/src/core/model/RecorderException.ts": {
     "lines": {
-      "covered": 48,
-      "total": 48
+      "covered": 53,
+      "total": 53
     },
     "branches": {
-      "covered": 15,
-      "total": 19
+      "covered": 4,
+      "total": 5
     },
     "functions": {
       "covered": 1,
@@ -1501,13 +1501,13 @@
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
     },
     "emitted": {
-      "superReturn": 3,
+      "superReturn": 1,
       "namespaceMerge": 0
     }
   },

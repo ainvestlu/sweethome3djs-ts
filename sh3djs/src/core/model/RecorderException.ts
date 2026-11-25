@@ -30,19 +30,24 @@
 // An ES5 `class extends Error` returns the Error that `super(...)` made, whose prototype is Error's: without the setPrototypeOf
 // after each super(...), instanceof RecorderException and its subclasses' methods are lost (docs/FORK.md, "Defects fixed after the conversion")
 class RecorderException extends Error {
-    public constructor(message?: any, cause?: any) {
-        if (((typeof message === 'string') || message === null) && ((cause != null && (cause["__classes"] && cause["__classes"].indexOf("java.lang.Throwable") >= 0) || cause != null && cause instanceof <any>Error) || cause === null)) {
-            let __args = arguments;
-            super(message); (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype); this.message=message;
+    /**
+     * The three Java constructors (RecorderException.java:32-49) telescope: a missing message or cause is Java's null (Throwable()
+     * and Throwable(String) leave the message and the cause null), here left unset (an Error without a message has the empty one).
+     * @java RecorderException()
+     * @java RecorderException(java.lang.String)
+     * @java RecorderException(java.lang.String,java.lang.Throwable)
+     */
+    public constructor(message?: string, cause?: Error) {
+        super(message);
+        (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype);
+        if (message !== undefined) {
+            // a null message stays null (Error(null) would make it "null")
+            this.message = message;
+        }
+        if (cause !== undefined) {
             // RecorderException.java:47-49 super(message, cause): the cause is kept as the standard `cause` of a JavaScript Error
             (<{ cause: unknown }><unknown>this).cause = cause;
-        } else if (((typeof message === 'string') || message === null) && cause === undefined) {
-            let __args = arguments;
-            super(message); (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype); this.message=message;
-        } else if (message === undefined && cause === undefined) {
-            let __args = arguments;
-            super(); (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, RecorderException.prototype);
-        } else throw new Error('invalid overload');
+        }
     }
 }
 RecorderException["__class"] = "com.eteks.sweethome3d.model.RecorderException";

@@ -32,24 +32,17 @@ class DamagedHomeRecorderException extends RecorderException {
 
     /*private*/ invalidContent: Array<Content>;
 
-    public constructor(damagedHome?: any, invalidContent?: any, message?: any) {
-        if (((damagedHome != null && damagedHome instanceof <any>Home) || damagedHome === null) && ((invalidContent != null && (invalidContent instanceof Array)) || invalidContent === null) && ((typeof message === 'string') || message === null)) {
-            let __args = arguments;
-            super(message);
-            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, DamagedHomeRecorderException.prototype);
-            if (this.damagedHome === undefined) { this.damagedHome = null; } 
-            if (this.invalidContent === undefined) { this.invalidContent = null; } 
-            this.damagedHome = damagedHome;
-            this.invalidContent = invalidContent;
-        } else if (((damagedHome != null && damagedHome instanceof <any>Home) || damagedHome === null) && ((invalidContent != null && (invalidContent instanceof Array)) || invalidContent === null) && message === undefined) {
-            let __args = arguments;
-            super();
-            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, DamagedHomeRecorderException.prototype);
-            if (this.damagedHome === undefined) { this.damagedHome = null; } 
-            if (this.invalidContent === undefined) { this.invalidContent = null; } 
-            this.damagedHome = damagedHome;
-            this.invalidContent = invalidContent;
-        } else throw new Error('invalid overload');
+    /**
+     * The two Java constructors (DamagedHomeRecorderException.java:38-54) telescope: without a message, super() (a missing message
+     * is RecorderException's none).
+     * @java DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)
+     * @java DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)
+     */
+    public constructor(damagedHome: Home, invalidContent: Array<Content>, message?: string) {
+        super(message);
+        (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, DamagedHomeRecorderException.prototype);
+        this.damagedHome = damagedHome;
+        this.invalidContent = invalidContent;
     }
 
     /**

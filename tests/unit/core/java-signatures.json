@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2213,
+    "callsMatched": 2211,
     "callsDefect": 1,
     "callsUnverified": 58,
     "callsByName": 148,
@@ -834,8 +834,8 @@
     "extends": "com.eteks.sweethome3d.model.RecorderException",
     "adapter": "kept",
     "members": [
-      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"DamagedHomeRecorderException(Home, List) keeps the home and the invalid content and has no message"}]},
-      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)","kind":"constructor","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"DamagedHomeRecorderException(Home, List, String) keeps the message too"}]},
+      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"DamagedHomeRecorderException(Home, List) keeps the home and the invalid content and has no message"}]},
+      {"id":"DamagedHomeRecorderException(com.eteks.sweethome3d.model.Home,java.util.List,java.lang.String)","kind":"constructor","access":"public","line":48,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"DamagedHomeRecorderException(Home, List, String) keeps the message too"}]},
       {"id":"getDamagedHome()","kind":"method","access":"public","line":60,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getInvalidContent()","kind":"method","access":"public","line":67,"adapter":"kept","scope":"later","ts":"method","calls":0}
     ]
@@ -1706,8 +1706,8 @@
     "extends": "java.lang.IllegalArgumentException",
     "adapter": "kept",
     "members": [
-      {"id":"IllegalHomonymException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the default constructor has no message (IHE:32-33: the implicit super() leaves Throwable's message null)"},{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the exception is an IllegalArgumentException (IHE:26, extends IllegalArgumentException)"}]},
-      {"id":"IllegalHomonymException(java.lang.String)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the constructor with a message keeps it (IHE:38-40, super(s))"},{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the exception is an IllegalArgumentException (IHE:26, extends IllegalArgumentException)"}]}
+      {"id":"IllegalHomonymException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the default constructor has no message (IHE:32-33: the implicit super() leaves Throwable's message null)"},{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the exception is an IllegalArgumentException (IHE:26, extends IllegalArgumentException)"}]},
+      {"id":"IllegalHomonymException(java.lang.String)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the constructor with a message keeps it (IHE:38-40, super(s))"},{"file":"tests/unit/core/model/IllegalHomonymException.test.mjs","test":"the exception is an IllegalArgumentException (IHE:26, extends IllegalArgumentException)"}]}
     ]
   },
   {
@@ -1718,8 +1718,8 @@
     "extends": "com.eteks.sweethome3d.model.RecorderException",
     "adapter": "kept",
     "members": [
-      {"id":"InterruptedRecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"InterruptedRecorderException() has no message and is a RecorderException"}]},
-      {"id":"InterruptedRecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"InterruptedRecorderException(String) keeps the message"}]}
+      {"id":"InterruptedRecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"InterruptedRecorderException() has no message and is a RecorderException"}]},
+      {"id":"InterruptedRecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"InterruptedRecorderException(String) keeps the message"}]}
     ]
   },
   {
@@ -2097,9 +2097,9 @@
     "extends": "java.lang.Exception",
     "adapter": "kept",
     "members": [
-      {"id":"RecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"branch 3","calls":2,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException() has no message"}]},
-      {"id":"RecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"branch 2","calls":3,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException(String) keeps the message"}]},
-      {"id":"RecorderException(java.lang.String,java.lang.Throwable)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException(String, Throwable) keeps the message"}]}
+      {"id":"RecorderException()","kind":"constructor","access":"public","line":32,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException() has no message"}]},
+      {"id":"RecorderException(java.lang.String)","kind":"constructor","access":"public","line":39,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":3,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException(String) keeps the message"}]},
+      {"id":"RecorderException(java.lang.String,java.lang.Throwable)","kind":"constructor","access":"public","line":47,"adapter":"kept","scope":"wave1","ts":"@java constructor","calls":0,"tests":[{"file":"tests/unit/core/model/RecorderException.test.mjs","test":"RecorderException(String, Throwable) keeps the message"}]}
     ]
   },
   {

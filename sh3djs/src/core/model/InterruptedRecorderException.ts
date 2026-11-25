@@ -26,16 +26,15 @@
  * @ignore
  */
 class InterruptedRecorderException extends RecorderException {
-    public constructor(message?: any) {
-        if (((typeof message === 'string') || message === null)) {
-            let __args = arguments;
-            super(message);
-            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, InterruptedRecorderException.prototype);
-        } else if (message === undefined) {
-            let __args = arguments;
-            super();
-            (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, InterruptedRecorderException.prototype);
-        } else throw new Error('invalid overload');
+    /**
+     * The two Java constructors (InterruptedRecorderException.java:32-41) telescope: without a message, super() (a missing message
+     * is RecorderException's none).
+     * @java InterruptedRecorderException()
+     * @java InterruptedRecorderException(java.lang.String)
+     */
+    public constructor(message?: string) {
+        super(message);
+        (<{ setPrototypeOf(target: object, prototype: object): object }><unknown>Object).setPrototypeOf(this, InterruptedRecorderException.prototype);
     }
 }
 InterruptedRecorderException["__class"] = "com.eteks.sweethome3d.model.InterruptedRecorderException";

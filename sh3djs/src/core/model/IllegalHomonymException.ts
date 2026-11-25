@@ -28,16 +28,14 @@
 // IllegalHomonymException.java:26 at bb90e71 extends IllegalArgumentException (the bridge of src/core.js that the core throws for
 // it); JSweet emitted no superclass and no super(s), so the message was lost (docs/FORK.md, "Defects fixed after the conversion")
 class IllegalHomonymException extends IllegalArgumentException {
-    public constructor(s?: any) {
-        if (((typeof s === 'string') || s === null)) {
-            let __args = arguments;
-            // IllegalHomonymException.java:38-40
-            super(s);
-        } else if (s === undefined) {
-            let __args = arguments;
-            // IllegalHomonymException.java:32-33: the implicit super(), Throwable's message null
-            super(null);
-        } else throw new Error('invalid overload');
+    /**
+     * The two Java constructors telescope: IllegalHomonymException.java:38-40 super(s); IllegalHomonymException.java:32-33 the
+     * implicit super(), Throwable's message null, so a missing message is null.
+     * @java IllegalHomonymException()
+     * @java IllegalHomonymException(java.lang.String)
+     */
+    public constructor(s: string = null) {
+        super(s);
     }
 }
 IllegalHomonymException["__class"] = "com.eteks.sweethome3d.model.IllegalHomonymException";
