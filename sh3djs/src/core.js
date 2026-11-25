@@ -424,18 +424,46 @@ PropertyChangeSupport.prototype.getPropertyChangeListeners = function(propertyNa
  * @param newValue new value
  */
 PropertyChangeSupport.prototype.firePropertyChange = function(propertyName, oldValue, newValue) {
-  if (oldValue != newValue) {
+  // As in Java, fires unless both values are non-null and oldValue.equals(newValue)
+  if (oldValue == null || newValue == null || !PropertyChangeSupport.javaEquals(oldValue, newValue)) {
     var ev = new PropertyChangeEvent(this.source, propertyName, oldValue, newValue);
+    // As in Java, the listeners added with no property name, then those added for this name,
+    // both lists read before any listener is told
+    var common = [];
+    var named = [];
     for (var i = 0; i < this.listeners.length; i++) {
-      if (!("propertyName" in this.listeners[i])
-          || this.listeners[i].propertyName == propertyName) {
-        if (typeof (this.listeners[i].listener) === "function") {
-          this.listeners[i].listener(ev);
-        } else {
-          this.listeners[i].listener.propertyChange(ev);
-        }
+      if (!("propertyName" in this.listeners[i])) {
+        common.push(this.listeners[i].listener);
+      } else if (propertyName != null
+                 && this.listeners[i].propertyName == propertyName) {
+        named.push(this.listeners[i].listener);
       }
     }
+    var listeners = common.concat(named);
+    for (var j = 0; j < listeners.length; j++) {
+      if (typeof (listeners[j]) === "function") {
+        listeners[j](ev);
+      } else {
+        listeners[j].propertyChange(ev);
+      }
+    }
+  }
+}
+
+/**
+ * Returns <code>true</code> if <code>value1.equals(value2)</code> would in Java, both values being non-null:
+ * an object with an <code>equals</code> method is asked, a number compares as <code>Double.equals</code>
+ * (and <code>Float.equals</code>): NaN equals NaN, 0 and -0 differ, a string or a boolean by value,
+ * any other object by identity.
+ * @private
+ */
+PropertyChangeSupport.javaEquals = function(value1, value2) {
+  if (typeof value1 === "object" || typeof value1 === "function") {
+    return typeof value1.equals === "function"
+        ? value1.equals(value2)
+        : value1 === value2;
+  } else {
+    return Object.is(value1, value2);
   }
 }
 

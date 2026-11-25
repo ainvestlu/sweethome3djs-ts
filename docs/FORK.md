@@ -272,6 +272,8 @@ the 15 counted are, in order:
 | 32 | Step 1d plan 2: `HomeObject`'s properties were read as a plain object: the names null and "null" were one key, and a name of an `Object.prototype` member read that member (another property lost, `__proto__` never stored) | `git log --grep "(defect 32)"` |
 | 33 | Step 1d plan 2: the `PropertyChangeSupport` bridge removed every registration of a listener, and took a null or empty property name for none | `git log --grep "(defect 33)"` |
 | 34 | Step 1d plan 2: `HomeObject.setProperty` named a refused value's class by the source text of its constructor | `git log --grep "(defect 34)"` |
+| 35 | Step 1d plan 2: the `PropertyChangeSupport` bridge fired when the values differed by `!=`: two nulls were silent, two equal objects fired, NaN fired, 0 and -0 were silent | `git log --grep "(defect 35)"` |
+| 36 | Step 1d plan 2: the `PropertyChangeSupport` bridge told the listeners in the order they were added, not those with no property name first, and read its list while telling them | `git log --grep "(defect 36)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -901,6 +903,47 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   `java.lang.Object`.
 - Proof: the `(defect 34)` test of `tests/unit/core/model/HomeObject.test.mjs`, red before the change. No live caller passes such a
   value (`HomeXMLHandler` and `HomeFurnitureController` pass strings and contents).
+
+### The PropertyChangeSupport bridge fired on `!=` (2026-11-25, model refactor plan 2; defect 35)
+
+- Java: `java.beans.PropertyChangeSupport` (OpenJDK 21), `firePropertyChange(String, Object, Object)` and
+  `firePropertyChange(PropertyChangeEvent)`: an event is fired `if (oldValue == null || newValue == null ||
+  !oldValue.equals(newValue))`. The `int` and `boolean` overloads box their values and call the `Object` one (the same call in
+  JavaScript); the bridge has no `fireIndexedPropertyChange`, which nothing calls. Every model class's events go through it.
+- Before: `sh3djs/src/core.js` (hand-written, upstream's) fired `if (oldValue != newValue)`: two nulls (or null and undefined) were
+  silent where Java fires; two equal objects that are not the same (two `URLContent`s of one URL, two equal `TextStyle`s) fired where
+  Java is silent; `NaN` and `NaN` fired, `0` and `-0` were silent, `1` and `"1"` were silent.
+- After: fires unless both values are non-null (neither `null` nor `undefined`, JavaScript's two forms of Java's null) and
+  `PropertyChangeSupport.javaEquals(oldValue, newValue)`: an object with an `equals` method is asked; any other object, a function
+  included, is compared by identity (`Object.equals`); a string or a boolean by value; a number with `Object.is`.
+- Numbers: the bridge cannot know which boxed class a number stands for, so it compares as `Double.equals` and `Float.equals` do,
+  which agree on every value a JavaScript number holds (`doubleToLongBits` / `floatToIntBits`: `NaN` equals `NaN`, `0` and `-0`
+  differ), and `Object.is` is exactly that. Chosen because the model's numeric properties are mostly `float` (coordinates, angles,
+  sizes); for an `Integer` or `Long` property it is `Integer.equals` / `Long.equals` on every value but `-0`, which Java's integers
+  cannot hold and a JavaScript computation can (`Math.round(-0.4)`): an int property moved from `0` to `-0` fires where Java's would
+  not. A number and a string, or two numbers Java would box into different classes (`Integer` 1, `Float` 1), compare as the
+  numbers they hold: Java's `Integer.equals(Float)` is false, here `1` and `1` are equal (a JavaScript number has no class).
+- Reach: a setter that fires only after its own `!=` or `!==` guard (most of the model) fires as before, except for an equal object
+  that is not the same one, now silent as in Java; no existing unit, golden or e2e test changed outcome.
+- Proof: the three `(defect 35)` tests of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the change (each value printed
+  by OpenJDK 21 running the same scenario: `null,null fires`, `URL equal silent`, `Float NaN,NaN silent`, `Float 0,-0 fires`,
+  `Integer 1,String 1 fires`, `TRUE,TRUE silent`, `int/boolean overloads [1->2, true->false]`). Golden files unchanged.
+
+### The PropertyChangeSupport bridge's order of listeners (2026-11-25, model refactor plan 2; defect 36)
+
+- Java: `PropertyChangeSupport.firePropertyChange(PropertyChangeEvent)` (OpenJDK 21) reads `common = this.map.get(null)` (the
+  listeners added with no property name) and `named = name != null ? this.map.get(name) : null`, then `fire(common, event);
+  fire(named, event);`: the listeners of every property first, then those of the event's name, each list in the order of addition,
+  and both lists are copies (`ChangeListenerMap.get` returns an array) read before any listener is told.
+- Before: the bridge walked its one list of registrations in the order they were added, named and unnamed mixed, and walked the live
+  list: a listener that removed itself and the next one during the event made the bridge skip that next one, and a listener added
+  during the event for its name was told the same event.
+- After: the bridge collects the unnamed listeners and the listeners of the event's name (none for a null name) into two arrays before
+  telling any, then tells the unnamed ones, then the named ones. A listener removed during the event is still told it if it was
+  registered when the event was fired, and one added during it is told the next event, as in Java.
+- Proof: the two `(defect 36)` tests of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the change (printed by OpenJDK 21:
+  `order [unnamed, unnamed2, named, named2]`, `order Y [unnamed, unnamed2]`, `snapshot [first, second]`, then `[late]`). No existing
+  unit, golden or e2e test changed outcome.
 
 ## Upstream JUnit tests (2026-11-23)
 
