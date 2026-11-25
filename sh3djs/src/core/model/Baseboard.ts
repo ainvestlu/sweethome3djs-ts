@@ -18,24 +18,25 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a baseboard.
- * @param {number} thickness
- * @param {number} height
- * @param {number} color
- * @param {HomeTexture} texture
- * @class
+ * A baseboard associated to wall.
  * @author Emmanuel Puybaret
  */
 class Baseboard {
-    /*private*/ thickness: number;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Baseboard";
 
-    /*private*/ height: number;
+    /**
+     * The baseboards made by the public constructor and by <code>getInstance</code> (Baseboard.java:42 keeps weak references; the
+     * JS edition holds the baseboards themselves).
+     */
+    private static readonly baseboardsCache: Baseboard[] = [];
 
-    /*private*/ color: number;
+    private readonly thickness: number;
 
-    /*private*/ texture: HomeTexture;
+    private readonly height: number;
 
-    static baseboardsCache: Array<Baseboard> = [];
+    private readonly color: number | null;
+
+    private readonly texture: HomeTexture | null;
 
     /**
      * Creates a baseboard. Baseboard.java:47-49 calls <code>this(height, thickness, color, texture, true)</code> on the private
@@ -62,94 +63,70 @@ class Baseboard {
         }
         this.color = color;
         this.texture = texture;
-        if (cached){
-            /* add */(Baseboard.baseboardsCache.push(this)>0);
+        if (cached) {
+            Baseboard.baseboardsCache.push(this);
         }
     }
 
     /**
-     * Returns an instance of this class matching the given parameters.
-     * @param {number} thickness
-     * @param {number} height
-     * @param {number} color
-     * @param {HomeTexture} texture
-     * @return {Baseboard}
+     * Returns a new baseboard of the given values, added to the cache unless an equal baseboard is there already (Java returns
+     * the new instance either way).
      */
-    public static getInstance(thickness: number, height: number, color: number, texture: HomeTexture): Baseboard {
-        const baseboard: Baseboard = new Baseboard(thickness, height, color, texture, false);
-        for(let i: number = /* size */(<number>Baseboard.baseboardsCache.length) - 1; i >= 0; i--) {{
-            const cachedBaseboard: Baseboard = /* get *//* get */Baseboard.baseboardsCache[i];
-            if (cachedBaseboard == null){
-                /* remove */Baseboard.baseboardsCache.splice(i, 1)[0];
-            } else if (cachedBaseboard.equals(baseboard)){
+    public static getInstance(thickness: number, height: number, color: number | null, texture: HomeTexture | null): Baseboard {
+        const baseboard = new Baseboard(thickness, height, color, texture, false);
+        const cache = Baseboard.baseboardsCache;
+        for (let i = cache.length - 1; i >= 0; i--) {
+            const cachedBaseboard = cache[i];
+            if (cachedBaseboard == null) {
+                // a cleared weak reference in Java: removed
+                cache.splice(i, 1);
+            } else if (cachedBaseboard.equals(baseboard)) {
                 return baseboard;
             }
-        };}
-        /* add */(Baseboard.baseboardsCache.push(baseboard)>0);
+        }
+        cache.push(baseboard);
         return baseboard;
     }
 
-    /**
-     * Returns the thickness of this baseboard.
-     * @return {number}
-     */
+    /** Returns the thickness of this baseboard. */
     public getThickness(): number {
         return this.thickness;
     }
 
-    /**
-     * Returns the height of this baseboard.
-     * @return {number}
-     */
+    /** Returns the height of this baseboard. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Returns the color of this baseboard.
-     * @return {number}
-     */
-    public getColor(): number {
+    /** Returns the color of this baseboard, or <code>null</code>. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Returns the texture of this baseboard.
-     * @return {HomeTexture}
-     */
-    public getTexture(): HomeTexture {
+    /** Returns the texture of this baseboard, or <code>null</code>. */
+    public getTexture(): HomeTexture | null {
         return this.texture;
     }
 
-    /**
-     * Returns <code>true</code> if this baseboard is equal to <code>object</code>.
-     * @param {Object} object
-     * @return {boolean}
-     */
-    public equals(object: any): boolean {
-        if (object != null && object instanceof <any>Baseboard){
-            const baseboard: Baseboard = <Baseboard>object;
-            return baseboard.thickness === this.thickness && baseboard.height === this.height && (baseboard.color === this.color || baseboard.color != null && (baseboard.color === this.color)) && (baseboard.texture === this.texture || baseboard.texture != null && baseboard.texture.equals(this.texture));
-        }
-        return false;
+    /** Returns <code>true</code> if <code>object</code> is a baseboard with the same thickness, height, color and texture. */
+    public equals(object: unknown): boolean {
+        return object instanceof Baseboard
+            && object.thickness === this.thickness
+            && object.height === this.height
+            && object.color === this.color
+            && (object.texture === this.texture || object.texture != null && object.texture.equals(this.texture));
     }
 
-    /**
-     * Returns a hash code for this baseboard, in Java's int arithmetic (docs/FORK.md, defect 24).
-     * @return {number}
-     */
+    /** Returns a hash code for this baseboard, in Java's int arithmetic (docs/FORK.md, defect 24). */
     public hashCode(): number {
-        let hashCode: number = (Float.floatToIntBits(this.thickness) + Float.floatToIntBits(this.height)) | 0;
-        if (this.color != null){
+        let hashCode = (Float.floatToIntBits(this.thickness) + Float.floatToIntBits(this.height)) | 0;
+        if (this.color != null) {
             // java.lang.Integer.hashCode is the value
             hashCode = (hashCode + this.color) | 0;
         }
-        if (this.texture != null){
+        if (this.texture != null) {
             hashCode = (hashCode + this.texture.hashCode()) | 0;
         }
         return hashCode;
     }
 }
-Baseboard["__class"] = "com.eteks.sweethome3d.model.Baseboard";
-
-

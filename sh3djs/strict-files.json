@@ -1,5 +1,6 @@
 [
   "sh3djs/src/core/model/AspectRatio.ts",
+  "sh3djs/src/core/model/Baseboard.ts",
   "sh3djs/src/core/model/BoxBounds.ts",
   "sh3djs/src/core/model/CatalogItem.ts",
   "sh3djs/src/core/model/CollectionChangeSupport.ts",
