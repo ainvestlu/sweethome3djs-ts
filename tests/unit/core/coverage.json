@@ -1387,16 +1387,16 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 399,
-      "total": 399
+      "covered": 307,
+      "total": 307
     },
     "branches": {
-      "covered": 58,
-      "total": 58
+      "covered": 57,
+      "total": 57
     },
     "functions": {
-      "covered": 28,
-      "total": 28
+      "covered": 29,
+      "total": 29
     },
     "setAside": {
       "branches": {
@@ -1420,12 +1420,12 @@
   },
   "sh3djs/src/core/model/Level.ts": {
     "lines": {
-      "covered": 268,
-      "total": 268
+      "covered": 211,
+      "total": 211
     },
     "branches": {
-      "covered": 35,
-      "total": 35
+      "covered": 33,
+      "total": 33
     },
     "functions": {
       "covered": 19,

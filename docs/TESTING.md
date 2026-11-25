@@ -226,7 +226,10 @@ the signature audit once (a few seconds of `npm test`), with the Java read from 
 its fields in the class body, never as TypeScript parameter properties (`constructor(private readonly x: number)`). A field whose first
 value depends on no constructor parameter gets a field initializer (`private readonly listeners: Listener[] = [];`, also one built from
 `this`); a field set from a constructor parameter is declared without a value and assigned in the constructor. A field whose first value depends on which Java constructor shape was called
-(a constant in one branch, a parameter in another) counts as set from a parameter. `__interfaces` keeps `CatalogTexture`'s form:
+(a constant in one branch, a parameter in another) counts as set from a parameter.
+In a derived class whose constructor is a form-2 chain (`super(...)` in each branch, `docs/AUDIT.md`, "Refactored overload families"),
+TypeScript refuses instance field initializers (TS2401: `super(...)` is not a root-level statement there): the fields set from no
+parameter are assigned in the constructor after the chain instead (`Level`, `Label`; plan 2, Task 5). `__interfaces` keeps `CatalogTexture`'s form:
 declared in the class (`public static __interfaces: string[];`, so that strict mode accepts the assignment) and assigned below it
 (`CatalogTexture["__interfaces"] = [...]`), the only form the signature audit and the core's interface checks read. A listener that
 Java declares as an interface and page code may pass as an object goes to a support class that holds one function per object, as

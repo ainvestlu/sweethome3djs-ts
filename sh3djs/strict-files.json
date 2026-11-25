@@ -16,6 +16,8 @@
   "sh3djs/src/core/model/HomeRecorder.ts",
   "sh3djs/src/core/model/IllegalHomonymException.ts",
   "sh3djs/src/core/model/InterruptedRecorderException.ts",
+  "sh3djs/src/core/model/Label.ts",
+  "sh3djs/src/core/model/Level.ts",
   "sh3djs/src/core/model/Library.ts",
   "sh3djs/src/core/model/Light.ts",
   "sh3djs/src/core/model/LightSource.ts",

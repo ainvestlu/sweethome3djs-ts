@@ -18,65 +18,67 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a home level.
- * @param {string} id    the ID of the level
- * @param {string} name  the name of the level
- * @param {number} elevation the elevation of the bottom of the level
- * @param {number} floorThickness the floor thickness of the level
- * @param {number} height the height of the level
- * @class
- * @extends HomeObject
+ * A level in a home.
  * @author Emmanuel Puybaret
  */
 class Level extends HomeObject {
-    /*private*/ name: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Level";
 
-    /*private*/ elevation: number;
+    /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
+    public static readonly __transients: string[] = ['propertyChangeSupport'];
 
-    /*private*/ floorThickness: number;
+    private name: string | null;
 
-    /*private*/ height: number;
+    private elevation: number;
 
-    /*private*/ backgroundImage: BackgroundImage;
+    private floorThickness: number;
 
-    /*private*/ visible: boolean;
+    private height: number;
 
-    /*private*/ viewable: boolean;
+    private backgroundImage: BackgroundImage | null;
 
-    /*private*/ elevationIndex: number;
+    private visible: boolean;
+
+    private viewable: boolean;
+
+    private elevationIndex: number;
 
     /**
      * Creates a home level with a new ID.
-     * @param {string} name  the name of the level
-     * @param {number} elevation the elevation of the bottom of the level
-     * @param {number} floorThickness the floor thickness of the level
-     * @param {number} height the height of the level
+     * @param name the name of the level
+     * @param elevation the elevation of the bottom of the level
+     * @param floorThickness the floor thickness of the level
+     * @param height the height of the level
      * @java Level(java.lang.String,float,float,float)
      */
-    public constructor(name: string, elevation: number, floorThickness: number, height: number);
+    public constructor(name: string | null, elevation: number, floorThickness: number, height: number);
     /**
-     * Creates a home level.
-     * @param {string} id    the ID of the level
-     * @param {string} name  the name of the level
-     * @param {number} elevation the elevation of the bottom of the level
-     * @param {number} floorThickness the floor thickness of the level
-     * @param {number} height the height of the level
+     * Creates a home level, visible and viewable, with no elevation index (-1).
+     * @param id the ID of the level
+     * @param name the name of the level
+     * @param elevation the elevation of the bottom of the level
+     * @param floorThickness the floor thickness of the level
+     * @param height the height of the level
+     * @throws IllegalArgumentException if <code>id</code> is null
      * @java Level(java.lang.String,java.lang.String,float,float,float)
      */
-    public constructor(id: string, name: string, elevation: number, floorThickness: number, height: number);
-    public constructor(idOrName: any, nameOrElevation: any, elevationOrFloorThickness: number, floorThicknessOrHeight: number, height?: number) {
+    public constructor(id: string | null, name: string | null, elevation: number, floorThickness: number, height: number);
+    public constructor(idOrName: string | null, nameOrElevation: string | number | null, elevationOrFloorThickness: number,
+                       floorThicknessOrHeight: number, height?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401)
         if (arguments.length === 4) {
             super(HomeObject.createId("level"));
             this.name = idOrName;
-            this.elevation = nameOrElevation;
+            this.elevation = nameOrElevation as number;
             this.floorThickness = elevationOrFloorThickness;
             this.height = floorThicknessOrHeight;
         } else {
             super(idOrName);
-            this.name = nameOrElevation;
+            this.name = nameOrElevation as string | null;
             this.elevation = elevationOrFloorThickness;
             this.floorThickness = floorThicknessOrHeight;
-            this.height = height;
+            this.height = height as number;
         }
         this.backgroundImage = null;
         this.visible = true;
@@ -84,186 +86,126 @@ class Level extends HomeObject {
         this.elevationIndex = -1;
     }
 
-    /**
-     * Returns the name of this level.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of this level. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Sets the name of this level. Once this level
-     * is updated, listeners added to this level will receive a change notification.
-     * @param {string} name
-     */
-    public setName(name: string) {
-        if (name !== this.name && (name == null || !(name === this.name))){
-            const oldName: string = this.name;
+    /** Sets the name of this level and fires a <code>NAME</code> change when it is another one. */
+    public setName(name: string | null): void {
+        if (name !== this.name) {
+            const oldName = this.name;
             this.name = name;
-            this.firePropertyChange(/* name */"NAME", oldName, name);
+            this.firePropertyChange("NAME", oldName, name);
         }
     }
 
-    /**
-     * Returns the elevation of the bottom of this level.
-     * @return {number}
-     */
+    /** Returns the elevation of the bottom of this level. */
     public getElevation(): number {
         return this.elevation;
     }
 
-    /**
-     * Sets the elevation of this level. Once this level is updated,
-     * listeners added to this level will receive a change notification.
-     * @param {number} elevation
-     */
-    public setElevation(elevation: number) {
-        if (elevation !== this.elevation){
-            const oldElevation: number = this.elevation;
+    /** Sets the elevation of this level and fires an <code>ELEVATION</code> change when it is another one. */
+    public setElevation(elevation: number): void {
+        if (elevation !== this.elevation) {
+            const oldElevation = this.elevation;
             this.elevation = elevation;
-            this.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
+            this.firePropertyChange("ELEVATION", oldElevation, elevation);
         }
     }
 
-    /**
-     * Returns the floor thickness of this level.
-     * @return {number}
-     */
+    /** Returns the floor thickness of this level. */
     public getFloorThickness(): number {
         return this.floorThickness;
     }
 
-    /**
-     * Sets the floor thickness of this level. Once this level is updated,
-     * listeners added to this level will receive a change notification.
-     * @param {number} floorThickness
-     */
-    public setFloorThickness(floorThickness: number) {
-        if (floorThickness !== this.floorThickness){
-            const oldFloorThickness: number = this.floorThickness;
+    /** Sets the floor thickness of this level and fires a <code>FLOOR_THICKNESS</code> change when it is another one. */
+    public setFloorThickness(floorThickness: number): void {
+        if (floorThickness !== this.floorThickness) {
+            const oldFloorThickness = this.floorThickness;
             this.floorThickness = floorThickness;
-            this.firePropertyChange(/* name */"FLOOR_THICKNESS", oldFloorThickness, floorThickness);
+            this.firePropertyChange("FLOOR_THICKNESS", oldFloorThickness, floorThickness);
         }
     }
 
-    /**
-     * Returns the height of this level.
-     * @return {number}
-     */
+    /** Returns the height of this level. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Sets the height of this level. Once this level is updated,
-     * listeners added to this level will receive a change notification.
-     * @param {number} height
-     */
-    public setHeight(height: number) {
-        if (height !== this.height){
-            const oldHeight: number = this.height;
+    /** Sets the height of this level and fires a <code>HEIGHT</code> change when it is another one. */
+    public setHeight(height: number): void {
+        if (height !== this.height) {
+            const oldHeight = this.height;
             this.height = height;
-            this.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
+            this.firePropertyChange("HEIGHT", oldHeight, height);
         }
     }
 
-    /**
-     * Returns the plan background image of this level.
-     * @return {BackgroundImage}
-     */
-    public getBackgroundImage(): BackgroundImage {
+    /** Returns the plan background image of this level. */
+    public getBackgroundImage(): BackgroundImage | null {
         return this.backgroundImage;
     }
 
-    /**
-     * Sets the plan background image of this level and fires a <code>PropertyChangeEvent</code>.
-     * @param {BackgroundImage} backgroundImage
-     */
-    public setBackgroundImage(backgroundImage: BackgroundImage) {
-        if (backgroundImage !== this.backgroundImage){
-            const oldBackgroundImage: BackgroundImage = this.backgroundImage;
+    /** Sets the plan background image of this level and fires a <code>BACKGROUND_IMAGE</code> change when it is another one. */
+    public setBackgroundImage(backgroundImage: BackgroundImage | null): void {
+        if (backgroundImage !== this.backgroundImage) {
+            const oldBackgroundImage = this.backgroundImage;
             this.backgroundImage = backgroundImage;
-            this.firePropertyChange(/* name */"BACKGROUND_IMAGE", oldBackgroundImage, backgroundImage);
+            this.firePropertyChange("BACKGROUND_IMAGE", oldBackgroundImage, backgroundImage);
         }
     }
 
-    /**
-     * Returns <code>true</code> if this level is visible.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this level is visible. */
     public isVisible(): boolean {
         return this.visible;
     }
 
-    /**
-     * Sets whether this level is visible or not. Once this level is updated,
-     * listeners added to this level will receive a change notification.
-     * @param {boolean} visible
-     */
-    public setVisible(visible: boolean) {
-        if (visible !== this.visible){
+    /** Sets whether this level is visible or not and fires a <code>VISIBLE</code> change when it changes. */
+    public setVisible(visible: boolean): void {
+        if (visible !== this.visible) {
             this.visible = visible;
-            this.firePropertyChange(/* name */"VISIBLE", !visible, visible);
+            this.firePropertyChange("VISIBLE", !visible, visible);
         }
     }
 
-    /**
-     * Returns <code>true</code> if this level is viewable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this level is viewable. */
     public isViewable(): boolean {
         return this.viewable;
     }
 
-    /**
-     * Sets whether this level is viewable or not. Once this level is updated,
-     * listeners added to this level will receive a change notification.
-     * @param {boolean} viewable
-     */
-    public setViewable(viewable: boolean) {
-        if (viewable !== this.viewable){
+    /** Sets whether this level is viewable or not and fires a <code>VIEWABLE</code> change when it changes. */
+    public setViewable(viewable: boolean): void {
+        if (viewable !== this.viewable) {
             this.viewable = viewable;
-            this.firePropertyChange(/* name */"VIEWABLE", !viewable, viewable);
+            this.firePropertyChange("VIEWABLE", !viewable, viewable);
         }
     }
 
-    /**
-     * Returns <code>true</code> if this level is viewable and visible.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this level is viewable and visible. */
     public isViewableAndVisible(): boolean {
         return this.viewable && this.visible;
     }
 
-    /**
-     * Returns the index of this level used to order levels at the same elevation.
-     * @return {number}
-     */
+    /** Returns the index of this level used to order levels at the same elevation. */
     public getElevationIndex(): number {
         return this.elevationIndex;
     }
 
     /**
-     * Sets the index of this level used to order levels at the same elevation.
-     * @param {number} elevationIndex
+     * Sets the index of this level used to order levels at the same elevation and fires an <code>ELEVATION_INDEX</code> change
+     * when it is another one.
      */
-    public setElevationIndex(elevationIndex: number) {
-        if (elevationIndex !== this.elevationIndex){
-            const oldElevationIndex: number = this.elevationIndex;
+    public setElevationIndex(elevationIndex: number): void {
+        if (elevationIndex !== this.elevationIndex) {
+            const oldElevationIndex = this.elevationIndex;
             this.elevationIndex = elevationIndex;
-            this.firePropertyChange(/* name */"ELEVATION_INDEX", oldElevationIndex, elevationIndex);
+            this.firePropertyChange("ELEVATION_INDEX", oldElevationIndex, elevationIndex);
         }
     }
 
-    /**
-     * Returns a clone of this level.
-     * @return {Level}
-     */
+    /** Returns a clone of this level. */
     public clone(): Level {
-        return <Level>super.clone();
+        return super.clone() as Level;
     }
 }
-Level["__class"] = "com.eteks.sweethome3d.model.Level";
-Level['__transients'] = ['propertyChangeSupport'];
-

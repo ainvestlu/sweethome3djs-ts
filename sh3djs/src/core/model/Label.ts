@@ -18,66 +18,63 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a label with the given <code>text</code>.
- * @param {string} id
- * @param {string} text
- * @param {number} x
- * @param {number} y
- * @class
- * @extends HomeObject
+ * A free label.
  * @author Emmanuel Puybaret
  */
 class Label extends HomeObject implements Selectable, Elevatable {
-    static TWICE_PI: number = 2 * Math.PI;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Label";
 
-    /*private*/ text: string;
+    public static __interfaces: string[];
 
-    /*private*/ x: number;
+    /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
+    public static readonly __transients: string[] = ['propertyChangeSupport'];
 
-    /*private*/ y: number;
+    private static readonly TWICE_PI: number = 2 * Math.PI;
 
-    /*private*/ style: TextStyle;
+    private text: string | null;
 
-    /*private*/ color: number;
+    private x: number;
 
-    /*private*/ outlineColor: number;
+    private y: number;
 
-    /*private*/ angle: number;
+    private style: TextStyle | null;
 
-    /*private*/ pitch: number;
+    private color: number | null;
 
-    /*private*/ elevation: number;
+    private outlineColor: number | null;
 
-    /*private*/ level: Level;
+    private angle: number;
+
+    private pitch: number | null;
+
+    private elevation: number;
+
+    private level: Level | null;
 
     /**
      * Creates a label with the given <code>text</code> and a new ID.
-     * @param {string} text
-     * @param {number} x
-     * @param {number} y
      * @java Label(java.lang.String,float,float)
      */
-    public constructor(text: string, x: number, y: number);
+    public constructor(text: string | null, x: number, y: number);
     /**
      * Creates a label with the given <code>text</code>.
-     * @param {string} id
-     * @param {string} text
-     * @param {number} x
-     * @param {number} y
+     * @throws IllegalArgumentException if <code>id</code> is null
      * @java Label(java.lang.String,java.lang.String,float,float)
      */
-    public constructor(id: string, text: string, x: number, y: number);
-    public constructor(idOrText: any, textOrX: any, xOrY: number, y?: number) {
+    public constructor(id: string | null, text: string | null, x: number, y: number);
+    public constructor(idOrText: string | null, textOrX: string | number | null, xOrY: number, y?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401)
         if (arguments.length === 3) {
             super(HomeObject.createId("label"));
             this.text = idOrText;
-            this.x = textOrX;
+            this.x = textOrX as number;
             this.y = xOrY;
         } else {
             super(idOrText);
-            this.text = textOrX;
+            this.text = textOrX as string | null;
             this.x = xOrY;
-            this.y = y;
+            this.y = y as number;
         }
         this.style = null;
         this.color = null;
@@ -88,313 +85,223 @@ class Label extends HomeObject implements Selectable, Elevatable {
         this.level = null;
     }
 
-    /**
-     * Returns the text of this label.
-     * @return {string}
-     */
-    public getText(): string {
+    /** Returns the text of this label. */
+    public getText(): string | null {
         return this.text;
     }
 
-    /**
-     * Sets the text of this label. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * @param {string} text
-     */
-    public setText(text: string) {
-        if (text !== this.text && (text == null || !(text === this.text))){
-            const oldText: string = this.text;
+    /** Sets the text of this label and fires a <code>TEXT</code> change when it is another one. */
+    public setText(text: string | null): void {
+        if (text !== this.text) {
+            const oldText = this.text;
             this.text = text;
-            this.firePropertyChange(/* name */"TEXT", oldText, text);
+            this.firePropertyChange("TEXT", oldText, text);
         }
     }
 
-    /**
-     * Returns the abscissa of the text of this label.
-     * @return {number}
-     */
+    /** Returns the abscissa of the text of this label. */
     public getX(): number {
         return this.x;
     }
 
-    /**
-     * Sets the abscissa of the text of this label. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * @param {number} x
-     */
-    public setX(x: number) {
-        if (x !== this.x){
-            const oldX: number = this.x;
+    /** Sets the abscissa of the text of this label and fires an <code>X</code> change when it is another one. */
+    public setX(x: number): void {
+        if (x !== this.x) {
+            const oldX = this.x;
             this.x = x;
-            this.firePropertyChange(/* name */"X", oldX, x);
+            this.firePropertyChange("X", oldX, x);
         }
     }
 
-    /**
-     * Returns the ordinate of the text of this label.
-     * @return {number}
-     */
+    /** Returns the ordinate of the text of this label. */
     public getY(): number {
         return this.y;
     }
 
-    /**
-     * Sets the ordinate of the text of this label. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * @param {number} y
-     */
-    public setY(y: number) {
-        if (y !== this.y){
-            const oldY: number = this.y;
+    /** Sets the ordinate of the text of this label and fires a <code>Y</code> change when it is another one. */
+    public setY(y: number): void {
+        if (y !== this.y) {
+            const oldY = this.y;
             this.y = y;
-            this.firePropertyChange(/* name */"Y", oldY, y);
+            this.firePropertyChange("Y", oldY, y);
         }
     }
 
-    /**
-     * Returns the elevation of this label
-     * from the ground according to the elevation of its level.
-     * @return {number}
-     */
+    /** Returns the elevation of this label from the ground: its own elevation plus the elevation of its level. */
     public getGroundElevation(): number {
-        if (this.level != null){
-            return this.elevation + this.level.getElevation();
-        } else {
-            return this.elevation;
-        }
+        return this.level != null ? this.elevation + this.level.getElevation() : this.elevation;
     }
 
     /**
      * Returns the elevation of this label on its level.
      * @see #getPitch()
-     * @return {number}
      */
     public getElevation(): number {
         return this.elevation;
     }
 
-    /**
-     * Sets the elevation of this label on its level. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * @param {number} elevation
-     */
-    public setElevation(elevation: number) {
-        if (elevation !== this.elevation){
-            const oldElevation: number = this.elevation;
+    /** Sets the elevation of this label on its level and fires an <code>ELEVATION</code> change when it is another one. */
+    public setElevation(elevation: number): void {
+        if (elevation !== this.elevation) {
+            const oldElevation = this.elevation;
             this.elevation = elevation;
-            this.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
+            this.firePropertyChange("ELEVATION", oldElevation, elevation);
         }
     }
 
-    /**
-     * Returns the style used to display the text of this label.
-     * @return {TextStyle}
-     */
-    public getStyle(): TextStyle {
+    /** Returns the style used to display the text of this label. */
+    public getStyle(): TextStyle | null {
         return this.style;
     }
 
-    /**
-     * Sets the style used to display the text of this label.
-     * Once this label is updated, listeners added to this label will receive a change notification.
-     * @param {TextStyle} style
-     */
-    public setStyle(style: TextStyle) {
-        if (style !== this.style){
-            const oldStyle: TextStyle = this.style;
+    /** Sets the style used to display the text of this label and fires a <code>STYLE</code> change when it is another one. */
+    public setStyle(style: TextStyle | null): void {
+        if (style !== this.style) {
+            const oldStyle = this.style;
             this.style = style;
-            this.firePropertyChange(/* name */"STYLE", oldStyle, style);
+            this.firePropertyChange("STYLE", oldStyle, style);
         }
     }
 
-    /**
-     * Returns the color used to display the text of this label.
-     * @return {number}
-     */
-    public getColor(): number {
+    /** Returns the color used to display the text of this label. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Sets the color used to display the text of this label.
-     * Once this label is updated, listeners added to this label will receive a change notification.
-     * @param {number} color
-     */
-    public setColor(color: number) {
-        if (color !== this.color){
-            const oldColor: number = this.color;
+    /** Sets the color used to display the text of this label and fires a <code>COLOR</code> change when it is another one. */
+    public setColor(color: number | null): void {
+        if (color !== this.color) {
+            const oldColor = this.color;
             this.color = color;
-            this.firePropertyChange(/* name */"COLOR", oldColor, color);
+            this.firePropertyChange("COLOR", oldColor, color);
         }
     }
 
-    /**
-     * Returns the color used to outline the text of this label.
-     * @return {number}
-     */
-    public getOutlineColor(): number {
+    /** Returns the color used to outline the text of this label. */
+    public getOutlineColor(): number | null {
         return this.outlineColor;
     }
 
-    /**
-     * Sets the color used to outline the text of this label.
-     * Once this label is updated, listeners added to this label will receive a change notification.
-     * @param {number} outlineColor
-     */
-    public setOutlineColor(outlineColor: number) {
-        if (outlineColor !== this.outlineColor){
-            const oldOutlineColor: number = this.outlineColor;
+    /** Sets the color used to outline the text of this label and fires an <code>OUTLINE_COLOR</code> change when it is another one. */
+    public setOutlineColor(outlineColor: number | null): void {
+        if (outlineColor !== this.outlineColor) {
+            const oldOutlineColor = this.outlineColor;
             this.outlineColor = outlineColor;
-            this.firePropertyChange(/* name */"OUTLINE_COLOR", oldOutlineColor, outlineColor);
+            this.firePropertyChange("OUTLINE_COLOR", oldOutlineColor, outlineColor);
         }
     }
 
-    /**
-     * Returns the angle in radians around vertical axis used to display this label.
-     * @return {number}
-     */
+    /** Returns the angle in radians around vertical axis used to display this label. */
     public getAngle(): number {
         return this.angle;
     }
 
     /**
-     * Sets the angle in radians around vertical axis used to display this label. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * @param {number} angle
+     * Sets the angle in radians around vertical axis used to display this label, brought between 0 and 2 PI, and fires an
+     * <code>ANGLE</code> change when it is another one.
      */
-    public setAngle(angle: number) {
-        angle = <number>((angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
-        if (angle !== this.angle){
-            const oldAngle: number = this.angle;
-            this.angle = angle;
-            this.firePropertyChange(/* name */"ANGLE", oldAngle, angle);
+    public setAngle(angle: number): void {
+        const positiveAngle = Label.toPositiveAngle(angle);
+        if (positiveAngle !== this.angle) {
+            const oldAngle = this.angle;
+            this.angle = positiveAngle;
+            this.firePropertyChange("ANGLE", oldAngle, positiveAngle);
         }
     }
 
     /**
-     * Returns the pitch angle in radians used to rotate this label around horizontal axis in 3D.
-     * @return {number} an angle in radians or <code>null</code> if the label shouldn't be displayed in 3D.
-     * A pitch angle equal to 0 should make this label fully visible when seen from top.
+     * Returns the pitch angle in radians used to rotate this label around horizontal axis in 3D, or <code>null</code> if the
+     * label shouldn't be displayed in 3D. A pitch angle equal to 0 should make this label fully visible when seen from top.
      */
-    public getPitch(): number {
+    public getPitch(): number | null {
         return this.pitch;
     }
 
     /**
-     * Sets the angle in radians used to rotate this label around horizontal axis in 3D. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * Pitch axis is horizontal transverse axis.
-     * @param {number} pitch
+     * Sets the angle in radians used to rotate this label around horizontal axis in 3D (its horizontal transverse axis), brought
+     * between 0 and 2 PI, or <code>null</code>, and fires a <code>PITCH</code> change when it is another one.
      */
-    public setPitch(pitch: number) {
-        if (pitch != null){
-            pitch = <number>((pitch % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
-        }
-        if (pitch !== this.pitch && (pitch == null || !(pitch === this.pitch))){
-            const oldPitch: number = this.pitch;
-            this.pitch = pitch;
-            this.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
+    public setPitch(pitch: number | null): void {
+        const positivePitch = pitch != null ? Label.toPositiveAngle(pitch) : pitch;
+        if (positivePitch !== this.pitch) {
+            const oldPitch = this.pitch;
+            this.pitch = positivePitch;
+            this.firePropertyChange("PITCH", oldPitch, positivePitch);
         }
     }
 
     /**
-     * Returns the level which this label belongs to.
-     * @return {Level}
+     * Returns <code>angle</code> between 0 and 2 PI. Java rounds it to a float; the JS edition computes in doubles.
      */
-    public getLevel(): Level {
+    private static toPositiveAngle(angle: number): number {
+        return (angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI;
+    }
+
+    /** Returns the level which this label belongs to. */
+    public getLevel(): Level | null {
         return this.level;
     }
 
-    /**
-     * Sets the level of this label. Once this label is updated,
-     * listeners added to this label will receive a change notification.
-     * @param {Level} level
-     */
-    public setLevel(level: Level) {
-        if (level !== this.level){
-            const oldLevel: Level = this.level;
+    /** Sets the level of this label and fires a <code>LEVEL</code> change when it is another one. */
+    public setLevel(level: Level | null): void {
+        if (level !== this.level) {
+            const oldLevel = this.level;
             this.level = level;
-            this.firePropertyChange(/* name */"LEVEL", oldLevel, level);
+            this.firePropertyChange("LEVEL", oldLevel, level);
         }
     }
 
     /**
-     * Returns <code>true</code> if this label is at the given <code>level</code>
-     * or at a level with the same elevation and a smaller elevation index
-     * or if the elevation of this label is higher than <code>level</code> elevation.
-     * @param {Level} level
-     * @return {boolean}
+     * Returns <code>true</code> if this label is at the given <code>level</code> or at a level with the same elevation and a
+     * smaller elevation index, or if the elevation of this label is higher than <code>level</code> elevation.
      */
-    public isAtLevel(level: Level): boolean {
-        if (this.level === level){
+    public isAtLevel(level: Level | null): boolean {
+        if (this.level === level) {
             return true;
-        } else if (this.level != null && level != null){
-            const labelLevelElevation: number = this.level.getElevation();
-            const levelElevation: number = level.getElevation();
-            return labelLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex() || labelLevelElevation < levelElevation && labelLevelElevation + this.elevation > levelElevation;
+        } else if (this.level != null && level != null) {
+            const labelLevelElevation = this.level.getElevation();
+            const levelElevation = level.getElevation();
+            return labelLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex()
+                || labelLevelElevation < levelElevation && labelLevelElevation + this.elevation > levelElevation;
         } else {
             return false;
         }
     }
 
-    /**
-     * Returns the point of this label.
-     * @return {float[][]} an array of the (x,y) coordinates of this label.
-     */
+    /** Returns the point of this label: an array of the (x,y) coordinates of this label. */
     public getPoints(): number[][] {
         return [[this.x, this.y]];
     }
 
     /**
-     * Returns <code>true</code> if the point of this label is contained
-     * in the horizontal rectangle which opposite corners are at points
-     * (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
-     * @param {number} x0
-     * @param {number} y0
-     * @param {number} x1
-     * @param {number} y1
-     * @return {boolean}
+     * Returns <code>true</code> if the point of this label is contained in the horizontal rectangle which opposite corners are
+     * at points (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
-        const rectangle: java.awt.geom.Rectangle2D = new java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
+        const rectangle = new java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
         rectangle.add(x1, y1);
         return rectangle.contains(this.x, this.y);
     }
 
     /**
-     * Returns <code>true</code> if this text is at the point at (<code>x</code>, <code>y</code>)
-     * with a given <code>margin</code>.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
+     * Returns <code>true</code> if this text is at the point at (<code>x</code>, <code>y</code>) with a given
+     * <code>margin</code>.
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
         return Math.abs(x - this.x) <= margin && Math.abs(y - this.y) <= margin;
     }
 
-    /**
-     * Moves this label of (<code>dx</code>, <code>dy</code>) units.
-     * @param {number} dx
-     * @param {number} dy
-     */
-    public move(dx: number, dy: number) {
+    /** Moves this label of (<code>dx</code>, <code>dy</code>) units. */
+    public move(dx: number, dy: number): void {
         this.setX(this.getX() + dx);
         this.setY(this.getY() + dy);
     }
 
-    /**
-     * Returns a clone of this label.
-     * @return {Label}
-     */
+    /** Returns a clone of this label, which belongs to no level. */
     public clone(): Label {
-        const clone: Label = <Label>super.clone();
+        const clone = super.clone() as Label;
         clone.level = null;
         return clone;
     }
 }
-Label["__class"] = "com.eteks.sweethome3d.model.Label";
-Label["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable","com.eteks.sweethome3d.model.Elevatable"];
-
-Label['__transients'] = ['propertyChangeSupport'];
-
+Label["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
