@@ -52,7 +52,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
             return {
                 toByteArray: (): number[] => {
                     // String.normalize is ES2015, missing from the ES5 library the core is typed with
-                    const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+                    const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
                     const bytes: number[] = [];
                     for (let i = 0; i < primary.length; i++) {
                         bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255);
