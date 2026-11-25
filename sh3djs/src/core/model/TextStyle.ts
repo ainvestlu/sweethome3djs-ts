@@ -18,39 +18,39 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a text style from its font's name, its size, style and alignment.
- * @param {string} fontName
- * @param {number} fontSize
- * @param {boolean} bold
- * @param {boolean} italic
- * @param {TextStyle.Alignment} alignment
- * @class
+ * The different attributes that define a text style.
  * @author Emmanuel Puybaret
  */
 class TextStyle {
-    /*private*/ fontName: string;
-
-    /*private*/ fontSize: number;
-
-    /*private*/ bold: boolean;
-
-    /*private*/ italic: boolean;
-
-    /*private*/ alignment: TextStyle.Alignment;
-
-    static textStylesCache: Array<TextStyle> = [];
+    public static readonly __class: string = "com.eteks.sweethome3d.model.TextStyle";
 
     /**
-     * Creates a text style from its font size and style, without font name, centered: TextStyle.java:47-53, where
-     * <code>TextStyle(float)</code> is <code>this(fontSize, false, false)</code>.
+     * The styles made by the public constructors and by <code>getInstance</code> (TextStyle.java:45 keeps weak references; the
+     * JS edition holds the styles themselves).
+     */
+    private static readonly textStylesCache: TextStyle[] = [];
+
+    private readonly fontName: string | null;
+
+    private readonly fontSize: number;
+
+    private readonly bold: boolean;
+
+    private readonly italic: boolean;
+
+    private readonly alignment: TextStyle.Alignment | null;
+
+    /**
+     * Creates a text style from its font size and style, without font name, centered (<code>TextStyle(float)</code> is
+     * <code>this(fontSize, false, false)</code>).
      * @java TextStyle(float)
      * @java TextStyle(float,boolean,boolean)
      */
     public constructor(fontSize: number, bold?: boolean, italic?: boolean);
     /**
-     * Creates a text style from its font's name, its size, style and alignment: TextStyle.java:59-82, where the 4-argument
-     * shape is centered (<code>Alignment.CENTER</code>) and every public shape is cached (<code>cached</code> true); the
-     * 6-argument shape is private in Java (the uncached styles of <code>getInstance</code>).
+     * Creates a text style from its font's name, its size, style and alignment, centered without alignment, added to the cache
+     * unless <code>cached</code> is false (the 6-argument shape is private in Java: the uncached styles of
+     * <code>getInstance</code>).
      * @java TextStyle(java.lang.String,float,boolean,boolean)
      * @java TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment)
      * @java TextStyle(java.lang.String,float,boolean,boolean,com.eteks.sweethome3d.model.TextStyle.Alignment,boolean)
@@ -58,7 +58,7 @@ class TextStyle {
     public constructor(fontName: string | null, fontSize: number, bold: boolean, italic: boolean, alignment?: TextStyle.Alignment | null, cached?: boolean);
     public constructor(fontNameOrSize: string | number | null, fontSizeOrBold?: number | boolean, boldOrItalic?: boolean, italic?: boolean,
                        alignment: TextStyle.Alignment | null = TextStyle.Alignment.CENTER, cached: boolean = true) {
-        // a size first is TextStyle(float) or TextStyle(float, boolean, boolean): this(null, fontSize, bold, italic) (TJ:47-53)
+        // a size first: TextStyle(float) or TextStyle(float, boolean, boolean), this(null, fontSize, bold, italic)
         if (typeof fontNameOrSize === 'number') {
             this.fontName = null;
             this.fontSize = fontNameOrSize;
@@ -72,164 +72,115 @@ class TextStyle {
             this.italic = italic as boolean;
             this.alignment = alignment;
         }
-        if (cached){
+        if (cached) {
             TextStyle.textStylesCache.push(this);
         }
     }
 
     /**
-     * Returns the text style instance matching the given parameters.
-     * @param {string} fontName
-     * @param {number} fontSize
-     * @param {boolean} bold
-     * @param {boolean} italic
-     * @param {TextStyle.Alignment} alignment
-     * @return {TextStyle}
-     * @private
+     * Returns a new text style of the given values, added to the cache unless an equal style is there already (Java returns the
+     * new instance either way).
      */
-    getInstance(fontName: string, fontSize: number, bold: boolean, italic: boolean, alignment: TextStyle.Alignment): TextStyle {
-        const textStyle: TextStyle = new TextStyle(fontName, fontSize, bold, italic, alignment, false);
-        for(let i: number = /* size */(<number>TextStyle.textStylesCache.length) - 1; i >= 0; i--) {{
-            const cachedTextStyle: TextStyle = /* get *//* get */TextStyle.textStylesCache[i];
-            if (cachedTextStyle == null){
-                /* remove */TextStyle.textStylesCache.splice(i, 1)[0];
-            } else if (cachedTextStyle.equals(textStyle)){
+    private getInstance(fontName: string | null, fontSize: number, bold: boolean, italic: boolean, alignment: TextStyle.Alignment | null): TextStyle {
+        const textStyle = new TextStyle(fontName, fontSize, bold, italic, alignment, false);
+        const cache = TextStyle.textStylesCache;
+        for (let i = cache.length - 1; i >= 0; i--) {
+            const cachedTextStyle = cache[i];
+            if (cachedTextStyle == null) {
+                // a cleared weak reference in Java: removed
+                cache.splice(i, 1);
+            } else if (cachedTextStyle.equals(textStyle)) {
                 return textStyle;
             }
-        };}
-        /* add */(TextStyle.textStylesCache.push(textStyle)>0);
+        }
+        cache.push(textStyle);
         return textStyle;
     }
 
-    /**
-     * Returns the font name of this text style.
-     * @return {string}
-     */
-    public getFontName(): string {
+    /** Returns the font name of this text style, or <code>null</code> for the default font. */
+    public getFontName(): string | null {
         return this.fontName;
     }
 
-    /**
-     * Returns the font size of this text style.
-     * @return {number}
-     */
+    /** Returns the font size of this text style. */
     public getFontSize(): number {
         return this.fontSize;
     }
 
-    /**
-     * Returns whether this text style is bold or not.
-     * @return {boolean}
-     */
+    /** Returns whether this text style is bold or not. */
     public isBold(): boolean {
         return this.bold;
     }
 
-    /**
-     * Returns whether this text style is italic or not.
-     * @return {boolean}
-     */
+    /** Returns whether this text style is italic or not. */
     public isItalic(): boolean {
         return this.italic;
     }
 
-    /**
-     * Returns the alignment applied on text using this style.
-     * @return {TextStyle.Alignment}
-     */
-    public getAlignment(): TextStyle.Alignment {
+    /** Returns the alignment applied on text using this style. */
+    public getAlignment(): TextStyle.Alignment | null {
         return this.alignment;
     }
 
     /**
      * Returns a derived style of this text style with a given font name.
-     * @param {string} fontName
-     * @return {TextStyle}
      * @java deriveStyle(java.lang.String)
      */
     public deriveStyle(fontName: string | null): TextStyle {
-        if (this.getFontName() === fontName || (fontName != null && (fontName === this.getFontName()))){
-            return this;
-        } else {
-            return this.getInstance(fontName, this.getFontSize(), this.isBold(), this.isItalic(), this.getAlignment());
-        }
+        return this.getFontName() === fontName
+            ? this
+            : this.getInstance(fontName, this.getFontSize(), this.isBold(), this.isItalic(), this.getAlignment());
     }
 
     /**
-     * Returns a derived style of this text style with a given font size (TextStyle.java's <code>deriveStyle(float)</code>: a size
-     * and an alignment are both numbers here, so each has its own name).
-     * @param {number} fontSize
-     * @return {TextStyle}
+     * Returns a derived style of this text style with a given font size (Java's <code>deriveStyle(float)</code>: a size and an
+     * alignment are both numbers here, so each has its own name).
      * @java deriveStyle(float)
      */
     public deriveStyleWithFontSize(fontSize: number): TextStyle {
-        if (this.getFontSize() === fontSize){
-            return this;
-        } else {
-            return this.getInstance(this.getFontName(), fontSize, this.isBold(), this.isItalic(), this.getAlignment());
-        }
+        return this.getFontSize() === fontSize
+            ? this
+            : this.getInstance(this.getFontName(), fontSize, this.isBold(), this.isItalic(), this.getAlignment());
     }
 
     /**
-     * Returns a derived style of this text style with a given alignment (TextStyle.java's <code>deriveStyle(Alignment)</code>).
-     * @param {TextStyle.Alignment} alignment
-     * @return {TextStyle}
+     * Returns a derived style of this text style with a given alignment (Java's <code>deriveStyle(Alignment)</code>).
      * @java deriveStyle(com.eteks.sweethome3d.model.TextStyle.Alignment)
      */
     public deriveStyleWithAlignment(alignment: TextStyle.Alignment | null): TextStyle {
-        if (this.getAlignment() === alignment){
-            return this;
-        } else {
-            return this.getInstance(this.getFontName(), this.getFontSize(), this.isBold(), this.isItalic(), alignment);
-        }
+        return this.getAlignment() === alignment
+            ? this
+            : this.getInstance(this.getFontName(), this.getFontSize(), this.isBold(), this.isItalic(), alignment);
     }
 
-    /**
-     * Returns a derived style of this text style with a given bold style.
-     * @param {boolean} bold
-     * @return {TextStyle}
-     */
+    /** Returns a derived style of this text style with a given bold style. */
     public deriveBoldStyle(bold: boolean): TextStyle {
-        if (this.isBold() === bold){
-            return this;
-        } else {
-            return this.getInstance(this.getFontName(), this.getFontSize(), bold, this.isItalic(), this.getAlignment());
-        }
+        return this.isBold() === bold
+            ? this
+            : this.getInstance(this.getFontName(), this.getFontSize(), bold, this.isItalic(), this.getAlignment());
     }
 
-    /**
-     * Returns a derived style of this text style with a given italic style.
-     * @param {boolean} italic
-     * @return {TextStyle}
-     */
+    /** Returns a derived style of this text style with a given italic style. */
     public deriveItalicStyle(italic: boolean): TextStyle {
-        if (this.isItalic() === italic){
-            return this;
-        } else {
-            return this.getInstance(this.getFontName(), this.getFontSize(), this.isBold(), italic, this.getAlignment());
-        }
+        return this.isItalic() === italic
+            ? this
+            : this.getInstance(this.getFontName(), this.getFontSize(), this.isBold(), italic, this.getAlignment());
     }
 
-    /**
-     * Returns <code>true</code> if this text style is equal to <code>object</code>.
-     * @param {Object} object
-     * @return {boolean}
-     */
-    public equals(object: any): boolean {
-        if (object != null && object instanceof <any>TextStyle){
-            const textStyle: TextStyle = <TextStyle>object;
-            return (textStyle.fontName === this.fontName || (textStyle.fontName != null && (textStyle.fontName === this.fontName))) && textStyle.fontSize === this.fontSize && textStyle.bold === this.bold && textStyle.italic === this.italic && textStyle.alignment === this.alignment;
-        }
-        return false;
+    /** Returns <code>true</code> if <code>object</code> is a text style with the same name, size, style and alignment. */
+    public equals(object: unknown): boolean {
+        return object instanceof TextStyle
+            && object.fontName === this.fontName
+            && object.fontSize === this.fontSize
+            && object.bold === this.bold
+            && object.italic === this.italic
+            && object.alignment === this.alignment;
     }
 
-    /**
-     * Returns a hash code for this text style, in Java's int arithmetic (docs/FORK.md, defect 23).
-     * @return {number}
-     */
+    /** Returns a hash code for this text style, in Java's int arithmetic (docs/FORK.md, defect 23). */
     public hashCode(): number {
-        let hashCode: number = Float.floatToIntBits(this.fontSize);
-        if (this.fontName != null){
+        let hashCode = Float.floatToIntBits(this.fontSize);
+        if (this.fontName != null) {
             // java.lang.String.hashCode: 31 * h + c over the UTF-16 code units
             let nameHashCode = 0;
             for (let i = 0; i < this.fontName.length; i++) {
@@ -237,26 +188,22 @@ class TextStyle {
             }
             hashCode = (hashCode + nameHashCode) | 0;
         }
-        if (this.bold){
+        if (this.bold) {
             hashCode = (hashCode + 1) | 0;
         }
-        if (this.italic){
+        if (this.italic) {
             hashCode = (hashCode + 1) | 0;
         }
         // Java adds this.alignment.hashCode(), java.lang.Enum's identity hash, which Java leaves unspecified: 0 here for every
-        // alignment, as before; reading the alignment throws for a null one, as Java's NullPointerException
-        this.alignment.valueOf();
+        // alignment; reading the alignment throws for a null one, as Java's NullPointerException
+        (this.alignment as TextStyle.Alignment).valueOf();
         return hashCode;
     }
 }
-TextStyle["__class"] = "com.eteks.sweethome3d.model.TextStyle";
-
 
 namespace TextStyle {
-
+    /** The alignment of a text. */
     export enum Alignment {
         LEFT, CENTER, RIGHT
     }
 }
-
-

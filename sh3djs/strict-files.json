@@ -20,6 +20,7 @@
   "sh3djs/src/core/model/Selectable.ts",
   "sh3djs/src/core/model/SelectionEvent.ts",
   "sh3djs/src/core/model/SelectionListener.ts",
+  "sh3djs/src/core/model/TextStyle.ts",
   "sh3djs/src/core/model/TextureImage.ts",
   "sh3djs/src/core/model/Transformation.ts"
 ]

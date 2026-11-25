@@ -1681,12 +1681,12 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 260,
-      "total": 260
+      "covered": 209,
+      "total": 209
     },
     "branches": {
-      "covered": 55,
-      "total": 56
+      "covered": 50,
+      "total": 51
     },
     "functions": {
       "covered": 14,
