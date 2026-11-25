@@ -307,7 +307,10 @@ ends with, since a commit cannot hold its own id.
   edition on purpose: "a hack until we have actual locale support"). So a new camera's time is noon in the browser's zone, not noon UTC
   (the same under `TZ=UTC`, where `npm test` runs), and `convertTimeToTimeZone` ignores its zone and gives the time back (OpenJDK 21:
   `convertTimeToTimeZone(1581323415250, "Europe/Paris")` is 1581319815250, an hour earlier). Left as the adapter writes it (found in plan 2,
-  Task 6); `convertTimeToTimeZone` has no caller, the camera time is read only by the photo and video controllers, whose views are stubs.
+  Task 6; ruling PF-12). `convertTimeToTimeZone` has no caller. The camera time reaches every saved home: `HomeXMLExporter.ts:958` writes
+  `camera.getTime()` of each camera, `HomeXMLHandler.ts:710, 715` reads it back, and `HomeController3D.ts:179` compares stored cameras
+  by it; so each camera the page creates is saved with noon of the browser's zone, which desktop Sweet Home 3D reads as that instant, a
+  time shifted by the zone's offset from its own UTC noon. It is also read by the photo and video controllers, whose views are stubs.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 

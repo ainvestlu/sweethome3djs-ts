@@ -14,7 +14,11 @@ const { Camera, ObserverCamera, IllegalArgumentException } = page;
 const { Lens } = Camera;
 const DAY = 24 * 3600 * 1000;
 
-/** CA:107-113 midday(): today, 12:00:00.000 UTC. */
+/**
+ * CA:107-113 midday(): today, 12:00:00.000 UTC. The JS edition's midday is noon in the browser's zone (the adapter's
+ * GregorianCalendar rule; docs/FORK.md, "Findings left unfixed"), so this holds only because `npm test` runs with TZ=UTC
+ * (package.json, test:suites), where the two agree.
+ */
 function assertMidday(time) {
   assert.equal(time % DAY, 12 * 3600 * 1000, 'noon UTC');
   assert.ok(Math.abs(time - Date.now()) < DAY, 'today');

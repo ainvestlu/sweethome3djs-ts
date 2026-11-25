@@ -6,7 +6,10 @@
 // (Ellipse2D.Float, Rectangle2D.Float, GeneralPath, AffineTransform.getRotateInstance). The values marked "printed by OpenJDK 21" were
 // checked by running ObserverCamera.java, Camera.java and HomeObject.java of bb90e71 (Ruling L). The sizes and the points are Java
 // floats: the JS edition computes in doubles, so the sizes are compared rounded to a float (Math.fround), and the points, which Java
-// computes through float sums (OC:281-283) before the rotation, to 1E-4 (a few float steps at these magnitudes).
+// computes through float sums (OC:281-283) before the rotation, with a delta of 1E-5: Java's sums round each step to a float, so a
+// point may land one float step away from the JS edition's (a step is 7.6e-6 from 64 to 128, 3.8e-6 from 32 to 64); the largest
+// difference over the 112 coordinates below, against the printed decimals, is 8.0e-6 (measured 2026-11-25). 1E-5 accepts that one step
+// and nothing wider.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
@@ -27,14 +30,14 @@ function size(camera) {
   return [camera.getWidth(), camera.getDepth(), camera.getHeight()].map(Math.fround);
 }
 
-/** Checks that the points of <code>camera</code> are the <code>expected</code> Java floats, to 1E-4. */
+/** Checks that the points of <code>camera</code> are the <code>expected</code> Java floats, to 1E-5 (header). */
 function assertPoints(camera, expected) {
   const actual = plain(camera.getPoints()).map(plain);
   assert.equal(actual.length, expected.length);
   actual.forEach((point, i) => {
     assert.equal(point.length, 2);
     for (const k of [0, 1]) {
-      assert.ok(Math.abs(point[k] - expected[i][k]) <= 1E-4, `point ${i}: ${point} is not ${expected[i]}`);
+      assert.ok(Math.abs(point[k] - expected[i][k]) <= 1E-5, `point ${i}: ${point} is not ${expected[i]}`);
     }
   });
 }
