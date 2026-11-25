@@ -58,3 +58,22 @@ test('historyProblems: a path of an earlier committed list missing now is a prob
     try { assert.throws(() => historyProblems(bare, [GOOD], core), /history/); } finally { rmSync(bare, { recursive: true }); }
   } finally { rmSync(dir, { recursive: true }); }
 });
+
+test('historyProblems refuses a shallow clone, whose cut history would hide a file that left the list', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'strict-history-'));
+  const shallow = mkdtempSync(join(tmpdir(), 'strict-shallow-'));
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+  try {
+    git(dir, 'init', '-q');
+    mkdirSync(join(dir, 'sh3djs'), { recursive: true });
+    const commit = (list) => { writeFileSync(join(dir, LIST_PATH), JSON.stringify(list)); git(dir, 'add', '.'); git(dir, 'commit', '-q', '-m', 'list'); };
+    commit([BAD, GOOD]);
+    commit([GOOD]);
+    git(shallow, 'clone', '-q', '--depth', '1', `file://${dir}`, '.');
+    assert.deepEqual(historyProblems(dir, [GOOD], [BAD, GOOD]).length, 1); // the full history sees Bad.ts leave
+    assert.throws(() => historyProblems(shallow, [GOOD], [BAD, GOOD]), /shallow clone/);
+  } finally {
+    rmSync(dir, { recursive: true });
+    rmSync(shallow, { recursive: true });
+  }
+});

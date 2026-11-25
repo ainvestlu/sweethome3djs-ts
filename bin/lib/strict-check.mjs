@@ -63,14 +63,19 @@ export function strictProblems(root, files) {
 
 /**
  * Every path of any committed version of the list under git repository <repo> must be in <list>, unless it is no longer in
- * <core> (the file was deleted). Throws when the history cannot be read (no repository, shallow clone): never skipped silently.
+ * <core> (the file was deleted). Throws when the history cannot be read (no repository) or is cut (a shallow clone, whose
+ * `git log` ends at the cut without an error, so a file that left the list before it would pass): never skipped silently.
  */
 export function historyProblems(repo, list, core) {
   const run = (args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
   let revs;
   try {
+    if (run(['rev-parse', '--is-shallow-repository']).trim() === 'true') {
+      throw Object.assign(new Error(`${repo} is a shallow clone: its history is cut; run \`git fetch --unshallow\` first`), { shallow: true });
+    }
     revs = run(['log', '--format=%H', 'HEAD', '--', LIST_PATH]).split('\n').filter(Boolean);
   } catch (e) {
+    if (e.shallow) throw e;
     throw new Error(`the strict list history cannot be read from ${repo} (git log -- ${LIST_PATH}): ${String(e.stderr || e.message).trim()}`);
   }
   const ever = new Set();

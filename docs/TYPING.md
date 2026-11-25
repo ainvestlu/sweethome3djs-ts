@@ -43,7 +43,8 @@ The build stays non-strict (`alwaysStrict` would add `"use strict"` to the singl
 runs a separate `--noEmit --strict` program over `sh3djs/tsconfig.core.json`'s files with `types: []` and keeps only the
 diagnostics of listed files (`node bin/lib/strict-check.mjs --check`). `bin/check-build` runs it on the copy, and runs
 `--history` against the repository: every path of any committed version of the list must still be listed, unless the file no
-longer exists in the core. The list starts empty and begins its history at the commit that created it.
+longer exists in the core. A shallow clone is refused (its cut history would let a file that left the list before the cut pass):
+`git fetch --unshallow` first. The list starts empty and begins its history at the commit that created it.
 
 ## Known limits of the declarations
 
