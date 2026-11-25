@@ -25,3 +25,10 @@ test('the constructor with a message keeps it (IHE:38-40, super(s))', () => {
 test('the default constructor has no message (IHE:32-33: the implicit super() leaves Throwable\'s message null)', () => {
   assert.equal(new IllegalHomonymException().message, null);
 });
+
+// Review Focus 4: null where Java takes a String
+test('the constructor with a null message keeps it null (IHE:38-40, super(s) with s null: Throwable\'s message null)', () => {
+  const error = new IllegalHomonymException(null);
+  assert.equal(error instanceof IllegalHomonymException, true);
+  assert.equal(error.message, null);
+});

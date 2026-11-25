@@ -34,6 +34,7 @@ test('a JS subclass made with HomeRecorder.call(this, configuration) gets the re
     Subclass.prototype.constructor = Subclass;
     return Subclass;
   })()`, page);
+  // sh3djs/src/HomeRecorder.js:40: this.configuration = configuration !== undefined ? configuration : {}
   const configuration = { compressionLevel: 5 };
   const recorder = new Subclass(configuration);
   assert.ok(recorder instanceof HomeRecorder);

@@ -11,7 +11,8 @@ import { loadCore, pageArray, pageError, pageErrorClass, plain } from '../../sup
 const page = loadCore();
 // the page's own Error constructor (the test's Error is another realm's)
 const PageError = pageErrorClass(page);
-const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, Room, URLContent } = page;
+const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, Room, URLContent,
+  IllegalArgumentException } = page;
 
 test('RecorderException() has no message', () => {
   // RE:32-34: super()
@@ -165,4 +166,14 @@ test('the subclasses\' fields hold the constructor\'s arguments, and each is a R
     assert.equal(Object.getPrototypeOf(error), InterruptedRecorderException.prototype);
     assert.ok(error instanceof PageError);
   }
+});
+
+test('RecorderException(String, Throwable) keeps a cause made by a bridge of src/core.js (an IllegalArgumentException, not a JS Error) (defect 17)', () => {
+  // RE:47-49: super(message, cause) takes any Throwable; java.lang.IllegalArgumentException is one (the JS edition's bridge is a
+  // plain function of src/core.js, not an Error)
+  const cause = new IllegalArgumentException('bad argument');
+  const error = new RecorderException('cannot write', cause);
+  assert.ok(error instanceof RecorderException);
+  assert.equal(error.message, 'cannot write');
+  assert.equal(error.cause, cause);
 });
