@@ -145,16 +145,17 @@ class Baseboard {
     }
 
     /**
-     * Returns a hash code for this baseboard.
+     * Returns a hash code for this baseboard, in Java's int arithmetic (docs/FORK.md, defect 24).
      * @return {number}
      */
     public hashCode(): number {
-        let hashCode: number = /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.thickness) + /* floatToIntBits */((f) => { let buf = new ArrayBuffer(4); (new Float32Array(buf))[0]=f; return (new Uint32Array(buf))[0]; })(this.height);
+        let hashCode: number = (Float.floatToIntBits(this.thickness) + Float.floatToIntBits(this.height)) | 0;
         if (this.color != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.color));
+            // java.lang.Integer.hashCode is the value
+            hashCode = (hashCode + this.color) | 0;
         }
         if (this.texture != null){
-            hashCode += /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.texture));
+            hashCode = (hashCode + this.texture.hashCode()) | 0;
         }
         return hashCode;
     }

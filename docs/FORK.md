@@ -261,6 +261,7 @@ the 15 counted are, in order:
 | 21 | Step 1d: the `AspectRatio` wrapper's `compareTo(null)` returned the ordinal instead of throwing | `git log --grep "(defect 21)"` |
 | 22 | Step 1d: `Transformation.equals` returned a value where Java throws (an argument without a name, a shorter row) | `git log --grep "(defect 22)"` |
 | 23 | Step 1d: `TextStyle.hashCode()` summed unsigned float bits, never wrapped to an int, and accepted a null alignment | `git log --grep "(defect 23)"` |
+| 24 | Step 1d: `Baseboard.hashCode()` summed unsigned float bits, hashed the color's digits and never wrapped to an int | `git log --grep "(defect 24)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -672,6 +673,27 @@ Tests: `tests/unit/core/model/RecorderException.test.mjs`.
   the null alignment gave 1158242403 instead of throwing): for each alignment, styles with names (accented, empty), negative, NaN,
   -0 and large sizes, compared with the style of size 0 without name of the same alignment (the difference is what Java fixes), each
   expected value printed by `TextStyle.java` at bb90e71 compiled and run with OpenJDK 21. Golden files unchanged.
+
+### Baseboard.hashCode was not Java's int (2026-11-25, model refactor; defect 24)
+
+- Java: `Baseboard.java:138-148`, `Float.floatToIntBits(this.thickness) + Float.floatToIntBits(this.height)`, plus
+  `this.color.hashCode()` when there is a color (`java.lang.Integer.hashCode()`: the value itself), plus `this.texture.hashCode()`
+  when there is a texture, in Java's `int` arithmetic (every sum wraps at 32 bits). `Float.floatToIntBits` is signed (a NaN as
+  `0x7fc00000`).
+- Before: JSweet's inline `floatToIntBits` read the bits through a `Uint32Array` (unsigned), the color went through JSweet's generic
+  helper, which, a number having no `hashCode()`, hashed the characters of its decimal text (`new Baseboard(0, 0, -1, null)` gave
+  1444, the hash of `"-1"`; Java's is -1), and the sums were JavaScript numbers, never wrapped (`new Baseboard(1, 2, -16711936,
+  null)` gave 4208313847, Java's is 2122383104; `(-1, -1, null, null)` gave 6425673728, Java's 2130706432). No live caller:
+  nothing in the core, `sh3djs/src/*.js` or `dev/` hashes a `Baseboard` (walls compare theirs with `equals`, `Wall.ts:954`, `:976`).
+  Found by the model refactor's stage 1 (the first test of `hashCode`, expected values from the Java).
+- After: the bits from the shared `Float.floatToIntBits` bridge of `src/core.js` (as defects 19, 20 and 23), the color added as its
+  value, the texture's `hashCode()` called directly (the helper's branch for an object with a `hashCode()`, which every
+  `HomeTexture` took), each `int` sum wrapped with `| 0`. The texture's own hash is `HomeTexture.hashCode()`'s, whatever it returns
+  (that class is refactored in a later batch).
+- Proof: the `(defect 24)` test of `tests/unit/core/model/Baseboard.test.mjs`, red before the fix (`4208313847 is not a Java int`):
+  colors, negative, NaN, -0 and large sizes, sums that wrap both ways, and textures of a given hash code (a `HomeTexture` subclass,
+  as the stub `HomeTexture` of the Java run), each expected value printed by `Baseboard.java` at bb90e71 compiled and run with
+  OpenJDK 21. Golden files unchanged.
 
 ## Upstream JUnit tests (2026-11-23)
 
