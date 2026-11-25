@@ -29,8 +29,6 @@ class CollectionChangeSupport<T> {
     /*private*/ collectionListeners: Array<CollectionListener<T>>;
 
     public constructor(source: any) {
-        if (this.source === undefined) { this.source = null; }
-        if (this.collectionListeners === undefined) { this.collectionListeners = null; }
         this.source = source;
         this.collectionListeners = <any>([]);
     }
@@ -51,35 +49,36 @@ class CollectionChangeSupport<T> {
         /* remove */(a => { let index = a.indexOf(listener); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.collectionListeners);
     }
 
-    public fireCollectionChanged$java_lang_Object$com_eteks_sweethome3d_model_CollectionEvent_Type(item: T, eventType: CollectionEvent.Type) {
-        this.fireCollectionChanged(item, -1, eventType);
-    }
-
-    public fireCollectionChanged$java_lang_Object$int$com_eteks_sweethome3d_model_CollectionEvent_Type(item: T, index: number, eventType: CollectionEvent.Type) {
-        if (!/* isEmpty */(this.collectionListeners.length == 0)){
-            const event: CollectionEvent<T> = <any>(new CollectionEvent<T>(this.source, item, index, eventType));
-            const listeners: CollectionListener<T>[] = /* toArray */this.collectionListeners.slice(0);
-            for(let index1 = 0; index1 < listeners.length; index1++) {
-                let listener = listeners[index1];
-                {
-                    listener(event);
-                }
-            }
-        }
-    }
-
+    /**
+     * Fires a collection event about <code>item</code>.
+     * @param {Object} item     the added ore deleted item
+     * @param {CollectionEvent.Type} eventType <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
+     * @java fireCollectionChanged(java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)
+     */
+    public fireCollectionChanged(item: T, eventType: CollectionEvent.Type): void;
     /**
      * Fires a collection event about <code>item</code> at a given <code>index</code>.
      * @param {Object} item     the added ore deleted item
      * @param {number} index    the optional index at which the item was added or deleted
      * @param {CollectionEvent.Type} eventType <code>CollectionEvent.Type.ADD</code> or <code>CollectionEvent.Type.DELETE</code>
+     * @java fireCollectionChanged(java.lang.Object,int,com.eteks.sweethome3d.model.CollectionEvent.Type)
      */
-    public fireCollectionChanged(item?: any, index?: any, eventType?: any) {
-        if (((item != null) || item === null) && ((typeof index === 'number') || index === null) && ((typeof eventType === 'number') || eventType === null)) {
-            return <any>this.fireCollectionChanged$java_lang_Object$int$com_eteks_sweethome3d_model_CollectionEvent_Type(item, index, eventType);
-        } else if (((item != null) || item === null) && ((typeof index === 'number') || index === null) && eventType === undefined) {
-            return <any>this.fireCollectionChanged$java_lang_Object$com_eteks_sweethome3d_model_CollectionEvent_Type(item, index);
-        } else throw new Error('invalid overload');
+    public fireCollectionChanged(item: T, index: number, eventType: CollectionEvent.Type): void;
+    public fireCollectionChanged(item: T, indexOrEventType: number, eventType?: CollectionEvent.Type): void {
+        if (arguments.length === 2) {
+            this.fireCollectionChanged(item, -1, <CollectionEvent.Type>indexOrEventType);
+        } else {
+            if (!/* isEmpty */(this.collectionListeners.length == 0)){
+                const event: CollectionEvent<T> = <any>(new CollectionEvent<T>(this.source, item, indexOrEventType, eventType));
+                const listeners: CollectionListener<T>[] = /* toArray */this.collectionListeners.slice(0);
+                for(let index1 = 0; index1 < listeners.length; index1++) {
+                    let listener = listeners[index1];
+                    {
+                        listener(event);
+                    }
+                }
+            }
+        }
     }
 }
 CollectionChangeSupport["__class"] = "com.eteks.sweethome3d.model.CollectionChangeSupport";

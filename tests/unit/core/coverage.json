@@ -421,23 +421,23 @@
   },
   "sh3djs/src/core/model/CollectionChangeSupport.ts": {
     "lines": {
-      "covered": 85,
-      "total": 85
+      "covered": 84,
+      "total": 84
     },
     "branches": {
-      "covered": 20,
-      "total": 21
+      "covered": 13,
+      "total": 13
     },
     "functions": {
-      "covered": 6,
-      "total": 6
+      "covered": 4,
+      "total": 4
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -449,12 +449,12 @@
   },
   "sh3djs/src/core/model/CollectionEvent.ts": {
     "lines": {
-      "covered": 107,
-      "total": 107
+      "covered": 101,
+      "total": 101
     },
     "branches": {
-      "covered": 23,
-      "total": 28
+      "covered": 11,
+      "total": 12
     },
     "functions": {
       "covered": 4,
@@ -462,10 +462,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 3,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1597,12 +1597,12 @@
   },
   "sh3djs/src/core/model/SelectionEvent.ts": {
     "lines": {
-      "covered": 76,
-      "total": 76
+      "covered": 73,
+      "total": 73
     },
     "branches": {
-      "covered": 20,
-      "total": 23
+      "covered": 9,
+      "total": 9
     },
     "functions": {
       "covered": 3,
@@ -1610,10 +1610,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 2,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0

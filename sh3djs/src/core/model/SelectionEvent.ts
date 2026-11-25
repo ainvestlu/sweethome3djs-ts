@@ -31,29 +31,26 @@ class SelectionEvent extends EventObject {
 
     /*private*/ selectedItems: Array<any>;
 
-    public constructor(source?: any, oldSelectedItems?: any, selectedItems?: any) {
-        if (((source != null) || source === null) && ((oldSelectedItems != null && (oldSelectedItems instanceof Array)) || oldSelectedItems === null) && ((selectedItems != null && (selectedItems instanceof Array)) || selectedItems === null)) {
-            let __args = arguments;
+    /**
+     * Creates an event with an associated list of selected items.
+     * @java SelectionEvent(java.lang.Object,java.util.List)
+     */
+    public constructor(source: any, selectedItems: Array<any>);
+    /**
+     * Creates an event with an associated list of selected items.
+     * @java SelectionEvent(java.lang.Object,java.util.List,java.util.List)
+     */
+    public constructor(source: any, oldSelectedItems: Array<any>, selectedItems: Array<any>);
+    public constructor(source: any, oldOrSelectedItems: Array<any>, selectedItems?: Array<any>) {
+        if (arguments.length === 2) {
             super(source);
-            if (this.oldSelectedItems === undefined) { this.oldSelectedItems = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-            this.oldSelectedItems = oldSelectedItems;
+            this.oldSelectedItems = null;
+            this.selectedItems = oldOrSelectedItems;
+        } else {
+            super(source);
+            this.oldSelectedItems = oldOrSelectedItems;
             this.selectedItems = selectedItems;
-        } else if (((source != null) || source === null) && ((oldSelectedItems != null && (oldSelectedItems instanceof Array)) || oldSelectedItems === null) && selectedItems === undefined) {
-            let __args = arguments;
-            let selectedItems: any = __args[1];
-            {
-                let __args = arguments;
-                let oldSelectedItems: any = null;
-                super(source);
-                if (this.oldSelectedItems === undefined) { this.oldSelectedItems = null; } 
-                if (this.selectedItems === undefined) { this.selectedItems = null; } 
-                this.oldSelectedItems = oldSelectedItems;
-                this.selectedItems = selectedItems;
-            }
-            if (this.oldSelectedItems === undefined) { this.oldSelectedItems = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-        } else throw new Error('invalid overload');
+        }
     }
 
     /**

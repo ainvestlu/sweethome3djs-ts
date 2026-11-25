@@ -34,34 +34,28 @@ class CollectionEvent<T> extends EventObject {
 
     /*private*/ type: CollectionEvent.Type;
 
-    public constructor(source?: any, item?: any, index?: any, type?: any) {
-        if (((source != null) || source === null) && ((item != null) || item === null) && ((typeof index === 'number') || index === null) && ((typeof type === 'number') || type === null)) {
-            let __args = arguments;
+    /**
+     * Creates an event for an item that has no index.
+     * @java CollectionEvent(java.lang.Object,java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)
+     */
+    public constructor(source: any, item: T, type: CollectionEvent.Type);
+    /**
+     * Creates an event for an item with its index.
+     * @java CollectionEvent(java.lang.Object,java.lang.Object,int,com.eteks.sweethome3d.model.CollectionEvent.Type)
+     */
+    public constructor(source: any, item: T, index: number, type: CollectionEvent.Type);
+    public constructor(source: any, item: T, indexOrType: number, type?: CollectionEvent.Type) {
+        if (arguments.length === 3) {
             super(source);
-            if (this.item === undefined) { this.item = null; } 
-            if (this.index === undefined) { this.index = 0; } 
-            if (this.type === undefined) { this.type = null; } 
             this.item = item;
-            this.index = index;
+            this.index = -1;
+            this.type = indexOrType;
+        } else {
+            super(source);
+            this.item = item;
+            this.index = indexOrType;
             this.type = type;
-        } else if (((source != null) || source === null) && ((item != null) || item === null) && ((typeof index === 'number') || index === null) && type === undefined) {
-            let __args = arguments;
-            let type: any = __args[2];
-            {
-                let __args = arguments;
-                let index: any = -1;
-                super(source);
-                if (this.item === undefined) { this.item = null; } 
-                if (this.index === undefined) { this.index = 0; } 
-                if (this.type === undefined) { this.type = null; } 
-                this.item = item;
-                this.index = index;
-                this.type = type;
-            }
-            if (this.item === undefined) { this.item = null; } 
-            if (this.index === undefined) { this.index = 0; } 
-            if (this.type === undefined) { this.type = null; } 
-        } else throw new Error('invalid overload');
+        }
     }
 
     /**
