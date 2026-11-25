@@ -241,9 +241,8 @@ class CatalogTexture implements TextureImage, CatalogItem {
         if (filter.length === 0) {
             return CatalogTexture.EMPTY_CRITERIA;
         }
-        const recentFilterKeys = CatalogTexture.recentFilters[filter];
-        let filterCollationKeys = recentFilterKeys === undefined ? null : recentFilterKeys;
-        if (filterCollationKeys == null) {
+        let filterCollationKeys = CatalogTexture.recentFilters[filter];
+        if (filterCollationKeys === undefined) {
             // Java: filter.split("\\s|\\p{Punct}|\\|"): [ \t\n\x0B\f\r] or one of the 32 ASCII punctuation characters (docs/FORK.md, "Defects fixed after the conversion")
             const filterCriteria = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
             const filterCriteriaCollationKeys: number[][] = [];
