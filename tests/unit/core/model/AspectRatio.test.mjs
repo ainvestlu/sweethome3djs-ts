@@ -44,7 +44,7 @@ test('compareTo(AspectRatio) is the difference of the ordinals (java.lang.Enum),
   assert.equal(ratio4x3.compareTo(wrapper(AspectRatio.RATIO_16_9)), -2);
   assert.equal(wrapper(AspectRatio.SQUARE_RATIO).compareTo(wrapper(AspectRatio.FREE_RATIO)), 7);
   assert.equal(ratio4x3.compareTo(ratio4x3), 0);
-  // the core passes a constant, the number a Java enum value is in the JS edition
+  // a Java enum value is a number in the JS edition, so the wrapper also takes a constant (nothing calls compareTo today)
   assert.equal(ratio4x3.compareTo(AspectRatio.RATIO_16_9), -2);
   assert.equal(wrapper(AspectRatio.SQUARE_RATIO).compareTo(AspectRatio.FREE_RATIO), 7);
   assert.equal(ratio4x3.compareTo(AspectRatio.RATIO_4_3), 0);
