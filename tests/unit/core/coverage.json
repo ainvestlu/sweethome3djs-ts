@@ -565,8 +565,8 @@
       "total": 72
     },
     "branches": {
-      "covered": 6,
-      "total": 13
+      "covered": 15,
+      "total": 18
     },
     "functions": {
       "covered": 3,
@@ -1153,8 +1153,8 @@
       "total": 41
     },
     "branches": {
-      "covered": 4,
-      "total": 7
+      "covered": 5,
+      "total": 8
     },
     "functions": {
       "covered": 1,
@@ -1489,8 +1489,8 @@
       "total": 48
     },
     "branches": {
-      "covered": 13,
-      "total": 18
+      "covered": 15,
+      "total": 19
     },
     "functions": {
       "covered": 1,
@@ -1513,12 +1513,12 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 955,
+      "covered": 956,
       "total": 994
     },
     "branches": {
-      "covered": 158,
-      "total": 205
+      "covered": 160,
+      "total": 206
     },
     "functions": {
       "covered": 63,

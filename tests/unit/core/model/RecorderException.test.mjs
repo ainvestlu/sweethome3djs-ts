@@ -1,7 +1,7 @@
 // Unit tests of the core's recorder exceptions' constructors (sh3djs/src/core/model/*RecorderException.ts).
 // Expected values: RecorderException.java, DamagedHomeRecorderException.java, InterruptedRecorderException.java and
 // NotEnoughSpaceRecorderException.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/RecorderException.java`),
-// cited RE:<line>, DE:<line>, IE:<line>, NE:<line>.
+// cited RE:<line>, DE:<line>, IE:<line>, NE:<line>; Room.java at bb90e71, cited Room:<line>.
 // A Java exception without a message answers getMessage() with null; the JavaScript Error has the empty string instead, which is
 // what the tests below read as "no message".
 import test from 'node:test';
@@ -11,7 +11,7 @@ import { loadCore, pageArray, pageError, pageErrorClass, plain } from '../../sup
 const page = loadCore();
 // the page's own Error constructor (the test's Error is another realm's)
 const PageError = pageErrorClass(page);
-const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, URLContent } = page;
+const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, Room, URLContent } = page;
 
 test('RecorderException() has no message', () => {
   // RE:32-34: super()
@@ -82,4 +82,87 @@ test('DamagedHomeRecorderException(Home, List, String) keeps the message too', (
   assert.equal(error.getDamagedHome(), home);
   assert.deepEqual(plain(error.getInvalidContent()), [content]);
   assert.equal(error.message, 'damaged');
+});
+
+test('RecorderException(String, Throwable) keeps a cause the core threw as a Java exception (an Error carrying __classes)', () => {
+  // Room:315-317: removePoint throws an IndexOutOfBoundsException, a Throwable; RE:47-49 super(message, cause) keeps it
+  const room = new Room(pageArray(page, [[0, 0], [100, 0], [100, 100]]));
+  let cause = null;
+  try {
+    room.removePoint(3);
+  } catch (e) {
+    cause = e;
+  }
+  assert.notEqual(cause, null);
+  const error = new RecorderException('cannot write', cause);
+  assert.ok(error instanceof RecorderException);
+  assert.equal(error.message, 'cannot write');
+  assert.equal(error.cause, cause);
+});
+
+// Review Focus 4: null where Java takes an object (a String, a Throwable, a Home, a List)
+test('RecorderException with a null message or a null cause: getMessage() and getCause() are null', () => {
+  // RE:39-41 super(null): Throwable's message is null
+  assert.equal(new RecorderException(null).message, null);
+  // RE:47-49 super(message, null): getCause() null
+  const withNullCause = new RecorderException('cannot write', null);
+  assert.equal(withNullCause.message, 'cannot write');
+  assert.equal(withNullCause.cause, null);
+  const allNull = new RecorderException(null, null);
+  assert.ok(allNull instanceof RecorderException);
+  assert.equal(allNull.message, null);
+  assert.equal(allNull.cause, null);
+});
+
+test('InterruptedRecorderException(null) and NotEnoughSpaceRecorderException(null, long) have a null message', () => {
+  // IE:39-41 super(null); NE:30-33 super(null)
+  const interrupted = new InterruptedRecorderException(null);
+  assert.ok(interrupted instanceof InterruptedRecorderException);
+  assert.equal(interrupted.message, null);
+  const space = new NotEnoughSpaceRecorderException(null, 0);
+  assert.ok(space instanceof NotEnoughSpaceRecorderException);
+  assert.equal(space.message, null);
+  assert.equal(space.getMissingSpace(), 0);
+});
+
+test('DamagedHomeRecorderException with a null home, a null list or a null message keeps the nulls', () => {
+  // DE:38-43 and DE:48-54: the fields take the arguments as they are; super(null) leaves the message null
+  const noMessage = new DamagedHomeRecorderException(null, null);
+  assert.ok(noMessage instanceof DamagedHomeRecorderException);
+  assert.equal(noMessage.getDamagedHome(), null);
+  assert.equal(noMessage.getInvalidContent(), null);
+  assert.equal(noMessage.message, '');
+  const withMessage = new DamagedHomeRecorderException(null, null, 'damaged');
+  assert.equal(withMessage.getDamagedHome(), null);
+  assert.equal(withMessage.getInvalidContent(), null);
+  assert.equal(withMessage.message, 'damaged');
+  const home = new Home();
+  const nullMessage = new DamagedHomeRecorderException(home, null, null);
+  assert.equal(nullMessage.getDamagedHome(), home);
+  assert.equal(nullMessage.getInvalidContent(), null);
+  assert.equal(nullMessage.message, null);
+});
+
+// Review Focus 2: each subclass constructed, the fields its guards defaulted hold what the Java constructor stores
+test('the subclasses\' fields hold the constructor\'s arguments, and each is a RecorderException and an Error of the page', () => {
+  // NE:30-33: missingSpace = missingSpace (a long: 0 and a large value kept)
+  for (const missing of [0, 1, 2 ** 40]) {
+    const error = new NotEnoughSpaceRecorderException('no room', missing);
+    assert.equal(error.getMissingSpace(), missing);
+    assert.equal(Object.getPrototypeOf(error), NotEnoughSpaceRecorderException.prototype);
+  }
+  // DE:38-43: damagedHome and invalidContent stored, whichever constructor
+  const home = new Home();
+  const content = pageArray(page, []);
+  for (const error of [new DamagedHomeRecorderException(home, content), new DamagedHomeRecorderException(home, content, 'm')]) {
+    assert.equal(error.getDamagedHome(), home);
+    assert.equal(error.getInvalidContent(), content);
+    assert.equal(Object.getPrototypeOf(error), DamagedHomeRecorderException.prototype);
+    assert.ok(error instanceof RecorderException);
+    assert.ok(error instanceof PageError);
+  }
+  for (const error of [new InterruptedRecorderException(), new InterruptedRecorderException('m')]) {
+    assert.equal(Object.getPrototypeOf(error), InterruptedRecorderException.prototype);
+    assert.ok(error instanceof PageError);
+  }
 });
