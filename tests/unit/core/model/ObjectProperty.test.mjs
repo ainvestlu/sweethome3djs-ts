@@ -127,3 +127,54 @@ test('equals(Object) compares the names only', () => {
   assert.equal(new ObjectProperty('a').equals(null), false); // OP:204, null is no ObjectProperty
   assert.equal(new ObjectProperty('a').equals('a'), false);
 });
+
+test('fromDescription(String) refuses a type that is no constant name of Type (defect 43)', () => {
+  // OP:130: Type.valueOf(attributes[0]) throws IllegalArgumentException for any other text, the names of the
+  // prototype's members and the ordinals included; printed by OpenJDK 21
+  for (const type of ['FOO', 'price', '0', '9', 'toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf', 'PRICE,']) {
+    assert.throws(() => ObjectProperty.fromDescription('a:' + type), (e) => e instanceof IllegalArgumentException
+      && e.message === 'No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type.' + type, type);
+  }
+  // nothing after the colon: split(" ") of "" gives [""] (OP:128-129), and valueOf("") throws
+  for (const description of ['a:', 'a: ', 'a:   ']) {
+    assert.throws(() => ObjectProperty.fromDescription(description), (e) => e instanceof IllegalArgumentException
+      && e.message === 'No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type.', JSON.stringify(description));
+  }
+});
+
+test('fromDescription(String) trims as java.lang.String.trim does: the characters up to U+0020, and only those (defect 44)', () => {
+  // OP:119 and OP:128 call String.trim(), which removes the characters <= ' ' at both ends; printed by OpenJDK 21
+  const read = (description) => {
+    const property = ObjectProperty.fromDescription(description);
+    return [property.getName(), property.getDisplayedName(), property.getType()];
+  };
+  assert.deepEqual(read('\u0001name\u0002:PRICE'), ['name', 'Name', Type.PRICE]);
+  assert.deepEqual(read('name: \u0001PRICE'), ['name', 'Name', Type.PRICE]);
+  assert.deepEqual(read('name:PRICE\u001f'), ['name', 'Name', Type.PRICE]);
+  assert.deepEqual(read('\u0000a\u0000:\u0000STRING\u0000'), ['a', 'A', Type.STRING]);
+  assert.deepEqual(read('\tname\n'), ['name', 'Name', null]);
+  // other white space stays
+  assert.deepEqual(read(' name:PRICE'), [' name', ' name', Type.PRICE]);
+  assert.deepEqual(read('name :PRICE'), ['name ', 'Name ', Type.PRICE]);
+  assert.deepEqual(read(' name:PRICE'), [' name', ' name', Type.PRICE]);
+  assert.deepEqual(read('﻿name'), ['﻿name', '﻿name', null]);
+  assert.deepEqual(read('　x'), ['　x', '　x', null]);
+  assert.deepEqual(read('name:PRICE  '), ['name', 'Name', Type.PRICE]); // the word " " is no attribute
+});
+
+test('fromDescription(String) refuses an attribute with nothing after its "=" (defect 45)', () => {
+  // OP:133, 135, 137: substring(prefix.length() + 1) on a word of prefix.length() characters throws
+  // StringIndexOutOfBoundsException (java.lang.String.substring(int)); printed by OpenJDK 21
+  const outOfBounds = (message) => (e) => e.message === message
+    && e.__classes.includes('java.lang.StringIndexOutOfBoundsException') && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+  assert.throws(() => ObjectProperty.fromDescription('a:PRICE displayable='), outOfBounds('Range [13, 12) out of bounds for length 12'));
+  assert.throws(() => ObjectProperty.fromDescription('a:PRICE modifiable='), outOfBounds('Range [12, 11) out of bounds for length 11'));
+  assert.throws(() => ObjectProperty.fromDescription('a:PRICE exportable='), outOfBounds('Range [12, 11) out of bounds for length 11'));
+  // one character after the "=": substring at the end, the empty string, not "true"
+  const flags = (property) => [property.isDisplayable(), property.isModifiable(), property.isExportable()];
+  assert.deepEqual(flags(ObjectProperty.fromDescription('a:PRICE displayable=x')), [false, true, true]);
+  assert.deepEqual(flags(ObjectProperty.fromDescription('a:PRICE modifiable=x')), [true, false, true]);
+  assert.deepEqual(flags(ObjectProperty.fromDescription('a:PRICE exportable=x')), [true, true, false]);
+  // displayedName= takes no substring of the word (OP:139): an empty displayed name
+  assert.equal(ObjectProperty.fromDescription('a:PRICE displayedName=').getDisplayedName(), '');
+});

@@ -181,23 +181,29 @@ class ObjectProperty {
             throw new IllegalArgumentException("Description empty");
         }
         const colonIndex: number = description.indexOf(':');
-        const propertyName: string = description.substring(0, colonIndex > 0 ? colonIndex : description.length).trim();
+        const propertyName: string = ObjectProperty.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));
         let type: ObjectProperty.Type = null;
         let displayable: boolean = true;
         let modifiable: boolean = true;
         let exportable: boolean = true;
         let displayedName: string = null;
         if (colonIndex > 0){
-            const attributes: string[] = description.substring(colonIndex + 1).trim().split(/ /);
+            const attributes: string[] = ObjectProperty.trim(description.substring(colonIndex + 1)).split(/ /);
             if (attributes.length > 0){
-                type = /* Enum.valueOf */<any>ObjectProperty.Type[attributes[0]];
+                // OP:130, Type.valueOf: only the name of a constant (an own key whose value is a number, not an ordinal's
+                // reverse entry nor a member of Object.prototype), else IllegalArgumentException (docs/FORK.md, defect 43)
+                const value: unknown = Object.prototype.hasOwnProperty.call(ObjectProperty.Type, attributes[0]) ? (<{ [name: string]: unknown }>ObjectProperty.Type)[attributes[0]] : undefined;
+                if (typeof value !== 'number'){
+                    throw new IllegalArgumentException("No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type." + attributes[0]);
+                }
+                type = value;
                 for(let i: number = 1; i < attributes.length; i++) {{
                     if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "displayable=")){
-                        displayable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", attributes[i].substring("displayable=".length + 1));
+                        displayable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "displayable=".length + 1));
                     } else if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "modifiable=")){
-                        modifiable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", attributes[i].substring("modifiable=".length + 1));
+                        modifiable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "modifiable=".length + 1));
                     } else if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "exportable=")){
-                        exportable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", attributes[i].substring("exportable=".length + 1));
+                        exportable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "exportable=".length + 1));
                     } else if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "displayedName=")){
                         displayedName = description.substring(description.indexOf("displayedName=") + "displayedName=".length);
                     }
@@ -205,6 +211,41 @@ class ObjectProperty {
             }
         }
         return new ObjectProperty(propertyName, displayedName, type, displayable, modifiable, exportable);
+    }
+
+    /**
+     * Returns <code>s</code> without the characters up to U+0020 at both ends, as java.lang.String.trim does (docs/FORK.md,
+     * defect 44): JavaScript's trim removes other white space too (U+00A0, U+2003, U+FEFF...) and keeps the control characters.
+     * @param {string} s
+     * @return {string}
+     * @private
+     */
+    static trim(s: string): string {
+        let start: number = 0;
+        let end: number = s.length;
+        while (start < end && s.charCodeAt(start) <= 0x20) {
+            start++;
+        }
+        while (end > start && s.charCodeAt(end - 1) <= 0x20) {
+            end--;
+        }
+        return s.substring(start, end);
+    }
+
+    /**
+     * Returns the end of <code>s</code> from <code>beginIndex</code>, as java.lang.String.substring(int) does: past the end it
+     * throws Java's StringIndexOutOfBoundsException (docs/FORK.md, defect 45), where JavaScript returns an empty string.
+     * @param {string} s
+     * @param {number} beginIndex
+     * @return {string}
+     * @private
+     */
+    static substring(s: string, beginIndex: number): string {
+        if (beginIndex > s.length) {
+            throw Object.defineProperty(new Error("Range [" + beginIndex + ", " + s.length + ") out of bounds for length " + s.length), '__classes',
+                { configurable: true, value: ['java.lang.Throwable','java.lang.StringIndexOutOfBoundsException','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+        }
+        return s.substring(beginIndex);
     }
 
     /**

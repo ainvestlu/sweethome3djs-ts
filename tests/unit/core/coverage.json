@@ -1585,16 +1585,16 @@
   },
   "sh3djs/src/core/model/ObjectProperty.ts": {
     "lines": {
-      "covered": 309,
-      "total": 309
+      "covered": 350,
+      "total": 350
     },
     "branches": {
-      "covered": 80,
-      "total": 120
+      "covered": 92,
+      "total": 132
     },
     "functions": {
-      "covered": 10,
-      "total": 10
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {

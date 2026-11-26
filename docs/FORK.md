@@ -280,6 +280,9 @@ the 15 counted are, in order:
 | 40 | Step 1d plan 2: `HomeTexture.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 40)"` |
 | 41 | Step 1d plan 2: `HomeMaterial.hashCode()` hashed the digits of the color and of the shininess and never wrapped to an int | `git log --grep "(defect 41)"` |
 | 42 | Step 1d plan 2: `HomeMaterial.equals` compared the shininess with `===`, where Java's `Float.equals` takes NaN as equal to NaN and 0 as unlike -0 | `git log --grep "(defect 42)"` |
+| 43 | Step 1d plan 2: `ObjectProperty.fromDescription` took a type that is no constant name (`FOO`, `0`, `toString`) where Java throws `IllegalArgumentException` | `git log --grep "(defect 43)"` |
+| 44 | Step 1d plan 2: `ObjectProperty.fromDescription` trimmed with JavaScript's `trim` (other white space removed, control characters kept) where Java's `String.trim` removes the characters up to U+0020 | `git log --grep "(defect 44)"` |
+| 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defect 45)"` |
 
 Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
@@ -289,8 +292,6 @@ ends with, since a commit cannot hold its own id.
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
   `List.equals` (`UserPreferences.java:1221`) (same place).
-- `sh3djs/src/core/model/ObjectProperty.ts:193`, `fromDescription` reads `ObjectProperty.Type[name]`: an unknown type gives `undefined`
-  where Java (`ObjectProperty.java:130`) throws `IllegalArgumentException`. Dead code (no caller); its tests come with the later scope.
 - `sh3djs/src/core/model/CatalogTexture.ts`, `getFilterCollationKeys`: the cache of filters (`recentFilters`, a weak map in Java,
   `CatalogTexture.java:49`, `:255`, `:270`) is a plain object, so a filter named like an `Object.prototype` property reads the
   prototype's value: OpenJDK 21 gives `matchesFilter(f)` true for a texture named `f` and false for one named `oak`, for `constructor`,
@@ -322,6 +323,25 @@ ends with, since a commit cannot hold its own id.
   sees them as equal. Unfixable by the design of the language (no string identity in JavaScript); the JS gives Java's result for one
   shared `String` object. Found in plan 2, Task 7 (ruling PF-14); `tests/unit/core/model/HomeMaterial.test.mjs` pins the shared-object
   case and states the difference.
+- **Plan 2's cap reached** (plan 2, Task 8, after defects 43-45; global constraint P2-C: the 16th mismatch stops the plan). Each item below
+  is a mismatch of its own, none fixed; values printed by OpenJDK 21 running the Java of bb90e71:
+  - `sh3djs/src/core/model/ObjectProperty.ts`, `getDisplayedName`: Java upper-cases the first character with
+    `Character.toUpperCase(char)` (`ObjectProperty.java:190`), a one-character simple case mapping; the JS uses `String.toUpperCase`, the
+    full mapping, which may give several characters: `ßeta` is `ßeta` in Java and `SSeta` in the JS (likewise `\u1fb3x`: `\u1fbcx`
+    against `ΑΙx`; `\u0149a`, `\ufb01ne` unchanged in Java, `ʼNa`, `FIne` in the JS). No caller in the core or the page.
+  - the same method with an empty name: Java's `charAt(0)` throws `StringIndexOutOfBoundsException` (`ObjectProperty.java:190`,
+    `Index 0 out of bounds for length 0`); the JS returns `""`. No caller.
+  - `ObjectProperty.equals` with a null name: Java calls `this.name.equals(...)` (`ObjectProperty.java:205`), a `NullPointerException`
+    when the other object is another `ObjectProperty`; the JS compares with `===` (two null names equal, a null name unlike any other).
+    Reach: `Home.setFurnitureAdditionalProperties` compares the lists element by element, but no property of the page has a null name.
+  - `sh3djs/src/core/model/Home.ts:1849-1855`, `setFurnitureAdditionalProperties`: Java calls
+    `HomePieceOfFurniture.SortableProperty.valueOf(name)` (`Home.java:1677`) to keep the standard columns and, in the catch, removes a
+    visible column that is no additional property; the conversion's `valueOf` is an empty statement that never throws, so no visible
+    column is ever removed.
+  - the same method, `Home.ts:1853` and `:1859`: Java's `List.contains(new ObjectProperty(name))` (`Home.java:1680`, `:1688`) finds a
+    property of that name through `ObjectProperty.equals`; the conversion's `indexOf` compares identity with a new object, never found,
+    so a sorted column that is an additional property is reset to none. `setFurnitureAdditionalProperties` has no caller in the core or
+    the page. `Home.ts` is the scope of plan 4.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -1064,6 +1084,46 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   `equals` true). The page writes `shininess / 128` (`ModelMaterialsComponent.js:791`) and reads `parseOptionalFloat`, both doubles.
   No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 42)` test of `tests/unit/core/model/HomeMaterial.test.mjs`, red before the fix (printed by OpenJDK 21).
+
+### ObjectProperty.fromDescription took an unknown type (2026-11-26, model refactor plan 2; defect 43)
+
+- Java: `ObjectProperty.java:130`, `type = ObjectProperty.Type.valueOf(attributes [0])`: `Enum.valueOf` throws
+  `IllegalArgumentException("No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type.<name>")` for any text that is not
+  the name of a constant (lower case, an ordinal, an empty word: OpenJDK 21).
+- Before: `ObjectProperty.Type[attributes[0]]` read the enum object: an unknown name gave `undefined`, `0` gave the string `"ANY"`
+  (TypeScript's reverse entry) and `toString` or `constructor` a function of `Object.prototype`, none of which the constructor's
+  dispatcher accepted, so the call threw `Error('invalid overload')`, not Java's exception (once the dispatcher goes at stage 2, the
+  values would have been stored). Listed under "Findings left unfixed" by plan 1.
+- After: only an own key of `ObjectProperty.Type` whose value is a number is a constant (as `HomeXMLHandler.enumValueOf` reads one);
+  anything else throws the `IllegalArgumentException` bridge with Java's message.
+- Reach: `fromDescription` has no caller in the core or the page (`DefaultFurnitureCatalog.js:210` reads catalogue types itself and
+  ignores an unknown one). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 43)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (printed by OpenJDK 21).
+
+### ObjectProperty.fromDescription trimmed as JavaScript does (2026-11-26, model refactor plan 2; defect 44)
+
+- Java: `ObjectProperty.java:119` (the name) and `:128` (the attributes) call `String.trim()`, which removes the characters up to
+  U+0020 at both ends and only those.
+- Before: JavaScript's `trim` removes white space and line terminators (U+00A0, U+2003, U+3000, U+FEFF...) and keeps the control
+  characters U+0000-U+0008 and U+000E-U+001F: `"\u00a0name:PRICE"` gave the name `name` (Java: `\u00a0name`), `"name: \u0001PRICE"`
+  an unknown type (Java: `PRICE`).
+- After: a private static `ObjectProperty.trim` does what `String.trim` does. It is the only Java `trim` of this file; when another
+  rewritten file needs it, it becomes a bridge of `sh3djs/src/core.js` (Conventions block, shared bridges).
+- Reach: as defect 43 (no caller). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 44)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (printed by OpenJDK 21).
+
+### ObjectProperty.fromDescription read an empty attribute value (2026-11-26, model refactor plan 2; defect 45)
+
+- Java: `ObjectProperty.java:133`, `:135`, `:137` read each flag with `attributes [i].substring("displayable=".length() + 1)` (one
+  character after the `=`, upstream's own offset, kept): on the word `displayable=` alone that is past the end, and
+  `String.substring(int)` throws `StringIndexOutOfBoundsException` (OpenJDK 21: `Range [13, 12) out of bounds for length 12`; `[12, 11)`
+  for `modifiable=` and `exportable=`).
+- Before: JavaScript's `substring` returned `""` and the flag became false.
+- After: a private static `ObjectProperty.substring` throws an `Error` whose `__classes` name `java.lang.StringIndexOutOfBoundsException`
+  and its superclasses, with Java's message (docs/TESTING.md, "Java exceptions in the core"), else returns JavaScript's `substring`.
+- Reach: as defect 43 (no caller). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 45)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (printed by OpenJDK 21). With
+  it plan 2's 15 numbers (31-45) are used; the mismatches found after them are under "Findings left unfixed".
 
 ## Upstream JUnit tests (2026-11-23)
 

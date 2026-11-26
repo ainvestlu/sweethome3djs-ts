@@ -55,7 +55,7 @@ class updates its rows and the total.
 | `Light.ts` | 39 | 0 | 33 | 0 | 3 |
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
-| `ObjectProperty.ts` | 310 | 29 | 310 | 29 | 0 |
+| `ObjectProperty.ts` | 310 | 29 | 351 | 28 | 0 |
 | `ObserverCamera.ts` | 322 | 16 | 253 | 0 | 3 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
@@ -73,7 +73,7 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23222 | 1388 | |
+| **62 files** | 24625 | 1724 | 23263 | 1387 | |
 
 ## Next plan (batch 2): carried from plan 1
 
