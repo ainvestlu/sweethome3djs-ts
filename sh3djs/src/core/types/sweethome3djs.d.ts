@@ -130,6 +130,19 @@ declare namespace Objects {
 }
 
 /**
+ * The stroke of lib/stroke.min.js (OpenJDK 8's java.awt.BasicStroke, converted by JSweet), as the core uses it.
+ * @private
+ */
+declare namespace java.awt {
+    class BasicStroke {
+        /** Creates a solid stroke of the given width, with square caps and mitered joins: Java's <code>BasicStroke(float)</code>. */
+        public constructor(width: number);
+        /** Returns the outline of <code>shape</code> drawn with this stroke. */
+        public createStrokedShape(shape: java.awt.Shape): java.awt.Shape;
+    }
+}
+
+/**
  * A bridge to the JavaScript implementation of java.util.Arrays (src/core.js).
  * @private
  */

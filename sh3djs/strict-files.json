@@ -37,6 +37,7 @@
   "sh3djs/src/core/model/ObserverCamera.ts",
   "sh3djs/src/core/model/PatternsCatalog.ts",
   "sh3djs/src/core/model/PieceOfFurniture.ts",
+  "sh3djs/src/core/model/Polyline.ts",
   "sh3djs/src/core/model/RecorderException.ts",
   "sh3djs/src/core/model/Sash.ts",
   "sh3djs/src/core/model/Selectable.ts",
