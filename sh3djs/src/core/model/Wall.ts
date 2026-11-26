@@ -85,12 +85,6 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     private pointsIncludingBaseboardsCache: number[][] | null;
 
     /**
-     * <code>true</code> for every wall built: only a wall saved by version 3.0 and read by Java's serialization has it false, and keeps
-     * its old corners (Wall.java:979-989).
-     */
-    private symmetric: boolean;
-
-    /**
      * Creates a wall from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with the given
      * thickness, a height of 0 and no pattern.
      * @java Wall(float,float,float,float,float)
@@ -189,7 +183,6 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         this.arcCircleCenterCache = null;
         this.pointsCache = null;
         this.pointsIncludingBaseboardsCache = null;
-        this.symmetric = true;
     }
 
     /**
@@ -816,24 +809,14 @@ class Wall extends HomeObject implements Selectable, Elevatable {
                 }
             }
             const wallPoints: number[][] = [];
-            if (this.symmetric) {
-                if (Math.abs(Math.fround(arcExtent - Math.fround(angleStepCount * angleDelta))) > 1E-6) {
-                    angleDelta = Math.fround(arcExtent / ++angleStepCount);
-                }
-                for (let i = 0; i <= angleStepCount; i++) {
-                    Wall.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + arcExtent) - Math.fround(i * angleDelta)), i,
-                        angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
-                }
-            } else {
-                // The way walls were computed in version 3.0, so that they look exactly the same (a wall read by Java's serialization)
-                let i = 0;
-                for (let angle = arcExtent;
-                     angleDelta > 0 ? angle >= Math.fround(angleDelta * Math.fround(0.1)) : angle <= Math.fround(-angleDelta * Math.fround(0.1));
-                     angle = Math.fround(angle - angleDelta), i++) {
-                    Wall.computeRoundWallShapePoint(wallPoints, Math.fround(startAngle + angle), i, angleDelta,
-                        arcCircleCenter, exteriorArcRadius, interiorArcRadius);
-                }
-                Wall.computeRoundWallShapePoint(wallPoints, startAngle, i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
+            // Wall.java:971-978, the symmetric arc of every wall built. Java's other branch (Wall.java:979-989), for a wall of version
+            // 3.0 read by Java's serialization, which the JS edition never does, is left out with its field (ruling PR-9)
+            if (Math.abs(Math.fround(arcExtent - Math.fround(angleStepCount * angleDelta))) > 1E-6) {
+                angleDelta = Math.fround(arcExtent / ++angleStepCount);
+            }
+            for (let i = 0; i <= angleStepCount; i++) {
+                Wall.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + arcExtent) - Math.fround(i * angleDelta)), i,
+                    angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
             }
             return wallPoints;
         } else {

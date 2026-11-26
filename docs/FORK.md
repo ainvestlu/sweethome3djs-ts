@@ -1916,6 +1916,15 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 97)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
   of bb90e71; after it, the 20 000 points give OpenJDK 21's answers.
 
+### Java code only Java's deserialization reaches, left out (2026-11-26, model refactor plan 3, ruling PR-9)
+
+- `Wall.symmetric` and the branch it guards (`Wall.java:65`, `:971-989`): Java builds every wall symmetric and keeps the other branch,
+  by its own comment, for walls of version 3.0 read by Java's serialization ("this case may happen only for unserialized walls"). The
+  JS edition reads homes from `Home.xml` only, so no wall can take that branch: the field and the branch are left out, as ruling PR-4
+  left out the branches of a cleared weak reference (`TextStyle`, `Baseboard`), and the stage-1 test that wrote the private field to
+  reach it went with them. A wall no longer carries an own `symmetric` property; `IncrementalHomeRecorder.js`, which sends a wall's
+  own properties, no longer sends `symmetric: true`. No other test changed outcome.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

@@ -77,8 +77,8 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCatalog.ts` | 121 | 7 | 113 | 0 | 3 |
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
-| `Wall.ts` | 1580 | 48 | 1089 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 21120 | 1084 | |
+| `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
+| **62 files** | 24625 | 1724 | 21105 | 1084 | |
 
 ## Rulings of plan 3
 
@@ -122,6 +122,11 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
   in the JS edition clears a cache, a `WeakRef` needs the ES2021 library the core's ES5 target lacks, and its clearing depends on the
   garbage collector, which no test can drive; cost: the memory Java gives back (603 points; the styles and baseboards ever made), no
   behaviour.
+
+- **PR-9**, Java code only Java's deserialization reaches (the controller's ruling, plan 3, Task 10 review): a branch Java keeps for
+  objects read by its serialization, which the JS edition never does, is left out with the field that guards it, rather than reached
+  by a test writing a private field (`Wall.symmetric`, `Wall.java:971-989`; `docs/FORK.md`); why: PR-4's precedent, no call of the JS
+  edition can take it; cost: none, unless the JS edition one day reads Java-serialized homes.
 
 ## Next plan (batch 4): carried from plan 3
 

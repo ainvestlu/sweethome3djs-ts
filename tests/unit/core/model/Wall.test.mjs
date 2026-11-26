@@ -489,30 +489,6 @@ test('A round wall\'s baseboards widen the arc on their side, whichever way it t
     [33.90654, 23.980455], [23.541836, 20.937105], [13.715727, 16.44967], [4.6282783, 10.609522], [-3.5355341, 3.5355375]], '-PI/2 left baseboard');
 });
 
-test('A round wall read from a version 3.0 home keeps its old corners (Wall.java:979-989)', () => {
-  // Wall.java:65 sets symmetric to true for every wall built; only Java's serialization of a wall saved by version 3.0 leaves it false
-  // (Wall.java:980-981: "this case may happen only for unserialized walls"), and the JS edition reads no serialized wall: the test
-  // writes the field as such a wall holds it. Printed by OpenJDK 21 (the field set by reflection): 24 corners for PI/2 and 26 for
-  // -PI/2, whose last steps fall on the other side
-  const old = wall(0, 0, 100, 0, 10);
-  old.symmetric = false;
-  old.setArcExtent(Math.fround(Math.PI / 2));
-  assertPoints(old.getPoints(), [[-3.5355341, -3.5355375], [4.703455, -10.665726], [13.880604, -16.539436], [23.80584, -21.035015],
-    [34.273594, -24.059351], [45.06707, -25.549809], [55.96271, -25.475515], [66.734856, -23.83801], [77.1604, -20.671211],
-    [87.02341, -16.040705], [96.11961, -10.042391], [103.53554, -3.5355356], [96.46447, 3.5355318], [90.02805, -2.111886],
-    [82.13329, -7.317932], [73.573006, -11.336834], [64.52449, -14.085357], [55.175144, -15.506577], [45.71862, -15.571057],
-    [36.350765, -14.277462], [27.26561, -11.652585], [18.651318, -7.75079], [10.686303, -2.65289], [3.5355337, 3.5355303]], 'version 3.0, PI/2');
-  const oldNegative = wall(0, 0, 100, 0, 10);
-  oldNegative.symmetric = false;
-  oldNegative.setArcExtent(Math.fround(-Math.PI / 2));
-  assertPoints(oldNegative.getPoints(), [[3.5355337, -3.5355303], [10.686303, 2.65289], [18.651318, 7.75079], [27.26561, 11.652585],
-    [36.350765, 14.277462], [45.71862, 15.571057], [55.175144, 15.506577], [64.52449, 14.085357], [73.573006, 11.336834],
-    [82.13329, 7.317932], [90.02805, 2.111886], [97.093765, -4.1734715], [96.46447, -3.5355318], [103.53554, 3.5355356],
-    [104.260605, 2.8005128], [96.11961, 10.042391], [87.02341, 16.040705], [77.1604, 20.671211], [66.734856, 23.83801],
-    [55.96271, 25.475515], [45.06707, 25.549809], [34.273594, 24.059351], [23.80584, 21.035015], [13.880604, 16.539436],
-    [4.703455, 10.665726], [-3.5355341, 3.5355375]], 'version 3.0, -PI/2');
-});
-
 test('Joined walls meet at the intersection of their sides, whichever ends are joined (Wall.java:804-934, 1041-1080)', () => {
   // Printed by OpenJDK 21: a wall (0,0)-(500,0) 10 thick and a wall 20 thick going down from (500,0), joined end to start, end to end,
   // start to start and start to end: the outer corner at (510,-5), the inner one at (490,5), in each wall's own order
