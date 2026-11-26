@@ -2080,16 +2080,16 @@
   },
   "sh3djs/src/core/model/TexturesCategory.ts": {
     "lines": {
-      "covered": 121,
-      "total": 121
+      "covered": 108,
+      "total": 108
     },
     "branches": {
-      "covered": 26,
-      "total": 26
+      "covered": 21,
+      "total": 21
     },
     "functions": {
-      "covered": 13,
-      "total": 13
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {

@@ -24,21 +24,8 @@
 class TexturesCategory {
     public static readonly __class: string = "com.eteks.sweethome3d.model.TexturesCategory";
 
-    /**
-     * java.text.Collator.getInstance() at its default (TERTIARY) strength: letters, accents and case count. A null string throws,
-     * as RuleBasedCollator.compare does (a NullPointerException in Java).
-     */
-    private static readonly COMPARATOR = {
-        compare(source: string | null, target: string | null): number {
-            if (source == null || target == null) {
-                throw new TypeError("Collator.compare: a null string");
-            }
-            return source.localeCompare(target);
-        },
-        equals(source: string | null, target: string | null): boolean {
-            return TexturesCategory.COMPARATOR.compare(source, target) === 0;
-        }
-    };
+    /** The default collator (TexturesCategory.java:35), TERTIARY: letters, accents and case count; a null string throws. */
+    private static readonly COMPARATOR: Collator.Instance = Collator.getInstance();
 
     private readonly name: string | null;
 

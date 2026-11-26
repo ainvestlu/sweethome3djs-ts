@@ -204,6 +204,37 @@ Collections.binarySearch = function(list, key) {
 
 
 /**
+ * Collator class: the default collator only.
+ * Adapted from java.text.Collator
+ * @class
+ * @ignore
+ */
+var Collator = {}
+
+/**
+ * Returns a new collator of the default locale at its default strength, TERTIARY (letters, accents and case count), comparing with
+ * the browser's <code>String.prototype.localeCompare</code>: <code>compare(source, target)</code> returns -1, 0 or 1 and
+ * <code>equals(source, target)</code> whether it returns 0. A null string throws a TypeError, as RuleBasedCollator.compare throws
+ * a NullPointerException.
+ * Adapted from java.text.Collator.getInstance(), compare(String, String) and equals(String, String)
+ * @return {{compare: function(string, string): number, equals: function(string, string): boolean}}
+ */
+Collator.getInstance = function() {
+  var compare = function(source, target) {
+    if (source == null || target == null) {
+      throw new TypeError("Collator.compare: a null string");
+    }
+    return source.localeCompare(target);
+  };
+  return {
+    compare: compare,
+    equals: function(source, target) {
+      return compare(source, target) === 0;
+    }
+  };
+}
+
+/**
  * The methods of java.lang.String a JavaScript string lacks (named JavaString to leave JavaScript's String untouched).
  * Adapted from java.lang.String
  * @class

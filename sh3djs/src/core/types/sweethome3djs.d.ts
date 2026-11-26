@@ -125,6 +125,23 @@ declare namespace Collections {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.text.Collator (src/core.js): the default collator only.
+ * @private
+ */
+declare namespace Collator {
+    /**
+     * Returns a new collator of the default locale at its default strength, TERTIARY (letters, accents and case count): Java's
+     * <code>Collator.getInstance()</code>. A null string given to its methods throws Java's NullPointerException (a TypeError).
+     */
+    function getInstance(): Collator.Instance;
+    /** A collator: <code>compare</code> returns -1, 0 or 1, <code>equals</code> whether it returns 0. */
+    interface Instance {
+        compare(source: string | null, target: string | null): number;
+        equals(source: string | null, target: string | null): boolean;
+    }
+}
+
+/**
  * A bridge to the JavaScript implementation of the java.lang.String methods a JavaScript string lacks (src/core.js).
  * @private
  */
