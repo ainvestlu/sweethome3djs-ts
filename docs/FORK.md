@@ -356,11 +356,12 @@ mismatches in files of plan 4, each with the plan that will take it):
   Reach: none today (the photo and video dialogs are empty stubs in the JS edition, defect 11's entry).
 - `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
   exporter): `HomeXMLExporter.java:712-716` reads `point [0]` and `point [1]` of each point, so a point of one coordinate throws an
-  `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. Reach: no
-  live caller makes such a point (defect 74's reach).
+  `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. A room's
+  points the same (`HomeXMLExporter.java:665-669`, plan 3, Task 9). Reach: no live caller makes such a point (defects 74 and 79's
+  reach).
 - The moves add in doubles (found in plan 3, Task 8; ruling PR-8, for plan 4 with the exporter's float rounding):
-  `Polyline.move` (`Polyline.java:746-755`), `Label.move` (`Label.java:348-351`) and `DimensionLine.move`
-  (`DimensionLine.java:642-647`) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
+  `Polyline.move` (`Polyline.java:746-755`), `Label.move` (`Label.java:348-351`), `DimensionLine.move`
+  (`DimensionLine.java:642-647`) and `Room.move` (`Room.java:844-853`, plan 3, Task 9) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
   (P3-C), and PR-5 does not reach `move` (rounding only the moved coordinates would mix float and double points in one home and change
   every saved moved shape). Reach: a moved coordinate may differ from Java's in its last bits, in the model and in a saved home.
 - `Polyline` keeps Java's stale path and shape (found in plan 3, Task 8; an upstream behaviour kept by the controller's ruling, listed
@@ -371,6 +372,13 @@ mismatches in files of plan 4, each with the plan that will take it):
   `tests/unit/core/model/Polyline.test.mjs`, "Polyline keeps its shape until its points or its join style change"). Reach: plan
   picking (`PlanController` asks `containsPoint` and `intersectsRectangle`) after the polyline dialog changed the thickness or closed
   the path, until a point or the join style changes; the plan and 3D views draw from the current values, not these caches.
+- `Room.setNameAngle` and `Room.setAreaAngle` keep a double where Java casts the angle to a float (found in plan 3, Task 9; for plan 4
+  with the exporter's float rounding): `Room.java:203`, `:448` store `(float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI)`, so
+  `setNameAngle(-1)` stores `5.2831855f` (`5.2831854820251465`) in Java and `5.283185307179586` in the core (P3-C), as
+  `Label.toPositiveAngle` does (`docs/REFACTOR.md`, batch 3's carry list). Both are saved (`HomeXMLExporter.java:642`, `:646`); rounding
+  the model alone would make the exporter, which writes the shortest text of the double, write `0.7853981852531433` where it now
+  writes back a Java-saved `0.7853982`, so the model and the exporter change together, as for `videoSpeed` below. Reach: the last bits
+  of a room's name and area angles, in the model and in a saved home.
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default

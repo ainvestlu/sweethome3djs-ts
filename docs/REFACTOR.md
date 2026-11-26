@@ -66,7 +66,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
 | `Polyline.ts` | 1125 | 70 | 843 | 0 | 3 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
-| `Room.ts` | 995 | 13 | 958 | 3 | 2 |
+| `Room.ts` | 995 | 13 | 769 | 0 | 3 |
 | `Sash.ts` | 98 | 0 | 76 | 0 | 3 |
 | `Selectable.ts` | 67 | 0 | 42 | 0 | 3 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 21797 | 1135 | |
+| **62 files** | 24625 | 1724 | 21608 | 1132 | |
 
 ## Rulings of plan 3
 
@@ -128,12 +128,16 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
 Started by plan 3, Task 8; plan 3's last task completes it. Each item is also under `docs/FORK.md`, "Findings left unfixed".
 
 **Code**
-- `Polyline.move`, `Label.move` and `DimensionLine.move` add `dx` and `dy` in doubles where Java adds and stores floats (ruling PR-8:
-  PR-5 does not reach `move`); to settle with the exporter's float rounding (the `videoSpeed` item), so that the model and the saved
-  homes change together.
+- `Polyline.move`, `Label.move`, `DimensionLine.move` and `Room.move` add `dx` and `dy` in doubles where Java adds and stores floats
+  (ruling PR-8: PR-5 does not reach `move`); to settle with the exporter's float rounding (the `videoSpeed` item), so that the model
+  and the saved homes change together.
 - `Polyline` keeps Java's stale path and shape after `setThickness`, `setCapStyle` and `setClosedPath` (an upstream behaviour kept,
   pinned by a test); a fix, if one is wanted, is `clearCaches()` in those three setters and that test's expectations.
-- `HomeXMLExporter` reads `point [1]` of a polyline point of one coordinate (Java throws, the JS writes `y='undefined'`; ruling PR-7).
+- `Room.setNameAngle` / `setAreaAngle` (and `Label.toPositiveAngle`) keep the double where Java casts the normalised angle to a float;
+  stored and saved, so it changes with the exporter's float rounding, as `videoSpeed` (plan 3, Task 9; `docs/FORK.md`, "Findings left
+  unfixed").
+- `HomeXMLExporter` reads `point [1]` of a polyline or room point of one coordinate (Java throws, the JS writes `y='undefined'`;
+  ruling PR-7).
 
 ## Rulings of plan 2
 
