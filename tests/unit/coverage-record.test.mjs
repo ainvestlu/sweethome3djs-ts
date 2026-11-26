@@ -283,6 +283,12 @@ test('coverage-record --check reads sh3djs/strict-files.json and fails a listed 
     const listed = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
     assert.equal(listed.status, 1);
     assert.match(listed.stderr, /coverage record: sh3djs\/src\/core\/model\/A\.ts: on the strict list but at stage 0/);
+    // the list missing: a plain message naming the file, exit 1, not a bare ENOENT stack
+    rmSync(join(root, 'sh3djs/strict-files.json'));
+    const missing = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /^coverage record: sh3djs\/strict-files\.json is missing under /);
+    assert.doesNotMatch(missing.stderr, /ENOENT|\n\s+at /);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

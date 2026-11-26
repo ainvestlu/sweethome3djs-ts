@@ -267,6 +267,12 @@ is the `Home.xml` entry of `tests/e2e/fixtures/home-bb90e71/Casa Fixture ñ.sh3x
 - every element of `ELEMENTS` (the elements and attributes of `HomeXMLExporter.java` at bb90e71, cited `HXE:<line>`) and every
   `attribute` role of `ROLES` appears in some golden file, and no other element does.
 
+The `shelfUnit` element (`ELEMENTS`, `HXE:370`: a `HomeShelfUnit` is written as `<shelfUnit>`, with the attributes of a piece) holds
+one `<shelf>` child per shelf, in two forms that `HomeXMLExporter.java` writes one after the other: `<shelf elevation='…'/>` for each
+entry of `getShelfElevations()` (`HomeXMLExporter.java:507`) and `<shelf xLower yLower zLower xUpper yUpper zUpper/>` for each
+`BoxBounds` of `getShelfBoxes()` (`HomeXMLExporter.java:515`). The `shelfUnit` of `furniture.xml` has two of the first form and one
+of the second, so both writing loops are held.
+
 Ids are given to every constructor that takes one; the others come from the `crypto` stub of `browser-stubs.mjs` (a seeded
 sequence of UUIDs). Camera times, the compass's position and time zone are set explicitly (their defaults read the clock and
 the zone); the run passes under any `TZ`.

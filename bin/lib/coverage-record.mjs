@@ -22,12 +22,14 @@
 // <root> defaults to the repo root. The set-aside counts need the Java shapes of the dispatchers (dispatchShapes of
 // bin/lib/java-signatures.mjs), read from the git history of $RENDER_JAVA_GIT, default <root> (bin/check-build runs npm test
 // in a copy without .git and points it at the repository).
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 import { dispatchShapes } from './java-signatures.mjs';
-import { readList } from './strict-check.mjs';
+import { coreFiles, readList } from './core-files.mjs';
+
+export { coreFiles };
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
@@ -35,23 +37,6 @@ export const FINAL_PATH = '.coverage/coverage-final.json';
 export const METRICS = ['lines', 'branches', 'functions'];
 const ENTRY_KEYS = [...METRICS, 'setAside', 'emitted', 'leftovers'];
 const SET_ASIDE_KEYS = ['branches', 'lines', 'functions'];
-
-/** The core's .ts files under <root>, repo-relative with '/', sorted; the declaration files of types/ are not core code. */
-export function coreFiles(root) {
-  const out = [];
-  const walk = (dir) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) {
-        if (e.name !== 'types') walk(p);
-      } else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) {
-        out.push(relative(root, p).split(sep).join('/'));
-      }
-    }
-  };
-  walk(join(root, 'sh3djs/src/core'));
-  return out.sort();
-}
 
 /**
  * The record measured by a c8 json-summary under <root>: its absolute keys become repo-relative, sorted; each file keeps
@@ -323,7 +308,12 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(join(root, RECORD_PATH), `${JSON.stringify(found, null, 2)}\n`);
     console.log(`coverage record: ${RECORD_PATH} written (${files.length} files)`);
   } else {
-    const problems = checkProblems(found, readJson(join(root, RECORD_PATH)), files, readList(root));
+    let strict;
+    try { strict = readList(root); } catch (e) {
+      console.error(`coverage record: ${e.message}`);
+      process.exit(1);
+    }
+    const problems = checkProblems(found, readJson(join(root, RECORD_PATH)), files, strict);
     if (problems.length) {
       for (const p of problems) console.error(`coverage record: ${p}`);
       console.error('coverage record: the run must equal tests/unit/core/coverage.json exactly; after adding or changing tests run `npm run coverage:record` and commit the file (docs/TESTING.md)');

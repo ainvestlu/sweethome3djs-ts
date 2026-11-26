@@ -10,15 +10,16 @@
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { coreFiles } from './coverage-record.mjs';
+import { coreFiles, readList, LIST_PATH } from './core-files.mjs';
+
+export { readList, LIST_PATH };
 
 const ts = createRequire(import.meta.url)('typescript');
 
-export const LIST_PATH = 'sh3djs/strict-files.json';
 const CONFIG = 'sh3djs/tsconfig.core.json';
 
 /** The list's own problems: an array of strings, sorted, unique, each an existing core .ts file (<coreFiles>, repo-relative). */
@@ -86,10 +87,6 @@ export function historyProblems(repo, list, core) {
     .map((p) => `${LIST_PATH}: ${p} was on the list and is missing now (a file never leaves it)`);
 }
 
-export function readList(root) {
-  return JSON.parse(readFileSync(join(root, LIST_PATH), 'utf8'));
-}
-
 function main(argv) {
   const mode = argv[0];
   if ((mode !== '--check' && mode !== '--history') || argv.length > 2) {
@@ -98,7 +95,11 @@ function main(argv) {
   }
   const root = resolve(argv[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..'));
   const core = coreFiles(root);
-  const list = readList(root);
+  let list;
+  try { list = readList(root); } catch (e) {
+    console.error(e.message);
+    return 1;
+  }
   let problems;
   if (mode === '--check') {
     problems = listProblems(list, core);

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { strictProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
@@ -76,4 +77,15 @@ test('historyProblems refuses a shallow clone, whose cut history would hide a fi
     rmSync(dir, { recursive: true });
     rmSync(shallow, { recursive: true });
   }
+});
+
+test('--check with sh3djs/strict-files.json missing says so by name and exits 1, not a bare ENOENT', () => {
+  const { root } = tree({ [GOOD]: 'var a: number = 1;\n' });
+  try {
+    const script = fileURLToPath(new URL('../../bin/lib/strict-check.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^sh3djs\/strict-files\.json is missing under /);
+    assert.doesNotMatch(r.stderr, /ENOENT|\n\s+at /);
+  } finally { rmSync(root, { recursive: true }); }
 });

@@ -899,6 +899,25 @@ test('auditTypeScript dispatches a call on a receiver of a union type against ea
   assert.deepEqual(audit.defects.filter((d) => d.at && d.at.includes('Unions.ts')).map((d) => d.at), [at(4)]);
 });
 
+test('auditTypeScript dispatches a union argument kind by kind: one kind a branch takes and one no branch takes is unverified, naming the kind that fails', () => {
+  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
+  const text = `function mixed(s: Sub, both: string | boolean, ok: string | number, none: boolean | undefined) {
+    s.shared(both);
+    s.shared(ok);
+    s.shared(none);
+}
+`;
+  const audit = auditTypeScript({ inventory, ts: [...TS_FILES, { path: 'sh3djs/src/core/model/Mixed.ts', text }], js: [] });
+  const at = (line) => `sh3djs/src/core/model/Mixed.ts:${line}`;
+  // string | boolean: Sub's branch 1 takes the string, no branch the boolean (the union wrapper of dispatch, whose `unplaced`
+  // flag only dispatchShapesOf's slots read, and those take Java-typed arguments, never a union: placeShape's test holds that
+  // half); string | number: each kind has a branch, so the call is matched; boolean | undefined: no kind has one, a defect
+  const unverified = audit.unverified.filter((u) => u.at.includes('Mixed.ts'));
+  assert.deepEqual(unverified.map((u) => u.at), [at(2)]);
+  assert.match(unverified[0].detail, /^for one of the kinds the argument may have: /);
+  assert.deepEqual(audit.defects.filter((d) => d.at && d.at.includes('Mixed.ts')).map((d) => d.at), [at(4)]);
+});
+
 test('auditTypeScript compares each class\'s Java superclass with its TS one', () => {
   const lostJava = `package com.eteks.sweethome3d.model;
 

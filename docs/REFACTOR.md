@@ -291,20 +291,23 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
   `Home.ts:1853` finding corrected to `:1859` (the line reached today). The defect-31 titles and the
   `tests/unit/coverage-record.test.mjs` comment on `IDENTITY_ROTATION_$LI$` (both Task 3 minors) were already fixed.
 
-**Tooling** (plan 2, Task 1 minors)
+**Tooling** (plan 2, Task 1 minors; all four *done in plan 3, Task 2*, 2026-11-26)
 - The union wrapper's `unplaced` producer (`bin/lib/java-signatures.mjs:1766-1769`) is tested through `placeShape`
   (`tests/unit/java-signatures.test.mjs:1812`) and the checker (`tests/unit/set-aside.test.mjs:201`), not end to end from a dispatched
-  call.
+  call. *Done*: reached only from the audit (a union argument of a call), whose entries carry no `unplaced`; Java-typed shapes carry no
+  union, so no end-to-end path to the flag exists; one test dispatches a union argument kind by kind through `auditTypeScript`
+  (`tests/unit/java-signatures.test.mjs`) and `placeShape`'s test keeps the flag half.
 - `coverage-record --check` (`bin/lib/coverage-record.mjs:326`) fails with a bare `ENOENT` when `sh3djs/strict-files.json` is missing
-  (`readList`, `bin/lib/strict-check.mjs:89-91`): a plain message.
+  (`readList`, `bin/lib/strict-check.mjs:89-91`): a plain message. *Done*: `readList` throws it; both CLIs print it and exit 1 (tests in `coverage-record.test.mjs`, `strict-check.test.mjs`).
 - `bin/lib/coverage-record.mjs:30` and `bin/lib/strict-check.mjs:17` import each other; harmless (function declarations only), but one
-  module of shared helpers would end the cycle.
+  module of shared helpers would end the cycle. *Done*: `bin/lib/core-files.mjs` (`coreFiles`, `readList`, `LIST_PATH`); both modules still re-export them.
 - `tests/unit/set-aside.test.mjs:608`, the `ranBothWays` fixture's closing-brace range starts at column -1: check it against the c8
-  output that test cites (`:567`).
+  output that test cites (`:567`). *Done, nothing to change*: a derived constructor's continuation range is reported by c8 12.0.0 as
+  `{line: <closing brace>, column: -1}` to column 5; measured again 2026-11-26 on tsc 5.9.3's ES5 output.
 
 **Docs**
 - `docs/TESTING.md`, the golden round trip: tell apart the two shelf forms (`HomeXMLExporter.java:507`, `:515`) and cite the
-  `shelfUnit` attribute (plan 1's item; the dropped `horizontallyRotatable` of `read-differences` is named since).
+  `shelfUnit` attribute (plan 1's item; the dropped `horizontallyRotatable` of `read-differences` is named since). *Done in plan 3, Task 2*.
 
 ## Next plan (batch 2): carried from plan 1
 
