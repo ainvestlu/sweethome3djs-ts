@@ -283,18 +283,63 @@ the 15 counted are, in order:
 | 43 | Step 1d plan 2: `ObjectProperty.fromDescription` took a type that is no constant name (`FOO`, `0`, `toString`) where Java throws `IllegalArgumentException` | `git log --grep "(defect 43)"` |
 | 44 | Step 1d plan 2: `ObjectProperty.fromDescription` trimmed with JavaScript's `trim` (other white space removed, control characters kept) where Java's `String.trim` removes the characters up to U+0020 | `git log --grep "(defect 44)"` |
 | 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defect 45)"` |
-| 46 | Step 1d plan 3: `Camera`'s midday (the time of a new camera) was noon of the browser's zone, where Java takes noon UTC of the UTC date | `git log --grep "(defect 46)"` |
-| 47 | Step 1d plan 3: `Camera.convertTimeToTimeZone` read and set the fields in the browser's zone and ignored its zone argument, where Java reads them in UTC and sets them in the named zone | `git log --grep "(defect 47)"` |
-| 48 | Step 1d plan 3: a furniture listener object added to `FurnitureCatalog` could not be removed | `git log --grep "(defect 48)"` |
-| 49 | Step 1d plan 3: a homes listener object added to `HomeApplication` could not be removed | `git log --grep "(defect 49)"` |
-| 50 | Step 1d plan 3: `FurnitureCatalog.getCategory(int)` returned undefined for an index out of range | `git log --grep "(defect 50)"` |
-| 51 | Step 1d plan 3: `FurnitureCategory.getPieceOfFurniture(int)` returned undefined for an index out of range | `git log --grep "(defect 51)"` |
-| 52 | Step 1d plan 3: `FurnitureCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | `git log --grep "(defect 52)"` |
-| 53 | Step 1d plan 3: `FurnitureCatalog.getPieceOfFurnitureWithId(null)` returned the first piece without id (or null) where Java throws a `NullPointerException` at the first piece | `git log --grep "(defect 53)"` |
+| 46 | Step 1d plan 3: `Camera`'s midday (the time of a new camera) was noon of the browser's zone, where Java takes noon UTC of the UTC date | 9ef0702 |
+| 47 | Step 1d plan 3: `Camera.convertTimeToTimeZone` read and set the fields in the browser's zone and ignored its zone argument, where Java reads them in UTC and sets them in the named zone | 9ef0702 |
+| 48 | Step 1d plan 3: a furniture listener object added to `FurnitureCatalog` could not be removed | 3dca412 |
+| 49 | Step 1d plan 3: a homes listener object added to `HomeApplication` could not be removed | 3dca412 |
+| 50 | Step 1d plan 3: `FurnitureCatalog.getCategory(int)` returned undefined for an index out of range | 3dca412 |
+| 51 | Step 1d plan 3: `FurnitureCategory.getPieceOfFurniture(int)` returned undefined for an index out of range | 3dca412 |
+| 52 | Step 1d plan 3: `FurnitureCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | 3dca412 |
+| 53 | Step 1d plan 3: `FurnitureCatalog.getPieceOfFurnitureWithId(null)` returned the first piece without id (or null) where Java throws a `NullPointerException` at the first piece | 3dca412 |
+| 54 | Step 1d plan 3: `ObjectProperty.getDisplayedName` upper-cased the first character with the full mapping (`ß` to `SS`) where Java's `Character.toUpperCase(char)` gives one character | 4729b0a |
+| 55 | Step 1d plan 3: `ObjectProperty.getDisplayedName` of an empty name returned `""` where Java throws `StringIndexOutOfBoundsException` | 4729b0a |
+| 56 | Step 1d plan 3: `ObjectProperty.equals` compared a null name with `===` where Java throws a `NullPointerException` | 4729b0a |
+| 57 | Step 1d plan 3: the page's `DefaultFurnitureCatalog.js` read an additional property type by the enum's keys (an ordinal, a reverse entry or an `Object.prototype` member) where Java takes only a constant's name | 0825b5f |
+| 58 | Step 1d plan 3: `Compass.setTimeZone` kept an id Java does not know, or a custom id unnormalised, where Java keeps the resolved zone's id (`GMT`, `GMT+02:00`) | c06dfe7 |
+| 59 | Step 1d plan 3: the `Math.toRadians` bridge rounded twice, one ulp off Java's | b2d2421 |
+| 60 | Step 1d plan 3: the `Math.toDegrees` bridge rounded twice, one ulp off Java's | b2d2421 |
+| 61 | Step 1d plan 3: `HomeEnvironment.setPhotoAspectRatio(null)` fired and stored an undefined ratio name where Java throws a `NullPointerException` before the name and the event | 19987d0 |
+| 62 | Step 1d plan 3: `HomeEnvironment.setVideoAspectRatio` named a refused ratio by its ordinal, not its constant's name | dacb8d9 |
+| 63 | Step 1d plan 3: `HomeEnvironment.getVideoHeight` divided in doubles where Java divides in floats (width 18 at 24:10: 8, Java 7) | 313d38a |
+| 64 | Step 1d plan 3: `HomeEnvironment.setVideoCameraPath` fired for a path equal to the old one by `List.equals` | 377d855 |
+| 65 | Step 1d plan 3: `Polyline.setPoints` compared the points as JSON text (`-0`, NaN and infinities confused) where Java uses `Arrays.deepEquals` | 8563d8f |
+| 66 | Step 1d plan 3: `Polyline.setDashPattern` compared the patterns with `!=` where Java uses `Arrays.equals` | d212cc3 |
+| 67 | Step 1d plan 3: `Polyline.setCapStyle(null)` fired and stored no style name where Java throws a `NullPointerException` | 38fd2bd |
+| 68 | Step 1d plan 3: `Polyline.setJoinStyle(null)`, the same | 38fd2bd |
+| 69 | Step 1d plan 3: `Polyline.setDashStyle(null)` cleared the dash pattern, stored no style name and threw its own `TypeError` where Java throws before the name and the pattern | 38fd2bd |
+| 70 | Step 1d plan 3: `Polyline.setStartArrowStyle(null)` fired and stored no style name | 38fd2bd |
+| 71 | Step 1d plan 3: `Polyline.setEndArrowStyle(null)` fired and stored no style name | 38fd2bd |
+| 72 | Step 1d plan 3: a straight `Polyline` without points threw a `TypeError` for its path where Java throws `ArrayIndexOutOfBoundsException` | 43cf55c |
+| 73 | Step 1d plan 3: the `Polyline.DashStyle` wrapper's `compareTo(null)` returned the ordinal instead of throwing | 5d1cd58 |
+| 74 | Step 1d plan 3: `Polyline.setPoint` wrote past a point of one coordinate and fired, where Java throws `ArrayIndexOutOfBoundsException` (ruling PR-7) | 0b8d4f9 |
+| 75 | Step 1d plan 3: `Polyline.getPointIndexAt` compared NaN for a point of one coordinate where Java throws | 0b8d4f9 |
+| 76 | Step 1d plan 3: the path of a `Polyline` (`getLength`, `containsPoint`, `intersectsRectangle`) read past a point of one coordinate where Java throws | 0b8d4f9 |
+| 77 | Step 1d plan 3: `Polyline.move` stored NaN for a point of one coordinate where Java throws | 0b8d4f9 |
+| 78 | Step 1d plan 3: `Room.setPoints` compared the points as JSON text where Java uses `Arrays.deepEquals` | b387cdc |
+| 79 | Step 1d plan 3: `Room.setPoint` wrote past a point of one coordinate and fired, where Java throws `ArrayIndexOutOfBoundsException` (ruling PR-7) | 6e07fb7 |
+| 80 | Step 1d plan 3: `Room.getXCenter` gave NaN for a point without coordinates where Java throws | 6e07fb7 |
+| 81 | Step 1d plan 3: `Room.getYCenter` gave NaN for a point of one coordinate where Java throws | 6e07fb7 |
+| 82 | Step 1d plan 3: `Room.isClockwise` computed a NaN signed area for a point of one coordinate where Java throws | 6e07fb7 |
+| 83 | Step 1d plan 3: `Room.getPointIndexAt` compared NaN for a point of one coordinate where Java throws | 6e07fb7 |
+| 84 | Step 1d plan 3: the shape of a `Room` (area, bounds, picking) read past a point of one coordinate where Java throws | 6e07fb7 |
+| 85 | Step 1d plan 3: `Room.move` stored NaN for a point of one coordinate where Java throws | 6e07fb7 |
+| 86 | Step 1d plan 3: `Room` computed its signed area in doubles where Java rounds it to a float (`isClockwise` and an infinite area changed; ruling PR-5) | a08f2ea |
+| 87 | Step 1d plan 3: `Wall.setArcExtent` compared the arcs with `===` where Java uses `Float.equals` (0 and -0, NaN) | 2312ecd |
+| 88 | Step 1d plan 3: `Wall.setHeight`, the same | 2312ecd |
+| 89 | Step 1d plan 3: `Wall.setHeightAtEnd`, the same | 2312ecd |
+| 90 | Step 1d plan 3: `Wall.isTrapezoidal` compared the heights with `===` where Java uses `Float.equals` | 2312ecd |
+| 91 | Step 1d plan 3: `Wall.isAtLevel` added its elevation and its height in doubles where Java adds floats (ruling PR-5) | 2312ecd |
+| 92 | Step 1d plan 3: the center of a round `Wall` was computed in doubles where Java computes in floats (ruling PR-5) | 7239060 |
+| 93 | Step 1d plan 3: the corners of a `Wall` before its joins, and the number of corners of a round one, were computed in doubles (ruling PR-5) | 7239060 |
+| 94 | Step 1d plan 3: the corners along the arcs of a round `Wall` were not rounded to floats (ruling PR-5) | 7239060 |
+| 95 | Step 1d plan 3: joined `Wall`s intersected their sides in doubles, so a corner Java moves stayed (ruling PR-5) | 7239060 |
+| 96 | Step 1d plan 3: joined `Wall`s shared a corner closer than the double 0.01 where Java compares float differences with `0.01f` (ruling PR-5) | d73e9b8 |
+| 97 | Step 1d plan 3: `Wall` looked around a point within a margin square computed in doubles where Java's is in floats (ruling PR-5) | 194b2ac |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
-U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id.
+U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id, except plan 3's
+rows, written at its close, which name the commit by its id (several of its commits fix a range of defects).
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it):
@@ -1347,7 +1392,10 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   equal but for 8 characters whose case pairs Unicode added after version 15.0, which Java 21 implements (U+019B, U+0264, U+1C8A,
   U+A7CD, U+A7CF, U+A7D3, U+A7D5, U+A7DB: Node 24's ICU, Unicode 17, upper-cases them, Java 21 does not). Like the zone data of
   "The zone bridge", that is the browser's Unicode data, not code: no table pins Java 21's version. The lower case of the name
-  (`toLowerCase`, `ObjectProperty.java:189`) differs from Java 21's only for the same kind of characters (8 found).
+  (`toLowerCase`, `ObjectProperty.java:189`) differs from Java 21's only for the same kind of characters (8 found). Java's
+  `toLowerCase()` also follows the machine's default locale (under a Turkish one, `I` becomes the dotless `ı`); the JS gives Java's
+  result under a root or non-Turkish locale, which is not a defect: the page has no Java default locale (U-2's reasoning; the
+  controller's ruling, `docs/REFACTOR.md`, "Rulings of plan 3").
 - Reach: `getDisplayedName` has no caller in the core or the page. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 54)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (`'SSeta'` for `'ßeta'`;
   printed by OpenJDK 21).

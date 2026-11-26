@@ -9,10 +9,11 @@ namespace constant (defect 31). Lines are `wc -l` (`git show 197aa6d:<path> | wc
 baseline); `any` is the count of `bin/lib/count-any.mjs` (`any` type keywords, read from the syntax tree). Each stage commit of a
 class updates its rows and the total.
 
-At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Task 8, ruling P2-C): 42 of the 62 files at stage 3
-(29 after plan 1; plan 2 added `PieceOfFurniture`, `DoorOrWindow`, `Light`, `ShelfUnit`, `HomeObject`, `Level`, `Label`, `Camera`,
-`ObserverCamera`, `HomeTexture`, `HomeMaterial`, `BackgroundImage`, `HomePrint`), 20 at stage 0, none at 1 or 2; the model holds
-23073 lines and 1358 `any` (24027 and 1573 after plan 1), the whole core 3605 `any` (`docs/TYPING.md`).
+At the end of plan 3 (2026-11-26, the commit `docs: step 1d plan 3 done`; no defect cap, the user's answer U-3): 52 of the 62
+files at stage 3 (29 after plan 1, 42 after plan 2; plan 3 added `FurnitureCatalog`, `FurnitureCategory`, `HomeApplication`,
+`ObjectProperty`, `DimensionLine`, `Compass`, `HomeEnvironment`, `Polyline`, `Room`, `Wall`), 10 at stage 0 (the furniture classes
+and `Home`, plan 4's), none at 1 or 2; the model holds 21105 lines and 1084 `any` (23073 and 1358 after plan 2, 24027 and 1573
+after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). Plan 3 fixed defects 46-97 (`docs/FORK.md`).
 
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
@@ -83,7 +84,9 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 ## Rulings of plan 3
 
 Plan 3 (`docs/superpowers/plans/2026-11-26-model-refactor-batch3.md`) starts from the user's three answers of 2026-11-26 (U-1 to U-3,
-binding) and the rulings made writing it (P3-A to P3-D); its controller's rulings while it runs are PR-1 on. Each line: what was decided;
+binding) and the rulings made writing it (P3-A to P3-D), both summarised here from the plan's sections "The user's answers
+(2026-11-26), binding" and "Rulings made writing this plan"; its controller's rulings while it ran are PR-1 to PR-9 and the unnumbered
+ones after them. Each line: what was decided;
 why; the cost if it was wrong. The rulings, not the answers, can be undone.
 
 - **U-1**, dead converted code (the user's answer): no fifth set-aside kind. What a dead JSweet idiom was meant to do is what the Java
@@ -115,6 +118,13 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
 - **PR-1**, the zone bridge also gives Java's zone id resolution, `TimeZone.getTimeZone(id).getID()` (a known id kept as given, a
   custom `GMT±h[h][[:]mm[:ss]]` id normalised as OpenJDK 21 prints it, `GMT+02:00`, anything else `GMT`), tested against OpenJDK 21
   in Task 1, for Task 6 (`Compass.setTimeZone`); why: one bridge for every zone question; cost: none.
+- **PR-2**, a bridge in a file of plan 4: Task 4 may move `HomeXMLHandler.enumValueOf` (`HomeXMLHandler.ts`, an io file at stage 0)
+  to the shared bridge without moving `HomeXMLHandler`'s stage; the `Enum.valueOf` bridge of `sh3djs/src/core.js`
+  (`tests/unit/core/Enum.test.mjs`) now serves `ObjectProperty`, `HomeXMLHandler`'s eleven call sites and the page's
+  `DefaultFurnitureCatalog.js`; why: Ruling N, a JDK idiom found in two files becomes one bridge; cost: an io file touched before
+  plan 4, its stage unchanged.
+- **PR-3**, `tests/unit/core/model/ObjectProperty.test.mjs:145` writes its raw invisible characters as `\u` escapes: not a stage-1
+  test change, the literal is the same string; why: plan 2's carry list asked it; cost: none.
 - **PR-4**, static caches (P2-F's ruling, for every static cache of this plan and the carried ones; proposed in Task 6, adopted by the
   controller): a cache Java holds through a `WeakReference` is a plain strong reference in the JS edition. `Compass`'s table of time
   zone points (`Compass.java:63`, `:1062-1063`) is built for the first compass and kept (`Compass.getTimeZoneGeographicPoints`); the style and baseboard lists of `TextStyle` and
@@ -122,31 +132,194 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
   in the JS edition clears a cache, a `WeakRef` needs the ES2021 library the core's ES5 target lacks, and its clearing depends on the
   garbage collector, which no test can drive; cost: the memory Java gives back (603 points; the styles and baseboards ever made), no
   behaviour.
-
+- **PR-5**, floats that change a value (plan 3, Task 7): where Java's float arithmetic changes an integer, a boolean or a stored or
+  saved value, the mismatch is a defect, fixed with `Math.fround` (the browser's ES2015 function, declared in
+  `sh3djs/src/core/types/sweethome3djs.d.ts`); P3-C's tolerance covers only float results compared as floats. Used by defect 63 (an
+  `int`: `getVideoHeight`), defect 86 (the boolean `isClockwise` and an infinite area: `Room`'s signed area), defects 91 and 95-97
+  (booleans of `Wall`) and defects 92-94 (`Wall`'s corners, beyond P3-C's tolerance and a number of corners; each checked bitwise
+  against OpenJDK 21 on 220 000 pairs of joined walls). A stored value whose rounding would change every saved home waits for the
+  exporter (PR-8 and the unnumbered rulings below); why: an observable value differs; cost if wrong: `Math.fround` calls in the core,
+  each revertable with its defect.
+- **PR-6**, `HomeEnvironment.getVideoHeight` (`HomeEnvironment.ts:456`) reads `getValue() as number`, a cast backed by an invariant: the
+  setter refuses the ratios without a value and the constructor sets `RATIO_4_3`; why: an explicit throw would be a branch no call
+  reaches; cost: one cast against `docs/TESTING.md`, "Java exceptions in the core" (a null value, never reached, would give `Infinity`
+  where Java throws a `NullPointerException`); revisited with `AspectRatio`'s narrowing (carry list below).
+- **PR-7**, points shorter than a pair (plan 3, Task 8 review): a point row of fewer than two coordinates throws Java's
+  `ArrayIndexOutOfBoundsException` wherever Java reads its index 0 or 1, through the bridge `Objects.checkArrayIndex` of
+  `sh3djs/src/core.js`; each method that reads a row is its own defect, with its test and `docs/FORK.md` section (`Polyline`, defects
+  72 and 74-77; `Room`, defects 79-85; `Wall` takes no point rows); why: U-3 and defect 72's precedent, Java accepts short rows on input and
+  throws on the read; cost if wrong: more defect numbers and index checks, undone by ruling that points are always pairs.
+- **PR-8**, PR-5 does not reach `move` (plan 3, Task 8 review): `Polyline`, `Label`, `DimensionLine` (and later `Room` and `Wall`)
+  add `dx` and `dy` in doubles; why: rounding only the moved coordinates would mix float and double points in one home and change
+  every saved moved shape; cost: last-bit differences from Java in moved coordinates, listed for plan 4 with the exporter's float
+  rounding (carry list below).
 - **PR-9**, Java code only Java's deserialization reaches (the controller's ruling, plan 3, Task 10 review): a branch Java keeps for
   objects read by its serialization, which the JS edition never does, is left out with the field that guards it, rather than reached
   by a test writing a private field (`Wall.symmetric`, `Wall.java:971-989`; `docs/FORK.md`); why: PR-4's precedent, no call of the JS
   edition can take it; cost: none, unless the JS edition one day reads Java-serialized homes.
 
+The controller's rulings without a number, in task order (same form: what; why; the cost if it was wrong):
+- *Review minors* (every task): a review's minors are fixed in a fix round of the same task, not carried, except the five listed at the
+  end of the carry list below; why: cheap, and the user wants no corners cut; cost: one round per task.
+- *`ranBothWays`'s column -1* (Task 2): accepted on the implementer's measurement with c8 12.0.0 (plan 2's tooling item, now done);
+  why: the item asked only for a check; cost: none, no code changed.
+- *The union wrapper's `unplaced` producer* (Task 2): no call reaches it end to end from Java-typed arguments; an `auditTypeScript`
+  test runs the producer line and `placeShape`'s test the flag; why: a dispatched call cannot carry a union; cost: the flag is not
+  asserted end to end.
+- *A mangled name in a test helper* (Task 3): the subclass of `tests/unit/core/model/HomeApplication.test.mjs` overrode the mangled
+  `getHomeRecorder$()`, which stage 2 removes; its rename to `getHomeRecorder(...args)` counts as a header change under PF-13 (no test
+  body, title or assertion changed); why: the name it overrode is gone; cost: a reviewer may read it as a stage-1 test edit.
+- *Defect 53's message* names the parameter `id`, as defect 27 did, not the `<parameter1>` of OpenJDK 21's source launcher (Task 3);
+  why: the precedent, and `<parameter1>` is an artefact of compiling without `-parameters`; cost: the message differs from one JDK
+  build's.
+- *Defect 57 stays in Task 4*: the page's `DefaultFurnitureCatalog.js` reads the type through the `Enum.valueOf` bridge; why:
+  `ObjectProperty`'s stage-2 constructor would otherwise store a wrong type silently, a behaviour change the task caused; cost: one
+  page file fixed in plan 3.
+- *Java's locale-dependent `toLowerCase`* (Task 4): `ObjectProperty.java:189` lower-cases with the machine's default locale (under a
+  Turkish one, `I` becomes the dotless `ı`); the JS gives Java's result under a root or non-Turkish locale, which is not a defect; why:
+  the page has no Java default locale, U-2's reasoning (no system dependence); cost: none (`docs/FORK.md`, defect 54).
+- *Unicode versions* (Task 4): where Java 21 (Unicode 15) and the runtime (Node 24's ICU, Unicode 17) case a character differently,
+  `docs/FORK.md` (defect 54) says so and no table pins Java's version; why: the runtime's data, a language limit (PF-14); cost: 8 BMP
+  characters upper-cased otherwise than Java 21 (and 8 lower-cased).
+- *`Compass`'s zone table* (Task 6): Java's 603 entries of zone → point are kept though under U-2 only the `"UTC"` key is read; why:
+  Java's data, kept should the default zone ever become a setting; cost: about 600 lines of data.
+- *`videoSpeed`* (Task 7): the float default `2400f / 3600` waits for plan 4, with the exporter; why: a model-only `Math.fround` would
+  make every saved home write `videoSpeed`; cost: `getVideoSpeed()` of a default environment 2E-8 off Java's until then.
+- *`Polyline`'s stale caches* (Task 8): `setThickness`, `setCapStyle` and `setClosedPath` keep Java's old path and shape, pinned by a
+  test and listed for plan 4 as an upstream finding; why: Java fidelity (U-1 rewrites to what the Java does), and it is upstream's own
+  behaviour, not a conversion mismatch; cost if wrong: `containsPoint` and `intersectsRectangle` use the old stroke until the points
+  or the join style change; the fix is three `clearCaches()` calls.
+- *`Polyline.DashStyle`'s `__class` and `_$wrappers`* (Task 8): reached through an ambient declared namespace, not a new set-aside
+  rule; why: no checker widening for one file, the same runtime object; cost if wrong: a later checker rule and a small rewrite.
+- *`setPoint`'s partial write* (Task 8): `Polyline.setPoint` (and `Room.setPoint`, defect 79) keeps Java's order on a short row: `x`
+  written to a copied array, then the `ArrayIndexOutOfBoundsException` on `y`, no event, rather than a throw before any change; why:
+  PR-7 is fidelity, and OpenJDK 21 printed it; cost: none beyond Java's own.
+- *`HomeXMLExporter`'s short-row read* (Task 8): listed for plan 4 (a file of plan 4, U-3), not fixed; cost: the JS writes
+  `y='undefined'` where Java throws, for a point no live caller makes.
+- *Defect 86 under PR-5* (Task 9): `Room`'s `(float)` signed area flips the observable `isClockwise` and gives `Infinity`, a changed
+  value, not a float compared as a float; cost if wrong: one commit to revert.
+- *`Room`'s angle setters* (Task 9): the float casts of `setNameAngle` and `setAreaAngle` wait for plan 4 with the exporter, as
+  `videoSpeed`; why: rounding the stored angle changes the saved text of every home; cost: last-bit differences from Java in the
+  stored angles until plan 4.
+- *`Wall`'s corners under PR-5* (Task 10): defects 92-95, each with a witness beyond P3-C's tolerance or a discrete one, checked
+  bitwise against OpenJDK 21 on 220 000 pairs; the floats that only touch an edge stay P3-C and are listed for plan 4 (the middle line,
+  `getLength`, `getStartPointToEndPointDistance`, the straight center), except the shared-corner epsilon and the margin square, which
+  the review and its fix round found to decide a boolean (defects 96 and 97); cost if wrong: `Math.fround` calls in `getPoints` that
+  could be reverted.
+
 ## Next plan (batch 4): carried from plan 3
 
-Started by plan 3, Task 8; plan 3's last task completes it. Each item is also under `docs/FORK.md`, "Findings left unfixed".
+Written at the end of plan 3 (2026-11-26, its Task 11; started in its Task 8), so the next plan starts from them. Line numbers are
+those of the tree at the commit that wrote this section. Plan 3 ran to its end (U-3); each mismatch below is also under
+`docs/FORK.md`, "Findings left unfixed". The batch-3 list further down is kept as history: each of its items that plan 3 closed is
+marked there, and the ones still open are carried here.
 
-**Code**
-- `Polyline.move`, `Label.move`, `DimensionLine.move`, `Room.move` and `Wall.move` add `dx` and `dy` in doubles where Java adds and stores floats
-  (ruling PR-8: PR-5 does not reach `move`); to settle with the exporter's float rounding (the `videoSpeed` item), so that the model
-  and the saved homes change together.
-- `Polyline` keeps Java's stale path and shape after `setThickness`, `setCapStyle` and `setClosedPath` (an upstream behaviour kept,
-  pinned by a test); a fix, if one is wanted, is `clearCaches()` in those three setters and that test's expectations.
-- `Wall` keeps one shape for both outlines (with and without the baseboards) and a joined wall's old shape after its neighbour
-  changed (upstream behaviours kept, pinned by a test; plan 3, Task 10); a fix, if one is wanted, is a shape per outline, the joined
-  walls' shapes cleared with their points, and that test's expectations. `isMiddlePointAt`'s middle line, `getLength`,
-  `getStartPointToEndPointDistance` and the straight center stay in doubles (P3-C; `docs/FORK.md`, "Findings left unfixed").
-- `Room.setNameAngle` / `setAreaAngle` (and `Label.toPositiveAngle`) keep the double where Java casts the normalised angle to a float;
-  stored and saved, so it changes with the exporter's float rounding, as `videoSpeed` (plan 3, Task 9; `docs/FORK.md`, "Findings left
-  unfixed").
-- `HomeXMLExporter` reads `point [1]` of a polyline or room point of one coordinate (Java throws, the JS writes `y='undefined'`;
-  ruling PR-7).
+**Scope**
+1. The 10 files still at stage 0 (`npm run refactor:status`), plan 4 as P3-A set it: `CatalogPieceOfFurniture` and its subclasses
+   `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`; `HomePieceOfFurniture` and its subclasses `HomeDoorOrWindow`,
+   `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit`; `Home`. They hold 10956 lines and all 1084 `any` of the model (the table above):
+   more than plan 3's 7,400 lines, so the next plan may split them (P2-B's rule holds: a subclass never goes ahead of its base).
+2. The leads below that live in controllers, io and page code (P3-A), each with the class that takes it.
+
+**Conventions** (the next plan states them once, for every task): batch 3's block below as amended by U-1 to U-3, with plan 3's
+rulings: caches a plain strong reference (PR-4); floats that change an integer, a boolean or a value beyond P3-C's tolerance are
+defects fixed with `Math.fround` (PR-5), a stored float that every saved home would show goes with the exporter (PR-8, item 3); a
+point row shorter than a pair throws where Java reads it, one defect per method (PR-7); code only Java's deserialization reaches is
+left out (PR-9). Bridges added by plan 3 in `sh3djs/src/core.js`, declared in `sh3djs/src/core/types/sweethome3djs.d.ts`, each with
+its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the default collator), `Enum.valueOf`,
+`Math.signum`, `Math.toRadians` / `toDegrees` (Java's rounding), `Arrays.equals` / `deepEquals`, `Objects.checkArrayIndex`,
+`IndexOutOfBoundsException`; and the browser's own `Math.fround` and `Object.is`, declared for the ES5 library.
+
+**Code, found by plan 3**
+3. Floats saved in every home, to change together with `HomeXMLExporter`'s float writing (so that a default home still omits its
+   defaults and a Java-saved value writes back as it reads): the default `videoSpeed` (`HomeEnvironment.ts:185`, the double
+   `2400 / 3600` where `HomeEnvironment.java:147` stores the float; the exporter's default at `HomeXMLExporter.ts:740`);
+   `Room.setNameAngle` / `setAreaAngle` (`Room.ts:200`, `:398`; `Room.java:203`, `:448` cast to a float) and `Label.toPositiveAngle`
+   (`Label.ts:236`); and the `move` of `Polyline` (`Polyline.ts:727`), `Label` (`:295`), `DimensionLine` (`:569`), `Room` (`:753`) and
+   `Wall` (`:1017`), which add `dx` and `dy` in doubles where Java stores float sums (PR-8). `tests/unit/core/model/Room.test.mjs`
+   pins the angle a round trip writes today, with Java's `4.7831855` in its comment.
+4. `Wall`'s floats kept in doubles (P3-C), exact if plan 4 wants them: `isMiddlePointAt`'s middle line (`Wall.ts:947`; 20 000
+   points compared with OpenJDK 21 gave no other answer), `getLength` (`:261`), `getStartPointToEndPointDistance` (`:273`,
+   `Wall.java:239` casts to a float) and the straight wall's `getXArcCircleCenter` / `getYArcCircleCenter` (`:294`). A boolean they
+   decide is a defect once a case shows it, as defects 96 and 97 were.
+5. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
+   `:205`, `:225`, `AbstractPhotoController.ts:129`, `:153`, `:179` (with `RATIO_24_10` a width of 18 gives 8 where Java gives 7). Reach
+   none today (the photo and video dialogs are empty stubs, defect 11). To fix with item 13 (`AspectRatio.getValue` narrowed there).
+6. JSweet's inline `toRadians` / `toDegrees` arrows, one ulp off Java's (defects 59 and 60): 43 arrows in 7 files,
+   `HomePieceOfFurniture.ts` 2, `CompassController.ts` 6, `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2,
+   `ObserverCameraController.ts` 6, `PlanController.ts` 22, `WallController.ts` 4 (`git grep -c -E 'x \* Math.PI / 180|x \* 180 /
+   Math.PI' -- sh3djs/src/core`); each to the bridge at its file's stage 2.
+7. `CatalogPieceOfFurniture.compareTo`: Java's collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`), the converted one
+   `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents
+   sort apart in a furniture category. A PRIMARY `Collator` bridge with collation keys, shared with `CatalogTexture` (whose
+   `localeCompare` with `{ sensitivity: "base" }` and filter cache would move to it), is the likely fix.
+8. `Home.setFurnitureAdditionalProperties`, two mismatches (no caller in the core or the page): `Home.ts:1849-1855`, the conversion's
+   `SortableProperty.valueOf(name)` never throws, so no visible column is ever removed (`Home.java:1677`); `Home.ts:1859` (and
+   `:1853`), `indexOf` of a new `ObjectProperty` where Java's `List.contains` uses `ObjectProperty.equals` (`Home.java:1688`,
+   `:1680`), so a sorted additional-property column is reset to none.
+9. `HomeXMLExporter` writes a point of one coordinate as `y='undefined'` (`HomeXMLExporter.ts:1229` for a room, `:1314` for a
+   polyline) where Java reads `point [1]` and throws (`HomeXMLExporter.java:665-669`, `:712-716`; PR-7). No live caller makes such a
+   point.
+10. `Polyline` keeps Java's stale path and shape after `setThickness`, `setCapStyle` and `setClosedPath` (`Polyline.ts:297`, `:315`,
+    `:508`; `clearCaches` at `:661`); upstream's behaviour, pinned by "Polyline keeps its shape until its points or its join style
+    change". A fix, if wanted: `clearCaches()` in those setters and that test's expectations.
+11. `Wall` keeps one shape for both outlines (with and without the baseboards) and a joined wall's old shape after its neighbour
+    changed (`Wall.java:1168-1180`, `:746-758`); upstream's behaviour, pinned by "Wall keeps one shape for getShape(false) and
+    getShape(true), and the shape of a joined wall, as Java does". A fix, if wanted: a shape per outline, the joined walls' shapes
+    cleared with their points, and that test's expectations.
+12. The page's `IncrementalHomeRecorder.js:723` sends each model object's own properties (`Object.getOwnPropertyNames`, less the
+    class's `__transients`): a field a rewrite removes or renames is no longer sent under its old name (`Wall`'s `symmetric` since
+    PR-9), and a rewrite may change the key order (`HomeEnvironment`, Task 7). Plan 4's classes are most of what it sends: check each
+    removed or renamed field against it, and against whatever reads the records back (Step 2).
+
+**Code, still open from plans 1 and 2** (details in the batch-3 list below)
+13. `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the controllers' division sites (item 5) when they go strict;
+    `HomeEnvironment.getVideoHeight`'s cast (PR-6) goes with it.
+14. Minor 12: the comparator form of `Collections.binarySearch`, tested against the JDK, before `Home`'s stage 3; one inline
+    comparator helper is left in the core, `Home.ts:850`.
+15. `RecorderException.ts:31`, `:41`: `cause` typed `Error | null` while the core.js exception bridges are not `Error`s.
+16. Defect 18's bridge (`sh3djs/src/core.js:772-777`, `EventObject`) refuses an undefined source as well as a null one.
+17. `overload-shared` boxed and `*Property` twins (P2-E), with `XMLWriter` and `FurnitureController`.
+18. One shared clone ruling (PF-6): `HomeObject.clone` (`HomeObject.ts:296`) still makes `Object.create(this)`; the furniture and
+    `Home` clone sites meet it.
+19. The `m[k]` property-map idiom: `CatalogPieceOfFurniture.ts:2422`, `:2444`, `:2458` and `Home.ts:2017` read a null name as the key
+    `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captures
+    properties into a plain `{}` read with prototype lookup.
+20. `HomeController.ts:2489` removes a texture listener through a fresh `funcInst` wrapper, so the object listener added at `:562` is
+    never removed.
+21. `sh3djs/src/core.js:889`, `PropertyChangeSupport.getPropertyChangeListeners` returns the registration records, the named form in
+    reverse order (reach: `HTMLCanvas3D.js:903-914` only).
+22. `HomeObject.getPropertyNames()` may return a null name, which `HomeXMLExporter.ts:405` (and `:123`) and
+    `FurnitureController.ts:488` sort where Java's sort throws a `NullPointerException`: for the exporter's task.
+23. A content property named `__proto__` sets a prototype in the page's recorders (`HomeRecorder.js`, `searchContents`;
+    `IncrementalHomeRecorder.js:733`): page code.
+24. `CollectionChangeSupport.ts:56`, `:80`: an undefined listener is stored and removed as null (no Java call observes it); `:61`,
+    `:85`, `findListenerObject` scans linearly.
+25. `HomeTexture.ts:256-258`, `contentHashCode` falls back to the hash of `toString()` (no content reaches it).
+26. Test and doc lines: `tests/unit/core/model/PieceOfFurniture.test.mjs:24`, the defect-31 test's first assertion also passed before
+    the fix; `tests/unit/core/model/Label.test.mjs:112-113`, the repeated `setColor` should cite defect 35; `BackgroundImage.ts:103-104`,
+    "no float rounding in the core" overstates the convention (P3-C, PR-5).
+
+**Older findings** (under `docs/FORK.md`, "Findings left unfixed", from plans 1 and 2 and the steps before; U-3 would make each a
+defect in the plan that takes its file)
+27. `CatalogTexture.getFilterCollationKeys`'s filter cache is a plain object (a filter named like an `Object.prototype` member reads the
+    prototype); `CatalogPieceOfFurniture.ts` has the same cache: one fix in plan 4, with item 7.
+28. `Transformation.getMatrix` copies `undefined` cells of a short row where Java throws (no live caller): PR-7's rule, a stage-3 file.
+29. `sh3djs/src/UserPreferences.js:309`, `:1020`, `:1500` (page code, `docs/FEATURES.md`, Known limits), and the empty photo and video
+    actions of `HomeController` and `JSViewFactory` (defect 11's reach): for Steps 2 and 3, not the model refactor.
+30. `HomeMaterial.equals`'s `String` identity (PF-14): nothing to fix, listed so the next plan does not look again.
+
+**Deferred minors** (each still true at this commit; for the final review)
+31. `bin/lib/coverage-record.mjs:316`, `--check` reads `tests/unit/core/coverage.json` with a bare `ENOENT` when it is missing (the
+    strict list's own case got a plain message in plan 3, Task 2).
+32. `bin/lib/core-files.mjs:26-33`, `readList`: a malformed `sh3djs/strict-files.json` throws a raw `SyntaxError` that does not name
+    the file.
+33. `tests/unit/core/model/DimensionLine.test.mjs:22-24`, `closeTo` is relative only: an expected 0 would need exact equality (none
+    today).
+34. `DimensionLine.ts:88-90`, the constructor's implementation parameters carry long merged names
+    (`yStartOrElevationStartOrXEnd`, ...); the overload signatures carry the real ones.
+35. `tests/unit/core/model/Wall.test.mjs`, defect 97's test calls `containsPoint`, `containsWallStartAt` and `containsWallEndAt` but
+    not `isMiddlePointAt`, which shares the margin square.
 
 ## Rulings of plan 2
 
@@ -229,12 +402,17 @@ controller while it ran. Each line: what was decided; why; the cost if it was wr
 Written at the end of plan 2 (2026-11-26, its Task 10), so the next plan starts from them. Line numbers are those of the tree at the
 commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P2-C); everything it left is here.
 
+Closed by plan 3 (2026-11-26): each item is marked done in plan 3, or is carried on in "Next plan (batch 4): carried from plan 3"
+above. Kept as written, with those marks, because plan 3's file cites it.
+
 **Scope**
 - First, plan 2's Task 9, which did not run: `FurnitureCatalog.ts`, `FurnitureCategory.ts`, `HomeApplication.ts` (stage 0). As that task
   said: the listener wrappers go through `CollectionChangeSupport`'s listener-object registry; Review Focus 2 and 3 tests (the page
   builds subclasses with `X.call(this)`, `DefaultFurnitureCatalog.js:30` and `SweetHome3DJSApplication.js:583`: a test builds each one
   so and checks the inherited state and the listeners); the `(List, Object)` inline binary search of `FurnitureCategory.ts:89` and
-  `FurnitureCatalog.ts:80` becomes `Collections.binarySearch` of `sh3djs/src/core.js`.
+  `FurnitureCatalog.ts:80` becomes `Collections.binarySearch` of `sh3djs/src/core.js`. *Done in plan 3, Task 3*: the three files at
+  stage 3, the listener objects through `CollectionChangeSupport` (defects 48 and 49), the page subclasses tested, the bridge used;
+  defects 48-53.
 - `ObjectProperty.ts`: at stage 0 with its stage-1 tests (dcde49a) and defects 43-45 (d35927f); its stages 2 and 3 wait for the next
   plan. Five mismatches found past plan 2's cap are under `docs/FORK.md` "Findings left unfixed", "Plan 2's cap reached": the three of
   `ObjectProperty` (`getDisplayedName` twice, `equals` with a null name) need defect numbers in the plan that takes it to stage 2, the
@@ -243,7 +421,8 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - The 20 files still at stage 0 (`npm run refactor:status`) are, besides those four, split as P2-A says: geometry, the next plan after
   Task 9's files (`Wall`, `Room`, `Polyline`, `DimensionLine`, `Compass`, `HomeEnvironment`); then furniture and `Home`
   (`CatalogPieceOfFurniture` and `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`; `HomePieceOfFurniture` and
-  `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit`; `Home`).
+  `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit`; `Home`). *Geometry done in plan 3, Tasks 5-10* (defects
+  58-97); the furniture classes and `Home` are carried (batch 4, item 1).
 
 **For the user**
 - PF-4: should the coverage checker (`bin/lib/set-aside.mjs`) get a fifth set-aside kind for the dead JSweet idioms (the `clone`
