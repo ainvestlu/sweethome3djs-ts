@@ -1311,6 +1311,21 @@ the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UT
   no caller and no property of the page has a null name. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 56)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (`Missing expected exception`).
 
+### The page's catalogue read an additional property type by the enum's keys (2026-11-26, model refactor plan 3; defect 57)
+
+- Java: `DefaultFurnitureCatalog.java:718-727` reads the type after the colon of a `name#index:type` key with
+  `ObjectProperty.Type.valueOf`, an `IllegalArgumentException` ignored (no type): only the name of a constant is a type.
+- Before: `sh3djs/src/DefaultFurnitureCatalog.js` (hand-written, upstream's) read `ObjectProperty.Type[typeDescription]`: an ordinal
+  (`0`) gave the reverse entry, the string `"ANY"`, and a member of `Object.prototype` (`toString`) a function, which
+  `new ObjectProperty(name, type)` refused with `Error('invalid overload')`: the whole catalogue read stopped (JSweet's dispatcher).
+  Once that dispatcher goes (`ObjectProperty`'s stage 2, the next commit), the property would have been made with that value as type.
+- After: the type is `Enum.valueOf(ObjectProperty.Type, ...)` (the bridge of `sh3djs/src/core.js`), an exception ignored, as the Java.
+- Reach: no catalogue shipped or read by the page has a typed additional property key; a catalogue written by hand could. No existing
+  unit, golden or e2e test changed outcome. Found by `ObjectProperty`'s stage 2 (the signature audit's unverified call
+  `new ObjectProperty(propertyName,type)`, `docs/AUDIT.md`).
+- Proof: the `(defect 57)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, through the page's `DefaultFurnitureCatalog.js`
+  loaded read-only (PF-7), red before the fix (`Error: invalid overload`).
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

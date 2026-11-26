@@ -205,13 +205,11 @@ DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties = function(reso
             }
             var type = null;
             if (colonIndex > 0) {
-              var typeDescription = key.substring(colonIndex + 1);
-              if (typeDescription.length > 0) {
-                type = ObjectProperty.Type [typeDescription];
-                if (type === undefined) { 
-                  // Ignore type
-                  type = null;
-                }
+              try {
+                // ObjectProperty.Type.valueOf: the name of a constant only (docs/FORK.md, defect 57)
+                type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", key.substring(colonIndex + 1));
+              } catch (ex) {
+                // Ignore type
               }
             }
             additionalKeys [key] = new ObjectProperty(propertyName, type);

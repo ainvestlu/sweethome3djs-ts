@@ -141,7 +141,7 @@ decides.
 | Wave 1 test slots (`tests`) | 476: the 473 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 476 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`; 134 by Task 7b's tests of the model package, and 3 `TextStyle` constructors that now have their own explicit tests as well; 151 by Task 7c's tests: the 27 io entries and the 124 of the viewcontroller classes whose file name starts with A to H; 142 by Task 7d's tests of the viewcontroller classes from I to Z), 0 on the allowlist (`awaiting`), the last entry having become exempt as declared only |
 | Wave 1 exempt (40 erased with no call reaching them, 1 declared only, 2 constructors of the erased `HomeController.Update*` types: `exempt` "erased (type erased), no call reaches it") | 43: wave 1 (519) = 476 tested + 43 exempt |
 | Later | 2838 |
-| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship); dated 2026-11-22: the current counts are 2268 matched and 107 unverified (`java-signatures.json` summary, and the line below "Defects") |
+| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship); dated 2026-11-22: the current counts are 2269 matched and 106 unverified (`java-signatures.json` summary, and the line below "Defects") |
 | Defect entries | 6 for 5 defects found (defect 4 has two: the lost body and the lost superclass), all fixed by Task 6: 0 left, plus 1 not live |
 
 ## Defects
@@ -174,8 +174,10 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 107 are in shipped code: 43 of the 58 classified (52 at the end of Step 1d plan 1, its Task 10; the refactored families of
-plan 2, Tasks 5-8, placed nine more, listed below; 39 in the hand-written JS, 4 in the core: attribute maps of `HomeXMLHandler`, an
+All 106 are in shipped code: 42 of the 58 classified (52 at the end of Step 1d plan 1, its Task 10; the refactored families of
+plan 2, Tasks 5-8, placed nine more, listed below, and plan 3, Task 4 one: `new ObjectProperty(propertyName,type)` of
+`DefaultFurnitureCatalog.js`, whose type comes from the `Enum.valueOf` bridge since defect 57, a number or null;
+38 in the hand-written JS, 4 in the core: attribute maps of `HomeXMLHandler`, an
 anonymous class's captured local in `PlanController`), and 64 calls of
 `addPropertyChangeListener` / `removePropertyChangeListener` on an untyped receiver that the audit has read since `HomeObject`'s two
 listener families took form 2 (Step 1d plan 2, Task 4: an untyped receiver's call is checked once any core class has a refactored
@@ -192,7 +194,7 @@ argument or the receiver. None is a defect. In short:
 - the 4 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
   `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createTextStyle),
   `tests/unit/core/viewcontroller/PlanController.test.mjs` (the comparator of `joinSelectedWalls`, twice;
-  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed fifteen of the 58 for sure: the two calls of
+  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed fifteen of the 58 for sure (and defect 57 a sixteenth, above): the two calls of
   `CollectionChangeSupport`, `createTexture`, the `CatalogTexture` calls of `ModelManager.js` and `UserPreferences.js`,
   `DimensionLine3D.js`'s `deriveStyle` (now `TextStyle.deriveStyle(String)` alone) and its `new Label(lengthText,0,zTranslation)`
   (three arguments: `Label`'s overload 1, `Label(String, float, float)`, since plan 2, Task 5), the three `new Camera(...)` of
@@ -204,7 +206,7 @@ argument or the receiver. None is a defect. In short:
 
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
-The list below is the JSON's at the end of Step 1d plan 2 (4eaa9a7, its Task 8; `summary.callsUnverified` 107, 43 rows here and the 64
+The list below is the JSON's at the end of Step 1d plan 2 (4eaa9a7, its Task 8), less the row of plan 3, Task 4 (`summary.callsUnverified` 106, 42 rows here and the 64
 listener calls; the JSON is authoritative; the "Why" column is a short form of each entry's `detail`). The 64 listener calls of plan 2, Task 4 are not listed one by one; their `resolved` names the receiver's class and where the
 code fixes it:
 - a HomeObject (one listener, `HomeObject`'s overload 1), 34: the camera of the home or of its `CAMERA` event (`DimensionLine3D.js`,
@@ -219,7 +221,6 @@ code fixes it:
 
 | File (`sh3djs/src/`) | In | Call (normalised; rank if not the first) | Why |
 |---|---|---|---|
-| `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties` | `new ObjectProperty(propertyName,type)` | branches 3, 4 left, untyped argument 2 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogDoorOrWindow(id,name,description,information,li…` | one branch left (1), untyped arguments 2, 9-11, 34, 35 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogLight(id,name,description,information,license,t…` | one branch left (1), untyped arguments 2, 9-11, 32, 33 |
 | `DefaultFurnitureCatalog.js` | `DefaultFurnitureCatalog.prototype.readPieceOfFurniture` | `new CatalogPieceOfFurniture(id,name,description,informatio…` | one branch left (2), untyped arguments 2, 9-11, 30, 31 |

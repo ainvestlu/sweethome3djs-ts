@@ -1,10 +1,12 @@
 // Unit tests of the core's ObjectProperty constructors (sh3djs/src/core/model/ObjectProperty.ts).
 // Expected values: ObjectProperty.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/ObjectProperty.java`), cited OP:<line>.
 // The values marked "printed by OpenJDK 21" were checked by running ObjectProperty.java of bb90e71 (Ruling L).
+// DefaultFurnitureCatalog.java at bb90e71 (sh3d/src/com/eteks/sweethome3d/io/), cited DFC:<line>, for the page's catalog reader
+// sh3djs/src/DefaultFurnitureCatalog.js, loaded read-only (PF-7).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { loadCore } from '../../support/core.mjs';
+import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore();
 const { ObjectProperty, IllegalArgumentException } = page;
@@ -217,4 +219,21 @@ test('equals(Object) of a property without name throws a NullPointerException fo
   assert.equal(unnamed.equals(unnamed), true);
   assert.equal(unnamed.equals(null), false);
   assert.equal(unnamed.equals('a'), false);
+});
+
+test('DefaultFurnitureCatalog reads an additional property type as Type.valueOf does, else no type (DFC:718-727) (defect 57)', () => {
+  // DFC:718-727: type = ObjectProperty.Type.valueOf(key.substring(colonIndex + 1)), an IllegalArgumentException ignored (type
+  // null), then new ObjectProperty(propertyName, type). Type.valueOf takes the name of a constant only (OP:130, java.lang.Enum.valueOf;
+  // printed by OpenJDK 21: tests/unit/core/Enum.test.mjs)
+  const catalogPage = loadCore({ application: ['CoreTools.js', 'DefaultFurnitureCatalog.js'] });
+  const catalog = new catalogPage.DefaultFurnitureCatalog(pageArray(catalogPage, []), 'test://furniture/');
+  const resource = pageArray(catalogPage, [{
+    'id#1': 'p', 'cost#1:PRICE': '10', 'size#1:LENGTH': '1', 'zero#1:0': 'a', 'nine#1:9': 'b', 'lower#1:price': 'c',
+    'method#1:toString': 'd', 'ctor#1:constructor': 'e', 'empty#1:': 'f', 'none#1': 'g',
+  }]);
+  const properties = catalog.getCatalogAdditionalProperties(resource)['1'];
+  const types = Object.fromEntries(Object.keys(properties).map((key) => [properties[key].getName(), properties[key].getType()]));
+  assert.deepEqual(types, {
+    cost: Type.PRICE, size: Type.LENGTH, zero: null, nine: null, lower: null, method: null, ctor: null, empty: null, none: null,
+  });
 });
