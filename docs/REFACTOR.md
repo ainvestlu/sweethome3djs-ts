@@ -12,7 +12,7 @@ class updates its rows and the total.
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `AspectRatio.ts` | 60 | 1 | 80 | 0 | 3 |
-| `BackgroundImage.ts` | 212 | 10 | 173 | 0 | 2 |
+| `BackgroundImage.ts` | 212 | 10 | 126 | 0 | 3 |
 | `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 328 | 0 | 3 |
@@ -43,7 +43,7 @@ class updates its rows and the total.
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
 | `HomePieceOfFurniture.ts` | 2690 | 96 | 2690 | 96 | 0 |
-| `HomePrint.ts` | 285 | 19 | 239 | 0 | 2 |
+| `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
 | `HomeShelfUnit.ts` | 150 | 15 | 150 | 15 | 0 |
 | `HomeTexture.ts` | 637 | 66 | 261 | 0 | 3 |
@@ -73,7 +73,7 @@ class updates its rows and the total.
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23178 | 1358 | |
+| **62 files** | 24625 | 1724 | 23073 | 1358 | |
 
 ## Next plan (batch 2): carried from plan 1
 

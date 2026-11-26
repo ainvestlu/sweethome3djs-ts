@@ -18,45 +18,39 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a background image.
- * @param {Object} image
- * @param {number} scaleDistance
- * @param {number} scaleDistanceXStart
- * @param {number} scaleDistanceYStart
- * @param {number} scaleDistanceXEnd
- * @param {number} scaleDistanceYEnd
- * @param {number} xOrigin
- * @param {number} yOrigin
- * @param {boolean} visible
- * @class
+ * The image displayed in background of the plan.
  * @author Emmanuel Puybaret
  */
 class BackgroundImage {
-    /*private*/ image: Content;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.BackgroundImage";
 
-    /*private*/ scaleDistance: number;
+    private readonly image: Content | null;
 
-    /*private*/ scaleDistanceXStart: number;
+    private readonly scaleDistance: number;
 
-    /*private*/ scaleDistanceYStart: number;
+    private readonly scaleDistanceXStart: number;
 
-    /*private*/ scaleDistanceXEnd: number;
+    private readonly scaleDistanceYStart: number;
 
-    /*private*/ scaleDistanceYEnd: number;
+    private readonly scaleDistanceXEnd: number;
 
-    /*private*/ xOrigin: number;
+    private readonly scaleDistanceYEnd: number;
 
-    /*private*/ yOrigin: number;
+    private readonly xOrigin: number;
 
-    /*private*/ invisible: boolean;
+    private readonly yOrigin: number;
+
+    /** An invisible field rather than a visible one, so that images created before version 1.8 read false (BackgroundImage.java:69-70). */
+    private readonly invisible: boolean;
 
     /**
-     * Creates a background image, visible when <code>visible</code> is omitted (BackgroundImage.java:45-51 gives the
-     * 8-argument shape <code>true</code>).
+     * Creates a background image, visible unless <code>visible</code> is false (the 8-argument shape passes true,
+     * BackgroundImage.java:49-50).
      * @java BackgroundImage(com.eteks.sweethome3d.model.Content,float,float,float,float,float,float,float)
      * @java BackgroundImage(com.eteks.sweethome3d.model.Content,float,float,float,float,float,float,float,boolean)
      */
-    public constructor(image: Content, scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number, scaleDistanceXEnd: number, scaleDistanceYEnd: number, xOrigin: number, yOrigin: number, visible: boolean = true) {
+    public constructor(image: Content | null, scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number,
+                       scaleDistanceXEnd: number, scaleDistanceYEnd: number, xOrigin: number, yOrigin: number, visible: boolean = true) {
         this.image = image;
         this.scaleDistance = scaleDistance;
         this.scaleDistanceXStart = scaleDistanceXStart;
@@ -68,106 +62,65 @@ class BackgroundImage {
         this.invisible = !visible;
     }
 
-    /**
-     * Returns the image content of this background image.
-     * @return {Object}
-     */
-    public getImage(): Content {
+    /** Returns the image content of this background image. */
+    public getImage(): Content | null {
         return this.image;
     }
 
-    /**
-     * Returns the distance used to compute the scale of this image.
-     * @return {number}
-     */
+    /** Returns the distance used to compute the scale of this image. */
     public getScaleDistance(): number {
         return this.scaleDistance;
     }
 
-    /**
-     * Returns the abscissa of the start point used to compute
-     * the scale of this image.
-     * @return {number}
-     */
+    /** Returns the abscissa of the start point used to compute the scale of this image. */
     public getScaleDistanceXStart(): number {
         return this.scaleDistanceXStart;
     }
 
-    /**
-     * Returns the ordinate of the start point used to compute
-     * the scale of this image.
-     * @return {number}
-     */
+    /** Returns the ordinate of the start point used to compute the scale of this image. */
     public getScaleDistanceYStart(): number {
         return this.scaleDistanceYStart;
     }
 
-    /**
-     * Returns the abscissa of the end point used to compute
-     * the scale of this image.
-     * @return {number}
-     */
+    /** Returns the abscissa of the end point used to compute the scale of this image. */
     public getScaleDistanceXEnd(): number {
         return this.scaleDistanceXEnd;
     }
 
-    /**
-     * Returns the ordinate of the end point used to compute
-     * the scale of this image.
-     * @return {number}
-     */
+    /** Returns the ordinate of the end point used to compute the scale of this image. */
     public getScaleDistanceYEnd(): number {
         return this.scaleDistanceYEnd;
     }
 
-    /**
-     * Returns the scale of this image.
-     * @return {number}
-     */
+    /** Returns the scale of this image. */
     public getScale(): number {
-        return BackgroundImage.getScale(this.scaleDistance, this.scaleDistanceXStart, this.scaleDistanceYStart, this.scaleDistanceXEnd, this.scaleDistanceYEnd);
+        return BackgroundImage.getScale(this.scaleDistance, this.scaleDistanceXStart, this.scaleDistanceYStart,
+            this.scaleDistanceXEnd, this.scaleDistanceYEnd);
     }
 
     /**
-     * Returns the scale equal to <code>scaleDistance</code> divided
-     * by the distance between the points
-     * (<code>scaleDistanceXStart</code>, <code>scaleDistanceYStart</code>)
-     * and (<code>scaleDistanceXEnd</code>, <code>scaleDistanceYEnd</code>).
-     * @param {number} scaleDistance
-     * @param {number} scaleDistanceXStart
-     * @param {number} scaleDistanceYStart
-     * @param {number} scaleDistanceXEnd
-     * @param {number} scaleDistanceYEnd
-     * @return {number}
+     * Returns the scale equal to <code>scaleDistance</code> divided by the distance between the points
+     * (<code>scaleDistanceXStart</code>, <code>scaleDistanceYStart</code>) and (<code>scaleDistanceXEnd</code>,
+     * <code>scaleDistanceYEnd</code>). Java casts the double quotient to a float (BackgroundImage.java:138); the core keeps the
+     * double, as everywhere else (no float rounding in the core).
      */
-    public static getScale(scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number, scaleDistanceXEnd: number, scaleDistanceYEnd: number): number {
-        return <number>(scaleDistance / java.awt.geom.Point2D.distance(scaleDistanceXStart, scaleDistanceYStart, scaleDistanceXEnd, scaleDistanceYEnd));
+    public static getScale(scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number,
+                           scaleDistanceXEnd: number, scaleDistanceYEnd: number): number {
+        return scaleDistance / java.awt.geom.Point2D.distance(scaleDistanceXStart, scaleDistanceYStart, scaleDistanceXEnd, scaleDistanceYEnd);
     }
 
-    /**
-     * Returns the origin abscissa of this image.
-     * @return {number}
-     */
+    /** Returns the origin abscissa of this image. */
     public getXOrigin(): number {
         return this.xOrigin;
     }
 
-    /**
-     * Returns the origin ordinate of this image.
-     * @return {number}
-     */
+    /** Returns the origin ordinate of this image. */
     public getYOrigin(): number {
         return this.yOrigin;
     }
 
-    /**
-     * Returns <code>true</code> if this image is visible in plan.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this image is visible in plan. */
     public isVisible(): boolean {
         return !this.invisible;
     }
 }
-BackgroundImage["__class"] = "com.eteks.sweethome3d.model.BackgroundImage";
-
-
