@@ -60,7 +60,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `Light.ts` | 39 | 0 | 33 | 0 | 3 |
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
-| `ObjectProperty.ts` | 310 | 29 | 319 | 7 | 2 |
+| `ObjectProperty.ts` | 310 | 29 | 292 | 0 | 3 |
 | `ObserverCamera.ts` | 322 | 16 | 253 | 0 | 3 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22941 | 1310 | |
+| **62 files** | 24625 | 1724 | 22914 | 1303 | |
 
 ## Rulings of plan 3
 
@@ -206,7 +206,8 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - `ObjectProperty.ts`: at stage 0 with its stage-1 tests (dcde49a) and defects 43-45 (d35927f); its stages 2 and 3 wait for the next
   plan. Five mismatches found past plan 2's cap are under `docs/FORK.md` "Findings left unfixed", "Plan 2's cap reached": the three of
   `ObjectProperty` (`getDisplayedName` twice, `equals` with a null name) need defect numbers in the plan that takes it to stage 2, the
-  two of `Home.setFurnitureAdditionalProperties` in the plan that takes `Home`.
+  two of `Home.setFurnitureAdditionalProperties` in the plan that takes `Home`. *Done in plan 3, Task 4*: stages 2 and 3, the three
+  mismatches defects 54-56, and defect 57 (the page catalogue's type lookup, found at stage 2).
 - The 20 files still at stage 0 (`npm run refactor:status`) are, besides those four, split as P2-A says: geometry, the next plan after
   Task 9's files (`Wall`, `Room`, `Polyline`, `DimensionLine`, `Compass`, `HomeEnvironment`); then furniture and `Home`
   (`CatalogPieceOfFurniture` and `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`; `HomePieceOfFurniture` and
@@ -282,8 +283,11 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - `HomeTexture.ts:256-258`, `contentHashCode` falls back to the hash of `toString()` for a content without `hashCode` (no content
   reaches it); a line for the bridge conventions.
 - `ObjectProperty.ts:223`, `:243`, `trim` and `substring` are marked `@private` in TSDoc only: make them `private` at the rewrite; and
-  the constant lookup of defect 43 repeats `HomeXMLHandler.enumValueOf` (`HomeXMLHandler.ts:421`): a bridge at the rewrite.
+  the constant lookup of defect 43 repeats `HomeXMLHandler.enumValueOf` (`HomeXMLHandler.ts:421`): a bridge at the rewrite. *Done in
+  plan 3, Task 4*: both `private`; the `Enum.valueOf` bridge of `sh3djs/src/core.js` (`tests/unit/core/Enum.test.mjs`) serves
+  `ObjectProperty`, `HomeXMLHandler`'s eleven call sites and the page's `DefaultFurnitureCatalog.js`.
 - `tests/unit/core/model/ObjectProperty.test.mjs:145`, the defect-44 test writes raw invisible characters: write them as `\u` escapes.
+  *Done in plan 3, Task 4* (PR-3).
 - History only, nothing to change: the message of d878f13 says "0 -> 2 next commit" for files that went through the PF-4 route; plan 2
   Task 8's report cites `Camera.toPositiveAngle`, which is `Label.ts:236`.
 - Done in plan 2, Task 10: the stale "after Step 1d's Task 10" counts of `docs/AUDIT.md`, "Unverified calls"; the form-2 note on what an

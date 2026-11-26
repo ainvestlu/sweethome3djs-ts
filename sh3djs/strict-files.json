@@ -30,6 +30,7 @@
   "sh3djs/src/core/model/Light.ts",
   "sh3djs/src/core/model/LightSource.ts",
   "sh3djs/src/core/model/NotEnoughSpaceRecorderException.ts",
+  "sh3djs/src/core/model/ObjectProperty.ts",
   "sh3djs/src/core/model/ObserverCamera.ts",
   "sh3djs/src/core/model/PatternsCatalog.ts",
   "sh3djs/src/core/model/PieceOfFurniture.ts",

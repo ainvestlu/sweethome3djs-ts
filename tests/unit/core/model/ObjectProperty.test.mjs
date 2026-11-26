@@ -237,3 +237,10 @@ test('DefaultFurnitureCatalog reads an additional property type as Type.valueOf 
     cost: Type.PRICE, size: Type.LENGTH, zero: null, nine: null, lower: null, method: null, ctor: null, empty: null, none: null,
   });
 });
+
+test('getDisplayedName() of a property without name nor displayed name throws Java\'s NullPointerException', () => {
+  // OP:189: this.name.replace('_', ' ') on a null name; printed by OpenJDK 21
+  const PageTypeError = vm.runInContext('TypeError', page);
+  assert.throws(() => new ObjectProperty(null).getDisplayedName(), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "String.replace(char, char)" because "this.name" is null');
+});
