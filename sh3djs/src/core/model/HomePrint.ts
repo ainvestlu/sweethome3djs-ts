@@ -65,90 +65,44 @@ class HomePrint {
 
     /*private*/ footerFormat: string;
 
-    public constructor(paperOrientation?: any, paperWidth?: any, paperHeight?: any, paperTopMargin?: any, paperLeftMargin?: any, paperBottomMargin?: any, paperRightMargin?: any, furniturePrinted?: any, planPrinted?: any, printedLevels?: any, view3DPrinted?: any, planScale?: any, headerFormat?: any, footerFormat?: any) {
-        if (((typeof paperOrientation === 'number') || paperOrientation === null) && ((typeof paperWidth === 'number') || paperWidth === null) && ((typeof paperHeight === 'number') || paperHeight === null) && ((typeof paperTopMargin === 'number') || paperTopMargin === null) && ((typeof paperLeftMargin === 'number') || paperLeftMargin === null) && ((typeof paperBottomMargin === 'number') || paperBottomMargin === null) && ((typeof paperRightMargin === 'number') || paperRightMargin === null) && ((typeof furniturePrinted === 'boolean') || furniturePrinted === null) && ((typeof planPrinted === 'boolean') || planPrinted === null) && ((printedLevels != null && (printedLevels instanceof Array)) || printedLevels === null) && ((typeof view3DPrinted === 'boolean') || view3DPrinted === null) && ((typeof planScale === 'number') || planScale === null) && ((typeof headerFormat === 'string') || headerFormat === null) && ((typeof footerFormat === 'string') || footerFormat === null)) {
-            let __args = arguments;
-            if (this.paperOrientation === undefined) { this.paperOrientation = null; } 
-            if (this.paperWidth === undefined) { this.paperWidth = 0; } 
-            if (this.paperHeight === undefined) { this.paperHeight = 0; } 
-            if (this.paperTopMargin === undefined) { this.paperTopMargin = 0; } 
-            if (this.paperLeftMargin === undefined) { this.paperLeftMargin = 0; } 
-            if (this.paperBottomMargin === undefined) { this.paperBottomMargin = 0; } 
-            if (this.paperRightMargin === undefined) { this.paperRightMargin = 0; } 
-            if (this.furniturePrinted === undefined) { this.furniturePrinted = false; } 
-            if (this.planPrinted === undefined) { this.planPrinted = false; } 
-            if (this.printedLevels === undefined) { this.printedLevels = null; } 
-            if (this.view3DPrinted === undefined) { this.view3DPrinted = false; } 
-            if (this.planScale === undefined) { this.planScale = null; } 
-            if (this.headerFormat === undefined) { this.headerFormat = null; } 
-            if (this.footerFormat === undefined) { this.footerFormat = null; } 
-            this.paperOrientation = paperOrientation;
-            this.paperWidth = paperWidth;
-            this.paperHeight = paperHeight;
-            this.paperTopMargin = paperTopMargin;
-            this.paperLeftMargin = paperLeftMargin;
-            this.paperBottomMargin = paperBottomMargin;
-            this.paperRightMargin = paperRightMargin;
-            this.furniturePrinted = furniturePrinted;
-            this.planPrinted = planPrinted;
-            this.printedLevels = printedLevels != null ? /* unmodifiableList */printedLevels.slice(0) : null;
-            this.view3DPrinted = view3DPrinted;
-            this.planScale = planScale;
-            this.headerFormat = headerFormat;
-            this.footerFormat = footerFormat;
-        } else if (((typeof paperOrientation === 'number') || paperOrientation === null) && ((typeof paperWidth === 'number') || paperWidth === null) && ((typeof paperHeight === 'number') || paperHeight === null) && ((typeof paperTopMargin === 'number') || paperTopMargin === null) && ((typeof paperLeftMargin === 'number') || paperLeftMargin === null) && ((typeof paperBottomMargin === 'number') || paperBottomMargin === null) && ((typeof paperRightMargin === 'number') || paperRightMargin === null) && ((typeof furniturePrinted === 'boolean') || furniturePrinted === null) && ((typeof planPrinted === 'boolean') || planPrinted === null) && ((typeof printedLevels === 'boolean') || printedLevels === null) && ((typeof view3DPrinted === 'number') || view3DPrinted === null) && ((typeof planScale === 'string') || planScale === null) && ((typeof headerFormat === 'string') || headerFormat === null) && footerFormat === undefined) {
-            let __args = arguments;
-            let view3DPrinted: any = __args[9];
-            let planScale: any = __args[10];
-            let headerFormat: any = __args[11];
-            let footerFormat: any = __args[12];
-            {
-                let __args = arguments;
-                let printedLevels: any = null;
-                if (this.paperOrientation === undefined) { this.paperOrientation = null; } 
-                if (this.paperWidth === undefined) { this.paperWidth = 0; } 
-                if (this.paperHeight === undefined) { this.paperHeight = 0; } 
-                if (this.paperTopMargin === undefined) { this.paperTopMargin = 0; } 
-                if (this.paperLeftMargin === undefined) { this.paperLeftMargin = 0; } 
-                if (this.paperBottomMargin === undefined) { this.paperBottomMargin = 0; } 
-                if (this.paperRightMargin === undefined) { this.paperRightMargin = 0; } 
-                if (this.furniturePrinted === undefined) { this.furniturePrinted = false; } 
-                if (this.planPrinted === undefined) { this.planPrinted = false; } 
-                if (this.printedLevels === undefined) { this.printedLevels = null; } 
-                if (this.view3DPrinted === undefined) { this.view3DPrinted = false; } 
-                if (this.planScale === undefined) { this.planScale = null; } 
-                if (this.headerFormat === undefined) { this.headerFormat = null; } 
-                if (this.footerFormat === undefined) { this.footerFormat = null; } 
-                this.paperOrientation = paperOrientation;
-                this.paperWidth = paperWidth;
-                this.paperHeight = paperHeight;
-                this.paperTopMargin = paperTopMargin;
-                this.paperLeftMargin = paperLeftMargin;
-                this.paperBottomMargin = paperBottomMargin;
-                this.paperRightMargin = paperRightMargin;
-                this.furniturePrinted = furniturePrinted;
-                this.planPrinted = planPrinted;
-                this.printedLevels = printedLevels != null ? /* unmodifiableList */printedLevels.slice(0) : null;
-                this.view3DPrinted = view3DPrinted;
-                this.planScale = planScale;
-                this.headerFormat = headerFormat;
-                this.footerFormat = footerFormat;
-            }
-            if (this.paperOrientation === undefined) { this.paperOrientation = null; } 
-            if (this.paperWidth === undefined) { this.paperWidth = 0; } 
-            if (this.paperHeight === undefined) { this.paperHeight = 0; } 
-            if (this.paperTopMargin === undefined) { this.paperTopMargin = 0; } 
-            if (this.paperLeftMargin === undefined) { this.paperLeftMargin = 0; } 
-            if (this.paperBottomMargin === undefined) { this.paperBottomMargin = 0; } 
-            if (this.paperRightMargin === undefined) { this.paperRightMargin = 0; } 
-            if (this.furniturePrinted === undefined) { this.furniturePrinted = false; } 
-            if (this.planPrinted === undefined) { this.planPrinted = false; } 
-            if (this.printedLevels === undefined) { this.printedLevels = null; } 
-            if (this.view3DPrinted === undefined) { this.view3DPrinted = false; } 
-            if (this.planScale === undefined) { this.planScale = null; } 
-            if (this.headerFormat === undefined) { this.headerFormat = null; } 
-            if (this.footerFormat === undefined) { this.footerFormat = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a print attributes for home from the given parameters, without printed levels.
+     * @java HomePrint(com.eteks.sweethome3d.model.HomePrint.PaperOrientation,float,float,float,float,float,float,boolean,boolean,boolean,java.lang.Float,java.lang.String,java.lang.String)
+     */
+    public constructor(paperOrientation: HomePrint.PaperOrientation, paperWidth: number, paperHeight: number, paperTopMargin: number, paperLeftMargin: number, paperBottomMargin: number, paperRightMargin: number, furniturePrinted: boolean, planPrinted: boolean, view3DPrinted: boolean, planScale: number, headerFormat: string, footerFormat: string);
+    /**
+     * Creates a print attributes for home from the given parameters.
+     * @java HomePrint(com.eteks.sweethome3d.model.HomePrint.PaperOrientation,float,float,float,float,float,float,boolean,boolean,java.util.List,boolean,java.lang.Float,java.lang.String,java.lang.String)
+     */
+    public constructor(paperOrientation: HomePrint.PaperOrientation, paperWidth: number, paperHeight: number, paperTopMargin: number, paperLeftMargin: number, paperBottomMargin: number, paperRightMargin: number, furniturePrinted: boolean, planPrinted: boolean, printedLevels: Array<Level>, view3DPrinted: boolean, planScale: number, headerFormat: string, footerFormat: string);
+    public constructor(paperOrientation: HomePrint.PaperOrientation, paperWidth: number, paperHeight: number, paperTopMargin: number, paperLeftMargin: number, paperBottomMargin: number, paperRightMargin: number, furniturePrinted: boolean, planPrinted: boolean, printedLevels: Array<Level> | boolean, view3DPrinted: boolean | number, planScale: number | string, headerFormat: string, footerFormat?: string) {
+        // The parameters are those of the 14-argument shape; the 13-argument shape's last four arguments are moved one place on
+        // and its printed levels are null, as its this(...) call gives them (HP:69-70)
+        if (arguments.length === 13) {
+            footerFormat = headerFormat;
+            headerFormat = <string>planScale;
+            planScale = <number>view3DPrinted;
+            view3DPrinted = <boolean>printedLevels;
+            printedLevels = null;
+        } else {
+            // HP:77-90: each argument in its place
+        }
+        this.paperOrientation = paperOrientation;
+        this.paperWidth = paperWidth;
+        this.paperHeight = paperHeight;
+        this.paperTopMargin = paperTopMargin;
+        this.paperLeftMargin = paperLeftMargin;
+        this.paperBottomMargin = paperBottomMargin;
+        this.paperRightMargin = paperRightMargin;
+        this.furniturePrinted = furniturePrinted;
+        this.planPrinted = planPrinted;
+        // HP:100-102: Java keeps an unmodifiable view of the list; JSweet's representation of a List is an array, so a copy
+        // (no caller changes the list it passed, as for TexturesCatalog's lists, docs/FORK.md defect 29's note)
+        this.printedLevels = printedLevels != null ? (<Array<Level>>printedLevels).slice(0) : null;
+        this.view3DPrinted = <boolean>view3DPrinted;
+        this.planScale = <number>planScale;
+        this.headerFormat = headerFormat;
+        this.footerFormat = footerFormat;
     }
 
     /**

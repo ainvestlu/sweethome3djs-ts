@@ -50,61 +50,22 @@ class BackgroundImage {
 
     /*private*/ invisible: boolean;
 
-    public constructor(image?: any, scaleDistance?: any, scaleDistanceXStart?: any, scaleDistanceYStart?: any, scaleDistanceXEnd?: any, scaleDistanceYEnd?: any, xOrigin?: any, yOrigin?: any, visible?: any) {
-        if (((image != null && (image.constructor != null && image.constructor["__interfaces"] != null && image.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || image === null) && ((typeof scaleDistance === 'number') || scaleDistance === null) && ((typeof scaleDistanceXStart === 'number') || scaleDistanceXStart === null) && ((typeof scaleDistanceYStart === 'number') || scaleDistanceYStart === null) && ((typeof scaleDistanceXEnd === 'number') || scaleDistanceXEnd === null) && ((typeof scaleDistanceYEnd === 'number') || scaleDistanceYEnd === null) && ((typeof xOrigin === 'number') || xOrigin === null) && ((typeof yOrigin === 'number') || yOrigin === null) && ((typeof visible === 'boolean') || visible === null)) {
-            let __args = arguments;
-            if (this.image === undefined) { this.image = null; } 
-            if (this.scaleDistance === undefined) { this.scaleDistance = 0; } 
-            if (this.scaleDistanceXStart === undefined) { this.scaleDistanceXStart = 0; } 
-            if (this.scaleDistanceYStart === undefined) { this.scaleDistanceYStart = 0; } 
-            if (this.scaleDistanceXEnd === undefined) { this.scaleDistanceXEnd = 0; } 
-            if (this.scaleDistanceYEnd === undefined) { this.scaleDistanceYEnd = 0; } 
-            if (this.xOrigin === undefined) { this.xOrigin = 0; } 
-            if (this.yOrigin === undefined) { this.yOrigin = 0; } 
-            if (this.invisible === undefined) { this.invisible = false; } 
-            this.image = image;
-            this.scaleDistance = scaleDistance;
-            this.scaleDistanceXStart = scaleDistanceXStart;
-            this.scaleDistanceYStart = scaleDistanceYStart;
-            this.scaleDistanceXEnd = scaleDistanceXEnd;
-            this.scaleDistanceYEnd = scaleDistanceYEnd;
-            this.xOrigin = xOrigin;
-            this.yOrigin = yOrigin;
-            this.invisible = !visible;
-        } else if (((image != null && (image.constructor != null && image.constructor["__interfaces"] != null && image.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || image === null) && ((typeof scaleDistance === 'number') || scaleDistance === null) && ((typeof scaleDistanceXStart === 'number') || scaleDistanceXStart === null) && ((typeof scaleDistanceYStart === 'number') || scaleDistanceYStart === null) && ((typeof scaleDistanceXEnd === 'number') || scaleDistanceXEnd === null) && ((typeof scaleDistanceYEnd === 'number') || scaleDistanceYEnd === null) && ((typeof xOrigin === 'number') || xOrigin === null) && ((typeof yOrigin === 'number') || yOrigin === null) && visible === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let visible: any = true;
-                if (this.image === undefined) { this.image = null; } 
-                if (this.scaleDistance === undefined) { this.scaleDistance = 0; } 
-                if (this.scaleDistanceXStart === undefined) { this.scaleDistanceXStart = 0; } 
-                if (this.scaleDistanceYStart === undefined) { this.scaleDistanceYStart = 0; } 
-                if (this.scaleDistanceXEnd === undefined) { this.scaleDistanceXEnd = 0; } 
-                if (this.scaleDistanceYEnd === undefined) { this.scaleDistanceYEnd = 0; } 
-                if (this.xOrigin === undefined) { this.xOrigin = 0; } 
-                if (this.yOrigin === undefined) { this.yOrigin = 0; } 
-                if (this.invisible === undefined) { this.invisible = false; } 
-                this.image = image;
-                this.scaleDistance = scaleDistance;
-                this.scaleDistanceXStart = scaleDistanceXStart;
-                this.scaleDistanceYStart = scaleDistanceYStart;
-                this.scaleDistanceXEnd = scaleDistanceXEnd;
-                this.scaleDistanceYEnd = scaleDistanceYEnd;
-                this.xOrigin = xOrigin;
-                this.yOrigin = yOrigin;
-                this.invisible = !visible;
-            }
-            if (this.image === undefined) { this.image = null; } 
-            if (this.scaleDistance === undefined) { this.scaleDistance = 0; } 
-            if (this.scaleDistanceXStart === undefined) { this.scaleDistanceXStart = 0; } 
-            if (this.scaleDistanceYStart === undefined) { this.scaleDistanceYStart = 0; } 
-            if (this.scaleDistanceXEnd === undefined) { this.scaleDistanceXEnd = 0; } 
-            if (this.scaleDistanceYEnd === undefined) { this.scaleDistanceYEnd = 0; } 
-            if (this.xOrigin === undefined) { this.xOrigin = 0; } 
-            if (this.yOrigin === undefined) { this.yOrigin = 0; } 
-            if (this.invisible === undefined) { this.invisible = false; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a background image, visible when <code>visible</code> is omitted (BackgroundImage.java:45-51 gives the
+     * 8-argument shape <code>true</code>).
+     * @java BackgroundImage(com.eteks.sweethome3d.model.Content,float,float,float,float,float,float,float)
+     * @java BackgroundImage(com.eteks.sweethome3d.model.Content,float,float,float,float,float,float,float,boolean)
+     */
+    public constructor(image: Content, scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number, scaleDistanceXEnd: number, scaleDistanceYEnd: number, xOrigin: number, yOrigin: number, visible: boolean = true) {
+        this.image = image;
+        this.scaleDistance = scaleDistance;
+        this.scaleDistanceXStart = scaleDistanceXStart;
+        this.scaleDistanceYStart = scaleDistanceYStart;
+        this.scaleDistanceXEnd = scaleDistanceXEnd;
+        this.scaleDistanceYEnd = scaleDistanceYEnd;
+        this.xOrigin = xOrigin;
+        this.yOrigin = yOrigin;
+        this.invisible = !visible;
     }
 
     /**

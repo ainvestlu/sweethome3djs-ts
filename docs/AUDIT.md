@@ -174,7 +174,7 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 108 are in shipped code: the 44 of Step 1d's Task 10 (58 when they were classified; 39 in the hand-written JS, 5 in the core:
+All 107 are in shipped code: the 43 of Step 1d's Task 10 (58 when they were classified; 39 in the hand-written JS, 4 in the core:
 attribute maps of `HomeXMLHandler`, an anonymous class's captured local in `PlanController`), and 64 calls of
 `addPropertyChangeListener` / `removePropertyChangeListener` on an untyped receiver that the audit has read since `HomeObject`'s two
 listener families took form 2 (Step 1d plan 2, Task 4: an untyped receiver's call is checked once any core class has a refactored
@@ -188,17 +188,18 @@ argument or the receiver. None is a defect. In short:
   pieces of a furniture listener, a `ModelPreviewComponent` (a hand-written class, no core dispatcher at all);
 - 18 untyped arguments whose value is fixed by the code around them: a `JSSpinner` value (a number or null), a resource string, a
   `URLContent` (Content in its `__interfaces`), a `Room`'s points from `Ground3D.getPoints`, a camera's getters, an enum value;
-- the 5 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
-  `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createPrint, createTextStyle),
+- the 4 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
+  `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createTextStyle),
   `tests/unit/core/viewcontroller/PlanController.test.mjs` (the comparator of `joinSelectedWalls`, twice;
-  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed fourteen of the 58 for sure: the two calls of
+  `RectangleSelectionState.releaseMouse`). The refactored overload families of Step 1d placed fifteen of the 58 for sure: the two calls of
   `CollectionChangeSupport`, `createTexture`, the `CatalogTexture` calls of `ModelManager.js` and `UserPreferences.js`,
   `DimensionLine3D.js`'s `deriveStyle` (now `TextStyle.deriveStyle(String)` alone) and its `new Label(lengthText,0,zTranslation)`
   (three arguments: `Label`'s overload 1, `Label(String, float, float)`, since plan 2, Task 5), the three `new Camera(...)` of
   `HomeComponent3D.js` (six arguments: `Camera`'s overload 1, `Camera(float, float, float, float, float, float)`, since plan 2, Task 6),
   and, since plan 2, Task 7, the `new HomeMaterial(...)` of `ModelManager.js`, `ModelMaterialsComponent.js` and
   `HomeXMLHandler.createMaterial` (four or five arguments: overload 1 or 2, by `arguments.length`) and the seven-argument
-  `new HomeTexture(...)` of `TextureChoiceComponent.js` (`HomeTexture`'s overload 6).
+  `new HomeTexture(...)` of `TextureChoiceComponent.js` (`HomeTexture`'s overload 6), and, since plan 2, Task 8, the `new HomePrint(...)`
+  of `HomeXMLHandler.createPrint` (thirteen arguments: `HomePrint`'s overload 1, by `arguments.length`).
 
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
@@ -256,7 +257,6 @@ code fixes it:
 | `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
 | `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
 | `Wall3D.js` | `Wall3D.prototype.createWallSelectionGeometry` | `wall.getPoints(true)` | untyped receiver; 8 candidate classes (defect, matched) |
-| `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createPrint` | `new HomePrint(paperOrientation,this.parseFloat(attributes,…` | one branch left (2), untyped arguments 12, 13 |
 | `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTextStyle` | `new TextStyle(((m,k)=>m[k]===undefined?null:m[k])(attribut…` | branches 1, 2 left, untyped argument 1 |
 | `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall1.getXStart(),wall1…` | one branch left (1), untyped arguments 5-8 |
 | `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall2.getXStart(),wall2…` | one branch left (1), untyped arguments 5-8 |

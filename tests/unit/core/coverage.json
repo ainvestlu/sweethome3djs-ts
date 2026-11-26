@@ -166,12 +166,12 @@
   },
   "sh3djs/src/core/model/BackgroundImage.ts": {
     "lines": {
-      "covered": 210,
-      "total": 210
+      "covered": 171,
+      "total": 171
     },
     "branches": {
-      "covered": 19,
-      "total": 43
+      "covered": 14,
+      "total": 14
     },
     "functions": {
       "covered": 12,
@@ -179,10 +179,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 9,
-        "dispatch": 14,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -192,9 +192,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 27
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/Baseboard.ts": {
@@ -1189,12 +1189,12 @@
   },
   "sh3djs/src/core/model/HomePrint.ts": {
     "lines": {
-      "covered": 283,
-      "total": 283
+      "covered": 237,
+      "total": 237
     },
     "branches": {
-      "covered": 36,
-      "total": 71
+      "covered": 23,
+      "total": 24
     },
     "functions": {
       "covered": 15,
@@ -1202,10 +1202,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 14,
-        "dispatch": 18,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1215,9 +1215,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 42
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
