@@ -1200,8 +1200,9 @@ and 2040 (every 15 minutes, 3 hours either side; 38,060 values) agree, except Af
 tzdb stops their changes before then, ICU does not: 36 values).
 
 **Note, not a defect (the compass's default zone, the user's answer U-2).** Java's `Compass` takes `TimeZone.getDefault().getID()`,
-the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UTC"` (`Compass.ts:80`, `:107`). It stays
-`"UTC"`: the machine's zone is the system dependence U-2 rules out, and a home saved with a compass keeps the zone it was given.
+the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UTC"` (`Compass.DEFAULT_TIME_ZONE` since plan 3,
+Task 6). It stays `"UTC"`: the machine's zone is the system dependence U-2 rules out, and a home saved with a compass keeps the zone it
+was given. A new compass therefore always sits at Greenwich, the table's `"UTC"` point (`Compass.java:1024`).
 
 ### A furniture listener object could not be removed from FurnitureCatalog (2026-11-26, model refactor plan 3; defect 48)
 

@@ -30,7 +30,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 38 | 0 | 3 |
-| `Compass.ts` | 1084 | 14 | 1023 | 6 | 2 |
+| `Compass.ts` | 1084 | 14 | 972 | 0 | 3 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
 | `DimensionLine.ts` | 831 | 30 | 583 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22605 | 1265 | |
+| **62 files** | 24625 | 1724 | 22554 | 1259 | |
 
 ## Rulings of plan 3
 
@@ -92,7 +92,7 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
   confirms each (`docs/TESTING.md`, "Refactoring a class: the three stages", "Dead converted code"). Replaces PF-4.
 - **U-2**, time zones (the user's answer): camera time is a UI time (the sun for day or night) and must not depend on the browser's
   zone. PF-12 is reversed: where Java builds a calendar in a named zone (`Camera.java:108`, `:292-294`), the JS uses that zone, not the
-  browser's; the mismatches are defects 46 and 47 (`docs/FORK.md`). The compass's default zone stays `"UTC"` (`Compass.ts:80`): Java's
+  browser's; the mismatches are defects 46 and 47 (`docs/FORK.md`). The compass's default zone stays `"UTC"` (`Compass.DEFAULT_TIME_ZONE`): Java's
   is the machine's zone, the system dependence U-2 rules out (`docs/FORK.md`, the note after defect 47). Replaces PF-12.
 - **U-3**, no cap (the user's answer): the plans run to their end. Each defect still gets its own number (PF-9), failing test and
   `docs/FORK.md` section; the e2e suite stays the net. A mismatch in a file of plan 4 (furniture, `Home`, controllers, io) goes under
@@ -115,6 +115,13 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
 - **PR-1**, the zone bridge also gives Java's zone id resolution, `TimeZone.getTimeZone(id).getID()` (a known id kept as given, a
   custom `GMT±h[h][[:]mm[:ss]]` id normalised as OpenJDK 21 prints it, `GMT+02:00`, anything else `GMT`), tested against OpenJDK 21
   in Task 1, for Task 6 (`Compass.setTimeZone`); why: one bridge for every zone question; cost: none.
+- **P3-E** (Task 6), static caches (P2-F's ruling, for every static cache of this plan and the carried ones): a cache Java holds through
+  a `WeakReference` is a plain strong reference in the JS edition. `Compass`'s table of time zone points (`Compass.java:63`, `:1062-1063`)
+  is built for the first compass and kept (`Compass.getTimeZoneGeographicPoints`); the style and baseboard lists of `TextStyle` and
+  `Baseboard` lose their branch for a cleared entry and the two tests that wrote `null` into the private list to reach it; why: nothing
+  in the JS edition clears a cache, a `WeakRef` needs the ES2021 library the core's ES5 target lacks, and its clearing depends on the
+  garbage collector, which no test can drive; cost: the memory Java gives back (603 points; the styles and baseboards ever made), no
+  behaviour.
 
 ## Rulings of plan 2
 
@@ -245,7 +252,7 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - Defect 18's bridge (`sh3djs/src/core.js:289-291`) refuses an undefined source as well as a null one.
 - `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the division sites when `VideoController.ts` and
   `AbstractPhotoController.ts` go strict.
-- Caches: one ruling, a `WeakRef` or drop the branch (P2-F).
+- Caches: one ruling, a `WeakRef` or drop the branch (P2-F). *Done in plan 3, Task 6*: P3-E ("Rulings of plan 3").
 - `overload-shared` boxed and `*Property` twins (P2-E).
 
 **Code, found by plan 2**

@@ -9,6 +9,7 @@
   "sh3djs/src/core/model/CollectionChangeSupport.ts",
   "sh3djs/src/core/model/CollectionEvent.ts",
   "sh3djs/src/core/model/CollectionListener.ts",
+  "sh3djs/src/core/model/Compass.ts",
   "sh3djs/src/core/model/Content.ts",
   "sh3djs/src/core/model/DamagedHomeRecorderException.ts",
   "sh3djs/src/core/model/DimensionLine.ts",
