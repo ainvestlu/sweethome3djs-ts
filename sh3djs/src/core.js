@@ -176,9 +176,7 @@ var Objects = {}
  */
 Objects.checkIndex = function(index, length) {
   if (index < 0 || index >= length) {
-    throw Object.defineProperty(new Error("Index " + index + " out of bounds for length " + length), "__classes",
-        { configurable: true, value: ["java.lang.Throwable", "java.lang.IndexOutOfBoundsException", "java.lang.Object",
-                                      "java.lang.RuntimeException", "java.lang.Exception"] });
+    throw new IndexOutOfBoundsException("Index " + index + " out of bounds for length " + length);
   }
   return index;
 }
@@ -194,10 +192,10 @@ Objects.checkIndex = function(index, length) {
  */
 Objects.checkArrayIndex = function(index, length) {
   if (index < 0 || index >= length) {
-    throw Object.defineProperty(new Error("Index " + index + " out of bounds for length " + length), "__classes",
-        { configurable: true, value: ["java.lang.Throwable", "java.lang.ArrayIndexOutOfBoundsException",
-                                      "java.lang.IndexOutOfBoundsException", "java.lang.Object",
-                                      "java.lang.RuntimeException", "java.lang.Exception"] });
+    var exception = new IndexOutOfBoundsException("Index " + index + " out of bounds for length " + length);
+    // its own list (each exception has one): the subclass after Throwable, as the core lists an array's exception
+    exception.__classes.splice(1, 0, "java.lang.ArrayIndexOutOfBoundsException");
+    throw exception;
   }
   return index;
 }

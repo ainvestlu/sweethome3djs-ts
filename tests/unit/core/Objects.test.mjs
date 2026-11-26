@@ -28,3 +28,15 @@ test('Objects.checkArrayIndex returns an index within [0, length) and throws an 
   assert.throws(() => Objects.checkArrayIndex(-1, 2), arrayOutOfBounds('Index -1 out of bounds for length 2'));
   assert.throws(() => Objects.checkArrayIndex(0, 0), arrayOutOfBounds('Index 0 out of bounds for length 0'));
 });
+
+test('Objects.checkIndex and checkArrayIndex list the Java classes of their exceptions, each its own list', () => {
+  // docs/TESTING.md, "Java exceptions in the core": the class and its superclasses, ArrayIndexOutOfBoundsException after Throwable
+  const classesOf = (f) => { try { f(); } catch (e) { return e.__classes; } return null; };
+  const base = ['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
+    'java.lang.Exception'];
+  const first = classesOf(() => Objects.checkArrayIndex(1, 1));
+  assert.deepEqual(Array.from(first), ['java.lang.Throwable', 'java.lang.ArrayIndexOutOfBoundsException', ...base.slice(1)]);
+  assert.deepEqual(Array.from(classesOf(() => Objects.checkIndex(1, 1))), base);
+  first.pop();
+  assert.equal(classesOf(() => Objects.checkArrayIndex(1, 1)).length, 6);
+});
