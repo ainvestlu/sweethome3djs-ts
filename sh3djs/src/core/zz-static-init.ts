@@ -47,8 +47,6 @@ HomePieceOfFurniture.TWICE_PI_$LI$();
 
 HomePieceOfFurniture.__static_initialize();
 
-Room.TWICE_PI_$LI$();
-
 CatalogShelfUnit.EMPTY_SHELF_BOXES_$LI$();
 
 CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS_$LI$();

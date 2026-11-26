@@ -1783,23 +1783,23 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 1032,
-      "total": 1032
+      "covered": 957,
+      "total": 957
     },
     "branches": {
-      "covered": 217,
-      "total": 256
+      "covered": 160,
+      "total": 160
     },
     "functions": {
-      "covered": 72,
-      "total": 72
+      "covered": 69,
+      "total": 69
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 24,
-        "dispatch": 4,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1809,9 +1809,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 2,
-      "lazyStatic": 1,
-      "fieldDefault": 72
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/Sash.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 74,
-      "total": 74
+      "covered": 72,
+      "total": 72
     },
     "branches": {
       "covered": 0,

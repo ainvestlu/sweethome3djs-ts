@@ -66,7 +66,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
 | `Polyline.ts` | 1125 | 70 | 843 | 0 | 3 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
-| `Room.ts` | 995 | 13 | 995 | 13 | 0 |
+| `Room.ts` | 995 | 13 | 958 | 3 | 2 |
 | `Sash.ts` | 98 | 0 | 76 | 0 | 3 |
 | `Selectable.ts` | 67 | 0 | 42 | 0 | 3 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 21834 | 1145 | |
+| **62 files** | 24625 | 1724 | 21797 | 1135 | |
 
 ## Rulings of plan 3
 

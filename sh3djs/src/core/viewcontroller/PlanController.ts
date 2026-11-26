@@ -4237,7 +4237,7 @@ class PlanController extends FurnitureController implements Controller {
                 }
             };}
             const index: number = closestSegmentIndex + 1;
-            room.addPoint$float$float$int(x, y, index);
+            room.addPoint(x, y, index);
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setSelectedItems(/* asList */[room].slice(0));
             this.__com_eteks_sweethome3d_viewcontroller_PlanController_undoSupport.postEdit(new PlanController.RoomPointAdditionUndoableEdit(this, this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences, /* toArray */selectedItems.slice(0), room, index, x, y));
         }
@@ -7687,7 +7687,7 @@ namespace PlanController {
          */
         public redo() {
             super.redo();
-            this.room.addPoint$float$float$int(this.x, this.y, this.index);
+            this.room.addPoint(this.x, this.y, this.index);
             this.controller.selectAndShowItems$java_util_List(/* asList */[this.room].slice(0));
         }
     }
@@ -7742,7 +7742,7 @@ namespace PlanController {
          */
         public undo() {
             super.undo();
-            this.room.addPoint$float$float$int(this.xPoint, this.yPoint, this.index);
+            this.room.addPoint(this.xPoint, this.yPoint, this.index);
             this.controller.selectAndShowItems$java_util_List(/* asList */this.oldSelection.slice(0));
         }
 
@@ -17974,7 +17974,7 @@ namespace PlanController {
                 const points: number[][] = this.newRoom.getPoints();
                 this.xPreviousPoint = points[points.length - 1][0];
                 this.yPreviousPoint = points[points.length - 1][1];
-                this.newRoom.addPoint$float$float(xEnd, yEnd);
+                this.newRoom.addPoint(xEnd, yEnd);
                 this.newPoint = null;
             } else {
                 this.newRoom.setPoint(xEnd, yEnd, this.newRoom.getPointCount() - 1);
@@ -18112,7 +18112,7 @@ namespace PlanController {
             let previousSideAngle: number = Math.PI - Math.atan2(points[points.length - 2][1] - points[points.length - 1][1], points[points.length - 2][0] - points[points.length - 1][0]);
             previousSideAngle -= Math.PI / 2;
             const previousSideLength: number = this.getRoomSideLength(this.newRoom, points.length - 1);
-            this.newRoom.addPoint$float$float(<number>(this.xPreviousPoint + previousSideLength * Math.cos(previousSideAngle)), <number>(this.yPreviousPoint - previousSideLength * Math.sin(previousSideAngle)));
+            this.newRoom.addPoint(<number>(this.xPreviousPoint + previousSideLength * Math.cos(previousSideAngle)), <number>(this.yPreviousPoint - previousSideLength * Math.sin(previousSideAngle)));
             this.newPoint = null;
             this.lastPointCreationTime = /* currentTimeMillis */Date.now();
         }

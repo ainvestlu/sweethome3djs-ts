@@ -26,7 +26,7 @@
  * @author Emmanuel Puybaret
  */
 class Room extends HomeObject implements Selectable, Elevatable {
-    static TWICE_PI: number; public static TWICE_PI_$LI$(): number { if (Room.TWICE_PI == null) { Room.TWICE_PI = 2 * Math.PI; }  return Room.TWICE_PI; }
+    private static readonly TWICE_PI: number = 2 * Math.PI;
 
     /*private*/ name: string;
 
@@ -76,109 +76,51 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /*private*/ areaCache: number;
 
+    /**
+     * Creates a room from the given coordinates, with a new ID.
+     * @java Room(float[][])
+     */
+    public constructor(points: number[][]);
+    /**
+     * Creates a room from its ID and the given coordinates.
+     * @java Room(java.lang.String,float[][])
+     */
+    public constructor(id: string, points: number[][]);
     public constructor(id?: any, points?: any) {
-        if (((typeof id === 'string') || id === null) && ((points != null && points instanceof <any>Array && (points.length == 0 || points[0] == null ||points[0] instanceof Array)) || points === null)) {
-            let __args = arguments;
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain
+        if (arguments.length === 1) {
+            super(HomeObject.createId("room"));
+            points = id;
+        } else {
             super(id);
-            if (this.name === undefined) { this.name = null; } 
-            if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-            if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-            if (this.nameStyle === undefined) { this.nameStyle = null; } 
-            if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-            if (this.points === undefined) { this.points = null; } 
-            if (this.areaVisible === undefined) { this.areaVisible = false; } 
-            if (this.areaXOffset === undefined) { this.areaXOffset = 0; } 
-            if (this.areaYOffset === undefined) { this.areaYOffset = 0; } 
-            if (this.areaStyle === undefined) { this.areaStyle = null; } 
-            if (this.areaAngle === undefined) { this.areaAngle = 0; } 
-            if (this.floorVisible === undefined) { this.floorVisible = false; } 
-            if (this.floorColor === undefined) { this.floorColor = null; } 
-            if (this.floorTexture === undefined) { this.floorTexture = null; } 
-            if (this.floorShininess === undefined) { this.floorShininess = 0; } 
-            if (this.ceilingVisible === undefined) { this.ceilingVisible = false; } 
-            if (this.ceilingColor === undefined) { this.ceilingColor = null; } 
-            if (this.ceilingTexture === undefined) { this.ceilingTexture = null; } 
-            if (this.ceilingShininess === undefined) { this.ceilingShininess = 0; } 
-            if (this.ceilingFlat === undefined) { this.ceilingFlat = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.boundsCache === undefined) { this.boundsCache = null; } 
-            if (this.areaCache === undefined) { this.areaCache = null; } 
-            if (points.length <= 1){
-                throw new IllegalStateException("Room points must containt at least two points");
-            }
-            this.points = this.deepCopy(points);
-            this.areaVisible = true;
-            this.nameYOffset = -40.0;
-            this.floorVisible = true;
-            this.ceilingVisible = true;
-            this.ceilingFlat = true;
-        } else if (((id != null && id instanceof <any>Array && (id.length == 0 || id[0] == null ||id[0] instanceof Array)) || id === null) && points === undefined) {
-            let __args = arguments;
-            let points: any = __args[0];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("room");
-                super(id);
-                if (this.name === undefined) { this.name = null; } 
-                if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-                if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-                if (this.nameStyle === undefined) { this.nameStyle = null; } 
-                if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-                if (this.points === undefined) { this.points = null; } 
-                if (this.areaVisible === undefined) { this.areaVisible = false; } 
-                if (this.areaXOffset === undefined) { this.areaXOffset = 0; } 
-                if (this.areaYOffset === undefined) { this.areaYOffset = 0; } 
-                if (this.areaStyle === undefined) { this.areaStyle = null; } 
-                if (this.areaAngle === undefined) { this.areaAngle = 0; } 
-                if (this.floorVisible === undefined) { this.floorVisible = false; } 
-                if (this.floorColor === undefined) { this.floorColor = null; } 
-                if (this.floorTexture === undefined) { this.floorTexture = null; } 
-                if (this.floorShininess === undefined) { this.floorShininess = 0; } 
-                if (this.ceilingVisible === undefined) { this.ceilingVisible = false; } 
-                if (this.ceilingColor === undefined) { this.ceilingColor = null; } 
-                if (this.ceilingTexture === undefined) { this.ceilingTexture = null; } 
-                if (this.ceilingShininess === undefined) { this.ceilingShininess = 0; } 
-                if (this.ceilingFlat === undefined) { this.ceilingFlat = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                if (this.boundsCache === undefined) { this.boundsCache = null; } 
-                if (this.areaCache === undefined) { this.areaCache = null; } 
-                if (points.length <= 1){
-                    throw new IllegalStateException("Room points must containt at least two points");
-                }
-                this.points = this.deepCopy(points);
-                this.areaVisible = true;
-                this.nameYOffset = -40.0;
-                this.floorVisible = true;
-                this.ceilingVisible = true;
-                this.ceilingFlat = true;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-            if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-            if (this.nameStyle === undefined) { this.nameStyle = null; } 
-            if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-            if (this.points === undefined) { this.points = null; } 
-            if (this.areaVisible === undefined) { this.areaVisible = false; } 
-            if (this.areaXOffset === undefined) { this.areaXOffset = 0; } 
-            if (this.areaYOffset === undefined) { this.areaYOffset = 0; } 
-            if (this.areaStyle === undefined) { this.areaStyle = null; } 
-            if (this.areaAngle === undefined) { this.areaAngle = 0; } 
-            if (this.floorVisible === undefined) { this.floorVisible = false; } 
-            if (this.floorColor === undefined) { this.floorColor = null; } 
-            if (this.floorTexture === undefined) { this.floorTexture = null; } 
-            if (this.floorShininess === undefined) { this.floorShininess = 0; } 
-            if (this.ceilingVisible === undefined) { this.ceilingVisible = false; } 
-            if (this.ceilingColor === undefined) { this.ceilingColor = null; } 
-            if (this.ceilingTexture === undefined) { this.ceilingTexture = null; } 
-            if (this.ceilingShininess === undefined) { this.ceilingShininess = 0; } 
-            if (this.ceilingFlat === undefined) { this.ceilingFlat = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.boundsCache === undefined) { this.boundsCache = null; } 
-            if (this.areaCache === undefined) { this.areaCache = null; } 
-        } else throw new Error('invalid overload');
+        }
+        if (points.length <= 1){
+            throw new IllegalStateException("Room points must containt at least two points");
+        }
+        this.points = this.deepCopy(points);
+        this.name = null;
+        this.nameXOffset = 0;
+        this.nameYOffset = -40.0;
+        this.nameStyle = null;
+        this.nameAngle = 0;
+        this.areaVisible = true;
+        this.areaXOffset = 0;
+        this.areaYOffset = 0;
+        this.areaStyle = null;
+        this.areaAngle = 0;
+        this.floorVisible = true;
+        this.floorColor = null;
+        this.floorTexture = null;
+        this.floorShininess = 0;
+        this.ceilingVisible = true;
+        this.ceilingColor = null;
+        this.ceilingTexture = null;
+        this.ceilingShininess = 0;
+        this.ceilingFlat = true;
+        this.level = null;
+        this.shapeCache = null;
+        this.boundsCache = null;
+        this.areaCache = null;
     }
 
     /**
@@ -281,7 +223,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @param {number} nameAngle
      */
     public setNameAngle(nameAngle: number) {
-        nameAngle = <number>((nameAngle % Room.TWICE_PI_$LI$() + Room.TWICE_PI_$LI$()) % Room.TWICE_PI_$LI$());
+        nameAngle = <number>((nameAngle % Room.TWICE_PI + Room.TWICE_PI) % Room.TWICE_PI);
         if (nameAngle !== this.nameAngle){
             const oldNameAngle: number = this.nameAngle;
             this.nameAngle = nameAngle;
@@ -306,7 +248,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     deepCopy(points: number[][]): number[][] {
-        const pointsCopy: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(points.length);
+        const pointsCopy: number[][] = [];
         for(let i: number = 0; i < points.length; i++) {{
             pointsCopy[i] = /* clone */points[i].slice(0);
         };}
@@ -339,39 +281,25 @@ class Room extends HomeObject implements Selectable, Elevatable {
         this.firePropertyChange(/* name */"POINTS", oldPoints, points);
     }
 
-    public addPoint$float$float(x: number, y: number) {
-        this.addPoint$float$float$int(x, y, this.points.length);
-    }
-
-    public addPoint$float$float$int(x: number, y: number, index: number) {
-        if (index < 0 || index > this.points.length){
-            throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
-        }
-        const newPoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(this.points.length + 1);
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, 0, newPoints, 0, index);
-        newPoints[index] = [x, y];
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, index, newPoints, index + 1, this.points.length - index);
-        const oldPoints: number[][] = this.points;
-        this.points = newPoints;
-        this.shapeCache = null;
-        this.boundsCache = null;
-        this.areaCache = null;
-        this.firePropertyChange(/* name */"POINTS", oldPoints, this.deepCopy(this.points));
-    }
-
     /**
-     * Adds a point at the given <code>index</code>.
+     * Adds a point at the given <code>index</code>, at the end of the room points without one.
      * @throws IndexOutOfBoundsException if <code>index</code> is negative or > <code>getPointCount()</code>
      * @param {number} x
      * @param {number} y
      * @param {number} index
+     * @java addPoint(float,float)
+     * @java addPoint(float,float,int)
      */
-    public addPoint(x?: any, y?: any, index?: any) {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof index === 'number') || index === null)) {
-            return <any>this.addPoint$float$float$int(x, y, index);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && index === undefined) {
-            return <any>this.addPoint$float$float(x, y);
-        } else throw new Error('invalid overload');
+    public addPoint(x: number, y: number, index: number = this.points.length) {
+        if (index < 0 || index > this.points.length){
+            throw new IndexOutOfBoundsException("Invalid index " + index);
+        }
+        const oldPoints: number[][] = this.points;
+        this.points = oldPoints.slice(0, index).concat([[x, y]], oldPoints.slice(index));
+        this.shapeCache = null;
+        this.boundsCache = null;
+        this.areaCache = null;
+        this.firePropertyChange(/* name */"POINTS", oldPoints, this.deepCopy(this.points));
     }
 
     /**
@@ -383,7 +311,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     public setPoint(x: number, y: number, index: number) {
         if (index < 0 || index >= this.points.length){
-            throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+            throw new IndexOutOfBoundsException("Invalid index " + index);
         }
         // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 79)
         if (Room.coordinate(this.points[index], 0) !== x || Room.coordinate(this.points[index], 1) !== y){
@@ -406,15 +334,12 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     public removePoint(index: number) {
         if (index < 0 || index >= this.points.length){
-            throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+            throw new IndexOutOfBoundsException("Invalid index " + index);
         } else if (this.points.length <= 1){
             throw new IllegalStateException("Room points must containt at least one point");
         }
-        const newPoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(this.points.length - 1);
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, 0, newPoints, 0, index);
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, index + 1, newPoints, index, this.points.length - index - 1);
         const oldPoints: number[][] = this.points;
-        this.points = newPoints;
+        this.points = oldPoints.slice(0, index).concat(oldPoints.slice(index + 1));
         this.shapeCache = null;
         this.boundsCache = null;
         this.areaCache = null;
@@ -542,7 +467,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @param {number} areaAngle
      */
     public setAreaAngle(areaAngle: number) {
-        areaAngle = <number>((areaAngle % Room.TWICE_PI_$LI$() + Room.TWICE_PI_$LI$()) % Room.TWICE_PI_$LI$());
+        areaAngle = <number>((areaAngle % Room.TWICE_PI + Room.TWICE_PI) % Room.TWICE_PI);
         if (areaAngle !== this.areaAngle){
             const oldAreaAngle: number = this.areaAngle;
             this.areaAngle = areaAngle;
@@ -1021,7 +946,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @return {Room}
      */
     public clone(): Room {
-        const clone: Room = <Room>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone: Room = <Room>super.clone();
         clone.level = null;
         return clone;
     }
