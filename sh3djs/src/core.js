@@ -1459,6 +1459,17 @@ Math.toRadians = function (x) {
   return x * Math.PI / 180;
 }
 
+/**
+ * Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN.
+ * Adapted from java.lang.Math.signum(float) and signum(double)
+ * @param {number} value
+ * @return {number}
+ * @ignore
+ */
+Math.signum = function (value) {
+  return value > 0 ? 1 : value < 0 ? -1 : value;
+}
+
 
 /**
  * KeyStroke class.

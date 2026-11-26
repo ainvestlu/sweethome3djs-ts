@@ -185,6 +185,15 @@ declare namespace Float {
 }
 
 /**
+ * The java.lang.Math methods the bridges of src/core.js add to the browser's Math.
+ * @private
+ */
+interface Math {
+    /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: Java's <code>Math.signum</code>. */
+    signum(value: number): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.util.TimeZone and of the wall time computation of a lenient
  * java.util.GregorianCalendar (src/core.js), on the browser's zone data (Intl.DateTimeFormat), never the browser's own zone.
  * @private
