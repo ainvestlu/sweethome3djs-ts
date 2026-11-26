@@ -799,3 +799,12 @@ test('Polyline.setPoints(null) throws a NullPointerException and changes nothing
   assert.deepEqual(plain(line.getPoints()), POINTS);
   assert.deepEqual(heard, []);
 });
+
+test('Polyline looks around a point within the margin square Java computes in floats (defect 101)', () => {
+  // Polyline.java:664-666 and :687-693: shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin) with float arguments (the corner
+  // and the side of the square are float operations, as Wall.java:1157-1163, defect 97). Printed by OpenJDK 21: the polyline
+  // {{0,-5},{100,-5},{100,50}}, 1 thick (its stroke's edge at -5.5), does not contain (52, -10.847468f) with a margin of 5.3474693f (the
+  // float square stops short of the edge)
+  const line = new Polyline(vm.runInContext('[[0, -5], [100, -5], [100, 50]]', page));
+  assert.equal(line.containsPoint(52, Math.fround(-10.847468), Math.fround(5.3474693)), false);
+});
