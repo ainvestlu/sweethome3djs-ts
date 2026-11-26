@@ -1,8 +1,13 @@
-// Unit tests of the core's Wall (sh3djs/src/core/model/Wall.ts) against the Java it was converted from.
-// Expected values: Wall.java and HomeObject.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Wall.java`).
+// Unit tests of the core's Wall (sh3djs/src/core/model/Wall.ts) against the Java it was converted from: its constructors, the setters and
+// their events, the joins, the corners of straight, round and joined walls and their caches, the level, clone and the copies of a list
+// of walls, and the round trip of its attributes.
+// Expected values: Wall.java and HomeObject.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Wall.java`), cited
+// Wall.java:<line> (the block of plan 1's tests below cites the same file as WJ:<line>).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { exportHomeXml, loadGoldenPage, readHomeXml } from '../golden/homes.mjs';
 
 const page = loadCore();
 const { Wall, Level } = page;
@@ -192,4 +197,702 @@ test('Wall.clone(List) clones the walls, ids included, and keeps the joins betwe
   assert.equal(first.getWallAtEnd(), second); // the originals keep theirs
   const alone = Wall.clone(pageArray(page, [first]));
   assert.equal(alone[0].getWallAtEnd(), null);
+});
+
+// The tests below cover the rest of Wall.java at bb90e71 (cited Wall.java:<line>), HomeObject.java at bb90e71 (cited
+// HomeObject.java:<line>) and, for the round trip, HomeXMLExporter.java and HomeXMLHandler.java at bb90e71. The values marked
+// "printed by OpenJDK 21" were checked by running Wall.java, HomeObject.java, Level.java, Baseboard.java, HomeTexture.java and
+// CatalogTexture.java of bb90e71 (Ruling L). The corners of a wall are Java floats computed here in doubles: compared within 1E-5
+// relative (P3-C), relative to the larger coordinate of the corner and at least 1 cm, as a float near 0 holds the rounding of the
+// larger values it was computed from (Java's corner (104.99999, -6.1035156E-5) of a half circle is (105, -1.1E-13) in doubles).
+const TypeErrorOfPage = vm.runInContext('TypeError', page);
+const { IllegalArgumentException, HomeTexture } = page;
+
+/** The events the wall fires, as [property, old value, new value]. */
+function events(target) {
+  const heard = [];
+  target.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  return heard;
+}
+
+/** Asserts that the points are the Java floats expected, within 1E-5 relative to each corner's larger coordinate (P3-C). */
+function assertPoints(actual, expected, message) {
+  const points = plain(actual);
+  assert.equal(points.length, expected.length, `${message}: ${points.length} points, not ${expected.length}`);
+  points.forEach((point, i) => point.forEach((value, j) => assert.ok(
+    Math.abs(value - expected[i][j]) <= 1E-5 * Math.max(1, Math.abs(expected[i][0]), Math.abs(expected[i][1])),
+    `${message}: point ${i} [${j}] is ${value}, not ${expected[i][j]}`)));
+}
+
+/** Asserts that actual is within 1E-5 relative of the Java float expected (P3-C). */
+function assertCloseTo(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.max(1, Math.abs(expected)), `${message}: ${actual} is not ${expected}`);
+}
+
+/** Two walls joined end to start as in Wall.java's examples: first.setWallAtEnd(second), second.setWallAtStart(first). */
+function joinEndToStart(first, second) {
+  first.setWallAtEnd(second);
+  second.setWallAtStart(first);
+}
+
+const wall = (xStart, yStart, xEnd, yEnd, thickness) => new Wall(xStart, yStart, xEnd, yEnd, thickness, 250);
+const roundWall = (xStart, yStart, xEnd, yEnd, thickness, arcExtent) => {
+  const round = wall(xStart, yStart, xEnd, yEnd, thickness);
+  round.setArcExtent(Math.fround(arcExtent));
+  return round;
+};
+
+test('Wall(String, ...) refuses a null id, and the other fields start at the Java defaults (Wall.java:47-73, 123-132)', () => {
+  // HomeObject.java:69-72: IllegalArgumentException("ID must exist"). Printed by OpenJDK 21: no arc, no joins, no height at end, no
+  // colors, textures or baseboards, shininess 0, no top color, no level, not trapezoidal
+  assert.throws(() => new Wall(null, 0, 0, 100, 0, 10, 250, null), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new Wall(null, 0, 0, 100, 0, 10, 250), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  const fresh = new Wall('d', 0, 0, 100, 0, 10, 250);
+  for (const getter of ['getArcExtent', 'getHeightAtEnd', 'getLeftSideColor', 'getRightSideColor', 'getLeftSideTexture',
+    'getRightSideTexture', 'getLeftSideBaseboard', 'getRightSideBaseboard', 'getTopColor', 'getLevel', 'getPattern']) {
+    assert.equal(fresh[getter](), null, getter);
+  }
+  assert.equal(fresh.getLeftSideShininess(), 0);
+  assert.equal(fresh.getRightSideShininess(), 0);
+  assert.equal(fresh.isTrapezoidal(), false); // Wall.java:465-469: no height at end
+});
+
+test('Each Wall setter stores its value and fires its property once, with the old and the new value (Wall.java:145-706)', () => {
+  // Each fires when the value differs: != for the floats, the pattern and the level, != then equals for the Float, Integer, texture
+  // and baseboard values. Printed by OpenJDK 21 with the same calls: an equal baseboard and an equal texture are silent, each other
+  // value fires once (LEFT_SIDE_COLOR null->1193046, ..., THICKNESS 10.0->12.0, HEIGHT 250.0->260.0, HEIGHT_AT_END null->270.0,
+  // ARC_EXTENT null->1.0, X_START 0.0->1.0, ...)
+  const target = new Wall('w', 0, 0, 500, 0, 10, 250);
+  const heard = events(target);
+  const baseboard = Baseboard.getInstance(2, 10, null, null);
+  const texture = new HomeTexture(new CatalogTexture('t', null, 10, 20));
+  const level = new Level('l1', 'L1', 100, 12, 250);
+  const calls = [
+    ['setXStart', 'getXStart', 1, 'X_START', 0],
+    ['setYStart', 'getYStart', 2, 'Y_START', 0],
+    ['setXEnd', 'getXEnd', 3, 'X_END', 500],
+    ['setYEnd', 'getYEnd', 4, 'Y_END', 0],
+    ['setArcExtent', 'getArcExtent', 1, 'ARC_EXTENT', null],
+    ['setThickness', 'getThickness', 12, 'THICKNESS', 10],
+    ['setHeight', 'getHeight', 260, 'HEIGHT', 250],
+    ['setHeightAtEnd', 'getHeightAtEnd', 270, 'HEIGHT_AT_END', null],
+    ['setLeftSideColor', 'getLeftSideColor', 0x123456, 'LEFT_SIDE_COLOR', null],
+    ['setRightSideColor', 'getRightSideColor', 0x654321, 'RIGHT_SIDE_COLOR', null],
+    ['setLeftSideTexture', 'getLeftSideTexture', texture, 'LEFT_SIDE_TEXTURE', null],
+    ['setRightSideTexture', 'getRightSideTexture', texture, 'RIGHT_SIDE_TEXTURE', null],
+    ['setLeftSideShininess', 'getLeftSideShininess', 0.25, 'LEFT_SIDE_SHININESS', 0],
+    ['setRightSideShininess', 'getRightSideShininess', 0.5, 'RIGHT_SIDE_SHININESS', 0],
+    ['setLeftSideBaseboard', 'getLeftSideBaseboard', baseboard, 'LEFT_SIDE_BASEBOARD', null],
+    ['setRightSideBaseboard', 'getRightSideBaseboard', baseboard, 'RIGHT_SIDE_BASEBOARD', null],
+    ['setPattern', 'getPattern', pattern, 'PATTERN', null],
+    ['setTopColor', 'getTopColor', 0x112233, 'TOP_COLOR', null],
+    ['setLevel', 'getLevel', level, 'LEVEL', null],
+  ];
+  for (const [setter, getter, value, property, oldValue] of calls) {
+    target[setter](value);
+    target[setter](value);
+    assert.equal(target[getter](), value, getter);
+    assert.deepEqual(heard.splice(0), [[property, oldValue, value]], setter);
+  }
+  // an equal texture or baseboard is not set again (Wall.java:526-527, 546-547, 612-613, 635-636): the public Baseboard constructor
+  // crosses its first two arguments (Baseboard.test.mjs), so new Baseboard(10, 2, ...) equals getInstance(2, 10, ...)
+  for (const [setter, getter, equal, kept] of [['setLeftSideTexture', 'getLeftSideTexture', new HomeTexture(new CatalogTexture('t', null, 10, 20)), texture],
+    ['setRightSideTexture', 'getRightSideTexture', new HomeTexture(new CatalogTexture('t', null, 10, 20)), texture],
+    ['setLeftSideBaseboard', 'getLeftSideBaseboard', new Baseboard(10, 2, null, null), baseboard],
+    ['setRightSideBaseboard', 'getRightSideBaseboard', new Baseboard(10, 2, null, null), baseboard]]) {
+    assert.notEqual(equal, kept);
+    target[setter](equal);
+    assert.equal(target[getter](), kept, getter);
+  }
+  assert.deepEqual(heard, []);
+  // the pattern is compared by identity (Wall.java:658): another pattern of the same image fires
+  const samePattern = new CatalogTexture('p1', 'hatchUp', new URLContent('test://hatch.png'), 10, 10, null);
+  target.setPattern(samePattern);
+  assert.deepEqual(heard.splice(0), [['PATTERN', pattern, samePattern]]);
+  // null comes back for each object value, and null again is silent
+  for (const [setter, property, oldValue] of [['setArcExtent', 'ARC_EXTENT', 1], ['setHeight', 'HEIGHT', 260],
+    ['setHeightAtEnd', 'HEIGHT_AT_END', 270], ['setLeftSideColor', 'LEFT_SIDE_COLOR', 0x123456],
+    ['setRightSideColor', 'RIGHT_SIDE_COLOR', 0x654321], ['setLeftSideTexture', 'LEFT_SIDE_TEXTURE', texture],
+    ['setRightSideTexture', 'RIGHT_SIDE_TEXTURE', texture], ['setLeftSideBaseboard', 'LEFT_SIDE_BASEBOARD', baseboard],
+    ['setRightSideBaseboard', 'RIGHT_SIDE_BASEBOARD', baseboard], ['setPattern', 'PATTERN', samePattern],
+    ['setTopColor', 'TOP_COLOR', 0x112233], ['setLevel', 'LEVEL', level]]) {
+    target[setter](null);
+    target[setter](null);
+    assert.deepEqual(heard.splice(0), [[property, oldValue, null]], setter);
+  }
+});
+
+test('Wall.setWallAtStart and setWallAtEnd fire once and detach the wall joined before (Wall.java:327-397)', () => {
+  // Printed by OpenJDK 21: A.setWallAtEnd(B) fires WALL_AT_END on A, B.setWallAtStart(A) WALL_AT_START on B; A.setWallAtEnd(C) fires
+  // on A, and detaches B (B fires WALL_AT_START B->null, C nothing); A.setWallAtEnd(null) fires on A only
+  const first = new Wall('A', 0, 0, 100, 0, 10, 250);
+  const second = new Wall('B', 100, 0, 100, 100, 10, 250);
+  const third = new Wall('C', 0, 0, 0, 100, 10, 250);
+  const [heardA, heardB, heardC] = [events(first), events(second), events(third)];
+  joinEndToStart(first, second);
+  first.setWallAtEnd(second);
+  assert.deepEqual(heardA.splice(0), [['WALL_AT_END', null, second]]);
+  assert.deepEqual(heardB.splice(0), [['WALL_AT_START', null, first]]);
+  first.setWallAtEnd(third);
+  assert.deepEqual(heardA.splice(0), [['WALL_AT_END', second, third]]);
+  assert.deepEqual(heardB.splice(0), [['WALL_AT_START', first, null]]);
+  assert.equal(second.getWallAtStart(), null);
+  first.setWallAtEnd(null);
+  assert.deepEqual(heardA.splice(0), [['WALL_AT_END', third, null]]);
+  assert.deepEqual(heardC, []);
+  // a wall joined at both ends to this one is detached at its start only (Wall.java:391-395, the else if); printed by OpenJDK 21:
+  // B's start becomes null, its end stays A
+  second.setWallAtStart(first);
+  second.setWallAtEnd(first);
+  first.setWallAtStart(second);
+  heardA.splice(0);
+  heardB.splice(0);
+  first.setWallAtStart(null);
+  assert.deepEqual(heardA.splice(0), [['WALL_AT_START', second, null]]);
+  assert.deepEqual(heardB.splice(0), [['WALL_AT_START', first, null]]);
+  assert.equal(second.getWallAtEnd(), first);
+  // a wall that is joined elsewhere is not detached (Wall.java:390-396)
+  first.setWallAtStart(third);
+  first.setWallAtStart(null);
+  assert.deepEqual(heardA.splice(0), [['WALL_AT_START', null, third], ['WALL_AT_START', third, null]]);
+  assert.deepEqual(heardC, []);
+});
+
+test('Wall.move moves both ends and fires each coordinate that changes (Wall.java:1185-1190)', () => {
+  // Printed by OpenJDK 21: X_START 0.0->5.0, Y_START 0.0->-5.0, X_END 100.0->105.0, Y_END 0.0->-5.0, the corners
+  // [[5,-10],[105,-10],[105,0],[5,0]]; move(0, 0) fires nothing
+  const moved = new Wall('m', 0, 0, 100, 0, 10, 250);
+  const heard = events(moved);
+  moved.move(5, -5);
+  assert.deepEqual(heard.splice(0), [['X_START', 0, 5], ['Y_START', 0, -5], ['X_END', 100, 105], ['Y_END', 0, -5]]);
+  assert.deepEqual(plain(moved.getPoints()), [[5, -10], [105, -10], [105, 0], [5, 0]]);
+  moved.move(0, 0);
+  assert.deepEqual(heard, []);
+});
+
+test('Wall.isAtLevel: its level, a level of the same elevation and a higher index, or a level its top reaches (Wall.java:714-741)', () => {
+  // Printed by OpenJDK 21: a wall of height 260 at L0 (elevation 0) is at L0, at L0b (elevation 0, index 1) and at L1 (elevation
+  // 250), not at L2 (300) nor null; at L0b it is not at L0 (a smaller index); a trapezoidal wall reaches with its highest end (240 and
+  // 320: at L1 and L2); without a height its maximum is 0 (not at L1); without a level it is only at null; a height of exactly 250 does
+  // not reach L1 (the > of Wall.java:723); equal heights are not trapezoidal
+  const l0 = new Level('l0', 'L0', 0, 12, 250);
+  const l0b = new Level('l0b', 'L0b', 0, 12, 250);
+  l0b.setElevationIndex(1);
+  const l1 = new Level('l1', 'L1', 250, 12, 250);
+  const l2 = new Level('l2', 'L2', 300, 12, 250);
+  const atL0 = new Wall('v', 0, 0, 100, 0, 10, 260);
+  atL0.setLevel(l0);
+  assert.deepEqual([l0, l0b, l1, l2, null].map((level) => atL0.isAtLevel(level)), [true, true, true, false, false]);
+  const atL0b = new Wall('v2', 0, 0, 100, 0, 10, 260);
+  atL0b.setLevel(l0b);
+  assert.equal(atL0b.isAtLevel(l0), false);
+  const sloped = new Wall('v3', 0, 0, 100, 0, 10, 240);
+  sloped.setLevel(l0);
+  sloped.setHeightAtEnd(320);
+  assert.equal(sloped.isTrapezoidal(), true);
+  assert.deepEqual([sloped.isAtLevel(l1), sloped.isAtLevel(l2)], [true, true]);
+  sloped.setHeight(null);
+  assert.equal(sloped.isTrapezoidal(), false);
+  assert.equal(sloped.isAtLevel(l1), false); // Wall.java:733-735
+  const noLevel = new Wall('v4', 0, 0, 100, 0, 10, 240);
+  assert.deepEqual([noLevel.isAtLevel(null), noLevel.isAtLevel(l0)], [true, false]);
+  const exact = new Wall('v5', 0, 0, 100, 0, 10, 250);
+  exact.setLevel(l0);
+  assert.equal(exact.isAtLevel(l1), false);
+  const level = new Wall('v6', 0, 0, 100, 0, 10, 240);
+  level.setHeightAtEnd(240);
+  level.setLevel(l0);
+  assert.deepEqual([level.isTrapezoidal(), level.isAtLevel(l1)], [false, false]);
+});
+
+test('A round wall: its corners along both arcs, its center, its length (Wall.java:222-310, 940-990, 1019-1034)', () => {
+  // Printed by OpenJDK 21: (0,0)-(100,0), thickness 10, arc PI/2: 24 corners, the outer arc first; the center (50, 49.999996), the
+  // length 111.072075, the distance between the ends 100
+  const quarter = roundWall(0, 0, 100, 0, 10, Math.PI / 2);
+  assertPoints(quarter.getPoints(), [[-3.5355341, -3.5355375], [4.6282783, -10.609522], [13.715727, -16.44967], [23.541836, -20.937105],
+    [33.90654, -23.980455], [44.59886, -25.51778], [55.401142, -25.51778], [66.09347, -23.980453], [76.458176, -20.937101],
+    [86.28426, -16.449675], [95.37173, -10.60952], [103.535545, -3.5355294], [96.46447, 3.5355375], [89.378944, -2.604108],
+    [81.491776, -7.672885], [72.96353, -11.567604], [63.967815, -14.208985], [54.687748, -15.543259], [45.312252, -15.543259],
+    [36.032192, -14.208987], [27.036476, -11.567608], [18.508219, -7.672882], [10.621056, -2.6041093], [3.5355337, 3.5355303]], 'PI/2');
+  assertCloseTo(quarter.getXArcCircleCenter(), 50, 'x center');
+  assertCloseTo(quarter.getYArcCircleCenter(), 49.999996, 'y center');
+  assertCloseTo(quarter.getLength(), 111.072075, 'length');
+  assert.equal(quarter.getStartPointToEndPointDistance(), 100);
+  assert.equal(new Wall(0, 0, 300, 400, 1, 1).getStartPointToEndPointDistance(), 500);
+  // an arc above PI takes the other angle (Wall.java:297-299): printed by OpenJDK 21, 3 PI/2 gives the center (50, -50), the length
+  // 333.21622 and 40 corners
+  const large = roundWall(0, 0, 100, 0, 10, 3 * Math.PI / 2);
+  assertCloseTo(large.getXArcCircleCenter(), 50, 'x center above PI');
+  assertCloseTo(large.getYArcCircleCenter(), -50, 'y center above PI');
+  assertCloseTo(large.getLength(), 333.21622, 'length above PI');
+  assertPoints(large.getPoints(), [[-3.5355377, 3.53553], [-15.039557, -11.244836], [-22.563198, -28.397015], [-25.646004, -46.87127],
+    [-24.099316, -65.536995], [-18.01779, -83.25187], [-7.7736154, -98.93175], [6.006287, -111.61704], [22.478569, -120.531395],
+    [40.635147, -125.129265], [59.36485, -125.129265], [77.52144, -120.53139], [93.99372, -111.617035], [107.77361, -98.931755],
+    [118.01779, -83.25186], [124.09932, -65.53699], [125.646, -46.871258], [122.56319, -28.396986], [115.03956, -11.244842],
+    [103.53553, 3.5355382], [96.46446, -3.53553], [106.44902, -16.363691], [112.97891, -31.25035], [115.65455, -47.284508],
+    [114.31215, -63.484833], [109.03388, -78.85989], [100.14277, -92.468765], [88.18295, -103.478546], [73.88636, -111.21548],
+    [58.127922, -115.20606], [41.872074, -115.206055], [26.113647, -111.215485], [11.817055, -103.47855], [-0.14277431, -92.46876],
+    [-9.03388, -78.85991], [-14.312147, -63.484844], [-15.654546, -47.284515], [-12.978923, -31.250374], [-6.449018, -16.363688],
+    [3.5355308, -3.5355372]], '3 PI/2');
+  // without an arc the center is the middle of the wall (Wall.java:271-272, 284-285)
+  const straight = new Wall('s', 0, 10, 100, 30, 10, 250);
+  assert.deepEqual([straight.getXArcCircleCenter(), straight.getYArcCircleCenter()], [50, 20]);
+  // an arc of 0 is a straight wall (Wall.java:223-225, 941-942) but has a center: printed by OpenJDK 21, its length 100, its corners
+  // those of the straight wall, its x center -1.968883E-6 (tan(PI/2) is finite)
+  const flat = roundWall(0, 0, 100, 0, 10, 0);
+  assert.equal(flat.getLength(), 100);
+  assert.deepEqual(plain(flat.getPoints()), [[0, -5], [100, -5], [100, 5], [0, 5]]);
+  assertCloseTo(flat.getXArcCircleCenter(), -1.968883E-6, 'x center of a flat arc');
+  // a round wall whose ends are one point is drawn straight (Wall.java:943): printed by OpenJDK 21, [[5,0],[5,0],[5,10],[5,10]]
+  assert.deepEqual(plain(roundWall(5, 5, 5, 5, 10, 1).getPoints()), [[5, 0], [5, 0], [5, 10], [5, 10]]);
+});
+
+test('A round wall\'s baseboards widen the arc on their side, whichever way it turns (Wall.java:953-969)', () => {
+  // Printed by OpenJDK 21, (0,0)-(100,0), thickness 10, a left baseboard 2 thick and a right one 3 thick: getPoints(true) of the arc
+  // -PI/2, of the arc PI/2, and of each with one baseboard
+  const left = Baseboard.getInstance(2, 10, null, null);
+  const right = Baseboard.getInstance(3, 10, null, null);
+  const negative = roundWall(0, 0, 100, 0, 10, -Math.PI / 2);
+  negative.setLeftSideBaseboard(left);
+  negative.setRightSideBaseboard(right);
+  assertPoints(negative.getPoints(), [[3.5355337, -3.5355303], [10.621056, 2.6041093], [18.508219, 7.672882], [27.036476, 11.567608],
+    [36.032192, 14.208987], [45.312252, 15.543259], [54.687748, 15.543259], [63.967815, 14.208985], [72.96353, 11.567604],
+    [81.491776, 7.672885], [89.378944, 2.604108], [96.46447, -3.5355375], [103.535545, 3.5355294], [95.37173, 10.60952],
+    [86.28426, 16.449675], [76.458176, 20.937101], [66.09347, 23.980453], [55.401142, 25.51778], [44.59886, 25.51778],
+    [33.90654, 23.980455], [23.541836, 20.937105], [13.715727, 16.44967], [4.6282783, 10.609522], [-3.5355341, 3.5355375]], '-PI/2');
+  assertPoints(negative.getPoints(true), [[4.949747, -4.9497437], [11.819611, 1.003027], [19.466717, 5.9175243], [27.735405, 9.693708],
+    [36.457325, 12.254694], [45.45493, 13.548354], [54.54507, 13.548354], [63.542686, 12.254692], [72.2646, 9.693705],
+    [80.53328, 5.9175267], [88.18039, 1.0030258], [95.05026, -4.949751], [105.65686, 5.6568494], [97.169556, 13.011144],
+    [87.722015, 19.082712], [77.50657, 23.74795], [66.73117, 26.911894], [55.615158, 28.510136], [44.384842, 28.510136],
+    [33.268845, 26.911898], [22.493443, 23.747953], [12.27798, 19.082708], [2.830445, 13.011145], [-5.6568546, 5.6568575]], '-PI/2 baseboards');
+  const positive = roundWall(0, 0, 100, 0, 10, Math.PI / 2);
+  positive.setLeftSideBaseboard(left);
+  positive.setRightSideBaseboard(right);
+  assertPoints(positive.getPoints(true), [[-4.9497476, -4.949751], [3.4297228, -12.210604], [12.757229, -18.205029], [22.842907, -22.811005],
+    [33.48141, -25.93475], [44.45618, -27.512684], [55.54382, -27.512684], [66.5186, -25.934748], [77.157104, -22.811],
+    [87.24277, -18.205032], [96.57028, -12.210603], [104.94975, -4.949743], [94.343155, 5.6568575], [87.581116, -0.20248458],
+    [80.05403, -5.039848], [71.91514, -8.756755], [63.33012, -11.277545], [54.473732, -12.550902], [45.52627, -12.550902],
+    [36.669888, -11.277547], [28.08487, -8.756758], [19.945965, -5.039845], [12.418888, -0.20248577], [5.656854, 5.656851]], 'PI/2 baseboards');
+  const rightOnly = roundWall(0, 0, 100, 0, 10, Math.PI / 2);
+  rightOnly.setRightSideBaseboard(right);
+  assertPoints(rightOnly.getPoints(true), [[-3.5355341, -3.5355375], [4.6282783, -10.609522], [13.715727, -16.44967], [23.541836, -20.937105],
+    [33.90654, -23.980455], [44.59886, -25.51778], [55.401142, -25.51778], [66.09347, -23.980453], [76.458176, -20.937101],
+    [86.28426, -16.449675], [95.37173, -10.60952], [103.535545, -3.5355294], [94.343155, 5.6568575], [87.581116, -0.20248458],
+    [80.05403, -5.039848], [71.91514, -8.756755], [63.33012, -11.277545], [54.473732, -12.550902], [45.52627, -12.550902],
+    [36.669888, -11.277547], [28.08487, -8.756758], [19.945965, -5.039845], [12.418888, -0.20248577], [5.656854, 5.656851]], 'PI/2 right baseboard');
+  const leftOnly = roundWall(0, 0, 100, 0, 10, -Math.PI / 2);
+  leftOnly.setLeftSideBaseboard(left);
+  assertPoints(leftOnly.getPoints(true), [[4.949747, -4.9497437], [11.819611, 1.003027], [19.466717, 5.9175243], [27.735405, 9.693708],
+    [36.457325, 12.254694], [45.45493, 13.548354], [54.54507, 13.548354], [63.542686, 12.254692], [72.2646, 9.693705],
+    [80.53328, 5.9175267], [88.18039, 1.0030258], [95.05026, -4.949751], [103.535545, 3.5355294], [95.37173, 10.60952],
+    [86.28426, 16.449675], [76.458176, 20.937101], [66.09347, 23.980453], [55.401142, 25.51778], [44.59886, 25.51778],
+    [33.90654, 23.980455], [23.541836, 20.937105], [13.715727, 16.44967], [4.6282783, 10.609522], [-3.5355341, 3.5355375]], '-PI/2 left baseboard');
+});
+
+test('A round wall read from a version 3.0 home keeps its old corners (Wall.java:979-989)', () => {
+  // Wall.java:65 sets symmetric to true for every wall built; only Java's serialization of a wall saved by version 3.0 leaves it false
+  // (Wall.java:980-981: "this case may happen only for unserialized walls"), and the JS edition reads no serialized wall: the test
+  // writes the field as such a wall holds it. Printed by OpenJDK 21 (the field set by reflection): 24 corners for PI/2 and 26 for
+  // -PI/2, whose last steps fall on the other side
+  const old = wall(0, 0, 100, 0, 10);
+  old.symmetric = false;
+  old.setArcExtent(Math.fround(Math.PI / 2));
+  assertPoints(old.getPoints(), [[-3.5355341, -3.5355375], [4.703455, -10.665726], [13.880604, -16.539436], [23.80584, -21.035015],
+    [34.273594, -24.059351], [45.06707, -25.549809], [55.96271, -25.475515], [66.734856, -23.83801], [77.1604, -20.671211],
+    [87.02341, -16.040705], [96.11961, -10.042391], [103.53554, -3.5355356], [96.46447, 3.5355318], [90.02805, -2.111886],
+    [82.13329, -7.317932], [73.573006, -11.336834], [64.52449, -14.085357], [55.175144, -15.506577], [45.71862, -15.571057],
+    [36.350765, -14.277462], [27.26561, -11.652585], [18.651318, -7.75079], [10.686303, -2.65289], [3.5355337, 3.5355303]], 'version 3.0, PI/2');
+  const oldNegative = wall(0, 0, 100, 0, 10);
+  oldNegative.symmetric = false;
+  oldNegative.setArcExtent(Math.fround(-Math.PI / 2));
+  assertPoints(oldNegative.getPoints(), [[3.5355337, -3.5355303], [10.686303, 2.65289], [18.651318, 7.75079], [27.26561, 11.652585],
+    [36.350765, 14.277462], [45.71862, 15.571057], [55.175144, 15.506577], [64.52449, 14.085357], [73.573006, 11.336834],
+    [82.13329, 7.317932], [90.02805, 2.111886], [97.093765, -4.1734715], [96.46447, -3.5355318], [103.53554, 3.5355356],
+    [104.260605, 2.8005128], [96.11961, 10.042391], [87.02341, 16.040705], [77.1604, 20.671211], [66.734856, 23.83801],
+    [55.96271, 25.475515], [45.06707, 25.549809], [34.273594, 24.059351], [23.80584, 21.035015], [13.880604, 16.539436],
+    [4.703455, 10.665726], [-3.5355341, 3.5355375]], 'version 3.0, -PI/2');
+});
+
+test('Joined walls meet at the intersection of their sides, whichever ends are joined (Wall.java:804-934, 1041-1080)', () => {
+  // Printed by OpenJDK 21: a wall (0,0)-(500,0) 10 thick and a wall 20 thick going down from (500,0), joined end to start, end to end,
+  // start to start and start to end: the outer corner at (510,-5), the inner one at (490,5), in each wall's own order
+  const cases = [
+    ['end to start', [0, 0, 500, 0], [500, 0, 500, 400], (a, b) => { a.setWallAtEnd(b); b.setWallAtStart(a); },
+      [[0, -5], [510, -5], [490, 5], [0, 5]], [[510, -5], [510, 400], [490, 400], [490, 5]]],
+    ['end to end', [0, 0, 500, 0], [500, 400, 500, 0], (a, b) => { a.setWallAtEnd(b); b.setWallAtEnd(a); },
+      [[0, -5], [510, -5], [490, 5], [0, 5]], [[490, 400], [490, 5], [510, -5], [510, 400]]],
+    ['start to start', [500, 0, 0, 0], [500, 0, 500, 400], (a, b) => { a.setWallAtStart(b); b.setWallAtStart(a); },
+      [[490, 5], [6.123234E-16, 5], [-6.123234E-16, -5], [510, -5]], [[510, -5], [510, 400], [490, 400], [490, 5]]],
+    ['start to end', [500, 0, 0, 0], [500, 400, 500, 0], (a, b) => { a.setWallAtStart(b); b.setWallAtEnd(a); },
+      [[490, 5], [6.123234E-16, 5], [-6.123234E-16, -5], [510, -5]], [[490, 400], [490, 5], [510, -5], [510, 400]]],
+  ];
+  for (const [name, [x0, y0, x1, y1], [x2, y2, x3, y3], join, expectedA, expectedB] of cases) {
+    const a = wall(x0, y0, x1, y1, 10);
+    const b = wall(x2, y2, x3, y3, 20);
+    join(a, b);
+    // a first, then b, which then shares the points of a's cache (Wall.java:841-850, 903-912)
+    assertPoints(a.getPoints(), expectedA, `${name}, a`);
+    assertPoints(b.getPoints(), expectedB, `${name}, b`);
+    // b first, then a: the same corners
+    const a2 = wall(x0, y0, x1, y1, 10);
+    const b2 = wall(x2, y2, x3, y3, 20);
+    join(a2, b2);
+    assertPoints(b2.getPoints(), expectedB, `${name}, b alone`);
+    assertPoints(a2.getPoints(), expectedA, `${name}, a after b`);
+  }
+});
+
+test('Joined walls: vertical sides, parallel and nearly parallel sides, and a corner too far (Wall.java:1041-1080)', () => {
+  // Printed by OpenJDK 21 for each pair joined end to start. A vertical wall then a horizontal one (the first line vertical, then the
+  // second line vertical, Wall.java:1051-1063); two vertical walls (both steeper than 4000, Wall.java:1051-1052: unchanged); a vertical
+  // wall then a steep one (alpha 499); a wall going back on itself (both vertical, opposite: unchanged)
+  const pairs = [
+    ['vertical then horizontal', [0, 0, 0, 500], [0, 500, 500, 500],
+      [[5, -3.061617E-16], [5, 495], [-5, 505], [-5, 3.061617E-16]], [[5, 495], [500, 495], [500, 505], [-5, 505]]],
+    ['vertical then steep', [0, 0, 0, 500], [0, 500, 1, 1000],
+      [[5, -3.061617E-16], [5, 499.99512], [-5, 500.00488], [-5, 3.061617E-16]], [[5, 499.99512], [5.99999, 999.99], [-3.99999, 1000.01], [-5, 500.00488]]],
+    ['vertical then nearly vertical', [0, 0, 0, 500], [0, 500, 1, 999],
+      [[5, -3.061617E-16], [5, 499.99487], [-5, 500.00488], [-5, 3.061617E-16]], [[5, 499.99487], [5.99999, 998.99], [-3.99999, 999.01], [-5, 500.00488]]],
+    ['vertical and back', [0, 0, 0, 500], [0, 500, 0, 0],
+      [[5, -3.061617E-16], [5, 500], [-5, 500], [-5, 3.061617E-16]], [[-5, 500], [-5, -3.061617E-16], [5, 3.061617E-16], [5, 500]]],
+    // collinear: the same slope (Wall.java:1046), nothing moves
+    ['collinear', [0, 0, 500, 0], [500, 0, 1000, 0], [[0, -5], [500, -5], [500, 5], [0, 5]], [[500, -5], [1000, -5], [1000, 5], [500, 5]]],
+    // slopes 0 and 0.002: not the same sign (signum 0 and 1), the intersection is taken (Wall.java:1065-1072)
+    ['nearly collinear', [0, 0, 500, 0], [500, 0, 1000, 1],
+      [[0, -5], [500.00497, -5], [499.99496, 5], [0, 5]], [[500.00497, -5], [1000.01, -3.99999], [999.99, 5.99999], [499.99496, 5]]],
+    // slopes 0.5 and 1: the same sign, a ratio of 2 (Wall.java:1067)
+    ['same sign', [0, 0, 500, 250], [500, 250, 1000, 750],
+      [[2.236068, -4.472136], [502.96176, 245.89072], [497.03824, 254.10928], [-2.236068, 4.472136]],
+      [[502.96176, 245.89072], [1003.5355, 746.4645], [996.4645, 753.5355], [497.03824, 254.10928]]],
+    // slopes 0.2 and 0.2004: the same sign, a ratio below 1.004 (Wall.java:1067): the corners stay those of each wall
+    ['ratio below 1.004', [0, 0, 500, 100], [500, 100, 1000, 200.2],
+      [[0.9805807, -4.9029036], [500.9806, 95.0971], [499.0194, 104.9029], [-0.9805807, 4.9029036]],
+      [[500.9806, 95.0971], [1000.9825, 195.29747], [999.0175, 205.10252], [499.0194, 104.9029]]],
+    // a sharp turn back: the intersection lies further than twice the thickness (Wall.java:832, 1075), only one side moves
+    ['sharp turn', [0, 0, 500, 0], [500, 0, 0, 10],
+      [[0, -5], [500, -5], [500, 5], [0, 5]], [[500.09998, 4.9990005], [0.099980004, 14.999001], [-0.099980004, 5.0009995], [499.90002, -4.9990005]]],
+  ];
+  for (const [name, [x0, y0, x1, y1], [x2, y2, x3, y3], expectedA, expectedB] of pairs) {
+    const a = wall(x0, y0, x1, y1, 10);
+    const b = wall(x2, y2, Math.fround(x3), Math.fround(y3), 10);
+    joinEndToStart(a, b);
+    assertPoints(a.getPoints(), expectedA, `${name}, a`);
+    assertPoints(b.getPoints(), expectedB, `${name}, b`);
+  }
+});
+
+test('Joined walls with baseboards meet at the intersection of their widened sides (Wall.java:804-934)', () => {
+  // getPoints(true) joins the sides widened by the baseboards of both walls (Wall.java:814, 829-831, 876, 891-893). Printed by OpenJDK
+  // 21 for (0,0)-(500,0), 10 thick, baseboards 2 left and 3 right, joined end to start to (500,0)-(500,400), 20 thick, a left baseboard
+  // of 1: [[0,-7],[511,-7],[490,8],[0,8]] and [[511,-7],[511,400],[490,400],[490,8]], whichever is asked first
+  for (const firstAsked of [true, false]) {
+    const a = wall(0, 0, 500, 0, 10);
+    const b = wall(500, 0, 500, 400, 20);
+    a.setLeftSideBaseboard(Baseboard.getInstance(2, 10, null, null));
+    a.setRightSideBaseboard(Baseboard.getInstance(3, 10, null, null));
+    b.setLeftSideBaseboard(Baseboard.getInstance(1, 10, null, null));
+    joinEndToStart(a, b);
+    const [pointsA, pointsB] = firstAsked ? [a.getPoints(true), b.getPoints(true)] : [b.getPoints(true), a.getPoints(true)].reverse();
+    assert.deepEqual(plain(pointsA), [[0, -7], [511, -7], [490, 8], [0, 8]]);
+    assert.deepEqual(plain(pointsB), [[511, -7], [511, 400], [490, 400], [490, 8]]);
+  }
+});
+
+test('A wall joined at both ends to the same wall, or to itself (Wall.java:819-828, 881-890)', () => {
+  // Two half circles closing a circle: each joined at both ends to the other, end to start and start to end; then start to start and
+  // end to end (the coordinates choose which ends meet). Printed by OpenJDK 21
+  const c1 = roundWall(0, 0, 100, 0, 10, Math.PI);
+  const c2 = roundWall(100, 0, 0, 0, 10, Math.PI);
+  c1.setWallAtStart(c2);
+  c1.setWallAtEnd(c2);
+  c2.setWallAtStart(c1);
+  c2.setWallAtEnd(c1);
+  assertPoints(c1.getPoints(), [[-5, 0], [-3.621035, -12.238654], [0.44670886, -23.863602], [6.9992666, -34.29194], [15.708062, -43.000736],
+    [26.136389, -49.553288], [37.76135, -53.621037], [49.999996, -55.000004], [62.238647, -53.621037], [73.86361, -49.55329],
+    [84.29193, -43.000736], [93.00073, -34.291943], [99.55329, -23.863605], [103.62103, -12.238659], [104.99999, -6.1035156E-5],
+    [95, 0], [93.87176, -10.013448], [90.5436, -19.524769], [85.18242, -28.057045], [78.05704, -35.182423], [69.52477, -40.543602],
+    [60.01344, -43.871758], [49.999996, -45.000004], [39.986557, -43.871758], [30.475227, -40.5436], [21.94296, -35.18242],
+    [14.817582, -28.057041], [9.456398, -19.524765], [6.128244, -10.013444], [5, 3.8146973E-6]], 'circle, c1');
+  assertPoints(c2.getPoints(), [[104.99999, -6.1035156E-5], [103.62104, 12.23864], [99.55329, 23.8636], [93.00073, 34.29194],
+    [84.29194, 43.000732], [73.86365, 49.55327], [62.238693, 53.62103], [50.00004, 55.000004], [37.76138, 53.621044],
+    [26.136417, 49.553303], [15.708077, 43.000748], [6.9992785, 34.291954], [0.4467172, 23.863619], [-3.6210337, 12.23866], [-5, 0],
+    [5, 3.8146973E-6], [6.128245, 10.01345], [9.456405, 19.524778], [14.817592, 28.057055], [21.942972, 35.18243], [30.475252, 40.54361],
+    [39.986584, 43.871765], [50.00003, 45.000004], [60.013474, 43.87175], [69.5248, 40.543583], [78.05704, 35.18242],
+    [85.18242, 28.057041], [90.5436, 19.524763], [93.87176, 10.0134325], [95, 0]], 'circle, c2');
+  const c3 = roundWall(0, 0, 100, 0, 10, Math.PI);
+  const c4 = roundWall(0, 0, 100, 0, 10, -Math.PI);
+  c3.setWallAtStart(c4);
+  c3.setWallAtEnd(c4);
+  c4.setWallAtStart(c3);
+  c4.setWallAtEnd(c3);
+  assertPoints(c3.getPoints(), [[-5, 0], [-3.621035, -12.238654], [0.44670886, -23.863602], [6.9992666, -34.29194], [15.708062, -43.000736],
+    [26.136389, -49.553288], [37.76135, -53.621037], [49.999996, -55.000004], [62.238647, -53.621037], [73.86361, -49.55329],
+    [84.29193, -43.000736], [93.00073, -34.291943], [99.55329, -23.863605], [103.62103, -12.238659], [105, 0], [95, 0],
+    [93.87176, -10.013448], [90.5436, -19.524769], [85.18242, -28.057045], [78.05704, -35.182423], [69.52477, -40.543602],
+    [60.01344, -43.871758], [49.999996, -45.000004], [39.986557, -43.871758], [30.475227, -40.5436], [21.94296, -35.18242],
+    [14.817582, -28.057041], [9.456398, -19.524765], [6.128244, -10.013444], [5.0000005, 0]], 'circle by the starts, c3');
+  assertPoints(c4.getPoints(), [[5.0000005, 0], [6.128244, 10.013444], [9.456398, 19.524765], [14.817582, 28.057041], [21.94296, 35.18242],
+    [30.475227, 40.5436], [39.986557, 43.871758], [49.999996, 45.000004], [60.01344, 43.871758], [69.52477, 40.543602],
+    [78.05704, 35.182423], [85.18242, 28.057045], [90.5436, 19.524769], [93.87176, 10.013448], [95, 0], [105, 0], [103.62103, 12.238659],
+    [99.55329, 23.863605], [93.00073, 34.291943], [84.29193, 43.000736], [73.86361, 49.55329], [62.238647, 53.621037],
+    [49.999996, 55.000004], [37.76135, 53.621037], [26.136389, 49.553288], [15.708062, 43.000736], [6.9992666, 34.29194],
+    [0.44670886, 23.863602], [-3.621035, 12.238654], [-5, 0]], 'circle by the starts, c4');
+  // a wall joined to itself at both ends keeps its own corners (Wall.java:819-828: its ends are not at the same point)
+  const self = wall(0, 0, 100, 0, 10);
+  self.setWallAtStart(self);
+  self.setWallAtEnd(self);
+  assert.equal(self.getWallAtStart(), self);
+  assert.deepEqual(plain(self.getPoints()), [[0, -5], [100, -5], [100, 5], [0, 5]]);
+});
+
+test('A joined wall\'s points follow every change of its own and of the wall joined to it (Wall.java:145-216, 246-255, 327-383, 410-417, 611-642, 746-758)', () => {
+  // Wall.java:746-758: each change clears this wall's points and those of the walls joined to it. Printed by OpenJDK 21: after
+  // first.setXStart(-100), setThickness(20) of the second, a left baseboard on the first, setArcExtent(0) and detaching, the corners below
+  const first = wall(0, 0, 500, 0, 10);
+  const second = wall(500, 0, 500, 400, 20);
+  joinEndToStart(first, second);
+  first.getPoints();
+  second.getPoints();
+  first.setXStart(-100);
+  assertPoints(first.getPoints(), [[-100, -5], [510, -5], [490, 5], [-100, 5]], 'xStart');
+  second.setThickness(10);
+  assertPoints(first.getPoints(), [[-100, -5], [505, -5], [495, 5], [-100, 5]], 'thickness of the joined wall');
+  assertPoints(second.getPoints(), [[505, -5], [505, 400], [495, 400], [495, 5]], 'thickness');
+  first.setLeftSideBaseboard(Baseboard.getInstance(2, 10, null, null));
+  assertPoints(first.getPoints(true), [[-100, -7], [505, -7], [495, 5], [-100, 5]], 'baseboard');
+  second.setYEnd(-400);
+  assertPoints(first.getPoints(), [[-100, -5], [495, -5], [505, 5], [-100, 5]], 'yEnd of the joined wall');
+  first.setWallAtEnd(null);
+  assertPoints(first.getPoints(), [[-100, -5], [500, -5], [500, 5], [-100, 5]], 'detached');
+  for (const setter of ['setYStart', 'setXEnd', 'setYEnd']) {
+    const moved = wall(0, 0, 500, 0, 10);
+    moved.getPoints();
+    moved[setter](setter === 'setYStart' ? -10 : 600);
+    assert.notDeepEqual(plain(moved.getPoints()), [[0, -5], [500, -5], [500, 5], [0, 5]], setter);
+  }
+  const round = roundWall(0, 0, 100, 0, 10, Math.PI / 2);
+  round.getPoints();
+  round.setArcExtent(null);
+  assert.deepEqual(plain(round.getPoints()), [[0, -5], [100, -5], [100, 5], [0, 5]]);
+  round.setRightSideBaseboard(Baseboard.getInstance(3, 10, null, null));
+  assert.deepEqual(plain(round.getPoints(true)), [[0, -5], [100, -5], [100, 8], [0, 8]]);
+});
+
+test('Wall.isMiddlePointAt, containsWallStartAt and containsWallEndAt look around the middle and end lines (Wall.java:1114-1163)', () => {
+  // Printed by OpenJDK 21 for (0,0)-(500,0), thickness 10: a line contains no point (margin 0); the middle line x = 250 is within 1
+  // of (250, 3), not of (240, 0); the start line x = 0 is within 1 of (0, 4) and (1, 0), not of (2, 0); the end line within 1 of
+  // (500, 4), not of (502, 0) nor (0, 0)
+  const straight = wall(0, 0, 500, 0, 10);
+  assert.deepEqual([straight.isMiddlePointAt(250, 0, 0), straight.isMiddlePointAt(250, 3, 1), straight.isMiddlePointAt(250, 3, 2),
+    straight.isMiddlePointAt(240, 0, 1)], [false, true, true, false]);
+  assert.deepEqual([straight.containsWallStartAt(0, 4, 0), straight.containsWallStartAt(0, 4, 1), straight.containsWallStartAt(2, 0, 1),
+    straight.containsWallStartAt(1, 0, 1)], [false, true, false, true]);
+  assert.deepEqual([straight.containsWallEndAt(500, 4, 1), straight.containsWallEndAt(502, 0, 1), straight.containsWallEndAt(0, 0, 1)],
+    [true, false, false]);
+  // 24 corners (a multiple of 4): the middle line joins the middles of two sides (Wall.java:1118-1122); printed by OpenJDK 21, its
+  // middle (50, -20.53052) is within 0.1, (51, -20.53052) is not; the ends of the arcs are on the start and end lines
+  const quarter = roundWall(0, 0, 100, 0, 10, Math.PI / 2);
+  assert.deepEqual([quarter.isMiddlePointAt(50, -20.53052, 0.1), quarter.isMiddlePointAt(51, -20.53052, 0.1)], [true, false]);
+  const corners = plain(quarter.getPoints());
+  assert.equal(quarter.containsWallStartAt(corners[0][0], corners[0][1], 0.5), true);
+  assert.equal(quarter.containsWallEndAt(corners[11][0], corners[11][1], 0.5), true);
+  // 26 corners: the middle line joins two corners (Wall.java:1123-1124); printed by OpenJDK 21 for (0,0)-(120,0), arc 0.3: corners 6
+  // (59.99998, -9.508453) and 19 (59.99998, 0.49154663), the middle (59.99998, -4.5084534) and corner 6 within 0.1, (60.99998, ...) not
+  const odd = roundWall(0, 0, 120, 0, 10, 0.3);
+  assert.equal(odd.getPoints().length, 26);
+  assert.deepEqual([odd.isMiddlePointAt(59.99998, -4.5084534, 0.1), odd.isMiddlePointAt(60.99998, -4.5084534, 0.1),
+    odd.isMiddlePointAt(59.99998, -9.508453, 0.1)], [true, false, true]);
+});
+
+test('Wall.intersectsRectangle takes the rectangle of the two corners given, in any order (Wall.java:1087-1091)', () => {
+  // Printed by OpenJDK 21 for (0,0)-(500,0), thickness 10: (100,-10)-(200,10) true, (100,6)-(200,10) false, (200,10)-(100,4) true
+  const straight = wall(0, 0, 500, 0, 10);
+  assert.deepEqual([straight.intersectsRectangle(100, -10, 200, 10), straight.intersectsRectangle(100, 6, 200, 10),
+    straight.intersectsRectangle(200, 10, 100, 4)], [true, false, true]);
+});
+
+test('Wall.getPoints returns copies, also of the corners it shares with a joined wall (Review Focus 3)', () => {
+  // Wall.java:778-786 returns clonePoints of the cache (Wall.java:793-798), and Wall.java:844-848 lets joined walls share the rows of
+  // their caches: a returned row changed never changes either wall. Printed by OpenJDK 21: the corners unchanged
+  const first = wall(0, 0, 500, 0, 10);
+  const second = wall(500, 0, 500, 400, 20);
+  joinEndToStart(first, second);
+  first.getPoints();
+  const returned = second.getPoints();
+  returned[0][0] = 1234;
+  returned[3][1] = 1234;
+  returned.pop();
+  assert.deepEqual(plain(first.getPoints()), [[0, -5], [510, -5], [490, 5], [0, 5]]);
+  assert.deepEqual(plain(second.getPoints()), [[510, -5], [510, 400], [490, 400], [490, 5]]);
+  const withBaseboards = wall(0, 0, 500, 0, 10);
+  withBaseboards.setLeftSideBaseboard(Baseboard.getInstance(2, 10, null, null));
+  const included = withBaseboards.getPoints(true);
+  included[0][1] = 99;
+  included[1] = pageArray(page, [0, 0]);
+  assert.deepEqual(plain(withBaseboards.getPoints(true)), [[0, -7], [500, -7], [500, 5], [0, 5]]);
+});
+
+test('Wall.clone keeps every value and drops the joins, the level and the listeners (Wall.java:1244-1253, HomeObject.java:313-326)', () => {
+  // Printed by OpenJDK 21: a wall joined to itself clones with no joins (null, null), the original keeps its join; the clone keeps the
+  // arc, the heights, the colors, the textures, the baseboards, the pattern and the properties; changing the clone changes nothing of
+  // the original and fires none of its listeners
+  const original = new Wall('o', 0, 0, 100, 0, 10, 250, pattern);
+  original.setWallAtStart(original);
+  original.setWallAtEnd(wall(100, 0, 100, 100, 10));
+  original.setLevel(new Level('l1', 'L1', 100, 12, 250));
+  original.setArcExtent(1);
+  original.setHeightAtEnd(300);
+  original.setLeftSideColor(1);
+  original.setRightSideColor(2);
+  original.setTopColor(3);
+  original.setLeftSideShininess(0.25);
+  original.setRightSideShininess(0.5);
+  const texture = new HomeTexture(new CatalogTexture('t', null, 10, 20));
+  original.setLeftSideTexture(texture);
+  original.setRightSideTexture(texture);
+  const baseboard = Baseboard.getInstance(2, 10, null, null);
+  original.setLeftSideBaseboard(baseboard);
+  original.setProperty('a', 'b');
+  const points = plain(original.getPoints());
+  const heard = events(original);
+  const clone = original.clone();
+  assert.ok(clone instanceof Wall);
+  assert.deepEqual([clone.getId(), clone.getWallAtStart(), clone.getWallAtEnd(), clone.getLevel()], ['o', null, null, null]);
+  assert.equal(original.getWallAtStart(), original);
+  assert.deepEqual([clone.getArcExtent(), clone.getHeight(), clone.getHeightAtEnd(), clone.getLeftSideColor(), clone.getRightSideColor(),
+    clone.getTopColor(), clone.getLeftSideShininess(), clone.getRightSideShininess(), clone.getProperty('a')], [1, 250, 300, 1, 2, 3, 0.25, 0.5, 'b']);
+  assert.equal(clone.getLeftSideTexture(), texture);
+  assert.equal(clone.getLeftSideBaseboard(), baseboard);
+  assert.equal(clone.getRightSideBaseboard(), null);
+  assert.equal(clone.getPattern(), pattern);
+  // the clone's corners are those of the wall without its joins
+  const alone = roundWall(0, 0, 100, 0, 10, 1);
+  assertPoints(clone.getPoints(), plain(alone.getPoints()), 'clone');
+  clone.setXStart(-50);
+  clone.setThickness(20);
+  clone.setArcExtent(null);
+  clone.setProperty('a', 'c');
+  assert.deepEqual(plain(original.getPoints()), points);
+  assert.equal(original.getProperty('a'), 'b');
+  assert.deepEqual(heard, []);
+});
+
+test('Wall.clone(List) and duplicate(List) keep the joins between the walls of the list, and drop the others (Review Focus 4)', () => {
+  // Wall.java:1199-1237: each wall copied (clone keeps the id, duplicate makes a new one), then each copy joined to the copies of the
+  // walls its original is joined to, when they are in the list (List.indexOf, identity for walls: Wall does not override equals).
+  // Printed by OpenJDK 21: two round walls joined at both ends to each other keep the four joins between their copies and their arcs; a
+  // wall joined to itself keeps that join; its join to a wall outside the list is dropped, and the walls outside keep theirs to the
+  // originals; an asymmetric join (p2 at start to q2, q2 joined to nothing) stays asymmetric; the originals fire nothing
+  const p = new Wall('p', 0, 0, 100, 0, 10, 250);
+  const q = new Wall('q', 100, 0, 0, 0, 10, 250);
+  const s = new Wall('s', 0, 0, 0, 100, 10, 250);
+  const outside = new Wall('o', 9, 9, 9, 9, 10, 250);
+  p.setArcExtent(1);
+  q.setArcExtent(1);
+  p.setWallAtStart(q);
+  p.setWallAtEnd(q);
+  q.setWallAtStart(p);
+  q.setWallAtEnd(p);
+  s.setWallAtStart(s);
+  s.setWallAtEnd(outside);
+  outside.setWallAtStart(s);
+  const heard = [p, q, s, outside].map(events);
+  for (const [copy, sameIds] of [[Wall.clone, true], [Wall.duplicate, false]]) {
+    const copies = copy(pageArray(page, [p, q, s]));
+    assert.equal(copies.length, 3);
+    const [P, Q, S] = copies;
+    assert.ok(P !== p && Q !== q && S !== s);
+    assert.equal(P.getId() === 'p', sameIds);
+    assert.deepEqual([P.getWallAtStart() === Q, P.getWallAtEnd() === Q, Q.getWallAtStart() === P, Q.getWallAtEnd() === P], [true, true, true, true]);
+    assert.deepEqual([P.getArcExtent(), Q.getArcExtent()], [1, 1]);
+    assert.equal(S.getWallAtStart(), S);
+    assert.equal(S.getWallAtEnd(), null);
+    // the originals are unchanged
+    assert.deepEqual([p.getWallAtStart(), p.getWallAtEnd(), s.getWallAtStart(), s.getWallAtEnd(), outside.getWallAtStart()], [q, q, s, outside, s]);
+    // the copies are joined as the originals: the same corners
+    assertPoints(P.getPoints(), plain(p.getPoints()), 'copy of p');
+    assertPoints(S.getPoints(), plain(wall(0, 0, 0, 100, 10).getPoints()), 'copy of s');
+  }
+  assert.deepEqual(heard.flat(), []);
+  const p2 = new Wall('p2', 0, 0, 100, 0, 10, 250);
+  const q2 = new Wall('q2', 100, 0, 200, 0, 10, 250);
+  p2.setWallAtStart(q2);
+  const [Q2, P2] = Wall.clone(pageArray(page, [q2, p2]));
+  assert.deepEqual([P2.getWallAtStart() === Q2, Q2.getWallAtStart(), Q2.getWallAtEnd()], [true, null, null]);
+  // an empty list gives an empty list
+  assert.deepEqual(plain(Wall.clone(pageArray(page, []))), []);
+  assert.deepEqual(plain(Wall.duplicate(pageArray(page, []))), []);
+});
+
+test('The wall attributes the golden homes leave at their defaults round trip through HomeXMLExporter and HomeXMLHandler (Review Focus 5)', () => {
+  // The golden structure home (tests/unit/core/golden/homes.mjs) writes a wall with a level, a join at its end, a height at end, an arc,
+  // a pattern, a top color, both sides' colors, shininess, textures and baseboards, and a property; its other walls keep the defaults.
+  // The rest is here: a negative arc, no height (HomeXMLExporter.java:605, XMLWriter writes no attribute for a null Float;
+  // HomeXMLHandler.java:1489 reads it back as null), a height at end equal to the height, two walls joined at both ends to each other
+  // (HomeXMLExporter.java:587-599; HomeXMLHandler.java:868-883 rebinds them), a wall joined to itself (written, then not read back:
+  // HomeXMLHandler.java:870-871, 877-878, "bug in version 6.4"), a join to a wall outside the home (getId is null, no attribute:
+  // HomeXMLExporter.java:588-591), and fractional coordinates and thickness
+  const golden = loadGoldenPage();
+  const home = new golden.Home(250);
+  const W = golden.Wall;
+  const a = new W('wall-a', 0.5, -1.25, 100.75, 0, 7.25, 240);
+  const b = new W('wall-b', 100.75, 0, 0.5, -1.25, 7.25, 240);
+  a.setArcExtent(-1.5);
+  b.setArcExtent(1.5);
+  a.setWallAtStart(b);
+  a.setWallAtEnd(b);
+  b.setWallAtStart(a);
+  b.setWallAtEnd(a);
+  a.setHeight(null);
+  b.setHeightAtEnd(240);
+  const self = new W('wall-self', 0, 0, 10, 10, 5, 100);
+  self.setWallAtStart(self);
+  self.setWallAtEnd(new W('wall-out', 10, 10, 20, 10, 5, 100));
+  const walls = [a, b, self];
+  for (const each of walls) {
+    home.addWall(each);
+  }
+  const xml = exportHomeXml(golden, home);
+  assert.match(xml, /<wall id='wall-a' wallAtStart='wall-b' wallAtEnd='wall-b' xStart='0.5' yStart='-1.25' xEnd='100.75' yEnd='0' thickness='7.25' arcExtent='-1.5'\/>/);
+  assert.match(xml, /<wall id='wall-b' wallAtStart='wall-a' wallAtEnd='wall-a' xStart='100.75' yStart='0' xEnd='0.5' yEnd='-1.25' height='240' heightAtEnd='240' thickness='7.25' arcExtent='1.5'\/>/);
+  assert.match(xml, /<wall id='wall-self' wallAtStart='wall-self' xStart='0' yStart='0' xEnd='10' yEnd='10' height='100' thickness='5'\/>/);
+  const reread = Array.from(readHomeXml(golden, xml).getWalls());
+  const ids = (each) => (each === null ? null : each.getId());
+  const state = (each) => [each.getId(), each.getXStart(), each.getYStart(), each.getXEnd(), each.getYEnd(), each.getThickness(),
+    each.getHeight(), each.getHeightAtEnd(), each.getArcExtent(), each.isTrapezoidal(), ids(each.getWallAtStart()), ids(each.getWallAtEnd()),
+    each.getPattern(), each.getTopColor(), each.getLeftSideColor(), each.getRightSideColor(), each.getLeftSideShininess(),
+    each.getRightSideShininess(), each.getLeftSideTexture(), each.getRightSideTexture(), each.getLeftSideBaseboard(), each.getRightSideBaseboard()];
+  const expected = walls.map(state);
+  expected[2][10] = null; // the join to itself is not read back
+  expected[2][11] = null; // nor the one to a wall outside the home
+  assert.deepEqual(reread.map(state), expected);
+});
+
+test('Wall keeps one shape for getShape(false) and getShape(true), and the shape of a joined wall, as Java does (Wall.java:746-758, 1168-1180)', () => {
+  // An upstream behaviour kept (docs/FORK.md, "Findings left unfixed"): Wall.java:1169 caches one shape whichever includeBaseboards
+  // asks first, and clearPointsCache (Wall.java:746-758) clears the points of the joined walls but not their shapes. Printed by OpenJDK
+  // 21: (250, -6) of a wall with a 2 cm left baseboard is inside with the baseboards when asked first, and still inside without them
+  // after; asked first without them, it is outside both ways; the wall joined to a moved wall still contains (504, -4) through its old
+  // shape, while its points have changed and a new wall with the same points does not
+  const asked = () => {
+    const target = wall(0, 0, 500, 0, 10);
+    target.setLeftSideBaseboard(Baseboard.getInstance(2, 10, null, null));
+    return target;
+  };
+  const withFirst = asked();
+  assert.deepEqual([withFirst.containsPoint(250, -6, true, 0), withFirst.containsPoint(250, -6, false, 0),
+    withFirst.intersectsRectangle(250, -6.5, 251, -6.2)], [true, true, true]);
+  const withoutFirst = asked();
+  assert.deepEqual([withoutFirst.containsPoint(250, -6, false, 0), withoutFirst.containsPoint(250, -6, true, 0)], [false, false]);
+  const moved = wall(0, 0, 500, 0, 10);
+  const joined = wall(500, 0, 500, 400, 10);
+  joinEndToStart(moved, joined);
+  assert.equal(joined.containsPoint(504, -4, 0), true);
+  moved.setYEnd(-100);
+  moved.setYStart(-100);
+  assertPoints(joined.getPoints(), [[505, -3.061617E-16], [505, 400], [495, 400], [495, 3.061617E-16]], 'joined after the move');
+  assert.equal(joined.containsPoint(504, -4, 0), true);
+  const fresh = wall(500, 0, 500, 400, 10);
+  joinEndToStart(wall(0, -100, 500, -100, 10), fresh);
+  assert.equal(fresh.containsPoint(504, -4, 0), false);
 });

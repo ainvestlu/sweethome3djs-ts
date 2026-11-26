@@ -5,8 +5,8 @@
       "total": 1570
     },
     "branches": {
-      "covered": 219,
-      "total": 331
+      "covered": 220,
+      "total": 332
     },
     "functions": {
       "covered": 102,
@@ -1292,8 +1292,8 @@
       "total": 261
     },
     "branches": {
-      "covered": 57,
-      "total": 57
+      "covered": 56,
+      "total": 56
     },
     "functions": {
       "covered": 18,
@@ -2146,15 +2146,15 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1531,
+      "covered": 1579,
       "total": 1579
     },
     "branches": {
-      "covered": 227,
-      "total": 452
+      "covered": 321,
+      "total": 534
     },
     "functions": {
-      "covered": 72,
+      "covered": 75,
       "total": 75
     },
     "setAside": {
