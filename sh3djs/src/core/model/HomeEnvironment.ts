@@ -866,7 +866,8 @@ class HomeEnvironment extends HomeObject {
     public setVideoAspectRatio(videoAspectRatio: AspectRatio) {
         if (this.videoAspectRatio !== videoAspectRatio){
             if (AspectRatio["_$wrappers"][videoAspectRatio].getValue() == null){
-                throw new IllegalArgumentException("Unsupported aspect ratio " + videoAspectRatio);
+                // Java's message names the constant (defect 62)
+                throw new IllegalArgumentException("Unsupported aspect ratio " + AspectRatio[videoAspectRatio]);
             }
             const oldVideoAspectRatio: AspectRatio = this.videoAspectRatio;
             this.videoAspectRatio = videoAspectRatio;

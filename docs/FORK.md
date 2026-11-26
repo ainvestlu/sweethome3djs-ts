@@ -1398,6 +1398,19 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 61)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (`Missing expected
   exception`), printed by OpenJDK 21 running `HomeEnvironment.java` of bb90e71.
 
+### HomeEnvironment.setVideoAspectRatio named a refused ratio by its number (2026-11-26, model refactor plan 3; defect 62)
+
+- Java: `HomeEnvironment.setVideoAspectRatio(AspectRatio)` (`HomeEnvironment.java:556-558`) refuses a ratio without a value with
+  `new IllegalArgumentException("Unsupported aspect ratio " + videoAspectRatio)`, the enum's `toString()`, its name (`AspectRatio` does
+  not override it): `Unsupported aspect ratio FREE_RATIO`, `Unsupported aspect ratio VIEW_3D_RATIO` (OpenJDK 21).
+- Before: the constant is its ordinal in the JS edition, so the message read `Unsupported aspect ratio 0` (and `1`); the Step 1c test
+  matched only the message's start.
+- After: the message names the constant (`AspectRatio[videoAspectRatio]`).
+- Reach: the message only. `HomeXMLHandler.ts:1051` swallows the exception (a saved `FREE_RATIO` is ignored, as in Java), and no page
+  view shows it. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 62)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (`Unsupported aspect ratio
+  0`), printed by OpenJDK 21.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

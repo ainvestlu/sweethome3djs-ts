@@ -379,3 +379,13 @@ test('HomeEnvironment.setPhotoAspectRatio(null) stores null, then throws a NullP
   environment.setPhotoAspectRatio(null);
   assert.deepEqual(heard, []);
 });
+
+test('HomeEnvironment.setVideoAspectRatio names the refused ratio by its name (defect 62)', () => {
+  // HE:557: new IllegalArgumentException("Unsupported aspect ratio " + videoAspectRatio), the enum's toString, its name (AspectRatio
+  // does not override it); printed by OpenJDK 21: 'Unsupported aspect ratio FREE_RATIO', 'Unsupported aspect ratio VIEW_3D_RATIO'
+  for (const name of ['FREE_RATIO', 'VIEW_3D_RATIO']) {
+    const environment = new HomeEnvironment('env-refused');
+    assert.throws(() => environment.setVideoAspectRatio(AspectRatio[name]),
+      (e) => e instanceof IllegalArgumentException && e.message === `Unsupported aspect ratio ${name}`, name);
+  }
+});
