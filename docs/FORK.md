@@ -361,7 +361,8 @@ mismatches in files of plan 4, each with the plan that will take it):
   reach).
 - The moves add in doubles (found in plan 3, Task 8; ruling PR-8, for plan 4 with the exporter's float rounding):
   `Polyline.move` (`Polyline.java:746-755`), `Label.move` (`Label.java:348-351`), `DimensionLine.move`
-  (`DimensionLine.java:642-647`) and `Room.move` (`Room.java:844-853`, plan 3, Task 9) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
+  (`DimensionLine.java:642-647`), `Room.move` (`Room.java:844-853`, plan 3, Task 9) and `Wall.move` (`Wall.java:1185-1190`, plan 3,
+  Task 10) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
   (P3-C), and PR-5 does not reach `move` (rounding only the moved coordinates would mix float and double points in one home and change
   every saved moved shape). Reach: a moved coordinate may differ from Java's in its last bits, in the model and in a saved home.
 - `Polyline` keeps Java's stale path and shape (found in plan 3, Task 8; an upstream behaviour kept by the controller's ruling, listed
@@ -379,6 +380,24 @@ mismatches in files of plan 4, each with the plan that will take it):
   the model alone would make the exporter, which writes the shortest text of the double, write `0.7853981852531433` where it now
   writes back a Java-saved `0.7853982`, so the model and the exporter change together, as for `videoSpeed` below. Reach: the last bits
   of a room's name and area angles, in the model and in a saved home.
+- `Wall` keeps one shape for both of its outlines, and a joined wall's old shape (found in plan 3, Task 10; upstream behaviours kept,
+  pinned by `tests/unit/core/model/Wall.test.mjs`, "Wall keeps one shape for getShape(false) and getShape(true), and the shape of a
+  joined wall, as Java does"; listed for plan 4): `Wall.java:1168-1180` caches one shape whichever of `getShape(false)` (without the
+  baseboards) or `getShape(true)` is asked first, so `containsPoint(x, y, true, margin)` answers with the outline without baseboards
+  after `containsPoint(x, y, margin)`, and the other way round (printed by OpenJDK 21: `(250, -6)` of a wall with a 2 cm left baseboard
+  is inside both ways when the baseboards were asked first, outside both ways otherwise); and `clearPointsCache` (`Wall.java:746-758`)
+  clears the points of the walls joined to a changed wall but not their shapes, so a joined wall's `containsPoint` and
+  `intersectsRectangle` use its old outline until one of its own values changes (printed by OpenJDK 21: after its joined wall moved,
+  a wall still contains `(504, -4)`, which its new corners leave out). The core does the same (`Wall.ts`). Reach: plan picking
+  (`PlanController` asks `containsPoint` and `intersectsRectangle`, with and without the baseboards) after a joined wall moved or after
+  the other outline was asked; the plan and 3D views draw from `getPoints`, which is cleared. A fix, if one is wanted, is a shape per
+  outline and the joined walls' shapes cleared with their points, and that test's expectations.
+- `Wall` compares and rounds some floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
+  epsilon `0.01f` of the shared corners (`Wall.java:805`, `:842-848`, ...: a float difference below the float `0.01f`), the middle line
+  of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves), the square of `containsPoint`'s margin (`Wall.java:1161`, `x - margin` and
+  `2 * margin` in floats), `getLength` (`Wall.java:225`, `:228-230`) and the straight `getXArcCircleCenter` / `getYArcCircleCenter`
+  (`Wall.java:272`, `:285`). Each changes a result only within a float's rounding of a limit; no case was found where it does (the
+  corners themselves are Java's, defects 92-95).
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
@@ -1811,6 +1830,60 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   `PlanController`), only for a wall whose top falls within a float's rounding of a level's elevation. No existing unit, golden or e2e
   test changed outcome.
 - Proof: the `(defect 91)` test, red before the fix, printed by OpenJDK 21.
+
+### The center of a round Wall was computed in doubles (2026-11-26, model refactor plan 3; defect 92)
+
+- Java: `getArcCircleCenter()` (`Wall.java:294-310`) casts the distance from the wall to the center to a `float`, halves the float sums
+  of the ends, takes the angle of float differences and casts each coordinate of the center to a `float`. A round wall of a small arc
+  has its center far away, and the corners, computed from it (`Wall.java:944-990`), carry its rounding (ruling PR-5: a result beyond
+  P3-C's tolerance). Printed by OpenJDK 21: the wall (0,0)-(250,0), 10 thick, of an arc of 0.1 degree (`0.0017453292f`), whose center
+  is 143 m away, has its first corner at `(-0.0030742089729756117, -4.992332458496094)`.
+- Before: the center in doubles: that corner at `(-0.00308784..., -5.00067...)`, 0.008 cm off; with the other three defects below fixed
+  and this one not, still `1.7E-3` relative off.
+- After: each float operation of `Wall.java:300-307` through `Math.fround`, the angles and the tangent in doubles as Java's.
+- Reach: every round wall (the plan, the 3D view, `PlanController`'s picking and magnetism, `RoomController`'s room detection), its
+  corners and its center (`getXArcCircleCenter`, `getYArcCircleCenter`, `getLength`). The corners are now Java's floats exactly: run
+  against OpenJDK 21 on 220 000 random pairs of joined walls (straight and round, the four kinds of joints), all corners equal
+  bitwise once defects 92-95 are fixed. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 92)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
+  of bb90e71; it stays red with defects 93-95 fixed and this one not.
+
+### The corners of a Wall before its joins were computed in doubles (2026-11-26, model refactor plan 3; defect 93)
+
+- Java: `getUnjoinedShapePoints(boolean)` (`Wall.java:940-1014`) computes in floats. For a round wall, the start angle, the radius, the
+  outer arc's length, the angle step and the number of steps (`(int)(arcExtent / angleDelta)` of a float quotient) are floats, so the
+  number of corners is Java's only in floats (ruling PR-5: an integer). For a straight wall, the sine and cosine are cast to floats and
+  each side is a float sum of float products, which two nearly collinear joined walls magnify. Printed by OpenJDK 21: the wall
+  (0,0)-(732,45), 10 thick, of an arc of `2.1101031f`, has 62 corners; the walls (0,0)-(-404.5,330.5) and (-404.5,330.5)-(-807,660.75),
+  10 thick, joined end to start, meet at `(-401.32861328125, 334.36553955078125)` and `(-407.65179443359375, 326.6184387207031)`.
+- Before: 64 corners for that arc, and the joint at `(-407.6777..., 326.6396...)`, `6.5E-5` relative off with the other defects fixed.
+- After: each float operation of `Wall.java:945-990` and `:992-1012` through `Math.fround`; the loop of a version 3.0 wall
+  (`Wall.java:983`) steps in floats too. Reach: as defect 92 (straight walls included). No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the `(defect 93)` test, red before the fix, printed by OpenJDK 21; each of its two cases stays wrong with defects 92, 94 and 95
+  fixed and this one not.
+
+### The corners along the arcs of a round Wall were not rounded to floats (2026-11-26, model refactor plan 3; defect 94)
+
+- Java: `computeRoundWallShapePoint` (`Wall.java:1019-1034`) casts each coordinate of a corner of the arcs to a `float`; the joints of a
+  round wall start from them. Printed by OpenJDK 21: the round wall (0,0)-(271.5,-422.5), 12.5 thick, of an arc of `1.1926225f`,
+  joined start to start to the wall (0,0)-(-327.75,212.5), 7.5 thick, shares the corner `(-6.248208045959473, -0.416015625)` with it.
+- Before: doubles; with defects 92, 93 and 95 fixed and this one not, the joint lies `2E-3` relative away.
+- After: `Math.fround` on each coordinate. Reach: as defect 92, round walls only. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 94)` test, red before the fix, printed by OpenJDK 21.
+
+### Joined Walls intersected their sides in doubles (2026-11-26, model refactor plan 3; defect 95)
+
+- Java: `computeIntersection` (`Wall.java:1041-1080`) computes the slopes, the offsets and the intersection in floats, and compares the
+  double distance to it with the float square of the limit (`limit * limit`, twice the larger thickness): the rounding decides whether
+  the corner moves (ruling PR-5: a boolean). Printed by OpenJDK 21: the wall (0,0)-(170.75,-476), 20 thick, joined end to start to the
+  wall (170.75,-476)-(171,83.25), 7.5 thick, which turns back along it, moves the second wall's first corner 40 cm, to
+  `(174.48211669921875, -516)`.
+- Before: in doubles the distance was not below the limit: that corner stayed at `(174.4999..., -476.0016...)`.
+- After: each float operation through `Math.fround`, the limit's square included. The `Math.signum` of the slopes stays the inline
+  comparison JSweet wrote until stage 3 (its NaN case is never read: a NaN slope fails the test before it). Reach: every joint of two
+  walls. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 95)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

@@ -671,11 +671,12 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         if (this.arcCircleCenterCache == null){
             const startToEndPointsDistance: number = java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
             const wallToStartPointArcCircleCenterAngle: number = Math.abs(this.arcExtent) > Math.PI ? -(Math.PI + this.arcExtent) / 2 : (Math.PI - this.arcExtent) / 2;
-            const arcCircleCenterToWallDistance: number = -<number>(Math.tan(wallToStartPointArcCircleCenterAngle) * startToEndPointsDistance / 2);
-            const xMiddlePoint: number = (this.xStart + this.xEnd) / 2;
-            const yMiddlePoint: number = (this.yStart + this.yEnd) / 2;
-            const angle: number = Math.atan2(this.xStart - this.xEnd, this.yEnd - this.yStart);
-            this.arcCircleCenterCache = [<number>(xMiddlePoint + arcCircleCenterToWallDistance * Math.cos(angle)), <number>(yMiddlePoint + arcCircleCenterToWallDistance * Math.sin(angle))];
+            // Wall.java:300-307 computes in floats where it says so: each float operation is rounded as Java's (docs/FORK.md, defect 92)
+            const arcCircleCenterToWallDistance: number = -Math.fround(Math.tan(wallToStartPointArcCircleCenterAngle) * startToEndPointsDistance / 2);
+            const xMiddlePoint: number = Math.fround(Math.fround(this.xStart + this.xEnd) / 2);
+            const yMiddlePoint: number = Math.fround(Math.fround(this.yStart + this.yEnd) / 2);
+            const angle: number = Math.atan2(Math.fround(this.xStart - this.xEnd), Math.fround(this.yEnd - this.yStart));
+            this.arcCircleCenterCache = [Math.fround(xMiddlePoint + arcCircleCenterToWallDistance * Math.cos(angle)), Math.fround(yMiddlePoint + arcCircleCenterToWallDistance * Math.sin(angle))];
         }
         return this.arcCircleCenterCache;
     }
@@ -1239,65 +1240,68 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      */
     getUnjoinedShapePoints(includeBaseboards: boolean): number[][] {
         if (this.arcExtent != null && /* floatValue */this.arcExtent !== 0 && java.awt.geom.Point2D.distanceSq(this.xStart, this.yStart, this.xEnd, this.yEnd) > 1.0E-10){
+            // Wall.java:944-989 computes in floats: each float operation is rounded as Java's, so that the steps of the arc are
+            // Java's (docs/FORK.md, defect 93)
             const arcCircleCenter: number[] = this.getArcCircleCenter();
-            let startAngle: number = <number>Math.atan2(arcCircleCenter[1] - this.yStart, arcCircleCenter[0] - this.xStart);
-            startAngle += 2 * <number>Math.atan2(this.yStart - this.yEnd, this.xEnd - this.xStart);
-            const arcCircleRadius: number = <number>java.awt.geom.Point2D.distance(arcCircleCenter[0], arcCircleCenter[1], this.xStart, this.yStart);
-            let exteriorArcRadius: number = arcCircleRadius + this.thickness / 2;
-            let interiorArcRadius: number = Math.max(0, arcCircleRadius - this.thickness / 2);
-            const exteriorArcLength: number = exteriorArcRadius * Math.abs(this.arcExtent);
-            let angleDelta: number = this.arcExtent / <number>Math.sqrt(exteriorArcLength);
-            let angleStepCount: number = (<number>(this.arcExtent / angleDelta)|0);
+            let startAngle: number = Math.fround(Math.atan2(Math.fround(arcCircleCenter[1] - this.yStart), Math.fround(arcCircleCenter[0] - this.xStart)));
+            startAngle = Math.fround(startAngle + Math.fround(2 * Math.fround(Math.atan2(Math.fround(this.yStart - this.yEnd), Math.fround(this.xEnd - this.xStart)))));
+            const arcCircleRadius: number = Math.fround(java.awt.geom.Point2D.distance(arcCircleCenter[0], arcCircleCenter[1], this.xStart, this.yStart));
+            let exteriorArcRadius: number = Math.fround(arcCircleRadius + Math.fround(this.thickness / 2));
+            let interiorArcRadius: number = Math.max(0, Math.fround(arcCircleRadius - Math.fround(this.thickness / 2)));
+            const exteriorArcLength: number = Math.fround(exteriorArcRadius * Math.abs(this.arcExtent));
+            let angleDelta: number = Math.fround(this.arcExtent / Math.fround(Math.sqrt(exteriorArcLength)));
+            let angleStepCount: number = (Math.fround(this.arcExtent / angleDelta)|0);
             if (includeBaseboards){
                 if (angleDelta > 0){
                     if (this.leftSideBaseboard != null){
-                        exteriorArcRadius += this.leftSideBaseboard.getThickness();
+                        exteriorArcRadius = Math.fround(exteriorArcRadius + this.leftSideBaseboard.getThickness());
                     }
                     if (this.rightSideBaseboard != null){
-                        interiorArcRadius -= this.rightSideBaseboard.getThickness();
+                        interiorArcRadius = Math.fround(interiorArcRadius - this.rightSideBaseboard.getThickness());
                     }
                 } else {
                     if (this.leftSideBaseboard != null){
-                        interiorArcRadius -= this.leftSideBaseboard.getThickness();
+                        interiorArcRadius = Math.fround(interiorArcRadius - this.leftSideBaseboard.getThickness());
                     }
                     if (this.rightSideBaseboard != null){
-                        exteriorArcRadius += this.rightSideBaseboard.getThickness();
+                        exteriorArcRadius = Math.fround(exteriorArcRadius + this.rightSideBaseboard.getThickness());
                     }
                 }
             }
             const wallPoints: Array<number[]> = <any>([]);
             if (this.symmetric){
-                if (Math.abs(this.arcExtent - angleStepCount * angleDelta) > 1.0E-6){
-                    angleDelta = this.arcExtent / ++angleStepCount;
+                if (Math.abs(Math.fround(this.arcExtent - Math.fround(angleStepCount * angleDelta))) > 1.0E-6){
+                    angleDelta = Math.fround(this.arcExtent / ++angleStepCount);
                 }
                 for(let i: number = 0; i <= angleStepCount; i++) {{
-                    this.computeRoundWallShapePoint(wallPoints, startAngle + this.arcExtent - i * angleDelta, i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
+                    this.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + this.arcExtent) - Math.fround(i * angleDelta)), i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
                 };}
             } else {
                 let i: number = 0;
-                for(let angle: number = this.arcExtent; angleDelta > 0 ? angle >= angleDelta * 0.1 : angle <= -angleDelta * 0.1; angle -= angleDelta, i++) {{
-                    this.computeRoundWallShapePoint(wallPoints, startAngle + angle, i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
+                for(let angle: number = this.arcExtent; angleDelta > 0 ? angle >= Math.fround(angleDelta * Math.fround(0.1)) : angle <= Math.fround(-angleDelta * Math.fround(0.1)); angle = Math.fround(angle - angleDelta), i++) {{
+                    this.computeRoundWallShapePoint(wallPoints, Math.fround(startAngle + angle), i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
                 };}
                 this.computeRoundWallShapePoint(wallPoints, startAngle, i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
             }
             return /* toArray */wallPoints.slice(0);
         } else {
-            const angle: number = Math.atan2(this.yEnd - this.yStart, this.xEnd - this.xStart);
-            const sin: number = <number>Math.sin(angle);
-            const cos: number = <number>Math.cos(angle);
-            let leftSideTickness: number = this.thickness / 2;
+            // Wall.java:992-1012, in floats as Java (docs/FORK.md, defect 93)
+            const angle: number = Math.atan2(Math.fround(this.yEnd - this.yStart), Math.fround(this.xEnd - this.xStart));
+            const sin: number = Math.fround(Math.sin(angle));
+            const cos: number = Math.fround(Math.cos(angle));
+            let leftSideTickness: number = Math.fround(this.thickness / 2);
             if (includeBaseboards && this.leftSideBaseboard != null){
-                leftSideTickness += this.leftSideBaseboard.getThickness();
+                leftSideTickness = Math.fround(leftSideTickness + this.leftSideBaseboard.getThickness());
             }
-            const leftSideDx: number = sin * leftSideTickness;
-            const leftSideDy: number = cos * leftSideTickness;
-            let rightSideTickness: number = this.thickness / 2;
+            const leftSideDx: number = Math.fround(sin * leftSideTickness);
+            const leftSideDy: number = Math.fround(cos * leftSideTickness);
+            let rightSideTickness: number = Math.fround(this.thickness / 2);
             if (includeBaseboards && this.rightSideBaseboard != null){
-                rightSideTickness += this.rightSideBaseboard.getThickness();
+                rightSideTickness = Math.fround(rightSideTickness + this.rightSideBaseboard.getThickness());
             }
-            const rightSideDx: number = sin * rightSideTickness;
-            const rightSideDy: number = cos * rightSideTickness;
-            return [[this.xStart + leftSideDx, this.yStart - leftSideDy], [this.xEnd + leftSideDx, this.yEnd - leftSideDy], [this.xEnd - rightSideDx, this.yEnd + rightSideDy], [this.xStart - rightSideDx, this.yStart + rightSideDy]];
+            const rightSideDx: number = Math.fround(sin * rightSideTickness);
+            const rightSideDy: number = Math.fround(cos * rightSideTickness);
+            return [[Math.fround(this.xStart + leftSideDx), Math.fround(this.yStart - leftSideDy)], [Math.fround(this.xEnd + leftSideDx), Math.fround(this.yEnd - leftSideDy)], [Math.fround(this.xEnd - rightSideDx), Math.fround(this.yEnd + rightSideDy)], [Math.fround(this.xStart - rightSideDx), Math.fround(this.yStart + rightSideDy)]];
         }
     }
 
@@ -1315,8 +1319,9 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     computeRoundWallShapePoint(wallPoints: Array<number[]>, angle: number, index: number, angleDelta: number, arcCircleCenter: number[], exteriorArcRadius: number, interiorArcRadius: number) {
         const cos: number = Math.cos(angle);
         const sin: number = Math.sin(angle);
-        const interiorArcPoint: number[] = [<number>(arcCircleCenter[0] + interiorArcRadius * cos), <number>(arcCircleCenter[1] - interiorArcRadius * sin)];
-        const exteriorArcPoint: number[] = [<number>(arcCircleCenter[0] + exteriorArcRadius * cos), <number>(arcCircleCenter[1] - exteriorArcRadius * sin)];
+        // Wall.java:1023-1026 casts each coordinate to a float (docs/FORK.md, defect 94)
+        const interiorArcPoint: number[] = [Math.fround(arcCircleCenter[0] + interiorArcRadius * cos), Math.fround(arcCircleCenter[1] - interiorArcRadius * sin)];
+        const exteriorArcPoint: number[] = [Math.fround(arcCircleCenter[0] + exteriorArcRadius * cos), Math.fround(arcCircleCenter[1] - exteriorArcRadius * sin)];
         if (angleDelta > 0){
             /* add */wallPoints.splice(index, 0, interiorArcPoint);
             /* add */wallPoints.splice(/* size */(<number>wallPoints.length) - 1 - index, 0, exteriorArcPoint);
@@ -1338,33 +1343,34 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @private
      */
     computeIntersection(point1: number[], point2: number[], point3: number[], point4: number[], limit: number) {
-        const alpha1: number = (point2[1] - point1[1]) / (point2[0] - point1[0]);
-        const alpha2: number = (point4[1] - point3[1]) / (point4[0] - point3[0]);
+        // Wall.java:1043-1075 computes in floats: each float operation is rounded as Java's (docs/FORK.md, defect 95)
+        const alpha1: number = Math.fround(Math.fround(point2[1] - point1[1]) / Math.fround(point2[0] - point1[0]));
+        const alpha2: number = Math.fround(Math.fround(point4[1] - point3[1]) / Math.fround(point4[0] - point3[0]));
         if (alpha1 !== alpha2){
             let x: number = point1[0];
             let y: number = point1[1];
             if (Math.abs(alpha1) > 4000){
                 if (Math.abs(alpha2) < 4000){
                     x = point1[0];
-                    const beta2: number = point4[1] - alpha2 * point4[0];
-                    y = alpha2 * x + beta2;
+                    const beta2: number = Math.fround(point4[1] - Math.fround(alpha2 * point4[0]));
+                    y = Math.fround(Math.fround(alpha2 * x) + beta2);
                 }
             } else if (Math.abs(alpha2) > 4000){
                 if (Math.abs(alpha1) < 4000){
                     x = point3[0];
-                    const beta1: number = point2[1] - alpha1 * point2[0];
-                    y = alpha1 * x + beta1;
+                    const beta1: number = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
+                    y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
                 const sameSignum: boolean = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha1) === /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha2);
-                if (Math.abs(alpha1 - alpha2) > 1.0E-5 && (!sameSignum || (Math.abs(alpha1) > Math.abs(alpha2) ? alpha1 / alpha2 : alpha2 / alpha1) > 1.004)){
-                    const beta1: number = point2[1] - alpha1 * point2[0];
-                    const beta2: number = point4[1] - alpha2 * point4[0];
-                    x = (beta2 - beta1) / (alpha1 - alpha2);
-                    y = alpha1 * x + beta1;
+                if (Math.abs(Math.fround(alpha1 - alpha2)) > 1.0E-5 && (!sameSignum || (Math.abs(alpha1) > Math.abs(alpha2) ? Math.fround(alpha1 / alpha2) : Math.fround(alpha2 / alpha1)) > 1.004)){
+                    const beta1: number = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
+                    const beta2: number = Math.fround(point4[1] - Math.fround(alpha2 * point4[0]));
+                    x = Math.fround(Math.fround(beta2 - beta1) / Math.fround(alpha1 - alpha2));
+                    y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             }
-            if (java.awt.geom.Point2D.distanceSq(x, y, point1[0], point1[1]) < limit * limit){
+            if (java.awt.geom.Point2D.distanceSq(x, y, point1[0], point1[1]) < Math.fround(limit * limit)){
                 point1[0] = x;
                 point1[1] = y;
             }

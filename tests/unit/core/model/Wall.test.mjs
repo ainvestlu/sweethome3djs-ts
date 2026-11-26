@@ -964,3 +964,73 @@ test('Wall.isAtLevel adds its level\'s elevation and its height as floats (defec
   target.setLevel(new Level('a', 1, 0, 0));
   assert.equal(target.isAtLevel(new Level('b', 1 + 2 ** -23, 0, 0)), false);
 });
+
+// Defects 92-95: Wall.java computes the corners in floats, with explicit (float) casts and float operations; the core computed them in
+// doubles. Each case below was printed by OpenJDK 21 running Wall.java of bb90e71, and differs beyond P3-C's tolerance (or in its number
+// of corners) when only the method of its defect computes in doubles: the corners are now Java's floats exactly.
+
+test('The center of a round wall is computed in floats as Java does (defect 92)', () => {
+  // Wall.java:294-310 casts the distance to the circle and the center to floats, and halves float sums. A wall (0,0)-(250,0), 10 thick,
+  // of an arc of 0.1 degree has its center 143 m away: the float rounding of the center moves the corners by 0.008 cm
+  const flat = roundWall(0, 0, 250, 0, 10, 0.001745329238474369);
+  assert.deepEqual(plain(flat.getPoints()), [[-0.0030742089729756117, -4.992332458496094], [15.6215238571167, -5.005115509033203],
+    [31.246124267578125, -5.016193866729736], [46.870723724365234, -5.025568008422852], [62.49532699584961, -5.033237934112549],
+    [78.11992645263672, -5.039203643798828], [93.7445297241211, -5.0434651374816895], [109.36913299560547, -5.046022415161133],
+    [124.99373626708984, -5.046875], [140.61834716796875, -5.046023368835449], [156.26002502441406, -5.043464183807373],
+    [171.88462829589844, -5.0392022132873535], [187.5092315673828, -5.033236026763916], [203.1338348388672, -5.0255656242370605],
+    [218.7584228515625, -5.016191005706787], [234.38302612304688, -5.005112171173096], [250.00762939453125, -4.992328643798828],
+    [249.9989013671875, 5.007667541503906], [234.37539672851562, 4.994884967803955], [218.7518768310547, 4.98380708694458],
+    [203.1283721923828, 4.974432945251465], [187.50486755371094, 4.966763019561768], [171.88134765625, 4.960797309875488],
+    [156.25784301757812, 4.956535816192627], [140.61724853515625, 4.953976631164551], [124.99373626708984, 4.953125],
+    [109.37022399902344, 4.953977584838867], [93.74671173095703, 4.9565348625183105], [78.12319946289062, 4.960795879364014],
+    [62.499691009521484, 4.966761112213135], [46.87617874145508, 4.974430561065674], [31.252668380737305, 4.983803749084473],
+    [15.629159927368164, 4.994881629943848], [0.0056523471139371395, 5.007663726806641]]);
+});
+
+test('The corners of a wall before its joins are computed in floats as Java does: the steps of an arc, the sides of a straight wall (defect 93)', () => {
+  // Wall.java:940-1014: the radius, the length of the outer arc, the angle step and their number are floats, and (int) of a float
+  // quotient gives the number of steps. A wall (0,0)-(732,45), 10 thick, of an arc of 2.1101031 has 62 corners, not 64
+  const round = roundWall(0, 0, 732, 45, 10, 2.110103130340576);
+  const corners = plain(round.getPoints());
+  assert.equal(corners.length, 62);
+  assert.deepEqual([corners[0], corners[30], corners[31], corners[61]], [[-4.190145015716553, -2.728135585784912],
+    [736.4925537109375, 42.80525588989258], [727.507080078125, 47.19401550292969], [4.190104961395264, 2.728182554244995]]);
+  // a straight wall's sides are float sums of float products (Wall.java:992-1012); two nearly collinear walls joined end to start
+  // magnify their rounding: (0,0)-(-404.5,330.5) and (-404.5,330.5)-(-807,660.75), 10 thick
+  const first = wall(0, 0, -404.5, 330.5, 10);
+  const second = wall(-404.5, 330.5, -807, 660.75, 10);
+  joinEndToStart(first, second);
+  assert.deepEqual(plain(first.getPoints()), [[3.1635820865631104, 3.871917963027954], [-401.32861328125, 334.36553955078125],
+    [-407.65179443359375, 326.6184387207031], [-3.1635820865631104, -3.871917963027954]]);
+  assert.deepEqual(plain(second.getPoints()), [[-401.32861328125, 334.36553955078125], [-803.8284301757812, 664.6154174804688],
+    [-810.1715698242188, 656.8845825195312], [-407.65179443359375, 326.6184387207031]]);
+});
+
+test('The corners along the arcs of a round wall are rounded to floats as Java does (defect 94)', () => {
+  // Wall.java:1023-1026 casts each corner of the arcs to a float. A round wall (0,0)-(271.5,-422.5), 12.5 thick, of an arc of 1.1926225,
+  // joined start to start to (0,0)-(-327.75,212.5), 7.5 thick: the rounding decides their common corner
+  const round = roundWall(0, 0, 271.5, -422.5, 12.5, 1.1926225423812866);
+  const straight = new Wall(0, 0, -327.75, 212.5, 7.5, 250);
+  round.setWallAtStart(straight);
+  straight.setWallAtStart(round);
+  const corners = plain(round.getPoints());
+  assert.equal(corners.length, 50);
+  assert.deepEqual([corners[0], corners[1], corners[48], corners[49]], [[-6.248208045959473, -0.416015625],
+    [-6.254946708679199, -22.370243072509766], [6.2412896156311035, -22.06353187561035], [6.248189926147461, 0.41796875]]);
+  assert.deepEqual(plain(straight.getPoints()), [[6.248189926147461, 0.41796875], [-325.7099304199219, 215.64651489257812],
+    [-329.7900695800781, 209.35348510742188], [-6.248208045959473, -0.416015625]]);
+});
+
+test('Joined walls intersect their sides in floats as Java does, which decides whether a corner moves (defect 95)', () => {
+  // Wall.java:1041-1080 computes the slopes, the intersection and the limit in floats; the distance to the intersection is compared
+  // with the float square of the limit (Wall.java:1075). (0,0)-(170.75,-476), 20 thick, joined end to start to (170.75,-476)-(171,83.25),
+  // 7.5 thick, which turns back: Java moves the second wall's first corner to the intersection, 40 cm away (the double distance was
+  // not below the limit)
+  const first = wall(0, 0, 170.75, -476, 20);
+  const second = new Wall(170.75, -476, 171, 83.25, 7.5, 250);
+  joinEndToStart(first, second);
+  assert.deepEqual(plain(first.getPoints()), [[-9.412712097167969, -3.376513957977295], [174.48211669921875, -516.0203857421875],
+    [167.0178985595703, -435.9797058105469], [9.412712097167969, 3.376513957977295]]);
+  assert.deepEqual(plain(second.getPoints()), [[174.48211669921875, -516], [174.75, 83.24832153320312], [167.25, 83.25167846679688],
+    [167, -475.9983215332031]]);
+});

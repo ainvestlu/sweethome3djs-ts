@@ -128,11 +128,15 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
 Started by plan 3, Task 8; plan 3's last task completes it. Each item is also under `docs/FORK.md`, "Findings left unfixed".
 
 **Code**
-- `Polyline.move`, `Label.move`, `DimensionLine.move` and `Room.move` add `dx` and `dy` in doubles where Java adds and stores floats
+- `Polyline.move`, `Label.move`, `DimensionLine.move`, `Room.move` and `Wall.move` add `dx` and `dy` in doubles where Java adds and stores floats
   (ruling PR-8: PR-5 does not reach `move`); to settle with the exporter's float rounding (the `videoSpeed` item), so that the model
   and the saved homes change together.
 - `Polyline` keeps Java's stale path and shape after `setThickness`, `setCapStyle` and `setClosedPath` (an upstream behaviour kept,
   pinned by a test); a fix, if one is wanted, is `clearCaches()` in those three setters and that test's expectations.
+- `Wall` keeps one shape for both outlines (with and without the baseboards) and a joined wall's old shape after its neighbour
+  changed (upstream behaviours kept, pinned by a test; plan 3, Task 10); a fix, if one is wanted, is a shape per outline, the joined
+  walls' shapes cleared with their points, and that test's expectations. Its epsilon of shared corners, `isMiddlePointAt`'s middle line,
+  `containsPoint`'s margin square, `getLength` and the straight center stay in doubles (P3-C; `docs/FORK.md`, "Findings left unfixed").
 - `Room.setNameAngle` / `setAreaAngle` (and `Label.toPositiveAngle`) keep the double where Java casts the normalised angle to a float;
   stored and saved, so it changes with the exporter's float rounding, as `videoSpeed` (plan 3, Task 9; `docs/FORK.md`, "Findings left
   unfixed").
