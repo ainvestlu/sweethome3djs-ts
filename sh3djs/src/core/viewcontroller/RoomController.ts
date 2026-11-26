@@ -543,7 +543,7 @@ class RoomController implements Controller {
                     for(let index1 = 0; index1 < defaultWallSides.length; index1++) {
                         let wallSide = defaultWallSides[index1];
                         {
-                            if (this.isRoomItersectingWallSide(wallSide.getWall().getPoints$(), wallSide.getSide(), roomArea)){
+                            if (this.isRoomItersectingWallSide(wallSide.getWall().getPoints(), wallSide.getSide(), roomArea)){
                                 /* add */(wallSides.push(wallSide)>0);
                             }
                         }
@@ -555,7 +555,7 @@ class RoomController implements Controller {
                             let wall = array[index1];
                             {
                                 if ((wall.getLevel() == null || wall.getLevel().isViewable()) && wall.isAtLevel(this.home.getSelectedLevel())){
-                                    const wallPoints: number[][] = wall.getPoints$();
+                                    const wallPoints: number[][] = wall.getPoints();
                                     if (this.isRoomItersectingWallSide(wallPoints, RoomController.WallSide.LEFT_SIDE, roomArea)){
                                         /* add */(wallSides.push(new RoomController.WallSide(wall, RoomController.WallSide.LEFT_SIDE))>0);
                                     }
@@ -605,9 +605,9 @@ class RoomController implements Controller {
         const thickness: number = 2.0;
         if (wallPoints.length === 4){
             if (wallSide === RoomController.WallSide.LEFT_SIDE){
-                return new java.awt.geom.Area(this.getPath(new Wall(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], thickness, 0).getPoints$(), true));
+                return new java.awt.geom.Area(this.getPath(new Wall(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], thickness, 0).getPoints(), true));
             } else {
-                return new java.awt.geom.Area(this.getPath(new Wall(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], thickness, 0).getPoints$(), true));
+                return new java.awt.geom.Area(this.getPath(new Wall(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], thickness, 0).getPoints(), true));
             }
         } else {
             let wallSidePoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })((wallPoints.length / 2|0));
@@ -623,7 +623,7 @@ class RoomController implements Controller {
             wallSidePoints = (s => { let a=[]; while(s-->0) a.push(null); return a; })(wallPoints.length);
             let wallSideWallPoints: number[][] = null;
             for(let i: number = 0; i < wallSideWalls.length; i++) {{
-                wallSideWallPoints = wallSideWalls[i].getPoints$();
+                wallSideWallPoints = wallSideWalls[i].getPoints();
                 wallSidePoints[i] = wallSideWallPoints[0];
                 wallSidePoints[wallSidePoints.length - i - 1] = wallSideWallPoints[3];
             };}
@@ -1084,13 +1084,13 @@ class RoomController implements Controller {
                 const wall: Wall = wallSide.getWall();
                 const arcExtent: number = wall.getArcExtent();
                 if (arcExtent == null || /* floatValue */arcExtent === 0){
-                    const wallArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wall.getPoints$(), true));
+                    const wallArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(wall.getPoints(), true));
                     for(let index = 0; index < wallSides.length; index++) {
                         let intersectedWallSide = wallSides[index];
                         {
                             const intersectedWall: Wall = intersectedWallSide.getWall();
                             if (wall !== intersectedWall){
-                                const intersectedWallArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(intersectedWall.getPoints$(), true));
+                                const intersectedWallArea: java.awt.geom.Area = new java.awt.geom.Area(this.getPath(intersectedWall.getPoints(), true));
                                 intersectedWallArea.intersect(wallArea);
                                 if (!intersectedWallArea.isEmpty() && intersectedWallArea.isSingular()){
                                     const intersection: number[] = this.computeIntersection(wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), intersectedWall.getXStart(), intersectedWall.getYStart(), intersectedWall.getXEnd(), intersectedWall.getYEnd());

@@ -1144,7 +1144,7 @@ namespace HomeController3D {
                                 maxZ = Math.max(maxZ, wallElevation + heightAtEnd);
                             }
                             {
-                                let array1 = wall.getPoints$();
+                                let array1 = wall.getPoints();
                                 for(let index1 = 0; index1 < array1.length; index1++) {
                                     let point = array1[index1];
                                     {

@@ -574,7 +574,7 @@ Wall3D.prototype.getWallSidePoints = function(wallSide) {
 */
 Wall3D.prototype.getWallBaseboardPoints = function(wallSide) {
   var wall = this.getUserData();
-  var wallPointsIncludingBaseboards = wall.getPoints$boolean(true);
+  var wallPointsIncludingBaseboards = wall.getPoints(true);
   var wallPoints = wall.getPoints();
   
   if (wallSide === Wall3D.WALL_LEFT_SIDE) {

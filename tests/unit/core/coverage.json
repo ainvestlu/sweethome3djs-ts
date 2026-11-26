@@ -2146,23 +2146,23 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1590,
-      "total": 1590
+      "covered": 1261,
+      "total": 1261
     },
     "branches": {
-      "covered": 322,
-      "total": 535
+      "covered": 258,
+      "total": 258
     },
     "functions": {
-      "covered": 75,
-      "total": 75
+      "covered": 71,
+      "total": 71
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 175,
-        "dispatch": 33,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 3
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2172,9 +2172,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 3,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 300
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts": {

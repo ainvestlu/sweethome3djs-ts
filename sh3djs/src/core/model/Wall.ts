@@ -87,416 +87,103 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /*private*/ pointsIncludingBaseboardsCache: number[][];
 
-    public constructor(id?: any, xStart?: any, yStart?: any, xEnd?: any, yEnd?: any, thickness?: any, height?: any, pattern?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof thickness === 'number') || thickness === null) && ((typeof height === 'number') || height === null) && ((pattern != null && (pattern.constructor != null && pattern.constructor["__interfaces"] != null && pattern.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || pattern === null)) {
-            let __args = arguments;
+    /**
+     * Creates a wall from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with the given
+     * thickness, a height of 0 and no pattern.
+     * @java Wall(float,float,float,float,float)
+     */
+    public constructor(xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number);
+    /**
+     * Creates a wall from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with the given
+     * thickness and height and no pattern.
+     * @java Wall(float,float,float,float,float,float)
+     */
+    public constructor(xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number);
+    /**
+     * Creates a wall of the given ID, with the given ends, thickness and height and no pattern.
+     * @java Wall(java.lang.String,float,float,float,float,float,float)
+     */
+    public constructor(id: string | null, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number);
+    /**
+     * Creates a wall from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with the given
+     * thickness, height and pattern.
+     * @java Wall(float,float,float,float,float,float,com.eteks.sweethome3d.model.TextureImage)
+     */
+    public constructor(xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number, pattern: TextureImage | null);
+    /**
+     * Creates a wall of the given ID, with the given ends, thickness, height and pattern.
+     * @java Wall(java.lang.String,float,float,float,float,float,float,com.eteks.sweethome3d.model.TextureImage)
+     */
+    public constructor(id: string | null, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number,
+                       pattern: TextureImage | null);
+    public constructor(id: any, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness?: any, height?: any, pattern?: any) {
+        // The parameters are those of the 8-argument shape; a shape without ID has its arguments moved one place on, with the
+        // defaults its this(...) call gives (Wall.java:82-114). super(...) in each branch (docs/AUDIT.md, form 2), so the fields are
+        // assigned after the chain
+        if (arguments.length === 5) {
+            // (xStart, yStart, xEnd, yEnd, thickness), Wall.java:82-84: a height of 0, no pattern
+            super(HomeObject.createId("wall"));
+            pattern = null;
+            height = 0;
+            thickness = yEnd;
+            yEnd = xEnd;
+            xEnd = yStart;
+            yStart = xStart;
+            xStart = id;
+        } else if (arguments.length === 6) {
+            // (xStart, yStart, xEnd, yEnd, thickness, height), Wall.java:91-93: no pattern
+            super(HomeObject.createId("wall"));
+            pattern = null;
+            height = thickness;
+            thickness = yEnd;
+            yEnd = xEnd;
+            xEnd = yStart;
+            yStart = xStart;
+            xStart = id;
+        } else if (typeof id === 'number') {
+            // (xStart, yStart, xEnd, yEnd, thickness, height, pattern), Wall.java:112-114
+            super(HomeObject.createId("wall"));
+            pattern = height;
+            height = thickness;
+            thickness = yEnd;
+            yEnd = xEnd;
+            xEnd = yStart;
+            yStart = xStart;
+            xStart = id;
+        } else if (arguments.length === 7) {
+            // (id, xStart, yStart, xEnd, yEnd, thickness, height), Wall.java:101-103: no pattern
             super(id);
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.arcExtent === undefined) { this.arcExtent = null; } 
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = null; } 
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.pattern === undefined) { this.pattern = null; } 
-            if (this.topColor === undefined) { this.topColor = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-            this.symmetric = true;
-            this.xStart = xStart;
-            this.yStart = yStart;
-            this.xEnd = xEnd;
-            this.yEnd = yEnd;
-            this.thickness = thickness;
-            this.height = height;
-            this.pattern = pattern;
-        } else if (((typeof id === 'string') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof thickness === 'number') || thickness === null) && ((typeof height === 'number') || height === null) && pattern === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let pattern: any = null;
-                super(id);
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.height === undefined) { this.height = null; } 
-                if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                if (this.pattern === undefined) { this.pattern = null; } 
-                if (this.topColor === undefined) { this.topColor = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                this.symmetric = true;
-                this.xStart = xStart;
-                this.yStart = yStart;
-                this.xEnd = xEnd;
-                this.yEnd = yEnd;
-                this.thickness = thickness;
-                this.height = height;
-                this.pattern = pattern;
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.arcExtent === undefined) { this.arcExtent = null; } 
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = null; } 
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.pattern === undefined) { this.pattern = null; } 
-            if (this.topColor === undefined) { this.topColor = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-            this.symmetric = true;
-        } else if (((typeof id === 'number') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof thickness === 'number') || thickness === null) && ((height != null && (height.constructor != null && height.constructor["__interfaces"] != null && height.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.TextureImage") >= 0)) || height === null) && pattern === undefined) {
-            let __args = arguments;
-            let xStart: any = __args[0];
-            let yStart: any = __args[1];
-            let xEnd: any = __args[2];
-            let yEnd: any = __args[3];
-            let thickness: any = __args[4];
-            let height: any = __args[5];
-            let pattern: any = __args[6];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("wall");
-                super(id);
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.height === undefined) { this.height = null; } 
-                if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                if (this.pattern === undefined) { this.pattern = null; } 
-                if (this.topColor === undefined) { this.topColor = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                this.symmetric = true;
-                this.xStart = xStart;
-                this.yStart = yStart;
-                this.xEnd = xEnd;
-                this.yEnd = yEnd;
-                this.thickness = thickness;
-                this.height = height;
-                this.pattern = pattern;
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.arcExtent === undefined) { this.arcExtent = null; } 
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = null; } 
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.pattern === undefined) { this.pattern = null; } 
-            if (this.topColor === undefined) { this.topColor = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-            this.symmetric = true;
-        } else if (((typeof id === 'number') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof thickness === 'number') || thickness === null) && height === undefined && pattern === undefined) {
-            let __args = arguments;
-            let xStart: any = __args[0];
-            let yStart: any = __args[1];
-            let xEnd: any = __args[2];
-            let yEnd: any = __args[3];
-            let thickness: any = __args[4];
-            let height: any = __args[5];
-            {
-                let __args = arguments;
-                let pattern: any = null;
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("wall");
-                    super(id);
-                    if (this.xStart === undefined) { this.xStart = 0; } 
-                    if (this.yStart === undefined) { this.yStart = 0; } 
-                    if (this.xEnd === undefined) { this.xEnd = 0; } 
-                    if (this.yEnd === undefined) { this.yEnd = 0; } 
-                    if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                    if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                    if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                    if (this.thickness === undefined) { this.thickness = 0; } 
-                    if (this.height === undefined) { this.height = null; } 
-                    if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                    if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                    if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                    if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                    if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                    if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                    if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                    if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                    if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                    if (this.pattern === undefined) { this.pattern = null; } 
-                    if (this.topColor === undefined) { this.topColor = null; } 
-                    if (this.level === undefined) { this.level = null; } 
-                    if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                    if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                    if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                    if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                    this.symmetric = true;
-                    this.xStart = xStart;
-                    this.yStart = yStart;
-                    this.xEnd = xEnd;
-                    this.yEnd = yEnd;
-                    this.thickness = thickness;
-                    this.height = height;
-                    this.pattern = pattern;
-                }
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.height === undefined) { this.height = null; } 
-                if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                if (this.pattern === undefined) { this.pattern = null; } 
-                if (this.topColor === undefined) { this.topColor = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                this.symmetric = true;
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.arcExtent === undefined) { this.arcExtent = null; } 
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = null; } 
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.pattern === undefined) { this.pattern = null; } 
-            if (this.topColor === undefined) { this.topColor = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-            this.symmetric = true;
-        } else if (((typeof id === 'number') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && thickness === undefined && height === undefined && pattern === undefined) {
-            let __args = arguments;
-            let xStart: any = __args[0];
-            let yStart: any = __args[1];
-            let xEnd: any = __args[2];
-            let yEnd: any = __args[3];
-            let thickness: any = __args[4];
-            {
-                let __args = arguments;
-                let height: any = 0;
-                {
-                    let __args = arguments;
-                    let pattern: any = null;
-                    {
-                        let __args = arguments;
-                        let id: any = HomeObject.createId("wall");
-                        super(id);
-                        if (this.xStart === undefined) { this.xStart = 0; } 
-                        if (this.yStart === undefined) { this.yStart = 0; } 
-                        if (this.xEnd === undefined) { this.xEnd = 0; } 
-                        if (this.yEnd === undefined) { this.yEnd = 0; } 
-                        if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                        if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                        if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                        if (this.thickness === undefined) { this.thickness = 0; } 
-                        if (this.height === undefined) { this.height = null; } 
-                        if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                        if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                        if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                        if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                        if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                        if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                        if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                        if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                        if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                        if (this.pattern === undefined) { this.pattern = null; } 
-                        if (this.topColor === undefined) { this.topColor = null; } 
-                        if (this.level === undefined) { this.level = null; } 
-                        if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                        if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                        if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                        if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                        this.symmetric = true;
-                        this.xStart = xStart;
-                        this.yStart = yStart;
-                        this.xEnd = xEnd;
-                        this.yEnd = yEnd;
-                        this.thickness = thickness;
-                        this.height = height;
-                        this.pattern = pattern;
-                    }
-                    if (this.xStart === undefined) { this.xStart = 0; } 
-                    if (this.yStart === undefined) { this.yStart = 0; } 
-                    if (this.xEnd === undefined) { this.xEnd = 0; } 
-                    if (this.yEnd === undefined) { this.yEnd = 0; } 
-                    if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                    if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                    if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                    if (this.thickness === undefined) { this.thickness = 0; } 
-                    if (this.height === undefined) { this.height = null; } 
-                    if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                    if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                    if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                    if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                    if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                    if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                    if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                    if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                    if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                    if (this.pattern === undefined) { this.pattern = null; } 
-                    if (this.topColor === undefined) { this.topColor = null; } 
-                    if (this.level === undefined) { this.level = null; } 
-                    if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                    if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                    if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                    if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                    this.symmetric = true;
-                }
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.arcExtent === undefined) { this.arcExtent = null; } 
-                if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-                if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.height === undefined) { this.height = null; } 
-                if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-                if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-                if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-                if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-                if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-                if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-                if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-                if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                if (this.pattern === undefined) { this.pattern = null; } 
-                if (this.topColor === undefined) { this.topColor = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-                if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-                this.symmetric = true;
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.arcExtent === undefined) { this.arcExtent = null; } 
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; } 
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.height === undefined) { this.height = null; } 
-            if (this.heightAtEnd === undefined) { this.heightAtEnd = null; } 
-            if (this.leftSideColor === undefined) { this.leftSideColor = null; } 
-            if (this.leftSideTexture === undefined) { this.leftSideTexture = null; } 
-            if (this.leftSideShininess === undefined) { this.leftSideShininess = 0; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideColor === undefined) { this.rightSideColor = null; } 
-            if (this.rightSideTexture === undefined) { this.rightSideTexture = null; } 
-            if (this.rightSideShininess === undefined) { this.rightSideShininess = 0; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.pattern === undefined) { this.pattern = null; } 
-            if (this.topColor === undefined) { this.topColor = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            if (this.arcCircleCenterCache === undefined) { this.arcCircleCenterCache = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.pointsIncludingBaseboardsCache === undefined) { this.pointsIncludingBaseboardsCache = null; } 
-            this.symmetric = true;
-        } else throw new Error('invalid overload');
+            pattern = null;
+        } else {
+            // (id, xStart, yStart, xEnd, yEnd, thickness, height, pattern), Wall.java:123-132
+            super(id);
+        }
+        this.xStart = xStart;
+        this.yStart = yStart;
+        this.xEnd = xEnd;
+        this.yEnd = yEnd;
+        this.arcExtent = null;
+        this.wallAtStart = null;
+        this.wallAtEnd = null;
+        this.thickness = thickness;
+        this.height = height;
+        this.heightAtEnd = null;
+        this.leftSideColor = null;
+        this.leftSideTexture = null;
+        this.leftSideShininess = 0;
+        this.leftSideBaseboard = null;
+        this.rightSideColor = null;
+        this.rightSideTexture = null;
+        this.rightSideShininess = 0;
+        this.rightSideBaseboard = null;
+        this.pattern = pattern;
+        this.topColor = null;
+        this.level = null;
+        this.shapeCache = null;
+        this.arcCircleCenterCache = null;
+        this.pointsCache = null;
+        this.pointsIncludingBaseboardsCache = null;
+        this.symmetric = true;
     }
 
     /**
@@ -1102,11 +789,13 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         }
     }
 
-    public getPoints$(): number[][] {
-        return this.getPoints$boolean(false);
-    }
-
-    public getPoints$boolean(includeBaseboards: boolean): number[][] {
+    /**
+     * Returns the points of each corner of this wall, possibly including its baseboards: for a straight wall, the points at index 0
+     * and 3 are at its start, those at index 1 and 2 at its end.
+     * @java getPoints()
+     * @java getPoints(boolean)
+     */
+    public getPoints(includeBaseboards: boolean = false): number[][] {
         if (includeBaseboards && (this.leftSideBaseboard != null || this.rightSideBaseboard != null)){
             if (this.pointsIncludingBaseboardsCache == null){
                 this.pointsIncludingBaseboardsCache = this.getShapePoints(true);
@@ -1118,19 +807,6 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             }
             return this.clonePoints(this.pointsCache);
         }
-    }
-
-    /**
-     * Returns the points of each corner of a wall possibly including its baseboards.
-     * @param {boolean} includeBaseboards
-     * @return {float[][]}
-     */
-    public getPoints(includeBaseboards?: any): number[][] {
-        if (((typeof includeBaseboards === 'boolean') || includeBaseboards === null)) {
-            return <any>this.getPoints$boolean(includeBaseboards);
-        } else if (includeBaseboards === undefined) {
-            return <any>this.getPoints$();
-        } else throw new Error('invalid overload');
     }
 
     /**
@@ -1393,29 +1069,24 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         return this.getShape(false).intersects(rectangle);
     }
 
-    public containsPoint$float$float$float(x: number, y: number, margin: number): boolean {
-        return this.containsPoint$float$float$boolean$float(x, y, false, margin);
-    }
-
-    public containsPoint$float$float$boolean$float(x: number, y: number, includeBaseboards: boolean, margin: number): boolean {
-        return this.containsShapeAtWithMargin(this.getShape(includeBaseboards), x, y, margin);
-    }
-
     /**
-     * Returns <code>true</code> if this wall contains the point at (<code>x</code>, <code>y</code>)
-     * possibly including its baseboards, with a given <code>margin</code>.
-     * @param {number} x
-     * @param {number} y
-     * @param {boolean} includeBaseboards
-     * @param {number} margin
-     * @return {boolean}
+     * Returns <code>true</code> if this wall, its baseboards left out, contains the point at (<code>x</code>, <code>y</code>) with a
+     * given <code>margin</code>.
+     * @java containsPoint(float,float,float)
      */
-    public containsPoint(x?: any, y?: any, includeBaseboards?: any, margin?: any): boolean {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof includeBaseboards === 'boolean') || includeBaseboards === null) && ((typeof margin === 'number') || margin === null)) {
-            return <any>this.containsPoint$float$float$boolean$float(x, y, includeBaseboards, margin);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof includeBaseboards === 'number') || includeBaseboards === null) && margin === undefined) {
-            return <any>this.containsPoint$float$float$float(x, y, includeBaseboards);
-        } else throw new Error('invalid overload');
+    public containsPoint(x: number, y: number, margin: number): boolean;
+    /**
+     * Returns <code>true</code> if this wall, possibly including its baseboards, contains the point at (<code>x</code>,
+     * <code>y</code>) with a given <code>margin</code>.
+     * @java containsPoint(float,float,boolean,float)
+     */
+    public containsPoint(x: number, y: number, includeBaseboards: boolean, margin: number): boolean;
+    public containsPoint(x: number, y: number, includeBaseboardsOrMargin: any, margin?: any): boolean {
+        if (arguments.length === 3) {
+            return this.containsShapeAtWithMargin(this.getShape(false), x, y, includeBaseboardsOrMargin);
+        } else {
+            return this.containsShapeAtWithMargin(this.getShape(includeBaseboardsOrMargin), x, y, margin);
+        }
     }
 
     /**
@@ -1427,7 +1098,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @return {boolean}
      */
     public isMiddlePointAt(x: number, y: number, margin: number): boolean {
-        const wallPoints: number[][] = this.getPoints$();
+        const wallPoints: number[][] = this.getPoints();
         const leftSideMiddlePointIndex: number = (wallPoints.length / 4|0);
         const rightSideMiddlePointIndex: number = wallPoints.length - 1 - leftSideMiddlePointIndex;
         const middleLine: java.awt.geom.Line2D = wallPoints.length % 4 === 0 ? new java.awt.geom.Line2D.Float((wallPoints[leftSideMiddlePointIndex - 1][0] + wallPoints[leftSideMiddlePointIndex][0]) / 2, (wallPoints[leftSideMiddlePointIndex - 1][1] + wallPoints[leftSideMiddlePointIndex][1]) / 2, (wallPoints[rightSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex + 1][0]) / 2, (wallPoints[rightSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex + 1][1]) / 2) : new java.awt.geom.Line2D.Float(wallPoints[leftSideMiddlePointIndex][0], wallPoints[leftSideMiddlePointIndex][1], wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex][1]);
@@ -1444,7 +1115,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @return {boolean}
      */
     public containsWallStartAt(x: number, y: number, margin: number): boolean {
-        const wallPoints: number[][] = this.getPoints$();
+        const wallPoints: number[][] = this.getPoints();
         const startLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(wallPoints[0][0], wallPoints[0][1], wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
         return this.containsShapeAtWithMargin(startLine, x, y, margin);
     }
@@ -1459,7 +1130,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @return {boolean}
      */
     public containsWallEndAt(x: number, y: number, margin: number): boolean {
-        const wallPoints: number[][] = this.getPoints$();
+        const wallPoints: number[][] = this.getPoints();
         const endLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(wallPoints[(wallPoints.length / 2|0) - 1][0], wallPoints[(wallPoints.length / 2|0) - 1][1], wallPoints[(wallPoints.length / 2|0)][0], wallPoints[(wallPoints.length / 2|0)][1]);
         return this.containsShapeAtWithMargin(endLine, x, y, margin);
     }
@@ -1491,7 +1162,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      */
     getShape(includeBaseboards: boolean): java.awt.Shape {
         if (this.shapeCache == null){
-            const wallPoints: number[][] = this.getPoints$boolean(includeBaseboards);
+            const wallPoints: number[][] = this.getPoints(includeBaseboards);
             const wallPath: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
             wallPath.moveTo(wallPoints[0][0], wallPoints[0][1]);
             for(let i: number = 1; i < wallPoints.length; i++) {{
@@ -1547,7 +1218,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         for(let index = 0; index < walls.length; index++) {
             let wall = walls[index];
             {
-                /* add */(wallsCopy.push(/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(wall))>0);
+                /* add */(wallsCopy.push(wall.clone())>0);
             }
         }
         Wall.updateBoundWalls(wallsCopy, walls);
@@ -1574,7 +1245,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @return {Wall}
      */
     public clone(): Wall {
-        const clone: Wall = <Wall>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone: Wall = <Wall>super.clone();
         clone.wallAtStart = null;
         clone.wallAtEnd = null;
         clone.level = null;

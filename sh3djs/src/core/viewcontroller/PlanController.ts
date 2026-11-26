@@ -2425,7 +2425,7 @@ class PlanController extends FurnitureController implements Controller {
             for(let index = 0; index < walls.length; index++) {
                 let wall = walls[index];
                 {
-                    if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.containsPoint$float$float$boolean$float(x, y, includeBaseboards, 0) && wall.getStartPointToEndPointDistance() > 0){
+                    if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.containsPoint(x, y, includeBaseboards, 0) && wall.getStartPointToEndPointDistance() > 0){
                         referenceWall = this.getReferenceWall(wall, x, y);
                         referenceWallArcExtent = wall.getArcExtent();
                         break;
@@ -2436,7 +2436,7 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < walls.length; index++) {
                     let wall = walls[index];
                     {
-                        if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.containsPoint$float$float$boolean$float(x, y, includeBaseboards, 0) && wall.getStartPointToEndPointDistance() > 0){
+                        if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.containsPoint(x, y, includeBaseboards, 0) && wall.getStartPointToEndPointDistance() > 0){
                             referenceWall = this.getReferenceWall(wall, x, y);
                             referenceWallArcExtent = wall.getArcExtent();
                             break;
@@ -2452,7 +2452,7 @@ class PlanController extends FurnitureController implements Controller {
                 let wall = walls[index];
                 {
                     if (wall.isAtLevel(selectedLevel) && this.isLevelNullOrViewable(wall.getLevel()) && wall.getStartPointToEndPointDistance() > 0){
-                        const wallPoints: number[][] = wall.getPoints$boolean(includeBaseboards);
+                        const wallPoints: number[][] = wall.getPoints(includeBaseboards);
                         const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(wallPoints));
                         wallAreaIntersection.intersect(pieceAreaWithMargin);
                         if (!wallAreaIntersection.isEmpty()){
@@ -2480,13 +2480,13 @@ class PlanController extends FurnitureController implements Controller {
             const halfWidth: number = piece.getWidthInPlan() / 2;
             let halfDepth: number = piece.getDepthInPlan() / 2;
             const wallAngle: number = Math.atan2(referenceWall.getYEnd() - referenceWall.getYStart(), referenceWall.getXEnd() - referenceWall.getXStart());
-            const wallPoints: number[][] = referenceWall.getPoints$boolean(includeBaseboards);
+            const wallPoints: number[][] = referenceWall.getPoints(includeBaseboards);
             const magnetizedAtRight: boolean = wallAngle > -Math.PI / 2 && wallAngle <= Math.PI / 2;
             const cosWallAngle: number = Math.cos(wallAngle);
             const sinWallAngle: number = Math.sin(wallAngle);
             const distanceToLeftSide: number = wallPoints[0][0] !== wallPoints[0][1] || wallPoints[1][0] !== wallPoints[1][1] ? java.awt.geom.Line2D.ptLineDist(wallPoints[0][0], wallPoints[0][1], wallPoints[1][0], wallPoints[1][1], x, y) : java.awt.geom.Point2D.distance(wallPoints[0][0], wallPoints[0][1], x, y);
             const distanceToRightSide: number = wallPoints[2][0] !== wallPoints[2][1] || wallPoints[3][0] !== wallPoints[3][1] ? java.awt.geom.Line2D.ptLineDist(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], x, y) : java.awt.geom.Point2D.distance(wallPoints[2][0], wallPoints[2][1], x, y);
-            const adjustOrientation: boolean = forceOrientation || piece.isDoorOrWindow() || referenceWall.containsPoint$float$float$boolean$float(x, y, includeBaseboards, margin);
+            const adjustOrientation: boolean = forceOrientation || piece.isDoorOrWindow() || referenceWall.containsPoint(x, y, includeBaseboards, margin);
             if (adjustOrientation){
                 const distanceToPieceLeftSide: number = java.awt.geom.Line2D.ptLineDist(piecePoints[0][0], piecePoints[0][1], piecePoints[3][0], piecePoints[3][1], x, y);
                 const distanceToPieceRightSide: number = java.awt.geom.Line2D.ptLineDist(piecePoints[1][0], piecePoints[1][1], piecePoints[2][0], piecePoints[2][1], x, y);
@@ -2694,7 +2694,7 @@ class PlanController extends FurnitureController implements Controller {
     getDimensionLinesAlongWall(piece: HomePieceOfFurniture, wall: Wall): Array<DimensionLine> {
         const piecePoints: number[][] = piece.getPoints();
         const angle: number = piece.getAngle();
-        const wallPoints: number[][] = wall.getPoints$();
+        const wallPoints: number[][] = wall.getPoints();
         let pieceLeftPoint: number[];
         let pieceRightPoint: number[];
         const piecePoint: number[] = piece.isDoorOrWindow() ? piecePoints[3] : piecePoints[0];
@@ -2947,8 +2947,8 @@ class PlanController extends FurnitureController implements Controller {
                         const points: number[][] = homePiece.getPoints();
                         let marginArea: java.awt.geom.Area;
                         if (doorOrWindowBoundToWall && homePiece.isDoorOrWindow()){
-                            marginArea = new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[1][0], points[1][1], points[2][0], points[2][1], margin, 0).getPoints$()));
-                            marginArea.add(new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[3][0], points[3][1], points[0][0], points[0][1], margin, 0).getPoints$())));
+                            marginArea = new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[1][0], points[1][1], points[2][0], points[2][1], margin, 0).getPoints()));
+                            marginArea.add(new java.awt.geom.Area(this.getPath$float_A_A(new Wall(points[3][0], points[3][1], points[0][0], points[0][1], margin, 0).getPoints())));
                         } else {
                             marginArea = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>this.furnitureSidesCache, homePiece);
                             if (marginArea == null){
@@ -2963,7 +2963,7 @@ class PlanController extends FurnitureController implements Controller {
                                 const pieceSidePoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(pieceSideWalls.length * 2 + 2);
                                 let pieceSideWallPoints: number[][] = null;
                                 for(let i: number = 0; i < pieceSideWalls.length; i++) {{
-                                    pieceSideWallPoints = pieceSideWalls[i].getPoints$();
+                                    pieceSideWallPoints = pieceSideWalls[i].getPoints();
                                     pieceSidePoints[i] = pieceSideWallPoints[0];
                                     pieceSidePoints[pieceSidePoints.length - i - 1] = pieceSideWallPoints[3];
                                 };}
@@ -3267,7 +3267,7 @@ class PlanController extends FurnitureController implements Controller {
 
     isIntersectionEmpty$com_eteks_sweethome3d_model_HomePieceOfFurniture$com_eteks_sweethome3d_model_Wall$float$float(piece: HomePieceOfFurniture, wall: Wall, deltaX: number, deltaY: number): boolean {
         if (wall != null){
-            const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints$()));
+            const wallAreaIntersection: java.awt.geom.Area = new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints()));
             wallAreaIntersection.intersect(new java.awt.geom.Area(this.getRotatedRectangle(piece.getX() - piece.getWidthInPlan() / 2 + deltaX, piece.getY() - piece.getDepthInPlan() / 2 + deltaY, piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getAngle())));
             return this.getArea(wallAreaIntersection) < 1.0E-4;
         }
@@ -3913,7 +3913,7 @@ class PlanController extends FurnitureController implements Controller {
                                                     let wall = array2[index2];
                                                     {
                                                         if (wall.isAtLevel(selectedLevel) && door.isParallelToWall(wall)){
-                                                            const wallPath: java.awt.geom.GeneralPath = this.getPath$float_A_A(wall.getPoints$());
+                                                            const wallPath: java.awt.geom.GeneralPath = this.getPath$float_A_A(wall.getPoints());
                                                             let intersectionArea: java.awt.geom.Area = new java.awt.geom.Area(wallPath);
                                                             intersectionArea.intersect(doorArea);
                                                             if (!intersectionArea.isEmpty()){
@@ -4627,7 +4627,7 @@ class PlanController extends FurnitureController implements Controller {
                 for(let index = 0; index < array.length; index++) {
                     let wall = array[index];
                     {
-                        if ((!basePlanLocked || !this.isItemPartOfBasePlan(wall)) && this.isLevelNullOrViewable(wall.getLevel()) && wall.isAtLevel(selectedLevel) && wall.containsPoint$float$float$float(x, y, margin)){
+                        if ((!basePlanLocked || !this.isItemPartOfBasePlan(wall)) && this.isLevelNullOrViewable(wall.getLevel()) && wall.isAtLevel(selectedLevel) && wall.containsPoint(x, y, margin)){
                             /* add */(items.push(wall)>0);
                             if (stopAtFirstItem){
                                 return items;
@@ -6748,7 +6748,7 @@ class PlanController extends FurnitureController implements Controller {
                     let wall = array[index];
                     {
                         if (wall.isAtLevel(selectedLevel)){
-                            wallsArea.add(new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints$boolean(includeBaseboards))));
+                            wallsArea.add(new java.awt.geom.Area(this.getPath$float_A_A(wall.getPoints(includeBaseboards))));
                         }
                     }
                 }
@@ -10998,7 +10998,7 @@ namespace PlanController {
                 for(let index = 0; index < array.length; index++) {
                     let wall = array[index];
                     {
-                        let wallPoints: number[][] = wall.getPoints$();
+                        let wallPoints: number[][] = wall.getPoints();
                         wallPoints = [wallPoints[0], wallPoints[(wallPoints.length / 2|0) - 1], wallPoints[(wallPoints.length / 2|0)], wallPoints[wallPoints.length - 1]];
                         for(let i: number = 0; i < wallPoints.length; i++) {{
                             if (Math.abs(this.getX() - wallPoints[i][0]) < margin && Math.abs(deltaYToClosestObject) > Math.abs(this.getY() - wallPoints[i][1])){
@@ -17134,7 +17134,7 @@ namespace PlanController {
                 for(let i: number = 0; i < largerRoomPoints.length; i++) {{
                     const sidePoint: number[] = largerRoomPoints[i];
                     const nextSidePoint: number[] = largerRoomPoints[(i + 1) % roomPoints.length];
-                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints$()));
+                    const lineArea: java.awt.geom.Area = new java.awt.geom.Area(this.__parent.getPath(new Wall(sidePoint[0], sidePoint[1], nextSidePoint[0], nextSidePoint[1], thinThickness, 0).getPoints()));
                     lineArea.subtract(wallsArea);
                     const newWallPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getAreaPaths(lineArea);
                     const roomSideWalls: Array<Wall> = <any>([]);
@@ -17584,7 +17584,7 @@ namespace PlanController {
             const dimensionLines: Array<DimensionLine> = <any>([]);
             if (wall.getArcExtent() == null || wall.getArcExtent() === 0){
                 const offset: number = 20 / this.__parent.getView().getScale();
-                const wallPoints: number[][] = wall.getPoints$();
+                const wallPoints: number[][] = wall.getPoints();
                 const roomPaths: Array<java.awt.geom.GeneralPath> = this.__parent.getRoomPathsFromWalls();
                 for(let i: number = 0; i < /* size */(<number>roomPaths.length); i++) {{
                     const roomPoints: number[][] = this.__parent.getPathPoints(/* get */roomPaths[i], true);
@@ -17619,7 +17619,7 @@ namespace PlanController {
             const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(Math.atan2(point2[1] - point1[1], point2[0] - point1[0]), point1[0], point1[1]);
             const dimensionPoint: number[] = [<number>(point1[0] + java.awt.geom.Point2D.distance(point1[0], point1[1], point2[0], point2[1]) / 2), point1[1] + 0.01];
             rotation.transform(dimensionPoint, 0, dimensionPoint, 0, 1);
-            return wall.containsPoint$float$float$float(dimensionPoint[0], dimensionPoint[1], 0);
+            return wall.containsPoint(dimensionPoint[0], dimensionPoint[1], 0);
         }
 
         /**
@@ -17734,7 +17734,7 @@ namespace PlanController {
             super.enter();
             this.selectedWall = <Wall><any>/* get */this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems()[0];
             this.oldArcExtent = this.selectedWall.getArcExtent();
-            const wallPoints: number[][] = this.selectedWall.getPoints$();
+            const wallPoints: number[][] = this.selectedWall.getPoints();
             let leftSideMiddlePointIndex: number = (wallPoints.length / 4|0);
             const rightSideMiddlePointIndex: number = wallPoints.length - 1 - leftSideMiddlePointIndex;
             if (wallPoints.length % 4 === 0){
