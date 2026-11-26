@@ -262,7 +262,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
             throw new IndexOutOfBoundsException("Invalid index " + index);
         }
         const oldPoints = this.points;
-        // the points kept are the same arrays, never changed in place (setPoint changes a copy)
+        // the points kept are the same arrays, never changed in place (setPoint changes a copy); the event's old points share
+        // these rows with the new points, as Java's System.arraycopy does: not copied, so a listener changing one of them changes
+        // the room, in Java too
         this.points = oldPoints.slice(0, index).concat([[x, y]], oldPoints.slice(index));
         this.clearCaches();
         this.firePropertyChange("POINTS", oldPoints, Room.deepCopy(this.points));
@@ -303,6 +305,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
             throw new IllegalStateException("Room points must containt at least one point");
         }
         const oldPoints = this.points;
+        // the event's old points share the kept rows with the new points, as in addPoint
         this.points = oldPoints.slice(0, index).concat(oldPoints.slice(index + 1));
         this.clearCaches();
         this.firePropertyChange("POINTS", oldPoints, Room.deepCopy(this.points));
