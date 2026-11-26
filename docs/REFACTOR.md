@@ -115,9 +115,9 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
 - **PR-1**, the zone bridge also gives Java's zone id resolution, `TimeZone.getTimeZone(id).getID()` (a known id kept as given, a
   custom `GMT±h[h][[:]mm[:ss]]` id normalised as OpenJDK 21 prints it, `GMT+02:00`, anything else `GMT`), tested against OpenJDK 21
   in Task 1, for Task 6 (`Compass.setTimeZone`); why: one bridge for every zone question; cost: none.
-- **P3-E** (Task 6), static caches (P2-F's ruling, for every static cache of this plan and the carried ones): a cache Java holds through
-  a `WeakReference` is a plain strong reference in the JS edition. `Compass`'s table of time zone points (`Compass.java:63`, `:1062-1063`)
-  is built for the first compass and kept (`Compass.getTimeZoneGeographicPoints`); the style and baseboard lists of `TextStyle` and
+- **PR-4**, static caches (P2-F's ruling, for every static cache of this plan and the carried ones; proposed in Task 6, adopted by the
+  controller): a cache Java holds through a `WeakReference` is a plain strong reference in the JS edition. `Compass`'s table of time
+  zone points (`Compass.java:63`, `:1062-1063`) is built for the first compass and kept (`Compass.getTimeZoneGeographicPoints`); the style and baseboard lists of `TextStyle` and
   `Baseboard` lose their branch for a cleared entry and the two tests that wrote `null` into the private list to reach it; why: nothing
   in the JS edition clears a cache, a `WeakRef` needs the ES2021 library the core's ES5 target lacks, and its clearing depends on the
   garbage collector, which no test can drive; cost: the memory Java gives back (603 points; the styles and baseboards ever made), no
@@ -252,7 +252,7 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - Defect 18's bridge (`sh3djs/src/core.js:289-291`) refuses an undefined source as well as a null one.
 - `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the division sites when `VideoController.ts` and
   `AbstractPhotoController.ts` go strict.
-- Caches: one ruling, a `WeakRef` or drop the branch (P2-F). *Done in plan 3, Task 6*: P3-E ("Rulings of plan 3").
+- Caches: one ruling, a `WeakRef` or drop the branch (P2-F). *Done in plan 3, Task 6*: PR-4 ("Rulings of plan 3").
 - `overload-shared` boxed and `*Property` twins (P2-E).
 
 **Code, found by plan 2**
@@ -367,7 +367,7 @@ above. Kept as written, with those marks, because plan 2's file cites it.
   `AbstractPhotoController.ts:129, 153, 179`) when those files go strict.
 - Caches (`TextStyle.ts:94-99`, `Baseboard.ts:80`, and later ones): the cleared-entry tests write null into a private static, since the
   `getInstance` null branch (Java's cleared `WeakReference`) cannot happen in JS. One ruling for all caches: a `WeakRef`, or drop the branch
-  and its test. *Done in plan 3, Task 6*: the branch and its two tests dropped (ruling P3-E).
+  and its test. *Done in plan 3, Task 6*: the branch and its two tests dropped (ruling PR-4).
 - `TexturesCatalog.ts:156-165` (`TexturesListenerObject`, `TexturesListenerEntry`): the listener-object registry is class-specific; lift
   it into a shared helper (for example in `CollectionChangeSupport`) before the about 49 other listener-wrapper sites go through stage 2.
   *Done in plan 2, Task 2*: `CollectionChangeSupport.addCollectionListener` / `removeCollectionListener` take a

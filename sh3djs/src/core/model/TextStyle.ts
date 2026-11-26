@@ -26,7 +26,7 @@ class TextStyle {
 
     /**
      * The styles made by the public constructors and by <code>getInstance</code> (TextStyle.java:45 keeps weak references, which the
-     * garbage collector clears; the JS edition holds the styles themselves, so no entry is ever cleared: ruling P3-E).
+     * garbage collector clears; the JS edition holds the styles themselves, so no entry is ever cleared: ruling PR-4).
      */
     private static readonly textStylesCache: TextStyle[] = [];
 

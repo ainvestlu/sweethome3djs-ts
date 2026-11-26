@@ -16,7 +16,7 @@
 //   goldenCases(page)           [{ name, xml }]: each home's XML, then the e2e fixture's (FIXTURE) read and written again
 //
 // Determinism: every id the exporter writes is given to a constructor; the other ids come from the seeded stub. Camera times,
-// the compass time zone and its position are set explicitly (their defaults read the clock and the time zone). Creation dates
+// the compass time zone and its position are set explicitly (camera times read the clock). Creation dates
 // are given where a constructor takes one (they are not written).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -85,7 +85,8 @@ function fixCameras(home) {
   home.getTopCamera().setTime(TIME);
 }
 
-// The compass of a home: position and time zone fixed (Compass's defaults depend on the machine's time zone)
+// The compass of a home: time zone and position set to values other than the defaults (a new compass is UTC at Greenwich, U-2),
+// so that the golden files write them
 function fixCompass(home) {
   const compass = home.getCompass();
   compass.setTimeZone('Europe/Madrid');

@@ -38,7 +38,7 @@ class Compass extends HomeObject implements Selectable {
 
     /**
      * The geographic point of each time zone id, built for the first compass and then kept: Java holds it in a
-     * <code>WeakReference</code> because it only serves to make a new compass; nothing in the JS edition clears it (ruling P3-E,
+     * <code>WeakReference</code> because it only serves to make a new compass; nothing in the JS edition clears it (ruling PR-4,
      * <code>docs/REFACTOR.md</code>).
      */
     private static timeZoneGeographicPoints: { [timeZoneId: string]: Compass.GeographicPoint } | null = null;

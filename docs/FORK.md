@@ -343,6 +343,12 @@ mismatches in files of plan 4, each with the plan that will take it):
   that order give `Armchair, armchair, chair, Chair, Sofa, Table` in Java (printed by OpenJDK 21: equal names, so each is inserted
   before the one already there) and `armchair, Armchair, chair, Chair, Sofa, Table` in the JS. Live: the order of the pieces in a
   category of the page's furniture catalog, for such names.
+- JSweet's inline `toRadians` / `toDegrees` arrows (`x * Math.PI / 180`, `x * 180 / Math.PI`; found in plan 3, Task 6; for plan 4, which
+  takes these files): the same one-ulp mismatch with OpenJDK 21 as defects 59 and 60 (`toRadians(3.0)`: Java `0.05235987755982989`, the
+  arrow `0.05235987755982988`), in 7 files, 43 arrows: `HomePieceOfFurniture.ts` 2, `CompassController.ts` 6 (the compass dialog's
+  latitude and longitude in degrees), `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2, `ObserverCameraController.ts` 6,
+  `PlanController.ts` 22, `WallController.ts` 4. Each goes to the `Math.toRadians` / `Math.toDegrees` bridge at its file's stage 2.
+  Reach: one ulp of a double, below the digits shown and the float precision a home is saved in.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -1348,15 +1354,18 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 ### Math.toRadians was one ulp off Java's (2026-11-26, model refactor plan 3; defect 59)
 
 - Java: `java.lang.Math.toRadians(double)` of OpenJDK 21 is `angdeg * DEGREES_TO_RADIANS`, one multiplication by the constant
-  `0.017453292519943295` (PI / 180 rounded once): `toRadians(51.46666717529297)` (Greenwich's latitude, a float) is
+  `0.017453292519943295` (PI / 180 rounded once): `toRadians(3.0)` is `0.05235987755982989`, `toRadians(51.46666717529297)` is
   `0.8982627972369519`, `toRadians(1e-300)` is `1.7453292519943295E-302`.
-- Before: the bridge of `sh3djs/src/core.js` (upstream's) computed `x * Math.PI / 180`, two roundings: `0.8982627972369518` and
-  `1.7453292519943293e-302`, one ulp below.
+- Before: the bridge of `sh3djs/src/core.js` (upstream's) computed `x * Math.PI / 180`, two roundings: `0.05235987755982988`,
+  `0.8982627972369518` and `1.7453292519943293e-302`, one ulp below. The values are direct tests of the bridge: no compass shows the
+  difference, since a new compass passes the decimal `51.466667` (the JS keeps doubles, P3-C), for which both formulas give
+  `0.8982627941775124`. It was found because the rewritten `Compass` calls the bridge.
 - After: `angdeg * 0.017453292519943295`, and the bridge is declared in `sh3djs/src/core/types/sweethome3djs.d.ts` (`interface Math`) so
-  that a rewritten core file uses it (`Compass`, plan 3, Task 6) instead of JSweet's inline `x * Math.PI / 180`, which 8 files of the
-  core still hold (45 inline `toRadians` and `toDegrees` arrows, removed with each file's stage 2).
+  that a rewritten core file uses it (`Compass`, plan 3, Task 6) instead of JSweet's inline `x * Math.PI / 180`, which 7 files of the
+  core still hold (43 inline `toRadians` and `toDegrees` arrows, all in files of plan 4: "Findings left unfixed").
 - Reach: the page's angle fields (`JSViewFactory.js:2323-2390`, `:4663-4706`, `TextureChoiceComponent.js:337`, `:415`,
-  `FurnitureTablePanel.js:649`) convert degrees typed or shown; a value can move by one ulp of a double (about 1E-16 relatively), far below the digits shown and
+  `FurnitureTablePanel.js:649`) convert degrees typed or shown (an angle of 3° typed in the piece dialog, `JSViewFactory.js:2375`, is
+  the value above); a value can move by one ulp of a double (about 1E-16 relatively), far below the digits shown and
   the float precision a home is saved in. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 59)` test of `tests/unit/core/Math.test.mjs`, red before the fix (`0.8982627972369518`), values printed by
   OpenJDK 21.

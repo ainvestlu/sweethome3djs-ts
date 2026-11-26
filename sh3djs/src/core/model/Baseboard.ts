@@ -26,7 +26,7 @@ class Baseboard {
 
     /**
      * The baseboards made by the public constructor and by <code>getInstance</code> (Baseboard.java:42 keeps weak references, which
-     * the garbage collector clears; the JS edition holds the baseboards themselves, so no entry is ever cleared: ruling P3-E).
+     * the garbage collector clears; the JS edition holds the baseboards themselves, so no entry is ever cleared: ruling PR-4).
      */
     private static readonly baseboardsCache: Baseboard[] = [];
 
