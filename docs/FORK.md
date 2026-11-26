@@ -285,6 +285,12 @@ the 15 counted are, in order:
 | 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defect 45)"` |
 | 46 | Step 1d plan 3: `Camera`'s midday (the time of a new camera) was noon of the browser's zone, where Java takes noon UTC of the UTC date | `git log --grep "(defect 46)"` |
 | 47 | Step 1d plan 3: `Camera.convertTimeToTimeZone` read and set the fields in the browser's zone and ignored its zone argument, where Java reads them in UTC and sets them in the named zone | `git log --grep "(defect 47)"` |
+| 48 | Step 1d plan 3: a furniture listener object added to `FurnitureCatalog` could not be removed | `git log --grep "(defect 48)"` |
+| 49 | Step 1d plan 3: a homes listener object added to `HomeApplication` could not be removed | `git log --grep "(defect 49)"` |
+| 50 | Step 1d plan 3: `FurnitureCatalog.getCategory(int)` returned undefined for an index out of range | `git log --grep "(defect 50)"` |
+| 51 | Step 1d plan 3: `FurnitureCategory.getPieceOfFurniture(int)` returned undefined for an index out of range | `git log --grep "(defect 51)"` |
+| 52 | Step 1d plan 3: `FurnitureCatalog.delete` removed the emptied category by identity where Java removes the first category of the same name | `git log --grep "(defect 52)"` |
+| 53 | Step 1d plan 3: `FurnitureCatalog.getPieceOfFurnitureWithId(null)` returned the first piece without id (or null) where Java throws a `NullPointerException` at the first piece | `git log --grep "(defect 53)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -337,6 +343,14 @@ mismatches in files of plan 4, each with the plan that will take it):
     so a sorted column that is an additional property is reset to none (`:1859`). The same `indexOf` at `:1853` sits in the catch of the
     previous item, which today never runs; it would matter once `valueOf` throws as Java's does. `setFurnitureAdditionalProperties` has
     no caller in the core or the page. `Home.ts` is the scope of plan 4.
+- `sh3djs/src/core/model/CatalogPieceOfFurniture.ts`, `compareTo` (found in plan 3, Task 3; for plan 4, which takes the class): Java's
+  collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`, case and accents ignored), and `compareTo` (`:1234-1243`) then puts the
+  unmodifiable piece first; the converted comparator's `compare` is `localeCompare` at its default sensitivity, as `CatalogTexture`'s was
+  before defect 26. `FurnitureCategory.add` places each piece by a binary search with `compareTo` (`FurnitureCategory.java:89`), so
+  names that differ only by case or accents sort apart: the pieces `Table`, `Chair`, `armchair`, `Armchair`, `Sofa`, `chair` added in
+  that order give `Armchair, armchair, chair, Chair, Sofa, Table` in Java (printed by OpenJDK 21: equal names, so each is inserted
+  before the one already there) and `armchair, Armchair, chair, Chair, Sofa, Table` in the JS. Live: the order of the pieces in a
+  category of the page's furniture catalog, for such names.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -1196,6 +1210,73 @@ tzdb stops their changes before then, ICU does not: 36 values).
 **Note, not a defect (the compass's default zone, the user's answer U-2).** Java's `Compass` takes `TimeZone.getDefault().getID()`,
 the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UTC"` (`Compass.ts:80`, `:107`). It stays
 `"UTC"`: the machine's zone is the system dependence U-2 rules out, and a home saved with a compass keeps the zone it was given.
+
+### A furniture listener object could not be removed from FurnitureCatalog (2026-11-26, model refactor plan 3; defect 48)
+
+- Java: `FurnitureCatalog.java:60-69` hands the listener to `CollectionChangeSupport` (`CollectionChangeSupport.java:47-57`), whose list
+  removes the first occurrence of the same object and ignores a listener it does not hold; each held occurrence gets every event.
+- Before: JSweet's wrapper made a new closure for a listener object at each `addFurnitureListener` and `removeFurnitureListener` call, as
+  `TexturesCatalog`'s did before defect 28: the closure removed was never the one added, so a removed listener object kept receiving
+  events (an object added twice and removed once was told twice). Live callers pass functions, never wrapped
+  (`FurnitureCatalogListPanel.js:206`, `HomePane.js:1924`, `:1950`, `:2879`, `FurnitureCatalogController.ts:177`, `:191`, `:239`), or
+  wrap an object into a function at the call site and never remove it (`HomeController.ts:561`, `FurnitureCatalogController.ts:60`,
+  `:84`; their weak-reference self-removals, `HomeController.ts:2458` and `FurnitureCatalogController.ts:273`, never run in the JS
+  edition): the page behaves the same. Found by the model refactor's stage 1.
+- After: the listener goes to `CollectionChangeSupport` as it is, which holds one function per listener object while it is added
+  (plan 2, Task 2); null is kept as Java keeps it.
+- Proof: the `(defect 48)` tests of `tests/unit/core/model/FurnitureCatalog.test.mjs`, one through the page's `DefaultFurnitureCatalog`
+  (Review Focus 2), red before the fix (`4 !== 3`, the removed object still told). Golden files unchanged.
+
+### A homes listener object could not be removed from HomeApplication (2026-11-26, model refactor plan 3; defect 49)
+
+- Java: `HomeApplication.java:38-47`, the same `CollectionChangeSupport` registration as defect 48.
+- Before: the same JSweet wrapper in `addHomesListener` and `removeHomesListener`. Live callers pass functions
+  (`SweetHome3DJSApplication.js:587`, `:769`, `:782`, `:840`): the page behaves the same. Found by the model refactor's stage 1.
+- After: as defect 48.
+- Proof: the `(defect 49)` tests of `tests/unit/core/model/HomeApplication.test.mjs`, one through the page's `SweetHome3DJSApplication`
+  (Review Focus 2), red before the fix (`4 !== 3`). Golden files unchanged.
+
+### FurnitureCatalog.getCategory(int) returned undefined out of range (2026-11-26, model refactor plan 3; defect 50)
+
+- Java: `FurnitureCatalog.java:53-55` returns `categories.get(index)` of an `ArrayList`, which throws an `IndexOutOfBoundsException` for
+  an index below 0 or not below the size (printed by OpenJDK 21: `Index 1 out of bounds for length 1`).
+- Before: JSweet's `/* get */categories[index]` returned `undefined`. Live callers (`UserPreferences.js:1668`, `:1684`) loop within the
+  size: the page behaves the same. Found by the model refactor's stage 1.
+- After: `categories[Objects.checkIndex(index, categories.length)]`, the bridge of defect 29.
+- Proof: the `(defect 50)` test of `tests/unit/core/model/FurnitureCatalog.test.mjs`, red before the fix (`Missing expected exception`).
+  The note after defect 29 (a copy where Java returns a read-only view) holds for `getCategories()` and `getFurniture()` too.
+
+### FurnitureCategory.getPieceOfFurniture(int) returned undefined out of range (2026-11-26, model refactor plan 3; defect 51)
+
+- Java: `FurnitureCategory.java:71-73`, `furniture.get(index)`, as defect 50 (printed by OpenJDK 21: `Index 5 out of bounds for length 1`).
+- Before: `/* get */furniture[index]`, `undefined`. Live callers (`UserPreferences.js:1670`, `:1686`) loop within the size. Found by the
+  model refactor's stage 1.
+- After: `furniture[Objects.checkIndex(index, furniture.length)]`.
+- Proof: the `(defect 51)` test of `tests/unit/core/model/FurnitureCatalog.test.mjs`, red before the fix (`Missing expected exception`).
+
+### FurnitureCatalog.delete removed the emptied category by identity (2026-11-26, model refactor plan 3; defect 52)
+
+- Java: `FurnitureCatalog.java:111-115`, once the piece's category is empty, `categories.remove(category)`: `ArrayList.remove(Object)`
+  takes out the first element equal to it, and `FurnitureCategory.equals` (`FurnitureCategory.java:115-119`) compares the names
+  through the default collator. Printed by OpenJDK 21: `owner.add(Kitchen, oak); other.add(Kitchen, elm); other.delete(oak)` leaves
+  `other` without categories (its own `Kitchen`, still holding `elm`, is the one removed).
+- Before: JSweet's `remove` helper looked the category up with `indexOf`, the identity, so `other` kept its `Kitchen` (as
+  `TexturesCatalog` before defect 30). The two differ only for a piece deleted through a catalog that is not its own: no live caller
+  does that (`UserPreferences.js:1672` and `FurnitureCatalogController.ts:225` delete through the piece's own catalog). Found by the
+  model refactor's stage 1.
+- After: the first category `equals` to the emptied one is removed.
+- Proof: the `(defect 52)` test of `tests/unit/core/model/FurnitureCatalog.test.mjs`, red before the fix (`1 !== 0`).
+
+### FurnitureCatalog.getPieceOfFurnitureWithId(null) returned a piece (2026-11-26, model refactor plan 3; defect 53)
+
+- Java: `FurnitureCatalog.java:129-138` compares `id.equals(piece.getId())` for each piece: a null id throws a `NullPointerException` at
+  the first piece, whatever its id (printed by OpenJDK 21); an empty catalog compares nothing and returns null.
+- Before: `id === piece.getId()` returned the first piece without id, or null when every piece has one. The one live caller,
+  `HomeFurnitureController.ts:777`, passes a catalog id it has checked is not null (as `HomeFurnitureController.java:663-664`): the page
+  behaves the same. Found by the model refactor's stage 1.
+- After: a null id throws `TypeError('Cannot invoke "String.equals(Object)" because "id" is null')` at the first piece, as
+  `PatternsCatalog.getPattern` (defect 27).
+- Proof: the `(defect 53)` test of `tests/unit/core/model/FurnitureCatalog.test.mjs`, red before the fix (`Missing expected exception`).
 
 ## Upstream JUnit tests (2026-11-23)
 

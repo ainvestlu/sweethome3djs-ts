@@ -67,7 +67,7 @@ class FurnitureCategory {
      * @return {CatalogPieceOfFurniture}
      */
     public getPieceOfFurniture(index: number): CatalogPieceOfFurniture {
-        return /* get */this.furniture[index];
+        return this.furniture[Objects.checkIndex(index, this.furniture.length)];
     }
 
     /**

@@ -198,3 +198,45 @@ test('SweetHome3DJSApplication keeps its homes listener functions as HomeApplica
   assert.equal(count, 4);
   assert.equal(application.homeControllers.length, 3); // the page's own listener is still there
 });
+
+// Defects found by the stage-1 tests (docs/FORK.md, "Defects fixed after the conversion"), values printed by OpenJDK 21
+test('a homes listener object added twice and removed once is still told once of each change, and removing it stops it (HA:38-47) (defect 49)', () => {
+  // CS:48 add appends the object, CS:56 remove(listener) takes out its first occurrence (printed by OpenJDK 21: 2, 3, 3)
+  const application = new TestApplication();
+  let count = 0;
+  const listener = { collectionChanged() { count++; } };
+  application.addHomesListener(listener);
+  application.addHomesListener(listener);
+  application.addHome(new Home());
+  assert.equal(count, 2);
+  application.removeHomesListener(listener);
+  application.addHome(new Home());
+  assert.equal(count, 3);
+  application.removeHomesListener(listener);
+  application.removeHomesListener(listener); // no longer held: ignored
+  application.addHome(new Home());
+  assert.equal(count, 3);
+});
+
+test('SweetHome3DJSApplication keeps its homes listener objects as HomeApplication does: added twice, removed once, never added (HA:38-47) (defect 49)', () => {
+  // Review Focus 2 with listener objects (SweetHome3DJSApplication.js:582-613, HomeApplication.call(this))
+  const application = pageApplication();
+  const other = pageApplication();
+  let count = 0;
+  const listener = { collectionChanged() { count++; } };
+  application.addHomesListener(listener);
+  application.addHomesListener(listener);
+  application.addHome(new pageWithApplication.Home());
+  assert.equal(count, 2);
+  application.removeHomesListener(listener);
+  application.removeHomesListener({ collectionChanged() {} }); // never added: ignored
+  application.addHome(new pageWithApplication.Home());
+  assert.equal(count, 3);
+  other.removeHomesListener(listener); // never added to the other instance: ignored there, kept here
+  application.addHome(new pageWithApplication.Home());
+  assert.equal(count, 4);
+  application.removeHomesListener(listener);
+  application.addHome(new pageWithApplication.Home());
+  assert.equal(count, 4);
+  assert.equal(application.homeControllers.length, 4); // the page's own listener is still there
+});

@@ -500,8 +500,8 @@
       "total": 152
     },
     "branches": {
-      "covered": 34,
-      "total": 34
+      "covered": 35,
+      "total": 35
     },
     "functions": {
       "covered": 6,
@@ -793,12 +793,12 @@
   },
   "sh3djs/src/core/model/FurnitureCatalog.ts": {
     "lines": {
-      "covered": 146,
-      "total": 146
+      "covered": 157,
+      "total": 157
     },
     "branches": {
-      "covered": 41,
-      "total": 43
+      "covered": 33,
+      "total": 34
     },
     "functions": {
       "covered": 10,
@@ -892,12 +892,12 @@
   },
   "sh3djs/src/core/model/HomeApplication.ts": {
     "lines": {
-      "covered": 152,
-      "total": 152
+      "covered": 153,
+      "total": 153
     },
     "branches": {
-      "covered": 26,
-      "total": 28
+      "covered": 17,
+      "total": 18
     },
     "functions": {
       "covered": 12,

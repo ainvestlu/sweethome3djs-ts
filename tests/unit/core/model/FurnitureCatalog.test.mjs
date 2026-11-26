@@ -331,3 +331,107 @@ test('DefaultFurnitureCatalog keeps its furniture listener functions as Furnitur
   other.add(new pageWithCatalog.FurnitureCategory('Kitchen'), pagePiece('b', 'Bench')); // another instance's listeners
   assert.equal(count, 4);
 });
+
+// Defects found by the stage-1 tests (docs/FORK.md, "Defects fixed after the conversion"), values printed by OpenJDK 21
+test('a furniture listener object added twice and removed once is still told once of each change, and removing it stops it (FC:60-69) (defect 48)', () => {
+  // CS:48 add appends the object, CS:56 remove(listener) takes out its first occurrence (printed by OpenJDK 21: 2, 3, 3)
+  const catalog = new FurnitureCatalog();
+  let count = 0;
+  const listener = { collectionChanged() { count++; } };
+  catalog.addFurnitureListener(listener);
+  catalog.addFurnitureListener(listener);
+  catalog.add(new FurnitureCategory('Kitchen'), piece('t', 'Table'));
+  assert.equal(count, 2); // twice in the list
+  catalog.removeFurnitureListener(listener); // its first occurrence
+  catalog.add(new FurnitureCategory('Kitchen'), piece('c', 'Chair'));
+  assert.equal(count, 3);
+  catalog.removeFurnitureListener(listener);
+  catalog.removeFurnitureListener(listener); // no longer held: ignored
+  catalog.add(new FurnitureCategory('Kitchen'), piece('s', 'Stool'));
+  assert.equal(count, 3);
+});
+
+test('two furniture listener objects are told and removed each on its own (FC:60-69) (defect 48)', () => {
+  const catalog = new FurnitureCatalog();
+  const told = [];
+  const first = { collectionChanged() { told.push('first'); } };
+  const second = { collectionChanged() { told.push('second'); } };
+  catalog.addFurnitureListener(first);
+  catalog.addFurnitureListener(second);
+  catalog.add(new FurnitureCategory('Kitchen'), piece('t', 'Table'));
+  assert.deepEqual(told, ['first', 'second']);
+  catalog.removeFurnitureListener(second);
+  catalog.add(new FurnitureCategory('Kitchen'), piece('c', 'Chair'));
+  assert.deepEqual(told, ['first', 'second', 'first']);
+});
+
+test('DefaultFurnitureCatalog keeps its furniture listener objects as FurnitureCatalog does: added twice, removed once, never added (FC:60-69) (defect 48)', () => {
+  // Review Focus 2 with listener objects (DefaultFurnitureCatalog.js:29-50, FurnitureCatalog.call(this))
+  const catalog = defaultCatalog();
+  const other = defaultCatalog();
+  let count = 0;
+  const listener = { collectionChanged() { count++; } };
+  catalog.addFurnitureListener(listener);
+  catalog.addFurnitureListener(listener);
+  catalog.add(new pageWithCatalog.FurnitureCategory('Kitchen'), pagePiece('t', 'Table'));
+  assert.equal(count, 2);
+  catalog.removeFurnitureListener(listener);
+  catalog.removeFurnitureListener({ collectionChanged() {} }); // never added: ignored
+  catalog.add(new pageWithCatalog.FurnitureCategory('Kitchen'), pagePiece('c', 'Chair'));
+  assert.equal(count, 3);
+  other.removeFurnitureListener(listener); // never added to the other instance: ignored there, kept here
+  catalog.add(new pageWithCatalog.FurnitureCategory('Kitchen'), pagePiece('s', 'Stool'));
+  assert.equal(count, 4);
+  catalog.removeFurnitureListener(listener);
+  catalog.add(new pageWithCatalog.FurnitureCategory('Kitchen'), pagePiece('b', 'Bench'));
+  assert.equal(count, 4);
+});
+
+const outOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+
+test('FurnitureCatalog.getCategory(int) throws IndexOutOfBoundsException for an index out of range (FC:53-55) (defect 50)', () => {
+  // FC:54 this.categories.get(index): java.util.ArrayList.get (messages printed by OpenJDK 21)
+  const catalog = new FurnitureCatalog();
+  assert.throws(() => catalog.getCategory(0), outOfBounds('Index 0 out of bounds for length 0'));
+  catalog.add(new FurnitureCategory('Kitchen'), piece('t', 'Table'));
+  assert.throws(() => catalog.getCategory(1), outOfBounds('Index 1 out of bounds for length 1'));
+  assert.throws(() => catalog.getCategory(-1), outOfBounds('Index -1 out of bounds for length 1'));
+});
+
+test('FurnitureCategory.getPieceOfFurniture(int) throws IndexOutOfBoundsException for an index out of range (FG:71-73) (defect 51)', () => {
+  // FG:72 this.furniture.get(index): java.util.ArrayList.get (messages printed by OpenJDK 21)
+  const category = new FurnitureCategory('Kitchen');
+  assert.throws(() => category.getPieceOfFurniture(0), outOfBounds('Index 0 out of bounds for length 0'));
+  category.add(piece('t', 'Table'));
+  assert.throws(() => category.getPieceOfFurniture(5), outOfBounds('Index 5 out of bounds for length 1'));
+  assert.throws(() => category.getPieceOfFurniture(1), outOfBounds('Index 1 out of bounds for length 1'));
+  assert.throws(() => category.getPieceOfFurniture(-1), outOfBounds('Index -1 out of bounds for length 1'));
+});
+
+test('FurnitureCatalog.delete removes the first category equal to the emptied one, by name (FC:111-115) (defect 52)', () => {
+  // FC:114 this.categories.remove(category): java.util.ArrayList.remove(Object) takes out the first element o.equals(element), and
+  // FurnitureCategory.equals (FG:115-119) compares the names. Deleting through another catalog a piece whose emptied category has
+  // the name of one of its categories removes that category (printed by OpenJDK 21: other ends with 0 categories, owner with 1,
+  // elm's category still Kitchen)
+  const owner = new FurnitureCatalog();
+  const other = new FurnitureCatalog();
+  const oak = piece('o', 'Oak table');
+  const elm = piece('e', 'Elm table');
+  owner.add(new FurnitureCategory('Kitchen'), oak);
+  other.add(new FurnitureCategory('Kitchen'), elm);
+  other.delete(oak);
+  assert.equal(other.getCategoriesCount(), 0);
+  assert.equal(owner.getCategoriesCount(), 1);
+  assert.equal(elm.getCategory().getName(), 'Kitchen');
+});
+
+test('FurnitureCatalog.getPieceOfFurnitureWithId(null) throws a NullPointerException once a piece is reached (FC:129-138) (defect 53)', () => {
+  // FC:132 id.equals(piece.getId()) dereferences the null id at the first piece, whatever its id: printed by OpenJDK 21,
+  // NullPointerException (a TypeError here); an empty catalog compares nothing and returns null
+  const catalog = new FurnitureCatalog();
+  assert.equal(catalog.getPieceOfFurnitureWithId(null), null);
+  catalog.add(new FurnitureCategory('Kitchen'), piece(null, 'Table'));
+  catalog.add(new FurnitureCategory('Bedroom'), piece('bed-1', 'Bed'));
+  assert.throws(() => catalog.getPieceOfFurnitureWithId(null),
+    (e) => e instanceof PageTypeError && e.message === 'Cannot invoke "String.equals(Object)" because "id" is null');
+});

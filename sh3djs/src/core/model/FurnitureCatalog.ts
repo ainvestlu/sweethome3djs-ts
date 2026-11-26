@@ -49,23 +49,24 @@ class FurnitureCatalog {
      * @return {FurnitureCategory}
      */
     public getCategory(index: number): FurnitureCategory {
-        return /* get */this.categories[index];
+        return this.categories[Objects.checkIndex(index, this.categories.length)];
     }
 
     /**
-     * Adds the furniture <code>listener</code> in parameter to this catalog.
+     * Adds the furniture <code>listener</code> in parameter to this catalog. A listener object is held by the change support, one
+     * function per object while it is added (docs/FORK.md, defect 48).
      * @param {Object} listener
      */
-    public addFurnitureListener(listener: CollectionListener<CatalogPieceOfFurniture>) {
-        this.furnitureChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+    public addFurnitureListener(listener: CollectionListener<CatalogPieceOfFurniture> | CollectionListenerObject<CatalogPieceOfFurniture> | null) {
+        this.furnitureChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the furniture <code>listener</code> in parameter from this catalog.
      * @param {Object} listener
      */
-    public removeFurnitureListener(listener: CollectionListener<CatalogPieceOfFurniture>) {
-        this.furnitureChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+    public removeFurnitureListener(listener: CollectionListener<CatalogPieceOfFurniture> | CollectionListenerObject<CatalogPieceOfFurniture> | null) {
+        this.furnitureChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -104,7 +105,13 @@ class FurnitureCatalog {
                 category.delete(piece);
                 if (category.getFurnitureCount() === 0){
                     this.categories = <any>(this.categories.slice(0));
-                    /* remove */(a => { let index = a.indexOf(category); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.categories);
+                    // Java: categories.remove(category), List.remove(Object): the first category equal to it, by name (defect 52)
+                    for (let i = 0; i < this.categories.length; i++) {
+                        if (category.equals(this.categories[i])) {
+                            this.categories.splice(i, 1);
+                            break;
+                        }
+                    }
                 }
                 this.furnitureChangeSupport.fireCollectionChanged(piece, pieceIndex, CollectionEvent.Type.DELETE);
                 return;
@@ -118,7 +125,7 @@ class FurnitureCatalog {
      * @param {string} id
      * @return {CatalogPieceOfFurniture}
      */
-    public getPieceOfFurnitureWithId(id: string): CatalogPieceOfFurniture {
+    public getPieceOfFurnitureWithId(id: string | null): CatalogPieceOfFurniture {
         for(let index = 0; index < this.categories.length; index++) {
             let category = this.categories[index];
             {
@@ -127,6 +134,10 @@ class FurnitureCatalog {
                     for(let index1 = 0; index1 < array.length; index1++) {
                         let piece = array[index1];
                         {
+                            if (id == null) {
+                                // Java: id.equals(piece.getId()) with a null id (defect 53)
+                                throw new TypeError('Cannot invoke "String.equals(Object)" because "id" is null');
+                            }
                             if (id === piece.getId()){
                                 return piece;
                             }

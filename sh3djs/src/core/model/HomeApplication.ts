@@ -28,19 +28,20 @@ abstract class HomeApplication {
     /*private*/ homesChangeSupport: CollectionChangeSupport<Home>;
 
     /**
-     * Adds the home <code>listener</code> in parameter to this application.
+     * Adds the home <code>listener</code> in parameter to this application. A listener object is held by the change support, one
+     * function per object while it is added (docs/FORK.md, defect 49).
      * @param {Object} listener
      */
-    public addHomesListener(listener: CollectionListener<Home>) {
-        this.homesChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+    public addHomesListener(listener: CollectionListener<Home> | CollectionListenerObject<Home> | null) {
+        this.homesChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the home <code>listener</code> in parameter from this application.
      * @param {Object} listener
      */
-    public removeHomesListener(listener: CollectionListener<Home>) {
-        this.homesChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+    public removeHomesListener(listener: CollectionListener<Home> | CollectionListenerObject<Home> | null) {
+        this.homesChangeSupport.removeCollectionListener(listener);
     }
 
     /**
