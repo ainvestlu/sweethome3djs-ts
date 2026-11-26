@@ -167,10 +167,17 @@ test('SweetHome3DJSApplication, made with HomeApplication.call(this), gets the a
   assert.equal(application.getId(), null); // HA:139-141, inherited
   assert.equal(application.getVersion(), '7.5.2'); // the page's own
   const sources = [];
-  application.addHomesListener((ev) => sources.push([ev.getSource(), ev.getIndex(), ev.getType()]));
+  const controllersWhenTold = [];
+  application.addHomesListener((ev) => {
+    sources.push([ev.getSource(), ev.getIndex(), ev.getType()]);
+    controllersWhenTold.push(application.homeControllers.length);
+  });
   const home = new pageWithApplication.Home();
-  application.addHome(home); // the page's own listener (added by its constructor) is told first: one controller per home
+  // the page's own listener, added by its constructor (SweetHome3DJSApplication.js:587), is told first: listeners are told in the
+  // order added (CS:81-85), so it has made the home's controller when the test's listener is told
+  application.addHome(home);
   assert.deepEqual(sources, [[application, 0, pageWithApplication.CollectionEvent.Type.ADD]]);
+  assert.deepEqual(controllersWhenTold, [1]);
   assert.equal(application.homeControllers.length, 1);
   assert.equal(other.getHomes().length, 0); // each instance has its own list and listeners
   assert.equal(other.homeControllers.length, 0);

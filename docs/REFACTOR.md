@@ -75,7 +75,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TextStyle.ts` | 390 | 29 | 216 | 0 | 3 |
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 113 | 0 | 3 |
-| `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
+| `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
 | **62 files** | 24625 | 1724 | 22973 | 1331 | |

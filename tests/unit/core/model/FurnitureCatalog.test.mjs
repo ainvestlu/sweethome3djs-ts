@@ -156,6 +156,24 @@ test('FurnitureCatalog.delete removes the piece, then its emptied category, and 
   assert.equal(oak.getCategory().getName(), 'Kitchen'); // FC:103-123 never clears the piece's category
 });
 
+test('FurnitureCatalog.delete removes an emptied category between others and keeps the others in order (FC:111-117)', () => {
+  // FC:114 categories.remove(category) takes out the emptied category wherever it is; printed by OpenJDK 21: Kitchen emptied in
+  // [Bedroom, Kitchen, Living room] leaves [Bedroom, Living room] (Table 0 DELETE), then Living room emptied leaves [Bedroom]
+  // (Sofa 0 DELETE)
+  const catalog = new FurnitureCatalog();
+  const events = [];
+  catalog.addFurnitureListener((ev) => events.push([ev.getItem().getName(), ev.getIndex(), ev.getType()]));
+  catalog.add(new FurnitureCategory('Kitchen'), piece('t', 'Table'));
+  catalog.add(new FurnitureCategory('Bedroom'), piece('b', 'Bed'));
+  catalog.add(new FurnitureCategory('Living room'), piece('s', 'Sofa'));
+  events.length = 0;
+  catalog.delete(catalog.getCategory(1).getPieceOfFurniture(0));
+  assert.deepEqual(names(catalog.getCategories()), ['Bedroom', 'Living room']);
+  catalog.delete(catalog.getCategory(1).getPieceOfFurniture(0));
+  assert.deepEqual(names(catalog.getCategories()), ['Bedroom']);
+  assert.deepEqual(events, [['Table', 0, DELETE], ['Sofa', 0, DELETE]]);
+});
+
 test('FurnitureCatalog.delete throws IllegalArgumentException for a piece it does not hold (FC:122)', () => {
   // printed by OpenJDK 21: "catalog doesn't contain piece Ash", then "... Pine"; a null piece: NullPointerException (FC:104)
   const catalog = new FurnitureCatalog();
