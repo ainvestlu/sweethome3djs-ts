@@ -76,9 +76,9 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 113 | 0 | 3 |
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
-| `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
+| `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22127 | 1215 | |
+| **62 files** | 24625 | 1724 | 22116 | 1215 | |
 
 ## Rulings of plan 3
 
@@ -333,7 +333,7 @@ above. Kept as written, with those marks, because plan 2's file cites it.
 **Conventions block** (the next plan states these once, for every task):
 - *Java exceptions*: `docs/TESTING.md`, "Java exceptions in the core": a NullPointerException is an explicit
   `throw new TypeError(<OpenJDK 21's message>)` when the value's type admits null, never a cast to a non-null type; Java's
-  IndexOutOfBoundsException family an `Error` with `__classes` (as `Objects.checkIndex`, `Transformation.arrayIndexOutOfBounds`), never a
+  IndexOutOfBoundsException family an `Error` with `__classes` (as `Objects.checkIndex`, `Transformation.arrayIndexOutOfBounds`, since plan 3 the bridge `Objects.checkArrayIndex`), never a
   `RangeError`; tests check the page realm's `TypeError` or the `__classes` and message, never a bare `assert.throws(fn)`.
 - *Nullable parameters*: a parameter is typed `| null` when Java does something else than throw at once with null (stores it, passes it
   on, compares it) or a live caller passes null (`CollectionChangeSupport.addCollectionListener`, `SelectionListener.selectionChanged`,

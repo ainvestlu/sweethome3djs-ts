@@ -77,12 +77,8 @@ class Transformation {
                         if (otherMatrix == null) {
                             throw new TypeError('Cannot load from object array because "transformation.matrix" is null');
                         }
-                        if (i >= otherMatrix.length) {
-                            throw Transformation.arrayIndexOutOfBounds(i, otherMatrix.length);
-                        }
-                        if (j >= otherMatrix[i].length) {
-                            throw Transformation.arrayIndexOutOfBounds(j, otherMatrix[i].length);
-                        }
+                        Objects.checkArrayIndex(i, otherMatrix.length);
+                        Objects.checkArrayIndex(j, otherMatrix[i].length);
                         if (otherMatrix[i][j] !== matrix[i][j]) {
                             return false;
                         }
@@ -120,12 +116,5 @@ class Transformation {
             }
         }
         return (nameHashCode + matrixHashCode) | 0;
-    }
-
-    /** Java's ArrayIndexOutOfBoundsException for <code>index</code> in an array of <code>length</code>, worded as OpenJDK 21 does. */
-    private static arrayIndexOutOfBounds(index: number, length: number): Error {
-        return Object.defineProperty(new Error("Index " + index + " out of bounds for length " + length), '__classes', { configurable: true,
-            value: ['java.lang.Throwable', 'java.lang.ArrayIndexOutOfBoundsException', 'java.lang.IndexOutOfBoundsException',
-                    'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception'] });
     }
 }

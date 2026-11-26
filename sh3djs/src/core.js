@@ -168,6 +168,25 @@ Objects.checkIndex = function(index, length) {
   return index;
 }
 
+/**
+ * Returns <code>index</code> when it is within [0, <code>length</code>), else throws the ArrayIndexOutOfBoundsException a Java
+ * array access throws ("Index <index> out of bounds for length <length>", as OpenJDK words it). Not a method of
+ * java.util.Objects: the bounds check of the JVM's array load and store, for the code that reads a Java array.
+ * Adapted from java.lang.ArrayIndexOutOfBoundsException
+ * @param {number} index
+ * @param {number} length
+ * @return {number}
+ */
+Objects.checkArrayIndex = function(index, length) {
+  if (index < 0 || index >= length) {
+    throw Object.defineProperty(new Error("Index " + index + " out of bounds for length " + length), "__classes",
+        { configurable: true, value: ["java.lang.Throwable", "java.lang.ArrayIndexOutOfBoundsException",
+                                      "java.lang.IndexOutOfBoundsException", "java.lang.Object",
+                                      "java.lang.RuntimeException", "java.lang.Exception"] });
+  }
+  return index;
+}
+
 
 /**
  * Arrays class.

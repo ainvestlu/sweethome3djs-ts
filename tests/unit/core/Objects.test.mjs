@@ -2,6 +2,9 @@
 // Expected values: java.util.Objects.checkIndex(int, int) (JDK 9 and later; java.util.ArrayList.get checks its index with it):
 // "Returns: index if it is within bounds of the range; Throws: IndexOutOfBoundsException - if the index is out of bounds", with the
 // message "Index <index> out of bounds for length <length>" (printed by OpenJDK 21: `Objects.checkIndex(2, 2)`, `(-1, 2)`, `(0, 0)`).
+// Objects.checkArrayIndex, not a method of java.util.Objects, is the bounds check of a Java array access: an
+// ArrayIndexOutOfBoundsException (a subclass of IndexOutOfBoundsException) with the same message (printed by OpenJDK 21 reading
+// index 2 and -1 of a `float[2]` and index 0 of a `float[0][]`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
@@ -15,4 +18,13 @@ test('Objects.checkIndex returns an index within [0, length) and throws IndexOut
   assert.throws(() => Objects.checkIndex(2, 2), outOfBounds('Index 2 out of bounds for length 2'));
   assert.throws(() => Objects.checkIndex(-1, 2), outOfBounds('Index -1 out of bounds for length 2'));
   assert.throws(() => Objects.checkIndex(0, 0), outOfBounds('Index 0 out of bounds for length 0'));
+});
+
+test('Objects.checkArrayIndex returns an index within [0, length) and throws an array access\'s ArrayIndexOutOfBoundsException otherwise', () => {
+  const arrayOutOfBounds = (message) => (e) => outOfBounds(message)(e) && e.__classes.includes('java.lang.ArrayIndexOutOfBoundsException');
+  assert.equal(Objects.checkArrayIndex(1, 2), 1);
+  assert.equal(Objects.checkArrayIndex(0, 1), 0);
+  assert.throws(() => Objects.checkArrayIndex(2, 2), arrayOutOfBounds('Index 2 out of bounds for length 2'));
+  assert.throws(() => Objects.checkArrayIndex(-1, 2), arrayOutOfBounds('Index -1 out of bounds for length 2'));
+  assert.throws(() => Objects.checkArrayIndex(0, 0), arrayOutOfBounds('Index 0 out of bounds for length 0'));
 });

@@ -113,6 +113,11 @@ declare namespace System {
 declare namespace Objects {
     /** Returns <code>index</code> when it is within [0, <code>length</code>), else throws Java's IndexOutOfBoundsException. */
     function checkIndex(index: number, length: number): number;
+    /**
+     * Returns <code>index</code> when it is within [0, <code>length</code>), else throws the ArrayIndexOutOfBoundsException of a
+     * Java array access (not a method of java.util.Objects).
+     */
+    function checkArrayIndex(index: number, length: number): number;
 }
 
 /**

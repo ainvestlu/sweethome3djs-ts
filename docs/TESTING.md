@@ -63,8 +63,9 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
 - **IndexOutOfBoundsException and its subclasses** (`ArrayIndexOutOfBoundsException`, `StringIndexOutOfBoundsException`) are an
   `Error` whose `__classes` lists the Java class and its superclasses, as JSweet wrote them and `Objects.checkIndex` (`sh3djs/src/core.js`)
   does: `['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
-  'java.lang.Exception']`, with `java.lang.ArrayIndexOutOfBoundsException` added after `Throwable` for an array; the message is
-  OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
+  'java.lang.Exception']`, with `java.lang.ArrayIndexOutOfBoundsException` added after `Throwable` for an array, as
+  `Objects.checkArrayIndex` (`sh3djs/src/core.js`, the bounds check of a Java array access) does; the message is OpenJDK's (`Index 1
+  out of bounds for length 1`). Never a `RangeError`.
 - **IllegalArgumentException** and the other bridged exceptions are the bridges of `sh3djs/src/core.js` (`new IllegalArgumentException(...)`).
 - A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:
   the page runs in its own realm, and `page.TypeError` is undefined) or the `__classes` and the message.
