@@ -392,12 +392,12 @@ mismatches in files of plan 4, each with the plan that will take it):
   (`PlanController` asks `containsPoint` and `intersectsRectangle`, with and without the baseboards) after a joined wall moved or after
   the other outline was asked; the plan and 3D views draw from `getPoints`, which is cleared. A fix, if one is wanted, is a shape per
   outline and the joined walls' shapes cleared with their points, and that test's expectations.
-- `Wall` compares and rounds some floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
-  epsilon `0.01f` of the shared corners (`Wall.java:805`, `:842-848`, ...: a float difference below the float `0.01f`), the middle line
-  of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves), the square of `containsPoint`'s margin (`Wall.java:1161`, `x - margin` and
-  `2 * margin` in floats), `getLength` (`Wall.java:225`, `:228-230`) and the straight `getXArcCircleCenter` / `getYArcCircleCenter`
-  (`Wall.java:272`, `:285`). Each changes a result only within a float's rounding of a limit; no case was found where it does (the
-  corners themselves are Java's, defects 92-95).
+- `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
+  middle line of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves), the square of `containsPoint`'s margin (`Wall.java:1161`,
+  `x - margin` and `2 * margin` in floats), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
+  (`Wall.java:239`, a `(float)` cast) and the straight `getXArcCircleCenter` / `getYArcCircleCenter` (`Wall.java:272`, `:285`). The
+  returned values differ from Java's within a float's rounding (P3-C); a boolean they decide is a defect as soon as a case shows it
+  (the shared-corner epsilon was one: defect 96).
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
@@ -1844,7 +1844,8 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Reach: every round wall (the plan, the 3D view, `PlanController`'s picking and magnetism, `RoomController`'s room detection), its
   corners and its center (`getXArcCircleCenter`, `getYArcCircleCenter`, `getLength`). The corners are now Java's floats exactly: run
   against OpenJDK 21 on 220 000 random pairs of joined walls (straight and round, the four kinds of joints), all corners equal
-  bitwise once defects 92-95 are fixed. No existing unit, golden or e2e test changed outcome.
+  bitwise once defects 92-95 are fixed (those pairs share no corner at 0.01f exactly: defect 96 is the case they missed). No existing
+  unit, golden or e2e test changed outcome.
 - Proof: the `(defect 92)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
   of bb90e71; it stays red with defects 93-95 fixed and this one not.
 
@@ -1884,6 +1885,20 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   comparison JSweet wrote until stage 3 (its NaN case is never read: a NaN slope fails the test before it). Reach: every joint of two
   walls. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 95)` test, red before the fix, printed by OpenJDK 21.
+
+### Joined Walls shared a corner closer than the double 0.01 (2026-11-26, model refactor plan 3; defect 96)
+
+- Java: `getShapePoints` (`Wall.java:804-934`) shares the corner of a joined wall's cache when both coordinates differ from this wall's
+  by less than `final float epsilon = 0.01f` (`Wall.java:805`), float differences compared with the float `0.009999999776482582`
+  (`Wall.java:842-848`, `:860-867`, `:904-910`, `:922-928`): a boolean that changes a corner (ruling PR-5). Printed by OpenJDK 21: the
+  walls (-100,0)-(0,0) and (0.01f,0)-(100,0), 10 thick, joined end to start, keep their corners apart, whichever is asked first: the
+  second wall's first corner is `(0.01, -5)`.
+- Before: a double difference against the double 0.01: asked after the first wall, the second wall took its corner `(0, -5)`, 0.01 cm
+  off, and its corners depended on which wall was asked first.
+- After: `epsilon = Math.fround(0.01)` and `Math.fround` of each difference (`Wall.sharePointIfClose`). Reach: every joint of two walls
+  whose corners lie 0.01 cm apart, as computed. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 96)` test of `tests/unit/core/model/Wall.test.mjs` (both orders), red before the fix, printed by OpenJDK 21
+  running `Wall.java` of bb90e71 (found by the review of plan 3, Task 10).
 
 ## Upstream JUnit tests (2026-11-23)
 

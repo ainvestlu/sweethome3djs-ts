@@ -1034,3 +1034,18 @@ test('Joined walls intersect their sides in floats as Java does, which decides w
   assert.deepEqual(plain(second.getPoints()), [[174.48211669921875, -516], [174.75, 83.24832153320312], [167.25, 83.25167846679688],
     [167, -475.9983215332031]]);
 });
+
+test('Joined walls share a corner only when it is closer than the float 0.01f, compared in floats as Java does (defect 96)', () => {
+  // Wall.java:805: `final float epsilon = 0.01f` (0.009999999776482582); Wall.java:842-848 compare float differences with it. Printed
+  // by OpenJDK 21: (-100,0)-(0,0) joined end to start to (0.01f,0)-(100,0), both 10 thick: the corners 0.01f apart are not shared,
+  // whichever wall is asked first: a [[-100,-5],[0,-5],[0,5],[-100,5]], b [[0.01,-5],[100,-5],[100,5],[0.01,5]]
+  const x = Math.fround(0.01);
+  for (const firstAsked of [true, false]) {
+    const a = wall(-100, 0, 0, 0, 10);
+    const b = wall(x, 0, 100, 0, 10);
+    joinEndToStart(a, b);
+    const [pointsA, pointsB] = firstAsked ? [a.getPoints(), b.getPoints()] : [b.getPoints(), a.getPoints()].reverse();
+    assert.deepEqual(plain(pointsA), [[-100, -5], [0, -5], [0, 5], [-100, 5]], `a, ${firstAsked ? 'asked first' : 'asked second'}`);
+    assert.deepEqual(plain(pointsB), [[x, -5], [100, -5], [100, 5], [x, 5]], `b, ${firstAsked ? 'asked second' : 'asked first'}`);
+  }
+});

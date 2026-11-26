@@ -679,7 +679,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Returns the corners of this wall, possibly including the thickness of its baseboards, cut where its sides meet the joined walls'. */
     private getShapePoints(includeBaseboards: boolean): number[][] {
-        const epsilon = 0.01;
+        // Wall.java:805: the float 0.01f (docs/FORK.md, defect 96)
+        const epsilon = Math.fround(0.01);
         const wallPoints = this.getUnjoinedShapePoints(includeBaseboards);
         const leftSideStartPointIndex = 0;
         const rightSideStartPointIndex = wallPoints.length - 1;
@@ -769,11 +770,11 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Puts <code>joinedPoint</code>, a corner of a joined wall's cache, in place of <code>wallPoints[index]</code> when both of their
-     * coordinates differ by less than <code>epsilon</code> (compared in doubles, P3-C): joined walls then share the row.
+     * coordinates differ by less than <code>epsilon</code>, float differences as Java's (defect 96): joined walls then share the row.
      */
     private static sharePointIfClose(wallPoints: number[][], index: number, joinedPoint: number[], epsilon: number): void {
-        if (Math.abs(wallPoints[index][0] - joinedPoint[0]) < epsilon
-            && Math.abs(wallPoints[index][1] - joinedPoint[1]) < epsilon) {
+        if (Math.abs(Math.fround(wallPoints[index][0] - joinedPoint[0])) < epsilon
+            && Math.abs(Math.fround(wallPoints[index][1] - joinedPoint[1])) < epsilon) {
             wallPoints[index] = joinedPoint;
         }
     }
