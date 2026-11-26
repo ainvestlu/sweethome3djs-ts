@@ -1732,6 +1732,25 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - After: both additions index through `Objects.checkArrayIndex`. Reach: as defect 79.
 - Proof: the `(defect 85)` test, red before the fix, printed by OpenJDK 21.
 
+### Room computed its signed area in doubles where Java rounds it to a float (2026-11-26, model refactor plan 3; defect 86)
+
+- Java: `getSignedArea` (`Room.java:731-742`) sums the products in a double, then returns `(float)area / 2`, a float; `getArea` of a
+  room that is not one polygon sums the signed areas of its outlines in a `float` (`:705`, `:719`). That rounding changes a result
+  beyond the tolerance of P3-C (ruling PR-5): printed by OpenJDK 21 for float coordinates, the clockwise square of side `1e-23f` is not
+  clockwise and its area is `0.0` (its signed area, about `-1e-46`, is the float `-0`), the square of side `2e19f` has an area of
+  `Infinity` (`4e38` is above the largest float), as has the crossed square of side `3e19f` (the float sum); `[[0,0],[1,0],[1,1/3f]]`
+  gives `0.16666667` and the crossed `[[0,0],[10,10/3f],[10,0],[0,10/3f]]` `16.666666`.
+- Before: the halved double: the tiny square clockwise with an area of `5E-47`, the huge ones `4E38` and `9E38`, the others the double
+  next to Java's float.
+- After: `Math.fround(Math.fround(area) / 2)` and the outlines summed through `Math.fround`, Java's float operations exactly (a float
+  sum or quotient computed in a double and rounded once to a float is the float result). The coordinates stay doubles (P3-C).
+- Reach: the area the plan shows (`PlanComponent.js:2124`, `:3337`, `:3631`), `PlanController.ts:3237`, `:5605` and the rooms of the
+  3D view (`Object3DBranch.js:224`, `ModelManager.js:1414`, `Ground3D.js:226-263`, which asks `isClockwise`): for ordinary rooms the
+  area is now Java's float instead of the double next to it; the sign changes only for rooms near 1E-23 cm, the overflow above 1E19 cm.
+  No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 86)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix (the tiny square clockwise), printed by
+  OpenJDK 21 running `Room.java` of bb90e71.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

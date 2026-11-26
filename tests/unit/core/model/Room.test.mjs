@@ -656,3 +656,23 @@ test('Room.move moves a short point as Java does, throwing ArrayIndexOutOfBounds
   none.move(1, 1);
   assert.deepEqual(noneHeard, [['POINTS', [], []]]);
 });
+
+test('Room rounds its signed area to a float as Java does: the area of a tiny or a huge room, and its clockwise order (defect 86)', () => {
+  // getSignedArea (Room.java:731-742) sums in a double, then returns (float)area / 2; getArea of a room that is not one polygon sums the
+  // signed areas of its outlines in a float (Room.java:705, 719). Printed by OpenJDK 21 for the float coordinates below: the clockwise
+  // square of side 1e-23f is not clockwise and has an area of 0.0 (the float of its signed area is -0); the square of side 2e19f has an
+  // area of Infinity and is clockwise; the crossed square of side 3e19f an area of Infinity; [[0,0],[1,0],[1,1/3f]] 0.16666667 and the
+  // crossed [[0,0],[10,10/3f],[10,0],[0,10/3f]] 16.666666 (floats, compared exactly)
+  const floats = (points) => room(points.map((point) => point.map(Math.fround)));
+  const tiny = floats([[0, 0], [1e-23, 0], [1e-23, 1e-23], [0, 1e-23]]);
+  assert.equal(tiny.isClockwise(), false);
+  assert.equal(tiny.getArea(), 0);
+  const big = floats([[0, 0], [2e19, 0], [2e19, 2e19], [0, 2e19]]);
+  assert.equal(big.getArea(), Infinity);
+  assert.equal(big.isClockwise(), true);
+  const crossed = floats([[0, 0], [3e19, 3e19], [3e19, 0], [0, 3e19]]);
+  assert.equal(crossed.isSingular(), false);
+  assert.equal(crossed.getArea(), Infinity);
+  assert.equal(floats([[0, 0], [1, 0], [1, 1 / 3]]).getArea(), Math.fround(0.16666667));
+  assert.equal(floats([[0, 0], [10, 10 / 3], [10, 0], [0, 10 / 3]]).getArea(), Math.fround(16.666666));
+});

@@ -822,7 +822,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
                         break;
                     case java.awt.geom.PathIterator.SEG_CLOSE:
                         const pathPoints: number[][] = /* toArray */currentPathPoints.slice(0);
-                        area += this.getSignedArea(pathPoints);
+                        // Java sums the signed areas in a float (defect 86)
+                        area = Math.fround(area + this.getSignedArea(pathPoints));
                         /* clear */(currentPathPoints.length = 0);
                         break;
                     }
@@ -844,7 +845,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
         const firstPoint: number[] = Room.firstPoint(areaPoints);
         area += Room.coordinate(firstPoint, 0) * Room.coordinate(areaPoints[areaPoints.length - 1], 1);
         area -= Room.coordinate(firstPoint, 1) * Room.coordinate(areaPoints[areaPoints.length - 1], 0);
-        return <number>area / 2;
+        // Java rounds the sum to a float, then halves it in floats (defect 86)
+        return Math.fround(Math.fround(area) / 2);
     }
 
     /**
