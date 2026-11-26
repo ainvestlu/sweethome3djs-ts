@@ -10,9 +10,10 @@ const { HomeApplication, HomeRecorder, Home } = page;
 
 const RECORDER = { name: 'recorder' };
 
-// The abstract methods of HomeApplication.java (getHomeRecorder() HA:99, getUserPreferences() HA:115) are what a subclass writes
+// The abstract methods of HomeApplication.java (getHomeRecorder() HA:99, getUserPreferences() HA:115) are what a subclass writes;
+// a JavaScript subclass writes the one getHomeRecorder for both shapes and hands the shape with a type to the inherited one
 class TestApplication extends HomeApplication {
-  getHomeRecorder$() { return RECORDER; }
+  getHomeRecorder(...args) { return args.length === 0 ? RECORDER : super.getHomeRecorder(...args); }
   getUserPreferences() { return { getNewWallHeight: () => 250 }; }
 }
 
@@ -239,4 +240,16 @@ test('SweetHome3DJSApplication keeps its homes listener objects as HomeApplicati
   application.addHome(new pageWithApplication.Home());
   assert.equal(count, 4);
   assert.equal(application.homeControllers.length, 4); // the page's own listener is still there
+});
+
+test('HomeApplication.getHomeRecorder() throws for a subclass that does not write it (HA:99)', () => {
+  // HA:99 is abstract: Java's compiler refuses a concrete subclass without it (at run time the JVM would throw AbstractMethodError);
+  // in JavaScript the inherited method throws, for either shape (HA:108-110 calls getHomeRecorder())
+  class NoRecorderApplication extends HomeApplication {
+    getUserPreferences() { return null; }
+  }
+  const PageError = vm.runInContext('Error', page);
+  const abstract = (e) => e instanceof PageError && e.message.startsWith('HomeApplication.getHomeRecorder() is abstract');
+  assert.throws(() => new NoRecorderApplication().getHomeRecorder(), abstract);
+  assert.throws(() => new NoRecorderApplication().getHomeRecorder(HomeRecorder.Type.DEFAULT), abstract);
 });

@@ -28,11 +28,9 @@ class FurnitureCategory {
 
     /*private*/ furniture: Array<CatalogPieceOfFurniture>;
 
-    static COMPARATOR: any; public static COMPARATOR_$LI$(): any { if (FurnitureCategory.COMPARATOR == null) { FurnitureCategory.COMPARATOR = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString()), equals: (o1, o2) => o1.toString().localeCompare(o2.toString()) === 0 }; }  return FurnitureCategory.COMPARATOR; }
+    static COMPARATOR: Collator.Instance = Collator.getInstance();
 
     public constructor(name: string) {
-        if (this.name === undefined) { this.name = null; }
-        if (this.furniture === undefined) { this.furniture = null; }
         this.name = name;
         this.furniture = <any>([]);
     }
@@ -86,7 +84,7 @@ class FurnitureCategory {
      */
     add(piece: CatalogPieceOfFurniture) {
         piece.setCategory(this);
-        let index: number = /* binarySearch */((l, key) => { let comp = (a,b)=> {if(a.compareTo) return (<number>a.compareTo(b)); else return a.localeCompare(b);}; let low = 0; let high = l.length-1; while (low <= high) { let mid = (low + high) >>> 1; let midVal = l[mid]; let cmp = comp(midVal, key); if (cmp < 0) low = mid + 1; else if (cmp > 0) high = mid - 1; else return mid; } return -(low + 1); })(this.furniture, piece);
+        let index: number = Collections.binarySearch(this.furniture, piece);
         if (index < 0){
             index = -index - 1;
         }
@@ -114,7 +112,7 @@ class FurnitureCategory {
      * @return {boolean}
      */
     public equals(obj: any): boolean {
-        return (obj != null && obj instanceof <any>FurnitureCategory) && FurnitureCategory.COMPARATOR_$LI$().equals(this.name, (<FurnitureCategory>obj).name);
+        return (obj != null && obj instanceof <any>FurnitureCategory) && FurnitureCategory.COMPARATOR.equals(this.name, (<FurnitureCategory>obj).name);
     }
 
     /**
@@ -122,7 +120,10 @@ class FurnitureCategory {
      * @return {number}
      */
     public hashCode(): number {
-        return /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.name));
+        if (this.name == null) {
+            throw new TypeError('Cannot invoke "String.hashCode()" because "this.name" is null');
+        }
+        return JavaString.hashCode(this.name);
     }
 
     /**
@@ -131,7 +132,7 @@ class FurnitureCategory {
      * @return {number}
      */
     public compareTo(category: FurnitureCategory): number {
-        return FurnitureCategory.COMPARATOR_$LI$().compare(this.name, category.name);
+        return FurnitureCategory.COMPARATOR.compare(this.name, category.name);
     }
 }
 FurnitureCategory["__class"] = "com.eteks.sweethome3d.model.FurnitureCategory";

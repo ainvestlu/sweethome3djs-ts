@@ -141,7 +141,7 @@ decides.
 | Wave 1 test slots (`tests`) | 476: the 473 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 476 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`; 134 by Task 7b's tests of the model package, and 3 `TextStyle` constructors that now have their own explicit tests as well; 151 by Task 7c's tests: the 27 io entries and the 124 of the viewcontroller classes whose file name starts with A to H; 142 by Task 7d's tests of the viewcontroller classes from I to Z), 0 on the allowlist (`awaiting`), the last entry having become exempt as declared only |
 | Wave 1 exempt (40 erased with no call reaching them, 1 declared only, 2 constructors of the erased `HomeController.Update*` types: `exempt` "erased (type erased), no call reaches it") | 43: wave 1 (519) = 476 tested + 43 exempt |
 | Later | 2838 |
-| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship); dated 2026-11-22: the current counts are 2267 matched and 107 unverified (`java-signatures.json` summary, and the line below "Defects") |
+| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship); dated 2026-11-22: the current counts are 2268 matched and 107 unverified (`java-signatures.json` summary, and the line below "Defects") |
 | Defect entries | 6 for 5 defects found (defect 4 has two: the lost body and the lost superclass), all fixed by Task 6: 0 left, plus 1 not live |
 
 ## Defects
@@ -405,7 +405,7 @@ take"):
    In a constructor of a derived class, the chain repeats `super(...)` in each branch: the audit recognises the chain only as the
    first statement of the body, so no `super(...)` can come before it, and each branch hands the superclass its own arguments.
    A chain on `arguments.length` (`Level.ts:70`, `Label.ts:68`, `Camera.ts:81`, `ObserverCamera.ts:55`, `HomeTexture.ts:96`,
-   `HomeMaterial.ts:49`, `HomePrint.ts:78`; plan 2, Tasks 5-8, ruling PF-15) also takes calls Java cannot make: a trailing
+   `HomeMaterial.ts:49`, `HomePrint.ts:78`, `HomeApplication.ts:111`; plan 2, Tasks 5-8, ruling PF-15; plan 3, Task 3) also takes calls Java cannot make: a trailing
    explicit `undefined` counts as an argument (`new Label('t', 1, 2, undefined)` takes the 4-argument branch: id `'t'`, text `1`,
    `y` undefined), and fewer arguments than any shape, or an arity between two shapes (`new HomeTexture(t, 0, 0, 0, 1)`), falls
    into a branch with `undefined` parameters, where Java's compiler refuses the call. The chain is checked for the Java shapes

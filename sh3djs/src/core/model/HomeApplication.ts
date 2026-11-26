@@ -93,24 +93,27 @@ abstract class HomeApplication {
         }
     }
 
-    public getHomeRecorder$(): HomeRecorder { throw new Error('cannot invoke abstract overloaded method... check your argument(s) type(s)'); }
-
-    public getHomeRecorder$com_eteks_sweethome3d_model_HomeRecorder_Type(type: HomeRecorder.Type): HomeRecorder {
-        return this.getHomeRecorder$();
-    }
-
+    /**
+     * Returns the default recorder able to write and read homes. Abstract in Java: a subclass writes
+     * <code>getHomeRecorder</code>, for this shape at least (a JavaScript subclass writes the one method for both shapes).
+     * @java getHomeRecorder()
+     */
+    public getHomeRecorder(): HomeRecorder;
     /**
      * Returns a recorder of a given <code>type</code> able to write and read homes.
      * Subclasses may override this method to return a recorder matching <code>type</code>.
      * @param {HomeRecorder.Type} type  a hint for the application to choose the returned recorder.
      * @return {Object} the default recorder able to write and read homes.
+     * @java getHomeRecorder(com.eteks.sweethome3d.model.HomeRecorder.Type)
      */
-    public getHomeRecorder(type?: any): HomeRecorder {
-        if (((typeof type === 'number') || type === null)) {
-            return <any>this.getHomeRecorder$com_eteks_sweethome3d_model_HomeRecorder_Type(type);
-        } else if (type === undefined) {
-            return <any>this.getHomeRecorder$();
-        } else throw new Error('invalid overload');
+    public getHomeRecorder(type: HomeRecorder.Type | null): HomeRecorder;
+    public getHomeRecorder(type?: HomeRecorder.Type | null): HomeRecorder {
+        if (arguments.length === 0) {
+            // Java's compiler refuses a concrete subclass that does not write it; the JVM would throw AbstractMethodError
+            throw new Error('HomeApplication.getHomeRecorder() is abstract: the subclass does not write it');
+        } else {
+            return this.getHomeRecorder();
+        }
     }
 
     /**

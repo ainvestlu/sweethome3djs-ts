@@ -65,8 +65,6 @@ ExportableView.FormatType.CSV_$LI$();
 
 ExportableView.FormatType.SVG_$LI$();
 
-FurnitureCategory.COMPARATOR_$LI$();
-
 CatalogPieceOfFurniture.recentFilters_$LI$();
 
 CatalogPieceOfFurniture.COMPARATOR_$LI$();

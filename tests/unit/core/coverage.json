@@ -797,12 +797,12 @@
       "total": 157
     },
     "branches": {
-      "covered": 33,
-      "total": 34
+      "covered": 24,
+      "total": 24
     },
     "functions": {
-      "covered": 10,
-      "total": 10
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -826,16 +826,16 @@
   },
   "sh3djs/src/core/model/FurnitureCategory.ts": {
     "lines": {
-      "covered": 137,
-      "total": 137
+      "covered": 138,
+      "total": 138
     },
     "branches": {
-      "covered": 33,
-      "total": 35
+      "covered": 20,
+      "total": 20
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {
@@ -853,8 +853,8 @@
     },
     "leftovers": {
       "dispatchChain": 0,
-      "lazyStatic": 1,
-      "fieldDefault": 2
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/Home.ts": {
@@ -892,23 +892,23 @@
   },
   "sh3djs/src/core/model/HomeApplication.ts": {
     "lines": {
-      "covered": 153,
-      "total": 153
+      "covered": 156,
+      "total": 156
     },
     "branches": {
-      "covered": 17,
-      "total": 18
+      "covered": 15,
+      "total": 15
     },
     "functions": {
-      "covered": 12,
-      "total": 13
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -918,7 +918,7 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
       "fieldDefault": 0
     }
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 76,
-      "total": 76
+      "covered": 74,
+      "total": 74
     },
     "branches": {
       "covered": 0,
