@@ -595,15 +595,15 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 1060,
+      "covered": 1065,
       "total": 1083
     },
     "branches": {
-      "covered": 59,
-      "total": 83
+      "covered": 62,
+      "total": 85
     },
     "functions": {
-      "covered": 26,
+      "covered": 27,
       "total": 29
     },
     "setAside": {
@@ -1127,8 +1127,8 @@
       "total": 324
     },
     "branches": {
-      "covered": 77,
-      "total": 77
+      "covered": 78,
+      "total": 78
     },
     "functions": {
       "covered": 20,

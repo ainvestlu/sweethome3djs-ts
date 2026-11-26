@@ -1,10 +1,16 @@
-// Unit tests of the core's Compass constructors (sh3djs/src/core/model/Compass.ts).
-// Expected values: Compass.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Compass.java`), cited CO:<line>.
+// Unit tests of the core's Compass (sh3djs/src/core/model/Compass.ts): its constructors and default point, the setters and their
+// events, the time zone, the points, the hit tests on its disc, move and clone.
+// Expected values: Compass.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Compass.java`), cited CO:<line>,
+// and its superclass HomeObject.java at bb90e71, cited HO:<line>. The values marked "printed by OpenJDK 21" were checked by running
+// Compass.java and HomeObject.java of bb90e71 (Ruling L). Java computes the corner points in floats where the JS edition computes in
+// doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../../support/core.mjs';
+import { loadCore, plain } from '../../support/core.mjs';
+import { testInZones } from '../../support/process-zone.mjs';
 
-const { Compass } = loadCore();
+const page = loadCore();
+const { Compass, IllegalArgumentException } = page;
 
 // Greenwich (CO:673-674, key "Etc/GMT"): CO:1024 maps "UTC", the default zone's ID under TZ=UTC, straight to it
 // (timeZoneGeographicPoints.put("UTC", greenwich)); the "Etc/GMT" fallback of CO:1066-1069 is not reached. CO:1070-1071: latitude and
@@ -41,4 +47,199 @@ test('Compass.GeographicPoint(float, float) keeps the latitude then the longitud
   const point = new Compass.GeographicPoint(30.05, 31.25);
   assert.equal(point.getLatitudeInDegrees(), 30.05);
   assert.equal(point.getLongitudeInDegrees(), 31.25);
+});
+
+/** The events a listener added to <code>compass</code> hears, as [name, old value, new value]. */
+function events(compass) {
+  const heard = [];
+  compass.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  return heard;
+}
+
+/** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
+function closeTo(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${message}: ${actual} is not ${expected}`);
+}
+
+/** Asserts the points <code>actual</code> are the Java <code>expected</code> ones, each coordinate as closeTo does. */
+function pointsCloseTo(actual, expected, message) {
+  const points = plain(actual);
+  assert.equal(points.length, expected.length, message);
+  points.forEach((point, i) => {
+    assert.equal(point.length, 2, message);
+    closeTo(point[0], expected[i][0], `${message}, point ${i} x`);
+    closeTo(point[1], expected[i][1], `${message}, point ${i} y`);
+  });
+}
+
+testInZones('Compass(float, float, float) takes the time zone UTC and Greenwich, whatever the browser\'s zone (U-2)', page, () => {
+  // CO:88 TimeZone.getDefault() is the machine's zone in Java; the JS edition's default is "UTC" whatever the browser's zone
+  // (docs/REFACTOR.md, U-2), so CO:1065 finds Greenwich (CO:1024 put("UTC", greenwich))
+  for (const compass of [new Compass(0, 0, 10), new Compass('c-zone', 0, 0, 10)]) {
+    assert.equal(compass.getTimeZone(), 'UTC');
+    assert.ok(Math.abs(compass.getLatitude() - GREENWICH_LATITUDE) < 1e-6);
+    assert.equal(compass.getLongitude(), 0);
+  }
+});
+
+test('Compass setters store the value and tell the listeners once; an equal value changes nothing', () => {
+  // CO:103-110, 123-130, 143-150, 181-188, 201-208, 221-228: if (value != this.value) { ...; firePropertyChange(name, old, value) };
+  // printed by OpenJDK 21
+  const compass = new Compass('c-set', 100, 200, 50);
+  const heard = events(compass);
+  compass.setX(10);
+  compass.setX(10);
+  compass.setY(20);
+  compass.setY(20);
+  compass.setDiameter(40);
+  compass.setDiameter(40);
+  compass.setNorthDirection(1.5);
+  compass.setNorthDirection(1.5);
+  compass.setLatitude(0.7);
+  compass.setLatitude(0.7);
+  compass.setLongitude(-0.06);
+  compass.setLongitude(-0.06);
+  assert.deepEqual([compass.getX(), compass.getY(), compass.getDiameter(), compass.getNorthDirection()], [10, 20, 40, 1.5]);
+  assert.deepEqual([compass.getLatitude(), compass.getLongitude()], [0.7, -0.06]);
+  assert.equal(heard.length, 6);
+  assert.deepEqual(heard.slice(0, 4), [['X', 100, 10], ['Y', 200, 20], ['DIAMETER', 50, 40], ['NORTH_DIRECTION', 0, 1.5]]);
+  assert.equal(heard[4][0], 'LATITUDE');
+  closeTo(heard[4][1], 0.8982628, 'old latitude'); // Greenwich, a Java float
+  assert.equal(heard[4][2], 0.7);
+  assert.deepEqual(heard[5], ['LONGITUDE', 0, -0.06]);
+});
+
+test('Compass.setVisible stores the flag and tells the listeners the opposite as old value', () => {
+  // CO:163-168: firePropertyChange(VISIBLE, !visible, visible) when it changes; printed by OpenJDK 21
+  const compass = new Compass('c-visible', 0, 0, 10);
+  const heard = events(compass);
+  compass.setVisible(false);
+  compass.setVisible(false);
+  assert.equal(compass.isVisible(), false);
+  compass.setVisible(true);
+  assert.equal(compass.isVisible(), true);
+  assert.deepEqual(heard, [['VISIBLE', true, false], ['VISIBLE', false, true]]);
+});
+
+test('Compass.setTimeZone stores a known zone and tells the listeners; the same id changes nothing', () => {
+  // CO:244-253, CO:234 getID(); printed by OpenJDK 21
+  const compass = new Compass('c-tz', 0, 0, 10);
+  const heard = events(compass);
+  compass.setTimeZone('Europe/Madrid');
+  compass.setTimeZone('Europe/Madrid');
+  assert.equal(compass.getTimeZone(), 'Europe/Madrid');
+  assert.deepEqual(heard, [['TIME_ZONE', 'UTC', 'Europe/Madrid']]);
+});
+
+test('Compass.setTimeZone(null) throws IllegalArgumentException and keeps the zone', () => {
+  // CO:245-248: "UTC".equals(null) is false, then throw new IllegalArgumentException("Time zone ID can't be null"); printed by
+  // OpenJDK 21
+  const compass = new Compass('c-null', 0, 0, 10);
+  const heard = events(compass);
+  assert.throws(() => compass.setTimeZone(null),
+    (e) => e instanceof IllegalArgumentException && e.message === 'Time zone ID can\'t be null');
+  compass.setTimeZone('Europe/Madrid');
+  assert.throws(() => compass.setTimeZone(null),
+    (e) => e instanceof IllegalArgumentException && e.message === 'Time zone ID can\'t be null');
+  assert.equal(compass.getTimeZone(), 'Europe/Madrid');
+  assert.equal(heard.length, 1);
+});
+
+test('Compass.getPoints gives the corners of the square around the disc, turned by the North direction', () => {
+  // CO:259-276: Rectangle2D.Float(x - d/2, y - d/2, d, d) through getRotateInstance(northDirection, x, y), corners in path order;
+  // printed by OpenJDK 21
+  const compass = new Compass('c-points', 100, 200, 50);
+  assert.deepEqual(plain(compass.getPoints()), [[75, 175], [125, 175], [125, 225], [75, 225]]);
+  compass.setNorthDirection(Math.PI / 6);
+  pointsCloseTo(compass.getPoints(),
+    [[90.849365, 165.84937], [134.15063, 190.84937], [109.150635, 234.15063], [65.849365, 209.15063]], 'North at PI/6');
+});
+
+test('Compass.getPoints follows setX, setY, setDiameter, and not the latitude', () => {
+  // CO:107, 127, 147, 185 pointsCache = null; CO:205 setLatitude clears only the date cache; printed by OpenJDK 21
+  const compass = new Compass('c-cache', 100, 200, 50);
+  compass.setNorthDirection(Math.PI / 6);
+  compass.getPoints();
+  compass.setX(-30);
+  pointsCloseTo(compass.getPoints(),
+    [[-39.150635, 165.84937], [4.1506352, 190.84937], [-20.849365, 234.15063], [-64.150635, 209.15063]], 'x -30');
+  compass.setY(12.5);
+  pointsCloseTo(compass.getPoints(),
+    [[-39.150635, -21.650635], [4.1506352, 3.3493655], [-20.849365, 46.650635], [-64.150635, 21.650635]], 'y 12.5');
+  compass.setDiameter(10);
+  const afterDiameter = [[-31.830128, 5.6698728], [-23.169872, 10.669873], [-28.169872, 19.330128], [-36.830128, 14.330127]];
+  pointsCloseTo(compass.getPoints(), afterDiameter, 'diameter 10');
+  compass.setLatitude(0.5);
+  compass.setLongitude(0.5);
+  pointsCloseTo(compass.getPoints(), afterDiameter, 'latitude and longitude');
+});
+
+test('Compass.getPoints returns new arrays: changing them leaves the compass as it was', () => {
+  // CO:274-275 returns a new float[4][] of clones of the cached points; printed by OpenJDK 21 (distinct arrays, points unchanged)
+  const compass = new Compass('c-copy', 0, 0, 10);
+  const points = compass.getPoints();
+  const again = compass.getPoints();
+  assert.notEqual(points, again);
+  assert.notEqual(points[0], again[0]);
+  points[0][0] = 999;
+  points[1] = [1, 2];
+  points[2].length = 0;
+  points.length = 1;
+  assert.deepEqual(plain(compass.getPoints()), [[-5, -5], [5, -5], [5, 5], [-5, 5]]);
+  assert.equal(compass.containsPoint(0, 0, 0), true);
+});
+
+test('Compass.intersectsRectangle tests the disc against the rectangle of the two corners, given in any order', () => {
+  // CO:284-289: Rectangle2D.Float(x0, y0, 0, 0).add(x1, y1); Ellipse2D.Float(...).intersects(rectangle); printed by OpenJDK 21
+  const compass = new Compass('c-hit', 0, 0, 100);
+  const cases = [[[40, 40, 60, 60], false], [[30, 30, 60, 60], true], [[60, 60, 30, 30], true], [[-10, -200, 10, 200], true],
+    [[49, 0, 60, 1], true], [[36, 36, 40, 40], false], [[-60, -60, 60, 60], true], [[51, 51, 52, 52], false]];
+  for (const [rectangle, expected] of cases) {
+    assert.equal(compass.intersectsRectangle(...rectangle), expected, String(rectangle));
+  }
+});
+
+test('Compass.containsPoint tests the point with no margin, or a square of twice the margin around it', () => {
+  // CO:296-303: margin == 0 ? shape.contains(x, y) : shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin); printed by
+  // OpenJDK 21
+  const compass = new Compass('c-contains', 0, 0, 100);
+  const cases = [[[0, 0, 0], true], [[49, 0, 0], true], [[50, 0, 0], false], [[51, 0, 0], false], [[36, 36, 0], false],
+    [[35, 35, 0], true], [[51, 0, 2], true], [[53, 0, 2], false], [[37, 37, 1], false], [[40, 40, 5], true], [[40, 40, 1], false]];
+  for (const [point, expected] of cases) {
+    assert.equal(compass.containsPoint(...point), expected, String(point));
+  }
+});
+
+test('Compass.move adds to x then y, through the setters', () => {
+  // CO:308-311; printed by OpenJDK 21
+  const compass = new Compass('c-move', 10, 20, 50);
+  const heard = events(compass);
+  compass.move(5, -7);
+  compass.move(0, 0);
+  assert.deepEqual([compass.getX(), compass.getY()], [15, 13]);
+  assert.deepEqual(heard, [['X', 10, 15], ['Y', 20, 13]]);
+});
+
+test('Compass.clone copies every value and the properties, and keeps none of the listeners', () => {
+  // CO:317-319 super.clone(); HO:313-326 copies the properties and drops the listeners; printed by OpenJDK 21
+  const original = new Compass('c-original', 100, 200, 50);
+  original.setTimeZone('Asia/Tokyo');
+  original.setVisible(false);
+  original.setNorthDirection(0.25);
+  original.setProperty('k', 'v');
+  const heard = events(original);
+  const clone = original.clone();
+  assert.ok(clone instanceof Compass);
+  assert.equal(clone.getId(), 'c-original');
+  assert.deepEqual([clone.getX(), clone.getY(), clone.getDiameter(), clone.isVisible(), clone.getNorthDirection()],
+    [100, 200, 50, false, 0.25]);
+  assert.deepEqual([clone.getLatitude(), clone.getLongitude()], [original.getLatitude(), 0]);
+  assert.equal(clone.getTimeZone(), 'Asia/Tokyo');
+  assert.equal(clone.getProperty('k'), 'v');
+  clone.setX(1);
+  clone.setTimeZone('UTC');
+  assert.deepEqual([original.getX(), original.getTimeZone()], [100, 'Asia/Tokyo']);
+  assert.deepEqual(heard, []);
+  pointsCloseTo(clone.getPoints(),
+    [[-17.037712, 169.59209], [31.40791, 181.9623], [19.037712, 230.40791], [-29.40791, 218.0377]], 'clone moved');
 });
