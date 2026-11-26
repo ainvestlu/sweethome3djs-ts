@@ -991,12 +991,12 @@
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 987,
+      "covered": 994,
       "total": 994
     },
     "branches": {
-      "covered": 109,
-      "total": 271
+      "covered": 155,
+      "total": 312
     },
     "functions": {
       "covered": 47,
@@ -1292,8 +1292,8 @@
       "total": 261
     },
     "branches": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 57
     },
     "functions": {
       "covered": 18,
