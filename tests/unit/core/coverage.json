@@ -1585,23 +1585,23 @@
   },
   "sh3djs/src/core/model/ObjectProperty.ts": {
     "lines": {
-      "covered": 393,
-      "total": 393
+      "covered": 318,
+      "total": 318
     },
     "branches": {
-      "covered": 105,
-      "total": 145
+      "covered": 74,
+      "total": 75
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 16,
+      "total": 16
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 28,
-        "dispatch": 5,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1611,9 +1611,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 56
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {

@@ -43,130 +43,46 @@ class ObjectProperty {
 
     /*private*/ exportable: boolean;
 
-    public constructor(name?: any, displayedName?: any, type?: any, displayable?: any, modifiable?: any, exportable?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof displayedName === 'string') || displayedName === null) && ((typeof type === 'number') || type === null) && ((typeof displayable === 'boolean') || displayable === null) && ((typeof modifiable === 'boolean') || modifiable === null) && ((typeof exportable === 'boolean') || exportable === null)) {
-            let __args = arguments;
-            if (this.name === undefined) { this.name = null; } 
-            if (this.displayedName === undefined) { this.displayedName = null; } 
-            if (this.type === undefined) { this.type = null; } 
-            if (this.typeName === undefined) { this.typeName = null; } 
-            if (this.displayable === undefined) { this.displayable = false; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.exportable === undefined) { this.exportable = false; } 
+    /**
+     * Creates a displayable / modifiable property with the given name.
+     * @java ObjectProperty(java.lang.String)
+     */
+    public constructor(name: string);
+    /**
+     * Creates a displayable, modifiable and exportable property with the given name and type.
+     * @java ObjectProperty(java.lang.String,com.eteks.sweethome3d.model.ObjectProperty.Type)
+     */
+    public constructor(name: string, type: ObjectProperty.Type);
+    /**
+     * Creates a property with the given name and type; displayable, modifiable and exportable whatever the flags given.
+     * @java ObjectProperty(java.lang.String,com.eteks.sweethome3d.model.ObjectProperty.Type,boolean,boolean,boolean)
+     */
+    public constructor(name: string, type: ObjectProperty.Type, displayable: boolean, modifiable: boolean, exportable: boolean);
+    /**
+     * Creates a property with the given name, displayed name, type and flags.
+     * @java ObjectProperty(java.lang.String,java.lang.String,com.eteks.sweethome3d.model.ObjectProperty.Type,boolean,boolean,boolean)
+     */
+    public constructor(name: string, displayedName: string, type: ObjectProperty.Type, displayable: boolean, modifiable: boolean, exportable: boolean);
+    public constructor(name: string, displayedNameOrType?: any, type?: any, displayable?: any, modifiable?: any, exportable?: any) {
+        if (arguments.length === 6) {
+            // OP:77-90: each value as given
             this.name = name;
-            this.displayedName = displayedName;
+            this.displayedName = displayedNameOrType;
             this.type = type;
-            this.typeName = type != null ? /* Enum.name */ObjectProperty.Type[type] : null;
             this.displayable = displayable;
             this.modifiable = modifiable;
             this.exportable = exportable;
-        } else if (((typeof name === 'string') || name === null) && ((typeof displayedName === 'number') || displayedName === null) && ((typeof type === 'boolean') || type === null) && ((typeof displayable === 'boolean') || displayable === null) && ((typeof modifiable === 'boolean') || modifiable === null) && exportable === undefined) {
-            let __args = arguments;
-            let type: any = __args[1];
-            let displayable: any = __args[2];
-            let modifiable: any = __args[3];
-            let exportable: any = __args[4];
-            {
-                let __args = arguments;
-                let displayedName: any = null;
-                let displayable: any = true;
-                let modifiable: any = true;
-                let exportable: any = true;
-                if (this.name === undefined) { this.name = null; } 
-                if (this.displayedName === undefined) { this.displayedName = null; } 
-                if (this.type === undefined) { this.type = null; } 
-                if (this.typeName === undefined) { this.typeName = null; } 
-                if (this.displayable === undefined) { this.displayable = false; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.exportable === undefined) { this.exportable = false; } 
-                this.name = name;
-                this.displayedName = displayedName;
-                this.type = type;
-                this.typeName = type != null ? /* Enum.name */ObjectProperty.Type[type] : null;
-                this.displayable = displayable;
-                this.modifiable = modifiable;
-                this.exportable = exportable;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.displayedName === undefined) { this.displayedName = null; } 
-            if (this.type === undefined) { this.type = null; } 
-            if (this.typeName === undefined) { this.typeName = null; } 
-            if (this.displayable === undefined) { this.displayable = false; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.exportable === undefined) { this.exportable = false; } 
-        } else if (((typeof name === 'string') || name === null) && ((typeof displayedName === 'number') || displayedName === null) && type === undefined && displayable === undefined && modifiable === undefined && exportable === undefined) {
-            let __args = arguments;
-            let type: any = __args[1];
-            {
-                let __args = arguments;
-                let displayedName: any = null;
-                let displayable: any = true;
-                let modifiable: any = true;
-                let exportable: any = true;
-                if (this.name === undefined) { this.name = null; } 
-                if (this.displayedName === undefined) { this.displayedName = null; } 
-                if (this.type === undefined) { this.type = null; } 
-                if (this.typeName === undefined) { this.typeName = null; } 
-                if (this.displayable === undefined) { this.displayable = false; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.exportable === undefined) { this.exportable = false; } 
-                this.name = name;
-                this.displayedName = displayedName;
-                this.type = type;
-                this.typeName = type != null ? /* Enum.name */ObjectProperty.Type[type] : null;
-                this.displayable = displayable;
-                this.modifiable = modifiable;
-                this.exportable = exportable;
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.displayedName === undefined) { this.displayedName = null; } 
-            if (this.type === undefined) { this.type = null; } 
-            if (this.typeName === undefined) { this.typeName = null; } 
-            if (this.displayable === undefined) { this.displayable = false; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.exportable === undefined) { this.exportable = false; } 
-        } else if (((typeof name === 'string') || name === null) && displayedName === undefined && type === undefined && displayable === undefined && modifiable === undefined && exportable === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let type: any = null;
-                {
-                    let __args = arguments;
-                    let displayedName: any = null;
-                    let displayable: any = true;
-                    let modifiable: any = true;
-                    let exportable: any = true;
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.displayedName === undefined) { this.displayedName = null; } 
-                    if (this.type === undefined) { this.type = null; } 
-                    if (this.typeName === undefined) { this.typeName = null; } 
-                    if (this.displayable === undefined) { this.displayable = false; } 
-                    if (this.modifiable === undefined) { this.modifiable = false; } 
-                    if (this.exportable === undefined) { this.exportable = false; } 
-                    this.name = name;
-                    this.displayedName = displayedName;
-                    this.type = type;
-                    this.typeName = type != null ? /* Enum.name */ObjectProperty.Type[type] : null;
-                    this.displayable = displayable;
-                    this.modifiable = modifiable;
-                    this.exportable = exportable;
-                }
-                if (this.name === undefined) { this.name = null; } 
-                if (this.displayedName === undefined) { this.displayedName = null; } 
-                if (this.type === undefined) { this.type = null; } 
-                if (this.typeName === undefined) { this.typeName = null; } 
-                if (this.displayable === undefined) { this.displayable = false; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.exportable === undefined) { this.exportable = false; } 
-            }
-            if (this.name === undefined) { this.name = null; } 
-            if (this.displayedName === undefined) { this.displayedName = null; } 
-            if (this.type === undefined) { this.type = null; } 
-            if (this.typeName === undefined) { this.typeName = null; } 
-            if (this.displayable === undefined) { this.displayable = false; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.exportable === undefined) { this.exportable = false; } 
-        } else throw new Error('invalid overload');
+        } else {
+            // (name[, type[, displayable, modifiable, exportable]]), OP:61-75: this(name, null, type, true, true, true), no type
+            // by default and the three booleans ignored
+            this.name = name;
+            this.displayedName = null;
+            this.type = displayedNameOrType === undefined ? null : displayedNameOrType;
+            this.displayable = true;
+            this.modifiable = true;
+            this.exportable = true;
+        }
+        this.typeName = this.type != null ? /* Enum.name */ObjectProperty.Type[this.type] : null;
     }
 
     /**
@@ -194,11 +110,11 @@ class ObjectProperty {
                 type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", attributes[0]);
                 for(let i: number = 1; i < attributes.length; i++) {{
                     if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "displayable=")){
-                        displayable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "displayable=".length + 1));
+                        displayable = ObjectProperty.isTrue(ObjectProperty.substring(attributes[i], "displayable=".length + 1));
                     } else if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "modifiable=")){
-                        modifiable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "modifiable=".length + 1));
+                        modifiable = ObjectProperty.isTrue(ObjectProperty.substring(attributes[i], "modifiable=".length + 1));
                     } else if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "exportable=")){
-                        exportable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "exportable=".length + 1));
+                        exportable = ObjectProperty.isTrue(ObjectProperty.substring(attributes[i], "exportable=".length + 1));
                     } else if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "displayedName=")){
                         displayedName = description.substring(description.indexOf("displayedName=") + "displayedName=".length);
                     }
@@ -240,6 +156,15 @@ class ObjectProperty {
             throw ObjectProperty.stringIndexOutOfBounds("Range [" + beginIndex + ", " + s.length + ") out of bounds for length " + s.length);
         }
         return s.substring(beginIndex);
+    }
+
+    /**
+     * Returns whether <code>value</code> is "true" in any case, as <code>"true".equalsIgnoreCase(value)</code> does (OP:133, 135,
+     * 137; JavaScript's case-insensitive match of these four ASCII letters takes the same characters as Java's).
+     * @private
+     */
+    static isTrue(value: string): boolean {
+        return /^true$/i.test(value);
     }
 
     /**
@@ -345,7 +270,7 @@ class ObjectProperty {
      * @return {number}
      */
     public hashCode(): number {
-        return this.name == null ? 0 : /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this.name));
+        return this.name == null ? 0 : JavaString.hashCode(this.name);
     }
 
     /**
