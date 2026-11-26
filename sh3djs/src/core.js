@@ -1446,17 +1446,25 @@ UUID.randomUUID = function() {
 
 
 /**
+ * Returns the angle <code>angrad</code> in radians in degrees, multiplied by 180 / PI as one constant.
+ * Adapted from java.lang.Math.toDegrees(double) (OpenJDK 21: angrad * RADIANS_TO_DEGREES)
+ * @param {number} angrad
+ * @return {number}
  * @ignore
  */
-Math.toDegrees = function (x) {
-  return x * 180 / Math.PI;
+Math.toDegrees = function (angrad) {
+  return angrad * 57.29577951308232;
 }
 
 /**
+ * Returns the angle <code>angdeg</code> in degrees in radians, multiplied by PI / 180 as one constant.
+ * Adapted from java.lang.Math.toRadians(double) (OpenJDK 21: angdeg * DEGREES_TO_RADIANS)
+ * @param {number} angdeg
+ * @return {number}
  * @ignore
  */
-Math.toRadians = function (x) {
-  return x * Math.PI / 180;
+Math.toRadians = function (angdeg) {
+  return angdeg * 0.017453292519943295;
 }
 
 /**

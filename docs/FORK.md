@@ -1344,6 +1344,33 @@ the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UT
 - Proof: the `(defect 58)` test of `tests/unit/core/model/Compass.test.mjs`, red before the fix (`Nowhere`, `GMT+2`, `europe/madrid`
   kept as given), values printed by OpenJDK 21 running `Compass.java` of bb90e71.
 
+### Math.toRadians was one ulp off Java's (2026-11-26, model refactor plan 3; defect 59)
+
+- Java: `java.lang.Math.toRadians(double)` of OpenJDK 21 is `angdeg * DEGREES_TO_RADIANS`, one multiplication by the constant
+  `0.017453292519943295` (PI / 180 rounded once): `toRadians(51.46666717529297)` (Greenwich's latitude, a float) is
+  `0.8982627972369519`, `toRadians(1e-300)` is `1.7453292519943295E-302`.
+- Before: the bridge of `sh3djs/src/core.js` (upstream's) computed `x * Math.PI / 180`, two roundings: `0.8982627972369518` and
+  `1.7453292519943293e-302`, one ulp below.
+- After: `angdeg * 0.017453292519943295`, and the bridge is declared in `sh3djs/src/core/types/sweethome3djs.d.ts` (`interface Math`) so
+  that a rewritten core file uses it (`Compass`, plan 3, Task 6) instead of JSweet's inline `x * Math.PI / 180`, which 8 files of the
+  core still hold (45 inline `toRadians` and `toDegrees` arrows, removed with each file's stage 2).
+- Reach: the page's angle fields (`JSViewFactory.js:2323-2390`, `:4663-4706`, `TextureChoiceComponent.js:337`, `:415`,
+  `FurnitureTablePanel.js:649`) convert degrees typed or shown; a value can move by one ulp of a double (about 1E-16 relatively), far below the digits shown and
+  the float precision a home is saved in. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 59)` test of `tests/unit/core/Math.test.mjs`, red before the fix (`0.8982627972369518`), values printed by
+  OpenJDK 21.
+
+### Math.toDegrees was one ulp off Java's (2026-11-26, model refactor plan 3; defect 60)
+
+- Java: `java.lang.Math.toDegrees(double)` of OpenJDK 21 is `angrad * RADIANS_TO_DEGREES`, one multiplication by `57.29577951308232`:
+  `toDegrees(0.1)` is `5.729577951308233`.
+- Before: the bridge computed `x * 180 / Math.PI`, two roundings: `5.729577951308232`.
+- After: `angrad * 57.29577951308232`, declared beside `toRadians`.
+- Reach: the same page angle fields as defect 59, by one ulp of a double as there. No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the `(defect 60)` test of `tests/unit/core/Math.test.mjs`, red before the fix (`5.729577951308232`), values printed by
+  OpenJDK 21.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

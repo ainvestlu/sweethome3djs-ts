@@ -1,10 +1,12 @@
 // Unit tests of the java.lang.Math bridge of the page, sh3djs/src/core.js: Math.signum, which the browser's Math lacks under the
-// core's ES5 target. Expected values: java.lang.Math.signum(float) and signum(double), whose Javadoc reads "Returns the signum
-// function of the argument; zero if the argument is zero, 1.0f if the argument is greater than zero, -1.0f if the argument is less
-// than zero. If the argument is NaN, then the result is NaN. If the argument is positive zero or negative zero, then the result is
-// the same as the argument"; printed by OpenJDK 21 (Math.signum of 2.5f, -0.1f, 0f, -0f, Float.NaN, the infinities,
-// Float.MIN_VALUE, -Float.MIN_VALUE, Float.MAX_VALUE: 1.0 -1.0 0.0 -0.0 NaN 1.0 -1.0 1.0 -1.0 1.0; of 1e300, -1e-300,
-// Double.MIN_VALUE: 1.0 -1.0 1.0).
+// core's ES5 target, and Math.toRadians and Math.toDegrees. Expected values: java.lang.Math.signum(float) and signum(double), whose
+// Javadoc reads "Returns the signum function of the argument; zero if the argument is zero, 1.0f if the argument is greater than
+// zero, -1.0f if the argument is less than zero. If the argument is NaN, then the result is NaN. If the argument is positive zero or
+// negative zero, then the result is the same as the argument"; printed by OpenJDK 21 (Math.signum of 2.5f, -0.1f, 0f, -0f, Float.NaN,
+// the infinities, Float.MIN_VALUE, -Float.MIN_VALUE, Float.MAX_VALUE: 1.0 -1.0 0.0 -0.0 NaN 1.0 -1.0 1.0 -1.0 1.0; of 1e300, -1e-300,
+// Double.MIN_VALUE: 1.0 -1.0 1.0). java.lang.Math.toRadians(double) and toDegrees(double) of OpenJDK 21 multiply by the constants
+// DEGREES_TO_RADIANS = 0.017453292519943295 and RADIANS_TO_DEGREES = 57.29577951308232; their values below are printed by OpenJDK 21
+// (System.out.println(Math.toRadians(x)), the shortest decimal that reads back as the same double).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -32,4 +34,25 @@ test('Math.signum returns zero, negative zero and NaN as they are (java.lang.Mat
   assert.ok(Object.is(signum(0), 0));
   assert.ok(Object.is(signum(-0), -0));
   assert.ok(Number.isNaN(signum(NaN)));
+});
+
+test('Math.toRadians multiplies by Java\'s DEGREES_TO_RADIANS (java.lang.Math.toRadians, defect 59)', () => {
+  const { toRadians } = PageMath;
+  const cases = [[51.46666717529297, 0.8982627972369519], [1, 0.017453292519943295], [10, 0.17453292519943295],
+    [30, 0.5235987755982988], [45, 0.7853981633974483], [90, 1.5707963267948966], [180, 3.141592653589793],
+    [-171.73333740234375, -2.9973121731092243], [0.5, 0.008726646259971648], [33.3, 0.5811946409141117],
+    [123.456, 2.1547136813421197], [1e-300, 1.7453292519943295e-302], [7, 0.12217304763960307]];
+  for (const [degrees, radians] of cases) {
+    assert.equal(toRadians(degrees), radians, String(degrees));
+  }
+});
+
+test('Math.toDegrees multiplies by Java\'s RADIANS_TO_DEGREES (java.lang.Math.toDegrees, defect 60)', () => {
+  const { toDegrees } = PageMath;
+  const cases = [[0.8982627972369519, 51.46666717529297], [1, 57.29577951308232], [0.5, 28.64788975654116],
+    [Math.PI, 180], [Math.PI / 6, 29.999999999999996], [2.5, 143.2394487827058], [1e300, 5.729577951308233e301],
+    [0.1, 5.729577951308233], [3, 171.88733853924697]];
+  for (const [radians, degrees] of cases) {
+    assert.equal(toDegrees(radians), degrees, String(radians));
+  }
 });

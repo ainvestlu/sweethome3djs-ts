@@ -191,6 +191,10 @@ declare namespace Float {
 interface Math {
     /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: Java's <code>Math.signum</code>. */
     signum(value: number): number;
+    /** Returns <code>angdeg</code> in degrees in radians: Java's <code>Math.toRadians</code> (one multiplication by PI / 180). */
+    toRadians(angdeg: number): number;
+    /** Returns <code>angrad</code> in radians in degrees: Java's <code>Math.toDegrees</code> (one multiplication by 180 / PI). */
+    toDegrees(angrad: number): number;
 }
 
 /**
