@@ -290,7 +290,8 @@ Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, 
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
 U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id.
 
-**Findings left unfixed** (the cap was used; listed so the next wave sees them):
+**Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
+mismatches in files of plan 4, each with the plan that will take it):
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
@@ -1177,17 +1178,20 @@ built a few lines before (`:866`) and never touched afterwards. Nothing in `sh3d
 
 **The zone bridge (plan 3, Task 1; ruling P3-B of `docs/REFACTOR.md`).** `TimeZone` of `sh3djs/src/core.js` (declared in
 `sh3djs/src/core/types/sweethome3djs.d.ts`) reproduces `java.util.TimeZone` and the wall time computation of a lenient
-`GregorianCalendar` on the browser's zone data (`Intl.DateTimeFormat`, ICU), never the browser's own zone: `getTimeZone(id)` (Java's id
-resolution: a known id kept as given, a custom `GMT±h[h][[:]mm[:ss]]` id normalised as OpenJDK 21's `parseCustomTimeZone` and
-`ZoneInfoFile.toCustomID` do, anything else `GMT`), `getID()`, `getOffset(long)` and `computeTime(year, month, day, hour, minute,
-second, millisecond)`. Tested in `tests/unit/core/TimeZone.test.mjs` against OpenJDK 21. **Limit of the zone data**: Java reads its own
-tzdb, the browser ICU's; they can differ, mostly for historical dates (the tests use dates from 2000 on). Measured 2026-11-26 (Node
-24.16.0 against OpenJDK 21.0.13, all 632 ids of `TimeZone.getAvailableIDs()`): every id is kept, and the offsets at five instants and
-every wall time around each change of 2000, 2026 and 2040 (every 15 minutes, 3 hours either side; 38,060 values) agree, except
-Africa/Casablanca and Africa/El_Aaiun in 2040 (Java's tzdb stops their changes before then, ICU does not: 36 values). The browser's
-data also knows a few ids Java does not (`US/Pacific-New`, removed from tzdb in 2020) and reads an alias in any case (`us/pacific`),
-where Java knows only its own spelling: such an id is a zone in the page and `GMT` in Java (a canonical id in another case, such as
-`europe/madrid`, is `GMT` in both).
+`GregorianCalendar` on the browser's zone data (`Intl.DateTimeFormat`, ICU), never the browser's own zone: `getTimeZone(id)`,
+`getID()`, `getOffset(long)` and `computeTime(year, month, day, hour, minute, second, millisecond)`. Tested in
+`tests/unit/core/TimeZone.test.mjs` against OpenJDK 21. Ids are resolved as OpenJDK 21 resolves them: `UTC` and `GMT` are fixed
+offsets (they never ask `Intl`, so a new camera's time does not depend on it); a custom `GMT±h[h][[:]mm[:ss]]` id is normalised as
+`parseCustomTimeZone` and `ZoneInfoFile.toCustomID` do; an id is known only when it is one of the 632 ids of OpenJDK 21.0.13's
+`TimeZone.getAvailableIDs()` (tzdb 2026e; every id of its `ZoneInfoFile`, aliases and old three-letter ids included), in Java's own
+spelling and case, kept as given (`TimeZone.JAVA_IDS`); anything else is `GMT`. The browser's zone data reads ids in any case and
+knows ids Java does not (`US/Pacific-New`, removed from tzdb in 2020), which the list keeps out: `utc`, `Utc`, `etc/utc`,
+`asia/kolkata`, `us/pacific` and `US/Pacific-New` are `GMT`, as in Java. **Limits**: the id list is that JDK's (a later JDK may know
+other ids; a browser whose zone data lacks one of them reads it as `GMT`, none in Node 24.16), and Java reads its own tzdb, the browser
+ICU's, which can differ, mostly for historical dates (the tests use dates from 1940 on). Measured 2026-11-26 (Node 24.16.0 against
+OpenJDK 21.0.13, all 632 ids): every id is kept, and the offsets at five instants and every wall time around each change of 2000, 2026
+and 2040 (every 15 minutes, 3 hours either side; 38,060 values) agree, except Africa/Casablanca and Africa/El_Aaiun in 2040 (Java's
+tzdb stops their changes before then, ICU does not: 36 values).
 
 **Note, not a defect (the compass's default zone, the user's answer U-2).** Java's `Compass` takes `TimeZone.getDefault().getID()`,
 the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UTC"` (`Compass.ts:80`, `:107`). It stays

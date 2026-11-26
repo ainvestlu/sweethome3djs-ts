@@ -8,6 +8,7 @@
 //     System.out.println(zone.getID() + " " + zone.getOffset(1784111696789L) + " " + zone.getOffset(1768476896789L));
 //   }
 //   TimeZone.getTimeZone((String) null);          // the NullPointerException's message
+//   System.out.println(TimeZone.getTimeZone("Europe/Madrid").getOffset(date)); // each instant before 1970
 //   Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone(zone));     // each wall time of the computeTime tests
 //   calendar.set(Calendar.YEAR, year); calendar.set(Calendar.MONTH, month); calendar.set(Calendar.DAY_OF_MONTH, day);
 //   calendar.set(Calendar.HOUR_OF_DAY, hour); calendar.set(Calendar.MINUTE, minute); calendar.set(Calendar.SECOND, second);
@@ -43,10 +44,26 @@ testInZones('TimeZone.getTimeZone keeps an id the zone data knows, an alias incl
   assert.deepEqual(zoneOf('GMT'), ['GMT', 0, 0]);
   assert.deepEqual(zoneOf('GMT0'), ['GMT0', 0, 0]);
   assert.deepEqual(zoneOf('UTC'), ['UTC', 0, 0]);
+  assert.deepEqual(zoneOf('Etc/UTC'), ['Etc/UTC', 0, 0]);
+  // ids the browser's zone data spells otherwise (Node 24.16's Intl resolves them to Asia/Calcutta and Europe/Kiev), kept as given
+  assert.deepEqual(zoneOf('Asia/Kolkata'), ['Asia/Kolkata', 19800000, 19800000]);
+  assert.deepEqual(zoneOf('Europe/Kyiv'), ['Europe/Kyiv', 10800000, 7200000]);
+  assert.deepEqual(zoneOf('SystemV/EST5'), ['SystemV/EST5', -18000000, -18000000]);
 });
 
 testInZones('TimeZone.getTimeZone gives GMT for an unknown id, a case of its own or an offset (java.util.TimeZone.getTimeZone)', () => {
   for (const id of ['europe/madrid', 'Mars/Olympus', '+02:00', '', 'GMT+', 'gmt+2']) {
+    assert.deepEqual(zoneOf(id), ['GMT', 0, 0], id);
+  }
+});
+
+testInZones('TimeZone.getTimeZone knows an id only in Java\'s spelling, and only the ids Java knows (java.util.TimeZone.getTimeZone)', () => {
+  // the browser's zone data reads these in any case or knows them (US/Pacific-New, removed from tzdb in 2020); Java gives GMT
+  for (const id of ['utc', 'gmt', 'Utc', 'etc/utc', 'asia/kolkata', 'us/pacific', 'US/Pacific-New']) {
+    assert.deepEqual(zoneOf(id), ['GMT', 0, 0], id);
+  }
+  // names of Object.prototype are no ids
+  for (const id of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
     assert.deepEqual(zoneOf(id), ['GMT', 0, 0], id);
   }
 });
@@ -126,4 +143,17 @@ testInZones('TimeZone.computeTime carries fields out of their range, as a lenien
   assert.equal(wall('Europe/Madrid', 2026, 12, 32, 25, 61, 61, 1001), 1801530122001);
   // day 0, hour -1, millisecond -1: 2025-12-30 22:59:59.999 CET
   assert.equal(wall('Europe/Madrid', 2026, 0, 0, -1, 0, 0, -1), 1767131999999);
+});
+
+testInZones('TimeZone reads times before 1970 (negative milliseconds since the Epoch)', () => {
+  const madrid = TimeZone.getTimeZone('Europe/Madrid');
+  // getOffset of an instant whose milliseconds are negative, a millisecond before a whole second included
+  for (const [date, offset] of [[-1, 3600000], [-3660000, 3600000], [-302446800000, 3600000], [-302446800001, 3600000],
+    [-946080000000, 0]]) { // 1940-01-08: Spain was on GMT until March 1940
+    assert.equal(madrid.getOffset(date), offset, String(date));
+  }
+  assert.equal(wall('Europe/Madrid', 1960, 5, 1, 0, 0, 0, 0), -302490000000); // 1960-05-31T23:00Z, CET
+  assert.equal(wall('Europe/Madrid', 1969, 11, 31, 23, 59, 0, 0), -3660000);
+  assert.equal(wall('Europe/Madrid', 1969, 11, 31, 23, 59, 59, 999), -3600001);
+  assert.equal(wall('Europe/Madrid', 1949, 6, 15, 12, 0, 0, 0), -645804000000); // the summer time of 1949: +02:00
 });

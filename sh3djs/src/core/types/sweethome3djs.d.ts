@@ -160,9 +160,9 @@ declare namespace Float {
  */
 declare class TimeZone {
     /**
-     * Returns the zone of <code>id</code> as Java's <code>TimeZone.getTimeZone(String)</code>: a known id kept as given, a custom
-     * <code>GMT±h[h][[:]mm[:ss]]</code> id as a fixed offset named as Java prints it ("GMT+02:00"), anything else "GMT"; a null id
-     * throws Java's NullPointerException (a TypeError).
+     * Returns the zone of <code>id</code> as Java's <code>TimeZone.getTimeZone(String)</code>: an id OpenJDK 21 knows, in its spelling
+     * and case, kept as given, a custom <code>GMT±h[h][[:]mm[:ss]]</code> id as a fixed offset named as Java prints it ("GMT+02:00"),
+     * anything else "GMT"; a null id throws Java's NullPointerException (a TypeError).
      */
     public static getTimeZone(id: string): TimeZone;
     private constructor();

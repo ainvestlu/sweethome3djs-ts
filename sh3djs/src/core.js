@@ -284,7 +284,8 @@ Float.floatToIntBits = function(value) {
 /**
  * Creates a TimeZone instance: a zone of the browser's zone data (<code>format</code>, an Intl.DateTimeFormat of the zone)
  * or, when <code>format</code> is null, the fixed offset <code>fixedOffset</code> in milliseconds. Use TimeZone.getTimeZone.
- * The zone never depends on the browser's own zone. Java's zone data and the browser's (ICU) may differ for historical dates.
+ * The zone never depends on the browser's own zone. Java's zone data and the browser's (ICU) may differ (docs/FORK.md, "The zone
+ * bridge").
  * Adapted from java.util.TimeZone, sun.util.calendar.ZoneInfo and java.util.GregorianCalendar.computeTime
  * @param {string} id
  * @param {Intl.DateTimeFormat} format
@@ -299,24 +300,93 @@ function TimeZone(id, format, fixedOffset) {
 }
 
 /**
- * The Intl.DateTimeFormat of each zone id asked for, or null for an id the zone data does not know.
+ * The ids OpenJDK 21 knows (21.0.13, tzdb 2026e: TimeZone.getAvailableIDs(), which holds every id of sun.util.calendar.ZoneInfoFile,
+ * its aliases and old three-letter mappings included), grouped by their area, in Java's spelling. Java knows an id only in this
+ * spelling and case; the browser's zone data reads ids in any case and knows some Java does not (US/Pacific-New), so the bridge
+ * asks the browser only for these.
+ * @private
+ */
+TimeZone.JAVA_IDS = {
+  "": "ACT AET AGT ART AST BET BST CAT CET CNT CST CST6CDT CTT Cuba EAT ECT EET EST EST5EDT Egypt Eire GB GB-Eire GMT "
+      + "GMT0 Greenwich HST Hongkong IET IST Iceland Iran Israel JST Jamaica Japan Kwajalein Libya MET MIT MST MST7MDT "
+      + "NET NST NZ NZ-CHAT Navajo PLT PNT PRC PRT PST PST8PDT Poland Portugal ROK SST Singapore Turkey UCT UTC "
+      + "Universal VST W-SU WET Zulu",
+  "Africa/": "Abidjan Accra Addis_Ababa Algiers Asmara Asmera Bamako Bangui Banjul Bissau Blantyre Brazzaville Bujumbura "
+      + "Cairo Casablanca Ceuta Conakry Dakar Dar_es_Salaam Djibouti Douala El_Aaiun Freetown Gaborone Harare "
+      + "Johannesburg Juba Kampala Khartoum Kigali Kinshasa Lagos Libreville Lome Luanda Lubumbashi Lusaka Malabo "
+      + "Maputo Maseru Mbabane Mogadishu Monrovia Nairobi Ndjamena Niamey Nouakchott Ouagadougou Porto-Novo Sao_Tome "
+      + "Timbuktu Tripoli Tunis Windhoek",
+  "America/": "Adak Anchorage Anguilla Antigua Araguaina Argentina/Buenos_Aires Argentina/Catamarca Argentina/ComodRivadavia "
+      + "Argentina/Cordoba Argentina/Jujuy Argentina/La_Rioja Argentina/Mendoza Argentina/Rio_Gallegos Argentina/Salta "
+      + "Argentina/San_Juan Argentina/San_Luis Argentina/Tucuman Argentina/Ushuaia Aruba Asuncion Atikokan Atka Bahia "
+      + "Bahia_Banderas Barbados Belem Belize Blanc-Sablon Boa_Vista Bogota Boise Buenos_Aires Cambridge_Bay "
+      + "Campo_Grande Cancun Caracas Catamarca Cayenne Cayman Chicago Chihuahua Ciudad_Juarez Coral_Harbour Cordoba "
+      + "Costa_Rica Coyhaique Creston Cuiaba Curacao Danmarkshavn Dawson Dawson_Creek Denver Detroit Dominica Edmonton "
+      + "Eirunepe El_Salvador Ensenada Fort_Nelson Fort_Wayne Fortaleza Glace_Bay Godthab Goose_Bay Grand_Turk Grenada "
+      + "Guadeloupe Guatemala Guayaquil Guyana Halifax Havana Hermosillo Indiana/Indianapolis Indiana/Knox "
+      + "Indiana/Marengo Indiana/Petersburg Indiana/Tell_City Indiana/Vevay Indiana/Vincennes Indiana/Winamac "
+      + "Indianapolis Inuvik Iqaluit Jamaica Jujuy Juneau Kentucky/Louisville Kentucky/Monticello Knox_IN Kralendijk "
+      + "La_Paz Lima Los_Angeles Louisville Lower_Princes Maceio Managua Manaus Marigot Martinique Matamoros Mazatlan "
+      + "Mendoza Menominee Merida Metlakatla Mexico_City Miquelon Moncton Monterrey Montevideo Montreal Montserrat "
+      + "Nassau New_York Nipigon Nome Noronha North_Dakota/Beulah North_Dakota/Center North_Dakota/New_Salem Nuuk "
+      + "Ojinaga Panama Pangnirtung Paramaribo Phoenix Port-au-Prince Port_of_Spain Porto_Acre Porto_Velho Puerto_Rico "
+      + "Punta_Arenas Rainy_River Rankin_Inlet Recife Regina Resolute Rio_Branco Rosario Santa_Isabel Santarem Santiago "
+      + "Santo_Domingo Sao_Paulo Scoresbysund Shiprock Sitka St_Barthelemy St_Johns St_Kitts St_Lucia St_Thomas "
+      + "St_Vincent Swift_Current Tegucigalpa Thule Thunder_Bay Tijuana Toronto Tortola Vancouver Virgin Whitehorse "
+      + "Winnipeg Yakutat Yellowknife",
+  "Antarctica/": "Casey Davis DumontDUrville Macquarie Mawson McMurdo Palmer Rothera South_Pole Syowa Troll Vostok",
+  "Arctic/": "Longyearbyen",
+  "Asia/": "Aden Almaty Amman Anadyr Aqtau Aqtobe Ashgabat Ashkhabad Atyrau Baghdad Bahrain Baku Bangkok Barnaul Beirut "
+      + "Bishkek Brunei Calcutta Chita Choibalsan Chongqing Chungking Colombo Dacca Damascus Dhaka Dili Dubai Dushanbe "
+      + "Famagusta Gaza Harbin Hebron Ho_Chi_Minh Hong_Kong Hovd Irkutsk Istanbul Jakarta Jayapura Jerusalem Kabul "
+      + "Kamchatka Karachi Kashgar Kathmandu Katmandu Khandyga Kolkata Krasnoyarsk Kuala_Lumpur Kuching Kuwait Macao "
+      + "Macau Magadan Makassar Manila Muscat Nicosia Novokuznetsk Novosibirsk Omsk Oral Phnom_Penh Pontianak Pyongyang "
+      + "Qatar Qostanay Qyzylorda Rangoon Riyadh Saigon Sakhalin Samarkand Seoul Shanghai Singapore Srednekolymsk "
+      + "Taipei Tashkent Tbilisi Tehran Tel_Aviv Thimbu Thimphu Tokyo Tomsk Ujung_Pandang Ulaanbaatar Ulan_Bator Urumqi "
+      + "Ust-Nera Vientiane Vladivostok Yakutsk Yangon Yekaterinburg Yerevan",
+  "Atlantic/": "Azores Bermuda Canary Cape_Verde Faeroe Faroe Jan_Mayen Madeira Reykjavik South_Georgia St_Helena Stanley",
+  "Australia/": "ACT Adelaide Brisbane Broken_Hill Canberra Currie Darwin Eucla Hobart LHI Lindeman Lord_Howe Melbourne NSW "
+      + "North Perth Queensland South Sydney Tasmania Victoria West Yancowinna",
+  "Brazil/": "Acre DeNoronha East West",
+  "Canada/": "Atlantic Central Eastern Mountain Newfoundland Pacific Saskatchewan Yukon",
+  "Chile/": "Continental EasterIsland",
+  "Etc/": "GMT GMT+0 GMT+1 GMT+10 GMT+11 GMT+12 GMT+2 GMT+3 GMT+4 GMT+5 GMT+6 GMT+7 GMT+8 GMT+9 GMT-0 GMT-1 GMT-10 GMT-11 "
+      + "GMT-12 GMT-13 GMT-14 GMT-2 GMT-3 GMT-4 GMT-5 GMT-6 GMT-7 GMT-8 GMT-9 GMT0 Greenwich UCT UTC Universal Zulu",
+  "Europe/": "Amsterdam Andorra Astrakhan Athens Belfast Belgrade Berlin Bratislava Brussels Bucharest Budapest Busingen "
+      + "Chisinau Copenhagen Dublin Gibraltar Guernsey Helsinki Isle_of_Man Istanbul Jersey Kaliningrad Kiev Kirov Kyiv "
+      + "Lisbon Ljubljana London Luxembourg Madrid Malta Mariehamn Minsk Monaco Moscow Nicosia Oslo Paris Podgorica "
+      + "Prague Riga Rome Samara San_Marino Sarajevo Saratov Simferopol Skopje Sofia Stockholm Tallinn Tirane Tiraspol "
+      + "Ulyanovsk Uzhgorod Vaduz Vatican Vienna Vilnius Volgograd Warsaw Zagreb Zaporozhye Zurich",
+  "Indian/": "Antananarivo Chagos Christmas Cocos Comoro Kerguelen Mahe Maldives Mauritius Mayotte Reunion",
+  "Mexico/": "BajaNorte BajaSur General",
+  "Pacific/": "Apia Auckland Bougainville Chatham Chuuk Easter Efate Enderbury Fakaofo Fiji Funafuti Galapagos Gambier "
+      + "Guadalcanal Guam Honolulu Johnston Kanton Kiritimati Kosrae Kwajalein Majuro Marquesas Midway Nauru Niue "
+      + "Norfolk Noumea Pago_Pago Palau Pitcairn Pohnpei Ponape Port_Moresby Rarotonga Saipan Samoa Tahiti Tarawa "
+      + "Tongatapu Truk Wake Wallis Yap",
+  "SystemV/": "AST4 AST4ADT CST6 CST6CDT EST5 EST5EDT HST10 MST7 MST7MDT PST8 PST8PDT YST9 YST9YDT",
+  "US/": "Alaska Aleutian Arizona Central East-Indiana Eastern Hawaii Indiana-Starke Michigan Mountain Pacific Samoa"
+};
+
+/**
+ * The ids of TimeZone.JAVA_IDS as keys, built at first use.
+ * @private
+ */
+TimeZone.javaIds = null;
+
+/**
+ * The Intl.DateTimeFormat of each id of TimeZone.JAVA_IDS asked for (null when the browser's zone data lacks it), at most one per
+ * Java id.
  * @private
  */
 TimeZone.formats = Object.create(null);
 
 /**
- * The canonical zone ids of the zone data, keyed by their lower case, built at first use.
- * @private
- */
-TimeZone.canonicalIds = null;
-
-/**
- * Returns the zone of the given id, as Java's TimeZone.getTimeZone(String) does: an id the zone data knows, kept as given
- * (an alias such as "Asia/Calcutta" included); else a custom id "GMT" followed by a sign and hours, hours and minutes, or hours,
- * minutes and seconds ("GMT+2", "GMT+0230", "GMT-2:30", "GMT+1:2:03"), a fixed offset whose id is normalised as Java prints it
- * ("GMT+02:00", "GMT-02:30", "GMT+01:02:03", "GMT+00:00" for a zero offset); else "GMT". A null id throws Java's
- * NullPointerException (a TypeError). A canonical id is known only in its own case, as Java knows every id (the browser's zone
- * data reads an alias in any case: docs/FORK.md, "The zone bridge").
+ * Returns the zone of the given id, as Java's TimeZone.getTimeZone(String) does: an id Java knows (TimeZone.JAVA_IDS, in its
+ * own spelling and case), kept as given (an alias such as "Asia/Calcutta" included); else a custom id "GMT" followed by a sign
+ * and hours, hours and minutes, or hours, minutes and seconds ("GMT+2", "GMT+0230", "GMT-2:30", "GMT+1:2:03"), a fixed offset
+ * whose id is normalised as Java prints it ("GMT+02:00", "GMT-02:30", "GMT+01:02:03", "GMT+00:00" for a zero offset); else "GMT".
+ * A null id throws Java's NullPointerException (a TypeError). "UTC", "GMT" and the custom ids are fixed offsets that never ask
+ * the browser's zone data (Intl), so Camera.midday does not depend on it.
  * Adapted from java.util.TimeZone.getTimeZone(String) and parseCustomTimeZone (OpenJDK 21)
  * @param {string} id
  * @return {TimeZone}
@@ -325,8 +395,10 @@ TimeZone.getTimeZone = function(id) {
   if (id == null) {
     throw new TypeError('Cannot invoke "String.length()" because "id" is null');
   }
-  // No id of Java's zone data parses as a custom id ("GMT" and "GMT0" have no sign), so reading it first changes nothing for them
-  // and keeps the ids "GMT+0" and "GMT-0" custom as in Java, which the browser's zone data knows as links
+  if (id === "UTC" || id === "GMT") {
+    return new TimeZone(id, null, 0);
+  }
+  // No id Java knows parses as a custom id ("GMT" and "GMT0" have no sign), so reading it first changes nothing for them
   var custom = TimeZone.parseCustomTimeZone(id);
   if (custom !== null) {
     return custom;
@@ -339,38 +411,35 @@ TimeZone.getTimeZone = function(id) {
 }
 
 /**
- * Returns the Intl.DateTimeFormat of the zone <code>id</code>, or null when the browser's zone data does not know it, when
- * it is an offset ("+02:00", which Intl reads and Java does not) or when it differs only by case from a canonical id.
+ * Returns the Intl.DateTimeFormat of the zone <code>id</code>, or null when Java does not know the id (TimeZone.JAVA_IDS) or
+ * the browser's zone data lacks it.
  * @param {string} id
  * @return {Intl.DateTimeFormat}
  * @private
  */
 TimeZone.getZoneFormat = function(id) {
-  var format = TimeZone.formats[id];
-  if (format === undefined) {
-    format = null;
-    if (id.charAt(0) !== "+" && id.charAt(0) !== "-") {
-      try {
-        format = new Intl.DateTimeFormat("en-US", {timeZone: id, calendar: "gregory", numberingSystem: "latn",
-            hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
-            hour: "numeric", minute: "numeric", second: "numeric"});
-      } catch (ex) {
-        // RangeError: a zone id the zone data does not know
+  if (TimeZone.javaIds === null) {
+    var javaIds = Object.create(null);
+    for (var area in TimeZone.JAVA_IDS) {
+      var names = TimeZone.JAVA_IDS[area].split(" ");
+      for (var i = 0; i < names.length; i++) {
+        javaIds[area + names[i]] = true;
       }
     }
-    if (format !== null) {
-      // Intl reads ids in any case, Java only in theirs
-      if (TimeZone.canonicalIds === null) {
-        TimeZone.canonicalIds = Object.create(null);
-        var ids = Intl.supportedValuesOf("timeZone");
-        for (var i = 0; i < ids.length; i++) {
-          TimeZone.canonicalIds[ids[i].toLowerCase()] = ids[i];
-        }
-      }
-      var canonicalId = TimeZone.canonicalIds[id.toLowerCase()];
-      if (canonicalId !== undefined && canonicalId !== id) {
-        format = null;
-      }
+    TimeZone.javaIds = javaIds;
+  }
+  if (TimeZone.javaIds[id] !== true) {
+    return null;
+  }
+  var format = TimeZone.formats[id];
+  if (format === undefined) {
+    try {
+      format = new Intl.DateTimeFormat("en-US", {timeZone: id, calendar: "gregory", numberingSystem: "latn",
+          hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
+          hour: "numeric", minute: "numeric", second: "numeric"});
+    } catch (ex) {
+      // RangeError: a Java id the browser's zone data lacks (none in Node 24.16's): Java's zone, read here as GMT
+      format = null;
     }
     TimeZone.formats[id] = format;
   }
@@ -456,6 +525,14 @@ TimeZone.parseCustomTimeZone = function(id) {
 /**
  * Returns the milliseconds since the Epoch of the given fields read in the UTC zone, each out of its range carried into the
  * others (a month 12 is January of the next year, a day 0 the last day of the month before).
+ * @param {number} year
+ * @param {number} month
+ * @param {number} dayOfMonth
+ * @param {number} hourOfDay
+ * @param {number} minute
+ * @param {number} second
+ * @param {number} millisecond
+ * @return {number}
  * @private
  */
 TimeZone.getUTCTime = function(year, month, dayOfMonth, hourOfDay, minute, second, millisecond) {

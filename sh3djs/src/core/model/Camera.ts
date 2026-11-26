@@ -127,7 +127,10 @@ class Camera extends HomeObject {
         this.renderer = null;
     }
 
-    /** Returns the time of midday today in milliseconds since the Epoch in UTC time zone (noon UTC of the current UTC date). */
+    /**
+     * Returns the time of midday today in milliseconds since the Epoch in UTC time zone (noon UTC of the current UTC date). The
+     * bridge's UTC zone is a fixed offset: it never asks the browser's zone data (Intl).
+     */
     private static midday(): number {
         const now = new Date();
         return TimeZone.getTimeZone("UTC").computeTime(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12, 0, 0, 0);

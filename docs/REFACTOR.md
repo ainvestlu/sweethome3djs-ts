@@ -20,7 +20,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `BackgroundImage.ts` | 212 | 10 | 126 | 0 | 3 |
 | `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
-| `Camera.ts` | 505 | 30 | 321 | 0 | 3 |
+| `Camera.ts` | 505 | 30 | 324 | 0 | 3 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
 | `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
 | `CatalogLight.ts` | 256 | 148 | 256 | 148 | 0 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23066 | 1358 | |
+| **62 files** | 24625 | 1724 | 23069 | 1358 | |
 
 ## Rulings of plan 3
 
@@ -104,8 +104,8 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
   nothing done is lost.
 - **P3-B**, the zone bridge: Java's `TimeZone` / `GregorianCalendar` for a named zone is reproduced by one bridge, `TimeZone` of
   `sh3djs/src/core.js` (declared in `sh3djs/src/core/types/sweethome3djs.d.ts`), on `Intl.DateTimeFormat` (the browser's ICU zone data,
-  no dependency), tested against OpenJDK 21 (`tests/unit/core/TimeZone.test.mjs`) with dates from 2000 on; why: no zone library may be
-  added and the browser carries the data; cost: a zone where ICU and the JDK disagree gives another offset (measured: Casablanca and
+  no dependency; the ids Java knows are OpenJDK 21's own list, `TimeZone.JAVA_IDS`), tested against OpenJDK 21
+  (`tests/unit/core/TimeZone.test.mjs`); why: no zone library may be added and the browser carries the data; cost: a zone where ICU and the JDK disagree gives another offset (measured: Casablanca and
   El Aaiun in 2040 only, `docs/FORK.md`, "The zone bridge").
 - **P3-C**, floats: the core computes in doubles where Java uses `float`; a geometry test compares a Java `float` result with a stated
   tolerance (`1E-5` relative unless a reason is written), except through `Float.floatToIntBits` (hash codes), which must be exact; why:
@@ -233,7 +233,7 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - *Adapter choices and language limits*: not defects; a line under `docs/FORK.md` "Findings left unfixed" with the reach (PF-12, PF-14). For time zones, replaced
   by U-2: Java's named zone, through the zone bridge of `sh3djs/src/core.js`.
 - *Dead JSweet idioms that block stage 1*: PF-4, until the user answers the question above. Replaced by U-1 (the route is the rule).
-- *Defects*: one number per mismatch (PF-9); the plan's cap and its stop rule (P2-C).
+- *Defects*: one number per mismatch (PF-9); the plan's cap and its stop rule (P2-C). The cap and the stop rule are replaced by U-3 (no cap).
 - *Tests*: browser stubs only in `tests/unit/support/browser-stubs.mjs` (PF-11); a stage-1 test file's header may change later, its
   bodies never, a tolerance only tighter (PF-13); a page file may be loaded read-only into a unit test when only the page sees the
   behaviour (PF-7).
