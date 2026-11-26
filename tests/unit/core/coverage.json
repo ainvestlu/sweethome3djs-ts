@@ -694,21 +694,21 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 739,
+      "covered": 830,
       "total": 830
     },
     "branches": {
-      "covered": 80,
-      "total": 163
+      "covered": 192,
+      "total": 274
     },
     "functions": {
-      "covered": 34,
+      "covered": 44,
       "total": 44
     },
     "setAside": {
       "branches": {
         "fieldDefault": 56,
-        "dispatch": 21,
+        "dispatch": 20,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
