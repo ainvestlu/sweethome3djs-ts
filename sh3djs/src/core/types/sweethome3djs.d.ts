@@ -98,6 +98,15 @@ declare class NoSuchElementException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.IndexOutOfBoundsException(String) (src/core.js): <code>new</code> gives an
+ * Error with the Java classes in <code>__classes</code>; tell it by them, never with <code>instanceof</code>.
+ * @private
+ */
+declare class IndexOutOfBoundsException extends Error {
+    public constructor(message: string);
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
  * @private
  */
