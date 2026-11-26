@@ -195,6 +195,11 @@ interface Math {
     toRadians(angdeg: number): number;
     /** Returns <code>angrad</code> in radians in degrees: Java's <code>Math.toDegrees</code> (one multiplication by 180 / PI). */
     toDegrees(angrad: number): number;
+    /**
+     * Returns the float nearest to <code>x</code>, as Java's <code>(float)</code> cast: the browser's own ES2015
+     * <code>Math.fround</code>, which the ES5 library the core is compiled with does not declare (no bridge in src/core.js).
+     */
+    fround(x: number): number;
 }
 
 /**

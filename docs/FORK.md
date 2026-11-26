@@ -349,6 +349,11 @@ mismatches in files of plan 4, each with the plan that will take it):
   latitude and longitude in degrees), `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2, `ObserverCameraController.ts` 6,
   `PlanController.ts` 22, `WallController.ts` 4. Each goes to the `Math.toRadians` / `Math.toDegrees` bridge at its file's stage 2.
   Reach: one ulp of a double, below the digits shown and the float precision a home is saved in.
+- The photo and video controllers divide in doubles where Java divides in floats (found in plan 3, Task 7; for plan 4, which takes the
+  controllers): the same mismatch as defect 63 in `VideoController.ts:166`, `:205`, `:225` and `AbstractPhotoController.ts:129`,
+  `:153`, `:179` (`Math.round(width / ratio.getValue())` and `Math.round(height * ratio.getValue())`, an `int` and a `Float` in
+  `VideoController.java` and `AbstractPhotoController.java`): with `RATIO_24_10` a width of 18 gives a height of 8 where Java gives 7.
+  Reach: none today (the photo and video dialogs are empty stubs in the JS edition, defect 11's entry).
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -1410,6 +1415,25 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   view shows it. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 62)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (`Unsupported aspect ratio
   0`), printed by OpenJDK 21.
+
+### HomeEnvironment.getVideoHeight divided in doubles (2026-11-26, model refactor plan 3; defect 63)
+
+- Java: `HomeEnvironment.getVideoHeight()` (`HomeEnvironment.java:537-539`) is `Math.round(getVideoWidth() /
+  getVideoAspectRatio().getValue())`: an `int` divided by a `Float` is a float division (JLS 5.6.2), then `Math.round(float)`. The
+  ratio values are floats (`AspectRatio.java`: `RATIO_24_10` is `2.4f`, 2.4000000953674316), so `18 / 2.4f` is `7.4999995f` and the
+  height 7; with `RATIO_24_10` the widths 18, 30, 66, 126, ... (410 of the widths 1 to 10000, printed by OpenJDK 21) round down
+  where the double quotient is exactly .5 and rounds up. The other ratios give the same heights in floats and in doubles over those
+  widths.
+- Before: `Math.round(width / 2.4)` in doubles: `18 / 2.4` is `7.5`, the height 8.
+- After: `Math.round(Math.fround(Math.fround(width) / Math.fround(value)))`: the width and the ratio as Java's floats, the quotient
+  rounded to a float (a double quotient of two floats rounded once to a float is the float quotient). `Math.fround` is the browser's
+  own (ES2015), declared in `sh3djs/src/core/types/sweethome3djs.d.ts` (`interface Math`) since the core compiles with ES5's library.
+  Ruling P3-C (the core computes in doubles) covers float results compared within a tolerance; this one is an `int` that differs by
+  one, so it follows Java.
+- Reach: `VideoController.ts:141` reads it for the video dialog, an empty stub in the JS edition (defect 11's entry); the same double
+  division in the controllers is under "Findings left unfixed". No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 63)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (`8` for `7`), printed by
+  OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

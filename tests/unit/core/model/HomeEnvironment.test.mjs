@@ -389,3 +389,20 @@ test('HomeEnvironment.setVideoAspectRatio names the refused ratio by its name (d
       (e) => e instanceof IllegalArgumentException && e.message === `Unsupported aspect ratio ${name}`, name);
   }
 });
+
+test('HomeEnvironment.getVideoHeight divides in floats, as Java does (defect 63)', () => {
+  // HE:537-539: Math.round(getVideoWidth() / getVideoAspectRatio().getValue()), an int divided by a Float: a float division
+  // (JLS 5.6.2), then Math.round(float). AR: RATIO_24_10 is 2.4f (2.4000000953674316), so 18 / 2.4f is 7.4999995f, rounded to 7,
+  // where the double 18 / 2.4 is 7.5, rounded to 8. Printed by OpenJDK 21: RATIO_24_10 6->3 18->7 30->12 42->18 320->133
+  // 1230->513, RATIO_16_9 8->5 16->9 1280->720
+  const environment = new HomeEnvironment('env-height');
+  const cases = [['RATIO_24_10', [[6, 3], [18, 7], [30, 12], [42, 18], [320, 133], [1230, 513]]],
+    ['RATIO_16_9', [[8, 5], [16, 9], [1280, 720]]]];
+  for (const [name, heights] of cases) {
+    environment.setVideoAspectRatio(AspectRatio[name]);
+    for (const [width, height] of heights) {
+      environment.setVideoWidth(width);
+      assert.equal(environment.getVideoHeight(), height, `${name} ${width}`);
+    }
+  }
+});

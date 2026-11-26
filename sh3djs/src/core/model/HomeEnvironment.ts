@@ -847,7 +847,8 @@ class HomeEnvironment extends HomeObject {
      * @return {number}
      */
     public getVideoHeight(): number {
-        return Math.round(this.getVideoWidth() / AspectRatio["_$wrappers"][this.getVideoAspectRatio()].getValue());
+        // An int divided by a Float: a float division in Java (defect 63)
+        return Math.round(Math.fround(Math.fround(this.getVideoWidth()) / Math.fround(AspectRatio["_$wrappers"][this.getVideoAspectRatio()].getValue())));
     }
 
     /**
