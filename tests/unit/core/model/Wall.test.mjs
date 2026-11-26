@@ -1037,6 +1037,9 @@ test('Wall looks around a point within the margin square Java computes in floats
   assert.deepEqual([target.containsWallStartAt(0, y, margin), target.containsWallEndAt(100, y, margin)], [true, true]);
   const [y2, margin2] = [Math.fround(-7.2227254), Math.fround(2.2227259)];
   assert.deepEqual([target.containsPoint(52, y2, margin2), target.containsPoint(52, y2, true, margin2)], [false, false]);
+  // isMiddlePointAt (Wall.java:1114-1126) goes through the same square: printed by OpenJDK 21, its middle line (50,-5)-(50,5) is within
+  // the margin 5.6653194f of (50, -10.66532f), the float square ending at -5 on the line's end
+  assert.equal(target.isMiddlePointAt(50, y, margin), true);
 });
 
 // The relational assertions of the stage-1 tests above (a clone's corners equal the unjoined wall's, a list copy's equal its
