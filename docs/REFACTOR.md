@@ -33,7 +33,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
-| `DimensionLine.ts` | 831 | 30 | 831 | 30 | 0 |
+| `DimensionLine.ts` | 831 | 30 | 717 | 0 | 2 |
 | `DoorOrWindow.ts` | 70 | 0 | 53 | 0 | 3 |
 | `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
 | `FurnitureCatalog.ts` | 148 | 7 | 130 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22914 | 1303 | |
+| **62 files** | 24625 | 1724 | 22800 | 1273 | |
 
 ## Rulings of plan 3
 

@@ -61,197 +61,83 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /*private*/ shapeCache: java.awt.Shape;
 
-    public constructor(id?: any, xStart?: any, yStart?: any, elevationStart?: any, xEnd?: any, yEnd?: any, elevationEnd?: any, offset?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof elevationStart === 'number') || elevationStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof elevationEnd === 'number') || elevationEnd === null) && ((typeof offset === 'number') || offset === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-            if (this.offset === undefined) { this.offset = 0; } 
-            if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            this.xStart = xStart;
-            this.yStart = yStart;
-            this.elevationStart = elevationStart;
-            this.xEnd = xEnd;
-            this.yEnd = yEnd;
-            this.elevationEnd = elevationEnd;
-            this.offset = offset;
-            this.endMarkSize = 10;
-        } else if (((typeof id === 'number') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof elevationStart === 'number') || elevationStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && ((typeof elevationEnd === 'number') || elevationEnd === null) && offset === undefined) {
-            let __args = arguments;
-            let xStart: any = __args[0];
-            let yStart: any = __args[1];
-            let elevationStart: any = __args[2];
-            let xEnd: any = __args[3];
-            let yEnd: any = __args[4];
-            let elevationEnd: any = __args[5];
-            let offset: any = __args[6];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("dimensionLine");
-                super(id);
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-                if (this.offset === undefined) { this.offset = 0; } 
-                if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                this.xStart = xStart;
-                this.yStart = yStart;
-                this.elevationStart = elevationStart;
-                this.xEnd = xEnd;
-                this.yEnd = yEnd;
-                this.elevationEnd = elevationEnd;
-                this.offset = offset;
-                this.endMarkSize = 10;
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-            if (this.offset === undefined) { this.offset = 0; } 
-            if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof elevationStart === 'number') || elevationStart === null) && ((typeof xEnd === 'number') || xEnd === null) && ((typeof yEnd === 'number') || yEnd === null) && elevationEnd === undefined && offset === undefined) {
-            let __args = arguments;
-            let xEnd: any = __args[3];
-            let yEnd: any = __args[4];
-            let offset: any = __args[5];
-            {
-                let __args = arguments;
-                let elevationStart: any = 0;
-                let elevationEnd: any = 0;
-                super(id);
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-                if (this.offset === undefined) { this.offset = 0; } 
-                if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                this.xStart = xStart;
-                this.yStart = yStart;
-                this.elevationStart = elevationStart;
-                this.xEnd = xEnd;
-                this.yEnd = yEnd;
-                this.elevationEnd = elevationEnd;
-                this.offset = offset;
-                this.endMarkSize = 10;
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-            if (this.offset === undefined) { this.offset = 0; } 
-            if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((typeof id === 'number') || id === null) && ((typeof xStart === 'number') || xStart === null) && ((typeof yStart === 'number') || yStart === null) && ((typeof elevationStart === 'number') || elevationStart === null) && ((typeof xEnd === 'number') || xEnd === null) && yEnd === undefined && elevationEnd === undefined && offset === undefined) {
-            let __args = arguments;
-            let xStart: any = __args[0];
-            let yStart: any = __args[1];
-            let xEnd: any = __args[2];
-            let yEnd: any = __args[3];
-            let offset: any = __args[4];
-            {
-                let __args = arguments;
-                let elevationStart: any = 0;
-                let elevationEnd: any = 0;
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("dimensionLine");
-                    super(id);
-                    if (this.xStart === undefined) { this.xStart = 0; } 
-                    if (this.yStart === undefined) { this.yStart = 0; } 
-                    if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-                    if (this.xEnd === undefined) { this.xEnd = 0; } 
-                    if (this.yEnd === undefined) { this.yEnd = 0; } 
-                    if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-                    if (this.offset === undefined) { this.offset = 0; } 
-                    if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-                    if (this.pitch === undefined) { this.pitch = 0; } 
-                    if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-                    if (this.color === undefined) { this.color = null; } 
-                    if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-                    if (this.level === undefined) { this.level = null; } 
-                    if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                    this.xStart = xStart;
-                    this.yStart = yStart;
-                    this.elevationStart = elevationStart;
-                    this.xEnd = xEnd;
-                    this.yEnd = yEnd;
-                    this.elevationEnd = elevationEnd;
-                    this.offset = offset;
-                    this.endMarkSize = 10;
-                }
-                if (this.xStart === undefined) { this.xStart = 0; } 
-                if (this.yStart === undefined) { this.yStart = 0; } 
-                if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-                if (this.xEnd === undefined) { this.xEnd = 0; } 
-                if (this.yEnd === undefined) { this.yEnd = 0; } 
-                if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-                if (this.offset === undefined) { this.offset = 0; } 
-                if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            }
-            if (this.xStart === undefined) { this.xStart = 0; } 
-            if (this.yStart === undefined) { this.yStart = 0; } 
-            if (this.elevationStart === undefined) { this.elevationStart = 0; } 
-            if (this.xEnd === undefined) { this.xEnd = 0; } 
-            if (this.yEnd === undefined) { this.yEnd = 0; } 
-            if (this.elevationEnd === undefined) { this.elevationEnd = 0; } 
-            if (this.offset === undefined) { this.offset = 0; } 
-            if (this.endMarkSize === undefined) { this.endMarkSize = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.lengthStyle === undefined) { this.lengthStyle = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.visibleIn3D === undefined) { this.visibleIn3D = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a dimension line from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with a
+     * given offset.
+     * @java DimensionLine(float,float,float,float,float)
+     */
+    public constructor(xStart: number, yStart: number, xEnd: number, yEnd: number, offset: number);
+    /**
+     * Creates a dimension line from (<code>xStart</code>, <code>yStart</code>, <code>elevationStart</code>) to (<code>xEnd</code>,
+     * <code>yEnd</code>, <code>elevationEnd</code>), with a given offset.
+     * @java DimensionLine(float,float,float,float,float,float,float)
+     */
+    public constructor(xStart: number, yStart: number, elevationStart: number, xEnd: number, yEnd: number, elevationEnd: number,
+                       offset: number);
+    /**
+     * Creates a dimension line from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with a
+     * given offset.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java DimensionLine(java.lang.String,float,float,float,float,float)
+     */
+    public constructor(id: string | null, xStart: number, yStart: number, xEnd: number, yEnd: number, offset: number);
+    /**
+     * Creates a dimension line from (<code>xStart</code>, <code>yStart</code>, <code>elevationStart</code>) to (<code>xEnd</code>,
+     * <code>yEnd</code>, <code>elevationEnd</code>), with a given offset.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java DimensionLine(java.lang.String,float,float,float,float,float,float,float)
+     */
+    public constructor(id: string | null, xStart: number, yStart: number, elevationStart: number, xEnd: number, yEnd: number,
+                       elevationEnd: number, offset: number);
+    public constructor(idOrXStart: string | number | null, xStartOrYStart: number, yStartOrElevationStartOrXEnd: number,
+                       elevationStartOrXEndOrYEnd: number, xEndOrYEndOrOffset: number, yEndOrElevationEndOrOffset?: number,
+                       elevationEndOrOffset?: number, offset?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401)
+        if (arguments.length === 5) {
+            super(HomeObject.createId("dimensionLine"));
+            this.xStart = idOrXStart as number;
+            this.yStart = xStartOrYStart;
+            this.elevationStart = 0;
+            this.xEnd = yStartOrElevationStartOrXEnd;
+            this.yEnd = elevationStartOrXEndOrYEnd;
+            this.elevationEnd = 0;
+            this.offset = xEndOrYEndOrOffset;
+        } else if (arguments.length === 7) {
+            super(HomeObject.createId("dimensionLine"));
+            this.xStart = idOrXStart as number;
+            this.yStart = xStartOrYStart;
+            this.elevationStart = yStartOrElevationStartOrXEnd;
+            this.xEnd = elevationStartOrXEndOrYEnd;
+            this.yEnd = xEndOrYEndOrOffset;
+            this.elevationEnd = yEndOrElevationEndOrOffset as number;
+            this.offset = elevationEndOrOffset as number;
+        } else if (arguments.length === 6) {
+            super(idOrXStart as string | null);
+            this.xStart = xStartOrYStart;
+            this.yStart = yStartOrElevationStartOrXEnd;
+            this.elevationStart = 0;
+            this.xEnd = elevationStartOrXEndOrYEnd;
+            this.yEnd = xEndOrYEndOrOffset;
+            this.elevationEnd = 0;
+            this.offset = yEndOrElevationEndOrOffset as number;
+        } else {
+            super(idOrXStart as string | null);
+            this.xStart = xStartOrYStart;
+            this.yStart = yStartOrElevationStartOrXEnd;
+            this.elevationStart = elevationStartOrXEndOrYEnd;
+            this.xEnd = xEndOrYEndOrOffset;
+            this.yEnd = yEndOrElevationEndOrOffset as number;
+            this.elevationEnd = elevationEndOrOffset as number;
+            this.offset = offset as number;
+        }
+        this.endMarkSize = 10;
+        this.pitch = 0;
+        this.lengthStyle = null;
+        this.color = null;
+        this.visibleIn3D = false;
+        this.level = null;
+        this.shapeCache = null;
     }
 
     /**
@@ -686,8 +572,8 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     public isTopPointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart !== this.elevationEnd){
             const angle: number = this.yEnd !== this.yStart || this.xEnd !== this.xStart ? Math.atan2(this.yEnd - this.yStart, this.xEnd - this.xStart) : this.pitch;
-            const dx: number = <number>-Math.sin(angle) * (this.offset - this.endMarkSize / 2 * (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset) === 0 ? -1 : /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset)));
-            const dy: number = <number>Math.cos(angle) * (this.offset - this.endMarkSize / 2 * (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset) === 0 ? -1 : /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset)));
+            const dx: number = <number>-Math.sin(angle) * (this.offset - this.endMarkSize / 2 * (Math.signum(this.offset) === 0 ? -1 : Math.signum(this.offset)));
+            const dy: number = <number>Math.cos(angle) * (this.offset - this.endMarkSize / 2 * (Math.signum(this.offset) === 0 ? -1 : Math.signum(this.offset)));
             const distanceSquareToTopPoint: number = java.awt.geom.Point2D.distanceSq(x, y, this.xStart + dx, this.yStart + dy);
             return distanceSquareToTopPoint <= margin * margin;
         } else {
@@ -728,8 +614,8 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     public isBottomPointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart !== this.elevationEnd){
             const angle: number = this.yEnd !== this.yStart || this.xEnd !== this.xStart ? Math.atan2(this.yEnd - this.yStart, this.xEnd - this.xStart) : this.pitch;
-            const dx: number = <number>-Math.sin(angle) * (this.offset + this.endMarkSize / 2 * (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset) === 0 ? -1 : /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset)));
-            const dy: number = <number>Math.cos(angle) * (this.offset + this.endMarkSize / 2 * (/* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset) === 0 ? -1 : /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(this.offset)));
+            const dx: number = <number>-Math.sin(angle) * (this.offset + this.endMarkSize / 2 * (Math.signum(this.offset) === 0 ? -1 : Math.signum(this.offset)));
+            const dy: number = <number>Math.cos(angle) * (this.offset + this.endMarkSize / 2 * (Math.signum(this.offset) === 0 ? -1 : Math.signum(this.offset)));
             const distanceSquareToTopPoint: number = java.awt.geom.Point2D.distanceSq(x, y, this.xStart + dx, this.yStart + dy);
             return distanceSquareToTopPoint <= margin * margin;
         } else {
@@ -819,7 +705,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      * @return {DimensionLine}
      */
     public clone(): DimensionLine {
-        const clone: DimensionLine = <DimensionLine>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone = super.clone() as DimensionLine;
         clone.level = null;
         return clone;
     }

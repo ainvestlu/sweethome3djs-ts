@@ -694,12 +694,12 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 830,
-      "total": 830
+      "covered": 716,
+      "total": 716
     },
     "branches": {
-      "covered": 192,
-      "total": 274
+      "covered": 122,
+      "total": 122
     },
     "functions": {
       "covered": 44,
@@ -707,10 +707,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 56,
-        "dispatch": 20,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -720,9 +720,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 112
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/DoorOrWindow.ts": {
