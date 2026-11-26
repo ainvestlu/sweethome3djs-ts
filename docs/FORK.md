@@ -1964,6 +1964,33 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 97)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
   of bb90e71; after it, the 20 000 points give OpenJDK 21's answers.
 
+### DimensionLine looked around a point within a margin square computed in doubles (2026-11-26, model refactor plan 3, final review; defect 98)
+
+- Java: `containsShapeAtWithMargin` (`DimensionLine.java:601-607`, used by `containsPoint`, `containsStartExtensionLinetAt` and
+  `containsEndExtensionLineAt`) calls `shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin)` on `float` arguments, as
+  `Wall.java:1157-1163` does (defect 97): whether the square reaches the line is a boolean the float operations decide (ruling PR-5).
+  Printed by OpenJDK 21: the line (0,-5)-(100,-5), offset 0, does not contain (52, -7.2227254f) with a margin of 2.2227259f (the float
+  square stops short of the line at -5).
+- Before: the square in doubles: true. Found by the final review of plan 3 (I-1): defect 97 had been fixed in `Wall` only.
+- After: `Math.fround` of each argument, as in `Wall`. Reach: plan picking (`PlanController` asks `containsPoint` and the two
+  extension-line tests with a margin) for a point within a float's rounding of the margin. No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the `(defect 98)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71; after it, 20 000 points near the line give OpenJDK 21's answers (73 did not).
+
+### DimensionLine.isAtLevel added its elevations in doubles (2026-11-26, model refactor plan 3, final review; defect 99)
+
+- Java: `isAtLevel(Level)` (`DimensionLine.java:411-424`) compares `dimensionLineLevelElevation + Math.max(this.elevationStart,
+  this.elevationEnd) > levelElevation`, a float sum rounded before the comparison, the expression of `Wall.java:723` (defect 91; ruling
+  PR-5). Printed by OpenJDK 21: a line whose end is at elevation `250.3f`, on a level at `10.1f`, is not at a level at `10.1f + 250.3f`
+  (`260.4f`), and is at a level at `260.39f`.
+- Before: the double sum, `260.40000343...`, above `260.4f`: true. Found by the final review of plan 3 (I-2).
+- After: `Math.fround(dimensionLineLevelElevation + Math.max(...)) > levelElevation`; the elevations stay doubles (P3-C). Reach: which
+  dimension lines the plan draws and picks at a level (`PlanComponent.js`, `PlanController`; `HomeComponent3D.js` asks it when a level
+  changes), only for a line whose highest end falls within a float's rounding of a level's elevation. No existing unit, golden or e2e test
+  changed outcome.
+- Proof: the `(defect 99)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21.
+
 ### Java code only Java's deserialization reaches, left out (2026-11-26, model refactor plan 3, ruling PR-9)
 
 - `Wall.symmetric` and the branch it guards (`Wall.java:65`, `:971-989`): Java builds every wall symmetric and keeps the other branch,

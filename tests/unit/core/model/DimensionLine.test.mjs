@@ -422,3 +422,23 @@ test('DimensionLine.clone keeps the id and every field but the level, and tells 
   assert.equal(line.getXStart(), 1);
   assert.deepEqual(heard, []);
 });
+
+test('DimensionLine looks around a point within the margin square Java computes in floats (defect 98)', () => {
+  // DL:601-607: shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin) with float arguments (the corner and the side of the
+  // square are float operations, as Wall.java:1157-1163, defect 97). Printed by OpenJDK 21: the line (0,-5)-(100,-5), offset 0, does
+  // not contain (52, -7.2227254f) with a margin of 2.2227259f (the float square stops short of the line at -5)
+  const [y, margin] = [Math.fround(-7.2227254), Math.fround(2.2227259)];
+  assert.equal(new DimensionLine(0, -5, 100, -5, 0).containsPoint(52, y, margin), false);
+});
+
+test('DimensionLine.isAtLevel adds its level elevation and its highest end in floats as Java does (defect 99)', () => {
+  // DL:411-424: dimensionLineLevelElevation + Math.max(elevationStart, elevationEnd) > levelElevation, a float sum (as Wall.java:723,
+  // defect 91). Printed by OpenJDK 21: a line whose end is at 250.3f on a level at 10.1f is not at a level at 10.1f + 250.3f (260.4f, the
+  // float sum; in doubles 260.40000343...), and is at a level at 260.39f
+  const lower = new Level('a', Math.fround(10.1), 12, 250);
+  const upper = new Level('b', Math.fround(Math.fround(10.1) + Math.fround(250.3)), 12, 250);
+  const line = new DimensionLine(0, 0, 0, 100, 0, Math.fround(250.3), 20);
+  line.setLevel(lower);
+  assert.equal(line.isAtLevel(upper), false);
+  assert.equal(line.isAtLevel(new Level('c', Math.fround(260.39), 12, 250)), true);
+});

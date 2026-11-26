@@ -353,7 +353,8 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if this dimension line is at the given <code>level</code> or at a level with the same elevation
-     * and a smaller elevation index, or if the elevation of its highest end is higher than <code>level</code> elevation.
+     * and a smaller elevation index, or if the elevation of its highest end is higher than <code>level</code> elevation (a float sum,
+     * defect 99).
      */
     public isAtLevel(level: Level | null): boolean {
         if (this.level === level) {
@@ -363,7 +364,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
             const levelElevation = level.getElevation();
             return dimensionLineLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex()
                 || dimensionLineLevelElevation < levelElevation
-                    && dimensionLineLevelElevation + Math.max(this.elevationStart, this.elevationEnd) > levelElevation;
+                    && Math.fround(dimensionLineLevelElevation + Math.max(this.elevationStart, this.elevationEnd)) > levelElevation;
         } else {
             return false;
         }
@@ -531,14 +532,14 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns <code>true</code> if <code>shape</code> contains the point at (<code>x</code>, <code>y</code>) with a given
-     * <code>margin</code>.
+     * Returns <code>true</code> if <code>shape</code> contains the point at (<code>x</code>, <code>y</code>), or intersects the square
+     * of <code>margin</code> around it, computed in floats as Java's (defect 98).
      */
     private static containsShapeAtWithMargin(shape: java.awt.Shape, x: number, y: number, margin: number): boolean {
         if (margin === 0) {
             return shape.contains(x, y);
         } else {
-            return shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin);
+            return shape.intersects(Math.fround(x - margin), Math.fround(y - margin), Math.fround(2 * margin), Math.fround(2 * margin));
         }
     }
 
