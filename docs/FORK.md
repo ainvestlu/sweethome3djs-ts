@@ -1566,6 +1566,15 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 72)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (a `TypeError`), printed by
   OpenJDK 21.
 
+### Polyline.DashStyle's compareTo(null) did not throw (2026-11-26, model refactor plan 3; defect 73)
+
+- Java: `DashStyle` is an enum (`Polyline.java:53-68`), so `compareTo` is `java.lang.Enum.compareTo(E o)`, which reads `o`'s class:
+  a null `o` throws a `NullPointerException` (OpenJDK 21: `Cannot invoke "Object.getClass()" because "other" is null`).
+- Before: the JSweet wrapper's `compareTo` (`Polyline.DashStyle._$wrappers`) was `this._$ordinal - (isNaN(other) ? other._$ordinal :
+  other)`: `isNaN(null)` is false, so `compareTo(null)` returned the constant's ordinal. The same as `AspectRatio`'s (defect 21).
+- After: `typeof other === 'number' ? other : other._$ordinal`, as `AspectRatio`'s: a null throws a `TypeError` reading `_$ordinal`.
+- Reach: none (nothing in the core, `sh3djs/src/*.js` or `dev/` calls the wrapper's `compareTo`).
+- Proof: the `(defect 73)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (`Missing expected exception`).
 
 ## Upstream JUnit tests (2026-11-23)
 

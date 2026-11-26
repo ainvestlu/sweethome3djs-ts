@@ -1137,7 +1137,7 @@ namespace Polyline {
         }
         public name(): string { return this._$name; }
         public ordinal(): number { return this._$ordinal; }
-        public compareTo(other: any): number { return this._$ordinal - (isNaN(other)?other._$ordinal:other); }
+        public compareTo(other: any): number { return this._$ordinal - (typeof other === 'number' ? other : other._$ordinal); }
     }
     DashStyle["__class"] = "com.eteks.sweethome3d.model.Polyline.DashStyle";
     DashStyle["_$wrappers"] = {0: new DashStyle_$WRAPPER(0, "SOLID"), 1: new DashStyle_$WRAPPER(1, "DOT"), 2: new DashStyle_$WRAPPER(2, "DASH"), 3: new DashStyle_$WRAPPER(3, "DASH_DOT"), 4: new DashStyle_$WRAPPER(4, "DASH_DOT_DOT"), 5: new DashStyle_$WRAPPER(5, "CUSTOMIZED")};

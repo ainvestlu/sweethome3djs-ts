@@ -699,3 +699,9 @@ test('A straight Polyline without points throws an ArrayIndexOutOfBoundsExceptio
   assert.throws(() => emptied.getLength(), arrayOutOfBounds);
 });
 
+
+test('Polyline.DashStyle\'s compareTo(null) throws a NullPointerException (defect 73)', () => {
+  // java.lang.Enum.compareTo(E o) reads o's class; printed by OpenJDK 21: DOT.compareTo(null) throws NullPointerException 'Cannot
+  // invoke "Object.getClass()" because "other" is null' (as AspectRatio's, defect 21)
+  assert.throws(() => DashStyle._$wrappers[DashStyle.DOT].compareTo(null), TypeErrorOfPage);
+});
