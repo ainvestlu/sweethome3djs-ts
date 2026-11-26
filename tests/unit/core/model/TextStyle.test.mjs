@@ -175,20 +175,6 @@ test('a derived style is a new instance, added to the cache only when no equal s
   assert.equal(sized.equals(made), true);
 });
 
-test('a cleared entry of the cache is removed while looking for a style (TJ:100-103)', () => {
-  // TJ:101-103: textStylesCache.get(i).get() is null once the garbage collector cleared the WeakReference, and the entry is
-  // removed. The JS edition holds its styles strongly, so nothing clears an entry: the test puts a null entry in its place.
-  const cache = TextStyle.textStylesCache;
-  const style = new TextStyle('Cache 3', 20, false, false, CENTER);
-  cache.push(null);
-  const before = cache.length;
-  const derived = style.deriveItalicStyle(true);
-  // the null entry (the last one, read first, TJ:100) is gone and the new style added (TJ:108)
-  assert.equal(cache.length, before);
-  assert.equal(cache.includes(null), false);
-  assert.equal(cache[cache.length - 1], derived);
-});
-
 test('deriveBoldStyle and deriveItalicStyle change only that style, or return the style itself (TJ:186-203)', () => {
   const style = new TextStyle('Derive 1', 15, false, true, RIGHT);
   // TJ:187-188 and TJ:198-199: the same value returns the style itself

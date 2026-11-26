@@ -25,8 +25,8 @@ class Baseboard {
     public static readonly __class: string = "com.eteks.sweethome3d.model.Baseboard";
 
     /**
-     * The baseboards made by the public constructor and by <code>getInstance</code> (Baseboard.java:42 keeps weak references; the
-     * JS edition holds the baseboards themselves).
+     * The baseboards made by the public constructor and by <code>getInstance</code> (Baseboard.java:42 keeps weak references, which
+     * the garbage collector clears; the JS edition holds the baseboards themselves, so no entry is ever cleared: ruling P3-E).
      */
     private static readonly baseboardsCache: Baseboard[] = [];
 
@@ -76,11 +76,7 @@ class Baseboard {
         const baseboard = new Baseboard(thickness, height, color, texture, false);
         const cache = Baseboard.baseboardsCache;
         for (let i = cache.length - 1; i >= 0; i--) {
-            const cachedBaseboard = cache[i];
-            if (cachedBaseboard == null) {
-                // a cleared weak reference in Java: removed
-                cache.splice(i, 1);
-            } else if (cachedBaseboard.equals(baseboard)) {
+            if (cache[i].equals(baseboard)) {
                 return baseboard;
             }
         }

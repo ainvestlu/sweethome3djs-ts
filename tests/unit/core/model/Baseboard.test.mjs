@@ -146,19 +146,6 @@ test('getInstance returns a new baseboard, added to the cache only when no equal
   assert.equal(found.equals(made), true);
 });
 
-test('a cleared entry of the cache is removed while looking for a baseboard (BB:77-80)', () => {
-  // BB:78-80: baseboardsCache.get(i).get() is null once the garbage collector cleared the WeakReference, and the entry is removed.
-  // The JS edition holds its baseboards strongly, so nothing clears an entry: the test puts a null entry in its place.
-  const cache = Baseboard.baseboardsCache;
-  cache.push(null);
-  const before = cache.length;
-  const baseboard = Baseboard.getInstance(23, 24, null, null);
-  // the null entry (the last one, read first, BB:77) is gone and the new baseboard added (BB:85)
-  assert.equal(cache.length, before);
-  assert.equal(cache.includes(null), false);
-  assert.equal(cache[cache.length - 1], baseboard);
-});
-
 test('equals(Object) compares the thickness, the height, the color and the texture (BB:120-132)', () => {
   const texture = new HomeTexture(catalogTexture);
   const baseboard = Baseboard.getInstance(1, 2, 0x123456, texture);

@@ -25,8 +25,8 @@ class TextStyle {
     public static readonly __class: string = "com.eteks.sweethome3d.model.TextStyle";
 
     /**
-     * The styles made by the public constructors and by <code>getInstance</code> (TextStyle.java:45 keeps weak references; the
-     * JS edition holds the styles themselves).
+     * The styles made by the public constructors and by <code>getInstance</code> (TextStyle.java:45 keeps weak references, which the
+     * garbage collector clears; the JS edition holds the styles themselves, so no entry is ever cleared: ruling P3-E).
      */
     private static readonly textStylesCache: TextStyle[] = [];
 
@@ -95,11 +95,7 @@ class TextStyle {
         const textStyle = new TextStyle(fontName, fontSize, bold, italic, alignment, false);
         const cache = TextStyle.textStylesCache;
         for (let i = cache.length - 1; i >= 0; i--) {
-            const cachedTextStyle = cache[i];
-            if (cachedTextStyle == null) {
-                // a cleared weak reference in Java: removed
-                cache.splice(i, 1);
-            } else if (cachedTextStyle.equals(textStyle)) {
+            if (cache[i].equals(textStyle)) {
                 return textStyle;
             }
         }

@@ -18,7 +18,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 |---|---:|---:|---:|---:|---:|
 | `AspectRatio.ts` | 60 | 1 | 80 | 0 | 3 |
 | `BackgroundImage.ts` | 212 | 10 | 126 | 0 | 3 |
-| `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
+| `Baseboard.ts` | 164 | 16 | 128 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 324 | 0 | 3 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
@@ -72,13 +72,13 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
 | `SelectionListener.ts` | 32 | 0 | 27 | 0 | 3 |
 | `ShelfUnit.ts` | 38 | 0 | 30 | 0 | 3 |
-| `TextStyle.ts` | 390 | 29 | 216 | 0 | 3 |
+| `TextStyle.ts` | 390 | 29 | 212 | 0 | 3 |
 | `TextureImage.ts` | 56 | 0 | 39 | 0 | 3 |
 | `TexturesCatalog.ts` | 121 | 7 | 113 | 0 | 3 |
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22554 | 1259 | |
+| **62 files** | 24625 | 1724 | 22546 | 1259 | |
 
 ## Rulings of plan 3
 
@@ -367,7 +367,7 @@ above. Kept as written, with those marks, because plan 2's file cites it.
   `AbstractPhotoController.ts:129, 153, 179`) when those files go strict.
 - Caches (`TextStyle.ts:94-99`, `Baseboard.ts:80`, and later ones): the cleared-entry tests write null into a private static, since the
   `getInstance` null branch (Java's cleared `WeakReference`) cannot happen in JS. One ruling for all caches: a `WeakRef`, or drop the branch
-  and its test.
+  and its test. *Done in plan 3, Task 6*: the branch and its two tests dropped (ruling P3-E).
 - `TexturesCatalog.ts:156-165` (`TexturesListenerObject`, `TexturesListenerEntry`): the listener-object registry is class-specific; lift
   it into a shared helper (for example in `CollectionChangeSupport`) before the about 49 other listener-wrapper sites go through stage 2.
   *Done in plan 2, Task 2*: `CollectionChangeSupport.addCollectionListener` / `removeCollectionListener` take a

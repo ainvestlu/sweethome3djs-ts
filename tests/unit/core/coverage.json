@@ -199,12 +199,12 @@
   },
   "sh3djs/src/core/model/Baseboard.ts": {
     "lines": {
-      "covered": 132,
-      "total": 132
+      "covered": 128,
+      "total": 128
     },
     "branches": {
-      "covered": 25,
-      "total": 25
+      "covered": 23,
+      "total": 23
     },
     "functions": {
       "covered": 8,
@@ -1981,12 +1981,12 @@
   },
   "sh3djs/src/core/model/TextStyle.ts": {
     "lines": {
-      "covered": 216,
-      "total": 216
+      "covered": 212,
+      "total": 212
     },
     "branches": {
-      "covered": 51,
-      "total": 52
+      "covered": 49,
+      "total": 50
     },
     "functions": {
       "covered": 14,
