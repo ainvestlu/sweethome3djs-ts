@@ -253,7 +253,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if this label is at the given <code>level</code> or at a level with the same elevation and a
-     * smaller elevation index, or if the elevation of this label is higher than <code>level</code> elevation.
+     * smaller elevation index, or if the elevation of this label is higher than <code>level</code> elevation (a float sum, defect 104).
      */
     public isAtLevel(level: Level | null): boolean {
         if (this.level === level) {
@@ -262,7 +262,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
             const labelLevelElevation = this.level.getElevation();
             const levelElevation = level.getElevation();
             return labelLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex()
-                || labelLevelElevation < levelElevation && labelLevelElevation + this.elevation > levelElevation;
+                || labelLevelElevation < levelElevation && Math.fround(labelLevelElevation + this.elevation) > levelElevation;
         } else {
             return false;
         }

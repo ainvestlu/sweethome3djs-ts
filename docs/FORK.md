@@ -2041,6 +2041,18 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   computes in doubles (P3-C), just above (core false). That is the camera's size kept in doubles, under "Findings left unfixed" and
   carried to plan 4 (`docs/REFACTOR.md`, batch 4's item 38).
 
+### Label.isAtLevel added its elevations in doubles (2026-11-26, model refactor plan 3, final review; defect 104)
+
+- Java: `isAtLevel(Level)` (`Label.java:302-315`) compares `labelLevelElevation + this.elevation > levelElevation`, a float sum rounded
+  before the comparison, the expression of `Wall.java:723` (defect 91; ruling PR-5). Printed by OpenJDK 21: a label at elevation `250.3f`,
+  on a level at `10.1f`, is not at a level at `10.1f + 250.3f` (`260.4f`), and is at a level at `260.39f`.
+- Before: the double sum, `260.40000343...`, above `260.4f`: true. Found by the final review of plan 3 (I-2); `Label` is a stage-3 file of
+  plan 2.
+- After: `Math.fround(labelLevelElevation + this.elevation) > levelElevation`; the elevations stay doubles (P3-C). Reach: which labels the
+  plan draws and picks at a level (`PlanComponent.js`, `PlanController`; `HomeComponent3D.js` asks it when a level changes), only for a
+  label whose elevation falls within a float's rounding of a level's elevation. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 104)` test of `tests/unit/core/model/Label.test.mjs`, red before the fix, printed by OpenJDK 21.
+
 ### Java code only Java's deserialization reaches, left out (2026-11-26, model refactor plan 3, ruling PR-9)
 
 - `Wall.symmetric` and the branch it guards (`Wall.java:65`, `:971-989`): Java builds every wall symmetric and keeps the other branch,

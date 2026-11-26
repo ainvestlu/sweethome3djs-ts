@@ -277,3 +277,16 @@ test('Label.clone keeps the id and every field but the level, and tells none of 
   assert.deepEqual(heard, []);
   assert.equal(label.getText(), 'Kitchen');
 });
+
+test('Label.isAtLevel adds its level elevation and its elevation in floats as Java does (defect 104)', () => {
+  // LB:302-315: labelLevelElevation + this.elevation > levelElevation, a float sum (as Wall.java:723, defect 91). Printed by OpenJDK 21:
+  // a label at elevation 250.3f on a level at 10.1f is not at a level at 10.1f + 250.3f (260.4f, the float sum; in doubles
+  // 260.40000343...), and is at a level at 260.39f
+  const lower = new Level('a', Math.fround(10.1), 12, 250);
+  const upper = new Level('b', Math.fround(Math.fround(10.1) + Math.fround(250.3)), 12, 250);
+  const label = new Label('t', 0, 0);
+  label.setElevation(Math.fround(250.3));
+  label.setLevel(lower);
+  assert.equal(label.isAtLevel(upper), false);
+  assert.equal(label.isAtLevel(new Level('c', Math.fround(260.39), 12, 250)), true);
+});
