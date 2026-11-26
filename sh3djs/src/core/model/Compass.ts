@@ -296,7 +296,7 @@ class Compass extends HomeObject implements Selectable {
                 throw new IllegalArgumentException("Time zone ID can\'t be null");
             }
             const oldTimeZone: string = /* getID */this.timeZone;
-            this.timeZone = /* getTimeZone */timeZone;
+            this.timeZone = TimeZone.getTimeZone(timeZone).getID();
             this.dateCache = null;
             this.firePropertyChange(/* name */"TIME_ZONE", oldTimeZone, timeZone);
         }

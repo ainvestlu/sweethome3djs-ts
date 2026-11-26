@@ -243,3 +243,20 @@ test('Compass.clone copies every value and the properties, and keeps none of the
   pointsCloseTo(clone.getPoints(),
     [[-17.037712, 169.59209], [31.40791, 181.9623], [19.037712, 230.40791], [-29.40791, 218.0377]], 'clone moved');
 });
+
+test('Compass.setTimeZone keeps the zone Java resolves: an unknown id is GMT, a custom id is normalised (defect 58)', () => {
+  // CO:250 this.timeZone = TimeZone.getTimeZone(timeZone): an id Java does not know (or in another case) gives GMT, "GMT+2" the
+  // fixed zone "GMT+02:00"; CO:234 and CO:245 read getID() of that zone, while the event carries the id given (CO:252); printed by
+  // OpenJDK 21
+  const compass = new Compass('c-resolved', 0, 0, 10);
+  const heard = events(compass);
+  const zones = [];
+  for (const id of ['Nowhere', 'Nowhere', 'GMT', 'GMT+2', 'GMT+02:00', 'Europe/Madrid', 'europe/madrid', '', 'GMT-5:30', 'UTC']) {
+    compass.setTimeZone(id);
+    zones.push(compass.getTimeZone());
+  }
+  assert.deepEqual(zones, ['GMT', 'GMT', 'GMT', 'GMT+02:00', 'GMT+02:00', 'Europe/Madrid', 'GMT', 'GMT', 'GMT-05:30', 'UTC']);
+  assert.deepEqual(heard, [['TIME_ZONE', 'UTC', 'Nowhere'], ['TIME_ZONE', 'GMT', 'Nowhere'], ['TIME_ZONE', 'GMT', 'GMT+2'],
+    ['TIME_ZONE', 'GMT+02:00', 'Europe/Madrid'], ['TIME_ZONE', 'Europe/Madrid', 'europe/madrid'], ['TIME_ZONE', 'GMT', ''],
+    ['TIME_ZONE', 'GMT', 'GMT-5:30'], ['TIME_ZONE', 'GMT-05:30', 'UTC']]);
+});

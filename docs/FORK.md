@@ -1327,6 +1327,23 @@ the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UT
 - Proof: the `(defect 57)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, through the page's `DefaultFurnitureCatalog.js`
   loaded read-only (PF-7), red before the fix (`Error: invalid overload`).
 
+### Compass.setTimeZone kept an id Java does not know (2026-11-26, model refactor plan 3; defect 58)
+
+- Java: `Compass.setTimeZone(String)` (`Compass.java:244-253`) stores `TimeZone.getTimeZone(timeZone)` and `getTimeZone()` returns that
+  zone's `getID()` (`:234`), the value `setTimeZone` also compares with (`:245`): an id Java does not know (`Nowhere`, `europe/madrid`,
+  an empty id) is `GMT`, a custom id is normalised (`GMT+2` is `GMT+02:00`, `GMT-5:30` is `GMT-05:30`); the event carries the id given
+  (`:252`), so setting `Nowhere` twice fires twice (`UTC -> Nowhere`, then `GMT -> Nowhere`). OpenJDK 21.
+- Before: upstream's adapter erased the zone object and stored the id as given, so `getTimeZone()` returned `Nowhere` or `GMT+2`, and
+  the second `Nowhere` fired nothing.
+- After: the id of the zone the bridge resolves, `TimeZone.getTimeZone(timeZone).getID()` (`sh3djs/src/core.js`, ruling PR-1 of
+  `docs/REFACTOR.md`), stored as a string (the field the page's recorders save stays a string).
+- Reach: `HomeXMLHandler.ts:1113` sets the zone of a home it reads, so a home saved with an unknown or a custom id now reads as desktop
+  Sweet Home 3D reads it (`GMT`, `GMT+02:00`), and `HomeXMLExporter.ts:902` writes that id back; `CompassController.ts:130` reads it
+  for the compass dialog, whose page view has no zone field (`JSViewFactory.js:4368`). No existing unit, golden or e2e test changed
+  outcome (the golden homes use `Europe/Madrid`).
+- Proof: the `(defect 58)` test of `tests/unit/core/model/Compass.test.mjs`, red before the fix (`Nowhere`, `GMT+2`, `europe/madrid`
+  kept as given), values printed by OpenJDK 21 running `Compass.java` of bb90e71.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
