@@ -1049,3 +1049,16 @@ test('Joined walls share a corner only when it is closer than the float 0.01f, c
     assert.deepEqual(plain(pointsB), [[x, -5], [100, -5], [100, 5], [x, 5]], `b, ${firstAsked ? 'asked second' : 'asked first'}`);
   }
 });
+
+test('Wall looks around a point within the margin square Java computes in floats (defect 97)', () => {
+  // Wall.java:1157-1163: shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin) with float arguments, x - margin and 2 * margin
+  // being float operations. Printed by OpenJDK 21 for (0,0)-(100,0), 10 thick: with y -10.66532f and a margin of 5.6653194f the float
+  // square ends at -5, on the corners of the start and end lines (containsWallStartAt(0, y, m) and containsWallEndAt(100, y, m) true);
+  // with y -7.2227254f and a margin of 2.2227259f it stops short of the side at -5 (containsPoint(52, y, m) false, with or without the
+  // baseboards)
+  const target = wall(0, 0, 100, 0, 10);
+  const [y, margin] = [Math.fround(-10.66532), Math.fround(5.6653194)];
+  assert.deepEqual([target.containsWallStartAt(0, y, margin), target.containsWallEndAt(100, y, margin)], [true, true]);
+  const [y2, margin2] = [Math.fround(-7.2227254), Math.fround(2.2227259)];
+  assert.deepEqual([target.containsPoint(52, y2, margin2), target.containsPoint(52, y2, true, margin2)], [false, false]);
+});

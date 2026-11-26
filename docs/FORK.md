@@ -393,11 +393,11 @@ mismatches in files of plan 4, each with the plan that will take it):
   the other outline was asked; the plan and 3D views draw from `getPoints`, which is cleared. A fix, if one is wanted, is a shape per
   outline and the joined walls' shapes cleared with their points, and that test's expectations.
 - `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
-  middle line of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves), the square of `containsPoint`'s margin (`Wall.java:1161`,
-  `x - margin` and `2 * margin` in floats), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
+  middle line of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves; 20 000 points around the middle lines of a straight and a
+  round wall, compared with OpenJDK 21, gave no other answer), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
   (`Wall.java:239`, a `(float)` cast) and the straight `getXArcCircleCenter` / `getYArcCircleCenter` (`Wall.java:272`, `:285`). The
   returned values differ from Java's within a float's rounding (P3-C); a boolean they decide is a defect as soon as a case shows it
-  (the shared-corner epsilon was one: defect 96).
+  (the shared-corner epsilon and the margin square were: defects 96 and 97).
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
@@ -1899,6 +1899,22 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   whose corners lie 0.01 cm apart, as computed. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 96)` test of `tests/unit/core/model/Wall.test.mjs` (both orders), red before the fix, printed by OpenJDK 21
   running `Wall.java` of bb90e71 (found by the review of plan 3, Task 10).
+
+### Wall looked around a point within a margin square computed in doubles (2026-11-26, model refactor plan 3; defect 97)
+
+- Java: `containsShapeAtWithMargin` (`Wall.java:1157-1163`, used by `containsPoint`, `isMiddlePointAt`, `containsWallStartAt` and
+  `containsWallEndAt`) calls `shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin)` on `float` arguments: the corner and
+  the side of the square are float differences and products, and whether the square reaches a line or a side is a boolean they decide
+  (ruling PR-5). Printed by OpenJDK 21 for (0,0)-(100,0), 10 thick: `containsWallStartAt(0, -10.66532f, 5.6653194f)` and
+  `containsWallEndAt(100, ...)` are true (the float square ends at -5, on the lines' ends), `containsPoint(52, -7.2227254f, 2.2227259f)`
+  is false (it stops short of the side at -5), with or without the baseboards.
+- Before: the square in doubles: the first two false, the third true. Found while answering the review of plan 3, Task 10, which asked
+  for the values kept in doubles to be checked: 39 of 20 000 points near a wall's side answered otherwise than OpenJDK 21.
+- After: `Math.fround` of each argument. Reach: plan picking (`PlanController` asks `containsPoint`, `containsWallStartAt`,
+  `containsWallEndAt` and `isMiddlePointAt` with a margin) for a point within a float's rounding of the margin. No existing unit, golden
+  or e2e test changed outcome.
+- Proof: the `(defect 97)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
+  of bb90e71; after it, the 20 000 points give OpenJDK 21's answers.
 
 ## Upstream JUnit tests (2026-11-23)
 
