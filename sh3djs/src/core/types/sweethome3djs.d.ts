@@ -185,7 +185,8 @@ declare namespace Float {
 }
 
 /**
- * The java.lang.Math methods the bridges of src/core.js add to the browser's Math.
+ * The java.lang.Math methods the bridges of src/core.js add to the browser's Math, and the ES2015 Math methods the browser has
+ * that the ES5 library the core is compiled with lacks (fround).
  * @private
  */
 interface Math {

@@ -251,7 +251,9 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - `RecorderException.ts:31`, `:41`: `cause` typed `Error | null` while the core.js exception bridges are not `Error`s.
 - Defect 18's bridge (`sh3djs/src/core.js:289-291`) refuses an undefined source as well as a null one.
 - `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the division sites when `VideoController.ts` and
-  `AbstractPhotoController.ts` go strict.
+  `AbstractPhotoController.ts` go strict. *Plan 3, Task 7*: `HomeEnvironment.getVideoHeight` (`HomeEnvironment.ts:456`) took a cast,
+  `getValue() as number`, backed by its setter's refusal of the ratios without a value (`setVideoAspectRatio`; the constructor sets
+  `RATIO_4_3`), accepted by the controller as invariant-backed (PR-6); to revisit with `AspectRatio`'s own narrowing.
 - Caches: one ruling, a `WeakRef` or drop the branch (P2-F). *Done in plan 3, Task 6*: PR-4 ("Rulings of plan 3").
 - `overload-shared` boxed and `*Property` twins (P2-E).
 

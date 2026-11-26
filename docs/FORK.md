@@ -354,6 +354,13 @@ mismatches in files of plan 4, each with the plan that will take it):
   `:153`, `:179` (`Math.round(width / ratio.getValue())` and `Math.round(height * ratio.getValue())`, an `int` and a `Float` in
   `VideoController.java` and `AbstractPhotoController.java`): with `RATIO_24_10` a width of 18 gives a height of 8 where Java gives 7.
   Reach: none today (the photo and video dialogs are empty stubs in the JS edition, defect 11's entry).
+- The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
+  `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
+  (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
+  comparison (`HomeXMLExporter.java:203`, `HomeXMLExporter.ts:740`, `writeFloatAttribute("videoSpeed", value, 2400f / 3600)`) uses the
+  same double, so a default home still omits `videoSpeed` as Java's does. Rounding the model default alone to the float would make every
+  saved home write `videoSpeed`: the two change together, in plan 4. Reach: `getVideoSpeed()` of a default environment differs from
+  Java's by 2E-8; nothing saved differs.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
