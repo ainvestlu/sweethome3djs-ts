@@ -1487,7 +1487,7 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   `Infinity` are both written `null`: a `-0` coordinate and an infinite one after a NaN were taken as equal, so not stored and not
   fired.
 - After: `Arrays.deepEquals` of `sh3djs/src/core.js` (the bridge added for it, `tests/unit/core/Arrays.test.mjs`). `Room.setPoints`
-  holds the same template (plan 3, Task 9).
+  held the same template (defect 78).
 - Reach: `PlanController.ts:1339` (a flipped polyline) and the undo of the plan's polyline changes; a coordinate of `-0` or an
   infinite one is the only difference. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 65)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (the `-0` not stored), printed by
@@ -1640,6 +1640,19 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Before: `point[1] += dy` created `[1]` as NaN, and the polyline stored `[[2, NaN], [3, 3]]` and fired `POINTS`.
 - After: both additions index through `Objects.checkArrayIndex`. Reach: as defect 74.
 - Proof: the `(defect 77)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.setPoints compared the points as JSON text (2026-11-26, model refactor plan 3; defect 78)
+
+- Java: `Room.setPoints(float[][])` (`Room.java:239-243`) updates the points unless `Arrays.deepEquals(this.points, points)`, which
+  compares the coordinates as `Float.equals` (NaN equals NaN, 0 and -0 differ). Printed by OpenJDK 21 from `[[0,0],[1,1]]`:
+  `[[-0,0],[1,1]]` fires `POINTS` and is stored, `[[NaN,0],[1,1]]` fires, the same again is silent, `[[Infinity,0],[1,1]]` fires.
+- Before: JSweet's `deepEquals` template compared `JSON.stringify` of both arrays (as `Polyline`'s did, defect 65): a `-0`
+  coordinate and an infinite one after a NaN were taken as equal, so not stored and not fired.
+- After: `Arrays.deepEquals` of `sh3djs/src/core.js`.
+- Reach: `PlanController.ts:1294` (a flipped room), `:4211` (the room points recomputed at a click) and `:7804`, `:7813` (the undo
+  and redo of a room's points); a coordinate of `-0` or an infinite one is the only difference. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 78)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix (the `-0` not stored), printed by
+  OpenJDK 21 running `Room.java` of bb90e71.
 
 ## Upstream JUnit tests (2026-11-23)
 

@@ -319,7 +319,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @param {float[][]} points
      */
     public setPoints(points: number[][]) {
-        if (!/* deepEquals */(JSON.stringify(this.points) === JSON.stringify(points))){
+        // Arrays.deepEquals compares the coordinates as Float.equals does: -0 is not 0, NaN is NaN (defect 78)
+        if (!Arrays.deepEquals(this.points, points)){
             this.updatePoints(points);
         }
     }

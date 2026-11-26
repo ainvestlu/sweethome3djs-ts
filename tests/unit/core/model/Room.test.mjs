@@ -520,3 +520,21 @@ test('The room attributes the golden homes leave at their defaults round trip th
     each.isCeilingFlat(), each.getNameStyle(), each.getAreaStyle(), each.getFloorTexture(), each.getCeilingTexture()];
   assert.deepEqual(reread.map(state), rooms.map(state));
 });
+
+test('Room.setPoints compares the points as Arrays.deepEquals does: -0 is not 0, Infinity is not NaN (defect 78)', () => {
+  // Room.java:240: Arrays.deepEquals compares the rows as Arrays.equals(float[], float[]), the bits (Float.equals): printed by OpenJDK 21
+  // from [[0,0],[1,1]]: [[-0,0],[1,1]] fires POINTS and is stored (1 / x is -Infinity), [[NaN,0],[1,1]] fires, the same again is
+  // silent, [[Infinity,0],[1,1]] fires
+  const line = room([[0, 0], [1, 1]]);
+  const heard = events(line);
+  line.setPoints(pageArray(page, [[-0, 0], [1, 1]]));
+  assert.ok(Object.is(line.getPoints()[0][0], -0));
+  line.setPoints(pageArray(page, [[NaN, 0], [1, 1]]));
+  line.setPoints(pageArray(page, [[NaN, 0], [1, 1]]));
+  line.setPoints(pageArray(page, [[Infinity, 0], [1, 1]]));
+  assert.deepEqual(heard, [
+    ['POINTS', [[0, 0], [1, 1]], [[-0, 0], [1, 1]]],
+    ['POINTS', [[-0, 0], [1, 1]], [[NaN, 0], [1, 1]]],
+    ['POINTS', [[NaN, 0], [1, 1]], [[Infinity, 0], [1, 1]]],
+  ]);
+});
