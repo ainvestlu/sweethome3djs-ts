@@ -1550,6 +1550,23 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Before / After / Reach: as defect 67 (`PolylineController.ts:604`, guarded; `HomeXMLHandler.ts`).
 - Proof: the `(defect 71)` test, red before the fix, printed by OpenJDK 21.
 
+### A straight Polyline without points threw a TypeError for its path (2026-11-26, model refactor plan 3; defect 72)
+
+- Java: `Polyline.getPolylinePath()` (`Polyline.java:698-731`) starts a path of straight segments with `moveTo(this.points [0][0],
+  this.points [0][1])` (`:719`): a polyline without points (made with an empty array, or emptied by `removePoint`) throws an
+  `ArrayIndexOutOfBoundsException` from `getLength`, `containsPoint` and `intersectsRectangle` (OpenJDK 21: `Index 0 out of bounds
+  for length 0`). A curved one has no curve to draw and measures 0.
+- Before: `this.points[0][0]` of an empty array read `undefined[0]`: a `TypeError` (`Cannot read properties of undefined (reading
+  '0')`), where every IndexOutOfBoundsException of the core is an `Error` with `__classes` (`docs/TESTING.md`, "Java exceptions in the
+  core").
+- After: the first point is read through `Objects.checkArrayIndex(0, points.length)`, the bridge added for it
+  (`tests/unit/core/Objects.test.mjs`), which throws Java's exception.
+- Reach: the plan makes its polylines from the points drawn (`PlanController.createPolyline`, `PlanController.ts:4398`, two
+  points at least); no live caller is known to make or leave one without points. No existing test changed outcome.
+- Proof: the `(defect 72)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (a `TypeError`), printed by
+  OpenJDK 21.
+
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

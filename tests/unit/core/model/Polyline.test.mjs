@@ -684,3 +684,18 @@ test('Polyline.setEndArrowStyle(null) stores null, then throws a NullPointerExce
   assertNullStyleStoredThenRefused('setEndArrowStyle', 'getEndArrowStyle', 'endArrowStyleName', ArrowStyle.DISC, 'DISC',
     'Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because "this.endArrowStyle" is null');
 });
+
+test('A straight Polyline without points throws an ArrayIndexOutOfBoundsException for its path (defect 72)', () => {
+  // PL:719 reads this.points[0]: printed by OpenJDK 21, getLength, containsPoint and intersectsRectangle of a polyline made with no
+  // points, or emptied by removePoint, throw java.lang.ArrayIndexOutOfBoundsException 'Index 0 out of bounds for length 0'
+  const arrayOutOfBounds = (e) => e.message === 'Index 0 out of bounds for length 0'
+    && e.__classes.includes('java.lang.ArrayIndexOutOfBoundsException') && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+  const empty = new Polyline(pageArray(page, []));
+  assert.throws(() => empty.getLength(), arrayOutOfBounds);
+  assert.throws(() => empty.containsPoint(0, 0, 1), arrayOutOfBounds);
+  assert.throws(() => empty.intersectsRectangle(0, 0, 1, 1), arrayOutOfBounds);
+  const emptied = new Polyline(pageArray(page, [[1, 1]]));
+  emptied.removePoint(0);
+  assert.throws(() => emptied.getLength(), arrayOutOfBounds);
+});
+

@@ -1033,7 +1033,9 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                     polylinePath.append(curve2D, true);
                 };}
             } else {
-                polylinePath.moveTo(this.points[0][0], this.points[0][1]);
+                // Java's this.points [0] throws an ArrayIndexOutOfBoundsException without points (defect 72)
+                const firstPoint: number[] = this.points[Objects.checkArrayIndex(0, this.points.length)];
+                polylinePath.moveTo(firstPoint[0], firstPoint[1]);
                 for(let i: number = 1; i < this.points.length; i++) {{
                     polylinePath.lineTo(this.points[i][0], this.points[i][1]);
                 };}
