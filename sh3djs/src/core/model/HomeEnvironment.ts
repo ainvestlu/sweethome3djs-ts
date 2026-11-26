@@ -791,6 +791,10 @@ class HomeEnvironment extends HomeObject {
         if (this.photoAspectRatio !== photoAspectRatio){
             const oldPhotoAspectRatio: AspectRatio = this.photoAspectRatio;
             this.photoAspectRatio = photoAspectRatio;
+            if (photoAspectRatio == null) {
+                // Java's this.photoAspectRatio.name() (defect 61)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.name()" because "this.photoAspectRatio" is null');
+            }
             this.photoAspectRatioName = /* Enum.name */AspectRatio[this.photoAspectRatio];
             this.firePropertyChange(/* name */"PHOTO_ASPECT_RATIO", oldPhotoAspectRatio, photoAspectRatio);
         }

@@ -363,3 +363,19 @@ test('HomeEnvironment.clone throws a NullPointerException for a null camera of t
   environment.setVideoCameraPath([null]);
   assert.throws(() => environment.clone(), (e) => e instanceof vm.runInContext('TypeError', page));
 });
+
+test('HomeEnvironment.setPhotoAspectRatio(null) stores null, then throws a NullPointerException before the name and the event (defect 61)', () => {
+  // HE:482-489: this.photoAspectRatio = photoAspectRatio, then this.photoAspectRatio.name() throws; printed by OpenJDK 21:
+  // NullPointerException 'Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.name()" because "this.photoAspectRatio" is null',
+  // the ratio null afterwards, no event; a second null is silent (null != null is false)
+  const environment = new HomeEnvironment('env-photo-null');
+  environment.setPhotoAspectRatio(AspectRatio.RATIO_16_9);
+  const heard = events(environment);
+  assert.throws(() => environment.setPhotoAspectRatio(null), (e) => e instanceof vm.runInContext('TypeError', page)
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.name()" because "this.photoAspectRatio" is null');
+  assert.equal(environment.getPhotoAspectRatio(), null);
+  assert.equal(environment.photoAspectRatioName, 'RATIO_16_9');
+  assert.deepEqual(heard, []);
+  environment.setPhotoAspectRatio(null);
+  assert.deepEqual(heard, []);
+});

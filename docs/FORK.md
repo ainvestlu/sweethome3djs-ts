@@ -1381,6 +1381,23 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 60)` test of `tests/unit/core/Math.test.mjs`, red before the fix (`5.729577951308232`), values printed by
   OpenJDK 21.
 
+### HomeEnvironment.setPhotoAspectRatio(null) fired and stored no ratio name (2026-11-26, model refactor plan 3; defect 61)
+
+- Java: `HomeEnvironment.setPhotoAspectRatio(AspectRatio)` (`HomeEnvironment.java:482-489`): when the ratio is another one, it stores
+  it, then `this.photoAspectRatioName = this.photoAspectRatio.name()`, which throws a `NullPointerException` for a null ratio (OpenJDK
+  21: `Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.name()" because "this.photoAspectRatio" is null`): the ratio is null
+  afterwards, its name (what a saved home keeps, `:68-70`) is the old one, and no `PHOTO_ASPECT_RATIO` event is fired. The same as
+  `Camera.setLens` (defect 38).
+- Before: `AspectRatio[null]` is `undefined`, so the TypeScript stored the null ratio and an undefined name and fired
+  `PHOTO_ASPECT_RATIO`.
+- After: the ratio is stored, then a null ratio throws that `TypeError` (`docs/TESTING.md`, "Java exceptions in the core") before the
+  name and the event. A null ratio set again is still silent (`null != null` is false).
+- Reach: the two callers pass a constant (`HomeXMLHandler.ts:1036`, whose `Enum.valueOf` throws on an unknown name before;
+  `AbstractPhotoController.ts:123`, the controller's ratio, a constant); none passes null. No existing unit, golden or e2e test
+  changed outcome.
+- Proof: the `(defect 61)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (`Missing expected
+  exception`), printed by OpenJDK 21 running `HomeEnvironment.java` of bb90e71.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
