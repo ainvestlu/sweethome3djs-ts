@@ -49,77 +49,42 @@ class Compass extends HomeObject implements Selectable {
 
     /*private*/ pointsCache: number[][];
 
-    /*private*/ dateCache: Date;
-
-    /*private*/ sunElevationCache: number;
-
-    /*private*/ sunAzimuthCache: number;
-
     static timeZoneGeographicPointsReference: any = null;
 
-    public constructor(id?: any, x?: any, y?: any, diameter?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof diameter === 'number') || diameter === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.diameter === undefined) { this.diameter = 0; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.northDirection === undefined) { this.northDirection = 0; } 
-            if (this.latitude === undefined) { this.latitude = 0; } 
-            if (this.longitude === undefined) { this.longitude = 0; } 
-            if (this.timeZone === undefined) { this.timeZone = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.dateCache === undefined) { this.dateCache = null; } 
-            if (this.sunElevationCache === undefined) { this.sunElevationCache = 0; } 
-            if (this.sunAzimuthCache === undefined) { this.sunAzimuthCache = 0; } 
-            this.x = x;
-            this.y = y;
+    /**
+     * Creates a compass drawn at the given point.
+     * North direction is set to zero, time zone to default
+     * and the latitude and the longitude of this new compass is equal
+     * to the geographic point matching the default time zone.
+     * @java Compass(float,float,float)
+     */
+    public constructor(x: number, y: number, diameter: number);
+    /**
+     * Creates a compass drawn at the given point.
+     * North direction is set to zero, time zone to default
+     * and the latitude and the longitude of this new compass is equal
+     * to the geographic point matching the default time zone.
+     * @java Compass(java.lang.String,float,float,float)
+     */
+    public constructor(id: string, x: number, y: number, diameter: number);
+    public constructor(idOrX: any, xOrY: number, yOrDiameter: number, diameter?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain
+        if (arguments.length === 3) {
+            super(HomeObject.createId("compass"));
+            this.x = idOrX;
+            this.y = xOrY;
+            this.diameter = yOrDiameter;
+        } else {
+            super(idOrX);
+            this.x = xOrY;
+            this.y = yOrDiameter;
             this.diameter = diameter;
-            this.visible = true;
-            this.timeZone = /* getDefault */"UTC";
-            this.initGeographicPoint();
-        } else if (((typeof id === 'number') || id === null) && ((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && diameter === undefined) {
-            let __args = arguments;
-            let x: any = __args[0];
-            let y: any = __args[1];
-            let diameter: any = __args[2];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("compass");
-                super(id);
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.diameter === undefined) { this.diameter = 0; } 
-                if (this.visible === undefined) { this.visible = false; } 
-                if (this.northDirection === undefined) { this.northDirection = 0; } 
-                if (this.latitude === undefined) { this.latitude = 0; } 
-                if (this.longitude === undefined) { this.longitude = 0; } 
-                if (this.timeZone === undefined) { this.timeZone = null; } 
-                if (this.pointsCache === undefined) { this.pointsCache = null; } 
-                if (this.dateCache === undefined) { this.dateCache = null; } 
-                if (this.sunElevationCache === undefined) { this.sunElevationCache = 0; } 
-                if (this.sunAzimuthCache === undefined) { this.sunAzimuthCache = 0; } 
-                this.x = x;
-                this.y = y;
-                this.diameter = diameter;
-                this.visible = true;
-                this.timeZone = /* getDefault */"UTC";
-                this.initGeographicPoint();
-            }
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.diameter === undefined) { this.diameter = 0; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.northDirection === undefined) { this.northDirection = 0; } 
-            if (this.latitude === undefined) { this.latitude = 0; } 
-            if (this.longitude === undefined) { this.longitude = 0; } 
-            if (this.timeZone === undefined) { this.timeZone = null; } 
-            if (this.pointsCache === undefined) { this.pointsCache = null; } 
-            if (this.dateCache === undefined) { this.dateCache = null; } 
-            if (this.sunElevationCache === undefined) { this.sunElevationCache = 0; } 
-            if (this.sunAzimuthCache === undefined) { this.sunAzimuthCache = 0; } 
-        } else throw new Error('invalid overload');
+        }
+        this.visible = true;
+        this.northDirection = 0;
+        this.timeZone = /* getDefault */"UTC";
+        this.pointsCache = null;
+        this.initGeographicPoint();
     }
 
     /**
@@ -247,7 +212,6 @@ class Compass extends HomeObject implements Selectable {
         if (latitude !== this.latitude){
             const oldLatitude: number = this.latitude;
             this.latitude = latitude;
-            this.dateCache = null;
             this.firePropertyChange(/* name */"LATITUDE", oldLatitude, latitude);
         }
     }
@@ -269,7 +233,6 @@ class Compass extends HomeObject implements Selectable {
         if (longitude !== this.longitude){
             const oldLongitude: number = this.longitude;
             this.longitude = longitude;
-            this.dateCache = null;
             this.firePropertyChange(/* name */"LONGITUDE", oldLongitude, longitude);
         }
     }
@@ -297,7 +260,6 @@ class Compass extends HomeObject implements Selectable {
             }
             const oldTimeZone: string = /* getID */this.timeZone;
             this.timeZone = TimeZone.getTimeZone(timeZone).getID();
-            this.dateCache = null;
             this.firePropertyChange(/* name */"TIME_ZONE", oldTimeZone, timeZone);
         }
     }
@@ -369,27 +331,7 @@ class Compass extends HomeObject implements Selectable {
      * @return {Compass}
      */
     public clone(): Compass {
-        return <Compass>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
-    }
-
-    computeJulianDay(year: number, month: number, day: number, hour: number, minute: number, second: number, timeZone: number, savingTime: number): number {
-        const dayPart: number = day + hour / 24.0 + minute / 1440.0 + second / 86400.0;
-        if (month === 1 || month === 2){
-            year -= 1;
-            month += 12;
-        }
-        const a: number = (year / 100|0);
-        const b: number = 2 - a + (a / 4|0);
-        let julianDay: number = (<number>(365.25 * (year + 4716.0))|0) + (<number>((30.6001 * (month + 1)))|0) + dayPart + b - 1524.5;
-        julianDay -= (timeZone + savingTime) / 24.0;
-        julianDay -= 2451545.0;
-        return julianDay;
-    }
-
-    toSiderealTime(julianDay: number): number {
-        const centuries: number = julianDay / 36525.0;
-        const siderealTime: number = (24110.54841 + (8640184.812866 * centuries) + (0.093104 * Math.pow(centuries, 2.0)) - (6.2E-6 * Math.pow(centuries, 3.0))) / 3600.0;
-        return ((siderealTime / 24.0) - (<number>(siderealTime / 24.0)|0)) * 24.0;
+        return <Compass>super.clone();
     }
 
     /**
@@ -1036,10 +978,9 @@ class Compass extends HomeObject implements Selectable {
             /* put */(timeZoneGeographicPoints["NZ-CHAT"] = new Compass.GeographicPoint(-43.883, -176.517));
             Compass.timeZoneGeographicPointsReference = <any>(timeZoneGeographicPoints);
         }
-        let point: Compass.GeographicPoint = /* get */((m,k) => m[k]===undefined?null:m[k])(timeZoneGeographicPoints, /* getID *//* getDefault */"UTC");
-        if (point == null){
-            point = /* get */((m,k) => m[k]===undefined?null:m[k])(timeZoneGeographicPoints, "Etc/GMT");
-        }
+        // the default zone is always "UTC" (the adapter's TimeZone.getDefault(), U-2), which the table holds: Java's fallback to
+        // "Etc/GMT", for a default zone missing from the table, cannot happen
+        const point: Compass.GeographicPoint = timeZoneGeographicPoints["UTC"];
         this.latitude = <number>/* toRadians */(x => x * Math.PI / 180)(point.getLatitudeInDegrees());
         this.longitude = <number>/* toRadians */(x => x * Math.PI / 180)(point.getLongitudeInDegrees());
     }
@@ -1063,8 +1004,6 @@ namespace Compass {
         longitudeInDegrees: number;
 
         public constructor(latitudeInDegrees: number, longitudeInDegrees: number) {
-            if (this.latitudeInDegrees === undefined) { this.latitudeInDegrees = 0; }
-            if (this.longitudeInDegrees === undefined) { this.longitudeInDegrees = 0; }
             this.latitudeInDegrees = latitudeInDegrees;
             this.longitudeInDegrees = longitudeInDegrees;
         }
@@ -1080,5 +1019,5 @@ namespace Compass {
     GeographicPoint["__class"] = "com.eteks.sweethome3d.model.Compass.GeographicPoint";
 
 }
-Compass['__transients'] = ['pointsCache', 'dateCache', 'sunElevationCache', 'sunAzimuthCache', 'propertyChangeSupport'];
+Compass['__transients'] = ['pointsCache', 'propertyChangeSupport'];
 

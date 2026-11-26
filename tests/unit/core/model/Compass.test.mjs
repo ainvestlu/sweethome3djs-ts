@@ -260,3 +260,8 @@ test('Compass.setTimeZone keeps the zone Java resolves: an unknown id is GMT, a 
     ['TIME_ZONE', 'GMT+02:00', 'Europe/Madrid'], ['TIME_ZONE', 'Europe/Madrid', 'europe/madrid'], ['TIME_ZONE', 'GMT', ''],
     ['TIME_ZONE', 'GMT', 'GMT-5:30'], ['TIME_ZONE', 'GMT-05:30', 'UTC']]);
 });
+
+test('Compass(String, float, float, float) refuses a null id', () => {
+  // CO:83 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
+  assert.throws(() => new Compass(null, 0, 0, 10), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+});

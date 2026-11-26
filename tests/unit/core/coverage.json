@@ -595,23 +595,23 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 1065,
-      "total": 1083
+      "covered": 1022,
+      "total": 1022
     },
     "branches": {
-      "covered": 62,
-      "total": 85
+      "covered": 58,
+      "total": 59
     },
     "functions": {
       "covered": 27,
-      "total": 29
+      "total": 27
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 12,
-        "dispatch": 6,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -621,9 +621,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 38
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/Content.ts": {

@@ -30,7 +30,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 38 | 0 | 3 |
-| `Compass.ts` | 1084 | 14 | 1084 | 14 | 0 |
+| `Compass.ts` | 1084 | 14 | 1023 | 6 | 2 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
 | `DimensionLine.ts` | 831 | 30 | 583 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22666 | 1273 | |
+| **62 files** | 24625 | 1724 | 22605 | 1265 | |
 
 ## Rulings of plan 3
 

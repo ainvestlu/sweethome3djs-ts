@@ -816,8 +816,8 @@
     "implements": ["com.eteks.sweethome3d.model.Selectable"],
     "adapter": "kept",
     "members": [
-      {"id":"Compass(float,float,float)","kind":"constructor","access":"public","line":71,"adapter":"kept","scope":"wave1","delegatesTo":["Compass(java.lang.String,float,float,float)"],"ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/Compass.test.mjs","test":"Compass(float, float, float) is visible, in the default time zone, at the geographic point of that zone"}]},
-      {"id":"Compass(java.lang.String,float,float,float)","kind":"constructor","access":"public","line":82,"adapter":"kept","scope":"wave1","ts":"branch 1","calls":1,"tests":[{"file":"tests/unit/core/model/Compass.test.mjs","test":"Compass(String, float, float, float) keeps the id"}]},
+      {"id":"Compass(float,float,float)","kind":"constructor","access":"public","line":71,"adapter":"kept","scope":"wave1","delegatesTo":["Compass(java.lang.String,float,float,float)"],"ts":"@java constructor overload 1","calls":0,"tests":[{"file":"tests/unit/core/model/Compass.test.mjs","test":"Compass(float, float, float) is visible, in the default time zone, at the geographic point of that zone"}]},
+      {"id":"Compass(java.lang.String,float,float,float)","kind":"constructor","access":"public","line":82,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 2","calls":1,"tests":[{"file":"tests/unit/core/model/Compass.test.mjs","test":"Compass(String, float, float, float) keeps the id"}]},
       {"id":"getX()","kind":"method","access":"public","line":95,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setX(float)","kind":"method","access":"public","line":103,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getY()","kind":"method","access":"public","line":115,"adapter":"kept","scope":"later","ts":"method","calls":0},
