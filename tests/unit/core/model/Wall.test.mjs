@@ -1062,3 +1062,52 @@ test('Wall looks around a point within the margin square Java computes in floats
   const [y2, margin2] = [Math.fround(-7.2227254), Math.fround(2.2227259)];
   assert.deepEqual([target.containsPoint(52, y2, margin2), target.containsPoint(52, y2, true, margin2)], [false, false]);
 });
+
+// The relational assertions of the stage-1 tests above (a clone's corners equal the unjoined wall's, a list copy's equal its
+// original's, a moved end changes the corners) compare two results of the core. Their Java ground: Wall.java:1246-1251 (a clone has
+// no joins and no caches, so its corners are those of the wall alone), Wall.java:1224-1237 (the copies are joined as the originals,
+// so getShapePoints, Wall.java:804-934, sees the same joints), Wall.java:145-216 (each end setter clears the corners). The test below
+// pins the corners themselves, as OpenJDK 21 prints them for the same walls (the review of plan 3, Task 10, M1).
+test('The corners compared by the clone, list copy and end setter tests above, as OpenJDK 21 prints them', () => {
+  // the clone of the round wall (0,0)-(100,0), 10 thick, arc 1, joined to itself at its start and to another wall at its end: 24
+  // corners, the first (-2.397143, -4.3879056), the last (2.397114, 4.387919)
+  const original = new Wall('o', 0, 0, 100, 0, 10, 250);
+  original.setWallAtStart(original);
+  original.setWallAtEnd(wall(100, 0, 100, 100, 10));
+  original.setArcExtent(1);
+  const corners = plain(original.clone().getPoints());
+  assert.equal(corners.length, 24);
+  assert.deepEqual([corners[0], corners[23]], [[Math.fround(-2.397143), Math.fround(-4.3879056)], [Math.fround(2.397114), Math.fround(4.387919)]]);
+  // the copies by clone(List) and duplicate(List) of two round walls joined at both ends to each other (arc 1 each), and of a wall
+  // joined to itself: the first copy's corners 0 and 11 at (-11.376358, 1.4305115E-6) and (111.376366, 0), the third copy's the corners
+  // of the wall alone
+  const p = new Wall('p', 0, 0, 100, 0, 10, 250);
+  const q = new Wall('q', 100, 0, 0, 0, 10, 250);
+  const s = new Wall('s', 0, 0, 0, 100, 10, 250);
+  p.setArcExtent(1);
+  q.setArcExtent(1);
+  p.setWallAtStart(q);
+  p.setWallAtEnd(q);
+  q.setWallAtStart(p);
+  q.setWallAtEnd(p);
+  s.setWallAtStart(s);
+  for (const copy of [Wall.clone, Wall.duplicate]) {
+    const [P, , S] = copy(pageArray(page, [p, q, s]));
+    const copied = plain(P.getPoints());
+    assert.equal(copied.length, 24);
+    assert.deepEqual([copied[0], copied[11]], [[Math.fround(-11.376358), Math.fround(1.4305115E-6)], [Math.fround(111.376366), 0]]);
+    assert.deepEqual(plain(S.getPoints()), [[5, -3.0616169991140216E-16], [5, 100], [-5, 100], [-5, 3.0616169991140216E-16]]);
+  }
+  // (0,0)-(500,0), 10 thick, after setYStart(-10), setXEnd(600) or setYEnd(600)
+  const moved = (setter, value) => {
+    const target = wall(0, 0, 500, 0, 10);
+    target.getPoints();
+    target[setter](value);
+    return plain(target.getPoints());
+  };
+  assert.deepEqual(moved('setYStart', -10), [[0.09998000413179398, -14.999000549316406], [500.0999755859375, -4.999000549316406],
+    [499.9000244140625, 4.999000549316406], [-0.09998000413179398, -5.000999450683594]]);
+  assert.deepEqual(moved('setXEnd', 600), [[0, -5], [600, -5], [600, 5], [0, 5]]);
+  assert.deepEqual(moved('setYEnd', 600), [[3.841106414794922, -3.2009220123291016], [503.8410949707031, 596.799072265625],
+    [496.1589050292969, 603.200927734375], [-3.841106414794922, 3.2009220123291016]]);
+});
