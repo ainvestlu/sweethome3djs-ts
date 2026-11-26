@@ -60,12 +60,14 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
   `if (x == null) { throw new TypeError('<OpenJDK 21's helpful message>'); }`; never cast a nullable value to a non-null type
   (`x as string`) to let the runtime throw by chance. A parameter whose null in Java only ends in a NullPointerException may be typed
   non-null; a JS caller passing null then gets the runtime's `TypeError`, which a test still pins.
-- **IndexOutOfBoundsException and its subclasses** (`ArrayIndexOutOfBoundsException`, `StringIndexOutOfBoundsException`) are an
-  `Error` whose `__classes` lists the Java class and its superclasses, as JSweet wrote them and `Objects.checkIndex` (`sh3djs/src/core.js`)
-  does: `['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
-  'java.lang.Exception']`, with `java.lang.ArrayIndexOutOfBoundsException` added after `Throwable` for an array, as
-  `Objects.checkArrayIndex` (`sh3djs/src/core.js`, the bounds check of a Java array access) does; the message is OpenJDK's (`Index 1
-  out of bounds for length 1`). Never a `RangeError`.
+- **IndexOutOfBoundsException and its subclasses** (`ArrayIndexOutOfBoundsException`, `StringIndexOutOfBoundsException`) are made by
+  the bridge `new IndexOutOfBoundsException(message)` (`sh3djs/src/core.js`): an `Error`, and an instance of the bridge as the other
+  bridged exceptions are (`instanceof IndexOutOfBoundsException`), whose `__classes` lists the Java class and its superclasses, as JSweet
+  wrote them: `['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
+  'java.lang.Exception']`. A subclass is the same exception with its class added after `Throwable`: `java.lang.ArrayIndexOutOfBoundsException`
+  for an array, as `Objects.checkArrayIndex` (`sh3djs/src/core.js`, the bounds check of a Java array access) does,
+  `java.lang.StringIndexOutOfBoundsException` for a string (`ObjectProperty`); only `__classes` tells a subclass apart. The message is
+  OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
 - **IllegalArgumentException** and the other bridged exceptions are the bridges of `sh3djs/src/core.js` (`new IllegalArgumentException(...)`).
 - A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:
   the page runs in its own realm, and `page.TypeError` is undefined) or the `__classes` and the message.

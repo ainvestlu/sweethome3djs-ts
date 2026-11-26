@@ -99,16 +99,23 @@ function NoSuchElementException(message) {
 /**
  * Creates an IndexOutOfBoundsException instance: unlike the exceptions above, a JavaScript Error whose <code>__classes</code>
  * lists the Java class and its superclasses, as every IndexOutOfBoundsException of the core is (docs/TESTING.md, "Java exceptions
- * in the core"); <code>new IndexOutOfBoundsException(message)</code> returns that Error, so tell it by its
- * <code>__classes</code>, never with <code>instanceof</code>.
+ * in the core"). Like the exceptions above, it is an instance of this bridge: <code>instanceof IndexOutOfBoundsException</code> and
+ * <code>instanceof Error</code> both hold, also for the subclasses the core makes from it (<code>Objects.checkArrayIndex</code>'s
+ * ArrayIndexOutOfBoundsException, <code>ObjectProperty</code>'s StringIndexOutOfBoundsException), which only their
+ * <code>__classes</code> tell apart.
  * Adapted from java.lang.IndexOutOfBoundsException(String)
  * @constructor
  */
 function IndexOutOfBoundsException(message) {
-  return Object.defineProperty(new Error(message), "__classes",
+  var exception = Object.defineProperty(new Error(message), "__classes",
       { configurable: true, value: ["java.lang.Throwable", "java.lang.IndexOutOfBoundsException", "java.lang.Object",
                                     "java.lang.RuntimeException", "java.lang.Exception"] });
+  // an Error made by Error (its stack and its toString unchanged), then given this bridge's prototype, which derives from Error's
+  Object.setPrototypeOf(exception, IndexOutOfBoundsException.prototype);
+  return exception;
 }
+IndexOutOfBoundsException.prototype = Object.create(Error.prototype,
+    { constructor: { configurable: true, writable: true, value: IndexOutOfBoundsException } });
 
 
 /**

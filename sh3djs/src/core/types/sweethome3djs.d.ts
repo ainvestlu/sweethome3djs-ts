@@ -99,10 +99,13 @@ declare class NoSuchElementException extends Error {
 
 /**
  * A bridge to the JavaScript implementation of java.lang.IndexOutOfBoundsException(String) (src/core.js): <code>new</code> gives an
- * Error with the Java classes in <code>__classes</code>; tell it by them, never with <code>instanceof</code>.
+ * Error, an instance of this bridge, with the Java classes in <code>__classes</code>; a subclass (ArrayIndexOutOfBoundsException,
+ * StringIndexOutOfBoundsException) is made from it with its class spliced in after Throwable, and is told by <code>__classes</code>.
  * @private
  */
 declare class IndexOutOfBoundsException extends Error {
+    /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
+    public __classes: string[];
     public constructor(message: string);
 }
 

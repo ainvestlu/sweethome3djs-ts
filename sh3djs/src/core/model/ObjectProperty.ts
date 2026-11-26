@@ -27,10 +27,6 @@ class ObjectProperty {
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
     public static readonly __transients: string[] = ['type'];
 
-    /** The classes of Java's StringIndexOutOfBoundsException in the core (docs/TESTING.md, "Java exceptions in the core"). */
-    private static readonly STRING_INDEX_OUT_OF_BOUNDS: string[] = ['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
-        'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception'];
-
     private readonly name: string | null;
 
     private readonly displayedName: string | null;
@@ -191,10 +187,15 @@ class ObjectProperty {
         return s.charAt(index);
     }
 
-    /** Returns Java's StringIndexOutOfBoundsException with the given message, as the core throws it. */
+    /**
+     * Returns Java's StringIndexOutOfBoundsException with the given message, as the core throws it: the IndexOutOfBoundsException
+     * bridge with its subclass after Throwable (docs/TESTING.md, "Java exceptions in the core"), as Objects.checkArrayIndex makes an
+     * ArrayIndexOutOfBoundsException.
+     */
     private static stringIndexOutOfBounds(message: string): Error {
-        return Object.defineProperty(new Error(message), '__classes',
-            { configurable: true, value: ObjectProperty.STRING_INDEX_OUT_OF_BOUNDS.slice(0) });
+        const exception = new IndexOutOfBoundsException(message);
+        exception.__classes.splice(1, 0, 'java.lang.StringIndexOutOfBoundsException');
+        return exception;
     }
 
     /**
