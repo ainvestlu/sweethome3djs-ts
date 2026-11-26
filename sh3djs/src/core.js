@@ -170,6 +170,73 @@ Objects.checkIndex = function(index, length) {
 
 
 /**
+ * Arrays class.
+ * Adapted from java.util.Arrays
+ * @class
+ * @ignore
+ */
+var Arrays = {}
+
+/**
+ * Returns <code>true</code> if both arrays are null, or neither is and they hold equal elements in the same order: a number
+ * as <code>Float.equals</code> and <code>Double.equals</code> compare it (the bits: NaN equals NaN, 0 and -0 differ), any other
+ * element as <code>Objects.equals</code> (null equals only null, else the same object, else its <code>equals</code> method if it
+ * has one, a string or a boolean by value).
+ * Adapted from java.util.Arrays.equals(float[], float[]), equals(double[], double[]) and equals(Object[], Object[])
+ * @param {Array} a1
+ * @param {Array} a2
+ * @return {boolean}
+ */
+Arrays.equals = function(a1, a2) {
+  return Arrays.equalArrays(a1, a2, false);
+}
+
+/**
+ * Returns <code>true</code> if both arrays are null, or neither is and they hold equal elements in the same order, as
+ * <code>Arrays.equals</code> compares them, except that two elements that are both arrays are compared with
+ * <code>deepEquals</code> (the rows of a <code>float[][]</code>).
+ * Adapted from java.util.Arrays.deepEquals
+ * @param {Array} a1
+ * @param {Array} a2
+ * @return {boolean}
+ */
+Arrays.deepEquals = function(a1, a2) {
+  return Arrays.equalArrays(a1, a2, true);
+}
+
+/**
+ * @private
+ */
+Arrays.equalArrays = function(a1, a2, deep) {
+  if (a1 === a2) {
+    return true;
+  } else if (a1 == null || a2 == null || a1.length !== a2.length) {
+    return false;
+  }
+  for (var i = 0; i < a1.length; i++) {
+    var e1 = a1[i];
+    var e2 = a2[i];
+    if (typeof e1 === "number") {
+      if (!Object.is(e1, e2)) {
+        return false;
+      }
+    } else if (e1 !== e2) {
+      if (e1 == null || e2 == null) {
+        return false;
+      } else if (deep && Array.isArray(e1) && Array.isArray(e2)) {
+        if (!Arrays.equalArrays(e1, e2, true)) {
+          return false;
+        }
+      } else if (typeof e1 !== "object" || typeof e1.equals !== "function" || !e1.equals(e2)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+
+/**
  * Collections class.
  * Adapted from java.util.Collections
  * @class

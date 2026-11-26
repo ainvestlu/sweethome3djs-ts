@@ -116,6 +116,20 @@ declare namespace Objects {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.util.Arrays (src/core.js).
+ * @private
+ */
+declare namespace Arrays {
+    /**
+     * Returns <code>true</code> if both arrays are null, or neither is and their elements are equal in order: numbers as
+     * <code>Float.equals</code> (NaN equals NaN, 0 and -0 differ), other elements as <code>Objects.equals</code>.
+     */
+    function equals(a1: ReadonlyArray<unknown> | null, a2: ReadonlyArray<unknown> | null): boolean;
+    /** Returns <code>true</code> if both arrays are null, or neither is and they are equal as Arrays.equals says, nested arrays deeply. */
+    function deepEquals(a1: ReadonlyArray<unknown> | null, a2: ReadonlyArray<unknown> | null): boolean;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.util.Collections (src/core.js).
  * @private
  */
