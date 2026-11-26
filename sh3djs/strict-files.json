@@ -49,5 +49,6 @@
   "sh3djs/src/core/model/TextureImage.ts",
   "sh3djs/src/core/model/TexturesCatalog.ts",
   "sh3djs/src/core/model/TexturesCategory.ts",
-  "sh3djs/src/core/model/Transformation.ts"
+  "sh3djs/src/core/model/Transformation.ts",
+  "sh3djs/src/core/model/Wall.ts"
 ]

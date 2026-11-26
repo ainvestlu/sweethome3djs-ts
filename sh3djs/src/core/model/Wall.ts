@@ -18,74 +18,77 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a wall from (<code>xStart</code>,<code>yStart</code>)
- * to (<code>xEnd</code>, <code>yEnd</code>),
- * with given thickness, height and pattern.
- * Colors are <code>null</code>.
- * @param {string} id
- * @param {number} xStart
- * @param {number} yStart
- * @param {number} xEnd
- * @param {number} yEnd
- * @param {number} thickness
- * @param {number} height
- * @param {Object} pattern
- * @class
- * @extends HomeObject
+ * A wall of a home plan.
  * @author Emmanuel Puybaret
  */
 class Wall extends HomeObject implements Selectable, Elevatable {
-    /*private*/ xStart: number;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Wall";
 
-    /*private*/ yStart: number;
+    public static __interfaces: string[];
 
-    /*private*/ xEnd: number;
+    /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
+    public static readonly __transients: string[] = ['shapeCache', 'arcCircleCenterCache', 'pointsCache', 'pointsIncludingBaseboardsCache',
+        'propertyChangeSupport'];
 
-    /*private*/ yEnd: number;
+    private xStart: number;
 
-    /*private*/ arcExtent: number;
+    private yStart: number;
 
-    /*private*/ wallAtStart: Wall;
+    private xEnd: number;
 
-    /*private*/ wallAtEnd: Wall;
+    private yEnd: number;
 
-    /*private*/ thickness: number;
+    private arcExtent: number | null;
 
-    /*private*/ height: number;
+    private wallAtStart: Wall | null;
 
-    /*private*/ heightAtEnd: number;
+    private wallAtEnd: Wall | null;
 
-    /*private*/ leftSideColor: number;
+    private thickness: number;
 
-    /*private*/ leftSideTexture: HomeTexture;
+    private height: number | null;
 
-    /*private*/ leftSideShininess: number;
+    private heightAtEnd: number | null;
 
-    /*private*/ leftSideBaseboard: Baseboard;
+    private leftSideColor: number | null;
 
-    /*private*/ rightSideColor: number;
+    private leftSideTexture: HomeTexture | null;
 
-    /*private*/ rightSideTexture: HomeTexture;
+    private leftSideShininess: number;
 
-    /*private*/ rightSideShininess: number;
+    private leftSideBaseboard: Baseboard | null;
 
-    /*private*/ rightSideBaseboard: Baseboard;
+    private rightSideColor: number | null;
 
-    /*private*/ symmetric: boolean;
+    private rightSideTexture: HomeTexture | null;
 
-    /*private*/ pattern: TextureImage;
+    private rightSideShininess: number;
 
-    /*private*/ topColor: number;
+    private rightSideBaseboard: Baseboard | null;
 
-    /*private*/ level: Level;
+    private pattern: TextureImage | null;
 
-    /*private*/ shapeCache: java.awt.Shape;
+    private topColor: number | null;
 
-    /*private*/ arcCircleCenterCache: number[];
+    private level: Level | null;
 
-    /*private*/ pointsCache: number[][];
+    /** The closed path of the points, built when first needed for either outline and dropped with the points, as in Java. */
+    private shapeCache: java.awt.Shape | null;
 
-    /*private*/ pointsIncludingBaseboardsCache: number[][];
+    /** The center of the arc of a round wall, computed when first needed and dropped with each change of an end or of the arc. */
+    private arcCircleCenterCache: number[] | null;
+
+    /** The corners without the baseboards, computed when first needed and dropped by this wall and the walls joined to it. */
+    private pointsCache: number[][] | null;
+
+    /** The corners with the baseboards, as <code>pointsCache</code>. */
+    private pointsIncludingBaseboardsCache: number[][] | null;
+
+    /**
+     * <code>true</code> for every wall built: only a wall saved by version 3.0 and read by Java's serialization has it false, and keeps
+     * its old corners (Wall.java:979-989).
+     */
+    private symmetric: boolean;
 
     /**
      * Creates a wall from (<code>xStart</code>, <code>yStart</code>) to (<code>xEnd</code>, <code>yEnd</code>), with the given
@@ -101,6 +104,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     public constructor(xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number);
     /**
      * Creates a wall of the given ID, with the given ends, thickness and height and no pattern.
+     * @throws IllegalArgumentException if <code>id</code> is null
      * @java Wall(java.lang.String,float,float,float,float,float,float)
      */
     public constructor(id: string | null, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number);
@@ -112,14 +116,16 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     public constructor(xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number, pattern: TextureImage | null);
     /**
      * Creates a wall of the given ID, with the given ends, thickness, height and pattern.
+     * @throws IllegalArgumentException if <code>id</code> is null
      * @java Wall(java.lang.String,float,float,float,float,float,float,com.eteks.sweethome3d.model.TextureImage)
      */
     public constructor(id: string | null, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness: number, height: number,
                        pattern: TextureImage | null);
-    public constructor(id: any, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness?: any, height?: any, pattern?: any) {
+    public constructor(id: string | number | null, xStart: number, yStart: number, xEnd: number, yEnd: number, thickness?: number,
+                       height?: number | TextureImage | null, pattern?: TextureImage | null) {
         // The parameters are those of the 8-argument shape; a shape without ID has its arguments moved one place on, with the
         // defaults its this(...) call gives (Wall.java:82-114). super(...) in each branch (docs/AUDIT.md, form 2), so the fields are
-        // assigned after the chain
+        // assigned after the chain: TypeScript refuses field initializers there (TS2401)
         if (arguments.length === 5) {
             // (xStart, yStart, xEnd, yEnd, thickness), Wall.java:82-84: a height of 0, no pattern
             super(HomeObject.createId("wall"));
@@ -129,7 +135,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             yEnd = xEnd;
             xEnd = yStart;
             yStart = xStart;
-            xStart = id;
+            xStart = id as number;
         } else if (arguments.length === 6) {
             // (xStart, yStart, xEnd, yEnd, thickness, height), Wall.java:91-93: no pattern
             super(HomeObject.createId("wall"));
@@ -139,11 +145,11 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             yEnd = xEnd;
             xEnd = yStart;
             yStart = xStart;
-            xStart = id;
+            xStart = id as number;
         } else if (typeof id === 'number') {
             // (xStart, yStart, xEnd, yEnd, thickness, height, pattern), Wall.java:112-114
             super(HomeObject.createId("wall"));
-            pattern = height;
+            pattern = height as TextureImage | null;
             height = thickness;
             thickness = yEnd;
             yEnd = xEnd;
@@ -165,8 +171,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         this.arcExtent = null;
         this.wallAtStart = null;
         this.wallAtEnd = null;
-        this.thickness = thickness;
-        this.height = height;
+        this.thickness = thickness as number;
+        this.height = height as number;
         this.heightAtEnd = null;
         this.leftSideColor = null;
         this.leftSideTexture = null;
@@ -176,7 +182,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         this.rightSideTexture = null;
         this.rightSideShininess = 0;
         this.rightSideBaseboard = null;
-        this.pattern = pattern;
+        this.pattern = pattern as TextureImage | null;
         this.topColor = null;
         this.level = null;
         this.shapeCache = null;
@@ -187,720 +193,574 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns the start point abscissa of this wall.
-     * @return {number}
+     * Returns <code>true</code> if both values are null, or neither is and they are equal as <code>Float.equals</code> says: NaN equals
+     * NaN, 0 and -0 differ (defects 87-90).
      */
+    private static floatEquals(value1: number | null, value2: number | null): boolean {
+        return value1 == null ? value2 == null : value2 != null && Object.is(value1, value2);
+    }
+
+    /** Returns the start point abscissa of this wall. */
     public getXStart(): number {
         return this.xStart;
     }
 
-    /**
-     * Sets the start point abscissa of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} xStart
-     */
-    public setXStart(xStart: number) {
-        if (xStart !== this.xStart){
-            const oldXStart: number = this.xStart;
+    /** Sets the start point abscissa of this wall, and fires an <code>X_START</code> change. */
+    public setXStart(xStart: number): void {
+        if (xStart !== this.xStart) {
+            const oldXStart = this.xStart;
             this.xStart = xStart;
             this.clearPointsCache();
             this.arcCircleCenterCache = null;
-            this.firePropertyChange(/* name */"X_START", oldXStart, xStart);
+            this.firePropertyChange("X_START", oldXStart, xStart);
         }
     }
 
-    /**
-     * Returns the start point ordinate of this wall.
-     * @return {number}
-     */
+    /** Returns the start point ordinate of this wall. */
     public getYStart(): number {
         return this.yStart;
     }
 
-    /**
-     * Sets the start point ordinate of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} yStart
-     */
-    public setYStart(yStart: number) {
-        if (yStart !== this.yStart){
-            const oldYStart: number = this.yStart;
+    /** Sets the start point ordinate of this wall, and fires a <code>Y_START</code> change. */
+    public setYStart(yStart: number): void {
+        if (yStart !== this.yStart) {
+            const oldYStart = this.yStart;
             this.yStart = yStart;
             this.clearPointsCache();
             this.arcCircleCenterCache = null;
-            this.firePropertyChange(/* name */"Y_START", oldYStart, yStart);
+            this.firePropertyChange("Y_START", oldYStart, yStart);
         }
     }
 
-    /**
-     * Returns the end point abscissa of this wall.
-     * @return {number}
-     */
+    /** Returns the end point abscissa of this wall. */
     public getXEnd(): number {
         return this.xEnd;
     }
 
-    /**
-     * Sets the end point abscissa of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} xEnd
-     */
-    public setXEnd(xEnd: number) {
-        if (xEnd !== this.xEnd){
-            const oldXEnd: number = this.xEnd;
+    /** Sets the end point abscissa of this wall, and fires an <code>X_END</code> change. */
+    public setXEnd(xEnd: number): void {
+        if (xEnd !== this.xEnd) {
+            const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
             this.clearPointsCache();
             this.arcCircleCenterCache = null;
-            this.firePropertyChange(/* name */"X_END", oldXEnd, xEnd);
+            this.firePropertyChange("X_END", oldXEnd, xEnd);
         }
     }
 
-    /**
-     * Returns the end point ordinate of this wall.
-     * @return {number}
-     */
+    /** Returns the end point ordinate of this wall. */
     public getYEnd(): number {
         return this.yEnd;
     }
 
-    /**
-     * Sets the end point ordinate of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} yEnd
-     */
-    public setYEnd(yEnd: number) {
-        if (yEnd !== this.yEnd){
-            const oldYEnd: number = this.yEnd;
+    /** Sets the end point ordinate of this wall, and fires a <code>Y_END</code> change. */
+    public setYEnd(yEnd: number): void {
+        if (yEnd !== this.yEnd) {
+            const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
             this.clearPointsCache();
             this.arcCircleCenterCache = null;
-            this.firePropertyChange(/* name */"Y_END", oldYEnd, yEnd);
+            this.firePropertyChange("Y_END", oldYEnd, yEnd);
         }
     }
 
-    /**
-     * Returns the length of this wall.
-     * @return {number}
-     */
+    /** Returns the length of this wall: the length of its arc for a round wall (computed in doubles, P3-C). */
     public getLength(): number {
-        if (this.arcExtent == null || /* floatValue */this.arcExtent === 0){
-            return <number>java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
+        const arcExtent = this.arcExtent;
+        if (arcExtent == null || arcExtent === 0) {
+            return java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
         } else {
-            const arcCircleCenter: number[] = this.getArcCircleCenter();
-            const arcCircleRadius: number = <number>java.awt.geom.Point2D.distance(this.xStart, this.yStart, arcCircleCenter[0], arcCircleCenter[1]);
-            return Math.abs(this.arcExtent) * arcCircleRadius;
+            const arcCircleCenter = this.getArcCircleCenter(arcExtent);
+            const arcCircleRadius = java.awt.geom.Point2D.distance(this.xStart, this.yStart, arcCircleCenter[0], arcCircleCenter[1]);
+            return Math.abs(arcExtent) * arcCircleRadius;
         }
     }
 
-    /**
-     * Returns the distance from the start point of this wall to its end point.
-     * @return {number}
-     */
+    /** Returns the distance from the start point of this wall to its end point. */
     public getStartPointToEndPointDistance(): number {
-        return <number>java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
+        return java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
     }
 
-    /**
-     * Sets the arc extent of a round wall.
-     * @param {number} arcExtent
-     */
-    public setArcExtent(arcExtent: number) {
-        // Wall.java:247-248 compares Float objects: Float.equals takes NaN as equal to NaN and -0 as unlike 0 (docs/FORK.md, defect 87)
-        if (arcExtent == null ? this.arcExtent != null : !Object.is(arcExtent, this.arcExtent)){
-            const oldArcExtent: number = this.arcExtent;
+    /** Sets the arc extent of a round wall, and fires an <code>ARC_EXTENT</code> change when it differs as a Float (defect 87). */
+    public setArcExtent(arcExtent: number | null): void {
+        if (!Wall.floatEquals(arcExtent, this.arcExtent)) {
+            const oldArcExtent = this.arcExtent;
             this.arcExtent = arcExtent;
             this.clearPointsCache();
             this.arcCircleCenterCache = null;
-            this.firePropertyChange(/* name */"ARC_EXTENT", oldArcExtent, arcExtent);
+            this.firePropertyChange("ARC_EXTENT", oldArcExtent, arcExtent);
         }
     }
 
-    /**
-     * Returns the arc extent of a round wall or <code>null</code> if this wall isn't round.
-     * @return {number}
-     */
-    public getArcExtent(): number {
+    /** Returns the arc extent of a round wall, or <code>null</code> if this wall isn't round. */
+    public getArcExtent(): number | null {
         return this.arcExtent;
     }
 
-    /**
-     * Returns the abscissa of the arc circle center of this wall.
-     * If the wall isn't round, the return abscissa is at the middle of the wall.
-     * @return {number}
-     */
+    /** Returns the abscissa of the arc circle center of this wall, the middle of the wall if it isn't round. */
     public getXArcCircleCenter(): number {
-        if (this.arcExtent == null){
-            return (this.xStart + this.xEnd) / 2;
-        } else {
-            return this.getArcCircleCenter()[0];
-        }
+        const arcExtent = this.arcExtent;
+        return arcExtent == null
+            ? (this.xStart + this.xEnd) / 2
+            : this.getArcCircleCenter(arcExtent)[0];
     }
 
-    /**
-     * Returns the ordinate of the arc circle center of this wall.
-     * If the wall isn't round, the return ordinate is at the middle of the wall.
-     * @return {number}
-     */
+    /** Returns the ordinate of the arc circle center of this wall, the middle of the wall if it isn't round. */
     public getYArcCircleCenter(): number {
-        if (this.arcExtent == null){
-            return (this.yStart + this.yEnd) / 2;
-        } else {
-            return this.getArcCircleCenter()[1];
-        }
+        const arcExtent = this.arcExtent;
+        return arcExtent == null
+            ? (this.yStart + this.yEnd) / 2
+            : this.getArcCircleCenter(arcExtent)[1];
     }
 
     /**
-     * Returns the coordinates of the arc circle center of this wall.
-     * @return {float[]}
-     * @private
+     * Returns the coordinates of the arc circle center of this wall, whose arc extent is <code>arcExtent</code>, computed in floats
+     * where Java does (defect 92).
      */
-    getArcCircleCenter(): number[] {
-        if (this.arcCircleCenterCache == null){
-            const startToEndPointsDistance: number = java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
-            const wallToStartPointArcCircleCenterAngle: number = Math.abs(this.arcExtent) > Math.PI ? -(Math.PI + this.arcExtent) / 2 : (Math.PI - this.arcExtent) / 2;
-            // Wall.java:300-307 computes in floats where it says so: each float operation is rounded as Java's (docs/FORK.md, defect 92)
-            const arcCircleCenterToWallDistance: number = -Math.fround(Math.tan(wallToStartPointArcCircleCenterAngle) * startToEndPointsDistance / 2);
-            const xMiddlePoint: number = Math.fround(Math.fround(this.xStart + this.xEnd) / 2);
-            const yMiddlePoint: number = Math.fround(Math.fround(this.yStart + this.yEnd) / 2);
-            const angle: number = Math.atan2(Math.fround(this.xStart - this.xEnd), Math.fround(this.yEnd - this.yStart));
-            this.arcCircleCenterCache = [Math.fround(xMiddlePoint + arcCircleCenterToWallDistance * Math.cos(angle)), Math.fround(yMiddlePoint + arcCircleCenterToWallDistance * Math.sin(angle))];
+    private getArcCircleCenter(arcExtent: number): number[] {
+        if (this.arcCircleCenterCache == null) {
+            const startToEndPointsDistance = java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
+            const wallToStartPointArcCircleCenterAngle = Math.abs(arcExtent) > Math.PI
+                ? -(Math.PI + arcExtent) / 2
+                : (Math.PI - arcExtent) / 2;
+            const arcCircleCenterToWallDistance = -Math.fround(Math.tan(wallToStartPointArcCircleCenterAngle) * startToEndPointsDistance / 2);
+            const xMiddlePoint = Math.fround(Math.fround(this.xStart + this.xEnd) / 2);
+            const yMiddlePoint = Math.fround(Math.fround(this.yStart + this.yEnd) / 2);
+            const angle = Math.atan2(Math.fround(this.xStart - this.xEnd), Math.fround(this.yEnd - this.yStart));
+            this.arcCircleCenterCache = [
+                Math.fround(xMiddlePoint + arcCircleCenterToWallDistance * Math.cos(angle)),
+                Math.fround(yMiddlePoint + arcCircleCenterToWallDistance * Math.sin(angle))];
         }
         return this.arcCircleCenterCache;
     }
 
-    /**
-     * Returns the wall joined to this wall at start point.
-     * @return {Wall}
-     */
-    public getWallAtStart(): Wall {
+    /** Returns the wall joined to this wall at its start point. */
+    public getWallAtStart(): Wall | null {
         return this.wallAtStart;
     }
 
-    public setWallAtStart(wallAtStart: Wall, detachJoinedWallAtStart: boolean = true) {
-        if (wallAtStart !== this.wallAtStart){
-            const oldWallAtStart: Wall = this.wallAtStart;
+    /**
+     * Sets the wall joined to this wall at its start point, and fires a <code>WALL_AT_START</code> change. The wall joined before
+     * is detached from this wall, and fires its own change.
+     */
+    public setWallAtStart(wallAtStart: Wall | null): void {
+        this.updateWallAtStart(wallAtStart, true);
+    }
+
+    /** Sets the wall joined to this wall at its start point, and detaches the wall joined before when asked. */
+    private updateWallAtStart(wallAtStart: Wall | null, detachJoinedWallAtStart: boolean): void {
+        if (wallAtStart !== this.wallAtStart) {
+            const oldWallAtStart = this.wallAtStart;
             this.wallAtStart = wallAtStart;
             this.clearPointsCache();
-            this.firePropertyChange(/* name */"WALL_AT_START", oldWallAtStart, wallAtStart);
-            if (detachJoinedWallAtStart){
+            this.firePropertyChange("WALL_AT_START", oldWallAtStart, wallAtStart);
+            if (detachJoinedWallAtStart) {
                 this.detachJoinedWall(oldWallAtStart);
             }
         }
     }
 
-    /**
-     * Returns the wall joined to this wall at end point.
-     * @return {Wall}
-     */
-    public getWallAtEnd(): Wall {
+    /** Returns the wall joined to this wall at its end point. */
+    public getWallAtEnd(): Wall | null {
         return this.wallAtEnd;
     }
 
-    public setWallAtEnd(wallAtEnd: Wall, detachJoinedWallAtEnd: boolean = true) {
-        if (wallAtEnd !== this.wallAtEnd){
-            const oldWallAtEnd: Wall = this.wallAtEnd;
+    /**
+     * Sets the wall joined to this wall at its end point, and fires a <code>WALL_AT_END</code> change. The wall joined before is
+     * detached from this wall, and fires its own change.
+     */
+    public setWallAtEnd(wallAtEnd: Wall | null): void {
+        this.updateWallAtEnd(wallAtEnd, true);
+    }
+
+    /** Sets the wall joined to this wall at its end point, and detaches the wall joined before when asked. */
+    private updateWallAtEnd(wallAtEnd: Wall | null, detachJoinedWallAtEnd: boolean): void {
+        if (wallAtEnd !== this.wallAtEnd) {
+            const oldWallAtEnd = this.wallAtEnd;
             this.wallAtEnd = wallAtEnd;
             this.clearPointsCache();
-            this.firePropertyChange(/* name */"WALL_AT_END", oldWallAtEnd, wallAtEnd);
-            if (detachJoinedWallAtEnd){
+            this.firePropertyChange("WALL_AT_END", oldWallAtEnd, wallAtEnd);
+            if (detachJoinedWallAtEnd) {
                 this.detachJoinedWall(oldWallAtEnd);
             }
         }
     }
 
-    /**
-     * Detaches <code>joinedWall</code> from this wall.
-     * @param {Wall} joinedWall
-     * @private
-     */
-    detachJoinedWall(joinedWall: Wall) {
-        if (joinedWall != null){
-            if (joinedWall.getWallAtStart() === this){
-                joinedWall.setWallAtStart(null, false);
-            } else if (joinedWall.getWallAtEnd() === this){
-                joinedWall.setWallAtEnd(null, false);
+    /** Detaches <code>joinedWall</code> from this wall: its start if it is joined there, else its end. */
+    private detachJoinedWall(joinedWall: Wall | null): void {
+        if (joinedWall != null) {
+            if (joinedWall.getWallAtStart() === this) {
+                joinedWall.updateWallAtStart(null, false);
+            } else if (joinedWall.getWallAtEnd() === this) {
+                joinedWall.updateWallAtEnd(null, false);
             }
         }
     }
 
-    /**
-     * Returns the thickness of this wall.
-     * @return {number}
-     */
+    /** Returns the thickness of this wall. */
     public getThickness(): number {
         return this.thickness;
     }
 
-    /**
-     * Sets wall thickness. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} thickness
-     */
-    public setThickness(thickness: number) {
-        if (thickness !== this.thickness){
-            const oldThickness: number = this.thickness;
+    /** Sets the thickness of this wall, and fires a <code>THICKNESS</code> change. */
+    public setThickness(thickness: number): void {
+        if (thickness !== this.thickness) {
+            const oldThickness = this.thickness;
             this.thickness = thickness;
             this.clearPointsCache();
-            this.firePropertyChange(/* name */"THICKNESS", oldThickness, thickness);
+            this.firePropertyChange("THICKNESS", oldThickness, thickness);
         }
     }
 
-    /**
-     * Returns the height of this wall. If {@link #getHeightAtEnd() getHeightAtEnd}
-     * returns a value not <code>null</code>, the returned height should be
-     * considered as the height of this wall at its start point.
-     * @return {number}
-     */
-    public getHeight(): number {
+    /** Returns the height of this wall, its height at its start point if <code>getHeightAtEnd</code> is not null. */
+    public getHeight(): number | null {
         return this.height;
     }
 
-    /**
-     * Sets the height of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} height
-     */
-    public setHeight(height: number) {
-        // Wall.java:433-434, Float.equals (docs/FORK.md, defect 88)
-        if (height == null ? this.height != null : !Object.is(height, this.height)){
-            const oldHeight: number = this.height;
+    /** Sets the height of this wall, and fires a <code>HEIGHT</code> change when it differs as a Float (defect 88). */
+    public setHeight(height: number | null): void {
+        if (!Wall.floatEquals(height, this.height)) {
+            const oldHeight = this.height;
             this.height = height;
-            this.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
+            this.firePropertyChange("HEIGHT", oldHeight, height);
         }
     }
 
-    /**
-     * Returns the height of this wall at its end point.
-     * @return {number}
-     */
-    public getHeightAtEnd(): number {
+    /** Returns the height of this wall at its end point. */
+    public getHeightAtEnd(): number | null {
         return this.heightAtEnd;
     }
 
-    /**
-     * Sets the height of this wall at its end point. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} heightAtEnd
-     */
-    public setHeightAtEnd(heightAtEnd: number) {
-        // Wall.java:453-454, Float.equals (docs/FORK.md, defect 89)
-        if (heightAtEnd == null ? this.heightAtEnd != null : !Object.is(heightAtEnd, this.heightAtEnd)){
-            const oldHeightAtEnd: number = this.heightAtEnd;
+    /** Sets the height of this wall at its end point, and fires a <code>HEIGHT_AT_END</code> change when it differs as a Float (defect 89). */
+    public setHeightAtEnd(heightAtEnd: number | null): void {
+        if (!Wall.floatEquals(heightAtEnd, this.heightAtEnd)) {
+            const oldHeightAtEnd = this.heightAtEnd;
             this.heightAtEnd = heightAtEnd;
-            this.firePropertyChange(/* name */"HEIGHT_AT_END", oldHeightAtEnd, heightAtEnd);
+            this.firePropertyChange("HEIGHT_AT_END", oldHeightAtEnd, heightAtEnd);
         }
     }
 
-    /**
-     * Returns <code>true</code> if the height of this wall is different
-     * at its start and end points.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the height of this wall differs at its start and end points, as Floats (defect 90). */
     public isTrapezoidal(): boolean {
-        // Wall.java:468, Float.equals (docs/FORK.md, defect 90)
         return this.height != null && this.heightAtEnd != null && !Object.is(this.height, this.heightAtEnd);
     }
 
-    /**
-     * Returns left side color of this wall. This is the color of the left side
-     * of this wall when you go through wall from start point to end point.
-     * @return {number}
-     */
-    public getLeftSideColor(): number {
+    /** Returns the left side color of this wall: its color on the left going from its start point to its end point. */
+    public getLeftSideColor(): number | null {
         return this.leftSideColor;
     }
 
-    /**
-     * Sets left side color of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} leftSideColor
-     */
-    public setLeftSideColor(leftSideColor: number) {
-        if (leftSideColor !== this.leftSideColor && (leftSideColor == null || !(leftSideColor === this.leftSideColor))){
-            const oldLeftSideColor: number = this.leftSideColor;
+    /** Sets the left side color of this wall, and fires a <code>LEFT_SIDE_COLOR</code> change. */
+    public setLeftSideColor(leftSideColor: number | null): void {
+        if (leftSideColor !== this.leftSideColor) {
+            const oldLeftSideColor = this.leftSideColor;
             this.leftSideColor = leftSideColor;
-            this.firePropertyChange(/* name */"LEFT_SIDE_COLOR", oldLeftSideColor, leftSideColor);
+            this.firePropertyChange("LEFT_SIDE_COLOR", oldLeftSideColor, leftSideColor);
         }
     }
 
-    /**
-     * Returns right side color of this wall. This is the color of the right side
-     * of this wall when you go through wall from start point to end point.
-     * @return {number}
-     */
-    public getRightSideColor(): number {
+    /** Returns the right side color of this wall: its color on the right going from its start point to its end point. */
+    public getRightSideColor(): number | null {
         return this.rightSideColor;
     }
 
-    /**
-     * Sets right side color of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} rightSideColor
-     */
-    public setRightSideColor(rightSideColor: number) {
-        if (rightSideColor !== this.rightSideColor && (rightSideColor == null || !(rightSideColor === this.rightSideColor))){
-            const oldLeftSideColor: number = this.rightSideColor;
+    /** Sets the right side color of this wall, and fires a <code>RIGHT_SIDE_COLOR</code> change. */
+    public setRightSideColor(rightSideColor: number | null): void {
+        if (rightSideColor !== this.rightSideColor) {
+            const oldRightSideColor = this.rightSideColor;
             this.rightSideColor = rightSideColor;
-            this.firePropertyChange(/* name */"RIGHT_SIDE_COLOR", oldLeftSideColor, rightSideColor);
+            this.firePropertyChange("RIGHT_SIDE_COLOR", oldRightSideColor, rightSideColor);
         }
     }
 
-    /**
-     * Returns the left side texture of this wall.
-     * @return {HomeTexture}
-     */
-    public getLeftSideTexture(): HomeTexture {
+    /** Returns the left side texture of this wall. */
+    public getLeftSideTexture(): HomeTexture | null {
         return this.leftSideTexture;
     }
 
-    /**
-     * Sets the left side texture of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {HomeTexture} leftSideTexture
-     */
-    public setLeftSideTexture(leftSideTexture: HomeTexture) {
-        if (leftSideTexture !== this.leftSideTexture && (leftSideTexture == null || !leftSideTexture.equals(this.leftSideTexture))){
-            const oldLeftSideTexture: HomeTexture = this.leftSideTexture;
+    /** Sets the left side texture of this wall, and fires a <code>LEFT_SIDE_TEXTURE</code> change when it is not an equal one. */
+    public setLeftSideTexture(leftSideTexture: HomeTexture | null): void {
+        if (leftSideTexture !== this.leftSideTexture && (leftSideTexture == null || !leftSideTexture.equals(this.leftSideTexture))) {
+            const oldLeftSideTexture = this.leftSideTexture;
             this.leftSideTexture = leftSideTexture;
-            this.firePropertyChange(/* name */"LEFT_SIDE_TEXTURE", oldLeftSideTexture, leftSideTexture);
+            this.firePropertyChange("LEFT_SIDE_TEXTURE", oldLeftSideTexture, leftSideTexture);
         }
     }
 
-    /**
-     * Returns the right side texture of this wall.
-     * @return {HomeTexture}
-     */
-    public getRightSideTexture(): HomeTexture {
+    /** Returns the right side texture of this wall. */
+    public getRightSideTexture(): HomeTexture | null {
         return this.rightSideTexture;
     }
 
-    /**
-     * Sets the right side texture of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {HomeTexture} rightSideTexture
-     */
-    public setRightSideTexture(rightSideTexture: HomeTexture) {
-        if (rightSideTexture !== this.rightSideTexture && (rightSideTexture == null || !rightSideTexture.equals(this.rightSideTexture))){
-            const oldLeftSideTexture: HomeTexture = this.rightSideTexture;
+    /** Sets the right side texture of this wall, and fires a <code>RIGHT_SIDE_TEXTURE</code> change when it is not an equal one. */
+    public setRightSideTexture(rightSideTexture: HomeTexture | null): void {
+        if (rightSideTexture !== this.rightSideTexture && (rightSideTexture == null || !rightSideTexture.equals(this.rightSideTexture))) {
+            const oldRightSideTexture = this.rightSideTexture;
             this.rightSideTexture = rightSideTexture;
-            this.firePropertyChange(/* name */"RIGHT_SIDE_TEXTURE", oldLeftSideTexture, rightSideTexture);
+            this.firePropertyChange("RIGHT_SIDE_TEXTURE", oldRightSideTexture, rightSideTexture);
         }
     }
 
-    /**
-     * Returns the left side shininess of this wall.
-     * @return {number} a value between 0 (matt) and 1 (very shiny)
-     */
+    /** Returns the left side shininess of this wall, between 0 (matt) and 1 (very shiny). */
     public getLeftSideShininess(): number {
         return this.leftSideShininess;
     }
 
-    /**
-     * Sets the left side shininess of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} leftSideShininess
-     */
-    public setLeftSideShininess(leftSideShininess: number) {
-        if (leftSideShininess !== this.leftSideShininess){
-            const oldLeftSideShininess: number = this.leftSideShininess;
+    /** Sets the left side shininess of this wall, and fires a <code>LEFT_SIDE_SHININESS</code> change. */
+    public setLeftSideShininess(leftSideShininess: number): void {
+        if (leftSideShininess !== this.leftSideShininess) {
+            const oldLeftSideShininess = this.leftSideShininess;
             this.leftSideShininess = leftSideShininess;
-            this.firePropertyChange(/* name */"LEFT_SIDE_SHININESS", oldLeftSideShininess, leftSideShininess);
+            this.firePropertyChange("LEFT_SIDE_SHININESS", oldLeftSideShininess, leftSideShininess);
         }
     }
 
-    /**
-     * Returns the right side shininess of this wall.
-     * @return {number} a value between 0 (matt) and 1 (very shiny)
-     */
+    /** Returns the right side shininess of this wall, between 0 (matt) and 1 (very shiny). */
     public getRightSideShininess(): number {
         return this.rightSideShininess;
     }
 
-    /**
-     * Sets the right side shininess of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {number} rightSideShininess
-     */
-    public setRightSideShininess(rightSideShininess: number) {
-        if (rightSideShininess !== this.rightSideShininess){
-            const oldRightSideShininess: number = this.rightSideShininess;
+    /** Sets the right side shininess of this wall, and fires a <code>RIGHT_SIDE_SHININESS</code> change. */
+    public setRightSideShininess(rightSideShininess: number): void {
+        if (rightSideShininess !== this.rightSideShininess) {
+            const oldRightSideShininess = this.rightSideShininess;
             this.rightSideShininess = rightSideShininess;
-            this.firePropertyChange(/* name */"RIGHT_SIDE_SHININESS", oldRightSideShininess, rightSideShininess);
+            this.firePropertyChange("RIGHT_SIDE_SHININESS", oldRightSideShininess, rightSideShininess);
         }
     }
 
-    /**
-     * Returns the left side baseboard of this wall.
-     * @return {Baseboard}
-     */
-    public getLeftSideBaseboard(): Baseboard {
+    /** Returns the left side baseboard of this wall. */
+    public getLeftSideBaseboard(): Baseboard | null {
         return this.leftSideBaseboard;
     }
 
-    /**
-     * Sets the left side baseboard of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {Baseboard} leftSideBaseboard
-     */
-    public setLeftSideBaseboard(leftSideBaseboard: Baseboard) {
-        if (leftSideBaseboard !== this.leftSideBaseboard && (leftSideBaseboard == null || !leftSideBaseboard.equals(this.leftSideBaseboard))){
-            const oldLeftSideBaseboard: Baseboard = this.leftSideBaseboard;
+    /** Sets the left side baseboard of this wall, and fires a <code>LEFT_SIDE_BASEBOARD</code> change when it is not an equal one. */
+    public setLeftSideBaseboard(leftSideBaseboard: Baseboard | null): void {
+        if (leftSideBaseboard !== this.leftSideBaseboard && (leftSideBaseboard == null || !leftSideBaseboard.equals(this.leftSideBaseboard))) {
+            const oldLeftSideBaseboard = this.leftSideBaseboard;
             this.leftSideBaseboard = leftSideBaseboard;
             this.clearPointsCache();
-            this.firePropertyChange(/* name */"LEFT_SIDE_BASEBOARD", oldLeftSideBaseboard, leftSideBaseboard);
+            this.firePropertyChange("LEFT_SIDE_BASEBOARD", oldLeftSideBaseboard, leftSideBaseboard);
         }
     }
 
-    /**
-     * Returns the right side baseboard of this wall.
-     * @return {Baseboard}
-     */
-    public getRightSideBaseboard(): Baseboard {
+    /** Returns the right side baseboard of this wall. */
+    public getRightSideBaseboard(): Baseboard | null {
         return this.rightSideBaseboard;
     }
 
-    /**
-     * Sets the right side baseboard of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {Baseboard} rightSideBaseboard
-     */
-    public setRightSideBaseboard(rightSideBaseboard: Baseboard) {
-        if (rightSideBaseboard !== this.rightSideBaseboard && (rightSideBaseboard == null || !rightSideBaseboard.equals(this.rightSideBaseboard))){
-            const oldRightSideBaseboard: Baseboard = this.rightSideBaseboard;
+    /** Sets the right side baseboard of this wall, and fires a <code>RIGHT_SIDE_BASEBOARD</code> change when it is not an equal one. */
+    public setRightSideBaseboard(rightSideBaseboard: Baseboard | null): void {
+        if (rightSideBaseboard !== this.rightSideBaseboard && (rightSideBaseboard == null || !rightSideBaseboard.equals(this.rightSideBaseboard))) {
+            const oldRightSideBaseboard = this.rightSideBaseboard;
             this.rightSideBaseboard = rightSideBaseboard;
             this.clearPointsCache();
-            this.firePropertyChange(/* name */"RIGHT_SIDE_BASEBOARD", oldRightSideBaseboard, rightSideBaseboard);
+            this.firePropertyChange("RIGHT_SIDE_BASEBOARD", oldRightSideBaseboard, rightSideBaseboard);
         }
     }
 
-    /**
-     * Returns the pattern of this wall in the plan.
-     * @return {Object}
-     */
-    public getPattern(): TextureImage {
+    /** Returns the pattern of this wall in the plan. */
+    public getPattern(): TextureImage | null {
         return this.pattern;
     }
 
-    /**
-     * Sets the pattern of this wall in the plan, and notifies
-     * listeners of this change.
-     * @param {Object} pattern
-     */
-    public setPattern(pattern: TextureImage) {
-        if (this.pattern !== pattern){
-            const oldPattern: TextureImage = this.pattern;
+    /** Sets the pattern of this wall in the plan, and fires a <code>PATTERN</code> change when it is another object. */
+    public setPattern(pattern: TextureImage | null): void {
+        if (this.pattern !== pattern) {
+            const oldPattern = this.pattern;
             this.pattern = pattern;
-            this.firePropertyChange(/* name */"PATTERN", oldPattern, pattern);
+            this.firePropertyChange("PATTERN", oldPattern, pattern);
         }
     }
 
-    /**
-     * Returns the color of the top of this wall in the 3D view.
-     * @return {number}
-     */
-    public getTopColor(): number {
+    /** Returns the color of the top of this wall in the 3D view. */
+    public getTopColor(): number | null {
         return this.topColor;
     }
 
-    /**
-     * Sets the color of the top of this wall in the 3D view, and notifies
-     * listeners of this change.
-     * @param {number} topColor
-     */
-    public setTopColor(topColor: number) {
-        if (this.topColor !== topColor && (topColor == null || !(topColor === this.topColor))){
-            const oldTopColor: number = this.topColor;
+    /** Sets the color of the top of this wall in the 3D view, and fires a <code>TOP_COLOR</code> change. */
+    public setTopColor(topColor: number | null): void {
+        if (this.topColor !== topColor) {
+            const oldTopColor = this.topColor;
             this.topColor = topColor;
-            this.firePropertyChange(/* name */"TOP_COLOR", oldTopColor, topColor);
+            this.firePropertyChange("TOP_COLOR", oldTopColor, topColor);
         }
     }
 
-    /**
-     * Returns the level which this wall belongs to.
-     * @return {Level}
-     */
-    public getLevel(): Level {
+    /** Returns the level which this wall belongs to. */
+    public getLevel(): Level | null {
         return this.level;
     }
 
-    /**
-     * Sets the level of this wall. Once this wall is updated,
-     * listeners added to this wall will receive a change notification.
-     * @param {Level} level
-     */
-    public setLevel(level: Level) {
-        if (level !== this.level){
-            const oldLevel: Level = this.level;
+    /** Sets the level of this wall, and fires a <code>LEVEL</code> change. */
+    public setLevel(level: Level | null): void {
+        if (level !== this.level) {
+            const oldLevel = this.level;
             this.level = level;
-            this.firePropertyChange(/* name */"LEVEL", oldLevel, level);
+            this.firePropertyChange("LEVEL", oldLevel, level);
         }
     }
 
     /**
-     * Returns <code>true</code> if this wall is at the given <code>level</code>
-     * or at a level with the same elevation and a smaller elevation index
-     * or if the elevation of its highest point is higher than <code>level</code> elevation.
-     * @param {Level} level
-     * @return {boolean}
+     * Returns <code>true</code> if this wall is at the given <code>level</code>, or at a level with the same elevation and a smaller
+     * elevation index, or if its highest point is above the elevation of <code>level</code> (a float sum, defect 91).
      */
-    public isAtLevel(level: Level): boolean {
-        if (this.level === level){
+    public isAtLevel(level: Level | null): boolean {
+        if (this.level === level) {
             return true;
-        } else if (this.level != null && level != null){
-            const wallLevelElevation: number = this.level.getElevation();
-            const levelElevation: number = level.getElevation();
-            // Wall.java:723 adds two floats: their float sum (docs/FORK.md, defect 91)
-            return wallLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex() || wallLevelElevation < levelElevation && Math.fround(wallLevelElevation + this.getWallMaximumHeight()) > levelElevation;
+        } else if (this.level != null && level != null) {
+            const wallLevelElevation = this.level.getElevation();
+            const levelElevation = level.getElevation();
+            return wallLevelElevation === levelElevation
+                    && this.level.getElevationIndex() < level.getElevationIndex()
+                || wallLevelElevation < levelElevation
+                    && Math.fround(wallLevelElevation + this.getWallMaximumHeight()) > levelElevation;
         } else {
             return false;
         }
     }
 
-    /**
-     * Returns the maximum height of the given wall.
-     * @return {number}
-     * @private
-     */
-    getWallMaximumHeight(): number {
-        if (this.height == null){
+    /** Returns the maximum height of this wall: 0 without a height (which shouldn't happen). */
+    private getWallMaximumHeight(): number {
+        const height = this.height;
+        const heightAtEnd = this.heightAtEnd;
+        if (height == null) {
             return 0;
-        } else if (this.isTrapezoidal()){
-            return Math.max(this.height, this.heightAtEnd);
+        } else if (heightAtEnd != null && !Object.is(height, heightAtEnd)) {
+            // isTrapezoidal()
+            return Math.max(height, heightAtEnd);
         } else {
-            return this.height;
+            return height;
         }
     }
 
-    /**
-     * Clears the points cache of this wall and of the walls attached to it.
-     * @private
-     */
-    clearPointsCache() {
+    /** Drops the shape and the corners of this wall, and the corners of the walls joined to it (not their shapes, as Java). */
+    private clearPointsCache(): void {
         this.shapeCache = null;
         this.pointsCache = null;
         this.pointsIncludingBaseboardsCache = null;
-        if (this.wallAtStart != null){
+        if (this.wallAtStart != null) {
             this.wallAtStart.pointsCache = null;
             this.wallAtStart.pointsIncludingBaseboardsCache = null;
         }
-        if (this.wallAtEnd != null){
+        if (this.wallAtEnd != null) {
             this.wallAtEnd.pointsCache = null;
             this.wallAtEnd.pointsIncludingBaseboardsCache = null;
         }
     }
 
     /**
-     * Returns the points of each corner of this wall, possibly including its baseboards: for a straight wall, the points at index 0
-     * and 3 are at its start, those at index 1 and 2 at its end.
+     * Returns a copy of the points of each corner of this wall, possibly including its baseboards: for a straight wall, the points at
+     * index 0 and 3 are at its start, those at index 1 and 2 at its end. The corners are Java's floats (defects 92-95).
      * @java getPoints()
      * @java getPoints(boolean)
      */
     public getPoints(includeBaseboards: boolean = false): number[][] {
-        if (includeBaseboards && (this.leftSideBaseboard != null || this.rightSideBaseboard != null)){
-            if (this.pointsIncludingBaseboardsCache == null){
+        if (includeBaseboards && (this.leftSideBaseboard != null || this.rightSideBaseboard != null)) {
+            if (this.pointsIncludingBaseboardsCache == null) {
                 this.pointsIncludingBaseboardsCache = this.getShapePoints(true);
             }
-            return this.clonePoints(this.pointsIncludingBaseboardsCache);
+            return Wall.deepCopy(this.pointsIncludingBaseboardsCache);
         } else {
-            if (this.pointsCache == null){
+            if (this.pointsCache == null) {
                 this.pointsCache = this.getShapePoints(false);
             }
-            return this.clonePoints(this.pointsCache);
+            return Wall.deepCopy(this.pointsCache);
         }
     }
 
     /**
-     * Return a clone of the given <code>points</code> array.
-     * @param {float[][]} points
-     * @return {float[][]}
-     * @private
+     * Returns a copy of <code>points</code> and of each of its points: joined walls share rows of their caches (Review Focus 3), which
+     * no caller may get.
      */
-    clonePoints(points: number[][]): number[][] {
-        const clonedPoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(points.length);
-        for(let i: number = 0; i < points.length; i++) {{
-            clonedPoints[i] = /* clone */points[i].slice(0);
-        };}
-        return clonedPoints;
+    private static deepCopy(points: number[][]): number[][] {
+        return points.map((point) => point.slice(0));
     }
 
-    /**
-     * Returns the points of the wall possibly including baseboards thickness.
-     * @param {boolean} includeBaseboards
-     * @return {float[][]}
-     * @private
-     */
-    getShapePoints(includeBaseboards: boolean): number[][] {
-        const epsilon: number = 0.01;
-        const wallPoints: number[][] = this.getUnjoinedShapePoints(includeBaseboards);
-        const leftSideStartPointIndex: number = 0;
-        const rightSideStartPointIndex: number = wallPoints.length - 1;
-        const leftSideEndPointIndex: number = (wallPoints.length / 2|0) - 1;
-        const rightSideEndPointIndex: number = (wallPoints.length / 2|0);
-        if (this.wallAtStart != null){
-            const wallAtStartPoints: number[][] = this.wallAtStart.getUnjoinedShapePoints(includeBaseboards);
-            const wallAtStartLeftSideStartPointIndex: number = 0;
-            const wallAtStartRightSideStartPointIndex: number = wallAtStartPoints.length - 1;
-            const wallAtStartLeftSideEndPointIndex: number = (wallAtStartPoints.length / 2|0) - 1;
-            const wallAtStartRightSideEndPointIndex: number = (wallAtStartPoints.length / 2|0);
-            const wallAtStartJoinedAtEnd: boolean = this.wallAtStart.getWallAtEnd() === this && (this.wallAtStart.getWallAtStart() !== this || (this.wallAtStart.xEnd === this.xStart && this.wallAtStart.yEnd === this.yStart));
-            const wallAtStartJoinedAtStart: boolean = this.wallAtStart.getWallAtStart() === this && (this.wallAtStart.getWallAtEnd() !== this || (this.wallAtStart.xStart === this.xStart && this.wallAtStart.yStart === this.yStart));
-            const wallAtStartPointsCache: number[][] = includeBaseboards ? this.wallAtStart.pointsIncludingBaseboardsCache : this.wallAtStart.pointsCache;
-            const limit: number = 2 * Math.max(this.thickness, this.wallAtStart.getThickness());
-            if (wallAtStartJoinedAtEnd){
-                this.computeIntersection(wallPoints[leftSideStartPointIndex], wallPoints[leftSideStartPointIndex + 1], wallAtStartPoints[wallAtStartLeftSideEndPointIndex], wallAtStartPoints[wallAtStartLeftSideEndPointIndex - 1], limit);
-                this.computeIntersection(wallPoints[rightSideStartPointIndex], wallPoints[rightSideStartPointIndex - 1], wallAtStartPoints[wallAtStartRightSideEndPointIndex], wallAtStartPoints[wallAtStartRightSideEndPointIndex + 1], limit);
-                if (wallAtStartPointsCache != null){
-                    if (Math.abs(wallPoints[leftSideStartPointIndex][0] - wallAtStartPointsCache[wallAtStartLeftSideEndPointIndex][0]) < epsilon && Math.abs(wallPoints[leftSideStartPointIndex][1] - wallAtStartPointsCache[wallAtStartLeftSideEndPointIndex][1]) < epsilon){
-                        wallPoints[leftSideStartPointIndex] = wallAtStartPointsCache[wallAtStartLeftSideEndPointIndex];
-                    }
-                    if (Math.abs(wallPoints[rightSideStartPointIndex][0] - wallAtStartPointsCache[wallAtStartRightSideEndPointIndex][0]) < epsilon && Math.abs(wallPoints[rightSideStartPointIndex][1] - wallAtStartPointsCache[wallAtStartRightSideEndPointIndex][1]) < epsilon){
-                        wallPoints[rightSideStartPointIndex] = wallAtStartPointsCache[wallAtStartRightSideEndPointIndex];
-                    }
+    /** Returns the corners of this wall, possibly including the thickness of its baseboards, cut where its sides meet the joined walls'. */
+    private getShapePoints(includeBaseboards: boolean): number[][] {
+        const epsilon = 0.01;
+        const wallPoints = this.getUnjoinedShapePoints(includeBaseboards);
+        const leftSideStartPointIndex = 0;
+        const rightSideStartPointIndex = wallPoints.length - 1;
+        const leftSideEndPointIndex = Math.floor(wallPoints.length / 2) - 1;
+        const rightSideEndPointIndex = Math.floor(wallPoints.length / 2);
+        // A wall joined at its start: the intersection of their outlines
+        const wallAtStart = this.wallAtStart;
+        if (wallAtStart != null) {
+            const wallAtStartPoints = wallAtStart.getUnjoinedShapePoints(includeBaseboards);
+            const wallAtStartLeftSideStartPointIndex = 0;
+            const wallAtStartRightSideStartPointIndex = wallAtStartPoints.length - 1;
+            const wallAtStartLeftSideEndPointIndex = Math.floor(wallAtStartPoints.length / 2) - 1;
+            const wallAtStartRightSideEndPointIndex = Math.floor(wallAtStartPoints.length / 2);
+            // the coordinates decide when the walls are joined to each other at both ends
+            const wallAtStartJoinedAtEnd = wallAtStart.getWallAtEnd() === this
+                && (wallAtStart.getWallAtStart() !== this
+                    || (wallAtStart.xEnd === this.xStart && wallAtStart.yEnd === this.yStart));
+            const wallAtStartJoinedAtStart = wallAtStart.getWallAtStart() === this
+                && (wallAtStart.getWallAtEnd() !== this
+                    || (wallAtStart.xStart === this.xStart && wallAtStart.yStart === this.yStart));
+            const wallAtStartPointsCache = includeBaseboards
+                ? wallAtStart.pointsIncludingBaseboardsCache
+                : wallAtStart.pointsCache;
+            const limit = 2 * Math.max(this.thickness, wallAtStart.getThickness());
+            if (wallAtStartJoinedAtEnd) {
+                Wall.computeIntersection(wallPoints[leftSideStartPointIndex], wallPoints[leftSideStartPointIndex + 1],
+                    wallAtStartPoints[wallAtStartLeftSideEndPointIndex], wallAtStartPoints[wallAtStartLeftSideEndPointIndex - 1], limit);
+                Wall.computeIntersection(wallPoints[rightSideStartPointIndex], wallPoints[rightSideStartPointIndex - 1],
+                    wallAtStartPoints[wallAtStartRightSideEndPointIndex], wallAtStartPoints[wallAtStartRightSideEndPointIndex + 1], limit);
+                // Points equal within epsilon to the joined wall's computed ones share them, to avoid computing errors on areas
+                if (wallAtStartPointsCache != null) {
+                    Wall.sharePointIfClose(wallPoints, leftSideStartPointIndex, wallAtStartPointsCache[wallAtStartLeftSideEndPointIndex], epsilon);
+                    Wall.sharePointIfClose(wallPoints, rightSideStartPointIndex, wallAtStartPointsCache[wallAtStartRightSideEndPointIndex], epsilon);
                 }
-            } else if (wallAtStartJoinedAtStart){
-                this.computeIntersection(wallPoints[leftSideStartPointIndex], wallPoints[leftSideStartPointIndex + 1], wallAtStartPoints[wallAtStartRightSideStartPointIndex], wallAtStartPoints[wallAtStartRightSideStartPointIndex - 1], limit);
-                this.computeIntersection(wallPoints[rightSideStartPointIndex], wallPoints[rightSideStartPointIndex - 1], wallAtStartPoints[wallAtStartLeftSideStartPointIndex], wallAtStartPoints[wallAtStartLeftSideStartPointIndex + 1], limit);
-                if (wallAtStartPointsCache != null){
-                    if (Math.abs(wallPoints[leftSideStartPointIndex][0] - wallAtStartPointsCache[wallAtStartRightSideStartPointIndex][0]) < epsilon && Math.abs(wallPoints[leftSideStartPointIndex][1] - wallAtStartPointsCache[wallAtStartRightSideStartPointIndex][1]) < epsilon){
-                        wallPoints[leftSideStartPointIndex] = wallAtStartPointsCache[wallAtStartRightSideStartPointIndex];
-                    }
-                    if (wallAtStartPointsCache != null && Math.abs(wallPoints[rightSideStartPointIndex][0] - wallAtStartPointsCache[wallAtStartLeftSideStartPointIndex][0]) < epsilon && Math.abs(wallPoints[rightSideStartPointIndex][1] - wallAtStartPointsCache[wallAtStartLeftSideStartPointIndex][1]) < epsilon){
-                        wallPoints[rightSideStartPointIndex] = wallAtStartPointsCache[wallAtStartLeftSideStartPointIndex];
-                    }
+            } else if (wallAtStartJoinedAtStart) {
+                Wall.computeIntersection(wallPoints[leftSideStartPointIndex], wallPoints[leftSideStartPointIndex + 1],
+                    wallAtStartPoints[wallAtStartRightSideStartPointIndex], wallAtStartPoints[wallAtStartRightSideStartPointIndex - 1], limit);
+                Wall.computeIntersection(wallPoints[rightSideStartPointIndex], wallPoints[rightSideStartPointIndex - 1],
+                    wallAtStartPoints[wallAtStartLeftSideStartPointIndex], wallAtStartPoints[wallAtStartLeftSideStartPointIndex + 1], limit);
+                if (wallAtStartPointsCache != null) {
+                    Wall.sharePointIfClose(wallPoints, leftSideStartPointIndex, wallAtStartPointsCache[wallAtStartRightSideStartPointIndex], epsilon);
+                    Wall.sharePointIfClose(wallPoints, rightSideStartPointIndex, wallAtStartPointsCache[wallAtStartLeftSideStartPointIndex], epsilon);
                 }
             }
         }
-        if (this.wallAtEnd != null){
-            const wallAtEndPoints: number[][] = this.wallAtEnd.getUnjoinedShapePoints(includeBaseboards);
-            const wallAtEndLeftSideStartPointIndex: number = 0;
-            const wallAtEndRightSideStartPointIndex: number = wallAtEndPoints.length - 1;
-            const wallAtEndLeftSideEndPointIndex: number = (wallAtEndPoints.length / 2|0) - 1;
-            const wallAtEndRightSideEndPointIndex: number = (wallAtEndPoints.length / 2|0);
-            const wallAtEndJoinedAtStart: boolean = this.wallAtEnd.getWallAtStart() === this && (this.wallAtEnd.getWallAtEnd() !== this || (this.wallAtEnd.xStart === this.xEnd && this.wallAtEnd.yStart === this.yEnd));
-            const wallAtEndJoinedAtEnd: boolean = this.wallAtEnd.getWallAtEnd() === this && (this.wallAtEnd.getWallAtStart() !== this || (this.wallAtEnd.xEnd === this.xEnd && this.wallAtEnd.yEnd === this.yEnd));
-            const wallAtEndPointsCache: number[][] = includeBaseboards ? this.wallAtEnd.pointsIncludingBaseboardsCache : this.wallAtEnd.pointsCache;
-            const limit: number = 2 * Math.max(this.thickness, this.wallAtEnd.getThickness());
-            if (wallAtEndJoinedAtStart){
-                this.computeIntersection(wallPoints[leftSideEndPointIndex], wallPoints[leftSideEndPointIndex - 1], wallAtEndPoints[wallAtEndLeftSideStartPointIndex], wallAtEndPoints[wallAtEndLeftSideStartPointIndex + 1], limit);
-                this.computeIntersection(wallPoints[rightSideEndPointIndex], wallPoints[rightSideEndPointIndex + 1], wallAtEndPoints[wallAtEndRightSideStartPointIndex], wallAtEndPoints[wallAtEndRightSideStartPointIndex - 1], limit);
-                if (wallAtEndPointsCache != null){
-                    if (Math.abs(wallPoints[leftSideEndPointIndex][0] - wallAtEndPointsCache[wallAtEndLeftSideStartPointIndex][0]) < epsilon && Math.abs(wallPoints[leftSideEndPointIndex][1] - wallAtEndPointsCache[wallAtEndLeftSideStartPointIndex][1]) < epsilon){
-                        wallPoints[leftSideEndPointIndex] = wallAtEndPointsCache[wallAtEndLeftSideStartPointIndex];
-                    }
-                    if (Math.abs(wallPoints[rightSideEndPointIndex][0] - wallAtEndPointsCache[wallAtEndRightSideStartPointIndex][0]) < epsilon && Math.abs(wallPoints[rightSideEndPointIndex][1] - wallAtEndPointsCache[wallAtEndRightSideStartPointIndex][1]) < epsilon){
-                        wallPoints[rightSideEndPointIndex] = wallAtEndPointsCache[wallAtEndRightSideStartPointIndex];
-                    }
+
+        // A wall joined at its end: the intersection of their outlines
+        const wallAtEnd = this.wallAtEnd;
+        if (wallAtEnd != null) {
+            const wallAtEndPoints = wallAtEnd.getUnjoinedShapePoints(includeBaseboards);
+            const wallAtEndLeftSideStartPointIndex = 0;
+            const wallAtEndRightSideStartPointIndex = wallAtEndPoints.length - 1;
+            const wallAtEndLeftSideEndPointIndex = Math.floor(wallAtEndPoints.length / 2) - 1;
+            const wallAtEndRightSideEndPointIndex = Math.floor(wallAtEndPoints.length / 2);
+            const wallAtEndJoinedAtStart = wallAtEnd.getWallAtStart() === this
+                && (wallAtEnd.getWallAtEnd() !== this
+                    || (wallAtEnd.xStart === this.xEnd && wallAtEnd.yStart === this.yEnd));
+            const wallAtEndJoinedAtEnd = wallAtEnd.getWallAtEnd() === this
+                && (wallAtEnd.getWallAtStart() !== this
+                    || (wallAtEnd.xEnd === this.xEnd && wallAtEnd.yEnd === this.yEnd));
+            const wallAtEndPointsCache = includeBaseboards
+                ? wallAtEnd.pointsIncludingBaseboardsCache
+                : wallAtEnd.pointsCache;
+            const limit = 2 * Math.max(this.thickness, wallAtEnd.getThickness());
+            if (wallAtEndJoinedAtStart) {
+                Wall.computeIntersection(wallPoints[leftSideEndPointIndex], wallPoints[leftSideEndPointIndex - 1],
+                    wallAtEndPoints[wallAtEndLeftSideStartPointIndex], wallAtEndPoints[wallAtEndLeftSideStartPointIndex + 1], limit);
+                Wall.computeIntersection(wallPoints[rightSideEndPointIndex], wallPoints[rightSideEndPointIndex + 1],
+                    wallAtEndPoints[wallAtEndRightSideStartPointIndex], wallAtEndPoints[wallAtEndRightSideStartPointIndex - 1], limit);
+                if (wallAtEndPointsCache != null) {
+                    Wall.sharePointIfClose(wallPoints, leftSideEndPointIndex, wallAtEndPointsCache[wallAtEndLeftSideStartPointIndex], epsilon);
+                    Wall.sharePointIfClose(wallPoints, rightSideEndPointIndex, wallAtEndPointsCache[wallAtEndRightSideStartPointIndex], epsilon);
                 }
-            } else if (wallAtEndJoinedAtEnd){
-                this.computeIntersection(wallPoints[leftSideEndPointIndex], wallPoints[leftSideEndPointIndex - 1], wallAtEndPoints[wallAtEndRightSideEndPointIndex], wallAtEndPoints[wallAtEndRightSideEndPointIndex + 1], limit);
-                this.computeIntersection(wallPoints[rightSideEndPointIndex], wallPoints[rightSideEndPointIndex + 1], wallAtEndPoints[wallAtEndLeftSideEndPointIndex], wallAtEndPoints[wallAtEndLeftSideEndPointIndex - 1], limit);
-                if (wallAtEndPointsCache != null){
-                    if (Math.abs(wallPoints[leftSideEndPointIndex][0] - wallAtEndPointsCache[wallAtEndRightSideEndPointIndex][0]) < epsilon && Math.abs(wallPoints[leftSideEndPointIndex][1] - wallAtEndPointsCache[wallAtEndRightSideEndPointIndex][1]) < epsilon){
-                        wallPoints[leftSideEndPointIndex] = wallAtEndPointsCache[wallAtEndRightSideEndPointIndex];
-                    }
-                    if (Math.abs(wallPoints[rightSideEndPointIndex][0] - wallAtEndPointsCache[wallAtEndLeftSideEndPointIndex][0]) < epsilon && Math.abs(wallPoints[rightSideEndPointIndex][1] - wallAtEndPointsCache[wallAtEndLeftSideEndPointIndex][1]) < epsilon){
-                        wallPoints[rightSideEndPointIndex] = wallAtEndPointsCache[wallAtEndLeftSideEndPointIndex];
-                    }
+            } else if (wallAtEndJoinedAtEnd) {
+                Wall.computeIntersection(wallPoints[leftSideEndPointIndex], wallPoints[leftSideEndPointIndex - 1],
+                    wallAtEndPoints[wallAtEndRightSideEndPointIndex], wallAtEndPoints[wallAtEndRightSideEndPointIndex + 1], limit);
+                Wall.computeIntersection(wallPoints[rightSideEndPointIndex], wallPoints[rightSideEndPointIndex + 1],
+                    wallAtEndPoints[wallAtEndLeftSideEndPointIndex], wallAtEndPoints[wallAtEndLeftSideEndPointIndex - 1], limit);
+                if (wallAtEndPointsCache != null) {
+                    Wall.sharePointIfClose(wallPoints, leftSideEndPointIndex, wallAtEndPointsCache[wallAtEndRightSideEndPointIndex], epsilon);
+                    Wall.sharePointIfClose(wallPoints, rightSideEndPointIndex, wallAtEndPointsCache[wallAtEndLeftSideEndPointIndex], epsilon);
                 }
             }
         }
@@ -908,145 +768,158 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Computes the rectangle or the circle arc of a wall according to its thickness
-     * and possibly the thickness of its baseboards.
-     * @param {boolean} includeBaseboards
-     * @return {float[][]}
-     * @private
+     * Puts <code>joinedPoint</code>, a corner of a joined wall's cache, in place of <code>wallPoints[index]</code> when both of their
+     * coordinates differ by less than <code>epsilon</code> (compared in doubles, P3-C): joined walls then share the row.
      */
-    getUnjoinedShapePoints(includeBaseboards: boolean): number[][] {
-        if (this.arcExtent != null && /* floatValue */this.arcExtent !== 0 && java.awt.geom.Point2D.distanceSq(this.xStart, this.yStart, this.xEnd, this.yEnd) > 1.0E-10){
-            // Wall.java:944-989 computes in floats: each float operation is rounded as Java's, so that the steps of the arc are
-            // Java's (docs/FORK.md, defect 93)
-            const arcCircleCenter: number[] = this.getArcCircleCenter();
-            let startAngle: number = Math.fround(Math.atan2(Math.fround(arcCircleCenter[1] - this.yStart), Math.fround(arcCircleCenter[0] - this.xStart)));
-            startAngle = Math.fround(startAngle + Math.fround(2 * Math.fround(Math.atan2(Math.fround(this.yStart - this.yEnd), Math.fround(this.xEnd - this.xStart)))));
-            const arcCircleRadius: number = Math.fround(java.awt.geom.Point2D.distance(arcCircleCenter[0], arcCircleCenter[1], this.xStart, this.yStart));
-            let exteriorArcRadius: number = Math.fround(arcCircleRadius + Math.fround(this.thickness / 2));
-            let interiorArcRadius: number = Math.max(0, Math.fround(arcCircleRadius - Math.fround(this.thickness / 2)));
-            const exteriorArcLength: number = Math.fround(exteriorArcRadius * Math.abs(this.arcExtent));
-            let angleDelta: number = Math.fround(this.arcExtent / Math.fround(Math.sqrt(exteriorArcLength)));
-            let angleStepCount: number = (Math.fround(this.arcExtent / angleDelta)|0);
-            if (includeBaseboards){
-                if (angleDelta > 0){
-                    if (this.leftSideBaseboard != null){
+    private static sharePointIfClose(wallPoints: number[][], index: number, joinedPoint: number[], epsilon: number): void {
+        if (Math.abs(wallPoints[index][0] - joinedPoint[0]) < epsilon
+            && Math.abs(wallPoints[index][1] - joinedPoint[1]) < epsilon) {
+            wallPoints[index] = joinedPoint;
+        }
+    }
+
+    /**
+     * Computes the rectangle or the circle arc of this wall from its thickness, possibly widened by its baseboards, in floats where
+     * Java computes floats (defect 93).
+     */
+    private getUnjoinedShapePoints(includeBaseboards: boolean): number[][] {
+        const arcExtent = this.arcExtent;
+        if (arcExtent != null
+            && arcExtent !== 0
+            && java.awt.geom.Point2D.distanceSq(this.xStart, this.yStart, this.xEnd, this.yEnd) > 1E-10) {
+            const arcCircleCenter = this.getArcCircleCenter(arcExtent);
+            let startAngle = Math.fround(Math.atan2(Math.fround(arcCircleCenter[1] - this.yStart), Math.fround(arcCircleCenter[0] - this.xStart)));
+            startAngle = Math.fround(startAngle
+                + Math.fround(2 * Math.fround(Math.atan2(Math.fround(this.yStart - this.yEnd), Math.fround(this.xEnd - this.xStart)))));
+            const arcCircleRadius = Math.fround(java.awt.geom.Point2D.distance(arcCircleCenter[0], arcCircleCenter[1], this.xStart, this.yStart));
+            let exteriorArcRadius = Math.fround(arcCircleRadius + Math.fround(this.thickness / 2));
+            let interiorArcRadius = Math.max(0, Math.fround(arcCircleRadius - Math.fround(this.thickness / 2)));
+            const exteriorArcLength = Math.fround(exteriorArcRadius * Math.abs(arcExtent));
+            let angleDelta = Math.fround(arcExtent / Math.fround(Math.sqrt(exteriorArcLength)));
+            let angleStepCount = Wall.toInt(Math.fround(arcExtent / angleDelta));
+            if (includeBaseboards) {
+                if (angleDelta > 0) {
+                    if (this.leftSideBaseboard != null) {
                         exteriorArcRadius = Math.fround(exteriorArcRadius + this.leftSideBaseboard.getThickness());
                     }
-                    if (this.rightSideBaseboard != null){
+                    if (this.rightSideBaseboard != null) {
                         interiorArcRadius = Math.fround(interiorArcRadius - this.rightSideBaseboard.getThickness());
                     }
                 } else {
-                    if (this.leftSideBaseboard != null){
+                    if (this.leftSideBaseboard != null) {
                         interiorArcRadius = Math.fround(interiorArcRadius - this.leftSideBaseboard.getThickness());
                     }
-                    if (this.rightSideBaseboard != null){
+                    if (this.rightSideBaseboard != null) {
                         exteriorArcRadius = Math.fround(exteriorArcRadius + this.rightSideBaseboard.getThickness());
                     }
                 }
             }
-            const wallPoints: Array<number[]> = <any>([]);
-            if (this.symmetric){
-                if (Math.abs(Math.fround(this.arcExtent - Math.fround(angleStepCount * angleDelta))) > 1.0E-6){
-                    angleDelta = Math.fround(this.arcExtent / ++angleStepCount);
+            const wallPoints: number[][] = [];
+            if (this.symmetric) {
+                if (Math.abs(Math.fround(arcExtent - Math.fround(angleStepCount * angleDelta))) > 1E-6) {
+                    angleDelta = Math.fround(arcExtent / ++angleStepCount);
                 }
-                for(let i: number = 0; i <= angleStepCount; i++) {{
-                    this.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + this.arcExtent) - Math.fround(i * angleDelta)), i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
-                };}
+                for (let i = 0; i <= angleStepCount; i++) {
+                    Wall.computeRoundWallShapePoint(wallPoints, Math.fround(Math.fround(startAngle + arcExtent) - Math.fround(i * angleDelta)), i,
+                        angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
+                }
             } else {
-                let i: number = 0;
-                for(let angle: number = this.arcExtent; angleDelta > 0 ? angle >= Math.fround(angleDelta * Math.fround(0.1)) : angle <= Math.fround(-angleDelta * Math.fround(0.1)); angle = Math.fround(angle - angleDelta), i++) {{
-                    this.computeRoundWallShapePoint(wallPoints, Math.fround(startAngle + angle), i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
-                };}
-                this.computeRoundWallShapePoint(wallPoints, startAngle, i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
+                // The way walls were computed in version 3.0, so that they look exactly the same (a wall read by Java's serialization)
+                let i = 0;
+                for (let angle = arcExtent;
+                     angleDelta > 0 ? angle >= Math.fround(angleDelta * Math.fround(0.1)) : angle <= Math.fround(-angleDelta * Math.fround(0.1));
+                     angle = Math.fround(angle - angleDelta), i++) {
+                    Wall.computeRoundWallShapePoint(wallPoints, Math.fround(startAngle + angle), i, angleDelta,
+                        arcCircleCenter, exteriorArcRadius, interiorArcRadius);
+                }
+                Wall.computeRoundWallShapePoint(wallPoints, startAngle, i, angleDelta, arcCircleCenter, exteriorArcRadius, interiorArcRadius);
             }
-            return /* toArray */wallPoints.slice(0);
+            return wallPoints;
         } else {
-            // Wall.java:992-1012, in floats as Java (docs/FORK.md, defect 93)
-            const angle: number = Math.atan2(Math.fround(this.yEnd - this.yStart), Math.fround(this.xEnd - this.xStart));
-            const sin: number = Math.fround(Math.sin(angle));
-            const cos: number = Math.fround(Math.cos(angle));
-            let leftSideTickness: number = Math.fround(this.thickness / 2);
-            if (includeBaseboards && this.leftSideBaseboard != null){
+            const angle = Math.atan2(Math.fround(this.yEnd - this.yStart), Math.fround(this.xEnd - this.xStart));
+            const sin = Math.fround(Math.sin(angle));
+            const cos = Math.fround(Math.cos(angle));
+            let leftSideTickness = Math.fround(this.thickness / 2);
+            if (includeBaseboards && this.leftSideBaseboard != null) {
                 leftSideTickness = Math.fround(leftSideTickness + this.leftSideBaseboard.getThickness());
             }
-            const leftSideDx: number = Math.fround(sin * leftSideTickness);
-            const leftSideDy: number = Math.fround(cos * leftSideTickness);
-            let rightSideTickness: number = Math.fround(this.thickness / 2);
-            if (includeBaseboards && this.rightSideBaseboard != null){
+            const leftSideDx = Math.fround(sin * leftSideTickness);
+            const leftSideDy = Math.fround(cos * leftSideTickness);
+            let rightSideTickness = Math.fround(this.thickness / 2);
+            if (includeBaseboards && this.rightSideBaseboard != null) {
                 rightSideTickness = Math.fround(rightSideTickness + this.rightSideBaseboard.getThickness());
             }
-            const rightSideDx: number = Math.fround(sin * rightSideTickness);
-            const rightSideDy: number = Math.fround(cos * rightSideTickness);
-            return [[Math.fround(this.xStart + leftSideDx), Math.fround(this.yStart - leftSideDy)], [Math.fround(this.xEnd + leftSideDx), Math.fround(this.yEnd - leftSideDy)], [Math.fround(this.xEnd - rightSideDx), Math.fround(this.yEnd + rightSideDy)], [Math.fround(this.xStart - rightSideDx), Math.fround(this.yStart + rightSideDy)]];
+            const rightSideDx = Math.fround(sin * rightSideTickness);
+            const rightSideDy = Math.fround(cos * rightSideTickness);
+            return [
+                [Math.fround(this.xStart + leftSideDx), Math.fround(this.yStart - leftSideDy)],
+                [Math.fround(this.xEnd + leftSideDx), Math.fround(this.yEnd - leftSideDy)],
+                [Math.fround(this.xEnd - rightSideDx), Math.fround(this.yEnd + rightSideDy)],
+                [Math.fround(this.xStart - rightSideDx), Math.fround(this.yStart + rightSideDy)]];
         }
     }
 
+    /** Returns Java's <code>(int)</code> of a float within the int range: its integer part (NaN gives 0). */
+    private static toInt(value: number): number {
+        return value | 0;
+    }
+
     /**
-     * Computes the exterior and interior arc points of a round wall at the given <code>index</code>.
-     * @param {float[][]} wallPoints
-     * @param {number} angle
-     * @param {number} index
-     * @param {number} angleDelta
-     * @param {float[]} arcCircleCenter
-     * @param {number} exteriorArcRadius
-     * @param {number} interiorArcRadius
-     * @private
+     * Inserts the exterior and interior arc points of a round wall at the given <code>index</code>, each coordinate rounded to a float
+     * as Java's (defect 94).
      */
-    computeRoundWallShapePoint(wallPoints: Array<number[]>, angle: number, index: number, angleDelta: number, arcCircleCenter: number[], exteriorArcRadius: number, interiorArcRadius: number) {
-        const cos: number = Math.cos(angle);
-        const sin: number = Math.sin(angle);
-        // Wall.java:1023-1026 casts each coordinate to a float (docs/FORK.md, defect 94)
-        const interiorArcPoint: number[] = [Math.fround(arcCircleCenter[0] + interiorArcRadius * cos), Math.fround(arcCircleCenter[1] - interiorArcRadius * sin)];
-        const exteriorArcPoint: number[] = [Math.fround(arcCircleCenter[0] + exteriorArcRadius * cos), Math.fround(arcCircleCenter[1] - exteriorArcRadius * sin)];
-        if (angleDelta > 0){
-            /* add */wallPoints.splice(index, 0, interiorArcPoint);
-            /* add */wallPoints.splice(/* size */(<number>wallPoints.length) - 1 - index, 0, exteriorArcPoint);
+    private static computeRoundWallShapePoint(wallPoints: number[][], angle: number, index: number, angleDelta: number,
+                                              arcCircleCenter: number[], exteriorArcRadius: number, interiorArcRadius: number): void {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const interiorArcPoint = [Math.fround(arcCircleCenter[0] + interiorArcRadius * cos), Math.fround(arcCircleCenter[1] - interiorArcRadius * sin)];
+        const exteriorArcPoint = [Math.fround(arcCircleCenter[0] + exteriorArcRadius * cos), Math.fround(arcCircleCenter[1] - exteriorArcRadius * sin)];
+        if (angleDelta > 0) {
+            wallPoints.splice(index, 0, interiorArcPoint);
+            wallPoints.splice(wallPoints.length - 1 - index, 0, exteriorArcPoint);
         } else {
-            /* add */wallPoints.splice(index, 0, exteriorArcPoint);
-            /* add */wallPoints.splice(/* size */(<number>wallPoints.length) - 1 - index, 0, interiorArcPoint);
+            wallPoints.splice(index, 0, exteriorArcPoint);
+            wallPoints.splice(wallPoints.length - 1 - index, 0, interiorArcPoint);
         }
     }
 
     /**
-     * Compute the intersection between the line that joins <code>point1</code> to <code>point2</code>
-     * and the line that joins <code>point3</code> and <code>point4</code>, and stores the result
-     * in <code>point1</code>.
-     * @param {float[]} point1
-     * @param {float[]} point2
-     * @param {float[]} point3
-     * @param {float[]} point4
-     * @param {number} limit
-     * @private
+     * Computes the intersection of the line through <code>point1</code> and <code>point2</code> with the line through
+     * <code>point3</code> and <code>point4</code>, and stores it in <code>point1</code> when it lies within <code>limit</code> of it,
+     * in floats as Java (defect 95).
      */
-    computeIntersection(point1: number[], point2: number[], point3: number[], point4: number[], limit: number) {
-        // Wall.java:1043-1075 computes in floats: each float operation is rounded as Java's (docs/FORK.md, defect 95)
-        const alpha1: number = Math.fround(Math.fround(point2[1] - point1[1]) / Math.fround(point2[0] - point1[0]));
-        const alpha2: number = Math.fround(Math.fround(point4[1] - point3[1]) / Math.fround(point4[0] - point3[0]));
-        if (alpha1 !== alpha2){
-            let x: number = point1[0];
-            let y: number = point1[1];
-            if (Math.abs(alpha1) > 4000){
-                if (Math.abs(alpha2) < 4000){
+    private static computeIntersection(point1: number[], point2: number[], point3: number[], point4: number[], limit: number): void {
+        const alpha1 = Math.fround(Math.fround(point2[1] - point1[1]) / Math.fround(point2[0] - point1[0]));
+        const alpha2 = Math.fround(Math.fround(point4[1] - point3[1]) / Math.fround(point4[0] - point3[0]));
+        // If the two lines are not parallel
+        if (alpha1 !== alpha2) {
+            let x = point1[0];
+            let y = point1[1];
+            if (Math.abs(alpha1) > 4000) {
+                // The first line is vertical
+                if (Math.abs(alpha2) < 4000) {
                     x = point1[0];
-                    const beta2: number = Math.fround(point4[1] - Math.fround(alpha2 * point4[0]));
+                    const beta2 = Math.fround(point4[1] - Math.fround(alpha2 * point4[0]));
                     y = Math.fround(Math.fround(alpha2 * x) + beta2);
                 }
-            } else if (Math.abs(alpha2) > 4000){
-                if (Math.abs(alpha1) < 4000){
+            } else if (Math.abs(alpha2) > 4000) {
+                // The second line is vertical
+                if (Math.abs(alpha1) < 4000) {
                     x = point3[0];
-                    const beta1: number = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
+                    const beta1 = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
-                const sameSignum: boolean = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha1) === /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })(alpha2);
-                if (Math.abs(Math.fround(alpha1 - alpha2)) > 1.0E-5 && (!sameSignum || (Math.abs(alpha1) > Math.abs(alpha2) ? Math.fround(alpha1 / alpha2) : Math.fround(alpha2 / alpha1)) > 1.004)){
-                    const beta1: number = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
-                    const beta2: number = Math.fround(point4[1] - Math.fround(alpha2 * point4[0]));
+                const sameSignum = Math.signum(alpha1) === Math.signum(alpha2);
+                if (Math.abs(Math.fround(alpha1 - alpha2)) > 1E-5
+                    && (!sameSignum || (Math.abs(alpha1) > Math.abs(alpha2) ? Math.fround(alpha1 / alpha2) : Math.fround(alpha2 / alpha1)) > 1.004)) {
+                    const beta1 = Math.fround(point2[1] - Math.fround(alpha1 * point2[0]));
+                    const beta2 = Math.fround(point4[1] - Math.fround(alpha2 * point4[0]));
                     x = Math.fround(Math.fround(beta2 - beta1) / Math.fround(alpha1 - alpha2));
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             }
-            if (java.awt.geom.Point2D.distanceSq(x, y, point1[0], point1[1]) < Math.fround(limit * limit)){
+            if (java.awt.geom.Point2D.distanceSq(x, y, point1[0], point1[1]) < Math.fround(limit * limit)) {
                 point1[0] = x;
                 point1[1] = y;
             }
@@ -1054,17 +927,11 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns <code>true</code> if this wall intersects
-     * with the horizontal rectangle which opposite corners are at points
-     * (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
-     * @param {number} x0
-     * @param {number} y0
-     * @param {number} x1
-     * @param {number} y1
-     * @return {boolean}
+     * Returns <code>true</code> if this wall intersects the horizontal rectangle whose opposite corners are at (<code>x0</code>,
+     * <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
-        const rectangle: java.awt.geom.Rectangle2D = new java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
+        const rectangle = new java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
         rectangle.add(x1, y1);
         return this.getShape(false).intersects(rectangle);
     }
@@ -1081,73 +948,62 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @java containsPoint(float,float,boolean,float)
      */
     public containsPoint(x: number, y: number, includeBaseboards: boolean, margin: number): boolean;
-    public containsPoint(x: number, y: number, includeBaseboardsOrMargin: any, margin?: any): boolean {
+    public containsPoint(x: number, y: number, includeBaseboardsOrMargin: boolean | number, margin?: number): boolean {
         if (arguments.length === 3) {
-            return this.containsShapeAtWithMargin(this.getShape(false), x, y, includeBaseboardsOrMargin);
+            return Wall.containsShapeAtWithMargin(this.getShape(false), x, y, includeBaseboardsOrMargin as number);
         } else {
-            return this.containsShapeAtWithMargin(this.getShape(includeBaseboardsOrMargin), x, y, margin);
+            return Wall.containsShapeAtWithMargin(this.getShape(includeBaseboardsOrMargin as boolean), x, y, margin as number);
         }
     }
 
     /**
-     * Returns <code>true</code> if the middle point of this wall is the point at (<code>x</code>, <code>y</code>)
-     * with a given <code>margin</code>.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
+     * Returns <code>true</code> if the middle point of this wall is the point at (<code>x</code>, <code>y</code>) with a given
+     * <code>margin</code>.
      */
     public isMiddlePointAt(x: number, y: number, margin: number): boolean {
-        const wallPoints: number[][] = this.getPoints();
-        const leftSideMiddlePointIndex: number = (wallPoints.length / 4|0);
-        const rightSideMiddlePointIndex: number = wallPoints.length - 1 - leftSideMiddlePointIndex;
-        const middleLine: java.awt.geom.Line2D = wallPoints.length % 4 === 0 ? new java.awt.geom.Line2D.Float((wallPoints[leftSideMiddlePointIndex - 1][0] + wallPoints[leftSideMiddlePointIndex][0]) / 2, (wallPoints[leftSideMiddlePointIndex - 1][1] + wallPoints[leftSideMiddlePointIndex][1]) / 2, (wallPoints[rightSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex + 1][0]) / 2, (wallPoints[rightSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex + 1][1]) / 2) : new java.awt.geom.Line2D.Float(wallPoints[leftSideMiddlePointIndex][0], wallPoints[leftSideMiddlePointIndex][1], wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex][1]);
-        return this.containsShapeAtWithMargin(middleLine, x, y, margin);
+        const wallPoints = this.getPoints();
+        const leftSideMiddlePointIndex = Math.floor(wallPoints.length / 4);
+        const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
+        const middleLine = wallPoints.length % 4 === 0
+            ? new java.awt.geom.Line2D.Float(
+                (wallPoints[leftSideMiddlePointIndex - 1][0] + wallPoints[leftSideMiddlePointIndex][0]) / 2,
+                (wallPoints[leftSideMiddlePointIndex - 1][1] + wallPoints[leftSideMiddlePointIndex][1]) / 2,
+                (wallPoints[rightSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex + 1][0]) / 2,
+                (wallPoints[rightSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex + 1][1]) / 2)
+            : new java.awt.geom.Line2D.Float(wallPoints[leftSideMiddlePointIndex][0], wallPoints[leftSideMiddlePointIndex][1],
+                wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex][1]);
+        return Wall.containsShapeAtWithMargin(middleLine, x, y, margin);
     }
 
     /**
-     * Returns <code>true</code> if this wall start line contains
-     * the point at (<code>x</code>, <code>y</code>)
-     * with a given <code>margin</code> around the wall start line.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
+     * Returns <code>true</code> if the start line of this wall contains the point at (<code>x</code>, <code>y</code>) with a given
+     * <code>margin</code> around it.
      */
     public containsWallStartAt(x: number, y: number, margin: number): boolean {
-        const wallPoints: number[][] = this.getPoints();
-        const startLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(wallPoints[0][0], wallPoints[0][1], wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
-        return this.containsShapeAtWithMargin(startLine, x, y, margin);
+        const wallPoints = this.getPoints();
+        const startLine = new java.awt.geom.Line2D.Float(wallPoints[0][0], wallPoints[0][1],
+            wallPoints[wallPoints.length - 1][0], wallPoints[wallPoints.length - 1][1]);
+        return Wall.containsShapeAtWithMargin(startLine, x, y, margin);
     }
 
     /**
-     * Returns <code>true</code> if this wall end line contains
-     * the point at (<code>x</code>, <code>y</code>)
-     * with a given <code>margin</code> around the wall end line.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
+     * Returns <code>true</code> if the end line of this wall contains the point at (<code>x</code>, <code>y</code>) with a given
+     * <code>margin</code> around it.
      */
     public containsWallEndAt(x: number, y: number, margin: number): boolean {
-        const wallPoints: number[][] = this.getPoints();
-        const endLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(wallPoints[(wallPoints.length / 2|0) - 1][0], wallPoints[(wallPoints.length / 2|0) - 1][1], wallPoints[(wallPoints.length / 2|0)][0], wallPoints[(wallPoints.length / 2|0)][1]);
-        return this.containsShapeAtWithMargin(endLine, x, y, margin);
+        const wallPoints = this.getPoints();
+        const endPointIndex = Math.floor(wallPoints.length / 2);
+        const endLine = new java.awt.geom.Line2D.Float(wallPoints[endPointIndex - 1][0], wallPoints[endPointIndex - 1][1],
+            wallPoints[endPointIndex][0], wallPoints[endPointIndex][1]);
+        return Wall.containsShapeAtWithMargin(endLine, x, y, margin);
     }
 
     /**
-     * Returns <code>true</code> if <code>shape</code> contains
-     * the point at (<code>x</code>, <code>y</code>)
-     * with a given <code>margin</code>.
-     * @param {Object} shape
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
-     * @private
+     * Returns <code>true</code> if <code>shape</code> contains the point at (<code>x</code>, <code>y</code>), or intersects the square
+     * of <code>margin</code> around it.
      */
-    containsShapeAtWithMargin(shape: java.awt.Shape, x: number, y: number, margin: number): boolean {
-        if (margin === 0){
+    private static containsShapeAtWithMargin(shape: java.awt.Shape, x: number, y: number, margin: number): boolean {
+        if (margin === 0) {
             return shape.contains(x, y);
         } else {
             return shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin);
@@ -1155,31 +1011,25 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns the shape matching this wall.
-     * @param {boolean} includeBaseboards
-     * @return {Object}
-     * @private
+     * Returns the shape of this wall: the closed path of its corners. One shape is kept whichever outline is asked first, as in Java
+     * (an upstream behaviour, docs/FORK.md, "Findings left unfixed").
      */
-    getShape(includeBaseboards: boolean): java.awt.Shape {
-        if (this.shapeCache == null){
-            const wallPoints: number[][] = this.getPoints(includeBaseboards);
-            const wallPath: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
+    private getShape(includeBaseboards: boolean): java.awt.Shape {
+        if (this.shapeCache == null) {
+            const wallPoints = this.getPoints(includeBaseboards);
+            const wallPath = new java.awt.geom.GeneralPath();
             wallPath.moveTo(wallPoints[0][0], wallPoints[0][1]);
-            for(let i: number = 1; i < wallPoints.length; i++) {{
+            for (let i = 1; i < wallPoints.length; i++) {
                 wallPath.lineTo(wallPoints[i][0], wallPoints[i][1]);
-            };}
+            }
             wallPath.closePath();
             this.shapeCache = wallPath;
         }
         return this.shapeCache;
     }
 
-    /**
-     * Moves this wall of (<code>dx</code>, <code>dy</code>) units.
-     * @param {number} dx
-     * @param {number} dy
-     */
-    public move(dx: number, dy: number) {
+    /** Moves this wall of (<code>dx</code>, <code>dy</code>) units, its ends added in doubles where Java adds floats (ruling PR-8). */
+    public move(dx: number, dy: number): void {
         this.setXStart(this.getXStart() + dx);
         this.setYStart(this.getYStart() + dy);
         this.setXEnd(this.getXEnd() + dx);
@@ -1187,65 +1037,46 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns a duplicate of the <code>walls</code> list. All existing walls
-     * are copied and their wall at start and end point are set with copied
-     * walls only if they belong to the returned list.
-     * The id of duplicated walls are regenerated.
-     * @param {Wall[]} walls
-     * @return {Wall[]}
+     * Returns a duplicate of the <code>walls</code> list, each wall duplicated with a new ID, and joined at its start and end to the
+     * duplicates of the walls its original is joined to, when they are in the list.
      */
-    public static duplicate(walls: Array<Wall>): Array<Wall> {
-        const wallsCopy: Array<Wall> = <any>([]);
-        for(let index = 0; index < walls.length; index++) {
-            let wall = walls[index];
-            {
-                /* add */(wallsCopy.push(<Wall>wall.duplicate())>0);
-            }
-        }
+    public static duplicate(walls: Wall[]): Wall[] {
+        const wallsCopy = walls.map((wall) => wall.duplicate() as Wall);
         Wall.updateBoundWalls(wallsCopy, walls);
         return wallsCopy;
     }
 
     /**
-     * Returns a clone of the <code>walls</code> list. All existing walls
-     * are copied and their wall at start and end point are set with copied
-     * walls only if they belong to the returned list.
-     * @param {Wall[]} walls
-     * @return {Wall[]}
+     * Returns a clone of the <code>walls</code> list, each wall cloned, and joined at its start and end to the clones of the walls its
+     * original is joined to, when they are in the list.
      */
-    public static clone(walls: Array<Wall>): Array<Wall> {
-        const wallsCopy: Array<Wall> = <any>([]);
-        for(let index = 0; index < walls.length; index++) {
-            let wall = walls[index];
-            {
-                /* add */(wallsCopy.push(wall.clone())>0);
-            }
-        }
+    public static clone(walls: Wall[]): Wall[] {
+        const wallsCopy = walls.map((wall) => wall.clone());
         Wall.updateBoundWalls(wallsCopy, walls);
         return wallsCopy;
     }
 
-    static updateBoundWalls(wallsCopy: Array<Wall>, walls: Array<Wall>) {
-        for(let i: number = 0; i < /* size */(<number>walls.length); i++) {{
-            const wall: Wall = /* get */walls[i];
-            const wallAtStartIndex: number = walls.indexOf(wall.getWallAtStart());
-            if (wallAtStartIndex !== -1){
-                /* get */wallsCopy[i].setWallAtStart(/* get */wallsCopy[wallAtStartIndex]);
+    /** Joins each wall of <code>wallsCopy</code> as its original in <code>walls</code> is joined, to the copies only (identity). */
+    private static updateBoundWalls(wallsCopy: Wall[], walls: Wall[]): void {
+        for (let i = 0; i < walls.length; i++) {
+            const wall = walls[i];
+            // List.indexOf(null) is -1 here: a null element would have thrown in the copy above
+            const wallAtStart = wall.getWallAtStart();
+            const wallAtStartIndex = wallAtStart == null ? -1 : walls.indexOf(wallAtStart);
+            if (wallAtStartIndex !== -1) {
+                wallsCopy[i].setWallAtStart(wallsCopy[wallAtStartIndex]);
             }
-            const wallAtEndIndex: number = walls.indexOf(wall.getWallAtEnd());
-            if (wallAtEndIndex !== -1){
-                /* get */wallsCopy[i].setWallAtEnd(/* get */wallsCopy[wallAtEndIndex]);
+            const wallAtEnd = wall.getWallAtEnd();
+            const wallAtEndIndex = wallAtEnd == null ? -1 : walls.indexOf(wallAtEnd);
+            if (wallAtEndIndex !== -1) {
+                wallsCopy[i].setWallAtEnd(wallsCopy[wallAtEndIndex]);
             }
-        };}
+        }
     }
 
-    /**
-     * Returns a clone of this wall expected
-     * its wall at start and wall at end aren't copied.
-     * @return {Wall}
-     */
+    /** Returns a clone of this wall, joined to no wall, at no level. */
     public clone(): Wall {
-        const clone: Wall = <Wall>super.clone();
+        const clone = super.clone() as Wall;
         clone.wallAtStart = null;
         clone.wallAtEnd = null;
         clone.level = null;
@@ -1255,8 +1086,4 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         return clone;
     }
 }
-Wall["__class"] = "com.eteks.sweethome3d.model.Wall";
-Wall["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable","com.eteks.sweethome3d.model.Elevatable"];
-
-Wall['__transients'] = ['shapeCache', 'arcCircleCenterCache', 'pointsCache', 'pointsIncludingBaseboardsCache', 'propertyChangeSupport'];
-
+Wall["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.Elevatable"];
