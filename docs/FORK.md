@@ -2015,6 +2015,17 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 101)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix, printed by OpenJDK 21 running
   `Polyline.java` of bb90e71; after it, 20 000 points near the stroke's edge give OpenJDK 21's answers (71 did not).
 
+### Compass looked around a point within a margin square computed in doubles (2026-11-26, model refactor plan 3, final review; defect 102)
+
+- Java: `containsPoint` (`Compass.java:296-303`) calls `shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin)` on `float`
+  arguments, as `Wall.java:1157-1163` does (defect 97; ruling PR-5). Printed by OpenJDK 21: the compass at (0,0), 10 wide (its disc's top
+  at -5), does not contain (0, -7.2227254f) with a margin of 2.2227259f (the float square stops short of the disc).
+- Before: the square in doubles: true. Found by the final review of plan 3 (I-1).
+- After: `Math.fround` of each argument, as in `Wall`. Reach: plan picking (`PlanController` asks the compass's `containsPoint` with a
+  margin) for a point within a float's rounding of the margin. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 102)` test of `tests/unit/core/model/Compass.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `Compass.java` of bb90e71; after it, 20 000 points near the disc give OpenJDK 21's answers (70 did not).
+
 ### Java code only Java's deserialization reaches, left out (2026-11-26, model refactor plan 3, ruling PR-9)
 
 - `Wall.symmetric` and the branch it guards (`Wall.java:65`, `:971-989`): Java builds every wall symmetric and keeps the other branch,

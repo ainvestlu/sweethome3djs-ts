@@ -265,3 +265,10 @@ test('Compass(String, float, float, float) refuses a null id', () => {
   // CO:83 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
   assert.throws(() => new Compass(null, 0, 0, 10), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
 });
+
+test('Compass looks around a point within the margin square Java computes in floats (defect 102)', () => {
+  // CO:296-303: shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin) with float arguments (the corner and the side of the
+  // square are float operations, as Wall.java:1157-1163, defect 97). Printed by OpenJDK 21: the compass at (0,0), 10 wide (its disc's
+  // top at -5), does not contain (0, -7.2227254f) with a margin of 2.2227259f (the float square stops short of the disc)
+  assert.equal(new Compass(0, 0, 10).containsPoint(0, Math.fround(-7.2227254), Math.fround(2.2227259)), false);
+});
