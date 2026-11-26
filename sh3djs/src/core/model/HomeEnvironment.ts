@@ -18,66 +18,77 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates home environment from parameters.
- * @param {string} id
- * @param {number} groundColor
- * @param {HomeTexture} groundTexture
- * @param {number} skyColor
- * @param {HomeTexture} skyTexture
- * @param {number} lightColor
- * @param {number} wallsAlpha
- * @class
- * @extends HomeObject
+ * The environment attributes of a home.
  * @author Emmanuel Puybaret
  */
 class HomeEnvironment extends HomeObject {
-    /*private*/ observerCameraElevationAdjusted: boolean;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeEnvironment";
 
-    /*private*/ groundColor: number;
+    /** The fields the recorders leave out of a saved home (Java's <code>transient</code>): the ratios are saved by their names. */
+    public static readonly __transients: string[] = ['photoAspectRatio', 'videoAspectRatio', 'propertyChangeSupport'];
 
-    /*private*/ groundTexture: HomeTexture;
+    /** The ground color of a default environment (<code>HomeEnvironment.java:95</code>). */
+    private static readonly DEFAULT_GROUND_COLOR: number = 0xA8A8A8;
 
-    /*private*/ backgroundImageVisibleOnGround3D: boolean;
+    /** The sky color of a default environment (<code>HomeEnvironment.java:97</code>). */
+    private static readonly DEFAULT_SKY_COLOR: number = 0xCCE4FC;
 
-    /*private*/ skyColor: number;
+    /**
+     * The light color of a default environment, and the ceiling light color of every new one (<code>HomeEnvironment.java:99</code>,
+     * <code>:139</code>).
+     */
+    private static readonly DEFAULT_LIGHT_COLOR: number = 0xD0D0D0;
 
-    /*private*/ skyTexture: HomeTexture;
+    private observerCameraElevationAdjusted: boolean;
 
-    /*private*/ lightColor: number;
+    private groundColor: number;
 
-    /*private*/ ceilingLightColor: number;
+    private groundTexture: HomeTexture | null;
 
-    /*private*/ wallsAlpha: number;
+    private backgroundImageVisibleOnGround3D: boolean;
 
-    /*private*/ drawingMode: HomeEnvironment.DrawingMode;
+    private skyColor: number;
 
-    /*private*/ subpartSizeUnderLight: number;
+    private skyTexture: HomeTexture | null;
 
-    /*private*/ allLevelsVisible: boolean;
+    private lightColor: number;
 
-    /*private*/ photoWidth: number;
+    private ceilingLightColor: number;
 
-    /*private*/ photoHeight: number;
+    private wallsAlpha: number;
 
-    /*private*/ photoAspectRatio: AspectRatio;
+    private drawingMode: HomeEnvironment.DrawingMode | null;
 
-    /*private*/ photoAspectRatioName: string;
+    private subpartSizeUnderLight: number;
 
-    /*private*/ photoQuality: number;
+    private allLevelsVisible: boolean;
 
-    /*private*/ videoWidth: number;
+    private photoWidth: number;
 
-    /*private*/ videoAspectRatio: AspectRatio;
+    private photoHeight: number;
 
-    /*private*/ videoAspectRatioName: string;
+    private photoAspectRatio: AspectRatio | null;
 
-    /*private*/ videoQuality: number;
+    /** The name of the photo aspect ratio, what a saved home keeps, so that a ratio added later reads back. */
+    private photoAspectRatioName: string | null;
 
-    /*private*/ videoSpeed: number;
+    private photoQuality: number;
 
-    /*private*/ videoFrameRate: number;
+    private videoWidth: number;
 
-    /*private*/ cameraPath: Array<Camera>;
+    /** The video aspect ratio, always one with a value (<code>setVideoAspectRatio</code> refuses the others). */
+    private videoAspectRatio: AspectRatio;
+
+    /** The name of the video aspect ratio, what a saved home keeps, so that a ratio added later reads back. */
+    private videoAspectRatioName: string | null;
+
+    private videoQuality: number;
+
+    private videoSpeed: number;
+
+    private videoFrameRate: number;
+
+    private cameraPath: Camera[];
 
     /**
      * Creates default environment.
@@ -109,25 +120,27 @@ class HomeEnvironment extends HomeObject {
     public constructor(id: string | null, groundColor: number, groundTexture: HomeTexture | null, skyColor: number,
                        skyTexture: HomeTexture | null, lightColor: number, wallsAlpha: number);
     public constructor(idOrGroundColor?: string | number | null, groundTextureOrGroundColor?: HomeTexture | number | null,
-                       skyColorOrGroundTexture?: number | HomeTexture | null, lightColorOrSkyTextureOrSkyColor?: number | HomeTexture | null,
-                       wallsAlphaOrLightColorOrSkyTexture?: number | HomeTexture | null, wallsAlphaOrLightColor?: number, wallsAlpha?: number) {
+                       skyColorOrGroundTexture?: number | HomeTexture | null,
+                       lightColorOrSkyTextureOrSkyColor?: number | HomeTexture | null,
+                       wallsAlphaOrLightColorOrSkyTexture?: number | HomeTexture | null, wallsAlphaOrLightColor?: number,
+                       wallsAlpha?: number) {
         // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
-        // TypeScript refuses field initializers there (TS2401). The defaults of HE:94-100
+        // TypeScript refuses field initializers there (TS2401)
         if (arguments.length === 0) {
             super(HomeObject.createId("environment"));
-            this.groundColor = 0xA8A8A8;
+            this.groundColor = HomeEnvironment.DEFAULT_GROUND_COLOR;
             this.groundTexture = null;
-            this.skyColor = 0xCCE4FC;
+            this.skyColor = HomeEnvironment.DEFAULT_SKY_COLOR;
             this.skyTexture = null;
-            this.lightColor = 0xD0D0D0;
+            this.lightColor = HomeEnvironment.DEFAULT_LIGHT_COLOR;
             this.wallsAlpha = 0;
         } else if (arguments.length === 1) {
             super(idOrGroundColor as string | null);
-            this.groundColor = 0xA8A8A8;
+            this.groundColor = HomeEnvironment.DEFAULT_GROUND_COLOR;
             this.groundTexture = null;
-            this.skyColor = 0xCCE4FC;
+            this.skyColor = HomeEnvironment.DEFAULT_SKY_COLOR;
             this.skyTexture = null;
-            this.lightColor = 0xD0D0D0;
+            this.lightColor = HomeEnvironment.DEFAULT_LIGHT_COLOR;
             this.wallsAlpha = 0;
         } else if (arguments.length === 5) {
             super(HomeObject.createId("environment"));
@@ -156,7 +169,7 @@ class HomeEnvironment extends HomeObject {
         }
         this.observerCameraElevationAdjusted = true;
         this.backgroundImageVisibleOnGround3D = false;
-        this.ceilingLightColor = 0xD0D0D0;
+        this.ceilingLightColor = HomeEnvironment.DEFAULT_LIGHT_COLOR;
         this.drawingMode = HomeEnvironment.DrawingMode.FILL;
         this.subpartSizeUnderLight = 0;
         this.allLevelsVisible = false;
@@ -169,491 +182,380 @@ class HomeEnvironment extends HomeObject {
         this.videoAspectRatio = AspectRatio.RATIO_4_3;
         this.videoAspectRatioName = null;
         this.videoQuality = 0;
-        this.videoSpeed = 2400.0 / 3600;
+        this.videoSpeed = 2400 / 3600; // 2.4 km/h, in m/s
         this.videoFrameRate = 25;
         this.cameraPath = [];
     }
 
-    /**
-     * Returns <code>true</code> if the observer elevation should be adjusted according
-     * to the elevation of the selected level.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the observer elevation should be adjusted according to the elevation of the selected level. */
     public isObserverCameraElevationAdjusted(): boolean {
         return this.observerCameraElevationAdjusted;
     }
 
     /**
-     * Sets whether the observer elevation should be adjusted according
-     * to the elevation of the selected level and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} observerCameraElevationAdjusted
+     * Sets whether the observer elevation should be adjusted according to the elevation of the selected level and fires a
+     * <code>PropertyChangeEvent</code>.
      */
-    public setObserverCameraElevationAdjusted(observerCameraElevationAdjusted: boolean) {
-        if (this.observerCameraElevationAdjusted !== observerCameraElevationAdjusted){
+    public setObserverCameraElevationAdjusted(observerCameraElevationAdjusted: boolean): void {
+        if (observerCameraElevationAdjusted !== this.observerCameraElevationAdjusted) {
             this.observerCameraElevationAdjusted = observerCameraElevationAdjusted;
-            this.firePropertyChange(/* name */"OBSERVER_CAMERA_ELEVATION_ADJUSTED", !observerCameraElevationAdjusted, observerCameraElevationAdjusted);
+            this.firePropertyChange("OBSERVER_CAMERA_ELEVATION_ADJUSTED", !observerCameraElevationAdjusted,
+                observerCameraElevationAdjusted);
         }
     }
 
-    /**
-     * Returns the ground color of this environment.
-     * @return {number}
-     */
+    /** Returns the ground color of this environment. */
     public getGroundColor(): number {
         return this.groundColor;
     }
 
-    /**
-     * Sets the ground color of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {number} groundColor
-     */
-    public setGroundColor(groundColor: number) {
-        if (groundColor !== this.groundColor){
-            const oldGroundColor: number = this.groundColor;
+    /** Sets the ground color of this environment and fires a <code>PropertyChangeEvent</code>. */
+    public setGroundColor(groundColor: number): void {
+        if (groundColor !== this.groundColor) {
+            const oldGroundColor = this.groundColor;
             this.groundColor = groundColor;
-            this.firePropertyChange(/* name */"GROUND_COLOR", oldGroundColor, groundColor);
+            this.firePropertyChange("GROUND_COLOR", oldGroundColor, groundColor);
         }
     }
 
-    /**
-     * Returns the ground texture of this environment.
-     * @return {HomeTexture}
-     */
-    public getGroundTexture(): HomeTexture {
+    /** Returns the ground texture of this environment. */
+    public getGroundTexture(): HomeTexture | null {
         return this.groundTexture;
     }
 
     /**
-     * Sets the ground texture of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {HomeTexture} groundTexture
+     * Sets the ground texture of this environment and fires a <code>PropertyChangeEvent</code>, unless the old texture equals the new
+     * one (<code>java.beans</code>).
      */
-    public setGroundTexture(groundTexture: HomeTexture) {
-        if (groundTexture !== this.groundTexture){
-            const oldGroundTexture: HomeTexture = this.groundTexture;
+    public setGroundTexture(groundTexture: HomeTexture | null): void {
+        if (groundTexture !== this.groundTexture) {
+            const oldGroundTexture = this.groundTexture;
             this.groundTexture = groundTexture;
-            this.firePropertyChange(/* name */"GROUND_TEXTURE", oldGroundTexture, groundTexture);
+            this.firePropertyChange("GROUND_TEXTURE", oldGroundTexture, groundTexture);
         }
     }
 
-    /**
-     * Returns <code>true</code> if the background image should be displayed on the ground in 3D.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the background image should be displayed on the ground in 3D. */
     public isBackgroundImageVisibleOnGround3D(): boolean {
         return this.backgroundImageVisibleOnGround3D;
     }
 
-    /**
-     * Sets whether the background image should be displayed on the ground in 3D and
-     * fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} backgroundImageVisibleOnGround3D
-     */
-    public setBackgroundImageVisibleOnGround3D(backgroundImageVisibleOnGround3D: boolean) {
-        if (this.backgroundImageVisibleOnGround3D !== backgroundImageVisibleOnGround3D){
+    /** Sets whether the background image should be displayed on the ground in 3D and fires a <code>PropertyChangeEvent</code>. */
+    public setBackgroundImageVisibleOnGround3D(backgroundImageVisibleOnGround3D: boolean): void {
+        if (backgroundImageVisibleOnGround3D !== this.backgroundImageVisibleOnGround3D) {
             this.backgroundImageVisibleOnGround3D = backgroundImageVisibleOnGround3D;
-            this.firePropertyChange(/* name */"BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D", !backgroundImageVisibleOnGround3D, backgroundImageVisibleOnGround3D);
+            this.firePropertyChange("BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D", !backgroundImageVisibleOnGround3D,
+                backgroundImageVisibleOnGround3D);
         }
     }
 
-    /**
-     * Returns the sky color of this environment.
-     * @return {number}
-     */
+    /** Returns the sky color of this environment. */
     public getSkyColor(): number {
         return this.skyColor;
     }
 
-    /**
-     * Sets the sky color of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {number} skyColor
-     */
-    public setSkyColor(skyColor: number) {
-        if (skyColor !== this.skyColor){
-            const oldSkyColor: number = this.skyColor;
+    /** Sets the sky color of this environment and fires a <code>PropertyChangeEvent</code>. */
+    public setSkyColor(skyColor: number): void {
+        if (skyColor !== this.skyColor) {
+            const oldSkyColor = this.skyColor;
             this.skyColor = skyColor;
-            this.firePropertyChange(/* name */"SKY_COLOR", oldSkyColor, skyColor);
+            this.firePropertyChange("SKY_COLOR", oldSkyColor, skyColor);
         }
     }
 
-    /**
-     * Returns the sky texture of this environment.
-     * @return {HomeTexture}
-     */
-    public getSkyTexture(): HomeTexture {
+    /** Returns the sky texture of this environment. */
+    public getSkyTexture(): HomeTexture | null {
         return this.skyTexture;
     }
 
     /**
-     * Sets the sky texture of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {HomeTexture} skyTexture
+     * Sets the sky texture of this environment and fires a <code>PropertyChangeEvent</code>, unless the old texture equals the new one
+     * (<code>java.beans</code>).
      */
-    public setSkyTexture(skyTexture: HomeTexture) {
-        if (skyTexture !== this.skyTexture){
-            const oldSkyTexture: HomeTexture = this.skyTexture;
+    public setSkyTexture(skyTexture: HomeTexture | null): void {
+        if (skyTexture !== this.skyTexture) {
+            const oldSkyTexture = this.skyTexture;
             this.skyTexture = skyTexture;
-            this.firePropertyChange(/* name */"SKY_TEXTURE", oldSkyTexture, skyTexture);
+            this.firePropertyChange("SKY_TEXTURE", oldSkyTexture, skyTexture);
         }
     }
 
-    /**
-     * Returns the light color of this environment.
-     * @return {number}
-     */
+    /** Returns the light color of this environment. */
     public getLightColor(): number {
         return this.lightColor;
     }
 
-    /**
-     * Sets the color that lights this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {number} lightColor
-     */
-    public setLightColor(lightColor: number) {
-        if (lightColor !== this.lightColor){
-            const oldLightColor: number = this.lightColor;
+    /** Sets the color that lights this environment and fires a <code>PropertyChangeEvent</code>. */
+    public setLightColor(lightColor: number): void {
+        if (lightColor !== this.lightColor) {
+            const oldLightColor = this.lightColor;
             this.lightColor = lightColor;
-            this.firePropertyChange(/* name */"LIGHT_COLOR", oldLightColor, lightColor);
+            this.firePropertyChange("LIGHT_COLOR", oldLightColor, lightColor);
         }
     }
 
-    /**
-     * Returns the color of ceiling lights.
-     * @return {number}
-     */
+    /** Returns the color of ceiling lights (Java's spelling, as the saved attribute <code>ceillingLightColor</code>). */
     public getCeillingLightColor(): number {
         return this.ceilingLightColor;
     }
 
-    /**
-     * Sets the color of ceiling lights and fires a <code>PropertyChangeEvent</code>.
-     * @param {number} ceilingLightColor
-     */
-    public setCeillingLightColor(ceilingLightColor: number) {
-        if (ceilingLightColor !== this.ceilingLightColor){
-            const oldCeilingLightColor: number = this.ceilingLightColor;
+    /** Sets the color of ceiling lights and fires a <code>PropertyChangeEvent</code>. */
+    public setCeillingLightColor(ceilingLightColor: number): void {
+        if (ceilingLightColor !== this.ceilingLightColor) {
+            const oldCeilingLightColor = this.ceilingLightColor;
             this.ceilingLightColor = ceilingLightColor;
-            this.firePropertyChange(/* name */"CEILING_LIGHT_COLOR", oldCeilingLightColor, ceilingLightColor);
+            this.firePropertyChange("CEILING_LIGHT_COLOR", oldCeilingLightColor, ceilingLightColor);
         }
     }
 
-    /**
-     * Returns the walls transparency alpha factor of this environment.
-     * @return {number}
-     */
+    /** Returns the walls transparency alpha factor of this environment. */
     public getWallsAlpha(): number {
         return this.wallsAlpha;
     }
 
     /**
      * Sets the walls transparency alpha of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {number} wallsAlpha a value between 0 and 1, 0 meaning opaque and 1 invisible.
+     * @param wallsAlpha a value between 0 and 1, 0 meaning opaque and 1 invisible.
      */
-    public setWallsAlpha(wallsAlpha: number) {
-        if (wallsAlpha !== this.wallsAlpha){
-            const oldWallsAlpha: number = this.wallsAlpha;
+    public setWallsAlpha(wallsAlpha: number): void {
+        if (wallsAlpha !== this.wallsAlpha) {
+            const oldWallsAlpha = this.wallsAlpha;
             this.wallsAlpha = wallsAlpha;
-            this.firePropertyChange(/* name */"WALLS_ALPHA", oldWallsAlpha, wallsAlpha);
+            this.firePropertyChange("WALLS_ALPHA", oldWallsAlpha, wallsAlpha);
         }
     }
 
-    /**
-     * Returns the drawing mode of this environment.
-     * @return {HomeEnvironment.DrawingMode}
-     */
-    public getDrawingMode(): HomeEnvironment.DrawingMode {
+    /** Returns the drawing mode of this environment. */
+    public getDrawingMode(): HomeEnvironment.DrawingMode | null {
         return this.drawingMode;
     }
 
-    /**
-     * Sets the drawing mode of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {HomeEnvironment.DrawingMode} drawingMode
-     */
-    public setDrawingMode(drawingMode: HomeEnvironment.DrawingMode) {
-        if (drawingMode !== this.drawingMode){
-            const oldDrawingMode: HomeEnvironment.DrawingMode = this.drawingMode;
+    /** Sets the drawing mode of this environment and fires a <code>PropertyChangeEvent</code>. */
+    public setDrawingMode(drawingMode: HomeEnvironment.DrawingMode | null): void {
+        if (drawingMode !== this.drawingMode) {
+            const oldDrawingMode = this.drawingMode;
             this.drawingMode = drawingMode;
-            this.firePropertyChange(/* name */"DRAWING_MODE", oldDrawingMode, drawingMode);
+            this.firePropertyChange("DRAWING_MODE", oldDrawingMode, drawingMode);
         }
     }
 
     /**
      * Returns the size of subparts under home lights in this environment.
-     * @return {number} a size in centimeters or 0 if home lights don't illuminate home.
+     * @return a size in centimeters or 0 if home lights don't illuminate home.
      */
     public getSubpartSizeUnderLight(): number {
         return this.subpartSizeUnderLight;
     }
 
-    /**
-     * Sets the size of subparts under home lights of this environment and fires a <code>PropertyChangeEvent</code>.
-     * @param {number} subpartSizeUnderLight
-     */
-    public setSubpartSizeUnderLight(subpartSizeUnderLight: number) {
-        if (subpartSizeUnderLight !== this.subpartSizeUnderLight){
-            const oldSubpartWidthUnderLight: number = this.subpartSizeUnderLight;
+    /** Sets the size of subparts under home lights of this environment and fires a <code>PropertyChangeEvent</code>. */
+    public setSubpartSizeUnderLight(subpartSizeUnderLight: number): void {
+        if (subpartSizeUnderLight !== this.subpartSizeUnderLight) {
+            const oldSubpartSizeUnderLight = this.subpartSizeUnderLight;
             this.subpartSizeUnderLight = subpartSizeUnderLight;
-            this.firePropertyChange(/* name */"SUBPART_SIZE_UNDER_LIGHT", oldSubpartWidthUnderLight, subpartSizeUnderLight);
+            this.firePropertyChange("SUBPART_SIZE_UNDER_LIGHT", oldSubpartSizeUnderLight, subpartSizeUnderLight);
         }
     }
 
-    /**
-     * Returns whether all levels should be visible or not.
-     * @return {boolean}
-     */
+    /** Returns whether all levels should be visible or not. */
     public isAllLevelsVisible(): boolean {
         return this.allLevelsVisible;
     }
 
-    /**
-     * Sets whether all levels should be visible or not and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} allLevelsVisible
-     */
-    public setAllLevelsVisible(allLevelsVisible: boolean) {
-        if (allLevelsVisible !== this.allLevelsVisible){
+    /** Sets whether all levels should be visible or not and fires a <code>PropertyChangeEvent</code>. */
+    public setAllLevelsVisible(allLevelsVisible: boolean): void {
+        if (allLevelsVisible !== this.allLevelsVisible) {
             this.allLevelsVisible = allLevelsVisible;
-            this.firePropertyChange(/* name */"ALL_LEVELS_VISIBLE", !allLevelsVisible, allLevelsVisible);
+            this.firePropertyChange("ALL_LEVELS_VISIBLE", !allLevelsVisible, allLevelsVisible);
         }
     }
 
-    /**
-     * Returns the preferred photo width.
-     * @return {number}
-     */
+    /** Returns the preferred photo width. */
     public getPhotoWidth(): number {
         return this.photoWidth;
     }
 
-    /**
-     * Sets the preferred photo width, and notifies
-     * listeners of this change.
-     * @param {number} photoWidth
-     */
-    public setPhotoWidth(photoWidth: number) {
-        if (this.photoWidth !== photoWidth){
-            const oldPhotoWidth: number = this.photoWidth;
+    /** Sets the preferred photo width, and notifies listeners of this change. */
+    public setPhotoWidth(photoWidth: number): void {
+        if (photoWidth !== this.photoWidth) {
+            const oldPhotoWidth = this.photoWidth;
             this.photoWidth = photoWidth;
-            this.firePropertyChange(/* name */"PHOTO_WIDTH", oldPhotoWidth, photoWidth);
+            this.firePropertyChange("PHOTO_WIDTH", oldPhotoWidth, photoWidth);
         }
     }
 
-    /**
-     * Returns the preferred photo height.
-     * @return {number}
-     */
+    /** Returns the preferred photo height. */
     public getPhotoHeight(): number {
         return this.photoHeight;
     }
 
-    /**
-     * Sets the preferred photo height, and notifies
-     * listeners of this change.
-     * @param {number} photoHeight
-     */
-    public setPhotoHeight(photoHeight: number) {
-        if (this.photoHeight !== photoHeight){
-            const oldPhotoHeight: number = this.photoHeight;
+    /** Sets the preferred photo height, and notifies listeners of this change. */
+    public setPhotoHeight(photoHeight: number): void {
+        if (photoHeight !== this.photoHeight) {
+            const oldPhotoHeight = this.photoHeight;
             this.photoHeight = photoHeight;
-            this.firePropertyChange(/* name */"PHOTO_HEIGHT", oldPhotoHeight, photoHeight);
+            this.firePropertyChange("PHOTO_HEIGHT", oldPhotoHeight, photoHeight);
         }
     }
 
-    /**
-     * Returns the preferred photo aspect ratio.
-     * @return {AspectRatio}
-     */
-    public getPhotoAspectRatio(): AspectRatio {
+    /** Returns the preferred photo aspect ratio. */
+    public getPhotoAspectRatio(): AspectRatio | null {
         return this.photoAspectRatio;
     }
 
     /**
-     * Sets the preferred photo aspect ratio, and notifies
-     * listeners of this change.
-     * @param {AspectRatio} photoAspectRatio
+     * Sets the preferred photo aspect ratio, and notifies listeners of this change.
+     * @throws TypeError (Java's NullPointerException) if <code>photoAspectRatio</code> is null and the ratio is not, after storing it
      */
-    public setPhotoAspectRatio(photoAspectRatio: AspectRatio) {
-        if (this.photoAspectRatio !== photoAspectRatio){
-            const oldPhotoAspectRatio: AspectRatio = this.photoAspectRatio;
+    public setPhotoAspectRatio(photoAspectRatio: AspectRatio | null): void {
+        if (photoAspectRatio !== this.photoAspectRatio) {
+            const oldPhotoAspectRatio = this.photoAspectRatio;
             this.photoAspectRatio = photoAspectRatio;
             if (photoAspectRatio == null) {
                 // Java's this.photoAspectRatio.name() (defect 61)
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.name()" because "this.photoAspectRatio" is null');
             }
-            this.photoAspectRatioName = /* Enum.name */AspectRatio[this.photoAspectRatio];
-            this.firePropertyChange(/* name */"PHOTO_ASPECT_RATIO", oldPhotoAspectRatio, photoAspectRatio);
+            this.photoAspectRatioName = AspectRatio[photoAspectRatio];
+            this.firePropertyChange("PHOTO_ASPECT_RATIO", oldPhotoAspectRatio, photoAspectRatio);
         }
     }
 
-    /**
-     * Returns the preferred photo quality.
-     * @return {number}
-     */
+    /** Returns the preferred photo quality. */
     public getPhotoQuality(): number {
         return this.photoQuality;
     }
 
-    /**
-     * Sets preferred photo quality, and notifies
-     * listeners of this change.
-     * @param {number} photoQuality
-     */
-    public setPhotoQuality(photoQuality: number) {
-        if (this.photoQuality !== photoQuality){
-            const oldPhotoQuality: number = this.photoQuality;
+    /** Sets preferred photo quality, and notifies listeners of this change. */
+    public setPhotoQuality(photoQuality: number): void {
+        if (photoQuality !== this.photoQuality) {
+            const oldPhotoQuality = this.photoQuality;
             this.photoQuality = photoQuality;
-            this.firePropertyChange(/* name */"PHOTO_QUALITY", oldPhotoQuality, photoQuality);
+            this.firePropertyChange("PHOTO_QUALITY", oldPhotoQuality, photoQuality);
         }
     }
 
-    /**
-     * Returns the preferred video width.
-     * @return {number}
-     */
+    /** Returns the preferred video width. */
     public getVideoWidth(): number {
         return this.videoWidth;
     }
 
-    /**
-     * Sets the preferred video width, and notifies
-     * listeners of this change.
-     * @param {number} videoWidth
-     */
-    public setVideoWidth(videoWidth: number) {
-        if (this.videoWidth !== videoWidth){
-            const oldVideoWidth: number = this.videoWidth;
+    /** Sets the preferred video width, and notifies listeners of this change. */
+    public setVideoWidth(videoWidth: number): void {
+        if (videoWidth !== this.videoWidth) {
+            const oldVideoWidth = this.videoWidth;
             this.videoWidth = videoWidth;
-            this.firePropertyChange(/* name */"VIDEO_WIDTH", oldVideoWidth, videoWidth);
+            this.firePropertyChange("VIDEO_WIDTH", oldVideoWidth, videoWidth);
         }
     }
 
     /**
-     * Returns the preferred video height.
-     * @return {number}
+     * Returns the preferred video height: the width divided by the value of the video aspect ratio, in floats as Java divides an
+     * <code>int</code> by a <code>Float</code>, rounded (defect 63).
      */
     public getVideoHeight(): number {
-        // An int divided by a Float: a float division in Java (defect 63)
-        return Math.round(Math.fround(Math.fround(this.getVideoWidth()) / Math.fround(AspectRatio["_$wrappers"][this.getVideoAspectRatio()].getValue())));
+        // The video aspect ratio always has a value: setVideoAspectRatio refuses the others
+        const ratio = AspectRatio._$wrappers[this.getVideoAspectRatio()].getValue() as number;
+        return Math.round(Math.fround(Math.fround(this.getVideoWidth()) / Math.fround(ratio)));
     }
 
-    /**
-     * Returns the preferred video aspect ratio.
-     * @return {AspectRatio}
-     */
+    /** Returns the preferred video aspect ratio. */
     public getVideoAspectRatio(): AspectRatio {
         return this.videoAspectRatio;
     }
 
     /**
-     * Sets the preferred video aspect ratio, and notifies
-     * listeners of this change.
-     * @param {AspectRatio} videoAspectRatio
+     * Sets the preferred video aspect ratio, and notifies listeners of this change.
+     * @throws IllegalArgumentException if <code>videoAspectRatio</code> has no value (<code>FREE_RATIO</code>,
+     *         <code>VIEW_3D_RATIO</code>)
      */
-    public setVideoAspectRatio(videoAspectRatio: AspectRatio) {
-        if (this.videoAspectRatio !== videoAspectRatio){
-            if (AspectRatio["_$wrappers"][videoAspectRatio].getValue() == null){
+    public setVideoAspectRatio(videoAspectRatio: AspectRatio): void {
+        if (videoAspectRatio !== this.videoAspectRatio) {
+            if (AspectRatio._$wrappers[videoAspectRatio].getValue() == null) {
                 // Java's message names the constant (defect 62)
                 throw new IllegalArgumentException("Unsupported aspect ratio " + AspectRatio[videoAspectRatio]);
             }
-            const oldVideoAspectRatio: AspectRatio = this.videoAspectRatio;
+            const oldVideoAspectRatio = this.videoAspectRatio;
             this.videoAspectRatio = videoAspectRatio;
-            this.videoAspectRatioName = /* Enum.name */AspectRatio[this.videoAspectRatio];
-            this.firePropertyChange(/* name */"VIDEO_ASPECT_RATIO", oldVideoAspectRatio, videoAspectRatio);
+            this.videoAspectRatioName = AspectRatio[videoAspectRatio];
+            this.firePropertyChange("VIDEO_ASPECT_RATIO", oldVideoAspectRatio, videoAspectRatio);
         }
     }
 
-    /**
-     * Returns preferred video quality.
-     * @return {number}
-     */
+    /** Returns preferred video quality. */
     public getVideoQuality(): number {
         return this.videoQuality;
     }
 
-    /**
-     * Sets the preferred video quality, and notifies
-     * listeners of this change.
-     * @param {number} videoQuality
-     */
-    public setVideoQuality(videoQuality: number) {
-        if (this.videoQuality !== videoQuality){
-            const oldVideoQuality: number = this.videoQuality;
+    /** Sets the preferred video quality, and notifies listeners of this change. */
+    public setVideoQuality(videoQuality: number): void {
+        if (videoQuality !== this.videoQuality) {
+            const oldVideoQuality = this.videoQuality;
             this.videoQuality = videoQuality;
-            this.firePropertyChange(/* name */"VIDEO_QUALITY", oldVideoQuality, videoQuality);
+            this.firePropertyChange("VIDEO_QUALITY", oldVideoQuality, videoQuality);
         }
     }
 
-    /**
-     * Returns the preferred speed of movements in videos in m/s.
-     * @return {number}
-     */
+    /** Returns the preferred speed of movements in videos in m/s. */
     public getVideoSpeed(): number {
         return this.videoSpeed;
     }
 
-    /**
-     * Sets the preferred speed of movements in videos in m/s.
-     * @param {number} videoSpeed
-     */
-    public setVideoSpeed(videoSpeed: number) {
-        if (this.videoSpeed !== videoSpeed){
-            const oldVideoSpeed: number = this.videoSpeed;
+    /** Sets the preferred speed of movements in videos in m/s. */
+    public setVideoSpeed(videoSpeed: number): void {
+        if (videoSpeed !== this.videoSpeed) {
+            const oldVideoSpeed = this.videoSpeed;
             this.videoSpeed = videoSpeed;
-            this.firePropertyChange(/* name */"VIDEO_SPEED", oldVideoSpeed, videoSpeed);
+            this.firePropertyChange("VIDEO_SPEED", oldVideoSpeed, videoSpeed);
         }
     }
 
-    /**
-     * Returns the preferred video frame rate.
-     * @return {number}
-     */
+    /** Returns the preferred video frame rate. */
     public getVideoFrameRate(): number {
         return this.videoFrameRate;
     }
 
-    /**
-     * Sets the preferred video frame rate, and notifies
-     * listeners of this change.
-     * @param {number} videoFrameRate
-     */
-    public setVideoFrameRate(videoFrameRate: number) {
-        if (this.videoFrameRate !== videoFrameRate){
-            const oldVideoFrameRate: number = this.videoFrameRate;
+    /** Sets the preferred video frame rate, and notifies listeners of this change. */
+    public setVideoFrameRate(videoFrameRate: number): void {
+        if (videoFrameRate !== this.videoFrameRate) {
+            const oldVideoFrameRate = this.videoFrameRate;
             this.videoFrameRate = videoFrameRate;
-            this.firePropertyChange(/* name */"VIDEO_FRAME_RATE", oldVideoFrameRate, videoFrameRate);
+            this.firePropertyChange("VIDEO_FRAME_RATE", oldVideoFrameRate, videoFrameRate);
         }
     }
 
     /**
-     * Returns the preferred video camera path.
-     * @return {Camera[]}
+     * Returns the preferred video camera path: a copy, where Java returns a read-only view of the path (the path held is replaced,
+     * never changed, so the two read the same).
      */
-    public getVideoCameraPath(): Array<Camera> {
-        return /* unmodifiableList */this.cameraPath.slice(0);
+    public getVideoCameraPath(): Camera[] {
+        return this.cameraPath.slice(0);
     }
 
     /**
-     * Sets the preferred video camera path, and notifies
-     * listeners of this change.
-     * @param {Camera[]} cameraPath
+     * Sets the preferred video camera path (a copy of <code>cameraPath</code>, empty for null), and notifies listeners of this change,
+     * unless the new path equals the old one (<code>java.beans</code> and <code>java.util.List.equals</code>, defect 64).
      */
-    public setVideoCameraPath(cameraPath: Array<Camera>) {
-        if (this.cameraPath !== cameraPath){
-            const oldCameraPath: Array<Camera> = this.cameraPath;
-            if (cameraPath != null){
-                this.cameraPath = <any>(cameraPath.slice(0));
-            } else {
-                this.cameraPath = /* emptyList */[];
-            }
-            // java.beans fires unless both lists are equal as java.util.List.equals says (defect 64)
+    public setVideoCameraPath(cameraPath: Camera[] | null): void {
+        if (cameraPath !== this.cameraPath) {
+            const oldCameraPath = this.cameraPath;
+            this.cameraPath = cameraPath != null ? cameraPath.slice(0) : [];
             if (cameraPath == null || !HomeEnvironment.equalCameraPaths(oldCameraPath, cameraPath)) {
-                this.firePropertyChange(/* name */"VIDEO_CAMERA_PATH", oldCameraPath, cameraPath);
+                this.firePropertyChange("VIDEO_CAMERA_PATH", oldCameraPath, cameraPath);
             }
         }
+    }
+
+    /** Returns a clone of this environment: the same textures, a clone of each camera of the path. */
+    public clone(): HomeEnvironment {
+        const clone = super.clone() as HomeEnvironment;
+        clone.cameraPath = this.cameraPath.map((camera) => camera.clone());
+        return clone;
     }
 
     /**
      * Returns <code>true</code> if <code>path1.equals(path2)</code> would in Java: <code>java.util.List.equals</code>, the same size and
      * the same camera at each index (<code>Camera</code> does not override <code>equals</code>).
      */
-    private static equalCameraPaths(path1: Array<Camera>, path2: Array<Camera>): boolean {
+    private static equalCameraPaths(path1: Camera[], path2: Camera[]): boolean {
         if (path1.length !== path2.length) {
             return false;
         }
@@ -664,36 +566,11 @@ class HomeEnvironment extends HomeObject {
         }
         return true;
     }
-
-    /**
-     * Returns a clone of this environment.
-     * @return {HomeEnvironment}
-     */
-    public clone(): HomeEnvironment {
-        const clone = super.clone() as HomeEnvironment;
-        clone.cameraPath = [];
-        for (const camera of this.cameraPath) {
-            clone.cameraPath.push(camera.clone());
-        }
-        return clone;
-    }
 }
-HomeEnvironment["__class"] = "com.eteks.sweethome3d.model.HomeEnvironment";
-
 
 namespace HomeEnvironment {
-
-    /**
-     * The various modes used to draw home in 3D.
-     * @enum
-     * @property {HomeEnvironment.DrawingMode} FILL
-     * @property {HomeEnvironment.DrawingMode} OUTLINE
-     * @property {HomeEnvironment.DrawingMode} FILL_AND_OUTLINE
-     * @class
-     */
+    /** The various modes used to draw home in 3D. */
     export enum DrawingMode {
         FILL, OUTLINE, FILL_AND_OUTLINE
     }
 }
-HomeEnvironment['__transients'] = ['photoAspectRatio', 'videoAspectRatio', 'propertyChangeSupport'];
-

@@ -42,7 +42,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
-| `HomeEnvironment.ts` | 995 | 44 | 699 | 1 | 2 |
+| `HomeEnvironment.ts` | 995 | 44 | 576 | 0 | 3 |
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
 | `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 22250 | 1216 | |
+| **62 files** | 24625 | 1724 | 22127 | 1215 | |
 
 ## Rulings of plan 3
 
