@@ -38,8 +38,8 @@
       "total": 1964
     },
     "branches": {
-      "covered": 781,
-      "total": 892
+      "covered": 783,
+      "total": 893
     },
     "functions": {
       "covered": 52,
@@ -1783,15 +1783,15 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 956,
+      "covered": 994,
       "total": 994
     },
     "branches": {
-      "covered": 160,
-      "total": 206
+      "covered": 206,
+      "total": 245
     },
     "functions": {
-      "covered": 63,
+      "covered": 70,
       "total": 70
     },
     "setAside": {

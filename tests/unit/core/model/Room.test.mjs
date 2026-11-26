@@ -1,8 +1,11 @@
-// Unit tests of the core's Room (sh3djs/src/core/model/Room.ts) against the Java it was converted from.
-// Expected values: Room.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Room.java`).
+// Unit tests of the core's Room (sh3djs/src/core/model/Room.ts) against the Java it was converted from: its constructors, the points
+// and their copies, the setters and their events, the area, the geometry and its caches, clone, and the round trip of its attributes.
+// Expected values: Room.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Room.java`), cited Room.java:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { exportHomeXml, loadGoldenPage, readHomeXml } from '../golden/homes.mjs';
 
 const page = loadCore();
 const { Room, IllegalStateException } = page;
@@ -105,4 +108,415 @@ test('Room(String, float[][]) keeps the id and has the same defaults', () => {
   assert.equal(rectangle.isCeilingFlat(), true);
   // Room.java:89-91 applies to this shape too
   assert.throws(() => new Room('room-short', pageArray(page, [[0, 0]])), (error) => error instanceof IllegalStateException);
+});
+
+// The tests below cover the rest of Room.java at bb90e71 (cited Room.java:<line> as above), HomeObject.java at bb90e71 (cited
+// HomeObject.java:<line>) and, for the round trip, HomeXMLExporter.java and HomeXMLHandler.java at bb90e71. The values marked
+// "printed by OpenJDK 21" were checked by running Room.java, HomeObject.java, Level.java, TextStyle.java and HomeTexture.java of
+// bb90e71 (Ruling L). Areas, centers and angles are Java floats computed here in doubles: compared within 1E-5 relative (P3-C).
+const TypeErrorOfPage = vm.runInContext('TypeError', page);
+const { IllegalArgumentException, Level, TextStyle, HomeTexture, CatalogTexture } = page;
+
+/** The events the room fires, as [property, old value, new value], arrays copied into this realm. */
+function events(target) {
+  const heard = [];
+  target.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), plain(event.getOldValue()), plain(event.getNewValue())]));
+  return heard;
+}
+
+/** Asserts that actual is within 1E-5 relative of the Java float expected (P3-C). */
+function assertCloseTo(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${message}: ${actual} is not ${expected}`);
+}
+
+/** Java's IndexOutOfBoundsException with the given message (docs/TESTING.md, "Java exceptions in the core"). */
+const indexOutOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+
+test('Room(String, float[][]) refuses a null id, and both constructors throw a NullPointerException for null points (Room.java:80-92)', () => {
+  // HomeObject.java:69-72: IllegalArgumentException("ID must exist"); deepCopy (Room.java:227-228) and Room.java:89 read the length of
+  // null points. Printed by OpenJDK 21: 'ID must exist'; NullPointerException 'Cannot read the array length because "points" is null'
+  // for Room(null) and Room("r", null); IllegalStateException for an empty array
+  assert.throws(() => new Room(null, pageArray(page, RECTANGLE)), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new Room('r', null), TypeErrorOfPage);
+  assert.throws(() => new Room(null), TypeErrorOfPage);
+  assert.throws(() => room([]), (e) => e instanceof IllegalStateException && e.message === 'Room points must containt at least two points');
+});
+
+test('Room\'s other fields start at the Java defaults (Room.java:51-75, 87-98)', () => {
+  // Printed by OpenJDK 21: name null, nameXOffset 0, nameYOffset -40, no styles, angles 0, areaVisible true, area offsets 0, floor and
+  // ceiling visible, no colors or textures, shininess 0, ceilingFlat true, no level
+  const rectangle = new Room('d', pageArray(page, RECTANGLE));
+  assert.equal(rectangle.getNameXOffset(), 0);
+  assert.equal(rectangle.getNameStyle(), null);
+  assert.equal(rectangle.getNameAngle(), 0);
+  assert.equal(rectangle.getAreaXOffset(), 0);
+  assert.equal(rectangle.getAreaYOffset(), 0);
+  assert.equal(rectangle.getAreaStyle(), null);
+  assert.equal(rectangle.getAreaAngle(), 0);
+  assert.equal(rectangle.getFloorColor(), null);
+  assert.equal(rectangle.getFloorTexture(), null);
+  assert.equal(rectangle.getFloorShininess(), 0);
+  assert.equal(rectangle.getCeilingColor(), null);
+  assert.equal(rectangle.getCeilingTexture(), null);
+  assert.equal(rectangle.getCeilingShininess(), 0);
+});
+
+test('Room copies the points given to setPoints and those of each POINTS event (Review Focus 3)', () => {
+  // Room.java:250 keeps deepCopy(points); the events of addPoint, setPoint, removePoint and move carry deepCopy(this.points)
+  // (Room.java:285, 306, 331) or a copy made by getPoints (Room.java:846): changing them never changes the room. Printed by OpenJDK
+  // 21: the points unchanged after each change below
+  const rectangle = room(RECTANGLE);
+  const set = pageArray(page, [[1, 1], [2, 2], [3, 1]]);
+  rectangle.setPoints(set);
+  set[0][0] = 42;
+  set[1] = pageArray(page, [9, 9]);
+  set.push(pageArray(page, [3, 3]));
+  assert.deepEqual(plain(rectangle.getPoints()), [[1, 1], [2, 2], [3, 1]]);
+  const values = [];
+  rectangle.addPropertyChangeListener((event) => values.push(event.getNewValue()));
+  rectangle.addPoint(4, 4);
+  values[0][0][0] = 66;
+  values[0].pop();
+  rectangle.setPoint(5, 6, 1);
+  values[1][1][0] = 66;
+  rectangle.removePoint(0);
+  values[2][0][0] = 66;
+  rectangle.move(1, -1);
+  values[3][0][0] = 66;
+  values[3][1] = pageArray(page, [0, 0]);
+  assert.deepEqual(plain(rectangle.getPoints()), [[6, 5], [4, 0], [5, 3]]);
+});
+
+test('Room.setPoints fires POINTS with the old points and the array given, and nothing for equal points (Room.java:239-255)', () => {
+  // Arrays.deepEquals (Room.java:240) skips equal points; updatePoints fires (oldPoints, points), points the caller's array
+  // (Room.java:254). Printed by OpenJDK 21: the new value is the given array
+  const line = room([[0, 0], [1, 1]]);
+  const given = [];
+  line.addPropertyChangeListener((event) => given.push(event.getNewValue()));
+  const heard = events(line);
+  line.setPoints(pageArray(page, [[0, 0], [1, 1]]));
+  assert.deepEqual(heard, []);
+  const newPoints = pageArray(page, [[1, 1], [2, 2], [5, 0]]);
+  line.setPoints(newPoints);
+  assert.deepEqual(heard, [['POINTS', [[0, 0], [1, 1]], [[1, 1], [2, 2], [5, 0]]]]);
+  assert.equal(given[0], newPoints);
+  assert.equal(line.getPointCount(), 3);
+});
+
+test('Room.setPoints(null) throws a NullPointerException and changes nothing (Room.java:239-255)', () => {
+  // Arrays.deepEquals(points, null) is false, then deepCopy(null) reads its length; printed by OpenJDK 21: NullPointerException
+  // 'Cannot read the array length because "points" is null', the points unchanged, no event. The parameter is typed non-null, so the
+  // runtime's TypeError stands for it (docs/TESTING.md, "Java exceptions in the core"); its message is the runtime's
+  const rectangle = room(RECTANGLE);
+  const heard = events(rectangle);
+  assert.throws(() => rectangle.setPoints(null), TypeErrorOfPage);
+  assert.deepEqual(plain(rectangle.getPoints()), RECTANGLE);
+  assert.deepEqual(heard, []);
+});
+
+test('Room.addPoint, setPoint, removePoint and move fire POINTS with the new points (Room.java:261-332, 844-853)', () => {
+  // Printed by OpenJDK 21 from [[1,1],[2,2]]: addPoint(3, 3) -> [[1,1],[2,2],[3,3]]; addPoint(0, 5, 0) -> [[0,5],[1,1],[2,2],[3,3]];
+  // setPoint(5, 6, 1) -> [[0,5],[5,6],[2,2],[3,3]], the same point again silent (Room.java:297-298); removePoint(0) ->
+  // [[5,6],[2,2],[3,3]]; move(1, -1) -> [[6,5],[3,1],[4,2]]; move(0, 0) silent (Room.java:845)
+  const moved = room([[1, 1], [2, 2]]);
+  const heard = events(moved);
+  moved.addPoint(3, 3);
+  moved.addPoint(0, 5, 0);
+  moved.setPoint(5, 6, 1);
+  moved.setPoint(5, 6, 1);
+  moved.removePoint(0);
+  moved.move(1, -1);
+  moved.move(0, 0);
+  assert.deepEqual(heard, [
+    ['POINTS', [[1, 1], [2, 2]], [[1, 1], [2, 2], [3, 3]]],
+    ['POINTS', [[1, 1], [2, 2], [3, 3]], [[0, 5], [1, 1], [2, 2], [3, 3]]],
+    ['POINTS', [[0, 5], [1, 1], [2, 2], [3, 3]], [[0, 5], [5, 6], [2, 2], [3, 3]]],
+    ['POINTS', [[0, 5], [5, 6], [2, 2], [3, 3]], [[5, 6], [2, 2], [3, 3]]],
+    ['POINTS', [[5, 6], [2, 2], [3, 3]], [[6, 5], [3, 1], [4, 2]]],
+  ]);
+});
+
+test('Room.setPoint and removePoint throw IndexOutOfBoundsException out of range, and removePoint keeps one point (Room.java:293-320)', () => {
+  // Printed by OpenJDK 21: java.lang.IndexOutOfBoundsException 'Invalid index <index>'; removePoint(0) of a room of one point throws
+  // IllegalStateException 'Room points must containt at least one point', removePoint(1) of it 'Invalid index 1', removePoint(0) of a
+  // room without points 'Invalid index 0'; nothing changed
+  const triangle = room([[6, 5], [3, 1], [4, 2]]);
+  assert.throws(() => triangle.setPoint(0, 0, -1), indexOutOfBounds('Invalid index -1'));
+  assert.throws(() => triangle.setPoint(0, 0, 3), indexOutOfBounds('Invalid index 3'));
+  assert.throws(() => triangle.removePoint(-1), indexOutOfBounds('Invalid index -1'));
+  assert.throws(() => triangle.removePoint(3), indexOutOfBounds('Invalid index 3'));
+  assert.deepEqual(plain(triangle.getPoints()), [[6, 5], [3, 1], [4, 2]]);
+  const single = room(RECTANGLE);
+  single.setPoints(pageArray(page, [[5, 5]]));
+  assert.throws(() => single.removePoint(0), (e) => e instanceof IllegalStateException
+    && e.message === 'Room points must containt at least one point');
+  assert.throws(() => single.removePoint(1), indexOutOfBounds('Invalid index 1'));
+  assert.deepEqual(plain(single.getPoints()), [[5, 5]]);
+  single.setPoints(pageArray(page, []));
+  assert.throws(() => single.removePoint(0), indexOutOfBounds('Invalid index 0'));
+});
+
+test('Room\'s bounds follow its points (Room.java:338-354, 827-839)', () => {
+  // Printed by OpenJDK 21: min [-10, -7.5] max [30, 40]; after setPoint(100, 200, 0) min [12.25, -7.5] max [100, 200]; after
+  // addPoint(-50, -60) min [-50, -60]; after removePoint(3) max [100, 200]; after move(1, 2) min [13.25, -5.5] max [101, 202]; after
+  // setPoints of the rectangle min [0, 0] max [500, 400]
+  const bounded = room([[-10, 5], [30, -7.5], [12.25, 40]]);
+  assert.deepEqual(plain(bounded.getBoundsMinimumCoordinates()), [-10, -7.5]);
+  assert.deepEqual(plain(bounded.getBoundsMaximumCoordinates()), [30, 40]);
+  bounded.setPoint(100, 200, 0);
+  assert.deepEqual(plain(bounded.getBoundsMinimumCoordinates()), [12.25, -7.5]);
+  assert.deepEqual(plain(bounded.getBoundsMaximumCoordinates()), [100, 200]);
+  bounded.addPoint(-50, -60);
+  assert.deepEqual(plain(bounded.getBoundsMinimumCoordinates()), [-50, -60]);
+  assert.deepEqual(plain(bounded.getBoundsMaximumCoordinates()), [100, 200]);
+  bounded.removePoint(3);
+  assert.deepEqual(plain(bounded.getBoundsMaximumCoordinates()), [100, 200]);
+  bounded.move(1, 2);
+  assert.deepEqual(plain(bounded.getBoundsMinimumCoordinates()), [13.25, -5.5]);
+  assert.deepEqual(plain(bounded.getBoundsMaximumCoordinates()), [101, 202]);
+  bounded.setPoints(pageArray(page, RECTANGLE));
+  assert.deepEqual(plain(bounded.getBoundsMinimumCoordinates()), [0, 0]);
+  assert.deepEqual(plain(bounded.getBoundsMaximumCoordinates()), [500, 400]);
+});
+
+test('Room\'s area follows every change of its points (Room.java:251-253, 282-284, 303-305, 328-330, 698-729)', () => {
+  // The shape, bounds and area caches are dropped with each change of the points, and nothing else changes them. Printed by OpenJDK
+  // 21 from the rectangle: 200000; setPoint(1000, 0, 1) 300000; addPoint(-500, 200, 0) 400000; removePoint(0) 300000; move(5, 5)
+  // 300000, containsPoint(1000, 6, 0) true and (1004, 6, 0) false; setPoints of [[0,0],[10,0],[10,10]] 50, containsPoint(1000, 6, 0)
+  // false
+  const changed = room(RECTANGLE);
+  assert.equal(changed.getArea(), 200000);
+  changed.setName('cached');
+  changed.setPoint(1000, 0, 1);
+  assert.equal(changed.getArea(), 300000);
+  changed.addPoint(-500, 200, 0);
+  assert.equal(changed.getArea(), 400000);
+  changed.removePoint(0);
+  assert.equal(changed.getArea(), 300000);
+  changed.move(5, 5);
+  assert.equal(changed.getArea(), 300000);
+  assert.equal(changed.containsPoint(1000, 6, 0), true);
+  assert.equal(changed.containsPoint(1004, 6, 0), false);
+  changed.setPoints(pageArray(page, [[0, 0], [10, 0], [10, 10]]));
+  assert.equal(changed.getArea(), 50);
+  assert.equal(changed.containsPoint(1000, 6, 0), false);
+});
+
+test('Room.getArea sums the outlines of a room that is not one polygon (Room.java:698-729)', () => {
+  // Room.java:703-725 adds the signed areas of the outlines of new Area(getShape()). Printed by OpenJDK 21: the crossed square
+  // [[0,0],[200,200],[200,0],[0,200]] 20000.0; [[0,0],[300,300],[300,0],[0,200]] 39000.0; the bow tie [[0,0],[100,0],[100,100],
+  // [50,100],[50,-50],[0,-50]] 7500.0 and not singular; a segment 0.0 and not clockwise; the triangle of floats
+  // [[0.1,0.2],[10.3,0.2],[10.3,7.7]] 38.25
+  assert.equal(room([[0, 0], [200, 200], [200, 0], [0, 200]]).getArea(), 20000);
+  assert.equal(room([[0, 0], [300, 300], [300, 0], [0, 200]]).getArea(), 39000);
+  const bow = room([[0, 0], [100, 0], [100, 100], [50, 100], [50, -50], [0, -50]]);
+  assert.equal(bow.getArea(), 7500);
+  assert.equal(bow.isSingular(), false);
+  const segment = room([[0, 0], [10, 0]]);
+  assert.equal(segment.getArea(), 0);
+  assert.equal(segment.isClockwise(), false);
+  assertCloseTo(room([[0.1, 0.2], [10.3, 0.2], [10.3, 7.7]]).getArea(), 38.25, 'triangle');
+});
+
+test('Each Room setter stores its value and fires its property once, with the old and the new value (Room.java:120-681)', () => {
+  // Each fires when the value differs (!=, or equals for the name, the colors and the textures). Printed by OpenJDK 21 with the same
+  // calls: NAME null->Kitchen, Kitchen->null; NAME_X_OFFSET 0->1.5; NAME_Y_OFFSET -40->2.5; NAME_STYLE; AREA_VISIBLE true->false;
+  // AREA_X_OFFSET 0->3.5; AREA_Y_OFFSET 0->4.5; AREA_STYLE; FLOOR_COLOR null->1193046, back to null; FLOOR_TEXTURE (an equal texture
+  // silent), back to null; FLOOR_VISIBLE true->false; FLOOR_SHININESS 0->0.25; CEILING_COLOR null->6636321, back to null;
+  // CEILING_TEXTURE, back to null; CEILING_VISIBLE true->false; CEILING_SHININESS 0->0.75; CEILING_FLAT true->false; LEVEL null->l1,
+  // back to null
+  const styled = new Room('st', pageArray(page, RECTANGLE));
+  const heard = [];
+  styled.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  const style = new TextStyle(12);
+  const level = new Level('l1', 'L1', 100, 12, 250);
+  const texture = new HomeTexture(new CatalogTexture('t', null, 10, 20));
+  const calls = [
+    ['setName', 'getName', 'Kitchen', 'NAME', null],
+    ['setNameXOffset', 'getNameXOffset', 1.5, 'NAME_X_OFFSET', 0],
+    ['setNameYOffset', 'getNameYOffset', 2.5, 'NAME_Y_OFFSET', -40],
+    ['setNameStyle', 'getNameStyle', style, 'NAME_STYLE', null],
+    ['setAreaVisible', 'isAreaVisible', false, 'AREA_VISIBLE', true],
+    ['setAreaXOffset', 'getAreaXOffset', 3.5, 'AREA_X_OFFSET', 0],
+    ['setAreaYOffset', 'getAreaYOffset', 4.5, 'AREA_Y_OFFSET', 0],
+    ['setAreaStyle', 'getAreaStyle', style, 'AREA_STYLE', null],
+    ['setFloorColor', 'getFloorColor', 0x123456, 'FLOOR_COLOR', null],
+    ['setFloorTexture', 'getFloorTexture', texture, 'FLOOR_TEXTURE', null],
+    ['setFloorVisible', 'isFloorVisible', false, 'FLOOR_VISIBLE', true],
+    ['setFloorShininess', 'getFloorShininess', 0.25, 'FLOOR_SHININESS', 0],
+    ['setCeilingColor', 'getCeilingColor', 0x654321, 'CEILING_COLOR', null],
+    ['setCeilingTexture', 'getCeilingTexture', texture, 'CEILING_TEXTURE', null],
+    ['setCeilingVisible', 'isCeilingVisible', false, 'CEILING_VISIBLE', true],
+    ['setCeilingShininess', 'getCeilingShininess', 0.75, 'CEILING_SHININESS', 0],
+    ['setCeilingFlat', 'isCeilingFlat', false, 'CEILING_FLAT', true],
+    ['setLevel', 'getLevel', level, 'LEVEL', null],
+  ];
+  for (const [setter, getter, value, property, oldValue] of calls) {
+    styled[setter](value);
+    styled[setter](value);
+    assert.equal(styled[getter](), value, getter);
+    assert.deepEqual(heard.splice(0), [[property, oldValue, value]], setter);
+  }
+  // an equal texture is not set again (Room.java:514-515, 594-595), null comes back, and null again is silent
+  for (const [setter, getter, property] of [['setFloorTexture', 'getFloorTexture', 'FLOOR_TEXTURE'],
+    ['setCeilingTexture', 'getCeilingTexture', 'CEILING_TEXTURE']]) {
+    styled[setter](new HomeTexture(new CatalogTexture('t', null, 10, 20)));
+    assert.equal(styled[getter](), texture, getter);
+    styled[setter](null);
+    styled[setter](null);
+    assert.deepEqual(heard.splice(0), [[property, texture, null]], setter);
+  }
+  for (const [setter, property, oldValue] of [['setName', 'NAME', 'Kitchen'], ['setFloorColor', 'FLOOR_COLOR', 0x123456],
+    ['setCeilingColor', 'CEILING_COLOR', 0x654321], ['setLevel', 'LEVEL', level]]) {
+    styled[setter](null);
+    styled[setter](null);
+    assert.deepEqual(heard.splice(0), [[property, oldValue, null]], setter);
+  }
+});
+
+test('Room.setNameAngle and setAreaAngle keep the angle between 0 and 2 PI (Room.java:201-209, 446-454)', () => {
+  // (angle % TWICE_PI + TWICE_PI) % TWICE_PI, the same angle again silent. Printed by OpenJDK 21: setNameAngle(-1) 5.2831855,
+  // setNameAngle((float)(3 * Math.PI)) 3.1415927, setNameAngle(0.25f) twice 0.25 (one event); setAreaAngle(-1) 5.2831855,
+  // setAreaAngle(0.5f) twice 0.5 (one event), setAreaAngle((float)(4 * Math.PI + 0.5)) 0.50000036. The arguments below are those
+  // floats (Math.fround), as the Java calls pass floats
+  const turned = room(RECTANGLE);
+  const heard = events(turned);
+  turned.setNameAngle(-1);
+  assertCloseTo(turned.getNameAngle(), 5.2831855, 'nameAngle(-1)');
+  turned.setNameAngle(Math.fround(3 * Math.PI));
+  assertCloseTo(turned.getNameAngle(), 3.1415927, 'nameAngle(3 PI)');
+  turned.setNameAngle(0.25);
+  turned.setNameAngle(0.25);
+  assert.equal(turned.getNameAngle(), 0.25);
+  turned.setAreaAngle(-1);
+  assertCloseTo(turned.getAreaAngle(), 5.2831855, 'areaAngle(-1)');
+  turned.setAreaAngle(0.5);
+  turned.setAreaAngle(0.5);
+  assert.equal(turned.getAreaAngle(), 0.5);
+  turned.setAreaAngle(Math.fround(4 * Math.PI + 0.5));
+  assertCloseTo(turned.getAreaAngle(), 0.50000036, 'areaAngle(4 PI + 0.5)');
+  assert.deepEqual(heard.map(([property]) => property),
+    ['NAME_ANGLE', 'NAME_ANGLE', 'NAME_ANGLE', 'AREA_ANGLE', 'AREA_ANGLE', 'AREA_ANGLE']);
+});
+
+test('Room.isAtLevel is true at its level, or at a level of the same elevation and a higher elevation index (Room.java:688-693)', () => {
+  // Printed by OpenJDK 21: no level at null true, at a1 false; at a1: a1 true, null false, a2 (same elevation, index 1) true, a3 (other
+  // elevation) false; at a2: a1 false
+  const a1 = new Level('a1', 'A1', 100, 12, 250);
+  const a2 = new Level('a2', 'A2', 100, 12, 250);
+  a2.setElevationIndex(1);
+  const a3 = new Level('a3', 'A3', 200, 12, 250);
+  const leveled = room(RECTANGLE);
+  assert.equal(leveled.isAtLevel(null), true);
+  assert.equal(leveled.isAtLevel(a1), false);
+  leveled.setLevel(a1);
+  assert.equal(leveled.isAtLevel(a1), true);
+  assert.equal(leveled.isAtLevel(null), false);
+  assert.equal(leveled.isAtLevel(a2), true);
+  assert.equal(leveled.isAtLevel(a3), false);
+  leveled.setLevel(a2);
+  assert.equal(leveled.isAtLevel(a1), false);
+});
+
+test('Room.intersectsRectangle and getPointIndexAt read the shape and the points (Room.java:763-789)', () => {
+  // Printed by OpenJDK 21 for the rectangle: intersectsRectangle(10, 10, 20, 20) true, (20, 20, 10, 10) true, (-10, -10, 10, 10) true,
+  // (600, 0, 700, 100) false, (500, 100, 600, 200) false (touching the edge), (-1, -1, 501, 401) true; getPointIndexAt(0, 0, 0) 0,
+  // (498, 3, 2) -1, (498, 3, 3) 1, (250, 200, 10) -1, (-2, 401, 2) 3
+  const rectangle = room(RECTANGLE);
+  assert.equal(rectangle.intersectsRectangle(10, 10, 20, 20), true);
+  assert.equal(rectangle.intersectsRectangle(20, 20, 10, 10), true);
+  assert.equal(rectangle.intersectsRectangle(-10, -10, 10, 10), true);
+  assert.equal(rectangle.intersectsRectangle(600, 0, 700, 100), false);
+  assert.equal(rectangle.intersectsRectangle(500, 100, 600, 200), false);
+  assert.equal(rectangle.intersectsRectangle(-1, -1, 501, 401), true);
+  assert.equal(rectangle.getPointIndexAt(0, 0, 0), 0);
+  assert.equal(rectangle.getPointIndexAt(498, 3, 2), -1);
+  assert.equal(rectangle.getPointIndexAt(498, 3, 3), 1);
+  assert.equal(rectangle.getPointIndexAt(250, 200, 10), -1);
+  assert.equal(rectangle.getPointIndexAt(-2, 401, 2), 3);
+});
+
+test('Room\'s center and the points where its name and area are shown (Room.java:459-480, 796-809)', () => {
+  // Printed by OpenJDK 21 for [[-10,5],[30,-7.5],[12.25,40]]: xCenter 10.0, yCenter 16.25; with name offsets (5, -10) and area offsets
+  // (-5, 10): isNameCenterPointAt(15, 6.25, 0) true, (16, 6.25, 0) false, (16, 7.25, 1) true, (16, 8.25, 1) false;
+  // isAreaCenterPointAt(5, 26.25, 0) true, (5, 28.25, 1) false, (3, 26.25, 2) true, (2, 26.25, 2) false
+  const centered = room([[-10, 5], [30, -7.5], [12.25, 40]]);
+  assert.equal(centered.getXCenter(), 10);
+  assert.equal(centered.getYCenter(), 16.25);
+  centered.setNameXOffset(5);
+  centered.setNameYOffset(-10);
+  centered.setAreaXOffset(-5);
+  centered.setAreaYOffset(10);
+  assert.equal(centered.isNameCenterPointAt(15, 6.25, 0), true);
+  assert.equal(centered.isNameCenterPointAt(16, 6.25, 0), false);
+  assert.equal(centered.isNameCenterPointAt(16, 7.25, 1), true);
+  assert.equal(centered.isNameCenterPointAt(16, 8.25, 1), false);
+  assert.equal(centered.isAreaCenterPointAt(5, 26.25, 0), true);
+  assert.equal(centered.isAreaCenterPointAt(5, 28.25, 1), false);
+  assert.equal(centered.isAreaCenterPointAt(3, 26.25, 2), true);
+  assert.equal(centered.isAreaCenterPointAt(2, 26.25, 2), false);
+});
+
+test('Room.clone has the same id, points and properties, no level, no listeners, and changes apart (Room.java:858-863, HomeObject.java:313-326)', () => {
+  // Printed by OpenJDK 21: clone k null b N, the rectangle, area 200000.0; setPoint(4, 4, 0), setName("M") and move(1, 1) of the clone
+  // leave the original's points and name, fire none of its listeners, and the clone's points are [[5,5],[501,1],[501,401],[1,401]]
+  const original = new Room('k', pageArray(page, RECTANGLE));
+  original.setLevel(new Level('l1', 'L1', 100, 12, 250));
+  original.setProperty('a', 'b');
+  original.setName('N');
+  const heard = events(original);
+  const clone = original.clone();
+  assert.ok(clone instanceof Room);
+  assert.equal(clone.getId(), 'k');
+  assert.equal(clone.getLevel(), null);
+  assert.equal(clone.getProperty('a'), 'b');
+  assert.equal(clone.getName(), 'N');
+  assert.deepEqual(plain(clone.getPoints()), RECTANGLE);
+  assert.equal(clone.getArea(), 200000);
+  clone.setPoint(4, 4, 0);
+  clone.setName('M');
+  clone.move(1, 1);
+  assert.deepEqual(plain(original.getPoints()), RECTANGLE);
+  assert.equal(original.getName(), 'N');
+  assert.deepEqual(heard, []);
+  assert.deepEqual(plain(clone.getPoints()), [[5, 5], [501, 1], [501, 401], [1, 401]]);
+});
+
+test('The room attributes the golden homes leave at their defaults round trip through HomeXMLExporter and HomeXMLHandler (Review Focus 5)', () => {
+  // The golden structure home (tests/unit/core/golden/homes.mjs) writes a name, both angles and offsets, areaVisible true, floor and
+  // ceiling hidden with colors, shininess and textures, ceilingFlat true, both text styles, a level and a property; its landing and the
+  // fixture's room keep the other defaults. The rest is here: areaVisible false and ceilingFlat false (HomeXMLExporter.java:645, 655
+  // write them only when true; HomeXMLHandler.java:1551, 1578 read an absent attribute as false), a name offset of 0 (written, its
+  // default being -40, HomeXMLExporter.java:644), negative offsets, an angle normalised from a negative one, floor and ceiling visible
+  // with a color, and a room of two points with fractional coordinates. Each reads back with the same values
+  // (HomeXMLHandler.java:1519-1578).
+  const golden = loadGoldenPage();
+  const home = new golden.Home(250);
+  const R = golden.Room;
+  const hidden = new R('room-hidden-area', pageArray(golden, [[1.5, -2.25], [10, 20]]));
+  hidden.setAreaVisible(false);
+  hidden.setCeilingFlat(false);
+  hidden.setNameYOffset(0);
+  hidden.setNameXOffset(-12.5);
+  hidden.setAreaXOffset(-0.5);
+  hidden.setAreaYOffset(-7.75);
+  hidden.setAreaAngle(-1.5);
+  const colored = new R('room-colored', pageArray(golden, [[0, 0], [100, 0], [100, 50]]));
+  colored.setName('Salón & <comedor>');
+  colored.setFloorColor(0x00112233);
+  colored.setCeilingColor(0x00445566);
+  colored.setFloorShininess(0.5);
+  const rooms = [hidden, colored];
+  for (const each of rooms) {
+    home.addRoom(each);
+  }
+  const xml = exportHomeXml(golden, home);
+  assert.match(xml, /<room id='room-hidden-area' nameXOffset='-12.5' nameYOffset='0' areaAngle='4.78318530717958\d*' areaXOffset='-0.5' areaYOffset='-7.75'>/);
+  assert.match(xml, /<room id='room-colored' name='Salón &amp; &lt;comedor>' areaVisible='true' floorColor='00112233' floorShininess='0.5' ceilingColor='00445566' ceilingFlat='true'>/);
+  const reread = Array.from(readHomeXml(golden, xml).getRooms());
+  const state = (each) => [each.getId(), plain(each.getPoints()), each.getName(), each.getNameXOffset(), each.getNameYOffset(),
+    each.getNameAngle(), each.isAreaVisible(), each.getAreaXOffset(), each.getAreaYOffset(), each.getAreaAngle(), each.isFloorVisible(),
+    each.getFloorColor(), each.getFloorShininess(), each.isCeilingVisible(), each.getCeilingColor(), each.getCeilingShininess(),
+    each.isCeilingFlat(), each.getNameStyle(), each.getAreaStyle(), each.getFloorTexture(), each.getCeilingTexture()];
+  assert.deepEqual(reread.map(state), rooms.map(state));
 });
