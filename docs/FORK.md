@@ -354,6 +354,10 @@ mismatches in files of plan 4, each with the plan that will take it):
   `:153`, `:179` (`Math.round(width / ratio.getValue())` and `Math.round(height * ratio.getValue())`, an `int` and a `Float` in
   `VideoController.java` and `AbstractPhotoController.java`): with `RATIO_24_10` a width of 18 gives a height of 8 where Java gives 7.
   Reach: none today (the photo and video dialogs are empty stubs in the JS edition, defect 11's entry).
+- `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
+  exporter): `HomeXMLExporter.java:712-716` reads `point [0]` and `point [1]` of each point, so a point of one coordinate throws an
+  `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. Reach: no
+  live caller makes such a point (defect 74's reach).
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
@@ -1575,6 +1579,54 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - After: `typeof other === 'number' ? other : other._$ordinal`, as `AspectRatio`'s: a null throws a `TypeError` reading `_$ordinal`.
 - Reach: none (nothing in the core, `sh3djs/src/*.js` or `dev/` calls the wrapper's `compareTo`).
 - Proof: the `(defect 73)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (`Missing expected exception`).
+
+### Polyline.setPoint wrote past a point of one coordinate (2026-11-26, model refactor plan 3; defect 74)
+
+- Java: a point of a `Polyline` is a `float[]`, which may hold fewer than two coordinates: the constructor and `setPoints` copy it as
+  given (`Polyline.java:213-219`), and each read of its index 0 or 1 throws an `ArrayIndexOutOfBoundsException` (ruling PR-7).
+  `setPoint` (`:278-283`) reads `points[index][0]`, then `[1]` only when `[0]` equals `x`; when it differs, it replaces the points by
+  a copy, writes `[0]`, then `[1]`, which throws. Printed by OpenJDK 21 on `[[1], [2, 2]]`: `setPoint(1, 5, 0)` throws `Index 1 out
+  of bounds for length 1`, the points unchanged; `setPoint(3, 5, 0)` throws the same, the points `[[3], [2, 2]]` (the copy, `x`
+  written), the caches kept, no event; on `[[], [2, 2]]`, `setPoint(0, 0, 0)` throws `Index 0 out of bounds for length 0`.
+- Before: `undefined !== y` took the point as different, and the copy's `[1]` was created: `[[1, 5]]` stored and `POINTS` fired.
+- After: the reads go through `Polyline.coordinate` (on `Objects.checkArrayIndex`), and the write of `[1]` through
+  `Objects.checkArrayIndex`, in Java's order.
+- Reach: every point the core and the page make has two coordinates (`HomeXMLHandler` reads `x` and `y`, `PlanController` builds
+  pairs); only a caller passing shorter arrays sees it. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 74)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (`Missing expected exception`),
+  printed by OpenJDK 21 running `Polyline.java` of bb90e71.
+
+### Polyline.getPointIndexAt compared NaN for a point of one coordinate (2026-11-26, model refactor plan 3; defect 75)
+
+- Java: `getPointIndexAt` (`Polyline.java:673-680`) reads `points[i][0]`, then `[1]` when `x` is within the margin: printed by
+  OpenJDK 21 on `[[1], [2, 2]]`, `getPointIndexAt(1, 0, 5)` throws `Index 1 out of bounds for length 1` and `getPointIndexAt(100, 0,
+  0)` is -1; on `[[]]`, `getPointIndexAt(1, 0, 5)` throws `Index 0 out of bounds for length 0`.
+- Before: `Math.abs(y - undefined)` is NaN, never within the margin: -1, no exception.
+- After: both reads through `Polyline.coordinate`, in Java's order. Reach: as defect 74.
+- Proof: the `(defect 75)` test, red before the fix, printed by OpenJDK 21.
+
+### The path of a Polyline read past a point of one coordinate (2026-11-26, model refactor plan 3; defect 76)
+
+- Java: `getPolylinePath` (`Polyline.java:698-731`, used by `getLength`, `containsPoint` and `intersectsRectangle`) reads both
+  coordinates of each point, straight (`:719-721`) or curved (`:707`, `:709`, in that order: the next and previous points, then the
+  point and the one after next): printed by OpenJDK 21, straight `[[1], [2, 2]]` and `[[0, 0], [1]]` throw `Index 1 out of bounds
+  for length 1` from each of the three methods and `[[0, 0], []]` `Index 0 out of bounds for length 0`; curved, `[[0, 0], [5, 5],
+  [1]]`, `[[0, 0], [1], [5, 5]]`, closed `[[0, 0], [5, 5], [9, 0], [3]]` and closed `[[3]]` throw `Index 1 ...`, `[[], [1, 1], [5,
+  5]]` `Index 0 ...`.
+- Before: the straight path called `moveTo` / `lineTo` with `undefined`, which j4ts refused with `invalid overload`; the curved one
+  computed NaN control points without an exception.
+- After: each coordinate read through `Polyline.coordinate`, in Java's order (the curve's last reads, of coordinates read just
+  before, stay plain). Reach: as defect 74.
+- Proof: the `(defect 76)` test, red before the fix, printed by OpenJDK 21.
+
+### Polyline.move stored NaN for a point of one coordinate (2026-11-26, model refactor plan 3; defect 77)
+
+- Java: `move` (`Polyline.java:746-755`) adds `dx` and `dy` to `points[i][0]` and `[1]` of a copy, then stores it: printed by OpenJDK
+  21, `[[1], [2, 2]].move(1, 1)` throws `Index 1 out of bounds for length 1` and `[[2, 2], []].move(1, 1)` `Index 0 out of bounds
+  for length 0`, the points unchanged and no event.
+- Before: `point[1] += dy` created `[1]` as NaN, and the polyline stored `[[2, NaN], [3, 3]]` and fired `POINTS`.
+- After: both additions index through `Objects.checkArrayIndex`. Reach: as defect 74.
+- Proof: the `(defect 77)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

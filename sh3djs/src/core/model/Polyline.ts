@@ -254,16 +254,21 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     /**
      * Sets the point at the given <code>index</code>.
      * @throws IndexOutOfBoundsException if <code>index</code> is negative or >= <code>getPointCount()</code>
+     * @throws Error (Java's ArrayIndexOutOfBoundsException) if that point has fewer than two coordinates (defect 74)
      */
     public setPoint(x: number, y: number, index: number): void {
         if (index < 0 || index >= this.points.length) {
             throw new IndexOutOfBoundsException("Invalid index " + index);
         }
-        if (this.points[index][0] !== x || this.points[index][1] !== y) {
+        const point = this.points[index];
+        // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 74)
+        if (Polyline.coordinate(point, 0) !== x || Polyline.coordinate(point, 1) !== y) {
             const oldPoints = this.points;
             this.points = Polyline.deepCopy(this.points);
-            this.points[index][0] = x;
-            this.points[index][1] = y;
+            const newPoint = this.points[index];
+            newPoint[0] = x;
+            // as Java, a point of one coordinate throws here, the points already replaced by the copy holding x
+            newPoint[Objects.checkArrayIndex(1, newPoint.length)] = y;
             this.clearCaches();
             this.firePropertyChange("POINTS", oldPoints, Polyline.deepCopy(this.points));
         }
@@ -631,14 +636,25 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * Returns the index of the point of this polyline equal to the point at (<code>x</code>, <code>y</code>) with a given
      * <code>margin</code>.
      * @return the index of the first found point or -1.
+     * @throws Error (Java's ArrayIndexOutOfBoundsException) at a point read with fewer than two coordinates (defect 75)
      */
     public getPointIndexAt(x: number, y: number, margin: number): number {
         for (let i = 0; i < this.points.length; i++) {
-            if (Math.abs(x - this.points[i][0]) <= margin && Math.abs(y - this.points[i][1]) <= margin) {
+            // a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 75)
+            if (Math.abs(x - Polyline.coordinate(this.points[i], 0)) <= margin
+                && Math.abs(y - Polyline.coordinate(this.points[i], 1)) <= margin) {
                 return i;
             }
         }
         return -1;
+    }
+
+    /**
+     * Returns <code>point[index]</code>: a point is a Java <code>float[]</code> that may be shorter than two coordinates, whose read
+     * past its end throws Java's ArrayIndexOutOfBoundsException (ruling PR-7).
+     */
+    private static coordinate(point: number[], index: number): number {
+        return point[Objects.checkArrayIndex(index, point.length)];
     }
 
     /** Drops the path and the shape built from the points and the join style. */
@@ -650,7 +666,8 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     /**
      * Returns the path matching this polyline: the segments of its points, or with the join style <code>CURVED</code> cubic curves
      * through them, closed if it is a closed path.
-     * @throws Error (Java's ArrayIndexOutOfBoundsException) for a polyline of straight segments without points (defect 72)
+     * @throws Error (Java's ArrayIndexOutOfBoundsException) for a polyline of straight segments without points (defect 72), or with
+     *         a point of fewer than two coordinates (defect 76)
      */
     private getPolylinePath(): java.awt.Shape {
         if (this.polylinePathCache == null) {
@@ -662,11 +679,15 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                     const previousPoint = points[i === 0 ? points.length - 1 : i - 1];
                     const point = points[i];
                     const nextPoint = points[i === points.length - 1 ? 0 : i + 1];
-                    const vectorToBisectorPoint = [nextPoint[0] - previousPoint[0], nextPoint[1] - previousPoint[1]];
+                    // the coordinates read in Java's order: a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 76)
+                    const vectorToBisectorPoint = [Polyline.coordinate(nextPoint, 0) - Polyline.coordinate(previousPoint, 0),
+                                                   Polyline.coordinate(nextPoint, 1) - Polyline.coordinate(previousPoint, 1)];
                     const nextNextPoint = points[(i + 2) % points.length];
-                    const vectorToBisectorNextPoint = [point[0] - nextNextPoint[0], point[1] - nextNextPoint[1]];
+                    const vectorToBisectorNextPoint = [Polyline.coordinate(point, 0) - Polyline.coordinate(nextNextPoint, 0),
+                                                       Polyline.coordinate(point, 1) - Polyline.coordinate(nextNextPoint, 1)];
                     const curvedAtPoint = i !== 0 || this.closedPath;
                     const curvedAtNextPoint = i !== points.length - 2 || this.closedPath;
+                    // point and nextPoint were read above, so their coordinates 0 and 1 exist
                     curve2D.setCurve(point[0], point[1],
                         point[0] + (curvedAtPoint ? vectorToBisectorPoint[0] / 3.625 : 0),
                         point[1] + (curvedAtPoint ? vectorToBisectorPoint[1] / 3.625 : 0),
@@ -677,9 +698,9 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                 }
             } else {
                 const firstPoint = points[Objects.checkArrayIndex(0, points.length)];
-                polylinePath.moveTo(firstPoint[0], firstPoint[1]);
+                polylinePath.moveTo(Polyline.coordinate(firstPoint, 0), Polyline.coordinate(firstPoint, 1));
                 for (let i = 1; i < points.length; i++) {
-                    polylinePath.lineTo(points[i][0], points[i][1]);
+                    polylinePath.lineTo(Polyline.coordinate(points[i], 0), Polyline.coordinate(points[i], 1));
                 }
                 if (this.closedPath) {
                     polylinePath.closePath();
@@ -698,13 +719,18 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         return this.shapeCache;
     }
 
-    /** Moves this polyline of (<code>dx</code>, <code>dy</code>) units. */
+    /**
+     * Moves this polyline of (<code>dx</code>, <code>dy</code>) units, its coordinates added in doubles where Java adds floats (ruling
+     * PR-8).
+     * @throws Error (Java's ArrayIndexOutOfBoundsException) if a point has fewer than two coordinates, the polyline unchanged (defect 77)
+     */
     public move(dx: number, dy: number): void {
         if (dx !== 0 || dy !== 0) {
             const points = this.getPoints();
             for (const point of points) {
-                point[0] += dx;
-                point[1] += dy;
+                // a shorter point throws Java's ArrayIndexOutOfBoundsException, before any change (defect 77)
+                point[Objects.checkArrayIndex(0, point.length)] += dx;
+                point[Objects.checkArrayIndex(1, point.length)] += dy;
             }
             this.updatePoints(points);
         }

@@ -705,3 +705,73 @@ test('Polyline.DashStyle\'s compareTo(null) throws a NullPointerException (defec
   // invoke "Object.getClass()" because "other" is null' (as AspectRatio's, defect 21)
   assert.throws(() => DashStyle._$wrappers[DashStyle.DOT].compareTo(null), TypeErrorOfPage);
 });
+
+// A point is a Java float[] of any length: the constructor and setPoints copy a shorter one as given, and each read of its
+// index 0 or 1 throws Java's ArrayIndexOutOfBoundsException (ruling PR-7). Values printed by OpenJDK 21 running Polyline.java of
+// bb90e71 with the same calls.
+const shortRow = (index, length) => (e) => e.message === `Index ${index} out of bounds for length ${length}`
+  && e.__classes.includes('java.lang.ArrayIndexOutOfBoundsException') && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+
+test('Polyline.setPoint reads and writes a short point as Java does, throwing ArrayIndexOutOfBoundsException (defect 74)', () => {
+  // PL:278-279 reads points[index][0], then [1] only when [0] equals x; PL:281-283 replaces the points by a copy, writes [0], then
+  // [1], which throws for a point of one coordinate before the caches are dropped and POINTS is fired. Printed by OpenJDK 21 on
+  // [[1], [2, 2]]: setPoint(1, 5, 0) throws 'Index 1 out of bounds for length 1' with the points unchanged; setPoint(3, 5, 0) throws
+  // the same with the points [[3], [2, 2]] (the copy, x written); no event; setPoint(7, 7, 1) works and fires POINTS; on [[], [2, 2]]
+  // setPoint(0, 0, 0) throws 'Index 0 out of bounds for length 0'
+  const line = new Polyline(pageArray(page, [[1], [2, 2]]));
+  const heard = events(line);
+  assert.throws(() => line.setPoint(1, 5, 0), shortRow(1, 1));
+  assert.deepEqual(plain(line.getPoints()), [[1], [2, 2]]);
+  assert.throws(() => line.setPoint(3, 5, 0), shortRow(1, 1));
+  assert.deepEqual(plain(line.getPoints()), [[3], [2, 2]]);
+  assert.deepEqual(heard, []);
+  line.setPoint(7, 7, 1);
+  assert.deepEqual(heard, [['POINTS', [[3], [2, 2]], [[3], [7, 7]]]]);
+  const empty = new Polyline(pageArray(page, [[], [2, 2]]));
+  assert.throws(() => empty.setPoint(0, 0, 0), shortRow(0, 0));
+});
+
+test('Polyline.getPointIndexAt reads a short point as Java does, throwing ArrayIndexOutOfBoundsException (defect 75)', () => {
+  // PL:675 reads points[i][0], then [1] only when x is within the margin. Printed by OpenJDK 21 on [[1], [2, 2]]:
+  // getPointIndexAt(1, 0, 5) throws 'Index 1 out of bounds for length 1', getPointIndexAt(100, 0, 0) is -1; on [[]]:
+  // getPointIndexAt(1, 0, 5) throws 'Index 0 out of bounds for length 0'
+  const line = new Polyline(pageArray(page, [[1], [2, 2]]));
+  assert.throws(() => line.getPointIndexAt(1, 0, 5), shortRow(1, 1));
+  assert.equal(line.getPointIndexAt(100, 0, 0), -1);
+  assert.throws(() => new Polyline(pageArray(page, [[]])).getPointIndexAt(1, 0, 5), shortRow(0, 0));
+});
+
+test('The path of a Polyline reads its short points as Java does, throwing ArrayIndexOutOfBoundsException (defect 76)', () => {
+  // PL:698-731, through getLength, containsPoint and intersectsRectangle. Printed by OpenJDK 21: straight [[1], [2, 2]] and
+  // [[0, 0], [1]]: 'Index 1 out of bounds for length 1' (all three methods), [[0, 0], []]: 'Index 0 out of bounds for length 0';
+  // curved, open: [[0, 0], [5, 5], [1]] (the previous point of the first curve) and [[0, 0], [1], [5, 5]] (the next point):
+  // 'Index 1 ...length 1', [[], [1, 1], [5, 5]]: 'Index 0 ...length 0'; curved, closed: [[0, 0], [5, 5], [9, 0], [3]] (the point after
+  // next) and [[3]]: 'Index 1 ...length 1'
+  const line = (pointArray, joinStyle, closedPath) => new Polyline(pageArray(page, pointArray), 1, CapStyle.BUTT, joinStyle,
+    DashStyle.SOLID, ArrowStyle.NONE, ArrowStyle.NONE, closedPath, 0);
+  assert.throws(() => line([[1], [2, 2]], JoinStyle.MITER, false).getLength(), shortRow(1, 1));
+  assert.throws(() => line([[0, 0], [1]], JoinStyle.MITER, false).getLength(), shortRow(1, 1));
+  assert.throws(() => line([[0, 0], []], JoinStyle.MITER, false).getLength(), shortRow(0, 0));
+  assert.throws(() => line([[0, 0], [1]], JoinStyle.MITER, false).containsPoint(0, 0, 1), shortRow(1, 1));
+  assert.throws(() => line([[0, 0], [1]], JoinStyle.MITER, false).intersectsRectangle(0, 0, 1, 1), shortRow(1, 1));
+  assert.throws(() => line([[0, 0], [5, 5], [1]], JoinStyle.CURVED, false).getLength(), shortRow(1, 1));
+  assert.throws(() => line([[0, 0], [1], [5, 5]], JoinStyle.CURVED, false).getLength(), shortRow(1, 1));
+  assert.throws(() => line([[], [1, 1], [5, 5]], JoinStyle.CURVED, false).getLength(), shortRow(0, 0));
+  assert.throws(() => line([[0, 0], [5, 5], [9, 0], [3]], JoinStyle.CURVED, true).getLength(), shortRow(1, 1));
+  assert.throws(() => line([[3]], JoinStyle.CURVED, true).getLength(), shortRow(1, 1));
+  assert.throws(() => line([[0, 0], [1], [5, 5]], JoinStyle.CURVED, false).containsPoint(0, 0, 1), shortRow(1, 1));
+});
+
+test('Polyline.move moves a short point as Java does, throwing ArrayIndexOutOfBoundsException before any change (defect 77)', () => {
+  // PL:748-753 adds to points[i][0] then [1] of a copy, before updatePoints. Printed by OpenJDK 21: [[1], [2, 2]].move(1, 1) throws
+  // 'Index 1 out of bounds for length 1', [[2, 2], []].move(1, 1) 'Index 0 out of bounds for length 0'; the points unchanged, no event
+  const line = new Polyline(pageArray(page, [[1], [2, 2]]));
+  const heard = events(line);
+  assert.throws(() => line.move(1, 1), shortRow(1, 1));
+  assert.deepEqual(plain(line.getPoints()), [[1], [2, 2]]);
+  const emptied = new Polyline(pageArray(page, [[2, 2], []]));
+  emptied.addPropertyChangeListener(() => heard.push('emptied'));
+  assert.throws(() => emptied.move(1, 1), shortRow(0, 0));
+  assert.deepEqual(plain(emptied.getPoints()), [[2, 2], []]);
+  assert.deepEqual(heard, []);
+});
