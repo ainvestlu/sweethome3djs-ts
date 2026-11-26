@@ -1783,12 +1783,12 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 772,
-      "total": 772
+      "covered": 775,
+      "total": 775
     },
     "branches": {
-      "covered": 155,
-      "total": 155
+      "covered": 157,
+      "total": 157
     },
     "functions": {
       "covered": 72,

@@ -681,3 +681,12 @@ test('Room rounds its signed area to a float as Java does: the area of a tiny or
   assert.equal(floats([[0, 0], [1, 0], [1, 1 / 3]]).getArea(), Math.fround(0.16666667));
   assertCloseTo(floats([[0, 0], [10, 10 / 3], [10, 0], [0, 10 / 3]]).getArea(), 16.666666, 'crossed area');
 });
+
+test('Room looks around a point within the margin square Java computes in floats (defect 100)', () => {
+  // Room.java:773-775 and :816-822: shape.intersects(x - margin, y - margin, 2 * margin, 2 * margin) with float arguments (the corner and
+  // the side of the square are float operations, as Wall.java:1157-1163, defect 97). Printed by OpenJDK 21: the room
+  // {{0,-5},{100,-5},{100,100},{0,100}} does not contain (52, -7.2227254f) with a margin of 2.2227259f (the float square stops short of
+  // its side at -5)
+  const room = new Room(vm.runInContext('[[0, -5], [100, -5], [100, 100], [0, 100]]', page));
+  assert.equal(room.containsPoint(52, Math.fround(-7.2227254), Math.fround(2.2227259)), false);
+});
