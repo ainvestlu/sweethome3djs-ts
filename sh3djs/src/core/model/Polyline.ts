@@ -608,6 +608,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         if (capStyle !== this.capStyle){
             const oldStyle: Polyline.CapStyle = this.capStyle;
             this.capStyle = capStyle;
+            if (capStyle == null) {
+                // Java's this.capStyle.name() (defect 67)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Polyline$CapStyle.name()" because "this.capStyle" is null');
+            }
             this.capStyleName = /* Enum.name */Polyline.CapStyle[this.capStyle];
             this.firePropertyChange(/* name */"CAP_STYLE", oldStyle, capStyle);
         }
@@ -630,6 +634,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         if (joinStyle !== this.joinStyle){
             const oldJoinStyle: Polyline.JoinStyle = this.joinStyle;
             this.joinStyle = joinStyle;
+            if (joinStyle == null) {
+                // Java's this.joinStyle.name() (defect 68)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Polyline$JoinStyle.name()" because "this.joinStyle" is null');
+            }
             this.joinStyleName = /* Enum.name */Polyline.JoinStyle[this.joinStyle];
             this.polylinePathCache = null;
             this.shapeCache = null;
@@ -656,6 +664,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             const oldDashPattern: number[] = this.getDashPattern();
             const oldDashStyle: Polyline.DashStyle = this.dashStyle;
             this.dashStyle = dashStyle;
+            if (dashStyle == null) {
+                // Java's this.dashStyle.name() (defect 69)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Polyline$DashStyle.name()" because "this.dashStyle" is null');
+            }
             this.dashStyleName = /* Enum.name */Polyline.DashStyle[this.dashStyle];
             if (dashStyle !== Polyline.DashStyle.CUSTOMIZED){
                 this.dashPattern = null;
@@ -748,6 +760,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         if (startArrowStyle !== this.startArrowStyle){
             const oldStartArrowStyle: Polyline.ArrowStyle = this.startArrowStyle;
             this.startArrowStyle = startArrowStyle;
+            if (startArrowStyle == null) {
+                // Java's this.startArrowStyle.name() (defect 70)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because "this.startArrowStyle" is null');
+            }
             this.startArrowStyleName = /* Enum.name */Polyline.ArrowStyle[this.startArrowStyle];
             this.firePropertyChange(/* name */"START_ARROW_STYLE", oldStartArrowStyle, startArrowStyle);
         }
@@ -770,6 +786,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         if (endArrowStyle !== this.endArrowStyle){
             const oldEndArrowStyle: Polyline.ArrowStyle = this.endArrowStyle;
             this.endArrowStyle = endArrowStyle;
+            if (endArrowStyle == null) {
+                // Java's this.endArrowStyle.name() (defect 71)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because "this.endArrowStyle" is null');
+            }
             this.endArrowStyleName = /* Enum.name */Polyline.ArrowStyle[this.endArrowStyle];
             this.firePropertyChange(/* name */"END_ARROW_STYLE", oldEndArrowStyle, endArrowStyle);
         }

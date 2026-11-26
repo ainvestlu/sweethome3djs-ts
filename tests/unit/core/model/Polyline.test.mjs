@@ -622,3 +622,65 @@ test('Polyline.setDashPattern compares the patterns as Arrays.equals(float[], fl
     ['DASH_PATTERN', [1, -0], [NaN, 1]],
   ]);
 });
+
+/**
+ * Sets the style with setter to value, then to null, and asserts that Java's order holds (PL:340-347, 360-369, 472-479, 492-499):
+ * the null style is stored, then the style's name() throws Java's NullPointerException (message), so the name keeps the one of
+ * value and no event is fired; a second null is silent (null != null is false).
+ */
+function assertNullStyleStoredThenRefused(setter, getter, nameField, value, name, message) {
+  const line = new Polyline(points());
+  line[setter](value);
+  const heard = events(line);
+  assert.throws(() => line[setter](null), (e) => e instanceof TypeErrorOfPage && e.message === message, setter);
+  assert.equal(line[getter](), null, getter);
+  assert.equal(line[nameField], name, nameField);
+  line[setter](null);
+  assert.deepEqual(heard, [], setter);
+}
+
+test('Polyline.setCapStyle(null) stores null, then throws a NullPointerException before the name and the event (defect 67)', () => {
+  // PL:340-347: this.capStyle = capStyle, then this.capStyle.name() throws; printed by OpenJDK 21: NullPointerException 'Cannot
+  // invoke "com.eteks.sweethome3d.model.Polyline$CapStyle.name()" because "this.capStyle" is null', the style null afterwards,
+  // the name the old one, no event; a second null is silent
+  assertNullStyleStoredThenRefused('setCapStyle', 'getCapStyle', 'capStyleName', CapStyle.ROUND, 'ROUND',
+    'Cannot invoke "com.eteks.sweethome3d.model.Polyline$CapStyle.name()" because "this.capStyle" is null');
+});
+
+test('Polyline.setJoinStyle(null) stores null, then throws a NullPointerException before the name and the event (defect 68)', () => {
+  // PL:360-369: this.joinStyle = joinStyle, then this.joinStyle.name() throws; printed by OpenJDK 21: NullPointerException 'Cannot
+  // invoke "com.eteks.sweethome3d.model.Polyline$JoinStyle.name()" because "this.joinStyle" is null', no event
+  assertNullStyleStoredThenRefused('setJoinStyle', 'getJoinStyle', 'joinStyleName', JoinStyle.BEVEL, 'BEVEL',
+    'Cannot invoke "com.eteks.sweethome3d.model.Polyline$JoinStyle.name()" because "this.joinStyle" is null');
+});
+
+test('Polyline.setDashStyle(null) stores null, then throws a NullPointerException before the name, the pattern and the events (defect 69)', () => {
+  // PL:383-395: getDashPattern() of the old style first, this.dashStyle = null, then this.dashStyle.name() throws, before the
+  // pattern is cleared and the events fired; printed by OpenJDK 21 from a CUSTOMIZED {3, 1}: NullPointerException 'Cannot invoke
+  // "com.eteks.sweethome3d.model.Polyline$DashStyle.name()" because "this.dashStyle" is null', the style null, its name still
+  // CUSTOMIZED, the customized pattern kept, no event; a second null is silent
+  const line = new Polyline(points());
+  line.setDashPattern(pageArray(page, [3, 1]));
+  const heard = events(line);
+  assert.throws(() => line.setDashStyle(null), (e) => e instanceof TypeErrorOfPage
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.Polyline$DashStyle.name()" because "this.dashStyle" is null');
+  assert.equal(line.getDashStyle(), null);
+  assert.equal(line.dashStyleName, 'CUSTOMIZED');
+  assert.deepEqual(plain(line.dashPattern), [3, 1]);
+  line.setDashStyle(null);
+  assert.deepEqual(heard, []);
+});
+
+test('Polyline.setStartArrowStyle(null) stores null, then throws a NullPointerException before the name and the event (defect 70)', () => {
+  // PL:472-479; printed by OpenJDK 21: NullPointerException 'Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()"
+  // because "this.startArrowStyle" is null', no event
+  assertNullStyleStoredThenRefused('setStartArrowStyle', 'getStartArrowStyle', 'startArrowStyleName', ArrowStyle.DELTA, 'DELTA',
+    'Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because "this.startArrowStyle" is null');
+});
+
+test('Polyline.setEndArrowStyle(null) stores null, then throws a NullPointerException before the name and the event (defect 71)', () => {
+  // PL:492-499; printed by OpenJDK 21: NullPointerException 'Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()"
+  // because "this.endArrowStyle" is null', no event
+  assertNullStyleStoredThenRefused('setEndArrowStyle', 'getEndArrowStyle', 'endArrowStyleName', ArrowStyle.DISC, 'DISC',
+    'Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because "this.endArrowStyle" is null');
+});

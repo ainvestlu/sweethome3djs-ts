@@ -1492,6 +1492,64 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 66)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (the style `SOLID` for
   `CUSTOMIZED`), printed by OpenJDK 21.
 
+### Polyline.setCapStyle(null) fired and stored no style name (2026-11-26, model refactor plan 3; defect 67)
+
+- Java: `Polyline.setCapStyle(CapStyle)` (`Polyline.java:340-347`): when the style is another one, it stores it, then
+  `this.capStyleName = this.capStyle.name()`, which throws a `NullPointerException` for a null style (OpenJDK 21: `Cannot invoke
+  "com.eteks.sweethome3d.model.Polyline$CapStyle.name()" because "this.capStyle" is null`): the style is null afterwards, its name
+  (what a saved home keeps, `:73`, read back by `:162-167`) the old one, and no `CAP_STYLE` event is fired. The same as
+  `Camera.setLens` (defect 38) and `HomeEnvironment.setPhotoAspectRatio` (defect 61).
+- Before: `Polyline.CapStyle[null]` is `undefined`, so the TypeScript stored the null style and an undefined name and fired
+  `CAP_STYLE`.
+- After: the style is stored, then a null style throws that `TypeError` (`docs/TESTING.md`, "Java exceptions in the core") before
+  the name and the event. A null style set again is still silent (`null != null` is false).
+- Reach: the callers pass a style read from a polyline, the dialog's (`PolylineController.ts:586`, guarded by `capStyle != null`)
+  or a constant (`HomeXMLHandler.ts`, whose `Enum.valueOf` throws on an unknown name before); none passes null. No existing unit,
+  golden or e2e test changed outcome.
+- Proof: the `(defect 67)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (`Missing expected exception`),
+  printed by OpenJDK 21 running `Polyline.java` of bb90e71.
+
+### Polyline.setJoinStyle(null) fired and stored no style name (2026-11-26, model refactor plan 3; defect 68)
+
+- Java: `Polyline.setJoinStyle(JoinStyle)` (`Polyline.java:360-369`) stores the style, then `this.joinStyle.name()` throws for a
+  null one (OpenJDK 21: `Cannot invoke "com.eteks.sweethome3d.model.Polyline$JoinStyle.name()" because "this.joinStyle" is null`),
+  before the caches are dropped and `JOIN_STYLE` fired: the style null, its name the old one, no event.
+- Before: the null style and an undefined name were stored, the caches dropped and `JOIN_STYLE` fired.
+- After: as defect 67, the throw after storing the style, before the name, the caches and the event.
+- Reach: as defect 67 (`PolylineController.ts:589`, guarded; `HomeXMLHandler.ts`); none passes null. No existing test changed
+  outcome.
+- Proof: the `(defect 68)` test, red before the fix, printed by OpenJDK 21.
+
+### Polyline.setDashStyle(null) cleared the dash pattern and stored no style name (2026-11-26, model refactor plan 3; defect 69)
+
+- Java: `Polyline.setDashStyle(DashStyle)` (`Polyline.java:383-395`) reads the old pattern, stores the style, then
+  `this.dashStyle.name()` throws for a null one (OpenJDK 21: `Cannot invoke "com.eteks.sweethome3d.model.Polyline$DashStyle.name()"
+  because "this.dashStyle" is null`), before the customized pattern is cleared and the two events fired: from a `CUSTOMIZED`
+  `{3, 1}`, the style is null, its name still `CUSTOMIZED`, the pattern `{3, 1}` kept, no event.
+- Before: `Polyline.DashStyle[null]` is `undefined`: the name became undefined, the customized pattern was cleared (`null !==
+  CUSTOMIZED`), then `getDashPattern()` threw a `TypeError` of its own reading the wrapper of a null style (`Cannot read properties
+  of undefined (reading 'getDashPattern')`).
+- After: as defect 67, the throw with Java's message after storing the style, before the name, the pattern and the events.
+- Reach: as defect 67 (`PolylineController.ts:592`, guarded; `HomeXMLHandler.ts`); none passes null. No existing test changed
+  outcome.
+- Proof: the `(defect 69)` test, red before the fix (the message and the name), printed by OpenJDK 21.
+
+### Polyline.setStartArrowStyle(null) fired and stored no style name (2026-11-26, model refactor plan 3; defect 70)
+
+- Java: `Polyline.setStartArrowStyle(ArrowStyle)` (`Polyline.java:472-479`) stores the style, then `this.startArrowStyle.name()`
+  throws for a null one (OpenJDK 21: `Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because
+  "this.startArrowStyle" is null`): no `START_ARROW_STYLE` event, the name the old one.
+- Before / After / Reach: as defect 67 (`PolylineController.ts:601`, guarded; `HomeXMLHandler.ts`).
+- Proof: the `(defect 70)` test, red before the fix, printed by OpenJDK 21.
+
+### Polyline.setEndArrowStyle(null) fired and stored no style name (2026-11-26, model refactor plan 3; defect 71)
+
+- Java: `Polyline.setEndArrowStyle(ArrowStyle)` (`Polyline.java:492-499`) stores the style, then `this.endArrowStyle.name()` throws
+  for a null one (OpenJDK 21: `Cannot invoke "com.eteks.sweethome3d.model.Polyline$ArrowStyle.name()" because "this.endArrowStyle"
+  is null`): no `END_ARROW_STYLE` event, the name the old one.
+- Before / After / Reach: as defect 67 (`PolylineController.ts:604`, guarded; `HomeXMLHandler.ts`).
+- Proof: the `(defect 71)` test, red before the fix, printed by OpenJDK 21.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
