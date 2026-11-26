@@ -775,3 +775,27 @@ test('Polyline.move moves a short point as Java does, throwing ArrayIndexOutOfBo
   assert.deepEqual(plain(emptied.getPoints()), [[2, 2], []]);
   assert.deepEqual(heard, []);
 });
+
+test('Polyline.setDashPattern(null) and getDashPattern() without a dash style throw Java\'s NullPointerException messages', () => {
+  // PL:426-428 and PL:403-404; printed by OpenJDK 21 (with the parameter names of a -g build): 'Cannot invoke "[F.clone()" because
+  // "dashPattern" is null' and 'Cannot invoke "com.eteks.sweethome3d.model.Polyline$DashStyle.getDashPattern()" because
+  // "this.dashStyle" is null'
+  const customized = new Polyline(points());
+  customized.setDashPattern(pageArray(page, [5, 5]));
+  assert.throws(() => customized.setDashPattern(null),
+    (e) => e instanceof TypeErrorOfPage && e.message === 'Cannot invoke "[F.clone()" because "dashPattern" is null');
+  const styleless = new Polyline(points(), 1, CapStyle.BUTT, JoinStyle.MITER, null, ArrowStyle.NONE, ArrowStyle.NONE, false, 0);
+  assert.throws(() => styleless.getDashPattern(), (e) => e instanceof TypeErrorOfPage
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.Polyline$DashStyle.getDashPattern()" because "this.dashStyle" is null');
+});
+
+test('Polyline.setPoints(null) throws a NullPointerException and changes nothing (PL:225-240)', () => {
+  // Arrays.deepEquals(points, null) is false, then deepCopy(null) reads its length; printed by OpenJDK 21: NullPointerException
+  // 'Cannot read the array length because "points" is null', the points unchanged, no event. The parameter is typed non-null, so the
+  // runtime's TypeError stands for it (docs/TESTING.md, "Java exceptions in the core"); its message is the runtime's
+  const line = new Polyline(points());
+  const heard = events(line);
+  assert.throws(() => line.setPoints(null), TypeErrorOfPage);
+  assert.deepEqual(plain(line.getPoints()), POINTS);
+  assert.deepEqual(heard, []);
+});

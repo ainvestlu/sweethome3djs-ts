@@ -358,6 +358,19 @@ mismatches in files of plan 4, each with the plan that will take it):
   exporter): `HomeXMLExporter.java:712-716` reads `point [0]` and `point [1]` of each point, so a point of one coordinate throws an
   `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. Reach: no
   live caller makes such a point (defect 74's reach).
+- The moves add in doubles (found in plan 3, Task 8; ruling PR-8, for plan 4 with the exporter's float rounding):
+  `Polyline.move` (`Polyline.java:746-755`), `Label.move` (`Label.java:348-351`) and `DimensionLine.move`
+  (`DimensionLine.java:642-647`) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
+  (P3-C), and PR-5 does not reach `move` (rounding only the moved coordinates would mix float and double points in one home and change
+  every saved moved shape). Reach: a moved coordinate may differ from Java's in its last bits, in the model and in a saved home.
+- `Polyline` keeps Java's stale path and shape (found in plan 3, Task 8; an upstream behaviour kept by the controller's ruling, listed
+  for plan 4): `Polyline.java:321-327` (`setThickness`), `:340-347` (`setCapStyle`) and `:512-517` (`setClosedPath`) do not reset
+  `polylinePathCache` or `shapeCache` (only the points and the join style do, `:237-238`, `:265-266`, `:284-285`, `:305-306`,
+  `:365-366`), so after one of them `containsPoint` and `intersectsRectangle` use the shape stroked at the old thickness, and
+  `getLength` the path built before the closed path changed; the core does the same (`Polyline.ts`, `clearCaches`; pinned by
+  `tests/unit/core/model/Polyline.test.mjs`, "Polyline keeps its shape until its points or its join style change"). Reach: plan
+  picking (`PlanController` asks `containsPoint` and `intersectsRectangle`) after the polyline dialog changed the thickness or closed
+  the path, until a point or the join style changes; the plan and 3D views draw from the current values, not these caches.
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default

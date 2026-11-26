@@ -123,6 +123,18 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
   garbage collector, which no test can drive; cost: the memory Java gives back (603 points; the styles and baseboards ever made), no
   behaviour.
 
+## Next plan (batch 4): carried from plan 3
+
+Started by plan 3, Task 8; plan 3's last task completes it. Each item is also under `docs/FORK.md`, "Findings left unfixed".
+
+**Code**
+- `Polyline.move`, `Label.move` and `DimensionLine.move` add `dx` and `dy` in doubles where Java adds and stores floats (ruling PR-8:
+  PR-5 does not reach `move`); to settle with the exporter's float rounding (the `videoSpeed` item), so that the model and the saved
+  homes change together.
+- `Polyline` keeps Java's stale path and shape after `setThickness`, `setCapStyle` and `setClosedPath` (an upstream behaviour kept,
+  pinned by a test); a fix, if one is wanted, is `clearCaches()` in those three setters and that test's expectations.
+- `HomeXMLExporter` reads `point [1]` of a polyline point of one coordinate (Java throws, the JS writes `y='undefined'`; ruling PR-7).
+
 ## Rulings of plan 2
 
 Plan 2 (`docs/superpowers/plans/2026-11-25-model-refactor-batch2.md`) ran 2026-11-25 to 2026-11-26 without the user (P2-D). Its
@@ -333,7 +345,7 @@ above. Kept as written, with those marks, because plan 2's file cites it.
 **Conventions block** (the next plan states these once, for every task):
 - *Java exceptions*: `docs/TESTING.md`, "Java exceptions in the core": a NullPointerException is an explicit
   `throw new TypeError(<OpenJDK 21's message>)` when the value's type admits null, never a cast to a non-null type; Java's
-  IndexOutOfBoundsException family an `Error` with `__classes` (as `Objects.checkIndex`, `Transformation.arrayIndexOutOfBounds`, since plan 3 the bridge `Objects.checkArrayIndex`), never a
+  IndexOutOfBoundsException family an `Error` with `__classes` (as `Objects.checkIndex`, `Transformation.arrayIndexOutOfBounds` until plan 3, now the bridge `Objects.checkArrayIndex`), never a
   `RangeError`; tests check the page realm's `TypeError` or the `__classes` and message, never a bare `assert.throws(fn)`.
 - *Nullable parameters*: a parameter is typed `| null` when Java does something else than throw at once with null (stores it, passes it
   on, compares it) or a live caller passes null (`CollectionChangeSupport.addCollectionListener`, `SelectionListener.selectionChanged`,
