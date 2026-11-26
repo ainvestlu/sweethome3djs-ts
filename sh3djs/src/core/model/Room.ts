@@ -385,11 +385,13 @@ class Room extends HomeObject implements Selectable, Elevatable {
         if (index < 0 || index >= this.points.length){
             throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
         }
-        if (this.points[index][0] !== x || this.points[index][1] !== y){
+        // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 79)
+        if (Room.coordinate(this.points[index], 0) !== x || Room.coordinate(this.points[index], 1) !== y){
             const oldPoints: number[][] = this.points;
             this.points = this.deepCopy(this.points);
             this.points[index][0] = x;
-            this.points[index][1] = y;
+            // as Java, a point of one coordinate throws here, the points already replaced by the copy holding x
+            this.points[index][Objects.checkArrayIndex(1, this.points[index].length)] = y;
             this.shapeCache = null;
             this.boundsCache = null;
             this.areaCache = null;
@@ -553,11 +555,13 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @return {number}
      */
     public getXCenter(): number {
-        let xMin: number = this.points[0][0];
-        let xMax: number = this.points[0][0];
+        // no points, or a point without coordinates, throws Java's ArrayIndexOutOfBoundsException (defect 80)
+        let xMin: number = Room.coordinate(Room.firstPoint(this.points), 0);
+        let xMax: number = xMin;
         for(let i: number = 1; i < this.points.length; i++) {{
-            xMin = Math.min(xMin, this.points[i][0]);
-            xMax = Math.max(xMax, this.points[i][0]);
+            const x: number = Room.coordinate(this.points[i], 0);
+            xMin = Math.min(xMin, x);
+            xMax = Math.max(xMax, x);
         };}
         return (xMin + xMax) / 2;
     }
@@ -567,11 +571,13 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @return {number}
      */
     public getYCenter(): number {
-        let yMin: number = this.points[0][1];
-        let yMax: number = this.points[0][1];
+        // no points, or a point of fewer than two coordinates, throws Java's ArrayIndexOutOfBoundsException (defect 81)
+        let yMin: number = Room.coordinate(Room.firstPoint(this.points), 1);
+        let yMax: number = yMin;
         for(let i: number = 1; i < this.points.length; i++) {{
-            yMin = Math.min(yMin, this.points[i][1]);
-            yMax = Math.max(yMax, this.points[i][1]);
+            const y: number = Room.coordinate(this.points[i], 1);
+            yMin = Math.min(yMin, y);
+            yMax = Math.max(yMax, y);
         };}
         return (yMin + yMax) / 2;
     }
@@ -831,11 +837,13 @@ class Room extends HomeObject implements Selectable, Elevatable {
     getSignedArea(areaPoints: number[][]): number {
         let area: number = 0;
         for(let i: number = 1; i < areaPoints.length; i++) {{
-            area += <number>areaPoints[i][0] * areaPoints[i - 1][1];
-            area -= <number>areaPoints[i][1] * areaPoints[i - 1][0];
+            // the coordinates read in Java's order: a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 82)
+            area += Room.coordinate(areaPoints[i], 0) * Room.coordinate(areaPoints[i - 1], 1);
+            area -= Room.coordinate(areaPoints[i], 1) * Room.coordinate(areaPoints[i - 1], 0);
         };}
-        area += <number>areaPoints[0][0] * areaPoints[areaPoints.length - 1][1];
-        area -= <number>areaPoints[0][1] * areaPoints[areaPoints.length - 1][0];
+        const firstPoint: number[] = Room.firstPoint(areaPoints);
+        area += Room.coordinate(firstPoint, 0) * Room.coordinate(areaPoints[areaPoints.length - 1], 1);
+        area -= Room.coordinate(firstPoint, 1) * Room.coordinate(areaPoints[areaPoints.length - 1], 0);
         return <number>area / 2;
     }
 
@@ -893,7 +901,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     public getPointIndexAt(x: number, y: number, margin: number): number {
         for(let i: number = 0; i < this.points.length; i++) {{
-            if (Math.abs(x - this.points[i][0]) <= margin && Math.abs(y - this.points[i][1]) <= margin){
+            // a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 83)
+            if (Math.abs(x - Room.coordinate(this.points[i], 0)) <= margin && Math.abs(y - Room.coordinate(this.points[i], 1)) <= margin){
                 return i;
             }
         };}
@@ -946,6 +955,29 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
+     * Returns <code>points[0]</code>: the points are a Java <code>float[][]</code>, which <code>setPoints</code> may leave empty, whose
+     * read past its end throws Java's ArrayIndexOutOfBoundsException (ruling PR-7).
+     * @param {float[][]} points
+     * @return {float[]}
+     * @private
+     */
+    private static firstPoint(points: number[][]): number[] {
+        return points[Objects.checkArrayIndex(0, points.length)];
+    }
+
+    /**
+     * Returns <code>point[index]</code>: a point is a Java <code>float[]</code> that may be shorter than two coordinates, whose read past
+     * its end throws Java's ArrayIndexOutOfBoundsException (ruling PR-7).
+     * @param {float[]} point
+     * @param {number} index
+     * @return {number}
+     * @private
+     */
+    private static coordinate(point: number[], index: number): number {
+        return point[Objects.checkArrayIndex(index, point.length)];
+    }
+
+    /**
      * Returns the shape matching this room.
      * @return {Object}
      * @private
@@ -953,9 +985,11 @@ class Room extends HomeObject implements Selectable, Elevatable {
     getShape(): java.awt.Shape {
         if (this.shapeCache == null){
             const roomShape: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-            roomShape.moveTo(this.points[0][0], this.points[0][1]);
+            // no points, or a point of fewer than two coordinates, throws Java's ArrayIndexOutOfBoundsException (defect 84)
+            const firstPoint: number[] = Room.firstPoint(this.points);
+            roomShape.moveTo(Room.coordinate(firstPoint, 0), Room.coordinate(firstPoint, 1));
             for(let i: number = 1; i < this.points.length; i++) {{
-                roomShape.lineTo(this.points[i][0], this.points[i][1]);
+                roomShape.lineTo(Room.coordinate(this.points[i], 0), Room.coordinate(this.points[i], 1));
             };}
             roomShape.closePath();
             this.shapeCache = roomShape;
@@ -972,8 +1006,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
         if (dx !== 0 || dy !== 0){
             const points: number[][] = this.getPoints();
             for(let i: number = 0; i < points.length; i++) {{
-                points[i][0] += dx;
-                points[i][1] += dy;
+                // a shorter point throws Java's ArrayIndexOutOfBoundsException, before any change (defect 85)
+                points[i][Objects.checkArrayIndex(0, points[i].length)] += dx;
+                points[i][Objects.checkArrayIndex(1, points[i].length)] += dy;
             };}
             this.updatePoints(points);
         }

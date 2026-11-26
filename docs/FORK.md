@@ -1654,6 +1654,84 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 78)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix (the `-0` not stored), printed by
   OpenJDK 21 running `Room.java` of bb90e71.
 
+### Room.setPoint wrote past a point of one coordinate (2026-11-26, model refactor plan 3; defect 79)
+
+- Java: a point of a `Room` is a `float[]`, which may hold fewer than two coordinates, and the points a `float[][]`, which
+  `setPoints` may leave empty: the constructor and `setPoints` copy them as given (`Room.java:92`, `:250`, `:227-233`), and each read of
+  index 0 or 1 of a point, or of index 0 of the points, throws an `ArrayIndexOutOfBoundsException` (ruling PR-7; one number per method
+  that reads them, the points and a point together). `setPoint` (`Room.java:297-302`) reads `points[index][0]`, then `[1]` only when
+  `[0]` equals `x`; when it differs, it replaces the points by a copy, writes `[0]`, then `[1]`, which throws. Printed by OpenJDK 21 on
+  `[[1], [2, 2], [5, 0]]`: `setPoint(1, 9, 0)` throws `Index 1 out of bounds for length 1`, the points unchanged; `setPoint(77, 9, 0)`
+  throws the same, the points `[[77], [2, 2], [5, 0]]`, the caches kept, no event; on `[[], [1, 1], [5, 0]]`, `setPoint(0, 9, 0)`
+  throws `Index 0 out of bounds for length 0`.
+- Before: `undefined !== y` took the point as different, and the copy's `[1]` was created: `[[77, 9], ...]` stored and `POINTS` fired.
+- After: the reads go through `Room.coordinate` (on `Objects.checkArrayIndex`), and the write of `[1]` through
+  `Objects.checkArrayIndex`, in Java's order, as `Polyline.setPoint` (defect 74).
+- Reach: every point the core and the page make has two coordinates (`HomeXMLHandler` reads `x` and `y`, `PlanController` builds
+  pairs); only a caller passing shorter arrays, or no points to `setPoints`, sees defects 79-85. No existing unit, golden or e2e test
+  changed outcome.
+- Proof: the `(defect 79)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix (`Missing expected exception`), printed by
+  OpenJDK 21 running `Room.java` of bb90e71.
+
+### Room.getXCenter gave NaN for a point without coordinates (2026-11-26, model refactor plan 3; defect 80)
+
+- Java: `getXCenter` (`Room.java:460-465`) reads `points[0][0]`, then `points[i][0]`; `isNameCenterPointAt` and `isAreaCenterPointAt`
+  (`:796-809`) call it first. Printed by OpenJDK 21: `[[1], [2, 2], [5, 0]]` gives `3.0`; `[[], [1, 1], [5, 0]]`, `[[0, 0], [], [5, 0]]`
+  and no points throw `Index 0 out of bounds for length 0`, from `getXCenter` and from both center tests.
+- Before: `Math.min(x, undefined)` gave NaN (the center tests then answered false), and no points threw a `TypeError` (`Cannot read
+  properties of undefined (reading '0')`).
+- After: the reads through `Room.firstPoint` and `Room.coordinate`. Reach: as defect 79.
+- Proof: the `(defect 80)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.getYCenter gave NaN for a point of one coordinate (2026-11-26, model refactor plan 3; defect 81)
+
+- Java: `getYCenter` (`Room.java:473-478`) reads `points[0][1]`, then `points[i][1]`. Printed by OpenJDK 21: `[[1], [2, 2], [5, 0]]` and
+  `[[0, 0], [1], [5, 0]]` throw `Index 1 out of bounds for length 1`, `[[], [1, 1], [5, 0]]` `Index 1 out of bounds for length 0`, no
+  points `Index 0 out of bounds for length 0`.
+- Before: NaN, or a `TypeError` without points. After: as defect 80. Reach: as defect 79.
+- Proof: the `(defect 81)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.isClockwise computed NaN for a point of one coordinate (2026-11-26, model refactor plan 3; defect 82)
+
+- Java: `getSignedArea` (`Room.java:731-742`, used by `isClockwise`, `:747-749`) reads `[i][0]` then `[i - 1][1]`, `[i][1]` then
+  `[i - 1][0]`, then `[0][0]`, `[n - 1][1]`, `[0][1]` and `[n - 1][0]`. Printed by OpenJDK 21: `[[1], [2, 2], [5, 0]]` throws `Index 1
+  out of bounds for length 1`; `[[], [1, 1], [5, 0]]` `Index 1 out of bounds for length 0` (the ordinate of the first point is read
+  before its abscissa); `[[0, 0], [], [5, 0]]` `Index 0 out of bounds for length 0`; `[[0, 0], [2, 2], [3]]` `Index 1 out of bounds for
+  length 1`; no points `Index 0 out of bounds for length 0`.
+- Before: a NaN signed area, so `isClockwise` answered false, or a `TypeError` without points.
+- After: every read through `Room.coordinate` and `Room.firstPoint`, in Java's order. `getArea` reaches `getSignedArea` only after
+  `getShape`, which throws first (defect 84). Reach: as defect 79.
+- Proof: the `(defect 82)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.getPointIndexAt compared NaN for a point of one coordinate (2026-11-26, model refactor plan 3; defect 83)
+
+- Java: `getPointIndexAt` (`Room.java:782-789`) reads `points[i][0]`, then `[1]` when `x` is within the margin. Printed by OpenJDK 21 on
+  `[[1], [2, 2], [5, 0]]`: `getPointIndexAt(1, 0, 5)` throws `Index 1 out of bounds for length 1`, `(0, 0, 0)` is -1; on `[[], [1, 1],
+  [5, 0]]`, `(1, 0, 5)` throws `Index 0 out of bounds for length 0`; on `[[0, 0], [], [5, 0]]`, `(1, 0, 5)` is 0 and `(100, 100, 0)`
+  throws `Index 0 out of bounds for length 0`.
+- Before: `Math.abs(y - undefined)` is NaN, never within the margin: the next point was tried, without an exception.
+- After: both reads through `Room.coordinate`, in Java's order. Reach: as defect 79.
+- Proof: the `(defect 83)` test, red before the fix, printed by OpenJDK 21.
+
+### The shape of a Room read past a point of one coordinate (2026-11-26, model refactor plan 3; defect 84)
+
+- Java: `getShape` (`Room.java:827-839`, used by `getArea`, `isSingular`, the bounds, `containsPoint` and `intersectsRectangle`) moves to
+  `points[0][0]`, `points[0][1]`, then draws to `points[i][0]`, `points[i][1]`. Printed by OpenJDK 21, from each of the six methods:
+  `[[1], [2, 2], [5, 0]]`, `[[0, 0], [1], [5, 0]]` and `[[0, 0], [5, 5], [1]]` throw `Index 1 out of bounds for length 1`; `[[], [1, 1],
+  [5, 0]]`, `[[0, 0], [5, 5], []]` and no points `Index 0 out of bounds for length 0`.
+- Before: `moveTo` / `lineTo` with `undefined`, which j4ts refused with `invalid overload`, or a `TypeError` without points.
+- After: each read through `Room.firstPoint` and `Room.coordinate`, in Java's order. Reach: as defect 79.
+- Proof: the `(defect 84)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.move stored NaN for a point of one coordinate (2026-11-26, model refactor plan 3; defect 85)
+
+- Java: `move` (`Room.java:844-853`) adds `dx` and `dy` to `points[i][0]` and `[1]` of a copy, then stores it: printed by OpenJDK 21,
+  `[[1], [2, 2], [5, 0]].move(1, 1)` throws `Index 1 out of bounds for length 1` and `[[], [1, 1], [5, 0]].move(1, 1)` `Index 0 out of
+  bounds for length 0`, the points unchanged and no event; a room without points moves without an exception and fires `POINTS`.
+- Before: `point[1] += dy` created `[1]` as NaN, and the room stored `[[2, NaN], ...]` and fired `POINTS`.
+- After: both additions index through `Objects.checkArrayIndex`. Reach: as defect 79.
+- Proof: the `(defect 85)` test, red before the fix, printed by OpenJDK 21.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

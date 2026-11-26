@@ -538,3 +538,121 @@ test('Room.setPoints compares the points as Arrays.deepEquals does: -0 is not 0,
     ['POINTS', [[NaN, 0], [1, 1]], [[Infinity, 0], [1, 1]]],
   ]);
 });
+
+// Ruling PR-7: a point of a Room is a Java float[] that may hold fewer than two coordinates (the constructor and setPoints copy it as
+// given, Room.java:92, 250, and setPoints accepts any number of points), and each read of index 0 or 1 of a point, or of index 0 of
+// the points, throws an ArrayIndexOutOfBoundsException. The values below were printed by OpenJDK 21 running Room.java of bb90e71.
+/** Java's ArrayIndexOutOfBoundsException for an index of an array of the given length. */
+const shortRow = (index, length) => (e) => e.message === `Index ${index} out of bounds for length ${length}`
+  && e.__classes.includes('java.lang.ArrayIndexOutOfBoundsException') && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+
+/** A room holding the given points, set after its construction as setPoints accepts any (Room.java:239-243). */
+function holding(points) {
+  const held = room([[0, 0], [1, 1]]);
+  held.setPoints(pageArray(page, points));
+  return held;
+}
+
+test('Room.setPoint reads and writes a short point as Java does, throwing ArrayIndexOutOfBoundsException (defect 79)', () => {
+  // Room.java:297-298 reads points[index][0], then [1] only when [0] equals x; Room.java:300-302 replaces the points by a copy, writes
+  // [0], then [1], which throws for a point of one coordinate before the caches are dropped and POINTS is fired. Printed by OpenJDK 21
+  // on [[1], [2, 2], [5, 0]]: setPoint(1, 9, 0) throws 'Index 1 out of bounds for length 1' with the points unchanged; setPoint(77, 9,
+  // 0) throws the same with the points [[77], [2, 2], [5, 0]] (the copy, x written); no event; on [[], [1, 1], [5, 0]] setPoint(0, 9,
+  // 0) throws 'Index 0 out of bounds for length 0'; on [[0, 0], [1], [5, 0]] setPoint(0, 9, 0) gives [[0, 9], [1], [5, 0]]
+  const short = holding([[1], [2, 2], [5, 0]]);
+  const heard = events(short);
+  assert.throws(() => short.setPoint(1, 9, 0), shortRow(1, 1));
+  assert.deepEqual(plain(short.getPoints()), [[1], [2, 2], [5, 0]]);
+  assert.throws(() => short.setPoint(77, 9, 0), shortRow(1, 1));
+  assert.deepEqual(plain(short.getPoints()), [[77], [2, 2], [5, 0]]);
+  assert.deepEqual(heard, []);
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).setPoint(0, 9, 0), shortRow(0, 0));
+  const other = holding([[0, 0], [1], [5, 0]]);
+  other.setPoint(0, 9, 0);
+  assert.deepEqual(plain(other.getPoints()), [[0, 9], [1], [5, 0]]);
+});
+
+test('Room.getXCenter reads the abscissas as Java does, throwing ArrayIndexOutOfBoundsException (defect 80)', () => {
+  // Room.java:460-465 reads points[0][0], then points[i][0]. Printed by OpenJDK 21: [[1], [2, 2], [5, 0]] 3.0; [[], [1, 1], [5, 0]]
+  // and [[0, 0], [], [5, 0]] throw 'Index 0 out of bounds for length 0', as no points do; isNameCenterPointAt and isAreaCenterPointAt
+  // (Room.java:796-809) read it first: they throw the same for [[], [1, 1], [5, 0]], and give false for [[1], [2, 2], [5, 0]] at (0, 0)
+  // with a margin of 1, before the ordinate is read
+  assert.equal(holding([[1], [2, 2], [5, 0]]).getXCenter(), 3);
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).getXCenter(), shortRow(0, 0));
+  assert.throws(() => holding([[0, 0], [], [5, 0]]).getXCenter(), shortRow(0, 0));
+  assert.throws(() => holding([]).getXCenter(), shortRow(0, 0));
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).isNameCenterPointAt(0, 0, 1), shortRow(0, 0));
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).isAreaCenterPointAt(0, 0, 1), shortRow(0, 0));
+  assert.equal(holding([[1], [2, 2], [5, 0]]).isNameCenterPointAt(0, 0, 1), false);
+  assert.equal(holding([[1], [2, 2], [5, 0]]).isAreaCenterPointAt(0, 0, 1), false);
+});
+
+test('Room.getYCenter reads the ordinates as Java does, throwing ArrayIndexOutOfBoundsException (defect 81)', () => {
+  // Room.java:473-478 reads points[0][1], then points[i][1]. Printed by OpenJDK 21: [[1], [2, 2], [5, 0]] and [[0, 0], [1], [5, 0]]
+  // throw 'Index 1 out of bounds for length 1', [[], [1, 1], [5, 0]] 'Index 1 out of bounds for length 0', no points 'Index 0 out of
+  // bounds for length 0'
+  assert.throws(() => holding([[1], [2, 2], [5, 0]]).getYCenter(), shortRow(1, 1));
+  assert.throws(() => holding([[0, 0], [1], [5, 0]]).getYCenter(), shortRow(1, 1));
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).getYCenter(), shortRow(1, 0));
+  assert.throws(() => holding([]).getYCenter(), shortRow(0, 0));
+});
+
+test('Room.isClockwise reads the points in Java\'s order, throwing ArrayIndexOutOfBoundsException (defect 82)', () => {
+  // getSignedArea (Room.java:731-742) reads [i][0] then [i - 1][1], [i][1] then [i - 1][0], then [0][0], [n - 1][1], [0][1] and
+  // [n - 1][0]. Printed by OpenJDK 21: [[1], [2, 2], [5, 0]] 'Index 1 out of bounds for length 1' (the first point's ordinate);
+  // [[], [1, 1], [5, 0]] 'Index 1 out of bounds for length 0' (its ordinate before its abscissa); [[0, 0], [], [5, 0]] 'Index 0 out of
+  // bounds for length 0'; [[0, 0], [2, 2], [3]] 'Index 1 out of bounds for length 1'; no points 'Index 0 out of bounds for length 0'
+  assert.throws(() => holding([[1], [2, 2], [5, 0]]).isClockwise(), shortRow(1, 1));
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).isClockwise(), shortRow(1, 0));
+  assert.throws(() => holding([[0, 0], [], [5, 0]]).isClockwise(), shortRow(0, 0));
+  assert.throws(() => holding([[0, 0], [2, 2], [3]]).isClockwise(), shortRow(1, 1));
+  assert.throws(() => holding([]).isClockwise(), shortRow(0, 0));
+});
+
+test('Room.getPointIndexAt reads a short point as Java does, throwing ArrayIndexOutOfBoundsException (defect 83)', () => {
+  // Room.java:784 reads points[i][0], then [1] only when x is within the margin. Printed by OpenJDK 21 on [[1], [2, 2], [5, 0]]:
+  // getPointIndexAt(1, 0, 5) throws 'Index 1 out of bounds for length 1', (0, 0, 0) is -1; on [[], [1, 1], [5, 0]]: (1, 0, 5) throws
+  // 'Index 0 out of bounds for length 0'; on [[0, 0], [], [5, 0]]: (1, 0, 5) is 0 and (100, 100, 0) throws 'Index 0 out of bounds for
+  // length 0'
+  assert.throws(() => holding([[1], [2, 2], [5, 0]]).getPointIndexAt(1, 0, 5), shortRow(1, 1));
+  assert.equal(holding([[1], [2, 2], [5, 0]]).getPointIndexAt(0, 0, 0), -1);
+  assert.throws(() => holding([[], [1, 1], [5, 0]]).getPointIndexAt(1, 0, 5), shortRow(0, 0));
+  assert.equal(holding([[0, 0], [], [5, 0]]).getPointIndexAt(1, 0, 5), 0);
+  assert.throws(() => holding([[0, 0], [], [5, 0]]).getPointIndexAt(100, 100, 0), shortRow(0, 0));
+});
+
+test('The shape of a Room reads its points as Java does, throwing ArrayIndexOutOfBoundsException (defect 84)', () => {
+  // getShape (Room.java:827-839) moves to points[0][0], points[0][1], then draws to points[i][0], points[i][1]; getArea, isSingular,
+  // the bounds, containsPoint and intersectsRectangle use it. Printed by OpenJDK 21 from each of the six: [[1], [2, 2], [5, 0]],
+  // [[0, 0], [1], [5, 0]] and [[0, 0], [5, 5], [1]] 'Index 1 out of bounds for length 1'; [[], [1, 1], [5, 0]], [[0, 0], [5, 5], []]
+  // and no points 'Index 0 out of bounds for length 0'
+  const readers = [(r) => r.getArea(), (r) => r.isSingular(), (r) => r.getBoundsMinimumCoordinates(), (r) => r.getBoundsMaximumCoordinates(),
+    (r) => r.containsPoint(0, 0, 1), (r) => r.intersectsRectangle(0, 0, 1, 1)];
+  for (const read of readers) {
+    assert.throws(() => read(holding([[1], [2, 2], [5, 0]])), shortRow(1, 1));
+    assert.throws(() => read(holding([[0, 0], [1], [5, 0]])), shortRow(1, 1));
+    assert.throws(() => read(holding([[0, 0], [5, 5], [1]])), shortRow(1, 1));
+    assert.throws(() => read(holding([[], [1, 1], [5, 0]])), shortRow(0, 0));
+    assert.throws(() => read(holding([[0, 0], [5, 5], []])), shortRow(0, 0));
+    assert.throws(() => read(holding([])), shortRow(0, 0));
+  }
+});
+
+test('Room.move moves a short point as Java does, throwing ArrayIndexOutOfBoundsException before any change (defect 85)', () => {
+  // Room.java:846-851 adds to points[i][0] then [1] of a copy, before updatePoints. Printed by OpenJDK 21: [[1], [2, 2], [5, 0]].move(1,
+  // 1) throws 'Index 1 out of bounds for length 1', [[], [1, 1], [5, 0]].move(1, 1) 'Index 0 out of bounds for length 0'; the points
+  // unchanged, no event; a room without points moves without an exception and fires POINTS
+  const short = holding([[1], [2, 2], [5, 0]]);
+  const heard = events(short);
+  assert.throws(() => short.move(1, 1), shortRow(1, 1));
+  assert.deepEqual(plain(short.getPoints()), [[1], [2, 2], [5, 0]]);
+  const empty = holding([[], [1, 1], [5, 0]]);
+  empty.addPropertyChangeListener(() => heard.push('empty'));
+  assert.throws(() => empty.move(1, 1), shortRow(0, 0));
+  assert.deepEqual(plain(empty.getPoints()), [[], [1, 1], [5, 0]]);
+  assert.deepEqual(heard, []);
+  const none = holding([]);
+  const noneHeard = events(none);
+  none.move(1, 1);
+  assert.deepEqual(noneHeard, [['POINTS', [], []]]);
+});
