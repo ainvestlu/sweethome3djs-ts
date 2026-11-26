@@ -154,12 +154,12 @@ test('fromDescription(String) trims as java.lang.String.trim does: the character
   assert.deepEqual(read('\u0000a\u0000:\u0000STRING\u0000'), ['a', 'A', Type.STRING]);
   assert.deepEqual(read('\tname\n'), ['name', 'Name', null]);
   // other white space stays
-  assert.deepEqual(read(' name:PRICE'), [' name', ' name', Type.PRICE]);
-  assert.deepEqual(read('name :PRICE'), ['name ', 'Name ', Type.PRICE]);
-  assert.deepEqual(read(' name:PRICE'), [' name', ' name', Type.PRICE]);
-  assert.deepEqual(read('﻿name'), ['﻿name', '﻿name', null]);
-  assert.deepEqual(read('　x'), ['　x', '　x', null]);
-  assert.deepEqual(read('name:PRICE  '), ['name', 'Name', Type.PRICE]); // the word " " is no attribute
+  assert.deepEqual(read('\u00a0name:PRICE'), ['\u00a0name', '\u00a0name', Type.PRICE]);
+  assert.deepEqual(read('name\u00a0:PRICE'), ['name\u00a0', 'Name\u00a0', Type.PRICE]);
+  assert.deepEqual(read('\u2003name:PRICE'), ['\u2003name', '\u2003name', Type.PRICE]);
+  assert.deepEqual(read('\ufeffname'), ['\ufeffname', '\ufeffname', null]);
+  assert.deepEqual(read('\u3000x'), ['\u3000x', '\u3000x', null]);
+  assert.deepEqual(read('name:PRICE \u00a0'), ['name', 'Name', Type.PRICE]); // the word "\u00a0" is no attribute
 });
 
 test('fromDescription(String) refuses an attribute with nothing after its "=" (defect 45)', () => {
@@ -177,4 +177,44 @@ test('fromDescription(String) refuses an attribute with nothing after its "=" (d
   assert.deepEqual(flags(ObjectProperty.fromDescription('a:PRICE exportable=x')), [true, true, false]);
   // displayedName= takes no substring of the word (OP:139): an empty displayed name
   assert.equal(ObjectProperty.fromDescription('a:PRICE displayedName=').getDisplayedName(), '');
+});
+
+test('getDisplayedName() upper-cases the first character as java.lang.Character.toUpperCase(char) does: one character (defect 54)', () => {
+  // OP:190: Character.toUpperCase(displayedName.charAt(0)), the simple case mapping of one UTF-16 code unit, never several
+  // characters; printed by OpenJDK 21
+  const expected = [
+    ['\u00dfeta', '\u00dfeta'], // ß has no one-character upper case: unchanged (String.toUpperCase gives "SS")
+    ['\u0149a', '\u0149a'], ['\ufb01ne', '\ufb01ne'], // likewise ŉ and the ligature fi
+    ['\u1fb3x', '\u1fbcx'], ['\u1fc3', '\u1fcc'], ['\u1ff3', '\u1ffc'], // a Greek letter with ypogegrammeni: its titlecase letter
+    ['\u1f80', '\u1f88'], ['\u1f88', '\u1f88'], ['\u1f97', '\u1f9f'], ['\u1fa7', '\u1faf'],
+    ['\u0345', '\u0399'], ['\u00e9', '\u00c9'], ['\u00ff', '\u0178'], ['\u01c6x', '\u01c4x'], ['\u01c5', '\u01c4'],
+    ['\u0131', 'I'], ['\u0130x', 'I\u0307x'], ['SS', 'Ss'],
+    ['\ud801\udc28x', '\ud801\udc28x'], // charAt(0) is a high surrogate: unchanged
+  ];
+  for (const [name, displayedName] of expected) {
+    assert.equal(new ObjectProperty(name).getDisplayedName(), displayedName, JSON.stringify(name));
+  }
+});
+
+test('getDisplayedName() of an empty name throws StringIndexOutOfBoundsException (defect 55)', () => {
+  // OP:190: "".charAt(0) throws StringIndexOutOfBoundsException (java.lang.String.charAt); printed by OpenJDK 21, also for the
+  // empty names fromDescription reads from " " and " :PRICE" (OP:119)
+  const outOfBounds = (e) => e.message === 'Index 0 out of bounds for length 0'
+    && e.__classes.includes('java.lang.StringIndexOutOfBoundsException') && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+  assert.throws(() => new ObjectProperty('').getDisplayedName(), outOfBounds);
+  assert.throws(() => ObjectProperty.fromDescription(' ').getDisplayedName(), outOfBounds);
+  assert.throws(() => ObjectProperty.fromDescription(' :PRICE').getDisplayedName(), outOfBounds);
+});
+
+test('equals(Object) of a property without name throws a NullPointerException for another property (defect 56)', () => {
+  // OP:205: this.name.equals(...) on a null name; printed by OpenJDK 21
+  const PageTypeError = vm.runInContext('TypeError', page);
+  const npe = (e) => e instanceof PageTypeError && e.message === 'Cannot invoke "String.equals(Object)" because "this.name" is null';
+  assert.throws(() => new ObjectProperty(null).equals(new ObjectProperty('a')), npe);
+  assert.throws(() => new ObjectProperty(null).equals(new ObjectProperty(null)), npe);
+  // OP:202-204: identity first, and null or another class is no ObjectProperty
+  const unnamed = new ObjectProperty(null);
+  assert.equal(unnamed.equals(unnamed), true);
+  assert.equal(unnamed.equals(null), false);
+  assert.equal(unnamed.equals('a'), false);
 });

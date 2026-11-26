@@ -237,10 +237,53 @@ class ObjectProperty {
      */
     static substring(s: string, beginIndex: number): string {
         if (beginIndex > s.length) {
-            throw Object.defineProperty(new Error("Range [" + beginIndex + ", " + s.length + ") out of bounds for length " + s.length), '__classes',
-                { configurable: true, value: ['java.lang.Throwable','java.lang.StringIndexOutOfBoundsException','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+            throw ObjectProperty.stringIndexOutOfBounds("Range [" + beginIndex + ", " + s.length + ") out of bounds for length " + s.length);
         }
         return s.substring(beginIndex);
+    }
+
+    /**
+     * Returns the character of <code>s</code> at <code>index</code>, as java.lang.String.charAt does: out of range it throws Java's
+     * StringIndexOutOfBoundsException (docs/FORK.md, defect 55), where JavaScript returns an empty string.
+     * @private
+     */
+    static charAt(s: string, index: number): string {
+        if (index < 0 || index >= s.length) {
+            throw ObjectProperty.stringIndexOutOfBounds("Index " + index + " out of bounds for length " + s.length);
+        }
+        return s.charAt(index);
+    }
+
+    /**
+     * Returns the error Java's StringIndexOutOfBoundsException is in the core (docs/TESTING.md, "Java exceptions in the core").
+     * @private
+     */
+    static stringIndexOutOfBounds(message: string): Error {
+        return Object.defineProperty(new Error(message), '__classes',
+            { configurable: true, value: ['java.lang.Throwable','java.lang.StringIndexOutOfBoundsException','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+    }
+
+    /**
+     * Returns the upper case of the UTF-16 code unit <code>c</code>, as java.lang.Character.toUpperCase(char) does: its simple case
+     * mapping, one character (UnicodeData.txt), where JavaScript's toUpperCase applies the full mapping (SpecialCasing.txt), which
+     * gives several characters for some (docs/FORK.md, defect 54). Those keep their character as simple mapping, except the Greek
+     * small letters with ypogegrammeni, whose simple mapping is their titlecase letter.
+     * @private
+     */
+    static toUpperCase(c: string): string {
+        const upperCase: string = c.toUpperCase();
+        if (upperCase.length === 1) {
+            return upperCase;
+        }
+        const code: number = c.charCodeAt(0);
+        if (code >= 0x1f80 && code <= 0x1faf && (code & 0x8) === 0) {
+            // U+1F80-1F87, U+1F90-1F97, U+1FA0-1FA7 -> U+1F88-1F8F, U+1F98-1F9F, U+1FA8-1FAF
+            return String.fromCharCode(code + 8);
+        } else if (code === 0x1fb3 || code === 0x1fc3 || code === 0x1ff3) {
+            // U+1FB3, U+1FC3, U+1FF3 -> U+1FBC, U+1FCC, U+1FFC
+            return String.fromCharCode(code + 9);
+        }
+        return c;
     }
 
     /**
@@ -292,7 +335,8 @@ class ObjectProperty {
             return this.displayedName;
         } else {
             const displayedName: string = /* replace */this.name.split('_').join(' ').toLowerCase();
-            return /* toUpperCase */displayedName.charAt(0).toUpperCase() + (displayedName.length > 1 ? displayedName.substring(1) : "");
+            // OP:190, Character.toUpperCase(displayedName.charAt(0)) (docs/FORK.md, defects 54, 55)
+            return ObjectProperty.toUpperCase(ObjectProperty.charAt(displayedName, 0)) + (displayedName.length > 1 ? displayedName.substring(1) : "");
         }
     }
 
@@ -313,6 +357,10 @@ class ObjectProperty {
         if (this === obj){
             return true;
         } else if (obj != null && obj instanceof <any>ObjectProperty){
+            // OP:205, this.name.equals(...): a null name throws Java's NullPointerException (docs/FORK.md, defect 56)
+            if (this.name == null) {
+                throw new TypeError('Cannot invoke "String.equals(Object)" because "this.name" is null');
+            }
             return this.name === (<ObjectProperty>obj).name;
         }
         return false;

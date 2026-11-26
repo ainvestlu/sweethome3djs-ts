@@ -324,16 +324,8 @@ mismatches in files of plan 4, each with the plan that will take it):
   shared `String` object. Found in plan 2, Task 7 (ruling PF-14); `tests/unit/core/model/HomeMaterial.test.mjs` pins the shared-object
   case and states the difference.
 - **Plan 2's cap reached** (plan 2, Task 8, after defects 43-45; global constraint P2-C: the 16th mismatch stops the plan). Each item below
-  is a mismatch of its own, none fixed; values printed by OpenJDK 21 running the Java of bb90e71:
-  - `sh3djs/src/core/model/ObjectProperty.ts`, `getDisplayedName`: Java upper-cases the first character with
-    `Character.toUpperCase(char)` (`ObjectProperty.java:190`), a one-character simple case mapping; the JS uses `String.toUpperCase`, the
-    full mapping, which may give several characters: `ßeta` is `ßeta` in Java and `SSeta` in the JS (likewise `\u1fb3x`: `\u1fbcx`
-    against `ΑΙx`; `\u0149a`, `\ufb01ne` unchanged in Java, `ʼNa`, `FIne` in the JS). No caller in the core or the page.
-  - the same method with an empty name: Java's `charAt(0)` throws `StringIndexOutOfBoundsException` (`ObjectProperty.java:190`,
-    `Index 0 out of bounds for length 0`); the JS returns `""`. No caller.
-  - `ObjectProperty.equals` with a null name: Java calls `this.name.equals(...)` (`ObjectProperty.java:205`), a `NullPointerException`
-    when the other object is another `ObjectProperty`; the JS compares with `===` (two null names equal, a null name unlike any other).
-    Reach: `Home.setFurnitureAdditionalProperties` compares the lists element by element, but no property of the page has a null name.
+  is a mismatch of its own, none fixed; values printed by OpenJDK 21 running the Java of bb90e71 (the three `ObjectProperty` items
+  listed here were fixed in plan 3, Task 4: defects 54-56):
   - `sh3djs/src/core/model/Home.ts:1849-1855`, `setFurnitureAdditionalProperties`: Java calls
     `HomePieceOfFurniture.SortableProperty.valueOf(name)` (`Home.java:1677`) to keep the standard columns and, in the catch, removes a
     visible column that is no additional property; the conversion's `valueOf` is an empty statement that never throws, so no visible
@@ -1277,6 +1269,47 @@ the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UT
 - After: a null id throws `TypeError('Cannot invoke "String.equals(Object)" because "id" is null')` at the first piece, as
   `PatternsCatalog.getPattern` (defect 27).
 - Proof: the `(defect 53)` test of `tests/unit/core/model/FurnitureCatalog.test.mjs`, red before the fix (`Missing expected exception`).
+
+### ObjectProperty.getDisplayedName upper-cased the first character to several (2026-11-26, model refactor plan 3; defect 54)
+
+- Java: `ObjectProperty.java:190`, `Character.toUpperCase(displayedName.charAt(0))`: the simple case mapping of one UTF-16 code unit
+  (UnicodeData.txt), always one character. A character whose full upper case has several characters keeps itself (`ß`, `ŉ`, the
+  ligature `ﬁ`), except the Greek small letters with ypogegrammeni, which become their titlecase letter (U+1F80-1F87 to U+1F88-1F8F,
+  likewise U+1F90-1F97, U+1FA0-1FA7, and U+1FB3, U+1FC3, U+1FF3 to U+1FBC, U+1FCC, U+1FFC).
+- Before: `String.toUpperCase`, the full mapping (SpecialCasing.txt): the name `ßeta` gave `SSeta` (Java: `ßeta`), `\u1fb3x` gave
+  `ΑΙx` (Java: `\u1fbcx`), `\u0149a` and `\ufb01ne` gave `ʼNa` and `FIne` (Java: unchanged). Listed under "Findings left unfixed"
+  by plan 2 (its cap).
+- After: a private static `ObjectProperty.toUpperCase` takes JavaScript's upper case when it is one character, else the character
+  itself or, for the 27 Greek letters above, their titlecase letter. Checked against every UTF-16 code unit printed by OpenJDK 21:
+  equal but for 8 characters whose case pairs Unicode added after version 15.0, which Java 21 implements (U+019B, U+0264, U+1C8A,
+  U+A7CD, U+A7CF, U+A7D3, U+A7D5, U+A7DB: Node 24's ICU, Unicode 17, upper-cases them, Java 21 does not). Like the zone data of
+  "The zone bridge", that is the browser's Unicode data, not code: no table pins Java 21's version. The lower case of the name
+  (`toLowerCase`, `ObjectProperty.java:189`) differs from Java 21's only for the same kind of characters (8 found).
+- Reach: `getDisplayedName` has no caller in the core or the page. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 54)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (`'SSeta'` for `'ßeta'`;
+  printed by OpenJDK 21).
+
+### ObjectProperty.getDisplayedName of an empty name returned "" (2026-11-26, model refactor plan 3; defect 55)
+
+- Java: `ObjectProperty.java:190`, `"".charAt(0)` throws `StringIndexOutOfBoundsException` (OpenJDK 21: `Index 0 out of bounds for
+  length 0`), for `new ObjectProperty("")` and the empty names `fromDescription` reads from `" "` or `" :PRICE"` (`:119`).
+- Before: JavaScript's `charAt(0)` returned `""`, and so did the method. Listed under "Findings left unfixed" by plan 2.
+- After: a private static `ObjectProperty.charAt` throws the `Error` whose `__classes` name `java.lang.StringIndexOutOfBoundsException`
+  and its superclasses, as `ObjectProperty.substring` does (defect 45; docs/TESTING.md, "Java exceptions in the core").
+- Reach: as defect 54 (no caller).
+- Proof: the `(defect 55)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (`Missing expected exception`).
+
+### ObjectProperty.equals compared a null name (2026-11-26, model refactor plan 3; defect 56)
+
+- Java: `ObjectProperty.java:205`, `this.name.equals(((ObjectProperty)obj).name)`: a property without name compared with another
+  `ObjectProperty` (not itself) throws a `NullPointerException` (OpenJDK 21: `Cannot invoke "String.equals(Object)" because
+  "this.name" is null`); with itself it is true (`:202`), with null or an object of another class false (`:204`).
+- Before: `===` gave true for two properties without name and false for a property without name and a named one. Listed under
+  "Findings left unfixed" by plan 2.
+- After: a null name throws that `TypeError` once the other object is another `ObjectProperty`.
+- Reach: `Home.setFurnitureAdditionalProperties` would compare such lists (through `contains`, `Home.java:1680`, `:1688`), but it has
+  no caller and no property of the page has a null name. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 56)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (`Missing expected exception`).
 
 ## Upstream JUnit tests (2026-11-23)
 
