@@ -5,8 +5,8 @@
       "total": 1570
     },
     "branches": {
-      "covered": 216,
-      "total": 328
+      "covered": 219,
+      "total": 331
     },
     "functions": {
       "covered": 102,
@@ -38,8 +38,8 @@
       "total": 1964
     },
     "branches": {
-      "covered": 780,
-      "total": 891
+      "covered": 781,
+      "total": 892
     },
     "functions": {
       "covered": 52,
@@ -1717,21 +1717,21 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 1009,
+      "covered": 1124,
       "total": 1124
     },
     "branches": {
-      "covered": 149,
-      "total": 340
+      "covered": 434,
+      "total": 603
     },
     "functions": {
-      "covered": 38,
+      "covered": 53,
       "total": 53
     },
     "setAside": {
       "branches": {
         "fieldDefault": 140,
-        "dispatch": 12,
+        "dispatch": 11,
         "lazyStatic": 0,
         "overloadThrow": 2
       },

@@ -1,8 +1,11 @@
-// Unit tests of the core's Polyline constructors and addPoint (sh3djs/src/core/model/Polyline.ts).
+// Unit tests of the core's Polyline (sh3djs/src/core/model/Polyline.ts): its constructors, the points and their copies, the
+// setters and their events, the dash styles, the geometry and its cache, clone, and the round trip of its styles.
 // Expected values: Polyline.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Polyline.java`), cited PL:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { exportHomeXml, loadGoldenPage, readHomeXml } from '../golden/homes.mjs';
 
 const page = loadCore();
 const { Polyline } = page;
@@ -113,4 +116,474 @@ test('Polyline.addPoint(float, float, int) inserts the point at the index and sh
   // PL:254-256: an index below 0 or above the length throws
   assert.throws(() => line.addPoint(1, 1, -1), /Invalid index -1/);
   assert.throws(() => line.addPoint(1, 1, 7), /Invalid index 7/);
+});
+
+// The tests below cover the rest of Polyline.java at bb90e71 (cited PL:<line> as above) and HomeObject.java at bb90e71 (cited
+// HO:<line>). The values marked "printed by OpenJDK 21" were checked by running Polyline.java, HomeObject.java and Level.java of
+// bb90e71 (Ruling L). Lengths are Java floats computed here in doubles: compared within 1E-5 relative (P3-C).
+const TypeErrorOfPage = vm.runInContext('TypeError', page);
+const { IllegalArgumentException, Level } = page;
+
+/** The events the polyline fires, as [property, old value, new value], arrays copied into this realm. */
+function events(line) {
+  const heard = [];
+  line.addPropertyChangeListener((event) => heard.push([event.getPropertyName(), plain(event.getOldValue()), plain(event.getNewValue())]));
+  return heard;
+}
+
+/** Asserts that actual is within 1E-5 relative of the Java float expected (P3-C). */
+function assertCloseTo(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${message}: ${actual} is not ${expected}`);
+}
+
+/** Java's IndexOutOfBoundsException with the given message (docs/TESTING.md, "Java exceptions in the core"). */
+const indexOutOfBounds = (message) => (e) => e.message === message && e.__classes.includes('java.lang.IndexOutOfBoundsException');
+
+test('Polyline constructors keep null styles as Java stores them, and set no style name (PL:110-148)', () => {
+  // PL:133-148 stores each style as given; the names (PL:73-83) are set only by the setters. Printed by OpenJDK 21: every getter null
+  const nine = new Polyline(points(), 1, null, null, null, null, null, false, 0);
+  const ten = new Polyline(points(), 1, null, null, null, 0, null, null, false, 0);
+  const eleven = new Polyline('pl-null', points(), 1, null, null, null, 0, null, null, false, 0);
+  for (const line of [nine, ten, eleven]) {
+    assert.equal(line.getCapStyle(), null);
+    assert.equal(line.getJoinStyle(), null);
+    assert.equal(line.getDashStyle(), null);
+    assert.equal(line.getStartArrowStyle(), null);
+    assert.equal(line.getEndArrowStyle(), null);
+    assert.equal(line.capStyleName, null);
+    assert.equal(line.joinStyleName, null);
+    assert.equal(line.dashStyleName, null);
+    assert.equal(line.startArrowStyleName, null);
+    assert.equal(line.endArrowStyleName, null);
+  }
+});
+
+test('Polyline(String, ...) refuses a null id (HO:69-72)', () => {
+  // PL:103-105 and PL:133-137 call HomeObject(id), which throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
+  const refused = (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist';
+  assert.throws(() => new Polyline(null, points()), refused);
+  assert.throws(() => new Polyline(null, points(), 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, 0, ArrowStyle.NONE,
+    ArrowStyle.NONE, false, 0), refused);
+});
+
+test('Every Polyline constructor throws a NullPointerException for null points (PL:138, 213-214)', () => {
+  // deepCopy reads points.length; printed by OpenJDK 21: 'Cannot read the array length because "points" is null'
+  assert.throws(() => new Polyline(null), TypeErrorOfPage);
+  assert.throws(() => new Polyline('pl-x', null), TypeErrorOfPage);
+  assert.throws(() => new Polyline(null, 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, ArrowStyle.NONE, ArrowStyle.NONE,
+    false, 0), TypeErrorOfPage);
+  assert.throws(() => new Polyline(null, 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, 0, ArrowStyle.NONE, ArrowStyle.NONE,
+    false, 0), TypeErrorOfPage);
+  assert.throws(() => new Polyline('pl-x', null, 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, 0, ArrowStyle.NONE,
+    ArrowStyle.NONE, false, 0), TypeErrorOfPage);
+});
+
+test('Polyline copies the points it is given and those it returns (Review Focus 3)', () => {
+  // PL:138 and PL:236 keep deepCopy(points), PL:202-204 returns deepCopy(this.points): changing the given or the returned arrays
+  // never changes the polyline. Printed by OpenJDK 21: the points unchanged after each change below
+  const given = points();
+  const line = new Polyline(given);
+  given[0][0] = 99;
+  given[1] = pageArray(page, [7, 7]);
+  assert.deepEqual(plain(line.getPoints()), POINTS);
+  const returned = line.getPoints();
+  returned[0][0] = 55;
+  returned.pop();
+  assert.deepEqual(plain(line.getPoints()), POINTS);
+  const set = pageArray(page, [[1, 1], [2, 2]]);
+  line.setPoints(set);
+  set[0][0] = 42;
+  set.push(pageArray(page, [3, 3]));
+  assert.deepEqual(plain(line.getPoints()), [[1, 1], [2, 2]]);
+});
+
+test('Polyline.setPoints fires POINTS with the old points and the array given, and nothing for equal points (PL:225-240)', () => {
+  // Arrays.deepEquals (PL:226) skips equal points; updatePoints fires (oldPoints, points), points the caller's array (PL:239).
+  // Printed by OpenJDK 21: the new value is the given array
+  const line = new Polyline(points());
+  const given = [];
+  line.addPropertyChangeListener((event) => given.push(event.getNewValue()));
+  const heard = events(line);
+  line.setPoints(points());
+  assert.deepEqual(heard, []);
+  const newPoints = pageArray(page, [[1, 1], [2, 2]]);
+  line.setPoints(newPoints);
+  assert.deepEqual(heard, [['POINTS', POINTS, [[1, 1], [2, 2]]]]);
+  assert.equal(given[0], newPoints);
+  assert.equal(line.getPointCount(), 2);
+});
+
+test('Polyline.addPoint, setPoint, removePoint and move fire POINTS with a copy of the new points (PL:245-308, 746-755)', () => {
+  // Printed by OpenJDK 21: addPoint old [[1,1],[2,2]] new [[1,1],[2,2],[3,3]]; setPoint(5, 6, 1) new [[1,1],[5,6],[3,3]], the same
+  // point again silent (PL:278-279); removePoint(0) new [[5,6],[3,3]]; move(1, -1) new [[6,5],[4,2]], move(0, 0) silent (PL:747).
+  // The new value is deepCopy(this.points) (PL:267, 286, 307), so changing it leaves the polyline as it is
+  const line = new Polyline(pageArray(page, [[1, 1], [2, 2]]));
+  const given = [];
+  line.addPropertyChangeListener((event) => given.push(event.getNewValue()));
+  const heard = events(line);
+  line.addPoint(3, 3);
+  given[0][0][0] = 66;
+  assert.deepEqual(plain(line.getPoints()), [[1, 1], [2, 2], [3, 3]]);
+  line.setPoint(5, 6, 1);
+  line.setPoint(5, 6, 1);
+  given[1][1][0] = 66;
+  line.removePoint(0);
+  given[2][0][0] = 66;
+  line.move(1, -1);
+  line.move(0, 0);
+  assert.deepEqual(heard, [
+    ['POINTS', [[1, 1], [2, 2]], [[1, 1], [2, 2], [3, 3]]],
+    ['POINTS', [[1, 1], [2, 2], [3, 3]], [[1, 1], [5, 6], [3, 3]]],
+    ['POINTS', [[1, 1], [5, 6], [3, 3]], [[5, 6], [3, 3]]],
+    ['POINTS', [[5, 6], [3, 3]], [[6, 5], [4, 2]]],
+  ]);
+  assert.deepEqual(plain(line.getPoints()), [[6, 5], [4, 2]]);
+  assert.equal(line.getPointCount(), 2);
+});
+
+test('Polyline.addPoint, setPoint and removePoint throw IndexOutOfBoundsException out of range (PL:254-256, 275-277, 295-297)', () => {
+  // Printed by OpenJDK 21: java.lang.IndexOutOfBoundsException 'Invalid index <index>'; nothing changed
+  const line = new Polyline(points());
+  assert.throws(() => line.addPoint(1, 1, -1), indexOutOfBounds('Invalid index -1'));
+  assert.throws(() => line.addPoint(1, 1, 4), indexOutOfBounds('Invalid index 4'));
+  assert.throws(() => line.setPoint(0, 0, -1), indexOutOfBounds('Invalid index -1'));
+  assert.throws(() => line.setPoint(0, 0, 3), indexOutOfBounds('Invalid index 3'));
+  assert.throws(() => line.removePoint(-1), indexOutOfBounds('Invalid index -1'));
+  assert.throws(() => line.removePoint(3), indexOutOfBounds('Invalid index 3'));
+  assert.deepEqual(plain(line.getPoints()), POINTS);
+});
+
+test('Each Polyline setter stores its value and fires its property once, with the old and the new value', () => {
+  // PL:321-327, 340-347, 360-369, 453-459, 472-479, 492-499, 512-517, 530-536: each fires when the value differs (!=), so the same
+  // value again is silent; printed by OpenJDK 21 with the same calls: THICKNESS 1.0->2.0, CAP_STYLE BUTT->ROUND, JOIN_STYLE
+  // MITER->CURVED, DASH_OFFSET 0.0->0.5, START_ARROW_STYLE NONE->DELTA, END_ARROW_STYLE NONE->DISC, CLOSED_PATH false->true,
+  // COLOR -16777216->1193046
+  const line = new Polyline('pl-set', points());
+  const heard = events(line);
+  const calls = [
+    ['setThickness', 'getThickness', 2, 'THICKNESS', 1],
+    ['setCapStyle', 'getCapStyle', CapStyle.ROUND, 'CAP_STYLE', CapStyle.BUTT],
+    ['setJoinStyle', 'getJoinStyle', JoinStyle.CURVED, 'JOIN_STYLE', JoinStyle.MITER],
+    ['setDashOffset', 'getDashOffset', 0.5, 'DASH_OFFSET', 0],
+    ['setStartArrowStyle', 'getStartArrowStyle', ArrowStyle.DELTA, 'START_ARROW_STYLE', ArrowStyle.NONE],
+    ['setEndArrowStyle', 'getEndArrowStyle', ArrowStyle.DISC, 'END_ARROW_STYLE', ArrowStyle.NONE],
+    ['setClosedPath', 'isClosedPath', true, 'CLOSED_PATH', false],
+    ['setColor', 'getColor', 0x123456, 'COLOR', 0xFF000000 | 0],
+  ];
+  for (const [setter, getter, value, property, oldValue] of calls) {
+    line[setter](value);
+    line[setter](value);
+    assert.equal(line[getter](), value, getter);
+    assert.deepEqual(heard.splice(0), [[property, oldValue, value]], setter);
+  }
+});
+
+test('The style setters keep the name of the style, what a saved home reads back (PL:153-196, 344, 364, 388, 476, 496)', () => {
+  const line = new Polyline(points());
+  line.setCapStyle(CapStyle.SQUARE);
+  line.setJoinStyle(JoinStyle.BEVEL);
+  line.setDashStyle(DashStyle.DASH_DOT);
+  line.setStartArrowStyle(ArrowStyle.OPEN);
+  line.setEndArrowStyle(ArrowStyle.DELTA);
+  assert.equal(line.capStyleName, 'SQUARE');
+  assert.equal(line.joinStyleName, 'BEVEL');
+  assert.equal(line.dashStyleName, 'DASH_DOT');
+  assert.equal(line.startArrowStyleName, 'OPEN');
+  assert.equal(line.endArrowStyleName, 'DELTA');
+});
+
+test('Polyline.setThickness(NaN) twice fires once, as Float.equals takes NaN as NaN', () => {
+  // PL:321-327: NaN != NaN, so the second call stores and fires again, and java.beans stays silent (Float.equals); printed by
+  // OpenJDK 21: THICKNESS 1.0->NaN, THICKNESS NaN->2.0
+  const line = new Polyline(points());
+  const heard = events(line);
+  line.setThickness(NaN);
+  line.setThickness(NaN);
+  line.setThickness(2);
+  assert.deepEqual(heard, [['THICKNESS', 1, NaN], ['THICKNESS', NaN, 2]]);
+});
+
+test('Polyline elevation is set only while visible in 3D, and setVisibleIn3D sets it to 0 or none (PL:556-590)', () => {
+  // Printed by OpenJDK 21: setElevation(5) while not visible is silent and keeps 0; then VISIBLE_IN_3D false->true, ELEVATION
+  // 0.0->5.0, the same values again silent; VISIBLE_IN_3D true->false brings the elevation back to 0
+  const line = new Polyline(points());
+  const heard = events(line);
+  line.setElevation(5);
+  assert.equal(line.getElevation(), 0);
+  assert.equal(line.isVisibleIn3D(), false);
+  line.setVisibleIn3D(true);
+  line.setVisibleIn3D(true);
+  line.setElevation(5);
+  line.setElevation(5);
+  assert.equal(line.getElevation(), 5);
+  assert.equal(line.isVisibleIn3D(), true);
+  line.setVisibleIn3D(false);
+  assert.equal(line.getElevation(), 0);
+  assert.equal(line.isVisibleIn3D(), false);
+  assert.deepEqual(heard, [['VISIBLE_IN_3D', false, true], ['ELEVATION', 0, 5], ['VISIBLE_IN_3D', true, false]]);
+});
+
+test('Polyline.setLevel fires LEVEL, and the ground elevation adds the level elevation (PL:543-550, 603-609)', () => {
+  // Printed by OpenJDK 21: elevation 10.5 at a level of elevation 100 is 110.5; LEVEL null->l1, the same level silent, l1->null
+  const line = new Polyline(points());
+  line.setVisibleIn3D(true);
+  line.setElevation(10.5);
+  assert.equal(line.getGroundElevation(), 10.5);
+  const level = new Level('l1', 'L1', 100, 12, 250);
+  const heard = events(line);
+  line.setLevel(level);
+  line.setLevel(level);
+  assert.equal(line.getLevel(), level);
+  assert.equal(line.getGroundElevation(), 110.5);
+  line.setLevel(null);
+  assert.deepEqual(heard, [['LEVEL', null, level], ['LEVEL', level, null]]);
+});
+
+test('Polyline.isAtLevel is true at its level, or at a level of the same elevation and a higher elevation index (PL:615-621)', () => {
+  // Printed by OpenJDK 21: at l1: l1 true, l2 (same elevation, index 1) true, l0 false, null false; at no level: null true,
+  // l1 false; at l2: l1 false
+  const l1 = new Level('l1', 'L1', 100, 12, 250);
+  const l2 = new Level('l2', 'L2', 100, 12, 250);
+  l2.setElevationIndex(1);
+  const l0 = new Level('l0', 'L0', 0, 12, 250);
+  const line = new Polyline(points());
+  assert.equal(line.isAtLevel(null), true);
+  assert.equal(line.isAtLevel(l1), false);
+  line.setLevel(l1);
+  assert.equal(line.isAtLevel(l1), true);
+  assert.equal(line.isAtLevel(l2), true);
+  assert.equal(line.isAtLevel(l0), false);
+  assert.equal(line.isAtLevel(null), false);
+  line.setLevel(l2);
+  assert.equal(line.isAtLevel(l1), false);
+});
+
+test('Polyline.setDashStyle and setDashPattern fire DASH_PATTERN then DASH_STYLE as Java does (PL:383-436)', () => {
+  // Printed by OpenJDK 21, each line one call:
+  //   setDashStyle(DASH)          DASH_PATTERN [1,0]->[4,2], DASH_STYLE SOLID->DASH
+  //   setDashStyle(CUSTOMIZED)    DASH_PATTERN [4,2]->null, DASH_STYLE DASH->CUSTOMIZED (no pattern yet: getDashPattern() null)
+  //   setDashPattern({3, 1})      DASH_PATTERN null->[3,1] (DASH_STYLE CUSTOMIZED->CUSTOMIZED silent), the same again silent
+  //   setDashPattern({1, 1})      DASH_PATTERN [3,1]->[1,1]: while CUSTOMIZED, a default pattern stays customized (PL:418)
+  //   setDashStyle(DOT)           DASH_PATTERN [1,1]->[1,1] (two arrays: java.beans compares arrays by identity), DASH_STYLE
+  //   setDashPattern({4, 2})      DASH_PATTERN [1,1]->[4,2], DASH_STYLE DOT->DASH: a default pattern sets its style (PL:420-423),
+  //                               the same again silent
+  //   setDashPattern(null)        DASH_PATTERN [4,2]->null, DASH_STYLE DASH->CUSTOMIZED: null is CUSTOMIZED's pattern (PL:65)
+  //   setDashPattern(null)        silent (Arrays.equals(null, null))
+  const line = new Polyline(points());
+  const heard = events(line);
+  line.setDashStyle(DashStyle.DASH);
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', [1, 0], [4, 2]], ['DASH_STYLE', DashStyle.SOLID, DashStyle.DASH]]);
+  line.setDashStyle(DashStyle.CUSTOMIZED);
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', [4, 2], null], ['DASH_STYLE', DashStyle.DASH, DashStyle.CUSTOMIZED]]);
+  assert.equal(line.getDashPattern(), null);
+  line.setDashPattern(pageArray(page, [3, 1]));
+  line.setDashPattern(pageArray(page, [3, 1]));
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', null, [3, 1]]]);
+  line.setDashPattern(pageArray(page, [1, 1]));
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', [3, 1], [1, 1]]]);
+  assert.equal(line.getDashStyle(), DashStyle.CUSTOMIZED);
+  line.setDashStyle(DashStyle.DOT);
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', [1, 1], [1, 1]], ['DASH_STYLE', DashStyle.CUSTOMIZED, DashStyle.DOT]]);
+  line.setDashPattern(pageArray(page, [4, 2]));
+  line.setDashPattern(pageArray(page, [4, 2]));
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', [1, 1], [4, 2]], ['DASH_STYLE', DashStyle.DOT, DashStyle.DASH]]);
+  assert.equal(line.getDashStyle(), DashStyle.DASH);
+  line.setDashPattern(null);
+  assert.deepEqual(heard.splice(0), [['DASH_PATTERN', [4, 2], null], ['DASH_STYLE', DashStyle.DASH, DashStyle.CUSTOMIZED]]);
+  assert.equal(line.getDashPattern(), null);
+  line.setDashPattern(null);
+  assert.deepEqual(heard, []);
+  assert.equal(line.dashStyleName, 'CUSTOMIZED');
+});
+
+test('Polyline.setDashPattern copies the pattern it is given and getDashPattern returns a copy (PL:406, 428)', () => {
+  // Printed by OpenJDK 21: [3.0, 1.0] after changing the given and the returned arrays; then a longer pattern is another one
+  // (Arrays.equals, PL:426): DASH_PATTERN [3.0, 1.0] -> [3.0, 1.0, 2.0]
+  const line = new Polyline(points());
+  const given = pageArray(page, [3, 1]);
+  line.setDashPattern(given);
+  given[0] = 9;
+  const returned = line.getDashPattern();
+  returned[0] = 8;
+  assert.deepEqual(plain(line.getDashPattern()), [3, 1]);
+  const heard = events(line);
+  line.setDashPattern(pageArray(page, [3, 1, 2]));
+  assert.deepEqual(heard, [['DASH_PATTERN', [3, 1], [3, 1, 2]]]);
+});
+
+test('Polyline.setDashPattern(null) on a customized pattern throws a NullPointerException and changes nothing (PL:426-428)', () => {
+  // Arrays.equals(null, {5, 5}) is false, then dashPattern.clone() throws; printed by OpenJDK 21: NullPointerException
+  // 'Cannot invoke "[F.clone()" because "dashPattern" is null', no event, the pattern still [5.0, 5.0]
+  const line = new Polyline(points());
+  line.setDashPattern(pageArray(page, [5, 5]));
+  const heard = events(line);
+  assert.throws(() => line.setDashPattern(null), TypeErrorOfPage);
+  assert.deepEqual(heard, []);
+  assert.deepEqual(plain(line.getDashPattern()), [5, 5]);
+  assert.equal(line.getDashStyle(), DashStyle.CUSTOMIZED);
+});
+
+test('Polyline.getDashPattern throws a NullPointerException without a dash style (PL:403-404)', () => {
+  // printed by OpenJDK 21: 'Cannot invoke "com.eteks.sweethome3d.model.Polyline$DashStyle.getDashPattern()" because
+  // "this.dashStyle" is null'
+  const line = new Polyline(points(), 1, CapStyle.BUTT, JoinStyle.MITER, null, ArrowStyle.NONE, ArrowStyle.NONE, false, 0);
+  assert.throws(() => line.getDashPattern(), TypeErrorOfPage);
+});
+
+test('Polyline.DashStyle constants have the dash patterns, names and ordinals of PL:53-68 (java.lang.Enum)', () => {
+  // getDashPattern returns a new array each call (PL:60-65); compareTo is the difference of the ordinals (java.lang.Enum),
+  // printed by OpenJDK 21: DOT.compareTo(DASH_DOT) -2, CUSTOMIZED.compareTo(SOLID) 5
+  const wrapper = (constant) => DashStyle._$wrappers[constant];
+  const expected = [['SOLID', [1, 0]], ['DOT', [1, 1]], ['DASH', [4, 2]], ['DASH_DOT', [8, 2, 2, 2]],
+    ['DASH_DOT_DOT', [8, 2, 2, 2, 2, 2]], ['CUSTOMIZED', null]];
+  expected.forEach(([name, pattern], ordinal) => {
+    assert.equal(DashStyle[name], ordinal, name);
+    assert.equal(wrapper(ordinal).name(), name);
+    assert.equal(wrapper(ordinal).ordinal(), ordinal);
+    assert.deepEqual(plain(wrapper(ordinal).getDashPattern()), pattern, name);
+  });
+  assert.notEqual(wrapper(DashStyle.DOT).getDashPattern(), wrapper(DashStyle.DOT).getDashPattern());
+  assert.equal(wrapper(DashStyle.DOT).compareTo(DashStyle.DASH_DOT), -2);
+  assert.equal(wrapper(DashStyle.CUSTOMIZED).compareTo(wrapper(DashStyle.SOLID)), 5);
+});
+
+test('Polyline.getLength follows the segments, the closing one and the curves (PL:626-647, 698-731)', () => {
+  // Printed by OpenJDK 21 (floats; within 1E-5 relative, P3-C): open 20.0, closed 34.142136, curved open 20.86674, curved closed
+  // 37.49065, the square curved open 31.95592, two points curved 10.0, one point 0.0 (curved open, curved closed, straight)
+  const lengthOf = (pointArray, joinStyle, closedPath) => new Polyline(pageArray(page, pointArray), 1, CapStyle.BUTT, joinStyle,
+    DashStyle.SOLID, ArrowStyle.NONE, ArrowStyle.NONE, closedPath, 0).getLength();
+  assert.equal(lengthOf(POINTS, JoinStyle.MITER, false), 20);
+  assertCloseTo(lengthOf(POINTS, JoinStyle.BEVEL, true), 34.142136, 'closed');
+  assertCloseTo(lengthOf(POINTS, JoinStyle.CURVED, false), 20.86674, 'curved open');
+  assertCloseTo(lengthOf(POINTS, JoinStyle.CURVED, true), 37.49065, 'curved closed');
+  assertCloseTo(lengthOf([[0, 0], [10, 0], [10, 10], [0, 10]], JoinStyle.CURVED, false), 31.95592, 'square curved open');
+  assertCloseTo(lengthOf([[0, 0], [10, 0]], JoinStyle.CURVED, false), 10, 'two points curved');
+  assert.equal(lengthOf([[3, 4]], JoinStyle.CURVED, false), 0);
+  assert.equal(lengthOf([[3, 4]], JoinStyle.CURVED, true), 0);
+  assert.equal(lengthOf([[3, 4]], JoinStyle.ROUND, false), 0);
+});
+
+test('A curved Polyline without points has a length of 0, open or closed (PL:701-717)', () => {
+  // the loop runs to points.length - 1 or points.length (PL:702): no curve; printed by OpenJDK 21: 0.0 and 0.0
+  const open = new Polyline(pageArray(page, []), 1, CapStyle.BUTT, JoinStyle.CURVED, DashStyle.SOLID, ArrowStyle.NONE,
+    ArrowStyle.NONE, false, 0);
+  const closed = new Polyline(pageArray(page, []), 1, CapStyle.BUTT, JoinStyle.CURVED, DashStyle.SOLID, ArrowStyle.NONE,
+    ArrowStyle.NONE, true, 0);
+  assert.equal(open.getLength(), 0);
+  assert.equal(closed.getLength(), 0);
+});
+
+test('Polyline.containsPoint, intersectsRectangle and getPointIndexAt read the stroked shape and the points (PL:654-693)', () => {
+  // The shape is the path stroked at the thickness, 1 (PL:736-741). Printed by OpenJDK 21: containsPoint (5,0,0) true, (5,0.4,0)
+  // true, (5,0.6,0) false, (5,2,1) false, (5,1.4,1) true, (5,3,0) false; intersectsRectangle (4,-1,6,1) true, (1,1,8,8) false,
+  // (6,1,4,-1) true, (20,20,30,30) false; getPointIndexAt (10,0,0) 1, (9.5,0.5,0.5) 1, (9.4,0,0.5) -1, (5,5,6) 0
+  const line = new Polyline(points());
+  assert.deepEqual([line.containsPoint(5, 0, 0), line.containsPoint(5, 0.4, 0), line.containsPoint(5, 0.6, 0),
+    line.containsPoint(5, 2, 1), line.containsPoint(5, 1.4, 1), line.containsPoint(5, 3, 0)], [true, true, false, false, true, false]);
+  assert.deepEqual([line.intersectsRectangle(4, -1, 6, 1), line.intersectsRectangle(1, 1, 8, 8), line.intersectsRectangle(6, 1, 4, -1),
+    line.intersectsRectangle(20, 20, 30, 30)], [true, false, true, false]);
+  assert.deepEqual([line.getPointIndexAt(10, 0, 0), line.getPointIndexAt(9.5, 0.5, 0.5), line.getPointIndexAt(9.4, 0, 0.5),
+    line.getPointIndexAt(5, 5, 6)], [1, 1, -1, 0]);
+});
+
+test('Polyline keeps its shape until its points or its join style change, as Java does (PL:236-238, 264-266, 283-285, 304-306, 365-366)', () => {
+  // Java resets polylinePathCache and shapeCache only when the points or the join style change: the thickness, the cap style and
+  // the closed path change keep the shape computed before. Printed by OpenJDK 21, containsPoint(5, 3, 0) of a polyline whose shape
+  // was computed at thickness 1, then setThickness(10): false; after setCapStyle false; after setPoint to the same point false;
+  // after setPoint true; after setJoinStyle, addPoint, removePoint, setPoints with other points, move: true; after setPoints with
+  // equal points or move(0, 0): false. getLength after setClosedPath(true) on a polyline measured open: 20.0
+  const thickened = () => {
+    const line = new Polyline(points());
+    line.containsPoint(0, 0, 0);
+    line.setThickness(10);
+    return line;
+  };
+  const line = thickened();
+  assert.equal(line.containsPoint(5, 3, 0), false);
+  line.setCapStyle(CapStyle.ROUND);
+  assert.equal(line.containsPoint(5, 3, 0), false);
+  line.setPoint(10, 10, 2);
+  assert.equal(line.containsPoint(5, 3, 0), false);
+  line.setPoint(10, 11, 2);
+  assert.equal(line.containsPoint(5, 3, 0), true);
+  const joined = thickened();
+  joined.setJoinStyle(JoinStyle.BEVEL);
+  assert.equal(joined.containsPoint(5, 3, 0), true);
+  const added = thickened();
+  added.addPoint(20, 20);
+  assert.equal(added.containsPoint(5, 3, 0), true);
+  const removed = thickened();
+  removed.removePoint(2);
+  assert.equal(removed.containsPoint(5, 3, 0), true);
+  const reset = thickened();
+  reset.setPoints(points());
+  assert.equal(reset.containsPoint(5, 3, 0), false);
+  reset.setPoints(pageArray(page, [[0, 0], [10, 0]]));
+  assert.equal(reset.containsPoint(5, 3, 0), true);
+  const moved = thickened();
+  moved.move(0, 0);
+  assert.equal(moved.containsPoint(5, 3, 0), false);
+  moved.move(1, 0);
+  assert.equal(moved.containsPoint(6, 3, 0), true);
+  const closed = new Polyline(points());
+  assert.equal(closed.getLength(), 20);
+  closed.setClosedPath(true);
+  assert.equal(closed.getLength(), 20);
+});
+
+test('Polyline.clone has the same id, points and properties, no level, no listeners, and changes apart (PL:761-765, HO:313-326)', () => {
+  // Printed by OpenJDK 21: clone k null b [[0,0],[10,0],[10,10]]; a change of the clone's point and color leaves the original
+  // [[0,0],[1,1]] and -16777216 and fires none of its listeners
+  const line = new Polyline('k', points());
+  line.setLevel(new Level('l1', 'L1', 100, 12, 250));
+  line.setProperty('a', 'b');
+  const heard = events(line);
+  const clone = line.clone();
+  assert.ok(clone instanceof Polyline);
+  assert.equal(clone.getId(), 'k');
+  assert.equal(clone.getLevel(), null);
+  assert.equal(clone.getProperty('a'), 'b');
+  assert.deepEqual(plain(clone.getPoints()), POINTS);
+  clone.setPoint(4, 4, 0);
+  clone.setColor(5);
+  assert.deepEqual(plain(line.getPoints()), POINTS);
+  assert.equal(line.getColor(), 0xFF000000 | 0);
+  assert.deepEqual(heard, []);
+  assert.deepEqual(plain(clone.getPoints())[0], [4, 4]);
+});
+
+test('The styles the golden homes leave at their defaults round trip through HomeXMLExporter and HomeXMLHandler (Review Focus 5)', () => {
+  // The golden annotations home (tests/unit/core/golden/homes.mjs) writes thickness, the cap styles ROUND and SQUARE, the join
+  // styles BEVEL and ROUND, the dash styles CUSTOMIZED (pattern and offset) and DOT, the arrow styles DELTA, OPEN and DISC, an
+  // elevation, a color, a closed path, a level and a property. The rest is here: the join style CURVED, the dash styles DASH,
+  // DASH_DOT and DASH_DOT_DOT, a polyline visible in 3D at elevation 0 (HXE:702-704 writes the elevation whenever it is visible),
+  // a negative dash offset, and a polyline with every default (only id, color and points written, HXE:678-720). The exporter
+  // writes them as Java's (HomeXMLExporter.java at bb90e71, cited HXE:<line>) and the handler sets them back
+  // (HomeXMLHandler.java:1597-1660): each reads back with the same values.
+  const golden = loadGoldenPage();
+  const home = new golden.Home(250);
+  const P = golden.Polyline;
+  const styled = [
+    new P('pl-curved', pageArray(golden, [[0, 0], [50, 25], [100, 0]]), 3, P.CapStyle.BUTT, P.JoinStyle.CURVED, P.DashStyle.DASH,
+      -2.5, P.ArrowStyle.NONE, P.ArrowStyle.NONE, false, 0xFF102030 | 0),
+    new P('pl-dash-dot', pageArray(golden, [[1, 1], [2, 2]]), 1, P.CapStyle.BUTT, P.JoinStyle.MITER, P.DashStyle.DASH_DOT, 0,
+      P.ArrowStyle.NONE, P.ArrowStyle.NONE, false, 0xFF000000 | 0),
+    new P('pl-dash-dot-dot', pageArray(golden, [[1, 1], [2, 2], [3, 1]]), 1, P.CapStyle.BUTT, P.JoinStyle.MITER,
+      P.DashStyle.DASH_DOT_DOT, 0, P.ArrowStyle.NONE, P.ArrowStyle.NONE, true, 0xFF000000 | 0),
+    new P('pl-default', pageArray(golden, [[5, 5], [6, 6]])),
+  ];
+  styled[0].setVisibleIn3D(true);
+  for (const line of styled) {
+    home.addPolyline(line);
+  }
+  const xml = exportHomeXml(golden, home);
+  assert.match(xml, /<polyline id='pl-curved' thickness='3' joinStyle='CURVED' dashStyle='DASH' dashOffset='-2.5' elevation='0' color='FF102030'>/);
+  assert.match(xml, /<polyline id='pl-dash-dot' dashStyle='DASH_DOT' color='FF000000'>/);
+  assert.match(xml, /<polyline id='pl-dash-dot-dot' dashStyle='DASH_DOT_DOT' color='FF000000' closedPath='true'>/);
+  assert.match(xml, /<polyline id='pl-default' color='FF000000'>/);
+  const reread = Array.from(readHomeXml(golden, xml).getPolylines());
+  const state = (line) => [line.getId(), plain(line.getPoints()), line.getThickness(), line.getCapStyle(), line.getJoinStyle(),
+    line.getDashStyle(), plain(line.getDashPattern()), line.getDashOffset(), line.getStartArrowStyle(), line.getEndArrowStyle(),
+    line.isVisibleIn3D(), line.getElevation(), line.getColor(), line.isClosedPath()];
+  assert.deepEqual(reread.map(state), styled.map(state));
 });
