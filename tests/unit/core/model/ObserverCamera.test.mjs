@@ -209,3 +209,12 @@ test('ObserverCamera.clone keeps the id, the fixed size, the plan scale and the 
   assert.deepEqual(heard, []);
   assert.equal(camera.getX(), 105);
 });
+
+test('ObserverCamera looks around a point within the margin square Java computes in floats (defect 103)', () => {
+  // OC:243-249: getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin) with float arguments (the corner and the side of
+  // the square are float operations, as Wall.java:1157-1163, defect 97). Printed by OpenJDK 21: the camera at (50,20), 170 high, yaw 0,
+  // pitch 0, field of view 1 (its ellipse's top at 10.285714), does not contain (50, -0.18423334f) with a margin of 10.469948f (the float
+  // square stops short of the ellipse)
+  const camera = new ObserverCamera(50, 20, 170, 0, 0, 1);
+  assert.equal(camera.containsPoint(50, Math.fround(-0.18423334), Math.fround(10.469948)), false);
+});

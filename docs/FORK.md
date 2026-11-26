@@ -2026,6 +2026,21 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 102)` test of `tests/unit/core/model/Compass.test.mjs`, red before the fix, printed by OpenJDK 21 running
   `Compass.java` of bb90e71; after it, 20 000 points near the disc give OpenJDK 21's answers (70 did not).
 
+### ObserverCamera looked around a point within a margin square computed in doubles (2026-11-26, model refactor plan 3, final review; defect 103)
+
+- Java: `containsPoint` (`ObserverCamera.java:243-249`) calls `getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin)` on
+  `float` arguments, as `Wall.java:1157-1163` does (defect 97; ruling PR-5). Printed by OpenJDK 21: the camera at (50,20), 170 high, yaw
+  0, pitch 0, field of view 1 (its ellipse's top at 10.285714), does not contain (50, -0.18423334f) with a margin of 10.469948f (the float
+  square stops short of the ellipse).
+- Before: the square in doubles: true. Found by the final review of plan 3 (I-1); `ObserverCamera` is a stage-3 file of plan 1.
+- After: `Math.fround` of each argument, as in `Wall`. Reach: plan picking (`PlanController` asks the camera's `containsPoint` with a
+  margin) for a point within a float's rounding of the margin. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 103)` test of `tests/unit/core/model/ObserverCamera.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `ObserverCamera.java` of bb90e71. Of 20 000 points near the ellipse's top, 451 answered otherwise before the fix and 2 distinct points
+  still do after it: there the float square ends on the ellipse's float top, `20 - getDepth() / 2` in floats (Java true), which the core
+  computes in doubles (P3-C), just above (core false). That is the camera's size kept in doubles, under "Findings left unfixed" and
+  carried to plan 4 (`docs/REFACTOR.md`, batch 4's item 38).
+
 ### Java code only Java's deserialization reaches, left out (2026-11-26, model refactor plan 3, ruling PR-9)
 
 - `Wall.symmetric` and the branch it guards (`Wall.java:65`, `:971-989`): Java builds every wall symmetric and keeps the other branch,

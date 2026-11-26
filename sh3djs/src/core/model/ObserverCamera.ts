@@ -198,14 +198,15 @@ class ObserverCamera extends Camera implements Selectable {
     }
 
     /**
-     * Returns <code>true</code> if this camera contains the point at (<code>x</code>, <code>y</code>) with a given
-     * <code>margin</code>.
+     * Returns <code>true</code> if this camera contains the point at (<code>x</code>, <code>y</code>), or intersects the square of
+     * <code>margin</code> around it, computed in floats as Java's (defect 103).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
         if (margin === 0) {
             return this.getShape().contains(x, y);
         } else {
-            return this.getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin);
+            return this.getShape().intersects(Math.fround(x - margin), Math.fround(y - margin),
+                Math.fround(2 * margin), Math.fround(2 * margin));
         }
     }
 
