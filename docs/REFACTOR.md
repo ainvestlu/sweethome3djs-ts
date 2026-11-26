@@ -9,6 +9,11 @@ namespace constant (defect 31). Lines are `wc -l` (`git show 197aa6d:<path> | wc
 baseline); `any` is the count of `bin/lib/count-any.mjs` (`any` type keywords, read from the syntax tree). Each stage commit of a
 class updates its rows and the total.
 
+At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Task 8, ruling P2-C): 42 of the 62 files at stage 3
+(29 after plan 1; plan 2 added `PieceOfFurniture`, `DoorOrWindow`, `Light`, `ShelfUnit`, `HomeObject`, `Level`, `Label`, `Camera`,
+`ObserverCamera`, `HomeTexture`, `HomeMaterial`, `BackgroundImage`, `HomePrint`), 20 at stage 0, none at 1 or 2; the model holds
+23073 lines and 1358 `any` (24027 and 1573 after plan 1), the whole core 3605 `any` (`docs/TYPING.md`).
+
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
 | `AspectRatio.ts` | 60 | 1 | 80 | 0 | 3 |
@@ -75,10 +80,190 @@ class updates its rows and the total.
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
 | **62 files** | 24625 | 1724 | 23073 | 1358 | |
 
+## Rulings of plan 2
+
+Plan 2 (`docs/superpowers/plans/2026-11-25-model-refactor-batch2.md`) ran 2026-11-25 to 2026-11-26 without the user (P2-D). Its
+rulings, cited by id in the other docs and in its commit messages: P2-A to P2-F were made writing the plan, PF-1 to PF-15 by its
+controller while it ran. Each line: what was decided; why; the cost if it was wrong. Each can be undone.
+
+- **P2-A**, scope: the 4 furniture interfaces, `HomeObject`, `Level`, `Label`, `Camera`, `ObserverCamera`, `HomeTexture`,
+  `HomeMaterial`, `BackgroundImage`, `HomePrint`, `ObjectProperty`, `FurnitureCatalog`, `FurnitureCategory`, `HomeApplication`; geometry
+  (`Wall`, `Room`, `Polyline`, `DimensionLine`, `Compass`, `HomeEnvironment`) left for plan 3, the furniture classes and `Home` for
+  plan 4; why: a batch of small and medium classes after the base class; cost: a different split later, nothing done is lost.
+- **P2-B**, `HomeObject` before its subclasses: it goes through its three stages alone (its 10 subclasses would be the whole model at
+  once); a subclass never goes ahead of its base, and code moves into `HomeObject` only when every file the commit touches is at stage 2
+  or later; why: the spec moves a base and its subclasses together, which here would mean everything; cost: a later merge reopens
+  `HomeObject`, which stays at 100 % throughout.
+- **P2-C**, the 16th mismatch stops the plan: at most 15 defects (31-45); the task that finds a 16th stops at its last finished stage,
+  the mismatch goes to `docs/FORK.md` "Findings left unfixed", and execution moves to the closing task; why: the cap is a review
+  threshold, not to be run past; cost: a short batch (it applied after Task 8: Task 9 did not run).
+- **P2-D**, the plan was executed without the user's review; why: the user asked for work that needs no input while away; cost: any
+  ruling here may be undone.
+- **P2-E**, `overload-shared` boxed and `*Property` twins stay carried; why: nothing in batch 2 meets them (they come with `XMLWriter`
+  and `FurnitureController`); cost: none until then.
+- **P2-F**, caches: the `WeakRef`-or-drop ruling stays carried to the batch that meets a static `getInstance` cache; why: no file of
+  batch 2 has one (`ObserverCamera`'s shape caches are plain instance fields, real logic); cost: none until then.
+- **PF-1**, `HomeObject` keeps the `PropertyChangeSupport` bridge of `sh3djs/src/core.js` and does not use Task 2's listener-object
+  helper; why: its listeners are `java.beans` property listeners, not `CollectionListener`s (the plan's interface line overstated);
+  cost: none.
+- **PF-2**, in Task 2, "the coverage record and golden files do not move" means no coverage drop and every touched file still at
+  100 % and stage 3; line and branch totals may shift with moved declarations (re-recorded), golden files stay byte-identical; why:
+  turning parameter properties into declared fields moves lines without changing behaviour; cost: a re-recorded count a reviewer
+  questions.
+- **PF-3**, `docs/TESTING.md`, "Field convention", is binding as written: a constant whose value depends on which Java constructor
+  shape was called counts as set from a parameter; `CollectionListener`-style listener objects go through `CollectionChangeSupport`'s
+  registry, never a JSweet `funcInst` wrapper; `HomeObject`'s property listeners are outside that rule (PF-1); why: it matches the
+  files; cost: a doc line.
+- **PF-4**, a file may go from stage 0 to stage 2 when what kept it from stage 1 is uncoverable code outside the checker's four
+  set-aside kinds (dead JSweet idioms: a `catch` around a `delete`, the `clone` fallback, the `charCodeAt` branch for a non-string,
+  the iterator helper, the `d["UTC"]` setter sides, the `o.hashCode()` side of the hash helper on a string), provided the stage-1
+  commit lists each item with why no Java-legal call reaches it and the review confirms each; the checker's kinds are not widened
+  (used by `HomeObject`, `Level`, `Label`, `Camera`, `ObserverCamera`, `HomeTexture`, `HomeMaterial`, `HomePrint`, `ObjectProperty`);
+  why: the four kinds are the spec's approved set; cost: those lines lack the stage-1 "tests unchanged" proof, and they were dead. A
+  fifth kind is a question for the user (carry list below).
+- **PF-5**, the `PropertyChangeSupport` bridge's two mismatches (it must fire unless both values are non-null and equal by Java's
+  `equals`, and tell the listeners with no property name first) are fixed as defects in an inserted Task 4b, tested against the JDK,
+  in their own commit before Task 5 (defects 35, 36); why: Java is the oracle and every model event goes through the bridge; cost:
+  more or fewer events in the page, one revertable commit, the e2e suite as the net.
+- **PF-6**, `clone()` keeps the conversion's `Object.create(this)` and own-field copy (`HomeObject.clone`, which 31 clone sites
+  share) until one shared clone ruling (the prototype the class's, not the original) when the subclasses are rewritten; why: behaviour
+  unchanged meanwhile; cost: a clone still reads through to a field its original gets later.
+- **PF-7**, a unit test may drive the shipped page serializer (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`), the
+  page file loaded read-only into the test page, never patched; why: the recorder is live code and only a page-level test sees the
+  `_type` of a content property (the review of defect 32); cost: one test that loads a hand-written file.
+- **PF-8**, defect 34's test asserts only `IllegalArgumentException` and the `class ` prefix for JS values that have no Java class
+  (`{}`, `Object.create(null)`); why: tests never pin a value that does not come from Java; cost: a looser assertion.
+- **PF-9**, each Java mismatch fixed gets its own defect number, never two in one (the listener snapshot became defect 37); why: the
+  cap of 15 is a review threshold, and folding mismatches together hides one; cost: one cap slot.
+- **PF-10**, in a derived class whose form-2 constructor calls `super(...)` in each branch, the fields with a constant first value are
+  assigned after the chain (`docs/TESTING.md`, "Field convention"); why: TypeScript refuses field initializers there (TS2401), a
+  compiler constraint; cost: none.
+- **PF-11**, a browser or runtime stub (the `clock` of `Date`) lives only in `tests/unit/support/browser-stubs.mjs` and is named by
+  the test that relies on it; why: the global constraint on stubs; cost: none.
+- **PF-12**, where upstream's adapter replaces Java behaviour on purpose (`SweetHome3DJSweetAdapter.java:342-356`: a
+  `GregorianCalendar` becomes a local-zone `Date`, so `Camera.midday` and `convertTimeToTimeZone` use the browser's zone), the result
+  is not a defect: it goes under `docs/FORK.md` "Findings left unfixed" with its reach, and a test says when a value holds only under
+  `npm test`'s `TZ=UTC`; why: it is the JS edition's design, not a conversion error; cost: zone-dependent results stay (saved homes
+  carry the browser zone's noon as camera time, `docs/FORK.md`).
+- **PF-13**, a stage-1 test file's header lines (imports, `loadCore` options) may change in a later commit when no test body
+  changes, and a tolerance may be tightened, never loosened; why: that is no stage-1 test edit; cost: none.
+- **PF-14**, a Java behaviour JavaScript cannot reproduce by the design of the language (`String` identity in
+  `HomeMaterial.java:115-116`) is not a defect: it gets a line under `docs/FORK.md` "Findings left unfixed" with its reach; why:
+  there is no fix to make; cost: one doc line.
+- **PF-15**, a form-2 constructor may dispatch on `arguments.length` when every Java shape has its own arity (`HomeTexture`, instead
+  of the brief's `typeof` of the third argument); why: form 2 allows an arity chain (`docs/AUDIT.md`, which also notes the calls Java
+  cannot make that such a chain accepts); cost: none.
+
+## Next plan (batch 3): carried from plan 2
+
+Written at the end of plan 2 (2026-11-26, its Task 10), so the next plan starts from them. Line numbers are those of the tree at the
+commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P2-C); everything it left is here.
+
+**Scope**
+- First, plan 2's Task 9, which did not run: `FurnitureCatalog.ts`, `FurnitureCategory.ts`, `HomeApplication.ts` (stage 0). As that task
+  said: the listener wrappers go through `CollectionChangeSupport`'s listener-object registry; Review Focus 2 and 3 tests (the page
+  builds subclasses with `X.call(this)`, `DefaultFurnitureCatalog.js:30` and `SweetHome3DJSApplication.js:583`: a test builds each one
+  so and checks the inherited state and the listeners); the `(List, Object)` inline binary search of `FurnitureCategory.ts:89` and
+  `FurnitureCatalog.ts:80` becomes `Collections.binarySearch` of `sh3djs/src/core.js`.
+- `ObjectProperty.ts`: at stage 0 with its stage-1 tests (dcde49a) and defects 43-45 (d35927f); its stages 2 and 3 wait for the next
+  plan. Five mismatches found past plan 2's cap are under `docs/FORK.md` "Findings left unfixed", "Plan 2's cap reached": the three of
+  `ObjectProperty` (`getDisplayedName` twice, `equals` with a null name) need defect numbers in the plan that takes it to stage 2, the
+  two of `Home.setFurnitureAdditionalProperties` in the plan that takes `Home`.
+- The 20 files still at stage 0 (`npm run refactor:status`) are, besides those four, split as P2-A says: geometry, the next plan after
+  Task 9's files (`Wall`, `Room`, `Polyline`, `DimensionLine`, `Compass`, `HomeEnvironment`); then furniture and `Home`
+  (`CatalogPieceOfFurniture` and `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`; `HomePieceOfFurniture` and
+  `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit`; `Home`).
+
+**For the user**
+- PF-4: should the coverage checker (`bin/lib/set-aside.mjs`) get a fifth set-aside kind for the dead JSweet idioms (the `clone`
+  fallback `super.clone != undefined ? super.clone() : <field copy>`, the `charCodeAt` branch for a non-string, the iterator helpers,
+  the hash helper's `o.hashCode()` side on a primitive), so such files pass through stage 1 as the spec says, instead of the PF-4 route
+  (stage 0 to stage 2, each item listed in the stage-1 commit and confirmed by the review)? Plan 2 took the PF-4 route nine times.
+- PF-12's reach: every camera the page creates is saved with noon of the browser's zone (`docs/FORK.md`, "Findings left unfixed",
+  `Camera.ts`).
+
+**Conventions block** (the next plan states these once, for every task; plan 1's block below, still binding, with plan 2's additions)
+- *Java exceptions*, *nullable parameters*, *test citations*, *shared bridges*, *form 3 names*: as in plan 1's block below.
+- *Fields*: `docs/TESTING.md`, "Field convention" (PF-3, PF-10).
+- *Listeners*: a `CollectionListener`-style listener object through `CollectionChangeSupport` (`CollectionListenerObject`); a property
+  listener through the `PropertyChangeSupport` bridge (PF-1), which now registers, orders and fires as `java.beans` does (defects
+  33, 35-37).
+- *Form 2 on arity*: allowed when each Java shape has its own arity (PF-15); `docs/AUDIT.md`, form 2, lists what such a chain also
+  accepts.
+- *Adapter choices and language limits*: not defects; a line under `docs/FORK.md` "Findings left unfixed" with the reach (PF-12, PF-14).
+- *Dead JSweet idioms that block stage 1*: PF-4, until the user answers the question above.
+- *Defects*: one number per mismatch (PF-9); the plan's cap and its stop rule (P2-C).
+- *Tests*: browser stubs only in `tests/unit/support/browser-stubs.mjs` (PF-11); a stage-1 test file's header may change later, its
+  bodies never, a tolerance only tighter (PF-13); a page file may be loaded read-only into a unit test when only the page sees the
+  behaviour (PF-7).
+
+**Code, still open from plan 1** (details in plan 1's list below)
+- Minor 12: the comparator form of `Collections.binarySearch` (`Home.ts:850` and the other comparator sites) before those files' stage 3.
+- `RecorderException.ts:31`, `:41`: `cause` typed `Error | null` while the core.js exception bridges are not `Error`s.
+- Defect 18's bridge (`sh3djs/src/core.js:289-291`) refuses an undefined source as well as a null one.
+- `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the division sites when `VideoController.ts` and
+  `AbstractPhotoController.ts` go strict.
+- Caches: one ruling, a `WeakRef` or drop the branch (P2-F).
+- `overload-shared` boxed and `*Property` twins (P2-E).
+
+**Code, found by plan 2**
+- Lead: `HomeController.ts:2489` removes a texture listener through a fresh JSweet `funcInst` wrapper, so the object listener added
+  earlier is never removed (an object given to `removeTexturesListener` itself would be, since Task 2). For the batch that takes
+  `HomeController`.
+- Lead: `CatalogPieceOfFurniture.ts:2422`, `:2444`, `:2458` (`getProperty`, `getContentProperty`, `isContentProperty`) and
+  `Home.ts:2017` read their property map with JSweet's `m[k]` idiom, so a null name reads the key `"null"` where Java's
+  `HashMap.get(null)` gives null, as `HomeObject` did before defect 32. `HomePieceOfFurniture` and its subclasses inherit
+  `HomeObject`'s fixed map. For plan 4.
+- Lead: one shared clone ruling (PF-6) when the 31 clone sites' classes are rewritten.
+- `HomeObject.ts:260`, `getPropertyNames()` may return a null name (defect 32 keeps it), which `HomeXMLExporter.ts:405` and
+  `FurnitureController.ts:488` sort, where Java's sort throws a `NullPointerException`: for the exporter's task.
+- A content property named `__proto__` sets a prototype in the page's recorders (`HomeRecorder.js:1028`, `searchContents`;
+  `IncrementalHomeRecorder.js:733`, `destination[propertyName]`): page code, `docs/FORK.md` notes `searchContents`.
+- `CollectionChangeSupport.ts:56`, `:80`: an undefined listener is stored and removed as null (`listener == null`), which no Java call
+  can observe; untested.
+- `CollectionChangeSupport.ts:102-108`, `findListenerObject` scans the listener objects linearly (a `Map` would do once a class holds
+  many).
+- `tests/unit/core/model/PieceOfFurniture.test.mjs:24`, the defect-31 test's first assertion (`notEqual` to `IDENTITY_ROTATION`) also
+  passed before the fix, when the constant was undefined; the next assertions carry the proof.
+- `tests/unit/core/model/Label.test.mjs:112-113`, the `setColor` called twice: its comment should cite the `java.beans` suppression of
+  an equal value (defect 35).
+- `Label.ts:236-238`, `toPositiveAngle` keeps the double where Java casts to a float (the core computes in doubles throughout); a
+  float ruling, if one comes, covers it. Likewise `BackgroundImage.ts:103-104`, whose TSDoc "no float rounding in the core" overstates
+  that convention (the hash codes round to floats through `Float.floatToIntBits`, defects 19, 23, 24, 40).
+- `HomeTexture.ts:256-258`, `contentHashCode` falls back to the hash of `toString()` for a content without `hashCode` (no content
+  reaches it); a line for the bridge conventions.
+- `ObjectProperty.ts:223`, `:243`, `trim` and `substring` are marked `@private` in TSDoc only: make them `private` at the rewrite; and
+  the constant lookup of defect 43 repeats `HomeXMLHandler.enumValueOf` (`HomeXMLHandler.ts:421`): a bridge at the rewrite.
+- `tests/unit/core/model/ObjectProperty.test.mjs:145`, the defect-44 test writes raw invisible characters: write them as `\u` escapes.
+- History only, nothing to change: the message of d878f13 says "0 -> 2 next commit" for files that went through the PF-4 route; plan 2
+  Task 8's report cites `Camera.toPositiveAngle`, which is `Label.ts:236`.
+- Done in plan 2, Task 10: the stale "after Step 1d's Task 10" counts of `docs/AUDIT.md`, "Unverified calls"; the form-2 note on what an
+  `arguments.length` chain accepts; `HomePrint`'s printed levels note in both directions (`docs/FORK.md`, after defect 45); the
+  `Home.ts:1853` finding corrected to `:1859` (the line reached today). The defect-31 titles and the
+  `tests/unit/coverage-record.test.mjs` comment on `IDENTITY_ROTATION_$LI$` (both Task 3 minors) were already fixed.
+
+**Tooling** (plan 2, Task 1 minors)
+- The union wrapper's `unplaced` producer (`bin/lib/java-signatures.mjs:1766-1769`) is tested through `placeShape`
+  (`tests/unit/java-signatures.test.mjs:1812`) and the checker (`tests/unit/set-aside.test.mjs:201`), not end to end from a dispatched
+  call.
+- `coverage-record --check` (`bin/lib/coverage-record.mjs:326`) fails with a bare `ENOENT` when `sh3djs/strict-files.json` is missing
+  (`readList`, `bin/lib/strict-check.mjs:89-91`): a plain message.
+- `bin/lib/coverage-record.mjs:30` and `bin/lib/strict-check.mjs:17` import each other; harmless (function declarations only), but one
+  module of shared helpers would end the cycle.
+- `tests/unit/set-aside.test.mjs:608`, the `ranBothWays` fixture's closing-brace range starts at column -1: check it against the c8
+  output that test cites (`:567`).
+
+**Docs**
+- `docs/TESTING.md`, the golden round trip: tell apart the two shelf forms (`HomeXMLExporter.java:507`, `:515`) and cite the
+  `shelfUnit` attribute (plan 1's item; the dropped `horizontallyRotatable` of `read-differences` is named since).
+
 ## Next plan (batch 2): carried from plan 1
 
 Written at the end of plan 1 (2026-11-25, its final review and Ruling U), so the next plan starts from them. Line numbers are those
 of the tree at the commit that wrote this section.
+
+Closed by plan 2 (2026-11-26): each item is marked done in plan 2, or is carried on in "Next plan (batch 3): carried from plan 2"
+above. Kept as written, with those marks, because plan 2's file cites it.
 
 **Conventions block** (the next plan states these once, for every task):
 - *Java exceptions*: `docs/TESTING.md`, "Java exceptions in the core": a NullPointerException is an explicit

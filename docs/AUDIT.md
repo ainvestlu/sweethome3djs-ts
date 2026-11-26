@@ -174,8 +174,9 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 107 are in shipped code: the 43 of Step 1d's Task 10 (58 when they were classified; 39 in the hand-written JS, 4 in the core:
-attribute maps of `HomeXMLHandler`, an anonymous class's captured local in `PlanController`), and 64 calls of
+All 107 are in shipped code: 43 of the 58 classified (52 at the end of Step 1d plan 1, its Task 10; the refactored families of
+plan 2, Tasks 5-8, placed nine more, listed below; 39 in the hand-written JS, 4 in the core: attribute maps of `HomeXMLHandler`, an
+anonymous class's captured local in `PlanController`), and 64 calls of
 `addPropertyChangeListener` / `removePropertyChangeListener` on an untyped receiver that the audit has read since `HomeObject`'s two
 listener families took form 2 (Step 1d plan 2, Task 4: an untyped receiver's call is checked once any core class has a refactored
 function of that name; the controllers' plain `(property, listener)` methods answer `defect` to a one-listener call, `HomeObject`
@@ -203,8 +204,8 @@ argument or the receiver. None is a defect. In short:
 
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
-The list below is the JSON's after Step 1d's Task 10 (the JSON is authoritative; the "Why" column is a short form of each entry's
-`detail`). The 64 listener calls of plan 2, Task 4 are not listed one by one; their `resolved` names the receiver's class and where the
+The list below is the JSON's at the end of Step 1d plan 2 (4eaa9a7, its Task 8; `summary.callsUnverified` 107, 43 rows here and the 64
+listener calls; the JSON is authoritative; the "Why" column is a short form of each entry's `detail`). The 64 listener calls of plan 2, Task 4 are not listed one by one; their `resolved` names the receiver's class and where the
 code fixes it:
 - a HomeObject (one listener, `HomeObject`'s overload 1), 34: the camera of the home or of its `CAMERA` event (`DimensionLine3D.js`,
   `HomeComponent3D.js`), the walls, rooms, polylines, dimension lines, labels and levels of the home's collection listeners
@@ -403,6 +404,12 @@ take"):
    `form2-without-chain`, a defect at the implementation's line (plan 2, Task 1).
    In a constructor of a derived class, the chain repeats `super(...)` in each branch: the audit recognises the chain only as the
    first statement of the body, so no `super(...)` can come before it, and each branch hands the superclass its own arguments.
+   A chain on `arguments.length` (`Level.ts:70`, `Label.ts:68`, `Camera.ts:81`, `ObserverCamera.ts:55`, `HomeTexture.ts:96`,
+   `HomeMaterial.ts:49`, `HomePrint.ts:78`; plan 2, Tasks 5-8, ruling PF-15) also takes calls Java cannot make: a trailing
+   explicit `undefined` counts as an argument (`new Label('t', 1, 2, undefined)` takes the 4-argument branch: id `'t'`, text `1`,
+   `y` undefined), and fewer arguments than any shape, or an arity between two shapes (`new HomeTexture(t, 0, 0, 0, 1)`), falls
+   into a branch with `undefined` parameters, where Java's compiler refuses the call. The chain is checked for the Java shapes
+   only (Tasks 5-8 noted it; review minor of plan 2, Task 5).
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
    the most live callers, each other one `<javaName>With<ParamName>` (for a family `scale(float)` with 9 live callers and
    `scale(Unit)` with 2: `scale` and `scaleWithUnit`); constructors get static factories named the same way. These map through

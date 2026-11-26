@@ -284,7 +284,8 @@ the 15 counted are, in order:
 | 44 | Step 1d plan 2: `ObjectProperty.fromDescription` trimmed with JavaScript's `trim` (other white space removed, control characters kept) where Java's `String.trim` removes the characters up to U+0020 | `git log --grep "(defect 44)"` |
 | 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defect 45)"` |
 
-Step 1d continues the numbering from 16 (its plans count their own fixes); a row's commit is named by the `(defect <n>)` its message
+Step 1d continues the numbering from 16 (its plans count their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used 31-45
+and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`); a row's commit is named by the `(defect <n>)` its message
 ends with, since a commit cannot hold its own id.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them):
@@ -338,10 +339,11 @@ ends with, since a commit cannot hold its own id.
     `HomePieceOfFurniture.SortableProperty.valueOf(name)` (`Home.java:1677`) to keep the standard columns and, in the catch, removes a
     visible column that is no additional property; the conversion's `valueOf` is an empty statement that never throws, so no visible
     column is ever removed.
-  - the same method, `Home.ts:1853` and `:1859`: Java's `List.contains(new ObjectProperty(name))` (`Home.java:1680`, `:1688`) finds a
+  - the same method, `Home.ts:1859` (and `:1853`): Java's `List.contains(new ObjectProperty(name))` (`Home.java:1688`, `:1680`) finds a
     property of that name through `ObjectProperty.equals`; the conversion's `indexOf` compares identity with a new object, never found,
-    so a sorted column that is an additional property is reset to none. `setFurnitureAdditionalProperties` has no caller in the core or
-    the page. `Home.ts` is the scope of plan 4.
+    so a sorted column that is an additional property is reset to none (`:1859`). The same `indexOf` at `:1853` sits in the catch of the
+    previous item, which today never runs; it would matter once `valueOf` throws as Java's does. `setFurnitureAdditionalProperties` has
+    no caller in the core or the page. `Home.ts` is the scope of plan 4.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
@@ -1124,6 +1126,16 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - Reach: as defect 43 (no caller). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 45)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (printed by OpenJDK 21). With
   it plan 2's 15 numbers (31-45) are used; the mismatches found after them are under "Findings left unfixed".
+
+**Note, not a defect (`HomePrint`'s printed levels, plan 2, Task 8).** Java keeps `Collections.unmodifiableList(printedLevels)`
+(`HomePrint.java:100-102`), a read-only view of the caller's own list, and `getPrintedLevels()` returns that view
+(`HomePrint.java:176-178`). The JS edition differs both ways. The constructor copies the caller's array (`HomePrint.ts:98`,
+`slice(0)`), so a later change to it, which Java's view would show, is not seen. `getPrintedLevels()` returns the stored array
+(`HomePrint.ts:151-153`), so a caller could write into the print's list, where Java's view throws `UnsupportedOperationException`.
+No caller sees either difference: `Home.ts:930` and `:2236` copy the returned list with `slice(0)` before changing the copy, which
+they then pass to a new `HomePrint` and leave alone; `HomeXMLExporter.ts:860` only reads it; `HomeXMLHandler.ts:886` passes a list
+built a few lines before (`:866`) and never touched afterwards. Nothing in `sh3djs/src/*.js` calls `getPrintedLevels` or
+`new HomePrint`. JSweet represents a Java `List` as a JS array, as for defect 29's note.
 
 ## Upstream JUnit tests (2026-11-23)
 

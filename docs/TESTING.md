@@ -222,19 +222,23 @@ at 197aa6d with its coverage and its dispatcher's Java shapes in `tests/unit/fix
 the signature audit once (a few seconds of `npm test`), with the Java read from git history: `bin/check-build`, whose copy has no
 `.git`, sets `RENDER_JAVA_GIT` to the repository for its `npm test`.
 
-**Field convention** (stage 3, ruled 2026-11-25, plan 2, Task 2; the 29 files of the strict list follow it). A rewritten class declares
+**Field convention** (stage 3, ruled 2026-11-25, plan 2, Task 2, ruling PF-3 of `docs/REFACTOR.md`; every file of the strict list follows it, 42 at
+the end of plan 2). A rewritten class declares
 its fields in the class body, never as TypeScript parameter properties (`constructor(private readonly x: number)`). A field whose first
 value depends on no constructor parameter gets a field initializer (`private readonly listeners: Listener[] = [];`, also one built from
 `this`); a field set from a constructor parameter is declared without a value and assigned in the constructor. A field whose first value depends on which Java constructor shape was called
 (a constant in one branch, a parameter in another) counts as set from a parameter.
 In a derived class whose constructor is a form-2 chain (`super(...)` in each branch, `docs/AUDIT.md`, "Refactored overload families"),
 TypeScript refuses instance field initializers (TS2401: `super(...)` is not a root-level statement there): the fields set from no
-parameter are assigned in the constructor after the chain instead (`Level`, `Label`; plan 2, Task 5). `__interfaces` keeps `CatalogTexture`'s form:
+parameter are assigned in the constructor after the chain instead (`Level`, `Label`; plan 2, Task 5, ruling PF-10). `__interfaces` keeps `CatalogTexture`'s form:
 declared in the class (`public static __interfaces: string[];`, so that strict mode accepts the assignment) and assigned below it
-(`CatalogTexture["__interfaces"] = [...]`), the only form the signature audit and the core's interface checks read. A listener that
-Java declares as an interface and page code may pass as an object goes to a support class that holds one function per object, as
-`CollectionChangeSupport` does for `CollectionListenerObject` (removing it removes what adding it added; an object never added is
-ignored), never through a JSweet `funcInst` wrapper made at each call.
+(`CatalogTexture["__interfaces"] = [...]`), the only form the signature audit and the core's interface checks read. A
+`CollectionListener`-style listener (one that Java declares as an interface and page code may pass as an object) goes to a support
+class that holds one function per object, as `CollectionChangeSupport` does for `CollectionListenerObject` (removing it removes what
+adding it added; an object never added is ignored), never through a JSweet `funcInst` wrapper made at each call. The property
+listeners of `HomeObject` and its subclasses are outside this rule (ruling PF-1): they go to the `PropertyChangeSupport` bridge of
+`sh3djs/src/core.js` (`core.js:347`), which keeps the function or the object it is given and calls an object's `propertyChange`,
+registering and telling them as `java.beans.PropertyChangeSupport` does (defects 33, 35-37).
 
 ## The golden round trip
 
