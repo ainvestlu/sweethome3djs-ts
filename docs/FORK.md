@@ -325,7 +325,7 @@ mismatches in files of plan 4, each with the plan that will take it):
   case and states the difference.
 - **Plan 2's cap reached** (plan 2, Task 8, after defects 43-45; global constraint P2-C: the 16th mismatch stops the plan). Each item below
   is a mismatch of its own, none fixed; values printed by OpenJDK 21 running the Java of bb90e71 (the three `ObjectProperty` items
-  listed here were fixed in plan 3, Task 4: defects 54-56):
+  once listed here were fixed in plan 3, Task 4: defects 54-56):
   - `sh3djs/src/core/model/Home.ts:1849-1855`, `setFurnitureAdditionalProperties`: Java calls
     `HomePieceOfFurniture.SortableProperty.valueOf(name)` (`Home.java:1677`) to keep the standard columns and, in the catch, removes a
     visible column that is no additional property; the conversion's `valueOf` is an empty statement that never throws, so no visible
@@ -1319,7 +1319,8 @@ the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UT
   (`0`) gave the reverse entry, the string `"ANY"`, and a member of `Object.prototype` (`toString`) a function, which
   `new ObjectProperty(name, type)` refused with `Error('invalid overload')`: the whole catalogue read stopped (JSweet's dispatcher).
   Once that dispatcher goes (`ObjectProperty`'s stage 2, the next commit), the property would have been made with that value as type.
-- After: the type is `Enum.valueOf(ObjectProperty.Type, ...)` (the bridge of `sh3djs/src/core.js`), an exception ignored, as the Java.
+- After: the type is `Enum.valueOf(ObjectProperty.Type, ...)` (the bridge of `sh3djs/src/core.js`); its `IllegalArgumentException` is
+  ignored and any other error rethrown, as the Java's catch (`DefaultFurnitureCatalog.java:723`).
 - Reach: no catalogue shipped or read by the page has a typed additional property key; a catalogue written by hand could. No existing
   unit, golden or e2e test changed outcome. Found by `ObjectProperty`'s stage 2 (the signature audit's unverified call
   `new ObjectProperty(propertyName,type)`, `docs/AUDIT.md`).

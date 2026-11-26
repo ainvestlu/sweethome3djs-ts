@@ -209,6 +209,9 @@ DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties = function(reso
                 // ObjectProperty.Type.valueOf: the name of a constant only (docs/FORK.md, defect 57)
                 type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", key.substring(colonIndex + 1));
               } catch (ex) {
+                if (!(ex instanceof IllegalArgumentException)) {
+                  throw ex;
+                }
                 // Ignore type
               }
             }
