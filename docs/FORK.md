@@ -335,6 +335,13 @@ the 15 counted are, in order:
 | 95 | Step 1d plan 3: joined `Wall`s intersected their sides in doubles, so a corner Java moves stayed (ruling PR-5) | 7239060 |
 | 96 | Step 1d plan 3: joined `Wall`s shared a corner closer than the double 0.01 where Java compares float differences with `0.01f` (ruling PR-5) | d73e9b8 |
 | 97 | Step 1d plan 3: `Wall` looked around a point within a margin square computed in doubles where Java's is in floats (ruling PR-5) | 194b2ac |
+| 98 | Step 1d plan 3, final review: `DimensionLine` looked around a point within a margin square computed in doubles (defect 97's mismatch) | 193b133 |
+| 99 | Step 1d plan 3, final review: `DimensionLine.isAtLevel` added its elevations in doubles (defect 91's mismatch) | 193b133 |
+| 100 | Step 1d plan 3, final review: `Room` looked around a point within a margin square computed in doubles | d698672 |
+| 101 | Step 1d plan 3, final review: `Polyline` looked around a point within a margin square computed in doubles | dbbb633 |
+| 102 | Step 1d plan 3, final review: `Compass` looked around a point within a margin square computed in doubles | c289791 |
+| 103 | Step 1d plan 3, final review: `ObserverCamera` looked around a point within a margin square computed in doubles | 61a1aef |
+| 104 | Step 1d plan 3, final review: `Label.isAtLevel` added its elevations in doubles (defect 91's mismatch) | 05f9e42 |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -442,7 +449,20 @@ mismatches in files of plan 4, each with the plan that will take it):
   round wall, compared with OpenJDK 21, gave no other answer), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
   (`Wall.java:239`, a `(float)` cast) and the straight `getXArcCircleCenter` / `getYArcCircleCenter` (`Wall.java:272`, `:285`). The
   returned values differ from Java's within a float's rounding (P3-C); a boolean they decide is a defect as soon as a case shows it
-  (the shared-corner epsilon and the margin square were: defects 96 and 97).
+  (the shared-corner epsilon and the margin square were: defects 96 and 97). The sibling classes keep floats in doubles too (found by
+  the final review of plan 3; listed in `docs/REFACTOR.md`, batch 4's item 4): `Polyline.getLength` (a float sum in
+  `Polyline.java:626-646`), `DimensionLine.getLength` and `getPoints`, `Compass.getPoints`, `Room.getXCenter`, `getYCenter` and
+  `getArea`'s path points, `ObserverCamera.getWidth` and `getDepth`; and `geom.js`'s `*.Float` shapes do not round their fields.
+- `ObserverCamera`'s size kept in doubles decides a boolean (found by the final review's fix round of plan 3, after defect 103;
+  `docs/REFACTOR.md`, batch 4's item 38): printed by OpenJDK 21, the camera (50,20), 170 high, yaw 0, pitch 0, field of view 1
+  contains `(50, 9.460422f)` with a margin of `0.82529265f`, its float square ending on the ellipse's float top `10.285714`
+  (`20 - getDepth() / 2` in floats, `ObserverCamera.java:189-197`); the core's top, the double `20 - 19.428571... / 2`, is just above,
+  so it answers false (2 of 20 000 points near the top). Reach: plan picking of the observer camera within a float's rounding of its
+  outline. A stage-3 file of plan 1, left for plan 4's float pass (ruling of the fix round: the margin square only).
+- `HomePieceOfFurniture` (found by the final review of plan 3; for plan 4, which takes the class): its margin square
+  (`HomePieceOfFurniture.java:1694-1700`) is computed in doubles, defect 97's mismatch, and `isTopAtLevel`'s `topElevation`
+  (`HomePieceOfFurniture.java:1653-1661`, a float sum of three) in doubles, defect 91's expression (`docs/REFACTOR.md`, batch 4's
+  items 36 and 37). `PlanController`'s own margin squares (`PlanController.java:3651`, `:2715-2716`) likewise (item 39).
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default

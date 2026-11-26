@@ -12,8 +12,8 @@ class updates its rows and the total.
 At the end of plan 3 (2026-11-26, the commit `docs: step 1d plan 3 done`; no defect cap, the user's answer U-3): 52 of the 62
 files at stage 3 (29 after plan 1, 42 after plan 2; plan 3 added `FurnitureCatalog`, `FurnitureCategory`, `HomeApplication`,
 `ObjectProperty`, `DimensionLine`, `Compass`, `HomeEnvironment`, `Polyline`, `Room`, `Wall`), 10 at stage 0 (the furniture classes
-and `Home`, plan 4's), none at 1 or 2; the model holds 21105 lines and 1084 `any` (23073 and 1358 after plan 2, 24027 and 1573
-after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). Plan 3 fixed defects 46-97 (`docs/FORK.md`).
+and `Home`, plan 4's), none at 1 or 2; the model holds 21098 lines and 1084 `any` (23073 and 1358 after plan 2, 24027 and 1573
+after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). Plan 3 fixed defects 46-104 (`docs/FORK.md`; 98-104 in the fix round of its final review).
 
 | File | Lines 197aa6d | `any` 197aa6d | Lines now | `any` now | Stage |
 |---|---:|---:|---:|---:|---:|
@@ -34,7 +34,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Compass.ts` | 1084 | 14 | 972 | 0 | 3 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
-| `DimensionLine.ts` | 831 | 30 | 583 | 0 | 3 |
+| `DimensionLine.ts` | 831 | 30 | 584 | 0 | 3 |
 | `DoorOrWindow.ts` | 70 | 0 | 53 | 0 | 3 |
 | `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
 | `FurnitureCatalog.ts` | 148 | 7 | 130 | 0 | 3 |
@@ -43,7 +43,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
-| `HomeEnvironment.ts` | 995 | 44 | 576 | 0 | 3 |
+| `HomeEnvironment.ts` | 995 | 44 | 560 | 0 | 3 |
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
 | `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
@@ -61,13 +61,13 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Light.ts` | 39 | 0 | 33 | 0 | 3 |
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
-| `ObjectProperty.ts` | 310 | 29 | 292 | 0 | 3 |
-| `ObserverCamera.ts` | 322 | 16 | 253 | 0 | 3 |
+| `ObjectProperty.ts` | 310 | 29 | 293 | 0 | 3 |
+| `ObserverCamera.ts` | 322 | 16 | 254 | 0 | 3 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
-| `Polyline.ts` | 1125 | 70 | 843 | 0 | 3 |
+| `Polyline.ts` | 1125 | 70 | 846 | 0 | 3 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
-| `Room.ts` | 995 | 13 | 772 | 0 | 3 |
+| `Room.ts` | 995 | 13 | 775 | 0 | 3 |
 | `Sash.ts` | 98 | 0 | 76 | 0 | 3 |
 | `Selectable.ts` | 67 | 0 | 42 | 0 | 3 |
 | `SelectionEvent.ts` | 77 | 9 | 65 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 21105 | 1084 | |
+| **62 files** | 24625 | 1724 | 21098 | 1084 | |
 
 ## Rulings of plan 3
 
@@ -136,7 +136,8 @@ why; the cost if it was wrong. The rulings, not the answers, can be undone.
   saved value, the mismatch is a defect, fixed with `Math.fround` (the browser's ES2015 function, declared in
   `sh3djs/src/core/types/sweethome3djs.d.ts`); P3-C's tolerance covers only float results compared as floats. Used by defect 63 (an
   `int`: `getVideoHeight`), defect 86 (the boolean `isClockwise` and an infinite area: `Room`'s signed area), defects 91 and 95-97
-  (booleans of `Wall`) and defects 92-94 (`Wall`'s corners, beyond P3-C's tolerance and a number of corners; each checked bitwise
+  (booleans of `Wall`), defects 98-104 (the same booleans in `DimensionLine`, `Room`, `Polyline`, `Compass`, `ObserverCamera` and
+  `Label`, found by the final review) and defects 92-94 (`Wall`'s corners, beyond P3-C's tolerance and a number of corners; each checked bitwise
   against OpenJDK 21 on 220 000 pairs of joined walls). A stored value whose rounding would change every saved home waits for the
   exporter (PR-8 and the unnumbered rulings below); why: an observable value differs; cost if wrong: `Math.fround` calls in the core,
   each revertable with its defect.
@@ -209,8 +210,8 @@ The controller's rulings without a number, in task order (same form: what; why; 
 
 ## Next plan (batch 4): carried from plan 3
 
-Written at the end of plan 3 (2026-11-26, its Task 11; started in its Task 8), so the next plan starts from them. Line numbers are
-those of the tree at the commit that wrote this section. Plan 3 ran to its end (U-3); each mismatch below is also under
+Written at the end of plan 3 (2026-11-26, its Task 11; started in its Task 8), so the next plan starts from them; updated by the docs commit of
+its final review's fix round (items 4, 12 and 36-39). Line numbers are those of the tree at that commit. Plan 3 ran to its end (U-3); each mismatch below is also under
 `docs/FORK.md`, "Findings left unfixed". The batch-3 list further down is kept as history: each of its items that plan 3 closed is
 marked there, and the ones still open are carried here.
 
@@ -235,13 +236,25 @@ its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the defaul
    defaults and a Java-saved value writes back as it reads): the default `videoSpeed` (`HomeEnvironment.ts:185`, the double
    `2400 / 3600` where `HomeEnvironment.java:147` stores the float; the exporter's default at `HomeXMLExporter.ts:740`);
    `Room.setNameAngle` / `setAreaAngle` (`Room.ts:200`, `:398`; `Room.java:203`, `:448` cast to a float) and `Label.toPositiveAngle`
-   (`Label.ts:236`); and the `move` of `Polyline` (`Polyline.ts:727`), `Label` (`:295`), `DimensionLine` (`:569`), `Room` (`:753`) and
+   (`Label.ts:236`); and the `move` of `Polyline` (`Polyline.ts:730`), `Label` (`:295`), `DimensionLine` (`:570`), `Room` (`:756`) and
    `Wall` (`:1017`), which add `dx` and `dy` in doubles where Java stores float sums (PR-8). `tests/unit/core/model/Room.test.mjs`
    pins the angle a round trip writes today, with Java's `4.7831855` in its comment.
-4. `Wall`'s floats kept in doubles (P3-C), exact if plan 4 wants them: `isMiddlePointAt`'s middle line (`Wall.ts:947`; 20 000
-   points compared with OpenJDK 21 gave no other answer), `getLength` (`:261`), `getStartPointToEndPointDistance` (`:273`,
-   `Wall.java:239` casts to a float) and the straight wall's `getXArcCircleCenter` / `getYArcCircleCenter` (`:294`). A boolean they
-   decide is a defect once a case shows it, as defects 96 and 97 were.
+4. Floats kept in doubles (P3-C), exact if plan 4 wants them, to take with plan 4's float pass and the exporter; a boolean they
+   decide is a defect once a case shows it, as defects 96-104 were (item 38 is one):
+   - `Wall`: `isMiddlePointAt`'s middle line (`Wall.ts:947`; 20 000 points compared with OpenJDK 21 gave no other answer),
+     `getLength` (`:261`), `getStartPointToEndPointDistance` (`:273`, `Wall.java:239` casts to a float) and the straight
+     wall's `getXArcCircleCenter` / `getYArcCircleCenter` (`:294`).
+   - `Polyline.getLength` (`Polyline.ts:591`): Java accumulates in a `float` (`Polyline.java:626-646`), so the difference grows with
+     the number of flattened segments.
+   - `DimensionLine.getLength` and `getPoints` (`DimensionLine.ts:271`, `:377`; `DimensionLine.java:294-299`, `:431-442`, float
+     differences, products and casts).
+   - `Compass.getPoints` (`Compass.ts:247`), whose cache Java fills with `currentSegment(float[])` (`Compass.java:259-277`).
+   - `Room.getXCenter` / `getYCenter` (`Room.ts:416`, `:432`; `Room.java:459-480`, a float half of a float sum) and `getArea`'s path
+     points (`Room.ts:596`; `Room.java:698-727` reads them with `currentSegment(float[])`).
+   - `ObserverCamera.getWidth` / `getDepth` (`ObserverCamera.ts:148`, `:159`; `ObserverCamera.java:175-197` compute floats), and so
+     its shape: see item 38.
+   - The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
+     `GeneralPath`), which do not round their fields to floats as Java's do.
 5. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
    `:205`, `:225`, `AbstractPhotoController.ts:129`, `:153`, `:179` (with `RATIO_24_10` a width of 18 gives 8 where Java gives 7). Reach
    none today (the photo and video dialogs are empty stubs, defect 11). To fix with item 13 (`AspectRatio.getValue` narrowed there).
@@ -261,7 +274,7 @@ its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the defaul
    polyline) where Java reads `point [1]` and throws (`HomeXMLExporter.java:665-669`, `:712-716`; PR-7). No live caller makes such a
    point.
 10. `Polyline` keeps Java's stale path and shape after `setThickness`, `setCapStyle` and `setClosedPath` (`Polyline.ts:297`, `:315`,
-    `:508`; `clearCaches` at `:661`); upstream's behaviour, pinned by "Polyline keeps its shape until its points or its join style
+    `:508`; `clearCaches` at `:664`); upstream's behaviour, pinned by "Polyline keeps its shape until its points or its join style
     change". A fix, if wanted: `clearCaches()` in those setters and that test's expectations.
 11. `Wall` keeps one shape for both outlines (with and without the baseboards) and a joined wall's old shape after its neighbour
     changed (`Wall.java:1168-1180`, `:746-758`); upstream's behaviour, pinned by "Wall keeps one shape for getShape(false) and
@@ -269,8 +282,13 @@ its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the defaul
     cleared with their points, and that test's expectations.
 12. The page's `IncrementalHomeRecorder.js:723` sends each model object's own properties (`Object.getOwnPropertyNames`, less the
     class's `__transients`): a field a rewrite removes or renames is no longer sent under its old name (`Wall`'s `symmetric` since
-    PR-9), and a rewrite may change the key order (`HomeEnvironment`, Task 7). Plan 4's classes are most of what it sends: check each
-    removed or renamed field against it, and against whatever reads the records back (Step 2).
+    PR-9), and a rewrite may change the key order. Plan 3 changed the order of a new object's own properties (compared at 5250f39 and
+    4d5ad1f) in five classes: `HomeEnvironment` (Task 7: `groundColor` to `wallsAlpha` first, `observerCameraElevationAdjusted` after
+    them), `Room` (`points` first, before `name`), `Polyline` (`dashOffset` and `closedPath` before `color`, `dashPattern` and the
+    four style names after it), `Compass` (`timeZone` before `latitude` and `longitude`) and `FurnitureCategory` (`furniture` before
+    `name`). No effect today (JSON order carries no meaning, and the recorder's content search finds the textures in the same order),
+    but Step 2 reads these records. Plan 4's classes are most of what it sends: check each removed or renamed field against it, and
+    against whatever reads the records back (Step 2).
 
 **Code, still open from plans 1 and 2** (details in the batch-3 list below)
 13. `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the controllers' division sites (item 5) when they go strict;
@@ -318,8 +336,23 @@ defect in the plan that takes its file)
     today).
 34. `DimensionLine.ts:88-90`, the constructor's implementation parameters carry long merged names
     (`yStartOrElevationStartOrXEnd`, ...); the overload signatures carry the real ones.
-35. `tests/unit/core/model/Wall.test.mjs`, defect 97's test calls `containsPoint`, `containsWallStartAt` and `containsWallEndAt` but
-    not `isMiddlePointAt`, which shares the margin square.
+
+**Code, found by the final review of plan 3** (its fix round fixed defects 98-104, the margin square of defect 97 and the level sum
+of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddlePointAt`'s test; these are what it left)
+36. `HomePieceOfFurniture`'s margin square (`HomePieceOfFurniture.ts:2216`, `HomePieceOfFurniture.java:1694-1700`):
+    `getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin)` in doubles where Java passes floats, defect 97's mismatch;
+    `Math.fround` each argument at the class's stage, as defects 97, 98 and 100-103 did.
+37. `HomePieceOfFurniture.isAtLevel` (`HomePieceOfFurniture.ts:2146`) through `isTopAtLevel` (`:2164`): Java's `topElevation` is a
+    float sum of three (`HomePieceOfFurniture.java:1653-1661`), compared with `>` or `>=`; check it under PR-5 as defects 91, 99 and
+    104 were.
+38. `ObserverCamera`'s size in doubles decides a boolean (PR-5), found after defect 103: printed by OpenJDK 21, the camera (50,20),
+    170 high, yaw 0, pitch 0, field of view 1 contains `(50, 9.460422f)` with a margin of `0.82529265f` (the float square ends on
+    the ellipse's float top, `20 - getDepth() / 2` = `10.285714`); the core, whose depth and top are doubles
+    (`ObserverCamera.ts:159`; item 4), answers false (2 of 20 000 points near the top). A stage-3 file of plan 1, left by the fix round's
+    ruling (the margin square only): the fix, its size computed in floats as Java's (`ObserverCamera.java:175-197`), goes with item 4.
+39. `PlanController`'s own margin squares, in doubles where Java's arguments are floats: `roomPath.intersects(x - margin, ...)`
+    (`PlanController.ts:3326`, `PlanController.java:3651`) and the piece rectangle widened by the margin (`:2449`,
+    `PlanController.java:2715-2716`); with the controller's stage (P3-A).
 
 ## Rulings of plan 2
 
@@ -422,7 +455,7 @@ above. Kept as written, with those marks, because plan 3's file cites it.
   Task 9's files (`Wall`, `Room`, `Polyline`, `DimensionLine`, `Compass`, `HomeEnvironment`); then furniture and `Home`
   (`CatalogPieceOfFurniture` and `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`; `HomePieceOfFurniture` and
   `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit`; `Home`). *Geometry done in plan 3, Tasks 5-10* (defects
-  58-97); the furniture classes and `Home` are carried (batch 4, item 1).
+  58-97, and 98-104 from its final review); the furniture classes and `Home` are carried (batch 4, item 1).
 
 **For the user**
 - PF-4: should the coverage checker (`bin/lib/set-aside.mjs`) get a fifth set-aside kind for the dead JSweet idioms (the `clone`

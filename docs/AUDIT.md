@@ -141,7 +141,7 @@ decides.
 | Wave 1 test slots (`tests`) | 476: the 473 kept or replaced, and 3 erased shapes that live calls reach (the 20-argument `CatalogDoorOrWindow` constructor, restored; `HomeObject.add/removePropertyChangeListener(listener)`, uses kept); 476 with test references (11 from Task 6: the 3 `CatalogPieceOfFurniture` and 2 `IllegalHomonymException` constructors, and 6 `TextStyle` shapes; 33 back-filled by Task 7 from the suites that already called them; 5 called by Task 7's new tests: `CollectionChangeSupport`'s constructor and both `fireCollectionChanged`, `PlanController`'s constructor and the 7-argument `pressMouse`; 134 by Task 7b's tests of the model package, and 3 `TextStyle` constructors that now have their own explicit tests as well; 151 by Task 7c's tests: the 27 io entries and the 124 of the viewcontroller classes whose file name starts with A to H; 142 by Task 7d's tests of the viewcontroller classes from I to Z), 0 on the allowlist (`awaiting`), the last entry having become exempt as declared only |
 | Wave 1 exempt (40 erased with no call reaching them, 1 declared only, 2 constructors of the erased `HomeController.Update*` types: `exempt` "erased (type erased), no call reaches it") | 43: wave 1 (519) = 476 tested + 43 exempt |
 | Later | 2838 |
-| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship); dated 2026-11-22: the current counts are 2269 matched and 106 unverified (`java-signatures.json` summary, and the line below "Defects") |
+| Call sites of constructors and overloaded methods | 2213 matched (148 of them actions, below), 58 unverified (all classified by hand, `resolved`), 1 defect (in a file the build does not ship); dated 2026-11-22: the counts at the end of Step 1d plan 3 are 2310 matched and 103 unverified (`java-signatures.json` summary, authoritative, and the line below "Defects") |
 | Defect entries | 6 for 5 defects found (defect 4 has two: the lost body and the lost superclass), all fixed by Task 6: 0 left, plus 1 not live |
 
 ## Defects
@@ -174,10 +174,13 @@ sources the call is matched to branch 7, the restored 20-argument shape, and the
 
 A call is unverified when the matcher cannot decide: an argument has no type it can test (JSweet's `any`, untyped JS) and a branch
 might or might not take it, or the receiver has no type and the method name exists in several classes that answer differently.
-All 106 are in shipped code: 42 of the 58 classified (52 at the end of Step 1d plan 1, its Task 10; the refactored families of
-plan 2, Tasks 5-8, placed nine more, listed below, and plan 3, Task 4 one: `new ObjectProperty(propertyName,type)` of
-`DefaultFurnitureCatalog.js`, whose type comes from the `Enum.valueOf` bridge since defect 57, a number or null;
-38 in the hand-written JS, 4 in the core: attribute maps of `HomeXMLHandler`, an
+All 103 are in shipped code: 39 classified calls, 38 of the 58 (52 at the end of Step 1d plan 1, its Task 10; the refactored
+families of plan 2, Tasks 5-8, placed nine more, listed below, and plan 3 five: in Task 4 `new ObjectProperty(propertyName,type)` of
+`DefaultFurnitureCatalog.js`, whose type comes from the `Enum.valueOf` bridge since defect 57, a number or null, in Task 9 the
+three `new Room(points)` of `Ground3D.js` (one argument: `Room(float[][])`), in Task 10 `item.containsPoint(...)` of
+`PlanComponent.js`'s `paintPointsResizeIndicators`) and one that plan 3, Task 10 added, `wall.getPoints(true)` of `Wall3D.js`'s
+`getWallBaseboardPoints` (the `Wall` a `Wall3D` draws, as for its `createWallSelectionGeometry` call);
+35 in the hand-written JS, 4 in the core: attribute maps of `HomeXMLHandler`, an
 anonymous class's captured local in `PlanController`), and 64 calls of
 `addPropertyChangeListener` / `removePropertyChangeListener` on an untyped receiver that the audit has read since `HomeObject`'s two
 listener families took form 2 (Step 1d plan 2, Task 4: an untyped receiver's call is checked once any core class has a refactored
@@ -189,8 +192,9 @@ argument or the receiver. None is a defect. In short:
   controller class creates that view: `createLabelView` is called by `LabelController` alone, so `controller.createLabel()` is
   `LabelController`'s), the `HomeController3D` of the 3D view, the `WallController` of the wall dialog, a `Wall3D`'s wall, the
   pieces of a furniture listener, a `ModelPreviewComponent` (a hand-written class, no core dispatcher at all);
-- 18 untyped arguments whose value is fixed by the code around them: a `JSSpinner` value (a number or null), a resource string, a
-  `URLContent` (Content in its `__interfaces`), a `Room`'s points from `Ground3D.getPoints`, a camera's getters, an enum value;
+- 14 untyped arguments whose value is fixed by the code around them: a `JSSpinner` value (a number or null), a resource string, a
+  `URLContent` (Content in its `__interfaces`), a table's selected rows or sort column, a drop level, a click count, a model's size,
+  a view factory;
 - the 4 calls of the core, each settled by a unit test that drives the call and checks what only the intended shape gives (its
   `tests`): `tests/unit/core/io/HomeXMLHandler.test.mjs` (createTextStyle),
   `tests/unit/core/viewcontroller/PlanController.test.mjs` (the comparator of `joinSelectedWalls`, twice;
@@ -206,7 +210,7 @@ argument or the receiver. None is a defect. In short:
 
 The classification is keyed like the call (file, function, call text, occurrence; no line): a call whose text or place changes
 gets a new key, loses its `resolved`, and fails the record check until it is read again; a new unverified call fails it too.
-The list below is the JSON's at the end of Step 1d plan 2 (4eaa9a7, its Task 8), less the row of plan 3, Task 4 (`summary.callsUnverified` 106, 42 rows here and the 64
+The list below is the JSON's at the end of Step 1d plan 3 (`summary.callsUnverified` 103, 39 rows here and the 64
 listener calls; the JSON is authoritative; the "Why" column is a short form of each entry's `detail`). The 64 listener calls of plan 2, Task 4 are not listed one by one; their `resolved` names the receiver's class and where the
 code fixes it:
 - a HomeObject (one listener, `HomeObject`'s overload 1), 34: the camera of the home or of its `CAMERA` event (`DimensionLine3D.js`,
@@ -227,9 +231,6 @@ code fixes it:
 | `DefaultTexturesCatalog.js` | `DefaultTexturesCatalog.prototype.readTexture` | `new CatalogTexture(id,name,image,width,height,creator)` | branches 1, 2 left, untyped arguments 2, 3 |
 | `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.setSelectedFurniture(selectedValues,false)` | one branch left (1), untyped argument 1 |
 | `FurnitureTablePanel.js` | `FurnitureTablePanel.prototype.createTableModel` | `panel.controller.sortFurniture(newSort.columnName)` | branches 1, 2 left, untyped argument 1 |
-| `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` | one branch left (2), untyped argument 1 |
-| `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` (2) | one branch left (2), untyped argument 1 |
-| `Ground3D.js` | `Ground3D.prototype.updateGround` | `new Room(points)` (3) | one branch left (2), untyped argument 1 |
 | `HomeComponent3D.js` | `HomeComponent3D.prototype.addMouseListeners` | `controller.pressMouse(ev.canvasX,ev.canvasY,clickCount,mou…` | untyped receiver; 17 candidate classes (matched, unverified, defect) |
 | `HomeComponent3D.js` | `HomeComponent3D.prototype.addMouseListeners` | `controller.pressMouse(ev.canvasX,ev.canvasY,ev.clickCount,…` | untyped receiver; 17 candidate classes (matched, unverified, defect) |
 | `HomeComponent3D.js` | `updatePieceOfFurnitureGeometry` | `oldPiece.setDepth(oldValue)` | untyped receiver; 5 candidate classes (matched, unverified) |
@@ -253,12 +254,12 @@ code fixes it:
 | `ModelPreviewComponent.js` | `ModelPreviewComponent.prototype.setPresetModelTransformations` | `this.previewedPiece.setModelTransformations(transformation…` | untyped receiver; 4 candidate classes (matched, unverified) |
 | `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | one branch left (1), untyped arguments 5-7 |
 | `PlanComponent.js` | `PlanComponent.prototype.addMouseListeners` | `controller.pressMouse(plan.convertXPixelToModel(ev.canvasX…` | branches 2, 3 left, untyped arguments 3, 5-7 |
-| `PlanComponent.js` | `PlanComponent.prototype.paintPointsResizeIndicators` | `item.containsPoint(point[0]+Math.cos(angle),point[1]+Math.…` | untyped receiver; 9 candidate classes (matched, unverified) |
 | `PlanComponent.js` | `PlanComponent.prototype.paintWalls` | `areaEntry.getKey()[0].getPattern()` | untyped receiver; 4 candidate classes (defect, matched) |
 | `SweetHome3DJSApplication.js` | `SweetHome3DJSApplication.prototype.createHomeController` | `new HomeController(home,this,this.getViewFactory())` | branches 4, 5 left, untyped argument 3 |
 | `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
 | `UserPreferences.js` | `RecordedUserPreferences.prototype.updatePreferencesFromProperties` | `patternsCatalog.getPattern(this.getProperty(properties,Rec…` | untyped receiver; 4 candidate classes (unverified, defect) |
 | `Wall3D.js` | `Wall3D.prototype.createWallSelectionGeometry` | `wall.getPoints(true)` | untyped receiver; 8 candidate classes (defect, matched) |
+| `Wall3D.js` | `Wall3D.prototype.getWallBaseboardPoints` | `wall.getPoints(true)` | untyped receiver; 8 candidate classes (defect, matched) |
 | `core/io/HomeXMLHandler.ts` | `HomeXMLHandler.createTextStyle` | `new TextStyle(((m,k)=>m[k]===undefined?null:m[k])(attribut…` | branches 1, 2 left, untyped argument 1 |
 | `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall1.getXStart(),wall1…` | one branch left (1), untyped arguments 5-8 |
 | `core/viewcontroller/PlanController.ts` | `PlanController.PlanController$0.compare` | `PlanController.computeIntersection(wall2.getXStart(),wall2…` | one branch left (1), untyped arguments 5-8 |

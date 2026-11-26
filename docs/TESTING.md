@@ -23,6 +23,9 @@ dispatchers test `instanceof Object` of the page's realm) and `pageError(page, m
 page's Error, for `instanceof`). `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
 that `sweethome3d.min.js` appends to it (`APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`, read from there), in their page order: for a
 core class that needs one, such as a controller, whose preferences must be a `UserPreferences`. c8 does not measure them. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it (`loadCore({ stubs: [...] })`).
+`npm test` runs with `TZ=UTC`; a test of code that must not depend on the browser's time zone (ruling U-2: camera time) is declared with
+`testInZones(name, page, body)` of `tests/unit/support/process-zone.mjs`, which runs it once per zone of `PROCESS_ZONES` (`UTC`, then
+`Pacific/Kiritimati`, UTC+14), checks that the page sees each zone and restores the previous one.
 `.c8rc.json` includes only `.test-build/SweetHome3D.js`: c8 then reports every `.ts` file of its source map. Do not switch it to
 including the `.ts` files with `--exclude-after-remap`: c8 12.0.0 then reports every file at 100 % (a bug).
 
@@ -277,8 +280,9 @@ entry of `getShelfElevations()` (`HomeXMLExporter.java:507`) and `<shelf xLower 
 of the second, so both writing loops are held.
 
 Ids are given to every constructor that takes one; the others come from the `crypto` stub of `browser-stubs.mjs` (a seeded
-sequence of UUIDs). Camera times, the compass's position and time zone are set explicitly (their defaults read the clock and
-the zone); the run passes under any `TZ`.
+sequence of UUIDs). Camera times, the compass's position and time zone are set explicitly: a camera's default time reads the
+clock, and the compass's default zone is `"UTC"` whatever the process's zone (`Compass.DEFAULT_TIME_ZONE`, ruling U-2 of
+`docs/REFACTOR.md`); the run passes under any `TZ`.
 
 `read-differences` holds what the reader does not give back as written, so its `.reread.xml` differs. As the Java does: a piece
 made from a catalogue door or window that is not a `HomeDoorOrWindow` (read back as a door or window), a group's price, the
