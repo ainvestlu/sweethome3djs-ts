@@ -896,3 +896,71 @@ test('Wall keeps one shape for getShape(false) and getShape(true), and the shape
   joinEndToStart(wall(0, -100, 500, -100, 10), fresh);
   assert.equal(fresh.containsPoint(504, -4, 0), false);
 });
+
+/** An event as [property, old value, new value], each value as text, -0 as '-0'. */
+const shown = (event) => event.map((value) => (Object.is(value, -0) ? '-0' : String(value)));
+
+test('Wall.setArcExtent compares the arcs as Float.equals does: -0 is not 0, NaN is NaN (defect 87)', () => {
+  // Wall.java:246-255: `arcExtent != this.arcExtent && (arcExtent == null || !arcExtent.equals(this.arcExtent))` on Float objects:
+  // Float.equals compares the bits. Printed by OpenJDK 21 for 0, -0, NaN, NaN, null: ARC_EXTENT null->0.0, 0.0->-0.0, -0.0->NaN,
+  // NaN->null, -0 stored
+  const target = wall(0, 0, 100, 0, 10);
+  const heard = events(target);
+  target.setArcExtent(0);
+  target.setArcExtent(-0);
+  assert.ok(Object.is(target.getArcExtent(), -0));
+  target.setArcExtent(NaN);
+  target.setArcExtent(NaN);
+  target.setArcExtent(null);
+  assert.deepEqual(heard.map(shown),
+    [['ARC_EXTENT', 'null', '0'], ['ARC_EXTENT', '0', '-0'], ['ARC_EXTENT', '-0', 'NaN'], ['ARC_EXTENT', 'NaN', 'null']]);
+});
+
+test('Wall.setHeight compares the heights as Float.equals does: -0 is not 0, NaN is NaN (defect 88)', () => {
+  // Wall.java:432-439, as setArcExtent. Printed by OpenJDK 21 from a height of 0 for -0, -0, 0, NaN, NaN, null, null: HEIGHT
+  // 0.0->-0.0, -0.0->0.0, 0.0->NaN, NaN->null
+  const target = new Wall(0, 0, 100, 0, 10, 0);
+  const heard = events(target);
+  target.setHeight(-0);
+  assert.ok(Object.is(target.getHeight(), -0));
+  target.setHeight(-0);
+  target.setHeight(0);
+  target.setHeight(NaN);
+  target.setHeight(NaN);
+  target.setHeight(null);
+  target.setHeight(null);
+  assert.deepEqual(heard.map(shown),
+    [['HEIGHT', '0', '-0'], ['HEIGHT', '-0', '0'], ['HEIGHT', '0', 'NaN'], ['HEIGHT', 'NaN', 'null']]);
+});
+
+test('Wall.setHeightAtEnd compares the heights as Float.equals does: -0 is not 0, NaN is NaN (defect 89)', () => {
+  // Wall.java:452-459, as setArcExtent. Printed by OpenJDK 21 for 0, -0, NaN, NaN: HEIGHT_AT_END null->0.0, 0.0->-0.0, -0.0->NaN
+  const target = new Wall(0, 0, 100, 0, 10, 0);
+  const heard = events(target);
+  target.setHeightAtEnd(0);
+  target.setHeightAtEnd(-0);
+  assert.ok(Object.is(target.getHeightAtEnd(), -0));
+  target.setHeightAtEnd(NaN);
+  target.setHeightAtEnd(NaN);
+  assert.deepEqual(heard.map(shown),
+    [['HEIGHT_AT_END', 'null', '0'], ['HEIGHT_AT_END', '0', '-0'], ['HEIGHT_AT_END', '-0', 'NaN']]);
+});
+
+test('Wall.isTrapezoidal compares the heights as Float.equals does: 0 and -0 differ, NaN and NaN do not (defect 90)', () => {
+  // Wall.java:465-469: `!this.height.equals(this.heightAtEnd)`. Printed by OpenJDK 21: heights 0 and -0 are trapezoidal, NaN and NaN not
+  const target = new Wall(0, 0, 100, 0, 10, 0);
+  target.setHeightAtEnd(-0);
+  assert.equal(target.isTrapezoidal(), true);
+  target.setHeight(NaN);
+  target.setHeightAtEnd(NaN);
+  assert.equal(target.isTrapezoidal(), false);
+});
+
+test('Wall.isAtLevel adds its level\'s elevation and its height as floats (defect 91)', () => {
+  // Wall.java:718-723: `wallLevelElevation + getWallMaximumHeight() > levelElevation` adds two floats, a float. Printed by OpenJDK 21:
+  // a wall of height 1.2014061E-7 (2^-23 + 2^-30, a float) at elevation 1 is not at a level of elevation 1.0000001 (the next float after
+  // 1, 1 + 2^-23): the float sum is 1 + 2^-23, not above it, where the double sum is
+  const target = new Wall(0, 0, 100, 0, 10, 2 ** -23 + 2 ** -30);
+  target.setLevel(new Level('a', 1, 0, 0));
+  assert.equal(target.isAtLevel(new Level('b', 1 + 2 ** -23, 0, 0)), false);
+});

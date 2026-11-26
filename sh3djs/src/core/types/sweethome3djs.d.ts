@@ -245,6 +245,19 @@ interface Math {
 }
 
 /**
+ * The ES2015 Object methods the browser has that the ES5 library the core is compiled with lacks.
+ * @private
+ */
+interface ObjectConstructor {
+    /**
+     * Returns <code>true</code> if both values are the same value: on two numbers, Java's <code>Float.equals</code> and
+     * <code>Double.equals</code> (NaN equals NaN, 0 and -0 differ). The browser's own ES2015 <code>Object.is</code> (no bridge in
+     * src/core.js).
+     */
+    is(value1: unknown, value2: unknown): boolean;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.util.TimeZone and of the wall time computation of a lenient
  * java.util.GregorianCalendar (src/core.js), on the browser's zone data (Intl.DateTimeFormat), never the browser's own zone.
  * @private

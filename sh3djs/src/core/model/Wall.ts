@@ -618,7 +618,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @param {number} arcExtent
      */
     public setArcExtent(arcExtent: number) {
-        if (arcExtent !== this.arcExtent && (arcExtent == null || !(arcExtent === this.arcExtent))){
+        // Wall.java:247-248 compares Float objects: Float.equals takes NaN as equal to NaN and -0 as unlike 0 (docs/FORK.md, defect 87)
+        if (arcExtent == null ? this.arcExtent != null : !Object.is(arcExtent, this.arcExtent)){
             const oldArcExtent: number = this.arcExtent;
             this.arcExtent = arcExtent;
             this.clearPointsCache();
@@ -772,7 +773,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @param {number} height
      */
     public setHeight(height: number) {
-        if (height !== this.height && (height == null || !(height === this.height))){
+        // Wall.java:433-434, Float.equals (docs/FORK.md, defect 88)
+        if (height == null ? this.height != null : !Object.is(height, this.height)){
             const oldHeight: number = this.height;
             this.height = height;
             this.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
@@ -793,7 +795,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @param {number} heightAtEnd
      */
     public setHeightAtEnd(heightAtEnd: number) {
-        if (heightAtEnd !== this.heightAtEnd && (heightAtEnd == null || !(heightAtEnd === this.heightAtEnd))){
+        // Wall.java:453-454, Float.equals (docs/FORK.md, defect 89)
+        if (heightAtEnd == null ? this.heightAtEnd != null : !Object.is(heightAtEnd, this.heightAtEnd)){
             const oldHeightAtEnd: number = this.heightAtEnd;
             this.heightAtEnd = heightAtEnd;
             this.firePropertyChange(/* name */"HEIGHT_AT_END", oldHeightAtEnd, heightAtEnd);
@@ -806,7 +809,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
      * @return {boolean}
      */
     public isTrapezoidal(): boolean {
-        return this.height != null && this.heightAtEnd != null && !(this.height === this.heightAtEnd);
+        // Wall.java:468, Float.equals (docs/FORK.md, defect 90)
+        return this.height != null && this.heightAtEnd != null && !Object.is(this.height, this.heightAtEnd);
     }
 
     /**
@@ -1057,7 +1061,8 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         } else if (this.level != null && level != null){
             const wallLevelElevation: number = this.level.getElevation();
             const levelElevation: number = level.getElevation();
-            return wallLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex() || wallLevelElevation < levelElevation && wallLevelElevation + this.getWallMaximumHeight() > levelElevation;
+            // Wall.java:723 adds two floats: their float sum (docs/FORK.md, defect 91)
+            return wallLevelElevation === levelElevation && this.level.getElevationIndex() < level.getElevationIndex() || wallLevelElevation < levelElevation && Math.fround(wallLevelElevation + this.getWallMaximumHeight()) > levelElevation;
         } else {
             return false;
         }

@@ -1759,6 +1759,59 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 86)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix (the tiny square clockwise), printed by
   OpenJDK 21 running `Room.java` of bb90e71.
 
+### Wall.setArcExtent compared the arcs with === (2026-11-26, model refactor plan 3; defect 87)
+
+- Java: `setArcExtent(Float)` (`Wall.java:246-255`) updates and fires `ARC_EXTENT` when `arcExtent != this.arcExtent && (arcExtent == null
+  || !arcExtent.equals(this.arcExtent))`, on `Float` objects: `Float.equals` compares the bits (NaN equals NaN, 0 and -0 differ). Printed
+  by OpenJDK 21 for 0, -0, NaN, NaN, null: `ARC_EXTENT null->0.0, 0.0->-0.0, -0.0->NaN, NaN->null`, -0 stored.
+- Before: `arcExtent !== this.arcExtent && (arcExtent == null || !(arcExtent === this.arcExtent))`: -0 after 0 was neither stored nor
+  fired (NaN after NaN was stored again, and the `PropertyChangeSupport` bridge kept it silent, defect 35).
+- After: `arcExtent == null ? this.arcExtent != null : !Object.is(arcExtent, this.arcExtent)`; `Object.is` is the browser's ES2015
+  function, declared in `sh3djs/src/core/types/sweethome3djs.d.ts` as `Math.fround` is.
+- Reach: `HomeXMLHandler` (an `arcExtent='-0.0'` attribute), `WallController` and `PlanController` (the arc of a wall typed or drawn);
+  a wall whose arc was 0 and becomes -0 now keeps -0, as Java's, which draws it straight either way (`Wall.java:223-224`, `:941-942`).
+  No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 87)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
+  of bb90e71.
+
+### Wall.setHeight compared the heights with === (2026-11-26, model refactor plan 3; defect 88)
+
+- Java: `setHeight(Float)` (`Wall.java:432-439`), the same test as defect 87. Printed by OpenJDK 21 from a height of 0 for -0, -0, 0,
+  NaN, NaN, null, null: `HEIGHT 0.0->-0.0, -0.0->0.0, 0.0->NaN, NaN->null`.
+- Before: -0 after 0 (and 0 after -0) neither stored nor fired. After: as defect 87. Reach: `HomeXMLHandler`, `WallController`,
+  `PlanController`. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 88)` test, red before the fix, printed by OpenJDK 21.
+
+### Wall.setHeightAtEnd compared the heights with === (2026-11-26, model refactor plan 3; defect 89)
+
+- Java: `setHeightAtEnd(Float)` (`Wall.java:452-459`), the same test as defect 87. Printed by OpenJDK 21 for 0, -0, NaN, NaN:
+  `HEIGHT_AT_END null->0.0, 0.0->-0.0, -0.0->NaN`.
+- Before: -0 after 0 neither stored nor fired. After: as defect 87. Reach: as defect 88.
+- Proof: the `(defect 89)` test, red before the fix, printed by OpenJDK 21.
+
+### Wall.isTrapezoidal compared the heights with === (2026-11-26, model refactor plan 3; defect 90)
+
+- Java: `isTrapezoidal()` (`Wall.java:465-469`) is `height != null && heightAtEnd != null && !height.equals(heightAtEnd)`, `Float.equals`.
+  Printed by OpenJDK 21: heights 0 and -0 are trapezoidal, NaN and NaN are not.
+- Before: `!(this.height === this.heightAtEnd)`: 0 and -0 not trapezoidal, NaN and NaN trapezoidal.
+- After: `!Object.is(this.height, this.heightAtEnd)`. Reach: the 3D walls (`Wall3D.js`), the plan's wall tooltips and the wall dialog
+  (`WallController`), and `isAtLevel` through the wall's highest point (`Wall.java:736-737`: `Math.max` of NaN is NaN either way, and of
+  0 and -0 is 0, so no level answer changes). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 90)` test, red before the fix, printed by OpenJDK 21.
+
+### Wall.isAtLevel added its elevation and its height in doubles (2026-11-26, model refactor plan 3; defect 91)
+
+- Java: `isAtLevel(Level)` (`Wall.java:714-727`) compares `wallLevelElevation + getWallMaximumHeight() > levelElevation`, a sum of two
+  `float`s, a float, rounded before the comparison (ruling PR-5: a boolean the float arithmetic changes). Printed by OpenJDK 21: a wall of
+  height `1.2014061E-7` (2^-23 + 2^-30) at elevation 1 is not at a level of elevation `1.0000001` (1 + 2^-23, the next float): the
+  float sum rounds to that elevation.
+- Before: the double sum, above the elevation: true.
+- After: `Math.fround(wallLevelElevation + this.getWallMaximumHeight()) > levelElevation`. The elevations and heights stay doubles
+  (P3-C); the sum is Java's for float values. Reach: which walls each level shows (`PlanComponent.js`, `HomeComponent3D.js`,
+  `PlanController`), only for a wall whose top falls within a float's rounding of a level's elevation. No existing unit, golden or e2e
+  test changed outcome.
+- Proof: the `(defect 91)` test, red before the fix, printed by OpenJDK 21.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
