@@ -75,376 +75,118 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
 
     /*private*/ shapeCache: java.awt.Shape;
 
-    public constructor(id?: any, points?: any, thickness?: any, capStyle?: any, joinStyle?: any, dashStyle?: any, dashOffset?: any, startArrowStyle?: any, endArrowStyle?: any, closedPath?: any, color?: any) {
-        if (((typeof id === 'string') || id === null) && ((points != null && points instanceof <any>Array && (points.length == 0 || points[0] == null ||points[0] instanceof Array)) || points === null) && ((typeof thickness === 'number') || thickness === null) && ((typeof capStyle === 'number') || capStyle === null) && ((typeof joinStyle === 'number') || joinStyle === null) && ((typeof dashStyle === 'number') || dashStyle === null) && ((typeof dashOffset === 'number') || dashOffset === null) && ((typeof startArrowStyle === 'number') || startArrowStyle === null) && ((typeof endArrowStyle === 'number') || endArrowStyle === null) && ((typeof closedPath === 'boolean') || closedPath === null) && ((typeof color === 'number') || color === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.points === undefined) { this.points = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.capStyle === undefined) { this.capStyle = null; } 
-            if (this.capStyleName === undefined) { this.capStyleName = null; } 
-            if (this.joinStyle === undefined) { this.joinStyle = null; } 
-            if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-            if (this.dashStyle === undefined) { this.dashStyle = null; } 
-            if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-            if (this.dashPattern === undefined) { this.dashPattern = null; } 
-            if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-            if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-            if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-            if (this.closedPath === undefined) { this.closedPath = false; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            this.points = this.deepCopy(points);
-            this.thickness = thickness;
-            this.capStyle = capStyle;
-            this.joinStyle = joinStyle;
-            this.dashStyle = dashStyle;
-            this.dashOffset = dashOffset;
-            this.startArrowStyle = startArrowStyle;
-            this.endArrowStyle = endArrowStyle;
-            this.closedPath = closedPath;
-            this.color = color;
-        } else if (((id != null && id instanceof <any>Array && (id.length == 0 || id[0] == null ||id[0] instanceof Array)) || id === null) && ((typeof points === 'number') || points === null) && ((typeof thickness === 'number') || thickness === null) && ((typeof capStyle === 'number') || capStyle === null) && ((typeof joinStyle === 'number') || joinStyle === null) && ((typeof dashStyle === 'number') || dashStyle === null) && ((typeof dashOffset === 'number') || dashOffset === null) && ((typeof startArrowStyle === 'number') || startArrowStyle === null) && ((typeof endArrowStyle === 'boolean') || endArrowStyle === null) && ((typeof closedPath === 'number') || closedPath === null) && color === undefined) {
-            let __args = arguments;
-            let points: any = __args[0];
-            let thickness: any = __args[1];
-            let capStyle: any = __args[2];
-            let joinStyle: any = __args[3];
-            let dashStyle: any = __args[4];
-            let dashOffset: any = __args[5];
-            let startArrowStyle: any = __args[6];
-            let endArrowStyle: any = __args[7];
-            let closedPath: any = __args[8];
-            let color: any = __args[9];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("polyline");
-                super(id);
-                if (this.points === undefined) { this.points = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.capStyle === undefined) { this.capStyle = null; } 
-                if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                if (this.closedPath === undefined) { this.closedPath = false; } 
-                if (this.color === undefined) { this.color = 0; } 
-                if (this.elevation === undefined) { this.elevation = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                this.points = this.deepCopy(points);
-                this.thickness = thickness;
-                this.capStyle = capStyle;
-                this.joinStyle = joinStyle;
-                this.dashStyle = dashStyle;
-                this.dashOffset = dashOffset;
-                this.startArrowStyle = startArrowStyle;
-                this.endArrowStyle = endArrowStyle;
-                this.closedPath = closedPath;
-                this.color = color;
-            }
-            if (this.points === undefined) { this.points = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.capStyle === undefined) { this.capStyle = null; } 
-            if (this.capStyleName === undefined) { this.capStyleName = null; } 
-            if (this.joinStyle === undefined) { this.joinStyle = null; } 
-            if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-            if (this.dashStyle === undefined) { this.dashStyle = null; } 
-            if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-            if (this.dashPattern === undefined) { this.dashPattern = null; } 
-            if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-            if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-            if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-            if (this.closedPath === undefined) { this.closedPath = false; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((id != null && id instanceof <any>Array && (id.length == 0 || id[0] == null ||id[0] instanceof Array)) || id === null) && ((typeof points === 'number') || points === null) && ((typeof thickness === 'number') || thickness === null) && ((typeof capStyle === 'number') || capStyle === null) && ((typeof joinStyle === 'number') || joinStyle === null) && ((typeof dashStyle === 'number') || dashStyle === null) && ((typeof dashOffset === 'number') || dashOffset === null) && ((typeof startArrowStyle === 'boolean') || startArrowStyle === null) && ((typeof endArrowStyle === 'number') || endArrowStyle === null) && closedPath === undefined && color === undefined) {
-            let __args = arguments;
-            let points: any = __args[0];
-            let thickness: any = __args[1];
-            let capStyle: any = __args[2];
-            let joinStyle: any = __args[3];
-            let dashStyle: any = __args[4];
-            let startArrowStyle: any = __args[5];
-            let endArrowStyle: any = __args[6];
-            let closedPath: any = __args[7];
-            let color: any = __args[8];
-            {
-                let __args = arguments;
-                let dashOffset: any = 0.0;
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("polyline");
-                    super(id);
-                    if (this.points === undefined) { this.points = null; } 
-                    if (this.thickness === undefined) { this.thickness = 0; } 
-                    if (this.capStyle === undefined) { this.capStyle = null; } 
-                    if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                    if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                    if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                    if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                    if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                    if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                    if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                    if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                    if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                    if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                    if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                    if (this.closedPath === undefined) { this.closedPath = false; } 
-                    if (this.color === undefined) { this.color = 0; } 
-                    if (this.elevation === undefined) { this.elevation = null; } 
-                    if (this.level === undefined) { this.level = null; } 
-                    if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                    if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                    this.points = this.deepCopy(points);
-                    this.thickness = thickness;
-                    this.capStyle = capStyle;
-                    this.joinStyle = joinStyle;
-                    this.dashStyle = dashStyle;
-                    this.dashOffset = dashOffset;
-                    this.startArrowStyle = startArrowStyle;
-                    this.endArrowStyle = endArrowStyle;
-                    this.closedPath = closedPath;
-                    this.color = color;
-                }
-                if (this.points === undefined) { this.points = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.capStyle === undefined) { this.capStyle = null; } 
-                if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                if (this.closedPath === undefined) { this.closedPath = false; } 
-                if (this.color === undefined) { this.color = 0; } 
-                if (this.elevation === undefined) { this.elevation = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            }
-            if (this.points === undefined) { this.points = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.capStyle === undefined) { this.capStyle = null; } 
-            if (this.capStyleName === undefined) { this.capStyleName = null; } 
-            if (this.joinStyle === undefined) { this.joinStyle = null; } 
-            if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-            if (this.dashStyle === undefined) { this.dashStyle = null; } 
-            if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-            if (this.dashPattern === undefined) { this.dashPattern = null; } 
-            if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-            if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-            if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-            if (this.closedPath === undefined) { this.closedPath = false; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((points != null && points instanceof <any>Array && (points.length == 0 || points[0] == null ||points[0] instanceof Array)) || points === null) && thickness === undefined && capStyle === undefined && joinStyle === undefined && dashStyle === undefined && dashOffset === undefined && startArrowStyle === undefined && endArrowStyle === undefined && closedPath === undefined && color === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let thickness: any = 1;
-                let capStyle: any = Polyline.CapStyle.BUTT;
-                let joinStyle: any = Polyline.JoinStyle.MITER;
-                let dashStyle: any = Polyline.DashStyle.SOLID;
-                let dashOffset: any = 0.0;
-                let startArrowStyle: any = Polyline.ArrowStyle.NONE;
-                let endArrowStyle: any = Polyline.ArrowStyle.NONE;
-                let closedPath: any = false;
-                let color: any = -16777216;
-                super(id);
-                if (this.points === undefined) { this.points = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.capStyle === undefined) { this.capStyle = null; } 
-                if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                if (this.closedPath === undefined) { this.closedPath = false; } 
-                if (this.color === undefined) { this.color = 0; } 
-                if (this.elevation === undefined) { this.elevation = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                this.points = this.deepCopy(points);
-                this.thickness = thickness;
-                this.capStyle = capStyle;
-                this.joinStyle = joinStyle;
-                this.dashStyle = dashStyle;
-                this.dashOffset = dashOffset;
-                this.startArrowStyle = startArrowStyle;
-                this.endArrowStyle = endArrowStyle;
-                this.closedPath = closedPath;
-                this.color = color;
-            }
-            if (this.points === undefined) { this.points = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.capStyle === undefined) { this.capStyle = null; } 
-            if (this.capStyleName === undefined) { this.capStyleName = null; } 
-            if (this.joinStyle === undefined) { this.joinStyle = null; } 
-            if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-            if (this.dashStyle === undefined) { this.dashStyle = null; } 
-            if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-            if (this.dashPattern === undefined) { this.dashPattern = null; } 
-            if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-            if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-            if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-            if (this.closedPath === undefined) { this.closedPath = false; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((id != null && id instanceof <any>Array && (id.length == 0 || id[0] == null ||id[0] instanceof Array)) || id === null) && points === undefined && thickness === undefined && capStyle === undefined && joinStyle === undefined && dashStyle === undefined && dashOffset === undefined && startArrowStyle === undefined && endArrowStyle === undefined && closedPath === undefined && color === undefined) {
-            let __args = arguments;
-            let points: any = __args[0];
-            {
-                let __args = arguments;
-                let thickness: any = 1;
-                let capStyle: any = Polyline.CapStyle.BUTT;
-                let joinStyle: any = Polyline.JoinStyle.MITER;
-                let dashStyle: any = Polyline.DashStyle.SOLID;
-                let startArrowStyle: any = Polyline.ArrowStyle.NONE;
-                let endArrowStyle: any = Polyline.ArrowStyle.NONE;
-                let closedPath: any = false;
-                let color: any = -16777216;
-                {
-                    let __args = arguments;
-                    let dashOffset: any = 0.0;
-                    {
-                        let __args = arguments;
-                        let id: any = HomeObject.createId("polyline");
-                        super(id);
-                        if (this.points === undefined) { this.points = null; } 
-                        if (this.thickness === undefined) { this.thickness = 0; } 
-                        if (this.capStyle === undefined) { this.capStyle = null; } 
-                        if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                        if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                        if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                        if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                        if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                        if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                        if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                        if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                        if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                        if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                        if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                        if (this.closedPath === undefined) { this.closedPath = false; } 
-                        if (this.color === undefined) { this.color = 0; } 
-                        if (this.elevation === undefined) { this.elevation = null; } 
-                        if (this.level === undefined) { this.level = null; } 
-                        if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                        if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                        this.points = this.deepCopy(points);
-                        this.thickness = thickness;
-                        this.capStyle = capStyle;
-                        this.joinStyle = joinStyle;
-                        this.dashStyle = dashStyle;
-                        this.dashOffset = dashOffset;
-                        this.startArrowStyle = startArrowStyle;
-                        this.endArrowStyle = endArrowStyle;
-                        this.closedPath = closedPath;
-                        this.color = color;
-                    }
-                    if (this.points === undefined) { this.points = null; } 
-                    if (this.thickness === undefined) { this.thickness = 0; } 
-                    if (this.capStyle === undefined) { this.capStyle = null; } 
-                    if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                    if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                    if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                    if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                    if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                    if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                    if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                    if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                    if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                    if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                    if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                    if (this.closedPath === undefined) { this.closedPath = false; } 
-                    if (this.color === undefined) { this.color = 0; } 
-                    if (this.elevation === undefined) { this.elevation = null; } 
-                    if (this.level === undefined) { this.level = null; } 
-                    if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                    if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                }
-                if (this.points === undefined) { this.points = null; } 
-                if (this.thickness === undefined) { this.thickness = 0; } 
-                if (this.capStyle === undefined) { this.capStyle = null; } 
-                if (this.capStyleName === undefined) { this.capStyleName = null; } 
-                if (this.joinStyle === undefined) { this.joinStyle = null; } 
-                if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-                if (this.dashStyle === undefined) { this.dashStyle = null; } 
-                if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-                if (this.dashPattern === undefined) { this.dashPattern = null; } 
-                if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-                if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-                if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-                if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-                if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-                if (this.closedPath === undefined) { this.closedPath = false; } 
-                if (this.color === undefined) { this.color = 0; } 
-                if (this.elevation === undefined) { this.elevation = null; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            }
-            if (this.points === undefined) { this.points = null; } 
-            if (this.thickness === undefined) { this.thickness = 0; } 
-            if (this.capStyle === undefined) { this.capStyle = null; } 
-            if (this.capStyleName === undefined) { this.capStyleName = null; } 
-            if (this.joinStyle === undefined) { this.joinStyle = null; } 
-            if (this.joinStyleName === undefined) { this.joinStyleName = null; } 
-            if (this.dashStyle === undefined) { this.dashStyle = null; } 
-            if (this.dashStyleName === undefined) { this.dashStyleName = null; } 
-            if (this.dashPattern === undefined) { this.dashPattern = null; } 
-            if (this.dashOffset === undefined) { this.dashOffset = 0; } 
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; } 
-            if (this.startArrowStyleName === undefined) { this.startArrowStyleName = null; } 
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; } 
-            if (this.endArrowStyleName === undefined) { this.endArrowStyleName = null; } 
-            if (this.closedPath === undefined) { this.closedPath = false; } 
-            if (this.color === undefined) { this.color = 0; } 
-            if (this.elevation === undefined) { this.elevation = null; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.polylinePathCache === undefined) { this.polylinePathCache = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a polyline from the given coordinates: 1 cm thick, butt caps, mitered joins, solid, no arrows, open and black.
+     * @java Polyline(float[][])
+     */
+    public constructor(points: number[][]);
+    /**
+     * Creates a polyline from the given coordinates, with the defaults of <code>Polyline(float[][])</code>.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java Polyline(java.lang.String,float[][])
+     */
+    public constructor(id: string | null, points: number[][]);
+    /**
+     * Creates a polyline from the given coordinates, with no dash offset.
+     * @java Polyline(float[][],float,com.eteks.sweethome3d.model.Polyline.CapStyle,com.eteks.sweethome3d.model.Polyline.JoinStyle,com.eteks.sweethome3d.model.Polyline.DashStyle,com.eteks.sweethome3d.model.Polyline.ArrowStyle,com.eteks.sweethome3d.model.Polyline.ArrowStyle,boolean,int)
+     */
+    public constructor(points: number[][], thickness: number, capStyle: Polyline.CapStyle | null, joinStyle: Polyline.JoinStyle | null,
+                       dashStyle: Polyline.DashStyle | null, startArrowStyle: Polyline.ArrowStyle | null,
+                       endArrowStyle: Polyline.ArrowStyle | null, closedPath: boolean, color: number);
+    /**
+     * Creates a polyline from the given coordinates.
+     * @java Polyline(float[][],float,com.eteks.sweethome3d.model.Polyline.CapStyle,com.eteks.sweethome3d.model.Polyline.JoinStyle,com.eteks.sweethome3d.model.Polyline.DashStyle,float,com.eteks.sweethome3d.model.Polyline.ArrowStyle,com.eteks.sweethome3d.model.Polyline.ArrowStyle,boolean,int)
+     */
+    public constructor(points: number[][], thickness: number, capStyle: Polyline.CapStyle | null, joinStyle: Polyline.JoinStyle | null,
+                       dashStyle: Polyline.DashStyle | null, dashOffset: number, startArrowStyle: Polyline.ArrowStyle | null,
+                       endArrowStyle: Polyline.ArrowStyle | null, closedPath: boolean, color: number);
+    /**
+     * Creates a polyline from the given coordinates.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java Polyline(java.lang.String,float[][],float,com.eteks.sweethome3d.model.Polyline.CapStyle,com.eteks.sweethome3d.model.Polyline.JoinStyle,com.eteks.sweethome3d.model.Polyline.DashStyle,float,com.eteks.sweethome3d.model.Polyline.ArrowStyle,com.eteks.sweethome3d.model.Polyline.ArrowStyle,boolean,int)
+     */
+    public constructor(id: string | null, points: number[][], thickness: number, capStyle: Polyline.CapStyle | null,
+                       joinStyle: Polyline.JoinStyle | null, dashStyle: Polyline.DashStyle | null, dashOffset: number,
+                       startArrowStyle: Polyline.ArrowStyle | null, endArrowStyle: Polyline.ArrowStyle | null, closedPath: boolean,
+                       color: number);
+    public constructor(idOrPoints: string | number[][] | null, pointsOrThickness?: number[][] | number,
+                       thicknessOrCapStyle?: number | null, capStyleOrJoinStyle?: number | null, joinStyleOrDashStyle?: number | null,
+                       dashStyleOrOffsetOrStartArrowStyle?: number | null, offsetOrArrowStyle?: number | null,
+                       arrowStyleOrClosedPath?: number | boolean | null, arrowStyleOrClosedPathOrColor?: number | boolean | null,
+                       closedPathOrColor?: boolean | number, color?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401)
+        if (arguments.length === 1) {
+            super(HomeObject.createId("polyline"));
+            this.points = this.deepCopy(idOrPoints as number[][]);
+            this.thickness = 1;
+            this.capStyle = Polyline.CapStyle.BUTT;
+            this.joinStyle = Polyline.JoinStyle.MITER;
+            this.dashStyle = Polyline.DashStyle.SOLID;
+            this.dashOffset = 0;
+            this.startArrowStyle = Polyline.ArrowStyle.NONE;
+            this.endArrowStyle = Polyline.ArrowStyle.NONE;
+            this.closedPath = false;
+            this.color = -16777216;
+        } else if (arguments.length === 2) {
+            super(idOrPoints as string | null);
+            this.points = this.deepCopy(pointsOrThickness as number[][]);
+            this.thickness = 1;
+            this.capStyle = Polyline.CapStyle.BUTT;
+            this.joinStyle = Polyline.JoinStyle.MITER;
+            this.dashStyle = Polyline.DashStyle.SOLID;
+            this.dashOffset = 0;
+            this.startArrowStyle = Polyline.ArrowStyle.NONE;
+            this.endArrowStyle = Polyline.ArrowStyle.NONE;
+            this.closedPath = false;
+            this.color = -16777216;
+        } else if (arguments.length === 9) {
+            super(HomeObject.createId("polyline"));
+            this.points = this.deepCopy(idOrPoints as number[][]);
+            this.thickness = pointsOrThickness as number;
+            this.capStyle = thicknessOrCapStyle as Polyline.CapStyle | null;
+            this.joinStyle = capStyleOrJoinStyle as Polyline.JoinStyle | null;
+            this.dashStyle = joinStyleOrDashStyle as Polyline.DashStyle | null;
+            this.dashOffset = 0;
+            this.startArrowStyle = dashStyleOrOffsetOrStartArrowStyle as Polyline.ArrowStyle | null;
+            this.endArrowStyle = offsetOrArrowStyle as Polyline.ArrowStyle | null;
+            this.closedPath = arrowStyleOrClosedPath as boolean;
+            this.color = arrowStyleOrClosedPathOrColor as number;
+        } else if (arguments.length === 10) {
+            super(HomeObject.createId("polyline"));
+            this.points = this.deepCopy(idOrPoints as number[][]);
+            this.thickness = pointsOrThickness as number;
+            this.capStyle = thicknessOrCapStyle as Polyline.CapStyle | null;
+            this.joinStyle = capStyleOrJoinStyle as Polyline.JoinStyle | null;
+            this.dashStyle = joinStyleOrDashStyle as Polyline.DashStyle | null;
+            this.dashOffset = dashStyleOrOffsetOrStartArrowStyle as number;
+            this.startArrowStyle = offsetOrArrowStyle as Polyline.ArrowStyle | null;
+            this.endArrowStyle = arrowStyleOrClosedPath as Polyline.ArrowStyle | null;
+            this.closedPath = arrowStyleOrClosedPathOrColor as boolean;
+            this.color = closedPathOrColor as number;
+        } else {
+            super(idOrPoints as string | null);
+            this.points = this.deepCopy(pointsOrThickness as number[][]);
+            this.thickness = thicknessOrCapStyle as number;
+            this.capStyle = capStyleOrJoinStyle as Polyline.CapStyle | null;
+            this.joinStyle = joinStyleOrDashStyle as Polyline.JoinStyle | null;
+            this.dashStyle = dashStyleOrOffsetOrStartArrowStyle as Polyline.DashStyle | null;
+            this.dashOffset = offsetOrArrowStyle as number;
+            this.startArrowStyle = arrowStyleOrClosedPath as Polyline.ArrowStyle | null;
+            this.endArrowStyle = arrowStyleOrClosedPathOrColor as Polyline.ArrowStyle | null;
+            this.closedPath = closedPathOrColor as boolean;
+            this.color = color as number;
+        }
+        this.capStyleName = null;
+        this.joinStyleName = null;
+        this.dashStyleName = null;
+        this.dashPattern = null;
+        this.startArrowStyleName = null;
+        this.endArrowStyleName = null;
+        this.elevation = null;
+        this.level = null;
+        this.polylinePathCache = null;
+        this.shapeCache = null;
     }
 
     /**
@@ -495,38 +237,25 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         this.firePropertyChange(/* name */"POINTS", oldPoints, points);
     }
 
-    public addPoint$float$float(x: number, y: number) {
-        this.addPoint$float$float$int(x, y, this.points.length);
-    }
-
-    public addPoint$float$float$int(x: number, y: number, index: number) {
+    /**
+     * Adds a point at the given <code>index</code>, at the end of the polyline points without one.
+     * @throws IndexOutOfBoundsException if <code>index</code> is negative or > <code>getPointCount()</code>
+     * @param {number} x
+     * @param {number} y
+     * @param {number} index
+     * @java addPoint(float,float)
+     * @java addPoint(float,float,int)
+     */
+    public addPoint(x: number, y: number, index: number = this.points.length) {
         if (index < 0 || index > this.points.length){
-            throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+            throw new IndexOutOfBoundsException("Invalid index " + index);
         }
-        const newPoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(this.points.length + 1);
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, 0, newPoints, 0, index);
-        newPoints[index] = [x, y];
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, index, newPoints, index + 1, this.points.length - index);
+        const newPoints: number[][] = this.points.slice(0, index).concat([[x, y]], this.points.slice(index));
         const oldPoints: number[][] = this.points;
         this.points = newPoints;
         this.polylinePathCache = null;
         this.shapeCache = null;
         this.firePropertyChange(/* name */"POINTS", oldPoints, this.deepCopy(this.points));
-    }
-
-    /**
-     * Adds a point at the given <code>index</code>.
-     * @throws IndexOutOfBoundsException if <code>index</code> is negative or > <code>getPointCount()</code>
-     * @param {number} x
-     * @param {number} y
-     * @param {number} index
-     */
-    public addPoint(x?: any, y?: any, index?: any) {
-        if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && ((typeof index === 'number') || index === null)) {
-            return <any>this.addPoint$float$float$int(x, y, index);
-        } else if (((typeof x === 'number') || x === null) && ((typeof y === 'number') || y === null) && index === undefined) {
-            return <any>this.addPoint$float$float(x, y);
-        } else throw new Error('invalid overload');
     }
 
     /**
@@ -538,7 +267,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      */
     public setPoint(x: number, y: number, index: number) {
         if (index < 0 || index >= this.points.length){
-            throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+            throw new IndexOutOfBoundsException("Invalid index " + index);
         }
         if (this.points[index][0] !== x || this.points[index][1] !== y){
             const oldPoints: number[][] = this.points;
@@ -558,11 +287,9 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      */
     public removePoint(index: number) {
         if (index < 0 || index >= this.points.length){
-            throw Object.defineProperty(new Error("Invalid index " + index), '__classes', { configurable: true, value: ['java.lang.Throwable','java.lang.IndexOutOfBoundsException','java.lang.Object','java.lang.RuntimeException','java.lang.Exception'] });
+            throw new IndexOutOfBoundsException("Invalid index " + index);
         }
-        const newPoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(this.points.length - 1);
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, 0, newPoints, 0, index);
-        /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(this.points, index + 1, newPoints, index, this.points.length - index - 1);
+        const newPoints: number[][] = this.points.slice(0, index).concat(this.points.slice(index + 1));
         const oldPoints: number[][] = this.points;
         this.points = newPoints;
         this.polylinePathCache = null;
@@ -936,12 +663,15 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                 length += java.awt.geom.Point2D.distance(firstPoint[0], firstPoint[1], previousPoint[0], previousPoint[1]);
                 break;
             case java.awt.geom.PathIterator.SEG_MOVETO:
-                /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(point, 0, firstPoint, 0, 2);
-                /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(point, 0, previousPoint, 0, 2);
+                firstPoint[0] = point[0];
+                firstPoint[1] = point[1];
+                previousPoint[0] = point[0];
+                previousPoint[1] = point[1];
                 break;
             case java.awt.geom.PathIterator.SEG_LINETO:
                 length += java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], point[0], point[1]);
-                /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(point, 0, previousPoint, 0, 2);
+                previousPoint[0] = point[0];
+                previousPoint[1] = point[1];
                 break;
             }
         };}
@@ -1081,7 +811,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * @return {Polyline}
      */
     public clone(): Polyline {
-        const clone: Polyline = <Polyline>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone: Polyline = <Polyline>super.clone();
         clone.level = null;
         return clone;
     }

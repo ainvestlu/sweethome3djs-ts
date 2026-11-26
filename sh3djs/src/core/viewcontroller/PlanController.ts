@@ -18549,7 +18549,7 @@ namespace PlanController {
                 const points: number[][] = this.newPolyline.getPoints();
                 this.xPreviousPoint = points[points.length - 1][0];
                 this.yPreviousPoint = points[points.length - 1][1];
-                this.newPolyline.addPoint$float$float(xEnd, yEnd);
+                this.newPolyline.addPoint(xEnd, yEnd);
                 this.newPoint[0] = xEnd;
                 this.newPoint[1] = yEnd;
                 this.newPoint = null;
@@ -18690,7 +18690,7 @@ namespace PlanController {
             let previousSegmentAngle: number = Math.PI - Math.atan2(points[points.length - 2][1] - points[points.length - 1][1], points[points.length - 2][0] - points[points.length - 1][0]);
             previousSegmentAngle -= Math.PI / 2;
             const previousSegmentLength: number = this.getPolylineSegmentLength(this.newPolyline, points.length - 1);
-            this.newPolyline.addPoint$float$float(<number>(this.xPreviousPoint + previousSegmentLength * Math.cos(previousSegmentAngle)), <number>(this.yPreviousPoint - previousSegmentLength * Math.sin(previousSegmentAngle)));
+            this.newPolyline.addPoint(<number>(this.xPreviousPoint + previousSegmentLength * Math.cos(previousSegmentAngle)), <number>(this.yPreviousPoint - previousSegmentLength * Math.sin(previousSegmentAngle)));
             this.newPoint = null;
             this.lastPointCreationTime = /* currentTimeMillis */Date.now();
         }

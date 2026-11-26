@@ -1717,23 +1717,23 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 1146,
-      "total": 1146
+      "covered": 876,
+      "total": 876
     },
     "branches": {
-      "covered": 430,
-      "total": 599
+      "covered": 184,
+      "total": 185
     },
     "functions": {
-      "covered": 53,
-      "total": 53
+      "covered": 51,
+      "total": 51
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 140,
-        "dispatch": 11,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1743,9 +1743,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 2,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 240
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/RecorderException.ts": {
