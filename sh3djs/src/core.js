@@ -259,6 +259,37 @@ JavaString.hashCode = function(value) {
 
 
 /**
+ * Enum class: the constants of a TypeScript numeric enum, as those of a Java enum.
+ * Adapted from java.lang.Enum
+ * @class
+ * @ignore
+ */
+var Enum = {}
+
+/**
+ * Returns the constant of <code>enumType</code>, a TypeScript numeric enum, named <code>name</code>. Only a number found under
+ * its own key is a constant: neither an ordinal's reverse entry ("0") nor a member of Object.prototype ("constructor") nor
+ * another member of a namespace merged with the enum ("__class") is one. Any other name throws Java's
+ * IllegalArgumentException ("No enum constant <className>.<name>"), a null name Java's NullPointerException ("Name is null").
+ * Adapted from java.lang.Enum.valueOf(Class, String)
+ * @param {Object} enumType
+ * @param {string} className the canonical name of the Java enum (java.lang.Class.getCanonicalName), for the message
+ * @param {string} name
+ * @return {number}
+ */
+Enum.valueOf = function(enumType, className, name) {
+  if (name == null) {
+    throw new TypeError("Name is null");
+  }
+  var value = Object.prototype.hasOwnProperty.call(enumType, name) ? enumType[name] : undefined;
+  if (typeof value !== "number") {
+    throw new IllegalArgumentException("No enum constant " + className + "." + name);
+  }
+  return value;
+}
+
+
+/**
  * Creates an empty StringBuilder instance.
  * Adapted from java.lang.StringBuilder
  * @constructor

@@ -190,13 +190,8 @@ class ObjectProperty {
         if (colonIndex > 0){
             const attributes: string[] = ObjectProperty.trim(description.substring(colonIndex + 1)).split(/ /);
             if (attributes.length > 0){
-                // OP:130, Type.valueOf: only the name of a constant (an own key whose value is a number, not an ordinal's
-                // reverse entry nor a member of Object.prototype), else IllegalArgumentException (docs/FORK.md, defect 43)
-                const value: unknown = Object.prototype.hasOwnProperty.call(ObjectProperty.Type, attributes[0]) ? (<{ [name: string]: unknown }>ObjectProperty.Type)[attributes[0]] : undefined;
-                if (typeof value !== 'number'){
-                    throw new IllegalArgumentException("No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type." + attributes[0]);
-                }
-                type = value;
+                // OP:130, Type.valueOf: only the name of a constant, else IllegalArgumentException (docs/FORK.md, defect 43)
+                type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", attributes[0]);
                 for(let i: number = 1; i < attributes.length; i++) {{
                     if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(attributes[i], "displayable=")){
                         displayable = /* equalsIgnoreCase */((o1, o2) => o1.toUpperCase() === (o2===null ? o2 : o2.toUpperCase()))("true", ObjectProperty.substring(attributes[i], "displayable=".length + 1));

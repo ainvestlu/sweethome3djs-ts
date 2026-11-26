@@ -413,19 +413,6 @@
  * @extends DefaultHandler
  */
 class HomeXMLHandler extends DefaultHandler {
-    /**
-     * Java's <code>Enum.valueOf(name)</code>: the constant called <code>name</code>, else an IllegalArgumentException, which the
-     * callers ignore as the Java does. A TS numeric enum also answers reverse-mapped numbers ("0") and inherited keys
-     * ("constructor"): only a number found under its own key is a constant.
-     */
-    /*private*/ static enumValueOf(enumType: any, name: string): any {
-        const value: any = Object.prototype.hasOwnProperty.call(enumType, name) ? enumType[name] : undefined;
-        if (typeof value !== 'number'){
-            throw new IllegalArgumentException("No enum constant " + name);
-        }
-        return value;
-    }
-
     /*private*/ preferences: any;
 
     /*private*/ home: Home;
@@ -1027,7 +1014,7 @@ class HomeXMLHandler extends DefaultHandler {
         const drawingMode: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "drawingMode");
         if (drawingMode != null){
             try {
-                environment.setDrawingMode(HomeXMLHandler.enumValueOf(HomeEnvironment.DrawingMode, drawingMode));
+                environment.setDrawingMode(Enum.valueOf(HomeEnvironment.DrawingMode, "com.eteks.sweethome3d.model.HomeEnvironment.DrawingMode", drawingMode));
             } catch(ex) {
             }
         }
@@ -1046,7 +1033,7 @@ class HomeXMLHandler extends DefaultHandler {
         const photoAspectRatio: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "photoAspectRatio");
         if (photoAspectRatio != null){
             try {
-                environment.setPhotoAspectRatio(HomeXMLHandler.enumValueOf(AspectRatio, photoAspectRatio));
+                environment.setPhotoAspectRatio(Enum.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", photoAspectRatio));
             } catch(ex) {
             }
         }
@@ -1061,7 +1048,7 @@ class HomeXMLHandler extends DefaultHandler {
         const videoAspectRatio: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "videoAspectRatio");
         if (videoAspectRatio != null){
             try {
-                environment.setVideoAspectRatio(HomeXMLHandler.enumValueOf(AspectRatio, videoAspectRatio));
+                environment.setVideoAspectRatio(Enum.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", videoAspectRatio));
             } catch(ex) {
             }
         }
@@ -1090,7 +1077,7 @@ class HomeXMLHandler extends DefaultHandler {
             if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "paperOrientation") == null){
                 throw new SAXException("Missing paperOrientation attribute");
             }
-            paperOrientation = HomeXMLHandler.enumValueOf(HomePrint.PaperOrientation, /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "paperOrientation"));
+            paperOrientation = Enum.valueOf(HomePrint.PaperOrientation, "com.eteks.sweethome3d.model.HomePrint.PaperOrientation", /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "paperOrientation"));
         } catch(ex) {
         }
         const homePrint: HomePrint = new HomePrint(paperOrientation, this.parseFloat(attributes, "paperWidth"), this.parseFloat(attributes, "paperHeight"), this.parseFloat(attributes, "paperTopMargin"), this.parseFloat(attributes, "paperLeftMargin"), this.parseFloat(attributes, "paperBottomMargin"), this.parseFloat(attributes, "paperRightMargin"), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "furniturePrinted")), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "planPrinted")), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "view3DPrinted")), this.parseOptionalFloat(attributes, "planScale"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "headerFormat"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "footerFormat"));
@@ -1167,7 +1154,7 @@ class HomeXMLHandler extends DefaultHandler {
         const lens: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "lens");
         if (lens != null){
             try {
-                camera.setLens(HomeXMLHandler.enumValueOf(Camera.Lens, lens));
+                camera.setLens(Enum.valueOf(Camera.Lens, "com.eteks.sweethome3d.model.Camera.Lens", lens));
             } catch(ex) {
             }
         }
@@ -1588,21 +1575,21 @@ class HomeXMLHandler extends DefaultHandler {
         const capStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "capStyle");
         if (capStyle != null){
             try {
-                polyline.setCapStyle(HomeXMLHandler.enumValueOf(Polyline.CapStyle, capStyle));
+                polyline.setCapStyle(Enum.valueOf(Polyline.CapStyle, "com.eteks.sweethome3d.model.Polyline.CapStyle", capStyle));
             } catch(ex) {
             }
         }
         const joinStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "joinStyle");
         if (joinStyle != null){
             try {
-                polyline.setJoinStyle(HomeXMLHandler.enumValueOf(Polyline.JoinStyle, joinStyle));
+                polyline.setJoinStyle(Enum.valueOf(Polyline.JoinStyle, "com.eteks.sweethome3d.model.Polyline.JoinStyle", joinStyle));
             } catch(ex) {
             }
         }
         const dashStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "dashStyle");
         if (dashStyle != null){
             try {
-                polyline.setDashStyle(HomeXMLHandler.enumValueOf(Polyline.DashStyle, dashStyle));
+                polyline.setDashStyle(Enum.valueOf(Polyline.DashStyle, "com.eteks.sweethome3d.model.Polyline.DashStyle", dashStyle));
             } catch(ex) {
             }
         }
@@ -1626,14 +1613,14 @@ class HomeXMLHandler extends DefaultHandler {
         const startArrowStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "startArrowStyle");
         if (startArrowStyle != null){
             try {
-                polyline.setStartArrowStyle(HomeXMLHandler.enumValueOf(Polyline.ArrowStyle, startArrowStyle));
+                polyline.setStartArrowStyle(Enum.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", startArrowStyle));
             } catch(ex) {
             }
         }
         const endArrowStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "endArrowStyle");
         if (endArrowStyle != null){
             try {
-                polyline.setEndArrowStyle(HomeXMLHandler.enumValueOf(Polyline.ArrowStyle, endArrowStyle));
+                polyline.setEndArrowStyle(Enum.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", endArrowStyle));
             } catch(ex) {
             }
         }
@@ -1762,7 +1749,7 @@ class HomeXMLHandler extends DefaultHandler {
         const alignmentString: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "alignment");
         if (alignmentString != null){
             try {
-                alignment = HomeXMLHandler.enumValueOf(TextStyle.Alignment, alignmentString);
+                alignment = Enum.valueOf(TextStyle.Alignment, "com.eteks.sweethome3d.model.TextStyle.Alignment", alignmentString);
             } catch(ex) {
             }
         }

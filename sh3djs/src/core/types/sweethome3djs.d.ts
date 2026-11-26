@@ -151,6 +151,20 @@ declare namespace JavaString {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.Enum (src/core.js), on the TypeScript numeric enums.
+ * @private
+ */
+declare namespace Enum {
+    /**
+     * Returns the constant of <code>enumType</code> (a numeric enum) named <code>name</code>: Java's
+     * <code>Enum.valueOf(Class, String)</code>. Any other name throws Java's IllegalArgumentException ("No enum constant
+     * <code>className</code>.<code>name</code>", <code>className</code> the canonical name of the Java enum), a null name Java's
+     * NullPointerException (a TypeError).
+     */
+    function valueOf(enumType: object, className: string, name: string | null): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.StringBuilder (src/core.js).
  * @private
  */
