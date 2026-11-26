@@ -980,8 +980,8 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   not. A number and a string, or two numbers Java would box into different classes (`Integer` 1, `Float` 1), compare as the
   numbers they hold: Java's `Integer.equals(Float)` is false, here `1` and `1` are equal (a JavaScript number has no class).
 - Arrays: a JS array stands for both a Java array (compared by identity) and a `java.util.List` (`List.equals` compares elements); the
-  bridge compares arrays by identity. No live mismatch is known: `Home`'s list setters compare with `equals` before firing
-  (`Home.java:1641`, `:1669` at bb90e71).
+  bridge compares arrays by identity. `Home`'s list setters compare with `equals` before firing (`Home.java:1641`, `:1669` at
+  bb90e71); `HomeEnvironment.setVideoCameraPath` did not, and was fixed in the model (defect 64).
 - Reach: a setter that fires only after its own `!=` or `!==` guard (most of the model) fires as before, except for an equal object
   that is not the same one, now silent as in Java. The unguarded fires now fire on null to null, as Java's do:
   `UserPreferences.resetIgnoredActionTips` (`UserPreferences.js:965`, `firePropertyChange("IGNORED_ACTION_TIP", null, null)`, which
@@ -1434,6 +1434,24 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   division in the controllers is under "Findings left unfixed". No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 63)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (`8` for `7`), printed by
   OpenJDK 21.
+
+### HomeEnvironment.setVideoCameraPath fired for an equal path (2026-11-26, model refactor plan 3; defect 64)
+
+- Java: `HomeEnvironment.setVideoCameraPath(List<Camera>)` (`HomeEnvironment.java:641-651`) stores a copy, so the list given is never
+  the one held and each call stores it and calls `firePropertyChange(oldList, newList)`; `java.beans.PropertyChangeSupport` then fires
+  only when the lists are not equal, `java.util.List.equals`: the same size and equal elements (`Camera` does not override `equals`,
+  so the same cameras). Printed by OpenJDK 21: a path set again (or an equal copy of it, or an empty list on a new environment) fires
+  nothing; another camera, another length or a `null` path fires.
+- Before: the `PropertyChangeSupport` bridge compares arrays by identity (defect 35's entry: a JS array stands for both a Java array
+  and a `List`), and the array held is never the one given, so every call fired.
+- After: `setVideoCameraPath` fires unless the new path is not null and equal to the old one as `List.equals` says
+  (`HomeEnvironment.equalCameraPaths`); the bridge is unchanged, as it cannot tell a `List` from a Java array. This is the live
+  mismatch defect 35's entry did not know of.
+- Reach: `HomeController.ts:653` marks the home modified on `VIDEO_CAMERA_PATH`, so setting an unchanged path no longer does;
+  `VideoController.ts:305` (the video dialog, an empty stub in the JS edition) and `HomeXMLHandler.ts:693` (each camera read gives a
+  longer path, which still fires) are the callers. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 64)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (the counts `[1, 2, 3, ...]`
+  for `[0, 1, 1, ...]`), printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

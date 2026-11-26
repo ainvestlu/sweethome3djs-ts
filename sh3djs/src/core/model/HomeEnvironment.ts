@@ -960,8 +960,27 @@ class HomeEnvironment extends HomeObject {
             } else {
                 this.cameraPath = /* emptyList */[];
             }
-            this.firePropertyChange(/* name */"VIDEO_CAMERA_PATH", oldCameraPath, cameraPath);
+            // java.beans fires unless both lists are equal as java.util.List.equals says (defect 64)
+            if (cameraPath == null || !HomeEnvironment.equalCameraPaths(oldCameraPath, cameraPath)) {
+                this.firePropertyChange(/* name */"VIDEO_CAMERA_PATH", oldCameraPath, cameraPath);
+            }
         }
+    }
+
+    /**
+     * Returns <code>true</code> if <code>path1.equals(path2)</code> would in Java: <code>java.util.List.equals</code>, the same size and
+     * the same camera at each index (<code>Camera</code> does not override <code>equals</code>).
+     */
+    private static equalCameraPaths(path1: Array<Camera>, path2: Array<Camera>): boolean {
+        if (path1.length !== path2.length) {
+            return false;
+        }
+        for (let i = 0; i < path1.length; i++) {
+            if (path1[i] !== path2[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

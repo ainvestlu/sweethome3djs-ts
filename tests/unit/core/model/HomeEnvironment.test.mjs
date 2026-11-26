@@ -406,3 +406,20 @@ test('HomeEnvironment.getVideoHeight divides in floats, as Java does (defect 63)
     }
   }
 });
+
+test('HomeEnvironment.setVideoCameraPath fires no event for a path equal to the current one (defect 64)', () => {
+  // HE:642-649: the copy stored is never the list given, so each call stores it and calls firePropertyChange(old list, new list),
+  // which java.beans.PropertyChangeSupport skips when oldList.equals(newList): java.util.List.equals, the same size and each pair
+  // equal (Camera does not override equals: the same camera). Printed by OpenJDK 21, the events counted after each call: an empty
+  // list on a new environment 0, [k1, k2] 1, an equal [k1, k2] 1, [k1, k3] 2, [k1, k3, k2] 3, [k1, k3] 4, [null] 5, [null] again 5
+  const environment = new HomeEnvironment('env-equal-path');
+  const heard = events(environment);
+  const [k1, k2, k3] = ['k1', 'k2', 'k3'].map((id) => new Camera(id, 0, 0, 0, 0, 0, 1, 0, Camera.Lens.NORMAL));
+  const counts = [];
+  for (const path of [[], [k1, k2], [k1, k2], [k1, k3], [k1, k3, k2], [k1, k3], [null], [null]]) {
+    environment.setVideoCameraPath(path);
+    counts.push(heard.length);
+  }
+  assert.deepEqual(counts, [0, 1, 1, 2, 3, 4, 5, 5]);
+  assert.equal(environment.getVideoCameraPath().length, 1);
+});
