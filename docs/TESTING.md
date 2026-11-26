@@ -238,7 +238,8 @@ class that holds one function per object, as `CollectionChangeSupport` does for 
 adding it added; an object never added is ignored), never through a JSweet `funcInst` wrapper made at each call. The property
 listeners of `HomeObject` and its subclasses are outside this rule (ruling PF-1): they go to the `PropertyChangeSupport` bridge of
 `sh3djs/src/core.js` (`core.js:347`), which keeps the function or the object it is given and calls an object's `propertyChange`,
-registering and telling them as `java.beans.PropertyChangeSupport` does (defects 33, 35-37).
+registering and telling them as `java.beans.PropertyChangeSupport` does (defects 33, 35-37), except `getPropertyChangeListeners`,
+which is not Java's (`docs/REFACTOR.md`, "Next plan (batch 3)").
 
 ## The golden round trip
 

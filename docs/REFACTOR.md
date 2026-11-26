@@ -187,7 +187,7 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
 - *Fields*: `docs/TESTING.md`, "Field convention" (PF-3, PF-10).
 - *Listeners*: a `CollectionListener`-style listener object through `CollectionChangeSupport` (`CollectionListenerObject`); a property
   listener through the `PropertyChangeSupport` bridge (PF-1), which now registers, orders and fires as `java.beans` does (defects
-  33, 35-37).
+  33, 35-37), `getPropertyChangeListeners` excepted (batch 3's carry list).
 - *Form 2 on arity*: allowed when each Java shape has its own arity (PF-15); `docs/AUDIT.md`, form 2, lists what such a chain also
   accepts.
 - *Adapter choices and language limits*: not defects; a line under `docs/FORK.md` "Findings left unfixed" with the reach (PF-12, PF-14).
@@ -214,6 +214,14 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
   `Home.ts:2017` read their property map with JSweet's `m[k]` idiom, so a null name reads the key `"null"` where Java's
   `HashMap.get(null)` gives null, as `HomeObject` did before defect 32. `HomePieceOfFurniture` and its subclasses inherit
   `HomeObject`'s fixed map. For plan 4.
+  Same idiom, `HomeFurnitureController.ts:2464-2514` (`ModifiedPieceOfFurniture`): it captures a piece's properties into a plain `{}`
+  and reads them back with prototype lookup. Since defect 32 a piece can hold a property named `constructor` or `toString`, so an
+  undo that reads such a name missing from the captured map gets an `Object.prototype` function and `setProperty` throws
+  `IllegalArgumentException`; `__proto__` is lost on capture. Reach: catalog additional-property names only.
+- Lead: `sh3djs/src/core.js:406-420`, `PropertyChangeSupport.getPropertyChangeListeners` is not Java's: it returns the registration
+  records `{listener, propertyName}` instead of the listeners, and its named form returns them in reverse order. Reach today:
+  `HomeObject` uses only `.length`; the only reader of the contents, upstream `HTMLCanvas3D.js:903-914` (`removeNodeListeners`),
+  compares `record.canvas3D` and never removes anything (pre-existing).
 - Lead: one shared clone ruling (PF-6) when the 31 clone sites' classes are rewritten.
 - `HomeObject.ts:260`, `getPropertyNames()` may return a null name (defect 32 keeps it), which `HomeXMLExporter.ts:405` and
   `FurnitureController.ts:488` sort, where Java's sort throws a `NullPointerException`: for the exporter's task.

@@ -969,6 +969,9 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
   cannot hold and a JavaScript computation can (`Math.round(-0.4)`): an int property moved from `0` to `-0` fires where Java's would
   not. A number and a string, or two numbers Java would box into different classes (`Integer` 1, `Float` 1), compare as the
   numbers they hold: Java's `Integer.equals(Float)` is false, here `1` and `1` are equal (a JavaScript number has no class).
+- Arrays: a JS array stands for both a Java array (compared by identity) and a `java.util.List` (`List.equals` compares elements); the
+  bridge compares arrays by identity. No live mismatch is known: `Home`'s list setters compare with `equals` before firing
+  (`Home.java:1641`, `:1669` at bb90e71).
 - Reach: a setter that fires only after its own `!=` or `!==` guard (most of the model) fires as before, except for an equal object
   that is not the same one, now silent as in Java. The unguarded fires now fire on null to null, as Java's do:
   `UserPreferences.resetIgnoredActionTips` (`UserPreferences.js:965`, `firePropertyChange("IGNORED_ACTION_TIP", null, null)`, which
