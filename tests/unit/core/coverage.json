@@ -991,12 +991,12 @@
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
     "lines": {
-      "covered": 1019,
-      "total": 1019
+      "covered": 698,
+      "total": 698
     },
     "branches": {
-      "covered": 166,
-      "total": 323
+      "covered": 99,
+      "total": 100
     },
     "functions": {
       "covered": 48,
@@ -1004,10 +1004,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 144,
-        "dispatch": 9,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1017,9 +1017,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 264
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {

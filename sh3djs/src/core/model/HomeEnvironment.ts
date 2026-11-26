@@ -79,417 +79,99 @@ class HomeEnvironment extends HomeObject {
 
     /*private*/ cameraPath: Array<Camera>;
 
-    public constructor(id?: any, groundColor?: any, groundTexture?: any, skyColor?: any, skyTexture?: any, lightColor?: any, wallsAlpha?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof groundColor === 'number') || groundColor === null) && ((groundTexture != null && groundTexture instanceof <any>HomeTexture) || groundTexture === null) && ((typeof skyColor === 'number') || skyColor === null) && ((skyTexture != null && skyTexture instanceof <any>HomeTexture) || skyTexture === null) && ((typeof lightColor === 'number') || lightColor === null) && ((typeof wallsAlpha === 'number') || wallsAlpha === null)) {
-            let __args = arguments;
-            super(id);
-            if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.skyTexture === undefined) { this.skyTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.drawingMode === undefined) { this.drawingMode = null; } 
-            if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-            if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-            if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-            if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-            if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-            if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-            if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-            if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-            if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-            if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-            if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-            if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-            if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-            if (this.cameraPath === undefined) { this.cameraPath = null; } 
-            this.observerCameraElevationAdjusted = true;
-            this.groundColor = groundColor;
-            this.groundTexture = groundTexture;
-            this.skyColor = skyColor;
-            this.skyTexture = skyTexture;
-            this.lightColor = lightColor;
-            this.ceilingLightColor = 13684944;
-            this.wallsAlpha = wallsAlpha;
-            this.drawingMode = HomeEnvironment.DrawingMode.FILL;
-            this.photoWidth = 400;
-            this.photoHeight = 300;
-            this.photoAspectRatio = AspectRatio.VIEW_3D_RATIO;
-            this.videoWidth = 320;
-            this.videoAspectRatio = AspectRatio.RATIO_4_3;
-            this.videoSpeed = 2400.0 / 3600;
-            this.videoFrameRate = 25;
-            this.cameraPath = /* emptyList */[];
-        } else if (((typeof id === 'number') || id === null) && ((groundColor != null && groundColor instanceof <any>HomeTexture) || groundColor === null) && ((typeof groundTexture === 'number') || groundTexture === null) && ((skyColor != null && skyColor instanceof <any>HomeTexture) || skyColor === null) && ((typeof skyTexture === 'number') || skyTexture === null) && ((typeof lightColor === 'number') || lightColor === null) && wallsAlpha === undefined) {
-            let __args = arguments;
-            let groundColor: any = __args[0];
-            let groundTexture: any = __args[1];
-            let skyColor: any = __args[2];
-            let skyTexture: any = __args[3];
-            let lightColor: any = __args[4];
-            let wallsAlpha: any = __args[5];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("environment");
-                super(id);
-                if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.skyTexture === undefined) { this.skyTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.drawingMode === undefined) { this.drawingMode = null; } 
-                if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-                if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-                if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-                if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-                if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-                if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-                if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-                if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-                if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-                if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-                if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-                if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-                if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-                if (this.cameraPath === undefined) { this.cameraPath = null; } 
-                this.observerCameraElevationAdjusted = true;
-                this.groundColor = groundColor;
-                this.groundTexture = groundTexture;
-                this.skyColor = skyColor;
-                this.skyTexture = skyTexture;
-                this.lightColor = lightColor;
-                this.ceilingLightColor = 13684944;
-                this.wallsAlpha = wallsAlpha;
-                this.drawingMode = HomeEnvironment.DrawingMode.FILL;
-                this.photoWidth = 400;
-                this.photoHeight = 300;
-                this.photoAspectRatio = AspectRatio.VIEW_3D_RATIO;
-                this.videoWidth = 320;
-                this.videoAspectRatio = AspectRatio.RATIO_4_3;
-                this.videoSpeed = 2400.0 / 3600;
-                this.videoFrameRate = 25;
-                this.cameraPath = /* emptyList */[];
-            }
-            if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.skyTexture === undefined) { this.skyTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.drawingMode === undefined) { this.drawingMode = null; } 
-            if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-            if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-            if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-            if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-            if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-            if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-            if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-            if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-            if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-            if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-            if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-            if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-            if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-            if (this.cameraPath === undefined) { this.cameraPath = null; } 
-        } else if (((typeof id === 'number') || id === null) && ((groundColor != null && groundColor instanceof <any>HomeTexture) || groundColor === null) && ((typeof groundTexture === 'number') || groundTexture === null) && ((typeof skyColor === 'number') || skyColor === null) && ((typeof skyTexture === 'number') || skyTexture === null) && lightColor === undefined && wallsAlpha === undefined) {
-            let __args = arguments;
-            let groundColor: any = __args[0];
-            let groundTexture: any = __args[1];
-            let skyColor: any = __args[2];
-            let lightColor: any = __args[3];
-            let wallsAlpha: any = __args[4];
-            {
-                let __args = arguments;
-                let skyTexture: any = null;
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("environment");
-                    super(id);
-                    if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-                    if (this.groundColor === undefined) { this.groundColor = 0; } 
-                    if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                    if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-                    if (this.skyColor === undefined) { this.skyColor = 0; } 
-                    if (this.skyTexture === undefined) { this.skyTexture = null; } 
-                    if (this.lightColor === undefined) { this.lightColor = 0; } 
-                    if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-                    if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                    if (this.drawingMode === undefined) { this.drawingMode = null; } 
-                    if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-                    if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-                    if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-                    if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-                    if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-                    if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-                    if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-                    if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-                    if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-                    if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-                    if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-                    if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-                    if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-                    if (this.cameraPath === undefined) { this.cameraPath = null; } 
-                    this.observerCameraElevationAdjusted = true;
-                    this.groundColor = groundColor;
-                    this.groundTexture = groundTexture;
-                    this.skyColor = skyColor;
-                    this.skyTexture = skyTexture;
-                    this.lightColor = lightColor;
-                    this.ceilingLightColor = 13684944;
-                    this.wallsAlpha = wallsAlpha;
-                    this.drawingMode = HomeEnvironment.DrawingMode.FILL;
-                    this.photoWidth = 400;
-                    this.photoHeight = 300;
-                    this.photoAspectRatio = AspectRatio.VIEW_3D_RATIO;
-                    this.videoWidth = 320;
-                    this.videoAspectRatio = AspectRatio.RATIO_4_3;
-                    this.videoSpeed = 2400.0 / 3600;
-                    this.videoFrameRate = 25;
-                    this.cameraPath = /* emptyList */[];
-                }
-                if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.skyTexture === undefined) { this.skyTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.drawingMode === undefined) { this.drawingMode = null; } 
-                if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-                if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-                if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-                if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-                if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-                if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-                if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-                if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-                if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-                if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-                if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-                if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-                if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-                if (this.cameraPath === undefined) { this.cameraPath = null; } 
-            }
-            if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.skyTexture === undefined) { this.skyTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.drawingMode === undefined) { this.drawingMode = null; } 
-            if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-            if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-            if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-            if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-            if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-            if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-            if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-            if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-            if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-            if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-            if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-            if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-            if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-            if (this.cameraPath === undefined) { this.cameraPath = null; } 
-        } else if (((typeof id === 'string') || id === null) && groundColor === undefined && groundTexture === undefined && skyColor === undefined && skyTexture === undefined && lightColor === undefined && wallsAlpha === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let groundColor: any = 11053224;
-                let groundTexture: any = null;
-                let skyColor: any = 13427964;
-                let skyTexture: any = null;
-                let lightColor: any = 13684944;
-                let wallsAlpha: any = 0;
-                super(id);
-                if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.skyTexture === undefined) { this.skyTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.drawingMode === undefined) { this.drawingMode = null; } 
-                if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-                if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-                if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-                if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-                if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-                if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-                if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-                if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-                if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-                if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-                if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-                if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-                if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-                if (this.cameraPath === undefined) { this.cameraPath = null; } 
-                this.observerCameraElevationAdjusted = true;
-                this.groundColor = groundColor;
-                this.groundTexture = groundTexture;
-                this.skyColor = skyColor;
-                this.skyTexture = skyTexture;
-                this.lightColor = lightColor;
-                this.ceilingLightColor = 13684944;
-                this.wallsAlpha = wallsAlpha;
-                this.drawingMode = HomeEnvironment.DrawingMode.FILL;
-                this.photoWidth = 400;
-                this.photoHeight = 300;
-                this.photoAspectRatio = AspectRatio.VIEW_3D_RATIO;
-                this.videoWidth = 320;
-                this.videoAspectRatio = AspectRatio.RATIO_4_3;
-                this.videoSpeed = 2400.0 / 3600;
-                this.videoFrameRate = 25;
-                this.cameraPath = /* emptyList */[];
-            }
-            if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.skyTexture === undefined) { this.skyTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.drawingMode === undefined) { this.drawingMode = null; } 
-            if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-            if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-            if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-            if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-            if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-            if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-            if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-            if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-            if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-            if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-            if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-            if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-            if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-            if (this.cameraPath === undefined) { this.cameraPath = null; } 
-        } else if (id === undefined && groundColor === undefined && groundTexture === undefined && skyColor === undefined && skyTexture === undefined && lightColor === undefined && wallsAlpha === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("environment");
-                {
-                    let __args = arguments;
-                    let groundColor: any = 11053224;
-                    let groundTexture: any = null;
-                    let skyColor: any = 13427964;
-                    let skyTexture: any = null;
-                    let lightColor: any = 13684944;
-                    let wallsAlpha: any = 0;
-                    super(id);
-                    if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-                    if (this.groundColor === undefined) { this.groundColor = 0; } 
-                    if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                    if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-                    if (this.skyColor === undefined) { this.skyColor = 0; } 
-                    if (this.skyTexture === undefined) { this.skyTexture = null; } 
-                    if (this.lightColor === undefined) { this.lightColor = 0; } 
-                    if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-                    if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                    if (this.drawingMode === undefined) { this.drawingMode = null; } 
-                    if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-                    if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-                    if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-                    if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-                    if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-                    if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-                    if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-                    if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-                    if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-                    if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-                    if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-                    if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-                    if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-                    if (this.cameraPath === undefined) { this.cameraPath = null; } 
-                    this.observerCameraElevationAdjusted = true;
-                    this.groundColor = groundColor;
-                    this.groundTexture = groundTexture;
-                    this.skyColor = skyColor;
-                    this.skyTexture = skyTexture;
-                    this.lightColor = lightColor;
-                    this.ceilingLightColor = 13684944;
-                    this.wallsAlpha = wallsAlpha;
-                    this.drawingMode = HomeEnvironment.DrawingMode.FILL;
-                    this.photoWidth = 400;
-                    this.photoHeight = 300;
-                    this.photoAspectRatio = AspectRatio.VIEW_3D_RATIO;
-                    this.videoWidth = 320;
-                    this.videoAspectRatio = AspectRatio.RATIO_4_3;
-                    this.videoSpeed = 2400.0 / 3600;
-                    this.videoFrameRate = 25;
-                    this.cameraPath = /* emptyList */[];
-                }
-                if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.skyTexture === undefined) { this.skyTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.drawingMode === undefined) { this.drawingMode = null; } 
-                if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-                if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-                if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-                if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-                if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-                if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-                if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-                if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-                if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-                if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-                if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-                if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-                if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-                if (this.cameraPath === undefined) { this.cameraPath = null; } 
-            }
-            if (this.observerCameraElevationAdjusted === undefined) { this.observerCameraElevationAdjusted = false; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.skyTexture === undefined) { this.skyTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.drawingMode === undefined) { this.drawingMode = null; } 
-            if (this.subpartSizeUnderLight === undefined) { this.subpartSizeUnderLight = 0; } 
-            if (this.allLevelsVisible === undefined) { this.allLevelsVisible = false; } 
-            if (this.photoWidth === undefined) { this.photoWidth = 0; } 
-            if (this.photoHeight === undefined) { this.photoHeight = 0; } 
-            if (this.photoAspectRatio === undefined) { this.photoAspectRatio = null; } 
-            if (this.photoAspectRatioName === undefined) { this.photoAspectRatioName = null; } 
-            if (this.photoQuality === undefined) { this.photoQuality = 0; } 
-            if (this.videoWidth === undefined) { this.videoWidth = 0; } 
-            if (this.videoAspectRatio === undefined) { this.videoAspectRatio = null; } 
-            if (this.videoAspectRatioName === undefined) { this.videoAspectRatioName = null; } 
-            if (this.videoQuality === undefined) { this.videoQuality = 0; } 
-            if (this.videoSpeed === undefined) { this.videoSpeed = 0; } 
-            if (this.videoFrameRate === undefined) { this.videoFrameRate = 0; } 
-            if (this.cameraPath === undefined) { this.cameraPath = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates default environment.
+     * @java HomeEnvironment()
+     */
+    public constructor();
+    /**
+     * Creates default environment.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java HomeEnvironment(java.lang.String)
+     */
+    public constructor(id: string | null);
+    /**
+     * Creates home environment from parameters.
+     * @java HomeEnvironment(int,com.eteks.sweethome3d.model.HomeTexture,int,int,float)
+     */
+    public constructor(groundColor: number, groundTexture: HomeTexture | null, skyColor: number, lightColor: number, wallsAlpha: number);
+    /**
+     * Creates home environment from parameters.
+     * @java HomeEnvironment(int,com.eteks.sweethome3d.model.HomeTexture,int,com.eteks.sweethome3d.model.HomeTexture,int,float)
+     */
+    public constructor(groundColor: number, groundTexture: HomeTexture | null, skyColor: number, skyTexture: HomeTexture | null,
+                       lightColor: number, wallsAlpha: number);
+    /**
+     * Creates home environment from parameters.
+     * @throws IllegalArgumentException if <code>id</code> is null
+     * @java HomeEnvironment(java.lang.String,int,com.eteks.sweethome3d.model.HomeTexture,int,com.eteks.sweethome3d.model.HomeTexture,int,float)
+     */
+    public constructor(id: string | null, groundColor: number, groundTexture: HomeTexture | null, skyColor: number,
+                       skyTexture: HomeTexture | null, lightColor: number, wallsAlpha: number);
+    public constructor(idOrGroundColor?: string | number | null, groundTextureOrGroundColor?: HomeTexture | number | null,
+                       skyColorOrGroundTexture?: number | HomeTexture | null, lightColorOrSkyTextureOrSkyColor?: number | HomeTexture | null,
+                       wallsAlphaOrLightColorOrSkyTexture?: number | HomeTexture | null, wallsAlphaOrLightColor?: number, wallsAlpha?: number) {
+        // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
+        // TypeScript refuses field initializers there (TS2401). The defaults of HE:94-100
+        if (arguments.length === 0) {
+            super(HomeObject.createId("environment"));
+            this.groundColor = 0xA8A8A8;
+            this.groundTexture = null;
+            this.skyColor = 0xCCE4FC;
+            this.skyTexture = null;
+            this.lightColor = 0xD0D0D0;
+            this.wallsAlpha = 0;
+        } else if (arguments.length === 1) {
+            super(idOrGroundColor as string | null);
+            this.groundColor = 0xA8A8A8;
+            this.groundTexture = null;
+            this.skyColor = 0xCCE4FC;
+            this.skyTexture = null;
+            this.lightColor = 0xD0D0D0;
+            this.wallsAlpha = 0;
+        } else if (arguments.length === 5) {
+            super(HomeObject.createId("environment"));
+            this.groundColor = idOrGroundColor as number;
+            this.groundTexture = groundTextureOrGroundColor as HomeTexture | null;
+            this.skyColor = skyColorOrGroundTexture as number;
+            this.skyTexture = null;
+            this.lightColor = lightColorOrSkyTextureOrSkyColor as number;
+            this.wallsAlpha = wallsAlphaOrLightColorOrSkyTexture as number;
+        } else if (arguments.length === 6) {
+            super(HomeObject.createId("environment"));
+            this.groundColor = idOrGroundColor as number;
+            this.groundTexture = groundTextureOrGroundColor as HomeTexture | null;
+            this.skyColor = skyColorOrGroundTexture as number;
+            this.skyTexture = lightColorOrSkyTextureOrSkyColor as HomeTexture | null;
+            this.lightColor = wallsAlphaOrLightColorOrSkyTexture as number;
+            this.wallsAlpha = wallsAlphaOrLightColor as number;
+        } else {
+            super(idOrGroundColor as string | null);
+            this.groundColor = groundTextureOrGroundColor as number;
+            this.groundTexture = skyColorOrGroundTexture as HomeTexture | null;
+            this.skyColor = lightColorOrSkyTextureOrSkyColor as number;
+            this.skyTexture = wallsAlphaOrLightColorOrSkyTexture as HomeTexture | null;
+            this.lightColor = wallsAlphaOrLightColor as number;
+            this.wallsAlpha = wallsAlpha as number;
+        }
+        this.observerCameraElevationAdjusted = true;
+        this.backgroundImageVisibleOnGround3D = false;
+        this.ceilingLightColor = 0xD0D0D0;
+        this.drawingMode = HomeEnvironment.DrawingMode.FILL;
+        this.subpartSizeUnderLight = 0;
+        this.allLevelsVisible = false;
+        this.photoWidth = 400;
+        this.photoHeight = 300;
+        this.photoAspectRatio = AspectRatio.VIEW_3D_RATIO;
+        this.photoAspectRatioName = null;
+        this.photoQuality = 0;
+        this.videoWidth = 320;
+        this.videoAspectRatio = AspectRatio.RATIO_4_3;
+        this.videoAspectRatioName = null;
+        this.videoQuality = 0;
+        this.videoSpeed = 2400.0 / 3600;
+        this.videoFrameRate = 25;
+        this.cameraPath = [];
     }
 
     /**
@@ -988,13 +670,10 @@ class HomeEnvironment extends HomeObject {
      * @return {HomeEnvironment}
      */
     public clone(): HomeEnvironment {
-        const clone: HomeEnvironment = <HomeEnvironment>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
-        clone.cameraPath = <any>([]);
-        for(let index = 0; index < this.cameraPath.length; index++) {
-            let camera = this.cameraPath[index];
-            {
-                /* add */(clone.cameraPath.push(/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(camera))>0);
-            }
+        const clone = super.clone() as HomeEnvironment;
+        clone.cameraPath = [];
+        for (const camera of this.cameraPath) {
+            clone.cameraPath.push(camera.clone());
         }
         return clone;
     }
