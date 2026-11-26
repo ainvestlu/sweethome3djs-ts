@@ -265,8 +265,8 @@
   },
   "sh3djs/src/core/model/Camera.ts": {
     "lines": {
-      "covered": 328,
-      "total": 328
+      "covered": 321,
+      "total": 321
     },
     "branches": {
       "covered": 50,

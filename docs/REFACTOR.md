@@ -20,7 +20,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `BackgroundImage.ts` | 212 | 10 | 126 | 0 | 3 |
 | `Baseboard.ts` | 164 | 16 | 132 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
-| `Camera.ts` | 505 | 30 | 328 | 0 | 3 |
+| `Camera.ts` | 505 | 30 | 321 | 0 | 3 |
 | `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
 | `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
 | `CatalogLight.ts` | 256 | 148 | 256 | 148 | 0 |
@@ -78,7 +78,43 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23073 | 1358 | |
+| **62 files** | 24625 | 1724 | 23066 | 1358 | |
+
+## Rulings of plan 3
+
+Plan 3 (`docs/superpowers/plans/2026-11-26-model-refactor-batch3.md`) starts from the user's three answers of 2026-11-26 (U-1 to U-3,
+binding) and the rulings made writing it (P3-A to P3-D); its controller's rulings while it runs are PR-1 on. Each line: what was decided;
+why; the cost if it was wrong. The rulings, not the answers, can be undone.
+
+- **U-1**, dead converted code (the user's answer): no fifth set-aside kind. What a dead JSweet idiom was meant to do is what the Java
+  does: a file whose only uncovered code is such an idiom goes from stage 0 to stage 2 (PF-4's route, now the rule), stage 2 writing
+  the Java's behaviour in its place; the stage-1 commit still lists each idiom with why no Java-legal call reaches it, and the review
+  confirms each (`docs/TESTING.md`, "Refactoring a class: the three stages", "Dead converted code"). Replaces PF-4.
+- **U-2**, time zones (the user's answer): camera time is a UI time (the sun for day or night) and must not depend on the browser's
+  zone. PF-12 is reversed: where Java builds a calendar in a named zone (`Camera.java:108`, `:292-294`), the JS uses that zone, not the
+  browser's; the mismatches are defects 46 and 47 (`docs/FORK.md`). The compass's default zone stays `"UTC"` (`Compass.ts:80`): Java's
+  is the machine's zone, the system dependence U-2 rules out (`docs/FORK.md`, the note after defect 47). Replaces PF-12.
+- **U-3**, no cap (the user's answer): the plans run to their end. Each defect still gets its own number (PF-9), failing test and
+  `docs/FORK.md` section; the e2e suite stays the net. A mismatch in a file of plan 4 (furniture, `Home`, controllers, io) goes under
+  `docs/FORK.md` "Findings left unfixed" with the plan that will take it. Replaces P2-C's cap and stop rule.
+- **P3-A**, scope: Task 1's time zones, the carried tooling and doc minors, plan 2's Task 9 files (`FurnitureCatalog`,
+  `FurnitureCategory`, `HomeApplication`), `ObjectProperty`, and the 6 geometry files (`DimensionLine`, `Compass`, `HomeEnvironment`,
+  `Polyline`, `Room`, `Wall`); plan 4 takes `CatalogPieceOfFurniture` and its 3 subclasses, `HomePieceOfFurniture` and its 4
+  subclasses, `Home`, and the carried leads in controllers and io; why: about 7,400 lines, the size of plan 2; cost: a different split,
+  nothing done is lost.
+- **P3-B**, the zone bridge: Java's `TimeZone` / `GregorianCalendar` for a named zone is reproduced by one bridge, `TimeZone` of
+  `sh3djs/src/core.js` (declared in `sh3djs/src/core/types/sweethome3djs.d.ts`), on `Intl.DateTimeFormat` (the browser's ICU zone data,
+  no dependency), tested against OpenJDK 21 (`tests/unit/core/TimeZone.test.mjs`) with dates from 2000 on; why: no zone library may be
+  added and the browser carries the data; cost: a zone where ICU and the JDK disagree gives another offset (measured: Casablanca and
+  El Aaiun in 2040 only, `docs/FORK.md`, "The zone bridge").
+- **P3-C**, floats: the core computes in doubles where Java uses `float`; a geometry test compares a Java `float` result with a stated
+  tolerance (`1E-5` relative unless a reason is written), except through `Float.floatToIntBits` (hash codes), which must be exact; why:
+  plan 1's convention; cost: a float rounding the JS does not reproduce, which no saved home shows.
+- **P3-D**, `Wall` last: its joins touch the plan component, so it goes after `Polyline` and `Room` have settled the patterns; cost:
+  none.
+- **PR-1**, the zone bridge also gives Java's zone id resolution, `TimeZone.getTimeZone(id).getID()` (a known id kept as given, a
+  custom `GMT±h[h][[:]mm[:ss]]` id normalised as OpenJDK 21 prints it, `GMT+02:00`, anything else `GMT`), tested against OpenJDK 21
+  in Task 1, for Task 6 (`Compass.setTimeZone`); why: one bridge for every zone question; cost: none.
 
 ## Rulings of plan 2
 
@@ -121,6 +157,7 @@ controller while it ran. Each line: what was decided; why; the cost if it was wr
   (used by `HomeObject`, `Level`, `Label`, `Camera`, `ObserverCamera`, `HomeTexture`, `HomeMaterial`, `HomePrint`, `ObjectProperty`);
   why: the four kinds are the spec's approved set; cost: those lines lack the stage-1 "tests unchanged" proof, and they were dead. A
   fifth kind is a question for the user (carry list below).
+  **Replaced by U-1** (2026-11-26, "Rulings of plan 3"): no fifth kind; the route is the rule.
 - **PF-5**, the `PropertyChangeSupport` bridge's two mismatches (it must fire unless both values are non-null and equal by Java's
   `equals`, and tell the listeners with no property name first) are fixed as defects in an inserted Task 4b, tested against the JDK,
   in their own commit before Task 5 (defects 35, 36); why: Java is the oracle and every model event goes through the bridge; cost:
@@ -145,6 +182,7 @@ controller while it ran. Each line: what was decided; why; the cost if it was wr
   is not a defect: it goes under `docs/FORK.md` "Findings left unfixed" with its reach, and a test says when a value holds only under
   `npm test`'s `TZ=UTC`; why: it is the JS edition's design, not a conversion error; cost: zone-dependent results stay (saved homes
   carry the browser zone's noon as camera time, `docs/FORK.md`).
+  **Replaced by U-2** (2026-11-26, "Rulings of plan 3"): the zones are Java's, fixed as defects 46 and 47.
 - **PF-13**, a stage-1 test file's header lines (imports, `loadCore` options) may change in a later commit when no test body
   changes, and a tolerance may be tightened, never loosened; why: that is no stage-1 test edit; cost: none.
 - **PF-14**, a Java behaviour JavaScript cannot reproduce by the design of the language (`String` identity in
@@ -181,6 +219,8 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
   (stage 0 to stage 2, each item listed in the stage-1 commit and confirmed by the review)? Plan 2 took the PF-4 route nine times.
 - PF-12's reach: every camera the page creates is saved with noon of the browser's zone (`docs/FORK.md`, "Findings left unfixed",
   `Camera.ts`).
+- *Answered by the user, 2026-11-26* ("Rulings of plan 3"): no fifth set-aside kind, the PF-4 route becomes the rule (U-1); camera time
+  follows the Java's named zones, not the browser's (U-2, defects 46 and 47); and no cap (U-3).
 
 **Conventions block** (the next plan states these once, for every task; plan 1's block below, still binding, with plan 2's additions)
 - *Java exceptions*, *nullable parameters*, *test citations*, *shared bridges*, *form 3 names*: as in plan 1's block below.
@@ -190,8 +230,9 @@ commit that wrote this section. Plan 2 stopped at its defect cap after Task 8 (P
   33, 35-37), `getPropertyChangeListeners` excepted (batch 3's carry list).
 - *Form 2 on arity*: allowed when each Java shape has its own arity (PF-15); `docs/AUDIT.md`, form 2, lists what such a chain also
   accepts.
-- *Adapter choices and language limits*: not defects; a line under `docs/FORK.md` "Findings left unfixed" with the reach (PF-12, PF-14).
-- *Dead JSweet idioms that block stage 1*: PF-4, until the user answers the question above.
+- *Adapter choices and language limits*: not defects; a line under `docs/FORK.md` "Findings left unfixed" with the reach (PF-12, PF-14). For time zones, replaced
+  by U-2: Java's named zone, through the zone bridge of `sh3djs/src/core.js`.
+- *Dead JSweet idioms that block stage 1*: PF-4, until the user answers the question above. Replaced by U-1 (the route is the rule).
 - *Defects*: one number per mismatch (PF-9); the plan's cap and its stop rule (P2-C).
 - *Tests*: browser stubs only in `tests/unit/support/browser-stubs.mjs` (PF-11); a stage-1 test file's header may change later, its
   bodies never, a tolerance only tighter (PF-13); a page file may be loaded read-only into a unit test when only the page sees the

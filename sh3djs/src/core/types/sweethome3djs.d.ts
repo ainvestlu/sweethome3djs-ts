@@ -154,6 +154,32 @@ declare namespace Float {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.util.TimeZone and of the wall time computation of a lenient
+ * java.util.GregorianCalendar (src/core.js), on the browser's zone data (Intl.DateTimeFormat), never the browser's own zone.
+ * @private
+ */
+declare class TimeZone {
+    /**
+     * Returns the zone of <code>id</code> as Java's <code>TimeZone.getTimeZone(String)</code>: a known id kept as given, a custom
+     * <code>GMT±h[h][[:]mm[:ss]]</code> id as a fixed offset named as Java prints it ("GMT+02:00"), anything else "GMT"; a null id
+     * throws Java's NullPointerException (a TypeError).
+     */
+    public static getTimeZone(id: string): TimeZone;
+    private constructor();
+    /** Returns the id of this zone, java.util.TimeZone.getID. */
+    public getID(): string;
+    /** Returns the offset in milliseconds of this zone from UTC at <code>date</code>, java.util.TimeZone.getOffset(long). */
+    public getOffset(date: number): number;
+    /**
+     * Returns the milliseconds since the Epoch of a wall time of this zone (<code>month</code> 0-11), as a lenient
+     * GregorianCalendar of this zone computes it from these fields: out-of-range fields carried, a time in a daylight saving gap
+     * moved forward by the gap, a time in an overlap the later instant.
+     */
+    public computeTime(year: number, month: number, dayOfMonth: number, hourOfDay: number, minute: number, second: number,
+                       millisecond: number): number;
+}
+
+/**
  * A bridge to the JavaScript implementation of EventObject.
  * @author Renaud Pawlak
  * @param {Object} source

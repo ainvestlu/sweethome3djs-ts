@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
+import { testInZones } from '../../support/process-zone.mjs';
 
 const page = loadCore();
 const { Camera, ObserverCamera, IllegalArgumentException } = page;
@@ -15,9 +16,8 @@ const { Lens } = Camera;
 const DAY = 24 * 3600 * 1000;
 
 /**
- * CA:107-113 midday(): today, 12:00:00.000 UTC. The JS edition's midday is noon in the browser's zone (the adapter's
- * GregorianCalendar rule; docs/FORK.md, "Findings left unfixed"), so this holds only because `npm test` runs with TZ=UTC
- * (package.json, test:suites), where the two agree.
+ * CA:107-113 midday(): today, 12:00:00.000 UTC, whatever the browser's zone (defect 46; the tests "(defect 46)" below run it in
+ * two process zones).
  */
 function assertMidday(time) {
   assert.equal(time % DAY, 12 * 3600 * 1000, 'noon UTC');
@@ -231,4 +231,63 @@ test('Camera.convertTimeToTimeZone sets the day after the month, whatever day it
   clockPage.clock.now = Date.UTC(2026, 0, 31, 10);
   assert.equal(clockPage.Camera.convertTimeToTimeZone(1581323415250, 'UTC'), 1581323415250);
   assert.equal(clockPage.Camera.convertTimeToTimeZone(Date.UTC(2021, 3, 5, 23, 59, 59, 999), 'UTC'), Date.UTC(2021, 3, 5, 23, 59, 59, 999));
+});
+
+// Camera time in its zone, not the browser's (defects 46, 47). Each test below runs twice (tests/unit/support/process-zone.mjs),
+// with the process zone set to UTC and to Pacific/Kiritimati (UTC+14), and expects the same values. Values printed by OpenJDK 21
+// (21.0.13, with -Duser.timezone=Pacific/Kiritimati and UTC alike) running CA:107-114 with the calendar's time set to the clock's
+// first (`midday.setTimeInMillis(now)` before the four `set` calls), and CA:291-302 verbatim.
+
+testInZones('Camera(6 floats) and Camera(String, 6 floats) take noon UTC of the UTC date, whatever the browser\'s zone (defect 46)', page, () => {
+  // CA:107-114: a calendar of the UTC zone at the current time, set to 12:00:00.000: noon UTC of the current UTC date. With the
+  // 'clock' stub of tests/unit/support/browser-stubs.mjs at instants whose date at UTC+14 is the next day
+  const clockPage = loadCore({ stubs: ['clock'] });
+  for (const [now, midday] of [
+    [1784113200000, 1784116800000], // 2026-07-15T11:00Z (the 16th at UTC+14): 2026-07-15T12:00Z
+    [1769902200000, 1769860800000], // 2026-01-31T23:30Z (February 1 at UTC+14): 2026-01-31T12:00Z
+    [1784160000000, 1784203200000], // 2026-07-16T00:00Z: 2026-07-16T12:00Z
+  ]) {
+    clockPage.clock.now = now;
+    assert.equal(new clockPage.Camera(1, 2, 3, 4, 5, 6).getTime(), midday);
+    assert.equal(new clockPage.Camera('c', 1, 2, 3, 4, 5, 6).getTime(), midday);
+  }
+});
+
+testInZones('Camera.convertTimeToTimeZone reads the UTC fields and sets them in the named zone (defect 47)', page, () => {
+  // CA:291-302: the year, month, day, hour, minute, second and millisecond of the time in a UTC calendar, set in a calendar of
+  // TimeZone.getTimeZone(timeZone); a time in a gap moves forward by the gap, one in an overlap is the later instant
+  for (const [utcTime, timeZone, converted] of [
+    [1784118896789, 'Europe/Madrid', 1784111696789], // 2026-07-15 12:34:56.789, CEST
+    [1768480496789, 'Europe/Madrid', 1768476896789], // 2026-01-15 12:34:56.789, CET
+    [1774749599999, 'Europe/Madrid', 1774745999999], // 2026-03-29 01:59:59.999, before the gap
+    [1774749600000, 'Europe/Madrid', 1774746000000], // 02:00, in the gap: as 03:00 CEST
+    [1774751400000, 'Europe/Madrid', 1774747800000], // 02:30, in the gap: as 03:30 CEST
+    [1774753200000, 'Europe/Madrid', 1774746000000], // 03:00 CEST
+    [1792893599999, 'Europe/Madrid', 1792886399999], // 2026-10-25 01:59:59.999, CEST
+    [1792893600000, 'Europe/Madrid', 1792890000000], // 02:00, in the overlap: CET
+    [1792895400000, 'Europe/Madrid', 1792891800000], // 02:30, in the overlap: CET
+    [1792897200000, 'Europe/Madrid', 1792893600000], // 03:00 CET
+    [1581323415250, 'Europe/Paris', 1581319815250], // 2020-02-10 08:30:15.250 CET (docs/FORK.md, defect 47)
+    [1783155600000, 'America/New_York', 1783170000000], // 2026-07-04 09:00 EDT
+    [1772937000000, 'America/New_York', 1772955000000], // 2026-03-08 02:30, in the gap
+    [1793496600000, 'America/New_York', 1793514600000], // 2026-11-01 01:30, in the overlap: EST
+    [1581323415250, 'Asia/Kolkata', 1581303615250], // +05:30
+    [1767225600000, 'Pacific/Chatham', 1767176100000], // +13:45
+    [1781524800000, 'Pacific/Chatham', 1781478900000], // +12:45
+    [1790478000000, 'Pacific/Chatham', 1790432100000], // 2026-09-27 03:00, in the gap
+    [1775357100000, 'Pacific/Chatham', 1775311200000], // 2026-04-05 02:45, in the overlap
+    [1784118896789, 'Mars/Olympus', 1784118896789], // an unknown id: GMT
+    [1784118896789, 'GMT+02:00', 1784111696789],
+    [1784118896789, 'GMT+2', 1784111696789],
+    [1784118896789, 'GMT-12:30', 1784163896789],
+    [1784118896789, 'UTC', 1784118896789],
+  ]) {
+    assert.equal(Camera.convertTimeToTimeZone(utcTime, timeZone), converted, `${utcTime} ${timeZone}`);
+  }
+});
+
+testInZones('Camera.convertTimeToTimeZone(time, null) throws Java\'s NullPointerException (defect 47)', page, () => {
+  // CA:294: TimeZone.getTimeZone(null); printed by OpenJDK 21: NullPointerException 'Cannot invoke "String.length()" because "id" is null'
+  assert.throws(() => Camera.convertTimeToTimeZone(0, null), (e) => e instanceof vm.runInContext('TypeError', page)
+    && e.message === 'Cannot invoke "String.length()" because "id" is null');
 });

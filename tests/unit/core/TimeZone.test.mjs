@@ -1,0 +1,129 @@
+// Unit tests of the java.util.TimeZone bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to
+// Javascript"): TimeZone.getTimeZone(id) with getID() and getOffset(long), and computeTime, the time a lenient GregorianCalendar of
+// the zone computes from the fields Camera.convertTimeToTimeZone sets (Camera.java:291-302 at bb90e71). Every expected value was
+// printed by OpenJDK 21 (21.0.13, run with -Duser.timezone=Pacific/Kiritimati: the JVM's own zone plays no part) running:
+//
+//   for (String id : ids) {                       // each id of the getTimeZone tests below
+//     TimeZone zone = TimeZone.getTimeZone(id);
+//     System.out.println(zone.getID() + " " + zone.getOffset(1784111696789L) + " " + zone.getOffset(1768476896789L));
+//   }
+//   TimeZone.getTimeZone((String) null);          // the NullPointerException's message
+//   Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone(zone));     // each wall time of the computeTime tests
+//   calendar.set(Calendar.YEAR, year); calendar.set(Calendar.MONTH, month); calendar.set(Calendar.DAY_OF_MONTH, day);
+//   calendar.set(Calendar.HOUR_OF_DAY, hour); calendar.set(Calendar.MINUTE, minute); calendar.set(Calendar.SECOND, second);
+//   calendar.set(Calendar.MILLISECOND, millisecond);
+//   System.out.println(calendar.getTimeInMillis());
+//
+// The two instants of getOffset are 2026-07-15T10:34:56.789Z (summer in Madrid) and 2026-01-15T11:34:56.789Z (winter). Each test
+// runs twice (tests/unit/support/process-zone.mjs), with the process zone set to UTC and to Pacific/Kiritimati (UTC+14), and gives
+// the same values: the bridge never reads the browser's zone.
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { loadCore } from '../support/core.mjs';
+import { testInZones as testInProcessZones } from '../support/process-zone.mjs';
+
+const page = loadCore();
+const { TimeZone } = page;
+
+/** The test `name`, run in each zone of tests/unit/support/process-zone.mjs. */
+function testInZones(name, body) {
+  testInProcessZones(name, page, body);
+}
+
+/** The id and the offsets at the two instants of the header of TimeZone.getTimeZone(id). */
+function zoneOf(id) {
+  const zone = TimeZone.getTimeZone(id);
+  return [zone.getID(), zone.getOffset(1784111696789), zone.getOffset(1768476896789)];
+}
+
+testInZones('TimeZone.getTimeZone keeps an id the zone data knows, an alias included (java.util.TimeZone.getTimeZone)', () => {
+  assert.deepEqual(zoneOf('Europe/Madrid'), ['Europe/Madrid', 7200000, 3600000]);
+  assert.deepEqual(zoneOf('Asia/Calcutta'), ['Asia/Calcutta', 19800000, 19800000]); // an alias of Asia/Kolkata, kept as given
+  assert.deepEqual(zoneOf('PST'), ['PST', -25200000, -28800000]); // Java's old three-letter id, Los Angeles' rules
+  assert.deepEqual(zoneOf('GMT'), ['GMT', 0, 0]);
+  assert.deepEqual(zoneOf('GMT0'), ['GMT0', 0, 0]);
+  assert.deepEqual(zoneOf('UTC'), ['UTC', 0, 0]);
+});
+
+testInZones('TimeZone.getTimeZone gives GMT for an unknown id, a case of its own or an offset (java.util.TimeZone.getTimeZone)', () => {
+  for (const id of ['europe/madrid', 'Mars/Olympus', '+02:00', '', 'GMT+', 'gmt+2']) {
+    assert.deepEqual(zoneOf(id), ['GMT', 0, 0], id);
+  }
+});
+
+testInZones('TimeZone.getTimeZone reads a custom GMT id as a fixed offset named as Java prints it (TimeZone.parseCustomTimeZone)', () => {
+  assert.deepEqual(zoneOf('GMT+2'), ['GMT+02:00', 7200000, 7200000]);
+  assert.deepEqual(zoneOf('GMT-2'), ['GMT-02:00', -7200000, -7200000]);
+  assert.deepEqual(zoneOf('GMT+0200'), ['GMT+02:00', 7200000, 7200000]);
+  assert.deepEqual(zoneOf('GMT+230'), ['GMT+02:30', 9000000, 9000000]);
+  assert.deepEqual(zoneOf('GMT+2:00'), ['GMT+02:00', 7200000, 7200000]);
+  assert.deepEqual(zoneOf('GMT+02:00'), ['GMT+02:00', 7200000, 7200000]);
+  assert.deepEqual(zoneOf('GMT-12:30'), ['GMT-12:30', -45000000, -45000000]);
+  assert.deepEqual(zoneOf('GMT+1:2:03'), ['GMT+01:02:03', 3723000, 3723000]); // seconds: one minute digit is enough then
+  assert.deepEqual(zoneOf('GMT+1:30:00'), ['GMT+01:30', 5400000, 5400000]); // no seconds in the name when they are 0
+  assert.deepEqual(zoneOf('GMT+23:59:59'), ['GMT+23:59:59', 86399000, 86399000]);
+  assert.deepEqual(zoneOf('GMT+0'), ['GMT+00:00', 0, 0]); // custom in Java, though the IANA data has a GMT+0 link
+  assert.deepEqual(zoneOf('GMT-0'), ['GMT-00:00', 0, 0]);
+});
+
+testInZones('TimeZone.getTimeZone gives GMT for a custom id out of range or badly formed (TimeZone.parseCustomTimeZone)', () => {
+  for (const id of ['GMT+24', 'GMT+1:60', 'GMT+01:3', 'GMT+:30', 'GMT+12345', 'GMT+1:2', 'GMT+1:2:3:4', 'GMT+00:00:60', 'GMT+01:30x']) {
+    assert.deepEqual(zoneOf(id), ['GMT', 0, 0], id);
+  }
+});
+
+testInZones('TimeZone.getTimeZone(null) throws Java\'s NullPointerException', () => {
+  assert.throws(() => TimeZone.getTimeZone(null), (e) => e instanceof vm.runInContext('TypeError', page)
+    && e.message === 'Cannot invoke "String.length()" because "id" is null');
+});
+
+/** computeTime of the zone `id` for the 7 fields (month 0-11). */
+function wall(id, ...fields) {
+  return TimeZone.getTimeZone(id).computeTime(...fields);
+}
+
+testInZones('TimeZone.computeTime reads a wall time of Europe/Madrid in summer and in winter (GregorianCalendar.computeTime)', () => {
+  assert.equal(wall('Europe/Madrid', 2026, 6, 15, 12, 34, 56, 789), 1784111696789); // 10:34:56.789Z, CEST
+  assert.equal(wall('Europe/Madrid', 2026, 0, 15, 12, 34, 56, 789), 1768476896789); // 11:34:56.789Z, CET
+});
+
+testInZones('TimeZone.computeTime moves a wall time of the March 2026 gap of Europe/Madrid forward by the gap', () => {
+  // 2026-03-29: 02:00 CET becomes 03:00 CEST at 01:00Z
+  assert.equal(wall('Europe/Madrid', 2026, 2, 29, 1, 59, 59, 999), 1774745999999); // 00:59:59.999Z
+  assert.equal(wall('Europe/Madrid', 2026, 2, 29, 2, 0, 0, 0), 1774746000000); // 01:00Z, as 03:00
+  assert.equal(wall('Europe/Madrid', 2026, 2, 29, 2, 30, 0, 0), 1774747800000); // 01:30Z, as 03:30
+  assert.equal(wall('Europe/Madrid', 2026, 2, 29, 3, 0, 0, 0), 1774746000000); // 01:00Z
+});
+
+testInZones('TimeZone.computeTime reads a wall time of the October 2026 overlap of Europe/Madrid as the later instant', () => {
+  // 2026-10-25: 03:00 CEST becomes 02:00 CET at 01:00Z, so 02:00 to 02:59 happen twice
+  assert.equal(wall('Europe/Madrid', 2026, 9, 25, 1, 59, 59, 999), 1792886399999); // 2026-10-24T23:59:59.999Z, CEST
+  assert.equal(wall('Europe/Madrid', 2026, 9, 25, 2, 0, 0, 0), 1792890000000); // 01:00Z, CET (not 00:00Z, CEST)
+  assert.equal(wall('Europe/Madrid', 2026, 9, 25, 2, 30, 0, 0), 1792891800000); // 01:30Z, CET
+  assert.equal(wall('Europe/Madrid', 2026, 9, 25, 3, 0, 0, 0), 1792893600000); // 02:00Z
+});
+
+testInZones('TimeZone.computeTime reads wall times of America/New_York, Asia/Kolkata and Pacific/Chatham', () => {
+  assert.equal(wall('America/New_York', 2026, 6, 4, 9, 0, 0, 0), 1783170000000); // 13:00Z, EDT
+  assert.equal(wall('America/New_York', 2026, 2, 8, 2, 30, 0, 0), 1772955000000); // in the gap: 07:30Z, as 03:30 EDT
+  assert.equal(wall('America/New_York', 2026, 10, 1, 1, 30, 0, 0), 1793514600000); // in the overlap: 06:30Z, EST
+  assert.equal(wall('Asia/Kolkata', 2020, 1, 10, 8, 30, 15, 250), 1581303615250); // +05:30: 03:00:15.250Z
+  assert.equal(wall('Pacific/Chatham', 2026, 0, 1, 0, 0, 0, 0), 1767176100000); // +13:45: 2025-12-31T10:15Z
+  assert.equal(wall('Pacific/Chatham', 2026, 5, 15, 12, 0, 0, 0), 1781478900000); // +12:45: 2026-06-14T23:15Z
+  assert.equal(wall('Pacific/Chatham', 2026, 8, 27, 3, 0, 0, 0), 1790432100000); // in the 02:45-03:45 gap: 14:15Z the day before
+  assert.equal(wall('Pacific/Chatham', 2026, 3, 5, 2, 45, 0, 0), 1775311200000); // in the 02:45-03:45 overlap: 14:00Z, +12:45
+});
+
+testInZones('TimeZone.computeTime reads a wall time of an unknown, a custom and the UTC zone', () => {
+  assert.equal(wall('Mars/Olympus', 2026, 6, 15, 12, 34, 56, 789), 1784118896789); // GMT
+  assert.equal(wall('GMT+02:00', 2026, 6, 15, 12, 34, 56, 789), 1784111696789);
+  assert.equal(wall('GMT-12:30', 2026, 6, 15, 12, 34, 56, 789), 1784163896789);
+  assert.equal(wall('UTC', 2026, 6, 15, 12, 34, 56, 789), 1784118896789);
+});
+
+testInZones('TimeZone.computeTime carries fields out of their range, as a lenient GregorianCalendar', () => {
+  // month 12, day 32, hour 25, minute 61, second 61, millisecond 1001: 2027-02-02 02:02:02.001 CET
+  assert.equal(wall('Europe/Madrid', 2026, 12, 32, 25, 61, 61, 1001), 1801530122001);
+  // day 0, hour -1, millisecond -1: 2025-12-30 22:59:59.999 CET
+  assert.equal(wall('Europe/Madrid', 2026, 0, 0, -1, 0, 0, -1), 1767131999999);
+});

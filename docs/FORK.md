@@ -283,10 +283,12 @@ the 15 counted are, in order:
 | 43 | Step 1d plan 2: `ObjectProperty.fromDescription` took a type that is no constant name (`FOO`, `0`, `toString`) where Java throws `IllegalArgumentException` | `git log --grep "(defect 43)"` |
 | 44 | Step 1d plan 2: `ObjectProperty.fromDescription` trimmed with JavaScript's `trim` (other white space removed, control characters kept) where Java's `String.trim` removes the characters up to U+0020 | `git log --grep "(defect 44)"` |
 | 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defect 45)"` |
+| 46 | Step 1d plan 3: `Camera`'s midday (the time of a new camera) was noon of the browser's zone, where Java takes noon UTC of the UTC date | `git log --grep "(defect 46)"` |
+| 47 | Step 1d plan 3: `Camera.convertTimeToTimeZone` read and set the fields in the browser's zone and ignored its zone argument, where Java reads them in UTC and sets them in the named zone | `git log --grep "(defect 47)"` |
 
-Step 1d continues the numbering from 16 (its plans count their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used 31-45
-and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`); a row's commit is named by the `(defect <n>)` its message
-ends with, since a commit cannot hold its own id.
+Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
+31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
+U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them):
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
@@ -306,16 +308,6 @@ ends with, since a commit cannot hold its own id.
   sees it. Found after the cap (final review of Step 1d plan 1).
 - `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
   "Reach"): the photo and video actions do nothing in the page.
-- `sh3djs/src/core/model/Camera.ts`, `midday` and `convertTimeToTimeZone`: Java builds both calendars in a given zone
-  (`Camera.java:108`, UTC; `:292-294`, UTC and the `timeZone` argument), but the adapter writes every `new GregorianCalendar(...)` whose
-  argument is not the literal `"UTC"` as `new Date()`, "the user's locale" (`SweetHome3DJSweetAdapter.java:342-356`, upstream's JS
-  edition on purpose: "a hack until we have actual locale support"). So a new camera's time is noon in the browser's zone, not noon UTC
-  (the same under `TZ=UTC`, where `npm test` runs), and `convertTimeToTimeZone` ignores its zone and gives the time back (OpenJDK 21:
-  `convertTimeToTimeZone(1581323415250, "Europe/Paris")` is 1581319815250, an hour earlier). Left as the adapter writes it (found in plan 2,
-  Task 6; ruling PF-12). `convertTimeToTimeZone` has no caller. The camera time reaches every saved home: `HomeXMLExporter.ts:958` writes
-  `camera.getTime()` of each camera, `HomeXMLHandler.ts:710, 715` reads it back, and `HomeController3D.ts:179` compares stored cameras
-  by it; so each camera the page creates is saved with noon of the browser's zone, which desktop Sweet Home 3D reads as that instant, a
-  time shifted by the zone's offset from its own UTC noon. It is also read by the photo and video controllers, whose views are stubs.
 - `sh3djs/src/core/model/HomeMaterial.ts`, `equals`: Java (`HomeMaterial.java:115-116`) tests `material.key == this.key`, the identity
   of two `String` objects, before `material.key.equals(this.name)`. A JavaScript string has no identity, so two equal keys created
   separately pass that test in the JS and fail it in Java (OpenJDK 21: two `new String("k")` keys give `equals` false, two literal keys,
@@ -1033,7 +1025,7 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - Before: the conversion set them one by one on a JavaScript `Date` of today: on January 31, `setFullYear(2020)` then `setMonth(1)`
   made February 31, that is March 2, and `setDate(10)` March 10.
 - After: `setFullYear(year, month, day)`, then `setHours(hour, minute, second, millisecond)`, as `Calendar` computes them at once. The
-  zone stays the browser's (the adapter's rule, "Findings left unfixed" above).
+  zone stayed the browser's (the adapter's rule) until defect 47.
 - Reach: no caller in the tree (the method is kept: a public Java shape). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 39)` test of `tests/unit/core/model/Camera.test.mjs`, red before the change, which runs the conversion on January
   31 with the `clock` stub of `tests/unit/support/browser-stubs.mjs` (printed by OpenJDK 21: 1581323415250 and 1617667199999 unchanged).
@@ -1139,6 +1131,67 @@ No caller sees either difference: `Home.ts:930` and `:2236` copy the returned li
 they then pass to a new `HomePrint` and leave alone; `HomeXMLExporter.ts:860` only reads it; `HomeXMLHandler.ts:886` passes a list
 built a few lines before (`:866`) and never touched afterwards. Nothing in `sh3djs/src/*.js` calls `getPrintedLevels` or
 `new HomePrint`. JSweet represents a Java `List` as a JS array, as for defect 29's note.
+
+### A new camera's time was noon of the browser's zone (2026-11-26, model refactor plan 3; defect 46)
+
+- Java: `Camera.midday()` (`Camera.java:107-114`), the time of every camera made without one (`Camera(6 floats)`,
+  `Camera(String, 6 floats)`, the `ObserverCamera` constructors that call them): a `GregorianCalendar` of the zone `UTC` at the
+  current time, set to 12:00:00.000, that is noon UTC of the current UTC date, whatever the machine's zone (OpenJDK 21, its own zone
+  Pacific/Kiritimati or UTC: at 2026-07-15T11:00Z, 2026-07-15T12:00Z).
+- Before: upstream's adapter writes every `new GregorianCalendar(...)` as a `Date` of the browser's zone
+  (`SweetHome3DJSweetAdapter.java:342-356`, "a hack until we have actual locale support"), so `midday` was `setHours(12, 0, 0, 0)` on
+  today in the browser's zone: at UTC+14 and 2026-07-15T11:00Z, July 16 12:00 at UTC+14, 2026-07-15T22:00Z. Kept under ruling PF-12
+  as the adapter's choice; the user's answer U-2 (2026-11-26) reversed it: camera time is a UI time and must not depend on the
+  browser's zone.
+- After: noon of the current UTC date through the zone bridge of `sh3djs/src/core.js` (`TimeZone.getTimeZone("UTC").computeTime`,
+  below), from the UTC fields of the current time.
+- Reach: every camera the page creates (`Home.ts:694-695`, `HomeXMLHandler.ts:1148-1150` for a saved camera, `HomeComponent3D.js:905-995`
+  for the view's interpolated cameras) takes that time; `HomeXMLExporter.ts:958` writes it into every saved home,
+  `HomeXMLHandler.ts:1174-1177` reads it back and `HomeController3D.ts:179` compares stored cameras by it. A home saved by the page in
+  a zone other than UTC carried its zone's noon as camera time, which desktop Sweet Home 3D reads as that instant (shifted by the zone's
+  offset from its own UTC noon); it now carries UTC noon, as desktop's. Homes already saved keep their stored time. Golden files
+  unchanged (`npm test` runs with `TZ=UTC`, where both agree).
+- Proof: the `(defect 46)` test of `tests/unit/core/model/Camera.test.mjs`, red before the change when the process zone is
+  Pacific/Kiritimati (1784152800000 where Java gives 1784116800000), run in the zones UTC and Pacific/Kiritimati
+  (`tests/unit/support/process-zone.mjs`) with the `clock` stub at three instants (printed by OpenJDK 21).
+
+### Camera.convertTimeToTimeZone ignored its zone (2026-11-26, model refactor plan 3; defect 47)
+
+- Java: `Camera.convertTimeToTimeZone(long, String)` (`Camera.java:291-302`) reads the year, month, day, hour, minute, second and
+  millisecond of the time in a calendar of the zone `UTC` and sets them in a calendar of `TimeZone.getTimeZone(timeZone)`: an unknown
+  id is GMT, a custom `GMT+2` id its fixed offset; a lenient `GregorianCalendar` reads a wall time a daylight saving change skips with
+  the offset before the change (it moves forward by the gap) and one it repeats with the offset after it (the later instant); a null
+  zone throws `NullPointerException` (`Cannot invoke "String.length()" because "id" is null`). OpenJDK 21:
+  `convertTimeToTimeZone(1581323415250, "Europe/Paris")` is 1581319815250; in Europe/Madrid 2026-03-29 02:30 gives 01:30Z (03:30 CEST)
+  and 2026-10-25 02:30 gives 01:30Z (CET).
+- Before: under the adapter's rule both calendars were `Date`s of the browser's zone: the fields were read and set in that zone and the
+  zone argument was never read, so the time came back unchanged (a null zone included), whatever the zone; defect 39 had only fixed the
+  order of the fields.
+- After: the UTC fields of the time (`getUTC*`), then `TimeZone.getTimeZone(timeZone).computeTime(...)` of the zone bridge (below). The
+  null zone's exception comes from the bridge, as Java's from `TimeZone.getTimeZone`: one mismatch, the zone never read.
+- Reach: no caller in the tree (a public Java shape, kept). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 47)` tests of `tests/unit/core/model/Camera.test.mjs`, red before the change (in both process zones): Europe/Madrid
+  in summer and winter and across the gap and the overlap of 2026, Europe/Paris, America/New_York (gap and overlap), Asia/Kolkata,
+  Pacific/Chatham (+12:45/+13:45, gap and overlap), an unknown id, `GMT+02:00`, `GMT+2`, `GMT-12:30`, `UTC` and null (printed by
+  OpenJDK 21 running `Camera.java:291-302` verbatim).
+
+**The zone bridge (plan 3, Task 1; ruling P3-B of `docs/REFACTOR.md`).** `TimeZone` of `sh3djs/src/core.js` (declared in
+`sh3djs/src/core/types/sweethome3djs.d.ts`) reproduces `java.util.TimeZone` and the wall time computation of a lenient
+`GregorianCalendar` on the browser's zone data (`Intl.DateTimeFormat`, ICU), never the browser's own zone: `getTimeZone(id)` (Java's id
+resolution: a known id kept as given, a custom `GMT±h[h][[:]mm[:ss]]` id normalised as OpenJDK 21's `parseCustomTimeZone` and
+`ZoneInfoFile.toCustomID` do, anything else `GMT`), `getID()`, `getOffset(long)` and `computeTime(year, month, day, hour, minute,
+second, millisecond)`. Tested in `tests/unit/core/TimeZone.test.mjs` against OpenJDK 21. **Limit of the zone data**: Java reads its own
+tzdb, the browser ICU's; they can differ, mostly for historical dates (the tests use dates from 2000 on). Measured 2026-11-26 (Node
+24.16.0 against OpenJDK 21.0.13, all 632 ids of `TimeZone.getAvailableIDs()`): every id is kept, and the offsets at five instants and
+every wall time around each change of 2000, 2026 and 2040 (every 15 minutes, 3 hours either side; 38,060 values) agree, except
+Africa/Casablanca and Africa/El_Aaiun in 2040 (Java's tzdb stops their changes before then, ICU does not: 36 values). The browser's
+data also knows a few ids Java does not (`US/Pacific-New`, removed from tzdb in 2020) and reads an alias in any case (`us/pacific`),
+where Java knows only its own spelling: such an id is a zone in the page and `GMT` in Java (a canonical id in another case, such as
+`europe/madrid`, is `GMT` in both).
+
+**Note, not a defect (the compass's default zone, the user's answer U-2).** Java's `Compass` takes `TimeZone.getDefault().getID()`,
+the machine's zone (`Compass.java:88`), and upstream's adapter writes it as `"UTC"` (`Compass.ts:80`, `:107`). It stays
+`"UTC"`: the machine's zone is the system dependence U-2 rules out, and a home saved with a compass keeps the zone it was given.
 
 ## Upstream JUnit tests (2026-11-23)
 

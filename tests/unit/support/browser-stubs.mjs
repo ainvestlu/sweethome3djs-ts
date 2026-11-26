@@ -22,8 +22,9 @@
 //                   itself (HomeObject.createId). The browser returns a random version-4 UUID; the stub returns a seeded
 //                   sequence of version-4 UUIDs (the seed 1, then 2, ... in the last group), so that two runs build the
 //                   same homes with the same ids. Without it the core falls back to Math.random
-//   'clock'         tests/unit/core/model/Camera.test.mjs: the time `new Date()` and `Date.now()` read, which Camera.midday and
-//                   Camera.convertTimeToTimeZone start from. The browser reads the system clock; the stub's Date is a subclass of
+//   'clock'         tests/unit/core/model/Camera.test.mjs: the time `new Date()` and `Date.now()` read, which Camera.midday
+//                   starts from (Camera.convertTimeToTimeZone started from it before defect 47, and its defect 39 test still
+//                   runs it on a stubbed day). The browser reads the system clock; the stub's Date is a subclass of
 //                   the page's own Date that takes `clock.now` (milliseconds since the Epoch, set by the test on the page's
 //                   `clock`) when it is given no argument, so that a test picks the day the code runs on. Any other use of Date is
 //                   the page's own

@@ -127,14 +127,10 @@ class Camera extends HomeObject {
         this.renderer = null;
     }
 
-    /**
-     * Returns the time of midday today in milliseconds since the Epoch. Java's is in the UTC zone; the adapter's
-     * <code>GregorianCalendar</code> rule makes it the browser's zone (docs/FORK.md, "Findings left unfixed").
-     */
+    /** Returns the time of midday today in milliseconds since the Epoch in UTC time zone (noon UTC of the current UTC date). */
     private static midday(): number {
-        const midday = new Date();
-        midday.setHours(12, 0, 0, 0);
-        return midday.getTime();
+        const now = new Date();
+        return TimeZone.getTimeZone("UTC").computeTime(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12, 0, 0, 0);
     }
 
     /** Returns the name of this camera. */
@@ -250,19 +246,16 @@ class Camera extends HomeObject {
     }
 
     /**
-     * Returns the time <code>utcTime</code>, whose fields are read in the UTC zone, with the same fields in the zone
-     * <code>timeZone</code>. The adapter's <code>GregorianCalendar</code> rule makes both zones the browser's, so the time comes
-     * back unchanged (docs/FORK.md, "Findings left unfixed").
+     * Returns a time expressed in UTC time zone converted to the given time zone: the year, month, day, hour, minute, second and
+     * millisecond of <code>utcTime</code> in the UTC zone, read as a wall time of the zone <code>timeZone</code> (an unknown id is
+     * GMT; a time a daylight saving change skips moves forward by the gap, one it repeats is the later instant).
      */
     public static convertTimeToTimeZone(utcTime: number, timeZone: string): number {
         const utcCalendar = new Date(utcTime);
-        const convertedCalendar = new Date();
-        // Calendar.set only records a field and the time comes from all of them: set together, today's day cannot move the month
-        // (defect 39)
-        convertedCalendar.setFullYear(utcCalendar.getFullYear(), utcCalendar.getMonth(), utcCalendar.getDate());
-        convertedCalendar.setHours(utcCalendar.getHours(), utcCalendar.getMinutes(), utcCalendar.getSeconds(),
-            utcCalendar.getMilliseconds());
-        return convertedCalendar.getTime();
+        // Calendar.set only records a field and the time comes from all of them, set together (defect 39)
+        return TimeZone.getTimeZone(timeZone).computeTime(utcCalendar.getUTCFullYear(), utcCalendar.getUTCMonth(),
+            utcCalendar.getUTCDate(), utcCalendar.getUTCHours(), utcCalendar.getUTCMinutes(), utcCalendar.getUTCSeconds(),
+            utcCalendar.getUTCMilliseconds());
     }
 
     /** Returns the lens of this camera. */

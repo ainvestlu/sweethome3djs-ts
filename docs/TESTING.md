@@ -137,6 +137,14 @@ stages, each a separate commit (or commits) that passes every gate:
 
 In all three stages, 100 % of branches leaves out the emitted branches (below): tsc's ES5 output, not a leftover, recorded apart.
 
+**Dead converted code** (the user's answer U-1, 2026-11-26, `docs/REFACTOR.md`, "Rulings of plan 3"; it replaces ruling PF-4 and the
+question of a fifth set-aside kind). The checker sets aside the four kinds below and nothing else. A dead JSweet idiom of another
+shape (a `catch` around a `delete`, the `clone` fallback `super.clone != undefined ? super.clone() : <field copy>`, the `charCodeAt`
+branch for a non-string, the iterator helpers, the `d["UTC"]` setter sides, the hash helper's `o.hashCode()` side on a primitive) is
+not covered and not set aside: what it was meant to do is what the Java does. A file whose only uncovered code is such idioms goes from
+stage 0 straight to stage 2, the stage-2 commit writing the Java's behaviour in their place, every stage-1 test unchanged and passing.
+The stage-1 commit (the file's tests) still lists each idiom with why no Java-legal call reaches it, and the review confirms each.
+
 **The four shapes.** The checker, `bin/lib/set-aside.mjs` (`classifyUncovered`), reads the TypeScript syntax tree of the file (the
 pinned `typescript`, never regular expressions over lines) and the file's entry of `.coverage/coverage-final.json` (c8's locations, in
 `.ts` coordinates). An uncovered branch, line or function is set aside with a kind only when its whole range (white space at its ends
