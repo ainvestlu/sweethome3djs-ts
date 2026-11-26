@@ -477,7 +477,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * @param {float[][]} points
      */
     public setPoints(points: number[][]) {
-        if (!/* deepEquals */(JSON.stringify(this.points) === JSON.stringify(points))){
+        if (!Arrays.deepEquals(this.points, points)){
             this.updatePoints(points);
         }
     }

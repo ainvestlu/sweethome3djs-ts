@@ -587,3 +587,21 @@ test('The styles the golden homes leave at their defaults round trip through Hom
     line.isVisibleIn3D(), line.getElevation(), line.getColor(), line.isClosedPath()];
   assert.deepEqual(reread.map(state), styled.map(state));
 });
+
+test('Polyline.setPoints compares the points as Arrays.deepEquals does: -0 is not 0, Infinity is not NaN (defect 65)', () => {
+  // PL:226: Arrays.deepEquals compares the rows as Arrays.equals(float[], float[]), the bits (Float.equals): printed by OpenJDK 21
+  // from [[0,0],[1,1]]: [[-0,0],[1,1]] fires POINTS and is stored (1 / x is -Infinity), [[NaN,0],[1,1]] fires, the same again is
+  // silent, [[Infinity,0],[1,1]] fires
+  const line = new Polyline(pageArray(page, [[0, 0], [1, 1]]));
+  const heard = events(line);
+  line.setPoints(pageArray(page, [[-0, 0], [1, 1]]));
+  assert.ok(Object.is(line.getPoints()[0][0], -0));
+  line.setPoints(pageArray(page, [[NaN, 0], [1, 1]]));
+  line.setPoints(pageArray(page, [[NaN, 0], [1, 1]]));
+  line.setPoints(pageArray(page, [[Infinity, 0], [1, 1]]));
+  assert.deepEqual(heard, [
+    ['POINTS', [[0, 0], [1, 1]], [[-0, 0], [1, 1]]],
+    ['POINTS', [[-0, 0], [1, 1]], [[NaN, 0], [1, 1]]],
+    ['POINTS', [[NaN, 0], [1, 1]], [[Infinity, 0], [1, 1]]],
+  ]);
+});

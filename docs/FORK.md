@@ -1460,6 +1460,22 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Proof: the `(defect 64)` test of `tests/unit/core/model/HomeEnvironment.test.mjs`, red before the fix (the counts `[1, 2, 3, ...]`
   for `[0, 1, 1, ...]`), printed by OpenJDK 21.
 
+### Polyline.setPoints compared the points as JSON text (2026-11-26, model refactor plan 3; defect 65)
+
+- Java: `Polyline.setPoints(float[][])` (`Polyline.java:225-229`) updates the points unless `Arrays.deepEquals(this.points, points)`,
+  which compares the rows as `Arrays.equals(float[], float[])`: the bits, as `Float.equals` (NaN equals NaN, 0 and -0 differ).
+  Printed by OpenJDK 21 from `[[0,0],[1,1]]`: `[[-0,0],[1,1]]` fires `POINTS` and is stored, `[[NaN,0],[1,1]]` fires, the same
+  again is silent, `[[Infinity,0],[1,1]]` fires.
+- Before: JSweet's `deepEquals` template compared `JSON.stringify` of both arrays, where `-0` is written `0` and `NaN` and
+  `Infinity` are both written `null`: a `-0` coordinate and an infinite one after a NaN were taken as equal, so not stored and not
+  fired.
+- After: `Arrays.deepEquals` of `sh3djs/src/core.js` (the bridge added for it, `tests/unit/core/Arrays.test.mjs`). `Room.setPoints`
+  holds the same template (plan 3, Task 9).
+- Reach: `PlanController.ts:1339` (a flipped polyline) and the undo of the plan's polyline changes; a coordinate of `-0` or an
+  infinite one is the only difference. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 65)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix (the `-0` not stored), printed by
+  OpenJDK 21 running `Polyline.java` of bb90e71.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests
