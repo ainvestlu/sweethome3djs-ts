@@ -987,7 +987,7 @@
     "line": 30,
     "adapter": "kept",
     "members": [
-      {"id":"FurnitureCatalog()","kind":"constructor","access":"public","implicit":true,"line":30,"adapter":"kept","scope":"wave1","ts":"method","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedFurnitureWizardController.test.mjs","test":"the door or window is added to the chosen category of the catalog"}]},
+      {"id":"FurnitureCatalog()","kind":"constructor","access":"public","implicit":true,"line":30,"adapter":"kept","scope":"wave1","ts":"implicit","calls":4,"tests":[{"file":"tests/unit/core/viewcontroller/ImportedFurnitureWizardController.test.mjs","test":"the door or window is added to the chosen category of the catalog"}]},
       {"id":"getCategories()","kind":"method","access":"public","line":39,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getCategoriesCount()","kind":"method","access":"public","line":46,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getCategory(int)","kind":"method","access":"public","line":53,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -1156,7 +1156,7 @@
     "line": 30,
     "adapter": "kept",
     "members": [
-      {"id":"HomeApplication()","kind":"constructor","access":"public","implicit":true,"line":30,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/model/HomeApplication.test.mjs","test":"HomeApplication() (through a subclass) starts with no home"}]},
+      {"id":"HomeApplication()","kind":"constructor","access":"public","implicit":true,"line":30,"adapter":"kept","scope":"wave1","ts":"implicit","calls":1,"tests":[{"file":"tests/unit/core/model/HomeApplication.test.mjs","test":"HomeApplication() (through a subclass) starts with no home"}]},
       {"id":"addHomesListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":38,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeHomesListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":45,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"createHome()","kind":"method","access":"public","line":54,"adapter":"kept","scope":"later","ts":"method","calls":0},

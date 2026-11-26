@@ -20,90 +20,71 @@
 /**
  * Application managing a list of homes displayed at screen.
  * @author Emmanuel Puybaret
- * @class
  */
 abstract class HomeApplication {
-    /*private*/ homes: Array<Home>;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeApplication";
 
-    /*private*/ homesChangeSupport: CollectionChangeSupport<Home>;
+    /** The homes in the order added; Java's list keeps a null home too. */
+    private homes: Array<Home | null> = [];
+
+    private readonly homesChangeSupport: CollectionChangeSupport<Home | null> = new CollectionChangeSupport<Home | null>(this);
 
     /**
      * Adds the home <code>listener</code> in parameter to this application. A listener object is held by the change support, one
-     * function per object while it is added (docs/FORK.md, defect 49).
-     * @param {Object} listener
+     * function per object while it is added (docs/FORK.md, defect 49); null is kept, as Java keeps it, and throws at the next event.
      */
-    public addHomesListener(listener: CollectionListener<Home> | CollectionListenerObject<Home> | null) {
+    public addHomesListener(listener: CollectionListener<Home | null> | CollectionListenerObject<Home | null> | null): void {
         this.homesChangeSupport.addCollectionListener(listener);
     }
 
-    /**
-     * Removes the home <code>listener</code> in parameter from this application.
-     * @param {Object} listener
-     */
-    public removeHomesListener(listener: CollectionListener<Home> | CollectionListenerObject<Home> | null) {
+    /** Removes the home <code>listener</code> in parameter from this application; a listener never added is ignored. */
+    public removeHomesListener(listener: CollectionListener<Home | null> | CollectionListenerObject<Home | null> | null): void {
         this.homesChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a new home.
-     * @return {Home} a new home with wall heights equal to the one in user preferences.
-     */
+    /** Returns a new home, with the new wall height of the user preferences. */
     public createHome(): Home {
         return new Home(this.getUserPreferences().getNewWallHeight());
     }
 
-    /**
-     * Returns a collection of the homes of this application.
-     * @return {Home[]}
-     */
-    public getHomes(): Array<Home> {
-        return /* unmodifiableList */this.homes.slice(0);
+    /** Returns a copy of the homes of this application (Java: an unmodifiable view). */
+    public getHomes(): Array<Home | null> {
+        return this.homes.slice(0);
     }
 
     /**
-     * Adds a given <code>home</code> to the homes list of this application.
-     * Once the <code>home</code> is added, home listeners added
-     * to this application will receive a
-     * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
-     * notification, with an {@link CollectionEvent#getType() event type}
-     * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {Home} home
+     * Adds a given <code>home</code> to the homes list of this application. Then the home listeners receive a
+     * <code>collectionChanged</code> notification of type <code>ADD</code>.
      */
-    public addHome(home: Home) {
-        this.homes = <any>(this.homes.slice(0));
-        /* add */(this.homes.push(home)>0);
-        this.homesChangeSupport.fireCollectionChanged(home, /* size */(<number>this.homes.length) - 1, CollectionEvent.Type.ADD);
+    public addHome(home: Home | null): void {
+        // a copy of the list, so that a list returned by getHomes before is not changed
+        this.homes = this.homes.slice(0);
+        this.homes.push(home);
+        this.homesChangeSupport.fireCollectionChanged(home, this.homes.length - 1, CollectionEvent.Type.ADD);
     }
 
     /**
-     * Removes a given <code>home</code> from the homes list  of this application.
-     * Once the <code>home</code> is removed, home listeners added
-     * to this application will receive a
-     * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
-     * notification, with an {@link CollectionEvent#getType() event type}
-     * equal to {@link CollectionEvent.Type#DELETE}.
-     * @param {Home} home
+     * Removes a given <code>home</code> (its first occurrence) from the homes list of this application. Then the home listeners
+     * receive a <code>collectionChanged</code> notification of type <code>DELETE</code>; a home not in the list is ignored.
      */
-    public deleteHome(home: Home) {
-        const index: number = this.homes.indexOf(home);
-        if (index !== -1){
-            this.homes = <any>(this.homes.slice(0));
-            /* remove */this.homes.splice(index, 1)[0];
+    public deleteHome(home: Home | null): void {
+        const index = this.homes.indexOf(home);
+        if (index !== -1) {
+            this.homes = this.homes.slice(0);
+            this.homes.splice(index, 1);
             this.homesChangeSupport.fireCollectionChanged(home, index, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
-     * Returns the default recorder able to write and read homes. Abstract in Java: a subclass writes
-     * <code>getHomeRecorder</code>, for this shape at least (a JavaScript subclass writes the one method for both shapes).
+     * Returns the default recorder able to write and read homes. Abstract in Java: a subclass writes <code>getHomeRecorder</code>,
+     * one method for both shapes in JavaScript, and may hand the shape with a type to this one.
      * @java getHomeRecorder()
      */
     public getHomeRecorder(): HomeRecorder;
     /**
-     * Returns a recorder of a given <code>type</code> able to write and read homes.
-     * Subclasses may override this method to return a recorder matching <code>type</code>.
-     * @param {HomeRecorder.Type} type  a hint for the application to choose the returned recorder.
-     * @return {Object} the default recorder able to write and read homes.
+     * Returns a recorder of a given <code>type</code> able to write and read homes: the default recorder. Subclasses may override
+     * this method to return a recorder matching <code>type</code>.
      * @java getHomeRecorder(com.eteks.sweethome3d.model.HomeRecorder.Type)
      */
     public getHomeRecorder(type: HomeRecorder.Type | null): HomeRecorder;
@@ -116,43 +97,21 @@ abstract class HomeApplication {
         }
     }
 
-    /**
-     * Returns user preferences.
-     * @return {UserPreferences}
-     */
-    public abstract getUserPreferences(): any;
+    /** Returns user preferences. */
+    public abstract getUserPreferences(): UserPreferences;
 
-    /**
-     * Returns the name of this application. Default implementation returns <i>Sweet Home 3D</i>.
-     * @return {string}
-     */
+    /** Returns the name of this application. Default implementation returns <i>Sweet Home 3D</i>. */
     public getName(): string {
         return "Sweet Home 3D";
     }
 
-    /**
-     * Returns information about the version of this application.
-     * Default implementation returns an empty string.
-     * @return {string}
-     */
+    /** Returns information about the version of this application. Default implementation returns an empty string. */
     public getVersion(): string {
         return "";
     }
 
-    /**
-     * Returns the id of this application.
-     * Default implementation returns null.
-     * @return {string}
-     */
-    public getId(): string {
+    /** Returns the id of this application. Default implementation returns null. */
+    public getId(): string | null {
         return null;
     }
-
-    constructor() {
-        this.homes = <any>([]);
-        this.homesChangeSupport = <any>(new CollectionChangeSupport<Home>(this));
-    }
 }
-HomeApplication["__class"] = "com.eteks.sweethome3d.model.HomeApplication";
-
-

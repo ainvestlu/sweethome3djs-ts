@@ -36,10 +36,10 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `DimensionLine.ts` | 831 | 30 | 831 | 30 | 0 |
 | `DoorOrWindow.ts` | 70 | 0 | 53 | 0 | 3 |
 | `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
-| `FurnitureCatalog.ts` | 148 | 7 | 159 | 3 | 2 |
-| `FurnitureCategory.ts` | 139 | 8 | 140 | 4 | 2 |
+| `FurnitureCatalog.ts` | 148 | 7 | 130 | 0 | 3 |
+| `FurnitureCategory.ts` | 139 | 8 | 111 | 0 | 3 |
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
-| `HomeApplication.ts` | 154 | 12 | 158 | 5 | 2 |
+| `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
 | `HomeEnvironment.ts` | 995 | 44 | 995 | 44 | 0 |
@@ -78,7 +78,7 @@ At the end of plan 2 (4eaa9a7, 2026-11-26; it stopped at its defect cap after Ta
 | `TexturesCategory.ts` | 139 | 8 | 121 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 131 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1580 | 48 | 0 |
-| **62 files** | 24625 | 1724 | 23072 | 1343 | |
+| **62 files** | 24625 | 1724 | 22973 | 1331 | |
 
 ## Rulings of plan 3
 

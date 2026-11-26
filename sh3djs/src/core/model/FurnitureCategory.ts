@@ -18,107 +18,85 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Create a category.
- * @param {string} name the name of the category.
- * @class
+ * Category of furniture.
  * @author Emmanuel Puybaret
  */
 class FurnitureCategory {
-    /*private*/ name: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.FurnitureCategory";
 
-    /*private*/ furniture: Array<CatalogPieceOfFurniture>;
+    /** The default collator (FurnitureCategory.java:35), TERTIARY: letters, accents and case count; a null string throws. */
+    private static readonly COMPARATOR: Collator.Instance = Collator.getInstance();
 
-    static COMPARATOR: Collator.Instance = Collator.getInstance();
+    private readonly name: string | null;
 
-    public constructor(name: string) {
+    private furniture: CatalogPieceOfFurniture[] = [];
+
+    /** Creates a category without furniture. */
+    public constructor(name: string | null) {
         this.name = name;
-        this.furniture = <any>([]);
     }
 
-    /**
-     * Returns the name of this category.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of this category. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Returns the furniture list of this category sorted by name.
-     * @return {CatalogPieceOfFurniture[]} a list of furniture.
-     */
-    public getFurniture(): Array<CatalogPieceOfFurniture> {
-        return /* unmodifiableList */this.furniture.slice(0);
+    /** Returns a copy of the furniture list of this category, sorted by name (Java: an unmodifiable view). */
+    public getFurniture(): CatalogPieceOfFurniture[] {
+        return this.furniture.slice(0);
     }
 
-    /**
-     * Returns the count of furniture in this category.
-     * @return {number}
-     */
+    /** Returns the count of furniture in this category. */
     public getFurnitureCount(): number {
-        return /* size */(<number>this.furniture.length);
+        return this.furniture.length;
     }
 
     /**
      * Returns the piece of furniture at a given <code>index</code>.
-     * @param {number} index
-     * @return {CatalogPieceOfFurniture}
+     * @throws IndexOutOfBoundsException if <code>index</code> is out of range
      */
     public getPieceOfFurniture(index: number): CatalogPieceOfFurniture {
         return this.furniture[Objects.checkIndex(index, this.furniture.length)];
     }
 
-    /**
-     * Returns the index of the given <code>piece</code> of furniture.
-     * @param {CatalogPieceOfFurniture} piece
-     * @return {number}
-     */
-    public getIndexOfPieceOfFurniture(piece: CatalogPieceOfFurniture): number {
-        return this.furniture.indexOf(piece);
+    /** Returns the index of the given <code>piece</code> (the same object), or -1 (always for null: the list holds no null). */
+    public getIndexOfPieceOfFurniture(piece: CatalogPieceOfFurniture | null): number {
+        return piece == null ? -1 : this.furniture.indexOf(piece);
     }
 
     /**
-     * Adds a piece of furniture to this category.
-     * @param {CatalogPieceOfFurniture} piece the piece to add.
-     * @private
+     * Adds a piece of furniture to this category at its sorted place (package-private in Java: called by
+     * <code>FurnitureCatalog.add</code>).
      */
-    add(piece: CatalogPieceOfFurniture) {
+    add(piece: CatalogPieceOfFurniture): void {
         piece.setCategory(this);
-        let index: number = Collections.binarySearch(this.furniture, piece);
-        if (index < 0){
+        let index = Collections.binarySearch(this.furniture, piece);
+        if (index < 0) {
             index = -index - 1;
         }
-        /* add */this.furniture.splice(index, 0, piece);
+        this.furniture.splice(index, 0, piece);
     }
 
     /**
-     * Deletes a piece of furniture from this category.
-     * @param {CatalogPieceOfFurniture} piece the piece to remove.
+     * Deletes a piece of furniture from this category (package-private in Java: called by <code>FurnitureCatalog.delete</code>).
      * @throws IllegalArgumentException if the piece doesn't exist in this category.
-     * @private
      */
-    delete(piece: CatalogPieceOfFurniture) {
-        const pieceIndex: number = this.furniture.indexOf(piece);
-        if (pieceIndex === -1){
-            throw new IllegalArgumentException(this.name + " doesn\'t contain piece " + piece.getName());
+    delete(piece: CatalogPieceOfFurniture): void {
+        const pieceIndex = this.furniture.indexOf(piece);
+        if (pieceIndex === -1) {
+            throw new IllegalArgumentException(this.name + " doesn't contain piece " + piece.getName());
         }
-        this.furniture = <any>(this.furniture.slice(0));
-        /* remove */this.furniture.splice(pieceIndex, 1)[0];
+        // a copy of the list, so that a list returned by getFurniture before is not changed
+        this.furniture = this.furniture.slice(0);
+        this.furniture.splice(pieceIndex, 1);
     }
 
-    /**
-     * Returns <code>true</code> if this category and the one in parameter have the same name.
-     * @param {Object} obj
-     * @return {boolean}
-     */
-    public equals(obj: any): boolean {
-        return (obj != null && obj instanceof <any>FurnitureCategory) && FurnitureCategory.COMPARATOR.equals(this.name, (<FurnitureCategory>obj).name);
+    /** Returns true if this category and the one in parameter have the same name. */
+    public equals(obj: unknown): boolean {
+        return obj instanceof FurnitureCategory && FurnitureCategory.COMPARATOR.equals(this.name, obj.name);
     }
 
-    /**
-     * 
-     * @return {number}
-     */
+    /** Returns the hash code of the name (java.lang.String.hashCode). */
     public hashCode(): number {
         if (this.name == null) {
             throw new TypeError('Cannot invoke "String.hashCode()" because "this.name" is null');
@@ -126,15 +104,8 @@ class FurnitureCategory {
         return JavaString.hashCode(this.name);
     }
 
-    /**
-     * Compares the names of this category and the one in parameter.
-     * @param {FurnitureCategory} category
-     * @return {number}
-     */
+    /** Compares the names of this category and the one in parameter. */
     public compareTo(category: FurnitureCategory): number {
         return FurnitureCategory.COMPARATOR.compare(this.name, category.name);
     }
 }
-FurnitureCategory["__class"] = "com.eteks.sweethome3d.model.FurnitureCategory";
-
-
