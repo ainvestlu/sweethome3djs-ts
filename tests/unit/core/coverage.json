@@ -1721,8 +1721,8 @@
       "total": 1124
     },
     "branches": {
-      "covered": 434,
-      "total": 603
+      "covered": 409,
+      "total": 578
     },
     "functions": {
       "covered": 53,

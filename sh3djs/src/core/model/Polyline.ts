@@ -691,7 +691,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                 let dashStyle = array[index];
                 {
                     if (this.dashStyle !== Polyline.DashStyle.CUSTOMIZED){
-                        if (/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(dashPattern, Polyline.DashStyle["_$wrappers"][dashStyle].getDashPattern())){
+                        if (Arrays.equals(dashPattern, Polyline.DashStyle["_$wrappers"][dashStyle].getDashPattern())){
                             this.setDashStyle(dashStyle);
                             return;
                         }
@@ -699,7 +699,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                 }
             }
         }
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(dashPattern, this.dashPattern)){
+        if (!Arrays.equals(dashPattern, this.dashPattern)){
             const oldDashPattern: number[] = this.getDashPattern();
             this.dashPattern = /* clone */dashPattern.slice(0);
             this.firePropertyChange(/* name */"DASH_PATTERN", oldDashPattern, dashPattern);

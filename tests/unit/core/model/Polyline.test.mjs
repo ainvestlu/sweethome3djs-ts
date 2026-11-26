@@ -605,3 +605,20 @@ test('Polyline.setPoints compares the points as Arrays.deepEquals does: -0 is no
     ['POINTS', [[NaN, 0], [1, 1]], [[Infinity, 0], [1, 1]]],
   ]);
 });
+
+test('Polyline.setDashPattern compares the patterns as Arrays.equals(float[], float[]) does: -0 is not 0, NaN is NaN (defect 66)', () => {
+  // PL:420, 426: Arrays.equals compares the bits (Float.equals). Printed by OpenJDK 21 on a SOLID polyline: {1, -0f} is not
+  // SOLID's {1, 0}: DASH_PATTERN [1,0]->[1,-0], DASH_STYLE SOLID->CUSTOMIZED; {NaN, 1}: DASH_PATTERN [1,-0]->[NaN,1]; the same
+  // again: silent
+  const line = new Polyline(points());
+  const heard = events(line);
+  line.setDashPattern(pageArray(page, [1, -0]));
+  assert.equal(line.getDashStyle(), DashStyle.CUSTOMIZED);
+  line.setDashPattern(pageArray(page, [NaN, 1]));
+  line.setDashPattern(pageArray(page, [NaN, 1]));
+  assert.deepEqual(heard, [
+    ['DASH_PATTERN', [1, 0], [1, -0]],
+    ['DASH_STYLE', DashStyle.SOLID, DashStyle.CUSTOMIZED],
+    ['DASH_PATTERN', [1, -0], [NaN, 1]],
+  ]);
+});
