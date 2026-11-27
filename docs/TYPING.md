@@ -50,10 +50,12 @@ longer exists in the core. A shallow clone is refused (its cut history would let
 
 ## Known limits of the declarations
 
-- **`IllegalArgumentException` is declared an `Error`, and is not one.** `sh3djs/src/core/types/sweethome3djs.d.ts:29` declares
-  `class IllegalArgumentException extends Error`, but the bridge the core throws is the plain function of `sh3djs/src/core.js`
-  (`function IllegalArgumentException(message) { this.message = message; }`): its prototype is `Object.prototype`, so an instance
-  has no `stack`, `instanceof Error` is false and `String(e)` is `[object Object]` (checked in the unit-test harness, 2026-11-22).
-  Its subclasses inherit that (`IllegalHomonymException`, which extends it since the audit's fix). Code that catches one must read
-  `e.message`, never rely on `e.stack` or the string conversion. The declaration is left as it is: it types the `message` the core
-  reads, and making the bridge a real `Error` is a change to `core.js` for its own task.
+- **The bridged exceptions are not `Error`s, and are declared so.** `IllegalArgumentException`, `NullPointerException`,
+  `IllegalStateException`, `UnsupportedOperationException`, `InternalError` and `NoSuchElementException` are the plain functions of
+  `sh3djs/src/core.js` (`function IllegalArgumentException(message) { this.message = message; }`): an instance's prototype is
+  `Object.prototype`, so it has no `stack`, `instanceof Error` is false and `String(e)` is `[object Object]` (checked in the unit-test
+  harness, 2026-11-22). Its subclasses inherit that (`IllegalHomonymException`). Since plan 4, Task 1 (batch 4's item 15),
+  `sh3djs/src/core/types/sweethome3djs.d.ts` declares them as what they are, classes with a `message` that extend nothing, and
+  `Throwable` names what the core holds as a Java Throwable: an `Error` or one of them (`RecorderException`'s cause). Code that catches
+  one must read `e.message`, never rely on `e.stack` or the string conversion; making the bridges real `Error`s is a change to
+  `core.js` for its own task. `IndexOutOfBoundsException` is an `Error` (docs/TESTING.md, "Java exceptions in the core").

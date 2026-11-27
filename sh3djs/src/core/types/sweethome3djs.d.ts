@@ -22,11 +22,13 @@
  * @author Renaud Pawlak
  * @param {string} message
  * @class
- * @extends Error
  * @ignore
  * @private
  */
-declare class IllegalArgumentException extends Error {
+declare class IllegalArgumentException {
+    /** The message given, Java's getMessage() (undefined when none was given). */
+    public message: string | null | undefined;
+
     public constructor(message: string | null);
 }
 
@@ -35,11 +37,13 @@ declare class IllegalArgumentException extends Error {
  * @author Renaud Pawlak
  * @param {string} message
  * @class
- * @extends Error
  * @ignore
  * @private
  */
-declare class NullPointerException extends Error {
+declare class NullPointerException {
+    /** The message given, Java's getMessage() (undefined when none was given). */
+    public message: string | null | undefined;
+
     public constructor(message: string);
 }
 
@@ -48,11 +52,13 @@ declare class NullPointerException extends Error {
  * @author Renaud Pawlak
  * @param {string} message
  * @class
- * @extends Error
  * @ignore
  * @private
  */
-declare class IllegalStateException extends Error {
+declare class IllegalStateException {
+    /** The message given, Java's getMessage() (undefined when none was given). */
+    public message: string | null | undefined;
+
     public constructor(message: string);
 }
 
@@ -61,11 +67,13 @@ declare class IllegalStateException extends Error {
  * @author Renaud Pawlak
  * @param {string} message
  * @class
- * @extends Error
  * @ignore
  * @private
  */
-declare class UnsupportedOperationException extends Error {
+declare class UnsupportedOperationException {
+    /** The message given, Java's getMessage() (undefined when none was given). */
+    public message: string | null | undefined;
+
     public constructor();
 
     public constructor(message: string);
@@ -76,11 +84,13 @@ declare class UnsupportedOperationException extends Error {
  * @author Renaud Pawlak
  * @param {string} message
  * @class
- * @extends Error
  * @ignore
  * @private
  */
-declare class InternalError extends Error {
+declare class InternalError {
+    /** The message given, Java's getMessage() (undefined when none was given). */
+    public message: string | null | undefined;
+
     public constructor(message: string);
 }
 
@@ -89,13 +99,24 @@ declare class InternalError extends Error {
  * @author Renaud Pawlak
  * @param {string} message
  * @class
- * @extends Error
  * @ignore
  * @private
  */
-declare class NoSuchElementException extends Error {
+declare class NoSuchElementException {
+    /** The message given, Java's getMessage() (undefined when none was given). */
+    public message: string | null | undefined;
+
     public constructor(message: string);
 }
+
+/**
+ * A Java Throwable as the core holds one: a JavaScript Error (an exception of the core, an IndexOutOfBoundsException of src/core.js),
+ * or an instance of one of the bridged exceptions of src/core.js above, which are plain objects with a message, not Errors
+ * (docs/TYPING.md, "Known limits of the declarations").
+ * @private
+ */
+type Throwable = Error | IllegalArgumentException | NullPointerException | IllegalStateException | UnsupportedOperationException
+    | InternalError | NoSuchElementException;
 
 /**
  * A bridge to the JavaScript implementation of java.lang.IndexOutOfBoundsException(String) (src/core.js): <code>new</code> gives an

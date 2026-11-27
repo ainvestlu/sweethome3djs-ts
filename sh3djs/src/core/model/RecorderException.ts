@@ -28,7 +28,7 @@ class RecorderException extends Error {
     public static readonly __class: string = "com.eteks.sweethome3d.model.RecorderException";
 
     /** The internal cause that initiated this exception (Java's getCause()), when one was given. */
-    public readonly cause?: Error | null;
+    public readonly cause?: Throwable | null;
 
     /**
      * Creates a <code>RecorderException</code> with its message and the internal cause that initiated this exception. The
@@ -38,7 +38,7 @@ class RecorderException extends Error {
      * @java RecorderException(java.lang.String)
      * @java RecorderException(java.lang.String,java.lang.Throwable)
      */
-    public constructor(message?: string | null, cause?: Error | null) {
+    public constructor(message?: string | null, cause?: Throwable | null) {
         // Error turns the message into a string itself (null into "null"); the null is set back below
         super(message === undefined ? undefined : String(message));
         // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
