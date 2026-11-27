@@ -39,7 +39,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
 | `FurnitureCatalog.ts` | 148 | 7 | 130 | 0 | 3 |
 | `FurnitureCategory.ts` | 139 | 8 | 111 | 0 | 3 |
-| `Home.ts` | 2425 | 226 | 2023 | 25 | 2 |
+| `Home.ts` | 2425 | 226 | 1953 | 0 | 3 |
 | `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 441 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 17706 | 25 | |
+| **62 files** | 24625 | 1724 | 17636 | 0 | |
 
 ## Rulings of plan 3
 
@@ -333,6 +333,13 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
     without initializers and first set in the constructors in the order of their declarations (the piece's `modelRotation` read from
     the copied piece at its place, as Java's default null is never seen), the group's `furniture` and abilities at once with their
     first values (HG:106-109).
+    *`Home` checked in plan 4, Task 8*: the recorder never sends a `Home` (it has no `id`, and it is one of the types skipped as a value,
+    IHR:567, IHR:704-707), but `HomeRecorder.searchContents` walks its fields; `tests/unit/core/recorder-keys.test.mjs` pins the keys it
+    would send for a home of each constructor and of `clone`, recorded at stage 0. No key removed, renamed or reordered: the stage-3
+    constructor sets every field first in the order of the declarations (Java's `init` values, which `Home(Home)` then replaces);
+    the serialization-only fields (`furnitureWithDoorsAndWindows`, `furnitureWithGroups`, the five environment fields) stay. A property
+    or visual property named null adds the field `nullNamedProperty` or `nullNamedVisualProperty` to that home only (defects 198,
+    203, as defect 32's `HomeObject`).
 
 **Code, still open from plans 1 and 2** (details in the batch-3 list below)
 13. `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the controllers' division sites (item 5) when they go strict;

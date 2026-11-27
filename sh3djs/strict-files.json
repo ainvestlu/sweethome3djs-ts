@@ -21,6 +21,7 @@
   "sh3djs/src/core/model/Elevatable.ts",
   "sh3djs/src/core/model/FurnitureCatalog.ts",
   "sh3djs/src/core/model/FurnitureCategory.ts",
+  "sh3djs/src/core/model/Home.ts",
   "sh3djs/src/core/model/HomeApplication.ts",
   "sh3djs/src/core/model/HomeDescriptor.ts",
   "sh3djs/src/core/model/HomeDoorOrWindow.ts",

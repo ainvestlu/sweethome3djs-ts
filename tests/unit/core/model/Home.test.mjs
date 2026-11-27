@@ -1472,3 +1472,22 @@ test('a home made by Home(Home) has no additional furniture properties: Java\'s 
   assert.deepEqual([plain(copy.getFurnitureVisiblePropertyNames()), copy.getFurnitureSortedPropertyName(),
     plain(copy.getFurnitureAdditionalProperties())], [['NAME'], null, []]);
 });
+
+test('setStoredCameras(null) and the additional properties of a home made by Home(Home) throw OpenJDK 21\'s message', () => {
+  // HJ:1770 and HJ:1661, 1692: Collections.unmodifiableList(null); printed by OpenJDK 21: 'Cannot invoke "java.util.List.getClass()"
+  // because "list" is null' (docs/TESTING.md, "Java exceptions in the core")
+  const message = 'Cannot invoke "java.util.List.getClass()" because "list" is null';
+  const isJavaNullPointer = (e) => e instanceof PageTypeError && e.message === message;
+  assert.throws(() => new Home().setStoredCameras(null), isJavaNullPointer);
+  const copy = new Home(new Home());
+  assert.throws(() => copy.getFurnitureAdditionalProperties(), isJavaNullPointer);
+  assert.throws(() => copy.setFurnitureAdditionalProperties(pageArray(page, [])), isJavaNullPointer);
+});
+
+test('getSubList leaves out a null item, which no class has an instance of', () => {
+  // HJ:2221-2230: Class.isInstance(null) is false (its documentation), for a class and for an interface
+  const wall = new Wall(0, 0, 1, 0, 1, 1);
+  const items = pageArray(page, [null, wall]);
+  assert.deepEqual(plain(Home.getSubList(items, Wall)), [wall]);
+  assert.deepEqual(plain(Home.getSubList(items, 'com.eteks.sweethome3d.model.Elevatable')), [wall]);
+});

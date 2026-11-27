@@ -859,16 +859,16 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 2023,
-      "total": 2023
+      "covered": 1953,
+      "total": 1953
     },
     "branches": {
-      "covered": 392,
-      "total": 392
+      "covered": 388,
+      "total": 388
     },
     "functions": {
-      "covered": 125,
-      "total": 125
+      "covered": 127,
+      "total": 127
     },
     "setAside": {
       "branches": {

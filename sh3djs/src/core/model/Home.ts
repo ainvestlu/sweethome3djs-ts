@@ -22,24 +22,31 @@
  * @author Emmanuel Puybaret
  */
 class Home {
+    public static readonly __class: string = "com.eteks.sweethome3d.model.Home";
+
+    /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
+    public static readonly __transients: string[] = ['furnitureChangeSupport', 'selectedItems', 'selectionListeners', 'allLevelsSelection',
+        'levelsChangeSupport', 'wallsChangeSupport', 'roomsChangeSupport', 'polylinesChangeSupport', 'dimensionLinesChangeSupport',
+        'labelsChangeSupport', 'modified', 'recovered', 'repaired', 'propertyChangeSupport', 'furnitureAdditionalProperties'];
+
     /**
      * The current version of this home. Each time the field list is changed
      * in <code>Home</code> class or in one of the classes that it uses,
      * this number is increased.
      */
-    public static CURRENT_VERSION: number = 7400;
+    public static readonly CURRENT_VERSION: number = 7400;
 
-    static HOME_TOP_CAMERA_ID: string = "camera-homeTopCamera";
+    private static readonly HOME_TOP_CAMERA_ID: string = "camera-homeTopCamera";
 
-    static HOME_OBSERVER_CAMERA_ID: string = "observerCamera-homeObserverCamera";
+    private static readonly HOME_OBSERVER_CAMERA_ID: string = "observerCamera-homeObserverCamera";
 
-    static HOME_ENVIRONMENT_ID: string = "environment-homeEnvironment";
+    private static readonly HOME_ENVIRONMENT_ID: string = "environment-homeEnvironment";
 
-    static HOME_COMPASS_ID: string = "compass-homeCompass";
+    private static readonly HOME_COMPASS_ID: string = "compass-homeCompass";
 
     /** The order of the levels (Home.java:58-67): their elevations by Float.compare, then their elevation indices. */
-    static LEVEL_ELEVATION_COMPARATOR: (level1: Level, level2: Level) => number = (level1: Level, level2: Level): number => {
-        const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
+    private static readonly LEVEL_ELEVATION_COMPARATOR = (level1: Level, level2: Level): number => {
+        const elevationComparison = Float.compare(level1.getElevation(), level2.getElevation());
         if (elevationComparison !== 0) {
             return elevationComparison;
         } else {
@@ -51,267 +58,125 @@ class Home {
      * The names of the constants of HomePieceOfFurniture.SortableProperty (HomePieceOfFurniture.java:66-68): strings in the JS edition,
      * whose adapter writes SortableProperty.valueOf(name) as the name itself, which never throws (docs/FORK.md, defects 192-194).
      */
-    static SORTABLE_PROPERTIES: string[] = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH", "HEIGHT", "MOVABLE",
-        "DOOR_OR_WINDOW", "COLOR", "TEXTURE", "VISIBLE", "X", "Y", "ELEVATION", "ANGLE", "MODEL_SIZE", "PRICE", "VALUE_ADDED_TAX",
-        "VALUE_ADDED_TAX_PERCENTAGE", "PRICE_VALUE_ADDED_TAX_INCLUDED", "LEVEL"];
-
-    /**
-     * Returns the sortable property named <code>name</code>, as Java's <code>SortableProperty.valueOf(name)</code>, or <code>null</code>
-     * where it throws the IllegalArgumentException its callers catch; a null name throws its NullPointerException.
-     */
-    static sortablePropertyOf(name: string): string | null {
-        if (name == null) {
-            throw new TypeError("Name is null");
-        }
-        return Home.SORTABLE_PROPERTIES.indexOf(name) >= 0 ? name : null;
-    }
-
-    /** Returns <code>true</code> if <code>properties</code> holds a property equal to <code>property</code>: Java's List.contains. */
-    static containsEqualProperty(properties: Array<ObjectProperty>, property: ObjectProperty): boolean {
-        return properties.some((element) => property.equals(element));
-    }
-
-    /**
-     * Stores <code>value</code> as the own property <code>name</code> of <code>map</code>, whatever the name (an assignment to
-     * <code>__proto__</code> would set the object's prototype), as HomeObject's properties are (docs/FORK.md, defect 32).
-     */
-    static putEntry(map: object, name: string, value: unknown) {
-        Object.defineProperty(map, name, { value: value, enumerable: true, writable: true, configurable: true });
-    }
-
-    /** Returns a copy of <code>map</code>, each own key put as <code>putEntry</code> puts it. */
-    static copyMap<T>(map: { [name: string]: T }): { [name: string]: T } {
-        const copy: { [name: string]: T } = {};
-        for (const name of Object.keys(map)) {
-            Home.putEntry(copy, name, map[name]);
-        }
-        return copy;
-    }
-
-    /** Returns the value of the own key <code>name</code> of <code>map</code>, or <code>undefined</code>: Java's HashMap.get. */
-    static getEntry<T>(map: { [name: string]: T }, name: string): T | undefined {
-        return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : undefined;
-    }
+    private static readonly SORTABLE_PROPERTIES: string[] = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH",
+        "HEIGHT", "MOVABLE", "DOOR_OR_WINDOW", "COLOR", "TEXTURE", "VISIBLE", "X", "Y", "ELEVATION", "ANGLE", "MODEL_SIZE", "PRICE",
+        "VALUE_ADDED_TAX", "VALUE_ADDED_TAX_PERCENTAGE", "PRICE_VALUE_ADDED_TAX_INCLUDED", "LEVEL"];
 
     /** The decimal digits of Unicode (category Nd), which Java's <code>Character.digit(char, 10)</code> reads. */
-    static UNICODE_DECIMAL_DIGIT: RegExp = new RegExp("^\\p{Nd}$", "u");
+    private static readonly UNICODE_DECIMAL_DIGIT: RegExp = new RegExp("^\\p{Nd}$", "u");
 
-    /**
-     * Returns the value of the decimal digit <code>code</code> (a UTF-16 unit), or -1: Java's <code>Character.digit(char, 10)</code>,
-     * which reads the ASCII digits and every other Unicode decimal digit (the digits of a script run from 0 to 9 in ten code points).
-     */
-    static decimalDigit(code: number): number {
-        const isDigit = (unit: number): boolean => Home.UNICODE_DECIMAL_DIGIT.test(String.fromCharCode(unit));
-        if (!isDigit(code)) {
-            return -1;
-        }
-        let zero = code;
-        while (code - zero < 9 && isDigit(zero - 1)) {
-            zero--;
-        }
-        return code - zero;
-    }
+    private furniture: HomePieceOfFurniture[];
 
-    /**
-     * Returns the long <code>value</code> holds, or <code>null</code> where Java's <code>Long.parseLong</code> throws a
-     * NumberFormatException: an optional sign then at least one decimal digit, the value within a long. The result is the double
-     * nearest the long (a long beyond 2^53 loses its last digits: a limit of the language).
-     */
-    static parseLong(value: string): number | null {
-        const negative = value.charAt(0) === "-";
-        const start = negative || value.charAt(0) === "+" ? 1 : 0;
-        if (value.length === start) {
-            return null;
-        }
-        let digits = "";
-        for (let i = start; i < value.length; i++) {
-            const digit = Home.decimalDigit(value.charCodeAt(i));
-            if (digit < 0) {
-                return null;
-            }
-            digits += digit;
-        }
-        digits = digits.replace(/^0+(?=.)/, "");
-        const limit = negative ? "9223372036854775808" : "9223372036854775807";
-        if (digits.length > limit.length || digits.length === limit.length && digits > limit) {
-            return null;
-        }
-        // 0 - n, not -n: Long.parseLong("-0") is 0
-        return negative ? 0 - Number(digits) : Number(digits);
-    }
+    private furnitureChangeSupport: CollectionChangeSupport<HomePieceOfFurniture>;
 
-    /**
-     * Returns the double <code>value</code> holds, or <code>null</code> where Java's <code>Double.parseDouble</code> throws a
-     * NumberFormatException: the text without the characters up to U+0020 at its ends (String.trim), an optional sign, then NaN,
-     * Infinity, a decimal number with an optional exponent or a hexadecimal one with a binary exponent, and an optional f, F, d or
-     * D; the nearest double (FloatingDecimal.readJavaFormatString).
-     */
-    static parseDouble(value: string): number | null {
-        const text = value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
-        const special = /^([+-]?)(NaN|Infinity)$/.exec(text);
-        if (special != null) {
-            return special[2] === "NaN" ? NaN : special[1] === "-" ? -Infinity : Infinity;
-        }
-        const decimal = /^([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)[fFdD]?$/.exec(text);
-        if (decimal != null) {
-            return Number(decimal[1]);
-        }
-        const hexadecimal = /^([+-]?)0[xX]([0-9a-fA-F]*)\.?([0-9a-fA-F]*)[pP]([+-]?[0-9]+)[fFdD]?$/.exec(text);
-        if (hexadecimal != null && hexadecimal[2].length + hexadecimal[3].length > 0) {
-            const magnitude = Home.hexadecimalValue(hexadecimal[2] + hexadecimal[3], hexadecimal[4], hexadecimal[3].length);
-            return hexadecimal[1] === "-" ? -magnitude : magnitude;
-        }
-        return null;
-    }
+    private selectedItems: Selectable[];
 
-    /**
-     * Returns the double nearest the hexadecimal <code>digits</code> times 2 to the power <code>exponent</code> (decimal digits)
-     * less 4 per fraction digit, rounded half to even as Java's FloatingDecimal.parseHexString rounds it, subnormals included.
-     */
-    static hexadecimalValue(digits: string, exponent: string, fractionDigits: number): number {
-        let bits = "";
-        for (let i = 0; i < digits.length; i++) {
-            bits += ("000" + parseInt(digits.charAt(i), 16).toString(2)).slice(-4);
-        }
-        const first = bits.indexOf("1");
-        if (first < 0) {
-            return 0;
-        }
-        bits = bits.substring(first);
-        // the exponent of the leading 1; an exponent of more than 9 digits is beyond every double either way
-        const binaryExponent = (exponent.replace(/^[+-]?0*/, "").length > 9 ? (exponent.charAt(0) === "-" ? -1E9 : 1E9) : parseInt(exponent, 10))
-            - 4 * fractionDigits + bits.length - 1;
-        if (binaryExponent > 1023) {
-            return Infinity;
-        }
-        // 53 significant bits for a normal double, fewer below 2^-1022 (a subnormal ends at 2^-1074)
-        const kept = binaryExponent >= -1022 ? 53 : 53 - (-1022 - binaryExponent);
-        if (kept < 0) {
-            return 0;
-        }
-        let mantissa = kept > 0 ? parseInt(bits.substring(0, Math.min(kept, bits.length)), 2) * Math.pow(2, Math.max(0, kept - bits.length)) : 0;
-        const rest = bits.substring(Math.min(kept, bits.length));
-        if (rest.charAt(0) === "1" && (rest.indexOf("1", 1) > 0 || mantissa % 2 === 1)) {
-            mantissa++;
-        }
-        // the scale of the last kept bit; mantissa * 2^scale is a double (2^53 after a carry stays exact)
-        const scale = binaryExponent - kept + 1;
-        const half = Math.floor(scale / 2);
-        const result = mantissa * Math.pow(2, half) * Math.pow(2, scale - half);
-        return result;
-    }
+    private selectionListeners: SelectionListener[];
 
-    furniture: Array<HomePieceOfFurniture>;
+    private allLevelsSelection: boolean;
 
-    furnitureChangeSupport: CollectionChangeSupport<HomePieceOfFurniture>;
+    private levels: Level[];
 
-    selectedItems: Array<Selectable>;
+    private selectedLevel: Level | null;
 
-    selectionListeners: Array<SelectionListener>;
+    private levelsChangeSupport: CollectionChangeSupport<Level>;
 
-    allLevelsSelection: boolean;
+    private walls: Wall[];
 
-    levels: Array<Level>;
+    private wallsChangeSupport: CollectionChangeSupport<Wall>;
 
-    selectedLevel: Level;
+    private rooms: Room[];
 
-    levelsChangeSupport: CollectionChangeSupport<Level>;
+    private roomsChangeSupport: CollectionChangeSupport<Room>;
 
-    walls: Array<Wall>;
+    private polylines: Polyline[];
 
-    wallsChangeSupport: CollectionChangeSupport<Wall>;
+    private polylinesChangeSupport: CollectionChangeSupport<Polyline>;
 
-    rooms: Array<Room>;
+    private dimensionLines: DimensionLine[];
 
-    roomsChangeSupport: CollectionChangeSupport<Room>;
+    private dimensionLinesChangeSupport: CollectionChangeSupport<DimensionLine>;
 
-    polylines: Array<Polyline>;
+    private labels: Label[];
 
-    polylinesChangeSupport: CollectionChangeSupport<Polyline>;
+    private labelsChangeSupport: CollectionChangeSupport<Label>;
 
-    dimensionLines: Array<DimensionLine>;
+    private camera: Camera | null;
 
-    dimensionLinesChangeSupport: CollectionChangeSupport<DimensionLine>;
+    private name: string | null;
 
-    labels: Array<Label>;
+    private wallHeight: number;
 
-    labelsChangeSupport: CollectionChangeSupport<Label>;
+    private modified: boolean;
 
-    camera: Camera;
+    private recovered: boolean;
 
-    name: string;
+    private repaired: boolean;
 
-    wallHeight: number;
+    private backgroundImage: BackgroundImage | null;
 
-    modified: boolean;
+    private observerCamera: ObserverCamera;
 
-    recovered: boolean;
+    private topCamera: Camera;
 
-    repaired: boolean;
+    private storedCameras: Camera[];
 
-    backgroundImage: BackgroundImage;
+    private environment: HomeEnvironment;
 
-    observerCamera: ObserverCamera;
+    private print: HomePrint | null;
 
-    topCamera: Camera;
+    private furnitureSortedPropertyName: string | null;
 
-    storedCameras: Array<Camera>;
+    private furnitureVisiblePropertyNames: Array<string | null>;
 
-    environment: HomeEnvironment;
+    private furnitureDescendingSorted: boolean;
 
-    print: HomePrint;
+    private visualProperties: Home.VisualProperties;
 
-    furnitureSortedPropertyName: string;
+    private properties: Home.Properties;
 
-    furnitureVisiblePropertyNames: Array<string>;
+    private propertyChangeSupport: PropertyChangeSupport;
 
-    furnitureDescendingSorted: boolean;
+    private version: number;
 
-    visualProperties: any;
+    private basePlanLocked: boolean;
 
-    properties: any;
+    private compass: Compass;
 
-    propertyChangeSupport: PropertyChangeSupport;
-
-    version: number;
-
-    basePlanLocked: boolean;
-
-    compass: Compass;
-
-    furnitureAdditionalProperties: Array<ObjectProperty>;
+    /** The additional properties of the furniture; null in a home made by Home(Home), which Java leaves without them (HJ:184-189). */
+    private furnitureAdditionalProperties: ObjectProperty[] | null;
 
     // The 5 following environment fields are still declared for compatibility reasons (Home.java:118-123): copied by
     // copyHomeData, written and read only by Java's serialization, which the JS edition never runs (ruling PR-9)
-    skyColor: number;
+    private skyColor: number;
 
-    groundColor: number;
+    private groundColor: number;
 
-    groundTexture: HomeTexture;
+    private groundTexture: HomeTexture | null;
 
-    lightColor: number;
+    private lightColor: number;
 
-    wallsAlpha: number;
+    private wallsAlpha: number;
 
     // The two following fields aren't transient for backward compatibility reasons (Home.java:124-126)
-    furnitureSortedProperty: any;
+    private furnitureSortedProperty: string | null;
 
-    furnitureVisibleProperties: Array<any>;
+    private furnitureVisibleProperties: Array<string | null>;
 
     // The two following fields hold copies of the furniture only while Java's serialization writes a home (Home.java:127-132),
     // which the JS edition never does (ruling PR-9): always null, kept for the recorders' keys (docs/REFACTOR.md, carry item 12)
-    furnitureWithDoorsAndWindows: Array<HomePieceOfFurniture>;
+    private furnitureWithDoorsAndWindows: HomePieceOfFurniture[] | null;
 
-    furnitureWithGroups: Array<HomePieceOfFurniture>;
+    private furnitureWithGroups: HomePieceOfFurniture[] | null;
 
     /**
      * The value of the property named null, which Java's map keeps apart from the one named "null", or <code>undefined</code> when
      * there is none: set only then, so that the recorders see no new key in other homes (docs/FORK.md, defect 198).
      */
-    nullNamedProperty: string | undefined;
+    private nullNamedProperty?: string;
 
     /** The value of the visual property named null, or <code>undefined</code> when none was set (docs/FORK.md, defect 203). */
-    nullNamedVisualProperty: any;
+    private nullNamedVisualProperty?: unknown;
 
     /**
      * Creates a home with no furniture, no walls, and a height equal to 250 cm.
@@ -328,25 +193,25 @@ class Home {
      * Creates a home with the given <code>furniture</code>, no walls and a height equal to 250 cm.
      * @java Home(java.util.List)
      */
-    public constructor(furniture: Array<HomePieceOfFurniture>);
+    public constructor(furniture: ReadonlyArray<HomePieceOfFurniture>);
     /**
      * Creates a home from an other one. All mutable data of the source <code>home</code> is cloned to this home and listeners
      * support is reset. Protected in Java: TypeScript gives all the overload signatures of a constructor one visibility.
      * @java Home(com.eteks.sweethome3d.model.Home)
      */
     public constructor(home: Home);
-    public constructor(furnitureOrWallHeightOrHome?: Array<HomePieceOfFurniture> | number | Home, wallHeight?: number) {
+    public constructor(furnitureOrWallHeightOrHome?: ReadonlyArray<HomePieceOfFurniture> | number | Home, wallHeight?: number) {
         // The shape called (docs/AUDIT.md, form 2): the home Home(Home) copies, or the furniture and wall height of the private
         // Home(List, float) (Home.java:159-177) the other ones call through this(...)
-        let source: Home;
-        let furniture: Array<HomePieceOfFurniture>;
+        let source: Home | null;
+        let furniture: ReadonlyArray<HomePieceOfFurniture>;
         let height: number;
         if (furnitureOrWallHeightOrHome === undefined) {
             // Home(), Home.java:139-141: this(250), then this(new ArrayList<HomePieceOfFurniture>(), 250)
             [source, furniture, height] = [null, [], 250];
         } else if (furnitureOrWallHeightOrHome instanceof Home) {
             // Home(Home), Home.java:184-189
-            [source, furniture, height] = [furnitureOrWallHeightOrHome, null, furnitureOrWallHeightOrHome.getWallHeight()];
+            [source, furniture, height] = [furnitureOrWallHeightOrHome, [], furnitureOrWallHeightOrHome.getWallHeight()];
         } else if (typeof furnitureOrWallHeightOrHome === 'number') {
             // Home(float), Home.java:147-149: this(new ArrayList<HomePieceOfFurniture>(), wallHeight)
             [source, furniture, height] = [null, [], furnitureOrWallHeightOrHome];
@@ -354,111 +219,77 @@ class Home {
             // Home(List), Home.java:155-157: this(furniture, 250); with a wall height, the private Home(List, float)
             [source, furniture, height] = [null, furnitureOrWallHeightOrHome, wallHeight === undefined ? 250 : wallHeight];
         }
-        // Java's default values of the fields (Home.java:78-132), in the order of their declarations: the recorders send the
-        // fields in this order (tests/unit/core/recorder-keys.test.mjs)
-        this.furniture = null;
-        this.furnitureChangeSupport = null;
-        this.selectedItems = null;
-        this.selectionListeners = null;
+        // The fields in the order of their declarations (Home.java:78-132), the recorders' order (tests/unit/core/recorder-keys.test.mjs),
+        // each with its first value: that of Home(List, float) and of init (Home.java:160-176, 394-433), which Home(Home) then replaces
+        // by the copies of copyHomeData. Java's init makes the top camera first (Home.java:412-416), each camera reading the time
+        const topCamera = new Camera(Home.HOME_TOP_CAMERA_ID, 50, 1050, 1010, Math.PI, Math.PI / 4, Math.PI * 63 / 180);
+        // A 63° field of view equivalent to a 35mm lens for a 24x36 film. The angles are Java floats ((float)Math.PI), kept here as
+        // doubles: a stored value that waits for the exporter (docs/FORK.md, "Findings left unfixed")
+        const observerCamera = new ObserverCamera(Home.HOME_OBSERVER_CAMERA_ID, 50, 50, 170, 7 * Math.PI / 4, Math.PI / 16, Math.PI * 63 / 180);
+        this.furniture = furniture.slice(0);
+        this.furnitureChangeSupport = new CollectionChangeSupport<HomePieceOfFurniture>(this);
+        this.selectedItems = [];
+        this.selectionListeners = [];
         this.allLevelsSelection = false;
-        this.levels = null;
+        this.levels = [];
         this.selectedLevel = null;
-        this.levelsChangeSupport = null;
-        this.walls = null;
-        this.wallsChangeSupport = null;
-        this.rooms = null;
-        this.roomsChangeSupport = null;
-        this.polylines = null;
-        this.polylinesChangeSupport = null;
-        this.dimensionLines = null;
-        this.dimensionLinesChangeSupport = null;
-        this.labels = null;
-        this.labelsChangeSupport = null;
+        this.levelsChangeSupport = new CollectionChangeSupport<Level>(this);
+        this.walls = [];
+        this.wallsChangeSupport = new CollectionChangeSupport<Wall>(this);
+        this.rooms = [];
+        this.roomsChangeSupport = new CollectionChangeSupport<Room>(this);
+        this.polylines = [];
+        this.polylinesChangeSupport = new CollectionChangeSupport<Polyline>(this);
+        this.dimensionLines = [];
+        this.dimensionLinesChangeSupport = new CollectionChangeSupport<DimensionLine>(this);
+        this.labels = [];
+        this.labelsChangeSupport = new CollectionChangeSupport<Label>(this);
         this.camera = null;
         this.name = null;
-        this.wallHeight = 0;
+        this.wallHeight = height;
         this.modified = false;
         this.recovered = false;
         this.repaired = false;
         this.backgroundImage = null;
-        this.observerCamera = null;
-        this.topCamera = null;
-        this.storedCameras = null;
-        this.environment = null;
+        this.observerCamera = observerCamera;
+        this.topCamera = topCamera;
+        this.storedCameras = [];
+        this.environment = new HomeEnvironment(Home.HOME_ENVIRONMENT_ID);
         this.print = null;
         this.furnitureSortedPropertyName = null;
-        this.furnitureVisiblePropertyNames = null;
+        // The names of the visible properties (Home.java:169-172)
+        this.furnitureVisiblePropertyNames = ["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"];
         this.furnitureDescendingSorted = false;
-        this.visualProperties = null;
-        this.properties = null;
-        this.propertyChangeSupport = null;
-        this.version = 0;
+        this.visualProperties = {};
+        this.properties = {};
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
+        this.version = Home.CURRENT_VERSION;
         this.basePlanLocked = false;
-        this.compass = null;
-        this.furnitureAdditionalProperties = null;
+        this.compass = new Compass(Home.HOME_COMPASS_ID, -100, 50, 100);
+        this.furnitureAdditionalProperties = [];
         this.skyColor = 0;
         this.groundColor = 0;
         this.groundTexture = null;
         this.lightColor = 0;
         this.wallsAlpha = 0;
         this.furnitureSortedProperty = null;
-        this.furnitureVisibleProperties = null;
+        this.furnitureVisibleProperties = ["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"];
         this.furnitureWithDoorsAndWindows = null;
         this.furnitureWithGroups = null;
         if (source != null) {
-            // Home(Home), Home.java:185-188
-            this.wallHeight = height;
+            // Home(Home), Home.java:185-188, which does not call init: the additional properties stay null (Home.java:117)
+            this.furnitureAdditionalProperties = null;
             Home.copyHomeData(source, this);
             Home.initListenersSupport(this);
-            this.addModelListeners();
         } else {
-            // Home(List, float), Home.java:160-176
-            this.furniture = furniture.slice(0);
-            this.walls = [];
-            this.wallHeight = height;
-            this.furnitureVisibleProperties = ["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"];
-            this.furnitureVisiblePropertyNames = [];
-            for (const property of this.furnitureVisibleProperties) {
-                this.furnitureVisiblePropertyNames.push(property);
-            }
-            // Init transient lists and other fields
-            this.init(true);
-            this.addModelListeners();
+            // Let compass be visible only on new homes (Home.java:427)
+            this.compass.setVisible(true);
         }
+        this.addModelListeners();
     }
 
-    /**
-     * Initializes new and transient home fields to their default values, Home.java:394-433. Java's readObject calls it with
-     * <code>false</code> before the fields are read, which the JS edition never does (ruling PR-9): its branch for
-     * <code>furnitureVisibleProperties</code> still null (Home.java:399-410) is left out.
-     */
-    init(newHome: boolean) {
-        // Initialize transient lists
-        this.selectedItems = [];
-        Home.initListenersSupport(this);
-        // Create a default top camera that matches default point of view (Java's floats are kept as doubles: docs/FORK.md,
-        // "Findings left unfixed", a stored value that waits for the exporter)
-        this.topCamera = new Camera(Home.HOME_TOP_CAMERA_ID, 50, 1050, 1010, Math.PI, Math.PI / 4, Math.PI * 63 / 180);
-        // Create a default observer camera (use a 63° field of view equivalent to a 35mm lens for a 24x36 film)
-        this.observerCamera = new ObserverCamera(Home.HOME_OBSERVER_CAMERA_ID, 50, 50, 170, 7 * Math.PI / 4, Math.PI / 16, Math.PI * 63 / 180);
-        this.storedCameras = [];
-        // Initialize new fields
-        this.environment = new HomeEnvironment(Home.HOME_ENVIRONMENT_ID);
-        this.rooms = [];
-        this.polylines = [];
-        this.dimensionLines = [];
-        this.labels = [];
-        this.compass = new Compass(Home.HOME_COMPASS_ID, -100, 50, 100);
-        this.levels = [];
-        // Let compass be visible only on new homes
-        this.compass.setVisible(newHome);
-        this.visualProperties = {};
-        this.properties = {};
-        this.furnitureAdditionalProperties = [];
-        this.version = Home.CURRENT_VERSION;
-    }
-
-    static initListenersSupport(home: Home) {
+    /** Gives <code>home</code> new listener supports, without listeners (Home.java:435-445). */
+    private static initListenersSupport(home: Home): void {
         home.furnitureChangeSupport = new CollectionChangeSupport<HomePieceOfFurniture>(home);
         home.selectionListeners = [];
         home.levelsChangeSupport = new CollectionChangeSupport<Level>(home);
@@ -470,11 +301,8 @@ class Home {
         home.propertyChangeSupport = new PropertyChangeSupport(home);
     }
 
-    /**
-     * Adds listeners to model.
-     */
-    addModelListeners() {
-        // Add listeners to levels to maintain its elevation order
+    /** Adds listeners to model: the levels kept in their elevation order (Home.java:450-476). */
+    private addModelListeners(): void {
         const levelElevationChangeListener = (ev: PropertyChangeEvent): void => {
             if ("ELEVATION" === ev.getPropertyName() || "ELEVATION_INDEX" === ev.getPropertyName()) {
                 this.levels = this.levels.slice(0);
@@ -500,7 +328,7 @@ class Home {
      * Adds the level <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addLevelsListener(listener: CollectionListener<Level> | CollectionListenerObject<Level>) {
+    public addLevelsListener(listener: CollectionListener<Level> | CollectionListenerObject<Level> | null): void {
         this.levelsChangeSupport.addCollectionListener(listener);
     }
 
@@ -508,14 +336,12 @@ class Home {
      * Removes the level <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeLevelsListener(listener: CollectionListener<Level> | CollectionListenerObject<Level>) {
+    public removeLevelsListener(listener: CollectionListener<Level> | CollectionListenerObject<Level> | null): void {
         this.levelsChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a collection of the levels of this home.
-     */
-    public getLevels(): Array<Level> {
+    /** Returns a copy of the list of the levels of this home. */
+    public getLevels(): Level[] {
         return this.levels.slice(0);
     }
 
@@ -527,10 +353,10 @@ class Home {
      * equal to {@link CollectionEvent.Type#ADD}.
      * @param level  the level to add
      */
-    public addLevel(level: Level) {
+    public addLevel(level: Level): void {
         if (level.getElevationIndex() < 0) {
             // Search elevation index of the added level
-            let elevationIndex: number = 0;
+            let elevationIndex = 0;
             for (const homeLevel of this.levels) {
                 if (homeLevel.getElevation() === level.getElevation()) {
                     elevationIndex = homeLevel.getElevationIndex() + 1;
@@ -543,13 +369,8 @@ class Home {
         // Make a copy of the list to avoid conflicts in the list returned by getLevels
         this.levels = this.levels.slice(0);
         // Search at which index should be inserted the new level
-        const index: number = Collections.binarySearch(this.levels, level, Home.LEVEL_ELEVATION_COMPARATOR);
-        let levelIndex: number;
-        if (index >= 0) {
-            levelIndex = index;
-        } else {
-            levelIndex = -(index + 1);
-        }
+        const index = Collections.binarySearch(this.levels, level, Home.LEVEL_ELEVATION_COMPARATOR);
+        const levelIndex = index >= 0 ? index : -(index + 1);
         this.levels.splice(levelIndex, 0, level);
         this.levelsChangeSupport.fireCollectionChanged(level, levelIndex, CollectionEvent.Type.ADD);
     }
@@ -563,8 +384,8 @@ class Home {
      * equal to {@link CollectionEvent.Type#DELETE}.
      * @param level  the level to remove
      */
-    public deleteLevel(level: Level) {
-        const index: number = this.levels.indexOf(level);
+    public deleteLevel(level: Level): void {
+        const index = this.levels.indexOf(level);
         if (index !== -1) {
             // Each loop iterates the list the home holds when it starts, as Java's for-each: each deletion replaces the home's list
             // by a copy (docs/FORK.md, defect 179)
@@ -606,15 +427,18 @@ class Home {
                     this.setSelectedLevel(this.levels[index >= 1 ? index - 1 : index + 1]);
                 }
             }
-            if (this.print != null && this.print.getPrintedLevels() != null) {
-                const printedLevels: Array<Level> = this.print.getPrintedLevels().slice(0);
-                const printedLevelIndex = printedLevels.indexOf(level);
+            // the printed levels read once, where Java calls the getter again (no side effect)
+            const print = this.print;
+            const printedLevels = print != null ? print.getPrintedLevels() : null;
+            if (print != null && printedLevels != null) {
+                const remainingLevels = printedLevels.slice(0);
+                const printedLevelIndex = remainingLevels.indexOf(level);
                 if (printedLevelIndex >= 0) {
-                    printedLevels.splice(printedLevelIndex, 1);
-                    this.print = new HomePrint(this.print.getPaperOrientation(), this.print.getPaperWidth(), this.print.getPaperHeight(),
-                        this.print.getPaperTopMargin(), this.print.getPaperLeftMargin(), this.print.getPaperBottomMargin(),
-                        this.print.getPaperRightMargin(), this.print.isFurniturePrinted(), this.print.isPlanPrinted(), printedLevels,
-                        this.print.isView3DPrinted(), this.print.getPlanScale(), this.print.getHeaderFormat(), this.print.getFooterFormat());
+                    remainingLevels.splice(printedLevelIndex, 1);
+                    this.print = new HomePrint(print.getPaperOrientation(), print.getPaperWidth(), print.getPaperHeight(),
+                        print.getPaperTopMargin(), print.getPaperLeftMargin(), print.getPaperBottomMargin(), print.getPaperRightMargin(),
+                        print.isFurniturePrinted(), print.isPlanPrinted(), remainingLevels, print.isView3DPrinted(), print.getPlanScale(),
+                        print.getHeaderFormat(), print.getFooterFormat());
                 }
             }
             // Make a copy of the list to avoid conflicts in the list returned by getLevels
@@ -624,10 +448,8 @@ class Home {
         }
     }
 
-    /**
-     * Returns the selected level in home or <code>null</code> if home has no level.
-     */
-    public getSelectedLevel(): Level {
+    /** Returns the selected level in home or <code>null</code> if home has no level. */
+    public getSelectedLevel(): Level | null {
         return this.selectedLevel;
     }
 
@@ -635,25 +457,21 @@ class Home {
      * Sets the selected level in home and notifies listeners of the change.
      * @param selectedLevel  the level to select
      */
-    public setSelectedLevel(selectedLevel: Level) {
+    public setSelectedLevel(selectedLevel: Level | null): void {
         if (selectedLevel !== this.selectedLevel) {
-            const oldSelectedLevel: Level = this.selectedLevel;
+            const oldSelectedLevel = this.selectedLevel;
             this.selectedLevel = selectedLevel;
             this.propertyChangeSupport.firePropertyChange("SELECTED_LEVEL", oldSelectedLevel, selectedLevel);
         }
     }
 
-    /**
-     * Returns <code>true</code> if the selected items in this home are from all levels.
-     */
+    /** Returns <code>true</code> if the selected items in this home are from all levels. */
     public isAllLevelsSelection(): boolean {
         return this.allLevelsSelection;
     }
 
-    /**
-     * Sets whether the selected items in this home are from all levels, and notifies listeners of the change.
-     */
-    public setAllLevelsSelection(selectionAtAllLevels: boolean) {
+    /** Sets whether the selected items in this home are from all levels, and notifies listeners of the change. */
+    public setAllLevelsSelection(selectionAtAllLevels: boolean): void {
         if (selectionAtAllLevels !== this.allLevelsSelection) {
             this.allLevelsSelection = selectionAtAllLevels;
             this.propertyChangeSupport.firePropertyChange("ALL_LEVELS_SELECTION", !selectionAtAllLevels, selectionAtAllLevels);
@@ -664,7 +482,7 @@ class Home {
      * Adds the furniture <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addFurnitureListener(listener: CollectionListener<HomePieceOfFurniture> | CollectionListenerObject<HomePieceOfFurniture>) {
+    public addFurnitureListener(listener: CollectionListener<HomePieceOfFurniture> | CollectionListenerObject<HomePieceOfFurniture> | null): void {
         this.furnitureChangeSupport.addCollectionListener(listener);
     }
 
@@ -672,15 +490,15 @@ class Home {
      * Removes the furniture <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeFurnitureListener(listener: CollectionListener<HomePieceOfFurniture> | CollectionListenerObject<HomePieceOfFurniture>) {
+    public removeFurnitureListener(listener: CollectionListener<HomePieceOfFurniture> | CollectionListenerObject<HomePieceOfFurniture> | null): void {
         this.furnitureChangeSupport.removeCollectionListener(listener);
     }
 
     /**
-     * Returns a list of the furniture managed by this home.
+     * Returns a copy of the list of the furniture managed by this home.
      * This furniture in this list is always sorted in the index order they were added to home.
      */
-    public getFurniture(): Array<HomePieceOfFurniture> {
+    public getFurniture(): HomePieceOfFurniture[] {
         return this.furniture.slice(0);
     }
 
@@ -695,7 +513,7 @@ class Home {
      * @java addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)
      * @java addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,int)
      */
-    public addPieceOfFurniture(piece: HomePieceOfFurniture, index: number = this.furniture.length) {
+    public addPieceOfFurniture(piece: HomePieceOfFurniture, index: number = this.furniture.length): void {
         // Make a copy of the list to avoid conflicts in the list returned by getFurniture
         this.furniture = this.furniture.slice(0);
         piece.setLevel(this.selectedLevel);
@@ -708,7 +526,7 @@ class Home {
      * Throws Java's IndexOutOfBoundsException of <code>ArrayList.add(int, E)</code> (rangeCheckForAdd) when <code>index</code> is
      * outside [0, <code>size</code>] (docs/FORK.md, defects 181-183).
      */
-    static checkIndexForAdd(index: number, size: number) {
+    private static checkIndexForAdd(index: number, size: number): void {
         if (index < 0 || index > size) {
             throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
         }
@@ -723,7 +541,7 @@ class Home {
      * @param group  the group to which the piece will be added
      * @param index  the index at which the piece will be added
      */
-    public addPieceOfFurnitureToGroup(piece: HomePieceOfFurniture, group: HomeFurnitureGroup, index: number) {
+    public addPieceOfFurnitureToGroup(piece: HomePieceOfFurniture, group: HomeFurnitureGroup, index: number): void {
         piece.setLevel(this.selectedLevel);
         group.addPieceOfFurniture(piece, index);
         this.furnitureChangeSupport.fireCollectionChanged(piece, CollectionEvent.Type.ADD);
@@ -737,7 +555,7 @@ class Home {
      * {@link CollectionEvent#getIndex() index} of the event will be -1.
      * @param piece  the piece to remove
      */
-    public deletePieceOfFurniture(piece: HomePieceOfFurniture) {
+    public deletePieceOfFurniture(piece: HomePieceOfFurniture): void {
         // Ensure selectedItems don't keep a reference to piece or to a child piece
         this.deselectItem(piece);
         if (piece instanceof HomeFurnitureGroup) {
@@ -745,8 +563,8 @@ class Home {
                 this.deselectItem(groupPiece);
             }
         }
-        const index: number = this.furniture.indexOf(piece);
-        const group: HomeFurnitureGroup = index === -1 ? this.getPieceOfFurnitureGroup(piece, null, this.furniture) : null;
+        const index = this.furniture.indexOf(piece);
+        const group = index === -1 ? this.getPieceOfFurnitureGroup(piece, null, this.furniture) : null;
         if (index !== -1 || group != null) {
             piece.setLevel(null);
             // Make a copy of the list to avoid conflicts in the list returned by getFurniture
@@ -765,12 +583,13 @@ class Home {
      * Returns the furniture group that contains the given <code>piece</code> or <code>null</code> if it can't be found: each piece
      * compared by identity, Java's <code>Object.equals</code>, which no piece of the core overrides.
      */
-    getPieceOfFurnitureGroup(piece: HomePieceOfFurniture, furnitureGroup: HomeFurnitureGroup, furniture: Array<HomePieceOfFurniture>): HomeFurnitureGroup {
+    private getPieceOfFurnitureGroup(piece: HomePieceOfFurniture, furnitureGroup: HomeFurnitureGroup | null,
+                                     furniture: ReadonlyArray<HomePieceOfFurniture>): HomeFurnitureGroup | null {
         for (const homePiece of furniture) {
             if (homePiece === piece) {
                 return furnitureGroup;
             } else if (homePiece instanceof HomeFurnitureGroup) {
-                const group: HomeFurnitureGroup = this.getPieceOfFurnitureGroup(piece, homePiece, homePiece.getFurniture());
+                const group = this.getPieceOfFurnitureGroup(piece, homePiece, homePiece.getFurniture());
                 if (group != null) {
                     return group;
                 }
@@ -783,7 +602,7 @@ class Home {
      * Adds the selection <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addSelectionListener(listener: SelectionListener) {
+    public addSelectionListener(listener: SelectionListener): void {
         this.selectionListeners.push(listener);
     }
 
@@ -791,17 +610,15 @@ class Home {
      * Removes the selection <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeSelectionListener(listener: SelectionListener) {
+    public removeSelectionListener(listener: SelectionListener): void {
         const index = this.selectionListeners.indexOf(listener);
         if (index >= 0) {
             this.selectionListeners.splice(index, 1);
         }
     }
 
-    /**
-     * Returns a list of the selected items in home.
-     */
-    public getSelectedItems(): Array<Selectable> {
+    /** Returns a copy of the list of the selected items in home. */
+    public getSelectedItems(): Selectable[] {
         return this.selectedItems.slice(0);
     }
 
@@ -817,15 +634,14 @@ class Home {
      * Sets the selected items in home and notifies listeners selection change.
      * @param selectedItems the list of selected items
      */
-    public setSelectedItems(selectedItems: Array<any>) {
-        const oldSelectedItems: Array<Selectable> = this.selectedItems.slice(0);
+    public setSelectedItems(selectedItems: ReadonlyArray<Selectable>): void {
+        const oldSelectedItems = this.selectedItems.slice(0);
         // Make a copy of the list to avoid conflicts in the list returned by getSelectedItems
         this.selectedItems = selectedItems.slice(0);
         if (this.selectionListeners.length !== 0) {
-            const selectionEvent: SelectionEvent = new SelectionEvent(this, oldSelectedItems, this.getSelectedItems());
+            const selectionEvent = new SelectionEvent(this, oldSelectedItems, this.getSelectedItems());
             // Work on a copy of selectionListeners to ensure a listener can modify safely listeners list
-            const listeners: SelectionListener[] = this.selectionListeners.slice(0);
-            for (const listener of listeners) {
+            for (const listener of this.selectionListeners.slice(0)) {
                 listener.selectionChanged(selectionEvent);
             }
         }
@@ -835,10 +651,10 @@ class Home {
      * Deselects <code>item</code> if it's selected and notifies listeners selection change.
      * @param item  the item to remove from selected items
      */
-    public deselectItem(item: Selectable) {
-        const pieceSelectionIndex: number = this.selectedItems.indexOf(item);
+    public deselectItem(item: Selectable): void {
+        const pieceSelectionIndex = this.selectedItems.indexOf(item);
         if (pieceSelectionIndex !== -1) {
-            const selectedItems: Array<Selectable> = this.getSelectedItems();
+            const selectedItems = this.getSelectedItems();
             selectedItems.splice(pieceSelectionIndex, 1);
             this.setSelectedItems(selectedItems);
         }
@@ -848,7 +664,7 @@ class Home {
      * Adds the room <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addRoomsListener(listener: CollectionListener<Room> | CollectionListenerObject<Room>) {
+    public addRoomsListener(listener: CollectionListener<Room> | CollectionListenerObject<Room> | null): void {
         this.roomsChangeSupport.addCollectionListener(listener);
     }
 
@@ -856,14 +672,12 @@ class Home {
      * Removes the room <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeRoomsListener(listener: CollectionListener<Room> | CollectionListenerObject<Room>) {
+    public removeRoomsListener(listener: CollectionListener<Room> | CollectionListenerObject<Room> | null): void {
         this.roomsChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a collection of the rooms of this home.
-     */
-    public getRooms(): Array<Room> {
+    /** Returns a copy of the list of the rooms of this home. */
+    public getRooms(): Room[] {
         return this.rooms.slice(0);
     }
 
@@ -879,7 +693,7 @@ class Home {
      * @java addRoom(com.eteks.sweethome3d.model.Room)
      * @java addRoom(com.eteks.sweethome3d.model.Room,int)
      */
-    public addRoom(room: Room, index: number = this.rooms.length) {
+    public addRoom(room: Room, index: number = this.rooms.length): void {
         // Make a copy of the list to avoid conflicts in the list returned by getRooms
         this.rooms = this.rooms.slice(0);
         Home.checkIndexForAdd(index, this.rooms.length);
@@ -896,10 +710,10 @@ class Home {
      * equal to {@link CollectionEvent.Type#DELETE}.
      * @param room  the room to remove
      */
-    public deleteRoom(room: Room) {
+    public deleteRoom(room: Room): void {
         //  Ensure selectedItems don't keep a reference to room
         this.deselectItem(room);
-        const index: number = this.rooms.indexOf(room);
+        const index = this.rooms.indexOf(room);
         if (index !== -1) {
             room.setLevel(null);
             // Make a copy of the list to avoid conflicts in the list returned by getRooms
@@ -913,7 +727,7 @@ class Home {
      * Adds the wall <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addWallsListener(listener: CollectionListener<Wall> | CollectionListenerObject<Wall>) {
+    public addWallsListener(listener: CollectionListener<Wall> | CollectionListenerObject<Wall> | null): void {
         this.wallsChangeSupport.addCollectionListener(listener);
     }
 
@@ -921,14 +735,12 @@ class Home {
      * Removes the wall <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeWallsListener(listener: CollectionListener<Wall> | CollectionListenerObject<Wall>) {
+    public removeWallsListener(listener: CollectionListener<Wall> | CollectionListenerObject<Wall> | null): void {
         this.wallsChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a collection of the walls of this home.
-     */
-    public getWalls(): Array<Wall> {
+    /** Returns a copy of the collection of the walls of this home. */
+    public getWalls(): Wall[] {
         return this.walls.slice(0);
     }
 
@@ -940,7 +752,7 @@ class Home {
      * equal to {@link CollectionEvent.Type#ADD}.
      * @param wall  the wall to add
      */
-    public addWall(wall: Wall) {
+    public addWall(wall: Wall): void {
         // Make a copy of the list to avoid conflicts in the list returned by getWalls
         this.walls = this.walls.slice(0);
         this.walls.push(wall);
@@ -957,7 +769,7 @@ class Home {
      * If any wall is attached to <code>wall</code> they will be detached from it.
      * @param wall  the wall to remove
      */
-    public deleteWall(wall: Wall) {
+    public deleteWall(wall: Wall): void {
         //  Ensure selectedItems don't keep a reference to wall
         this.deselectItem(wall);
         // Detach any other wall attached to wall (Java's wall.equals: the identity, which Wall does not override)
@@ -972,7 +784,7 @@ class Home {
                 otherWall.setWallAtEnd(null);
             }
         }
-        const index: number = this.walls.indexOf(wall);
+        const index = this.walls.indexOf(wall);
         if (index !== -1) {
             wall.setLevel(null);
             // Make a copy of the list to avoid conflicts in the list returned by getWalls
@@ -986,7 +798,7 @@ class Home {
      * Adds the polyline <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addPolylinesListener(listener: CollectionListener<Polyline> | CollectionListenerObject<Polyline>) {
+    public addPolylinesListener(listener: CollectionListener<Polyline> | CollectionListenerObject<Polyline> | null): void {
         this.polylinesChangeSupport.addCollectionListener(listener);
     }
 
@@ -994,14 +806,12 @@ class Home {
      * Removes the polyline <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removePolylinesListener(listener: CollectionListener<Polyline> | CollectionListenerObject<Polyline>) {
+    public removePolylinesListener(listener: CollectionListener<Polyline> | CollectionListenerObject<Polyline> | null): void {
         this.polylinesChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a collection of the polylines of this home.
-     */
-    public getPolylines(): Array<Polyline> {
+    /** Returns a copy of the list of the polylines of this home. */
+    public getPolylines(): Polyline[] {
         return this.polylines.slice(0);
     }
 
@@ -1017,7 +827,7 @@ class Home {
      * @java addPolyline(com.eteks.sweethome3d.model.Polyline)
      * @java addPolyline(com.eteks.sweethome3d.model.Polyline,int)
      */
-    public addPolyline(polyline: Polyline, index: number = this.polylines.length) {
+    public addPolyline(polyline: Polyline, index: number = this.polylines.length): void {
         // Make a copy of the list to avoid conflicts in the list returned by getPolylines
         this.polylines = this.polylines.slice(0);
         Home.checkIndexForAdd(index, this.polylines.length);
@@ -1034,10 +844,10 @@ class Home {
      * equal to {@link CollectionEvent.Type#DELETE}.
      * @param polyline  the polyline to remove
      */
-    public deletePolyline(polyline: Polyline) {
+    public deletePolyline(polyline: Polyline): void {
         //  Ensure selectedItems don't keep a reference to polyline
         this.deselectItem(polyline);
-        const index: number = this.polylines.indexOf(polyline);
+        const index = this.polylines.indexOf(polyline);
         if (index !== -1) {
             polyline.setLevel(null);
             // Make a copy of the list to avoid conflicts in the list returned by getPolylines
@@ -1051,7 +861,7 @@ class Home {
      * Adds the dimension line <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addDimensionLinesListener(listener: CollectionListener<DimensionLine> | CollectionListenerObject<DimensionLine>) {
+    public addDimensionLinesListener(listener: CollectionListener<DimensionLine> | CollectionListenerObject<DimensionLine> | null): void {
         this.dimensionLinesChangeSupport.addCollectionListener(listener);
     }
 
@@ -1059,14 +869,12 @@ class Home {
      * Removes the dimension line <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeDimensionLinesListener(listener: CollectionListener<DimensionLine> | CollectionListenerObject<DimensionLine>) {
+    public removeDimensionLinesListener(listener: CollectionListener<DimensionLine> | CollectionListenerObject<DimensionLine> | null): void {
         this.dimensionLinesChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a collection of the dimension lines of this home.
-     */
-    public getDimensionLines(): Array<DimensionLine> {
+    /** Returns a copy of the collection of the dimension lines of this home. */
+    public getDimensionLines(): DimensionLine[] {
         return this.dimensionLines.slice(0);
     }
 
@@ -1079,7 +887,7 @@ class Home {
      * equal to {@link CollectionEvent.Type#ADD}.
      * @param dimensionLine  the dimension line to add
      */
-    public addDimensionLine(dimensionLine: DimensionLine) {
+    public addDimensionLine(dimensionLine: DimensionLine): void {
         // Make a copy of the list to avoid conflicts in the list returned by getDimensionLines
         this.dimensionLines = this.dimensionLines.slice(0);
         this.dimensionLines.push(dimensionLine);
@@ -1096,10 +904,10 @@ class Home {
      * equal to {@link CollectionEvent.Type#DELETE}.
      * @param dimensionLine  the dimension line to remove
      */
-    public deleteDimensionLine(dimensionLine: DimensionLine) {
+    public deleteDimensionLine(dimensionLine: DimensionLine): void {
         //  Ensure selectedItems don't keep a reference to dimension line
         this.deselectItem(dimensionLine);
-        const index: number = this.dimensionLines.indexOf(dimensionLine);
+        const index = this.dimensionLines.indexOf(dimensionLine);
         if (index !== -1) {
             dimensionLine.setLevel(null);
             // Make a copy of the list to avoid conflicts in the list returned by getDimensionLines
@@ -1113,7 +921,7 @@ class Home {
      * Adds the label <code>listener</code> in parameter to this home.
      * @param listener the listener to add
      */
-    public addLabelsListener(listener: CollectionListener<Label> | CollectionListenerObject<Label>) {
+    public addLabelsListener(listener: CollectionListener<Label> | CollectionListenerObject<Label> | null): void {
         this.labelsChangeSupport.addCollectionListener(listener);
     }
 
@@ -1121,14 +929,12 @@ class Home {
      * Removes the label <code>listener</code> in parameter from this home.
      * @param listener the listener to remove
      */
-    public removeLabelsListener(listener: CollectionListener<Label> | CollectionListenerObject<Label>) {
+    public removeLabelsListener(listener: CollectionListener<Label> | CollectionListenerObject<Label> | null): void {
         this.labelsChangeSupport.removeCollectionListener(listener);
     }
 
-    /**
-     * Returns a collection of the labels of this home.
-     */
-    public getLabels(): Array<Label> {
+    /** Returns a copy of the collection of the labels of this home. */
+    public getLabels(): Label[] {
         return this.labels.slice(0);
     }
 
@@ -1141,7 +947,7 @@ class Home {
      * equal to {@link CollectionEvent.Type#ADD}.
      * @param label  the label to add
      */
-    public addLabel(label: Label) {
+    public addLabel(label: Label): void {
         // Make a copy of the list to avoid conflicts in the list returned by getLabels
         this.labels = this.labels.slice(0);
         this.labels.push(label);
@@ -1157,10 +963,10 @@ class Home {
      * equal to {@link CollectionEvent.Type#DELETE}.
      * @param label  the label to remove
      */
-    public deleteLabel(label: Label) {
+    public deleteLabel(label: Label): void {
         //  Ensure selectedItems don't keep a reference to label
         this.deselectItem(label);
-        const index: number = this.labels.indexOf(label);
+        const index = this.labels.indexOf(label);
         if (index !== -1) {
             label.setLevel(null);
             // Make a copy of the list to avoid conflicts in the list returned by getLabels
@@ -1174,15 +980,17 @@ class Home {
      * Returns all the selectable and viewable items in this home, except the observer camera.
      * @return a list containing viewable walls, rooms, furniture, dimension lines, polylines, labels and compass.
      */
-    public getSelectableViewableItems(): Array<Selectable> {
-        const items: Array<Selectable> = [];
-        this.addViewableItems(this.walls, items);
-        this.addViewableItems(this.rooms, items);
-        this.addViewableItems(this.dimensionLines, items);
-        this.addViewableItems(this.polylines, items);
-        this.addViewableItems(this.labels, items);
+    public getSelectableViewableItems(): Selectable[] {
+        const items: Selectable[] = [];
+        Home.addViewableItems(this.walls, items);
+        Home.addViewableItems(this.rooms, items);
+        Home.addViewableItems(this.dimensionLines, items);
+        Home.addViewableItems(this.polylines, items);
+        Home.addViewableItems(this.labels, items);
         for (const piece of this.getFurniture()) {
-            if (piece.isVisible() && (piece.getLevel() == null || piece.getLevel().isViewable())) {
+            // the level read once, where Java calls the getter again (no side effect)
+            const level = piece.getLevel();
+            if (piece.isVisible() && (level == null || level.isViewable())) {
                 items.push(piece);
             }
         }
@@ -1194,12 +1002,14 @@ class Home {
 
     /**
      * Adds the viewable items to the set of selectable viewable items. Java tests <code>item instanceof Elevatable</code>, true for
-     * every item of these lists but a null one, which a failed add leaves (Home.java:1335-1346).
+     * every item of these lists but a null one, which a failed add leaves (Home.java:1335-1346); the level is read once, where Java
+     * calls the getter again (no side effect).
      */
-    addViewableItems(items: Array<Selectable & Elevatable>, selectableViewableItems: Array<Selectable>) {
+    private static addViewableItems(items: ReadonlyArray<Selectable & Elevatable>, selectableViewableItems: Selectable[]): void {
         for (const item of items) {
             if (item != null) {
-                if (item.getLevel() == null || item.getLevel().isViewable()) {
+                const level = item.getLevel();
+                if (level == null || level.isViewable()) {
                     selectableViewableItems.push(item);
                 }
             }
@@ -1211,10 +1021,8 @@ class Home {
      * @return a list containing environment, compass, levels, walls, rooms, furniture and their possible children,
      * polylines, dimension lines, labels and cameras.
      */
-    public getHomeObjects(): Array<HomeObject> {
-        let homeItems: Array<HomeObject> = [];
-        homeItems.push(this.environment);
-        homeItems.push(this.compass);
+    public getHomeObjects(): HomeObject[] {
+        let homeItems: HomeObject[] = [this.environment, this.compass];
         homeItems = homeItems.concat(this.levels, this.walls, this.rooms, this.dimensionLines, this.polylines, this.labels);
         for (const piece of this.getFurniture()) {
             homeItems.push(piece);
@@ -1222,8 +1030,7 @@ class Home {
                 homeItems = homeItems.concat(piece.getAllFurniture());
             }
         }
-        homeItems.push(this.topCamera);
-        homeItems.push(this.observerCamera);
+        homeItems.push(this.topCamera, this.observerCamera);
         return homeItems.concat(this.storedCameras, this.environment.getVideoCameraPath());
     }
 
@@ -1236,17 +1043,13 @@ class Home {
             && this.dimensionLines.length === 0 && this.polylines.length === 0 && this.labels.length === 0;
     }
 
-    /**
-     * Returns the wall height of this home.
-     */
+    /** Returns the wall height of this home. */
     public getWallHeight(): number {
         return this.wallHeight;
     }
 
-    /**
-     * Returns the name of this home.
-     */
-    public getName(): string {
+    /** Returns the name of this home. */
+    public getName(): string | null {
         return this.name;
     }
 
@@ -1254,70 +1057,55 @@ class Home {
      * Sets the name of this home and fires a <code>PropertyChangeEvent</code>.
      * @param name  the new name of this home
      */
-    public setName(name: string) {
+    public setName(name: string | null): void {
         if (name !== this.name) {
-            const oldName: string = this.name;
+            const oldName = this.name;
             this.name = name;
             this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
         }
     }
 
-    /**
-     * Returns whether the state of this home is modified or not.
-     */
+    /** Returns whether the state of this home is modified or not. */
     public isModified(): boolean {
         return this.modified;
     }
 
-    /**
-     * Sets the modified state of this home and fires a <code>PropertyChangeEvent</code>.
-     */
-    public setModified(modified: boolean) {
+    /** Sets the modified state of this home and fires a <code>PropertyChangeEvent</code>. */
+    public setModified(modified: boolean): void {
         if (modified !== this.modified) {
             this.modified = modified;
             this.propertyChangeSupport.firePropertyChange("MODIFIED", !modified, modified);
         }
     }
 
-    /**
-     * Returns whether this home was recovered or not.
-     */
+    /** Returns whether this home was recovered or not. */
     public isRecovered(): boolean {
         return this.recovered;
     }
 
-    /**
-     * Sets whether this home was recovered or not and fires a <code>PropertyChangeEvent</code>.
-     */
-    public setRecovered(recovered: boolean) {
+    /** Sets whether this home was recovered or not and fires a <code>PropertyChangeEvent</code>. */
+    public setRecovered(recovered: boolean): void {
         if (recovered !== this.recovered) {
             this.recovered = recovered;
             this.propertyChangeSupport.firePropertyChange("RECOVERED", !recovered, recovered);
         }
     }
 
-    /**
-     * Returns whether this home was repaired or not.
-     */
+    /** Returns whether this home was repaired or not. */
     public isRepaired(): boolean {
         return this.repaired;
     }
 
-    /**
-     * Sets whether this home is repaired or not and fires a <code>PropertyChangeEvent</code>.
-     */
-    public setRepaired(repaired: boolean) {
+    /** Sets whether this home is repaired or not and fires a <code>PropertyChangeEvent</code>. */
+    public setRepaired(repaired: boolean): void {
         if (repaired !== this.repaired) {
             this.repaired = repaired;
             this.propertyChangeSupport.firePropertyChange("REPAIRED", !repaired, repaired);
         }
     }
 
-    /**
-     * Returns the furniture property name on which home is sorted or <code>null</code> if
-     * home furniture isn't sorted.
-     */
-    public getFurnitureSortedPropertyName(): string {
+    /** Returns the furniture property name on which home is sorted or <code>null</code> if home furniture isn't sorted. */
+    public getFurnitureSortedPropertyName(): string | null {
         return this.furnitureSortedPropertyName;
     }
 
@@ -1326,12 +1114,13 @@ class Home {
      * and fires a <code>PropertyChangeEvent</code>.
      * @param furnitureSortedPropertyName the name of the property
      */
-    public setFurnitureSortedPropertyName(furnitureSortedPropertyName: string) {
+    public setFurnitureSortedPropertyName(furnitureSortedPropertyName: string | null): void {
         if (furnitureSortedPropertyName !== this.furnitureSortedPropertyName) {
-            const oldFurnitureSortedPropertyName: string = this.furnitureSortedPropertyName;
+            const oldFurnitureSortedPropertyName = this.furnitureSortedPropertyName;
             this.furnitureSortedPropertyName = furnitureSortedPropertyName;
             this.furnitureSortedProperty = furnitureSortedPropertyName != null ? Home.sortablePropertyOf(furnitureSortedPropertyName) : null;
-            this.propertyChangeSupport.firePropertyChange("FURNITURE_SORTED_PROPERTY", oldFurnitureSortedPropertyName, furnitureSortedPropertyName);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_SORTED_PROPERTY", oldFurnitureSortedPropertyName,
+                furnitureSortedPropertyName);
         }
     }
 
@@ -1342,7 +1131,7 @@ class Home {
      * should be replaced by calls to {@link #getFurnitureSortedPropertyName()} and {@link #setFurnitureSortedPropertyName(String)}
      * to allow sorting on additional properties.
      */
-    public getFurnitureSortedProperty(): any {
+    public getFurnitureSortedProperty(): string | null {
         return this.furnitureSortedProperty;
     }
 
@@ -1354,18 +1143,17 @@ class Home {
      * should be replaced by calls to {@link #getFurnitureSortedPropertyName()} and {@link #setFurnitureSortedPropertyName(String)}
      * to allow sorting on additional properties.
      */
-    public setFurnitureSortedProperty(furnitureSortedProperty: any) {
+    public setFurnitureSortedProperty(furnitureSortedProperty: string | null): void {
         if (furnitureSortedProperty !== this.furnitureSortedProperty) {
-            const oldFurnitureSortedProperty: any = this.furnitureSortedProperty;
+            const oldFurnitureSortedProperty = this.furnitureSortedProperty;
             this.furnitureSortedProperty = furnitureSortedProperty;
+            // the property's name: the property itself in the JS edition
             this.furnitureSortedPropertyName = furnitureSortedProperty;
             this.propertyChangeSupport.firePropertyChange("FURNITURE_SORTED_PROPERTY", oldFurnitureSortedProperty, furnitureSortedProperty);
         }
     }
 
-    /**
-     * Returns whether furniture is sorted in ascending or descending order.
-     */
+    /** Returns whether furniture is sorted in ascending or descending order. */
     public isFurnitureDescendingSorted(): boolean {
         return this.furnitureDescendingSorted;
     }
@@ -1374,18 +1162,19 @@ class Home {
      * Sets the furniture sort order on which home should be sorted
      * and fires a <code>PropertyChangeEvent</code>.
      */
-    public setFurnitureDescendingSorted(furnitureDescendingSorted: boolean) {
+    public setFurnitureDescendingSorted(furnitureDescendingSorted: boolean): void {
         if (furnitureDescendingSorted !== this.furnitureDescendingSorted) {
             this.furnitureDescendingSorted = furnitureDescendingSorted;
-            this.propertyChangeSupport.firePropertyChange("FURNITURE_DESCENDING_SORTED", !furnitureDescendingSorted, furnitureDescendingSorted);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_DESCENDING_SORTED", !furnitureDescendingSorted,
+                furnitureDescendingSorted);
         }
     }
 
     /**
-     * Returns a list of the furniture property names that are visible. Java's branch for a null list (Home.java:1585-1586) is left
-     * out: only Java's readObject leaves the field null (ruling PR-9).
+     * Returns a copy of the list of the furniture property names that are visible. Java's branch for a null list
+     * (Home.java:1585-1586) is left out: only Java's readObject leaves the field null (ruling PR-9).
      */
-    public getFurnitureVisiblePropertyNames(): Array<string> {
+    public getFurnitureVisiblePropertyNames(): Array<string | null> {
         return this.furnitureVisiblePropertyNames.slice(0);
     }
 
@@ -1394,10 +1183,10 @@ class Home {
      * then fires a <code>PropertyChangeEvent</code>.
      * @param furnitureVisiblePropertyNames  the property names to display
      */
-    public setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames: Array<string>) {
+    public setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames: ReadonlyArray<string | null>): void {
         if (furnitureVisiblePropertyNames !== this.furnitureVisiblePropertyNames
-            && (furnitureVisiblePropertyNames == null || !Arrays.equals(furnitureVisiblePropertyNames, this.furnitureVisiblePropertyNames))) {
-            const oldFurnitureVisiblePropertyNames: Array<string> = this.furnitureVisiblePropertyNames;
+            && !Arrays.equals(furnitureVisiblePropertyNames, this.furnitureVisiblePropertyNames)) {
+            const oldFurnitureVisiblePropertyNames = this.furnitureVisiblePropertyNames;
             this.furnitureVisiblePropertyNames = furnitureVisiblePropertyNames.slice(0);
             this.furnitureVisibleProperties = [];
             for (const propertyName of furnitureVisiblePropertyNames) {
@@ -1412,13 +1201,13 @@ class Home {
     }
 
     /**
-     * Returns a list of the furniture properties that are visible. Java's branch for a null list (Home.java:1625-1626) is left out:
-     * only Java's readObject leaves the field null (ruling PR-9).
+     * Returns a copy of the list of the furniture properties that are visible. Java's branch for a null list (Home.java:1625-1626)
+     * is left out: only Java's readObject leaves the field null (ruling PR-9).
      * @deprecated {@link #getFurnitureVisibleProperties()} and {@link #setFurnitureVisibleProperties(List<HomePieceOfFurniture.SortableProperty>)}
      * should be replaced by calls to {@link #getFurnitureVisiblePropertyNames()} and {@link #setFurnitureSortedPropertyName(List<String>)}
      * to allow displaying additional properties.
      */
-    public getFurnitureVisibleProperties(): Array<any> {
+    public getFurnitureVisibleProperties(): Array<string | null> {
         return this.furnitureVisibleProperties.slice(0);
     }
 
@@ -1430,17 +1219,19 @@ class Home {
      * should be replaced by calls to {@link #getFurnitureVisiblePropertyNames()} and {@link #setFurnitureSortedPropertyName(List<String>)}
      * to allow displaying additional properties.
      */
-    public setFurnitureVisibleProperties(furnitureVisibleProperties: Array<any>) {
+    public setFurnitureVisibleProperties(furnitureVisibleProperties: ReadonlyArray<string | null>): void {
         if (furnitureVisibleProperties !== this.furnitureVisibleProperties
-            && (furnitureVisibleProperties == null || !Arrays.equals(furnitureVisibleProperties, this.furnitureVisibleProperties))) {
-            const oldFurnitureVisibleProperties: Array<any> = this.furnitureVisibleProperties;
+            && !Arrays.equals(furnitureVisibleProperties, this.furnitureVisibleProperties)) {
+            const oldFurnitureVisibleProperties = this.furnitureVisibleProperties;
             this.furnitureVisibleProperties = furnitureVisibleProperties.slice(0);
             this.furnitureVisiblePropertyNames = [];
             for (const property of furnitureVisibleProperties) {
                 if (property == null) {
                     // property.name(), Home.java:1647 (docs/FORK.md, defect 196)
-                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null');
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()"'
+                        + ' because "<local4>" is null');
                 }
+                // the property's name: the property itself in the JS edition
                 this.furnitureVisiblePropertyNames.push(property);
             }
             this.propertyChangeSupport.firePropertyChange("FURNITURE_VISIBLE_PROPERTIES", oldFurnitureVisibleProperties.slice(0),
@@ -1448,45 +1239,52 @@ class Home {
         }
     }
 
-    /**
-     * Returns the list of furniture additional properties which should be handled in the user interface.
-     */
-    public getFurnitureAdditionalProperties(): Array<ObjectProperty> {
-        return this.furnitureAdditionalProperties.slice(0);
+    /** Returns a copy of the list of furniture additional properties which should be handled in the user interface. */
+    public getFurnitureAdditionalProperties(): ObjectProperty[] {
+        return Home.unmodifiableList(this.furnitureAdditionalProperties);
     }
 
-    /**
-     * Sets the list of furniture additional properties which should be handled in the user interface.
-     */
-    public setFurnitureAdditionalProperties(furnitureAdditionalProperties: Array<ObjectProperty>) {
+    /** Sets the list of furniture additional properties which should be handled in the user interface. */
+    public setFurnitureAdditionalProperties(furnitureAdditionalProperties: ReadonlyArray<ObjectProperty>): void {
         if (furnitureAdditionalProperties !== this.furnitureAdditionalProperties
-            && (furnitureAdditionalProperties == null || !Arrays.equals(furnitureAdditionalProperties, this.furnitureAdditionalProperties))) {
-            const oldFurnitureAdditionalProperties: Array<ObjectProperty> = this.furnitureAdditionalProperties;
+            && !Arrays.equals(furnitureAdditionalProperties, this.furnitureAdditionalProperties)) {
+            const oldFurnitureAdditionalProperties = this.furnitureAdditionalProperties;
             this.furnitureAdditionalProperties = furnitureAdditionalProperties.slice(0);
             // Remove visible properties not in additional properties
-            const furnitureVisiblePropertyNames: Array<string> = this.getFurnitureVisiblePropertyNames();
-            for (let i: number = furnitureVisiblePropertyNames.length - 1; i >= 0; i--) {
-                // Additional properties are ObjectProperty instances
-                if (Home.sortablePropertyOf(furnitureVisiblePropertyNames[i]) == null
-                    && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(furnitureVisiblePropertyNames[i]))) {
+            const furnitureVisiblePropertyNames = this.getFurnitureVisiblePropertyNames();
+            for (let i = furnitureVisiblePropertyNames.length - 1; i >= 0; i--) {
+                const name = furnitureVisiblePropertyNames[i];
+                // Additional properties are ObjectProperty instances (a null name throws in sortablePropertyOf, as in valueOf)
+                if (Home.sortablePropertyOf(name) == null
+                    && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(name))) {
                     furnitureVisiblePropertyNames.splice(i, 1);
                 }
             }
             this.setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames);
             // Reset sorted property if not in additional properties
-            if (this.getFurnitureSortedPropertyName() != null
-                && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(this.getFurnitureSortedPropertyName()))) {
+            const furnitureSortedPropertyName = this.getFurnitureSortedPropertyName();
+            if (furnitureSortedPropertyName != null
+                && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(furnitureSortedPropertyName))) {
                 this.setFurnitureSortedPropertyName(null);
             }
-            this.propertyChangeSupport.firePropertyChange("FURNITURE_ADDITIONAL_PROPERTIES", oldFurnitureAdditionalProperties.slice(0),
-                furnitureAdditionalProperties.slice(0));
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_ADDITIONAL_PROPERTIES",
+                Home.unmodifiableList(oldFurnitureAdditionalProperties), furnitureAdditionalProperties.slice(0));
         }
     }
 
     /**
-     * Returns the plan background image of this home.
+     * Returns a copy of <code>list</code>, or Java's NullPointerException of <code>Collections.unmodifiableList(null)</code> (the
+     * additional properties of a home made by Home(Home)).
      */
-    public getBackgroundImage(): BackgroundImage {
+    private static unmodifiableList(list: ObjectProperty[] | null): ObjectProperty[] {
+        if (list == null) {
+            throw new TypeError('Cannot invoke "java.util.List.getClass()" because "list" is null');
+        }
+        return list.slice(0);
+    }
+
+    /** Returns the plan background image of this home. */
+    public getBackgroundImage(): BackgroundImage | null {
         return this.backgroundImage;
     }
 
@@ -1494,24 +1292,20 @@ class Home {
      * Sets the plan background image of this home and fires a <code>PropertyChangeEvent</code>.
      * @param backgroundImage  the new background image
      */
-    public setBackgroundImage(backgroundImage: BackgroundImage) {
+    public setBackgroundImage(backgroundImage: BackgroundImage | null): void {
         if (backgroundImage !== this.backgroundImage) {
-            const oldBackgroundImage: BackgroundImage = this.backgroundImage;
+            const oldBackgroundImage = this.backgroundImage;
             this.backgroundImage = backgroundImage;
             this.propertyChangeSupport.firePropertyChange("BACKGROUND_IMAGE", oldBackgroundImage, backgroundImage);
         }
     }
 
-    /**
-     * Returns the camera used to display this home from a top point of view.
-     */
+    /** Returns the camera used to display this home from a top point of view. */
     public getTopCamera(): Camera {
         return this.topCamera;
     }
 
-    /**
-     * Returns the camera used to display this home from an observer point of view.
-     */
+    /** Returns the camera used to display this home from an observer point of view. */
     public getObserverCamera(): ObserverCamera {
         return this.observerCamera;
     }
@@ -1520,17 +1314,15 @@ class Home {
      * Sets the camera used to display this home and fires a <code>PropertyChangeEvent</code>.
      * @param camera  the camera to use
      */
-    public setCamera(camera: Camera) {
+    public setCamera(camera: Camera | null): void {
         if (camera !== this.camera) {
-            const oldCamera: Camera = this.camera;
+            const oldCamera = this.camera;
             this.camera = camera;
             this.propertyChangeSupport.firePropertyChange("CAMERA", oldCamera, camera);
         }
     }
 
-    /**
-     * Returns the camera used to display this home.
-     */
+    /** Returns the camera used to display this home, the top camera until one is set. */
     public getCamera(): Camera {
         if (this.camera == null) {
             // Use by default top camera
@@ -1544,43 +1336,36 @@ class Home {
      * The list given as parameter is cloned but not the camera instances it contains.
      * @param storedCameras  the new list of cameras
      */
-    public setStoredCameras(storedCameras: Array<Camera>) {
+    public setStoredCameras(storedCameras: ReadonlyArray<Camera> | null): void {
         if (!Arrays.equals(this.storedCameras, storedCameras)) {
-            const oldStoredCameras: Array<Camera> = this.storedCameras;
+            const oldStoredCameras = this.storedCameras;
             if (storedCameras == null) {
                 this.storedCameras = [];
-            } else {
-                this.storedCameras = storedCameras.slice(0);
+                // Collections.unmodifiableList(storedCameras) in the event, Home.java:1770
+                throw new TypeError('Cannot invoke "java.util.List.getClass()" because "list" is null');
             }
+            this.storedCameras = storedCameras.slice(0);
             this.propertyChangeSupport.firePropertyChange("STORED_CAMERAS", oldStoredCameras.slice(0), storedCameras.slice(0));
         }
     }
 
-    /**
-     * Returns a list of the cameras stored by this home.
-     */
-    public getStoredCameras(): Array<Camera> {
+    /** Returns a copy of the list of the cameras stored by this home. */
+    public getStoredCameras(): Camera[] {
         return this.storedCameras.slice(0);
     }
 
-    /**
-     * Returns the environment attributes of this home.
-     */
+    /** Returns the environment attributes of this home. */
     public getEnvironment(): HomeEnvironment {
         return this.environment;
     }
 
-    /**
-     * Returns the compass associated to this home.
-     */
+    /** Returns the compass associated to this home. */
     public getCompass(): Compass {
         return this.compass;
     }
 
-    /**
-     * Returns the print attributes of this home.
-     */
-    public getPrint(): HomePrint {
+    /** Returns the print attributes of this home. */
+    public getPrint(): HomePrint | null {
         return this.print;
     }
 
@@ -1588,9 +1373,9 @@ class Home {
      * Sets the print attributes of this home and fires a <code>PropertyChangeEvent</code>.
      * @param print  the new print attributes
      */
-    public setPrint(print: HomePrint) {
+    public setPrint(print: HomePrint | null): void {
         if (print !== this.print) {
-            const oldPrint: HomePrint = this.print;
+            const oldPrint = this.print;
             this.print = print;
             this.propertyChangeSupport.firePropertyChange("PRINT", oldPrint, print);
         }
@@ -1603,7 +1388,7 @@ class Home {
      * should be replaced by calls to {@link #getProperty(String)} and {@link #setProperty(String, String)}
      * to ensure they can be easily saved and read. Future file format might not save visual properties anymore.
      */
-    public getVisualProperty(name: string): any {
+    public getVisualProperty(name: string | null): unknown {
         const value = name == null ? this.nullNamedVisualProperty : Home.getEntry(this.visualProperties, name);
         return value === undefined ? null : value;
     }
@@ -1614,7 +1399,7 @@ class Home {
      * should be replaced by calls to {@link #getProperty(String)} and {@link #setProperty(String, String)}
      * to ensure they can be easily saved and read. Future file format might not save visual properties anymore.
      */
-    public setVisualProperty(name: string, value: any) {
+    public setVisualProperty(name: string | null, value: unknown): void {
         if (name == null) {
             this.nullNamedVisualProperty = value;
         } else {
@@ -1626,8 +1411,8 @@ class Home {
      * Returns the value of the property <code>name</code> associated with this home.
      * @return the value of the property or <code>null</code> if it doesn't exist.
      */
-    public getProperty(name: string): string {
-        const value = name == null ? this.nullNamedProperty : Home.getEntry<string>(this.properties, name);
+    public getProperty(name: string | null): string | null {
+        const value = name == null ? this.nullNamedProperty : Home.getEntry(this.properties, name);
         return value === undefined ? null : value;
     }
 
@@ -1636,8 +1421,8 @@ class Home {
      * @return an instance of {@link Long}, {@link Double} or <code>null</code> if the property
      * doesn't exist or can't be parsed.
      */
-    public getNumericProperty(name: string): number {
-        const value: string = this.getProperty(name);
+    public getNumericProperty(name: string | null): number | null {
+        const value = this.getProperty(name);
         if (value != null) {
             const longValue = Home.parseLong(value);
             return longValue != null ? longValue : Home.parseDouble(value);
@@ -1654,8 +1439,8 @@ class Home {
      * @param name   the name of the property to set
      * @param value  the new value of the property
      */
-    public setProperty(name: string, value: string) {
-        const oldValue: string = this.getProperty(name);
+    public setProperty(name: string | null, value: string | null): void {
+        const oldValue = this.getProperty(name);
         if (value == null) {
             if (oldValue != null) {
                 if (name == null) {
@@ -1680,8 +1465,8 @@ class Home {
      * Returns the property names, the name null first when it is one (a HashMap's order).
      * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
-    public getPropertyNames(): Array<string> {
-        const names: Array<string> = Object.keys(this.properties);
+    public getPropertyNames(): Array<string | null> {
+        const names: Array<string | null> = Object.keys(this.properties);
         if (this.nullNamedProperty !== undefined) {
             // A HashMap lists its null key first
             names.unshift(null);
@@ -1696,14 +1481,12 @@ class Home {
      * whereas changes on properties of {@link Property} enum will be notified with an event where
      * the property name will be equal to the value returned by {@link Property#name()} call.
      */
-    public addPropertyChangeListener(propertyName: string, listener: PropertyChangeListener) {
+    public addPropertyChangeListener(propertyName: string | null, listener: Home.Listener): void {
         this.propertyChangeSupport.addPropertyChangeListener(propertyName, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this object.
-     */
-    public removePropertyChangeListener(propertyName: string, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this object. */
+    public removePropertyChangeListener(propertyName: string | null, listener: Home.Listener): void {
         this.propertyChangeSupport.removePropertyChangeListener(propertyName, listener);
     }
 
@@ -1719,7 +1502,7 @@ class Home {
      * Sets whether home objects belonging to the base plan (generally walls, rooms,
      * dimension lines and texts) are locked and fires a <code>PropertyChangeEvent</code>.
      */
-    public setBasePlanLocked(basePlanLocked: boolean) {
+    public setBasePlanLocked(basePlanLocked: boolean): void {
         if (basePlanLocked !== this.basePlanLocked) {
             this.basePlanLocked = basePlanLocked;
             this.propertyChangeSupport.firePropertyChange("BASE_PLAN_LOCKED", !basePlanLocked, basePlanLocked);
@@ -1742,7 +1525,7 @@ class Home {
      * Sets the version of this home.
      * @param version  the new version
      */
-    public setVersion(version: number) {
+    public setVersion(version: number): void {
         this.version = version;
     }
 
@@ -1751,11 +1534,11 @@ class Home {
      * Listeners bound to this home aren't added to the returned home.
      */
     public clone(): Home {
-        // Java's Object.clone: a copy of the fields with the class's prototype (not the original's: ruling P4-D)
+        // Java's Object.clone: an object of the same class with a copy of each field, sharing nothing afterwards (ruling P4-D). Java
+        // catches only CloneNotSupportedException, which a Cloneable Home never throws: any other exception of the copy goes through
+        // (docs/FORK.md, defect 206)
         const clone: Home = Object.create(Object.getPrototypeOf(this));
-        for (const name of Object.keys(this)) {
-            clone[name] = this[name];
-        }
+        Object.assign(clone, this);
         Home.copyHomeData(this, clone);
         Home.initListenersSupport(clone);
         clone.addModelListeners();
@@ -1767,15 +1550,13 @@ class Home {
      * <code>destination.levels.get(source.levels.indexOf(level))</code>: an IndexOutOfBoundsException for a level that is not one of
      * the source's (docs/FORK.md, defect 205).
      */
-    static copiedLevel(source: Home, destination: Home, level: Level): Level {
+    private static copiedLevel(source: Home, destination: Home, level: Level): Level {
         const index = source.levels.indexOf(level);
         return destination.levels[Objects.checkIndex(index, destination.levels.length)];
     }
 
-    /**
-     * Copies all data of a <code>source</code> home to a <code>destination</code> home.
-     */
-    static copyHomeData(source: Home, destination: Home) {
+    /** Copies all data of a <code>source</code> home to a <code>destination</code> home. */
+    private static copyHomeData(source: Home, destination: Home): void {
         // Copy non mutable data
         destination.allLevelsSelection = source.allLevelsSelection;
         destination.name = source.name;
@@ -1801,9 +1582,8 @@ class Home {
         destination.labels = Home.cloneSelectableItems(source.labels, source.selectedItems, destination.selectedItems);
         // Deep copy walls
         destination.walls = Wall.clone(source.walls);
-        for (let i: number = 0; i < source.walls.length; i++) {
-            const wall: Wall = source.walls[i];
-            if (source.selectedItems.indexOf(wall) >= 0) {
+        for (let i = 0; i < source.walls.length; i++) {
+            if (source.selectedItems.indexOf(source.walls[i]) >= 0) {
                 destination.selectedItems.push(destination.walls[i]);
             }
         }
@@ -1813,61 +1593,31 @@ class Home {
             for (const level of source.levels) {
                 destination.levels.push(level.clone());
             }
-            for (let i: number = 0; i < source.furniture.length; i++) {
-                const pieceLevel: Level = source.furniture[i].getLevel();
-                if (pieceLevel != null) {
-                    // As soon as there's more than one level, every object is supposed to have its level set
-                    // but as level can still be null for a undetermined reason, prefer to keep level
-                    // to null in the cloned object and having errors further than throwing exception here
-                    destination.furniture[i].setLevel(Home.copiedLevel(source, destination, pieceLevel));
-                }
-            }
-            for (let i: number = 0; i < source.rooms.length; i++) {
-                const roomLevel: Level = source.rooms[i].getLevel();
-                if (roomLevel != null) {
-                    destination.rooms[i].setLevel(Home.copiedLevel(source, destination, roomLevel));
-                }
-            }
-            for (let i: number = 0; i < source.dimensionLines.length; i++) {
-                const dimensionLineLevel: Level = source.dimensionLines[i].getLevel();
-                if (dimensionLineLevel != null) {
-                    destination.dimensionLines[i].setLevel(Home.copiedLevel(source, destination, dimensionLineLevel));
-                }
-            }
-            for (let i: number = 0; i < source.polylines.length; i++) {
-                const polylineLevel: Level = source.polylines[i].getLevel();
-                if (polylineLevel != null) {
-                    destination.polylines[i].setLevel(Home.copiedLevel(source, destination, polylineLevel));
-                }
-            }
-            for (let i: number = 0; i < source.labels.length; i++) {
-                const labelLevel: Level = source.labels[i].getLevel();
-                if (labelLevel != null) {
-                    destination.labels[i].setLevel(Home.copiedLevel(source, destination, labelLevel));
-                }
-            }
-            for (let i: number = 0; i < source.walls.length; i++) {
-                const wallLevel: Level = source.walls[i].getLevel();
-                if (wallLevel != null) {
-                    destination.walls[i].setLevel(Home.copiedLevel(source, destination, wallLevel));
-                }
-            }
+            // As soon as there's more than one level, every object is supposed to have its level set
+            // but as level can still be null for a undetermined reason, prefer to keep level
+            // to null in the cloned object and having errors further than throwing exception here
+            Home.copyLevels(source, destination, source.furniture, destination.furniture);
+            Home.copyLevels(source, destination, source.rooms, destination.rooms);
+            Home.copyLevels(source, destination, source.dimensionLines, destination.dimensionLines);
+            Home.copyLevels(source, destination, source.polylines, destination.polylines);
+            Home.copyLevels(source, destination, source.labels, destination.labels);
+            Home.copyLevels(source, destination, source.walls, destination.walls);
             if (source.selectedLevel != null) {
                 destination.selectedLevel = Home.copiedLevel(source, destination, source.selectedLevel);
             }
         }
-        if (source.print != null && source.print.getPrintedLevels() != null) {
+        const print = source.print;
+        // the printed levels read once, where Java calls the getter again (no side effect)
+        const printedLevels = print != null ? print.getPrintedLevels() : null;
+        if (print != null && printedLevels != null) {
             // Copy printedLevels with updated levels
-            const printedLevels: Array<Level> = source.print.getPrintedLevels().slice(0);
-            for (let i: number = 0; i < printedLevels.length; i++) {
-                printedLevels[i] = Home.copiedLevel(source, destination, printedLevels[i]);
-            }
-            destination.print = new HomePrint(source.print.getPaperOrientation(), source.print.getPaperWidth(), source.print.getPaperHeight(),
-                source.print.getPaperTopMargin(), source.print.getPaperLeftMargin(), source.print.getPaperBottomMargin(),
-                source.print.getPaperRightMargin(), source.print.isFurniturePrinted(), source.print.isPlanPrinted(), printedLevels,
-                source.print.isView3DPrinted(), source.print.getPlanScale(), source.print.getHeaderFormat(), source.print.getFooterFormat());
+            const copiedLevels = printedLevels.map((level) => Home.copiedLevel(source, destination, level));
+            destination.print = new HomePrint(print.getPaperOrientation(), print.getPaperWidth(), print.getPaperHeight(),
+                print.getPaperTopMargin(), print.getPaperLeftMargin(), print.getPaperBottomMargin(), print.getPaperRightMargin(),
+                print.isFurniturePrinted(), print.isPlanPrinted(), copiedLevels, print.isView3DPrinted(), print.getPlanScale(),
+                print.getHeaderFormat(), print.getFooterFormat());
         } else {
-            destination.print = source.print;
+            destination.print = print;
         }
         // Copy cameras
         destination.observerCamera = source.observerCamera.clone();
@@ -1880,10 +1630,7 @@ class Home {
         } else {
             destination.camera = destination.topCamera;
         }
-        destination.storedCameras = [];
-        for (const camera of source.storedCameras) {
-            destination.storedCameras.push(camera.clone());
-        }
+        destination.storedCameras = source.storedCameras.map((camera) => camera.clone());
         // Copy other mutable objects
         destination.environment = source.environment.clone();
         destination.compass = source.compass.clone();
@@ -1900,26 +1647,42 @@ class Home {
     }
 
     /**
+     * Gives each item of <code>destinationItems</code> the copy of the level of the item of <code>sourceItems</code> at its index,
+     * when it has one (Home.java:2025-2063, one loop per kind of item).
+     */
+    private static copyLevels(source: Home, destination: Home, sourceItems: ReadonlyArray<Elevatable>,
+                              destinationItems: ReadonlyArray<Elevatable & { setLevel(level: Level | null): void }>): void {
+        for (let i = 0; i < sourceItems.length; i++) {
+            const level = sourceItems[i].getLevel();
+            if (level != null) {
+                destinationItems[i].setLevel(Home.copiedLevel(source, destination, level));
+            }
+        }
+    }
+
+    /**
      * Returns the list of cloned items in <code>source</code>.
      * If a cloned item is selected its clone will be selected too (ie added to
      * <code>destinationSelectedItems</code>).
      */
-    static cloneSelectableItems<T extends Selectable>(source: Array<T>, sourceSelectedItems: Array<Selectable>, destinationSelectedItems: Array<Selectable>): Array<T> {
-        const destination: Array<T> = [];
+    private static cloneSelectableItems<T extends Selectable>(source: ReadonlyArray<T>, sourceSelectedItems: ReadonlyArray<Selectable>,
+                                                            destinationSelectedItems: Selectable[]): T[] {
+        const destination: T[] = [];
         for (const item of source) {
-            const clone: T = <T>item.clone();
+            // Java's (T)item.clone()
+            const clone = item.clone() as T;
             destination.push(clone);
             if (sourceSelectedItems.indexOf(item) >= 0) {
                 destinationSelectedItems.push(clone);
             } else if (item instanceof HomeFurnitureGroup) {
                 // Check if furniture in group is selected
-                const sourceFurnitureGroup: Array<HomePieceOfFurniture> = item.getAllFurniture();
-                let destinationFurnitureGroup: Array<HomePieceOfFurniture> = null;
-                for (let i: number = 0, n: number = sourceFurnitureGroup.length; i < n; i++) {
-                    const piece: HomePieceOfFurniture = sourceFurnitureGroup[i];
-                    if (sourceSelectedItems.indexOf(piece) >= 0) {
+                const sourceFurnitureGroup = item.getAllFurniture();
+                let destinationFurnitureGroup: HomePieceOfFurniture[] | null = null;
+                for (let i = 0, n = sourceFurnitureGroup.length; i < n; i++) {
+                    if (sourceSelectedItems.indexOf(sourceFurnitureGroup[i]) >= 0) {
                         if (destinationFurnitureGroup == null) {
-                            destinationFurnitureGroup = (<HomeFurnitureGroup><any>clone).getAllFurniture();
+                            // Java's ((HomeFurnitureGroup)clone): the clone of a group is a group
+                            destinationFurnitureGroup = (clone as Selectable as HomeFurnitureGroup).getAllFurniture();
                         }
                         destinationSelectedItems.push(destinationFurnitureGroup[i]);
                     }
@@ -1934,16 +1697,17 @@ class Home {
      * Duplicated items are at the same index as their original and use different ids.
      * @param items  the items to duplicate
      */
-    public static duplicate(items: Array<any>): Array<Selectable> {
-        const list: Array<Selectable> = [];
+    public static duplicate(items: ReadonlyArray<Selectable>): Selectable[] {
+        const list: Selectable[] = [];
         // Clone first walls list with their walls at start and end point set
-        const duplicatedWalls: Array<Wall> = Wall.duplicate(Home.getWallsSubList(items));
-        let wallIndex: number = 0;
+        const duplicatedWalls = Wall.duplicate(Home.getWallsSubList(items));
+        let wallIndex = 0;
         for (const item of items) {
             if (item instanceof Wall) {
                 list.push(duplicatedWalls[wallIndex++]);
             } else if (item instanceof HomeObject) {
-                list.push(<Selectable><any>item.duplicate());
+                // Java's (Selectable)((HomeObject)item).duplicate(): the copy of a selectable item is one
+                list.push(item.duplicate() as HomeObject & Selectable);
             } else {
                 list.push(item.clone());
             }
@@ -1955,69 +1719,235 @@ class Home {
      * Returns a sub list of <code>items</code> that contains only home furniture.
      * @param items  the items among which the search is done
      */
-    public static getFurnitureSubList(items: Array<any>): Array<HomePieceOfFurniture> {
-        return Home.getSubList<HomePieceOfFurniture>(items, HomePieceOfFurniture);
+    public static getFurnitureSubList(items: ReadonlyArray<Selectable>): HomePieceOfFurniture[] {
+        return Home.getSubList(items, HomePieceOfFurniture);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only walls.
      * @param items  the items among which the search is done
      */
-    public static getWallsSubList(items: Array<any>): Array<Wall> {
-        return Home.getSubList<Wall>(items, Wall);
+    public static getWallsSubList(items: ReadonlyArray<Selectable>): Wall[] {
+        return Home.getSubList(items, Wall);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only rooms.
      * @param items  the items among which the search is done
      */
-    public static getRoomsSubList(items: Array<any>): Array<Room> {
-        return Home.getSubList<Room>(items, Room);
+    public static getRoomsSubList(items: ReadonlyArray<Selectable>): Room[] {
+        return Home.getSubList(items, Room);
     }
 
     /**
-     * Returns a sub list of <code>items</code> that contains only labels.
+     * Returns a sub list of <code>items</code> that contains only polylines.
      * @param items  the items among which the search is done
      */
-    public static getPolylinesSubList(items: Array<any>): Array<Polyline> {
-        return Home.getSubList<Polyline>(items, Polyline);
+    public static getPolylinesSubList(items: ReadonlyArray<Selectable>): Polyline[] {
+        return Home.getSubList(items, Polyline);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only dimension lines.
      * @param items  the items among which the search is done
      */
-    public static getDimensionLinesSubList(items: Array<any>): Array<DimensionLine> {
-        return Home.getSubList<DimensionLine>(items, DimensionLine);
+    public static getDimensionLinesSubList(items: ReadonlyArray<Selectable>): DimensionLine[] {
+        return Home.getSubList(items, DimensionLine);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only labels.
      * @param items  the items among which the search is done
      */
-    public static getLabelsSubList(items: Array<any>): Array<Label> {
-        return Home.getSubList<Label>(items, Label);
+    public static getLabelsSubList(items: ReadonlyArray<Selectable>): Label[] {
+        return Home.getSubList(items, Label);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only instances of <code>subListClass</code>: Java's
-     * <code>Class.isInstance</code>, a class's <code>instanceof</code>, or for an interface named as Java names it (the JS edition
-     * has no interface objects), an item whose class lists it.
+     * <code>Class.isInstance</code>, a class's <code>instanceof</code>, or, for an interface, which the JS edition names as Java names
+     * it (it has no interface objects), an item whose class lists it; never null.
      * @param items         the items among which the search is done
      * @param subListClass  the class of the searched items
      */
-    public static getSubList<T>(items: Array<any>, subListClass: any): Array<T> {
-        const subList: Array<T> = [];
+    public static getSubList<T>(items: ReadonlyArray<Selectable>, subListClass: Home.JavaClass<T> | string): T[] {
+        const subList: T[] = [];
         for (const item of items) {
-            if (typeof subListClass === 'string'
-                ? item != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf(subListClass) >= 0
-                : item instanceof subListClass) {
+            if (typeof subListClass === 'string') {
+                if (Home.implementsInterface<T>(item, subListClass)) {
+                    subList.push(item);
+                }
+            } else if (item instanceof subListClass) {
                 subList.push(item);
             }
         }
         return subList;
     }
-}
-Home["__class"] = "com.eteks.sweethome3d.model.Home";
 
-Home['__transients'] = ['furnitureChangeSupport', 'selectedItems', 'selectionListeners', 'allLevelsSelection', 'levelsChangeSupport', 'wallsChangeSupport', 'roomsChangeSupport', 'polylinesChangeSupport', 'dimensionLinesChangeSupport', 'labelsChangeSupport', 'modified', 'recovered', 'repaired', 'propertyChangeSupport', 'furnitureAdditionalProperties'];
+    /**
+     * Returns <code>true</code> if the class of <code>item</code> lists the interface named <code>interfaceName</code>, the interface
+     * of the type <code>T</code> (a null item: <code>false</code>, as <code>Class.isInstance(null)</code>).
+     */
+    private static implementsInterface<T>(item: Selectable, interfaceName: string): item is Selectable & T {
+        // a typed view of the markers JSweet gives the classes of the core, as HomeObject.isContent reads them
+        const type = item != null ? item.constructor as HomeObject.JavaClass : null;
+        return type != null && type.__interfaces != null && type.__interfaces.indexOf(interfaceName) >= 0;
+    }
+
+    /**
+     * Returns the sortable property named <code>name</code>, as Java's <code>SortableProperty.valueOf(name)</code>, or <code>null</code>
+     * where it throws the IllegalArgumentException its callers catch; a null name throws its NullPointerException.
+     */
+    private static sortablePropertyOf(name: string | null): string | null {
+        if (name == null) {
+            throw new TypeError("Name is null");
+        }
+        return Home.SORTABLE_PROPERTIES.indexOf(name) >= 0 ? name : null;
+    }
+
+    /** Returns <code>true</code> if <code>properties</code> holds a property equal to <code>property</code>: Java's List.contains. */
+    private static containsEqualProperty(properties: ReadonlyArray<ObjectProperty | null>, property: ObjectProperty): boolean {
+        return properties.some((element) => property.equals(element));
+    }
+
+    /**
+     * Stores <code>value</code> as the own property <code>name</code> of <code>map</code>, whatever the name (an assignment to
+     * <code>__proto__</code> would set the object's prototype), as HomeObject's properties are (docs/FORK.md, defect 32).
+     */
+    private static putEntry(map: object, name: string, value: unknown): void {
+        Object.defineProperty(map, name, { value: value, enumerable: true, writable: true, configurable: true });
+    }
+
+    /** Returns a copy of <code>map</code>, each own key put as <code>putEntry</code> puts it. */
+    private static copyMap<T>(map: { [name: string]: T }): { [name: string]: T } {
+        const copy: { [name: string]: T } = {};
+        for (const name of Object.keys(map)) {
+            Home.putEntry(copy, name, map[name]);
+        }
+        return copy;
+    }
+
+    /** Returns the value of the own key <code>name</code> of <code>map</code>, or <code>undefined</code>: Java's HashMap.get. */
+    private static getEntry<T>(map: { [name: string]: T }, name: string): T | undefined {
+        return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : undefined;
+    }
+
+
+    /**
+     * Returns the value of the decimal digit <code>code</code> (a UTF-16 unit), or -1: Java's <code>Character.digit(char, 10)</code>,
+     * which reads the ASCII digits and every other Unicode decimal digit (the digits of a script run from 0 to 9 in ten code points).
+     */
+    private static decimalDigit(code: number): number {
+        const isDigit = (unit: number): boolean => Home.UNICODE_DECIMAL_DIGIT.test(String.fromCharCode(unit));
+        if (!isDigit(code)) {
+            return -1;
+        }
+        let zero = code;
+        while (code - zero < 9 && isDigit(zero - 1)) {
+            zero--;
+        }
+        return code - zero;
+    }
+
+    /**
+     * Returns the long <code>value</code> holds, or <code>null</code> where Java's <code>Long.parseLong</code> throws a
+     * NumberFormatException: an optional sign then at least one decimal digit, the value within a long. The result is the double
+     * nearest the long (a long beyond 2^53 loses its last digits: a limit of the language).
+     */
+    private static parseLong(value: string): number | null {
+        const negative = value.charAt(0) === "-";
+        const start = negative || value.charAt(0) === "+" ? 1 : 0;
+        if (value.length === start) {
+            return null;
+        }
+        let digits = "";
+        for (let i = start; i < value.length; i++) {
+            const digit = Home.decimalDigit(value.charCodeAt(i));
+            if (digit < 0) {
+                return null;
+            }
+            digits += digit;
+        }
+        digits = digits.replace(/^0+(?=.)/, "");
+        const limit = negative ? "9223372036854775808" : "9223372036854775807";
+        if (digits.length > limit.length || digits.length === limit.length && digits > limit) {
+            return null;
+        }
+        // 0 - n, not -n: Long.parseLong("-0") is 0
+        return negative ? 0 - Number(digits) : Number(digits);
+    }
+
+    /**
+     * Returns the double <code>value</code> holds, or <code>null</code> where Java's <code>Double.parseDouble</code> throws a
+     * NumberFormatException: the text without the characters up to U+0020 at its ends (String.trim), an optional sign, then NaN,
+     * Infinity, a decimal number with an optional exponent or a hexadecimal one with a binary exponent, and an optional f, F, d or
+     * D; the nearest double (FloatingDecimal.readJavaFormatString).
+     */
+    private static parseDouble(value: string): number | null {
+        const text = value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+        const special = /^([+-]?)(NaN|Infinity)$/.exec(text);
+        if (special != null) {
+            return special[2] === "NaN" ? NaN : special[1] === "-" ? -Infinity : Infinity;
+        }
+        const decimal = /^([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)[fFdD]?$/.exec(text);
+        if (decimal != null) {
+            return Number(decimal[1]);
+        }
+        const hexadecimal = /^([+-]?)0[xX]([0-9a-fA-F]*)\.?([0-9a-fA-F]*)[pP]([+-]?[0-9]+)[fFdD]?$/.exec(text);
+        if (hexadecimal != null && hexadecimal[2].length + hexadecimal[3].length > 0) {
+            const magnitude = Home.hexadecimalValue(hexadecimal[2] + hexadecimal[3], hexadecimal[4], hexadecimal[3].length);
+            return hexadecimal[1] === "-" ? -magnitude : magnitude;
+        }
+        return null;
+    }
+
+    /**
+     * Returns the double nearest the hexadecimal <code>digits</code> times 2 to the power <code>exponent</code> (decimal digits)
+     * less 4 per fraction digit, rounded half to even as Java's FloatingDecimal.parseHexString rounds it, subnormals included.
+     */
+    private static hexadecimalValue(digits: string, exponent: string, fractionDigits: number): number {
+        let bits = "";
+        for (let i = 0; i < digits.length; i++) {
+            bits += ("000" + parseInt(digits.charAt(i), 16).toString(2)).slice(-4);
+        }
+        const first = bits.indexOf("1");
+        if (first < 0) {
+            return 0;
+        }
+        bits = bits.substring(first);
+        // the exponent of the leading 1; an exponent of more than 9 digits is beyond every double either way
+        const binaryExponent = (exponent.replace(/^[+-]?0*/, "").length > 9 ? (exponent.charAt(0) === "-" ? -1E9 : 1E9) : parseInt(exponent, 10))
+            - 4 * fractionDigits + bits.length - 1;
+        if (binaryExponent > 1023) {
+            return Infinity;
+        }
+        // 53 significant bits for a normal double, fewer below 2^-1022 (a subnormal ends at 2^-1074)
+        const kept = binaryExponent >= -1022 ? 53 : 53 - (-1022 - binaryExponent);
+        if (kept < 0) {
+            return 0;
+        }
+        let mantissa = kept > 0 ? parseInt(bits.substring(0, Math.min(kept, bits.length)), 2) * Math.pow(2, Math.max(0, kept - bits.length)) : 0;
+        const rest = bits.substring(Math.min(kept, bits.length));
+        if (rest.charAt(0) === "1" && (rest.indexOf("1", 1) > 0 || mantissa % 2 === 1)) {
+            mantissa++;
+        }
+        // the scale of the last kept bit; mantissa * 2^scale is a double (2^53 after a carry stays exact)
+        const scale = binaryExponent - kept + 1;
+        const half = Math.floor(scale / 2);
+        return mantissa * Math.pow(2, half) * Math.pow(2, scale - half);
+    }
+}
+
+namespace Home {
+    /** The properties of a home with a name, and their value (a Java HashMap read by its own keys). */
+    export type Properties = { [name: string]: string };
+
+    /** The visual properties of a home with a name, and their value. */
+    export type VisualProperties = { [name: string]: unknown };
+
+    /** A property change listener: a function, or an object with a <code>propertyChange</code> method (page code). */
+    export type Listener = PropertyChangeListener | ((event: PropertyChangeEvent) => void);
+
+    /** A Java class as getSubList takes it: a class of the core, whose instances <code>instanceof</code> tells. */
+    export type JavaClass<T> = abstract new (...args: never[]) => T;
+}

@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2320,
+    "callsMatched": 2328,
     "callsDefect": 1,
     "callsUnverified": 100,
     "callsByName": 148,
@@ -755,7 +755,7 @@
     "line": 30,
     "adapter": "kept",
     "members": [
-      {"id":"CollectionChangeSupport(java.lang.Object)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"method","calls":10,"tests":[{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, type) fires the event of index -1 (CCS:64-66, fireCollectionChanged(item, -1, type))"},{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, index, type) builds CollectionEvent(source, item, index, type) (CCS:75-87)"}]},
+      {"id":"CollectionChangeSupport(java.lang.Object)","kind":"constructor","access":"public","line":38,"adapter":"kept","scope":"wave1","ts":"method","calls":17,"tests":[{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, type) fires the event of index -1 (CCS:64-66, fireCollectionChanged(item, -1, type))"},{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, index, type) builds CollectionEvent(source, item, index, type) (CCS:75-87)"}]},
       {"id":"addCollectionListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":47,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeCollectionListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":55,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"fireCollectionChanged(java.lang.Object,com.eteks.sweethome3d.model.CollectionEvent.Type)","kind":"method","access":"public","line":64,"adapter":"kept","scope":"wave1","ts":"@java fireCollectionChanged overload 1","calls":10,"tests":[{"file":"tests/unit/core/model/CollectionChangeSupport.test.mjs","test":"fireCollectionChanged(item, type) fires the event of index -1 (CCS:64-66, fireCollectionChanged(item, -1, type))"}]},

@@ -619,6 +619,16 @@ mismatches in files of plan 4, each with the plan that will take it):
   same double, so a default home still omits `videoSpeed` as Java's does. Rounding the model default alone to the float would make every
   saved home write `videoSpeed`: the two change together, in plan 4. Reach: `getVideoSpeed()` of a default environment differs from
   Java's by 2E-8; nothing saved differs.
+- `Home`'s default cameras hold double angles (found in plan 4, Task 8; for the io wave, ruling P4-B, with batch 4's item 3): `Home.java:412-416`
+  makes the top camera with the yaw `(float)Math.PI`, the pitch `(float)Math.PI / 4` and the field of view `(float)Math.PI * 63 / 180`,
+  and the observer camera with `7 * (float)Math.PI / 4`, `(float)Math.PI / 16` and the same field of view, floats; the core passes the
+  doubles. Every saved home writes both cameras (`golden/*.xml`: `yaw='3.141592653589793'`, Java writes `3.1415927`), so they change with
+  the exporter's float writing, as `videoSpeed`. The tests compare them within P3-C's tolerance.
+- `Home`'s lists (found in plan 4, Task 8, with `HomeFurnitureGroup`'s above; the JS edition's design, kept): Java's getters return
+  `Collections.unmodifiableList` views (`getFurniture`, `getLevels`, `getWalls`, `getSelectedItems`, ...; `UnsupportedOperationException`
+  on a change), the core returns copies, which a caller may change silently. As every change replaces the home's list by a new copy
+  (`Home.java:818`, `:1009`, ...), a view never sees a later change either: only the exception differs. No caller of the core or the page
+  changes a returned list.
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 
