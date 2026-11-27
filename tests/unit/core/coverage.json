@@ -859,15 +859,15 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 2049,
+      "covered": 2362,
       "total": 2424
     },
     "branches": {
-      "covered": 247,
-      "total": 534
+      "covered": 442,
+      "total": 691
     },
     "functions": {
-      "covered": 107,
+      "covered": 121,
       "total": 125
     },
     "setAside": {

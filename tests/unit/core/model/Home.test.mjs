@@ -5,6 +5,7 @@
 // edition (CollectionChangeSupport.ts calls listener(event)).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -276,4 +277,739 @@ test('Home.setFurnitureAdditionalProperties(List) fires once for an equal list o
   assert.equal(events.length, 1);
   home.setFurnitureAdditionalProperties([new page.ObjectProperty('second')]);
   assert.equal(events.length, 2);
+});
+
+// Plan 4, Task 8: Home to stage 1. Review Focus 4: the events a home fires, in Java's order and with Java's indices. Each expected
+// sequence below was printed by OpenJDK 21 running Home.java of bb90e71 (and the model classes it uses) through the same calls in the
+// same order, with a listener of each collection, a selection listener and a listener of each Home.Property, the items named as here
+// ("printed by OpenJDK 21"). A line is "<collection> <ADD|DELETE> <item> <index> home" (CollectionChangeSupport.java: the home as the
+// source, -1 when no index is passed), "selection <old> -> <new>" (HJ:933-947) or "property <name> <old> -> <new>"; "> <step>" marks
+// each call.
+const { HomeFurnitureGroup, DimensionLine, Label, Camera, HomePrint, ObjectProperty, Compass, HomeEnvironment, ObserverCamera } = page;
+const HOME_PROPERTIES = ['NAME', 'MODIFIED', 'FURNITURE_SORTED_PROPERTY', 'FURNITURE_DESCENDING_SORTED', 'FURNITURE_VISIBLE_PROPERTIES',
+  'BACKGROUND_IMAGE', 'CAMERA', 'PRINT', 'BASE_PLAN_LOCKED', 'STORED_CAMERAS', 'RECOVERED', 'REPAIRED', 'SELECTED_LEVEL',
+  'ALL_LEVELS_SELECTION', 'FURNITURE_ADDITIONAL_PROPERTIES']; // Home.Property, HJ:73-76
+
+/** Listens to every collection, the selection and every property of `home`; returns the log and a namer of the logged items. */
+function homeEvents(home) {
+  const names = new Map([[home, 'home']]);
+  const lines = [];
+  const text = (value) => {
+    if (value == null) {
+      return 'null';
+    } else if (names.has(value)) {
+      return names.get(value);
+    }
+    return Array.isArray(plain(value)) ? `[${Array.from(value, text).join(',')}]` : String(value);
+  };
+  const collection = (kind) => (ev) => lines.push(
+    `${kind} ${CollectionEvent.Type[ev.getType()]} ${text(ev.getItem())} ${ev.getIndex()} ${text(ev.getSource())}`);
+  home.addFurnitureListener(collection('furniture'));
+  home.addWallsListener(collection('walls'));
+  home.addRoomsListener(collection('rooms'));
+  home.addPolylinesListener(collection('polylines'));
+  home.addDimensionLinesListener(collection('dimensionLines'));
+  home.addLabelsListener(collection('labels'));
+  home.addLevelsListener(collection('levels'));
+  home.addSelectionListener({
+    selectionChanged: (ev) => lines.push(`selection ${text(ev.getOldSelectedItems())} -> ${text(ev.getSelectedItems())}`)
+  });
+  for (const property of HOME_PROPERTIES) {
+    home.addPropertyChangeListener(property,
+      (ev) => lines.push(`property ${ev.getPropertyName()} ${text(ev.getOldValue())} -> ${text(ev.getNewValue())}`));
+  }
+  return {
+    lines,
+    text,
+    name: (item, itemName) => {
+      names.set(item, itemName);
+      return item;
+    },
+    step: (description) => lines.push(`> ${description}`)
+  };
+}
+
+test('adding pieces, adding one into a group and deleting grouped pieces fire Java\'s furniture and selection events (Review Focus 4)', () => {
+  // HJ:804-806, 816-822 (add at the end or at an index, the index in the event), HJ:833-837 (into a group: the group's
+  // addPieceOfFurniture, then the event with index -1), HJ:847-873 (deselect the piece and, for a group, each of its pieces, then
+  // a piece of the home's list fires its index, a grouped piece -1 after its group's deletePieceOfFurniture); printed by OpenJDK 21
+  const home = new Home();
+  const { lines, text, name, step } = homeEvents(home);
+  const named = (pieceName) => name(piece(pieceName), pieceName);
+  const [a, b, c, p1, p2, x] = ['a', 'b', 'c', 'p1', 'p2', 'x'].map(named);
+  step('add a'); home.addPieceOfFurniture(a);
+  step('add b at 0'); home.addPieceOfFurniture(b, 0);
+  step('add c at 1'); home.addPieceOfFurniture(c, 1);
+  const group = name(new HomeFurnitureGroup(pageArray(page, [p1, p2]), 'g'), 'g');
+  step('add g'); home.addPieceOfFurniture(group);
+  step('add x to g at 1'); home.addPieceOfFurnitureToGroup(x, group, 1);
+  assert.equal(text(group.getFurniture()), '[p1,x,p2]');
+  step('select p1, a, x'); home.setSelectedItems(pageArray(page, [p1, a, x]));
+  step('delete p1'); home.deletePieceOfFurniture(p1);
+  assert.equal(text(group.getFurniture()), '[x,p2]');
+  step('delete g'); home.deletePieceOfFurniture(group);
+  step('delete a'); home.deletePieceOfFurniture(a);
+  step('delete a again'); home.deletePieceOfFurniture(a);
+  step('delete null'); home.deletePieceOfFurniture(null);
+  assert.equal(text(home.getFurniture()), '[b,c]');
+  assert.equal(text(home.getSelectedItems()), '[]');
+  const [q1, q2, q3] = ['q1', 'q2', 'q3'].map(named);
+  const inner = name(new HomeFurnitureGroup(pageArray(page, [q1, q2]), 'inner'), 'inner');
+  const outer = name(new HomeFurnitureGroup(pageArray(page, [inner, q3]), 'outer'), 'outer');
+  step('add outer'); home.addPieceOfFurniture(outer);
+  step('select q2 and inner'); home.setSelectedItems(pageArray(page, [q2, inner]));
+  step('delete q1 (in inner)'); home.deletePieceOfFurniture(q1);
+  assert.deepEqual([text(inner.getFurniture()), text(outer.getFurniture()), q1.getLevel()], ['[q2]', '[inner,q3]', null]);
+  step('delete outer'); home.deletePieceOfFurniture(outer);
+  assert.deepEqual(lines, [
+    '> add a', 'furniture ADD a 0 home',
+    '> add b at 0', 'furniture ADD b 0 home',
+    '> add c at 1', 'furniture ADD c 1 home',
+    '> add g', 'furniture ADD g 3 home',
+    '> add x to g at 1', 'furniture ADD x -1 home',
+    '> select p1, a, x', 'selection [] -> [p1,a,x]',
+    '> delete p1', 'selection [p1,a,x] -> [a,x]', 'furniture DELETE p1 -1 home',
+    '> delete g', 'selection [a,x] -> [a]', 'furniture DELETE g 3 home',
+    '> delete a', 'selection [a] -> []', 'furniture DELETE a 2 home',
+    '> delete a again',
+    '> delete null',
+    '> add outer', 'furniture ADD outer 2 home',
+    '> select q2 and inner', 'selection [] -> [q2,inner]',
+    '> delete q1 (in inner)', 'furniture DELETE q1 -1 home',
+    '> delete outer', 'selection [q2,inner] -> [q2]', 'selection [q2] -> []', 'furniture DELETE outer 2 home']);
+  assert.equal(text(home.getFurniture()), '[b,c]');
+});
+
+test('adding and deleting walls, rooms, polylines, dimension lines and labels fire Java\'s events, the selection first (Review Focus 4)', () => {
+  // HJ:1067-1073 and 1084-1103 (walls: no index, the joined walls detached), HJ:994-1034 (rooms: the index), HJ:1140-1182
+  // (polylines: no index, even when added at one), HJ:1216-1244 (dimension lines), HJ:1278-1305 (labels); each deletion deselects
+  // the item first (HJ:954-961); printed by OpenJDK 21
+  const home = new Home();
+  const { lines, text, name, step } = homeEvents(home);
+  const [w1, w2, w3] = [[0, 0, 100, 0], [100, 0, 100, 100], [-100, 0, 0, 0]]
+    .map(([xs, ys, xe, ye], i) => name(new Wall(xs, ys, xe, ye, 10, 250), `w${i + 1}`));
+  step('add w1 w2 w3'); home.addWall(w1); home.addWall(w2); home.addWall(w3);
+  w2.setWallAtStart(w1); w1.setWallAtEnd(w2); w3.setWallAtEnd(w1); w1.setWallAtStart(w3);
+  step('select w1 w2'); home.setSelectedItems(pageArray(page, [w1, w2]));
+  step('delete w1'); home.deleteWall(w1);
+  // HJ:1088-1094: the walls joined to w1 lose it, and so w1 loses them (Wall's setWallAtStart and setWallAtEnd detach the old wall)
+  assert.deepEqual([text(home.getWalls()), w2.getWallAtStart(), w3.getWallAtEnd(), w1.getWallAtStart(), w1.getWallAtEnd()],
+    ['[w2,w3]', null, null, null, null]);
+  step('delete w1 again'); home.deleteWall(w1);
+  const triangle = () => pageArray(page, [[0, 0], [1, 0], [1, 1]]);
+  const [r1, r2, r3] = [1, 2, 3].map((i) => name(new Room(triangle()), `r${i}`));
+  step('add r1 r2, r3 at 0'); home.addRoom(r1); home.addRoom(r2); home.addRoom(r3, 0);
+  step('select r1'); home.setSelectedItems(pageArray(page, [r1]));
+  step('delete r1'); home.deleteRoom(r1);
+  step('delete r1 again'); home.deleteRoom(r1);
+  const [l1, l2, l3] = [1, 2, 3].map((i) => name(polyline(), `l${i}`));
+  step('add l1 l2, l3 at 0'); home.addPolyline(l1); home.addPolyline(l2); home.addPolyline(l3, 0);
+  step('select l2'); home.setSelectedItems(pageArray(page, [l2]));
+  step('delete l2'); home.deletePolyline(l2);
+  const [d1, d2] = [1, 2].map((i) => name(new DimensionLine(0, 0, 1, 0, 5), `d${i}`));
+  step('add d1 d2'); home.addDimensionLine(d1); home.addDimensionLine(d2);
+  step('select d1 d2'); home.setSelectedItems(pageArray(page, [d1, d2]));
+  step('delete d1'); home.deleteDimensionLine(d1);
+  step('delete d1 again'); home.deleteDimensionLine(d1);
+  const [t1, t2] = [1, 2].map((i) => name(new Label(`t${i}`, 0, 0), `t${i}`));
+  step('add t1 t2'); home.addLabel(t1); home.addLabel(t2);
+  step('select t2'); home.setSelectedItems(pageArray(page, [t2]));
+  step('delete t2'); home.deleteLabel(t2);
+  step('delete t2 again'); home.deleteLabel(t2);
+  step('deselect t1 (not selected)'); home.deselectItem(t1);
+  assert.deepEqual(lines, [
+    '> add w1 w2 w3', 'walls ADD w1 -1 home', 'walls ADD w2 -1 home', 'walls ADD w3 -1 home',
+    '> select w1 w2', 'selection [] -> [w1,w2]',
+    '> delete w1', 'selection [w1,w2] -> [w2]', 'walls DELETE w1 -1 home',
+    '> delete w1 again',
+    '> add r1 r2, r3 at 0', 'rooms ADD r1 0 home', 'rooms ADD r2 1 home', 'rooms ADD r3 0 home',
+    '> select r1', 'selection [w2] -> [r1]',
+    '> delete r1', 'selection [r1] -> []', 'rooms DELETE r1 1 home',
+    '> delete r1 again',
+    '> add l1 l2, l3 at 0', 'polylines ADD l1 -1 home', 'polylines ADD l2 -1 home', 'polylines ADD l3 -1 home',
+    '> select l2', 'selection [] -> [l2]',
+    '> delete l2', 'selection [l2] -> []', 'polylines DELETE l2 -1 home',
+    '> add d1 d2', 'dimensionLines ADD d1 -1 home', 'dimensionLines ADD d2 -1 home',
+    '> select d1 d2', 'selection [] -> [d1,d2]',
+    '> delete d1', 'selection [d1,d2] -> [d2]', 'dimensionLines DELETE d1 -1 home',
+    '> delete d1 again',
+    '> add t1 t2', 'labels ADD t1 -1 home', 'labels ADD t2 -1 home',
+    '> select t2', 'selection [d2] -> [t2]',
+    '> delete t2', 'selection [t2] -> []', 'labels DELETE t2 -1 home',
+    '> delete t2 again',
+    '> deselect t1 (not selected)']);
+  assert.deepEqual([text(home.getRooms()), text(home.getPolylines()), text(home.getDimensionLines()), text(home.getLabels())],
+    ['[r3,r2]', '[l3,l1]', '[d2]', '[t1]']);
+});
+
+test('stored cameras, the camera and the selection mode fire Java\'s property events (Review Focus 4)', () => {
+  // HJ:1761-1772: no event for a list equal by List.equals, the old and new lists in the event; HJ:1735-1742 (the camera, null
+  // before the first getCamera), HJ:766-771, HJ:1934-1940; printed by OpenJDK 21
+  const home = new Home();
+  const { lines, name, step } = homeEvents(home);
+  const [c1, c2] = [1, 2].map((i) => name(new Camera(0, 0, 0, 0, 0, 1), `c${i}`));
+  name(home.getObserverCamera(), 'observer');
+  name(home.getTopCamera(), 'top');
+  step('stored c1 c2'); home.setStoredCameras(pageArray(page, [c1, c2]));
+  step('stored c1 c2 again (another list)'); home.setStoredCameras(pageArray(page, [c1, c2]));
+  step('stored c2'); home.setStoredCameras(pageArray(page, [c2]));
+  step('stored empty'); home.setStoredCameras(pageArray(page, []));
+  step('camera observer'); home.setCamera(home.getObserverCamera());
+  step('camera top'); home.setCamera(home.getTopCamera());
+  step('all levels true'); home.setAllLevelsSelection(true);
+  step('base plan locked'); home.setBasePlanLocked(true);
+  assert.deepEqual(lines, [
+    '> stored c1 c2', 'property STORED_CAMERAS [] -> [c1,c2]',
+    '> stored c1 c2 again (another list)',
+    '> stored c2', 'property STORED_CAMERAS [c1,c2] -> [c2]',
+    '> stored empty', 'property STORED_CAMERAS [c2] -> []',
+    '> camera observer', 'property CAMERA null -> observer',
+    '> camera top', 'property CAMERA observer -> top',
+    '> all levels true', 'property ALL_LEVELS_SELECTION false -> true',
+    '> base plan locked', 'property BASE_PLAN_LOCKED false -> true']);
+  // the stored list is a copy of the one given (HJ:1767), and getStoredCameras a copy of it (HJ:1778-1780)
+  const cameras = pageArray(page, [c1]);
+  home.setStoredCameras(cameras);
+  cameras.push(c2);
+  home.getStoredCameras().push(c2);
+  assert.deepEqual(plain(home.getStoredCameras()), [c1]);
+});
+
+test('addLevel inserts each level at its place by elevation, then elevation index, and fires its index (Review Focus 4)', () => {
+  // HJ:636-661: a level without an elevation index takes 1 + the index of the last level at its elevation (0 if none), then goes
+  // where Collections.binarySearch with LEVEL_ELEVATION_COMPARATOR (HJ:58-67) puts it; HJ:450-476: a change of the elevation or of the
+  // elevation index of a level of the home sorts the levels again; printed by OpenJDK 21
+  const home = new Home();
+  const { lines, text, name, step } = homeEvents(home);
+  const level = (levelName, elevation) => name(new Level(levelName, elevation, 12, 250), levelName);
+  const [l0, l1, l2, l4] = [level('l0', 0), level('l1', 250), level('l2', 0), level('l4', 100)];
+  step('add l0'); home.addLevel(l0);
+  step('add l1'); home.addLevel(l1);
+  step('add l2 (elevation 0)'); home.addLevel(l2);
+  assert.equal(l2.getElevationIndex(), 1);
+  step('add l4 (elevation 100)'); home.addLevel(l4);
+  assert.equal(text(home.getLevels()), '[l0,l2,l4,l1]');
+  l4.setElevation(300);
+  assert.equal(text(home.getLevels()), '[l0,l2,l1,l4]');
+  l0.setElevationIndex(5);
+  assert.equal(text(home.getLevels()), '[l2,l0,l1,l4]');
+  // a level given its elevation index keeps it (HJ:637), placed among the equal elevations by it
+  const l5 = level('l5', 250);
+  l5.setElevationIndex(0);
+  step('add l5 (elevation 250, index 0)'); home.addLevel(l5);
+  assert.deepEqual(lines, ['> add l0', 'levels ADD l0 0 home', '> add l1', 'levels ADD l1 1 home',
+    '> add l2 (elevation 0)', 'levels ADD l2 1 home', '> add l4 (elevation 100)', 'levels ADD l4 2 home',
+    '> add l5 (elevation 250, index 0)', 'levels ADD l5 2 home']);
+  // getLevels is a copy (HJ:623-625); a deleted level is no longer followed (HJ:470-472)
+  home.getLevels().pop();
+  assert.equal(text(home.getLevels()), '[l2,l0,l5,l1,l4]');
+  home.deleteLevel(l4);
+  l4.setElevation(-100);
+  assert.equal(text(home.getLevels()), '[l2,l0,l5,l1]');
+});
+
+test('deleteLevel deletes the items of the level, moves the selected level and drops the level from the print (Review Focus 4)', () => {
+  // HJ:673-731: the furniture, rooms, walls, polylines, dimension lines and labels of the level, in that order (each deselected
+  // first), then the selected level (the one before it, or after it for the first), the print (a new HomePrint without the level),
+  // then the level and its event; printed by OpenJDK 21 (one item of each kind on the level)
+  const home = new Home();
+  const { lines, text, name, step } = homeEvents(home);
+  const level = (levelName, elevation) => name(new Level(levelName, elevation, 12, 250), levelName);
+  const [l0, l1, l2] = [level('l0', 0), level('l1', 250), level('l2', 0)];
+  home.addLevel(l0); home.addLevel(l1); home.addLevel(l2);
+  home.setSelectedLevel(l1);
+  const a = name(piece('a'), 'a');
+  const w = name(new Wall(0, 0, 100, 0, 10, 250), 'w');
+  const r = name(room(), 'r');
+  const p = name(polyline(), 'p');
+  const d = name(new DimensionLine(0, 0, 1, 0, 5), 'd');
+  const t = name(new Label('t', 0, 0), 't');
+  home.addPieceOfFurniture(a); home.addWall(w); home.addRoom(r); home.addPolyline(p); home.addDimensionLine(d); home.addLabel(t);
+  home.setSelectedLevel(l0);
+  const z = name(piece('z'), 'z');
+  home.addPieceOfFurniture(z);
+  home.setSelectedLevel(l1);
+  home.setSelectedItems(pageArray(page, [a, w, r, z]));
+  const print = name(new HomePrint(HomePrint.PaperOrientation.PORTRAIT, 21, 29.7, 1, 1, 1, 1, true, true, pageArray(page, [l0, l1]), true,
+    null, null, null), 'print');
+  home.setPrint(print);
+  lines.length = 0;
+  step('delete l1'); home.deleteLevel(l1);
+  assert.deepEqual(lines, ['> delete l1',
+    'selection [a,w,r,z] -> [w,r,z]', 'furniture DELETE a 0 home',
+    'selection [w,r,z] -> [w,z]', 'rooms DELETE r 0 home',
+    'selection [w,z] -> [z]', 'walls DELETE w -1 home',
+    'polylines DELETE p -1 home', 'dimensionLines DELETE d -1 home', 'labels DELETE t -1 home',
+    'property SELECTED_LEVEL l1 -> l2', 'levels DELETE l1 2 home']);
+  assert.deepEqual([text(home.getFurniture()), text(home.getLevels()), a.getLevel(), w.getLevel()], ['[z]', '[l0,l2]', null, null]);
+  // HJ:714-725: a new print, its other values kept, the deleted level out of its printed levels
+  const newPrint = home.getPrint();
+  assert.notEqual(newPrint, print);
+  assert.deepEqual([text(newPrint.getPrintedLevels()), newPrint.getPaperWidth(), newPrint.getPaperHeight(), newPrint.isView3DPrinted()],
+    ['[l0]', 21, 29.7, true]);
+  // a print without the level is kept as it is (HJ:716)
+  lines.length = 0;
+  step('delete l1 again'); home.deleteLevel(l1);
+  step('select l2, delete l2 (index > 0)'); home.setSelectedLevel(l2); home.deleteLevel(l2);
+  assert.equal(home.getPrint(), newPrint);
+  step('all levels selection true, delete l0 (the last)'); home.setAllLevelsSelection(true); home.deleteLevel(l0);
+  assert.deepEqual(lines, ['> delete l1 again',
+    '> select l2, delete l2 (index > 0)', 'property SELECTED_LEVEL l2 -> l0', 'levels DELETE l2 1 home',
+    '> all levels selection true, delete l0 (the last)', 'property ALL_LEVELS_SELECTION false -> true',
+    'selection [z] -> []', 'furniture DELETE z 0 home', 'property SELECTED_LEVEL l0 -> null',
+    'property ALL_LEVELS_SELECTION true -> false', 'levels DELETE l0 0 home']);
+  assert.deepEqual([text(home.getLevels()), home.getSelectedLevel(), home.isAllLevelsSelection()], ['[]', null, false]);
+});
+
+test('deleteLevel moves the selection to the next level when the first is deleted, and keeps it for another level', () => {
+  // HJ:706-713: index 0 selects the level at index 1; an unselected level leaves the selection; HJ:714: a home without a print, or
+  // with a print without printed levels, keeps it
+  const home = new Home();
+  const [first, second, third] = [0, 100, 200].map((elevation) => new Level('', elevation, 12, 250));
+  home.addLevel(first); home.addLevel(second); home.addLevel(third);
+  home.setSelectedLevel(first);
+  home.deleteLevel(first);
+  assert.equal(home.getSelectedLevel(), second);
+  home.deleteLevel(third);
+  assert.equal(home.getSelectedLevel(), second);
+  const print = new HomePrint(HomePrint.PaperOrientation.PORTRAIT, 21, 29.7, 1, 1, 1, 1, true, true, null, true, null, null, null);
+  home.setPrint(print);
+  home.addLevel(third);
+  home.deleteLevel(third);
+  assert.equal(home.getPrint(), print);
+});
+
+test('a level of a home made by clone or by Home(Home) is followed by that home', () => {
+  // HJ:1969-1979 and 184-189: addModelListeners after copyHomeData adds the elevation listener to each cloned level (HJ:461-463)
+  const home = new Home();
+  home.addLevel(new Level('low', 0, 12, 250));
+  home.addLevel(new Level('high', 300, 12, 250));
+  for (const copy of [home.clone(), new Home(home)]) {
+    const [low, high] = plain(copy.getLevels());
+    low.setElevation(500);
+    assert.deepEqual(plain(copy.getLevels()), [high, low]);
+    assert.deepEqual(plain(home.getLevels(), (level) => level.getName()).map((level) => level.getName()), ['low', 'high']);
+  }
+});
+
+test('the selection: a copy given and returned, isItemSelected, and listeners told on a copy of their list', () => {
+  // HJ:900-947: setSelectedItems keeps a copy and tells each listener of a copy of the list (a listener may remove itself);
+  // isItemSelected is List.contains (HJ:925-927); removeSelectionListener removes the listener (HJ:908-910)
+  const home = new Home();
+  const wall = new Wall(0, 0, 1, 0, 1, 1);
+  const items = pageArray(page, [wall]);
+  const told = [];
+  const first = { selectionChanged: (ev) => { told.push('first'); home.removeSelectionListener(first); } };
+  const second = { selectionChanged: (ev) => told.push(['second', ev.getSource() === home]) };
+  home.addSelectionListener(first);
+  home.addSelectionListener(second);
+  home.setSelectedItems(items);
+  items.pop();
+  home.getSelectedItems().pop();
+  assert.deepEqual(plain(home.getSelectedItems()), [wall]);
+  assert.equal(home.isItemSelected(wall), true);
+  assert.equal(home.isItemSelected(new Wall(0, 0, 1, 0, 1, 1)), false);
+  home.setSelectedItems(pageArray(page, []));
+  assert.deepEqual(told, ['first', ['second', true], ['second', true]]);
+  home.removeSelectionListener(second);
+  home.setSelectedItems(pageArray(page, [wall]));
+  assert.equal(told.length, 3);
+});
+
+test('the setters of the home fire their property only when the value changes', () => {
+  // HJ:1429-1436 (name: by String.equals), HJ:1448-1494 (modified, recovered, repaired), HJ:1571-1578 (descending sort), HJ:1708-1715
+  // (background image), HJ:1808-1815 (print), HJ:746-752 (selected level), HJ:1959-1961 (version, no event); printed by OpenJDK 21
+  // for the name and the booleans, the others read from the lines cited
+  const home = new Home();
+  const { lines, name, step } = homeEvents(home);
+  step('name House'); home.setName('House');
+  step('name House again'); home.setName(['Hou', 'se'].join(''));
+  step('name null'); home.setName(null);
+  step('name null again'); home.setName(null);
+  step('modified'); home.setModified(true); home.setModified(true);
+  step('recovered'); home.setRecovered(true); home.setRecovered(true);
+  step('repaired'); home.setRepaired(true); home.setRepaired(true);
+  step('descending'); home.setFurnitureDescendingSorted(true); home.setFurnitureDescendingSorted(true);
+  step('not modified'); home.setModified(false);
+  const image = name(new page.BackgroundImage(null, 100, 0, 0, 100, 0, 0, 0), 'image');
+  step('background image'); home.setBackgroundImage(image); home.setBackgroundImage(image);
+  const print = name(new HomePrint(HomePrint.PaperOrientation.PORTRAIT, 21, 29.7, 1, 1, 1, 1, true, true, null, true, null, null, null),
+    'print');
+  step('print'); home.setPrint(print); home.setPrint(print);
+  step('selected level null'); home.setSelectedLevel(null);
+  step('version'); home.setVersion(5000);
+  assert.deepEqual(lines, ['> name House', 'property NAME null -> House', '> name House again', '> name null',
+    'property NAME House -> null', '> name null again', '> modified', 'property MODIFIED false -> true',
+    '> recovered', 'property RECOVERED false -> true', '> repaired', 'property REPAIRED false -> true',
+    '> descending', 'property FURNITURE_DESCENDING_SORTED false -> true', '> not modified', 'property MODIFIED true -> false',
+    '> background image', 'property BACKGROUND_IMAGE null -> image', '> print', 'property PRINT null -> print',
+    '> selected level null', '> version']);
+  assert.deepEqual([home.getName(), home.isModified(), home.isRecovered(), home.isRepaired(), home.isFurnitureDescendingSorted(),
+    home.getBackgroundImage(), home.getPrint(), home.getVersion()], [null, false, true, true, true, image, print, 5000]);
+});
+
+test('a new home holds Java\'s default cameras, environment, compass and furniture columns', () => {
+  // HJ:159-177 then init(true), HJ:394-433: the top camera (HJ:412-413), the observer camera (HJ:415-416), no stored camera, the
+  // environment and the compass with their ids (HJ:419, 424), the compass visible on a new home (HJ:427), the version (HJ:432) and
+  // the five visible furniture columns (HJ:163-172); getCamera gives the top camera until one is set (HJ:1747-1753). The camera
+  // angles are Java floats ((float)Math.PI): the core keeps the doubles, P3-C's tolerance, a stored float that waits for the
+  // exporter (docs/FORK.md, "Findings left unfixed")
+  const home = new Home();
+  const top = home.getTopCamera();
+  const observer = home.getObserverCamera();
+  const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${actual} ~ ${expected}`);
+  assert.equal(top.getId(), 'camera-homeTopCamera');
+  assert.deepEqual([top.getX(), top.getY(), top.getZ()], [50, 1050, 1010]);
+  closeTo(top.getYaw(), Math.fround(Math.PI));
+  closeTo(top.getPitch(), Math.fround(Math.PI) / 4);
+  closeTo(top.getFieldOfView(), Math.fround(Math.fround(Math.PI) * 63 / 180));
+  assert.equal(observer instanceof ObserverCamera, true);
+  assert.equal(observer.getId(), 'observerCamera-homeObserverCamera');
+  assert.deepEqual([observer.getX(), observer.getY(), observer.getZ()], [50, 50, 170]);
+  closeTo(observer.getYaw(), 7 * Math.fround(Math.PI) / 4);
+  closeTo(observer.getPitch(), Math.fround(Math.PI) / 16);
+  closeTo(observer.getFieldOfView(), Math.fround(Math.fround(Math.PI) * 63 / 180));
+  assert.equal(home.getCamera(), top);
+  assert.deepEqual(plain(home.getStoredCameras()), []);
+  assert.equal(home.getEnvironment().getId(), 'environment-homeEnvironment');
+  assert.equal(home.getEnvironment() instanceof HomeEnvironment, true);
+  const compass = home.getCompass();
+  assert.equal(compass instanceof Compass, true);
+  assert.deepEqual([compass.getId(), compass.getX(), compass.getY(), compass.getDiameter(), compass.isVisible()],
+    ['compass-homeCompass', -100, 50, 100, true]);
+  assert.equal(home.getVersion(), Home.CURRENT_VERSION);
+  assert.equal(Home.CURRENT_VERSION, 7400); // HJ:49
+  assert.deepEqual(plain(home.getFurnitureVisiblePropertyNames()), ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'VISIBLE']);
+  assert.deepEqual(plain(home.getFurnitureVisibleProperties()), ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'VISIBLE']);
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty(), home.getSelectedLevel(), home.getPrint(),
+    home.getBackgroundImage(), home.getName(), home.isModified(), home.isRecovered(), home.isRepaired(), home.isBasePlanLocked(),
+    home.isAllLevelsSelection(), home.isFurnitureDescendingSorted(), home.getLevels().length], [null, null, null, null, null, null,
+    false, false, false, false, false, false, 0]);
+  assert.deepEqual(plain(home.getFurnitureAdditionalProperties()), []);
+  assert.equal(home.isEmpty(), true);
+});
+
+test('Home(List, float), the private constructor the public ones delegate to, sets the furniture and the wall height', () => {
+  // HJ:159-177 (private: Home(), Home(float) and Home(List) call it through this(...), HJ:139-157)
+  const table = piece('Table');
+  const home = new Home(pageArray(page, [table]), 280);
+  assert.deepEqual(plain(home.getFurniture()), [table]);
+  assert.equal(home.getWallHeight(), 280);
+  assert.equal(home.getCompass().isVisible(), true);
+});
+
+test('the sorted and visible furniture properties of the home: names and SortableProperty values in step', () => {
+  // HJ:1511-1527 (a name that is a SortableProperty sets it too), HJ:1548-1558 (a property sets its name), HJ:1598-1616 and
+  // HJ:1640-1654 (the visible names and properties set together, a copy kept); printed by OpenJDK 21
+  const home = new Home();
+  const { lines, step } = homeEvents(home);
+  step('sorted name WIDTH'); home.setFurnitureSortedPropertyName('WIDTH'); home.setFurnitureSortedPropertyName('WIDTH');
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty()], ['WIDTH', 'WIDTH']);
+  step('sorted name null'); home.setFurnitureSortedPropertyName(null);
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty()], [null, null]);
+  step('sorted property DEPTH'); home.setFurnitureSortedProperty('DEPTH'); home.setFurnitureSortedProperty('DEPTH');
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty()], ['DEPTH', 'DEPTH']);
+  step('sorted property null'); home.setFurnitureSortedProperty(null);
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty()], [null, null]);
+  const properties = pageArray(page, ['PRICE', 'LEVEL']);
+  step('visible properties [PRICE, LEVEL]'); home.setFurnitureVisibleProperties(properties);
+  home.setFurnitureVisibleProperties(pageArray(page, ['PRICE', 'LEVEL']));
+  properties.pop();
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), plain(home.getFurnitureVisibleProperties())],
+    [['PRICE', 'LEVEL'], ['PRICE', 'LEVEL']]);
+  const names = pageArray(page, ['NAME', 'PRICE']);
+  step('visible names [NAME, PRICE]'); home.setFurnitureVisiblePropertyNames(names);
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'PRICE']));
+  names.pop();
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), plain(home.getFurnitureVisibleProperties())],
+    [['NAME', 'PRICE'], ['NAME', 'PRICE']]);
+  assert.deepEqual(lines, ['> sorted name WIDTH', 'property FURNITURE_SORTED_PROPERTY null -> WIDTH',
+    '> sorted name null', 'property FURNITURE_SORTED_PROPERTY WIDTH -> null',
+    '> sorted property DEPTH', 'property FURNITURE_SORTED_PROPERTY null -> DEPTH',
+    '> sorted property null', 'property FURNITURE_SORTED_PROPERTY DEPTH -> null',
+    '> visible properties [PRICE, LEVEL]', 'property FURNITURE_VISIBLE_PROPERTIES [NAME,WIDTH,DEPTH,HEIGHT,VISIBLE] -> [PRICE,LEVEL]',
+    '> visible names [NAME, PRICE]', 'property FURNITURE_VISIBLE_PROPERTIES [PRICE,LEVEL] -> [NAME,PRICE]']);
+});
+
+test('the furniture additional properties: a copy kept and returned, and the columns kept while they are additional properties', () => {
+  // HJ:1660-1695: the visible names that are SortableProperty values stay, the others stay while an additional property equal
+  // to an ObjectProperty of their name is in the list (ObjectProperty.equals: the name); the sorted name, a SortableProperty value
+  // too, only while it is an additional property (HJ:1687-1690); then the event; printed by OpenJDK 21
+  const home = new Home();
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'PRICE']));
+  home.setFurnitureSortedPropertyName('PRICE');
+  const custom = new ObjectProperty('custom');
+  const additional = pageArray(page, [custom]);
+  home.setFurnitureAdditionalProperties(additional);
+  additional.pop();
+  home.getFurnitureAdditionalProperties().pop();
+  assert.deepEqual(plain(home.getFurnitureAdditionalProperties()), [custom]);
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), home.getFurnitureSortedPropertyName()], [['NAME', 'PRICE'], null]);
+});
+
+test('the properties of the home: set, read, removed with null, listed, and their events', () => {
+  // HJ:1842-1898: a HashMap; setProperty fires the name (PropertyChangeSupport fires nothing for an equal value), a removal only when
+  // there was a value; getNumericProperty gives a Long or a Double (HJ:1852-1865); visual properties another map (HJ:1823-1835);
+  // printed by OpenJDK 21
+  const home = new Home();
+  const events = [];
+  home.addPropertyChangeListener('size', (ev) => events.push([ev.getPropertyName(), ev.getOldValue(), ev.getNewValue()]));
+  home.setProperty('size', '12');
+  home.setProperty('size', '12');
+  home.setProperty('ratio', '1.5');
+  assert.deepEqual([home.getProperty('size'), home.getProperty('missing'), home.getNumericProperty('size'), home.getNumericProperty('ratio'),
+    home.getNumericProperty('missing')], ['12', null, 12, 1.5, null]);
+  assert.deepEqual(plain(home.getPropertyNames()).sort(), ['ratio', 'size']);
+  home.setProperty('size', null);
+  home.setProperty('size', null);
+  assert.deepEqual(events, [['size', null, '12'], ['size', '12', null]]);
+  assert.deepEqual(plain(home.getPropertyNames()), ['ratio']);
+  home.setVisualProperty('x', 3);
+  assert.deepEqual([home.getVisualProperty('x'), home.getVisualProperty('y')], [3, null]);
+});
+
+test('getHomeObjects lists the environment, compass, levels, walls, rooms, dimension lines, polylines, labels, furniture with the pieces of groups, then the cameras', () => {
+  // HJ:1354-1375; printed by OpenJDK 21 for this home without the video camera path, which HJ:1373 adds last
+  const home = new Home();
+  const level = new Level('', 0, 12, 250);
+  home.addLevel(level);
+  home.addWall(new Wall(0, 0, 1, 0, 1, 1));
+  home.addRoom(room());
+  home.addDimensionLine(new DimensionLine(0, 0, 1, 0, 5));
+  home.addPolyline(polyline());
+  home.addLabel(new Label('t', 0, 0));
+  home.addPieceOfFurniture(piece('a'));
+  home.addPieceOfFurniture(new HomeFurnitureGroup(pageArray(page, [piece('p1'), piece('p2')]), 'g'));
+  home.setStoredCameras(pageArray(page, [new Camera(1, 2, 3, 0, 0, 1)]));
+  home.getEnvironment().setVideoCameraPath(pageArray(page, [new Camera(1, 2, 3, 0, 0, 1)]));
+  assert.deepEqual(plain(home.getHomeObjects()).map((object) => object.constructor.__class.split('.').pop()),
+    ['HomeEnvironment', 'Compass', 'Level', 'Wall', 'Room', 'DimensionLine', 'Polyline', 'Label', 'HomePieceOfFurniture',
+      'HomeFurnitureGroup', 'HomePieceOfFurniture', 'HomePieceOfFurniture', 'Camera', 'ObserverCamera', 'Camera', 'Camera']);
+});
+
+test('isEmpty is false as soon as the home holds a piece, a wall, a room, a dimension line, a polyline or a label', () => {
+  // HJ:1382-1389: levels, cameras and the compass do not count
+  const items = [(home) => home.addPieceOfFurniture(piece('a')), (home) => home.addWall(new Wall(0, 0, 1, 0, 1, 1)),
+    (home) => home.addRoom(room()), (home) => home.addDimensionLine(new DimensionLine(0, 0, 1, 0, 5)),
+    (home) => home.addPolyline(polyline()), (home) => home.addLabel(new Label('t', 0, 0)),
+    (home) => home.addLevel(new Level('', 0, 12, 250))];
+  assert.deepEqual(items.map((add) => {
+    const home = new Home();
+    add(home);
+    return home.isEmpty();
+  }), [false, false, false, false, false, false, true]);
+});
+
+test('clone and Home(Home) copy every item, level and camera, the selection moved onto the copies', () => {
+  // HJ:1969-1979 (clone: super.clone, then copyHomeData) and HJ:184-189 (Home(Home): copyHomeData only, so the sorted property name
+  // stays null where clone keeps it); HJ:1984-2108 and 2116-2141; printed by OpenJDK 21: a home of two levels, a piece and a
+  // group on the upper one, two joined walls, a room, a polyline, a dimension line and a label on the lower one, a grouped piece, a
+  // wall, the label and the observer camera selected
+  const home = new Home(300);
+  const [low, high] = [new Level('l0', 0, 12, 250), new Level('l1', 250, 12, 250)];
+  home.addLevel(low); home.addLevel(high);
+  home.setSelectedLevel(high);
+  const [a, p1, p2] = [piece('a'), piece('p1'), piece('p2')];
+  const group = new HomeFurnitureGroup(pageArray(page, [p1, p2]), 'g');
+  home.addPieceOfFurniture(a); home.addPieceOfFurniture(group);
+  const [w1, w2] = [new Wall(0, 0, 100, 0, 10, 250), new Wall(100, 0, 100, 100, 10, 250)];
+  home.addWall(w1); home.addWall(w2); w1.setWallAtEnd(w2); w2.setWallAtStart(w1);
+  home.setSelectedLevel(low);
+  home.addRoom(room()); home.addPolyline(polyline()); home.addDimensionLine(new DimensionLine(0, 0, 1, 0, 5));
+  const label = new Label('t', 0, 0);
+  home.addLabel(label);
+  home.setSelectedLevel(high);
+  home.setCamera(home.getObserverCamera());
+  home.setSelectedItems(pageArray(page, [p2, w2, label, home.getObserverCamera()]));
+  home.setStoredCameras(pageArray(page, [new Camera(1, 2, 3, 0, 0, 1)]));
+  home.setPrint(new HomePrint(HomePrint.PaperOrientation.PORTRAIT, 21, 29.7, 1, 1, 1, 1, true, true, pageArray(page, [high]), true, null,
+    null, null));
+  home.setName('name'); home.setModified(true); home.setRecovered(true); home.setRepaired(true); home.setBasePlanLocked(true);
+  home.setFurnitureDescendingSorted(true); home.setAllLevelsSelection(true); home.setVersion(6000);
+  home.setFurnitureSortedPropertyName('NAME');
+  home.setProperty('p', 'v'); home.setVisualProperty('vp', 3);
+  home.getCompass().setVisible(false);
+  for (const [copy, sortedName] of [[home.clone(), 'NAME'], [new Home(home), null]]) {
+    const levels = plain(copy.getLevels());
+    const index = (item) => levels.indexOf(item);
+    assert.deepEqual([levels.length, levels[0] === low, index(copy.getSelectedLevel())], [2, false, 1]);
+    const [copiedPiece, copiedGroup] = plain(copy.getFurniture());
+    assert.deepEqual([copiedPiece === a, index(copiedPiece.getLevel()), index(copiedGroup.getLevel()),
+      index(copiedGroup.getFurniture()[0].getLevel())], [false, 1, 1, 1]);
+    const walls = plain(copy.getWalls());
+    assert.deepEqual([walls[0] === w1, walls[0].getWallAtEnd() === walls[1], walls[1].getWallAtStart() === walls[0], index(walls[0].getLevel())],
+      [false, true, true, 1]);
+    assert.deepEqual([copy.getRooms()[0], copy.getPolylines()[0], copy.getDimensionLines()[0], copy.getLabels()[0]]
+      .map((item) => index(item.getLevel())), [0, 0, 0, 0]);
+    // the selection in the order Java rebuilds it: the furniture (with grouped pieces), rooms, dimension lines, polylines, labels,
+    // walls, then the observer camera
+    assert.deepEqual(plain(copy.getSelectedItems()), [copiedGroup.getFurniture()[1], copy.getLabels()[0], walls[1], copy.getObserverCamera()]);
+    assert.deepEqual([copy.getCamera() === copy.getObserverCamera(), copy.getObserverCamera() === home.getObserverCamera(),
+      copy.getTopCamera() === home.getTopCamera(), copy.getStoredCameras().length, copy.getStoredCameras()[0] === home.getStoredCameras()[0]],
+      [true, false, false, 1, false]);
+    assert.deepEqual([copy.getPrint() === home.getPrint(), index(copy.getPrint().getPrintedLevels()[0])], [false, 1]);
+    assert.deepEqual([copy.getEnvironment() === home.getEnvironment(), copy.getCompass() === home.getCompass(), copy.getCompass().isVisible()],
+      [false, false, false]);
+    assert.deepEqual([copy.getName(), copy.isModified(), copy.isRecovered(), copy.isRepaired(), copy.isBasePlanLocked(),
+      copy.isFurnitureDescendingSorted(), copy.isAllLevelsSelection(), copy.getVersion(), copy.getFurnitureSortedPropertyName(),
+      copy.getFurnitureSortedProperty(), copy.getWallHeight(), copy.getProperty('p'), copy.getVisualProperty('vp'),
+      plain(copy.getFurnitureVisiblePropertyNames())],
+      ['name', true, true, true, true, true, true, 6000, sortedName, 'NAME', 300, 'v', 3, ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'VISIBLE']]);
+    // the maps and lists are the copy's own (HJ:2102-2107)
+    copy.setProperty('p', 'w');
+    copy.setVisualProperty('vp', 4);
+    assert.deepEqual([home.getProperty('p'), home.getVisualProperty('vp')], ['v', 3]);
+  }
+});
+
+test('a clone shares a print without printed levels, selects a group selected whole and the selected pieces of another group', () => {
+  // HJ:2068-2083 (a print without printed levels is the same object), HJ:2087-2094 (the top camera when the camera is not the
+  // observer), HJ:2120-2138 (a selected group, then the selected pieces of an unselected group by their index in getAllFurniture);
+  // printed by OpenJDK 21
+  const plainHome = new Home();
+  const print = new HomePrint(HomePrint.PaperOrientation.PORTRAIT, 21, 29.7, 1, 1, 1, 1, true, true, null, true, null, null, null);
+  plainHome.setPrint(print);
+  plainHome.addWall(new Wall(0, 0, 1, 0, 1, 1));
+  plainHome.setSelectedItems(plainHome.getWalls());
+  const plainClone = plainHome.clone();
+  assert.deepEqual([plainClone.getPrint() === print, plainClone.getSelectedItems()[0] === plainClone.getWalls()[0],
+    plainClone.getCamera() === plainClone.getTopCamera()], [true, true, true]);
+  const home = new Home();
+  const [q1, q2, q3, q4] = ['q1', 'q2', 'q3', 'q4'].map(piece);
+  const selectedGroup = new HomeFurnitureGroup(pageArray(page, [q1, q2]), 'gs');
+  const otherGroup = new HomeFurnitureGroup(pageArray(page, [q3, q4]), 'gu');
+  home.addPieceOfFurniture(selectedGroup); home.addPieceOfFurniture(otherGroup);
+  home.setSelectedItems(pageArray(page, [q1, selectedGroup, q4, q3]));
+  const clone = home.clone();
+  const [clonedSelected, clonedOther] = plain(clone.getFurniture());
+  assert.deepEqual(plain(clone.getSelectedItems()), [clonedSelected, clonedOther.getFurniture()[0], clonedOther.getFurniture()[1]]);
+  // the clone is a Home of its own: no listener of the original, its own lists
+  assert.equal(clone instanceof Home, true);
+  clone.addPieceOfFurniture(piece('new'));
+  assert.equal(home.getFurniture().length, 2);
+});
+
+test('duplicate copies walls with their joins and every other item with a new id, and getSubList keeps the instances of a class', () => {
+  // HJ:2148-2163 (Wall.duplicate keeps the joins among the duplicated walls), HJ:2169-2230; printed by OpenJDK 21
+  const home = new Home();
+  const [w1, w2] = [new Wall(0, 0, 100, 0, 10, 250), new Wall(100, 0, 100, 100, 10, 250)];
+  w1.setWallAtEnd(w2); w2.setWallAtStart(w1);
+  const a = piece('a');
+  const label = new Label('t', 0, 0);
+  const items = pageArray(page, [w1, a, home.getCompass(), w2, label]);
+  const copies = plain(Home.duplicate(items));
+  assert.deepEqual(copies.map((item, i) => [item.constructor.__class.split('.').pop(), item === items[i]]),
+    [['Wall', false], ['HomePieceOfFurniture', false], ['Compass', false], ['Wall', false], ['Label', false]]);
+  assert.equal(copies[0].getWallAtEnd(), copies[3]);
+  assert.notEqual(copies[1].getId(), a.getId());
+  const r = room();
+  const p = polyline();
+  const d = new DimensionLine(0, 0, 1, 0, 5);
+  const others = pageArray(page, [r, p, d]);
+  assert.deepEqual([plain(Home.getFurnitureSubList(items)), plain(Home.getWallsSubList(items)), plain(Home.getLabelsSubList(items)),
+    plain(Home.getRoomsSubList(others)), plain(Home.getPolylinesSubList(others)), plain(Home.getDimensionLinesSubList(others))],
+    [[a], [w1, w2], [label], [r], [p], [d]]);
+  // a class (instanceof) or, in the JS edition, an interface named as Java names it
+  const group = new HomeFurnitureGroup(pageArray(page, [piece('g')]), 'g');
+  assert.deepEqual(plain(Home.getSubList(pageArray(page, [group, a]), HomeFurnitureGroup)), [group]);
+  assert.deepEqual(plain(Home.getSubList(items, 'com.eteks.sweethome3d.model.Elevatable')), [w1, a, w2, label]);
+});
+
+test('Home.LEVEL_ELEVATION_COMPARATOR compares the elevations, then the elevation indices', () => {
+  // HJ:58-67, through the order addLevel gives: a lower level first, equal elevations by elevation index
+  const home = new Home();
+  const levels = [[100, 0], [0, 1], [0, 0], [-50, 3]].map(([elevation, index]) => {
+    const level = new Level(`${elevation}/${index}`, elevation, 12, 250);
+    level.setElevationIndex(index);
+    return level;
+  });
+  levels.forEach((level) => home.addLevel(level));
+  assert.deepEqual(plain(home.getLevels()).map((level) => level.getName()), ['-50/3', '0/0', '0/1', '100/0']);
+});
+
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
+
+test('a null item, list or group throws Java\'s NullPointerException, the lists changed as far as Java changes them', () => {
+  // printed by OpenJDK 21: addPieceOfFurniture calls setLevel before the add (HJ:819-820), so the furniture is unchanged; addRoom,
+  // addPolyline, addWall, addDimensionLine and addLabel add the null item, then call its setLevel (HJ:1010-1011, 1157-1158,
+  // 1070-1071, 1219-1220, 1281-1282); addLevel reads its elevation index first (HJ:637); a null list is copied (HJ:1602, 1644, 1672,
+  // 936); a null group's addPieceOfFurniture (HJ:835); deleteLevel and deleteRoom of null find nothing (HJ:674-675, 1026-1027)
+  const home = new Home();
+  for (const add of [() => home.addPieceOfFurniture(null), () => home.addPieceOfFurniture(null, 0), () => home.addRoom(null),
+    () => home.addPolyline(null), () => home.addWall(null), () => home.addDimensionLine(null), () => home.addLabel(null),
+    () => home.addLevel(null)]) {
+    assert.throws(add, PageTypeError);
+  }
+  assert.deepEqual([plain(home.getFurniture()), plain(home.getRooms()), plain(home.getPolylines()), plain(home.getWalls()),
+    plain(home.getDimensionLines()), plain(home.getLabels()), plain(home.getLevels())], [[], [null], [null], [null], [null], [null], []]);
+  const other = new Home();
+  assert.throws(() => other.setFurnitureVisiblePropertyNames(null), PageTypeError);
+  assert.throws(() => other.setFurnitureVisibleProperties(null), PageTypeError);
+  assert.throws(() => other.setFurnitureAdditionalProperties(null), PageTypeError);
+  assert.throws(() => other.setSelectedItems(null), PageTypeError);
+  assert.throws(() => other.addPieceOfFurnitureToGroup(piece('p'), null, 0), PageTypeError);
+  assert.deepEqual([plain(other.getFurnitureVisiblePropertyNames()), plain(other.getFurnitureAdditionalProperties()),
+    plain(other.getSelectedItems())], [['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'VISIBLE'], [], []]);
+  other.deleteLevel(null);
+  other.deleteRoom(null);
+});
+
+test('setStoredCameras(null) empties the stored cameras, then throws Java\'s NullPointerException before its event', () => {
+  // HJ:1761-1771: List.equals(null) is false, the stored cameras become the empty list, then Collections.unmodifiableList(null)
+  // throws; printed by OpenJDK 21 (the stored cameras empty after it)
+  const home = new Home();
+  const events = [];
+  home.addPropertyChangeListener('STORED_CAMERAS', (ev) => events.push(ev));
+  home.setStoredCameras(pageArray(page, [new Camera(0, 0, 0, 0, 0, 1)]));
+  assert.throws(() => home.setStoredCameras(null), PageTypeError);
+  assert.deepEqual([plain(home.getStoredCameras()), events.length], [[], 1]);
+});
+
+test('the visible furniture names and properties, and the additional properties, are compared as Java\'s List.equals compares them', () => {
+  // HJ:1599-1600, 1641-1642, 1669-1670: no event for an equal list (String.equals, enum identity, ObjectProperty.equals), one for a
+  // list of another length or with another element
+  const home = new Home();
+  const events = [];
+  for (const property of ['FURNITURE_VISIBLE_PROPERTIES', 'FURNITURE_ADDITIONAL_PROPERTIES']) {
+    home.addPropertyChangeListener(property, (ev) => events.push(ev.getPropertyName()));
+  }
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'VISIBLE']));
+  home.setFurnitureVisibleProperties(pageArray(page, ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'VISIBLE']));
+  assert.equal(events.length, 0);
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT']));
+  home.setFurnitureVisibleProperties(pageArray(page, ['NAME', 'WIDTH', 'DEPTH', 'X']));
+  home.setFurnitureVisibleProperties(pageArray(page, ['NAME', 'WIDTH', 'DEPTH', 'X', 'Y']));
+  home.setFurnitureAdditionalProperties(pageArray(page, [new ObjectProperty('a')]));
+  home.setFurnitureAdditionalProperties(pageArray(page, [new ObjectProperty('a'), new ObjectProperty('b')]));
+  home.setFurnitureAdditionalProperties(pageArray(page, [new ObjectProperty('a'), new ObjectProperty('c')]));
+  assert.deepEqual(events, ['FURNITURE_VISIBLE_PROPERTIES', 'FURNITURE_VISIBLE_PROPERTIES', 'FURNITURE_VISIBLE_PROPERTIES',
+    'FURNITURE_ADDITIONAL_PROPERTIES', 'FURNITURE_ADDITIONAL_PROPERTIES', 'FURNITURE_ADDITIONAL_PROPERTIES']);
+  assert.deepEqual(plain(home.getFurnitureVisiblePropertyNames()), ['NAME', 'WIDTH', 'DEPTH', 'X', 'Y']);
+});
+
+test('duplicate clones a selectable item that is no home object, as Java calls its clone method', () => {
+  // HJ:2158-2160: an item neither a wall nor a home object (a Selectable of the page, Selectable.java:56 declares clone)
+  const copy = new Label('copy', 0, 0);
+  const item = { clone: () => copy };
+  assert.deepEqual(plain(Home.duplicate(pageArray(page, [item]))), [copy]);
+});
+
+test('a collection listener given as an object is told of each event through its collectionChanged method', () => {
+  // HJ:606-608, 777-779, 967-969, 1040-1042, 1110-1112, 1188-1190, 1250-1252: Java's CollectionListener, as page code may pass it
+  // (CollectionListener.ts: a listener object); CollectionChangeSupport.java calls collectionChanged
+  const home = new Home();
+  const events = [];
+  const listener = { collectionChanged: (ev) => events.push(ev.getItem()) };
+  home.addLevelsListener(listener);
+  home.addFurnitureListener(listener);
+  home.addRoomsListener(listener);
+  home.addWallsListener(listener);
+  home.addPolylinesListener(listener);
+  home.addDimensionLinesListener(listener);
+  home.addLabelsListener(listener);
+  const items = [new Level('', 0, 12, 250), piece('a'), room(), new Wall(0, 0, 1, 0, 1, 1), polyline(),
+    new DimensionLine(0, 0, 1, 0, 5), new Label('t', 0, 0)];
+  home.addLevel(items[0]); home.addPieceOfFurniture(items[1]); home.addRoom(items[2]); home.addWall(items[3]);
+  home.addPolyline(items[4]); home.addDimensionLine(items[5]); home.addLabel(items[6]);
+  assert.deepEqual(events, items);
 });

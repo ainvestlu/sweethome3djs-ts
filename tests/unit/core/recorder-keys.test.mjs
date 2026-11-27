@@ -141,3 +141,33 @@ test('the recorder sends the same keys, in the same order, for a HomeFurnitureGr
   assert.deepEqual(recordedNewObjects(group), [3, [...HOME_PIECE_KEYS, 'furniture', 'groupResizable', 'groupDeformable',
     'groupTexturable', 'groupDoorOrWindow', 'fixedWidth', 'fixedDepth', 'fixedHeight', 'groupDropOnTopElevation', 'groupCurrency']]);
 });
+
+// Home (plan 4, Task 8), recorded at stage 0, before its stage-1 commit. The recorder never sends a Home as a new object: a Home has no
+// `id` (IHR:704-707 tests `origin.id`) and is one of the types it skips as a value (IHR:567, `skippedTypes`). These are the keys it would
+// send for one, the object it builds for an object without an id (IHR:708-740), and the fields HomeRecorder.js's searchContents walks
+// (HomeRecorder.js:1061-1074, the same own properties less the transients, in the same order). The converted constructor set every field
+// first, in the order of the field declarations (Home.java:78-132), the transient ones (Home['__transients']) left out here.
+const { Home } = page;
+const HOME_KEYS = ['_type', 'furniture', 'levels', 'selectedLevel', 'walls', 'rooms', 'polylines', 'dimensionLines', 'labels', 'camera',
+  'name', 'wallHeight', 'backgroundImage', 'observerCamera', 'topCamera', 'storedCameras', 'environment', 'print',
+  'furnitureSortedPropertyName', 'furnitureVisiblePropertyNames', 'furnitureDescendingSorted', 'visualProperties', 'properties', 'version',
+  'basePlanLocked', 'compass', 'skyColor', 'groundColor', 'groundTexture', 'lightColor', 'wallsAlpha', 'furnitureSortedProperty',
+  'furnitureVisibleProperties', 'furnitureWithDoorsAndWindows', 'furnitureWithGroups'];
+
+/** The keys of the JSON the recorder makes of <code>object</code>, an object without an id (IHR:708-740). */
+function recordedObjectKeys(object) {
+  const recorder = Object.create(IncrementalHomeRecorder.prototype);
+  recorder.homeData = { edition: { existingHomeObjects: {} } };
+  const destination = recorder.substituteIdentifiableObjects({ editionId: 'edition' }, object, undefined, {}, [], [], [], []);
+  return Object.keys(JSON.parse(JSON.stringify(destination)));
+}
+
+test('the recorder would send the same keys, in the same order, for a Home made by each constructor and by clone', () => {
+  const home = new Home();
+  assert.deepEqual(recordedObjectKeys(home), HOME_KEYS);
+  assert.deepEqual(recordedObjectKeys(new Home(300)), HOME_KEYS);
+  assert.deepEqual(recordedObjectKeys(new Home(pageArray(page, [new HomePieceOfFurniture(homeCatalogPiece())]))), HOME_KEYS);
+  home.setName('home');
+  assert.deepEqual(recordedObjectKeys(new Home(home)), HOME_KEYS);
+  assert.deepEqual(recordedObjectKeys(home.clone()), HOME_KEYS);
+});
