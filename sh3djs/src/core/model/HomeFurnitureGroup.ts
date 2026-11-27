@@ -56,6 +56,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     public constructor(id?: any, furniture?: any, angle?: any, modelMirrored?: any, name?: any) {
         if (((typeof id === 'string') || id === null) && ((furniture != null && (furniture instanceof Array)) || furniture === null) && ((typeof angle === 'number') || angle === null) && ((typeof modelMirrored === 'boolean') || modelMirrored === null) && ((typeof name === 'string') || name === null)) {
             let __args = arguments;
+            // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
+            Objects.checkIndex(0, furniture.length);
             super(id, /* get */furniture[0]);
             if (this.furniture === undefined) { this.furniture = null; } 
             if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
@@ -109,6 +111,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             {
                 let __args = arguments;
                 let id: any = HomeObject.createId("furnitureGroup");
+                // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
+                Objects.checkIndex(0, furniture.length);
                 super(id, /* get */furniture[0]);
                 if (this.furniture === undefined) { this.furniture = null; } 
                 if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
@@ -177,6 +181,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                 {
                     let __args = arguments;
                     let id: any = HomeObject.createId("furnitureGroup");
+                    // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
+                    Objects.checkIndex(0, furniture.length);
                     super(id, /* get */furniture[0]);
                     if (this.furniture === undefined) { this.furniture = null; } 
                     if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
@@ -251,7 +257,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             let name: any = __args[1];
             {
                 let __args = arguments;
-                let leadingPiece: any = /* get */__args[0][0];
+                // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
+                let leadingPiece: any = /* get */__args[0][Objects.checkIndex(0, __args[0].length)];
                 {
                     let __args = arguments;
                     let angle: any = leadingPiece.getAngle();
@@ -259,6 +266,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                     {
                         let __args = arguments;
                         let id: any = HomeObject.createId("furnitureGroup");
+                        // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
+                        Objects.checkIndex(0, furniture.length);
                         super(id, /* get */furniture[0]);
                         if (this.furniture === undefined) { this.furniture = null; } 
                         if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 

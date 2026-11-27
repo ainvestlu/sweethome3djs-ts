@@ -1024,8 +1024,8 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1487,
-      "total": 1487
+      "covered": 1496,
+      "total": 1496
     },
     "branches": {
       "covered": 315,

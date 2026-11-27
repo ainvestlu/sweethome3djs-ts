@@ -404,6 +404,7 @@ the 15 counted are, in order:
 | 164 | Step 1d plan 4: `HomePieceOfFurniture.isAtLevel` added the top of the piece in doubles (item 37) | `git log --grep "(defects 155-166)"` |
 | 165 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` read the wall's direction as a double difference (ruling PR-5) | `git log --grep "(defects 155-166)"` |
 | 166 | Step 1d plan 4: `HomePieceOfFurniture.getGroundElevation` added the level's elevation in doubles (an overflow, ruling PR-5) | `git log --grep "(defects 155-166)"` |
+| 167 | Step 1d plan 4: a `HomeFurnitureGroup` of no piece threw a TypeError or "invalid overload" where Java throws `IndexOutOfBoundsException` | `git log --grep "(defect 167)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2842,6 +2843,19 @@ every test is red before its own fix, with the earlier ones made.
   float of the double).
 - Before: `6.0E38`. After: `Math.fround` of the sum. Reach: none at a plan's scale (the overflow alone).
 - Proof: the `(defect 166)` test, red before the fix.
+
+### A furniture group of no piece threw a TypeError or "invalid overload" (2026-11-27, model refactor plan 4, Task 5; defect 167)
+
+- Java: `HomeFurnitureGroup(List, String)` reads `furniture.get(0)` (`HomeFurnitureGroup.java:67`), and the 5-argument constructor every
+  other shape ends in reads it again (`:105`): an empty `ArrayList` throws `IndexOutOfBoundsException`. Printed by OpenJDK 21, for each
+  of the four shapes: `java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0`.
+- Before: `furniture[0]` read `undefined`: `HomeFurnitureGroup(List, String)` threw a `TypeError` (`getAngle` of undefined), the three
+  others `Error: invalid overload` from `HomePieceOfFurniture`'s dispatcher. Reach: an empty `furnitureGroup` element of a saved home
+  (`HomeXMLHandler.createFurnitureGroup`; Java throws there too, with another exception); `FurnitureController.groupSelectedFurniture`
+  groups a selection of one piece at least (`FurnitureController.ts:708`).
+- After: `Objects.checkIndex(0, length)` before each read, the bridge's `IndexOutOfBoundsException` with OpenJDK's message, as
+  `FurnitureCategory.getPieceOfFurniture` does.
+- Proof: the `(defect 167)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

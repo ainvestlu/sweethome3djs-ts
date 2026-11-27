@@ -538,3 +538,15 @@ test('HomeFurnitureGroup.duplicate duplicates its pieces, with new ids, which mo
     [-2.5, -20.0, 0.0, 45.0, 10.0, 30.0, 0.0, false]], 'copy');
   assert.equal(e.getY(), -20);
 });
+
+test('each HomeFurnitureGroup constructor of an empty list throws Java\'s IndexOutOfBoundsException (defect 167)', () => {
+  // HG:67 and HG:105: furniture.get(0) of an empty ArrayList. Printed by OpenJDK 21, for each of the four shapes:
+  // java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+  const outOfBounds = (error) => error instanceof page.IndexOutOfBoundsException && error.message === 'Index 0 out of bounds for length 0'
+    && error.__classes[1] === 'java.lang.IndexOutOfBoundsException';
+  const empty = () => pageArray(page, []);
+  assert.throws(() => new HomeFurnitureGroup(empty(), 'g'), outOfBounds);
+  assert.throws(() => new HomeFurnitureGroup(empty(), homePiece('leading', 10, 10, 10, 0), 'g'), outOfBounds);
+  assert.throws(() => new HomeFurnitureGroup(empty(), 0, false, 'g'), outOfBounds);
+  assert.throws(() => new HomeFurnitureGroup('group-1', empty(), 0, false, 'g'), outOfBounds);
+});
