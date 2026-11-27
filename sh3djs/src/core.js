@@ -284,19 +284,30 @@ Arrays.equalArrays = function(a1, a2, deep) {
 var Collections = {}
 
 /**
- * Returns the index of <code>key</code> in <code>list</code>, sorted in the order of its elements' <code>compareTo</code>,
- * or -(insertion point) - 1 when no element compares equal to it. Each step compares <code>list[mid].compareTo(key)</code>.
- * Adapted from java.util.Collections.binarySearch(List, Object) (indexedBinarySearch)
+ * Returns the index of <code>key</code> in <code>list</code>, sorted in the order of <code>comparator</code>, or of its elements'
+ * <code>compareTo</code> without a comparator (null or missing), or -(insertion point) - 1 when no element compares equal to it.
+ * Each step compares <code>comparator.compare(list[mid], key)</code>, or <code>list[mid].compareTo(key)</code>. A comparator is a
+ * Java Comparator (an object with a <code>compare</code> method) or a function, as the core's converted lambdas are.
+ * Adapted from java.util.Collections.binarySearch(List, Object) and binarySearch(List, Object, Comparator) (indexedBinarySearch)
  * @param {Object[]} list
  * @param {Object} key
+ * @param {{compare: function(Object, Object): number}|function(Object, Object): number} [comparator]
  * @return {number}
  */
-Collections.binarySearch = function(list, key) {
+Collections.binarySearch = function(list, key, comparator) {
+  var compare;
+  if (comparator == null) {
+    compare = function(element, key) { return element.compareTo(key); };
+  } else if (typeof comparator === "function") {
+    compare = comparator;
+  } else {
+    compare = function(element, key) { return comparator.compare(element, key); };
+  }
   var low = 0;
   var high = list.length - 1;
   while (low <= high) {
     var mid = (low + high) >>> 1;
-    var cmp = list[mid].compareTo(key);
+    var cmp = compare(list[mid], key);
     if (cmp < 0) {
       low = mid + 1;
     } else if (cmp > 0) {
@@ -772,7 +783,9 @@ TimeZone.prototype.computeTime = function(year, month, dayOfMonth, hourOfDay, mi
 
 
 /**
- * Creates an EventObject instance.
+ * Creates an EventObject instance. A null source throws Java's IllegalArgumentException("null source"); an undefined one (a missing
+ * argument included) too: a JavaScript undefined has no Java counterpart, and the core reads it as Java's null everywhere
+ * (<code>== null</code>).
  * Adapted from java.util.EventObject
  * @constructor
  */

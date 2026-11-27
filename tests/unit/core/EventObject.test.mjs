@@ -18,6 +18,13 @@ test('EventObject keeps its source and refuses a null one (java.util.EventObject
   assert.throws(() => new EventObject(), refused);
 });
 
+test('EventObject refuses an undefined source as a null one: a JS undefined has no Java counterpart, and the core treats it as null (item 16)', () => {
+  // java.util.EventObject(Object): `if (source == null) throw new IllegalArgumentException("null source")`, printed by OpenJDK 21 for
+  // new EventObject(null). The core reads undefined as Java's null everywhere (`== null`), the bridge too: kept, not a defect.
+  assert.throws(() => new EventObject(undefined), refused);
+  assert.throws(() => new PropertyChangeEvent(undefined, 'name', 1, 2), refused);
+});
+
 test('PropertyChangeEvent refuses a null source (java.beans.PropertyChangeEvent: super(source)) (defect 18)', () => {
   const source = {};
   const event = new PropertyChangeEvent(source, 'name', 1, 2);

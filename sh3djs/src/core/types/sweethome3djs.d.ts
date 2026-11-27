@@ -166,6 +166,14 @@ declare namespace Arrays {
 declare namespace Collections {
     /** Returns the index of <code>key</code> in <code>list</code> sorted by its elements' compareTo, else -(insertion point) - 1. */
     function binarySearch<T extends { compareTo(other: K): number }, K>(list: Array<T>, key: K): number;
+    /**
+     * Returns the index of <code>key</code> in <code>list</code> sorted in the order of <code>comparator</code> (asked
+     * <code>compare(element, key)</code>), else -(insertion point) - 1: Java's <code>Collections.binarySearch(List, Object,
+     * Comparator)</code>. A null comparator searches by the elements' compareTo, as Java's does.
+     */
+    function binarySearch<T>(list: Array<T>, key: T, comparator: Collections.Comparator<T>): number;
+    /** A java.util.Comparator: an object with a <code>compare</code> method, or a function (a converted lambda). */
+    type Comparator<T> = { compare(o1: T, o2: T): number } | ((o1: T, o2: T) => number);
 }
 
 /**
