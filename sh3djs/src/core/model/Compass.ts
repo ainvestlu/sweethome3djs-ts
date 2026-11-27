@@ -243,16 +243,20 @@ class Compass extends HomeObject implements Selectable {
         }
     }
 
-    /** Returns the corner points of the square that contains compass disc. */
+    /**
+     * Returns the corner points of the square that contains compass disc: its float corner, and each point rounded to a float as
+     * Java's <code>currentSegment(float[])</code> does (defect 115).
+     */
     public getPoints(): number[][] {
         if (this.pointsCache === null) {
-            const square = new java.awt.geom.Rectangle2D.Float(this.x - this.diameter / 2, this.y - this.diameter / 2,
-                this.diameter, this.diameter);
+            const square = new java.awt.geom.Rectangle2D.Float(this.getXLeft(), this.getYTop(), this.diameter, this.diameter);
             const rotation = java.awt.geom.AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
             const points = [[0, 0], [0, 0], [0, 0], [0, 0]];
             const it = square.getPathIterator(rotation);
             for (const point of points) {
                 it.currentSegment(point);
+                point[0] = Math.fround(point[0]);
+                point[1] = Math.fround(point[1]);
                 it.next();
             }
             this.pointsCache = points;
@@ -283,9 +287,19 @@ class Compass extends HomeObject implements Selectable {
         }
     }
 
-    /** Returns the disc of this compass. */
+    /** Returns the disc of this compass, from its float corner (defect 114). */
     private getDisc(): java.awt.geom.Ellipse2D {
-        return new java.awt.geom.Ellipse2D.Float(this.x - this.diameter / 2, this.y - this.diameter / 2, this.diameter, this.diameter);
+        return new java.awt.geom.Ellipse2D.Float(this.getXLeft(), this.getYTop(), this.diameter, this.diameter);
+    }
+
+    /** Returns the abscissa of the left side of the disc, a float difference as Java's. */
+    private getXLeft(): number {
+        return Math.fround(this.x - Math.fround(this.diameter / 2));
+    }
+
+    /** Returns the ordinate of the top side of the disc, a float difference as Java's. */
+    private getYTop(): number {
+        return Math.fround(this.y - Math.fround(this.diameter / 2));
     }
 
     /** Moves this compass of (<code>dx</code>, <code>dy</code>) units. */

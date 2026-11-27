@@ -3,7 +3,9 @@
 // Expected values: Compass.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Compass.java`), cited CO:<line>,
 // and its superclass HomeObject.java at bb90e71, cited HO:<line>. The values marked "printed by OpenJDK 21" were checked by running
 // Compass.java and HomeObject.java of bb90e71 (Ruling L). Java computes the corner points in floats where the JS edition computes in
-// doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below).
+// doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below). Since defects 114 and 115 (plan 4)
+// the corner and the points are floats too; geom.js's rectangle iterator still adds the side to the corner in doubles, where Java's adds
+// floats, which the 1E-5 covers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
@@ -271,4 +273,30 @@ test('Compass looks around a point within the margin square Java computes in flo
   // square are float operations, as Wall.java:1157-1163, defect 97). Printed by OpenJDK 21: the compass at (0,0), 10 wide (its disc's
   // top at -5), does not contain (0, -7.2227254f) with a margin of 2.2227259f (the float square stops short of the disc)
   assert.equal(new Compass(0, 0, 10).containsPoint(0, Math.fround(-7.2227254), Math.fround(2.2227259)), false);
+});
+
+test('Compass\'s disc starts at the float corner Java computes (defect 114)', () => {
+  // CO:288 and CO:297: Ellipse2D.Float(getX() - getDiameter() / 2, getY() - getDiameter() / 2, ...), float differences. Printed by
+  // OpenJDK 21: the compass at (479.98434f, -129.70135f), 262.53812f wide (its disc's top at -260.9704), contains (479.98434f, 10.282029f)
+  // with a margin of 8.714312f
+  const compass = new Compass(Math.fround(479.98434), Math.fround(-129.70135), Math.fround(262.53812));
+  assert.equal(compass.containsPoint(Math.fround(479.98434), Math.fround(10.282029), Math.fround(8.714312)), true);
+});
+
+test('Compass.getPoints starts at the float corner Java computes and rounds each point to a float (defect 115)', () => {
+  // CO:259-277: Rectangle2D.Float(getX() - getDiameter() / 2, getY() - getDiameter() / 2, ...), float differences, and each point
+  // read with currentSegment(float[]), a float. Printed by OpenJDK 21 (the 1E-5 of closeTo covers java.awt.geom.RectIterator's float
+  // sums x + w and y + h, which geom.js computes in doubles): the compass at (-310.21677f, 99.42419f), 147.54494f wide, north 4.240327f:
+  // [[-342.37482, 198.67444], [-409.46704, 67.26612], [-278.05872, 0.17392308], [-210.9665, 131.58224]]; the compass at
+  // (-408.98062f, -55.12949f), 133.33665f wide, north 1.429755f: [[-352.34613, -130.50766], [-333.60245, 1.5049604],
+  // [-465.61508, 20.248655], [-484.3588, -111.76397]]
+  const F = Math.fround;
+  const first = new Compass(F(-310.21677), F(99.42419), F(147.54494));
+  first.setNorthDirection(F(4.240327));
+  pointsCloseTo(first.getPoints(), [[-342.37482, 198.67444], [-409.46704, 67.26612], [-278.05872, 0.17392308], [-210.9665, 131.58224]],
+    'first');
+  const second = new Compass(F(-408.98062), F(-55.12949), F(133.33665));
+  second.setNorthDirection(F(1.429755));
+  pointsCloseTo(second.getPoints(), [[-352.34613, -130.50766], [-333.60245, 1.5049604], [-465.61508, 20.248655], [-484.3588, -111.76397]],
+    'second');
 });

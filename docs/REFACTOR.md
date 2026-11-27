@@ -252,7 +252,8 @@ own ES2015 `Map`, declared for the ES5 library.
      the number of flattened segments.
    - `DimensionLine.getLength` and `getPoints` (`DimensionLine.ts:271`, `:377`; `DimensionLine.java:294-299`, `:431-442`, float
      differences, products and casts).
-   - `Compass.getPoints` (`Compass.ts:247`), whose cache Java fills with `currentSegment(float[])` (`Compass.java:259-277`).
+   - *Done in plan 4, Task 2 (defects 114, 115)*: `Compass.getPoints` reads its points as floats and starts at the float corner, as
+     the disc does; `geom.js`'s `RectIterator` sums stay (`docs/FORK.md`, "Findings left unfixed").
    - `Room.getXCenter` / `getYCenter` (`Room.ts:416`, `:432`; `Room.java:459-480`, a float half of a float sum) and `getArea`'s path
      points (`Room.ts:596`; `Room.java:698-727` reads them with `currentSegment(float[])`).
    - *Done in plan 4, Task 2 (defects 110-113)*: `ObserverCamera.getWidth` / `getDepth` / `getHeight` and the corner of its shapes

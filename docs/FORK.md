@@ -351,6 +351,8 @@ the 15 counted are, in order:
 | 111 | Step 1d plan 4: `ObserverCamera.getWidth`, the same, on its left and right (item 4, ruling PR-5) | `git log --grep "(defect 111)"` |
 | 112 | Step 1d plan 4: `ObserverCamera.getHeight` was computed in doubles, so `setZ` fired a `HEIGHT` change Java does not (item 4, ruling PR-5) | `git log --grep "(defect 112)"` |
 | 113 | Step 1d plan 4: `ObserverCamera`'s shapes started at a corner computed in doubles (item 4, ruling PR-5) | `git log --grep "(defect 113)"` |
+| 114 | Step 1d plan 4: `Compass`'s disc started at a corner computed in doubles (ruling PR-5) | `git log --grep "(defect 114)"` |
+| 115 | Step 1d plan 4: `Compass.getPoints` computed its corner in doubles and did not round the points to floats (item 4, ruling PR-5) | `git log --grep "(defect 115)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -474,6 +476,14 @@ mismatches in files of plan 4, each with the plan that will take it):
   Java's `GeneralPath` (a `Path2D.Float`) rounds to floats when the shape is appended and `geom.js`'s `GeneralPath` keeps in doubles (the
   page library, not changed: ruling P4-E). Of 20 000 random cameras' points near the four sides (`ObserverCamera.java` of bb90e71,
   OpenJDK 21), 244 still answer otherwise after defects 110-113, all on the bottom and right; none on the top and left.
+- `java.awt.geom.RectIterator.currentSegment(float[])` adds the width and the height to the corner in floats (`(float) x + (float) w`)
+  before it transforms the point; `geom.js`'s rectangle iterator adds in doubles (found in plan 4, Task 2; the page library, not changed:
+  ruling P4-E). So the points of a rotated rectangle can differ from Java's beyond P3-C's tolerance where a point lies near an axis
+  (a difference of large coordinates): after defects 113 and 115, 180 of 45 000 compasses (`Compass.getPoints`) and 46 of 20 000
+  observer cameras (`ObserverCamera.getPoints`, whose points Java also reads with `currentSegment(float[])`; rounding them changes none of
+  the 46) still have a coordinate beyond `1E-5` relative. Emulating the float sums at the call site makes all 45 000 compasses' points
+  bit-equal to Java's (checked with OpenJDK 21), so this iterator is the whole remaining difference. Reach: the plan's drawing and
+  picking of the compass's and the camera's indicators, by a fraction of a float step.
 - `HomePieceOfFurniture` (found by the final review of plan 3; for plan 4, which takes the class): its margin square
   (`HomePieceOfFurniture.java:1694-1700`) is computed in doubles, defect 97's mismatch, and `isTopAtLevel`'s `topElevation`
   (`HomePieceOfFurniture.java:1653-1661`, a float sum of three) in doubles, defect 91's expression (`docs/REFACTOR.md`, batch 4's
@@ -2228,6 +2238,37 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - After: `getXLeft()` and `getYTop()`, `Math.fround` of each operation, used by both shapes. Reach: as defect 110, on the top and left
   sides of the camera, and the corners `getPoints` returns. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 113)` test, red before the fix, printed by OpenJDK 21.
+
+### Compass's disc started at a corner computed in doubles (2026-11-27, model refactor plan 4, Task 2; defect 114)
+
+- Java: `intersectsRectangle` and `containsPoint` (`Compass.java:288`, `:297`) test the disc `Ellipse2D.Float(getX() - getDiameter() / 2,
+  getY() - getDiameter() / 2, getDiameter(), getDiameter())`, whose corner is a float difference (ruling PR-5, a boolean). Printed by
+  OpenJDK 21: the compass at `(479.98434f, -129.70135f)`, `262.53812f` wide, contains `(479.98434f, 10.282029f)` with a margin of
+  `8.714312f`.
+- Before: the corner in doubles: false. Of 45 000 compasses (random centres, diameters and north directions at the scales of a plan,
+  of `1E-38` and of `1E35`; a point near one of the four sides, within 4 floats of the margin square's edge), 1109 answered otherwise.
+- After: `getXLeft()` and `getYTop()`, `Math.fround` of each operation, for the disc and the points (defect 115). The same 45 000
+  points: no difference, `intersectsRectangle` included. Reach: plan picking and rubber-band selection of the compass (`PlanController`
+  asks both), within a float's rounding of its disc. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 114)` test of `tests/unit/core/model/Compass.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `Compass.java` of bb90e71.
+
+### Compass.getPoints computed its corner in doubles and did not round the points to floats (2026-11-27, model refactor plan 4, Task 2; defect 115)
+
+- Java: `getPoints()` (`Compass.java:259-277`) rotates `Rectangle2D.Float(getX() - getDiameter() / 2, ...)`, a float corner, and reads
+  each point with `currentSegment(float[])`, a float (batch 4's item 4). A point near the centre's axes is a difference of large
+  coordinates, so a float step of the corner is a large part of it: beyond P3-C's tolerance (ruling PR-5). Printed by OpenJDK 21: the
+  compass at `(-310.21677f, 99.42419f)`, `147.54494f` wide, north `4.240327f` has the third point `(-278.05872, 0.17392308)`; the
+  compass at `(-408.98062f, -55.12949f)`, `133.33665f` wide, north `1.429755f` the second point `(-333.60245, 1.5049604)`.
+- Before: `0.17392986...` and `1.5049835...`, `3.9E-5` and `1.5E-5` relative off. Of the 45 000 compasses of defect 114, 419 had a
+  coordinate beyond `1E-5` relative; with the corner in floats and the points not rounded, 181; the first witness needs the corner,
+  the second the corner and the rounding.
+- After: the float corner of defect 114 and `Math.fround` on each coordinate read. 180 of the 45 000 still have a coordinate beyond
+  `1E-5` and the points are bit-equal to Java's for 17 766 of them: `java.awt.geom.RectIterator.currentSegment(float[])` adds the width and
+  the height to the corner in floats (`x + w`, `y + h`) before the transform, and `geom.js`'s iterator adds in doubles (page library,
+  ruling P4-E; under "Findings left unfixed"). Reach: the compass's rotation and resize indicators, which `PlanComponent.js:5254`
+  draws and `PlanController.ts:5140`, `:5163` pick from `getPoints`. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 115)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 
