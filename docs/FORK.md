@@ -346,6 +346,7 @@ the 15 counted are, in order:
 | 106 | Step 1d plan 4: the `PropertyChangeSupport` bridge listed its registration records, not the listeners and the proxies of the named ones, and the named form in reverse order | `git log --grep "(defect 106)"` |
 | 107 | Step 1d plan 4: `CatalogTexture`'s filter cache was a plain object, so a filter named like an `Object.prototype` member read that member (item 27) | `git log --grep "(defect 107)"` |
 | 108 | Step 1d plan 4: `Transformation.getMatrix` copied undefined cells of a short matrix where Java throws `ArrayIndexOutOfBoundsException` (item 28, ruling PR-7) | `git log --grep "(defect 108)"` |
+| 109 | Step 1d plan 4: `HomeTexture.hashCode` hashed an image without its own `hashCode` by its `toString()` text where Java takes `Object.hashCode`, the identity (item 25) | `git log --grep "(defect 109)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2154,6 +2155,17 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   message; a null row still gives the runtime's `TypeError` (the rows are typed non-null). Every builder makes 3 rows of 4 values
   (defect 22's "Before"), so no live caller sees it. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 108)` test of `tests/unit/core/model/Transformation.test.mjs`, red before the fix, printed by OpenJDK 21.
+
+### HomeTexture hashed an image without hashCode by its text (2026-11-27, model refactor plan 4, Task 1; defect 109)
+
+- Java: `HomeTexture.hashCode()` (`HomeTexture.java:275-284`) adds `this.image.hashCode()`; a `Content` that does not override it
+  answers `Object.hashCode()`, an identity hash, so two such images hash apart (their values are left unspecified by Java).
+- Before: `HomeTexture.contentHashCode` fell back to `JavaString.hashCode(content.toString())`, the hash of `[object Object]`, the same
+  for every such image (batch 4's item 25: a Java-legal call reaches it, the test's `{}` image).
+- After: the fallback is the bridge `System.identityHashCode`, as `CatalogTexture.hashCode` (defect 25), per ruling U-1 (what the Java
+  does). Every content of the page (`URLContent` and its subclasses, `sh3djs/src/URLContent.js`) has its own `hashCode`, so no live
+  caller sees it. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 109)` test of `tests/unit/core/model/HomeTexture.test.mjs`, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

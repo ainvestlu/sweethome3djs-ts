@@ -249,13 +249,12 @@ class HomeTexture implements TextureImage {
     }
 
     /**
-     * Returns <code>content.hashCode()</code>: the content's own <code>hashCode</code>, else the hash of its
-     * <code>toString()</code> text, as the conversion computed it (Java's <code>Object.hashCode</code> is an identity hash whose
-     * value Java leaves unspecified).
+     * Returns <code>content.hashCode()</code>: the content's own <code>hashCode</code>, else Java's <code>Object.hashCode</code>,
+     * the identity hash of the bridge <code>System.identityHashCode</code> (docs/FORK.md, defect 109).
      */
     private static contentHashCode(content: Content): number {
         const javaObject = <{ hashCode?(): number }>content;
-        return javaObject.hashCode ? javaObject.hashCode() : JavaString.hashCode(content.toString());
+        return javaObject.hashCode ? javaObject.hashCode() : System.identityHashCode(content);
     }
 }
 HomeTexture["__interfaces"] = ["com.eteks.sweethome3d.model.TextureImage"];

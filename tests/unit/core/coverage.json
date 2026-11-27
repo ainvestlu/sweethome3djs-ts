@@ -1288,8 +1288,8 @@
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
     "lines": {
-      "covered": 261,
-      "total": 261
+      "covered": 260,
+      "total": 260
     },
     "branches": {
       "covered": 56,
