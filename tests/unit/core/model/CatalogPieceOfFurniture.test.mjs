@@ -6,6 +6,7 @@
 // Java's floats are doubles in the JS edition (JSweet maps float to number): a float default such as (float)Math.PI / 8 is
 // compared after rounding both sides to a float (Math.fround). The other inputs are exact in a float.
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
@@ -682,6 +683,18 @@ test('a piece matches the words of its name, category, creator, description, lic
   const bare = named('Bench', false);
   assert.equal(bare.matchesFilter('bench'), true);
   assert.equal(bare.matchesFilter('seats'), false);
+});
+
+test('a piece without tags throws when it is matched with a filter, as Java\'s for loop over a null array (CPF:1317-1336)', () => {
+  // CPF:1332, for (String tag : getTags()): a NullPointerException once the other criteria are read; its message printed by OpenJDK 21
+  // (matchesFilter("a") of a piece made by the 31-argument constructor with null tags, the bb90e71 classes compiled without -g)
+  const untagged = new CatalogPieceOfFurniture(null, 'Stool', null, null, null, null, null, null, null, null, null, 1, 2, 3, 0, 1, true,
+    null, null, 0, null, null, true, true, true, true, null, null, null, null, null);
+  assert.equal(untagged.getTags(), null);
+  assert.throws(() => untagged.matchesFilter('a'),
+    (e) => e instanceof vm.runInContext('TypeError', page) && e.message === 'Cannot read the array length because "<local2>" is null');
+  // an empty filter reads no criterion (CPF:1271-1272): it matches without reading the tags
+  assert.equal(untagged.matchesFilter(''), true);
 });
 
 test('clone() copies the piece without its category (CPF:1361-1368)', () => {

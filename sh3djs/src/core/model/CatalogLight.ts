@@ -62,103 +62,91 @@
  * @author Emmanuel Puybaret
  */
 class CatalogLight extends CatalogPieceOfFurniture implements Light {
+    public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogLight";
+
+    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
+    public static __interfaces: string[];
+
     /** No light source (CL:31). */
-    static EMPTY_LIGHT_SOURCES: LightSource[] = [];
+    private static readonly EMPTY_LIGHT_SOURCES: LightSource[] = [];
 
     /** No material name (CL:32). */
-    static EMPTY_LIGHT_SOURCE_MATERIAL_NAMES: string[] = [];
+    private static readonly EMPTY_LIGHT_SOURCE_MATERIAL_NAMES: string[] = [];
 
-    /*private*/ lightSources: LightSource[];
+    // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
+    private readonly lightSources: LightSource[];
 
-    /*private*/ lightSourceMaterialNames: string[];
+    private readonly lightSourceMaterialNames: string[];
 
     /**
      * Creates an unmodifiable catalog light of the default catalog, with no property nor material name.
      * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String,float[][],boolean,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String)
      */
-    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, tags: string[] | null,
-                       creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null, model: Content | null,
-                       width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
-                       lightSources: LightSource[] | null, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
-                       backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-                       texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
-                       currency: string | null);
+    public constructor(...args: CatalogLight.BackFaceArguments);
     /**
      * Creates an unmodifiable catalog light of the default catalog, with no material name.
      * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String,float[][],boolean,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map)
      */
-    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, tags: string[] | null,
-                       creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null, model: Content | null,
-                       width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
-                       lightSources: LightSource[] | null, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
-                       backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
-                       texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
-                       currency: string | null, properties: { [name: string]: string } | null);
+    public constructor(...args: CatalogLight.BackFacePropertiesArguments);
     /**
      * Creates an unmodifiable catalog light of the default catalog, with no license nor content.
      * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String[],java.lang.String,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map)
      */
-    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, tags: string[] | null,
-                       creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null, model: Content | null,
-                       width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
-                       lightSources: LightSource[] | null, lightSourceMaterialNames: string[] | null, staircaseCutOutShape: string | null,
-                       modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null,
-                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
-                       valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null);
+    public constructor(...args: CatalogLight.ModelFlagsPropertiesArguments);
     /**
      * Creates an unmodifiable catalog light of the default catalog.
      * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String[],java.lang.String,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map,java.util.Map)
      */
-    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, license: string | null,
-                       tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null,
-                       model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
-                       movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: string[] | null,
-                       staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
-                       creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
-                       price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null,
-                       properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null);
-    public constructor(arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any, arg5?: any, arg6?: any, arg7?: any, arg8?: any,
-                       arg9?: any, arg10?: any, arg11?: any, arg12?: any, arg13?: any, arg14?: any, arg15?: any, arg16?: any, arg17?: any,
-                       arg18?: any, arg19?: any, arg20?: any, arg21?: any, arg22?: any, arg23?: any, arg24?: any, arg25?: any, arg26?: any,
-                       arg27?: any, arg28?: any, arg29?: any, arg30?: any, arg31?: any, arg32?: any) {
+    public constructor(...args: CatalogLight.ContentsArguments);
+    public constructor(...args: CatalogLight.Arguments) {
         // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 33-argument constructor (CL:522-545), which
-        // calls the 31-argument CatalogPieceOfFurniture one (CPF:612). The parameters are named by their position: each branch is one
-        // of the shapes above, which names them.
-        if (arguments.length === 29) {
-            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
-            // dropOnTopElevation, movable, lightSources, staircaseCutOutShape, modelRotation, backFaceShown, modelSize, creator,
-            // resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency), CL:355-367: no
-            // property (CL:363-366), no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no license nor content
-            // (CL:473-477)
-            super(arg0, arg1, arg2, arg3, null, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg17, arg18,
-                arg19 ? PieceOfFurniture.SHOW_BACK_FACE : 0, arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, null, null);
-            this.lightSources = CatalogLight.copyOf(arg16, CatalogLight.EMPTY_LIGHT_SOURCES);
+        // calls the 31-argument CatalogPieceOfFurniture one (CPF:612). TypeScript narrows the union of the shapes by the number of
+        // arguments (docs/AUDIT.md, "A rest parameter and its type guards"). The fields are set in the order of their declarations.
+        if (args.length === 29) {
+            // CL:355-367: no property (CL:363-366), no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no license
+            // nor content (CL:473-477)
+            const [id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+                dropOnTopElevation, movable, lightSources, staircaseCutOutShape, modelRotation, backFaceShown, modelSize, creator,
+                resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency] = args;
+            super(id, name, description, information, null, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+                dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0,
+                modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null,
+                null);
+            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
             this.lightSourceMaterialNames = CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES;
-        } else if (arguments.length === 30) {
-            // (the 29 arguments above, properties), CL:408-422: no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no
-            // license nor content (CL:473-477)
-            super(arg0, arg1, arg2, arg3, null, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg17, arg18,
-                arg19 ? PieceOfFurniture.SHOW_BACK_FACE : 0, arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, null);
-            this.lightSources = CatalogLight.copyOf(arg16, CatalogLight.EMPTY_LIGHT_SOURCES);
+        } else if (args.length === 30) {
+            // CL:408-422: no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no license nor content (CL:473-477)
+            const [id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+                dropOnTopElevation, movable, lightSources, staircaseCutOutShape, modelRotation, backFaceShown, modelSize, creator,
+                resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties] = args;
+            super(id, name, description, information, null, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+                dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0,
+                modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency,
+                properties, null);
+            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
             this.lightSourceMaterialNames = CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES;
-        } else if (arguments.length === 31) {
-            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
-            // dropOnTopElevation, movable, lightSources, lightSourceMaterialNames, staircaseCutOutShape, modelRotation, modelFlags,
-            // modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency,
-            // properties), CL:464-478: no license nor content (CL:473-477)
-            super(arg0, arg1, arg2, arg3, null, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg18, arg19,
-                arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, arg30, null);
-            this.lightSources = CatalogLight.copyOf(arg16, CatalogLight.EMPTY_LIGHT_SOURCES);
-            this.lightSourceMaterialNames = CatalogLight.copyOf(arg17, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
+        } else if (args.length === 31) {
+            // CL:464-478: no license nor content (CL:473-477)
+            const [id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+                dropOnTopElevation, movable, lightSources, lightSourceMaterialNames, staircaseCutOutShape, modelRotation, modelFlags,
+                modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency,
+                properties] = args;
+            super(id, name, description, information, null, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+                dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable,
+                texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, null);
+            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogLight.copyOf(lightSourceMaterialNames, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
         } else {
-            // (id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
-            // elevation, dropOnTopElevation, movable, lightSources, lightSourceMaterialNames, staircaseCutOutShape, modelRotation,
-            // modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
-            // currency, properties, contents), CL:522-545
-            super(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg19, arg20,
-                arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, arg30, arg31, arg32);
-            this.lightSources = CatalogLight.copyOf(arg17, CatalogLight.EMPTY_LIGHT_SOURCES);
-            this.lightSourceMaterialNames = CatalogLight.copyOf(arg18, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
+            // CL:522-545
+            const [id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
+                elevation, dropOnTopElevation, movable, lightSources, lightSourceMaterialNames, staircaseCutOutShape, modelRotation,
+                modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents] = args;
+            super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
+                elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
+            this.lightSources = CatalogLight.copyOf(lightSources, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogLight.copyOf(lightSourceMaterialNames, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
         }
     }
 
@@ -168,35 +156,70 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
     }
 
     /**
-     * Returns the sources managed by this light. Each light source point
-     * is a percentage of the width, the depth and the height of this light,
-     * with the abscissa origin at the left side of the piece,
-     * the ordinate origin at the front side of the piece
-     * and the elevation origin at the bottom side of the piece.
-     * @return {com.eteks.sweethome3d.model.LightSource[]} a copy of light sources array.
+     * Returns a copy of the sources managed by this light. Each light source point is a percentage of the width, the depth and the
+     * height of this light, with the abscissa origin at the left side of the piece, the ordinate origin at the front side of the
+     * piece and the elevation origin at the bottom side of the piece.
      */
     public getLightSources(): LightSource[] {
-        if (this.lightSources.length === 0){
+        if (this.lightSources.length === 0) {
             return this.lightSources;
         } else {
             return this.lightSources.slice(0);
         }
     }
 
-    /**
-     * Returns the material names of the light sources in the 3D model managed by this light.
-     * @return {java.lang.String[]} a copy of light source material names array.
-     */
+    /** Returns a copy of the material names of the light sources in the 3D model managed by this light. */
     public getLightSourceMaterialNames(): string[] {
-        if (this.lightSourceMaterialNames.length === 0){
+        if (this.lightSourceMaterialNames.length === 0) {
             return this.lightSourceMaterialNames;
         } else {
             return this.lightSourceMaterialNames.slice(0);
         }
     }
 }
-CatalogLight["__class"] = "com.eteks.sweethome3d.model.CatalogLight";
 CatalogLight["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.Light"];
 
+namespace CatalogLight {
+    // The arguments of each Java constructor, in the order of the overload signatures (each tuple is the parameter list of its
+    // overload): the implementation takes their union, and TypeScript narrows it by their number
 
+    /** CL:355. */
+    export type BackFaceArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
+        tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null,
+        model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
+        movable: boolean, lightSources: LightSource[] | null, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
+        backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
+        texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        currency: string | null];
 
+    /** CL:408. */
+    export type BackFacePropertiesArguments = [id: string | null, name: string | null, description: string | null,
+        information: string | null, tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+        planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, staircaseCutOutShape: string | null,
+        modelRotation: number[][] | null, backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean,
+        deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+        currency: string | null, properties: { [name: string]: string } | null];
+
+    /** CL:464. */
+    export type ModelFlagsPropertiesArguments = [id: string | null, name: string | null, description: string | null,
+        information: string | null, tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+        planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: string[] | null,
+        staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
+        creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
+        price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null];
+
+    /** CL:522, the constructor the page's catalogue reader and HomeXMLHandler call. */
+    export type ContentsArguments = [id: string | null, name: string | null, description: string | null, information: string | null,
+        license: string | null, tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+        planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+        dropOnTopElevation: number, movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: string[] | null,
+        staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
+        creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
+        price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null,
+        contents: { [name: string]: Content } | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = BackFaceArguments | BackFacePropertiesArguments | ModelFlagsPropertiesArguments | ContentsArguments;
+}

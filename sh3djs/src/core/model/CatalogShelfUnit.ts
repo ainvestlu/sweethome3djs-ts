@@ -62,43 +62,49 @@
  * @author Emmanuel Puybaret
  */
 class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
+    public static readonly __class: string = "com.eteks.sweethome3d.model.CatalogShelfUnit";
+
+    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
+    public static __interfaces: string[];
+
     /** No shelf elevation (CS:31). */
-    static EMPTY_SHELF_ELEVATIONS: number[] = [];
+    private static readonly EMPTY_SHELF_ELEVATIONS: number[] = [];
 
     /** No shelf box (CS:32). */
-    static EMPTY_SHELF_BOXES: BoxBounds[] = [];
+    private static readonly EMPTY_SHELF_BOXES: BoxBounds[] = [];
 
-    /*private*/ shelfElevations: number[];
+    // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
+    private readonly shelfElevations: number[];
 
-    /*private*/ shelfBoxes: BoxBounds[];
+    private readonly shelfBoxes: BoxBounds[];
 
-    public constructor(id: string, name: string, description: string, information: string, license: string, tags: string[], creationDate: number, grade: number, icon: Content, planIcon: Content, model: Content, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, shelfElevations: number[], shelfBoxes: BoxBounds[], movable: boolean, staircaseCutOutShape: string, modelRotation: number[][], modelFlags: number, modelSize: number, creator: string, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big, valueAddedTaxPercentage: Big, currency: string, properties: any, contents: any) {
-        super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       license: string | null, tags: string[] | null, creationDate: number | null, grade: number | null,
+                       icon: Content | null, planIcon: Content | null, model: Content | null, width: number, depth: number,
+                       height: number, elevation: number, dropOnTopElevation: number, shelfElevations: number[] | null,
+                       shelfBoxes: BoxBounds[] | null, movable: boolean, staircaseCutOutShape: string | null,
+                       modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null,
+                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
+                       valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null,
+                       contents: { [name: string]: Content } | null) {
+        super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
+            elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,
+            deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
         // CS:94-99: a copy of each array, or the shared empty one
         this.shelfElevations = shelfElevations != null && shelfElevations.length > 0 ? shelfElevations.slice(0) : CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS;
         this.shelfBoxes = shelfBoxes != null && shelfBoxes.length > 0 ? shelfBoxes.slice(0) : CatalogShelfUnit.EMPTY_SHELF_BOXES;
     }
 
-    /**
-     * Returns the elevation(s) at which other objects can be placed on this shelf unit.
-     * @return {float[]}
-     */
+    /** Returns the elevation(s) at which other objects can be placed on this shelf unit. */
     public getShelfElevations(): number[] {
         // CS:105-109 returns null for a null array, Java's own guard on a final field the only constructor sets to a non-null array
         // (the class is not Serializable): no object has it null, so the copy is all that is left (as ruling PR-9)
         return this.shelfElevations.slice(0);
     }
 
-    /**
-     * Returns the coordinates of the shelf box(es) in which other objects can be placed in this shelf unit.
-     * @return {com.eteks.sweethome3d.model.BoxBounds[]}
-     */
+    /** Returns the coordinates of the shelf box(es) in which other objects can be placed in this shelf unit. */
     public getShelfBoxes(): BoxBounds[] {
         return this.shelfBoxes.slice(0);
     }
 }
-CatalogShelfUnit["__class"] = "com.eteks.sweethome3d.model.CatalogShelfUnit";
 CatalogShelfUnit["__interfaces"] = ["com.eteks.sweethome3d.model.CatalogItem","com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.ShelfUnit"];
-
-
-

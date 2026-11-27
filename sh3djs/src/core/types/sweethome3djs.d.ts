@@ -318,6 +318,12 @@ interface ObjectConstructor {
      * src/core.js).
      */
     is(value1: unknown, value2: unknown): boolean;
+    /**
+     * Copies the own enumerable properties of <code>source</code> to <code>target</code>, in their order, and returns
+     * <code>target</code>: the browser's own ES2015 <code>Object.assign</code> (no bridge in src/core.js). Java's
+     * <code>Object.clone</code> copies the fields of an object into a new one of its class this way (ruling P4-D).
+     */
+    assign<T extends object, U>(target: T, source: U): T & U;
 }
 
 /**

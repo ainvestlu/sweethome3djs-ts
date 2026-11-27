@@ -420,7 +420,7 @@ take"):
    215, 262, 311, 361) and `CatalogLight`'s of 16, 17, 19, 21, 25, 26 and 27 (CL:57, 88, 123, 162, 206, 254, 303). Such a call, or
    any other arity no kept shape has, now reaches the `else` and reads its arguments by position as the longest shape's (the
    private 38-argument constructor, CPF:778; the 35-argument door or window, CDW:594; the 33-argument light, CL:522), the missing
-   ones `undefined`: a piece with shifted fields, not an exception. No call in the core or the page has such an arity (the inventory
+   ones `undefined`: a piece with shifted fields, not an exception. At stage 3 (plan 4, Task 4) the implementations take one rest parameter of the union of the shapes' tuples (below), and TypeScript types that `else` as the longest shape: only such a call, which no Java code can make, gives it another arity. No call in the core or the page has such an arity (the inventory
    lists them `exempt`, erased, with no call). `CatalogShelfUnit.ts` has one shape and no chain.
    **A rest parameter and its type guards** (plan 4, Task 4, the catalogue furniture constructors at stage 3). An overload
    signature may take its shape as one rest parameter of a labelled tuple type (`public constructor(...args:

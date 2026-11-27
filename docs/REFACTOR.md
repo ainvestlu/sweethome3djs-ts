@@ -22,11 +22,11 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Baseboard.ts` | 164 | 16 | 128 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 324 | 0 | 3 |
-| `CatalogDoorOrWindow.ts` | 459 | 162 | 330 | 35 | 2 |
+| `CatalogDoorOrWindow.ts` | 459 | 162 | 364 | 0 | 3 |
 | `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
-| `CatalogLight.ts` | 256 | 148 | 202 | 33 | 2 |
-| `CatalogPieceOfFurniture.ts` | 2663 | 369 | 1146 | 40 | 2 |
-| `CatalogShelfUnit.ts` | 101 | 2 | 104 | 2 | 2 |
+| `CatalogLight.ts` | 256 | 148 | 225 | 0 | 3 |
+| `CatalogPieceOfFurniture.ts` | 2663 | 369 | 981 | 0 | 3 |
+| `CatalogShelfUnit.ts` | 101 | 2 | 110 | 0 | 3 |
 | `CatalogTexture.ts` | 425 | 39 | 297 | 0 | 3 |
 | `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 19439 | 513 | |
+| **62 files** | 24625 | 1724 | 19337 | 403 | |
 
 ## Rulings of plan 3
 
@@ -234,6 +234,9 @@ Plan 4, Task 1 added: `Collections.binarySearch(list, key, comparator)`; `Collat
 `setStrength`, `getCollationKey` (a key with `compareTo`, `getSourceString`, PRIMARY `toByteArray`); `PropertyChangeListenerProxy`
 and Java's listener lists of `PropertyChangeSupport.getPropertyChangeListeners([name])`; the type `Throwable`; and the browser's
 own ES2015 `Map`, declared for the ES5 library.
+Plan 4, Task 4 added: the browser's own ES2015 `Object.assign`, declared for the ES5 library (the field copy of a stage-3 `clone`,
+P4-D), and the audit's reading of overload signatures of labelled tuples, a rest-parameter chain and its static type guards
+(`docs/AUDIT.md`, "A rest parameter and its type guards").
 
 **Code, found by plan 3**
 3. Floats saved in every home, to change together with `HomeXMLExporter`'s float writing (so that a default home still omits its
@@ -305,6 +308,9 @@ own ES2015 `Map`, declared for the ES5 library.
     `name`). No effect today (JSON order carries no meaning, and the recorder's content search finds the textures in the same order),
     but Step 2 reads these records. Plan 4's classes are most of what it sends: check each removed or renamed field against it, and
     against whatever reads the records back (Step 2).
+    *The catalogue furniture family checked in plan 4, Tasks 3 and 4*: `tests/unit/core/recorder-keys.test.mjs` pins the keys of a
+    catalogue piece, door or window, light and shelf unit for each arity the page uses; the stage-3 rewrite (Task 4) keeps their
+    order (the fields are set in the constructor, none by an initializer).
 
 **Code, still open from plans 1 and 2** (details in the batch-3 list below)
 13. `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the controllers' division sites (item 5) when they go strict;

@@ -397,6 +397,9 @@ const PageTypeError = vm.runInContext('TypeError', page);
 /** fields() of a piece whose sashes are null: getSashes throws, the other getters are read through a view whose getSashes gives null. */
 function fieldsWithNullSashes(piece) {
   assert.throws(() => piece.getSashes(), PageTypeError); // CDW:762-764: this.sashes.length on a null array
+  // the message of Java's NullPointerException, printed by OpenJDK 21 (getSashes() of a CatalogDoorOrWindow made with null sashes
+  // by the 35-argument constructor, the bb90e71 classes): docs/TESTING.md, "Java exceptions in the core"
+  assert.throws(() => piece.getSashes(), { message: 'Cannot read the array length because "this.sashes" is null' });
   const { sashes, ...rest } = fields(Object.assign(Object.create(piece), { getSashes: () => null }));
   assert.equal(sashes, null);
   return rest;

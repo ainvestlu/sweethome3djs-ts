@@ -298,16 +298,16 @@
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
     "lines": {
-      "covered": 327,
-      "total": 327
+      "covered": 364,
+      "total": 364
     },
     "branches": {
-      "covered": 37,
-      "total": 37
+      "covered": 41,
+      "total": 41
     },
     "functions": {
-      "covered": 10,
-      "total": 10
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {
@@ -364,8 +364,8 @@
   },
   "sh3djs/src/core/model/CatalogLight.ts": {
     "lines": {
-      "covered": 199,
-      "total": 199
+      "covered": 225,
+      "total": 225
     },
     "branches": {
       "covered": 22,
@@ -397,16 +397,16 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 1145,
-      "total": 1145
+      "covered": 981,
+      "total": 981
     },
     "branches": {
-      "covered": 142,
-      "total": 142
+      "covered": 157,
+      "total": 157
     },
     "functions": {
-      "covered": 59,
-      "total": 59
+      "covered": 73,
+      "total": 73
     },
     "setAside": {
       "branches": {
@@ -430,8 +430,8 @@
   },
   "sh3djs/src/core/model/CatalogShelfUnit.ts": {
     "lines": {
-      "covered": 101,
-      "total": 101
+      "covered": 110,
+      "total": 110
     },
     "branches": {
       "covered": 10,
