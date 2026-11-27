@@ -285,10 +285,10 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if this text is at the point at (<code>x</code>, <code>y</code>) with a given
-     * <code>margin</code>.
+     * <code>margin</code>, each difference a float as Java's (defect 141).
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
-        return Math.abs(x - this.x) <= margin && Math.abs(y - this.y) <= margin;
+        return Math.abs(Math.fround(x - this.x)) <= margin && Math.abs(Math.fround(y - this.y)) <= margin;
     }
 
     /** Moves this label of (<code>dx</code>, <code>dy</code>) units. */

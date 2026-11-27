@@ -378,6 +378,7 @@ the 15 counted are, in order:
 | 138 | Step 1d plan 4: `Polyline.getLength` read the flattened points as doubles and summed them in a double (item 4, ruling PR-5) | `git log --grep "(defect 138)"` |
 | 139 | Step 1d plan 4: `Polyline` computed the control points of its curves in doubles (ruling PR-5) | `git log --grep "(defect 139)"` |
 | 140 | Step 1d plan 4: `Polyline.getPointIndexAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 140)"` |
+| 141 | Step 1d plan 4: `Label.containsPoint` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 141)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -487,7 +488,8 @@ mismatches in files of plan 4, each with the plan that will take it):
   (`PlanController` asks `containsPoint` and `intersectsRectangle`, with and without the baseboards) after a joined wall moved or after
   the other outline was asked; the plan and 3D views draw from `getPoints`, which is cleared. A fix, if one is wanted, is a shape per
   outline and the joined walls' shapes cleared with their points, and that test's expectations.
-- *Fixed in plan 4, Task 2 (defects 110-137, ruling P4-E; the item-4 sites of the six classes, each with a witness)*: `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
+- *Fixed in plan 4, Task 2 (defects 110-140, ruling P4-E; the item-4 sites of the six classes, each with a witness; what stays is
+  `geom.js`'s, the items below)*: `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
   middle line of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves; 20 000 points around the middle lines of a straight and a
   round wall, compared with OpenJDK 21, gave no other answer), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
   (`Wall.java:239`, a `(float)` cast) and the straight `getXArcCircleCenter` / `getYArcCircleCenter` (`Wall.java:272`, `:285`). The
@@ -512,6 +514,9 @@ mismatches in files of plan 4, each with the plan that will take it):
   the 46) still have a coordinate beyond `1E-5` relative. Emulating the float sums at the call site makes all 45 000 compasses' points
   bit-equal to Java's (checked with OpenJDK 21), so this iterator is the whole remaining difference. Reach: the plan's drawing and
   picking of the compass's and the camera's indicators, by a fraction of a float step.
+- `HomePieceOfFurniture`'s float differences (found in plan 4, Task 2; for its own stage, Tasks 5-7): `isNameCenterPointAt`, `isPointAt`
+  and the four corner indicators subtract and square in doubles where Java's are floats, the mismatches of defects 118-120,
+  128-131, 140 and 141 (`docs/REFACTOR.md`, batch 4's item 36).
 - `HomePieceOfFurniture` (found by the final review of plan 3; for plan 4, which takes the class): its margin square
   (`HomePieceOfFurniture.java:1694-1700`) is computed in doubles, defect 97's mismatch, and `isTopAtLevel`'s `topElevation`
   (`HomePieceOfFurniture.java:1653-1661`, a float sum of three) in doubles, defect 91's expression (`docs/REFACTOR.md`, batch 4's
@@ -2584,6 +2589,17 @@ Java's and every length bit-equal to Java's, curved polylines included (`geom.js
 - Before: `-1`. After: `Math.fround` of each difference. Reach: the plan's resize indicator of a selected polyline and dragging its
   points (`PlanController`). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 140)` test, red before the fix, printed by OpenJDK 21.
+
+### Label.containsPoint subtracted in doubles (2026-11-27, model refactor plan 4, Task 2; defect 141)
+
+- Java: `containsPoint` (`Label.java:341-343`) compares `Math.abs(x - this.x)` and `Math.abs(y - this.y)` with the margin, float
+  differences (ruling PR-5, a boolean; defects 120 and 140's mismatch, found by the same search, in a stage-3 class outside Task 2's
+  six). Printed by OpenJDK 21: the label at `(-2.9847293f, 422.81772f)` contains `(0.15209916f, 422.81772f)` with a margin of
+  `3.1368284f`. Of 20 000 points within 4 floats of random labels' margin squares, 36 answered otherwise.
+- Before: false. After: `Math.fround` of each difference. Reach: plan picking of labels (`PlanController.ts:4512`). No existing unit,
+  golden or e2e test changed outcome.
+- Proof: the `(defect 141)` test of `tests/unit/core/model/Label.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `Label.java` of bb90e71.
 
 ## Upstream JUnit tests (2026-11-23)
 

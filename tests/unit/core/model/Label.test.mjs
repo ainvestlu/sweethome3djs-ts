@@ -292,3 +292,10 @@ test('Label.isAtLevel adds its level elevation and its elevation in floats as Ja
   assert.equal(label.isAtLevel(upper), false);
   assert.equal(label.isAtLevel(new Level('c', Math.fround(260.39), 12, 250)), true);
 });
+
+test('Label.containsPoint subtracts in floats, as Java (defect 141)', () => {
+  // LB:341-343: Math.abs(x - this.x) <= margin && Math.abs(y - this.y) <= margin, float differences. Printed by OpenJDK 21: the label at
+  // (-2.9847293f, 422.81772f) contains (0.15209916f, 422.81772f) with a margin of 3.1368284f (x - this.x is the float 3.1368284)
+  const label = new Label('t', Math.fround(-2.9847293), Math.fround(422.81772));
+  assert.equal(label.containsPoint(Math.fround(0.15209916), Math.fround(422.81772), Math.fround(3.1368284)), true);
+});

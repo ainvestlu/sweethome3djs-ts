@@ -243,8 +243,11 @@ own ES2015 `Map`, declared for the ES5 library.
    (`Label.ts:236`); and the `move` of `Polyline` (`Polyline.ts:730`), `Label` (`:295`), `DimensionLine` (`:570`), `Room` (`:756`) and
    `Wall` (`:1017`), which add `dx` and `dy` in doubles where Java stores float sums (PR-8). `tests/unit/core/model/Room.test.mjs`
    pins the angle a round trip writes today, with Java's `4.7831855` in its comment.
-4. Floats kept in doubles (P3-C), exact if plan 4 wants them, to take with plan 4's float pass and the exporter; a boolean they
-   decide is a defect once a case shows it, as defects 96-104 were (item 38 is one):
+4. *Done in plan 4, Task 2 (defects 110-141, ruling P4-E)*: every site below had a witness in a search of at least 20 000 inputs
+   near its edge (`docs/FORK.md`, each class's "float search"), and the same search found the float differences of `Label.containsPoint`
+   (defect 141), outside the six classes. What stays is `geom.js`'s (the last bullet). Floats kept in doubles (P3-C), exact if plan 4
+   wants them, to take with plan 4's float pass and the exporter; a boolean they decide is a defect once a case shows it, as defects
+   96-104 were (item 38 is one):
    - *Done in plan 4, Task 2 (defects 133-137)*: `Wall`'s middle line (a search aimed at its ends found 457 answers of 45 000 that
      differed), `getLength`, `getStartPointToEndPointDistance` and the straight `getXArcCircleCenter` / `getYArcCircleCenter`.
    - *Done in plan 4, Task 2 (defects 138-140)*: `Polyline.getLength` reads its points and sums in floats; the curves' control points
@@ -258,7 +261,10 @@ own ES2015 `Map`, declared for the ES5 library.
    - *Done in plan 4, Task 2 (defects 110-113)*: `ObserverCamera.getWidth` / `getDepth` / `getHeight` and the corner of its shapes
      compute in floats; the bottom and right sides stay with `geom.js`'s `GeneralPath` (the bullet below).
    - The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
-     `GeneralPath`), which do not round their fields to floats as Java's do.
+     `GeneralPath`), which do not round their fields to floats as Java's do. Kept (ruling P4-E, page library), measured in plan 4,
+     Task 2: `GeneralPath` keeps the curves and sums it is given in doubles (the observer camera's bottom and right sides, a dimension
+     line's end-mark circle) and the rectangle iterator adds `x + w` in doubles (`Compass.getPoints`, `ObserverCamera.getPoints`);
+     `docs/FORK.md`, "Findings left unfixed". Carried to the io and page waves.
 5. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
    `:205`, `:225`, `AbstractPhotoController.ts:129`, `:153`, `:179` (with `RATIO_24_10` a width of 18 gives 8 where Java gives 7). Reach
    none today (the photo and video dialogs are empty stubs, defect 11). To fix with item 13 (`AspectRatio.getValue` narrowed there).
@@ -369,7 +375,11 @@ defect in the plan that takes its file)
 of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddlePointAt`'s test; these are what it left)
 36. `HomePieceOfFurniture`'s margin square (`HomePieceOfFurniture.ts:2216`, `HomePieceOfFurniture.java:1694-1700`):
     `getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin)` in doubles where Java passes floats, defect 97's mismatch;
-    `Math.fround` each argument at the class's stage, as defects 97, 98 and 100-103 did.
+    `Math.fround` each argument at the class's stage, as defects 97, 98 and 100-103 did. The same class has the float differences plan
+    4, Task 2 fixed in its siblings (defects 118-120, 128-131, 140, 141): `isNameCenterPointAt` (`HomePieceOfFurniture.ts:2312`,
+    `HomePieceOfFurniture.java:1773`), `isPointAt` (`:2228`, `HomePieceOfFurniture.java:1708`) and the four corner indicators of
+    `:2254-2300` (`distanceSq(...) <= margin * margin`, a float square; `HomePieceOfFurniture.java:1723-1762`); fix them at its stage
+    the same way.
 37. `HomePieceOfFurniture.isAtLevel` (`HomePieceOfFurniture.ts:2146`) through `isTopAtLevel` (`:2164`): Java's `topElevation` is a
     float sum of three (`HomePieceOfFurniture.java:1653-1661`), compared with `>` or `>=`; check it under PR-5 as defects 91, 99 and
     104 were.
