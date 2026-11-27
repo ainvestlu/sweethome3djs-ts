@@ -1387,8 +1387,8 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 307,
-      "total": 307
+      "covered": 308,
+      "total": 308
     },
     "branches": {
       "covered": 57,
@@ -1717,12 +1717,12 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 851,
-      "total": 851
+      "covered": 852,
+      "total": 852
     },
     "branches": {
-      "covered": 183,
-      "total": 184
+      "covered": 184,
+      "total": 185
     },
     "functions": {
       "covered": 52,

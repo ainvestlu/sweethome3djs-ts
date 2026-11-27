@@ -529,7 +529,8 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     /** Returns the elevation of this polyline from the ground according to the elevation of its level. */
     public getGroundElevation(): number {
         const elevation = this.getElevation();
-        return this.level != null ? elevation + this.level.getElevation() : elevation;
+        // a float sum, as Java's (defect 219)
+        return this.level != null ? Math.fround(elevation + this.level.getElevation()) : elevation;
     }
 
     /** Returns the elevation of this polyline in 3D, 0 when it is not displayed in 3D. */

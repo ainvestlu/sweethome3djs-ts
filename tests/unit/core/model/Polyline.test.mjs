@@ -852,3 +852,13 @@ test('Polyline.intersectsRectangle tests the rectangle Java stores in floats (de
   assert.deepEqual([polyline.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
     polyline.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)], [false, true]);
 });
+
+test('Polyline.getGroundElevation adds the level\'s elevation in floats, as Java does (defect 219)', () => {
+  // PL:543-550: elevation + this.level.getElevation(), a float sum (an overflow, as defect 166 of HomePieceOfFurniture). Printed by
+  // OpenJDK 21: a polyline visible in 3D, 3.0E38 above a level at 3.0E38, has a ground elevation of Infinity
+  const polyline = floatPolyline([[0, 0], [1, 1]]);
+  polyline.setVisibleIn3D(true);
+  polyline.setElevation(Math.fround(3.0E38));
+  polyline.setLevel(new Level('l', Math.fround(3.0E38), 12, 250));
+  assert.equal(polyline.getGroundElevation(), Infinity);
+});

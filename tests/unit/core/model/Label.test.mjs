@@ -309,3 +309,12 @@ test('Label.intersectsRectangle tests the rectangle Java stores in floats (defec
     label.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
     [false, true]);
 });
+
+test('Label.getGroundElevation adds the level\'s elevation in floats, as Java does (defect 218)', () => {
+  // LB:132-138: this.elevation + this.level.getElevation(), a float sum (an overflow, as defect 166 of HomePieceOfFurniture). Printed
+  // by OpenJDK 21: a label 3.0E38 above a level at 3.0E38 has a ground elevation of Infinity
+  const label = new Label('t', 0, 0);
+  label.setElevation(Math.fround(3.0E38));
+  label.setLevel(new Level('l', Math.fround(3.0E38), 12, 250));
+  assert.equal(label.getGroundElevation(), Infinity);
+});

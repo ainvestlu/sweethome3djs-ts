@@ -455,14 +455,16 @@ the 15 counted are, in order:
 | 215 | Step 1d plan 4, final review: `DimensionLine.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
 | 216 | Step 1d plan 4, final review: `Compass.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
 | 217 | Step 1d plan 4, final review: `ObserverCamera.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 218 | Step 1d plan 4, final review: `Label.getGroundElevation` added the level's elevation in doubles (defect 166's mismatch, an overflow) | `git log --grep "(defects 218, 219)"` |
+| 219 | Step 1d plan 4, final review: `Polyline.getGroundElevation` added the level's elevation in doubles (defect 166's mismatch, an overflow) | `git log --grep "(defects 218, 219)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
 U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id, except plan 3's
-rows, written at its close, which name the commit by its id (several of its commits fix a range of defects). Plan 4 numbers 105-217
-(210-217 in the fix round of its final review) and names its commits the same way; the rows whose search would find another commit or
-none (38-45, 155-166, 207-209) name the id, written at Step 1d's close. Step 1d fixed defects 16-217: plan 1 16-30, plan 2 31-45, plan
-3 46-104, plan 4 105-217. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
+rows, written at its close, which name the commit by its id (several of its commits fix a range of defects). Plan 4 numbers 105-219
+(210-219 in the fix round of its final review) and names its commits the same way; the rows whose search would find another commit or
+none (38-45, 155-166, 207-209) name the id, written at Step 1d's close. Step 1d fixed defects 16-219: plan 1 16-30, plan 2 31-45, plan
+3 46-104, plan 4 105-219. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
 Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
 its own section and row besides.
 
@@ -3425,6 +3427,24 @@ made.
   3)`, and intersects the one to `(1.0E-4f, 3)`.
 - Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
 - Proof: the `(defect 217)` test of `tests/unit/core/model/ObserverCamera.test.mjs`, red before the fix.
+
+### Label.getGroundElevation added the level's elevation in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 218)
+
+- Java: `getGroundElevation` (`Label.java:132-138`) returns `this.elevation + this.level.getElevation()`, a float sum, as
+  `HomePieceOfFurniture.java:928-934` does (defect 166). Printed by OpenJDK 21: a label `3.0E38` above a level at `3.0E38` has a ground
+  elevation of `Infinity`.
+- Before: `6.0000000109955115E38`. After: `Math.fround` of the sum, as defect 166. Found by the final review of plan 4 (finding I2):
+  the same Java line was fixed in one class and not in its two siblings. Reach: none at a plan's scale (the overflow alone);
+  `Label3D.js:231` reads the value.
+- Proof: the `(defect 218)` test of `tests/unit/core/model/Label.test.mjs`, red before the fix.
+
+### Polyline.getGroundElevation added the level's elevation in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 219)
+
+- Java: `getGroundElevation` (`Polyline.java:543-550`) returns `elevation + this.level.getElevation()`, a float sum (defect 166's
+  mismatch). Printed by OpenJDK 21: a polyline visible in 3D, `3.0E38` above a level at `3.0E38`, has a ground elevation of `Infinity`.
+- Before: `6.0000000109955115E38`. After: `Math.fround` of the sum. Reach: none at a plan's scale (the overflow alone);
+  `Polyline3D.js:175` reads the value.
+- Proof: the `(defect 219)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

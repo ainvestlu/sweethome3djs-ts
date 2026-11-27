@@ -129,7 +129,8 @@ class Label extends HomeObject implements Selectable, Elevatable {
 
     /** Returns the elevation of this label from the ground: its own elevation plus the elevation of its level. */
     public getGroundElevation(): number {
-        return this.level != null ? this.elevation + this.level.getElevation() : this.elevation;
+        // a float sum, as Java's (defect 218)
+        return this.level != null ? Math.fround(this.elevation + this.level.getElevation()) : this.elevation;
     }
 
     /**
