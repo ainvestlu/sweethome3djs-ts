@@ -230,6 +230,10 @@ left out (PR-9). Bridges added by plan 3 in `sh3djs/src/core.js`, declared in `s
 its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the default collator), `Enum.valueOf`,
 `Math.signum`, `Math.toRadians` / `toDegrees` (Java's rounding), `Arrays.equals` / `deepEquals`, `Objects.checkArrayIndex`,
 `IndexOutOfBoundsException`; and the browser's own `Math.fround` and `Object.is`, declared for the ES5 library.
+Plan 4, Task 1 added: `Collections.binarySearch(list, key, comparator)`; `Collator.PRIMARY` / `SECONDARY` / `TERTIARY`,
+`setStrength`, `getCollationKey` (a key with `compareTo`, `getSourceString`, PRIMARY `toByteArray`); `PropertyChangeListenerProxy`
+and Java's listener lists of `PropertyChangeSupport.getPropertyChangeListeners([name])`; the type `Throwable`; and the browser's
+own ES2015 `Map`, declared for the ES5 library.
 
 **Code, found by plan 3**
 3. Floats saved in every home, to change together with `HomeXMLExporter`'s float writing (so that a default home still omits its
@@ -266,6 +270,9 @@ its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the defaul
    `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents
    sort apart in a furniture category. A PRIMARY `Collator` bridge with collation keys, shared with `CatalogTexture` (whose
    `localeCompare` with `{ sensitivity: "base" }` and filter cache would move to it), is the likely fix.
+    *The bridge done in plan 4, Task 1* (P4-F: `setStrength`, `PRIMARY`/`SECONDARY`/`TERTIARY`, `getCollationKey`; `CatalogTexture`
+    moved to it); `CatalogPieceOfFurniture.compareTo` is Task 3's. The bridge is ICU, not Java's `RuleBasedCollator` table:
+    `docs/FORK.md`, "Findings left unfixed", lists where they differ.
 8. `Home.setFurnitureAdditionalProperties`, two mismatches (no caller in the core or the page): `Home.ts:1849-1855`, the conversion's
    `SortableProperty.valueOf(name)` never throws, so no visible column is ever removed (`Home.java:1677`); `Home.ts:1859` (and
    `:1853`), `indexOf` of a new `ObjectProperty` where Java's `List.contains` uses `ObjectProperty.equals` (`Home.java:1688`,
@@ -295,11 +302,19 @@ its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the defaul
     `HomeEnvironment.getVideoHeight`'s cast (PR-6) goes with it.
 14. Minor 12: the comparator form of `Collections.binarySearch`, tested against the JDK, before `Home`'s stage 3; one inline
     comparator helper is left in the core, `Home.ts:850`.
+    *Done in plan 4, Task 1*: `Collections.binarySearch(list, key, comparator)` in `sh3djs/src/core.js` (a `compare` object or a
+    function; null: `compareTo`), tested against OpenJDK 21; `Home.ts:850` moves to it in Task 8.
 15. `RecorderException.ts:31`, `:41`: `cause` typed `Error | null` while the core.js exception bridges are not `Error`s.
+    *Done in plan 4, Task 1*: the six message-only bridges are declared as the non-`Error`s they are, and `cause` is `Throwable |
+    null` (`docs/TYPING.md`, "Known limits").
 16. Defect 18's bridge (`sh3djs/src/core.js:772-777`, `EventObject`) refuses an undefined source as well as a null one.
+    *Done in plan 4, Task 1*: kept by ruling (no Java counterpart to undefined; the core reads it as null), said in the bridge's
+    comment and pinned by `tests/unit/core/EventObject.test.mjs`.
 17. `overload-shared` boxed and `*Property` twins (P2-E), with `XMLWriter` and `FurnitureController`.
 18. One shared clone ruling (PF-6): `HomeObject.clone` (`HomeObject.ts:296`) still makes `Object.create(this)`; the furniture and
     `Home` clone sites meet it.
+    *Done in plan 4, Task 1*: `Object.create(Object.getPrototypeOf(this))` (ruling P4-D, defect 105); the clone sites are rewritten
+    on it in Task 6.
 19. The `m[k]` property-map idiom: `CatalogPieceOfFurniture.ts:2422`, `:2444`, `:2458` and `Home.ts:2017` read a null name as the key
     `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captures
     properties into a plain `{}` read with prototype lookup.
@@ -307,22 +322,30 @@ its test in `tests/unit/core/`: `TimeZone`, `Collator.getInstance()` (the defaul
     never removed.
 21. `sh3djs/src/core.js:889`, `PropertyChangeSupport.getPropertyChangeListeners` returns the registration records, the named form in
     reverse order (reach: `HTMLCanvas3D.js:903-914` only).
+    *Done in plan 4, Task 1*: the listeners, then a `PropertyChangeListenerProxy` of each named one, in Java's `HashMap` order; the
+    named form in the order added (defect 106).
 22. `HomeObject.getPropertyNames()` may return a null name, which `HomeXMLExporter.ts:405` (and `:123`) and
     `FurnitureController.ts:488` sort where Java's sort throws a `NullPointerException`: for the exporter's task.
 23. A content property named `__proto__` sets a prototype in the page's recorders (`HomeRecorder.js`, `searchContents`;
     `IncrementalHomeRecorder.js:733`): page code.
 24. `CollectionChangeSupport.ts:56`, `:80`: an undefined listener is stored and removed as null (no Java call observes it); `:61`,
     `:85`, `findListenerObject` scans linearly.
+    *Done in plan 4, Task 1*: the undefined listener pinned (no behaviour change), the listener objects in a `Map`.
 25. `HomeTexture.ts:256-258`, `contentHashCode` falls back to the hash of `toString()` (no content reaches it).
+    *Done in plan 4, Task 1*: a Java-legal call reaches it (a `Content` without `hashCode`): the fallback is
+    `System.identityHashCode`, Java's `Object.hashCode` (defect 109).
 26. Test and doc lines: `tests/unit/core/model/PieceOfFurniture.test.mjs:24`, the defect-31 test's first assertion also passed before
     the fix; `tests/unit/core/model/Label.test.mjs:112-113`, the repeated `setColor` should cite defect 35; `BackgroundImage.ts:103-104`,
     "no float rounding in the core" overstates the convention (P3-C, PR-5).
+    *Done in plan 4, Task 1*: an assertion and a comment added (ruling PF4-3), the TSDoc corrected.
 
 **Older findings** (under `docs/FORK.md`, "Findings left unfixed", from plans 1 and 2 and the steps before; U-3 would make each a
 defect in the plan that takes its file)
 27. `CatalogTexture.getFilterCollationKeys`'s filter cache is a plain object (a filter named like an `Object.prototype` member reads the
     prototype); `CatalogPieceOfFurniture.ts` has the same cache: one fix in plan 4, with item 7.
+    *`CatalogTexture`'s half done in plan 4, Task 1* (a `Map`, defect 107; ruling PF4-1); `CatalogPieceOfFurniture`'s is Task 3's.
 28. `Transformation.getMatrix` copies `undefined` cells of a short row where Java throws (no live caller): PR-7's rule, a stage-3 file.
+    *Done in plan 4, Task 1* (defect 108).
 29. `sh3djs/src/UserPreferences.js:309`, `:1020`, `:1500` (page code, `docs/FEATURES.md`, Known limits), and the empty photo and video
     actions of `HomeController` and `JSViewFactory` (defect 11's reach): for Steps 2 and 3, not the model refactor.
 30. `HomeMaterial.equals`'s `String` identity (PF-14): nothing to fix, listed so the next plan does not look again.
@@ -330,12 +353,16 @@ defect in the plan that takes its file)
 **Deferred minors** (each still true at this commit; for the final review)
 31. `bin/lib/coverage-record.mjs:316`, `--check` reads `tests/unit/core/coverage.json` with a bare `ENOENT` when it is missing (the
     strict list's own case got a plain message in plan 3, Task 2).
+    *Done in plan 4, Task 1*.
 32. `bin/lib/core-files.mjs:26-33`, `readList`: a malformed `sh3djs/strict-files.json` throws a raw `SyntaxError` that does not name
     the file.
+    *Done in plan 4, Task 1*.
 33. `tests/unit/core/model/DimensionLine.test.mjs:22-24`, `closeTo` is relative only: an expected 0 would need exact equality (none
     today).
+    *Done in plan 4, Task 1*: an absolute floor of 1E-6.
 34. `DimensionLine.ts:88-90`, the constructor's implementation parameters carry long merged names
     (`yStartOrElevationStartOrXEnd`, ...); the overload signatures carry the real ones.
+    *Done in plan 4, Task 1*: named by position, each branch naming its shape (form 2 kept for the signature audit).
 
 **Code, found by the final review of plan 3** (its fix round fixed defects 98-104, the margin square of defect 97 and the level sum
 of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddlePointAt`'s test; these are what it left)
