@@ -18,11 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a home door or window from an existing one.
- * @param {string} id           the ID of the object
- * @param {Object} doorOrWindow the door or window from which data are copied
- * @param {java.lang.String[]} copiedProperties the names of the additional properties which should be copied from the existing piece
- * or <code>null</code> if all properties should be copied.
+ * A door or a window in {@linkplain Home home}.
  * @class
  * @extends HomePieceOfFurniture
  * @author Emmanuel Puybaret
@@ -50,167 +46,60 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
 
     /*private*/ boundToWall: boolean;
 
+    /**
+     * Creates a home door or window from an existing one. No additional properties will be copied.
+     * @java HomeDoorOrWindow(com.eteks.sweethome3d.model.DoorOrWindow)
+     */
+    public constructor(doorOrWindow: DoorOrWindow);
+    /**
+     * Creates a home door or window from an existing one, with the additional properties named in <code>copiedProperties</code>, or
+     * all of them if it is <code>null</code>.
+     * @java HomeDoorOrWindow(com.eteks.sweethome3d.model.DoorOrWindow,java.lang.String[])
+     */
+    public constructor(doorOrWindow: DoorOrWindow, copiedProperties: string[] | null);
+    /**
+     * Creates a home door or window of the given <code>id</code> from an existing one. No additional properties will be copied.
+     * @java HomeDoorOrWindow(java.lang.String,com.eteks.sweethome3d.model.DoorOrWindow)
+     */
+    public constructor(id: string | null, doorOrWindow: DoorOrWindow);
+    /**
+     * Creates a home door or window of the given <code>id</code> from an existing one, with the additional properties named in
+     * <code>copiedProperties</code>, or all of them if it is <code>null</code>.
+     * @java HomeDoorOrWindow(java.lang.String,com.eteks.sweethome3d.model.DoorOrWindow,java.lang.String[])
+     */
+    public constructor(id: string | null, doorOrWindow: DoorOrWindow, copiedProperties: string[] | null);
     public constructor(id?: any, doorOrWindow?: any, copiedProperties?: any) {
-        if (((typeof id === 'string') || id === null) && ((doorOrWindow != null && (doorOrWindow.constructor != null && doorOrWindow.constructor["__interfaces"] != null && doorOrWindow.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.DoorOrWindow") >= 0)) || doorOrWindow === null) && ((copiedProperties != null && copiedProperties instanceof <any>Array && (copiedProperties.length == 0 || copiedProperties[0] == null ||(typeof copiedProperties[0] === 'string'))) || copiedProperties === null)) {
-            let __args = arguments;
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 3-argument constructor (HDW:92-104). The
+        // parameters are named after it; each other branch moves its arguments to their places, with its chain's defaults.
+        if (arguments.length === 1) {
+            // (doorOrWindow), HDW:58-60: this(doorOrWindow, EMPTY_PROPERTY_ARRAY), then HDW:69-71: this(createId("doorOrWindow"), ...)
+            [doorOrWindow, copiedProperties] = [id, HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY];
+            super(HomeObject.createId("doorOrWindow"), doorOrWindow, copiedProperties);
+        } else if (arguments.length === 2 && (doorOrWindow instanceof Array || doorOrWindow === null)) {
+            // (doorOrWindow, copiedProperties), HDW:69-71: this(createId("doorOrWindow"), doorOrWindow, copiedProperties)
+            [doorOrWindow, copiedProperties] = [id, doorOrWindow];
+            super(HomeObject.createId("doorOrWindow"), doorOrWindow, copiedProperties);
+        } else if (arguments.length === 2) {
+            // (id, doorOrWindow), HDW:80-82: this(id, doorOrWindow, EMPTY_PROPERTY_ARRAY)
+            copiedProperties = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY;
             super(id, doorOrWindow, copiedProperties);
-            if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-            if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.wallTop === undefined) { this.wallTop = 0; } 
-            if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            if (this.sashes === undefined) { this.sashes = null; } 
-            if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-            if (this.boundToWall === undefined) { this.boundToWall = false; } 
-            this.wallThickness = doorOrWindow.getWallThickness();
-            this.wallDistance = doorOrWindow.getWallDistance();
-            this.wallWidth = 1;
-            this.wallLeft = 0;
-            this.wallHeight = 1;
-            this.wallTop = 0;
-            this.wallCutOutOnBothSides = doorOrWindow.isWallCutOutOnBothSides();
-            this.widthDepthDeformable = doorOrWindow.isWidthDepthDeformable();
-            this.sashes = doorOrWindow.getSashes();
-            this.cutOutShape = doorOrWindow.getCutOutShape();
-        } else if (((id != null && (id.constructor != null && id.constructor["__interfaces"] != null && id.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.DoorOrWindow") >= 0)) || id === null) && ((doorOrWindow != null && doorOrWindow instanceof <any>Array && (doorOrWindow.length == 0 || doorOrWindow[0] == null ||(typeof doorOrWindow[0] === 'string'))) || doorOrWindow === null) && copiedProperties === undefined) {
-            let __args = arguments;
-            let doorOrWindow: any = __args[0];
-            let copiedProperties: any = __args[1];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("doorOrWindow");
-                super(id, doorOrWindow, copiedProperties);
-                if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-                if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-                if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-                if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-                if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                if (this.wallTop === undefined) { this.wallTop = 0; } 
-                if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-                if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-                if (this.sashes === undefined) { this.sashes = null; } 
-                if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-                if (this.boundToWall === undefined) { this.boundToWall = false; } 
-                this.wallThickness = doorOrWindow.getWallThickness();
-                this.wallDistance = doorOrWindow.getWallDistance();
-                this.wallWidth = 1;
-                this.wallLeft = 0;
-                this.wallHeight = 1;
-                this.wallTop = 0;
-                this.wallCutOutOnBothSides = doorOrWindow.isWallCutOutOnBothSides();
-                this.widthDepthDeformable = doorOrWindow.isWidthDepthDeformable();
-                this.sashes = doorOrWindow.getSashes();
-                this.cutOutShape = doorOrWindow.getCutOutShape();
-            }
-            if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-            if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.wallTop === undefined) { this.wallTop = 0; } 
-            if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            if (this.sashes === undefined) { this.sashes = null; } 
-            if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-            if (this.boundToWall === undefined) { this.boundToWall = false; } 
-        } else if (((typeof id === 'string') || id === null) && ((doorOrWindow != null && (doorOrWindow.constructor != null && doorOrWindow.constructor["__interfaces"] != null && doorOrWindow.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.DoorOrWindow") >= 0)) || doorOrWindow === null) && copiedProperties === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let copiedProperties: any = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-                super(id, doorOrWindow, copiedProperties);
-                if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-                if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-                if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-                if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-                if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                if (this.wallTop === undefined) { this.wallTop = 0; } 
-                if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-                if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-                if (this.sashes === undefined) { this.sashes = null; } 
-                if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-                if (this.boundToWall === undefined) { this.boundToWall = false; } 
-                this.wallThickness = doorOrWindow.getWallThickness();
-                this.wallDistance = doorOrWindow.getWallDistance();
-                this.wallWidth = 1;
-                this.wallLeft = 0;
-                this.wallHeight = 1;
-                this.wallTop = 0;
-                this.wallCutOutOnBothSides = doorOrWindow.isWallCutOutOnBothSides();
-                this.widthDepthDeformable = doorOrWindow.isWidthDepthDeformable();
-                this.sashes = doorOrWindow.getSashes();
-                this.cutOutShape = doorOrWindow.getCutOutShape();
-            }
-            if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-            if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.wallTop === undefined) { this.wallTop = 0; } 
-            if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            if (this.sashes === undefined) { this.sashes = null; } 
-            if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-            if (this.boundToWall === undefined) { this.boundToWall = false; } 
-        } else if (((id != null && (id.constructor != null && id.constructor["__interfaces"] != null && id.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.DoorOrWindow") >= 0)) || id === null) && doorOrWindow === undefined && copiedProperties === undefined) {
-            let __args = arguments;
-            let doorOrWindow: any = __args[0];
-            {
-                let __args = arguments;
-                let copiedProperties: any = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("doorOrWindow");
-                    super(id, doorOrWindow, copiedProperties);
-                    if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-                    if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-                    if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-                    if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-                    if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                    if (this.wallTop === undefined) { this.wallTop = 0; } 
-                    if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-                    if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-                    if (this.sashes === undefined) { this.sashes = null; } 
-                    if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-                    if (this.boundToWall === undefined) { this.boundToWall = false; } 
-                    this.wallThickness = doorOrWindow.getWallThickness();
-                    this.wallDistance = doorOrWindow.getWallDistance();
-                    this.wallWidth = 1;
-                    this.wallLeft = 0;
-                    this.wallHeight = 1;
-                    this.wallTop = 0;
-                    this.wallCutOutOnBothSides = doorOrWindow.isWallCutOutOnBothSides();
-                    this.widthDepthDeformable = doorOrWindow.isWidthDepthDeformable();
-                    this.sashes = doorOrWindow.getSashes();
-                    this.cutOutShape = doorOrWindow.getCutOutShape();
-                }
-                if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-                if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-                if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-                if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-                if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                if (this.wallTop === undefined) { this.wallTop = 0; } 
-                if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-                if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-                if (this.sashes === undefined) { this.sashes = null; } 
-                if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-                if (this.boundToWall === undefined) { this.boundToWall = false; } 
-            }
-            if (this.wallThickness === undefined) { this.wallThickness = 0; } 
-            if (this.wallDistance === undefined) { this.wallDistance = 0; } 
-            if (this.wallWidth === undefined) { this.wallWidth = 0; } 
-            if (this.wallLeft === undefined) { this.wallLeft = 0; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.wallTop === undefined) { this.wallTop = 0; } 
-            if (this.wallCutOutOnBothSides === undefined) { this.wallCutOutOnBothSides = false; } 
-            if (this.widthDepthDeformable === undefined) { this.widthDepthDeformable = false; } 
-            if (this.sashes === undefined) { this.sashes = null; } 
-            if (this.cutOutShape === undefined) { this.cutOutShape = null; } 
-            if (this.boundToWall === undefined) { this.boundToWall = false; } 
-        } else throw new Error('invalid overload');
+        } else {
+            // (id, doorOrWindow, copiedProperties), HDW:92-93
+            super(id, doorOrWindow, copiedProperties);
+        }
+        this.wallThickness = doorOrWindow.getWallThickness();
+        this.wallDistance = doorOrWindow.getWallDistance();
+        this.wallWidth = 1;
+        this.wallLeft = 0;
+        this.wallHeight = 1;
+        this.wallTop = 0;
+        this.wallCutOutOnBothSides = doorOrWindow.isWallCutOutOnBothSides();
+        this.widthDepthDeformable = doorOrWindow.isWidthDepthDeformable();
+        this.sashes = doorOrWindow.getSashes();
+        this.cutOutShape = doorOrWindow.getCutOutShape();
+        // Java's default value of the one field the constructor does not set (HDW:51), last as it is declared last: the order of
+        // the keys the page's recorder sends (tests/unit/core/recorder-keys.test.mjs)
+        this.boundToWall = false;
     }
 
     /**
@@ -359,7 +248,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param {com.eteks.sweethome3d.model.Sash[]} sashes sashes of this window.
      */
     public setSashes(sashes: Sash[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(sashes, this.sashes)){
+        if (!Arrays.equals(sashes, this.sashes)){
             const oldSashes: Sash[] = this.sashes.length === 0 ? this.sashes : /* clone */this.sashes.slice(0);
             this.sashes = sashes.length === 0 ? sashes : /* clone */sashes.slice(0);
             this.firePropertyChange(/* name */"SASHES", oldSashes, sashes);

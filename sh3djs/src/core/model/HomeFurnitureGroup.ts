@@ -18,14 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a group from the given <code>furniture</code> list.
- * The level of each piece of furniture of the group will be reset to <code>null</code> and if they belong to levels
- * with different elevations, their elevation will be updated to be relative to the elevation of the lowest level.
- * @param {string} id
- * @param {HomePieceOfFurniture[]} furniture
- * @param {number} angle
- * @param {boolean} modelMirrored
- * @param {string} name
+ * A group of furniture of furniture.
  * @class
  * @extends HomePieceOfFurniture
  * @author Emmanuel Puybaret
@@ -53,302 +46,102 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /*private*/ furnitureListener: PropertyChangeListener;
 
+    /**
+     * Creates a group from the given <code>furniture</code> list, at the angle of its first piece.
+     * The level of each piece of furniture of the group will be reset to <code>null</code> and if they belong to levels
+     * with different elevations, their elevation will be updated to be relative to the elevation of the lowest level.
+     * @java HomeFurnitureGroup(java.util.List,java.lang.String)
+     */
+    public constructor(furniture: HomePieceOfFurniture[], name: string | null);
+    /**
+     * Creates a group from the given <code>furniture</code> list, at the angle of the leading piece.
+     * @java HomeFurnitureGroup(java.util.List,com.eteks.sweethome3d.model.HomePieceOfFurniture,java.lang.String)
+     */
+    public constructor(furniture: HomePieceOfFurniture[], leadingPiece: HomePieceOfFurniture, name: string | null);
+    /**
+     * Creates a group from the given <code>furniture</code> list, at the given <code>angle</code>.
+     * @java HomeFurnitureGroup(java.util.List,float,boolean,java.lang.String)
+     */
+    public constructor(furniture: HomePieceOfFurniture[], angle: number, modelMirrored: boolean, name: string | null);
+    /**
+     * Creates a group of the given <code>id</code> from the given <code>furniture</code> list, at the given <code>angle</code>.
+     * @java HomeFurnitureGroup(java.lang.String,java.util.List,float,boolean,java.lang.String)
+     */
+    public constructor(id: string | null, furniture: HomePieceOfFurniture[], angle: number, modelMirrored: boolean, name: string | null);
     public constructor(id?: any, furniture?: any, angle?: any, modelMirrored?: any, name?: any) {
-        if (((typeof id === 'string') || id === null) && ((furniture != null && (furniture instanceof Array)) || furniture === null) && ((typeof angle === 'number') || angle === null) && ((typeof modelMirrored === 'boolean') || modelMirrored === null) && ((typeof name === 'string') || name === null)) {
-            let __args = arguments;
-            // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 5-argument constructor (HG:101-139). The
+        // parameters are named after it; each other branch moves its arguments to their places, with its chain's values. Each
+        // super call reads furniture.get(0) after its own check (Java's IndexOutOfBoundsException for an empty list, defect 167),
+        // its arguments cast to their Java types: the signature audit then places it on the (String, PieceOfFurniture) shape.
+        if (arguments.length === 2) {
+            // (furniture, name), HG:65-68: this(furniture, furniture.get(0), name), then HG:80: leadingPiece.getAngle()
+            [furniture, name] = [id, furniture];
             Objects.checkIndex(0, furniture.length);
-            super(id, /* get */furniture[0]);
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-            if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-            if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-            if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-            if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-            this.furniture = /* unmodifiableList */furniture.slice(0);
-            this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
-            this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
-            this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
-            let movable: boolean = true;
-            let visible: boolean = false;
-            for(let index = 0; index < furniture.length; index++) {
-                let piece = furniture[index];
-                {
-                    movable = piece.isMovable() && movable;
-                    visible = piece.isVisible() || visible;
-                }
-            }
-            this.setName(name);
-            this.setCatalogId(null);
-            this.setDescription(null);
-            this.setInformation(null);
-            this.setCreator(null);
-            this.setNameVisible(false);
-            this.setNameXOffset(0);
-            this.setNameYOffset(0);
-            this.setNameAngle(0);
-            this.setNameStyle(null);
-            super.setIcon(null);
-            super.setPlanIcon(null);
-            super.setModel(null);
-            super.setMovable(movable);
-            super.setAngle(angle);
-            super.setModelMirrored(modelMirrored);
-            this.setVisible(visible);
-            this.updateLocationAndSize(furniture, angle, true);
-            this.addFurnitureListener();
-        } else if (((id != null && (id instanceof Array)) || id === null) && ((typeof furniture === 'number') || furniture === null) && ((typeof angle === 'boolean') || angle === null) && ((typeof modelMirrored === 'string') || modelMirrored === null) && name === undefined) {
-            let __args = arguments;
-            let furniture: any = __args[0];
-            let angle: any = __args[1];
-            let modelMirrored: any = __args[2];
-            let name: any = __args[3];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("furnitureGroup");
-                // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
-                Objects.checkIndex(0, furniture.length);
-                super(id, /* get */furniture[0]);
-                if (this.furniture === undefined) { this.furniture = null; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-                if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-                if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-                if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-                if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-                this.furniture = /* unmodifiableList */furniture.slice(0);
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
-                let movable: boolean = true;
-                let visible: boolean = false;
-                for(let index = 0; index < furniture.length; index++) {
-                    let piece = furniture[index];
-                    {
-                        movable = piece.isMovable() && movable;
-                        visible = piece.isVisible() || visible;
-                    }
-                }
-                this.setName(name);
-                this.setCatalogId(null);
-                this.setDescription(null);
-                this.setInformation(null);
-                this.setCreator(null);
-                this.setNameVisible(false);
-                this.setNameXOffset(0);
-                this.setNameYOffset(0);
-                this.setNameAngle(0);
-                this.setNameStyle(null);
-                super.setIcon(null);
-                super.setPlanIcon(null);
-                super.setModel(null);
-                super.setMovable(movable);
-                super.setAngle(angle);
-                super.setModelMirrored(modelMirrored);
-                this.setVisible(visible);
-                this.updateLocationAndSize(furniture, angle, true);
-                this.addFurnitureListener();
-            }
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-            if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-            if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-            if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-            if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-        } else if (((id != null && (id instanceof Array)) || id === null) && ((furniture != null && furniture instanceof <any>HomePieceOfFurniture) || furniture === null) && ((typeof angle === 'string') || angle === null) && modelMirrored === undefined && name === undefined) {
-            let __args = arguments;
-            let furniture: any = __args[0];
-            let leadingPiece: any = __args[1];
-            let name: any = __args[2];
-            {
-                let __args = arguments;
-                let angle: any = leadingPiece.getAngle();
-                let modelMirrored: any = false;
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("furnitureGroup");
-                    // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
-                    Objects.checkIndex(0, furniture.length);
-                    super(id, /* get */furniture[0]);
-                    if (this.furniture === undefined) { this.furniture = null; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-                    if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-                    if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-                    if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-                    if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-                    this.furniture = /* unmodifiableList */furniture.slice(0);
-                    this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
-                    this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
-                    this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
-                    let movable: boolean = true;
-                    let visible: boolean = false;
-                    for(let index = 0; index < furniture.length; index++) {
-                        let piece = furniture[index];
-                        {
-                            movable = piece.isMovable() && movable;
-                            visible = piece.isVisible() || visible;
-                        }
-                    }
-                    this.setName(name);
-                    this.setCatalogId(null);
-                    this.setDescription(null);
-                    this.setInformation(null);
-                    this.setCreator(null);
-                    this.setNameVisible(false);
-                    this.setNameXOffset(0);
-                    this.setNameYOffset(0);
-                    this.setNameAngle(0);
-                    this.setNameStyle(null);
-                    super.setIcon(null);
-                    super.setPlanIcon(null);
-                    super.setModel(null);
-                    super.setMovable(movable);
-                    super.setAngle(angle);
-                    super.setModelMirrored(modelMirrored);
-                    this.setVisible(visible);
-                    this.updateLocationAndSize(furniture, angle, true);
-                    this.addFurnitureListener();
-                }
-                if (this.furniture === undefined) { this.furniture = null; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-                if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-                if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-                if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-                if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-            }
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-            if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-            if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-            if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-            if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-        } else if (((id != null && (id instanceof Array)) || id === null) && ((typeof furniture === 'string') || furniture === null) && angle === undefined && modelMirrored === undefined && name === undefined) {
-            let __args = arguments;
-            let furniture: any = __args[0];
-            let name: any = __args[1];
-            {
-                let __args = arguments;
-                // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
-                let leadingPiece: any = /* get */__args[0][Objects.checkIndex(0, __args[0].length)];
-                {
-                    let __args = arguments;
-                    let angle: any = leadingPiece.getAngle();
-                    let modelMirrored: any = false;
-                    {
-                        let __args = arguments;
-                        let id: any = HomeObject.createId("furnitureGroup");
-                        // furniture.get(0): Java's IndexOutOfBoundsException for an empty list (defect 167)
-                        Objects.checkIndex(0, furniture.length);
-                        super(id, /* get */furniture[0]);
-                        if (this.furniture === undefined) { this.furniture = null; } 
-                        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-                        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-                        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-                        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-                        if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-                        if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-                        if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-                        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-                        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-                        if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-                        this.furniture = /* unmodifiableList */furniture.slice(0);
-                        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
-                        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
-                        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
-                        let movable: boolean = true;
-                        let visible: boolean = false;
-                        for(let index = 0; index < furniture.length; index++) {
-                            let piece = furniture[index];
-                            {
-                                movable = piece.isMovable() && movable;
-                                visible = piece.isVisible() || visible;
-                            }
-                        }
-                        this.setName(name);
-                        this.setCatalogId(null);
-                        this.setDescription(null);
-                        this.setInformation(null);
-                        this.setCreator(null);
-                        this.setNameVisible(false);
-                        this.setNameXOffset(0);
-                        this.setNameYOffset(0);
-                        this.setNameAngle(0);
-                        this.setNameStyle(null);
-                        super.setIcon(null);
-                        super.setPlanIcon(null);
-                        super.setModel(null);
-                        super.setMovable(movable);
-                        super.setAngle(angle);
-                        super.setModelMirrored(modelMirrored);
-                        this.setVisible(visible);
-                        this.updateLocationAndSize(furniture, angle, true);
-                        this.addFurnitureListener();
-                    }
-                    if (this.furniture === undefined) { this.furniture = null; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-                    if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-                    if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-                    if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-                    if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-                    if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-                }
-                if (this.furniture === undefined) { this.furniture = null; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-                if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-                if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-                if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-                if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-            }
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false; } 
-            if (this.fixedWidth === undefined) { this.fixedWidth = 0; } 
-            if (this.fixedDepth === undefined) { this.fixedDepth = 0; } 
-            if (this.fixedHeight === undefined) { this.fixedHeight = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0; } 
-            if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency === undefined) { this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null; } 
-            if (this.furnitureListener === undefined) { this.furnitureListener = null; } 
-        } else throw new Error('invalid overload');
+            [angle, modelMirrored] = [furniture[0].getAngle(), false];
+            id = HomeObject.createId("furnitureGroup");
+            Objects.checkIndex(0, furniture.length);
+            super(<string>id, <HomePieceOfFurniture>furniture[0]);
+        } else if (arguments.length === 3) {
+            // (furniture, leadingPiece, name), HG:77-81: this(furniture, leadingPiece.getAngle(), false, name)
+            [furniture, angle, modelMirrored, name] = [id, furniture.getAngle(), false, angle];
+            id = HomeObject.createId("furnitureGroup");
+            Objects.checkIndex(0, furniture.length);
+            super(<string>id, <HomePieceOfFurniture>furniture[0]);
+        } else if (arguments.length === 4) {
+            // (furniture, angle, modelMirrored, name), HG:89-93: this(createId("furnitureGroup"), furniture, angle, modelMirrored, name)
+            [furniture, angle, modelMirrored, name] = [id, furniture, angle, modelMirrored];
+            id = HomeObject.createId("furnitureGroup");
+            Objects.checkIndex(0, furniture.length);
+            super(<string>id, <HomePieceOfFurniture>furniture[0]);
+        } else {
+            // (id, furniture, angle, modelMirrored, name), HG:101-105
+            Objects.checkIndex(0, furniture.length);
+            super(<string>id, <HomePieceOfFurniture>furniture[0]);
+        }
+        // Java's default values of the fields (HG:44-58), set in the order of their declarations: the order of the keys the page's
+        // recorder sends (tests/unit/core/recorder-keys.test.mjs)
+        this.furniture = null;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false;
+        this.fixedWidth = 0;
+        this.fixedDepth = 0;
+        this.fixedHeight = 0;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null;
+        this.furnitureListener = null;
+        // HG:106-138
+        this.furniture = /* unmodifiableList */furniture.slice(0);
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
+        let movable: boolean = true;
+        let visible: boolean = false;
+        for (let index = 0; index < furniture.length; index++) {
+            const piece = furniture[index];
+            movable = piece.isMovable() && movable;
+            visible = piece.isVisible() || visible;
+        }
+        this.setName(name);
+        this.setCatalogId(null);
+        this.setDescription(null);
+        this.setInformation(null);
+        this.setCreator(null);
+        this.setNameVisible(false);
+        this.setNameXOffset(0);
+        this.setNameYOffset(0);
+        this.setNameAngle(0);
+        this.setNameStyle(null);
+        super.setIcon(null);
+        super.setPlanIcon(null);
+        super.setModel(null);
+        super.setMovable(movable);
+        super.setAngle(angle);
+        super.setModelMirrored(modelMirrored);
+        this.setVisible(visible);
+        this.updateLocationAndSize(furniture, angle, true);
+        this.addFurnitureListener();
     }
 
     /**
@@ -972,7 +765,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                 let piece = this.furniture[index];
                 {
                     const pieceValueAddedTaxPercentage: Big = piece.getValueAddedTaxPercentage();
-                    if (pieceValueAddedTaxPercentage == null || !/* equals */((valueAddedTaxPercentage) != null ? pieceValueAddedTaxPercentage.eq(valueAddedTaxPercentage) : (pieceValueAddedTaxPercentage === (valueAddedTaxPercentage)))){
+                    if (pieceValueAddedTaxPercentage == null || !pieceValueAddedTaxPercentage.eq(valueAddedTaxPercentage)){
                         return null;
                     }
                 }
@@ -1446,12 +1239,12 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @return {HomeFurnitureGroup}
      */
     public clone(): HomeFurnitureGroup {
-        const clone: HomeFurnitureGroup = <HomeFurnitureGroup>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone: HomeFurnitureGroup = <HomeFurnitureGroup>super.clone();
         clone.furniture = <any>([]);
         for(let index = 0; index < this.furniture.length; index++) {
             let piece = this.furniture[index];
             {
-                /* add */(clone.furniture.push(/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(piece))>0);
+                clone.furniture.push(piece.clone());
             }
         }
         clone.furniture = /* unmodifiableList */clone.furniture.slice(0);
@@ -1477,7 +1270,6 @@ namespace HomeFurnitureGroup {
         group: HomeFurnitureGroup;
 
         public constructor(group: HomeFurnitureGroup) {
-            if (this.group === undefined) { this.group = null; }
             this.group = <any>(group);
         }
 

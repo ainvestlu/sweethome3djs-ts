@@ -485,6 +485,10 @@ mismatches in files of plan 4, each with the plan that will take it):
   latitude and longitude in degrees), `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2, `ObserverCameraController.ts` 6,
   `PlanController.ts` 22, `WallController.ts` 4. Each goes to the `Math.toRadians` / `Math.toDegrees` bridge at its file's stage 2.
   Reach: one ulp of a double, below the digits shown and the float precision a home is saved in.
+  *`HomePieceOfFurniture.ts`'s 2 moved to the bridge in plan 4, Task 6* (its stage 2): the wall angle margins `toRadians(1)` and
+  `toRadians(10)` (`HomePieceOfFurniture.java:46-47`), for which the arrow and the bridge give the same doubles (`0.017453292519943295`,
+  `0.17453292519943295`), so no answer changed and no defect is numbered. The other 41, in the 6 controller files, wait for the
+  controllers' wave (ruling P4-B).
 - The photo and video controllers divide in doubles where Java divides in floats (found in plan 3, Task 7; for plan 4, which takes the
   controllers): the same mismatch as defect 63 in `VideoController.ts:166`, `:205`, `:225` and `AbstractPhotoController.ts:129`,
   `:153`, `:179` (`Math.round(width / ratio.getValue())` and `Math.round(height * ratio.getValue())`, an `int` and a `Float` in

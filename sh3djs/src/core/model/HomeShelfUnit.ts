@@ -18,12 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a shelf unit from an existing one.
- * No additional properties will be copied.
- * @param {string} id    the ID of the shelfUnit
- * @param {Object} shelfUnit the shelfUnit from which data are copied
- * @param {java.lang.String[]} copiedProperties the names of the additional properties which should be copied from the existing piece
- * or <code>null</code> if all properties should be copied.
+ * A shelf unit in {@linkplain Home home}.
  * @class
  * @extends HomePieceOfFurniture
  * @author Emmanuel Puybaret
@@ -33,63 +28,49 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
 
     /*private*/ shelfBoxes: BoxBounds[];
 
+    /**
+     * Creates a shelf unit from an existing one. No additional properties will be copied.
+     * @java HomeShelfUnit(com.eteks.sweethome3d.model.ShelfUnit)
+     */
+    public constructor(shelfUnit: ShelfUnit);
+    /**
+     * Creates a shelf unit from an existing one, with the additional properties named in <code>copiedProperties</code>, or all of
+     * them if it is <code>null</code>.
+     * @java HomeShelfUnit(com.eteks.sweethome3d.model.ShelfUnit,java.lang.String[])
+     */
+    public constructor(shelfUnit: ShelfUnit, copiedProperties: string[] | null);
+    /**
+     * Creates a shelf unit of the given <code>id</code> from an existing one. No additional properties will be copied.
+     * @java HomeShelfUnit(java.lang.String,com.eteks.sweethome3d.model.ShelfUnit)
+     */
+    public constructor(id: string | null, shelfUnit: ShelfUnit);
+    /**
+     * Creates a shelf unit of the given <code>id</code> from an existing one, with the additional properties named in
+     * <code>copiedProperties</code>, or all of them if it is <code>null</code>.
+     * @java HomeShelfUnit(java.lang.String,com.eteks.sweethome3d.model.ShelfUnit,java.lang.String[])
+     */
+    public constructor(id: string | null, shelfUnit: ShelfUnit, copiedProperties: string[] | null);
     public constructor(id?: any, shelfUnit?: any, copiedProperties?: any) {
-        if (((typeof id === 'string') || id === null) && ((shelfUnit != null && (shelfUnit.constructor != null && shelfUnit.constructor["__interfaces"] != null && shelfUnit.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.ShelfUnit") >= 0)) || shelfUnit === null) && ((copiedProperties != null && copiedProperties instanceof <any>Array && (copiedProperties.length == 0 || copiedProperties[0] == null ||(typeof copiedProperties[0] === 'string'))) || copiedProperties === null)) {
-            let __args = arguments;
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 3-argument constructor (HS:79-83). The
+        // parameters are named after it; each other branch moves its arguments to their places, with its chain's defaults.
+        if (arguments.length === 1) {
+            // (shelfUnit), HS:46-48: this(shelfUnit, EMPTY_PROPERTY_ARRAY), then HS:57-59: this(createId("shelfUnit"), ...)
+            [shelfUnit, copiedProperties] = [id, HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY];
+            super(HomeObject.createId("shelfUnit"), shelfUnit, copiedProperties);
+        } else if (arguments.length === 2 && (shelfUnit instanceof Array || shelfUnit === null)) {
+            // (shelfUnit, copiedProperties), HS:57-59: this(createId("shelfUnit"), shelfUnit, copiedProperties)
+            [shelfUnit, copiedProperties] = [id, shelfUnit];
+            super(HomeObject.createId("shelfUnit"), shelfUnit, copiedProperties);
+        } else if (arguments.length === 2) {
+            // (id, shelfUnit), HS:67-69: this(id, shelfUnit, EMPTY_PROPERTY_ARRAY)
+            copiedProperties = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY;
             super(id, shelfUnit, copiedProperties);
-            if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-            if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-            this.shelfElevations = shelfUnit.getShelfElevations();
-            this.shelfBoxes = shelfUnit.getShelfBoxes();
-        } else if (((id != null && (id.constructor != null && id.constructor["__interfaces"] != null && id.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.ShelfUnit") >= 0)) || id === null) && ((shelfUnit != null && shelfUnit instanceof <any>Array && (shelfUnit.length == 0 || shelfUnit[0] == null ||(typeof shelfUnit[0] === 'string'))) || shelfUnit === null) && copiedProperties === undefined) {
-            let __args = arguments;
-            let shelfUnit: any = __args[0];
-            let copiedProperties: any = __args[1];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("shelfUnit");
-                super(id, shelfUnit, copiedProperties);
-                if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-                if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-                this.shelfElevations = shelfUnit.getShelfElevations();
-                this.shelfBoxes = shelfUnit.getShelfBoxes();
-            }
-            if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-            if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((shelfUnit != null && (shelfUnit.constructor != null && shelfUnit.constructor["__interfaces"] != null && shelfUnit.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.ShelfUnit") >= 0)) || shelfUnit === null) && copiedProperties === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let copiedProperties: any = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-                super(id, shelfUnit, copiedProperties);
-                if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-                if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-                this.shelfElevations = shelfUnit.getShelfElevations();
-                this.shelfBoxes = shelfUnit.getShelfBoxes();
-            }
-            if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-            if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-        } else if (((id != null && (id.constructor != null && id.constructor["__interfaces"] != null && id.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.ShelfUnit") >= 0)) || id === null) && shelfUnit === undefined && copiedProperties === undefined) {
-            let __args = arguments;
-            let shelfUnit: any = __args[0];
-            {
-                let __args = arguments;
-                let copiedProperties: any = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("shelfUnit");
-                    super(id, shelfUnit, copiedProperties);
-                    if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-                    if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-                    this.shelfElevations = shelfUnit.getShelfElevations();
-                    this.shelfBoxes = shelfUnit.getShelfBoxes();
-                }
-                if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-                if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-            }
-            if (this.shelfElevations === undefined) { this.shelfElevations = null; } 
-            if (this.shelfBoxes === undefined) { this.shelfBoxes = null; } 
-        } else throw new Error('invalid overload');
+        } else {
+            // (id, shelfUnit, copiedProperties), HS:79-80
+            super(id, shelfUnit, copiedProperties);
+        }
+        this.shelfElevations = shelfUnit.getShelfElevations();
+        this.shelfBoxes = shelfUnit.getShelfBoxes();
     }
 
     /**
@@ -128,7 +109,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
      * @param {com.eteks.sweethome3d.model.BoxBounds[]} shelfBoxes
      */
     public setShelfBoxes(shelfBoxes: BoxBounds[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(shelfBoxes, this.shelfBoxes)){
+        if (!Arrays.equals(shelfBoxes, this.shelfBoxes)){
             const oldShelfBoxes: BoxBounds[] = this.shelfBoxes.length === 0 ? this.shelfBoxes : /* clone */this.shelfBoxes.slice(0);
             this.shelfBoxes = shelfBoxes.length === 0 ? shelfBoxes : /* clone */shelfBoxes.slice(0);
             this.firePropertyChange(/* name */"SHELF_BOXES", oldShelfBoxes, shelfBoxes);
@@ -140,7 +121,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
      * @return {HomeShelfUnit}
      */
     public clone(): HomeShelfUnit {
-        return <HomeShelfUnit>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        return <HomeShelfUnit>super.clone();
     }
 }
 HomeShelfUnit["__class"] = "com.eteks.sweethome3d.model.HomeShelfUnit";

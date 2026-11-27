@@ -958,12 +958,12 @@
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 527,
-      "total": 527
+      "covered": 416,
+      "total": 416
     },
     "branches": {
-      "covered": 144,
-      "total": 193
+      "covered": 62,
+      "total": 66
     },
     "functions": {
       "covered": 29,
@@ -971,10 +971,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 44,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -984,9 +984,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 88
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeEnvironment.ts": {
@@ -1024,12 +1024,12 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1496,
-      "total": 1496
+      "covered": 1288,
+      "total": 1288
     },
     "branches": {
-      "covered": 315,
-      "total": 391
+      "covered": 206,
+      "total": 211
     },
     "functions": {
       "covered": 78,
@@ -1037,10 +1037,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 66,
-        "dispatch": 1,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1050,19 +1050,19 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 111
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 195,
-      "total": 195
+      "covered": 165,
+      "total": 165
     },
     "branches": {
-      "covered": 95,
-      "total": 113
+      "covered": 33,
+      "total": 37
     },
     "functions": {
       "covered": 8,
@@ -1070,10 +1070,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 12,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1083,9 +1083,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 24
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
@@ -1156,35 +1156,35 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 2674,
-      "total": 2706
+      "covered": 1853,
+      "total": 1853
     },
     "branches": {
-      "covered": 825,
-      "total": 1138
+      "covered": 391,
+      "total": 391
     },
     "functions": {
-      "covered": 179,
-      "total": 226
+      "covered": 123,
+      "total": 123
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 204,
-        "dispatch": 3,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 1
+      "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 2,
-      "lazyStatic": 5,
-      "fieldDefault": 408
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomePrint.ts": {
@@ -1255,12 +1255,12 @@
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
     "lines": {
-      "covered": 149,
-      "total": 149
+      "covered": 130,
+      "total": 130
     },
     "branches": {
-      "covered": 74,
-      "total": 88
+      "covered": 28,
+      "total": 32
     },
     "functions": {
       "covered": 6,
@@ -1268,10 +1268,10 @@
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 8,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -1281,9 +1281,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 16
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeTexture.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 56,
-      "total": 56
+      "covered": 44,
+      "total": 44
     },
     "branches": {
       "covered": 0,

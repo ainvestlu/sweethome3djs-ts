@@ -422,6 +422,13 @@ take"):
    private 38-argument constructor, CPF:778; the 35-argument door or window, CDW:594; the 33-argument light, CL:522), the missing
    ones `undefined`: a piece with shifted fields, not an exception. At stage 3 (plan 4, Task 4) the implementations take one rest parameter of the union of the shapes' tuples (below), and TypeScript types that `else` as the longest shape: only such a call, which no Java code can make, gives it another arity. No call in the core or the page has such an arity (the inventory
    lists them `exempt`, erased, with no call). `CatalogShelfUnit.ts` has one shape and no chain.
+   The home furniture constructors (`HomePieceOfFurniture.ts`, `HomeDoorOrWindow.ts`, `HomeLight.ts`, `HomeShelfUnit.ts`,
+   `HomeFurnitureGroup.ts`; plan 4, Task 6) are such chains too, with every Java shape kept: 1 to 3 arguments, the two 2-argument
+   shapes told apart by their second argument (an array or null: the piece and its copied property names; anything else: the id
+   and the piece), and 2 to 5 arguments for the group, one shape per arity. No arity is erased; a call of another arity reaches
+   the `else` (the longest shape) with `undefined` arguments, where Java's compiler refuses it. The group's four `super(...)`
+   calls cast their arguments to their Java types (`<string>id`, `<HomePieceOfFurniture>furniture[0]`), so that the audit places
+   them on `HomePieceOfFurniture(String, PieceOfFurniture)` rather than on both 2-argument branches.
    **A rest parameter and its type guards** (plan 4, Task 4, the catalogue furniture constructors at stage 3). An overload
    signature may take its shape as one rest parameter of a labelled tuple type (`public constructor(...args:
    CatalogLight.ModelFlagsArguments)`, the tuple declared in the class's namespace), and the implementation one rest parameter of

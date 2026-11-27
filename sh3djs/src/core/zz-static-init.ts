@@ -35,18 +35,6 @@ Home.LEVEL_ELEVATION_COMPARATOR_$LI$();
 
 HomeController.UserPreferencesChangeListener.writingPreferences_$LI$();
 
-HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$();
-
-HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-
-HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN_$LI$();
-
-HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN_$LI$();
-
-HomePieceOfFurniture.TWICE_PI_$LI$();
-
-HomePieceOfFurniture.__static_initialize();
-
 TransferableView.DataType.FURNITURE_LIST_$LI$();
 
 TransferableView.DataType.PLAN_IMAGE_$LI$();

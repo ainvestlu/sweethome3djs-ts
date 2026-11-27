@@ -42,16 +42,16 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
 | `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
-| `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 1 |
+| `HomeDoorOrWindow.ts` | 528 | 14 | 417 | 3 | 2 |
 | `HomeEnvironment.ts` | 995 | 44 | 560 | 0 | 3 |
-| `HomeFurnitureGroup.ts` | 1488 | 35 | 1497 | 35 | 0 |
-| `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
+| `HomeFurnitureGroup.ts` | 1488 | 35 | 1289 | 14 | 2 |
+| `HomeLight.ts` | 196 | 17 | 166 | 3 | 2 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
-| `HomePieceOfFurniture.ts` | 2690 | 96 | 2707 | 96 | 0 |
+| `HomePieceOfFurniture.ts` | 2690 | 96 | 1854 | 16 | 2 |
 | `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
-| `HomeShelfUnit.ts` | 150 | 15 | 150 | 13 | 0 |
+| `HomeShelfUnit.ts` | 150 | 15 | 131 | 3 | 2 |
 | `HomeTexture.ts` | 637 | 66 | 261 | 0 | 3 |
 | `IllegalHomonymException.ts` | 45 | 1 | 39 | 0 | 3 |
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 19381 | 401 | |
+| **62 files** | 24625 | 1724 | 18160 | 265 | |
 
 ## Rulings of plan 3
 
@@ -276,6 +276,9 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
    `HomePieceOfFurniture.ts` 2, `CompassController.ts` 6, `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2,
    `ObserverCameraController.ts` 6, `PlanController.ts` 22, `WallController.ts` 4 (`git grep -c -E 'x \* Math.PI / 180|x \* 180 /
    Math.PI' -- sh3djs/src/core`); each to the bridge at its file's stage 2.
+   *`HomePieceOfFurniture.ts`'s 2 done in plan 4, Task 6* (its stage 2): the wall angle margins read `Math.toRadians(1)` and
+   `Math.toRadians(10)`, the same doubles as the arrows (no defect; `docs/FORK.md`, "Findings left unfixed"). The 41 in the
+   controllers wait for their wave (P4-B).
 7. `CatalogPieceOfFurniture.compareTo`: Java's collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`), the converted one
    `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents
    sort apart in a furniture category. A PRIMARY `Collator` bridge with collation keys, shared with `CatalogTexture` (whose
@@ -311,6 +314,13 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
     *The catalogue furniture family checked in plan 4, Tasks 3 and 4*: `tests/unit/core/recorder-keys.test.mjs` pins the keys of a
     catalogue piece, door or window, light and shelf unit for each arity the page uses; the stage-3 rewrite (Task 4) keeps their
     order (the fields are set in the constructor, none by an initializer).
+    *The home furniture family checked in plan 4, Task 6 (stage 2)*: no key removed, renamed or reordered. The constructors set
+    Java's default value of every field first, in the order of the declarations (the order the field-default guards gave), then
+    the copied values; `HomeFurnitureGroup` keeps JSweet's names of the six fields it shares with `HomePieceOfFurniture`
+    (`__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, ...), which ruling PF4-7 allows the stage-3 rewrite to drop if it
+    lists the change here and in `docs/FORK.md` for Step 2. Not for the plain names: those are the piece's own fields, which Java
+    keeps apart from the group's (`HomePieceOfFurniture.setCurrency` on a group writes the piece's `currency`, the group's
+    `getCurrency` reads its own; the DOOR_OR_WINDOW comparator reads the piece's `doorOrWindow`).
 
 **Code, still open from plans 1 and 2** (details in the batch-3 list below)
 13. `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the controllers' division sites (item 5) when they go strict;
@@ -330,6 +340,10 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
     `Home` clone sites meet it.
     *Done in plan 4, Task 1*: `Object.create(Object.getPrototypeOf(this))` (ruling P4-D, defect 105); the clone sites are rewritten
     on it in Task 6.
+    *The furniture clone sites done in plan 4, Task 6*: `HomePieceOfFurniture`, `HomeLight`, `HomeShelfUnit` and
+    `HomeFurnitureGroup` (and the group's clone of each piece) call `super.clone()` / `piece.clone()` as the Java does, in place of
+    JSweet's fallback for an object without `clone`, which no Java-legal object reaches. The arrays a clone shares and owns are
+    Java's, pinned by Task 5's white-box tests. `Home`'s clone is Task 8's.
 19. The `m[k]` property-map idiom: `CatalogPieceOfFurniture.ts:2422`, `:2444`, `:2458` and `Home.ts:2017` read a null name as the key
     `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captures
     properties into a plain `{}` read with prototype lookup.

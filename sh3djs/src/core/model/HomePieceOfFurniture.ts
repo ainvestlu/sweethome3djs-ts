@@ -18,119 +18,172 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a home piece of furniture from an existing piece.
- * @param {string} id    the ID of the piece
- * @param {Object} piece the piece from which data are copied
- * @param {java.lang.String[]} copiedProperties the names of the additional properties which should be copied from the existing piece
- * or <code>null</code> if all properties should be copied.
+ * A piece of furniture in {@linkplain Home home}.
  * @class
  * @extends HomeObject
  * @author Emmanuel Puybaret
  */
 class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selectable, Elevatable {
-    static __static_initialized: boolean = false;
-    static __static_initialize() { if (!HomePieceOfFurniture.__static_initialized) { HomePieceOfFurniture.__static_initialized = true; HomePieceOfFurniture.__static_initializer_0(); } }
+    // The statics of HPF:45-49 and the comparators of its static initializer (HPF:71-258): plain initializers, none of which reads
+    // another class at load but the Collator and Math.toRadians bridges of core.js, loaded first
+    static TWICE_PI: number = 2 * Math.PI;
 
-    static TWICE_PI: number; public static TWICE_PI_$LI$(): number { HomePieceOfFurniture.__static_initialize(); if (HomePieceOfFurniture.TWICE_PI == null) { HomePieceOfFurniture.TWICE_PI = 2 * Math.PI; }  return HomePieceOfFurniture.TWICE_PI; }
+    static STRAIGHT_WALL_ANGLE_MARGIN: number = Math.toRadians(1);
 
-    static STRAIGHT_WALL_ANGLE_MARGIN: number; public static STRAIGHT_WALL_ANGLE_MARGIN_$LI$(): number { HomePieceOfFurniture.__static_initialize(); if (HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN == null) { HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN = /* toRadians */(x => x * Math.PI / 180)(1); }  return HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN; }
+    static ROUND_WALL_ANGLE_MARGIN: number = Math.toRadians(10);
 
-    static ROUND_WALL_ANGLE_MARGIN: number; public static ROUND_WALL_ANGLE_MARGIN_$LI$(): number { HomePieceOfFurniture.__static_initialize(); if (HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN == null) { HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN = /* toRadians */(x => x * Math.PI / 180)(10); }  return HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN; }
+    static EMPTY_PROPERTY_ARRAY: string[] = [];
 
-    static EMPTY_PROPERTY_ARRAY: string[]; public static EMPTY_PROPERTY_ARRAY_$LI$(): string[] { HomePieceOfFurniture.__static_initialize(); if (HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY == null) { HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY = []; }  return HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY; }
+    /** The comparator of each sortable property, by the property's name (the enum's string in the JS edition). */
+    static SORTABLE_PROPERTY_COMPARATORS: Map<string, HomePieceOfFurniture.Comparator> = HomePieceOfFurniture.createComparators();
 
-    static SORTABLE_PROPERTY_COMPARATORS: any; public static SORTABLE_PROPERTY_COMPARATORS_$LI$(): any { HomePieceOfFurniture.__static_initialize();  return HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS; }
-
-    static  __static_initializer_0() {
-        const collator: any = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString()), equals: (o1, o2) => o1.toString().localeCompare(o2.toString()) === 0 };
-        HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS = <any>({});
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "CATALOG_ID", new HomePieceOfFurniture.HomePieceOfFurniture$0(collator));
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "NAME", new HomePieceOfFurniture.HomePieceOfFurniture$1(collator));
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "DESCRIPTION", new HomePieceOfFurniture.HomePieceOfFurniture$2(collator));
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "CREATOR", new HomePieceOfFurniture.HomePieceOfFurniture$3(collator));
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "LICENSE", new HomePieceOfFurniture.HomePieceOfFurniture$4(collator));
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "WIDTH", new HomePieceOfFurniture.HomePieceOfFurniture$5());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "HEIGHT", new HomePieceOfFurniture.HomePieceOfFurniture$6());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "DEPTH", new HomePieceOfFurniture.HomePieceOfFurniture$7());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "MOVABLE", new HomePieceOfFurniture.HomePieceOfFurniture$8());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "DOOR_OR_WINDOW", new HomePieceOfFurniture.HomePieceOfFurniture$9());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "COLOR", new HomePieceOfFurniture.HomePieceOfFurniture$10());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "TEXTURE", new HomePieceOfFurniture.HomePieceOfFurniture$11(collator));
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "VISIBLE", new HomePieceOfFurniture.HomePieceOfFurniture$12());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "X", new HomePieceOfFurniture.HomePieceOfFurniture$13());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "Y", new HomePieceOfFurniture.HomePieceOfFurniture$14());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "ELEVATION", new HomePieceOfFurniture.HomePieceOfFurniture$15());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "ANGLE", new HomePieceOfFurniture.HomePieceOfFurniture$16());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "MODEL_SIZE", new HomePieceOfFurniture.HomePieceOfFurniture$17());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "LEVEL", new HomePieceOfFurniture.HomePieceOfFurniture$18());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "PRICE", new HomePieceOfFurniture.HomePieceOfFurniture$19());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "VALUE_ADDED_TAX_PERCENTAGE", new HomePieceOfFurniture.HomePieceOfFurniture$20());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "VALUE_ADDED_TAX", new HomePieceOfFurniture.HomePieceOfFurniture$21());
-        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), "PRICE_VALUE_ADDED_TAX_INCLUDED", new HomePieceOfFurniture.HomePieceOfFurniture$22());
-    }
-
-    static compare$float$float(value1: number, value2: number): number {
-        return Float.compare(value1, value2);
-    }
-
-    static compare$boolean$boolean(value1: boolean, value2: boolean): number {
-        return value1 === value2 ? 0 : (value1 ? -1 : 1);
-    }
-
-    public static compare$java_math_BigDecimal$java_math_BigDecimal(value1: Big, value2: Big): number {
-        if (value1 === value2){
-            return 0;
-        } else if (value1 == null){
-            return -1;
-        } else if (value2 == null){
-            return 1;
-        } else {
-            return /* compareTo */value1.cmp(value2);
-        }
-    }
-
-    public static compare(value1?: any, value2?: any): number {
-        if (((value1 != null && value1 instanceof <any>Big) || value1 === null) && ((value2 != null && value2 instanceof <any>Big) || value2 === null)) {
-            return <any>HomePieceOfFurniture.compare$java_math_BigDecimal$java_math_BigDecimal(value1, value2);
-        } else if (((value1 != null && value1 instanceof <any>Level) || value1 === null) && ((value2 != null && value2 instanceof <any>Level) || value2 === null)) {
-            return <any>HomePieceOfFurniture.compare$com_eteks_sweethome3d_model_Level$com_eteks_sweethome3d_model_Level(value1, value2);
-        } else if (((typeof value1 === 'number') || value1 === null) && ((typeof value2 === 'number') || value2 === null)) {
-            return <any>HomePieceOfFurniture.compare$float$float(value1, value2);
-        } else if (((typeof value1 === 'boolean') || value1 === null) && ((typeof value2 === 'boolean') || value2 === null)) {
-            return <any>HomePieceOfFurniture.compare$boolean$boolean(value1, value2);
-        } else throw new Error('invalid overload');
-    }
-
-    static compare$com_eteks_sweethome3d_model_Level$com_eteks_sweethome3d_model_Level(level1: Level, level2: Level): number {
-        if (level1 === level2){
-            return 0;
-        } else if (level1 == null){
-            return -1;
-        } else if (level2 == null){
-            return 1;
-        } else {
-            const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
-            if (elevationComparison !== 0){
-                return elevationComparison;
+    /**
+     * Returns the comparators of the sortable properties, HPF:72-257: the strings compared with the collator of the default locale
+     * (HPF:72), a null string first; the numbers, booleans, levels and prices with the private <code>compare</code> methods.
+     */
+    private static createComparators(): Map<string, HomePieceOfFurniture.Comparator> {
+        const collator = Collator.getInstance();
+        const comparators = new Map<string, HomePieceOfFurniture.Comparator>();
+        /** A comparator of the strings <code>value</code> reads, a null one first. */
+        const stringComparator = (value: (piece: HomePieceOfFurniture) => string) =>
+            (piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number => {
+                const value1 = value(piece1);
+                const value2 = value(piece2);
+                if (value1 === value2) {
+                    return 0;
+                } else if (value1 == null) {
+                    return -1;
+                } else if (value2 == null) {
+                    return 1;
+                } else {
+                    return collator.compare(value1, value2);
+                }
+            };
+        comparators.set("CATALOG_ID", stringComparator((piece) => piece.catalogId)); // HPF:75-87
+        comparators.set("NAME", stringComparator((piece) => piece.name)); // HPF:88-100
+        comparators.set("DESCRIPTION", stringComparator((piece) => piece.description)); // HPF:101-113
+        comparators.set("CREATOR", stringComparator((piece) => piece.creator)); // HPF:114-126
+        comparators.set("LICENSE", stringComparator((piece) => piece.license)); // HPF:127-139
+        comparators.set("WIDTH", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.width, piece2.width)); // HPF:140-144
+        comparators.set("HEIGHT", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.height, piece2.height)); // HPF:145-149
+        comparators.set("DEPTH", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.depth, piece2.depth)); // HPF:150-154
+        comparators.set("MOVABLE", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.movable, piece2.movable)); // HPF:155-159
+        comparators.set("DOOR_OR_WINDOW", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.doorOrWindow, piece2.doorOrWindow)); // HPF:160-164
+        comparators.set("COLOR", (piece1, piece2) => { // HPF:165-177
+            if (piece1.color === piece2.color) {
+                return 0;
+            } else if (piece1.color == null) {
+                return -1;
+            } else if (piece2.color == null) {
+                return 1;
             } else {
-                return level1.getElevationIndex() - level2.getElevationIndex();
+                // Java's int subtraction, which wraps (defect 152)
+                return (piece1.color - piece2.color) | 0;
+            }
+        });
+        comparators.set("TEXTURE", (piece1, piece2) => { // HPF:178-190
+            if (piece1.texture === piece2.texture) {
+                return 0;
+            } else if (piece1.texture == null) {
+                return -1;
+            } else if (piece2.texture == null) {
+                return 1;
+            } else {
+                return collator.compare(piece1.texture.getName(), piece2.texture.getName());
+            }
+        });
+        comparators.set("VISIBLE", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.visible, piece2.visible)); // HPF:191-195
+        comparators.set("X", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.x, piece2.x)); // HPF:196-200
+        comparators.set("Y", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.y, piece2.y)); // HPF:201-205
+        comparators.set("ELEVATION", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.elevation, piece2.elevation)); // HPF:206-210
+        comparators.set("ANGLE", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.angle, piece2.angle)); // HPF:211-215
+        comparators.set("MODEL_SIZE", (piece1, piece2) => { // HPF:216-232
+            const piece1ModelSize: number = HomePieceOfFurniture.getComparableModelSize(piece1);
+            const piece2ModelSize: number = HomePieceOfFurniture.getComparableModelSize(piece2);
+            if (piece1ModelSize === piece2ModelSize) {
+                // Java compares the two Longs by reference here and by value at HPF:229; a JS number is equal by value at once
+                return 0;
+            } else if (piece1ModelSize == null) {
+                return -1;
+            } else if (piece2ModelSize == null) {
+                return 1;
+            } else {
+                return piece1ModelSize < piece2ModelSize ? -1 : 1;
+            }
+        });
+        comparators.set("LEVEL", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.getLevel(), piece2.getLevel())); // HPF:233-237
+        comparators.set("PRICE", (piece1, piece2) => HomePieceOfFurniture.compare(piece1.price, piece2.price)); // HPF:238-242
+        comparators.set("VALUE_ADDED_TAX_PERCENTAGE", (piece1, piece2) => // HPF:243-247
+            HomePieceOfFurniture.compare(piece1.valueAddedTaxPercentage, piece2.valueAddedTaxPercentage));
+        comparators.set("VALUE_ADDED_TAX", (piece1, piece2) => // HPF:248-252
+            HomePieceOfFurniture.compare(piece1.getValueAddedTax(), piece2.getValueAddedTax()));
+        comparators.set("PRICE_VALUE_ADDED_TAX_INCLUDED", (piece1, piece2) => // HPF:253-257
+            HomePieceOfFurniture.compare(piece1.getPriceValueAddedTaxIncluded(), piece2.getPriceValueAddedTaxIncluded()));
+        return comparators;
+    }
+
+    /**
+     * Compares two floats as <code>Float.compare</code> does (HPF:260-262).
+     * @java compare(float,float)
+     */
+    static compare(value1: number, value2: number): number;
+    /**
+     * Compares two booleans, <code>true</code> first (HPF:264-268).
+     * @java compare(boolean,boolean)
+     */
+    static compare(value1: boolean, value2: boolean): number;
+    /**
+     * Compares two prices, a null one first (HPF:270-280).
+     * @java compare(java.math.BigDecimal,java.math.BigDecimal)
+     */
+    static compare(value1: Big, value2: Big): number;
+    /**
+     * Compares two levels by elevation then elevation index, a null one first (HPF:282-297).
+     * @java compare(com.eteks.sweethome3d.model.Level,com.eteks.sweethome3d.model.Level)
+     */
+    static compare(level1: Level, level2: Level): number;
+    static compare(value1: any, value2: any): number {
+        // the four private shapes, told apart by the kind of their arguments: a null one is a price or a level, as the other one
+        if (typeof value1 === 'number') {
+            return Float.compare(value1, value2);
+        } else if (typeof value1 === 'boolean') {
+            return value1 === value2 ? 0 : (value1 ? -1 : 1);
+        } else if (value1 instanceof Level || value2 instanceof Level) {
+            if (value1 === value2) {
+                return 0;
+            } else if (value1 == null) {
+                return -1;
+            } else if (value2 == null) {
+                return 1;
+            } else {
+                const elevationComparison: number = Float.compare(value1.getElevation(), value2.getElevation());
+                if (elevationComparison !== 0) {
+                    return elevationComparison;
+                } else {
+                    return value1.getElevationIndex() - value2.getElevationIndex();
+                }
+            }
+        } else {
+            if (value1 === value2) {
+                return 0;
+            } else if (value1 == null) {
+                return -1;
+            } else if (value2 == null) {
+                return 1;
+            } else {
+                return value1.cmp(value2);
             }
         }
     }
 
     static getComparableModelSize(piece: HomePieceOfFurniture): number {
-        if (piece != null && piece instanceof <any>HomeFurnitureGroup){
+        if (piece instanceof HomeFurnitureGroup) {
             let biggestModelSize: number = null;
-            {
-                let array = (<HomeFurnitureGroup>piece).getFurniture();
-                for(let index = 0; index < array.length; index++) {
-                    let childPiece = array[index];
-                    {
-                        const modelSize: number = HomePieceOfFurniture.getComparableModelSize(childPiece);
-                        if (modelSize != null && (biggestModelSize == null || /* longValue */biggestModelSize < /* longValue */modelSize)){
-                            biggestModelSize = modelSize;
-                        }
-                    }
+            const furniture = piece.getFurniture();
+            for (let index = 0; index < furniture.length; index++) {
+                const modelSize: number = HomePieceOfFurniture.getComparableModelSize(furniture[index]);
+                if (modelSize != null && (biggestModelSize == null || biggestModelSize < modelSize)) {
+                    biggestModelSize = modelSize;
                 }
             }
             return biggestModelSize;
@@ -241,795 +294,182 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
 
     /*private*/ shapeCache: java.awt.Shape;
 
+    /**
+     * Creates a home piece of furniture from an existing piece. No additional properties will be copied.
+     * @java HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)
+     */
+    public constructor(piece: PieceOfFurniture);
+    /**
+     * Creates a home piece of furniture from an existing piece, with the additional properties named in
+     * <code>copiedProperties</code>, or all of them if it is <code>null</code>.
+     * @java HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])
+     */
+    public constructor(piece: PieceOfFurniture, copiedProperties: string[] | null);
+    /**
+     * Creates a home piece of furniture of the given <code>id</code> from an existing piece. No additional properties will be copied.
+     * @java HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture)
+     */
+    public constructor(id: string | null, piece: PieceOfFurniture);
+    /**
+     * Creates a home piece of furniture of the given <code>id</code> from an existing piece, with the additional properties named
+     * in <code>copiedProperties</code>, or all of them if it is <code>null</code>.
+     * @java HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])
+     */
+    public constructor(id: string | null, piece: PieceOfFurniture, copiedProperties: string[] | null);
     public constructor(id?: any, piece?: any, copiedProperties?: any) {
-        if (((typeof id === 'string') || id === null) && ((piece != null && (piece.constructor != null && piece.constructor["__interfaces"] != null && piece.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.PieceOfFurniture") >= 0)) || piece === null) && ((copiedProperties != null && copiedProperties instanceof <any>Array && (copiedProperties.length == 0 || copiedProperties[0] == null ||(typeof copiedProperties[0] === 'string'))) || copiedProperties === null)) {
-            let __args = arguments;
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 3-argument constructor (HPF:409-490). The
+        // parameters are named after it; each other branch moves its arguments to their places, with its chain's defaults.
+        if (arguments.length === 1) {
+            // (piece), HPF:375-377: this(piece, EMPTY_PROPERTY_ARRAY), then HPF:386-388: this(createId("pieceOfFurniture"), ...)
+            [piece, copiedProperties] = [id, HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY];
+            super(HomeObject.createId("pieceOfFurniture"));
+        } else if (arguments.length === 2 && (piece instanceof Array || piece === null)) {
+            // (piece, copiedProperties), HPF:386-388: this(createId("pieceOfFurniture"), piece, copiedProperties)
+            [piece, copiedProperties] = [id, piece];
+            super(HomeObject.createId("pieceOfFurniture"));
+        } else if (arguments.length === 2) {
+            // (id, piece), HPF:397-399: this(id, piece, EMPTY_PROPERTY_ARRAY)
+            copiedProperties = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY;
             super(id);
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.nameVisible === undefined) { this.nameVisible = false; } 
-            if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-            if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-            if (this.nameStyle === undefined) { this.nameStyle = null; } 
-            if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.shininess === undefined) { this.shininess = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-            if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.roll === undefined) { this.roll = 0; } 
-            if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            this.name = piece.getName();
-            this.description = piece.getDescription();
-            this.information = piece.getInformation();
-            this.creator = piece.getCreator();
-            this.license = piece.getLicense();
-            this.icon = piece.getIcon();
-            this.planIcon = piece.getPlanIcon();
-            this.model = piece.getModel();
-            this.modelSize = piece.getModelSize();
-            this.width = piece.getWidth();
-            this.depth = piece.getDepth();
-            this.height = piece.getHeight();
-            this.elevation = piece.getElevation();
-            this.dropOnTopElevation = piece.getDropOnTopElevation();
-            this.movable = piece.isMovable();
-            this.doorOrWindow = piece.isDoorOrWindow();
-            this.color = piece.getColor();
-            this.modelRotation = piece.getModelRotation();
-            this.staircaseCutOutShape = piece.getStaircaseCutOutShape();
-            this.modelFlags = piece.getModelFlags();
-            this.resizable = piece.isResizable();
-            this.deformable = piece.isDeformable();
-            this.texturable = piece.isTexturable();
-            this.horizontallyRotatable = piece.isHorizontallyRotatable();
-            this.price = piece.getPrice();
-            this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
-            this.currency = piece.getCurrency();
-            if (piece != null && piece instanceof <any>HomePieceOfFurniture){
-                const homePiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>piece;
-                this.catalogId = homePiece.getCatalogId();
-                this.nameVisible = homePiece.isNameVisible();
-                this.nameXOffset = homePiece.getNameXOffset();
-                this.nameYOffset = homePiece.getNameYOffset();
-                this.nameAngle = homePiece.getNameAngle();
-                this.nameStyle = homePiece.getNameStyle();
-                this.visible = homePiece.isVisible();
-                this.widthInPlan = homePiece.getWidthInPlan();
-                this.depthInPlan = homePiece.getDepthInPlan();
-                this.heightInPlan = homePiece.getHeightInPlan();
-                this.modelCenteredAtOrigin = homePiece.isModelCenteredAtOrigin();
-                this.modelTransformations = homePiece.getModelTransformations();
-                this.angle = homePiece.getAngle();
-                this.pitch = homePiece.getPitch();
-                this.roll = homePiece.getRoll();
-                this.x = homePiece.getX();
-                this.y = homePiece.getY();
-                this.modelMirrored = homePiece.isModelMirrored();
-                this.texture = homePiece.getTexture();
-                this.shininess = homePiece.getShininess();
-                this.modelMaterials = homePiece.getModelMaterials();
-                {
-                    let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : homePiece.getPropertyNames();
-                    for(let index = 0; index < array.length; index++) {
-                        let property = array[index];
-                        {
-                            const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
-                            if (value != null){
-                                this.setProperty(property, value);
-                            }
-                        }
-                    }
-                }
-            } else {
-                if (piece != null && piece instanceof <any>CatalogPieceOfFurniture){
-                    const catalogPiece: CatalogPieceOfFurniture = <CatalogPieceOfFurniture><any>piece;
-                    this.catalogId = catalogPiece.getId();
-                    {
-                        let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : catalogPiece.getPropertyNames();
-                        for(let index = 0; index < array.length; index++) {
-                            let property = array[index];
-                            {
-                                const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
-                                if (value != null){
-                                    this.setProperty(property, value);
-                                }
-                            }
-                        }
-                    }
-                }
-                this.visible = true;
-                this.widthInPlan = this.width;
-                this.depthInPlan = this.depth;
-                this.heightInPlan = this.height;
-                this.modelCenteredAtOrigin = true;
-                this.x = this.width / 2;
-                this.y = this.depth / 2;
+        } else {
+            // (id, piece, copiedProperties), HPF:409-410
+            super(id);
+        }
+        // Java's default values of the fields (HPF:316-367), set in the order of their declarations: the order of the keys the
+        // page's recorder sends (tests/unit/core/recorder-keys.test.mjs)
+        this.catalogId = null;
+        this.name = null;
+        this.nameVisible = false;
+        this.nameXOffset = 0;
+        this.nameYOffset = 0;
+        this.nameStyle = null;
+        this.nameAngle = 0;
+        this.description = null;
+        this.information = null;
+        this.creator = null;
+        this.license = null;
+        this.icon = null;
+        this.planIcon = null;
+        this.model = null;
+        this.modelSize = null;
+        this.width = 0;
+        this.widthInPlan = 0;
+        this.depth = 0;
+        this.depthInPlan = 0;
+        this.height = 0;
+        this.heightInPlan = 0;
+        this.elevation = 0;
+        this.dropOnTopElevation = 0;
+        this.movable = false;
+        this.doorOrWindow = false;
+        this.modelMaterials = null;
+        this.color = null;
+        this.texture = null;
+        this.shininess = null;
+        this.modelRotation = null;
+        this.modelFlags = 0;
+        this.modelCenteredAtOrigin = false;
+        this.modelTransformations = null;
+        this.staircaseCutOutShape = null;
+        this.backFaceShown = false;
+        this.resizable = false;
+        this.deformable = false;
+        this.texturable = false;
+        this.horizontallyRotatable = false;
+        this.price = null;
+        this.valueAddedTaxPercentage = null;
+        this.currency = null;
+        this.visible = false;
+        this.x = 0;
+        this.y = 0;
+        this.angle = 0;
+        this.pitch = 0;
+        this.roll = 0;
+        this.modelMirrored = false;
+        this.level = null;
+        this.shapeCache = null;
+        // HPF:411-488
+        this.name = piece.getName();
+        this.description = piece.getDescription();
+        this.information = piece.getInformation();
+        this.creator = piece.getCreator();
+        this.license = piece.getLicense();
+        this.icon = piece.getIcon();
+        this.planIcon = piece.getPlanIcon();
+        this.model = piece.getModel();
+        this.modelSize = piece.getModelSize();
+        this.width = piece.getWidth();
+        this.depth = piece.getDepth();
+        this.height = piece.getHeight();
+        this.elevation = piece.getElevation();
+        this.dropOnTopElevation = piece.getDropOnTopElevation();
+        this.movable = piece.isMovable();
+        this.doorOrWindow = piece.isDoorOrWindow();
+        this.color = piece.getColor();
+        this.modelRotation = piece.getModelRotation();
+        this.staircaseCutOutShape = piece.getStaircaseCutOutShape();
+        this.modelFlags = piece.getModelFlags();
+        this.resizable = piece.isResizable();
+        this.deformable = piece.isDeformable();
+        this.texturable = piece.isTexturable();
+        this.horizontallyRotatable = piece.isHorizontallyRotatable();
+        this.price = piece.getPrice();
+        this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
+        this.currency = piece.getCurrency();
+        if (piece instanceof HomePieceOfFurniture) {
+            const homePiece: HomePieceOfFurniture = piece;
+            this.catalogId = homePiece.getCatalogId();
+            this.nameVisible = homePiece.isNameVisible();
+            this.nameXOffset = homePiece.getNameXOffset();
+            this.nameYOffset = homePiece.getNameYOffset();
+            this.nameAngle = homePiece.getNameAngle();
+            this.nameStyle = homePiece.getNameStyle();
+            this.visible = homePiece.isVisible();
+            this.widthInPlan = homePiece.getWidthInPlan();
+            this.depthInPlan = homePiece.getDepthInPlan();
+            this.heightInPlan = homePiece.getHeightInPlan();
+            this.modelCenteredAtOrigin = homePiece.isModelCenteredAtOrigin();
+            this.modelTransformations = homePiece.getModelTransformations();
+            this.angle = homePiece.getAngle();
+            this.pitch = homePiece.getPitch();
+            this.roll = homePiece.getRoll();
+            this.x = homePiece.getX();
+            this.y = homePiece.getY();
+            this.modelMirrored = homePiece.isModelMirrored();
+            this.texture = homePiece.getTexture();
+            this.shininess = homePiece.getShininess();
+            this.modelMaterials = homePiece.getModelMaterials();
+            this.copyProperties(homePiece, copiedProperties);
+        } else {
+            if (piece instanceof CatalogPieceOfFurniture) {
+                const catalogPiece: CatalogPieceOfFurniture = piece;
+                this.catalogId = catalogPiece.getId();
+                this.copyProperties(catalogPiece, copiedProperties);
             }
-        } else if (((id != null && (id.constructor != null && id.constructor["__interfaces"] != null && id.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.PieceOfFurniture") >= 0)) || id === null) && ((piece != null && piece instanceof <any>Array && (piece.length == 0 || piece[0] == null ||(typeof piece[0] === 'string'))) || piece === null) && copiedProperties === undefined) {
-            let __args = arguments;
-            let piece: any = __args[0];
-            let copiedProperties: any = __args[1];
-            {
-                let __args = arguments;
-                let id: any = HomeObject.createId("pieceOfFurniture");
-                super(id);
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.nameVisible === undefined) { this.nameVisible = false; } 
-                if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-                if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-                if (this.nameStyle === undefined) { this.nameStyle = null; } 
-                if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.shininess === undefined) { this.shininess = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-                if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.visible === undefined) { this.visible = false; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.roll === undefined) { this.roll = 0; } 
-                if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                this.name = piece.getName();
-                this.description = piece.getDescription();
-                this.information = piece.getInformation();
-                this.creator = piece.getCreator();
-                this.license = piece.getLicense();
-                this.icon = piece.getIcon();
-                this.planIcon = piece.getPlanIcon();
-                this.model = piece.getModel();
-                this.modelSize = piece.getModelSize();
-                this.width = piece.getWidth();
-                this.depth = piece.getDepth();
-                this.height = piece.getHeight();
-                this.elevation = piece.getElevation();
-                this.dropOnTopElevation = piece.getDropOnTopElevation();
-                this.movable = piece.isMovable();
-                this.doorOrWindow = piece.isDoorOrWindow();
-                this.color = piece.getColor();
-                this.modelRotation = piece.getModelRotation();
-                this.staircaseCutOutShape = piece.getStaircaseCutOutShape();
-                this.modelFlags = piece.getModelFlags();
-                this.resizable = piece.isResizable();
-                this.deformable = piece.isDeformable();
-                this.texturable = piece.isTexturable();
-                this.horizontallyRotatable = piece.isHorizontallyRotatable();
-                this.price = piece.getPrice();
-                this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
-                this.currency = piece.getCurrency();
-                if (piece != null && piece instanceof <any>HomePieceOfFurniture){
-                    const homePiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>piece;
-                    this.catalogId = homePiece.getCatalogId();
-                    this.nameVisible = homePiece.isNameVisible();
-                    this.nameXOffset = homePiece.getNameXOffset();
-                    this.nameYOffset = homePiece.getNameYOffset();
-                    this.nameAngle = homePiece.getNameAngle();
-                    this.nameStyle = homePiece.getNameStyle();
-                    this.visible = homePiece.isVisible();
-                    this.widthInPlan = homePiece.getWidthInPlan();
-                    this.depthInPlan = homePiece.getDepthInPlan();
-                    this.heightInPlan = homePiece.getHeightInPlan();
-                    this.modelCenteredAtOrigin = homePiece.isModelCenteredAtOrigin();
-                    this.modelTransformations = homePiece.getModelTransformations();
-                    this.angle = homePiece.getAngle();
-                    this.pitch = homePiece.getPitch();
-                    this.roll = homePiece.getRoll();
-                    this.x = homePiece.getX();
-                    this.y = homePiece.getY();
-                    this.modelMirrored = homePiece.isModelMirrored();
-                    this.texture = homePiece.getTexture();
-                    this.shininess = homePiece.getShininess();
-                    this.modelMaterials = homePiece.getModelMaterials();
-                    {
-                        let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : homePiece.getPropertyNames();
-                        for(let index = 0; index < array.length; index++) {
-                            let property = array[index];
-                            {
-                                const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
-                                if (value != null){
-                                    this.setProperty(property, value);
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (piece != null && piece instanceof <any>CatalogPieceOfFurniture){
-                        const catalogPiece: CatalogPieceOfFurniture = <CatalogPieceOfFurniture><any>piece;
-                        this.catalogId = catalogPiece.getId();
-                        {
-                            let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : catalogPiece.getPropertyNames();
-                            for(let index = 0; index < array.length; index++) {
-                                let property = array[index];
-                                {
-                                    const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
-                                    if (value != null){
-                                        this.setProperty(property, value);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    this.visible = true;
-                    this.widthInPlan = this.width;
-                    this.depthInPlan = this.depth;
-                    this.heightInPlan = this.height;
-                    this.modelCenteredAtOrigin = true;
-                    this.x = this.width / 2;
-                    this.y = this.depth / 2;
-                }
+            this.visible = true;
+            this.widthInPlan = this.width;
+            this.depthInPlan = this.depth;
+            this.heightInPlan = this.height;
+            this.modelCenteredAtOrigin = true;
+            this.x = this.width / 2;
+            this.y = this.depth / 2;
+        }
+    }
+
+    /**
+     * Sets the additional properties named in <code>copiedProperties</code>, or all of them if it is <code>null</code>, which
+     * <code>piece</code> gives a value: the loop of HPF:461-468 for a home piece, the same as HPF:473-480's for a catalogue piece.
+     * @private
+     */
+    copyProperties(piece: HomePieceOfFurniture | CatalogPieceOfFurniture, copiedProperties: string[] | null) {
+        const properties: string[] = copiedProperties != null ? copiedProperties : piece.getPropertyNames();
+        for (let index = 0; index < properties.length; index++) {
+            const property = properties[index];
+            const value: any = piece.isContentProperty(property) ? piece.getContentProperty(property) : piece.getProperty(property);
+            if (value != null) {
+                this.setProperty(property, value);
             }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.nameVisible === undefined) { this.nameVisible = false; } 
-            if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-            if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-            if (this.nameStyle === undefined) { this.nameStyle = null; } 
-            if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.shininess === undefined) { this.shininess = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-            if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.roll === undefined) { this.roll = 0; } 
-            if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((piece != null && (piece.constructor != null && piece.constructor["__interfaces"] != null && piece.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.PieceOfFurniture") >= 0)) || piece === null) && copiedProperties === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let copiedProperties: any = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-                super(id);
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.nameVisible === undefined) { this.nameVisible = false; } 
-                if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-                if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-                if (this.nameStyle === undefined) { this.nameStyle = null; } 
-                if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.shininess === undefined) { this.shininess = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-                if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.visible === undefined) { this.visible = false; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.roll === undefined) { this.roll = 0; } 
-                if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                this.name = piece.getName();
-                this.description = piece.getDescription();
-                this.information = piece.getInformation();
-                this.creator = piece.getCreator();
-                this.license = piece.getLicense();
-                this.icon = piece.getIcon();
-                this.planIcon = piece.getPlanIcon();
-                this.model = piece.getModel();
-                this.modelSize = piece.getModelSize();
-                this.width = piece.getWidth();
-                this.depth = piece.getDepth();
-                this.height = piece.getHeight();
-                this.elevation = piece.getElevation();
-                this.dropOnTopElevation = piece.getDropOnTopElevation();
-                this.movable = piece.isMovable();
-                this.doorOrWindow = piece.isDoorOrWindow();
-                this.color = piece.getColor();
-                this.modelRotation = piece.getModelRotation();
-                this.staircaseCutOutShape = piece.getStaircaseCutOutShape();
-                this.modelFlags = piece.getModelFlags();
-                this.resizable = piece.isResizable();
-                this.deformable = piece.isDeformable();
-                this.texturable = piece.isTexturable();
-                this.horizontallyRotatable = piece.isHorizontallyRotatable();
-                this.price = piece.getPrice();
-                this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
-                this.currency = piece.getCurrency();
-                if (piece != null && piece instanceof <any>HomePieceOfFurniture){
-                    const homePiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>piece;
-                    this.catalogId = homePiece.getCatalogId();
-                    this.nameVisible = homePiece.isNameVisible();
-                    this.nameXOffset = homePiece.getNameXOffset();
-                    this.nameYOffset = homePiece.getNameYOffset();
-                    this.nameAngle = homePiece.getNameAngle();
-                    this.nameStyle = homePiece.getNameStyle();
-                    this.visible = homePiece.isVisible();
-                    this.widthInPlan = homePiece.getWidthInPlan();
-                    this.depthInPlan = homePiece.getDepthInPlan();
-                    this.heightInPlan = homePiece.getHeightInPlan();
-                    this.modelCenteredAtOrigin = homePiece.isModelCenteredAtOrigin();
-                    this.modelTransformations = homePiece.getModelTransformations();
-                    this.angle = homePiece.getAngle();
-                    this.pitch = homePiece.getPitch();
-                    this.roll = homePiece.getRoll();
-                    this.x = homePiece.getX();
-                    this.y = homePiece.getY();
-                    this.modelMirrored = homePiece.isModelMirrored();
-                    this.texture = homePiece.getTexture();
-                    this.shininess = homePiece.getShininess();
-                    this.modelMaterials = homePiece.getModelMaterials();
-                    {
-                        let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : homePiece.getPropertyNames();
-                        for(let index = 0; index < array.length; index++) {
-                            let property = array[index];
-                            {
-                                const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
-                                if (value != null){
-                                    this.setProperty(property, value);
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (piece != null && piece instanceof <any>CatalogPieceOfFurniture){
-                        const catalogPiece: CatalogPieceOfFurniture = <CatalogPieceOfFurniture><any>piece;
-                        this.catalogId = catalogPiece.getId();
-                        {
-                            let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : catalogPiece.getPropertyNames();
-                            for(let index = 0; index < array.length; index++) {
-                                let property = array[index];
-                                {
-                                    const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
-                                    if (value != null){
-                                        this.setProperty(property, value);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    this.visible = true;
-                    this.widthInPlan = this.width;
-                    this.depthInPlan = this.depth;
-                    this.heightInPlan = this.height;
-                    this.modelCenteredAtOrigin = true;
-                    this.x = this.width / 2;
-                    this.y = this.depth / 2;
-                }
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.nameVisible === undefined) { this.nameVisible = false; } 
-            if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-            if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-            if (this.nameStyle === undefined) { this.nameStyle = null; } 
-            if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.shininess === undefined) { this.shininess = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-            if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.roll === undefined) { this.roll = 0; } 
-            if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else if (((id != null && (id.constructor != null && id.constructor["__interfaces"] != null && id.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.PieceOfFurniture") >= 0)) || id === null) && piece === undefined && copiedProperties === undefined) {
-            let __args = arguments;
-            let piece: any = __args[0];
-            {
-                let __args = arguments;
-                let copiedProperties: any = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY_$LI$();
-                {
-                    let __args = arguments;
-                    let id: any = HomeObject.createId("pieceOfFurniture");
-                    super(id);
-                    if (this.catalogId === undefined) { this.catalogId = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.nameVisible === undefined) { this.nameVisible = false; } 
-                    if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-                    if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-                    if (this.nameStyle === undefined) { this.nameStyle = null; } 
-                    if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-                    if (this.description === undefined) { this.description = null; } 
-                    if (this.information === undefined) { this.information = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.license === undefined) { this.license = null; } 
-                    if (this.icon === undefined) { this.icon = null; } 
-                    if (this.planIcon === undefined) { this.planIcon = null; } 
-                    if (this.model === undefined) { this.model = null; } 
-                    if (this.modelSize === undefined) { this.modelSize = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-                    if (this.depth === undefined) { this.depth = 0; } 
-                    if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-                    if (this.elevation === undefined) { this.elevation = 0; } 
-                    if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                    if (this.movable === undefined) { this.movable = false; } 
-                    if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                    if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-                    if (this.color === undefined) { this.color = null; } 
-                    if (this.texture === undefined) { this.texture = null; } 
-                    if (this.shininess === undefined) { this.shininess = null; } 
-                    if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                    if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                    if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-                    if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-                    if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                    if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                    if (this.resizable === undefined) { this.resizable = false; } 
-                    if (this.deformable === undefined) { this.deformable = false; } 
-                    if (this.texturable === undefined) { this.texturable = false; } 
-                    if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                    if (this.price === undefined) { this.price = null; } 
-                    if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                    if (this.currency === undefined) { this.currency = null; } 
-                    if (this.visible === undefined) { this.visible = false; } 
-                    if (this.x === undefined) { this.x = 0; } 
-                    if (this.y === undefined) { this.y = 0; } 
-                    if (this.angle === undefined) { this.angle = 0; } 
-                    if (this.pitch === undefined) { this.pitch = 0; } 
-                    if (this.roll === undefined) { this.roll = 0; } 
-                    if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-                    if (this.level === undefined) { this.level = null; } 
-                    if (this.shapeCache === undefined) { this.shapeCache = null; } 
-                    this.name = piece.getName();
-                    this.description = piece.getDescription();
-                    this.information = piece.getInformation();
-                    this.creator = piece.getCreator();
-                    this.license = piece.getLicense();
-                    this.icon = piece.getIcon();
-                    this.planIcon = piece.getPlanIcon();
-                    this.model = piece.getModel();
-                    this.modelSize = piece.getModelSize();
-                    this.width = piece.getWidth();
-                    this.depth = piece.getDepth();
-                    this.height = piece.getHeight();
-                    this.elevation = piece.getElevation();
-                    this.dropOnTopElevation = piece.getDropOnTopElevation();
-                    this.movable = piece.isMovable();
-                    this.doorOrWindow = piece.isDoorOrWindow();
-                    this.color = piece.getColor();
-                    this.modelRotation = piece.getModelRotation();
-                    this.staircaseCutOutShape = piece.getStaircaseCutOutShape();
-                    this.modelFlags = piece.getModelFlags();
-                    this.resizable = piece.isResizable();
-                    this.deformable = piece.isDeformable();
-                    this.texturable = piece.isTexturable();
-                    this.horizontallyRotatable = piece.isHorizontallyRotatable();
-                    this.price = piece.getPrice();
-                    this.valueAddedTaxPercentage = piece.getValueAddedTaxPercentage();
-                    this.currency = piece.getCurrency();
-                    if (piece != null && piece instanceof <any>HomePieceOfFurniture){
-                        const homePiece: HomePieceOfFurniture = <HomePieceOfFurniture><any>piece;
-                        this.catalogId = homePiece.getCatalogId();
-                        this.nameVisible = homePiece.isNameVisible();
-                        this.nameXOffset = homePiece.getNameXOffset();
-                        this.nameYOffset = homePiece.getNameYOffset();
-                        this.nameAngle = homePiece.getNameAngle();
-                        this.nameStyle = homePiece.getNameStyle();
-                        this.visible = homePiece.isVisible();
-                        this.widthInPlan = homePiece.getWidthInPlan();
-                        this.depthInPlan = homePiece.getDepthInPlan();
-                        this.heightInPlan = homePiece.getHeightInPlan();
-                        this.modelCenteredAtOrigin = homePiece.isModelCenteredAtOrigin();
-                        this.modelTransformations = homePiece.getModelTransformations();
-                        this.angle = homePiece.getAngle();
-                        this.pitch = homePiece.getPitch();
-                        this.roll = homePiece.getRoll();
-                        this.x = homePiece.getX();
-                        this.y = homePiece.getY();
-                        this.modelMirrored = homePiece.isModelMirrored();
-                        this.texture = homePiece.getTexture();
-                        this.shininess = homePiece.getShininess();
-                        this.modelMaterials = homePiece.getModelMaterials();
-                        {
-                            let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : homePiece.getPropertyNames();
-                            for(let index = 0; index < array.length; index++) {
-                                let property = array[index];
-                                {
-                                    const value: any = homePiece.isContentProperty(property) ? homePiece.getContentProperty(property) : homePiece.getProperty(property);
-                                    if (value != null){
-                                        this.setProperty(property, value);
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        if (piece != null && piece instanceof <any>CatalogPieceOfFurniture){
-                            const catalogPiece: CatalogPieceOfFurniture = <CatalogPieceOfFurniture><any>piece;
-                            this.catalogId = catalogPiece.getId();
-                            {
-                                let array = copiedProperties != null ? /* asList */copiedProperties.slice(0) : catalogPiece.getPropertyNames();
-                                for(let index = 0; index < array.length; index++) {
-                                    let property = array[index];
-                                    {
-                                        const value: any = catalogPiece.isContentProperty(property) ? catalogPiece.getContentProperty(property) : catalogPiece.getProperty(property);
-                                        if (value != null){
-                                            this.setProperty(property, value);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        this.visible = true;
-                        this.widthInPlan = this.width;
-                        this.depthInPlan = this.depth;
-                        this.heightInPlan = this.height;
-                        this.modelCenteredAtOrigin = true;
-                        this.x = this.width / 2;
-                        this.y = this.depth / 2;
-                    }
-                }
-                if (this.catalogId === undefined) { this.catalogId = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.nameVisible === undefined) { this.nameVisible = false; } 
-                if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-                if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-                if (this.nameStyle === undefined) { this.nameStyle = null; } 
-                if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.shininess === undefined) { this.shininess = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-                if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.visible === undefined) { this.visible = false; } 
-                if (this.x === undefined) { this.x = 0; } 
-                if (this.y === undefined) { this.y = 0; } 
-                if (this.angle === undefined) { this.angle = 0; } 
-                if (this.pitch === undefined) { this.pitch = 0; } 
-                if (this.roll === undefined) { this.roll = 0; } 
-                if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-                if (this.level === undefined) { this.level = null; } 
-                if (this.shapeCache === undefined) { this.shapeCache = null; } 
-            }
-            if (this.catalogId === undefined) { this.catalogId = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.nameVisible === undefined) { this.nameVisible = false; } 
-            if (this.nameXOffset === undefined) { this.nameXOffset = 0; } 
-            if (this.nameYOffset === undefined) { this.nameYOffset = 0; } 
-            if (this.nameStyle === undefined) { this.nameStyle = null; } 
-            if (this.nameAngle === undefined) { this.nameAngle = 0; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.widthInPlan === undefined) { this.widthInPlan = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.depthInPlan === undefined) { this.depthInPlan = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.heightInPlan === undefined) { this.heightInPlan = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.modelMaterials === undefined) { this.modelMaterials = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.shininess === undefined) { this.shininess = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelCenteredAtOrigin === undefined) { this.modelCenteredAtOrigin = false; } 
-            if (this.modelTransformations === undefined) { this.modelTransformations = null; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.visible === undefined) { this.visible = false; } 
-            if (this.x === undefined) { this.x = 0; } 
-            if (this.y === undefined) { this.y = 0; } 
-            if (this.angle === undefined) { this.angle = 0; } 
-            if (this.pitch === undefined) { this.pitch = 0; } 
-            if (this.roll === undefined) { this.roll = 0; } 
-            if (this.modelMirrored === undefined) { this.modelMirrored = false; } 
-            if (this.level === undefined) { this.level = null; } 
-            if (this.shapeCache === undefined) { this.shapeCache = null; } 
-        } else throw new Error('invalid overload');
+        }
     }
 
     /**
@@ -1172,7 +612,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @param {number} nameAngle
      */
     public setNameAngle(nameAngle: number) {
-        nameAngle = <number>((nameAngle % HomePieceOfFurniture.TWICE_PI_$LI$() + HomePieceOfFurniture.TWICE_PI_$LI$()) % HomePieceOfFurniture.TWICE_PI_$LI$());
+        nameAngle = <number>((nameAngle % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
         if (nameAngle !== this.nameAngle){
             const oldNameAngle: number = this.nameAngle;
             this.nameAngle = nameAngle;
@@ -1596,7 +1036,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setModelMaterials(modelMaterials: HomeMaterial[]) {
         if (this.isTexturable()){
-            if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(modelMaterials, this.modelMaterials)){
+            if (!Arrays.equals(modelMaterials, this.modelMaterials)){
                 const oldModelMaterials: HomeMaterial[] = this.modelMaterials;
                 this.modelMaterials = modelMaterials != null ? /* clone */modelMaterials.slice(0) : null;
                 this.firePropertyChange(/* name */"MODEL_MATERIALS", oldModelMaterials, modelMaterials);
@@ -1889,7 +1329,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @param {number} angle
      */
     public setAngle(angle: number) {
-        angle = <number>((angle % HomePieceOfFurniture.TWICE_PI_$LI$() + HomePieceOfFurniture.TWICE_PI_$LI$()) % HomePieceOfFurniture.TWICE_PI_$LI$());
+        angle = <number>((angle % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
         if (angle !== this.angle){
             const oldAngle: number = this.angle;
             this.angle = angle;
@@ -1913,7 +1353,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setPitch(pitch: number) {
         if (this.isHorizontallyRotatable()){
-            pitch = <number>((pitch % HomePieceOfFurniture.TWICE_PI_$LI$() + HomePieceOfFurniture.TWICE_PI_$LI$()) % HomePieceOfFurniture.TWICE_PI_$LI$());
+            pitch = <number>((pitch % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
             if (pitch !== this.pitch){
                 const oldPitch: number = this.pitch;
                 this.pitch = pitch;
@@ -1940,7 +1380,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public setRoll(roll: number) {
         if (this.isHorizontallyRotatable()){
-            roll = <number>((roll % HomePieceOfFurniture.TWICE_PI_$LI$() + HomePieceOfFurniture.TWICE_PI_$LI$()) % HomePieceOfFurniture.TWICE_PI_$LI$());
+            roll = <number>((roll % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
             if (roll !== this.roll){
                 const oldRoll: number = this.roll;
                 this.roll = roll;
@@ -2086,7 +1526,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @param {com.eteks.sweethome3d.model.Transformation[]} modelTransformations the transformations of the 3D model or <code>null</code> if no transformation shouldn't be applied
      */
     public setModelTransformations(modelTransformations: Transformation[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(modelTransformations, this.modelTransformations)){
+        if (!Arrays.equals(modelTransformations, this.modelTransformations)){
             const oldModelTransformations: Transformation[] = this.modelTransformations;
             this.modelTransformations = modelTransformations != null && modelTransformations.length > 0 ? /* clone */modelTransformations.slice(0) : null;
             this.firePropertyChange(/* name */"MODEL_MATERIALS", oldModelTransformations, modelTransformations);
@@ -2341,13 +1781,13 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             } else {
                 const wallAngle: number = Math.atan2(deltaY, deltaX);
                 const pieceWallAngle: number = Math.abs(wallAngle - this.getAngle()) % Math.PI;
-                return pieceWallAngle <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN_$LI$() || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN_$LI$();
+                return pieceWallAngle <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN;
             }
         } else {
             // float differences, as Java's (defect 169)
             const tangentAngle: number = Math.PI / 2 + Math.atan2(Math.fround(wall.getYArcCircleCenter() - this.getY()), Math.fround(wall.getXArcCircleCenter() - this.getX()));
             const pieceWallAngle: number = Math.abs(tangentAngle - this.getAngle()) % Math.PI;
-            return pieceWallAngle <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN_$LI$() || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN_$LI$();
+            return pieceWallAngle <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN;
         }
     }
 
@@ -2385,7 +1825,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @return {HomePieceOfFurniture}
      */
     public clone(): HomePieceOfFurniture {
-        const clone: HomePieceOfFurniture = <HomePieceOfFurniture>/* clone *//* clone */((o: any) => { if (super.clone != undefined) { return super.clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(this);
+        const clone: HomePieceOfFurniture = <HomePieceOfFurniture>super.clone();
         clone.level = null;
         return clone;
     }
@@ -2395,8 +1835,10 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @param {string} property
      * @return {Object}
      */
-    public static getFurnitureComparator(property: any): any {
-        return <any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (arg0, arg1) =>  (funcInst['compare'] ? funcInst['compare'] : funcInst) .call(funcInst, arg0, arg1)})(/* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS_$LI$(), property)));
+    public static getFurnitureComparator(property: string): HomePieceOfFurniture.Comparator {
+        // HashMap.get: null for null or for a name that is no sortable property
+        const comparator = HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS.get(property);
+        return comparator !== undefined ? comparator : null;
     }
 }
 HomePieceOfFurniture["__class"] = "com.eteks.sweethome3d.model.HomePieceOfFurniture";
@@ -2405,303 +1847,8 @@ HomePieceOfFurniture["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable"
 
 
 namespace HomePieceOfFurniture {
-
-    export class HomePieceOfFurniture$0 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.catalogId === piece2.catalogId){
-                return 0;
-            } else if (piece1.catalogId == null){
-                return -1;
-            } else if (piece2.catalogId == null){
-                return 1;
-            } else {
-                return this.collator.compare(piece1.catalogId, piece2.catalogId);
-            }
-        }
-
-        constructor(private collator: any) {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$1 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.name === piece2.name){
-                return 0;
-            } else if (piece1.name == null){
-                return -1;
-            } else if (piece2.name == null){
-                return 1;
-            } else {
-                return this.collator.compare(piece1.name, piece2.name);
-            }
-        }
-
-        constructor(private collator: any) {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$2 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.description === piece2.description){
-                return 0;
-            } else if (piece1.description == null){
-                return -1;
-            } else if (piece2.description == null){
-                return 1;
-            } else {
-                return this.collator.compare(piece1.description, piece2.description);
-            }
-        }
-
-        constructor(private collator: any) {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$3 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.creator === piece2.creator){
-                return 0;
-            } else if (piece1.creator == null){
-                return -1;
-            } else if (piece2.creator == null){
-                return 1;
-            } else {
-                return this.collator.compare(piece1.creator, piece2.creator);
-            }
-        }
-
-        constructor(private collator: any) {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$4 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.license === piece2.license){
-                return 0;
-            } else if (piece1.license == null){
-                return -1;
-            } else if (piece2.license == null){
-                return 1;
-            } else {
-                return this.collator.compare(piece1.license, piece2.license);
-            }
-        }
-
-        constructor(private collator: any) {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$5 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.width, piece2.width);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$6 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.height, piece2.height);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$7 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.depth, piece2.depth);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$8 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$boolean$boolean(piece1.movable, piece2.movable);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$9 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$boolean$boolean(piece1.doorOrWindow, piece2.doorOrWindow);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$10 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.color === piece2.color){
-                return 0;
-            } else if (piece1.color == null){
-                return -1;
-            } else if (piece2.color == null){
-                return 1;
-            } else {
-                // Java's int subtraction, which wraps (defect 152)
-                return (piece1.color - piece2.color) | 0;
-            }
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$11 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            if (piece1.texture === piece2.texture){
-                return 0;
-            } else if (piece1.texture == null){
-                return -1;
-            } else if (piece2.texture == null){
-                return 1;
-            } else {
-                return this.collator.compare(piece1.texture.getName(), piece2.texture.getName());
-            }
-        }
-
-        constructor(private collator: any) {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$12 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$boolean$boolean(piece1.visible, piece2.visible);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$13 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.x, piece2.x);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$14 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.y, piece2.y);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$15 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.elevation, piece2.elevation);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$16 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$float$float(piece1.angle, piece2.angle);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$17 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            const piece1ModelSize: number = HomePieceOfFurniture.getComparableModelSize(piece1);
-            const piece2ModelSize: number = HomePieceOfFurniture.getComparableModelSize(piece2);
-            if (piece1ModelSize === piece2ModelSize){
-                return 0;
-            } else if (piece1ModelSize == null){
-                return -1;
-            } else if (piece2ModelSize == null){
-                return 1;
-            } else {
-                return piece1ModelSize < piece2ModelSize ? -1 : (/* longValue */piece1ModelSize === /* longValue */piece2ModelSize ? 0 : 1);
-            }
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$18 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$com_eteks_sweethome3d_model_Level$com_eteks_sweethome3d_model_Level(piece1.getLevel(), piece2.getLevel());
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$19 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$java_math_BigDecimal$java_math_BigDecimal(piece1.price, piece2.price);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$20 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$java_math_BigDecimal$java_math_BigDecimal(piece1.valueAddedTaxPercentage, piece2.valueAddedTaxPercentage);
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$21 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$java_math_BigDecimal$java_math_BigDecimal(piece1.getValueAddedTax(), piece2.getValueAddedTax());
-        }
-
-        constructor() {
-        }
-    }
-
-
-    export class HomePieceOfFurniture$22 {
-        public compare(piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture): number {
-            return HomePieceOfFurniture.compare$java_math_BigDecimal$java_math_BigDecimal(piece1.getPriceValueAddedTaxIncluded(), piece2.getPriceValueAddedTaxIncluded());
-        }
-
-        constructor() {
-        }
-    }
-
+    /** A comparator of home pieces, as a function (the page calls it, FurnitureTablePanel.js:281-289). */
+    export type Comparator = (piece1: HomePieceOfFurniture, piece2: HomePieceOfFurniture) => number;
 }
 HomePieceOfFurniture['__transients'] = ['shapeCache', 'propertyChangeSupport'];
 
