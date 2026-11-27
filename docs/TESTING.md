@@ -80,6 +80,11 @@ that changes a float), at least 20 000 per site (ruling P4-E). A test cites a wi
 as `Float.toString` prints them, read back in the test with `Math.fround`; a search without a witness is cited in `docs/FORK.md`,
 "Findings left unfixed", with its size.
 
+The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
+21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
+names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a
+for-each's array or index), by the `<localN>` printed.
+
 ## Java exceptions in the core
 
 Where the Java throws, the core throws the matching JavaScript error, in one way (settled 2026-11-25, final review of Step 1d plan 1):

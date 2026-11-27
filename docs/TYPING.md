@@ -6,14 +6,15 @@ The core (`sh3djs/src/core/`, TypeScript, converted once from Java) is loosely t
 
 Recorded in `sh3djs/typing-debt.json` (outside `sh3djs/src/core/`, so nothing that reads the core sees it), measured on 2026-11-22
 and updated as it falls (2026-11-25: the end of Step 1d plan 1, 29 model files rewritten strict; 2026-11-26: the end of plan 2, stopped
-at its defect cap after Task 8, 42 model files rewritten strict, and the end of plan 3, 52):
+at its defect cap after Task 8, 42 model files rewritten strict, and the end of plan 3, 52; 2026-11-27: the end of plan 4 and of
+Step 1d, all 62 model files rewritten strict, no `any` left in the model):
 
 | What | Recorded | Rule |
 |---|---|---|
-| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2) | 3328 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3) | 2244 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-expect-error` comments (the 12 of `model/CatalogDoorOrWindow.ts`, `docs/FORK.md` "TypeScript 5.9.3", went with the fix of its constructors, "Defects fixed after the conversion") | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
-| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-11-26, measured at the end of Step 1d plan 3; 8432 at the end of plan 2; 8885 on 2026-11-25, at the end of plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 7398 | recorded, not ratcheted (the core is compiled non-strict) |
+| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-11-27, measured at the end of Step 1d plan 4; 7398 at the end of plan 3; 8432 at the end of plan 2; 8885 on 2026-11-25, at the end of plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 5288 | recorded, not ratcheted (the core is compiled non-strict) |
 
 An `any` is every `any` type keyword the TypeScript parser sees: `: any`, `<any>x`, `x as any`, `any[]`, `Array<any>`,
 `Map<string, any>`. Comments, strings and identifiers such as `company` or `anyway` are not counted. Directives are counted
@@ -21,7 +22,7 @@ only when they are written in a comment.
 
 ## Measuring
 
-    node bin/lib/count-any.mjs            # {"any":3328,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
+    node bin/lib/count-any.mjs            # {"any":2244,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
     node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
     npx tsc --strict --noEmit -p sh3djs/tsconfig.core.json | grep -c 'error TS'     # the strict count
 

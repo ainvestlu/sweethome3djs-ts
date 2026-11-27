@@ -275,14 +275,14 @@ the 15 counted are, in order:
 | 35 | Step 1d plan 2: the `PropertyChangeSupport` bridge fired when the values differed by `!=`: two nulls were silent, two equal objects fired, NaN fired, 0 and -0 were silent | `git log --grep "(defect 35)"` |
 | 36 | Step 1d plan 2: the `PropertyChangeSupport` bridge told the listeners in the order they were added, not those with no property name first | `git log --grep "(defect 36)"` |
 | 37 | Step 1d plan 2: the `PropertyChangeSupport` bridge walked its live list while telling the listeners: one removed during an event could skip the next, one added during it was told it | `git log --grep "(defect 37)"` |
-| 38 | Step 1d plan 2: `Camera.setLens(null)` fired `LENS` and stored an undefined lens name where Java stores the null lens and throws a `NullPointerException` | `git log --grep "(defect 38)"` |
-| 39 | Step 1d plan 2: `Camera.convertTimeToTimeZone` set the year, the month and the day one by one on today's date, so on a day the target month lacks (the 29th to the 31st) the month moved on | `git log --grep "(defect 39)"` |
-| 40 | Step 1d plan 2: `HomeTexture.hashCode()` summed unsigned float bits and never wrapped to an int | `git log --grep "(defect 40)"` |
-| 41 | Step 1d plan 2: `HomeMaterial.hashCode()` hashed the digits of the color and of the shininess and never wrapped to an int | `git log --grep "(defect 41)"` |
-| 42 | Step 1d plan 2: `HomeMaterial.equals` compared the shininess with `===`, where Java's `Float.equals` takes NaN as equal to NaN and 0 as unlike -0 | `git log --grep "(defect 42)"` |
-| 43 | Step 1d plan 2: `ObjectProperty.fromDescription` took a type that is no constant name (`FOO`, `0`, `toString`) where Java throws `IllegalArgumentException` | `git log --grep "(defect 43)"` |
-| 44 | Step 1d plan 2: `ObjectProperty.fromDescription` trimmed with JavaScript's `trim` (other white space removed, control characters kept) where Java's `String.trim` removes the characters up to U+0020 | `git log --grep "(defect 44)"` |
-| 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defect 45)"` |
+| 38 | Step 1d plan 2: `Camera.setLens(null)` fired `LENS` and stored an undefined lens name where Java stores the null lens and throws a `NullPointerException` | d7a14cc |
+| 39 | Step 1d plan 2: `Camera.convertTimeToTimeZone` set the year, the month and the day one by one on today's date, so on a day the target month lacks (the 29th to the 31st) the month moved on | d7a14cc |
+| 40 | Step 1d plan 2: `HomeTexture.hashCode()` summed unsigned float bits and never wrapped to an int | 29f5ed8 |
+| 41 | Step 1d plan 2: `HomeMaterial.hashCode()` hashed the digits of the color and of the shininess and never wrapped to an int | 29f5ed8 |
+| 42 | Step 1d plan 2: `HomeMaterial.equals` compared the shininess with `===`, where Java's `Float.equals` takes NaN as equal to NaN and 0 as unlike -0 | 29f5ed8 |
+| 43 | Step 1d plan 2: `ObjectProperty.fromDescription` took a type that is no constant name (`FOO`, `0`, `toString`) where Java throws `IllegalArgumentException` | d35927f |
+| 44 | Step 1d plan 2: `ObjectProperty.fromDescription` trimmed with JavaScript's `trim` (other white space removed, control characters kept) where Java's `String.trim` removes the characters up to U+0020 | d35927f |
+| 45 | Step 1d plan 2: `ObjectProperty.fromDescription` read an attribute with nothing after its `=` as false where Java throws `StringIndexOutOfBoundsException` | d35927f |
 | 46 | Step 1d plan 3: `Camera`'s midday (the time of a new camera) was noon of the browser's zone, where Java takes noon UTC of the UTC date | 9ef0702 |
 | 47 | Step 1d plan 3: `Camera.convertTimeToTimeZone` read and set the fields in the browser's zone and ignored its zone argument, where Java reads them in UTC and sets them in the named zone | 9ef0702 |
 | 48 | Step 1d plan 3: a furniture listener object added to `FurnitureCatalog` could not be removed | 3dca412 |
@@ -392,18 +392,18 @@ the 15 counted are, in order:
 | 152 | Step 1d plan 4: `HomePieceOfFurniture`'s color comparator subtracted without Java's int overflow | `git log --grep "(defects 150-152)"` |
 | 153 | Step 1d plan 4: `HomePieceOfFurniture.setModelRotation` compared the rotations as JSON where Java uses `Arrays.deepEquals` | `git log --grep "(defects 153, 154)"` |
 | 154 | Step 1d plan 4: `HomeShelfUnit.setShelfElevations` compared the elevations with `!=` where Java uses `Arrays.equals(float[], float[])` | `git log --grep "(defects 153, 154)"` |
-| 155 | Step 1d plan 4: `HomePieceOfFurniture`'s rectangle started at a corner computed in doubles (ruling PR-5) | `git log --grep "(defects 155-166)"` |
-| 156 | Step 1d plan 4: `HomePieceOfFurniture.getPoints` did not round its points to floats (ruling PR-5) | `git log --grep "(defects 155-166)"` |
-| 157 | Step 1d plan 4: `HomePieceOfFurniture.containsPoint` tested a margin square computed in doubles (item 36) | `git log --grep "(defects 155-166)"` |
-| 158 | Step 1d plan 4: `HomePieceOfFurniture.isPointAt` subtracted in doubles (item 36) | `git log --grep "(defects 155-166)"` |
-| 159 | Step 1d plan 4: `HomePieceOfFurniture.isTopLeftPointAt` squared the margin in doubles (item 36) | `git log --grep "(defects 155-166)"` |
-| 160 | Step 1d plan 4: `HomePieceOfFurniture.isTopRightPointAt`, the same (item 36) | `git log --grep "(defects 155-166)"` |
-| 161 | Step 1d plan 4: `HomePieceOfFurniture.isBottomRightPointAt`, the same (item 36) | `git log --grep "(defects 155-166)"` |
-| 162 | Step 1d plan 4: `HomePieceOfFurniture.isBottomLeftPointAt`, the same (item 36) | `git log --grep "(defects 155-166)"` |
-| 163 | Step 1d plan 4: `HomePieceOfFurniture.isNameCenterPointAt` subtracted in doubles (item 36) | `git log --grep "(defects 155-166)"` |
-| 164 | Step 1d plan 4: `HomePieceOfFurniture.isAtLevel` added the top of the piece in doubles (item 37) | `git log --grep "(defects 155-166)"` |
-| 165 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` read the wall's direction as a double difference (ruling PR-5) | `git log --grep "(defects 155-166)"` |
-| 166 | Step 1d plan 4: `HomePieceOfFurniture.getGroundElevation` added the level's elevation in doubles (an overflow, ruling PR-5) | `git log --grep "(defects 155-166)"` |
+| 155 | Step 1d plan 4: `HomePieceOfFurniture`'s rectangle started at a corner computed in doubles (ruling PR-5) | 7d856c8 |
+| 156 | Step 1d plan 4: `HomePieceOfFurniture.getPoints` did not round its points to floats (ruling PR-5) | 7d856c8 |
+| 157 | Step 1d plan 4: `HomePieceOfFurniture.containsPoint` tested a margin square computed in doubles (item 36) | 7d856c8 |
+| 158 | Step 1d plan 4: `HomePieceOfFurniture.isPointAt` subtracted in doubles (item 36) | 7d856c8 |
+| 159 | Step 1d plan 4: `HomePieceOfFurniture.isTopLeftPointAt` squared the margin in doubles (item 36) | 7d856c8 |
+| 160 | Step 1d plan 4: `HomePieceOfFurniture.isTopRightPointAt`, the same (item 36) | 7d856c8 |
+| 161 | Step 1d plan 4: `HomePieceOfFurniture.isBottomRightPointAt`, the same (item 36) | 7d856c8 |
+| 162 | Step 1d plan 4: `HomePieceOfFurniture.isBottomLeftPointAt`, the same (item 36) | 7d856c8 |
+| 163 | Step 1d plan 4: `HomePieceOfFurniture.isNameCenterPointAt` subtracted in doubles (item 36) | 7d856c8 |
+| 164 | Step 1d plan 4: `HomePieceOfFurniture.isAtLevel` added the top of the piece in doubles (item 37) | 7d856c8 |
+| 165 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` read the wall's direction as a double difference (ruling PR-5) | 7d856c8 |
+| 166 | Step 1d plan 4: `HomePieceOfFurniture.getGroundElevation` added the level's elevation in doubles (an overflow, ruling PR-5) | 7d856c8 |
 | 167 | Step 1d plan 4: a `HomeFurnitureGroup` of no piece threw a TypeError or "invalid overload" where Java throws `IndexOutOfBoundsException` | `git log --grep "(defect 167)"` |
 | 168 | Step 1d plan 4: `HomePieceOfFurniture`'s outline was built in doubles where Java's path iterator and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 168, 169)"` |
 | 169 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` subtracted a round wall's centre in doubles (ruling PR-5) | `git log --grep "(defects 168, 169)"` |
@@ -444,17 +444,23 @@ the 15 counted are, in order:
 | 204 | Step 1d plan 4: `Home`'s copies (`clone`, `Home(Home)`) lost the properties named `__proto__` | `git log --grep "(defects 192-206)"` |
 | 205 | Step 1d plan 4: `Home`'s copies took an item's level that is not one of the home's where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 192-206)"` |
 | 206 | Step 1d plan 4: `Home.clone` turned every exception of its copy into `IllegalStateException` | `git log --grep "(defects 192-206)"` |
-| 207 | Step 1d plan 4: `HomeFurnitureGroup.getPrice` threw Big.js's error where a piece's second price read is null, where Java throws `NullPointerException` | `git log --grep "(defect 207)"` |
-| 208 | Step 1d plan 4: `Home.getSubList` threw for a null item where Java's `Class.isInstance(null)` is false (fixed at 969ef2c, numbered in Task 8's fix round) | `git log --grep "(defects 208, 209)"` |
-| 209 | Step 1d plan 4: `Home.getPieceOfFurnitureGroup` went past a null piece where Java's `homePiece.equals` throws a `NullPointerException` | `git log --grep "(defects 208, 209)"` |
+| 207 | Step 1d plan 4: `HomeFurnitureGroup.getPrice` threw Big.js's error where a piece's second price read is null, where Java throws `NullPointerException` | ad08c99 |
+| 208 | Step 1d plan 4: `Home.getSubList` threw for a null item where Java's `Class.isInstance(null)` is false (fixed at 969ef2c, numbered in Task 8's fix round) | f2d999b |
+| 209 | Step 1d plan 4: `Home.getPieceOfFurnitureGroup` went past a null piece where Java's `homePiece.equals` throws a `NullPointerException` | f2d999b |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
 U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id, except plan 3's
-rows, written at its close, which name the commit by its id (several of its commits fix a range of defects).
+rows, written at its close, which name the commit by its id (several of its commits fix a range of defects). Plan 4 numbers 105-209
+and names its commits the same way; the rows whose search would find another commit or none (38-45, 155-166, 207-209) name the id,
+written at Step 1d's close. Step 1d fixed defects 16-209: plan 1 16-30, plan 2 31-45, plan 3 46-104, plan 4 105-209. Four sections
+also summarise a search ("The DimensionLine float search", "The Wall float search", "The Polyline float search", "The
+HomePieceOfFurniture float search"): each of their defects has its own section and row besides.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
-mismatches in files of plan 4, each with the plan that will take it):
+mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
+or kept by a ruling, or carried: an entry still marked "for plan 4" that is not marked fixed was left to the next wave by ruling P4-B,
+and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 1d", lists each open one by file:
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
@@ -491,11 +497,12 @@ mismatches in files of plan 4, each with the plan that will take it):
 - **Plan 2's cap reached** (plan 2, Task 8, after defects 43-45; global constraint P2-C: the 16th mismatch stops the plan). Each item below
   is a mismatch of its own, none fixed; values printed by OpenJDK 21 running the Java of bb90e71 (the three `ObjectProperty` items
   once listed here were fixed in plan 3, Task 4: defects 54-56):
-  - `sh3djs/src/core/model/Home.ts:1849-1855`, `setFurnitureAdditionalProperties`: Java calls
+  - *Fixed in plan 4, Task 8 (defect 194; with it 192 and 193, the same `valueOf` in two other setters)*:
+    `sh3djs/src/core/model/Home.ts:1849-1855`, `setFurnitureAdditionalProperties`: Java calls
     `HomePieceOfFurniture.SortableProperty.valueOf(name)` (`Home.java:1677`) to keep the standard columns and, in the catch, removes a
     visible column that is no additional property; the conversion's `valueOf` is an empty statement that never throws, so no visible
     column is ever removed.
-  - the same method, `Home.ts:1859` (and `:1853`): Java's `List.contains(new ObjectProperty(name))` (`Home.java:1688`, `:1680`) finds a
+  - *Fixed in plan 4, Task 8 (defect 195)*: the same method, `Home.ts:1859` (and `:1853`): Java's `List.contains(new ObjectProperty(name))` (`Home.java:1688`, `:1680`) finds a
     property of that name through `ObjectProperty.equals`; the conversion's `indexOf` compares identity with a new object, never found,
     so a sorted column that is an additional property is reset to none (`:1859`). The same `indexOf` at `:1853` sits in the catch of the
     previous item, which today never runs; it would matter once `valueOf` throws as Java's does. `setFurnitureAdditionalProperties` has
@@ -541,7 +548,7 @@ mismatches in files of plan 4, each with the plan that will take it):
   Task 10) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
   (P3-C), and PR-5 does not reach `move` (rounding only the moved coordinates would mix float and double points in one home and change
   every saved moved shape). Reach: a moved coordinate may differ from Java's in its last bits, in the model and in a saved home.
-- `Polyline` keeps Java's stale path and shape (found in plan 3, Task 8; an upstream behaviour kept by the controller's ruling, listed
+- *Kept by ruling P4-C (plan 4; `docs/REFACTOR.md`, "Rulings of plan 4")*: `Polyline` keeps Java's stale path and shape (found in plan 3, Task 8; an upstream behaviour kept by the controller's ruling, listed
   for plan 4): `Polyline.java:321-327` (`setThickness`), `:340-347` (`setCapStyle`) and `:512-517` (`setClosedPath`) do not reset
   `polylinePathCache` or `shapeCache` (only the points and the join style do, `:237-238`, `:265-266`, `:284-285`, `:305-306`,
   `:365-366`), so after one of them `containsPoint` and `intersectsRectangle` use the shape stroked at the old thickness, and
@@ -556,7 +563,7 @@ mismatches in files of plan 4, each with the plan that will take it):
   the model alone would make the exporter, which writes the shortest text of the double, write `0.7853981852531433` where it now
   writes back a Java-saved `0.7853982`, so the model and the exporter change together, as for `videoSpeed` below. Reach: the last bits
   of a room's name and area angles, in the model and in a saved home.
-- `Wall` keeps one shape for both of its outlines, and a joined wall's old shape (found in plan 3, Task 10; upstream behaviours kept,
+- *Kept by ruling P4-C (plan 4)*: `Wall` keeps one shape for both of its outlines, and a joined wall's old shape (found in plan 3, Task 10; upstream behaviours kept,
   pinned by `tests/unit/core/model/Wall.test.mjs`, "Wall keeps one shape for getShape(false) and getShape(true), and the shape of a
   joined wall, as Java does"; listed for plan 4): `Wall.java:1168-1180` caches one shape whichever of `getShape(false)` (without the
   baseboards) or `getShape(true)` is asked first, so `containsPoint(x, y, true, margin)` answers with the outline without baseboards
@@ -615,7 +622,7 @@ mismatches in files of plan 4, each with the plan that will take it):
   `0.196`, the core `1.96`; equal for a price of scale 2 (`10.00`). Likewise `setPrice` and `setValueAddedTaxPercentage` compare with
   Big.js's `eq` (the adapter's `equals` macro, `:502-508`), where Java's `BigDecimal.equals` also compares the scales (`2.0` and `2.00`
   differ). A port of Java's scale would need a decimal type that keeps it.
-- `HomeFurnitureGroup`'s lists (found in plan 4, Task 5; to settle with `Home`'s, plan 4 Task 8): Java keeps
+- *Kept in plan 4, Task 8, with `Home`'s lists (the last entry below; the JS edition's design)*: `HomeFurnitureGroup`'s lists (found in plan 4, Task 5; to settle with `Home`'s, plan 4 Task 8): Java keeps
   `Collections.unmodifiableList(furniture)`, a view of the list the constructor is given (`HomeFurnitureGroup.java:106`), and
   `getFurniture` returns an unmodifiable view (`:332-334`, `UnsupportedOperationException` on a change); the core copies the given
   array and returns a copy, which a caller may change silently. No caller of the core or the page changes either list.
@@ -3322,7 +3329,9 @@ made.
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own
 properties under their JS names, less its class's `__transients`; Step 2's server will read these records (`docs/REFACTOR.md`, carry
-item 12). A rename of a field is a change of what it receives, listed here.
+item 12). A rename of a field is a change of what it receives, listed here. Every change of the keys since the conversion
+(the renames below, the removed `Wall.symmetric`, plan 3's reorders and the fields of a property named null) is listed for Step 2 in
+`docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 1d", item 12.
 
 - `HomeFurnitureGroup` (model refactor plan 4, Task 7, ruling PF4-7): the six fields `HomeFurnitureGroup.java:45-53` shares by name with
   `HomePieceOfFurniture` were sent under JSweet's names, `__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, `..._deformable`,
