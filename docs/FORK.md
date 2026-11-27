@@ -361,18 +361,20 @@ mismatches in files of plan 4, each with the plan that will take it):
   `List.equals` (`UserPreferences.java:1221`) (same place).
 - *Fixed in plan 4, Task 1 (defect 107)*: `CatalogTexture.getFilterCollationKeys`'s cache of filters was a plain object, so a filter
   named like an `Object.prototype` property read the prototype's value. `CatalogPieceOfFurniture.ts` has the same cache (plan 4, Task 3).
-- The `Collator` bridge (`sh3djs/src/core.js`, found in plan 4, Task 1, ruling P4-F; for the user's ruling) reproduces OpenJDK 21's
-  `Collator.getInstance()` on the browser's `Intl.Collator` (ICU), which gives Java's order for letters, accents and case
+- The `Collator` bridge (`sh3djs/src/core.js`, found in plan 4, Task 1, ruling P4-F; kept by the controller's ruling PF4-5) reproduces
+  OpenJDK 21's `Collator.getInstance()` on the browser's `Intl.Collator` (ICU), which gives Java's order for letters, accents and case
   (`tests/unit/core/Collator.test.mjs`), but Java's `RuleBasedCollator` has its own legacy table, and the two differ on other texts.
   Printed by OpenJDK 21 (`-Duser.language=en -Duser.country=US`) and compared with Node 24's ICU: Java ignores spaces and hyphens at
-  PRIMARY (`"Table ronde"` equals `"Table-ronde"` and sorts after `"Tableau"`, also at TERTIARY; ICU sorts it before), orders the letters its table lacks (`ı`, `ø`, ...) after `z`, and at SECONDARY takes `ß` for `ss` and `Œ` for `oe`,
-  which ICU tells apart. Of 160 000 ordered pairs of 400 random short texts, about 12 000 compare otherwise at each strength; of the
-  436 category sorts of the bundled furniture and texture catalogues (every language, PRIMARY and TERTIARY), 52 differ, the English
-  `Doors and windows` among them (Java: `Double-hung window`, `Double small window`, `Double window`; ICU: `Double small window`,
-  `Double window`, `Double-hung window`). The PRIMARY key bytes (`toByteArray`, the filter's) keep the spaces and punctuation Java's
-  leave out, so a criterion spanning two words of a name matches in Java and not here. The default collator (TERTIARY, since plan 3)
-  and `CatalogTexture`'s PRIMARY one (defect 26) had the same differences before. A port of Java's table and `RuleBasedCollator`
-  would remove them; until a ruling, the bridge is what the tests pin.
+  PRIMARY (`"Table ronde"` equals `"Table-ronde"` and sorts after `"Tableau"`, also at TERTIARY; ICU sorts it before), orders the
+  letters its table lacks (`ı`, `ø`, ...) after `z`, and at SECONDARY takes `ß` for `ss` and `Œ` for `oe`, which ICU tells apart. Of
+  160 000 ordered pairs of 400 random short texts, about 12 000 compare otherwise at each strength; of the 436 category sorts of the
+  bundled furniture and texture catalogues (every language, PRIMARY and TERTIARY), 52 differ, the English `Doors and windows` among
+  them (Java: `Double-hung window`, `Double small window`, `Double window`; ICU: `Double small window`, `Double window`, `Double-hung
+  window`). The PRIMARY key bytes (`toByteArray`, the filter's) keep the spaces and punctuation Java's leave out, so a criterion
+  spanning two words of a name matches in Java and not here. The default collator (TERTIARY, since plan 3) and `CatalogTexture`'s
+  PRIMARY one (defect 26) had the same differences before. A port of Java's table and `RuleBasedCollator` would remove them. Ruling
+  PF4-5: the bridge stays on ICU; these differences are a limit of the language runtime, as PF-14's `String` identity is, listed and
+  carried, not ported; the tests pin only the cases where the two agree.
 - *Fixed in plan 4, Task 1 (defect 108)*: `Transformation.getMatrix` copied `undefined` cells of a short row where Java throws an
   `ArrayIndexOutOfBoundsException`.
 - `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
@@ -2116,8 +2118,10 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - Before: `sh3djs/src/core.js` (hand-written, upstream's) returned its registration records `{listener, propertyName}`, not the
   listeners; the named form returned them in reverse order, and `getPropertyChangeListeners(null)` returned the listeners added for every
   property. Reach: `HomeObject` reads only the length (unchanged); the page's only reader of the contents, `HTMLCanvas3D.js:903-914`
-  (`removeNodeListeners`), compares a listed listener's `canvas3D` with its own, which no listener it adds carries, so it removed nothing
-  before and removes nothing now (upstream's code, unchanged).
+  (`removeNodeListeners`), compares a listed listener's `canvas3D` with its own. The one listener carrying `canvas3D`,
+  `HTMLCanvas3D.js:631-644` (the `COLOR` listener of each `Light3D`), is added for a name, so it was listed as a registration record
+  before and as a proxy now, neither of which has `canvas3D`: it is not removed, as before (upstream's page code, unchanged; a page-code
+  lead in `docs/REFACTOR.md`, batch 4's item 40).
 - After: the bridge keeps Java's map (each name's listeners, and the names with the capacity of Java's `HashMap` table, doubled past
   three quarters full or below 64 when a bucket held 8 names) and lists it as Java does; the new bridge `PropertyChangeListenerProxy`
   passes an event to its listener. Compared with OpenJDK 21 on 9 000 listings after random adds and removes (3 runs of 3 000 operations

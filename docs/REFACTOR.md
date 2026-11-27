@@ -271,8 +271,9 @@ own ES2015 `Map`, declared for the ES5 library.
    sort apart in a furniture category. A PRIMARY `Collator` bridge with collation keys, shared with `CatalogTexture` (whose
    `localeCompare` with `{ sensitivity: "base" }` and filter cache would move to it), is the likely fix.
     *The bridge done in plan 4, Task 1* (P4-F: `setStrength`, `PRIMARY`/`SECONDARY`/`TERTIARY`, `getCollationKey`; `CatalogTexture`
-    moved to it); `CatalogPieceOfFurniture.compareTo` is Task 3's. The bridge is ICU, not Java's `RuleBasedCollator` table:
-    `docs/FORK.md`, "Findings left unfixed", lists where they differ.
+    moved to it); `CatalogPieceOfFurniture.compareTo` is Task 3's. The bridge is ICU, not Java's `RuleBasedCollator` table, and stays
+    so by ruling PF4-5 (a limit of the language runtime, as PF-14; listed and carried, not ported): `docs/FORK.md`, "Findings left
+    unfixed", lists where they differ.
 8. `Home.setFurnitureAdditionalProperties`, two mismatches (no caller in the core or the page): `Home.ts:1849-1855`, the conversion's
    `SortableProperty.valueOf(name)` never throws, so no visible column is ever removed (`Home.java:1677`); `Home.ts:1859` (and
    `:1853`), `indexOf` of a new `ObjectProperty` where Java's `List.contains` uses `ObjectProperty.equals` (`Home.java:1688`,
@@ -380,6 +381,12 @@ of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddl
 39. `PlanController`'s own margin squares, in doubles where Java's arguments are floats: `roomPath.intersects(x - margin, ...)`
     (`PlanController.ts:3326`, `PlanController.java:3651`) and the piece rectangle widened by the margin (`:2449`,
     `PlanController.java:2715-2716`); with the controller's stage (P3-A).
+40. Page code, for the next wave (P4-B; found by the review of plan 4, Task 1): `HTMLCanvas3D.removeNodeListeners`
+    (`HTMLCanvas3D.js:903-914`) removes a node's listeners whose `canvas3D` is its own, but the one listener that carries it, the `COLOR`
+    listener of each `Light3D` (`:631-644`), is added for a name, so `getPropertyChangeListeners()` lists it as a
+    `PropertyChangeListenerProxy` (a registration record before defect 106) and it is never removed: the page keeps the `COLOR` listener
+    of every light it removes. With the bridge of defect 106 the fix is one call, `getPropertyChangeListeners("COLOR")`, or reading
+    `getListener().canvas3D` of each proxy.
 
 ## Rulings of plan 2
 
