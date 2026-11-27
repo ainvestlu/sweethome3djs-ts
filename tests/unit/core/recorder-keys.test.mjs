@@ -15,6 +15,7 @@ import { loadCore, pageArray } from '../support/core.mjs';
 // HomePane.js and FurnitureTablePanel.js only for the constants of DEFAULT_TRACKED_HOME_PROPERTIES, read when the file loads (IHR:70-76)
 const page = loadCore({ application: ['HomePane.js', 'FurnitureTablePanel.js', 'IncrementalHomeRecorder.js'] });
 const { IncrementalHomeRecorder, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, URLContent } = page;
+const { HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeShelfUnit, HomeFurnitureGroup } = page;
 
 /** The keys of the JSON the recorder makes of a new object (IHR:707-713: an object with an `id` field is a new object). */
 function recordedKeys(object) {
@@ -74,4 +75,69 @@ test('the recorder sends the same keys, in the same order, for a CatalogShelfUni
   const shelfUnit = new CatalogShelfUnit('id', 'name', 'description', 'information', 'license', tags(), 1, 2, content, content,
     content, 1, 2, 3, 4, 0.5, null, null, true, null, null, 0, null, 'creator', true, true, true, true, null, null, null, null, null);
   assert.deepEqual(recordedKeys(shelfUnit), [...CATALOG_PIECE_KEYS, 'shelfElevations', 'shelfBoxes']);
+});
+
+// The home furniture family (plan 4, Task 5), recorded at stage 0, before its stage-1 commit. A home piece is made from a catalogue
+// piece (viewcontroller/FurnitureController.ts:497-503 calls the shapes with copied properties; every shape sets the same fields) and
+// holds its fields in the order the converted constructor sets them (HomeObject's properties and id first). A group's pieces are new objects too, sent
+// after the group (IHR:707-713 pushes the group before it reads its fields): the group's keys are the first object's.
+
+/** The number of new objects the recorder makes of <code>object</code> and the keys of the first, <code>object</code>'s own. */
+function recordedNewObjects(object) {
+  const recorder = Object.create(IncrementalHomeRecorder.prototype);
+  recorder.homeData = { edition: { existingHomeObjects: {} } };
+  const newObjectList = [];
+  recorder.substituteIdentifiableObjects({ editionId: 'edition' }, object, undefined, {}, newObjectList, [], [], []);
+  return [newObjectList.length, Object.keys(JSON.parse(JSON.stringify(newObjectList[0])))];
+}
+
+const homeCatalogPiece = () => new CatalogPieceOfFurniture('id', 'name', 'description', 'information', 'license', tags(), 1, 2, content,
+  content, content, 1, 2, 3, 4, 0.5, true, null, null, 0, null, 'creator', true, true, true, true, null, null, null, null, null);
+const HOME_PIECE_KEYS = ['_type', 'properties', 'id', 'catalogId', 'name', 'nameVisible', 'nameXOffset', 'nameYOffset', 'nameStyle',
+  'nameAngle', 'description', 'information', 'creator', 'license', 'icon', 'planIcon', 'model', 'modelSize', 'width', 'widthInPlan',
+  'depth', 'depthInPlan', 'height', 'heightInPlan', 'elevation', 'dropOnTopElevation', 'movable', 'doorOrWindow', 'modelMaterials',
+  'color', 'texture', 'shininess', 'modelRotation', 'modelFlags', 'modelCenteredAtOrigin', 'modelTransformations', 'staircaseCutOutShape',
+  'backFaceShown', 'resizable', 'deformable', 'texturable', 'horizontallyRotatable', 'price', 'valueAddedTaxPercentage', 'currency',
+  'visible', 'x', 'y', 'angle', 'pitch', 'roll', 'modelMirrored', 'level'];
+
+test('the recorder sends the same keys, in the same order, for a HomePieceOfFurniture made from a catalogue piece', () => {
+  assert.deepEqual(recordedNewObjects(new HomePieceOfFurniture(homeCatalogPiece())), [1, HOME_PIECE_KEYS]);
+  // a copy of a home piece has the same fields
+  assert.deepEqual(recordedNewObjects(new HomePieceOfFurniture('copy', new HomePieceOfFurniture(homeCatalogPiece()))), [1, HOME_PIECE_KEYS]);
+});
+
+test('the recorder sends the same keys, in the same order, for a HomeDoorOrWindow made from a catalogue door or window', () => {
+  const doorOrWindow = new CatalogDoorOrWindow('id', 'name', 'description', 'information', 'license', tags(), 1, 2, content, content,
+    content, 1, 2, 3, 4, 0.5, true, null, 1, 0, true, true, pageArray(page, []), null, 0, null, 'creator', true, true, true, null, null,
+    null, null, null);
+  assert.deepEqual(recordedNewObjects(new HomeDoorOrWindow(doorOrWindow)), [1, [...HOME_PIECE_KEYS, 'wallThickness', 'wallDistance',
+    'wallWidth', 'wallLeft', 'wallHeight', 'wallTop', 'wallCutOutOnBothSides', 'widthDepthDeformable', 'sashes', 'cutOutShape',
+    'boundToWall']]);
+});
+
+const homeCatalogLight = () => new CatalogLight('id', 'name', 'description', 'information', 'license', tags(), 1, 2, content, content,
+  content, 1, 2, 3, 4, 0.5, true, pageArray(page, []), null, null, null, 0, null, 'creator', true, true, true, true, null, null, null,
+  null, null);
+
+test('the recorder sends the same keys, in the same order, for a HomeLight made from a catalogue light', () => {
+  assert.deepEqual(recordedNewObjects(new HomeLight(homeCatalogLight())),
+    [1, [...HOME_PIECE_KEYS, 'lightSources', 'lightSourceMaterialNames', 'power']]);
+});
+
+test('the recorder sends the same keys, in the same order, for a HomeShelfUnit made from a catalogue shelf unit', () => {
+  const shelfUnit = new CatalogShelfUnit('id', 'name', 'description', 'information', 'license', tags(), 1, 2, content, content,
+    content, 1, 2, 3, 4, 0.5, null, null, true, null, null, 0, null, 'creator', true, true, true, true, null, null, null, null, null);
+  assert.deepEqual(recordedNewObjects(new HomeShelfUnit(shelfUnit)), [1, [...HOME_PIECE_KEYS, 'shelfElevations', 'shelfBoxes']]);
+});
+
+test('the recorder sends the same keys, in the same order, for a HomeFurnitureGroup and its pieces', () => {
+  // the JSweet names of the fields HomeFurnitureGroup.java:45-53 shares with HomePieceOfFurniture (resizable, ...) are what the
+  // recorder sends today: a rename at stage 2 or 3 changes them (docs/REFACTOR.md, carry item 12)
+  const group = new HomeFurnitureGroup(pageArray(page, [new HomePieceOfFurniture(homeCatalogPiece()), new HomeLight(homeCatalogLight())]),
+    'group');
+  assert.deepEqual(recordedNewObjects(group), [3, [...HOME_PIECE_KEYS, 'furniture',
+    '__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable', '__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable',
+    '__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable', '__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow',
+    'fixedWidth', 'fixedDepth', 'fixedHeight', '__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation',
+    '__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency']]);
 });

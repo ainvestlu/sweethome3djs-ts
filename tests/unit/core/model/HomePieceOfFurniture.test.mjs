@@ -3,6 +3,7 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomePieceOfFurniture.java`), cited HPF:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -110,4 +111,758 @@ test('HomePieceOfFurniture.setModelTransformations(Transformation[]) fires once 
   piece.setModelTransformations(pageArray(page, [new page.Transformation('Move', matrix())]));
   piece.setModelTransformations(pageArray(page, [new page.Transformation('Move', matrix())])); // HPF:1575
   assert.equal(events.length, 1);
+});
+
+// Stage 1 (plan 4, Task 5): every constructor shape from each kind of piece, the setters, the geometry, the comparators and the
+// clone. Java's NullPointerException is the page's own TypeError (docs/TESTING.md, "Java exceptions in the core"). Geometry: the
+// values printed by OpenJDK 21 running HomePieceOfFurniture.java of bb90e71 (a probe building the same pieces) are Java floats; the
+// core computes in doubles, so they are compared within 1E-5 relatively (ruling P3-C; closeTo).
+const PageTypeError = vm.runInContext('TypeError', page);
+const { IllegalStateException, Level, HomeMaterial, HomeTexture, CatalogTexture, Transformation, TextStyle, Wall, HomeFurnitureGroup } = page;
+
+/** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
+function closeTo(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${message}: ${actual} is not ${expected}`);
+}
+
+/** The [name, oldValue, newValue] of each event a piece fires. */
+function allEventsOf(piece) {
+  const events = [];
+  piece.addPropertyChangeListener((event) => events.push([event.getPropertyName(), event.getOldValue(), event.getNewValue()]));
+  return events;
+}
+
+/** Asserts that <code>call</code> throws Java's IllegalStateException with <code>message</code>. */
+function assertIllegalState(call, message) {
+  assert.throws(call, (error) => error instanceof IllegalStateException && error.message === message);
+}
+
+// A catalog piece fixed in size, texture and horizontal rotation: the 31-argument constructor with resizable, deformable, texturable
+// and horizontallyRotatable false (CatalogPieceOfFurniture.java:612-628)
+const fixedCatalogPiece = () => new CatalogPieceOfFurniture('fixed-1', 'Fixed', null, null, null, pageArray(page, []), null, null,
+  icon, null, model, 30, 40, 50, 0, 1, false, null, null, 0, null, null, false, false, false, false, null, null, null, null, null);
+
+// A PieceOfFurniture that is neither a catalog piece nor a home piece: a Java-legal implementation of the interface, its getters
+// fixed (the class names the interface as the core's interface test reads it, PieceOfFurniture.__interfaces of its constructor)
+class OtherPiece {
+  getName() { return 'Other'; }
+  getDescription() { return 'other piece'; }
+  getInformation() { return null; }
+  getCreator() { return 'someone'; }
+  getLicense() { return null; }
+  getIcon() { return icon; }
+  getPlanIcon() { return null; }
+  getModel() { return model; }
+  getModelSize() { return 12; }
+  getWidth() { return 10; }
+  getDepth() { return 20; }
+  getHeight() { return 30; }
+  getElevation() { return 4; }
+  getDropOnTopElevation() { return 1; }
+  isMovable() { return false; }
+  isDoorOrWindow() { return false; }
+  getColor() { return 0x123456; }
+  getModelRotation() { return pageArray(page, [[0, 1, 0], [1, 0, 0], [0, 0, 1]]); }
+  getStaircaseCutOutShape() { return 'M0,0 h1 v1 z'; }
+  getModelFlags() { return 2; }
+  isResizable() { return true; }
+  isDeformable() { return false; }
+  isTexturable() { return true; }
+  isHorizontallyRotatable() { return false; }
+  getPrice() { return new Big('5'); }
+  getValueAddedTaxPercentage() { return new Big('0.1'); }
+  getCurrency() { return 'USD'; }
+}
+OtherPiece.__interfaces = ['com.eteks.sweethome3d.model.PieceOfFurniture'];
+
+/** HPF:411-437 and 482-488 for the other piece: its getters copied, no catalog id, no property, centered at its half size. */
+function assertCopiedFromOther(piece) {
+  assert.deepEqual([piece.getName(), piece.getDescription(), piece.getInformation(), piece.getCreator(), piece.getLicense()],
+    ['Other', 'other piece', null, 'someone', null]); // HPF:411-415
+  assert.deepEqual([piece.getIcon(), piece.getPlanIcon(), piece.getModel(), piece.getModelSize()], [icon, null, model, 12]); // HPF:416-419
+  assert.deepEqual([piece.getWidth(), piece.getDepth(), piece.getHeight(), piece.getElevation(), piece.getDropOnTopElevation()],
+    [10, 20, 30, 4, 1]); // HPF:420-424
+  assert.deepEqual([piece.isMovable(), piece.isDoorOrWindow(), piece.getColor()], [false, false, 0x123456]); // HPF:425-427
+  assert.deepEqual(plain(piece.getModelRotation()), [[0, 1, 0], [1, 0, 0], [0, 0, 1]]); // HPF:428
+  assert.deepEqual([piece.getStaircaseCutOutShape(), piece.getModelFlags(), piece.isResizable(), piece.isDeformable(),
+    piece.isTexturable(), piece.isHorizontallyRotatable()], ['M0,0 h1 v1 z', 2, true, false, true, false]); // HPF:429-434
+  assert.deepEqual([piece.getPrice().toString(), piece.getValueAddedTaxPercentage().toString(), piece.getCurrency()],
+    ['5', '0.1', 'USD']); // HPF:435-437
+  assert.equal(piece.getCatalogId(), null); // HPF:470: not a catalog piece, no catalog id
+  assert.deepEqual(plain(piece.getPropertyNames()), []); // nor property
+  assert.deepEqual([piece.isVisible(), piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan(),
+    piece.isModelCenteredAtOrigin(), piece.getX(), piece.getY()], [true, 10, 20, 30, true, 5, 10]); // HPF:482-488
+}
+
+test('each HomePieceOfFurniture constructor shape copies a PieceOfFurniture that is neither a catalog nor a home piece (HPF:375-489)', () => {
+  // HPF:375-377, 386-388, 397-399 lead to HPF:409-489, whose HPF:470 test fails for such a piece: only HPF:482-488 apply
+  const pieces = [new HomePieceOfFurniture(new OtherPiece()), new HomePieceOfFurniture(new OtherPiece(), pageArray(page, ['a'])),
+    new HomePieceOfFurniture(new OtherPiece(), null), new HomePieceOfFurniture('other-1', new OtherPiece()),
+    new HomePieceOfFurniture('other-2', new OtherPiece(), pageArray(page, [])), new HomePieceOfFurniture('other-3', new OtherPiece(), null)];
+  pieces.forEach(assertCopiedFromOther);
+  assert.deepEqual(pieces.slice(3).map((piece) => piece.getId()), ['other-1', 'other-2', 'other-3']);
+});
+
+test('each HomePieceOfFurniture constructor shape of a null piece throws the NullPointerException of HPF:411', () => {
+  // HPF:411: piece.getName(), whichever shape was called (HPF:375-377, 386-388, 397-399, 409)
+  assert.throws(() => new HomePieceOfFurniture(null), PageTypeError);
+  assert.throws(() => new HomePieceOfFurniture(null, pageArray(page, [])), PageTypeError);
+  assert.throws(() => new HomePieceOfFurniture('piece-1', null), PageTypeError);
+  assert.throws(() => new HomePieceOfFurniture('piece-1', null, pageArray(page, [])), PageTypeError);
+});
+
+test('each HomePieceOfFurniture constructor shape copies a catalog piece, every property for a null list (HPF:386-389, 409-489)', () => {
+  // HPF:375-377: no property; HPF:386-388 with null: every property (HPF:473: copiedProperties != null ? ... : getPropertyNames())
+  const none = new HomePieceOfFurniture(catalogPiece());
+  assertCopiedFromCatalog(none);
+  assert.deepEqual(plain(none.getPropertyNames()), []);
+  const all = new HomePieceOfFurniture(catalogPiece(), null);
+  assertCopiedFromCatalog(all);
+  assert.deepEqual(plain(all.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  assert.equal(all.getContentProperty('c'), extra); // HPF:474-475: a content property copied as content
+  assert.equal(all.isContentProperty('c'), true);
+});
+
+/** A home piece with every field Java copies from a home piece (HPF:438-468) set away from its default. */
+function fullHomePiece() {
+  const source = new HomePieceOfFurniture(catalogPiece(), null);
+  source.setNameVisible(true);
+  source.setNameXOffset(3);
+  source.setNameYOffset(-4);
+  source.setNameAngle(0.5);
+  source.setNameStyle(new TextStyle(18));
+  source.setVisible(false);
+  source.setWidthInPlan(46);
+  source.setDepthInPlan(51);
+  source.setHeightInPlan(91);
+  source.setModelCenteredAtOrigin(false);
+  source.setModelTransformations(pageArray(page, [new Transformation('t', pageArray(page, [[1, 0, 0, 2], [0, 1, 0, 0], [0, 0, 1, 0]]))]));
+  source.setAngle(0.25);
+  source.setPitch(0.125);
+  source.setRoll(0.0625);
+  source.setX(300);
+  source.setY(200);
+  source.setModelMirrored(true);
+  source.setTexture(new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null)));
+  source.setShininess(0.5);
+  source.setModelMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]));
+  source.setCatalogId('other-catalog-id');
+  return source;
+}
+
+/** HPF:438-468: what a copy of fullHomePiece() takes from it. */
+function assertCopiedFromHome(copy, source) {
+  assert.deepEqual([copy.getCatalogId(), copy.isNameVisible(), copy.getNameXOffset(), copy.getNameYOffset(), copy.getNameAngle()],
+    ['other-catalog-id', true, 3, -4, 0.5]); // HPF:440-444
+  assert.equal(copy.getNameStyle(), source.getNameStyle()); // HPF:445
+  assert.deepEqual([copy.isVisible(), copy.getWidthInPlan(), copy.getDepthInPlan(), copy.getHeightInPlan(),
+    copy.isModelCenteredAtOrigin()], [false, 46, 51, 91, false]); // HPF:446-450
+  assert.deepEqual(plain(copy.getModelTransformations()), plain(source.getModelTransformations())); // HPF:451
+  assert.deepEqual([copy.getAngle(), copy.getPitch(), copy.getRoll(), copy.getX(), copy.getY(), copy.isModelMirrored()],
+    [0.25, 0.125, 0.0625, 300, 200, true]); // HPF:452-457
+  assert.equal(copy.getTexture(), source.getTexture()); // HPF:458
+  assert.equal(copy.getShininess(), 0.5); // HPF:459
+  assert.deepEqual(plain(copy.getModelMaterials()), plain(source.getModelMaterials())); // HPF:460
+  assert.equal(copy.getName(), 'Chair'); // HPF:411
+}
+
+test('each HomePieceOfFurniture constructor shape copies a home piece, every property for a null list (HPF:375-399, 438-468)', () => {
+  const source = fullHomePiece();
+  const copies = [[new HomePieceOfFurniture(source), []], [new HomePieceOfFurniture(source, pageArray(page, ['b', 'z'])), ['b']],
+    [new HomePieceOfFurniture(source, null), ['a', 'b', 'c']], [new HomePieceOfFurniture('copy-1', source), []],
+    [new HomePieceOfFurniture('copy-2', source, null), ['a', 'b', 'c']]];
+  for (const [copy, properties] of copies) {
+    assertCopiedFromHome(copy, source);
+    assert.deepEqual(plain(copy.getPropertyNames()).sort(), properties); // HPF:461-467: a missing name ('z') is skipped
+  }
+  assert.equal(copies[2][0].getContentProperty('c'), extra); // HPF:462-463: a content property copied as content
+  assert.equal(copies[3][0].getId(), 'copy-1');
+});
+
+test('a HomePieceOfFurniture copies the arrays of its piece: changing the source\'s afterwards changes nothing in the copy (HPF:428, 451, 460)', () => {
+  const source = fullHomePiece();
+  const copy = new HomePieceOfFurniture(source);
+  source.getModelRotation()[0][0] = 9; // HPF:1453: a deep copy each time
+  source.setModelRotation(pageArray(page, [[0, 1, 0], [1, 0, 0], [0, 0, 1]]));
+  source.setModelMaterials(null);
+  source.setModelTransformations(null);
+  assert.deepEqual(plain(copy.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  assert.equal(copy.getModelMaterials().length, 1);
+  assert.equal(copy.getModelTransformations().length, 1);
+  const rows = copy.getModelRotation();
+  rows[1][1] = 7;
+  assert.deepEqual(plain(copy.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+});
+
+test('HomePieceOfFurniture\'s string setters fire their property once per new value, null included (HPF:541-752, 1294-1300, 1599-1605)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const setters = [['setCatalogId', 'getCatalogId', 'CATALOG_ID'], ['setName', 'getName', 'NAME'],
+    ['setDescription', 'getDescription', 'DESCRIPTION'], ['setInformation', 'getInformation', 'INFORMATION'],
+    ['setCreator', 'getCreator', 'CREATOR'], ['setLicense', 'getLicense', 'LICENSE'], ['setCurrency', 'getCurrency', 'CURRENCY'],
+    ['setStaircaseCutOutShape', 'getStaircaseCutOutShape', 'STAIRCASE_CUT_OUT_SHAPE']];
+  for (const [setter, getter, property] of setters) {
+    events.length = 0;
+    const initial = piece[getter]();
+    piece[setter](initial === null ? null : String(initial)); // HPF:542-543: equals, no event
+    piece[setter]('new value');
+    piece[setter]('new value');
+    piece[setter](null); // HPF:543: catalogId == null
+    piece[setter](null);
+    piece[setter]('again');
+    const expected = initial === null
+      ? [[property, null, 'new value'], [property, 'new value', null], [property, null, 'again']]
+      : [[property, initial, 'new value'], [property, 'new value', null], [property, null, 'again']];
+    assert.deepEqual(events, expected, setter);
+    assert.equal(piece[getter](), 'again');
+  }
+});
+
+test('HomePieceOfFurniture\'s float and boolean setters fire their property once per new value (HPF:581-1500)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const setters = [['setNameVisible', 'isNameVisible', 'NAME_VISIBLE', true], ['setNameXOffset', 'getNameXOffset', 'NAME_X_OFFSET', 5],
+    ['setNameYOffset', 'getNameYOffset', 'NAME_Y_OFFSET', -5], ['setWidth', 'getWidth', 'WIDTH', 60],
+    ['setWidthInPlan', 'getWidthInPlan', 'WIDTH_IN_PLAN', 61], ['setDepth', 'getDepth', 'DEPTH', 70],
+    ['setDepthInPlan', 'getDepthInPlan', 'DEPTH_IN_PLAN', 71], ['setHeight', 'getHeight', 'HEIGHT', 80],
+    ['setHeightInPlan', 'getHeightInPlan', 'HEIGHT_IN_PLAN', 81], ['setElevation', 'getElevation', 'ELEVATION', 12],
+    ['setMovable', 'isMovable', 'MOVABLE', false], ['setVisible', 'isVisible', 'VISIBLE', false], ['setX', 'getX', 'X', 7],
+    ['setY', 'getY', 'Y', 8], ['setModelMirrored', 'isModelMirrored', 'MODEL_MIRRORED', true]];
+  for (const [setter, getter, property, value] of setters) {
+    events.length = 0;
+    const initial = piece[getter]();
+    piece[setter](initial);
+    piece[setter](value);
+    piece[setter](value);
+    assert.deepEqual(events, [[property, initial, value]], setter);
+  }
+});
+
+test('HomePieceOfFurniture\'s angle setters keep the angle within [0, 2π) and fire their property once per new angle (HPF:659-666, 1372-1436)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  // HPF:661, 1374, 1399, 1427: (float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI): -1 is stored as 2π - 1, 5.2831855 as a float
+  // (Java's float; the core keeps the double, a stored angle left for the exporter's float pass: docs/FORK.md, "Findings left
+  // unfixed"), and setting the angle it holds again fires nothing
+  for (const [setter, getter, property] of [['setNameAngle', 'getNameAngle', 'NAME_ANGLE'], ['setAngle', 'getAngle', 'ANGLE'],
+    ['setPitch', 'getPitch', 'PITCH'], ['setRoll', 'getRoll', 'ROLL']]) {
+    events.length = 0;
+    piece[setter](0);
+    piece[setter](-1);
+    closeTo(piece[getter](), 5.2831855, setter);
+    piece[setter](piece[getter]());
+    assert.equal(events.length, 1, setter);
+    assert.deepEqual(events[0].slice(0, 2), [property, 0]);
+    closeTo(events[0][2], 5.2831855, setter);
+  }
+  assert.equal(piece.isHorizontallyRotated(), true); // HPF:1444
+  piece.setPitch(0);
+  assert.equal(piece.isHorizontallyRotated(), true); // the roll is not 0
+  piece.setRoll(0);
+  assert.equal(piece.isHorizontallyRotated(), false);
+});
+
+test('HomePieceOfFurniture\'s size, texture and rotation setters throw Java\'s IllegalStateException for a piece that does not allow them (HPF:768-870, 1078-1172, 1396-1436, 1480-1489)', () => {
+  const piece = new HomePieceOfFurniture(fixedCatalogPiece());
+  assert.deepEqual([piece.isResizable(), piece.isDeformable(), piece.isWidthDepthDeformable(), piece.isTexturable(),
+    piece.isHorizontallyRotatable()], [false, false, false, false, false]); // HPF:431-434, 1195-1197
+  const events = allEventsOf(piece);
+  for (const call of [() => piece.setWidth(1), () => piece.setDepth(1), () => piece.setHeight(1), () => piece.setModelMirrored(true),
+    () => piece.scale(2)]) {
+    assertIllegalState(call, "Piece isn't resizable"); // HPF:777, 823, 869, 1488; scale: HPF:901
+  }
+  for (const call of [() => piece.setModelMaterials(null), () => piece.setColor(1), () => piece.setTexture(null),
+    () => piece.setShininess(1)]) {
+    assertIllegalState(call, "Piece isn't texturable"); // HPF:1088, 1115, 1144, 1172
+  }
+  for (const call of [() => piece.setPitch(1), () => piece.setRoll(1)]) {
+    assertIllegalState(call, "Piece can't be rotated around an horizontal axis"); // HPF:1407, 1435
+  }
+  assert.deepEqual(events, []);
+});
+
+test('HomePieceOfFurniture.scale multiplies the width, the depth and the height (HPF:900-904)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  piece.scale(2);
+  assert.deepEqual(events, [['WIDTH', 45, 90], ['DEPTH', 50, 100], ['HEIGHT', 90, 180]]);
+  assert.deepEqual([piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan()], [45, 50, 90]); // the sizes in plan stay
+});
+
+test('HomePieceOfFurniture\'s content setters compare with equals and fire once per other content (HPF:988-1037)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  for (const [setter, getter, property] of [['setIcon', 'getIcon', 'ICON'], ['setPlanIcon', 'getPlanIcon', 'PLAN_ICON'],
+    ['setModel', 'getModel', 'MODEL']]) {
+    events.length = 0;
+    const initial = piece[getter]();
+    const content = new URLContent('test://other.png');
+    piece[setter](content);
+    piece[setter](new URLContent('test://other.png')); // HPF:990: URLContent.equals, an equal URL
+    piece[setter](null);
+    piece[setter](null);
+    assert.deepEqual(events, [[property, initial, content], [property, content, null]], setter);
+  }
+});
+
+test('HomePieceOfFurniture.setModelSize stores the size without an event (HPF:1053-1055)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  piece.setModelSize(8192);
+  piece.setModelSize(null);
+  assert.equal(piece.getModelSize(), null);
+  assert.deepEqual(events, []);
+});
+
+test('HomePieceOfFurniture.setModelMaterials keeps a copy and fires once per different array, null included (HPF:1063-1090)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  assert.equal(piece.getModelMaterials(), null); // HPF:1064-1067
+  piece.setModelMaterials(null); // HPF:1080: Arrays.equals(null, null)
+  const materials = pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]);
+  piece.setModelMaterials(materials);
+  materials[0] = null;
+  assert.equal(piece.getModelMaterials()[0].getName(), 'Wood'); // HPF:1083: a clone kept
+  assert.notEqual(piece.getModelMaterials(), piece.getModelMaterials()); // HPF:1065: a clone each time
+  piece.setModelMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null), null])); // another length
+  piece.setModelMaterials(pageArray(page, [null, null]));
+  piece.setModelMaterials(pageArray(page, [null, null])); // HPF:1080: null elements equal
+  piece.setModelMaterials(null);
+  assert.deepEqual(events.map(([name, oldValue, newValue]) => [name, oldValue === null ? null : oldValue.length,
+    newValue === null ? null : newValue.length]),
+  [['MODEL_MATERIALS', null, 1], ['MODEL_MATERIALS', 1, 2], ['MODEL_MATERIALS', 2, 2], ['MODEL_MATERIALS', 2, null]]);
+});
+
+test('HomePieceOfFurniture\'s color, texture and shininess setters fire once per new value, null included (HPF:1106-1173)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const texture = new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null));
+  piece.setColor(null);
+  piece.setColor(0x336699);
+  piece.setColor(0x336699);
+  piece.setColor(null);
+  piece.setTexture(null);
+  piece.setTexture(texture);
+  piece.setTexture(new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null))); // HPF:1138: equals
+  piece.setTexture(null);
+  piece.setShininess(null);
+  piece.setShininess(0.25);
+  piece.setShininess(0.25);
+  piece.setShininess(null);
+  assert.deepEqual(events, [['COLOR', null, 0x336699], ['COLOR', 0x336699, null], ['TEXTURE', null, texture], ['TEXTURE', texture, null],
+    ['SHININESS', null, 0.25], ['SHININESS', 0.25, null]]);
+});
+
+test('HomePieceOfFurniture\'s price setters compare the values and fire once per other value, null included (HPF:1227-1300)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const price = piece.getPrice();
+  piece.setPrice(new Big('99.9')); // HPF:1229: equals (the adapter's Big.eq, SweetHome3DJSweetAdapter.java:502-508)
+  piece.setPrice(null);
+  piece.setPrice(null);
+  piece.setPrice(new Big('5'));
+  const percentage = piece.getValueAddedTaxPercentage();
+  piece.setValueAddedTaxPercentage(new Big('0.21'));
+  piece.setValueAddedTaxPercentage(null);
+  piece.setValueAddedTaxPercentage(null);
+  piece.setValueAddedTaxPercentage(new Big('0.1'));
+  assert.deepEqual(events.map(([name, oldValue, newValue]) => [name, oldValue === null ? null : oldValue.toString(),
+    newValue === null ? null : newValue.toString()]),
+  [['PRICE', '99.9', null], ['PRICE', null, '5'], ['VALUE_ADDED_TAX_PERCENTAGE', '0.21', null], ['VALUE_ADDED_TAX_PERCENTAGE', null, '0.1']]);
+  assert.equal(events[0][1], price);
+  assert.equal(events[2][1], percentage);
+});
+
+test('HomePieceOfFurniture.getValueAddedTax rounds the tax half up to 2 decimals, the adapter\'s scale (HPF:1260-1278)', () => {
+  // HPF:1262-1263: price.multiply(percentage).setScale(price.scale(), HALF_UP); the JS edition's BigDecimal is Big.js, which keeps no
+  // scale: SweetHome3DJSweetAdapter.java:488-495 writes scale() as 2 and setScale(n) as round(n), Big's default rounding being half
+  // up. OpenJDK 21 prints 1.96 and 11.96 for the price 10.00 (scale 2) and 0.196 (and 2 and 12 for the price 10: docs/FORK.md,
+  // "Findings left unfixed")
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setPrice(new Big('10.00'));
+  piece.setValueAddedTaxPercentage(new Big('0.196'));
+  assert.equal(piece.getValueAddedTax().toString(), '1.96');
+  assert.equal(piece.getPriceValueAddedTaxIncluded().toString(), '11.96'); // HPF:1274: price.add(getValueAddedTax())
+  piece.setValueAddedTaxPercentage(null);
+  assert.equal(piece.getValueAddedTax(), null); // HPF:1261, 1265
+  assert.equal(piece.getPriceValueAddedTaxIncluded().toString(), '10'); // HPF:1276: the price
+  piece.setPrice(null);
+  piece.setValueAddedTaxPercentage(new Big('0.196'));
+  assert.equal(piece.getValueAddedTax(), null);
+  assert.equal(piece.getPriceValueAddedTaxIncluded(), null);
+});
+
+test('HomePieceOfFurniture.setModelRotation keeps a deep copy and fires with the old copy (HPF:1451-1466)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  piece.setModelRotation(pageArray(page, [[1, 0, 0], [0, 1, 0], [0, 0, 1]])); // HPF:1461: Arrays.deepEquals
+  assert.deepEqual(events, []);
+  const rotation = pageArray(page, [[0, 1, 0], [1, 0, 0], [0, 0, 1]]);
+  piece.setModelRotation(rotation);
+  rotation[0][0] = 5;
+  assert.deepEqual(plain(piece.getModelRotation()), [[0, 1, 0], [1, 0, 0], [0, 0, 1]]); // HPF:1463: a deep clone kept
+  assert.equal(events.length, 1);
+  assert.deepEqual(plain(events[0][1]), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]); // HPF:1462
+  assert.equal(events[0][2], rotation);
+});
+
+test('HomePieceOfFurniture\'s model flags carry the back face flag (HPF:1517-1552)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  assert.equal(piece.isBackFaceShown(), false);
+  piece.setBackFaceShown(true); // HPF:1528-1529: the flag SHOW_BACK_FACE (1) added to the others
+  piece.setModelFlags(piece.getModelFlags() | 4);
+  piece.setModelFlags(piece.getModelFlags());
+  assert.equal(piece.isBackFaceShown(), true); // HPF:1518
+  piece.setBackFaceShown(false);
+  assert.equal(piece.isBackFaceShown(), false);
+  assert.deepEqual(events, [['MODEL_FLAGS', 0, 1], ['MODEL_FLAGS', 1, 5], ['MODEL_FLAGS', 5, 4]]);
+});
+
+test('HomePieceOfFurniture.setModelTransformations keeps a copy, an empty array as null, and fires under MODEL_MATERIALS (HPF:1560-1582)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  assert.equal(piece.getModelTransformations(), null);
+  piece.setModelTransformations(null); // HPF:1575: Arrays.equals(null, null)
+  const empty = pageArray(page, []);
+  piece.setModelTransformations(empty); // not equal to null
+  assert.equal(piece.getModelTransformations(), null); // HPF:1577-1579: an empty array is stored as null
+  const transformations = pageArray(page, [new Transformation('t', pageArray(page, [[1, 0, 0, 2], [0, 1, 0, 0], [0, 0, 1, 0]]))]);
+  piece.setModelTransformations(transformations);
+  transformations[0] = null;
+  assert.equal(piece.getModelTransformations()[0].getName(), 't'); // a clone kept
+  assert.notEqual(piece.getModelTransformations(), piece.getModelTransformations()); // HPF:1562
+  piece.setModelTransformations(pageArray(page, [null]));
+  assert.deepEqual(events.map(([name, oldValue, newValue]) => [name, oldValue === null ? null : oldValue.length,
+    newValue === null ? null : newValue.length]),
+  [['MODEL_MATERIALS', null, 0], ['MODEL_MATERIALS', null, 1], ['MODEL_MATERIALS', 1, 1]]); // HPF:1580: under that name
+});
+
+test('HomePieceOfFurniture.setLevel and setNameStyle fire for another object, and the ground elevation adds the level\'s (HPF:638-645, 928-934, 1621-1627)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const level = new Level('level', 100, 12, 250);
+  assert.equal(piece.getGroundElevation(), 2); // HPF:932
+  piece.setLevel(level);
+  piece.setLevel(level);
+  assert.equal(piece.getGroundElevation(), 102); // HPF:930
+  const style = new TextStyle(12);
+  piece.setNameStyle(style);
+  piece.setNameStyle(style);
+  assert.deepEqual(events, [['LEVEL', null, level], ['NAME_STYLE', null, style]]);
+});
+
+/** The piece of the geometry probe: at (100, 50), 40 × 20 in plan, turned by 0.5 radian. */
+function turnedPiece() {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(100);
+  piece.setY(50);
+  piece.setWidthInPlan(40);
+  piece.setDepthInPlan(20);
+  piece.setAngle(0.5);
+  return piece;
+}
+// Printed by OpenJDK 21: getPoints() of that piece (HPF:1667-1675, the rectangle HPF:1810-1813 turned around its center HPF:1815)
+const TURNED_POINTS = [[87.24261, 31.635664], [122.34591, 50.812687], [112.75739, 68.364334], [77.65409, 49.187313]];
+
+test('HomePieceOfFurniture.getPoints gives the corners of its rectangle in plan turned around its center (HPF:1667-1675, 1807-1823)', () => {
+  const points = turnedPiece().getPoints();
+  assert.equal(points.length, 4);
+  points.forEach((point, i) => {
+    closeTo(point[0], TURNED_POINTS[i][0], `point ${i} x`);
+    closeTo(point[1], TURNED_POINTS[i][1], `point ${i} y`);
+  });
+});
+
+test('HomePieceOfFurniture.intersectsRectangle and containsPoint test the turned rectangle (HPF:1682-1700, printed by OpenJDK 21)', () => {
+  const piece = turnedPiece();
+  // HPF:1684-1686: the rectangle of the two corners, in either order
+  assert.deepEqual([piece.intersectsRectangle(110, 60, 130, 80), piece.intersectsRectangle(130, 80, 110, 60),
+    piece.intersectsRectangle(0, 0, 10, 10)], [true, true, false]);
+  // HPF:1695-1699: the shape contains the point, or intersects the square of the margin around it
+  assert.deepEqual([piece.containsPoint(100, 50, 0), piece.containsPoint(125, 50, 0), piece.containsPoint(125, 50, 8),
+    piece.containsPoint(125, 50, 2)], [true, false, true, false]);
+});
+
+test('HomePieceOfFurniture.isPointAt and the four corner indicators find a corner within the margin (HPF:1706-1765, printed by OpenJDK 21)', () => {
+  const piece = turnedPiece();
+  const points = piece.getPoints();
+  // HPF:1707-1712: a corner within the margin along both axes
+  assert.deepEqual([piece.isPointAt(points[2][0] + 1, points[2][1] - 1, 2), piece.isPointAt(points[2][0] + 3, points[2][1], 2),
+    piece.isPointAt(100, 50, 2)], [true, false, false]);
+  // HPF:1720-1765: a point half a unit from each corner is that corner's only
+  const corners = plain(points).map(([x, y]) => [x + 0.5, y - 0.5].map(Math.fround));
+  assert.deepEqual(corners.map(([x, y]) => [piece.isTopLeftPointAt(x, y, 2), piece.isTopRightPointAt(x, y, 2),
+    piece.isBottomRightPointAt(x, y, 2), piece.isBottomLeftPointAt(x, y, 2)]),
+  [[true, false, false, false], [false, true, false, false], [false, false, true, false], [false, false, false, true]]);
+  // 3 units right of each corner, beyond the margin
+  assert.deepEqual([piece.isTopLeftPointAt(points[0][0] + 3, points[0][1], 2), piece.isTopRightPointAt(points[1][0] + 3, points[1][1], 2),
+    piece.isBottomRightPointAt(points[2][0] + 3, points[2][1], 2), piece.isBottomLeftPointAt(points[3][0] + 3, points[3][1], 2)],
+  [false, false, false, false]);
+});
+
+test('a HomePieceOfFurniture corner indicator is false at a point as close to a neighbour corner (HPF:1723-1725, printed by OpenJDK 21)', () => {
+  // a 2 × 2 piece at (0, 0): (0, -1) is as far from the top left corner as from the top right one, (-1, 0) as from the bottom left one
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(0);
+  piece.setY(0);
+  piece.setWidthInPlan(2);
+  piece.setDepthInPlan(2);
+  assert.deepEqual([piece.isTopLeftPointAt(0, -1, 5), piece.isTopRightPointAt(0, -1, 5), piece.isBottomRightPointAt(0, 1, 5),
+    piece.isBottomLeftPointAt(0, 1, 5), piece.isTopLeftPointAt(-1, 0, 5), piece.isTopRightPointAt(1, 0, 5),
+    piece.isBottomRightPointAt(1, 0, 5), piece.isBottomLeftPointAt(-1, 0, 5)], [false, false, false, false, false, false, false, false]);
+});
+
+test('HomePieceOfFurniture.isNameCenterPointAt tests the name center, the piece center moved by the name offsets (HPF:1772-1775)', () => {
+  const piece = turnedPiece();
+  piece.setNameXOffset(5);
+  piece.setNameYOffset(-10);
+  // the name center (105, 40)
+  assert.deepEqual([piece.isNameCenterPointAt(106, 41, 1), piece.isNameCenterPointAt(107, 40, 1), piece.isNameCenterPointAt(105, 38, 1)],
+    [true, false, false]);
+});
+
+test('HomePieceOfFurniture.isParallelToWall allows 1° along a straight wall and 10° along a round one (HPF:1782-1802, printed by OpenJDK 21)', () => {
+  const wall = new Wall(0, 0, 100, 0, 10, 250);
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(50);
+  piece.setY(20);
+  const parallel = (testedWall, angle) => {
+    piece.setAngle(angle);
+    return piece.isParallelToWall(testedWall);
+  };
+  assert.deepEqual([0, 0.01, 0.02, Math.PI - 0.01, Math.PI, Math.PI / 2, 3.15].map((angle) => parallel(wall, angle)),
+    [true, true, false, true, true, false, true]);
+  assert.equal(piece.isParallelToWall(new Wall(5, 5, 5, 5, 10, 250)), false); // HPF:1786-1787: a wall of no length
+  const round = new Wall(0, 0, 100, 0, 10, 250);
+  round.setArcExtent(Math.PI / 2); // its circle's center (50.0, 49.999996), printed by OpenJDK 21
+  assert.deepEqual([0, 0.1, 0.2, Math.PI / 2, 3.1].map((angle) => parallel(round, angle)), [true, true, false, false, true]);
+});
+
+test('HomePieceOfFurniture.isAtLevel: its own level, a level of the same elevation and higher index, a level its top reaches (HPF:1635-1661)', () => {
+  const ground = new Level('ground', 0, 12, 250);
+  const sameElevation = new Level('same', 0, 12, 250);
+  sameElevation.setElevationIndex(5);
+  const upper = new Level('upper', 250, 12, 250);
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  assert.equal(piece.isAtLevel(null), true); // HPF:1636: this.level == level, both null
+  assert.equal(piece.isAtLevel(ground), false); // HPF:1646
+  piece.setLevel(ground);
+  assert.equal(piece.isAtLevel(ground), true);
+  assert.equal(piece.isAtLevel(null), false);
+  assert.equal(piece.isAtLevel(sameElevation), true); // HPF:1641-1642: same elevation, a lower index (-1 < 5)
+  piece.setLevel(sameElevation);
+  assert.equal(piece.isAtLevel(ground), false); // 5 < -1 is false, and 0 < 0 too
+  piece.setLevel(ground);
+  piece.setElevation(100);
+  piece.setHeightInPlan(200);
+  assert.equal(piece.isAtLevel(upper), true); // HPF:1654, 1659: 0 + 100 + 200 > 250
+  piece.setHeightInPlan(150);
+  assert.equal(piece.isAtLevel(upper), false); // 250 > 250 is false
+  piece.setStaircaseCutOutShape('M0,0 h1 v1 z');
+  assert.equal(piece.isAtLevel(upper), true); // HPF:1655-1657: a staircase reaches a level at its top, 250 >= 250
+  piece.setLevel(upper);
+  assert.equal(piece.isAtLevel(ground), false); // HPF:1643: 250 < 0 is false
+});
+
+test('HomePieceOfFurniture.clone copies the piece outside any level, with arrays the original does not share (HPF:1837-1841)', () => {
+  const source = fullHomePiece();
+  source.setLevel(new Level('level', 0, 12, 250));
+  const clone = source.clone();
+  assert.ok(clone instanceof HomePieceOfFurniture);
+  assert.equal(clone.getLevel(), null); // HPF:1839
+  assert.equal(source.getLevel().getName(), 'level');
+  assert.equal(clone.getId(), source.getId()); // HomeObject.clone keeps the id
+  assertCopiedFromHome(clone, source);
+  assert.deepEqual(plain(clone.getPropertyNames()).sort(), ['a', 'b', 'c']);
+  clone.getModelRotation()[0][0] = 3;
+  clone.getModelMaterials()[0] = null;
+  clone.getModelTransformations()[0] = null;
+  clone.setX(1);
+  assert.deepEqual(plain(source.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  assert.equal(source.getModelMaterials()[0].getName(), 'Wood');
+  assert.equal(source.getModelTransformations()[0].getName(), 't');
+  assert.equal(source.getX(), 300);
+});
+
+// The comparators (HPF:71-258): piece1 against piece2, then piece2 against piece1. Stage 1 compares values whose Java result is the
+// core's too: floats one unit apart (Float.compare's -1 or 1, HPF:260-262) and levels one unit apart in elevation
+/** A home piece of the 31-argument catalog constructor named <code>name</code>, with its id, description, license and creator. */
+function namedPiece(name) {
+  return new HomePieceOfFurniture(new CatalogPieceOfFurniture(`id-${name}`, name, `d-${name}`, null, `lic-${name}`, pageArray(page, []),
+    null, null, null, null, null, 45, 50, 90, 2, 0.5, true, null, null, 0, null, `cr-${name}`, true, true, true, true, null, null, null,
+    null, null));
+}
+const comparator = (property) => HomePieceOfFurniture.getFurnitureComparator(property);
+const both = (property, piece1, piece2) => [comparator(property)(piece1, piece2), comparator(property)(piece2, piece1)];
+
+test('HomePieceOfFurniture.getFurnitureComparator compares the strings with the collator, a null first (HPF:75-139, printed by OpenJDK 21)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  for (const property of ['CATALOG_ID', 'NAME', 'DESCRIPTION', 'CREATOR', 'LICENSE']) {
+    assert.deepEqual([...both(property, a, b), comparator(property)(a, a)], [-1, 1, 0], property);
+  }
+  for (const setter of ['setCatalogId', 'setName', 'setDescription', 'setCreator', 'setLicense']) {
+    b[setter](null);
+  }
+  for (const property of ['CATALOG_ID', 'NAME', 'DESCRIPTION', 'CREATOR', 'LICENSE']) {
+    assert.deepEqual(both(property, a, b), [1, -1], property); // HPF:79-82: a null first
+  }
+  assert.equal(comparator('UNKNOWN'), null); // HPF:1847: HashMap.get of a key it has not
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator compares the floats with Float.compare (HPF:140-215, 260-262)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  for (const property of ['WIDTH', 'DEPTH', 'HEIGHT', 'X', 'Y', 'ELEVATION', 'ANGLE']) {
+    assert.deepEqual([...both(property, a, b), comparator(property)(a, a)], [0, 0, 0], property);
+  }
+  b.setWidth(44);
+  b.setDepth(51);
+  b.setHeight(89);
+  b.setX(a.getX() + 1);
+  b.setY(a.getY() - 1);
+  b.setElevation(3);
+  a.setAngle(2);
+  b.setAngle(1);
+  assert.deepEqual(['WIDTH', 'DEPTH', 'HEIGHT', 'X', 'Y', 'ELEVATION', 'ANGLE'].map((property) => both(property, a, b)),
+    [[1, -1], [-1, 1], [1, -1], [-1, 1], [1, -1], [-1, 1], [1, -1]]);
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator puts true before false (HPF:155-164, 191-195, 264-268)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  for (const property of ['MOVABLE', 'VISIBLE', 'DOOR_OR_WINDOW']) {
+    assert.deepEqual(both(property, a, b), [0, 0], property);
+  }
+  b.setMovable(false);
+  b.setVisible(false);
+  assert.deepEqual([both('MOVABLE', a, b), both('VISIBLE', a, b)], [[-1, 1], [-1, 1]]);
+  const window = new HomePieceOfFurniture(new page.CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.75, 0.125,
+    pageArray(page, []), null, null, false, 0, null, 0.5, true));
+  assert.deepEqual(both('DOOR_OR_WINDOW', window, a), [-1, 1]); // HPF:426: a door or window copied
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator compares colors by difference, textures by name, a null first (HPF:165-190, printed by OpenJDK 21)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  assert.deepEqual(both('COLOR', a, b), [0, 0]);
+  assert.deepEqual(both('TEXTURE', a, b), [0, 0]);
+  a.setColor(0x336699);
+  assert.deepEqual(both('COLOR', a, b), [1, -1]);
+  b.setColor(0x336689);
+  assert.deepEqual(both('COLOR', a, b), [16, -16]); // HPF:174: piece1.color - piece2.color
+  const texture = (name) => new HomeTexture(new CatalogTexture('t', name, new URLContent('test://wood.png'), 30, 40, null));
+  a.setTexture(texture('Wood'));
+  assert.deepEqual(both('TEXTURE', a, b), [1, -1]);
+  b.setTexture(texture('Brick'));
+  assert.deepEqual(both('TEXTURE', a, b), [1, -1]); // HPF:187: collator.compare of the names
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator compares model sizes, a group by its biggest piece\'s, a null first (HPF:216-232, 299-314)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  assert.deepEqual(both('MODEL_SIZE', a, b), [0, 0]); // two null sizes
+  a.setModelSize(100);
+  assert.deepEqual(both('MODEL_SIZE', a, b), [1, -1]);
+  b.setModelSize(200);
+  assert.deepEqual([...both('MODEL_SIZE', a, b), comparator('MODEL_SIZE')(a, namedPiece('c'))], [-1, 1, 1]);
+  b.setModelSize(100);
+  assert.deepEqual(both('MODEL_SIZE', a, b), [0, 0]); // HPF:229: equal long values
+  const c = namedPiece('c');
+  const d = namedPiece('d');
+  c.setModelSize(300);
+  d.setModelSize(250);
+  const group = new HomeFurnitureGroup(pageArray(page, [namedPiece('e'), c, d]), 'group'); // HPF:300-310: the biggest of its pieces
+  assert.deepEqual(both('MODEL_SIZE', group, a), [1, -1]);
+  const emptySizes = new HomeFurnitureGroup(pageArray(page, [namedPiece('f'), namedPiece('g')]), 'no size');
+  assert.deepEqual(both('MODEL_SIZE', emptySizes, a), [-1, 1]); // no size in the group: null
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator compares levels by elevation then index, a null first (HPF:233-237, 282-297)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  assert.deepEqual(both('LEVEL', a, b), [0, 0]);
+  const ground = new Level('ground', 0, 12, 250);
+  a.setLevel(ground);
+  assert.deepEqual(both('LEVEL', a, b), [1, -1]);
+  b.setLevel(new Level('upper', 1, 12, 250));
+  assert.deepEqual(both('LEVEL', a, b), [-1, 1]); // Float.compare(0, 1)
+  const same = new Level('same', 0, 12, 250);
+  same.setElevationIndex(3);
+  b.setLevel(same);
+  assert.deepEqual(both('LEVEL', a, b), [-4, 4]); // HPF:294: -1 - 3, printed by OpenJDK 21
+  b.setLevel(ground);
+  assert.deepEqual(both('LEVEL', a, b), [0, 0]);
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator compares prices and taxes with compareTo, a null first (HPF:238-257, 270-280)', () => {
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  const properties = ['PRICE', 'VALUE_ADDED_TAX_PERCENTAGE', 'VALUE_ADDED_TAX', 'PRICE_VALUE_ADDED_TAX_INCLUDED'];
+  assert.deepEqual(properties.map((property) => both(property, a, b)), [[0, 0], [0, 0], [0, 0], [0, 0]]);
+  a.setPrice(new page.Big('10'));
+  a.setValueAddedTaxPercentage(new page.Big('0.2'));
+  assert.deepEqual(properties.map((property) => both(property, a, b)), [[1, -1], [1, -1], [1, -1], [1, -1]]);
+  b.setPrice(new page.Big('20'));
+  b.setValueAddedTaxPercentage(new page.Big('0.1'));
+  // 10 < 20; 0.2 > 0.1; tax 2 = 2; 12 < 22
+  assert.deepEqual(properties.map((property) => both(property, a, b)), [[-1, 1], [1, -1], [0, 0], [-1, 1]]);
+});
+
+test('HomePieceOfFurniture.compare tells its Java shapes apart by the arguments\' kind (HPF:260-297, private compare methods)', () => {
+  const big = (value) => new page.Big(value);
+  // compare(BigDecimal, BigDecimal), HPF:270-280
+  assert.deepEqual([HomePieceOfFurniture.compare(big('1'), big('2')), HomePieceOfFurniture.compare(null, big('2')),
+    HomePieceOfFurniture.compare(big('1'), null), HomePieceOfFurniture.compare(null, null)], [-1, -1, 1, 0]);
+  // compare(Level, Level), HPF:282-297
+  const level = new Level('level', 0, 12, 250);
+  assert.deepEqual([HomePieceOfFurniture.compare(level, level), HomePieceOfFurniture.compare(null, level),
+    HomePieceOfFurniture.compare(level, null), HomePieceOfFurniture.compare(level, new Level('upper', 1, 12, 250))], [0, -1, 1, -1]);
+  // compare(float, float), HPF:260-262; compare(boolean, boolean), HPF:264-268
+  assert.deepEqual([HomePieceOfFurniture.compare(2, 1), HomePieceOfFurniture.compare(1, 1), HomePieceOfFurniture.compare(true, false),
+    HomePieceOfFurniture.compare(false, true), HomePieceOfFurniture.compare(true, true)], [1, 0, -1, 1, 0]);
+});
+
+// A Content that keeps Object.equals (identity): a Java-legal implementation of the interface without an equals of its own
+class IdentityContent {
+  openStream() { return null; }
+}
+IdentityContent.__interfaces = ['com.eteks.sweethome3d.model.Content'];
+
+test('HomePieceOfFurniture\'s content setters compare a content without equals of its own by identity (HPF:988-1037, Object.equals)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  for (const [setter, property] of [['setIcon', 'ICON'], ['setPlanIcon', 'PLAN_ICON'], ['setModel', 'MODEL']]) {
+    events.length = 0;
+    const content = new IdentityContent();
+    piece[setter](content); // HPF:990: content.equals(this.icon) is Object.equals, false
+    piece[setter](content); // the same object
+    const other = new IdentityContent();
+    piece[setter](other);
+    assert.deepEqual(events.map(([name, , newValue]) => [name, newValue]), [[property, content], [property, other]], setter);
+  }
+});
+
+test('HomePieceOfFurniture.setModelTransformations fires for an array of another length (HPF:1575, Arrays.equals)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const transformation = new Transformation('t', pageArray(page, [[1, 0, 0, 2], [0, 1, 0, 0], [0, 0, 1, 0]]));
+  piece.setModelTransformations(pageArray(page, [transformation]));
+  const events = allEventsOf(piece);
+  piece.setModelTransformations(pageArray(page, [transformation, transformation]));
+  assert.equal(events.length, 1);
+  assert.equal(piece.getModelTransformations().length, 2);
+});
+
+test('HomePieceOfFurniture.move adds the offsets to its location, firing X then Y (HPF:1828-1831)', () => {
+  const piece = new HomePieceOfFurniture(catalogPiece()); // at (22.5, 25)
+  const events = allEventsOf(piece);
+  piece.move(10, -5);
+  assert.deepEqual(events, [['X', 22.5, 32.5], ['Y', 25, 20]]);
+  piece.move(0, 0);
+  assert.equal(events.length, 2);
+});
+
+test('HomePieceOfFurniture.getFurnitureComparator(null) is null (HPF:1846-1848, HashMap.get(null))', () => {
+  assert.equal(HomePieceOfFurniture.getFurnitureComparator(null), null);
 });

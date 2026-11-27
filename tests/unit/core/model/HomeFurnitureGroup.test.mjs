@@ -3,6 +3,7 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomeFurnitureGroup.java`), cited HG:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -153,4 +154,387 @@ test('a LocationAndSizeChangeListener without its group removes itself from the 
   assert.equal(heard, 1);
   lone.setX(20);
   assert.equal(heard, 1, 'removed after the first event');
+});
+
+// Stage 1 (plan 4, Task 5): the constructors' every path, the group operations on a nested group holding a door or window (Review
+// Focus 3), the overridden getters and setters, prices, the copies. Values printed by OpenJDK 21 running HomeFurnitureGroup.java of
+// bb90e71 on the same pieces (a probe building them as below) are Java floats; the core computes in doubles, so they are compared
+// within 1E-5 relatively (ruling P3-C; closeTo). Java's NullPointerException is the page's own TypeError (docs/TESTING.md).
+const PageTypeError = vm.runInContext('TypeError', page);
+const { HomeDoorOrWindow, CatalogDoorOrWindow, Level, HomeTexture, CatalogTexture, HomeMaterial, Transformation, URLContent,
+  IllegalStateException, UnsupportedOperationException, Big } = page;
+
+/** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
+function closeTo(actual, expected, message) {
+  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${message}: ${actual} is not ${expected}`);
+}
+
+/** Asserts that <code>call</code> throws the bridge <code>Exception</code> with <code>message</code>. */
+function assertThrowsBridge(call, Exception, message) {
+  assert.throws(call, (error) => error instanceof Exception && error.message === message);
+}
+
+// A home piece of the 31-argument catalog constructor (CatalogPieceOfFurniture.java:612-628), as the probe made it
+const catalogPiece = (name, width, depth, height, elevation, { resizable = true, deformable = true, texturable = true, price = null,
+  percentage = null, currency = null } = {}) => new CatalogPieceOfFurniture(`id-${name}`, name, null, null, null, pageArray(page, []),
+  null, null, null, null, null, width, depth, height, elevation, 0.5, true, null, null, 0, null, null, resizable, deformable, texturable,
+  true, price, percentage, currency, null, null);
+const homePiece = (name, width, depth, height, elevation, options) =>
+  new HomePieceOfFurniture(catalogPiece(name, width, depth, height, elevation, options));
+
+/** x, y, angle, width, depth, height, elevation and mirror flag of a piece, as the probe printed them. */
+const state = (p) => [p.getX(), p.getY(), p.getAngle(), p.getWidth(), p.getDepth(), p.getHeight(), p.getElevation(), p.isModelMirrored()];
+
+/** Asserts each number of <code>actual</code> is closeTo the Java value and each flag equal. */
+function assertStates(actual, expected, message) {
+  assert.equal(actual.length, expected.length, message);
+  actual.forEach((row, i) => row.forEach((value, j) => {
+    if (typeof value === 'boolean') {
+      assert.equal(value, expected[i][j], `${message}, row ${i} column ${j}`);
+    } else {
+      closeTo(value, expected[i][j], `${message}, row ${i} column ${j}`);
+    }
+  }));
+}
+
+test('each HomeFurnitureGroup constructor of a null list or a null leading piece throws Java\'s NullPointerException (HG:65-105)', () => {
+  const pieces = () => pageArray(page, twoPieces());
+  assert.throws(() => new HomeFurnitureGroup('group-1', null, 0, false, 'name'), PageTypeError); // HG:105: furniture.get(0)
+  assert.throws(() => new HomeFurnitureGroup(null, 0, false, 'name'), PageTypeError); // HG:92 -> HG:105
+  assert.throws(() => new HomeFurnitureGroup(null, null, 'name'), PageTypeError); // HG:80: leadingPiece.getAngle()
+  assert.throws(() => new HomeFurnitureGroup(pieces(), null, 'name'), PageTypeError);
+  assert.throws(() => new HomeFurnitureGroup(null, 'name'), PageTypeError); // HG:67: furniture.get(0)
+});
+
+test('each HomeFurnitureGroup constructor accepts a null name, and the group is visible if one piece is, movable if all are (HG:65-134)', () => {
+  const make = [(list) => new HomeFurnitureGroup('group-1', list, 0, false, null), (list) => new HomeFurnitureGroup(list, 0, false, null),
+    (list) => new HomeFurnitureGroup(list, list[0], null), (list) => new HomeFurnitureGroup(list, null)];
+  for (const build of make) {
+    const pieces = twoPieces();
+    pieces[0].setVisible(false);
+    pieces[1].setMovable(false);
+    const group = build(pageArray(page, pieces));
+    assert.equal(group.getName(), null); // HG:118
+    assert.equal(group.isVisible(), true); // HG:115: visible |= piece.isVisible()
+    assert.equal(group.isMovable(), false); // HG:114: movable &= piece.isMovable()
+    const hidden = twoPieces();
+    hidden.forEach((p) => p.setVisible(false));
+    assert.equal(build(pageArray(page, hidden)).isVisible(), false);
+  }
+});
+
+/** The probe's nested group: a turned piece and a group of a turned piece and a door or window (HG:65-67 for both groups). */
+function nestedGroup() {
+  const a = homePiece('a', 45, 50, 90, 2);
+  a.setX(100);
+  a.setY(50);
+  a.setAngle(Math.fround(0.3));
+  const b = homePiece('b', 30, 40, 60, 10);
+  b.setX(150);
+  b.setY(150);
+  b.setAngle(1);
+  const door = new HomeDoorOrWindow(new CatalogDoorOrWindow('Window', null, null, 120, 15, 100, 90, true, 0.75, 0.125,
+    pageArray(page, []), null, null, false, 2048, 'AInvest', 0.5, true));
+  door.setX(200);
+  door.setY(80);
+  const inner = new HomeFurnitureGroup(pageArray(page, [b, door]), 'inner');
+  return new HomeFurnitureGroup(pageArray(page, [a, inner]), 'outer');
+}
+/** The outer group, its piece, the inner group and the inner group's two pieces. */
+function nestedStates(outer) {
+  const [a, inner] = plain(outer.getFurniture());
+  return [outer, a, inner, ...plain(inner.getFurniture())].map(state);
+}
+
+// Printed by OpenJDK 21 after each operation of the probe, in order (x, y, angle, width, depth, height, elevation, mirrored)
+const NESTED = {
+  made: [[155.74901, 109.0784, 0.3, 186.43585, 131.50592, 188.0, 2.0, false], [100.0, 50.0, 0.3, 45.0, 50.0, 90.0, 2.0, false],
+    [183.12196, 95.68514, 1.0, 85.617035, 154.43524, 180.0, 10.0, false], [150.0, 150.0, 1.0, 30.0, 40.0, 60.0, 10.0, false],
+    [200.0, 80.0, 0.0, 120.0, 15.0, 100.0, 90.0, false]],
+  moved: [[165.74901, 114.0784, 0.3, 186.43585, 131.50592, 188.0, 2.0, false], [110.0, 55.0, 0.3, 45.0, 50.0, 90.0, 2.0, false],
+    [193.12196, 100.68514, 1.0, 85.617035, 154.43524, 180.0, 10.0, false], [160.0, 155.0, 1.0, 30.0, 40.0, 60.0, 10.0, false],
+    [210.0, 85.0, 0.0, 120.0, 15.0, 100.0, 90.0, false]],
+  rotated: [[165.74901, 114.0784, 0.8, 186.43585, 131.50592, 188.0, 2.0, false], [145.14835, 35.50473, 0.8, 45.0, 50.0, 90.0, 2.0, false],
+    [196.19211, 115.448006, 1.5, 85.617035, 154.43524, 180.0, 10.0, false], [141.08492, 147.23427, 1.5, 30.0, 40.0, 60.0, 10.0, false],
+    [218.52383, 109.77476, 0.5, 120.0, 15.0, 100.0, 90.0, false]],
+  widened: [[165.74901, 114.0784, 0.8, 279.65378, 131.50592, 188.0, 2.0, false], [120.51353, 10.1397705, 0.8, 67.5, 50.0, 90.0, 2.0, false],
+    [203.92291, 123.40794, 1.5, 118.358795, 204.1802, 180.0, 10.0, false], [131.18385, 167.1058, 1.5, 41.472633, 52.884354, 60.0, 10.0, false],
+    [233.43048, 115.66188, 0.5, 184.04071, 23.27755, 100.0, 90.0, false]],
+  shallower: [[165.74901, 114.0784, 0.8, 279.65378, 105.204735, 188.0, 2.0, false],
+    [114.779724, 15.708519, 0.8, 67.5, 40.0, 90.0, 2.0, false], [200.9266, 126.31799, 1.5, 103.10903, 172.94708, 180.0, 10.0, false],
+    [139.37994, 164.25658, 1.5, 36.12915, 44.79472, 60.0, 10.0, false], [225.91083, 119.621124, 0.5, 149.1885, 19.038553, 100.0, 90.0, false]],
+  higher: [[165.74901, 114.0784, 0.8, 279.65378, 105.204735, 376.0, 2.0, false],
+    [114.779724, 15.708519, 0.8, 67.5, 40.0, 180.0, 2.0, false], [200.9266, 126.31799, 1.5, 103.10903, 172.94708, 360.0, 18.0, false],
+    [139.37994, 164.25658, 1.5, 36.12915, 44.79472, 120.0, 18.0, false], [225.91083, 119.621124, 0.5, 149.1885, 19.038553, 200.0, 178.0, false]],
+  raised: [[165.74901, 114.0784, 0.8, 279.65378, 105.204735, 376.0, 12.0, false],
+    [114.779724, 15.708519, 0.8, 67.5, 40.0, 180.0, 12.0, false], [200.9266, 126.31799, 1.5, 103.10903, 172.94708, 360.0, 28.0, false],
+    [139.37994, 164.25658, 1.5, 36.12915, 44.79472, 120.0, 28.0, false], [225.91083, 119.621124, 0.5, 149.1885, 19.038553, 200.0, 188.0, false]],
+  mirrored: [[165.74901, 114.0784, 0.8, 279.65378, 105.204735, 376.0, 12.0, true],
+    [262.58865, 167.89828, 0.8, 67.5, 40.0, 180.0, 12.0, true], [154.5418, 78.55841, 0.100000024, 103.10903, 172.94708, 360.0, 28.0, true],
+    [114.822266, 138.97105, 0.100000024, 36.12915, 44.79472, 120.0, 28.0, true], [161.96535, 53.78038, 1.1, 149.1885, 19.038553, 200.0, 188.0, true]],
+  scaled: [[165.74901, 114.0784, 0.8, 139.82689, 52.602367, 188.0, 12.0, true], [214.16884, 140.98836, 0.8, 33.75, 20.0, 90.0, 12.0, true],
+    [160.14542, 96.318405, 0.100000024, 51.554516, 86.47354, 180.0, 20.0, true],
+    [140.28564, 126.52473, 0.100000024, 18.064575, 22.39736, 60.0, 20.0, true], [163.85721, 83.9294, 1.1, 63.073254, 8.049035, 100.0, 100.0, true]],
+  childMoved: [[165.83852, 109.15164, 0.8, 158.02063, 82.09489, 188.0, 12.0, true], [214.16884, 140.98836, 0.8, 33.75, 20.0, 90.0, 12.0, true],
+    [163.44797, 88.0082, 0.100000024, 77.45836, 117.27962, 180.0, 20.0, true],
+    [160.28564, 126.52473, 0.100000024, 18.064575, 22.39736, 60.0, 20.0, true], [163.85721, 83.9294, 1.1, 63.073254, 8.049035, 100.0, 100.0, true]],
+};
+
+test('a nested HomeFurnitureGroup holding a door or window keeps its pieces in step when moved, turned, resized, raised, mirrored and scaled (Review Focus 3, printed by OpenJDK 21)', () => {
+  const outer = nestedGroup();
+  const inner = outer.getFurniture()[1];
+  assertStates(nestedStates(outer), NESTED.made, 'made'); // HG:156-258 for both groups
+  assert.deepEqual([outer.getDropOnTopElevation(), inner.getDropOnTopElevation(), outer.isDoorOrWindow(), inner.isDoorOrWindow()],
+    [1, 1, false, false]); // HG:169, 207-216, 254
+  outer.move(10, 5); // HPF:1828-1831 -> HG:946-972
+  assertStates(nestedStates(outer), NESTED.moved, 'moved');
+  outer.setAngle(outer.getAngle() + 0.5); // HG:924-940
+  assertStates(nestedStates(outer), NESTED.rotated, 'rotated');
+  outer.setWidth(outer.getWidth() * 1.5); // HG:979-1004
+  assertStates(nestedStates(outer), NESTED.widened, 'widened');
+  outer.setDepth(outer.getDepth() * 0.8); // HG:1011-1036
+  assertStates(nestedStates(outer), NESTED.shallower, 'shallower');
+  outer.setHeight(outer.getHeight() * 2); // HG:1043-1055
+  assertStates(nestedStates(outer), NESTED.higher, 'higher');
+  outer.setElevation(outer.getElevation() + 10); // HG:1092-1102
+  assertStates(nestedStates(outer), NESTED.raised, 'raised');
+  outer.setModelMirrored(true); // HG:1108-1129
+  assertStates(nestedStates(outer), NESTED.mirrored, 'mirrored');
+  outer.scale(0.5); // HG:1062-1086
+  assertStates(nestedStates(outer), NESTED.scaled, 'scaled');
+  inner.getFurniture()[0].setX(inner.getFurniture()[0].getX() + 20); // HG:283-296: both groups follow
+  assertStates(nestedStates(outer), NESTED.childMoved, 'childMoved');
+});
+
+test('HomeFurnitureGroup\'s setters of an unchanged value change nothing (HG:925, 947, 963, 980, 1012, 1044, 1093, 1109)', () => {
+  const outer = nestedGroup();
+  outer.setAngle(outer.getAngle());
+  outer.setX(outer.getX());
+  outer.setY(outer.getY());
+  outer.setWidth(outer.getWidth());
+  outer.setDepth(outer.getDepth());
+  outer.setHeight(outer.getHeight());
+  outer.setElevation(outer.getElevation());
+  outer.setModelMirrored(false);
+  assertStates(nestedStates(outer), NESTED.made, 'unchanged');
+});
+
+test('a HomeFurnitureGroup of pieces on several levels lies on the lowest level, its pieces raised from it and taken off their level (HG:178-199, printed by OpenJDK 21)', () => {
+  const ground = new Level('ground', 0, 12, 250);
+  const upper = new Level('upper', 250, 12, 250);
+  const a = homePiece('a', 40, 20, 80, 5);
+  a.setLevel(upper);
+  a.setX(0);
+  a.setY(0);
+  const b = homePiece('b', 20, 40, 60, 30);
+  b.setLevel(ground);
+  b.setX(100);
+  b.setY(0);
+  const c = homePiece('c', 10, 10, 10, 20);
+  c.setX(50);
+  c.setY(50);
+  const group = new HomeFurnitureGroup(pageArray(page, [a, b, c]), 'levels');
+  assertStates([group, a, b, c].map(state), [[45.0, 17.5, 0.0, 130.0, 75.0, 315.0, 20.0, false],
+    [0.0, 0.0, 0.0, 40.0, 20.0, 80.0, 255.0, false], [100.0, 0.0, 0.0, 20.0, 40.0, 60.0, 30.0, false],
+    [50.0, 50.0, 0.0, 10.0, 10.0, 10.0, 20.0, false]], 'levels');
+  assert.deepEqual([a.getLevel(), b.getLevel(), c.getLevel()], [null, null, null]); // HG:195
+  closeTo(group.getDropOnTopElevation(), 0.8730159, 'drop on top'); // HG:254
+});
+
+test('a HomeFurnitureGroup of a piece that is not resizable keeps its own size, and resizing it throws as that piece does (HG:240-253, 448-509, printed by OpenJDK 21)', () => {
+  const fixed = homePiece('fixed', 40, 20, 80, 0, { resizable: false, deformable: false, texturable: false });
+  fixed.setX(20);
+  fixed.setY(10);
+  const other = homePiece('other', 20, 20, 100, 0);
+  other.setX(70);
+  other.setY(10);
+  const group = new HomeFurnitureGroup(pageArray(page, [fixed, other]), 'fixed');
+  assert.deepEqual([group.isResizable(), group.isDeformable(), group.isTexturable()], [false, false, false]); // HG:166-168
+  assert.deepEqual([group.getX(), group.getY(), group.getWidth(), group.getDepth(), group.getHeight()], [40, 10, 80, 20, 100]);
+  assert.deepEqual([group.getWidthInPlan(), group.getDepthInPlan(), group.getHeightInPlan()], [80, 20, 100]); // HG:463-508
+  assert.throws(() => group.setWidth(200), (error) => error instanceof IllegalStateException && error.message === "Piece isn't resizable");
+  assert.deepEqual([state(fixed), state(other)], [[20, 10, 0, 40, 20, 80, 0, false], [70, 10, 0, 20, 20, 100, 0, false]]);
+  // not texturable: the colors, textures, materials and shininess of its pieces stay (HG:850-918); not deformable: nor do the
+  // transformations (HG:679-685)
+  group.setColor(0xFF0000);
+  group.setTexture(new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null)));
+  group.setModelMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]));
+  group.setShininess(0.5);
+  group.setModelTransformations(pageArray(page, []));
+  assert.deepEqual([other.getColor(), other.getTexture(), other.getModelMaterials(), other.getShininess(), other.getModelTransformations()],
+    [null, null, null, null, null]);
+});
+
+test('a HomeFurnitureGroup passes colors, textures, materials, shininess, transformations, visibility and level to its pieces (HG:679-685, 850-918, 1135-1151)', () => {
+  const outer = nestedGroup();
+  const [a, inner] = plain(outer.getFurniture());
+  const [b, door] = plain(inner.getFurniture());
+  const texture = new HomeTexture(new CatalogTexture('t', 'Wood', new URLContent('test://wood.png'), 30, 40, null));
+  const materials = pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]);
+  const transformations = pageArray(page, [new Transformation('t', pageArray(page, [[1, 0, 0, 2], [0, 1, 0, 0], [0, 0, 1, 0]]))]);
+  const level = new Level('level', 0, 12, 250);
+  outer.setColor(0x336699);
+  outer.setTexture(texture);
+  outer.setModelMaterials(materials);
+  outer.setShininess(0.25);
+  outer.setModelTransformations(transformations);
+  outer.setVisible(false);
+  outer.setLevel(level);
+  for (const piece of [a, b, door]) {
+    assert.deepEqual([piece.getColor(), piece.getTexture(), piece.getModelMaterials().length, piece.getShininess(),
+      piece.getModelTransformations().length, piece.isVisible(), piece.getLevel()], [0x336699, texture, 1, 0.25, 1, false, level]);
+  }
+  // a group's own: none (HG:842-905, 669-672), invisible (HPF:1314-1318), at the level (HPF:1621-1627)
+  for (const group of [outer, inner]) {
+    assert.deepEqual([group.getColor(), group.getTexture(), group.getModelMaterials(), group.getShininess(), group.getModelTransformations(),
+      group.isVisible(), group.getLevel()], [null, null, null, null, null, false, level]);
+  }
+});
+
+test('a HomeFurnitureGroup refuses what only a model piece has, and answers it as a model at its origin (HG:533-721)', () => {
+  const group = nestedGroup();
+  const refused = [['setIcon', "Can't set icon of a group"], ['setPlanIcon', "Can't set plan icon of a group"],
+    ['setModel', "Can't set model of a group"], ['setModelSize', "Can't set model size of a group"],
+    ['setModelRotation', "Can't set model rotation of a group"], ['setModelFlags', "Can't set model flags attribute of a group"],
+    ['setBackFaceShown', "Can't set back face shown attribute of a group"],
+    ['setStaircaseCutOutShape', "Can't set staircase cut out shape of a group"]];
+  for (const [setter, message] of refused) {
+    assertThrowsBridge(() => group[setter](null), IllegalStateException, message); // HG:550, 566, 582, 600, 617, 644, 662, 720
+  }
+  assert.deepEqual([group.getIcon(), group.getPlanIcon(), group.getModel(), group.getModelSize(), group.isModelCenteredAtOrigin(),
+    group.getModelFlags(), group.isBackFaceShown(), group.getPitch(), group.getRoll(), group.getStaircaseCutOutShape(),
+    group.isHorizontallyRotatable()], [null, null, null, null, true, 0, false, 0, 0, null, false]);
+  assert.equal(group.getModelRotation(), page.PieceOfFurniture.IDENTITY_ROTATION); // HG:607-609: the constant itself
+  assert.deepEqual([group.getCatalogId(), group.getInformation(), group.getCreator(), group.isMovable()], [null, null, null, true]);
+  group.setMovable(false); // HG:398-400
+  assert.equal(group.isMovable(), false);
+});
+
+test('a HomeFurnitureGroup is turned horizontally when one of its pieces is (HG:516-527)', () => {
+  const outer = nestedGroup();
+  assert.equal(outer.isHorizontallyRotated(), false);
+  const b = outer.getFurniture()[1].getFurniture()[0];
+  b.setPitch(0.5);
+  assert.equal(outer.getFurniture()[1].isHorizontallyRotated(), true);
+  assert.equal(outer.isHorizontallyRotated(), true);
+  // a group made with a turned first piece took its pitch (HPF:453, through HG:105), which its own fields keep: HG:517-518 reads
+  // them (HPF:1444) even though its getPitch answers 0 (HG:692-694)
+  const pitched = homePiece('pitched', 10, 10, 10, 0);
+  pitched.setPitch(0.5);
+  const group = new HomeFurnitureGroup(pageArray(page, [pitched, homePiece('flat', 10, 10, 10, 0)]), 'pitched first');
+  pitched.setPitch(0);
+  assert.deepEqual([group.isHorizontallyRotated(), group.getPitch()], [true, 0]);
+});
+
+test('a HomeFurnitureGroup\'s prices are the sums of its pieces\', its own price only for pieces without one (HG:735-835)', () => {
+  const a = homePiece('a', 10, 10, 10, 0, { price: new Big('10'), percentage: new Big('0.2'), currency: 'EUR' });
+  const b = homePiece('b', 10, 10, 10, 0, { price: new Big('20'), percentage: new Big('0.2'), currency: 'EUR' });
+  const c = homePiece('c', 10, 10, 10, 0);
+  const priced = new HomeFurnitureGroup(pageArray(page, [a, b, c]), 'priced');
+  assert.deepEqual([priced.getPrice().toString(), priced.getValueAddedTax().toString(), priced.getPriceValueAddedTaxIncluded().toString()],
+    ['30', '6', '36']); // HG:737-751, 805-816, 824-834
+  assert.equal(priced.getValueAddedTaxPercentage(), null); // HG:780-782: c has none
+  assert.equal(priced.getCurrency(), null); // HG:170-174: c has none
+  assertThrowsBridge(() => priced.setPrice(new Big('1')), UnsupportedOperationException,
+    "Can't change the price of a group containing pieces with a price"); // HG:761-765
+  const same = new HomeFurnitureGroup(pageArray(page, [homePiece('d', 10, 10, 10, 0, { price: new Big('5'), percentage: new Big('0.1'), currency: 'EUR' }),
+    homePiece('e', 10, 10, 10, 0, { price: new Big('5'), percentage: new Big('0.10'), currency: 'EUR' })]), 'same');
+  assert.equal(same.getValueAddedTaxPercentage().toString(), '0.1'); // HG:776-786; 0.1 and 0.10, equal Big values (the adapter's eq)
+  assert.equal(same.getCurrency(), 'EUR'); // HG:164-176
+  const mixed = new HomeFurnitureGroup(pageArray(page, [homePiece('f', 10, 10, 10, 0, { percentage: new Big('0.1'), currency: 'EUR' }),
+    homePiece('g', 10, 10, 10, 0, { percentage: new Big('0.2'), currency: 'USD' })]), 'mixed');
+  assert.equal(mixed.getValueAddedTaxPercentage(), null); // HG:781: another percentage
+  assert.equal(mixed.getCurrency(), null); // HG:172: another currency
+  const free = new HomeFurnitureGroup(pageArray(page, [homePiece('h', 10, 10, 10, 0), homePiece('i', 10, 10, 10, 0)]), 'free');
+  assert.deepEqual([free.getPrice(), free.getValueAddedTax(), free.getPriceValueAddedTaxIncluded(), free.getValueAddedTaxPercentage()],
+    [null, null, null, null]);
+  free.setPrice(new Big('99')); // HG:766: super.setPrice
+  assert.equal(free.getPrice().toString(), '99'); // HG:747-748: super.getPrice()
+});
+
+test('a HomeFurnitureGroup intersects a rectangle or contains a point when one of its pieces does (HG:1160-1184)', () => {
+  const pieces = twoPieces(); // x 0..100 and 200..300, y 0..80
+  const group = new HomeFurnitureGroup(pageArray(page, pieces), 'two');
+  assert.deepEqual([group.intersectsRectangle(250, 40, 260, 50), group.intersectsRectangle(120, 10, 180, 20),
+    group.containsPoint(250, 40, 0), group.containsPoint(150, 40, 0), group.containsPoint(50, 40, 0)], [true, false, true, false, true]);
+});
+
+test('HomeFurnitureGroup.addPieceOfFurniture and deletePieceOfFurniture change the pieces, their level and the group (HG:339-366, printed by OpenJDK 21)', () => {
+  const ground = new Level('ground', 0, 12, 250);
+  const d = homePiece('d', 10, 10, 10, 0);
+  d.setX(-50);
+  d.setY(-50);
+  const e = homePiece('e', 10, 10, 10, 0);
+  e.setX(-20);
+  e.setY(-20);
+  const group = new HomeFurnitureGroup(pageArray(page, [d, e]), 'g');
+  const listed = group.getFurniture();
+  assertStates([state(group)], [[-35.0, -35.0, 0.0, 40.0, 40.0, 10.0, 0.0, false]], 'made');
+  const h = homePiece('h', 10, 10, 30, 0);
+  h.setX(30);
+  h.setY(-20);
+  group.setLevel(ground);
+  group.addPieceOfFurniture(h, 1); // HG:341-345
+  assertStates([state(group)], [[-10.0, -35.0, 0.0, 90.0, 40.0, 30.0, 0.0, false]], 'added');
+  assert.deepEqual([plain(group.getFurniture()).indexOf(h), h.getLevel(), listed.length], [1, ground, 2]); // a new list (HG:341)
+  group.deletePieceOfFurniture(d); // HG:353-361
+  assertStates([state(group)], [[5.0, -20.0, 0.0, 60.0, 10.0, 30.0, 0.0, false]], 'deleted');
+  assert.deepEqual([group.getFurniture().length, d.getLevel()], [2, null]);
+  e.setX(0);
+  assertStates([state(group)], [[15.0, -20.0, 0.0, 40.0, 10.0, 30.0, 0.0, false]], 'child moved');
+  d.setX(-100); // no longer listened to (HG:357)
+  assertStates([state(group)], [[15.0, -20.0, 0.0, 40.0, 10.0, 30.0, 0.0, false]], 'deleted piece moved');
+  group.deletePieceOfFurniture(d); // HG:354: not in the group, nothing
+  assert.equal(group.getFurniture().length, 2);
+  group.deletePieceOfFurniture(e);
+  assertThrowsBridge(() => group.deletePieceOfFurniture(h), IllegalStateException, "Group can't be empty"); // HG:355, 363
+  assert.deepEqual(plain(group.getFurniture()), [h]);
+});
+
+test('HomeFurnitureGroup.getAllFurniture lists the pieces then those of its groups, deep (HG:319-327)', () => {
+  const outer = nestedGroup();
+  const [a, inner] = plain(outer.getFurniture());
+  assert.deepEqual(plain(outer.getAllFurniture()), [a, inner, ...plain(inner.getFurniture())]);
+});
+
+test('HomeFurnitureGroup.clone deep-clones its pieces, which move the clone and not the original (HG:1209-1219, printed by OpenJDK 21)', () => {
+  const d = homePiece('d', 10, 10, 10, 0);
+  d.setX(-20);
+  d.setY(-20);
+  const e = homePiece('e', 10, 10, 30, 0);
+  e.setX(15);
+  e.setY(-20);
+  const group = new HomeFurnitureGroup(pageArray(page, [d, e]), 'g');
+  group.setLevel(new Level('ground', 0, 12, 250));
+  const clone = group.clone();
+  assert.ok(clone instanceof HomeFurnitureGroup);
+  assert.equal(clone.getId(), group.getId());
+  assert.equal(clone.getLevel(), null); // HPF:1839
+  const [d2, e2] = plain(clone.getFurniture());
+  assert.notEqual(d2, d);
+  assert.equal(d2.getId(), d.getId()); // HG:1214: piece.clone()
+  d2.setX(-200);
+  assertStates([state(clone), state(group)], [[-92.5, -20.0, 0.0, 225.0, 10.0, 30.0, 0.0, false],
+    [-2.5, -20.0, 0.0, 45.0, 10.0, 30.0, 0.0, false]], 'clone');
+  assert.equal(d.getX(), -20);
+  assert.equal(e2.getX(), 15);
+});
+
+test('HomeFurnitureGroup.duplicate duplicates its pieces, with new ids, which move the copy and not the original (HG:1191-1203, printed by OpenJDK 21)', () => {
+  const d = homePiece('d', 10, 10, 10, 0);
+  d.setX(-20);
+  d.setY(-20);
+  const e = homePiece('e', 10, 10, 30, 0);
+  e.setX(15);
+  e.setY(-20);
+  const group = new HomeFurnitureGroup(pageArray(page, [d, e]), 'g');
+  const copy = group.duplicate();
+  assert.ok(copy instanceof HomeFurnitureGroup);
+  assert.notEqual(copy.getId(), group.getId());
+  const [d2, e2] = plain(copy.getFurniture());
+  assert.notEqual(d2.getId(), d.getId()); // HG:1197: piece.duplicate()
+  e2.setY(100);
+  assertStates([state(copy), state(group)], [[-2.5, 40.0, 0.0, 45.0, 130.0, 30.0, 0.0, false],
+    [-2.5, -20.0, 0.0, 45.0, 10.0, 30.0, 0.0, false]], 'copy');
+  assert.equal(e.getY(), -20);
 });

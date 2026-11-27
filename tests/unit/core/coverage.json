@@ -5,8 +5,8 @@
       "total": 1570
     },
     "branches": {
-      "covered": 221,
-      "total": 333
+      "covered": 222,
+      "total": 334
     },
     "functions": {
       "covered": 102,
@@ -38,8 +38,8 @@
       "total": 1964
     },
     "branches": {
-      "covered": 783,
-      "total": 893
+      "covered": 785,
+      "total": 894
     },
     "functions": {
       "covered": 52,
@@ -368,8 +368,8 @@
       "total": 225
     },
     "branches": {
-      "covered": 22,
-      "total": 22
+      "covered": 23,
+      "total": 23
     },
     "functions": {
       "covered": 4,
@@ -958,15 +958,15 @@
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 511,
+      "covered": 527,
       "total": 527
     },
     "branches": {
-      "covered": 67,
-      "total": 123
+      "covered": 144,
+      "total": 193
     },
     "functions": {
-      "covered": 26,
+      "covered": 29,
       "total": 29
     },
     "setAside": {
@@ -1024,21 +1024,21 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1308,
+      "covered": 1487,
       "total": 1487
     },
     "branches": {
-      "covered": 142,
-      "total": 250
+      "covered": 315,
+      "total": 391
     },
     "functions": {
-      "covered": 64,
+      "covered": 78,
       "total": 78
     },
     "setAside": {
       "branches": {
         "fieldDefault": 66,
-        "dispatch": 3,
+        "dispatch": 1,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -1057,15 +1057,15 @@
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 182,
+      "covered": 195,
       "total": 195
     },
     "branches": {
-      "covered": 33,
-      "total": 55
+      "covered": 95,
+      "total": 113
     },
     "functions": {
-      "covered": 6,
+      "covered": 8,
       "total": 8
     },
     "setAside": {
@@ -1156,23 +1156,23 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 2333,
+      "covered": 2657,
       "total": 2689
     },
     "branches": {
-      "covered": 349,
-      "total": 700
+      "covered": 828,
+      "total": 1141
     },
     "functions": {
-      "covered": 139,
+      "covered": 179,
       "total": 226
     },
     "setAside": {
       "branches": {
         "fieldDefault": 204,
-        "dispatch": 0,
+        "dispatch": 3,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 2
       },
       "lines": 0,
       "functions": 0
@@ -1255,15 +1255,15 @@
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
     "lines": {
-      "covered": 143,
+      "covered": 149,
       "total": 149
     },
     "branches": {
-      "covered": 33,
-      "total": 57
+      "covered": 86,
+      "total": 100
     },
     "functions": {
-      "covered": 5,
+      "covered": 6,
       "total": 6
     },
     "setAside": {
@@ -1292,8 +1292,8 @@
       "total": 260
     },
     "branches": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 57
     },
     "functions": {
       "covered": 18,
