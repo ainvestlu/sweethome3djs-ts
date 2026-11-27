@@ -22,12 +22,21 @@ export function coreFiles(root) {
   return out.sort();
 }
 
-/** The strict list of <root>. Throws a plain message naming the file when it is missing (not a bare ENOENT). */
+/**
+ * The strict list of <root>. Throws a plain message naming the file when it is missing (not a bare ENOENT) or is not valid JSON
+ * (not a bare SyntaxError).
+ */
 export function readList(root) {
+  let text;
   try {
-    return JSON.parse(readFileSync(join(root, LIST_PATH), 'utf8'));
+    text = readFileSync(join(root, LIST_PATH), 'utf8');
   } catch (e) {
     if (e.code === 'ENOENT') throw new Error(`${LIST_PATH} is missing under ${root}: the strict list must exist (docs/TYPING.md, "The strict list")`);
     throw e;
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error(`${LIST_PATH} under ${root} is not valid JSON: ${e.message} (docs/TYPING.md, "The strict list")`);
   }
 }

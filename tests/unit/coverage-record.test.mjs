@@ -289,6 +289,19 @@ test('coverage-record --check reads sh3djs/strict-files.json and fails a listed 
     assert.equal(missing.status, 1);
     assert.match(missing.stderr, /^coverage record: sh3djs\/strict-files\.json is missing under /);
     assert.doesNotMatch(missing.stderr, /ENOENT|\n\s+at /);
+    // the list malformed: a plain message naming the file, exit 1, not a bare SyntaxError stack (item 32)
+    writeFileSync(join(root, 'sh3djs/strict-files.json'), '["a",\n');
+    const malformed = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(malformed.status, 1);
+    assert.match(malformed.stderr, /^coverage record: sh3djs\/strict-files\.json under .* is not valid JSON: /);
+    assert.doesNotMatch(malformed.stderr, /\n\s+at /);
+    // the record missing: a plain message naming the file, exit 1, not a bare ENOENT stack (item 31)
+    writeFileSync(join(root, 'sh3djs/strict-files.json'), '[]\n');
+    rmSync(join(root, 'tests/unit/core/coverage.json'));
+    const noRecord = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(noRecord.status, 1);
+    assert.match(noRecord.stderr, /^coverage record: tests\/unit\/core\/coverage\.json is missing under /);
+    assert.doesNotMatch(noRecord.stderr, /ENOENT|\n\s+at /);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

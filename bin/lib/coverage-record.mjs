@@ -313,7 +313,13 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error(`coverage record: ${e.message}`);
       process.exit(1);
     }
-    const problems = checkProblems(found, readJson(join(root, RECORD_PATH)), files, strict);
+    let recorded;
+    try { recorded = readJson(join(root, RECORD_PATH)); } catch (e) {
+      if (e.code !== 'ENOENT') throw e;
+      console.error(`coverage record: ${RECORD_PATH} is missing under ${root}: run \`npm run coverage:record\` and commit it (docs/TESTING.md)`);
+      process.exit(1);
+    }
+    const problems = checkProblems(found, recorded, files, strict);
     if (problems.length) {
       for (const p of problems) console.error(`coverage record: ${p}`);
       console.error('coverage record: the run must equal tests/unit/core/coverage.json exactly; after adding or changing tests run `npm run coverage:record` and commit the file (docs/TESTING.md)');

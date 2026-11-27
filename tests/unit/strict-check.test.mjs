@@ -79,6 +79,18 @@ test('historyProblems refuses a shallow clone, whose cut history would hide a fi
   }
 });
 
+test('--check with sh3djs/strict-files.json malformed says so by name and exits 1, not a bare SyntaxError (item 32)', () => {
+  const { root } = tree({ [GOOD]: 'var a: number = 1;\n' });
+  try {
+    writeFileSync(join(root, LIST_PATH), '["a",\n');
+    const script = fileURLToPath(new URL('../../bin/lib/strict-check.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [script, '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^sh3djs\/strict-files\.json under .* is not valid JSON: /);
+    assert.doesNotMatch(r.stderr, /\n\s+at /);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
 test('--check with sh3djs/strict-files.json missing says so by name and exits 1, not a bare ENOENT', () => {
   const { root } = tree({ [GOOD]: 'var a: number = 1;\n' });
   try {
