@@ -401,13 +401,15 @@ test('testFurnitureGroup', () => {
   assert.equal(piece2.getAngle(), angle, 'Piece angle is wrong');
   assert.equal(group.getAngle(), angle, 'Group angle is wrong');
   // Check surrounding rectangles: the bounds of the group's rectangle turned by the angle around its center
-  // (new GeneralPath(groupRectangle).createTransformedShape(AffineTransform.getRotateInstance(angle, centerX, centerY)).getBounds2D())
+  // (new GeneralPath(groupRectangle).createTransformedShape(AffineTransform.getRotateInstance(angle, centerX, centerY)).getBounds2D()):
+  // a GeneralPath is a Path2D.Float, which stores each turned corner as a float (Math.fround below; the port computed them in doubles
+  // until the pieces' points became floats, defect 156 of docs/FORK.md, and the two rectangles then differed by a float)
   const centerX = groupRectangle.x + groupRectangle.width / 2;
   const centerY = groupRectangle.y + groupRectangle.height / 2;
   const corners = [[groupRectangle.x, groupRectangle.y], [groupRectangle.x + groupRectangle.width, groupRectangle.y],
     [groupRectangle.x + groupRectangle.width, groupRectangle.y + groupRectangle.height], [groupRectangle.x, groupRectangle.y + groupRectangle.height]]
     .map(([x, y]) => [centerX + (x - centerX) * Math.cos(angle) - (y - centerY) * Math.sin(angle),
-      centerY + (x - centerX) * Math.sin(angle) + (y - centerY) * Math.cos(angle)]);
+      centerY + (x - centerX) * Math.sin(angle) + (y - centerY) * Math.cos(angle)].map(Math.fround));
   const rotatedGroupRectangle = { x: Math.min(...corners.map((p) => p[0])), y: Math.min(...corners.map((p) => p[1])) };
   rotatedGroupRectangle.width = Math.max(...corners.map((p) => p[0])) - rotatedGroupRectangle.x;
   rotatedGroupRectangle.height = Math.max(...corners.map((p) => p[1])) - rotatedGroupRectangle.y;

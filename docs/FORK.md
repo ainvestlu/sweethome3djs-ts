@@ -392,6 +392,18 @@ the 15 counted are, in order:
 | 152 | Step 1d plan 4: `HomePieceOfFurniture`'s color comparator subtracted without Java's int overflow | `git log --grep "(defects 150-152)"` |
 | 153 | Step 1d plan 4: `HomePieceOfFurniture.setModelRotation` compared the rotations as JSON where Java uses `Arrays.deepEquals` | `git log --grep "(defects 153, 154)"` |
 | 154 | Step 1d plan 4: `HomeShelfUnit.setShelfElevations` compared the elevations with `!=` where Java uses `Arrays.equals(float[], float[])` | `git log --grep "(defects 153, 154)"` |
+| 155 | Step 1d plan 4: `HomePieceOfFurniture`'s rectangle started at a corner computed in doubles (ruling PR-5) | `git log --grep "(defects 155-166)"` |
+| 156 | Step 1d plan 4: `HomePieceOfFurniture.getPoints` did not round its points to floats (ruling PR-5) | `git log --grep "(defects 155-166)"` |
+| 157 | Step 1d plan 4: `HomePieceOfFurniture.containsPoint` tested a margin square computed in doubles (item 36) | `git log --grep "(defects 155-166)"` |
+| 158 | Step 1d plan 4: `HomePieceOfFurniture.isPointAt` subtracted in doubles (item 36) | `git log --grep "(defects 155-166)"` |
+| 159 | Step 1d plan 4: `HomePieceOfFurniture.isTopLeftPointAt` squared the margin in doubles (item 36) | `git log --grep "(defects 155-166)"` |
+| 160 | Step 1d plan 4: `HomePieceOfFurniture.isTopRightPointAt`, the same (item 36) | `git log --grep "(defects 155-166)"` |
+| 161 | Step 1d plan 4: `HomePieceOfFurniture.isBottomRightPointAt`, the same (item 36) | `git log --grep "(defects 155-166)"` |
+| 162 | Step 1d plan 4: `HomePieceOfFurniture.isBottomLeftPointAt`, the same (item 36) | `git log --grep "(defects 155-166)"` |
+| 163 | Step 1d plan 4: `HomePieceOfFurniture.isNameCenterPointAt` subtracted in doubles (item 36) | `git log --grep "(defects 155-166)"` |
+| 164 | Step 1d plan 4: `HomePieceOfFurniture.isAtLevel` added the top of the piece in doubles (item 37) | `git log --grep "(defects 155-166)"` |
+| 165 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` read the wall's direction as a double difference (ruling PR-5) | `git log --grep "(defects 155-166)"` |
+| 166 | Step 1d plan 4: `HomePieceOfFurniture.getGroundElevation` added the level's elevation in doubles (an overflow, ruling PR-5) | `git log --grep "(defects 155-166)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -535,13 +547,21 @@ mismatches in files of plan 4, each with the plan that will take it):
   the 46) still have a coordinate beyond `1E-5` relative. Emulating the float sums at the call site makes all 45 000 compasses' points
   bit-equal to Java's (checked with OpenJDK 21), so this iterator is the whole remaining difference. Reach: the plan's drawing and
   picking of the compass's and the camera's indicators, by a fraction of a float step.
-- `HomePieceOfFurniture`'s float differences (found in plan 4, Task 2; for its own stage, Tasks 5-7): `isNameCenterPointAt`, `isPointAt`
+- *Fixed in plan 4, Task 5 (defects 158-163)*: `HomePieceOfFurniture`'s float differences (found in plan 4, Task 2; for its own stage, Tasks 5-7): `isNameCenterPointAt`, `isPointAt`
   and the four corner indicators subtract and square in doubles where Java's are floats, the mismatches of defects 118-120,
   128-131, 140 and 141 (`docs/REFACTOR.md`, batch 4's item 36).
-- `HomePieceOfFurniture` (found by the final review of plan 3; for plan 4, which takes the class): its margin square
+- *Fixed in plan 4, Task 5 (defects 157 and 164; `PlanController`'s, item 39, stays for the controllers' wave)*: `HomePieceOfFurniture` (found by the final review of plan 3; for plan 4, which takes the class): its margin square
   (`HomePieceOfFurniture.java:1694-1700`) is computed in doubles, defect 97's mismatch, and `isTopAtLevel`'s `topElevation`
   (`HomePieceOfFurniture.java:1653-1661`, a float sum of three) in doubles, defect 91's expression (`docs/REFACTOR.md`, batch 4's
   items 36 and 37). `PlanController`'s own margin squares (`PlanController.java:3651`, `:2715-2716`) likewise (item 39).
+- `HomePieceOfFurniture`'s outline (found in plan 4, Task 5; the page library, ruling P4-E): after defects 155-163, `geom.js`'s rectangle
+  iterator adds the width and the depth to the corner in doubles (Java's `RectIterator.currentSegment(float[])` in floats) and its
+  `GeneralPath` keeps the turned corners in doubles (Java's `Path2D.Float` in floats), as for `Compass` and `ObserverCamera` above. Of
+  the 60 000 queries of each kind of "The HomePieceOfFurniture float search", `containsPoint` still answers otherwise 537 times,
+  `isPointAt` 744, the corner indicators 1300, `intersectsRectangle` 1632, and 28 of the 7 500 pieces have a point beyond `1E-5`.
+  Building the outline at the call site from the float sums and the float corners (as Java's iterator and path hold them) makes all
+  300 000 queries agree with Java (measured with the harness); kept for the page wave with the compass's and the camera's. Reach:
+  picking a piece in the plan within a float's rounding of its outline, and a group's size computed from its pieces' points.
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
@@ -2722,6 +2742,106 @@ Java's and every length bit-equal to Java's, curved polylines included (`geom.js
   page: a shelf at `-0` or NaN, which no caller makes.
 - After: the bridge `Arrays.equals` of `sh3djs/src/core.js` (Java's `Float.equals` for numbers, defect 14's bridge).
 - Proof: the `(defect 154)` test of `tests/unit/core/model/HomeShelfUnit.test.mjs`, red before the fix.
+
+### The HomePieceOfFurniture float search (2026-11-27, model refactor plan 4, Task 5; defects 155-166)
+
+Ruling PR-5 and P4-E, batch 4's items 36 and 37: a scratch harness ran `HomePieceOfFurniture.java` of bb90e71 under OpenJDK 21
+(`docs/TESTING.md`, "The OpenJDK 21 harness") on 7 500 pieces (random centres, sizes and angles, a quarter of them at a multiple of
+π/2, at the scales of a plan, of 0.001 and of 1000), each with 8 queries of each kind near its decision edge: a point within a few
+floats of a side or corner shifted by the margin along an axis (`containsPoint`, `isPointAt`), a point at the margin's distance of a
+corner (the four corner indicators), a point at the margin's distance of the name center (`isNameCenterPointAt`), a rectangle cornered
+there (`intersectsRectangle`): 60 000 queries of each kind, the inputs as raw float bits, and the four points of each piece. Answers
+that differed before / after the fixes: `containsPoint` 883 / 537, `isPointAt` 2157 / 744, the corner indicators 3442 / 1300,
+`isNameCenterPointAt` 213 / 0, `intersectsRectangle` 1840 / 1632, pieces with a point beyond P3-C's `1E-5` 52 / 28 of 7 500. What is left is `geom.js`'s (page library, ruling P4-E;
+"Findings left unfixed"). A second sweep ran 60 000 `isAtLevel` queries (a level within two floats of the piece's top) and 60 000
+`isParallelToWall` queries (an angle within two floats of 1° from a wall's direction), at four scales up to `1E30`: 5352 and 605
+answers differed before, none after. Each site below had a witness, and each fix was measured alone in the order of the defects:
+every test is red before its own fix, with the earlier ones made.
+
+### HomePieceOfFurniture's rectangle started at a corner computed in doubles (2026-11-27, model refactor plan 4, Task 5; defect 155)
+
+- Java: `getShape()` (`HomePieceOfFurniture.java:1807-1823`) turns `Rectangle2D.Float(getX() - getWidthInPlan() / 2, getY() -
+  getDepthInPlan() / 2, getWidthInPlan(), getDepthInPlan())`, a float corner (defect 113's kind). Printed by OpenJDK 21: the piece at
+  `(739.5358f, -801.19073f)`, `460.72565f` × `220.35321f`, turned by `1.5707964f`, has its points at `[[849.7124, -1031.5536],
+  [849.7124, -570.8279], [629.3592, -570.8279], [629.3592, -1031.5536]]` and does not intersect the rectangle from `(849.7124f,
+  -615.9683f)` to `(855.3217f, -609.4052f)`.
+- Before: the corner in doubles: true. After: `Math.fround` of the half size and of the difference. Reach: plan picking and
+  rubber-band selection of furniture (`PlanController` asks `containsPoint` and `intersectsRectangle`), the indicators drawn at
+  `getPoints`, and a group's size (`HomeFurnitureGroup.java:221-234` reads its pieces' points).
+- Proof: the `(defect 155)` test, red before the fix.
+
+### HomePieceOfFurniture.getPoints did not round its points to floats (2026-11-27, model refactor plan 4, Task 5; defect 156)
+
+- Java: `getPoints()` (`HomePieceOfFurniture.java:1667-1675`) fills a `float [4][2]` with `currentSegment(float [])`. Printed by
+  OpenJDK 21: the piece at `(461.75638f, -179.83838f)`, `104.35742f` × `166.85852f`, turned by `4.4657087f`, has its third point at
+  `(529.9188, -250.80978)` and no corner within `6.4256887f` of `(529.9188f, -257.2355f)`.
+- Before: the double point: a corner there. After: `Math.fround` of each coordinate read, as `Compass.getPoints` since defect 115.
+- Proof: the `(defect 156)` test, red before the fix.
+
+### HomePieceOfFurniture.containsPoint tested a margin square computed in doubles (2026-11-27, model refactor plan 4, Task 5; defect 157)
+
+- Java: `containsPoint` (`HomePieceOfFurniture.java:1694-1700`) passes `x - margin`, `y - margin`, `2 * margin` and `2 * margin`, float
+  arguments, to `intersects` (batch 4's item 36, defect 97's mismatch). Printed by OpenJDK 21: the piece at `(-293.32162f, -690.05f)`,
+  `183.88565f` × `282.23868f`, turned by `1.5707964f`, does not contain `(-434.44095f, -578.7376f)` with a margin of `19.369587f`.
+- Before: the square in doubles: true. After: `Math.fround` of each argument, as defects 97, 98 and 100-103 did.
+- Proof: the `(defect 157)` test, red before the fix.
+
+### HomePieceOfFurniture.isPointAt subtracted in doubles (2026-11-27, model refactor plan 4, Task 5; defect 158)
+
+- Java: `isPointAt` (`HomePieceOfFurniture.java:1706-1713`) compares `Math.abs(x - point[0])` and `Math.abs(y - point[1])`, float
+  differences, with the margin (defect 120's kind). Printed by OpenJDK 21: the piece at `(-137.47563f, -574.7751f)`, `246.3352f` ×
+  `404.59192f`, turned by `5.156893f`, has a corner within `19.05236f` of `(-26.853617f, -376.5871f)`.
+- Before: false. After: `Math.fround` of each difference. Reach: the plan's corner picking of a piece (`PlanController`).
+- Proof: the `(defect 158)` test, red before the fix.
+
+### HomePieceOfFurniture's four corner indicators squared the margin in doubles (2026-11-27, model refactor plan 4, Task 5; defects 159-162)
+
+- Java: `isTopLeftPointAt`, `isTopRightPointAt`, `isBottomRightPointAt` and `isBottomLeftPointAt` (`HomePieceOfFurniture.java:1720-1765`)
+  compare a `double` distance square with `margin * margin`, a float product (batch 4's item 36). Printed by OpenJDK 21, each true:
+  the top left point of the piece at `(-259.7801f, 605.61926f)`, `327.5582f` × `29.204733f`, turned by `0.6287923f`, within `5.09564f` of
+  `(-386.68576f, 501.56967f)` (159); the top right point of the piece at `(135.45743f, -135.43077f)`, `159.67851f` × `9.600183f`, turned by
+  `1.9941305f`, within `4.570707f` of `(108.22293f, -56.253685f)` (160); the bottom right point of the piece at `(-16.15778f, 644.8392f)`,
+  `285.17648f` × `11.496133f`, turned by `3.4704251f`, within `19.56846f` of `(-129.8943f, 590.47327f)` (161); the bottom left point of the
+  piece at `(-310.86566f, -169.3458f)`, `468.4821f` × `413.57312f`, turned by `2.1925473f`, within `12.229047f` of `(-350.53958f, -489.4265f)`
+  (162).
+- Before: the square in doubles: false for each. One defect per method. After: `Math.fround(margin * margin)`. Reach: the plan's rotation,
+  elevation, height and resize indicators of a selected piece (`PlanController` asks each indicator).
+- Proof: the `(defect 159)` to `(defect 162)` tests, each red before its fix.
+
+### HomePieceOfFurniture.isNameCenterPointAt subtracted in doubles (2026-11-27, model refactor plan 4, Task 5; defect 163)
+
+- Java: `isNameCenterPointAt` (`HomePieceOfFurniture.java:1772-1775`) compares `Math.abs(x - getX() - getNameXOffset())`, float
+  differences, with the margin (defect 118's kind). Printed by OpenJDK 21: the piece at `(709.7207f, -20.804121f)`, its name offset by
+  `(6.1572714f, -46.981415f)`, has not its name within `10.807035f` of `(714.7552f, -56.9785f)`: the float difference is `10.807037`.
+- Before: true. After: `Math.fround` of each difference. Reach: picking a piece's name in the plan.
+- Proof: the `(defect 163)` test, red before the fix.
+
+### HomePieceOfFurniture.isAtLevel added the top of the piece in doubles (2026-11-27, model refactor plan 4, Task 5; defect 164)
+
+- Java: `isTopAtLevel` (`HomePieceOfFurniture.java:1653-1661`), which `isAtLevel` asks for a higher level, compares `float topElevation
+  = this.level.getElevation() + this.elevation + this.heightInPlan`, a float sum of three, with the level's elevation (batch 4's item 37,
+  defect 91's expression). Printed by OpenJDK 21: a staircase on a level at `254.90945f`, `52.31133f` above it and `209.87747f` high, is
+  at the level at `517.09827f`: the float sum is `517.09827`, the double sum `517.0982551574707`.
+- Before: false. After: `Math.fround` of each sum. Reach: which pieces of lower levels the plan and the 3D view show at a level
+  (`Home`, `PlanComponent.js`).
+- Proof: the `(defect 164)` test, red before the fix.
+
+### HomePieceOfFurniture.isParallelToWall read the wall's direction as a double difference (2026-11-27, model refactor plan 4, Task 5; defect 165)
+
+- Java: `isParallelToWall` (`HomePieceOfFurniture.java:1782-1802`) takes `float deltaY = wall.getYEnd() - wall.getYStart()` and `float
+  deltaX` for a straight wall, then compares the angles in doubles. Printed by OpenJDK 21: a piece turned by `0.25830668f` is parallel to
+  the wall from `(677.5398f, 279.94037f)` to `(-777.26605f, -131.72498f)`, within 1° of its opposite direction.
+- Before: false. After: `Math.fround` of each difference. Reach: the magnetism that turns a piece along a wall (`PlanController`).
+- Proof: the `(defect 165)` test, red before the fix.
+
+### HomePieceOfFurniture.getGroundElevation added the level's elevation in doubles (2026-11-27, model refactor plan 4, Task 5; defect 166)
+
+- Java: `getGroundElevation` (`HomePieceOfFurniture.java:928-934`) returns `this.elevation + this.level.getElevation()`, a float sum.
+  Printed by OpenJDK 21: a piece `3.0E38` above a level at `3.0E38` has a ground elevation of `Infinity` (an overflow, as defects 123
+  and 134-136; the sweep of `isAtLevel` found no other difference beyond P3-C's tolerance, a sum of two floats being within half a
+  float of the double).
+- Before: `6.0E38`. After: `Math.fround` of the sum. Reach: none at a plan's scale (the overflow alone).
+- Proof: the `(defect 166)` test, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

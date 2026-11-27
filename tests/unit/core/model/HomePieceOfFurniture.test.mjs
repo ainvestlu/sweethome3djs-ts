@@ -917,3 +917,124 @@ test('HomePieceOfFurniture.setModelRotation compares the rotations with Arrays.d
   piece.setModelRotation(rotation(NaN));
   assert.equal(events.length, 4);
 });
+
+// The float sites of HomePieceOfFurniture (ruling PR-5; docs/REFACTOR.md, batch 4's items 36 and 37): each witness was found by a
+// search of 300 000 queries near the decision edges (docs/FORK.md, "The HomePieceOfFurniture float search") and printed by OpenJDK 21
+// running HomePieceOfFurniture.java of bb90e71; the floats are written as Float.toString prints them and read back with Math.fround.
+/** A home piece at (x, y), widthInPlan × depthInPlan in plan, turned by angle, its name offset by (nameX, nameY), all Java floats. */
+function floatPiece(x, y, width, depth, angle, nameX = 0, nameY = 0) {
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(Math.fround(x));
+  piece.setY(Math.fround(y));
+  piece.setWidthInPlan(Math.fround(width));
+  piece.setDepthInPlan(Math.fround(depth));
+  piece.setAngle(Math.fround(angle));
+  piece.setNameXOffset(Math.fround(nameX));
+  piece.setNameYOffset(Math.fround(nameY));
+  return piece;
+}
+const f = Math.fround;
+
+test('HomePieceOfFurniture\'s rectangle in plan starts at a float corner, as Java\'s (defect 155)', () => {
+  // HPF:1810-1813: Rectangle2D.Float(getX() - getWidthInPlan() / 2, getY() - getDepthInPlan() / 2, ...), float differences. Printed by
+  // OpenJDK 21: the piece at (739.5358f, -801.19073f), 460.72565f × 220.35321f, turned by 1.5707964f, has its points at
+  // [[849.7124, -1031.5536], [849.7124, -570.8279], [629.3592, -570.8279], [629.3592, -1031.5536]] and does not intersect the
+  // rectangle from (849.7124f, -615.9683f) to (855.3217f, -609.4052f), whose left side is its right side
+  const piece = floatPiece(739.5358, -801.19073, 460.72565, 220.35321, 1.5707964);
+  assert.equal(piece.intersectsRectangle(f(849.7124), f(-615.9683), f(855.3217), f(-609.4052)), false);
+});
+
+test('HomePieceOfFurniture.getPoints reads its points as floats, as Java\'s (defect 156)', () => {
+  // HPF:1667-1675: float [][] points filled by currentSegment(float []). Printed by OpenJDK 21: the piece at (461.75638f, -179.83838f),
+  // 104.35742f × 166.85852f, turned by 4.4657087f, has its third point at (529.9188, -250.80978): no corner within 6.4256887f of
+  // (529.9188f, -257.2355f). The core's point is a float now, within a float of Java's (geom.js's iterator adds the size to the
+  // corner in doubles: docs/FORK.md, "Findings left unfixed")
+  const piece = floatPiece(461.75638, -179.83838, 104.35742, 166.85852, 4.4657087);
+  const point = piece.getPoints()[2];
+  assert.deepEqual([point[0], point[1]], [Math.fround(point[0]), Math.fround(point[1])]);
+  closeTo(point[0], 529.9188, 'x');
+  closeTo(point[1], -250.80978, 'y');
+  assert.equal(piece.isPointAt(f(529.9188), f(-257.2355), f(6.4256887)), false);
+});
+
+test('HomePieceOfFurniture.containsPoint tests the square of the margin Java computes in floats (defect 157)', () => {
+  // HPF:1698: getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin), float arguments (batch 4's item 36, defect 97's
+  // kind). Printed by OpenJDK 21: the piece at (-293.32162f, -690.05f), 183.88565f × 282.23868f, turned by 1.5707964f, does not contain
+  // (-434.44095f, -578.7376f) with a margin of 19.369587f
+  const piece = floatPiece(-293.32162, -690.05, 183.88565, 282.23868, 1.5707964);
+  assert.equal(piece.containsPoint(f(-434.44095), f(-578.7376), f(19.369587)), false);
+});
+
+test('HomePieceOfFurniture.isPointAt subtracts in floats, as Java does (defect 158)', () => {
+  // HPF:1708: Math.abs(x - point[0]) <= margin, float differences. Printed by OpenJDK 21: the piece at (-137.47563f, -574.7751f),
+  // 246.3352f × 404.59192f, turned by 5.156893f (its fourth point (-7.801255, -376.5871)) has a corner within 19.05236f of
+  // (-26.853617f, -376.5871f)
+  const piece = floatPiece(-137.47563, -574.7751, 246.3352, 404.59192, 5.156893);
+  assert.equal(piece.isPointAt(f(-26.853617), f(-376.5871), f(19.05236)), true);
+});
+
+test('HomePieceOfFurniture.isTopLeftPointAt compares with the float square of the margin (defect 159)', () => {
+  // HPF:1723: distanceSquareToTopLeftPoint <= margin * margin, a float product. Printed by OpenJDK 21: the piece at
+  // (-259.7801f, 605.61926f), 327.5582f × 29.204733f, turned by 0.6287923f, has its top left point within 5.09564f of
+  // (-386.68576f, 501.56967f) (5.09564f * 5.09564f is the float 25.96555)
+  const piece = floatPiece(-259.7801, 605.61926, 327.5582, 29.204733, 0.6287923);
+  assert.equal(piece.isTopLeftPointAt(f(-386.68576), f(501.56967), f(5.09564)), true);
+});
+
+test('HomePieceOfFurniture.isTopRightPointAt compares with the float square of the margin (defect 160)', () => {
+  // HPF:1736. Printed by OpenJDK 21: the piece at (135.45743f, -135.43077f), 159.67851f × 9.600183f, turned by 1.9941305f, has its
+  // top right point within 4.570707f of (108.22293f, -56.253685f)
+  const piece = floatPiece(135.45743, -135.43077, 159.67851, 9.600183, 1.9941305);
+  assert.equal(piece.isTopRightPointAt(f(108.22293), f(-56.253685), f(4.570707)), true);
+});
+
+test('HomePieceOfFurniture.isBottomRightPointAt compares with the float square of the margin (defect 161)', () => {
+  // HPF:1762. Printed by OpenJDK 21: the piece at (-16.15778f, 644.8392f), 285.17648f × 11.496133f, turned by 3.4704251f, has its
+  // bottom right point within 19.56846f of (-129.8943f, 590.47327f)
+  const piece = floatPiece(-16.15778, 644.8392, 285.17648, 11.496133, 3.4704251);
+  assert.equal(piece.isBottomRightPointAt(f(-129.8943), f(590.47327), f(19.56846)), true);
+});
+
+test('HomePieceOfFurniture.isBottomLeftPointAt compares with the float square of the margin (defect 162)', () => {
+  // HPF:1749. Printed by OpenJDK 21: the piece at (-310.86566f, -169.3458f), 468.4821f × 413.57312f, turned by 2.1925473f, has its
+  // bottom left point (-342.51828, -480.19568) within 12.229047f of (-350.53958f, -489.4265f)
+  const piece = floatPiece(-310.86566, -169.3458, 468.4821, 413.57312, 2.1925473);
+  assert.equal(piece.isBottomLeftPointAt(f(-350.53958), f(-489.4265), f(12.229047)), true);
+});
+
+test('HomePieceOfFurniture.isNameCenterPointAt subtracts in floats, as Java does (defect 163)', () => {
+  // HPF:1773-1774: Math.abs(x - getX() - getNameXOffset()) <= margin, float differences. Printed by OpenJDK 21: the piece at
+  // (709.7207f, -20.804121f), its name offset by (6.1572714f, -46.981415f), has not its name within 10.807035f of (714.7552f, -56.9785f):
+  // y - getY() - getNameYOffset() is the float 10.807037
+  const piece = floatPiece(709.7207, -20.804121, 479.52664, 405.22644, 1.5707964, 6.1572714, -46.981415);
+  assert.equal(piece.isNameCenterPointAt(f(714.7552), f(-56.9785), f(10.807035)), false);
+});
+
+test('HomePieceOfFurniture.isAtLevel adds the top of the piece in floats, as Java does (defect 164)', () => {
+  // HPF:1654: float topElevation = this.level.getElevation() + this.elevation + this.heightInPlan (batch 4's item 37). Printed by
+  // OpenJDK 21: a staircase on a level at 254.90945f, 52.31133f high above it and 209.87747f high, reaches the level at 517.09827f,
+  // the float sum (the double sum 517.0982551574707 is below it)
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setLevel(new Level('l1', f(254.90945), 12, 250));
+  piece.setElevation(f(52.31133));
+  piece.setHeightInPlan(f(209.87747));
+  piece.setStaircaseCutOutShape('M0,0 v1 h1 v-1 z');
+  assert.equal(piece.isAtLevel(new Level('l2', f(517.09827), 12, 250)), true);
+});
+
+test('HomePieceOfFurniture.isParallelToWall reads the wall\'s direction as a float difference, as Java does (defect 165)', () => {
+  // HPF:1784-1785: float deltaY = wall.getYEnd() - wall.getYStart(), float deltaX. Printed by OpenJDK 21: a piece turned by 0.25830668f
+  // is parallel to the wall from (677.5398f, 279.94037f) to (-777.26605f, -131.72498f), within 1° of its opposite direction
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setAngle(f(0.25830668));
+  assert.equal(piece.isParallelToWall(new Wall(f(677.5398), f(279.94037), f(-777.26605), f(-131.72498), 10, 250)), true);
+});
+
+test('HomePieceOfFurniture.getGroundElevation adds the level\'s elevation in floats, as Java does (defect 166)', () => {
+  // HPF:930: this.elevation + this.level.getElevation(), a float sum (an overflow, as defects 123 and 134-136). Printed by OpenJDK 21:
+  // a piece 3.0E38 above a level at 3.0E38 has a ground elevation of Infinity
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setLevel(new Level('high', f(3.0E38), 12, 250));
+  piece.setElevation(f(3.0E38));
+  assert.equal(piece.getGroundElevation(), Infinity);
+});

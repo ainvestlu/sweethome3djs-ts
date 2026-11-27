@@ -1445,7 +1445,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public getGroundElevation(): number {
         if (this.level != null){
-            return this.elevation + this.level.getElevation();
+            // a float sum, as Java's (defect 166)
+            return Math.fround(this.elevation + this.level.getElevation());
         } else {
             return this.elevation;
         }
@@ -2162,7 +2163,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @private
      */
     isTopAtLevel(level: Level): boolean {
-        const topElevation: number = this.level.getElevation() + this.elevation + this.heightInPlan;
+        // a float sum of three, as Java's (defect 164)
+        const topElevation: number = Math.fround(Math.fround(this.level.getElevation() + this.elevation) + this.heightInPlan);
         if (this.staircaseCutOutShape != null){
             return topElevation >= level.getElevation();
         } else {
@@ -2179,6 +2181,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         const it: java.awt.geom.PathIterator = this.getShape().getPathIterator(null);
         for(let i: number = 0; i < piecePoints.length; i++) {{
             it.currentSegment(piecePoints[i]);
+            // read as floats, as Java's float [] (defect 156)
+            piecePoints[i][0] = Math.fround(piecePoints[i][0]);
+            piecePoints[i][1] = Math.fround(piecePoints[i][1]);
             it.next();
         };}
         return piecePoints;
@@ -2213,7 +2218,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         if (margin === 0){
             return this.getShape().contains(x, y);
         } else {
-            return this.getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin);
+            // the square of the margin, float operations as Java's (defect 157)
+            return this.getShape().intersects(Math.fround(x - margin), Math.fround(y - margin), Math.fround(2 * margin), Math.fround(2 * margin));
         }
     }
 
@@ -2231,7 +2237,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
             for(let index = 0; index < array.length; index++) {
                 let point = array[index];
                 {
-                    if (Math.abs(x - point[0]) <= margin && Math.abs(y - point[1]) <= margin){
+                    // float differences, as Java's (defect 158)
+                    if (Math.abs(Math.fround(x - point[0])) <= margin && Math.abs(Math.fround(y - point[1])) <= margin){
                         return true;
                     }
                 }
@@ -2252,7 +2259,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public isTopLeftPointAt(x: number, y: number, margin: number): boolean {
         const points: number[][] = this.getPoints();
         const distanceSquareToTopLeftPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]);
-        return distanceSquareToTopLeftPoint <= margin * margin && distanceSquareToTopLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]) && distanceSquareToTopLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
+        // the float square of the margin, as Java's (defect 159)
+        return distanceSquareToTopLeftPoint <= Math.fround(margin * margin) && distanceSquareToTopLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]) && distanceSquareToTopLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
     }
 
     /**
@@ -2267,7 +2275,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public isTopRightPointAt(x: number, y: number, margin: number): boolean {
         const points: number[][] = this.getPoints();
         const distanceSquareToTopRightPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]);
-        return distanceSquareToTopRightPoint <= margin * margin && distanceSquareToTopRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]) && distanceSquareToTopRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
+        // the float square of the margin, as Java's (defect 160)
+        return distanceSquareToTopRightPoint <= Math.fround(margin * margin) && distanceSquareToTopRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]) && distanceSquareToTopRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
     }
 
     /**
@@ -2282,7 +2291,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public isBottomLeftPointAt(x: number, y: number, margin: number): boolean {
         const points: number[][] = this.getPoints();
         const distanceSquareToBottomLeftPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
-        return distanceSquareToBottomLeftPoint <= margin * margin && distanceSquareToBottomLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]) && distanceSquareToBottomLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
+        // the float square of the margin, as Java's (defect 162)
+        return distanceSquareToBottomLeftPoint <= Math.fround(margin * margin) && distanceSquareToBottomLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[0][0], points[0][1]) && distanceSquareToBottomLeftPoint < java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
     }
 
     /**
@@ -2297,7 +2307,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public isBottomRightPointAt(x: number, y: number, margin: number): boolean {
         const points: number[][] = this.getPoints();
         const distanceSquareToBottomRightPoint: number = java.awt.geom.Point2D.distanceSq(x, y, points[2][0], points[2][1]);
-        return distanceSquareToBottomRightPoint <= margin * margin && distanceSquareToBottomRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]) && distanceSquareToBottomRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
+        // the float square of the margin, as Java's (defect 161)
+        return distanceSquareToBottomRightPoint <= Math.fround(margin * margin) && distanceSquareToBottomRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[1][0], points[1][1]) && distanceSquareToBottomRightPoint < java.awt.geom.Point2D.distanceSq(x, y, points[3][0], points[3][1]);
     }
 
     /**
@@ -2310,7 +2321,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @return {boolean}
      */
     public isNameCenterPointAt(x: number, y: number, margin: number): boolean {
-        return Math.abs(x - this.getX() - this.getNameXOffset()) <= margin && Math.abs(y - this.getY() - this.getNameYOffset()) <= margin;
+        // float differences, as Java's (defect 163)
+        return Math.abs(Math.fround(Math.fround(x - this.getX()) - this.getNameXOffset())) <= margin && Math.abs(Math.fround(Math.fround(y - this.getY()) - this.getNameYOffset())) <= margin;
     }
 
     /**
@@ -2321,8 +2333,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public isParallelToWall(wall: Wall): boolean {
         if (wall.getArcExtent() == null){
-            const deltaY: number = wall.getYEnd() - wall.getYStart();
-            const deltaX: number = wall.getXEnd() - wall.getXStart();
+            // float differences, as Java's (defect 165)
+            const deltaY: number = Math.fround(wall.getYEnd() - wall.getYStart());
+            const deltaX: number = Math.fround(wall.getXEnd() - wall.getXStart());
             if (deltaX === 0 && deltaY === 0){
                 return false;
             } else {
@@ -2344,7 +2357,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     getShape(): java.awt.Shape {
         if (this.shapeCache == null){
-            const pieceRectangle: java.awt.geom.Rectangle2D = new java.awt.geom.Rectangle2D.Float(this.getX() - this.getWidthInPlan() / 2, this.getY() - this.getDepthInPlan() / 2, this.getWidthInPlan(), this.getDepthInPlan());
+            // the corner, float differences as Java's (defect 155)
+            const pieceRectangle: java.awt.geom.Rectangle2D = new java.awt.geom.Rectangle2D.Float(Math.fround(this.getX() - Math.fround(this.getWidthInPlan() / 2)), Math.fround(this.getY() - Math.fround(this.getDepthInPlan() / 2)), this.getWidthInPlan(), this.getDepthInPlan());
             const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(this.getAngle(), this.getX(), this.getY());
             const it: java.awt.geom.PathIterator = pieceRectangle.getPathIterator(rotation);
             const pieceShape: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
