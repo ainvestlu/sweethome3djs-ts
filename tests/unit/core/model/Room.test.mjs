@@ -752,3 +752,14 @@ test('Room.getArea reads the outlines of a room that is not one polygon as float
   assert.equal(crossed.isSingular(), false);
   assert.equal(crossed.getArea(), Math.fround(0.003938906));
 });
+
+test('Room.intersectsRectangle tests the rectangle Java stores in floats (defect 211)', () => {
+  // Room.java:763-767: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the
+  // height. Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0,
+  // so its right side is at 0.0, left of the room, whose left side is at 5.0E-6. The corner 1.0E-4f gives the width 1000.0001 and a
+  // right side past it
+  const square = room([[Math.fround(5.0E-6), 0], [10, 0], [10, 10], [Math.fround(5.0E-6), 10]]);
+  assert.deepEqual([square.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    square.intersectsRectangle(Math.fround(1.0E-5), 3, -1000, 2),
+    square.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)], [false, false, true]);
+});

@@ -616,8 +616,10 @@ Float.compare = function(value1, value2) {
  * <code>(float)(x + ctrl * w)</code> for an ellipse's curves) before the transform, the transform's result is a float again, and the
  * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. geom.js (the page library, unchanged) does all three in doubles.
  * Each returns a geom.js <code>GeneralPath</code> holding Java's float points, an empty one for a negative width or height (the
- * iterators are done at once then: <code>w &lt; 0 || h &lt; 0</code>).
- * Adapted from java.awt.geom.RectIterator, java.awt.geom.EllipseIterator and java.awt.geom.Path2D.Float.append (OpenJDK 21)
+ * iterators are done at once then: <code>w &lt; 0 || h &lt; 0</code>). <code>spanningRectangle</code> returns the
+ * <code>Rectangle2D.Float</code> itself that Java builds from two corners, its four fields floats as Java stores them.
+ * Adapted from java.awt.geom.RectIterator, java.awt.geom.EllipseIterator, java.awt.geom.Path2D.Float.append,
+ * java.awt.geom.Rectangle2D.add and java.awt.geom.Rectangle2D.Float.setRect (OpenJDK 21)
  * @class
  * @ignore
  */
@@ -667,6 +669,31 @@ Path2DFloat.rectangle = function(x, y, width, height, transform) {
   }
   path.closePath();
   return path;
+}
+
+/**
+ * Returns the rectangle Java builds from the corners (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>), each a
+ * float, as <code>new Rectangle2D.Float(x0, y0, 0, 0)</code> then <code>add(x1, y1)</code>: <code>Rectangle2D.add</code> takes the
+ * least and the greatest abscissa and ordinate and calls <code>setRect(x1, y1, x2 - x1, y2 - y1)</code>, and
+ * <code>Rectangle2D.Float.setRect(double, double, double, double)</code> stores <code>(float)</code> of each value, so the width and
+ * the height are rounded to floats and the far sides may differ from the corner given. geom.js's <code>setRect</code> stores the doubles.
+ * @param {number} x0
+ * @param {number} y0
+ * @param {number} x1
+ * @param {number} y1
+ * @return {java.awt.geom.Rectangle2D.Float}
+ */
+Path2DFloat.spanningRectangle = function(x0, y0, x1, y1) {
+  // Java's parameters are floats; Math.min and Math.max treat -0 and NaN as Java's do (getMaxX() of the empty rectangle is x0 + 0)
+  var left = Math.fround(x0);
+  var top = Math.fround(y0);
+  var right = Math.fround(x1);
+  var bottom = Math.fround(y1);
+  var minX = Math.min(left, right);
+  var minY = Math.min(top, bottom);
+  var maxX = Math.max(left + 0, right);
+  var maxY = Math.max(top + 0, bottom);
+  return new java.awt.geom.Rectangle2D.Float(Math.fround(minX), Math.fround(minY), Math.fround(maxX - minX), Math.fround(maxY - minY));
 }
 
 /**

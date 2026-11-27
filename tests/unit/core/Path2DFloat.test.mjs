@@ -57,3 +57,38 @@ test('Path2DFloat.rectangle and ellipse are empty for a negative width or height
   assert.deepEqual(segments(Path2DFloat.ellipse(0, 0, 5, -1, AffineTransform.getRotateInstance(1, 2, 3))), []);
   assert.deepEqual(segments(Path2DFloat.rectangle(0, 0, -0, 5, null)).length, 6); // -0 is not below 0
 });
+
+test('Path2DFloat.ellipse of a zero size is a path of coinciding points, and of a -0 width a flat path, as Java\'s iterator gives', () => {
+  // EllipseIterator is done at once only for w < 0 || h < 0: 0 and -0 pass. Printed by OpenJDK 21: Ellipse2D.Float(3, 4, 0, 0) appended
+  // to a GeneralPath is a move to (3, 4), four curves through (3, 4) and a close; Ellipse2D.Float(3, 4, -0f, 5) keeps x = 3 throughout
+  assert.deepEqual(segments(Path2DFloat.ellipse(3, 4, 0, 0, null)), [
+    [0, 3, 4], [3, 3, 4, 3, 4, 3, 4], [3, 3, 4, 3, 4, 3, 4], [3, 3, 4, 3, 4, 3, 4], [3, 3, 4, 3, 4, 3, 4], [4]]);
+  assert.deepEqual(segments(Path2DFloat.ellipse(3, 4, -0, 5, null)), floats([
+    [0, 3, 6.5], [3, 3, 7.880712, 3, 9, 3, 9], [3, 3, 9, 3, 7.880712, 3, 6.5], [3, 3, 5.119288, 3, 4, 3, 4],
+    [3, 3, 4, 3, 5.119288, 3, 6.5], [4]]));
+});
+
+/** The corner, the width and the height <code>rectangle</code> stores, and its far sides. */
+const stored = (rectangle) => [rectangle.getX(), rectangle.getY(), rectangle.getWidth(), rectangle.getHeight(), rectangle.getMaxX(),
+  rectangle.getMaxY()];
+
+test('Path2DFloat.spanningRectangle is Java\'s Rectangle2D.Float(x0, y0, 0, 0) after add(x1, y1): its four fields floats', () => {
+  // Rectangle2D.add(double, double) calls setRect(x1, y1, x2 - x1, y2 - y1) with the least and greatest coordinates, and
+  // Rectangle2D.Float.setRect(double...) stores (float) of each. Printed by OpenJDK 21 (x, y, width, height, getMaxX(), getMaxY()):
+  // (-1000, 2)-(1.0E-5f, 3) and the corners the other way: -1000.0 2.0 1000.0 1.0, maxX 0.0, maxY 3.0
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(-1000, 2, F(1.0E-5), 3)), [-1000, 2, 1000, 1, 0, 3]);
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(F(1.0E-5), 3, -1000, 2)), [-1000, 2, 1000, 1, 0, 3]);
+  // (0.1f, 0.2f)-(1234.567f, -9876.543f): 0.1 -9876.543 1234.467 9876.743, maxX 1234.5670410171151, maxY 0.2001953125
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(0.1, 0.2, 1234.567, -9876.543)),
+    [F(0.1), F(-9876.543), F(1234.467), F(9876.743), 1234.5670410171151, 0.2001953125]);
+  // (10, 20)-(10, 20): 10.0 20.0 0.0 0.0; (-0f, -0f)-(-0f, -0f) and (0f, -0f)-(-0f, 0f): -0.0 -0.0 0.0 0.0, maxX 0.0, maxY 0.0
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(10, 20, 10, 20)), [10, 20, 0, 0, 10, 20]);
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(-0, -0, -0, -0)), [-0, -0, 0, 0, 0, 0]);
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(0, -0, -0, 0)), [-0, -0, 0, 0, 0, 0]);
+  // (NaN, 1)-(2, 3): NaN 1.0 NaN 2.0; (1, 2)-(NaN, 3): NaN 2.0 NaN 1.0; (-3.0E38f, -3.0E38f)-(3.0E38f, 3.0E38f): the size overflows
+  // to Infinity
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(NaN, 1, 2, 3)), [NaN, 1, NaN, 2, NaN, 3]);
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(1, 2, NaN, 3)), [NaN, 2, NaN, 1, NaN, 3]);
+  assert.deepEqual(stored(Path2DFloat.spanningRectangle(F(-3.0E38), F(-3.0E38), F(3.0E38), F(3.0E38))),
+    [F(-3.0E38), F(-3.0E38), Infinity, Infinity, Infinity, Infinity]);
+});

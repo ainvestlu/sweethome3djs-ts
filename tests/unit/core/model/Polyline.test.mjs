@@ -841,3 +841,14 @@ test('Polyline.getPointIndexAt subtracts in floats, as Java (defect 140)', () =>
   const polyline = floatPolyline([[25.79854, 15.851497], [-0.69792145, 21.213947], [28.401527, 19.61113]]);
   assert.equal(polyline.getPointIndexAt(Math.fround(-2.300339), Math.fround(21.213951), Math.fround(1.6024175)), 1);
 });
+
+test('Polyline.intersectsRectangle tests the rectangle Java stores in floats (defect 213)', () => {
+  // PL:654-658: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the height.
+  // Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0, so its
+  // right side is at 0.0, left of the polyline from (5.000005f, 0) to (5.000005f, 10), 10 thick, whose left side is near 5.0E-6; the
+  // corner 1.0E-4f gives the width 1000.0001 and a right side past it
+  const polyline = floatPolyline([[5.000005, 0], [5.000005, 10]]);
+  polyline.setThickness(10);
+  assert.deepEqual([polyline.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    polyline.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)], [false, true]);
+});

@@ -292,7 +292,8 @@ declare namespace Float {
 
 /**
  * A bridge of src/core.js: the paths Java builds by appending a Rectangle2D.Float or an Ellipse2D.Float through its path iterator,
- * transformed or not (null), to a GeneralPath, each point a float as java.awt.geom's iterators and Path2D.Float give it.
+ * transformed or not (null), to a GeneralPath, each point a float as java.awt.geom's iterators and Path2D.Float give it, and the
+ * Rectangle2D.Float Java builds from two corners.
  * @private
  */
 declare namespace Path2DFloat {
@@ -300,6 +301,11 @@ declare namespace Path2DFloat {
     function rectangle(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
     /** Returns the path of <code>new Ellipse2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */
     function ellipse(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+    /**
+     * Returns the rectangle of <code>new Rectangle2D.Float(x0, y0, 0, 0)</code> after <code>add(x1, y1)</code>: its corner, width and
+     * height floats, as Java stores them.
+     */
+    function spanningRectangle(x0: number, y0: number, x1: number, y1: number): java.awt.geom.Rectangle2D.Float;
 }
 
 /**

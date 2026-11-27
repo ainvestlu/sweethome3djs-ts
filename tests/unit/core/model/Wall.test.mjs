@@ -1131,3 +1131,14 @@ test('Wall.isMiddlePointAt ends its middle line at float halves of float sums, a
   const wall = new Wall(F(-443.12994), F(59.841095), F(-132.00363), F(382.2352), F(27.399317), 250);
   assert.equal(wall.isMiddlePointAt(F(-277.70886), F(211.165), F(0.3598276)), true);
 });
+
+test('Wall.intersectsRectangle tests the rectangle Java stores in floats (defect 212)', () => {
+  // Wall.java:1087-1091: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the
+  // height. Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0,
+  // so its right side is at 0.0, left of the wall, 1.0E-6 thick, around x = 5.0E-6. The corner 1.0E-4f gives the width 1000.0001 and a
+  // right side past it
+  const wall = new Wall(Math.fround(5.0E-6), 0, Math.fround(5.0E-6), 100, Math.fround(1.0E-6), 100);
+  assert.deepEqual([wall.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    wall.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
+    [false, true]);
+});

@@ -299,3 +299,13 @@ test('Label.containsPoint subtracts in floats, as Java (defect 141)', () => {
   const label = new Label('t', Math.fround(-2.9847293), Math.fround(422.81772));
   assert.equal(label.containsPoint(Math.fround(0.15209916), Math.fround(422.81772), Math.fround(3.1368284)), true);
 });
+
+test('Label.intersectsRectangle tests the rectangle Java stores in floats (defect 214)', () => {
+  // LB:330-335: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the height.
+  // Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0, so its
+  // right side is at 0.0, left of the label's point at 5.0E-6. The corner 1.0E-4f gives the width 1000.0001 and a right side past it
+  const label = new Label('t', Math.fround(5.0E-6), 2.5);
+  assert.deepEqual([label.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    label.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
+    [false, true]);
+});

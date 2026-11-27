@@ -563,3 +563,14 @@ test('DimensionLine\'s end mark circle of a negative size is no shape, as Java\'
   line.setEndMarkSize(-10);
   assert.deepEqual([line.containsPoint(2.5, 0, 0), line.intersectsRectangle(2, -1, 3, 1)], [false, false]);
 });
+
+test('DimensionLine.intersectsRectangle tests the rectangle Java stores in floats (defect 215)', () => {
+  // DL:449-453: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the height.
+  // Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0, so its
+  // right side is at 0.0, left of the vertical dimension line at 5.0E-6. The corner 1.0E-4f gives the width 1000.0001 and a right side
+  // past it
+  const line = new DimensionLine(Math.fround(5.0E-6), 0, Math.fround(5.0E-6), 10, 0);
+  assert.deepEqual([line.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    line.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
+    [false, true]);
+});

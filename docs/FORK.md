@@ -447,15 +447,24 @@ the 15 counted are, in order:
 | 207 | Step 1d plan 4: `HomeFurnitureGroup.getPrice` threw Big.js's error where a piece's second price read is null, where Java throws `NullPointerException` | ad08c99 |
 | 208 | Step 1d plan 4: `Home.getSubList` threw for a null item where Java's `Class.isInstance(null)` is false (fixed at 969ef2c, numbered in Task 8's fix round) | f2d999b |
 | 209 | Step 1d plan 4: `Home.getPieceOfFurnitureGroup` went past a null piece where Java's `homePiece.equals` throws a `NullPointerException` | f2d999b |
+| 210 | Step 1d plan 4, final review: `HomePieceOfFurniture.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 211 | Step 1d plan 4, final review: `Room.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 212 | Step 1d plan 4, final review: `Wall.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 213 | Step 1d plan 4, final review: `Polyline.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 214 | Step 1d plan 4, final review: `Label.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 215 | Step 1d plan 4, final review: `DimensionLine.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 216 | Step 1d plan 4, final review: `Compass.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
+| 217 | Step 1d plan 4, final review: `ObserverCamera.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
 U-3); a row's commit is named by the `(defect <n>)` its message ends with, since a commit cannot hold its own id, except plan 3's
-rows, written at its close, which name the commit by its id (several of its commits fix a range of defects). Plan 4 numbers 105-209
-and names its commits the same way; the rows whose search would find another commit or none (38-45, 155-166, 207-209) name the id,
-written at Step 1d's close. Step 1d fixed defects 16-209: plan 1 16-30, plan 2 31-45, plan 3 46-104, plan 4 105-209. Four sections
-also summarise a search ("The DimensionLine float search", "The Wall float search", "The Polyline float search", "The
-HomePieceOfFurniture float search"): each of their defects has its own section and row besides.
+rows, written at its close, which name the commit by its id (several of its commits fix a range of defects). Plan 4 numbers 105-217
+(210-217 in the fix round of its final review) and names its commits the same way; the rows whose search would find another commit or
+none (38-45, 155-166, 207-209) name the id, written at Step 1d's close. Step 1d fixed defects 16-217: plan 1 16-30, plan 2 31-45, plan
+3 46-104, plan 4 105-217. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
+Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
+its own section and row besides.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
@@ -3324,6 +3333,98 @@ made.
   caller builds a home from a list holding null).
 - After: a `TypeError` with Java's message at the null piece, then the identity, Java's `Object.equals` (no piece of the core overrides it).
 - Proof: the `(defect 209)` test, red before the fix (no exception).
+
+### The intersectsRectangle float rectangle (2026-11-27, model refactor plan 4, final review fix round; defects 210-217)
+
+- Java: every `intersectsRectangle(float x0, float y0, float x1, float y1)` of the model builds its query rectangle as `new
+  Rectangle2D.Float(x0, y0, 0, 0)` then `rectangle.add(x1, y1)`; `Rectangle2D.add` calls `setRect(x1, y1, x2 - x1, y2 - y1)` with the least
+  and greatest coordinates, and `Rectangle2D.Float.setRect(double, double, double, double)` stores `(float)` of each value, so the width and
+  the height are floats and the far sides `getX() + getWidth()` may differ from the corner given. Printed by OpenJDK 21:
+  `Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3)` stores the width `1000.0`, so its right side is at `0.0`, not `1.0E-5`.
+- Before: geom.js's `Rectangle2D.Float.setRect$double...` stores the doubles unrounded (`geom.js:19103-19108`), so the core tested up to
+  `x1` itself. Found by the final review of plan 4 (finding I1), the sibling of the margin squares of defects 97-103 and 157 (ruling PR-5, a
+  boolean); P4-E's and PF4-6's searches had not looked at this shared site.
+- After: the bridge `Path2DFloat.spanningRectangle(x0, y0, x1, y1)` (`sh3djs/src/core.js`, declared in `sweethome3djs.d.ts`) returns
+  geom.js's `Rectangle2D.Float` holding Java's four floats: the corners rounded to floats (Java's parameters are floats; `PlanController`
+  passes doubles), the least of each axis and `(float)` of the difference. All eight classes build their rectangle with it; geom.js is
+  unchanged (P4-E). The bridge is tested against OpenJDK 21 in `tests/unit/core/Path2DFloat.test.mjs` (the witness rectangle, the corners
+  either way, a width rounded to `1234.467`, `-0`, NaN and an overflow to `Infinity`).
+- Search: 25 000 rectangles per class (left corner between `0` and `-10000`, right corner within `1.0E-4` of the shape's left side, either
+  order, random heights) against the eight witness objects below: before the fix 930 (`Label`) to 2210 (`Wall`) answers of each class
+  differed from Java's, after it none. One defect per method (PF-9, PR-7's one per method).
+- Reach: a rubber-band selection in the plan whose far side ends within half a float of an item's outline (a width near 1000 is a multiple
+  of `6.1E-5`, so the far side moves by up to `3.1E-5`).
+
+### HomePieceOfFurniture.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 210)
+
+- Java: `intersectsRectangle` (`HomePieceOfFurniture.java:1682-1687`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the
+  float rectangle of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the piece made from `new
+  CatalogPieceOfFurniture("n", null, null, 10, 10, 10, true, false)`, at `x = 5.000005f`, `y = 5`, `10` × `10` in plan (its points
+  `[[4.7683716E-6, 0.0], [10.000005, 0.0], ...]`) does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`, and intersects the
+  one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true. `HomeFurnitureGroup`, whose `intersectsRectangle` asks each
+  piece, gets the fix through its pieces.
+- Proof: the `(defect 210)` test of `tests/unit/core/model/HomePieceOfFurniture.test.mjs`, red before the fix.
+
+### Room.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 211)
+
+- Java: `intersectsRectangle` (`Room.java:763-767`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float rectangle of
+  "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the room `[[5.0E-6f, 0], [10, 0], [10, 10], [5.0E-6f, 10]]`, with
+  the corners given either way does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`, and intersects the one to `(1.0E-4f,
+  3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 211)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix.
+
+### Wall.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 212)
+
+- Java: `intersectsRectangle` (`Wall.java:1087-1091`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float rectangle
+  of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the wall from `(5.0E-6f, 0)` to `(5.0E-6f, 100)`, `1.0E-6f`
+  thick does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`, and intersects the one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 212)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix.
+
+### Polyline.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 213)
+
+- Java: `intersectsRectangle` (`Polyline.java:654-658`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float
+  rectangle of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the polyline from `(5.000005f, 0)` to `(5.000005f,
+  10)`, `10` thick (its stroked shape's left side near `5.0E-6`) does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`, and
+  intersects the one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 213)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix.
+
+### Label.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 214)
+
+- Java: `intersectsRectangle` (`Label.java:330-335`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float rectangle
+  of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the label at `(5.0E-6f, 2.5)` (here `Rectangle2D.contains(x,
+  y)`, whose far side `x < getX() + getWidth()` reads the float width) does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`,
+  and intersects the one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 214)` test of `tests/unit/core/model/Label.test.mjs`, red before the fix.
+
+### DimensionLine.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 215)
+
+- Java: `intersectsRectangle` (`DimensionLine.java:449-453`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float
+  rectangle of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the dimension line from `(5.0E-6f, 0)` to `(5.0E-6f,
+  10)`, offset `0` does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`, and intersects the one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 215)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix.
+
+### Compass.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 216)
+
+- Java: `intersectsRectangle` (`Compass.java:284-289`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float rectangle
+  of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the compass at `(5.000005f, 2.5)`, `10` wide (its disc's left
+  side near `5.0E-6`) does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f, 3)`, and intersects the one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 216)` test of `tests/unit/core/model/Compass.test.mjs`, red before the fix.
+
+### ObserverCamera.intersectsRectangle tested a rectangle stored in doubles (2026-11-27, model refactor plan 4, final review fix round; defect 217)
+
+- Java: `intersectsRectangle` (`ObserverCamera.java:231-236`) builds `new Rectangle2D.Float(x0, y0, 0, 0)` and adds `(x1, y1)`: the float
+  rectangle of "The intersectsRectangle float rectangle" above. Printed by OpenJDK 21: the camera `new ObserverCamera(24.28572f, 2.5f, 170,
+  0, 0, 1)`, `48.57143` wide (its ellipse's left point at `5.722046E-6`) does not intersect the rectangle from `(-1000, 2)` to `(1.0E-5f,
+  3)`, and intersects the one to `(1.0E-4f, 3)`.
+- Before: true, true. After: `Path2DFloat.spanningRectangle`: false, true.
+- Proof: the `(defect 217)` test of `tests/unit/core/model/ObserverCamera.test.mjs`, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

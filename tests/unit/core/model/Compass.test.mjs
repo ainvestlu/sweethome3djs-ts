@@ -320,3 +320,13 @@ test('Compass.getPoints of a negative diameter throws Java\'s NoSuchElementExcep
   assert.throws(() => new Compass(0, 0, -50).getPoints(),
     (error) => error instanceof page.NoSuchElementException && error.message === 'rect iterator out of bounds');
 });
+
+test('Compass.intersectsRectangle tests the rectangle Java stores in floats (defect 216)', () => {
+  // CO:284-289: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the height.
+  // Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0, so its
+  // right side is at 0.0, left of the disc of the compass at (5.000005f, 2.5), 10 wide, whose left side is near 5.0E-6; the corner
+  // 1.0E-4f gives the width 1000.0001 and a right side past it
+  const compass = new Compass(Math.fround(5.000005), 2.5, 10);
+  assert.deepEqual([compass.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    compass.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)], [false, true]);
+});

@@ -192,8 +192,8 @@ class ObserverCamera extends Camera implements Selectable {
      * (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
-        const rectangle = new java.awt.geom.Rectangle2D.Float(x0, y0, 0, 0);
-        rectangle.add(x1, y1);
+        // the rectangle Java stores in floats (defect 217)
+        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
         return this.getShape().intersects(rectangle);
     }
 

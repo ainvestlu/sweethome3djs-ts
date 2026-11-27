@@ -1175,3 +1175,19 @@ test('HomePieceOfFurniture.isSortableProperty is true for the 23 names of Sortab
   assert.deepEqual(['custom', 'name', 'Width', '', 'toString'].map((name) => HomePieceOfFurniture.isSortableProperty(name)),
     [false, false, false, false, false]);
 });
+
+test('HomePieceOfFurniture.intersectsRectangle tests the rectangle Java stores in floats (defect 210)', () => {
+  // HPF:1682-1687: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the height.
+  // Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0, so its
+  // right side is at 0.0, left of the piece, whose left side is at 4.7683716E-6. The corner 1.0E-4f gives the width 1000.0001 and a
+  // right side past it
+  const piece = new HomePieceOfFurniture(new CatalogPieceOfFurniture('n', null, null, 10, 10, 10, true, false));
+  piece.setX(Math.fround(5.000005));
+  piece.setY(5);
+  piece.setWidthInPlan(10);
+  piece.setDepthInPlan(10);
+  // printed by OpenJDK 21: its points are [[4.7683716E-6, 0.0], [10.000005, 0.0], [10.000005, 10.0], [4.7683716E-6, 10.0]]
+  assert.deepEqual([piece.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    piece.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
+    [false, true]);
+});

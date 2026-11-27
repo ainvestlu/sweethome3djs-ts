@@ -296,3 +296,15 @@ test('ObserverCamera\'s ellipse is Java\'s float path: each point of its curves 
   assert.equal(new ObserverCamera(f(276.7463), f(-297.55814), f(172.18608), 0, 0, 1)
     .containsPoint(f(276.7463), f(-281.53995), f(6.1789827)), false);
 });
+
+test('ObserverCamera.intersectsRectangle tests the rectangle Java stores in floats (defect 217)', () => {
+  // OC:231-236: new Rectangle2D.Float(x0, y0, 0, 0) then add(x1, y1), which stores (float) of the corner, the width and the height.
+  // Printed by OpenJDK 21: Rectangle2D.Float(-1000, 2, 0, 0).add(1.0E-5f, 3) stores the width (float)(1.0E-5 + 1000) = 1000.0, so its
+  // right side is at 0.0, left of the camera's ellipse, whose left point is near 5.0E-6 (below).
+  // The corner 1.0E-4f gives the width 1000.0001 and a right side past it. Printed by OpenJDK 21: the camera at x = 24.28572f is 48.57143 wide, its ellipse's left point at
+  // 5.722046E-6
+  const camera = new ObserverCamera(Math.fround(24.28572), 2.5, 170, 0, 0, 1);
+  assert.deepEqual([camera.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
+    camera.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
+    [false, true]);
+});
