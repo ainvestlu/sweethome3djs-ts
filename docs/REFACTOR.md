@@ -244,7 +244,8 @@ own ES2015 `Map`, declared for the ES5 library.
    `Wall` (`:1017`), which add `dx` and `dy` in doubles where Java stores float sums (PR-8). `tests/unit/core/model/Room.test.mjs`
    pins the angle a round trip writes today, with Java's `4.7831855` in its comment.
 4. *Done in plan 4, Task 2 (defects 110-141, ruling P4-E)*: every site below had a witness in a search of at least 20 000 inputs
-   near its edge (`docs/FORK.md`, each class's "float search"), and the same search found the float differences of `Label.containsPoint`
+   near its edge (`docs/FORK.md`: the search sizes are in each defect's section, and `DimensionLine`, `Wall` and `Polyline` have a
+   "float search" section of their own), and the same search found the float differences of `Label.containsPoint`
    (defect 141), outside the six classes. What stays is `geom.js`'s (the last bullet). Floats kept in doubles (P3-C), exact if plan 4
    wants them, to take with plan 4's float pass and the exporter; a boolean they decide is a defect once a case shows it, as defects
    96-104 were (item 38 is one):

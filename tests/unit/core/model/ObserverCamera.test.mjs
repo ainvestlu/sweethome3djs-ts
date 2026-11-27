@@ -10,7 +10,9 @@
 // point may land one float step away from the JS edition's (a step is 7.6e-6 from 64 to 128, 3.8e-6 from 32 to 64); the largest
 // difference over the 112 coordinates below, against the printed decimals, is 8.0e-6 (measured 2026-11-25). 1E-5 accepts that one step
 // and nothing wider. Since defects 110-113 (plan 4) the sizes and the corner of the shapes are Java's floats; the comparisons above
-// are kept, and the points still differ by Java's final rounding of each rotated corner to a float (currentSegment(float[])).
+// are kept, and the points may still differ from Java's: java.awt.geom.RectIterator adds the width and the depth to the corner in
+// floats before the rotation, where geom.js's iterator adds in doubles (docs/FORK.md, "Findings left unfixed"; rounding each point to a
+// float, Java's currentSegment(float[]), changes none of those differences).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';

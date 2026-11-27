@@ -2146,8 +2146,8 @@
   },
   "sh3djs/src/core/model/Wall.ts": {
     "lines": {
-      "covered": 1075,
-      "total": 1075
+      "covered": 1079,
+      "total": 1079
     },
     "branches": {
       "covered": 235,

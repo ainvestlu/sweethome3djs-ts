@@ -294,7 +294,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     public getXArcCircleCenter(): number {
         const arcExtent = this.arcExtent;
         return arcExtent == null
-            ? Math.fround(Math.fround(this.xStart + this.xEnd) / 2)
+            ? Wall.floatHalfSum(this.xStart, this.xEnd)
             : this.getArcCircleCenter(arcExtent)[0];
     }
 
@@ -302,7 +302,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
     public getYArcCircleCenter(): number {
         const arcExtent = this.arcExtent;
         return arcExtent == null
-            ? Math.fround(Math.fround(this.yStart + this.yEnd) / 2)
+            ? Wall.floatHalfSum(this.yStart, this.yEnd)
             : this.getArcCircleCenter(arcExtent)[1];
     }
 
@@ -948,16 +948,20 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         const wallPoints = this.getPoints();
         const leftSideMiddlePointIndex = Math.floor(wallPoints.length / 4);
         const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
-        const half = (a: number, b: number): number => Math.fround(Math.fround(a + b) / 2);
         const middleLine = wallPoints.length % 4 === 0
             ? new java.awt.geom.Line2D.Float(
-                half(wallPoints[leftSideMiddlePointIndex - 1][0], wallPoints[leftSideMiddlePointIndex][0]),
-                half(wallPoints[leftSideMiddlePointIndex - 1][1], wallPoints[leftSideMiddlePointIndex][1]),
-                half(wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex + 1][0]),
-                half(wallPoints[rightSideMiddlePointIndex][1], wallPoints[rightSideMiddlePointIndex + 1][1]))
+                Wall.floatHalfSum(wallPoints[leftSideMiddlePointIndex - 1][0], wallPoints[leftSideMiddlePointIndex][0]),
+                Wall.floatHalfSum(wallPoints[leftSideMiddlePointIndex - 1][1], wallPoints[leftSideMiddlePointIndex][1]),
+                Wall.floatHalfSum(wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex + 1][0]),
+                Wall.floatHalfSum(wallPoints[rightSideMiddlePointIndex][1], wallPoints[rightSideMiddlePointIndex + 1][1]))
             : new java.awt.geom.Line2D.Float(wallPoints[leftSideMiddlePointIndex][0], wallPoints[leftSideMiddlePointIndex][1],
                 wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex][1]);
         return Wall.containsShapeAtWithMargin(middleLine, x, y, margin);
+    }
+
+    /** Returns <code>(a + b) / 2</code> computed in floats, a float sum halved in floats, as Java's (defects 135-137). */
+    private static floatHalfSum(a: number, b: number): number {
+        return Math.fround(Math.fround(a + b) / 2);
     }
 
     /**
