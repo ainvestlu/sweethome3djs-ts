@@ -681,3 +681,29 @@ test('updateLocationAndSize throws Java\'s NullPointerException for no piece onc
   assertThrowsNullPointer(() => new HomeFurnitureGroup(pageArray(page, [late]), 'group'),
     'Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null');
 });
+
+test('a HomeFurnitureGroup reads each piece\'s price twice, and throws Java\'s NullPointerException when the second read is null (defect 207)', () => {
+  // HG:739-745: piece.getPrice() for the test, then again for the value: price = piece.getPrice(), or price.add(piece.getPrice()).
+  // Printed by OpenJDK 21 (a probe subclass of HomePieceOfFurniture whose getPrice, once armed, gives 5 then null, in a group after
+  // a piece of price 10, then before it): java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null,
+  // after 2 calls; first, the price 10 (the null of the second read stored, then the piece's 10), after 2 calls
+  class FlipPricePiece extends HomePieceOfFurniture {
+    getPrice() {
+      if (!this.armed) {
+        return super.getPrice();
+      }
+      this.calls = (this.calls || 0) + 1;
+      return this.calls === 1 ? new Big('5') : null;
+    }
+  }
+  const flip = new FlipPricePiece(catalogPiece('flip', 10, 10, 10, 0));
+  const after = new HomeFurnitureGroup(pageArray(page, [homePiece('a', 10, 10, 10, 0, { price: new Big('10') }), flip]), 'after');
+  flip.armed = true;
+  assertThrowsNullPointer(() => after.getPrice(), 'Cannot read field "intCompact" because "augend" is null');
+  assert.equal(flip.calls, 2);
+  const first = new FlipPricePiece(catalogPiece('first', 10, 10, 10, 0));
+  const before = new HomeFurnitureGroup(pageArray(page, [first, homePiece('b', 10, 10, 10, 0, { price: new Big('10') })]), 'first');
+  first.armed = true;
+  assert.equal(before.getPrice().toString(), '10');
+  assert.equal(first.calls, 2);
+});

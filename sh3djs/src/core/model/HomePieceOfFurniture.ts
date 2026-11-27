@@ -388,9 +388,9 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         this.color = null;
         this.texture = null;
         this.shininess = null;
-        // HPF:428, read at the place of its declaration: Java's default null is never seen, as the constructor sets the rotation
-        // before it returns, and no other field depends on it
-        this.modelRotation = piece.getModelRotation();
+        // Java's default is null, never seen, as HPF:428 below sets the rotation before the constructor returns: a placeholder of
+        // the field's type keeps the place of its key
+        this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
         this.modelFlags = 0;
         this.modelCenteredAtOrigin = false;
         this.modelTransformations = null;
@@ -430,6 +430,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         this.movable = piece.isMovable();
         this.doorOrWindow = piece.isDoorOrWindow();
         this.color = piece.getColor();
+        this.modelRotation = piece.getModelRotation();
         this.staircaseCutOutShape = piece.getStaircaseCutOutShape();
         this.modelFlags = piece.getModelFlags();
         this.resizable = piece.isResizable();

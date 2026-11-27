@@ -1610,6 +1610,14 @@ test('auditTypeScript reads an element of a tuple by its own type, not by the ty
   assert.notEqual(pair, TS_FAMILY);
   const at = (audit) => familyDefects(audit).filter((d) => d.kind === 'call' && d.at && d.at.includes('Family.ts'));
   assert.deepEqual(at(familyAudit(pair)), []);
+  // ... and a tuple element of the wrong type is still refused: pair[0], a string, and element 0 of a union of tuples
+  const first = TS_FAMILY.replace('        this.resize(1);\n', '        const pair: [string, number] = ["a", 2];\n        this.resize(pair[0]);\n');
+  assert.notEqual(first, TS_FAMILY);
+  assert.equal(at(familyAudit(first)).length, 1);
+  const union = TS_FAMILY.replace('        this.resize(1);\n',
+    '        const pair: [string, number] | [string, boolean] = ["a", 2];\n        this.resize(pair[0]);\n');
+  assert.notEqual(union, TS_FAMILY);
+  assert.equal(at(familyAudit(union)).length, 1);
   // the element of a plain array still reads as its element type: a string array's element is refused by resize(float)
   const list = TS_FAMILY.replace('        this.resize(1);\n', '        const names: string[] = ["a"];\n        this.resize(names[0]);\n');
   assert.notEqual(list, TS_FAMILY);

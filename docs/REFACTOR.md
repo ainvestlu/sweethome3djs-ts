@@ -44,11 +44,11 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
 | `HomeDoorOrWindow.ts` | 528 | 14 | 441 | 0 | 3 |
 | `HomeEnvironment.ts` | 995 | 44 | 560 | 0 | 3 |
-| `HomeFurnitureGroup.ts` | 1488 | 35 | 1172 | 0 | 3 |
+| `HomeFurnitureGroup.ts` | 1488 | 35 | 1181 | 0 | 3 |
 | `HomeLight.ts` | 196 | 17 | 206 | 0 | 3 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
-| `HomePieceOfFurniture.ts` | 2690 | 96 | 1810 | 0 | 3 |
+| `HomePieceOfFurniture.ts` | 2690 | 96 | 1811 | 0 | 3 |
 | `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
 | `HomeShelfUnit.ts` | 150 | 15 | 172 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 17636 | 0 | |
+| **62 files** | 24625 | 1724 | 17646 | 0 | |
 
 ## Rulings of plan 3
 
@@ -330,8 +330,9 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
     `groupDeformable`, `groupTexturable`, `groupDoorOrWindow`, `groupDropOnTopElevation` and `groupCurrency`, at the same places
     (ruling PF4-7; listed for Step 2 in `docs/FORK.md`, "Recorder keys renamed for Step 2"; the recorder-keys test pins the new names
     and keeps the old ones in a comment). Every other key of the five classes keeps its name and place: the fields are declared
-    without initializers and first set in the constructors in the order of their declarations (the piece's `modelRotation` read from
-    the copied piece at its place, as Java's default null is never seen), the group's `furniture` and abilities at once with their
+    without initializers and first set in the constructors in the order of their declarations (the piece's `modelRotation` given the
+    identity as a placeholder at its place, where Java's default null is never seen, and read from the copied piece at HPF:428's),
+    the group's `furniture` and abilities at once with their
     first values (HG:106-109).
     *`Home` checked in plan 4, Task 8*: the recorder never sends a `Home` (it has no `id`, and it is one of the types skipped as a value,
     IHR:567, IHR:704-707), but `HomeRecorder.searchContents` walks its fields; `tests/unit/core/recorder-keys.test.mjs` pins the keys it

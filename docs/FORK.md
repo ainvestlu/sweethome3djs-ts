@@ -412,6 +412,10 @@ the 15 counted are, in order:
 | 172 | Step 1d plan 4: `Compass.getPoints` added the side to the corner in doubles where Java's `RectIterator` adds floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
 | 173 | Step 1d plan 4: `DimensionLine`'s end mark circle was built in doubles where Java's `EllipseIterator` and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
 | 174 | Step 1d plan 4: the bridge `Path2DFloat` built a path for a negative width or height, where Java's iterators build none | `git log --grep "(defect 174)"` |
+| 175 | Step 1d plan 4: `HomePieceOfFurniture.getPriceValueAddedTaxIncluded` threw Big.js's error for a subclass's null tax where Java throws `NullPointerException` | `git log --grep "(defects 175-178)"` |
+| 176 | Step 1d plan 4: `HomeFurnitureGroup.getPriceValueAddedTaxIncluded` threw Big.js's error for a child group priced by its own price, the same | `git log --grep "(defects 175-178)"` |
+| 177 | Step 1d plan 4: `HomeFurnitureGroup.addPieceOfFurniture` took an index outside the group where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 175-178)"` |
+| 178 | Step 1d plan 4: `HomeFurnitureGroup.updateLocationAndSize` read the first piece of an empty list where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 175-178)"` |
 | 179 | Step 1d plan 4: `Home.deleteLevel` skipped the item after each one it deleted (its loops read the lists the deletions replace) | `git log --grep "(defects 179-191)"` |
 | 180 | Step 1d plan 4: `Home`'s level order subtracted the elevations where Java uses `Float.compare` (-0 and NaN) | `git log --grep "(defects 179-191)"` |
 | 181 | Step 1d plan 4: `Home.addPieceOfFurniture(piece, index)` took an index outside the furniture where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 179-191)"` |
@@ -440,6 +444,7 @@ the 15 counted are, in order:
 | 204 | Step 1d plan 4: `Home`'s copies (`clone`, `Home(Home)`) lost the properties named `__proto__` | `git log --grep "(defects 192-206)"` |
 | 205 | Step 1d plan 4: `Home`'s copies took an item's level that is not one of the home's where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 192-206)"` |
 | 206 | Step 1d plan 4: `Home.clone` turned every exception of its copy into `IllegalStateException` | `git log --grep "(defects 192-206)"` |
+| 207 | Step 1d plan 4: `HomeFurnitureGroup.getPrice` threw Big.js's error where a piece's second price read is null, where Java throws `NullPointerException` | `git log --grep "(defect 207)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -3028,7 +3033,7 @@ made.
 - Java: `price.add(getValueAddedTax())` (`HomePieceOfFurniture.java:1273-1274`) calls the overridable `getValueAddedTax`; a subclass
   returning null there makes `BigDecimal.add(null)` throw. Printed by OpenJDK 21 (a probe subclass whose `getValueAddedTax` returns
   null, price 10, percentage 0.2): `java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null`.
-- Before: `this.price.plus(null)` made Big.js parse `null` and throw its own `Error` (`[big.js] Invalid number`), not a `TypeError`.
+- Before: `this.price.plus(null)` made Big.js throw its own error, `BigError: NaN`, not a `TypeError`.
   Reach: a subclass of `HomePieceOfFurniture` overriding the tax; none of the core's does (`HomeFurnitureGroup` overrides both methods).
 - After: the tax is read into a local and a null one throws Java's `NullPointerException`, a `TypeError` with OpenJDK's message
   (`docs/TESTING.md`, "Java exceptions in the core").
@@ -3041,7 +3046,7 @@ made.
   after a priced piece, `BigDecimal.add(null)` throws. Printed by OpenJDK 21 (a group of a piece of price 10 at 0.2, then a child group
   of one unpriced piece set to the price 5): the price 15, the child group's price with tax null, then
   `java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null`; the child group first, 12.
-- Before: Big.js's own `Error` (`[big.js] Invalid number`). Reach: a group holding, after a priced piece, a child group given its own
+- Before: Big.js's own error, `BigError: NaN`. Reach: a group holding, after a priced piece, a child group given its own
   price by `HomeFurnitureGroup.setPrice` (which the exporter saves as the group's `price` attribute, `HomeXMLExporter.ts:538-552`; the
   core's furniture controller never prices a group, `HomeFurnitureController.ts:1952`); the furniture table asks for the price with tax
   when its column is shown (`FurnitureTablePanel.js:240`).
@@ -3261,6 +3266,19 @@ made.
   that for the null room (and, with defect 205 fixed, for its `IndexOutOfBoundsException`). Reach: none in the core.
 - After: no catch: the copy's exception goes through, as Java's.
 - Proof: the `(defect 206)` test, red before the fix.
+
+### HomeFurnitureGroup.getPrice threw Big.js's error where a piece's second price read is null (2026-11-27, model refactor plan 4, Task 7, fix round 1; defect 207)
+
+- Java: `HomeFurnitureGroup.getPrice` calls `piece.getPrice()` for its test, then again for the value (`HomeFurnitureGroup.java:739-745`),
+  which a subclass may answer otherwise. Printed by OpenJDK 21 (a probe subclass whose `getPrice`, once armed, gives 5 then null): after
+  a piece of price 10, `java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null`; before it, the price
+  10 (the second read's null stored, then the piece's 10); two calls each time.
+- Before: at stage 2, `price.plus(null)` threw Big.js's `BigError: NaN`. The stage-3 rewrite (e2cee7d) read each price once, which
+  answered 15 and 5 instead (found by its review). Reach: a subclass of `HomePieceOfFurniture` whose `getPrice` changes between two
+  calls; the core and the page have none.
+- After: Java's two reads; a null second read in the sum throws Java's `NullPointerException` (a `TypeError` with OpenJDK's message),
+  one in the first branch is stored, as in Java.
+- Proof: the `(defect 207)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red at e2cee7d (no exception).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

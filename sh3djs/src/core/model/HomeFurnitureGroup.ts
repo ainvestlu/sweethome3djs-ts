@@ -661,12 +661,18 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     public getPrice(): Big | null {
         let price: Big | null = null;
         for (let index = 0; index < this.furniture.length; index++) {
-            // read once where Java calls the getter again for the value it tested
-            const piecePrice = this.furniture[index].getPrice();
-            if (piecePrice != null) {
+            const piece = this.furniture[index];
+            // the getter read for the test, then again for the value, as Java does (HG:739-745)
+            if (piece.getPrice() != null) {
                 if (price == null) {
-                    price = piecePrice;
+                    price = piece.getPrice();
                 } else {
+                    const piecePrice = piece.getPrice();
+                    if (piecePrice == null) {
+                        // BigDecimal.add(null): a subclass's getPrice that gave a price to the test (defect 207; message printed by
+                        // OpenJDK 21)
+                        throw new TypeError('Cannot read field "intCompact" because "augend" is null');
+                    }
                     price = price.plus(piecePrice);
                 }
             }
@@ -1139,6 +1145,9 @@ namespace HomeFurnitureGroup {
         public propertyChange(ev: PropertyChangeEvent): void {
             const group = this.group;
             if (group == null) {
+                // Java casts the source to HomePieceOfFurniture, a ClassCastException for another one; this listener is only added
+                // to the group's pieces (addFurnitureListener, addPieceOfFurniture, duplicate), so the source is always a piece.
+                // getSource() is typed any by the PropertyChangeEvent bridge, and the annotation states the piece's type unchecked.
                 const source: HomePieceOfFurniture = ev.getSource();
                 source.removePropertyChangeListener(this);
             } else {
