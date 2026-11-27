@@ -422,6 +422,15 @@ take"):
    private 38-argument constructor, CPF:778; the 35-argument door or window, CDW:594; the 33-argument light, CL:522), the missing
    ones `undefined`: a piece with shifted fields, not an exception. No call in the core or the page has such an arity (the inventory
    lists them `exempt`, erased, with no call). `CatalogShelfUnit.ts` has one shape and no chain.
+   **A rest parameter and its type guards** (plan 4, Task 4, the catalogue furniture constructors at stage 3). An overload
+   signature may take its shape as one rest parameter of a labelled tuple type (`public constructor(...args:
+   CatalogLight.ModelFlagsArguments)`, the tuple declared in the class's namespace), and the implementation one rest parameter of
+   their union. The audit reads the tuple's members as the signature's parameters (their names and types, each required). The
+   chain may then test `args.length` (the number of arguments, as `arguments.length`), `args[i]` (the i-th argument) and call a
+   static type guard of a core class, `C.isShape(args)`: a method whose return type is a type predicate on its one parameter and
+   whose body is one `return <test>;`, evaluated with that parameter bound to the argument. A guard of any other form is a test the
+   audit cannot decide, so the shapes it splits are `shadowed`. TypeScript narrows the union of tuples by `args.length` and by the
+   guards, so each branch reads its shape's arguments with their own types, with no cast.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
    the most live callers, each other one `<javaName>With<ParamName>` (for a family `scale(float)` with 9 live callers and
    `scale(Unit)` with 2: `scale` and `scaleWithUnit`); constructors get static factories named the same way. These map through

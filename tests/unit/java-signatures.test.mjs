@@ -1521,6 +1521,68 @@ test('auditTypeScript maps a form-2 family onto its overload signatures, and che
   assert.deepEqual(familyDefects(audit).filter((d) => d.at && d.at.includes('Family.ts')), []);
 });
 
+// place as a strict rewrite writes it (docs/AUDIT.md, "A rest parameter and its type guards"): each overload signature takes its
+// shape as a labelled tuple, the implementation one rest parameter of their union, and the chain tests args.length and a static
+// type guard of the class, which TypeScript narrows the union with
+const REST_PLACE = TS_FAMILY.replace(`    public place(name: string): void;
+    public place(base: Base): void;
+    public place(x: number, y: number): void;
+    public place(arg: string | Base | number, y?: number): void {
+        if (typeof arg === 'string') {
+        } else if (arguments.length === 2) {
+        } else {
+        }
+    }
+`, `    public place(...args: Family.NamePlace): void;
+    public place(...args: Family.BasePlace): void;
+    public place(...args: Family.PointPlace): void;
+    public place(...args: Family.NamePlace | Family.BasePlace | Family.PointPlace): void {
+        if (args.length === 1 && Family.isNamePlace(args)) {
+        } else if (args.length === 2) {
+        } else {
+        }
+    }
+
+    private static isNamePlace(args: Family.NamePlace | Family.BasePlace): args is Family.NamePlace {
+        return typeof args[0] === 'string';
+    }
+`).replace('namespace Family {\n', `namespace Family {
+    export type NamePlace = [name: string];
+    export type BasePlace = [base: Base];
+    export type PointPlace = [x: number, y: number];
+`);
+
+test('auditTypeScript reads overload signatures of labelled tuples, and a chain over a rest parameter and its static type guards', () => {
+  assert.notEqual(REST_PLACE, TS_FAMILY);
+  const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
+  const placeLines = [7, 8, 9, 10, 11, 12].map(jsAt);
+  const placeView = (audit) => ({
+    members: placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]),
+    jsDefects: familyDefects(audit).filter((d) => d.kind === 'call' && placeLines.includes(d.at)).map((d) => d.at),
+    jsUnverified: audit.unverified.filter((u) => placeLines.includes(u.at)).map((u) => u.at),
+    tsUnverified: audit.unverified.filter((u) => u.at.includes('Family.ts') && u.site.call.startsWith('this.place(')).map((u) => u.site.call),
+    tsDefects: familyDefects(audit).filter((d) => d.at && d.at.includes('Family.ts')),
+  });
+  // the same answers as the fixture's (string | Base | number, y?) implementation: overloads 1-3 with their calls, f.place(true) and
+  // f.place(1) taken by the plain else, whose BasePlace refuses them, f.place(anything) and this.place(anything) unverified
+  const rest = placeView(familyAudit(REST_PLACE));
+  assert.deepEqual(rest, placeView(familyAudit()));
+  assert.deepEqual(rest.members, [['overload 1', 2], ['overload 2', 3], ['overload 3', 2]]);
+  assert.deepEqual(rest.jsDefects, [jsAt(9), jsAt(11)]);
+  assert.deepEqual(rest.tsDefects, []);
+  // a guard is read only when it is one `return <test>;` with a type predicate: a guard of two statements, or a plain boolean
+  // method, leaves place(String) and place(Base) on branches the chain cannot tell apart
+  const unread = [
+    REST_PLACE.replace("        return typeof args[0] === 'string';\n", "        const first = args[0];\n        return typeof first === 'string';\n"),
+    REST_PLACE.replace('): args is Family.NamePlace {', '): boolean {'),
+  ];
+  for (const text of unread) {
+    assert.notEqual(text, REST_PLACE);
+    assert.deepEqual(familyDefects(familyAudit(text)).filter((d) => d.kind === 'shadowed' && d.member.includes('#place(')).map((d) => d.member).sort(),
+      [`${F}#place(com.eteks.sweethome3d.model.Base)`, `${F}#place(java.lang.String)`]);
+  }
+});
+
 test('auditTypeScript maps each shape of a form-3 split onto the method its @java tag names', () => {
   const audit = familyAudit();
   const kind = memberOf(audit.inventory, F, `derive(${F}.Kind)`);

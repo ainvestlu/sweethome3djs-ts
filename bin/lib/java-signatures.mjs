@@ -863,20 +863,27 @@ function unwrap(e) {
   return e;
 }
 
-/** The parameter a subject expression designates (`p`, `p[0]`, ...) as a path, or null. */
+/**
+ * The parameter a subject expression designates (`p`, `p[0]`, `args[3]`, ...) as a path, or null: the parameter and the
+ * indices read from it, in order.
+ */
 function subjectPath(e, params) {
   e = unwrap(e);
-  if (ts.isIdentifier(e) && params.includes(e.text)) return { param: e.text, elem: 0 };
-  if (ts.isElementAccessExpression(e) && ts.isNumericLiteral(unwrap(e.argumentExpression)) && unwrap(e.argumentExpression).text === '0') {
+  if (ts.isIdentifier(e) && params.includes(e.text)) return { param: e.text, indices: [] };
+  if (ts.isElementAccessExpression(e) && ts.isNumericLiteral(unwrap(e.argumentExpression))) {
     const inner = subjectPath(e.expression, params);
-    return inner ? { param: inner.param, elem: inner.elem + 1 } : null;
+    return inner ? { param: inner.param, indices: [...inner.indices, Number(unwrap(e.argumentExpression).text)] } : null;
   }
   return null;
 }
 
+/**
+ * The value a path designates: an index of the arguments a rest parameter holds (`items`) reads that argument (undefined past
+ * the last one); `[0]` of any other array its element; another index of another value is unknown.
+ */
 function valueAt(env, path) {
   let v = env[path.param] || V.undef;
-  for (let i = 0; i < path.elem; i++) v = elementOf(v);
+  for (const i of path.indices) v = v.items ? (i < v.items.length ? v.items[i] : V.undef) : i === 0 ? elementOf(v) : V.unknown;
   return v;
 }
 
@@ -910,7 +917,7 @@ function evaluate(expr, env, params, world) {
       const left = evaluate(e.left, env, params, world);
       return left === YES ? YES : or(left, evaluate(e.right, env, params, world));
     }
-    const argc = argumentsLengthTest(e, env);
+    const argc = argumentsLengthTest(e, env, params);
     if (argc !== null) return argc;
     const strictEq = op === ts.SyntaxKind.EqualsEqualsEqualsToken;
     const strictNe = op === ts.SyntaxKind.ExclamationEqualsEqualsToken;
@@ -986,24 +993,36 @@ function evaluate(expr, env, params, world) {
   if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) return not(evaluate(e.operand, env, params, world));
   if (e.kind === ts.SyntaxKind.TrueKeyword) return YES;
   if (e.kind === ts.SyntaxKind.FalseKeyword) return NO;
+  // `C.isShape(p)`: a static type guard of a core class (world.typeGuardOf), whose one statement `return <test>;` is evaluated
+  // with its own parameter bound to the value of p
+  if (ts.isCallExpression(e) && e.arguments.length === 1 && world.typeGuardOf) {
+    const guard = world.typeGuardOf(e);
+    const path = guard ? subjectPath(e.arguments[0], params) : null;
+    if (path) return evaluate(guard.test, { [guard.param]: valueAt(env, path) }, [guard.param], world);
+  }
   return MAYBE;
 }
 
 /**
  * `arguments.length <op> N` (or `N <op> arguments.length`) for a form-2 chain, whose environment holds the argument count
- * (`#argc`); null for any other expression, or when the count is not known (a JSweet dispatcher's environment).
+ * (`#argc`), and `args.length <op> N` for a rest parameter `args`, whose value holds the arguments it takes (`items`); null for
+ * any other expression, or when the count is not known (a JSweet dispatcher's environment).
  */
-function argumentsLengthTest(e, env) {
-  if (env['#argc'] === undefined) return null;
-  const isLength = (x) => ts.isPropertyAccessExpression(x) && x.name.text === 'length' && ts.isIdentifier(x.expression) && x.expression.text === 'arguments';
+function argumentsLengthTest(e, env, params) {
+  const countOf = (x) => {
+    if (!ts.isPropertyAccessExpression(x) || x.name.text !== 'length' || !ts.isIdentifier(x.expression)) return undefined;
+    const name = x.expression.text;
+    if (name === 'arguments') return env['#argc'];
+    return params.includes(name) && env[name] && env[name].items ? env[name].items.length : undefined;
+  };
   let [a, b] = [unwrap(e.left), unwrap(e.right)];
   let op = e.operatorToken.kind;
   const K = ts.SyntaxKind;
   const mirror = { [K.LessThanToken]: K.GreaterThanToken, [K.GreaterThanToken]: K.LessThanToken,
     [K.LessThanEqualsToken]: K.GreaterThanEqualsToken, [K.GreaterThanEqualsToken]: K.LessThanEqualsToken };
-  if (isLength(b) && ts.isNumericLiteral(a)) { [a, b] = [b, a]; op = mirror[op] || op; }
-  if (!isLength(a) || !ts.isNumericLiteral(b)) return null;
-  const n = env['#argc'];
+  if (countOf(b) !== undefined && ts.isNumericLiteral(a)) { [a, b] = [b, a]; op = mirror[op] || op; }
+  const n = countOf(a);
+  if (n === undefined || !ts.isNumericLiteral(b)) return null;
   const v = Number(b.text);
   const holds = {
     [K.EqualsEqualsEqualsToken]: n === v, [K.EqualsEqualsToken]: n === v, [K.ExclamationEqualsEqualsToken]: n !== v,
@@ -1293,8 +1312,23 @@ function tsQualifiedName(node) {
   return names.join('.');
 }
 
+/**
+ * The members of the labelled tuple type a declaration's only parameter, a rest parameter, takes (`(...args: Shape)`, `type
+ * Shape = [name: string, size: number]`), each required; null for any other parameter list.
+ */
+function tupleMembers(d, checker) {
+  if (d.parameters.length !== 1 || !d.parameters[0].dotDotDotToken || !d.parameters[0].type) return null;
+  const type = checker.getTypeFromTypeNode(d.parameters[0].type);
+  if (!checker.isTupleType(type)) return null;
+  const members = type.target.labeledElementDeclarations || [];
+  if (members.length !== type.target.fixedLength || type.target.minLength !== type.target.fixedLength
+    || members.some((m) => !m || !ts.isNamedTupleMember(m) || m.dotDotDotToken || m.questionToken)) return null;
+  return members;
+}
+
 /** The classes, interfaces and enums of the core's TS files: constructors and methods with their dispatchers. */
 function indexTypeScript(program, coreFiles) {
+  const checker = program.getTypeChecker();
   const classes = new Map();
   const interfacesOf = new Map();
   for (const path of coreFiles) {
@@ -1324,10 +1358,18 @@ function indexTypeScript(program, coreFiles) {
           if (!groups.has(key)) groups.set(key, []);
           groups.get(key).push(member);
         }
-        const signatureOf = (d) => ({ node: d, params: d.parameters.map((p) => p.name.getText()),
-          paramTypes: d.parameters.map((p) => p.type || null),
-          optional: d.parameters.map((p) => !!p.questionToken || !!p.initializer), rest: d.parameters.some((p) => p.dotDotDotToken),
-          javaTags: javaTagsOf(d) });
+        const signatureOf = (d) => {
+          // an overload signature that takes its shape as one rest parameter of a labelled tuple type (`...args: Shape`): the
+          // tuple's members are its parameters
+          const tuple = d.body ? null : tupleMembers(d, checker);
+          if (tuple) {
+            return { node: d, params: tuple.map((m) => m.name.text), paramTypes: tuple.map((m) => m.type), optional: tuple.map(() => false),
+              rest: false, javaTags: javaTagsOf(d) };
+          }
+          return { node: d, params: d.parameters.map((p) => p.name.getText()), paramTypes: d.parameters.map((p) => p.type || null),
+            optional: d.parameters.map((p) => !!p.questionToken || !!p.initializer), rest: d.parameters.some((p) => p.dotDotDotToken),
+            javaTags: javaTagsOf(d) };
+        };
         for (const [key, decls] of groups) {
           // overload signatures: the bodiless declarations before the implementation, in a class (form 2)
           const impl = ts.isClassDeclaration(n) ? decls.find((d) => d.body) : null;
@@ -1460,6 +1502,19 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       // a core Java class the TS does not define (UserPreferences, LengthUnit: written in JS)
       const java = CORE_PACKAGES.map((p) => `${PKG_PREFIX}${p}.${text}`).filter((q) => inventory.index.has(q));
       return java.length === 1 ? java[0] : null;
+    },
+    // `C.m(x)`, a static method of a core class whose declared return type is a type predicate on its one parameter and whose
+    // body is one `return <test>;`: { param, test }, else null
+    typeGuardOf: (call) => {
+      const callee = unwrap(call.expression);
+      if (!ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression)) return null;
+      const q = world.resolveClass(callee.expression.text);
+      const owner = q ? tsClasses.get(q) : null;
+      const method = owner && owner.methods ? owner.methods.get(`static:${callee.name.text}`) : null;
+      const node = method ? method.node : null;
+      if (!node || method.params.length !== 1 || !node.type || !ts.isTypePredicateNode(node.type) || !node.body) return null;
+      const [only] = node.body.statements;
+      return node.body.statements.length === 1 && ts.isReturnStatement(only) && only.expression ? { param: method.params[0], test: only.expression } : null;
     },
   };
 
@@ -1644,9 +1699,10 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   };
   // the branch of a form-2 chain that takes the arguments (a plain `else` takes what the tests before it leave): {index,
   // certain, taken: the branches that may take them}; the chain may test `arguments.length`
-  const chainBranch = (chain, args, params) => {
+  const chainBranch = (chain, args, params, rest = false) => {
     const env = { '#argc': args.length };
-    params.forEach((p, i) => { env[p] = i < args.length ? args[i] : V.undef; });
+    // a rest parameter (the last one) holds the arguments from its place on: `args.length` and `args[i]` read them
+    params.forEach((p, i) => { env[p] = rest && i === params.length - 1 ? { k: 'array', elem: V.unknown, items: args.slice(i) } : i < args.length ? args[i] : V.undef; });
     const taken = new Set();
     for (let i = 0; i < chain.length; i++) {
       const r = chain[i].test === null ? YES : evaluateTest(chain[i].test, env, params, world);
@@ -1663,7 +1719,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     const out = new Set();
     const fixed = sig.params.length - (sig.rest ? 1 : 0);
     const values = sig.params.slice(0, fixed).map((_, i) => declaredValue(sig, i) || V.unknown);
-    for (let n = 0; n <= fixed; n++) if (arityAdmits(sig, n)) for (const b of chainBranch(fn.chain, values.slice(0, n), fn.params).taken) out.add(b);
+    for (let n = 0; n <= fixed; n++) if (arityAdmits(sig, n)) for (const b of chainBranch(fn.chain, values.slice(0, n), fn.params, fn.rest).taken) out.add(b);
     overloadBranchCache.set(sig, out);
     return out;
   };
@@ -1789,7 +1845,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
       let path = null;
       let certain = true;
       if (fn.chain) {
-        const r = chainBranch(fn.chain, args, fn.params);
+        const r = chainBranch(fn.chain, args, fn.params, fn.rest);
         certain = r.certain;
         path = certain ? `branch ${r.index + 1}` : `branches ${[...r.taken].map((b) => b + 1).join(', ')}`;
         const target = certain ? branchTarget(fn.chain[r.index].body) : null;
@@ -1947,7 +2003,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         // (the tag path leaves `args` without the enclosing instance a `__parent` constructor takes first)
         const chainArgs = entry.kind === 'constructor' && fn.params[0] === '__parent' && args.length === m.types.length
           ? [{ k: 'object', cls: t.outer }, ...args] : args;
-        const reachedBranch = fn.chain ? chainBranch(fn.chain, chainArgs, fn.params) : null;
+        const reachedBranch = fn.chain ? chainBranch(fn.chain, chainArgs, fn.params, fn.rest) : null;
         if (!formTwoRuns.has(fn)) formTwoRuns.set(fn, []);
         formTwoRuns.get(fn).push({ c, entry, m, overload, run: reachedBranch, label: r.label, name: entry.kind === 'constructor' ? 'the constructor' : m.name });
       }
