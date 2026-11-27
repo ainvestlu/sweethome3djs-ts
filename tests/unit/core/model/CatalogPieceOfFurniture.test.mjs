@@ -938,3 +938,92 @@ test('hashCode() is Object.hashCode, the identity hash (CPF:1226-1229) (defect 1
   assert.equal(piece.hashCode(), hash);
   assert.equal(hash, page.System.identityHashCode(piece));
 });
+
+// Review of plan 4, Task 3 (minor 3): in the tests above several booleans of one call share a value, so two of them swapped by a
+// constructor would pass. Here each boolean argument of a shape gets its own code (0 to 7) and three calls give it the bits of its
+// code: any two booleans differ in at least one call, so a swap between any two fails. The getters are the Java's (CPF:955-1131).
+const BOOLEAN_GETTERS = {
+  movable: 'isMovable', doorOrWindow: 'isDoorOrWindow', resizable: 'isResizable', deformable: 'isDeformable',
+  texturable: 'isTexturable', horizontallyRotatable: 'isHorizontallyRotatable', backFaceShown: 'isBackFaceShown',
+  proportional: 'isProportional', modifiable: 'isModifiable',
+};
+/**
+ * Builds a piece three times with the booleans `names` set to the bits of their codes, and checks each getter of `names` gives its
+ * own value back; `fixed` maps the getters a shape does not take from its arguments to the value its Java chain gives.
+ */
+function eachBooleanInItsPlace(build, names, fixed = {}) {
+  assert.ok(names.length <= 8);
+  for (let bit = 0; bit < 3; bit++) {
+    const values = Object.fromEntries(names.map((name, code) => [name, ((code >> bit) & 1) === 1]));
+    const piece = build(values);
+    for (const name of names) {
+      assert.equal(piece[BOOLEAN_GETTERS[name]](), values[name], `${name}, call ${bit}`);
+    }
+    for (const [getter, value] of Object.entries(fixed)) {
+      assert.equal(piece[getter](), value, `${getter}, call ${bit}`);
+    }
+  }
+}
+
+test('each boolean of each CatalogPieceOfFurniture constructor lands in its own field (CPF:103-849)', () => {
+  // 16, deprecated (CPF:133-139): doorOrWindow is dropped, deformable and texturable true (CPF:196-197), horizontally rotatable
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('id', 'n', null, icon, model, 1, 2, 3, 0, b.movable, true, null, null,
+    b.resizable, null, null), ['movable', 'resizable'],
+  { isDoorOrWindow: false, isDeformable: true, isTexturable: true, isHorizontallyRotatable: true, isModifiable: false });
+  // 16 with a plan icon (CPF:191-197)
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('id', 'n', null, icon, null, model, 1, 2, 3, 0, b.movable, null, null,
+    b.resizable, null, null), ['movable', 'resizable'], { isDeformable: true, isTexturable: true });
+  // 18 (CPF:224-233)
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('id', 'n', null, icon, null, model, 1, 2, 3, 0, b.movable, null, null,
+    b.resizable, b.deformable, b.texturable, null, null), ['movable', 'resizable', 'deformable', 'texturable'],
+  { isHorizontallyRotatable: true, isProportional: true, isModifiable: false });
+  // 26 (CPF:399-411)
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('id', 'n', null, null, null, null, null, icon, null, model, 1, 2, 3, 0, 1,
+    b.movable, null, null, b.backFaceShown, null, b.resizable, b.deformable, b.texturable, null, null, null),
+  ['movable', 'backFaceShown', 'resizable', 'deformable', 'texturable'], { isHorizontallyRotatable: true });
+  // 28 and 29 with backFaceShown (CPF:450-516)
+  for (const properties of [[], [null]]) {
+    eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('id', 'n', null, null, null, null, null, icon, null, model, 1, 2, 3, 0, 1,
+      b.movable, null, null, b.backFaceShown, null, null, b.resizable, b.deformable, b.texturable, b.horizontallyRotatable, null, null,
+      null, ...properties), ['movable', 'backFaceShown', 'resizable', 'deformable', 'texturable', 'horizontallyRotatable']);
+  }
+  // 29 with model flags (CPF:556-570) and 31 (CPF:612-628)
+  for (const license of [[], [null]]) {
+    eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('id', 'n', null, null, ...license, null, null, null, icon, null, model, 1,
+      2, 3, 0, 1, b.movable, null, null, 0, null, null, b.resizable, b.deformable, b.texturable, b.horizontallyRotatable, null, null,
+      null, null, ...license), ['movable', 'resizable', 'deformable', 'texturable', 'horizontallyRotatable'],
+    { isDoorOrWindow: false, isProportional: true, isModifiable: false });
+  }
+  // 16 and 18 of the 3D importer (CPF:734-776): resizable, deformable, texturable, horizontally rotatable and modifiable all true
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('n', icon, model, 1, 2, 3, 0, b.movable, null, null, null, b.backFaceShown,
+    null, null, 0, b.proportional), ['movable', 'backFaceShown', 'proportional'], { isModifiable: true, isResizable: true });
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture('n', icon, model, 1, 2, 3, 0, b.movable, null, null, null, 0, null, null, 0,
+    0, 1, b.proportional), ['movable', 'proportional'], { isModifiable: true, isTexturable: true });
+  // 38, private (CPF:778-849): eight booleans, codes 0 to 7
+  eachBooleanInItsPlace((b) => new CatalogPieceOfFurniture(null, 'n', null, null, null, null, null, null, null, null, null, 1, 2, 3, 0,
+    1, b.movable, b.doorOrWindow, null, null, null, 0, null, null, b.resizable, b.deformable, b.texturable, b.horizontallyRotatable,
+    null, null, null, null, null, 0, 0, 1, b.proportional, b.modifiable),
+  ['movable', 'doorOrWindow', 'resizable', 'deformable', 'texturable', 'horizontallyRotatable', 'proportional', 'modifiable']);
+});
+
+test('the page\'s catalog reader puts each boolean entry in its own field (DefaultFurnitureCatalog.js:254-386)', () => {
+  // the entries movable, resizable, deformable, texturable, horizontallyRotatable, read as Java does ("true"/"false"), with their
+  // own codes; a door or window adds its two wall flags (CDW:609-614) and is never horizontally rotatable (CDW:788-791)
+  const text = (value) => String(value);
+  eachBooleanInItsPlace((b) => readByPage({ ...PAGE_ENTRIES, movable: text(b.movable), resizable: text(b.resizable),
+    deformable: text(b.deformable), texturable: text(b.texturable), horizontallyRotatable: text(b.horizontallyRotatable) }),
+  ['movable', 'resizable', 'deformable', 'texturable', 'horizontallyRotatable'], { isDoorOrWindow: false });
+  const doorGetters = { wallCutOutOnBothSides: 'isWallCutOutOnBothSides', widthDepthDeformable: 'isWidthDepthDeformable' };
+  for (let bit = 0; bit < 3; bit++) {
+    const names = ['movable', 'resizable', 'deformable', 'texturable', 'wallCutOutOnBothSides', 'widthDepthDeformable'];
+    const values = Object.fromEntries(names.map((name, code) => [name, ((code >> bit) & 1) === 1]));
+    const door = readByPage({ ...PAGE_ENTRIES, doorOrWindow: 'true', movable: text(values.movable), resizable: text(values.resizable),
+      deformable: text(values.deformable), texturable: text(values.texturable),
+      doorOrWindowWallCutOutOnBothSides: text(values.wallCutOutOnBothSides),
+      doorOrWindowWidthDepthDeformable: text(values.widthDepthDeformable) });
+    for (const name of names) {
+      assert.equal(door[doorGetters[name] || BOOLEAN_GETTERS[name]](), values[name], `${name}, call ${bit}`);
+    }
+    assert.equal(door.isHorizontallyRotatable(), false);
+  }
+});

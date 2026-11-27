@@ -156,3 +156,37 @@ test('getLightSources() and getLightSourceMaterialNames() return copies, the emp
   assert.equal(bare.getLightSources(), bare.getLightSources());
   assert.equal(bare.getLightSourceMaterialNames(), bare.getLightSourceMaterialNames());
 });
+
+// Review of plan 4, Task 3 (minor 3): several booleans of one call above share a value, so a swap between two of them would pass.
+// Here each boolean argument of a shape gets its own code and three calls give it the bits of its code: any two differ in one call.
+function eachBooleanInItsPlace(build, getters, fixed = {}) {
+  const names = Object.keys(getters);
+  for (let bit = 0; bit < 3; bit++) {
+    const values = Object.fromEntries(names.map((name, code) => [name, ((code >> bit) & 1) === 1]));
+    const piece = build(values);
+    for (const name of names) {
+      assert.equal(piece[getters[name]](), values[name], `${name}, call ${bit}`);
+    }
+    for (const [getter, value] of Object.entries(fixed)) {
+      assert.equal(piece[getter](), value, `${getter}, call ${bit}`);
+    }
+  }
+}
+
+test('each boolean of each CatalogLight constructor lands in its own field (CL:355-545)', () => {
+  const getters = { movable: 'isMovable', backFaceShown: 'isBackFaceShown', resizable: 'isResizable', deformable: 'isDeformable',
+    texturable: 'isTexturable', horizontallyRotatable: 'isHorizontallyRotatable' };
+  // 29 and 30 (CL:355-422)
+  for (const properties of [[], [null]]) {
+    eachBooleanInItsPlace((b) => new CatalogLight('id', 'n', null, null, null, null, null, icon, null, model, 1, 2, 3, 0, 1, b.movable,
+      sources(), null, null, b.backFaceShown, null, null, b.resizable, b.deformable, b.texturable, b.horizontallyRotatable, null, null,
+      null, ...properties), getters);
+  }
+  // 31 and 33 (CL:464-545)
+  const { backFaceShown, ...withoutBackFace } = getters;
+  for (const license of [[], [null]]) {
+    eachBooleanInItsPlace((b) => new CatalogLight('id', 'n', null, null, ...license, null, null, null, icon, null, model, 1, 2, 3, 0, 1,
+      b.movable, sources(), null, null, null, 0, null, null, b.resizable, b.deformable, b.texturable, b.horizontallyRotatable, null,
+      null, null, null, ...license), withoutBackFace, { isDoorOrWindow: false, isModifiable: false });
+  }
+});

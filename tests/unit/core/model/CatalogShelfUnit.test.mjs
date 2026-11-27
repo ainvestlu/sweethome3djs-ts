@@ -68,3 +68,26 @@ test('CatalogShelfUnit with null or empty shelf arrays gives empty ones', () => 
   assert.deepEqual(plain(empty.getShelfElevations()), []);
   assert.deepEqual(plain(empty.getShelfBoxes()), []);
 });
+
+// Review of plan 4, Task 3 (minor 3): several booleans of one call above share a value, so a swap between two of them would pass.
+// Here each boolean argument of a shape gets its own code and three calls give it the bits of its code: any two differ in one call.
+function eachBooleanInItsPlace(build, getters, fixed = {}) {
+  const names = Object.keys(getters);
+  for (let bit = 0; bit < 3; bit++) {
+    const values = Object.fromEntries(names.map((name, code) => [name, ((code >> bit) & 1) === 1]));
+    const piece = build(values);
+    for (const name of names) {
+      assert.equal(piece[getters[name]](), values[name], `${name}, call ${bit}`);
+    }
+    for (const [getter, value] of Object.entries(fixed)) {
+      assert.equal(piece[getter](), value, `${getter}, call ${bit}`);
+    }
+  }
+}
+
+test('each boolean of the CatalogShelfUnit constructor lands in its own field (CS:78-99)', () => {
+  eachBooleanInItsPlace((b) => new CatalogShelfUnit('id', 'n', null, null, null, null, null, null, icon, null, model, 1, 2, 3, 0, 1,
+    null, null, b.movable, null, null, 0, null, null, b.resizable, b.deformable, b.texturable, b.horizontallyRotatable, null, null,
+    null, null, null), { movable: 'isMovable', resizable: 'isResizable', deformable: 'isDeformable', texturable: 'isTexturable',
+    horizontallyRotatable: 'isHorizontallyRotatable' }, { isModifiable: false });
+});

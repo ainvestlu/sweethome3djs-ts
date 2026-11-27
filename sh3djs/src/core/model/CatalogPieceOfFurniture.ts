@@ -933,6 +933,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * or a Content (the maps of CPF:612-628), and only a content's class lists the Content interface.
      */
     private static isContent(value: string | Content | null): boolean {
+        // No null check of constructor nor of __interfaces (the converted test had both): a String's constructor is String, and every
+        // Content of the core and the page is made by a constructor function, whose __interfaces is a list or absent, never null
         const interfaces: string[] | undefined = value == null ? undefined : value.constructor["__interfaces"];
         return interfaces !== undefined && interfaces.indexOf("com.eteks.sweethome3d.model.Content") >= 0;
     }

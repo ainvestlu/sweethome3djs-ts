@@ -412,6 +412,16 @@ take"):
    `y` undefined), and fewer arguments than any shape, or an arity between two shapes (`new HomeTexture(t, 0, 0, 0, 1)`), falls
    into a branch with `undefined` parameters, where Java's compiler refuses the call. The chain is checked for the Java shapes
    only (Tasks 5-8 noted it; review minor of plan 2, Task 5).
+   The catalogue furniture constructors (`CatalogPieceOfFurniture.ts`, `CatalogDoorOrWindow.ts`, `CatalogLight.ts`; plan 4, Task 3)
+   are such chains, ending in a plain `else` for their longest shape (no `throw`: a final throw is a leftover stage 2 removes). They
+   also take the Java shapes upstream's adapter erased, which Java *can* call and the JS edition never could (at stage 0 those
+   arities threw `invalid overload`): `CatalogPieceOfFurniture`'s constructors of 8, 13, 14 (two), 15, 20, 24 and 25 arguments
+   (CPF:103, 676, 650, 704, 162, 262, 305, 351), `CatalogDoorOrWindow`'s of 16, 19, 21, 22, 26, 27, 28 and 29 (CDW:637, 93, 131, 171,
+   215, 262, 311, 361) and `CatalogLight`'s of 16, 17, 19, 21, 25, 26 and 27 (CL:57, 88, 123, 162, 206, 254, 303). Such a call, or
+   any other arity no kept shape has, now reaches the `else` and reads its arguments by position as the longest shape's (the
+   private 38-argument constructor, CPF:778; the 35-argument door or window, CDW:594; the 33-argument light, CL:522), the missing
+   ones `undefined`: a piece with shifted fields, not an exception. No call in the core or the page has such an arity (the inventory
+   lists them `exempt`, erased, with no call). `CatalogShelfUnit.ts` has one shape and no chain.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
    the most live callers, each other one `<javaName>With<ParamName>` (for a family `scale(float)` with 9 live callers and
    `scale(Unit)` with 2: `scale` and `scaleWithUnit`); constructors get static factories named the same way. These map through
