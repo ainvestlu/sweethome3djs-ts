@@ -390,6 +390,8 @@ the 15 counted are, in order:
 | 150 | Step 1d plan 4: `HomePieceOfFurniture`'s float comparators returned the difference where Java's `Float.compare` returns -1, 0 or 1 | `git log --grep "(defects 150-152)"` |
 | 151 | Step 1d plan 4: `HomePieceOfFurniture`'s level comparator returned the elevations' difference, the same | `git log --grep "(defects 150-152)"` |
 | 152 | Step 1d plan 4: `HomePieceOfFurniture`'s color comparator subtracted without Java's int overflow | `git log --grep "(defects 150-152)"` |
+| 153 | Step 1d plan 4: `HomePieceOfFurniture.setModelRotation` compared the rotations as JSON where Java uses `Arrays.deepEquals` | `git log --grep "(defects 153, 154)"` |
+| 154 | Step 1d plan 4: `HomeShelfUnit.setShelfElevations` compared the elevations with `!=` where Java uses `Arrays.equals(float[], float[])` | `git log --grep "(defects 153, 154)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2699,6 +2701,27 @@ Java's and every length bit-equal to Java's, curved polylines included (`geom.js
   subtraction for its level comparator (`Home.java:60`), plan 4's Task 8.
 - Proof: the `(defect 150)`, `(defect 151)` and `(defect 152)` tests of `tests/unit/core/model/HomePieceOfFurniture.test.mjs`, red before
   the fix.
+
+### HomePieceOfFurniture.setModelRotation compared the rotations as JSON (2026-11-27, model refactor plan 4, Task 5; defect 153)
+
+- Java: `setModelRotation` (`HomePieceOfFurniture.java:1460-1466`) fires `MODEL_ROTATION` unless `Arrays.deepEquals(modelRotation,
+  this.modelRotation)`, which compares the float rows by their bits (`Float.equals`): `-0.0` differs from `0.0`, `Infinity` from
+  `-Infinity`, and NaN equals NaN. Printed by OpenJDK 21: from the identity, a rotation with `-0` for its `0` fires, then two rotations
+  that differ only by `Infinity` and `-Infinity` fire each, and one ending in NaN set twice fires once: 4 events.
+- Before: the conversion compared `JSON.stringify` of both, which writes `-0` as `0` and every infinity and NaN as `null`: 1 event.
+  Reach: a rotation holding `-0` or infinities, which no caller of the core or the page makes.
+- After: the bridge `Arrays.deepEquals` of `sh3djs/src/core.js` (Java's, defect 14's family).
+- Proof: the `(defect 153)` test of `tests/unit/core/model/HomePieceOfFurniture.test.mjs`, red before the fix.
+
+### HomeShelfUnit.setShelfElevations compared the elevations with != (2026-11-27, model refactor plan 4, Task 5; defect 154)
+
+- Java: `setShelfElevations` (`HomeShelfUnit.java:99-109`) fires `SHELF_ELEVATIONS` unless `Arrays.equals(float[], float[])`, which
+  compares by the bits: `-0.0` differs from `0.0` and NaN equals NaN. Printed by OpenJDK 21: a unit whose shelf is at `0` fires for
+  `[-0]`, then once for `[NaN]` set twice: 2 events.
+- Before: JSweet's inline `equals` compared the elements with `!=`: no event for `[-0]`, one for each `[NaN]`. Reach: none in the
+  page: a shelf at `-0` or NaN, which no caller makes.
+- After: the bridge `Arrays.equals` of `sh3djs/src/core.js` (Java's `Float.equals` for numbers, defect 14's bridge).
+- Proof: the `(defect 154)` test of `tests/unit/core/model/HomeShelfUnit.test.mjs`, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

@@ -106,7 +106,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
      * @param {float[]} shelfElevations elevation of the shelves
      */
     public setShelfElevations(shelfElevations: number[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(shelfElevations, this.shelfElevations)){
+        if (!Arrays.equals(shelfElevations, this.shelfElevations)){
             const oldShelfElevations: number[] = this.shelfElevations.length === 0 ? this.shelfElevations : /* clone */this.shelfElevations.slice(0);
             this.shelfElevations = shelfElevations.length === 0 ? shelfElevations : /* clone */shelfElevations.slice(0);
             this.firePropertyChange(/* name */"SHELF_ELEVATIONS", oldShelfElevations, shelfElevations);

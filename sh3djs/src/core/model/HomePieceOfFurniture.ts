@@ -1973,7 +1973,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @param {float[][]} modelRotation
      */
     public setModelRotation(modelRotation: number[][]) {
-        if (!/* deepEquals */(JSON.stringify(modelRotation) === JSON.stringify(this.modelRotation))){
+        if (!Arrays.deepEquals(modelRotation, this.modelRotation)){
             const oldModelRotation: number[][] = CatalogPieceOfFurniture.deepClone(this.modelRotation);
             this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
             this.firePropertyChange(/* name */"MODEL_ROTATION", oldModelRotation, modelRotation);

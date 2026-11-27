@@ -181,3 +181,18 @@ test('HomeShelfUnit.clone is a HomeShelfUnit with the same shelves, outside any 
   clone.setShelfElevations(pageArray(page, [10]));
   assert.deepEqual(plain(unit.getShelfElevations()), [30, 70]);
 });
+
+test('HomeShelfUnit.setShelfElevations compares the elevations with Arrays.equals(float[], float[]): -0 differs from 0, NaN equals NaN (defect 154)', () => {
+  // HS:100: Arrays.equals of two float arrays, by their bits. Printed by OpenJDK 21: a unit whose shelf is at 0 fires SHELF_ELEVATIONS
+  // for [-0], then once for [NaN] set twice: 2 events
+  const unit = new HomeShelfUnit(new CatalogShelfUnit('shelf-1', 'Shelf', null, null, null, pageArray(page, []), null, null, icon, null,
+    model, 80, 30, 180, 0, 1, pageArray(page, [0]), pageArray(page, []), true, null, null, 0, null, null, true, true, true, true, null,
+    null, null, null, null));
+  const events = eventsOf(unit);
+  unit.setShelfElevations(pageArray(page, [-0]));
+  assert.equal(events.length, 1);
+  assert.ok(Object.is(unit.getShelfElevations()[0], -0));
+  unit.setShelfElevations(pageArray(page, [NaN]));
+  unit.setShelfElevations(pageArray(page, [NaN]));
+  assert.equal(events.length, 2);
+});

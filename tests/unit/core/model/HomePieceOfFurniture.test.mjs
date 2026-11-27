@@ -899,3 +899,21 @@ test('HomePieceOfFurniture\'s color comparator subtracts the colors in Java\'s i
   b.setColor(-1);
   assert.deepEqual(both('COLOR', a, b), [-2147483648, -2147483648]);
 });
+
+test('HomePieceOfFurniture.setModelRotation compares the rotations with Arrays.deepEquals: -0 differs from 0, NaN equals NaN (defect 153)', () => {
+  // HPF:1461: Arrays.deepEquals(modelRotation, this.modelRotation), its float rows compared by their bits. Printed by OpenJDK 21: from
+  // the identity, a rotation with -0 for 0 fires MODEL_ROTATION; then one ending in Infinity and one ending in -Infinity fire each,
+  // and the same rotation ending in NaN set twice fires once: 4 events
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  const events = allEventsOf(piece);
+  const rotation = (last) => pageArray(page, [[1, -0, 0], [0, 1, 0], [0, 0, last]]);
+  piece.setModelRotation(rotation(1));
+  assert.equal(events.length, 1);
+  assert.ok(Object.is(piece.getModelRotation()[0][1], -0));
+  piece.setModelRotation(rotation(Infinity));
+  piece.setModelRotation(rotation(-Infinity));
+  assert.equal(events.length, 3);
+  piece.setModelRotation(rotation(NaN));
+  piece.setModelRotation(rotation(NaN));
+  assert.equal(events.length, 4);
+});
