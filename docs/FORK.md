@@ -445,7 +445,7 @@ the 15 counted are, in order:
 | 205 | Step 1d plan 4: `Home`'s copies took an item's level that is not one of the home's where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 192-206)"` |
 | 206 | Step 1d plan 4: `Home.clone` turned every exception of its copy into `IllegalStateException` | `git log --grep "(defects 192-206)"` |
 | 207 | Step 1d plan 4: `HomeFurnitureGroup.getPrice` threw Big.js's error where a piece's second price read is null, where Java throws `NullPointerException` | ad08c99 |
-| 208 | Step 1d plan 4: `Home.getSubList` threw for a null item where Java's `Class.isInstance(null)` is false (fixed at 969ef2c, numbered in Task 8's fix round) | f2d999b |
+| 208 | Step 1d plan 4: `Home.getSubList` threw for a null item where Java's `Class.isInstance(null)` is false (fixed at 969ef2c, numbered in Task 8's fix round) | 969ef2c |
 | 209 | Step 1d plan 4: `Home.getPieceOfFurnitureGroup` went past a null piece where Java's `homePiece.equals` throws a `NullPointerException` | f2d999b |
 | 210 | Step 1d plan 4, final review: `HomePieceOfFurniture.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
 | 211 | Step 1d plan 4, final review: `Room.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |

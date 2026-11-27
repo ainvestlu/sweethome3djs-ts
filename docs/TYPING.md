@@ -60,3 +60,18 @@ longer exists in the core. A shallow clone is refused (its cut history would let
   `Throwable` names what the core holds as a Java Throwable: an `Error` or one of them (`RecorderException`'s cause). Code that catches
   one must read `e.message`, never rely on `e.stack` or the string conversion; making the bridges real `Error`s is a change to
   `core.js` for its own task. `IndexOutOfBoundsException` is an `Error` (docs/TESTING.md, "Java exceptions in the core").
+- **The core needs an ES2018 browser, though it compiles to ES5.** `sh3djs/tsconfig.core.json` targets ES5 with the ES5 library, so
+  the core's syntax is ES5, but it calls built-ins of later editions that no bridge supplies; a browser without one fails at the first
+  call, not when the script loads (the one place that lists them; found by the final review of plan 4, M4):
+  - declared in `sh3djs/src/core/types/sweethome3djs.d.ts` for the TypeScript (ES2015): `Math.fround` (every float of Java's,
+    ruling PR-5), `Object.is` (Java's `Float.equals` and `Double.equals`), `Object.assign` (the clones, ruling P4-D) and `Map` (the
+    caches and the property maps);
+  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `WeakMap` (`System.identityHashCode`),
+    `Object.setPrototypeOf` (`IndexOutOfBoundsException`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
+    `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
+    (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
+    and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);
+  - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018,
+    `Home.decimalDigit`, Java's `Character.digit`), built at its first use so that an older browser still parses the script.
+
+  The page's own scripts (`sh3djs/src/*.js`) and libraries have their own floor, not listed here.

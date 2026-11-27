@@ -15,7 +15,10 @@ after plan 3; plan 4 added `CatalogPieceOfFurniture`, `CatalogDoorOrWindow`, `Ca
 leftover in the source; the model holds 17641 lines and 0 `any` (21098 and 1084 after plan 3), the whole core 2244 `any` (3328
 after plan 3) and 5288 `tsc --strict` errors (7398 after plan 3; `docs/TYPING.md`). Plan 4 fixed defects 105-209, Step 1d
 defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next wave (io, then
-viewcontroller): carried from Step 1d". The table below is the state at that commit.
+viewcontroller): carried from Step 1d". The fix round of plan 4's final review (2026-11-27, the commits after that one, up to
+`docs: final review fix round of plan 4`) fixed defects 210-219 (Step 1d: 16-219), closed next-wave item 22 and left every file at
+stage 3; the model then holds 17639 lines (`Label.ts` and `Polyline.ts` one more each, `HomeObject.ts` four fewer), the core still
+2244 `any` and 5288 `tsc --strict` errors. The table below is the state after that fix round.
 
 At the end of plan 3 (2026-11-26, the commit `docs: step 1d plan 3 done`; no defect cap, the user's answer U-3): 52 of the 62
 files at stage 3 (29 after plan 1, 42 after plan 2; plan 3 added `FurnitureCatalog`, `FurnitureCategory`, `HomeApplication`,
@@ -55,7 +58,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `HomeFurnitureGroup.ts` | 1488 | 35 | 1181 | 0 | 3 |
 | `HomeLight.ts` | 196 | 17 | 206 | 0 | 3 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
-| `HomeObject.ts` | 233 | 30 | 325 | 0 | 3 |
+| `HomeObject.ts` | 233 | 30 | 321 | 0 | 3 |
 | `HomePieceOfFurniture.ts` | 2690 | 96 | 1820 | 0 | 3 |
 | `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
@@ -63,7 +66,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `HomeTexture.ts` | 637 | 66 | 260 | 0 | 3 |
 | `IllegalHomonymException.ts` | 45 | 1 | 39 | 0 | 3 |
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
-| `Label.ts` | 415 | 9 | 307 | 0 | 3 |
+| `Label.ts` | 415 | 9 | 308 | 0 | 3 |
 | `Level.ts` | 286 | 11 | 211 | 0 | 3 |
 | `Library.ts` | 74 | 0 | 48 | 0 | 3 |
 | `Light.ts` | 39 | 0 | 33 | 0 | 3 |
@@ -73,7 +76,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `ObserverCamera.ts` | 322 | 16 | 264 | 0 | 3 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
-| `Polyline.ts` | 1125 | 70 | 851 | 0 | 3 |
+| `Polyline.ts` | 1125 | 70 | 852 | 0 | 3 |
 | `RecorderException.ts` | 50 | 3 | 55 | 0 | 3 |
 | `Room.ts` | 995 | 13 | 776 | 0 | 3 |
 | `Sash.ts` | 98 | 0 | 76 | 0 | 3 |
@@ -87,7 +90,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 126 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1079 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 17641 | 0 | |
+| **62 files** | 24625 | 1724 | 17639 | 0 | |
 
 ## Rulings of plan 4
 
@@ -118,7 +121,9 @@ committed: this section is their record). Each line: what was decided; why; the 
   that differs, or a value beyond P3-C's tolerance) is a defect fixed with `Math.fround` (PR-5), a site without one stays P3-C and is
   listed with the count searched; `geom.js`'s `*.Float` classes are page-library code and unchanged; why: defects 96-104 were found
   so; cost: either rounding calls that were not needed, or a float site left in doubles that a later witness shows. Every site had a
-  witness (defects 110-141).
+  witness (defects 110-141). The final review found a shared site outside item 4's list, the rectangle of every
+  `intersectsRectangle` (defects 210-217), and the ground elevation sum of `Label` and `Polyline` that defect 166 had fixed in
+  `HomePieceOfFurniture` only (defects 218 and 219): see "The final review's fix round" below.
 - **P4-F**, the `Collator` bridge's PRIMARY strength (items 7 and 27): `Collator.getInstance()` gains `setStrength(Collator.PRIMARY)`
   and `getCollationKey`, as OpenJDK 21's root-locale collator compares them, tested against Java-printed orders;
   `CatalogPieceOfFurniture.compareTo` and `CatalogTexture`'s filter move to it, and the filters' `{}` caches become `Map`s; why: one
@@ -143,8 +148,9 @@ committed: this section is their record). Each line: what was decided; why; the 
   boolean witness, PR-5), the model builds its outline at the call site from Java's float values, through the bridge `Path2DFloat` of
   `sh3djs/src/core.js`; a model-side fix, numbered, `geom.js` unchanged (P4-E). Applied in Task 5's fix rounds to
   `HomePieceOfFurniture` (1632 of 60 000 `intersectsRectangle` answers differed; 300 000 agree after the fix), to `ObserverCamera`'s
-  residual, and to every stage-3 class with a witness, `Compass` and `DimensionLine` (defects 168 and 170-174); why: U-3 and PR-5,
-  with the fix out of page-library code; cost: a few more `Math.fround`'ed outlines.
+  residual, and to every stage-3 class with a witness, `Compass` and `DimensionLine` (defects 168 and 170-174), and in the final
+  review's fix round to the query rectangle of the eight `intersectsRectangle` methods (`Path2DFloat.spanningRectangle`, defects
+  210-217); why: U-3 and PR-5, with the fix out of page-library code; cost: a few more `Math.fround`'ed outlines.
 - **PF4-7** (Task 5): Tasks 6 and 7 may drop JSweet's mangled field names (`HomeFurnitureGroup`'s and any other class's); each
   recorder-key change is listed under item 12 and in `docs/FORK.md`, "Recorder keys renamed for Step 2", and the recorder-keys test
   keeps the old names in a comment. Used once: `HomeFurnitureGroup`'s six fields became `groupResizable` ... `groupCurrency` (Task 7);
@@ -190,6 +196,22 @@ The controller's rulings without a number, in task order (same form):
 - *The dev harness's PHP warnings* (Task 8 review): carried (batch-4 item 41), not fixed in a model task; why: dev harness, not
   shipped, no test outcome depends on them; cost: noise in the e2e log.
 
+The final review's fix round (2026-11-27; findings in the controller's scratch, not committed). Its controller's rulings, in the
+same form:
+- *One bridge for Java's float rectangle* (I1): `Path2DFloat` gains `spanningRectangle(x0, y0, x1, y1)`, geom.js's
+  `Rectangle2D.Float` holding the four floats `new Rectangle2D.Float(x0, y0, 0, 0)` and `add(x1, y1)` store (the corners rounded
+  first, as Java's parameters are floats), tested against OpenJDK 21; all eight `intersectsRectangle` use it, one defect per method
+  with a witness (every one had one: 210-217), and a site without a witness after 20 000 inputs would have used it unnumbered; why:
+  one shared way, no duplicate (PF4-6); cost: none beyond the eight call sites.
+- *The ground elevation sums* (I2): `Label` and `Polyline` take `Math.fround` as defect 166 did (defects 218, 219); why: the same Java
+  line, PR-5's overflow; cost: none reachable.
+- *Message names* (M1): the three messages written before the Task 8 rule follow it (a message-only change, unnumbered, Task 4's
+  ruling); *the clone copy* (M5): `HomeObject.clone` copies with `Object.assign`, as the other clones do; *the ASCII check* (M3):
+  a module with a unit test, `bin/lib/ascii-check.mjs`; *the runtime floor* (M4): listed once, `docs/TYPING.md`, "Known limits of the
+  declarations"; why: the review's minors, each cheap; cost: none.
+- *An alias of an alias* (next-wave item 21) stays carried; why: it fails safe and no core file writes one; cost: none until one is
+  written.
+
 ## Next wave (io, then viewcontroller): carried from Step 1d
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9), so the next wave starts from them; line numbers are those of the tree at
@@ -209,8 +231,16 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
      and `Label.toPositiveAngle` (`Label.ts:236`); `tests/unit/core/model/Room.test.mjs` pins the angle a round trip writes today, with
      Java's `4.7831855` in its comment;
    - `HomePieceOfFurniture.setAngle`, `setNameAngle`, `setPitch` and `setRoll` (`(float)` of the angle in [0, 2π),
-     `HomePieceOfFurniture.java:661`, `:1374`, `:1399`, `:1427`), `scale`'s float products (`:901-903`), and the float sums and products
-     `HomeFurnitureGroup` stores in its pieces (`HomeFurnitureGroup.java:156-258`, `:924-1129`);
+     `HomePieceOfFurniture.java:661`, `:1374`, `:1399`, `:1427`) and `scale`'s float products (`:901-903`);
+   - `HomeFurnitureGroup`: the float sums and products it stores in its pieces (`HomeFurnitureGroup.java:924-1129`), and the values
+     `updateLocationAndSize` (`HomeFurnitureGroup.java:156-258`, `HomeFurnitureGroup.ts:164-268`) stores for the group itself from
+     Java floats: the elevation (a float difference, `:178-204`), the `height` and `dropOnTopElevation` sums (`float` locals,
+     `:206-216`), the width, depth and height (`(float)` of the bounds, `:240-253`), `x` and `y` (the `Point2D.Float` centre turned in
+     place, `:236-238`, `:255-256`) and `dropOnTopElevation` (a float division, `:254`). Its piece outlines (`:218-234`) are
+     `GeneralPath`s (`Path2D.Float`) turned by `createTransformedShape`, which rounds every turned point to a float, and bounded by
+     `getBounds2D` and `Rectangle2D.add` into a `Rectangle2D.Float`; `HomeFurnitureGroup.ts:225-245` builds them in geom.js doubles.
+     `Path2DFloat` has no helper that turns an existing float path (only `rectangle`, `ellipse` and `spanningRectangle`): the next
+     wave needs one, beside them in `sh3djs/src/core.js` (final review of plan 4, M2);
    - `Home`'s default cameras (`Home.java:412-416`: `(float)Math.PI`, ...), which every saved home writes (`golden/*.xml`:
      `yaw='3.141592653589793'` where Java writes `3.1415927`);
    - the `move` of `Polyline` (`Polyline.ts:735`), `Label` (`:295`), `DimensionLine` (`:603`), `Room` (`:757`) and `Wall` (`:1022`),
@@ -295,8 +325,9 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
 21. The signature audit follows one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias
     (`type A = B`, `B` the tuple): it reports the diagnostic `tuple overload: ... not written as a tuple type or a plain alias of one`
     instead, which fails safe (deferred minor of plan 4, Task 4).
-22. `tests/unit/core/Path2DFloat.test.mjs` has no zero-size ellipse case and tests `-0` only for the rectangle; the bridge is right
-    (deferred minor of plan 4, Task 5's second re-review).
+22. *Closed in the final review's fix round* (c959c2f): `tests/unit/core/Path2DFloat.test.mjs` now has the zero-size ellipse (a path
+    of coinciding points) and the `-0` width ellipse (a flat path), with OpenJDK 21's values; the bridge was right (deferred minor of
+    plan 4, Task 5's second re-review).
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
