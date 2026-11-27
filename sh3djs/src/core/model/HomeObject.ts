@@ -296,11 +296,7 @@ abstract class HomeObject {
      */
     public clone(): HomeObject {
         const clone: HomeObject = Object.create(Object.getPrototypeOf(this));
-        const source = this as unknown as { [field: string]: unknown };
-        const target = clone as unknown as { [field: string]: unknown };
-        for (const field of Object.keys(this)) {
-            target[field] = source[field];
-        }
+        Object.assign(clone, this);
         if (this.properties != null) {
             const properties: HomeObject.Properties = {};
             for (const name of Object.keys(this.properties)) {

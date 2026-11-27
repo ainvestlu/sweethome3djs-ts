@@ -663,13 +663,15 @@ test('a piece moved in a group whose getFurniture is empty throws Java\'s IndexO
 });
 
 test('updateLocationAndSize throws Java\'s NullPointerException for no piece once the groups are opened, or a level found late (HG:180-232)', () => {
-  // HG:226-232: a group of a group whose getFurniture is empty finds no piece, and reads the center of a null rectangle. Printed:
-  // java.lang.NullPointerException: Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "<local8>" is null
+  // HG:226-232: a group of a group whose getFurniture is empty finds no piece, and reads the center of a null rectangle. Printed
+  // (compiled with -g; "<local8>" without it, docs/TESTING.md): java.lang.NullPointerException: Cannot invoke
+  // "java.awt.geom.Rectangle2D.getCenterX()" because "unrotatedBoundingRectangle" is null
   const empty = new EmptyFurnitureGroup(pageArray(page, [piece('other')]), 'empty');
   assertThrowsNullPointer(() => new HomeFurnitureGroup(pageArray(page, [empty]), 'group'),
-    'Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "<local8>" is null');
-  // HG:180-197: a piece without a level in the first loop and with one in the second leaves minLevel null. Printed:
-  // java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null
+    'Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "unrotatedBoundingRectangle" is null');
+  // HG:180-197: a piece without a level in the first loop and with one in the second leaves minLevel null. Printed (compiled with
+  // -g; "<local5>" without it): java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()"
+  // because "minLevel" is null
   const level = new Level('level', 0, 12, 250);
   class LateLevelPiece extends HomePieceOfFurniture {
     getLevel() {
@@ -679,7 +681,7 @@ test('updateLocationAndSize throws Java\'s NullPointerException for no piece onc
   }
   const late = new LateLevelPiece(catalogPiece('late', 10, 10, 10, 0));
   assertThrowsNullPointer(() => new HomeFurnitureGroup(pageArray(page, [late]), 'group'),
-    'Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null');
+    'Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "minLevel" is null');
 });
 
 test('a HomeFurnitureGroup reads each piece\'s price twice, and throws Java\'s NullPointerException when the second read is null (defect 207)', () => {

@@ -107,13 +107,13 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
      */
     public setShelfElevations(shelfElevations: number[] | null): void {
         if (!Arrays.equals(shelfElevations, this.shelfElevations)) {
-            // Java's NullPointerExceptions at HS:101 and HS:104 (messages printed by OpenJDK 21)
+            // Java's NullPointerExceptions at HS:101 and HS:104 (messages printed by OpenJDK 21, compiled with -g: the parameter's name)
             if (this.shelfElevations == null) {
                 throw new TypeError('Cannot read the array length because "this.shelfElevations" is null');
             }
             const oldShelfElevations = this.shelfElevations.length === 0 ? this.shelfElevations : this.shelfElevations.slice(0);
             if (shelfElevations == null) {
-                throw new TypeError('Cannot read the array length because "<parameter1>" is null');
+                throw new TypeError('Cannot read the array length because "shelfElevations" is null');
             }
             this.shelfElevations = shelfElevations.length === 0 ? shelfElevations : shelfElevations.slice(0);
             this.firePropertyChange("SHELF_ELEVATIONS", oldShelfElevations, shelfElevations);

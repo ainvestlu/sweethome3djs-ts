@@ -688,6 +688,7 @@ test('a piece matches the words of its name, category, creator, description, lic
 test('a piece without tags throws when it is matched with a filter, as Java\'s for loop over a null array (CPF:1317-1336)', () => {
   // CPF:1332, for (String tag : getTags()): a NullPointerException once the other criteria are read; its message printed by OpenJDK 21
   // (matchesFilter("a") of a piece made by the 31-argument constructor with null tags, the bb90e71 classes compiled without -g)
+  // Also "<local2>" with -g (final review of plan 4, M1): the for-each's array is a synthetic local, which javac never names
   const untagged = new CatalogPieceOfFurniture(null, 'Stool', null, null, null, null, null, null, null, null, null, 1, 2, 3, 0, 1, true,
     null, null, 0, null, null, true, true, true, true, null, null, null, null, null);
   assert.equal(untagged.getTags(), null);

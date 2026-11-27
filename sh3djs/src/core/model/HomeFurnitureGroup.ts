@@ -194,9 +194,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                 const piece = furniture[index];
                 if (piece.getLevel() != null) {
                     if (minLevel == null) {
-                        // Java's NullPointerException at HG:189 (message printed by OpenJDK 21): a piece without a level in the
-                        // first loop has one here (a subclass's getLevel)
-                        throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null');
+                        // Java's NullPointerException at HG:189 (message printed by OpenJDK 21, compiled with -g): a piece
+                        // without a level in the first loop has one here (a subclass's getLevel)
+                        throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "minLevel" is null');
                     }
                     elevation = Math.min(elevation, piece.getGroundElevation() - minLevel.getElevation());
                     piece.setElevation(piece.getGroundElevation() - minLevel.getElevation());
@@ -240,9 +240,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             }
         }
         if (unrotatedBoundingRectangle == null) {
-            // Java's NullPointerException at HG:232 (message printed by OpenJDK 21): no piece once the groups are opened (a
-            // subclass's getFurniture)
-            throw new TypeError('Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "<local8>" is null');
+            // Java's NullPointerException at HG:232 (message printed by OpenJDK 21, compiled with -g): no piece once the groups are
+            // opened (a subclass's getFurniture)
+            throw new TypeError('Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "unrotatedBoundingRectangle" is null');
         }
         const center = new java.awt.geom.Point2D.Float(unrotatedBoundingRectangle.getCenterX(), unrotatedBoundingRectangle.getCenterY());
         rotation.setToRotation(angle);
