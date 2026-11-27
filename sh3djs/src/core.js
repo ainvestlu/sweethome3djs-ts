@@ -903,8 +903,9 @@ Float.parseFloat = function(text) {
  * Each returns a geom.js <code>GeneralPath</code> holding Java's float points, an empty one for a negative width or height (the
  * iterators are done at once then: <code>w &lt; 0 || h &lt; 0</code>). <code>spanningRectangle</code> returns the
  * <code>Rectangle2D.Float</code> itself that Java builds from two corners, its four fields floats as Java stores them.
+ * <code>createTransformedShape</code> turns a path of float points as <code>Path2D.Float.createTransformedShape</code> does.
  * Adapted from java.awt.geom.RectIterator, java.awt.geom.EllipseIterator, java.awt.geom.Path2D.Float.append,
- * java.awt.geom.Rectangle2D.add and java.awt.geom.Rectangle2D.Float.setRect (OpenJDK 21)
+ * java.awt.geom.Rectangle2D.add, java.awt.geom.Rectangle2D.Float.setRect and java.awt.geom.Path2D.createTransformedShape (OpenJDK 21)
  * @class
  * @ignore
  */
@@ -1029,6 +1030,38 @@ Path2DFloat.ellipse = function(x, y, width, height, transform) {
   }
   path.closePath();
   return path;
+}
+
+/**
+ * Returns <code>path.createTransformedShape(transform)</code> of a <code>GeneralPath</code> whose points are floats, as Java's
+ * <code>Path2D.Float</code> gives it: a new path of the same winding rule and segments, each point through <code>transform</code> (or as
+ * it is when it is null) rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> stores it.
+ * geom.js's own <code>createTransformedShape</code> keeps the doubles. <code>path</code> is unchanged.
+ * Adapted from java.awt.geom.Path2D.createTransformedShape and Path2D.Float.transform (OpenJDK 21)
+ * @param {java.awt.geom.GeneralPath} path
+ * @param {java.awt.geom.AffineTransform} transform  or null
+ * @return {java.awt.geom.GeneralPath}
+ */
+Path2DFloat.createTransformedShape = function(path, transform) {
+  var result = new java.awt.geom.GeneralPath(path.getWindingRule());
+  var coordinates = [0, 0, 0, 0, 0, 0];
+  for (var it = path.getPathIterator(null); !it.isDone(); it.next()) {
+    var type = it.currentSegment(coordinates);
+    // the point count of each segment type: SEG_MOVETO, SEG_LINETO, SEG_QUADTO, SEG_CUBICTO, SEG_CLOSE
+    var points = Path2DFloat.transformed(coordinates.slice(0, 2 * [1, 1, 2, 3, 0][type]), transform);
+    if (type === java.awt.geom.PathIterator.SEG_MOVETO) {
+      result.moveTo(points[0], points[1]);
+    } else if (type === java.awt.geom.PathIterator.SEG_LINETO) {
+      result.lineTo(points[0], points[1]);
+    } else if (type === java.awt.geom.PathIterator.SEG_QUADTO) {
+      result.quadTo(points[0], points[1], points[2], points[3]);
+    } else if (type === java.awt.geom.PathIterator.SEG_CUBICTO) {
+      result.curveTo(points[0], points[1], points[2], points[3], points[4], points[5]);
+    } else {
+      result.closePath();
+    }
+  }
+  return result;
 }
 
 

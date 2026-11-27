@@ -317,8 +317,8 @@ declare namespace Float {
 
 /**
  * A bridge of src/core.js: the paths Java builds by appending a Rectangle2D.Float or an Ellipse2D.Float through its path iterator,
- * transformed or not (null), to a GeneralPath, each point a float as java.awt.geom's iterators and Path2D.Float give it, and the
- * Rectangle2D.Float Java builds from two corners.
+ * transformed or not (null), to a GeneralPath, each point a float as java.awt.geom's iterators and Path2D.Float give it, the
+ * Rectangle2D.Float Java builds from two corners, and a float path turned as Path2D.Float.createTransformedShape turns it.
  * @private
  */
 declare namespace Path2DFloat {
@@ -331,6 +331,11 @@ declare namespace Path2DFloat {
      * height floats, as Java stores them.
      */
     function spanningRectangle(x0: number, y0: number, x1: number, y1: number): java.awt.geom.Rectangle2D.Float;
+    /**
+     * Returns <code>path.createTransformedShape(transform)</code> as Java's Path2D.Float gives it (each turned point a float, the
+     * segments and the winding rule kept); <code>path</code> is unchanged.
+     */
+    function createTransformedShape(path: java.awt.geom.GeneralPath, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
 }
 
 /**
