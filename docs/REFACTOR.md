@@ -245,9 +245,8 @@ own ES2015 `Map`, declared for the ES5 library.
    pins the angle a round trip writes today, with Java's `4.7831855` in its comment.
 4. Floats kept in doubles (P3-C), exact if plan 4 wants them, to take with plan 4's float pass and the exporter; a boolean they
    decide is a defect once a case shows it, as defects 96-104 were (item 38 is one):
-   - `Wall`: `isMiddlePointAt`'s middle line (`Wall.ts:947`; 20 000 points compared with OpenJDK 21 gave no other answer),
-     `getLength` (`:261`), `getStartPointToEndPointDistance` (`:273`, `Wall.java:239` casts to a float) and the straight
-     wall's `getXArcCircleCenter` / `getYArcCircleCenter` (`:294`).
+   - *Done in plan 4, Task 2 (defects 133-137)*: `Wall`'s middle line (a search aimed at its ends found 457 answers of 45 000 that
+     differed), `getLength`, `getStartPointToEndPointDistance` and the straight `getXArcCircleCenter` / `getYArcCircleCenter`.
    - `Polyline.getLength` (`Polyline.ts:591`): Java accumulates in a `float` (`Polyline.java:626-646`), so the difference grows with
      the number of flattened segments.
    - *Done in plan 4, Task 2 (defects 122-132)*: `DimensionLine.getLength` and `getPoints` compute in floats, and so do its angle, its

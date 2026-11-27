@@ -1090,3 +1090,44 @@ test('The corners compared by the clone, list copy and end setter tests above, a
   assert.deepEqual(moved('setYEnd', 600), [[3.841106414794922, -3.2009220123291016], [503.8410949707031, 596.799072265625],
     [496.1589050292969, 603.200927734375], [-3.841106414794922, 3.2009220123291016]]);
 });
+
+test('Wall.getLength is the float Java computes (defect 133)', () => {
+  // Wall.java:222-232: (float)Point2D.distance(...) for a straight wall, Math.abs(arcExtent) * (float)radius, a float product, for a
+  // round one. Printed by OpenJDK 21: the wall (-3e38f, 0) - (3e38f, 0) is Infinity long (6e38 is above the largest float); the wall
+  // (0,0) - (1,1) is 1.4142135 long, not longer than half its thickness 2.828427f (RoomController.java compares them, floats); the round
+  // wall (0,0) - (100,0) of an arc of 1.5707964f is 111.072075 long
+  assert.equal(new Wall(Math.fround(-3e38), 0, Math.fround(3e38), 0, 10, 250).getLength(), Infinity);
+  const diagonal = new Wall(0, 0, 1, 1, Math.fround(2.828427), 250);
+  assert.equal(diagonal.getLength(), Math.fround(1.4142135));
+  assert.equal(diagonal.getLength() > diagonal.getThickness() / 2, false);
+  const round = new Wall(0, 0, 100, 0, 10, 250);
+  round.setArcExtent(Math.fround(Math.PI / 2));
+  assert.equal(round.getLength(), Math.fround(111.072075));
+});
+
+test('Wall.getStartPointToEndPointDistance is the float Java computes (defect 134)', () => {
+  // Wall.java:238-240: (float)Point2D.distance(...). Printed by OpenJDK 21: the wall (-3e38f, 0) - (3e38f, 0), Infinity; (0,0) - (1,1),
+  // 1.4142135
+  assert.equal(new Wall(Math.fround(-3e38), 0, Math.fround(3e38), 0, 10, 250).getStartPointToEndPointDistance(), Infinity);
+  assert.equal(new Wall(0, 0, 1, 1, 10, 250).getStartPointToEndPointDistance(), Math.fround(1.4142135));
+});
+
+test('Wall.getXArcCircleCenter of a straight wall is the float half of the float sum Java computes (defect 135)', () => {
+  // Wall.java:270-276: (this.xStart + this.xEnd) / 2, float operations. Printed by OpenJDK 21: the wall (3e38f, 3e38f) - (3e38f, 3e38f)
+  // has its center at (Infinity, Infinity), the float sum being above the largest float
+  assert.equal(new Wall(Math.fround(3e38), Math.fround(3e38), Math.fround(3e38), Math.fround(3e38), 10, 250).getXArcCircleCenter(), Infinity);
+});
+
+test('Wall.getYArcCircleCenter of a straight wall is the float half of the float sum Java computes (defect 136)', () => {
+  // Wall.java:283-289, the same in y; the wall of the defect 135 test, printed by OpenJDK 21: Infinity
+  assert.equal(new Wall(Math.fround(3e38), Math.fround(3e38), Math.fround(3e38), Math.fround(3e38), 10, 250).getYArcCircleCenter(), Infinity);
+});
+
+test('Wall.isMiddlePointAt ends its middle line at float halves of float sums, as Java (defect 137)', () => {
+  // Wall.java:1114-1126: Line2D.Float((points[i - 1][0] + points[i][0]) / 2, ...), float operations. Printed by OpenJDK 21: the wall
+  // (-443.12994f, 59.841095f) - (-132.00363f, 382.2352f), 27.399317f thick, has its middle line from (-277.70892, 211.52481) to
+  // (-297.42462, 230.55148), and its middle point at (-277.70886f, 211.165f) with a margin of 0.3598276f
+  const F = Math.fround;
+  const wall = new Wall(F(-443.12994), F(59.841095), F(-132.00363), F(382.2352), F(27.399317), 250);
+  assert.equal(wall.isMiddlePointAt(F(-277.70886), F(211.165), F(0.3598276)), true);
+});

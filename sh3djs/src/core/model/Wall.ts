@@ -257,21 +257,21 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         }
     }
 
-    /** Returns the length of this wall: the length of its arc for a round wall (computed in doubles, P3-C). */
+    /** Returns the length of this wall: the length of its arc for a round wall, a float as Java's (defect 133). */
     public getLength(): number {
         const arcExtent = this.arcExtent;
         if (arcExtent == null || arcExtent === 0) {
-            return java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
+            return Math.fround(java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd));
         } else {
             const arcCircleCenter = this.getArcCircleCenter(arcExtent);
-            const arcCircleRadius = java.awt.geom.Point2D.distance(this.xStart, this.yStart, arcCircleCenter[0], arcCircleCenter[1]);
-            return Math.abs(arcExtent) * arcCircleRadius;
+            const arcCircleRadius = Math.fround(java.awt.geom.Point2D.distance(this.xStart, this.yStart, arcCircleCenter[0], arcCircleCenter[1]));
+            return Math.fround(Math.abs(arcExtent) * arcCircleRadius);
         }
     }
 
-    /** Returns the distance from the start point of this wall to its end point. */
+    /** Returns the distance from the start point of this wall to its end point, a float as Java's (defect 134). */
     public getStartPointToEndPointDistance(): number {
-        return java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd);
+        return Math.fround(java.awt.geom.Point2D.distance(this.xStart, this.yStart, this.xEnd, this.yEnd));
     }
 
     /** Sets the arc extent of a round wall, and fires an <code>ARC_EXTENT</code> change when it differs as a Float (defect 87). */
@@ -290,19 +290,19 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         return this.arcExtent;
     }
 
-    /** Returns the abscissa of the arc circle center of this wall, the middle of the wall if it isn't round. */
+    /** Returns the abscissa of the arc circle center of this wall, the middle of the wall (a float, defect 135) if it isn't round. */
     public getXArcCircleCenter(): number {
         const arcExtent = this.arcExtent;
         return arcExtent == null
-            ? (this.xStart + this.xEnd) / 2
+            ? Math.fround(Math.fround(this.xStart + this.xEnd) / 2)
             : this.getArcCircleCenter(arcExtent)[0];
     }
 
-    /** Returns the ordinate of the arc circle center of this wall, the middle of the wall if it isn't round. */
+    /** Returns the ordinate of the arc circle center of this wall, the middle of the wall (a float, defect 136) if it isn't round. */
     public getYArcCircleCenter(): number {
         const arcExtent = this.arcExtent;
         return arcExtent == null
-            ? (this.yStart + this.yEnd) / 2
+            ? Math.fround(Math.fround(this.yStart + this.yEnd) / 2)
             : this.getArcCircleCenter(arcExtent)[1];
     }
 
@@ -942,18 +942,19 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the middle point of this wall is the point at (<code>x</code>, <code>y</code>) with a given
-     * <code>margin</code>.
+     * <code>margin</code>; the ends of the middle line are float halves of float sums, as Java's (defect 137).
      */
     public isMiddlePointAt(x: number, y: number, margin: number): boolean {
         const wallPoints = this.getPoints();
         const leftSideMiddlePointIndex = Math.floor(wallPoints.length / 4);
         const rightSideMiddlePointIndex = wallPoints.length - 1 - leftSideMiddlePointIndex;
+        const half = (a: number, b: number): number => Math.fround(Math.fround(a + b) / 2);
         const middleLine = wallPoints.length % 4 === 0
             ? new java.awt.geom.Line2D.Float(
-                (wallPoints[leftSideMiddlePointIndex - 1][0] + wallPoints[leftSideMiddlePointIndex][0]) / 2,
-                (wallPoints[leftSideMiddlePointIndex - 1][1] + wallPoints[leftSideMiddlePointIndex][1]) / 2,
-                (wallPoints[rightSideMiddlePointIndex][0] + wallPoints[rightSideMiddlePointIndex + 1][0]) / 2,
-                (wallPoints[rightSideMiddlePointIndex][1] + wallPoints[rightSideMiddlePointIndex + 1][1]) / 2)
+                half(wallPoints[leftSideMiddlePointIndex - 1][0], wallPoints[leftSideMiddlePointIndex][0]),
+                half(wallPoints[leftSideMiddlePointIndex - 1][1], wallPoints[leftSideMiddlePointIndex][1]),
+                half(wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex + 1][0]),
+                half(wallPoints[rightSideMiddlePointIndex][1], wallPoints[rightSideMiddlePointIndex + 1][1]))
             : new java.awt.geom.Line2D.Float(wallPoints[leftSideMiddlePointIndex][0], wallPoints[leftSideMiddlePointIndex][1],
                 wallPoints[rightSideMiddlePointIndex][0], wallPoints[rightSideMiddlePointIndex][1]);
         return Wall.containsShapeAtWithMargin(middleLine, x, y, margin);

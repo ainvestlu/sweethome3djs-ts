@@ -370,6 +370,11 @@ the 15 counted are, in order:
 | 130 | Step 1d plan 4: `DimensionLine.isBottomPointAt`, the same (ruling PR-5) | `git log --grep "(defect 130)"` |
 | 131 | Step 1d plan 4: `DimensionLine.isLeftPointAt`, the same (ruling PR-5) | `git log --grep "(defect 131)"` |
 | 132 | Step 1d plan 4: `DimensionLine`'s shape was built on ends moved in doubles (ruling PR-5) | `git log --grep "(defect 132)"` |
+| 133 | Step 1d plan 4: `Wall.getLength` was not rounded to a float (item 4, ruling PR-5) | `git log --grep "(defect 133)"` |
+| 134 | Step 1d plan 4: `Wall.getStartPointToEndPointDistance`, the same (item 4, ruling PR-5) | `git log --grep "(defect 134)"` |
+| 135 | Step 1d plan 4: `Wall.getXArcCircleCenter` of a straight wall halved a double sum (item 4, ruling PR-5) | `git log --grep "(defect 135)"` |
+| 136 | Step 1d plan 4: `Wall.getYArcCircleCenter`, the same (item 4, ruling PR-5) | `git log --grep "(defect 136)"` |
+| 137 | Step 1d plan 4: `Wall.isMiddlePointAt` ended its middle line at double halves (item 4, ruling PR-5) | `git log --grep "(defect 137)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -479,7 +484,7 @@ mismatches in files of plan 4, each with the plan that will take it):
   (`PlanController` asks `containsPoint` and `intersectsRectangle`, with and without the baseboards) after a joined wall moved or after
   the other outline was asked; the plan and 3D views draw from `getPoints`, which is cleared. A fix, if one is wanted, is a shape per
   outline and the joined walls' shapes cleared with their points, and that test's expectations.
-- `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
+- *Fixed in plan 4, Task 2 (defects 110-137, ruling P4-E; the item-4 sites of the six classes, each with a witness)*: `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
   middle line of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves; 20 000 points around the middle lines of a straight and a
   round wall, compared with OpenJDK 21, gave no other answer), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
   (`Wall.java:239`, a `(float)` cast) and the straight `getXArcCircleCenter` / `getYArcCircleCenter` (`Wall.java:272`, `:285`). The
@@ -2482,6 +2487,59 @@ right sides). Each defect's test stays red with the others fixed and this one no
 - After: the moved ends and the circle's corner through `Math.fround`. Reach: plan picking and rubber-band selection of dimension lines (`PlanController` asks `containsPoint` and `intersectsRectangle`). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 132)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
   `DimensionLine.java` of bb90e71.
+
+### The Wall float search (2026-11-27, model refactor plan 4, Task 2; defects 133-137)
+
+45 000 walls (random ends and thicknesses, a third of them round, at the scales of a plan, of `1E-3` and of `2E35`; a point within 4
+floats of the margin square's edge around an end of the middle line), compared with `Wall.java` of bb90e71 under OpenJDK 21. Before:
+457 `isMiddlePointAt` answers differed (plan 3's 20 000 points, not aimed at the middle line's ends, had found none); every length and
+distance and 23 542 centers differed from Java's floats in their last bits, all within P3-C's tolerance at these scales. After:
+every answer is Java's and every value bit-equal. Each defect's test stays red with the others fixed and this one not.
+
+### Wall.getLength was not rounded to a float (2026-11-27, model refactor plan 4, Task 2; defect 133)
+
+- Java: `getLength()` (`Wall.java:222-232`) is `(float)Point2D.distance(...)` for a straight wall and `Math.abs(arcExtent) * (float)radius`,
+  a float product, for a round one (batch 4's item 4). Ruling PR-5: a float `RoomController.java:1212-1213` compares with half a
+  thickness (the JS compares the double), and a length above the largest float. Printed by OpenJDK 21: the wall `(0,0) - (1,1)` is
+  `1.4142135` long, not longer than half of `2.828427f`; the wall `(-3e38f, 0) - (3e38f, 0)` is `Infinity` long.
+- Before: `1.41421356...`, longer than `1.4142135`, and `6E38`.
+- After: `Math.fround` of the distance, the radius and the product. Reach: `RoomController.ts:1106` (the room detection's split
+  walls), `WallController.ts:731`, `:1189` (the wall dialog's length). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 133)` test of `tests/unit/core/model/Wall.test.mjs`, red before the fix, printed by OpenJDK 21 running `Wall.java`
+  of bb90e71.
+
+### Wall.getStartPointToEndPointDistance was not rounded to a float (2026-11-27, model refactor plan 4, Task 2; defect 134)
+
+- Java: `(float)Point2D.distance(...)` (`Wall.java:238-240`, batch 4's item 4). Printed by OpenJDK 21: `Infinity` for the wall
+  `(-3e38f, 0) - (3e38f, 0)`, `1.4142135` for `(0,0) - (1,1)`.
+- Before: `6E38` and `1.41421356...`. After: `Math.fround`. Reach: the arcs the plan draws (`PlanComponent.js:3805`) and
+  `PlanController.ts:2428`, `:2439`, `:2454` (`> 0`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 134)` test, red before the fix, printed by OpenJDK 21.
+
+### Wall.getXArcCircleCenter of a straight wall halved a double sum (2026-11-27, model refactor plan 4, Task 2; defect 135)
+
+- Java: `(this.xStart + this.xEnd) / 2` (`Wall.java:270-276`), float operations (batch 4's item 4; ruling PR-5, a value beyond P3-C's
+  tolerance only where the float sum overflows: at a plan's scale the half is exact). Printed by OpenJDK 21: the wall
+  `(3e38f, 3e38f) - (3e38f, 3e38f)` has its center at `(Infinity, Infinity)`.
+- Before: `3E38`. After: `Math.fround` of the sum and the half. Reach: the plan's and the 3D view's wall arcs and
+  `HomePieceOfFurniture.ts:2334`, by nothing at a plan's scale. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 135)` test, red before the fix, printed by OpenJDK 21.
+
+### Wall.getYArcCircleCenter of a straight wall halved a double sum (2026-11-27, model refactor plan 4, Task 2; defect 136)
+
+- Java: `(this.yStart + this.yEnd) / 2` (`Wall.java:283-289`). Printed by OpenJDK 21: `Infinity` for the wall of defect 135. Before: `3E38`.
+  After, reach: as defect 135. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 136)` test, red before the fix, printed by OpenJDK 21.
+
+### Wall.isMiddlePointAt ended its middle line at double halves (2026-11-27, model refactor plan 4, Task 2; defect 137)
+
+- Java: `isMiddlePointAt` (`Wall.java:1114-1126`) tests `Line2D.Float((points[i - 1][0] + points[i][0]) / 2, ...)`, float halves of float
+  sums (batch 4's item 4; ruling PR-5, a boolean). Printed by OpenJDK 21: the wall `(-443.12994f, 59.841095f) - (-132.00363f, 382.2352f)`,
+  `27.399317f` thick, has its middle line from `(-277.70892, 211.52481)` to `(-297.42462, 230.55148)` and its middle point at
+  `(-277.70886f, 211.165f)` with a margin of `0.3598276f`.
+- Before: false. After: `Math.fround` of each sum and half. Reach: picking a wall's middle in the plan (`PlanController.ts:3855`). No
+  existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 137)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 
