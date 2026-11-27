@@ -321,7 +321,11 @@ Collections.binarySearch = function(list, key, comparator) {
 
 
 /**
- * Collator class: the default collator only.
+ * Collator class: the collator of the default locale, at the strengths PRIMARY, SECONDARY and TERTIARY, on the browser's
+ * <code>Intl.Collator</code> (sensitivities "base", "accent" and "variant"). It gives OpenJDK 21's order for letters, accents
+ * and case (tests/unit/core/Collator.test.mjs), not for every text: Java's RuleBasedCollator has its own table, which ignores
+ * spaces and hyphens at PRIMARY, orders letters it does not know after the others, and takes ß for ss and Œ for oe at
+ * SECONDARY, where the browser's collator does not (docs/FORK.md, "Findings left unfixed").
  * Adapted from java.text.Collator
  * @class
  * @ignore
@@ -329,26 +333,138 @@ Collections.binarySearch = function(list, key, comparator) {
 var Collator = {}
 
 /**
- * Returns a new collator of the default locale at its default strength, TERTIARY (letters, accents and case count), comparing with
- * the browser's <code>String.prototype.localeCompare</code>: <code>compare(source, target)</code> returns -1, 0 or 1 and
- * <code>equals(source, target)</code> whether it returns 0. A null string throws a TypeError, as RuleBasedCollator.compare throws
- * a NullPointerException.
- * Adapted from java.text.Collator.getInstance(), compare(String, String) and equals(String, String)
- * @return {{compare: function(string, string): number, equals: function(string, string): boolean}}
+ * The strength at which only the letters count: a, A and á are equal.
+ * Adapted from java.text.Collator.PRIMARY
+ */
+Collator.PRIMARY = 0;
+
+/**
+ * The strength at which the letters and their accents count: a and A are equal, á differs.
+ * Adapted from java.text.Collator.SECONDARY
+ */
+Collator.SECONDARY = 1;
+
+/**
+ * The strength at which the letters, their accents and their case count, the strength of a new collator.
+ * Adapted from java.text.Collator.TERTIARY
+ */
+Collator.TERTIARY = 2;
+
+/**
+ * The Intl.Collator of each strength, made at its first use.
+ * @private
+ */
+Collator.intlCollators = [];
+
+/**
+ * Returns -1, 0 or 1 as <code>source</code> sorts before, with or after <code>target</code> at <code>strength</code>. A null string
+ * throws a TypeError, as RuleBasedCollator.compare throws a NullPointerException.
+ * @private
+ */
+Collator.compareAt = function(source, target, strength) {
+  if (source == null || target == null) {
+    throw new TypeError("Collator.compare: a null string");
+  }
+  var collator = Collator.intlCollators [strength];
+  if (collator === undefined) {
+    collator = new Intl.Collator(undefined, { sensitivity: ["base", "accent", "variant"] [strength] });
+    Collator.intlCollators [strength] = collator;
+  }
+  var result = collator.compare(source, target);
+  return result < 0 ? -1 : (result > 0 ? 1 : 0);
+}
+
+/**
+ * Returns a new collator of the default locale at its default strength, TERTIARY (letters, accents and case count):
+ * <code>compare(source, target)</code> returns -1, 0 or 1 and <code>equals(source, target)</code> whether it returns 0, at the
+ * strength <code>setStrength</code> sets (PRIMARY, SECONDARY or TERTIARY; Java's IDENTICAL is not bridged), and
+ * <code>getCollationKey(source)</code> returns the key of <code>source</code> at that strength, or null for a null source. A null
+ * string given to <code>compare</code> or <code>equals</code> throws a TypeError, as RuleBasedCollator.compare throws a
+ * NullPointerException.
+ * Adapted from java.text.Collator.getInstance(), compare(String, String), equals(String, String), getStrength(), setStrength(int)
+ * and getCollationKey(String)
+ * @return {{compare: function(string, string): number, equals: function(string, string): boolean, getStrength: function(): number,
+ *           setStrength: function(number), getCollationKey: function(string): Collator.CollationKey}}
  */
 Collator.getInstance = function() {
-  var compare = function(source, target) {
-    if (source == null || target == null) {
-      throw new TypeError("Collator.compare: a null string");
-    }
-    return source.localeCompare(target);
-  };
+  var strength = Collator.TERTIARY;
   return {
-    compare: compare,
+    compare: function(source, target) {
+      return Collator.compareAt(source, target, strength);
+    },
     equals: function(source, target) {
-      return compare(source, target) === 0;
+      return Collator.compareAt(source, target, strength) === 0;
+    },
+    getStrength: function() {
+      return strength;
+    },
+    setStrength: function(newStrength) {
+      if (newStrength === 3) {
+        throw new UnsupportedOperationException("Collator.IDENTICAL is not bridged");
+      } else if (newStrength !== Collator.PRIMARY && newStrength !== Collator.SECONDARY && newStrength !== Collator.TERTIARY) {
+        throw new IllegalArgumentException("Incorrect comparison level.");
+      }
+      strength = newStrength;
+    },
+    getCollationKey: function(source) {
+      return source == null ? null : new Collator.CollationKey(source, strength);
     }
   };
+}
+
+/**
+ * Creates the collation key of <code>source</code> at <code>strength</code>, made by a collator's <code>getCollationKey</code>.
+ * Adapted from java.text.CollationKey (RuleBasedCollationKey)
+ * @constructor
+ * @private
+ */
+Collator.CollationKey = function(source, strength) {
+  this.source = source;
+  this.strength = strength;
+}
+
+/**
+ * Returns the string of this key.
+ * Adapted from java.text.CollationKey.getSourceString()
+ * @return {string}
+ */
+Collator.CollationKey.prototype.getSourceString = function() {
+  return this.source;
+}
+
+/**
+ * Returns -1, 0 or 1 as the string of this key sorts before, with or after the one of <code>target</code>, at the strength this key
+ * was made at. A null target throws a TypeError, as Java's NullPointerException.
+ * Adapted from java.text.CollationKey.compareTo(CollationKey)
+ * @param {Collator.CollationKey} target
+ * @return {number}
+ */
+Collator.CollationKey.prototype.compareTo = function(target) {
+  if (target == null) {
+    throw new TypeError('Cannot read field "key" because "target" is null');
+  }
+  return Collator.compareAt(this.source, target.source, this.strength);
+}
+
+/**
+ * Returns the bytes of a PRIMARY key: the letters of its string without accents (NFD less the combining marks U+0300 to U+036F),
+ * lower-cased, 2 bytes per UTF-16 unit, then 4 bytes 0, where a criterion's key less its last 4 bytes is a part of a name's key
+ * when the criterion is, case and accents apart, a part of the name. The bytes are not Java's collation weights: only what PRIMARY
+ * guarantees is relied on (docs/FORK.md, defect 1). A key of another strength throws UnsupportedOperationException.
+ * Adapted from java.text.CollationKey.toByteArray()
+ * @return {number[]}
+ */
+Collator.CollationKey.prototype.toByteArray = function() {
+  if (this.strength !== Collator.PRIMARY) {
+    throw new UnsupportedOperationException("Only the bytes of a PRIMARY collation key are bridged");
+  }
+  var primary = this.source.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var bytes = [];
+  for (var i = 0; i < primary.length; i++) {
+    bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255);
+  }
+  bytes.push(0, 0, 0, 0);
+  return bytes;
 }
 
 /**

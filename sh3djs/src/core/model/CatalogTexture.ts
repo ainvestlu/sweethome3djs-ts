@@ -30,45 +30,20 @@ class CatalogTexture implements TextureImage, CatalogItem {
     private static readonly EMPTY_CRITERIA: number[][] = [];
 
     /**
-     * java.text.Collator.getInstance() set to PRIMARY strength (CT:52-53): case and accents ignored, the 'base' sensitivity of
-     * localeCompare (docs/FORK.md, defect 26). A null string throws, as RuleBasedCollator.compare does (a NullPointerException).
+     * java.text.Collator.getInstance() set to PRIMARY strength (CT:52-53): case and accents ignored (docs/FORK.md, defect 26), the
+     * bridge of src/core.js. A null string throws, as RuleBasedCollator.compare does (a NullPointerException).
      */
-    private static readonly COMPARATOR = {
-        compare(source: string | null, target: string | null): number {
-            if (source == null || target == null) {
-                throw new TypeError("Collator.compare: a null string");
-            }
-            return source.localeCompare(target, undefined, { sensitivity: "base" });
-        },
-        equals(source: string | null, target: string | null): boolean {
-            return CatalogTexture.COMPARATOR.compare(source, target) === 0;
-        },
-        /**
-         * The PRIMARY collation key of <code>text</code>: letters without accents or case, 2 bytes per UTF-16 unit, then 4 bytes
-         * isSubCollationKey ignores. The bytes are not Java's collation weights; only what PRIMARY guarantees is relied on
-         * (docs/FORK.md, "Defects fixed after the conversion", defect 1).
-         */
-        getCollationKey(text: string): { toByteArray(): number[] } {
-            return {
-                toByteArray: (): number[] => {
-                    // String.normalize is ES2015, missing from the ES5 library the core is typed with
-                    const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-                    const bytes: number[] = [];
-                    for (let i = 0; i < primary.length; i++) {
-                        bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255);
-                    }
-                    bytes.push(0, 0, 0, 0);
-                    return bytes;
-                }
-            };
-        }
-    };
+    private static readonly COMPARATOR: Collator.Instance = CatalogTexture.createComparator();
 
-    /**
-     * The criteria keys of the filters met so far (CT:49, a weak map in Java). A plain object, as the conversion made it: see
-     * docs/FORK.md, "Findings left unfixed", for the filters named like an Object.prototype property.
-     */
-    private static readonly recentFilters: { [filter: string]: number[][] } = {};
+    /** The criteria keys of the filters met so far (CT:49, a weak map in Java; a plain strong reference here, ruling PR-4). */
+    private static readonly recentFilters: Map<string, number[][]> = new Map<string, number[][]>();
+
+    /** Returns the collator of the default locale at the PRIMARY strength (CT:52-53). */
+    private static createComparator(): Collator.Instance {
+        const comparator = Collator.getInstance();
+        comparator.setStrength(Collator.PRIMARY);
+        return comparator;
+    }
 
     private readonly id: string | null;
 
@@ -241,7 +216,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
         if (filter.length === 0) {
             return CatalogTexture.EMPTY_CRITERIA;
         }
-        let filterCollationKeys = CatalogTexture.recentFilters[filter];
+        let filterCollationKeys = CatalogTexture.recentFilters.get(filter);
         if (filterCollationKeys === undefined) {
             // Java: filter.split("\\s|\\p{Punct}|\\|"): [ \t\n\x0B\f\r] or one of the 32 ASCII punctuation characters (docs/FORK.md, "Defects fixed after the conversion")
             const filterCriteria = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
@@ -252,7 +227,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
                 }
             }
             filterCollationKeys = filterCriteriaCollationKeys.length === 0 ? CatalogTexture.EMPTY_CRITERIA : filterCriteriaCollationKeys;
-            CatalogTexture.recentFilters[filter] = filterCollationKeys;
+            CatalogTexture.recentFilters.set(filter, filterCollationKeys);
         }
         return filterCollationKeys;
     }

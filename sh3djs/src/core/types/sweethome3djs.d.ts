@@ -177,19 +177,47 @@ declare namespace Collections {
 }
 
 /**
- * A bridge to the JavaScript implementation of java.text.Collator (src/core.js): the default collator only.
+ * A bridge to the JavaScript implementation of java.text.Collator (src/core.js): the collator of the default locale at the
+ * strengths PRIMARY, SECONDARY and TERTIARY, on the browser's Intl.Collator (OpenJDK 21's order for letters, accents and case; not
+ * Java's RuleBasedCollator table for every text: docs/FORK.md, "Findings left unfixed").
  * @private
  */
 declare namespace Collator {
+    /** The strength at which only the letters count (a, A and á are equal): Java's <code>Collator.PRIMARY</code>, 0. */
+    const PRIMARY: number;
+    /** The strength at which the letters and their accents count: Java's <code>Collator.SECONDARY</code>, 1. */
+    const SECONDARY: number;
+    /** The strength at which the letters, their accents and their case count: Java's <code>Collator.TERTIARY</code>, 2. */
+    const TERTIARY: number;
     /**
      * Returns a new collator of the default locale at its default strength, TERTIARY (letters, accents and case count): Java's
      * <code>Collator.getInstance()</code>. A null string given to its methods throws Java's NullPointerException (a TypeError).
      */
     function getInstance(): Collator.Instance;
-    /** A collator: <code>compare</code> returns -1, 0 or 1, <code>equals</code> whether it returns 0. */
+    /**
+     * A collator: <code>compare</code> returns -1, 0 or 1 at its strength, <code>equals</code> whether it returns 0;
+     * <code>setStrength</code> takes PRIMARY, SECONDARY or TERTIARY (another value throws Java's IllegalArgumentException, Java's
+     * IDENTICAL an UnsupportedOperationException: not bridged); <code>getCollationKey</code> the key of a string at that strength,
+     * null for a null string.
+     */
     interface Instance {
         compare(source: string | null, target: string | null): number;
         equals(source: string | null, target: string | null): boolean;
+        getStrength(): number;
+        setStrength(newStrength: number): void;
+        getCollationKey(source: string): Collator.CollationKey;
+        getCollationKey(source: string | null): Collator.CollationKey | null;
+    }
+    /**
+     * A collation key: <code>compareTo</code> returns -1, 0 or 1 as its collator compared the two strings at the strength the key
+     * was made at (a null target throws Java's NullPointerException, a TypeError); <code>toByteArray</code> the bytes of a PRIMARY
+     * key, whose criterion part of a name's key is a part of it when the criterion is, case and accents apart, a part of the name
+     * (another strength throws UnsupportedOperationException).
+     */
+    interface CollationKey {
+        getSourceString(): string;
+        compareTo(target: Collator.CollationKey | null): number;
+        toByteArray(): number[];
     }
 }
 
@@ -267,6 +295,27 @@ interface ObjectConstructor {
      */
     is(value1: unknown, value2: unknown): boolean;
 }
+
+/**
+ * The ES2015 Map the browser has, which the ES5 library the core is compiled with lacks: the members the core uses (no bridge in
+ * src/core.js). Keys compare as <code>Object.is</code> does, except that 0 and -0 are one key; any string is a key of its own,
+ * the names of Object.prototype's members included.
+ * @private
+ */
+interface Map<K, V> {
+    get(key: K): V | undefined;
+    set(key: K, value: V): this;
+    has(key: K): boolean;
+    delete(key: K): boolean;
+    readonly size: number;
+}
+
+/** The constructor of the ES2015 Map. @private */
+interface MapConstructor {
+    new <K, V>(): Map<K, V>;
+}
+
+declare var Map: MapConstructor;
 
 /**
  * A bridge to the JavaScript implementation of java.util.TimeZone and of the wall time computation of a lenient

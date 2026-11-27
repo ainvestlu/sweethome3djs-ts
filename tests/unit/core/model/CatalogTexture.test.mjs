@@ -225,3 +225,16 @@ test('a texture without a name is searched as the text "null" (CT:282-284)', () 
   assert.equal(new CatalogTexture(null, image, 1, 1).matchesFilter('null'), true);
   assert.equal(new CatalogTexture(null, image, 1, 1).matchesFilter('oak'), false);
 });
+
+test('a filter named like a member of Object.prototype is a filter like any other (CT:49, 255-270) (defect 107)', () => {
+  // CT:49-55 keeps the filters met in a map (a WeakHashMap); printed by OpenJDK 21 running CatalogTexture.java of bb90e71: for each
+  // filter f below, a texture named f matches f, one named oak does not, and asking again gives the same answers; __proto__ splits
+  // on "_" (\p{Punct}) into the criterion proto, matched by a texture named proto.
+  for (const filter of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf']) {
+    assert.equal(texture(filter).matchesFilter(filter), true, filter);
+    assert.equal(texture('oak').matchesFilter(filter), false, filter);
+    assert.equal(texture(filter).matchesFilter(filter), true, `${filter}, again`);
+    assert.equal(texture('oak').matchesFilter('oak'), true, `oak after ${filter}`);
+  }
+  assert.equal(texture('proto').matchesFilter('__proto__'), true);
+});

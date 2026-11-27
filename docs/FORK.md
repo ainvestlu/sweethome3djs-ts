@@ -344,6 +344,7 @@ the 15 counted are, in order:
 | 104 | Step 1d plan 3, final review: `Label.isAtLevel` added its elevations in doubles (defect 91's mismatch) | 05f9e42 |
 | 105 | Step 1d plan 4: a clone had its original as prototype, so it read the fields the original got later (ruling P4-D) | `git log --grep "(defect 105)"` |
 | 106 | Step 1d plan 4: the `PropertyChangeSupport` bridge listed its registration records, not the listeners and the proxies of the named ones, and the named form in reverse order | `git log --grep "(defect 106)"` |
+| 107 | Step 1d plan 4: `CatalogTexture`'s filter cache was a plain object, so a filter named like an `Object.prototype` member read that member (item 27) | `git log --grep "(defect 107)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -356,12 +357,20 @@ mismatches in files of plan 4, each with the plan that will take it):
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
   `List.equals` (`UserPreferences.java:1221`) (same place).
-- `sh3djs/src/core/model/CatalogTexture.ts`, `getFilterCollationKeys`: the cache of filters (`recentFilters`, a weak map in Java,
-  `CatalogTexture.java:49`, `:255`, `:270`) is a plain object, so a filter named like an `Object.prototype` property reads the
-  prototype's value: OpenJDK 21 gives `matchesFilter(f)` true for a texture named `f` and false for one named `oak`, for `constructor`,
-  `toString`, `__proto__` and `hasOwnProperty`; the JS throws a `TypeError` for `constructor` and `hasOwnProperty`, answers true for
-  `oak` with `toString` and false for `__proto__` with `__proto__`. Found after the cap (Ruling S); `matchesFilter` has no live caller
-  (see defect 1). `CatalogPieceOfFurniture.ts` has the same cache.
+- *Fixed in plan 4, Task 1 (defect 107)*: `CatalogTexture.getFilterCollationKeys`'s cache of filters was a plain object, so a filter
+  named like an `Object.prototype` property read the prototype's value. `CatalogPieceOfFurniture.ts` has the same cache (plan 4, Task 3).
+- The `Collator` bridge (`sh3djs/src/core.js`, found in plan 4, Task 1, ruling P4-F; for the user's ruling) reproduces OpenJDK 21's
+  `Collator.getInstance()` on the browser's `Intl.Collator` (ICU), which gives Java's order for letters, accents and case
+  (`tests/unit/core/Collator.test.mjs`), but Java's `RuleBasedCollator` has its own legacy table, and the two differ on other texts.
+  Printed by OpenJDK 21 (`-Duser.language=en -Duser.country=US`) and compared with Node 24's ICU: Java ignores spaces and hyphens at
+  PRIMARY (`"Table ronde"` equals `"Table-ronde"` and sorts after `"Tableau"`, also at TERTIARY; ICU sorts it before), orders the letters its table lacks (`ı`, `ø`, ...) after `z`, and at SECONDARY takes `ß` for `ss` and `Œ` for `oe`,
+  which ICU tells apart. Of 160 000 ordered pairs of 400 random short texts, about 12 000 compare otherwise at each strength; of the
+  436 category sorts of the bundled furniture and texture catalogues (every language, PRIMARY and TERTIARY), 52 differ, the English
+  `Doors and windows` among them (Java: `Double-hung window`, `Double small window`, `Double window`; ICU: `Double small window`,
+  `Double window`, `Double-hung window`). The PRIMARY key bytes (`toByteArray`, the filter's) keep the spaces and punctuation Java's
+  leave out, so a criterion spanning two words of a name matches in Java and not here. The default collator (TERTIARY, since plan 3)
+  and `CatalogTexture`'s PRIMARY one (defect 26) had the same differences before. A port of Java's table and `RuleBasedCollator`
+  would remove them; until a ruling, the bridge is what the tests pin.
 - `sh3djs/src/core/model/Transformation.ts`, `getMatrix`: Java (`Transformation.java:59-63`) reads `this.matrix[r][c]` for rows 0-2 and
   columns 0-3, so a matrix with fewer than 3 rows or a row shorter than 4 throws an `ArrayIndexOutOfBoundsException` (OpenJDK 21: `Index 2
   out of bounds for length 2` for a first row of 2 values); the JS copies `undefined` cells for a short row (and throws a `TypeError` for a
@@ -2116,6 +2125,23 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   over 76 names, the table grown to 128): all equal. A bucket of 8 names or more in a table of 64 or more, which Java turns into a tree,
   is not reproduced. No existing unit, golden or e2e test changed outcome.
 - Proof: the three `(defect 106)` tests of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the fix, printed by OpenJDK 21.
+
+### CatalogTexture's filter cache read Object.prototype's members (2026-11-27, model refactor plan 4, Task 1; defect 107)
+
+- Java: `CatalogTexture.getFilterCollationKeys` (`CatalogTexture.java:251-272`) keeps the criteria keys of each filter met in
+  `recentFilters`, a map (`:49`, `:55`, a `WeakHashMap`): any filter text is a key of its own. Printed by OpenJDK 21 running
+  `CatalogTexture.java` of bb90e71: for each of `constructor`, `toString`, `__proto__`, `hasOwnProperty` and `valueOf`, a texture named
+  so matches it, one named `oak` does not, and asking again gives the same answers; `__proto__` (split on `_`) matches a texture named
+  `proto`.
+- Before: the cache was a plain object read by `recentFilters[filter]`, so a filter named like an `Object.prototype` member read that
+  member: `constructor` and `hasOwnProperty` threw a `TypeError`, `toString` matched `oak`, and `__proto__` matched nothing and, once
+  stored, replaced the cache's prototype (listed under "Findings left unfixed" by plan 2; batch 4's item 27, `CatalogTexture`'s half).
+- After: a `Map` (the browser's ES2015 `Map`, declared in `sh3djs/src/core/types/sweethome3djs.d.ts`; a plain strong reference, ruling
+  PR-4), read with `get` and written with `set`. In the same change `CatalogTexture`'s comparator became the `Collator` bridge at the
+  PRIMARY strength (ruling P4-F; PF4-1), whose `compare` and PRIMARY key bytes are those `CatalogTexture` computed itself: no other
+  answer changed. `matchesFilter` has no live caller in the page (defect 1's reach). `CatalogPieceOfFurniture`'s cache, the same idiom,
+  is Task 3's. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 107)` test of `tests/unit/core/model/CatalogTexture.test.mjs`, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 
