@@ -610,6 +610,106 @@ Float.compare = function(value1, value2) {
 
 
 /**
+ * The paths Java builds by appending a <code>Rectangle2D.Float</code> or an <code>Ellipse2D.Float</code> through its path iterator,
+ * transformed or not, to a <code>GeneralPath</code>: java.awt.geom's <code>RectIterator</code> and <code>EllipseIterator</code> compute
+ * each point of their segments as a float (<code>currentSegment(float[])</code>: the corner plus the size, in floats, for a rectangle;
+ * <code>(float)(x + ctrl * w)</code> for an ellipse's curves) before the transform, the transform's result is a float again, and the
+ * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. geom.js (the page library, unchanged) does all three in doubles.
+ * Each returns a geom.js <code>GeneralPath</code> holding Java's float points.
+ * Adapted from java.awt.geom.RectIterator, java.awt.geom.EllipseIterator and java.awt.geom.Path2D.Float.append (OpenJDK 21)
+ * @class
+ * @ignore
+ */
+var Path2DFloat = {}
+
+/**
+ * Returns the float points <code>coordinates</code> (x, y pairs, already floats) through <code>transform</code> (or as they are when it
+ * is null), each rounded to a float, as <code>AffineTransform.transform(float[], int, float[], int, int)</code> gives them.
+ * @private
+ */
+Path2DFloat.transformed = function(coordinates, transform) {
+  if (transform != null) {
+    transform.transform$double_A$int$double_A$int$int(coordinates, 0, coordinates, 0, coordinates.length / 2);
+  }
+  for (var i = 0; i < coordinates.length; i++) {
+    coordinates[i] = Math.fround(coordinates[i]);
+  }
+  return coordinates;
+}
+
+/**
+ * Returns the path of <code>new Rectangle2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>
+ * to a new <code>GeneralPath</code>: a move to the corner, four lines (the last one back to the corner) and a close.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} width
+ * @param {number} height
+ * @param {java.awt.geom.AffineTransform} transform  or null
+ * @return {java.awt.geom.GeneralPath}
+ */
+Path2DFloat.rectangle = function(x, y, width, height, transform) {
+  var left = Math.fround(x);
+  var top = Math.fround(y);
+  var right = Math.fround(left + Math.fround(width));
+  var bottom = Math.fround(top + Math.fround(height));
+  var points = Path2DFloat.transformed([left, top, right, top, right, bottom, left, bottom, left, top], transform);
+  var path = new java.awt.geom.GeneralPath();
+  path.moveTo(points[0], points[1]);
+  for (var i = 2; i < points.length; i += 2) {
+    path.lineTo(points[i], points[i + 1]);
+  }
+  path.closePath();
+  return path;
+}
+
+/**
+ * The control points of the four cubic curves of <code>EllipseIterator</code>, as fractions of the width and the height, built from its
+ * <code>CtrlVal</code> as OpenJDK 21's <code>pcv</code> and <code>ncv</code> are.
+ * @private
+ */
+Path2DFloat.ELLIPSE_CONTROL_POINTS = (function() {
+  var control = 0.5522847498307933;
+  var pcv = 0.5 + control * 0.5;
+  var ncv = 0.5 - control * 0.5;
+  return [[1.0, pcv, pcv, 1.0, 0.5, 1.0], [ncv, 1.0, 0.0, pcv, 0.0, 0.5], [0.0, ncv, ncv, 0.0, 0.5, 0.0], [pcv, 0.0, 1.0, ncv, 1.0, 0.5]];
+})();
+
+/**
+ * Returns the path of <code>new Ellipse2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>
+ * to a new <code>GeneralPath</code>: a move to its right end, four cubic curves and a close.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} width
+ * @param {number} height
+ * @param {java.awt.geom.AffineTransform} transform  or null
+ * @return {java.awt.geom.GeneralPath}
+ */
+Path2DFloat.ellipse = function(x, y, width, height, transform) {
+  var left = Math.fround(x);
+  var top = Math.fround(y);
+  var w = Math.fround(width);
+  var h = Math.fround(height);
+  var curvePoints = function(fractions) {
+    var coordinates = [];
+    for (var i = 0; i < fractions.length; i += 2) {
+      coordinates.push(Math.fround(left + fractions[i] * w), Math.fround(top + fractions[i + 1] * h));
+    }
+    return Path2DFloat.transformed(coordinates, transform);
+  };
+  var controlPoints = Path2DFloat.ELLIPSE_CONTROL_POINTS;
+  var path = new java.awt.geom.GeneralPath();
+  var start = curvePoints([controlPoints[3][4], controlPoints[3][5]]);
+  path.moveTo(start[0], start[1]);
+  for (var i = 0; i < controlPoints.length; i++) {
+    var points = curvePoints(controlPoints[i]);
+    path.curveTo(points[0], points[1], points[2], points[3], points[4], points[5]);
+  }
+  path.closePath();
+  return path;
+}
+
+
+/**
  * Creates a TimeZone instance: a zone of the browser's zone data (<code>format</code>, an Intl.DateTimeFormat of the zone)
  * or, when <code>format</code> is null, the fixed offset <code>fixedOffset</code> in milliseconds. Use TimeZone.getTimeZone.
  * The zone never depends on the browser's own zone. Java's zone data and the browser's (ICU) may differ (docs/FORK.md, "The zone

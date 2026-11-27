@@ -244,19 +244,18 @@ class Compass extends HomeObject implements Selectable {
     }
 
     /**
-     * Returns the corner points of the square that contains compass disc: its float corner, and each point rounded to a float as
-     * Java's <code>currentSegment(float[])</code> does (defect 115).
+     * Returns the corner points of the square that contains compass disc: its float corner (defect 115), and the points Java's
+     * <code>RectIterator.currentSegment(float[])</code> gives, the size added to the corner in floats before the rotation and each
+     * rotated point a float (defect 172, the bridge Path2DFloat; geom.js's iterator adds in doubles).
      */
     public getPoints(): number[][] {
         if (this.pointsCache === null) {
-            const square = new java.awt.geom.Rectangle2D.Float(this.getXLeft(), this.getYTop(), this.diameter, this.diameter);
             const rotation = java.awt.geom.AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
+            const square = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.diameter, this.diameter, rotation);
             const points = [[0, 0], [0, 0], [0, 0], [0, 0]];
-            const it = square.getPathIterator(rotation);
+            const it = square.getPathIterator(null);
             for (const point of points) {
                 it.currentSegment(point);
-                point[0] = Math.fround(point[0]);
-                point[1] = Math.fround(point[1]);
                 it.next();
             }
             this.pointsCache = points;

@@ -595,8 +595,8 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 986,
-      "total": 986
+      "covered": 985,
+      "total": 985
     },
     "branches": {
       "covered": 54,
@@ -694,8 +694,8 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 615,
-      "total": 615
+      "covered": 617,
+      "total": 617
     },
     "branches": {
       "covered": 109,
@@ -1156,12 +1156,12 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 2684,
-      "total": 2716
+      "covered": 2674,
+      "total": 2706
     },
     "branches": {
-      "covered": 826,
-      "total": 1139
+      "covered": 825,
+      "total": 1138
     },
     "functions": {
       "covered": 179,
@@ -1618,16 +1618,16 @@
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
     "lines": {
-      "covered": 319,
-      "total": 319
+      "covered": 264,
+      "total": 264
     },
     "branches": {
-      "covered": 55,
-      "total": 57
+      "covered": 49,
+      "total": 51
     },
     "functions": {
-      "covered": 26,
-      "total": 26
+      "covered": 24,
+      "total": 24
     },
     "setAside": {
       "branches": {

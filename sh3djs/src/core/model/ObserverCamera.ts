@@ -29,21 +29,6 @@ class ObserverCamera extends Camera implements Selectable {
     /** The fields the recorders leave out of a saved home (Java's <code>transient</code>). */
     public static readonly __transients: string[] = ['planScale', 'shapeCache', 'rectangleShapeCache', 'lens', 'propertyChangeSupport'];
 
-    /**
-     * The control points of the four cubic curves of an ellipse in its bounding box, as fractions of its width and height: the
-     * <code>ctrlpts</code> of <code>java.awt.geom.EllipseIterator</code> (OpenJDK 21), from its <code>pcv</code> and <code>ncv</code>,
-     * <code>0.5 ± CtrlVal * 0.5</code> with <code>CtrlVal</code> 0.5522847498307933.
-     */
-    private static readonly ELLIPSE_PCV: number = 0.5 + 0.5522847498307933 * 0.5;
-
-    private static readonly ELLIPSE_NCV: number = 0.5 - 0.5522847498307933 * 0.5;
-
-    private static readonly ELLIPSE_CONTROL_POINTS: number[][] = [
-        [1.0, ObserverCamera.ELLIPSE_PCV, ObserverCamera.ELLIPSE_PCV, 1.0, 0.5, 1.0],
-        [ObserverCamera.ELLIPSE_NCV, 1.0, 0.0, ObserverCamera.ELLIPSE_PCV, 0.0, 0.5],
-        [0.0, ObserverCamera.ELLIPSE_NCV, ObserverCamera.ELLIPSE_NCV, 0.0, 0.5, 0.0],
-        [ObserverCamera.ELLIPSE_PCV, 0.0, 1.0, ObserverCamera.ELLIPSE_NCV, 1.0, 0.5]];
-
     private fixedSize: boolean;
 
     private planScale: number;
@@ -229,7 +214,9 @@ class ObserverCamera extends Camera implements Selectable {
     private getShape(): java.awt.Shape {
         if (this.shapeCache == null) {
             if (this.planScale <= 1) {
-                this.shapeCache = this.getEllipseShape();
+                // Java's Ellipse2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:258-265): the float
+                // points of EllipseIterator and of a Path2D.Float, which geom.js computes in doubles (defect 171)
+                this.shapeCache = Path2DFloat.ellipse(this.getXLeft(), this.getYTop(), this.getWidth(), this.getDepth(), this.getRotation());
             } else {
                 this.shapeCache = this.getRectangleShape();
             }
@@ -240,21 +227,10 @@ class ObserverCamera extends Camera implements Selectable {
     /** Returns the rectangle of this camera's width and depth, rotated by its yaw. */
     private getRectangleShape(): java.awt.Shape {
         if (this.rectangleShapeCache == null) {
-            // Java's Rectangle2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:281-288):
-            // RectIterator adds the size to the corner in floats, and the GeneralPath, a Path2D.Float, keeps each rotated point as a
-            // float (moveTo, four lineTo back to the start, close); geom.js's do both in doubles (defect 170)
-            const xLeft = this.getXLeft();
-            const yTop = this.getYTop();
-            const xRight = Math.fround(xLeft + this.getWidth());
-            const yBottom = Math.fround(yTop + this.getDepth());
-            const points = this.rotatedFloats([xLeft, yTop, xRight, yTop, xRight, yBottom, xLeft, yBottom, xLeft, yTop]);
-            const path = new java.awt.geom.GeneralPath();
-            path.moveTo(points[0], points[1]);
-            for (let i = 2; i < points.length; i += 2) {
-                path.lineTo(points[i], points[i + 1]);
-            }
-            path.closePath();
-            this.rectangleShapeCache = path;
+            // Java's Rectangle2D.Float appended to a GeneralPath through its rotated iterator (ObserverCamera.java:281-288): the float sums
+            // of RectIterator and the float points of a Path2D.Float, which geom.js computes in doubles (defect 170)
+            this.rectangleShapeCache = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.getWidth(), this.getDepth(),
+                this.getRotation());
         }
         return this.rectangleShapeCache;
     }
@@ -269,40 +245,9 @@ class ObserverCamera extends Camera implements Selectable {
         return Math.fround(this.getY() - Math.fround(this.getDepth() / 2));
     }
 
-    /**
-     * Returns Java's Ellipse2D.Float of this camera appended to a GeneralPath through its rotated iterator (ObserverCamera.java:258-265):
-     * EllipseIterator computes each point of its curves as a float, and the GeneralPath, a Path2D.Float, keeps each rotated point as a
-     * float (moveTo, four cubicTo, close); geom.js's do both in doubles (defect 171).
-     */
-    private getEllipseShape(): java.awt.geom.GeneralPath {
-        const x = this.getXLeft();
-        const y = this.getYTop();
-        const width = this.getWidth();
-        const depth = this.getDepth();
-        const ellipsePoints = (fractions: number[]): number[] => {
-            const coordinates: number[] = [];
-            for (let i = 0; i < fractions.length; i += 2) {
-                coordinates.push(Math.fround(x + fractions[i] * width), Math.fround(y + fractions[i + 1] * depth));
-            }
-            return this.rotatedFloats(coordinates);
-        };
-        const controlPoints = ObserverCamera.ELLIPSE_CONTROL_POINTS;
-        const path = new java.awt.geom.GeneralPath();
-        const start = ellipsePoints([controlPoints[3][4], controlPoints[3][5]]);
-        path.moveTo(start[0], start[1]);
-        for (const curve of controlPoints) {
-            const points = ellipsePoints(curve);
-            path.curveTo(points[0], points[1], points[2], points[3], points[4], points[5]);
-        }
-        path.closePath();
-        return path;
-    }
-
-    /** Returns <code>coordinates</code> rotated by the yaw of this camera around its location, each rounded to a float. */
-    private rotatedFloats(coordinates: number[]): number[] {
-        const rotation = java.awt.geom.AffineTransform.getRotateInstance(this.getYaw(), this.getX(), this.getY());
-        rotation.transform$double_A$int$double_A$int$int(coordinates, 0, coordinates, 0, coordinates.length / 2);
-        return coordinates.map((coordinate) => Math.fround(coordinate));
+    /** Returns the rotation by the yaw of this camera around its location. */
+    private getRotation(): java.awt.geom.AffineTransform {
+        return java.awt.geom.AffineTransform.getRotateInstance(this.getYaw(), this.getX(), this.getY());
     }
 
     /** Moves this camera of (<code>dx</code>, <code>dy</code>) units. */

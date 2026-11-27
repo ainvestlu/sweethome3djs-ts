@@ -5,7 +5,7 @@
 // Compass.java and HomeObject.java of bb90e71 (Ruling L). Java computes the corner points in floats where the JS edition computes in
 // doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below). Since defects 114 and 115 (plan 4)
 // the corner and the points are floats too; geom.js's rectangle iterator still adds the side to the corner in doubles, where Java's adds
-// floats, which the 1E-5 covers.
+// floats, which the 1E-5 covers. Since defect 172 (plan 4, Task 5's fix round) the points are Java's to the bit, and the 1E-5 is kept.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
@@ -299,4 +299,17 @@ test('Compass.getPoints starts at the float corner Java computes and rounds each
   second.setNorthDirection(F(1.429755));
   pointsCloseTo(second.getPoints(), [[-352.34613, -130.50766], [-333.60245, 1.5049604], [-465.61508, 20.248655], [-484.3588, -111.76397]],
     'second');
+});
+
+test('Compass.getPoints adds the side to the corner in floats and rounds each rotated point, as Java\'s RectIterator (defect 172)', () => {
+  // CO:259-277: the points of Rectangle2D.Float(...).getPathIterator(rotation), read with currentSegment(float[]): RectIterator adds
+  // the side to the float corner in floats before the rotation (ruling PF4-6). Printed by OpenJDK 21: the compass at
+  // (136.87184f, -26.260185f), 273.1792f wide, north 3.1449945f has its points at [[272.996, 110.79329], [-0.18160817, 109.863976],
+  // [0.74770296, -163.31364], [273.9253, -162.38434]]: the second one's abscissa, a difference of large coordinates, is 8E-5 relatively
+  // off with the side added in doubles
+  const F = Math.fround;
+  const compass = new Compass(F(136.87184), F(-26.260185), F(273.1792));
+  compass.setNorthDirection(F(3.1449945));
+  assert.deepEqual(plain(compass.getPoints()).map(plain), [[272.996, 110.79329], [-0.18160817, 109.863976], [0.74770296, -163.31364],
+    [273.9253, -162.38434]].map((point) => point.map(F)));
 });

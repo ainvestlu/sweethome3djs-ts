@@ -31,10 +31,10 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 38 | 0 | 3 |
-| `Compass.ts` | 1084 | 14 | 972 | 0 | 3 |
+| `Compass.ts` | 1084 | 14 | 985 | 0 | 3 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
-| `DimensionLine.ts` | 831 | 30 | 584 | 0 | 3 |
+| `DimensionLine.ts` | 831 | 30 | 617 | 0 | 3 |
 | `DoorOrWindow.ts` | 70 | 0 | 53 | 0 | 3 |
 | `Elevatable.ts` | 39 | 0 | 30 | 0 | 3 |
 | `FurnitureCatalog.ts` | 148 | 7 | 130 | 0 | 3 |
@@ -48,7 +48,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
-| `HomePieceOfFurniture.ts` | 2690 | 96 | 2717 | 96 | 0 |
+| `HomePieceOfFurniture.ts` | 2690 | 96 | 2707 | 96 | 0 |
 | `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
 | `HomeShelfUnit.ts` | 150 | 15 | 150 | 13 | 0 |
@@ -62,7 +62,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `LightSource.ts` | 120 | 6 | 75 | 0 | 3 |
 | `NotEnoughSpaceRecorderException.ts` | 49 | 1 | 38 | 0 | 3 |
 | `ObjectProperty.ts` | 310 | 29 | 293 | 0 | 3 |
-| `ObserverCamera.ts` | 322 | 16 | 319 | 0 | 3 |
+| `ObserverCamera.ts` | 322 | 16 | 264 | 0 | 3 |
 | `PatternsCatalog.ts` | 82 | 4 | 72 | 0 | 3 |
 | `PieceOfFurniture.ts` | 261 | 0 | 154 | 0 | 3 |
 | `Polyline.ts` | 1125 | 70 | 846 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 19400 | 401 | |
+| **62 files** | 24625 | 1724 | 19381 | 401 | |
 
 ## Rulings of plan 3
 
@@ -264,7 +264,7 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
      differences of `isNameCenterPointAt`, `isAreaCenterPointAt` and `getPointIndexAt`, found by the same search.
    - *Done in plan 4, Task 2 (defects 110-113)*: `ObserverCamera.getWidth` / `getDepth` / `getHeight` and the corner of its shapes
      compute in floats; the bottom and right sides stay with `geom.js`'s `GeneralPath` (the bullet below).
-   - The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
+   - *Done in plan 4, Task 5's fix round (defects 168 and 170-173, ruling PF4-6: the bridge `Path2DFloat`)*. The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
      `GeneralPath`), which do not round their fields to floats as Java's do. Kept (ruling P4-E, page library), measured in plan 4,
      Task 2: `GeneralPath` keeps the curves and sums it is given in doubles (the observer camera's bottom and right sides, a dimension
      line's end-mark circle) and the rectangle iterator adds `x + w` in doubles (`Compass.getPoints`, `ObserverCamera.getPoints`);

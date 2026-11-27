@@ -409,6 +409,8 @@ the 15 counted are, in order:
 | 169 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` subtracted a round wall's centre in doubles (ruling PR-5) | `git log --grep "(defects 168, 169)"` |
 | 170 | Step 1d plan 4: `ObserverCamera`'s rectangle was built in doubles where Java's path iterator and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 170, 171)"` |
 | 171 | Step 1d plan 4: `ObserverCamera`'s ellipse, the same (ruling PF4-6) | `git log --grep "(defects 170, 171)"` |
+| 172 | Step 1d plan 4: `Compass.getPoints` added the side to the corner in doubles where Java's `RectIterator` adds floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
+| 173 | Step 1d plan 4: `DimensionLine`'s end mark circle was built in doubles where Java's `EllipseIterator` and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -546,16 +548,6 @@ mismatches in files of plan 4, each with the plan that will take it):
 - `PlanController.ts:2768` and `:17607` drop the dimension lines shorter than the double `0.01`, where Java compares with the float
   `0.01f` (`PlanController.java:3100`, `:11299`; JSweet dropped the suffix): a line whose float length is `0.01f` (`0.0099999998`) is
   kept by Java and dropped by the JS (found in plan 4, Task 2; a controller, for the next wave, P4-B).
-- `java.awt.geom.RectIterator.currentSegment(float[])` adds the width and the height to the corner in floats (`(float) x + (float) w`)
-  before it transforms the point; `geom.js`'s rectangle iterator adds in doubles (found in plan 4, Task 2; the page library, not changed:
-  ruling P4-E). So the points of a rotated rectangle can differ from Java's beyond P3-C's tolerance where a point lies near an axis
-  (a difference of large coordinates): after defects 113 and 115, 180 of 45 000 compasses (`Compass.getPoints`) and 46 of 20 000
-  observer cameras (`ObserverCamera.getPoints`, whose points Java also reads with `currentSegment(float[])`; rounding them changes none of
-  the 46) still have a coordinate beyond `1E-5` relative. Emulating the float sums at the call site makes all 45 000 compasses' points
-  bit-equal to Java's (checked with OpenJDK 21), so this iterator is the whole remaining difference. Reach: the plan's drawing and
-  picking of the compass's and the camera's indicators, by a fraction of a float step. *The camera's fixed in plan 4, Task 5's fix
-  round (defect 170, ruling PF4-6)*: its points are now Java's to the bit; the compass's stay (ruling PF4-6 named the furniture and
-  the camera only).
 - *Fixed in plan 4, Task 5 (defects 158-163)*: `HomePieceOfFurniture`'s float differences (found in plan 4, Task 2; for its own stage, Tasks 5-7): `isNameCenterPointAt`, `isPointAt`
   and the four corner indicators subtract and square in doubles where Java's are floats, the mismatches of defects 118-120,
   128-131, 140 and 141 (`docs/REFACTOR.md`, batch 4's item 36).
@@ -2365,7 +2357,7 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - After: the float corner of defect 114 and `Math.fround` on each coordinate read. 180 of the 45 000 still have a coordinate beyond
   `1E-5` and the points are bit-equal to Java's for 17 766 of them: `java.awt.geom.RectIterator.currentSegment(float[])` adds the width and
   the height to the corner in floats (`x + w`, `y + h`) before the transform, and `geom.js`'s iterator adds in doubles (page library,
-  ruling P4-E; under "Findings left unfixed"). Reach: the compass's rotation and resize indicators, which `PlanComponent.js:5254`
+  ruling P4-E; fixed since by defect 172, the bridge `Path2DFloat`). Reach: the compass's rotation and resize indicators, which `PlanComponent.js:5254`
   draws and `PlanController.ts:5140`, `:5163` pick from `getPoints`. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 115)` test, red before the fix, printed by OpenJDK 21.
 
@@ -2941,6 +2933,34 @@ made.
   `lineTo` or `curveTo`, `closePath`); `geom.js` unchanged. All the queries of both sweeps agree with Java, and every camera's points
   are bit-equal. Reach: picking and selecting the observer camera in the plan, and its indicators.
 - Proof: the `(defect 170)` and `(defect 171)` tests of `tests/unit/core/model/ObserverCamera.test.mjs`, red before the fix.
+
+### Compass.getPoints and DimensionLine's end mark circle were computed in doubles (2026-11-27, model refactor plan 4, Task 5, fix round 1; defects 172, 173)
+
+- Ruling PF4-6, extended by the controller to every stage-3 class with a witness. The call-site fix is now one bridge of
+  `sh3djs/src/core.js`, `Path2DFloat` (declared in `sweethome3djs.d.ts`, tested in `tests/unit/core/Path2DFloat.test.mjs` against the paths
+  OpenJDK 21 prints): `Path2DFloat.rectangle(x, y, width, height, transform)` and `Path2DFloat.ellipse(...)` return the `GeneralPath` Java
+  builds by appending a `Rectangle2D.Float` or an `Ellipse2D.Float` through its path iterator, each point a float (`RectIterator`'s float
+  sums, `EllipseIterator`'s float curve points, the transform's float results, `Path2D.Float`'s storage). Defects 168 (`HomePieceOfFurniture`),
+  170 and 171 (`ObserverCamera`) now call it; `geom.js` is unchanged.
+- 172, Java: `Compass.getPoints()` (`Compass.java:259-277`) reads the points of `Rectangle2D.Float(...).getPathIterator(rotation)` with
+  `currentSegment(float[])`: `RectIterator` adds the side to the float corner in floats before the rotation. Printed by OpenJDK 21: the
+  compass at `(136.87184f, -26.260185f)`, `273.1792f` wide, north `3.1449945f` has its points at `[[272.996, 110.79329], [-0.18160817,
+  109.863976], [0.74770296, -163.31364], [273.9253, -162.38434]]`. Before (with defects 114 and 115): the second abscissa `-0.1816234`,
+  `8E-5` relatively off; of Task 2's 45 000 compasses (the scales of a plan, of `1E-38` and of `1E35`), 180 had a coordinate beyond
+  `1E-5` and 27 234 were not bit-equal. After: `Path2DFloat.rectangle`; all 45 000 compasses' points are Java's to the bit. Reach: the
+  compass's rotation and resize indicators (`PlanComponent.js:5254`, `PlanController.ts:5140`, `:5163`).
+- 173, Java: for a line between two elevations, `DimensionLine`'s shape (`DimensionLine.java:629-630`) appends the end mark circle
+  `Ellipse2D.Float(...)` through its path iterator. Printed by OpenJDK 21: the line from `(-923.7161f, -850.09576f)` at `45.489037f` to the
+  same point at `182.91559f`, offset `-4.127668f`, end mark `9.447452f` wide, does not intersect the rectangle from `(-924.92365f,
+  -849.49976f)` to `(-916.25397f, -845.11346f)`. Before: true; of 60 000 queries near the circles of 7 500 such lines at three scales
+  (`containsPoint` with a margin, `intersectsRectangle`), 19 answered otherwise. After: `Path2DFloat.ellipse`; none do. Reach: picking a
+  dimension line between elevations by its end mark.
+- Checked and left as they are, the other stage-3 classes that build `java.awt.geom` shapes: `Compass`'s disc (an `Ellipse2D.Float`
+  tested directly, its fields floats: no iterator); `Room`, `Wall` and `Polyline`, whose paths are `moveTo`/`lineTo` of their float points
+  or append `Line2D.Float` and curve shapes without a transform (their iterators add nothing: the points as given); `DimensionLine`'s
+  lines (`Line2D.Float`, the same); `Label` and the others' `intersectsRectangle` (a `Rectangle2D.Float` tested directly).
+- Proof: the `(defect 172)` test of `tests/unit/core/model/Compass.test.mjs` and the `(defect 173)` test of
+  `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

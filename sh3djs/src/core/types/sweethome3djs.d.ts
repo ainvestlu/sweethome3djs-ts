@@ -291,6 +291,18 @@ declare namespace Float {
 }
 
 /**
+ * A bridge of src/core.js: the paths Java builds by appending a Rectangle2D.Float or an Ellipse2D.Float through its path iterator,
+ * transformed or not (null), to a GeneralPath, each point a float as java.awt.geom's iterators and Path2D.Float give it.
+ * @private
+ */
+declare namespace Path2DFloat {
+    /** Returns the path of <code>new Rectangle2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */
+    function rectangle(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+    /** Returns the path of <code>new Ellipse2D.Float(x, y, width, height)</code> appended through <code>getPathIterator(transform)</code>. */
+    function ellipse(x: number, y: number, width: number, height: number, transform: java.awt.geom.AffineTransform | null): java.awt.geom.GeneralPath;
+}
+
+/**
  * The java.lang.Math methods the bridges of src/core.js add to the browser's Math, and the ES2015 Math methods the browser has
  * that the ES5 library the core is compiled with lacks (fround).
  * @private

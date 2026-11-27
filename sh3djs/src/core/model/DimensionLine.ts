@@ -588,8 +588,10 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
                 dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xEnd, this.yEnd, xEndMoved, yEndMoved), false);
             } else {
                 const halfEndMarkSize = Math.fround(this.endMarkSize / 2);
-                dimensionLineShape.append(new java.awt.geom.Ellipse2D.Float(Math.fround(xStartMoved - halfEndMarkSize),
-                    Math.fround(yStartMoved - halfEndMarkSize), this.endMarkSize, this.endMarkSize), false);
+                // Java's Ellipse2D.Float appended through its path iterator: the float points of EllipseIterator and of a Path2D.Float,
+                // which geom.js computes in doubles (defect 173)
+                dimensionLineShape.append(Path2DFloat.ellipse(Math.fround(xStartMoved - halfEndMarkSize),
+                    Math.fround(yStartMoved - halfEndMarkSize), this.endMarkSize, this.endMarkSize, null), false);
             }
             dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xStart, this.yStart, xStartMoved, yStartMoved), false);
             this.shapeCache = dimensionLineShape;

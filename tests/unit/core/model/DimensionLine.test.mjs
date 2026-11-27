@@ -543,3 +543,15 @@ test('DimensionLine\'s shape is built on the float ends Java computes (defect 13
   const line = floatLine([433.7852, 170.4846, 54.351303, -486.8877, -59.384766, 54.351303, 2.7404966, 1.5468057, 10]);
   assert.equal(line.containsPoint(Math.fround(436.7725), Math.fround(167.82576), Math.fround(2.3234444)), false);
 });
+
+test('DimensionLine\'s end mark circle is Java\'s float path of an Ellipse2D.Float (defect 173)', () => {
+  // DL:629-630 (a line between two elevations): the circle Ellipse2D.Float(...) appended to the GeneralPath through its path iterator,
+  // EllipseIterator computing each point of its curves as a float, the GeneralPath (a Path2D.Float) storing floats (ruling PF4-6, the
+  // bridge Path2DFloat). Printed by OpenJDK 21: the line from (-923.7161f, -850.09576f) at 45.489037f to the same point at 182.91559f,
+  // offset -4.127668f, end mark 9.447452f wide, does not intersect the rectangle from (-924.92365f, -849.49976f) to
+  // (-916.25397f, -845.11346f)
+  const F = Math.fround;
+  const line = new DimensionLine(F(-923.7161), F(-850.09576), F(45.489037), F(-923.7161), F(-850.09576), F(182.91559), F(-4.127668));
+  line.setEndMarkSize(F(9.447452));
+  assert.equal(line.intersectsRectangle(F(-924.92365), F(-849.49976), F(-916.25397), F(-845.11346)), false);
+});
