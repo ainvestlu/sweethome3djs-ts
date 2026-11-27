@@ -143,16 +143,27 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
 
     /*private*/ filterCollationKey: number[];
 
-    static COMPARATOR: any; public static COMPARATOR_$LI$(): any { CatalogPieceOfFurniture.__static_initialize();  return CatalogPieceOfFurniture.COMPARATOR; }
+    /**
+     * java.text.Collator.getInstance() set to PRIMARY strength (CPF:84-85): case and accents ignored (docs/FORK.md, defect 142), the
+     * bridge of src/core.js, whose PRIMARY collation keys the filter reads.
+     */
+    static COMPARATOR: Collator.Instance; public static COMPARATOR_$LI$(): Collator.Instance { CatalogPieceOfFurniture.__static_initialize();  return CatalogPieceOfFurniture.COMPARATOR; }
 
-    static recentFilters: any; public static recentFilters_$LI$(): any { CatalogPieceOfFurniture.__static_initialize();  return CatalogPieceOfFurniture.recentFilters; }
+    /** The criteria keys of the filters met so far (CPF:86, a weak map in Java; a Map here, docs/FORK.md, defect 143, ruling PR-4). */
+    static recentFilters: Map<string, number[][]>; public static recentFilters_$LI$(): Map<string, number[][]> { CatalogPieceOfFurniture.__static_initialize();  return CatalogPieceOfFurniture.recentFilters; }
 
     static  __static_initializer_0() {
-        CatalogPieceOfFurniture.COMPARATOR = /* getInstance */{ compare: (o1, o2) => o1.toString().localeCompare(o2.toString()), equals: (o1, o2) => o1.toString().localeCompare(o2.toString()) === 0,
-            // Collator PRIMARY strength key (Java: setStrength(Collator.PRIMARY)): letters without accents or case; 2 bytes per UTF-16 unit, then 4 bytes isSubCollationKey ignores (docs/FORK.md, "Defects fixed after the conversion")
-            getCollationKey: (text: string) => ({ toByteArray: (): number[] => { const primary = (<{ normalize(form: string): string }><unknown>text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); const bytes: number[] = []; for (let i = 0; i < primary.length; i++) { bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255); } bytes.push(0, 0, 0, 0); return bytes; } }) };
-        /* setStrength */CatalogPieceOfFurniture.COMPARATOR_$LI$();
-        CatalogPieceOfFurniture.recentFilters = {};
+        CatalogPieceOfFurniture.COMPARATOR = Collator.getInstance();
+        CatalogPieceOfFurniture.COMPARATOR.setStrength(Collator.PRIMARY);
+        CatalogPieceOfFurniture.recentFilters = new Map<string, number[][]>();
+    }
+
+    /**
+     * Puts an entry in a map of this piece as Java's Map.put does: under its own key, "__proto__" included, which an assignment would
+     * take for the map's prototype (docs/FORK.md, defect 147). The map stays a plain object, as the page's recorders expect.
+     */
+    private static putEntry(map: Object, key: string, value: any): void {
+        Object.defineProperty(map, key, { value: value, enumerable: true, writable: true, configurable: true });
     }
 
     public constructor(id?: any, name?: any, description?: any, information?: any, license?: any, tags?: any, creationDate?: any, grade?: any, icon?: any, planIcon?: any, model?: any, width?: any, depth?: any, height?: any, elevation?: any, dropOnTopElevation?: any, movable?: any, doorOrWindow?: any, staircaseCutOutShape?: any, color?: any, modelRotation?: any, modelFlags?: any, modelSize?: any, creator?: any, resizable?: any, deformable?: any, texturable?: any, horizontallyRotatable?: any, price?: any, valueAddedTaxPercentage?: any, currency?: any, properties?: any, contents?: any, iconYaw?: any, iconPitch?: any, iconScale?: any, proportional?: any, modifiable?: any) {
@@ -226,16 +237,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                 if (contents == null || /* size */Object.keys(contents).length === 0){
                     this.properties = /* emptyMap */{};
                 } else if (/* size */Object.keys(contents).length === 1){
-                    this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                 } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                 }
             } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
             } else {
-                this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                 if (contents != null){
-                    /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                    /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                 }
             }
             if (modelRotation == null){
@@ -346,16 +357,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                     if (contents == null || /* size */Object.keys(contents).length === 0){
                         this.properties = /* emptyMap */{};
                     } else if (/* size */Object.keys(contents).length === 1){
-                        this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                     } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                     }
                 } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                    this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                 } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                     if (contents != null){
-                        /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                     }
                 }
                 if (modelRotation == null){
@@ -524,16 +535,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                             if (contents == null || /* size */Object.keys(contents).length === 0){
                                 this.properties = /* emptyMap */{};
                             } else if (/* size */Object.keys(contents).length === 1){
-                                this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                                this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                             } else {
-                                this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                                this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                             }
                         } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                            this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                            this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                         } else {
-                            this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                            this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                             if (contents != null){
-                                /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                                /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                             }
                         }
                         if (modelRotation == null){
@@ -779,16 +790,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                         if (contents == null || /* size */Object.keys(contents).length === 0){
                             this.properties = /* emptyMap */{};
                         } else if (/* size */Object.keys(contents).length === 1){
-                            this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                            this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                         } else {
-                            this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                            this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                         }
                     } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                        this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                     } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                         if (contents != null){
-                            /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                            /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                         }
                     }
                     if (modelRotation == null){
@@ -999,16 +1010,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                                 if (contents == null || /* size */Object.keys(contents).length === 0){
                                     this.properties = /* emptyMap */{};
                                 } else if (/* size */Object.keys(contents).length === 1){
-                                    this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                                 } else {
-                                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                                 }
                             } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                                this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                                this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                             } else {
-                                this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                                this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                                 if (contents != null){
-                                    /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                                    /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                                 }
                             }
                             if (modelRotation == null){
@@ -1301,16 +1312,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                                     if (contents == null || /* size */Object.keys(contents).length === 0){
                                         this.properties = /* emptyMap */{};
                                     } else if (/* size */Object.keys(contents).length === 1){
-                                        this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                                     } else {
-                                        this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                                     }
                                 } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                                    this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                                 } else {
-                                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                                     if (contents != null){
-                                        /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                                     }
                                 }
                                 if (modelRotation == null){
@@ -1638,16 +1649,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                     if (contents == null || /* size */Object.keys(contents).length === 0){
                         this.properties = /* emptyMap */{};
                     } else if (/* size */Object.keys(contents).length === 1){
-                        this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                     } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                     }
                 } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                    this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                 } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                     if (contents != null){
-                        /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                     }
                 }
                 if (modelRotation == null){
@@ -1883,16 +1894,16 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
                     if (contents == null || /* size */Object.keys(contents).length === 0){
                         this.properties = /* emptyMap */{};
                     } else if (/* size */Object.keys(contents).length === 1){
-                        this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
+                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
                     } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(contents));
+                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
                     }
                 } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                    this.properties = /* singletonMap */(k => { let o = {}; o[k] = <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next(); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
+                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
                 } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(properties));
+                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
                     if (contents != null){
-                        /* putAll */(function (m, n) {for (var i in n)  m [i] = n [i];})(this.properties,contents);
+                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
                     }
                 }
                 if (modelRotation == null){
@@ -2419,6 +2430,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @param {string} name
      */
     public getProperty(name: string): string {
+        if (name == null) {
+            // HashMap.get(null): no property has a null name here (docs/FORK.md, defect 144)
+            return null;
+        }
         const propertyValue: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
         if (typeof propertyValue === 'string'){
             return <string>propertyValue;
@@ -2441,6 +2456,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @param {string} name
      */
     public getContentProperty(name: string): Content {
+        if (name == null) {
+            // HashMap.get(null): no content has a null name here (docs/FORK.md, defect 145)
+            return null;
+        }
         const propertyValue: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
         if (propertyValue != null && (propertyValue.constructor != null && propertyValue.constructor["__interfaces"] != null && propertyValue.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)){
             return <Content><any>propertyValue;
@@ -2455,6 +2474,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {boolean}
      */
     public isContentProperty(name: string): boolean {
+        if (name == null) {
+            // HashMap.get(null): no content has a null name here (docs/FORK.md, defect 146)
+            return false;
+        }
         return (/* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name) != null && (/* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor != null && /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor["__interfaces"] != null && /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0));
     }
 
@@ -2482,7 +2505,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {boolean}
      */
     public equals(obj: any): boolean {
-        return /* equals */(<any>((o1: any, o2: any) => o1 && o1.equals ? o1.equals(o2) : o1 === o2)(this,obj));
+        // Object.equals, the identity (docs/FORK.md, defect 148)
+        return this === obj;
     }
 
     /**
@@ -2490,7 +2514,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {number}
      */
     public hashCode(): number {
-        return /* hashCode */(<any>((o: any) => { if (o.hashCode) { return o.hashCode(); } else { return o.toString().split('').reduce((prevHash, currVal) => (((prevHash << 5) - prevHash) + currVal.charCodeAt(0))|0, 0); }})(this));
+        // Object.hashCode, the identity hash (docs/FORK.md, defect 149)
+        return System.identityHashCode(this);
     }
 
     /**
@@ -2540,7 +2565,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         if (filter.length === 0){
             return CatalogPieceOfFurniture.EMPTY_CRITERIA_$LI$();
         }
-        let filterCollationKeys: number[][] = /* get */((m,k) => m[k]===undefined?null:m[k])(CatalogPieceOfFurniture.recentFilters_$LI$(), filter);
+        let filterCollationKeys: number[][] = CatalogPieceOfFurniture.recentFilters_$LI$().get(filter);
         if (filterCollationKeys == null){
             // Java: filter.split("\\s|\\p{Punct}|\\|"): [ \t\n\x0B\f\r] or one of the 32 ASCII punctuation characters (docs/FORK.md, "Defects fixed after the conversion")
             const filterCriteria: string[] = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
@@ -2558,7 +2583,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
             } else {
                 filterCollationKeys = /* toArray */filterCriteriaCollationKeys.slice(0);
             }
-            /* put */(CatalogPieceOfFurniture.recentFilters_$LI$()[filter] = filterCollationKeys);
+            CatalogPieceOfFurniture.recentFilters_$LI$().set(filter, filterCollationKeys);
         }
         return filterCollationKeys;
     }

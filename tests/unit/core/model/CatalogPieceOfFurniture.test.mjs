@@ -827,3 +827,114 @@ test('the page\'s catalog reader builds a shelf unit with the 33-argument constr
   assert.deepEqual(plain(piece.getShelfElevations()), [0.5, 1]);
   assert.equal(piece.getShelfBoxes()[0].equals(new catalogPage.BoxBounds(0, 0, 0, 1, 1, 0.1)), true);
 });
+
+// Defects found by the model refactor's stage 1 (plan 4, Task 3; docs/FORK.md, "Defects fixed after the conversion")
+
+test('compareTo compares the names at the PRIMARY strength of CPF:84-85, then puts the unmodifiable piece first (defect 142)', () => {
+  // CPF:84-85: COMPARATOR = Collator.getInstance() with setStrength(Collator.PRIMARY), case and accents ignored; printed by OpenJDK 21
+  // (Probe2: CatalogPieceOfFurniture.java of bb90e71, locale en_US): "chair" against "Chair" and "chaise" against "Chaisé" 0, a
+  // modifiable "CHAIR" against an unmodifiable "chair" 1. The names are ones ICU and Java's RuleBasedCollator order alike: the
+  // Collator bridge is ICU's (ruling PF4-5; docs/FORK.md, "Findings left unfixed", lists where they differ).
+  assert.equal(named('chair', false).compareTo(named('Chair', false)), 0);
+  assert.equal(named('chaise', false).compareTo(named('Chaisé', false)), 0);
+  assert.equal(named('CHAIR', true).compareTo(named('chair', false)), 1);
+  assert.equal(named('chair', false).compareTo(named('CHAIR', true)), -1);
+});
+
+test('a category sorts its pieces with compareTo, names at the PRIMARY strength (FurnitureCategory.java:87-94) (defect 142)', () => {
+  // FurnitureCatalog.add (FurnitureCatalog.java:79-89) -> FurnitureCategory.add: a binary search with compareTo, the piece inserted
+  // at the place found, before an equal one; the orders printed by OpenJDK 21 (Probe2)
+  const catalog = new FurnitureCatalog();
+  for (const name of ['Table', 'Chair', 'armchair', 'Armchair', 'Sofa', 'chair']) {
+    catalog.add(new FurnitureCategory('C'), named(name, false));
+  }
+  assert.deepEqual(plain(catalog.getCategory(0).getFurniture()).map((piece) => piece.getName()),
+    ['Armchair', 'armchair', 'chair', 'Chair', 'Sofa', 'Table']);
+  const mixed = new FurnitureCatalog();
+  for (const [name, modifiable] of [['chaise', true], ['Chaise', false], ['Chaisé', true], ['CHAISE', false]]) {
+    mixed.add(new FurnitureCategory('C'), named(name, modifiable));
+  }
+  assert.deepEqual(plain(mixed.getCategory(0).getFurniture()).map((piece) => piece.getName() + (piece.isModifiable() ? '(m)' : '')),
+    ['CHAISE', 'Chaise', 'Chaisé(m)', 'chaise(m)']);
+});
+
+test('a filter named like a member of Object.prototype is a filter like any other (CPF:1270-1295) (defect 143)', () => {
+  // CPF:81, 86: recentFilters is a Map of the filters met; printed by OpenJDK 21 (Probe2): "Constructor kit" matches "constructor",
+  // "toString" matches "toString", "Proto x" matches "__proto__" (split into "proto"), "Lamp" does not match "hasOwnProperty"
+  assert.equal(named('Constructor kit', false).matchesFilter('constructor'), true);
+  assert.equal(named('toString', false).matchesFilter('toString'), true);
+  assert.equal(named('Proto x', false).matchesFilter('__proto__'), true);
+  assert.equal(named('Lamp', false).matchesFilter('hasOwnProperty'), false);
+});
+
+/** A 31-argument piece with the given properties and contents. */
+function withMapsOf(properties, contents) {
+  return new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
+    1, true, null, null, 0, null, null, true, true, true, true, null, null, null, properties, contents);
+}
+
+test('getProperty(null) reads null, as HashMap.get(null) does, even beside a property named "null" (CPF:1161-1168) (defect 144)', () => {
+  // printed by OpenJDK 21 (Probe: a HashMap of "null" -> "n" and "a" -> "b", and a singleton map of "null" -> "n"): getProperty(null)
+  // null; the property named "null" is a property like the others
+  const piece = withMapsOf(pageObject(page, { null: 'n', a: 'b' }), null);
+  assert.equal(piece.getProperty(null), null);
+  assert.equal(piece.getProperty('null'), 'n');
+  assert.equal(withMapsOf(pageObject(page, { null: 'n' }), null).getProperty(null), null);
+  assert.equal(withMapsOf(null, null).getProperty(null), null);
+});
+
+test('getContentProperty(null) reads null beside a content named "null" (CPF:1183-1190) (defect 145)', () => {
+  const piece = withMapsOf(pageObject(page, { a: 'b' }), pageObject(page, { null: icon }));
+  assert.equal(piece.getContentProperty(null), null);
+  assert.equal(piece.getContentProperty('null'), icon);
+});
+
+test('isContentProperty(null) is false beside a content named "null" (CPF:1196-1198) (defect 146)', () => {
+  const piece = withMapsOf(pageObject(page, { a: 'b' }), pageObject(page, { null: icon }));
+  assert.equal(piece.isContentProperty(null), false);
+  assert.equal(piece.isContentProperty('null'), true);
+});
+
+/** A map of the page holding the entry "__proto__" as its own key, as a Java Map holds any String key. */
+function withProto(value, entries = {}) {
+  const map = pageObject(page);
+  Object.defineProperty(map, '__proto__', { value, enumerable: true, writable: true, configurable: true });
+  return Object.assign(map, entries);
+}
+
+test('a property or a content named "__proto__" is kept as any other (CPF:803-830) (defect 147)', () => {
+  // printed by OpenJDK 21 (Probe: a HashMap of "__proto__" -> "p" and "a" -> "b"): getProperty("__proto__") "p", the names
+  // [__proto__, a]
+  const piece = withMapsOf(withProto('p', { a: 'b' }), null);
+  assert.equal(piece.getProperty('__proto__'), 'p');
+  assert.deepEqual(plain(piece.getPropertyNames()).sort(), ['__proto__', 'a']);
+  // a singleton map (CPF:812-813) and a content (CPF:807-808, CPF:818)
+  assert.equal(withMapsOf(withProto('p'), null).getProperty('__proto__'), 'p');
+  assert.equal(withMapsOf(null, withProto(icon)).getContentProperty('__proto__'), icon);
+  const both = withMapsOf(pageObject(page, { a: 'b' }), withProto(icon));
+  assert.equal(both.getContentProperty('__proto__'), icon);
+  assert.equal(both.isContentProperty('__proto__'), true);
+  // a name that is not a property but a member of Object.prototype is no property (Map.get gives null)
+  assert.equal(piece.getProperty('toString'), null);
+  assert.equal(piece.isContentProperty('constructor'), false);
+});
+
+test('equals(Object) is Object.equals, the identity (CPF:1219-1222) (defect 148)', () => {
+  // CPF:1221 return super.equals(obj): Object.equals is `this == obj`; printed by OpenJDK 21 (Probe): a piece equals itself and not
+  // its clone
+  const piece = named('Chair', false);
+  assert.equal(piece.equals(piece), true);
+  assert.equal(piece.equals(piece.clone()), false);
+  assert.equal(piece.equals(named('Chair', false)), false);
+  assert.equal(piece.equals(null), false);
+});
+
+test('hashCode() is Object.hashCode, the identity hash (CPF:1226-1229) (defect 149)', () => {
+  // CPF:1228 return super.hashCode(): the value of System.identityHashCode(this) (java.lang.System.identityHashCode), an int the same
+  // at every call
+  const piece = named('Chair', false);
+  const hash = piece.hashCode();
+  assert.equal(hash, hash | 0);
+  assert.equal(piece.hashCode(), hash);
+  assert.equal(hash, page.System.identityHashCode(piece));
+});

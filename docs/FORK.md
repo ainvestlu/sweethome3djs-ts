@@ -379,6 +379,14 @@ the 15 counted are, in order:
 | 139 | Step 1d plan 4: `Polyline` computed the control points of its curves in doubles (ruling PR-5) | `git log --grep "(defect 139)"` |
 | 140 | Step 1d plan 4: `Polyline.getPointIndexAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 140)"` |
 | 141 | Step 1d plan 4: `Label.containsPoint` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 141)"` |
+| 142 | Step 1d plan 4: `CatalogPieceOfFurniture.compareTo` compared names with case and accents where Java's collator is PRIMARY (item 7) | `git log --grep "(defects 142-149)"` |
+| 143 | Step 1d plan 4: `CatalogPieceOfFurniture`'s filter cache was a plain object, so a filter named like an `Object.prototype` member read that member (item 27) | `git log --grep "(defects 142-149)"` |
+| 144 | Step 1d plan 4: `CatalogPieceOfFurniture.getProperty(null)` read the property named "null" (item 19) | `git log --grep "(defects 142-149)"` |
+| 145 | Step 1d plan 4: `CatalogPieceOfFurniture.getContentProperty(null)`, the same (item 19) | `git log --grep "(defects 142-149)"` |
+| 146 | Step 1d plan 4: `CatalogPieceOfFurniture.isContentProperty(null)`, the same (item 19) | `git log --grep "(defects 142-149)"` |
+| 147 | Step 1d plan 4: a catalogue piece dropped a property or content named `__proto__` | `git log --grep "(defects 142-149)"` |
+| 148 | Step 1d plan 4: `CatalogPieceOfFurniture.equals` overflowed the stack | `git log --grep "(defects 142-149)"` |
+| 149 | Step 1d plan 4: `CatalogPieceOfFurniture.hashCode` overflowed the stack | `git log --grep "(defects 142-149)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -392,7 +400,8 @@ mismatches in files of plan 4, each with the plan that will take it):
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
   `List.equals` (`UserPreferences.java:1221`) (same place).
 - *Fixed in plan 4, Task 1 (defect 107)*: `CatalogTexture.getFilterCollationKeys`'s cache of filters was a plain object, so a filter
-  named like an `Object.prototype` property read the prototype's value. `CatalogPieceOfFurniture.ts` has the same cache (plan 4, Task 3).
+  named like an `Object.prototype` property read the prototype's value. `CatalogPieceOfFurniture.ts` had the same cache (*fixed in plan
+  4, Task 3, defect 143*).
 - The `Collator` bridge (`sh3djs/src/core.js`, found in plan 4, Task 1, ruling P4-F; kept by the controller's ruling PF4-5) reproduces
   OpenJDK 21's `Collator.getInstance()` on the browser's `Intl.Collator` (ICU), which gives Java's order for letters, accents and case
   (`tests/unit/core/Collator.test.mjs`), but Java's `RuleBasedCollator` has its own legacy table, and the two differ on other texts.
@@ -431,7 +440,7 @@ mismatches in files of plan 4, each with the plan that will take it):
     so a sorted column that is an additional property is reset to none (`:1859`). The same `indexOf` at `:1853` sits in the catch of the
     previous item, which today never runs; it would matter once `valueOf` throws as Java's does. `setFurnitureAdditionalProperties` has
     no caller in the core or the page. `Home.ts` is the scope of plan 4.
-- `sh3djs/src/core/model/CatalogPieceOfFurniture.ts`, `compareTo` (found in plan 3, Task 3; for plan 4, which takes the class): Java's
+- *Fixed in plan 4, Task 3 (defect 142)*: `sh3djs/src/core/model/CatalogPieceOfFurniture.ts`, `compareTo` (found in plan 3, Task 3; for plan 4, which takes the class): Java's
   collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`, case and accents ignored), and `compareTo` (`:1234-1243`) then puts the
   unmodifiable piece first; the converted comparator's `compare` is `localeCompare` at its default sensitivity, as `CatalogTexture`'s was
   before defect 26. `FurnitureCategory.add` places each piece by a binary search with `compareTo` (`FurnitureCategory.java:89`), so
@@ -439,6 +448,13 @@ mismatches in files of plan 4, each with the plan that will take it):
   that order give `Armchair, armchair, chair, Chair, Sofa, Table` in Java (printed by OpenJDK 21: equal names, so each is inserted
   before the one already there) and `armchair, Armchair, chair, Chair, Sofa, Table` in the JS. Live: the order of the pieces in a
   category of the page's furniture catalog, for such names.
+- `sh3djs/src/DefaultFurnitureCatalog.js` (page code, found in plan 4, Task 3; for the page waves, Steps 2 and 3, ruling PF4-4): its
+  `PropertyKey` has no `MODEL_FLAGS` (Java's is `modelFlags`, `DefaultFurnitureCatalog.java:320`, read at `:815`), so `:303` reads the
+  key `undefined#<index>`: a piece of the page's catalog never has model flags, and a `modelFlags#<index>` entry becomes an additional
+  property named `modelFlags`. No bundled catalogue of `sh3djs/dist/lib/resources/` has such an entry today. And `:276` reads a
+  `creationDate#<index>` of `yyyy-MM-dd` with `new Date(year, month, day)`, whose month is 0-based, so the date is a month later than
+  Java's `SimpleDateFormat("yyyy-MM-dd")` (`DefaultFurnitureCatalog.java:789`; both in the default zone). Pinned around by the page
+  tests of `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs` (Review Focus 1), which give neither entry.
 - JSweet's inline `toRadians` / `toDegrees` arrows (`x * Math.PI / 180`, `x * 180 / Math.PI`; found in plan 3, Task 6; for plan 4, which
   takes these files): the same one-ulp mismatch with OpenJDK 21 as defects 59 and 60 (`toRadians(3.0)`: Java `0.05235987755982989`, the
   arrow `0.05235987755982988`), in 7 files, 43 arrows: `HomePieceOfFurniture.ts` 2, `CompassController.ts` 6 (the compass dialog's
@@ -2600,6 +2616,68 @@ Java's and every length bit-equal to Java's, curved polylines included (`geom.js
   golden or e2e test changed outcome.
 - Proof: the `(defect 141)` test of `tests/unit/core/model/Label.test.mjs`, red before the fix, printed by OpenJDK 21 running
   `Label.java` of bb90e71.
+
+### CatalogPieceOfFurniture.compareTo compared names with case and accents (2026-11-27, model refactor plan 4, Task 3; defect 142)
+
+- Java: `CatalogPieceOfFurniture.java:84-85`, `COMPARATOR = Collator.getInstance(); COMPARATOR.setStrength(Collator.PRIMARY)`, which
+  ignores case and accents; `compareTo` (`:1234-1243`) compares the names with it, then puts the unmodifiable piece first.
+  `FurnitureCategory.add` places each piece by a binary search with `compareTo` (`FurnitureCategory.java:87-94`). Printed by OpenJDK
+  21 (`en_US`): `"chair"` against `"Chair"` and `"chaise"` against `"Chaisé"` 0; the pieces `Table, Chair, armchair, Armchair, Sofa,
+  chair` added in that order give `Armchair, armchair, chair, Chair, Sofa, Table`.
+- Before: the converted comparator's `compare` was `localeCompare` at its default sensitivity (case and accents told apart), as
+  `CatalogTexture`'s was before defect 26: the same pieces gave `armchair, Armchair, chair, Chair, Sofa, Table`. Live: the order of the
+  pieces of a category in the page's furniture catalog, for names that differ only by case or accents (carry item 7).
+- After: `COMPARATOR` is the PRIMARY `Collator` bridge of `src/core.js` (ruling P4-F; the one `CatalogTexture` moved to in plan 4,
+  Task 1), whose collation keys the filter already read (the converted object's own `getCollationKey` made the same bytes, defect 1).
+  The bridge is ICU's, not Java's `RuleBasedCollator` table (ruling PF4-5; "Findings left unfixed" lists where they differ); the tests
+  use names both order alike.
+- Proof: the two `(defect 142)` tests of `tests/unit/core/model/CatalogPieceOfFurniture.test.mjs`, red before the fix (`-1 !== 0`;
+  the category order above). Golden files unchanged.
+
+### CatalogPieceOfFurniture's filter cache read Object.prototype (2026-11-27, model refactor plan 4, Task 3; defect 143)
+
+- Java: `CatalogPieceOfFurniture.java:81`, `:86`, `recentFilters` is a `Map` of the filters met; `getFilterCollationKeys`
+  (`:1270-1295`) reads and fills it. Printed by OpenJDK 21: `"Constructor kit"` matches `"constructor"`, `"toString"` matches
+  `"toString"`, `"Proto x"` matches `"__proto__"` (split into `proto`).
+- Before: a plain object (`{}`), read with JSweet's `m[k]`: `"constructor"` read `Object` and `"toString"` a function, taken for cached
+  keys, and `matchesFilter` threw a `TypeError`; `"__proto__"` read `Object.prototype` and answered false. The same idiom as defect 107
+  (`CatalogTexture`, carry item 27). Reach: none today, `matchesFilter` has no caller in the core or the page (defect 1's reach).
+- After: a `Map` (the browser's ES2015 `Map`, declared for the ES5 library in plan 4, Task 1).
+- Proof: the `(defect 143)` test, red before the fix (`TypeError: Cannot read properties of undefined (reading 'length')`).
+
+### CatalogPieceOfFurniture read the property named "null" for a null name (2026-11-27, model refactor plan 4, Task 3; defects 144-146)
+
+- Java: `getProperty`, `getContentProperty` and `isContentProperty` (`CatalogPieceOfFurniture.java:1161-1198`) read
+  `this.properties.get(name)`, an empty, singleton or hash map: `get(null)` reads only a null key, which no map the JS edition can be
+  given holds. Printed by OpenJDK 21: beside a property named `"null"`, `getProperty(null)` and `getContentProperty(null)` null,
+  `isContentProperty(null)` false (carry item 19).
+- Before: JSweet's `m[k]` read the key `"null"` for a null name: the property or content named `"null"`. One defect per method: 144
+  `getProperty`, 145 `getContentProperty`, 146 `isContentProperty`. No live caller passes a null name.
+- After: a null name reads null (false), first thing in each method.
+- Proof: the `(defect 144)`, `(defect 145)` and `(defect 146)` tests, red before the fix.
+
+### A catalogue piece dropped a property or content named __proto__ (2026-11-27, model refactor plan 4, Task 3; defect 147)
+
+- Java: the constructor merges the properties and contents given in one map (`CatalogPieceOfFurniture.java:803-830`): any `String` is a
+  key. Printed by OpenJDK 21: a `HashMap` of `"__proto__" -> "p"` and `"a" -> "b"` gives `getProperty("__proto__")` `"p"` and the
+  names `[__proto__, a]`.
+- Before: the merge copied each entry by assignment (`o[k] = ...`, `r[p] = o[p]`, `m[i] = n[i]`), and an assignment to `__proto__`
+  sets the map's prototype: the entry was lost (a string ignored, a content made the prototype). Found by the model refactor (the
+  stage-1 test of the map merge). No live caller makes such a map: the page's reader assigns its additional properties the same way
+  (page code, carry item 23).
+- After: each entry is put with `Object.defineProperty` (enumerable, writable, configurable), an own key whatever its name, as
+  `HomeObject`'s properties are since defect 32; the map stays a plain object for the recorders.
+- Proof: the `(defect 147)` test, red before the fix (`undefined !== 'p'`).
+
+### CatalogPieceOfFurniture.equals and hashCode overflowed the stack (2026-11-27, model refactor plan 4, Task 3; defects 148, 149)
+
+- Java: `CatalogPieceOfFurniture.java:1219-1229`, `super.equals(obj)` and `super.hashCode()`: `Object`'s identity and identity hash.
+  Printed by OpenJDK 21: a piece equals itself and not its clone.
+- Before: JSweet's helpers `o1.equals(o2)` and `o.hashCode()` applied to `this`, each calling the method it is in, so every call threw
+  `RangeError: Maximum call stack size exceeded`, as `CatalogTexture`'s did before defect 25 (whose section named these two lines).
+  One defect per method: 148 `equals`, 149 `hashCode`. No live caller (`indexOf` compares with `===`).
+- After: `this === obj`, and `System.identityHashCode(this)` (the bridge of defect 25).
+- Proof: the `(defect 148)` and `(defect 149)` tests, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

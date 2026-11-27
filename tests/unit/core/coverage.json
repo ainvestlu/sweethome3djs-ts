@@ -397,16 +397,16 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 2598,
-      "total": 2660
+      "covered": 2627,
+      "total": 2685
     },
     "branches": {
-      "covered": 919,
-      "total": 1703
+      "covered": 922,
+      "total": 1706
     },
     "functions": {
       "covered": 73,
-      "total": 89
+      "total": 86
     },
     "setAside": {
       "branches": {

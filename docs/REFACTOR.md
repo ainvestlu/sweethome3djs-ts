@@ -281,6 +281,7 @@ own ES2015 `Map`, declared for the ES5 library.
     moved to it); `CatalogPieceOfFurniture.compareTo` is Task 3's. The bridge is ICU, not Java's `RuleBasedCollator` table, and stays
     so by ruling PF4-5 (a limit of the language runtime, as PF-14; listed and carried, not ported): `docs/FORK.md`, "Findings left
     unfixed", lists where they differ.
+    *`CatalogPieceOfFurniture.compareTo` done in plan 4, Task 3* (defect 142).
 8. `Home.setFurnitureAdditionalProperties`, two mismatches (no caller in the core or the page): `Home.ts:1849-1855`, the conversion's
    `SortableProperty.valueOf(name)` never throws, so no visible column is ever removed (`Home.java:1677`); `Home.ts:1859` (and
    `:1853`), `indexOf` of a new `ObjectProperty` where Java's `List.contains` uses `ObjectProperty.equals` (`Home.java:1688`,
@@ -326,6 +327,7 @@ own ES2015 `Map`, declared for the ES5 library.
 19. The `m[k]` property-map idiom: `CatalogPieceOfFurniture.ts:2422`, `:2444`, `:2458` and `Home.ts:2017` read a null name as the key
     `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captures
     properties into a plain `{}` read with prototype lookup.
+    *`CatalogPieceOfFurniture`'s three done in plan 4, Task 3* (defects 144-146); `Home.ts:2017` is Task 8's, the controller's the next wave's.
 20. `HomeController.ts:2489` removes a texture listener through a fresh `funcInst` wrapper, so the object listener added at `:562` is
     never removed.
 21. `sh3djs/src/core.js:889`, `PropertyChangeSupport.getPropertyChangeListeners` returns the registration records, the named form in
@@ -352,6 +354,7 @@ defect in the plan that takes its file)
 27. `CatalogTexture.getFilterCollationKeys`'s filter cache is a plain object (a filter named like an `Object.prototype` member reads the
     prototype); `CatalogPieceOfFurniture.ts` has the same cache: one fix in plan 4, with item 7.
     *`CatalogTexture`'s half done in plan 4, Task 1* (a `Map`, defect 107; ruling PF4-1); `CatalogPieceOfFurniture`'s is Task 3's.
+    *`CatalogPieceOfFurniture`'s half done in plan 4, Task 3* (a `Map`, defect 143).
 28. `Transformation.getMatrix` copies `undefined` cells of a short row where Java throws (no live caller): PR-7's rule, a stage-3 file.
     *Done in plan 4, Task 1* (defect 108).
 29. `sh3djs/src/UserPreferences.js:309`, `:1020`, `:1500` (page code, `docs/FEATURES.md`, Known limits), and the empty photo and video
