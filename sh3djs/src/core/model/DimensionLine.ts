@@ -85,47 +85,51 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      */
     public constructor(id: string | null, xStart: number, yStart: number, elevationStart: number, xEnd: number, yEnd: number,
                        elevationEnd: number, offset: number);
-    public constructor(idOrXStart: string | number | null, xStartOrYStart: number, yStartOrElevationStartOrXEnd: number,
-                       elevationStartOrXEndOrYEnd: number, xEndOrYEndOrOffset: number, yEndOrElevationEndOrOffset?: number,
-                       elevationEndOrOffset?: number, offset?: number) {
+    public constructor(arg0: string | number | null, arg1: number, arg2: number, arg3: number, arg4: number, arg5?: number,
+                       arg6?: number, arg7?: number) {
         // super(...) in each branch (docs/AUDIT.md, form 2), so the fields set from no parameter are assigned after the chain:
-        // TypeScript refuses field initializers there (TS2401)
+        // TypeScript refuses field initializers there (TS2401). The parameters are named by their position: each branch is one of
+        // the shapes above, which names them.
         if (arguments.length === 5) {
+            // (xStart, yStart, xEnd, yEnd, offset)
             super(HomeObject.createId("dimensionLine"));
-            this.xStart = idOrXStart as number;
-            this.yStart = xStartOrYStart;
+            this.xStart = arg0 as number;
+            this.yStart = arg1;
             this.elevationStart = 0;
-            this.xEnd = yStartOrElevationStartOrXEnd;
-            this.yEnd = elevationStartOrXEndOrYEnd;
+            this.xEnd = arg2;
+            this.yEnd = arg3;
             this.elevationEnd = 0;
-            this.offset = xEndOrYEndOrOffset;
+            this.offset = arg4;
         } else if (arguments.length === 7) {
+            // (xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset)
             super(HomeObject.createId("dimensionLine"));
-            this.xStart = idOrXStart as number;
-            this.yStart = xStartOrYStart;
-            this.elevationStart = yStartOrElevationStartOrXEnd;
-            this.xEnd = elevationStartOrXEndOrYEnd;
-            this.yEnd = xEndOrYEndOrOffset;
-            this.elevationEnd = yEndOrElevationEndOrOffset as number;
-            this.offset = elevationEndOrOffset as number;
+            this.xStart = arg0 as number;
+            this.yStart = arg1;
+            this.elevationStart = arg2;
+            this.xEnd = arg3;
+            this.yEnd = arg4;
+            this.elevationEnd = arg5 as number;
+            this.offset = arg6 as number;
         } else if (arguments.length === 6) {
-            super(idOrXStart as string | null);
-            this.xStart = xStartOrYStart;
-            this.yStart = yStartOrElevationStartOrXEnd;
+            // (id, xStart, yStart, xEnd, yEnd, offset)
+            super(arg0 as string | null);
+            this.xStart = arg1;
+            this.yStart = arg2;
             this.elevationStart = 0;
-            this.xEnd = elevationStartOrXEndOrYEnd;
-            this.yEnd = xEndOrYEndOrOffset;
+            this.xEnd = arg3;
+            this.yEnd = arg4;
             this.elevationEnd = 0;
-            this.offset = yEndOrElevationEndOrOffset as number;
+            this.offset = arg5 as number;
         } else {
-            super(idOrXStart as string | null);
-            this.xStart = xStartOrYStart;
-            this.yStart = yStartOrElevationStartOrXEnd;
-            this.elevationStart = elevationStartOrXEndOrYEnd;
-            this.xEnd = xEndOrYEndOrOffset;
-            this.yEnd = yEndOrElevationEndOrOffset as number;
-            this.elevationEnd = elevationEndOrOffset as number;
-            this.offset = offset as number;
+            // (id, xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset)
+            super(arg0 as string | null);
+            this.xStart = arg1;
+            this.yStart = arg2;
+            this.elevationStart = arg3;
+            this.xEnd = arg4;
+            this.yEnd = arg5 as number;
+            this.elevationEnd = arg6 as number;
+            this.offset = arg7 as number;
         }
         this.endMarkSize = 10;
         this.pitch = 0;

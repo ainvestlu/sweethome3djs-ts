@@ -21,6 +21,8 @@ test('a group returns IDENTITY_ROTATION itself, a piece made without a rotation 
   const identity = PieceOfFurniture.IDENTITY_ROTATION;
   const catalogPiece = new CatalogPieceOfFurniture('Table', null, null, 100, 80, 75, 0, true, null, null, null, 0, null, null, 0, 0, 1,
     false);
+  // the constant itself is set (the notEqual below also held when it was undefined, before the fix)
+  assert.deepEqual(plain(identity), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
   assert.notEqual(catalogPiece.getModelRotation(), identity); // CPF:1013, a deep clone
   assert.deepEqual(plain(catalogPiece.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
   const group = new HomeFurnitureGroup(pageArray(page, [new HomePieceOfFurniture(catalogPiece)]), 'Group');

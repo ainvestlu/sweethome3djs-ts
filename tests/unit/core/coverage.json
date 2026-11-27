@@ -166,8 +166,8 @@
   },
   "sh3djs/src/core/model/BackgroundImage.ts": {
     "lines": {
-      "covered": 126,
-      "total": 126
+      "covered": 127,
+      "total": 127
     },
     "branches": {
       "covered": 14,
@@ -694,8 +694,8 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 584,
-      "total": 584
+      "covered": 588,
+      "total": 588
     },
     "branches": {
       "covered": 107,

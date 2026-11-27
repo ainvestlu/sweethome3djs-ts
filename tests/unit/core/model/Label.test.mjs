@@ -110,6 +110,8 @@ test('Label.setStyle, setColor, setOutlineColor and setLevel fire their property
   label.setStyle(style);
   label.setStyle(style);
   label.setColor(0xFF0000);
+  // LB:195 `color != this.color` compares two Integer objects, which differ for 0xFF0000 (outside the Integer cache), so Java calls
+  // firePropertyChange, and java.beans.PropertyChangeSupport fires no event for an equal value (docs/FORK.md, defect 35): one COLOR
   label.setColor(0xFF0000);
   label.setOutlineColor(0x00FF00);
   label.setLevel(level);

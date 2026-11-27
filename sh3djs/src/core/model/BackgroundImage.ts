@@ -102,7 +102,8 @@ class BackgroundImage {
      * Returns the scale equal to <code>scaleDistance</code> divided by the distance between the points
      * (<code>scaleDistanceXStart</code>, <code>scaleDistanceYStart</code>) and (<code>scaleDistanceXEnd</code>,
      * <code>scaleDistanceYEnd</code>). Java casts the double quotient to a float (BackgroundImage.java:138); the core keeps the
-     * double, as everywhere else (no float rounding in the core).
+     * double, a float result compared as a float (ruling P3-C): it rounds to floats only where Java's float changes an integer, a
+     * boolean or a stored value (ruling PR-5) and in the hash codes (<code>Float.floatToIntBits</code>).
      */
     public static getScale(scaleDistance: number, scaleDistanceXStart: number, scaleDistanceYStart: number,
                            scaleDistanceXEnd: number, scaleDistanceYEnd: number): number {

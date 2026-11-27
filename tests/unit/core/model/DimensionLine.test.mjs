@@ -18,9 +18,12 @@ function events(line) {
   return heard;
 }
 
-/** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
+/**
+ * Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C), and at least within 1E-6
+ * absolutely, so that an expected 0 does not ask for exact equality (no expected value below 8 today: the floor loosens none).
+ */
 function closeTo(actual, expected, message) {
-  assert.ok(Math.abs(actual - expected) <= 1E-5 * Math.abs(expected), `${message}: ${actual} is not ${expected}`);
+  assert.ok(Math.abs(actual - expected) <= Math.max(1E-5 * Math.abs(expected), 1E-6), `${message}: ${actual} is not ${expected}`);
 }
 
 /** Asserts the points <code>actual</code> are the Java <code>expected</code> ones, each coordinate as closeTo does. */
