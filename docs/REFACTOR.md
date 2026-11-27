@@ -42,16 +42,16 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
 | `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
-| `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 0 |
+| `HomeDoorOrWindow.ts` | 528 | 14 | 528 | 14 | 1 |
 | `HomeEnvironment.ts` | 995 | 44 | 560 | 0 | 3 |
-| `HomeFurnitureGroup.ts` | 1488 | 35 | 1488 | 35 | 0 |
+| `HomeFurnitureGroup.ts` | 1488 | 35 | 1497 | 35 | 0 |
 | `HomeLight.ts` | 196 | 17 | 196 | 17 | 0 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
-| `HomePieceOfFurniture.ts` | 2690 | 96 | 2690 | 96 | 0 |
+| `HomePieceOfFurniture.ts` | 2690 | 96 | 2705 | 96 | 0 |
 | `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
-| `HomeShelfUnit.ts` | 150 | 15 | 150 | 15 | 0 |
+| `HomeShelfUnit.ts` | 150 | 15 | 150 | 13 | 0 |
 | `HomeTexture.ts` | 637 | 66 | 261 | 0 | 3 |
 | `IllegalHomonymException.ts` | 45 | 1 | 39 | 0 | 3 |
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 19337 | 403 | |
+| **62 files** | 24625 | 1724 | 19323 | 401 | |
 
 ## Rulings of plan 3
 
@@ -383,14 +383,14 @@ defect in the plan that takes its file)
 
 **Code, found by the final review of plan 3** (its fix round fixed defects 98-104, the margin square of defect 97 and the level sum
 of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddlePointAt`'s test; these are what it left)
-36. `HomePieceOfFurniture`'s margin square (`HomePieceOfFurniture.ts:2216`, `HomePieceOfFurniture.java:1694-1700`):
+36. *Done in plan 4, Task 5 (defects 155-163; `docs/FORK.md`, "The HomePieceOfFurniture float search")*. `HomePieceOfFurniture`'s margin square (`HomePieceOfFurniture.ts:2216`, `HomePieceOfFurniture.java:1694-1700`):
     `getShape().intersects(x - margin, y - margin, 2 * margin, 2 * margin)` in doubles where Java passes floats, defect 97's mismatch;
     `Math.fround` each argument at the class's stage, as defects 97, 98 and 100-103 did. The same class has the float differences plan
     4, Task 2 fixed in its siblings (defects 118-120, 128-131, 140, 141): `isNameCenterPointAt` (`HomePieceOfFurniture.ts:2312`,
     `HomePieceOfFurniture.java:1773`), `isPointAt` (`:2228`, `HomePieceOfFurniture.java:1708`) and the four corner indicators of
     `:2254-2300` (`distanceSq(...) <= margin * margin`, a float square; `HomePieceOfFurniture.java:1723-1762`); fix them at its stage
     the same way.
-37. `HomePieceOfFurniture.isAtLevel` (`HomePieceOfFurniture.ts:2146`) through `isTopAtLevel` (`:2164`): Java's `topElevation` is a
+37. *Done in plan 4, Task 5 (defect 164, with `isParallelToWall` and `getGroundElevation`, defects 165 and 166)*. `HomePieceOfFurniture.isAtLevel` (`HomePieceOfFurniture.ts:2146`) through `isTopAtLevel` (`:2164`): Java's `topElevation` is a
     float sum of three (`HomePieceOfFurniture.java:1653-1661`), compared with `>` or `>=`; check it under PR-5 as defects 91, 99 and
     104 were.
 38. *Done in plan 4, Task 2 (defects 110-113; the witness below is defect 110's test)*. `ObserverCamera`'s size in doubles decides a boolean (PR-5), found after defect 103: printed by OpenJDK 21, the camera (50,20),

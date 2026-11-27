@@ -563,6 +563,22 @@ mismatches in files of plan 4, each with the plan that will take it):
   Building the outline at the call site from the float sums and the float corners (as Java's iterator and path hold them) makes all
   300 000 queries agree with Java (measured with the harness); kept for the page wave with the compass's and the camera's. Reach:
   picking a piece in the plan within a float's rounding of its outline, and a group's size computed from its pieces' points.
+- `HomePieceOfFurniture`'s stored floats (found in plan 4, Task 5; for the io wave, ruling P4-B, with batch 4's item 3): `setAngle`,
+  `setNameAngle`, `setPitch` and `setRoll` store `(float)` of the angle brought into [0, 2π) (`HomePieceOfFurniture.java:661`, `:1374`,
+  `:1399`, `:1427`), the core the double; `scale` stores the float products (`:901-903`); and `HomeFurnitureGroup`'s operations store
+  float sums and products in its pieces (`HomeFurnitureGroup.java:156-258`, `:924-1129`: the group's size and center, each piece's
+  location, size, angle and elevation), the core doubles. The exporter writes each of them, so they change with its float writing. The
+  tests compare them within P3-C's tolerance (the nested group of Review Focus 3 within `9E-7` relatively of OpenJDK 21's).
+- `HomePieceOfFurniture.getValueAddedTax` (found in plan 4, Task 5; the JS edition's design, kept): Java rounds to the price's scale,
+  `setScale(price.scale(), HALF_UP)` (`HomePieceOfFurniture.java:1262-1263`); the converter writes `scale()` as 2 and `setScale(n)` as
+  `round(n)` (`SweetHome3DJSweetAdapter.java:488-495`), as Big.js keeps no scale. OpenJDK 21 prints a tax of `2` for the price `10` and
+  `0.196`, the core `1.96`; equal for a price of scale 2 (`10.00`). Likewise `setPrice` and `setValueAddedTaxPercentage` compare with
+  Big.js's `eq` (the adapter's `equals` macro, `:502-508`), where Java's `BigDecimal.equals` also compares the scales (`2.0` and `2.00`
+  differ). A port of Java's scale would need a decimal type that keeps it.
+- `HomeFurnitureGroup`'s lists (found in plan 4, Task 5; to settle with `Home`'s, plan 4 Task 8): Java keeps
+  `Collections.unmodifiableList(furniture)`, a view of the list the constructor is given (`HomeFurnitureGroup.java:106`), and
+  `getFurniture` returns an unmodifiable view (`:332-334`, `UnsupportedOperationException` on a change); the core copies the given
+  array and returns a copy, which a caller may change silently. No caller of the core or the page changes either list.
 - The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
