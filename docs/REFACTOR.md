@@ -339,6 +339,8 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
     comparator helper is left in the core, `Home.ts:850`.
     *Done in plan 4, Task 1*: `Collections.binarySearch(list, key, comparator)` in `sh3djs/src/core.js` (a `compare` object or a
     function; null: `compareTo`), tested against OpenJDK 21; `Home.ts:850` moves to it in Task 8.
+    *`Home.ts:850` done in plan 4, Task 8*: `addLevel` searches with the bridge (with defect 180, the comparator's `Float.compare`); no
+    inline comparator helper is left in the core.
 15. `RecorderException.ts:31`, `:41`: `cause` typed `Error | null` while the core.js exception bridges are not `Error`s.
     *Done in plan 4, Task 1*: the six message-only bridges are declared as the non-`Error`s they are, and `cause` is `Throwable |
     null` (`docs/TYPING.md`, "Known limits").

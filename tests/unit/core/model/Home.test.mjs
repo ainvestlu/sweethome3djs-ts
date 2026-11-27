@@ -1013,3 +1013,161 @@ test('a collection listener given as an object is told of each event through its
   home.addPolyline(items[4]); home.addDimensionLine(items[5]); home.addLabel(items[6]);
   assert.deepEqual(events, items);
 });
+
+test('deleteLevel deletes every item of the level, two of each kind, as Java iterates the lists it read first (defect 179)', () => {
+  // HJ:673-705: each loop iterates the list the home held when it started (a for-each on the old list: each deletion replaces the
+  // home's list by a copy, HJ:864, 1030, 1099, 1178, 1240, 1301), so every item of the level is deleted; printed by OpenJDK 21
+  const home = new Home();
+  const { lines, text, name, step } = homeEvents(home);
+  const [l0, l1] = [name(new Level('l0', 0, 12, 250), 'l0'), name(new Level('l1', 250, 12, 250), 'l1')];
+  home.addLevel(l0); home.addLevel(l1);
+  home.setSelectedLevel(l1);
+  const [a, b, c] = ['a', 'b', 'c'].map((pieceName) => name(piece(pieceName), pieceName));
+  home.addPieceOfFurniture(a); home.addPieceOfFurniture(b); home.addPieceOfFurniture(c);
+  const [w1, w2] = [name(new Wall(0, 0, 100, 0, 10, 250), 'w1'), name(new Wall(100, 0, 100, 100, 10, 250), 'w2')];
+  home.addWall(w1); home.addWall(w2);
+  const [r1, r2] = [name(room(), 'r1'), name(room(), 'r2')];
+  home.addRoom(r1); home.addRoom(r2);
+  home.addPolyline(name(polyline(), 'p1')); home.addPolyline(name(polyline(), 'p2'));
+  home.addDimensionLine(name(new DimensionLine(0, 0, 1, 0, 5), 'd1')); home.addDimensionLine(name(new DimensionLine(0, 0, 1, 0, 5), 'd2'));
+  home.addLabel(name(new Label('t1', 0, 0), 't1')); home.addLabel(name(new Label('t2', 0, 0), 't2'));
+  home.setSelectedLevel(l0);
+  const z = name(piece('z'), 'z');
+  home.addPieceOfFurniture(z);
+  home.setSelectedItems(pageArray(page, [b, w2, r1, z]));
+  lines.length = 0;
+  step('delete l1'); home.deleteLevel(l1);
+  assert.deepEqual(lines, ['> delete l1',
+    'furniture DELETE a 0 home', 'selection [b,w2,r1,z] -> [w2,r1,z]', 'furniture DELETE b 0 home', 'furniture DELETE c 0 home',
+    'selection [w2,r1,z] -> [w2,z]', 'rooms DELETE r1 0 home', 'rooms DELETE r2 0 home',
+    'walls DELETE w1 -1 home', 'selection [w2,z] -> [z]', 'walls DELETE w2 -1 home',
+    'polylines DELETE p1 -1 home', 'polylines DELETE p2 -1 home', 'dimensionLines DELETE d1 -1 home', 'dimensionLines DELETE d2 -1 home',
+    'labels DELETE t1 -1 home', 'labels DELETE t2 -1 home', 'levels DELETE l1 1 home']);
+  assert.deepEqual([text(home.getFurniture()), text(home.getWalls()), text(home.getRooms()), text(home.getPolylines()),
+    text(home.getDimensionLines()), text(home.getLabels()), text(home.getSelectedItems())], ['[z]', '[]', '[]', '[]', '[]', '[]', '[z]']);
+});
+
+test('levels are ordered by Float.compare of their elevations: -0 before 0, NaN after every other elevation (defect 180)', () => {
+  // HJ:58-67: Float.compare(level1.getElevation(), level2.getElevation()), then the elevation indices; used by addLevel's
+  // Collections.binarySearch (HJ:652) and by the sort after an elevation change (HJ:457); addLevel's elevation index compares the
+  // elevations with == (HJ:641: -0 == 0, NaN equal to nothing); printed by OpenJDK 21
+  const home = new Home();
+  const { lines, text, name, step } = homeEvents(home);
+  const level = (levelName, elevation) => name(new Level(levelName, elevation, 12, 250), levelName);
+  const [l0, l1, l2, l3, ln] = [level('l0', 0), level('l1', 250), level('l2', 0), level('l3', -0), level('ln', NaN)];
+  step('add l0'); home.addLevel(l0);
+  step('add l1'); home.addLevel(l1);
+  step('add l2 (elevation 0)'); home.addLevel(l2);
+  step('add l3 (elevation -0)'); home.addLevel(l3);
+  assert.deepEqual([l3.getElevationIndex(), text(home.getLevels())], [2, '[l3,l0,l2,l1]']);
+  step('add ln (elevation NaN)'); home.addLevel(ln);
+  assert.deepEqual([ln.getElevationIndex(), text(home.getLevels())], [0, '[l3,l0,l2,l1,ln]']);
+  l1.setElevation(-0);
+  assert.equal(text(home.getLevels()), '[l1,l3,l0,l2,ln]');
+  l0.setElevation(NaN);
+  assert.equal(text(home.getLevels()), '[l1,l3,l2,l0,ln]');
+  assert.deepEqual(lines, ['> add l0', 'levels ADD l0 0 home', '> add l1', 'levels ADD l1 1 home', '> add l2 (elevation 0)',
+    'levels ADD l2 1 home', '> add l3 (elevation -0)', 'levels ADD l3 0 home', '> add ln (elevation NaN)', 'levels ADD ln 4 home']);
+});
+
+/** Asserts that `call` throws the bridge IndexOutOfBoundsException with OpenJDK 21's message of ArrayList.add(int, E) (rangeCheckForAdd). */
+function assertAddOutOfBounds(call, index, size) {
+  assert.throws(call, (e) => e instanceof page.IndexOutOfBoundsException && e.__classes[1] === 'java.lang.IndexOutOfBoundsException'
+    && e.message === `Index: ${index}, Size: ${size}`);
+}
+
+test('addPieceOfFurniture(piece, index) out of the furniture throws Java\'s IndexOutOfBoundsException after setting the level (defect 181)', () => {
+  // HJ:816-822: the level set (HJ:819), then ArrayList.add(index, piece) checks the index (HJ:820): no piece added, no event;
+  // printed by OpenJDK 21: "Index: 5, Size: 2" and "Index: -1, Size: 2", the furniture unchanged, the piece on the selected level
+  const home = new Home();
+  const level = new Level('L', 0, 12, 250);
+  home.addLevel(level);
+  home.setSelectedLevel(level);
+  const [b, c, y] = [piece('b'), piece('c'), piece('y')];
+  home.addPieceOfFurniture(b); home.addPieceOfFurniture(c);
+  const { events, listener } = recorder();
+  home.addFurnitureListener(listener);
+  assertAddOutOfBounds(() => home.addPieceOfFurniture(y, 5), 5, 2);
+  assertAddOutOfBounds(() => home.addPieceOfFurniture(y, -1), -1, 2);
+  assert.deepEqual([plain(home.getFurniture()), y.getLevel(), events.length], [[b, c], level, 0]);
+  home.addPieceOfFurniture(y, 2); // the size itself is a place (rangeCheckForAdd)
+  assert.deepEqual(plain(home.getFurniture()), [b, c, y]);
+});
+
+test('addRoom(room, index) out of the rooms throws Java\'s IndexOutOfBoundsException before setting the level (defect 182)', () => {
+  // HJ:1007-1013: ArrayList.add(index, room) (HJ:1010) checks the index before setLevel (HJ:1011): no room added, its level unchanged,
+  // no event; printed by OpenJDK 21: "Index: 9, Size: 2", the rooms unchanged
+  const home = new Home();
+  const level = new Level('L', 0, 12, 250);
+  home.addLevel(level);
+  home.setSelectedLevel(level);
+  const [r1, r2, r3] = [room(), room(), room()];
+  home.addRoom(r1); home.addRoom(r2);
+  const { events, listener } = recorder();
+  home.addRoomsListener(listener);
+  assertAddOutOfBounds(() => home.addRoom(r3, 9), 9, 2);
+  assertAddOutOfBounds(() => home.addRoom(r3, -1), -1, 2);
+  assert.deepEqual([plain(home.getRooms()), r3.getLevel(), events.length], [[r1, r2], null, 0]);
+});
+
+test('addPolyline(polyline, index) out of the polylines throws Java\'s IndexOutOfBoundsException before setting the level (defect 183)', () => {
+  // HJ:1154-1160: ArrayList.add(index, polyline) (HJ:1157) checks the index before setLevel (HJ:1158); printed by OpenJDK 21:
+  // "Index: -1, Size: 2", the polylines unchanged
+  const home = new Home();
+  const level = new Level('L', 0, 12, 250);
+  home.addLevel(level);
+  home.setSelectedLevel(level);
+  const [l1, l2, l3] = [polyline(), polyline(), polyline()];
+  home.addPolyline(l1); home.addPolyline(l2);
+  const { events, listener } = recorder();
+  home.addPolylinesListener(listener);
+  assertAddOutOfBounds(() => home.addPolyline(l3, -1), -1, 2);
+  assertAddOutOfBounds(() => home.addPolyline(l3, 3), 3, 2);
+  assert.deepEqual([plain(home.getPolylines()), l3.getLevel(), events.length], [[l1, l2], null, 0]);
+});
+
+test('deleteWall(null) throws Java\'s NullPointerException when the home holds a wall (defect 184)', () => {
+  // HJ:1084-1094: deselectItem(null), then wall.equals(...) on the first wall of the home; printed by OpenJDK 21:
+  // 'Cannot invoke "Object.equals(Object)" because "<parameter1>" is null' (the parameter named, as defect 53's message), nothing
+  // changed. A home without walls never reaches equals
+  const home = new Home();
+  home.deleteWall(null);
+  const [first, second] = [new Wall(0, 0, 100, 0, 10, 250), new Wall(100, 0, 100, 100, 10, 250)];
+  home.addWall(first); home.addWall(second);
+  assert.throws(() => home.deleteWall(null), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "Object.equals(Object)" because "wall" is null');
+  assert.deepEqual(plain(home.getWalls()), [first, second]);
+});
+
+/**
+ * For each collection of a home: [its name, its add and remove listener methods, a function adding an item, the defect, the Java lines
+ * of the removal]. Each removal hands the listener to CollectionChangeSupport.removeCollectionListener, which removes its first
+ * occurrence (CollectionChangeSupport.java: remove(listener)), a listener object as Java's CollectionListener is.
+ */
+const COLLECTIONS = [
+  ['levels', 'addLevelsListener', 'removeLevelsListener', (home) => home.addLevel(new Level('', 0, 12, 250)), 185, 'HJ:615-617'],
+  ['furniture', 'addFurnitureListener', 'removeFurnitureListener', (home) => home.addPieceOfFurniture(piece('a')), 186, 'HJ:785-787'],
+  ['rooms', 'addRoomsListener', 'removeRoomsListener', (home) => home.addRoom(room()), 187, 'HJ:975-977'],
+  ['walls', 'addWallsListener', 'removeWallsListener', (home) => home.addWall(new Wall(0, 0, 1, 0, 1, 1)), 188, 'HJ:1048-1050'],
+  ['polylines', 'addPolylinesListener', 'removePolylinesListener', (home) => home.addPolyline(polyline()), 189, 'HJ:1119-1121'],
+  ['dimension lines', 'addDimensionLinesListener', 'removeDimensionLinesListener',
+    (home) => home.addDimensionLine(new DimensionLine(0, 0, 1, 0, 5)), 190, 'HJ:1196-1198'],
+  ['labels', 'addLabelsListener', 'removeLabelsListener', (home) => home.addLabel(new Label('t', 0, 0)), 191, 'HJ:1258-1260']];
+
+for (const [collection, add, remove, addItem, defect] of COLLECTIONS) {
+  test(`${remove} removes a listener object added by ${add} (defect ${defect})`, () => {
+    // the removal's Java lines are the table's; a listener object added twice is told once after one removal, one never added is ignored
+    const home = new Home();
+    const events = [];
+    const listener = { collectionChanged: (ev) => events.push(ev.getType()) };
+    home[add](listener);
+    home[add](listener);
+    home[remove]({ collectionChanged: () => events.push('never added') });
+    home[remove](listener);
+    addItem(home);
+    assert.equal(events.length, 1, `the ${collection} listener added twice, removed once`);
+    home[remove](listener);
+    addItem(home);
+    assert.equal(events.length, 1, `the ${collection} listener removed`);
+  });
+}

@@ -42,7 +42,7 @@ class Home {
     static KEEP_BACKWARD_COMPATIBLITY: boolean = true;
 
     static LEVEL_ELEVATION_COMPARATOR: any; public static LEVEL_ELEVATION_COMPARATOR_$LI$(): any { if (Home.LEVEL_ELEVATION_COMPARATOR == null) { Home.LEVEL_ELEVATION_COMPARATOR = (level1: Level, level2: Level) => {
-        const elevationComparison: number = /* compare */(level1.getElevation() - level2.getElevation());
+        const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
         if (elevationComparison !== 0){
             return elevationComparison;
         } else {
@@ -804,7 +804,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addLevelsListener(listener: CollectionListener<Level>) {
-        this.levelsChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.levelsChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -812,7 +812,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removeLevelsListener(listener: CollectionListener<Level>) {
-        this.levelsChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.levelsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -847,7 +847,7 @@ class Home {
             level.setElevationIndex(elevationIndex);
         }
         this.levels = <any>(this.levels.slice(0));
-        const index: number = /* binarySearch */((l, key, c) => { let comp : any = c; if(typeof c != 'function') { comp = (a,b)=>c.compare(a,b); } let low = 0; let high = l.length-1; while (low <= high) { let mid = (low + high) >>> 1; let midVal = l[mid]; let cmp = comp(midVal, key); if (cmp < 0) low = mid + 1; else if (cmp > 0) high = mid - 1; else return mid; } return -(low + 1); })(this.levels, level, Home.LEVEL_ELEVATION_COMPARATOR_$LI$());
+        const index: number = Collections.binarySearch(this.levels, level, Home.LEVEL_ELEVATION_COMPARATOR_$LI$());
         let levelIndex: number;
         if (index >= 0){
             levelIndex = index;
@@ -870,48 +870,54 @@ class Home {
     public deleteLevel(level: Level) {
         const index: number = this.levels.indexOf(level);
         if (index !== -1){
-            for(let index1 = 0; index1 < this.furniture.length; index1++) {
-                let piece = this.furniture[index1];
+            const furnitureOfLevel = this.furniture; // Java's for-each iterates the list read here; each deletion replaces this.furniture
+            for(let index1 = 0; index1 < furnitureOfLevel.length; index1++) {
+                let piece = furnitureOfLevel[index1];
                 {
                     if (piece.getLevel() === level){
                         this.deletePieceOfFurniture(piece);
                     }
                 }
             }
-            for(let index1 = 0; index1 < this.rooms.length; index1++) {
-                let room = this.rooms[index1];
+            const roomsOfLevel = this.rooms; // Java's for-each iterates the list read here; each deletion replaces this.rooms
+            for(let index1 = 0; index1 < roomsOfLevel.length; index1++) {
+                let room = roomsOfLevel[index1];
                 {
                     if (room.getLevel() === level){
                         this.deleteRoom(room);
                     }
                 }
             }
-            for(let index1 = 0; index1 < this.walls.length; index1++) {
-                let wall = this.walls[index1];
+            const wallsOfLevel = this.walls; // Java's for-each iterates the list read here; each deletion replaces this.walls
+            for(let index1 = 0; index1 < wallsOfLevel.length; index1++) {
+                let wall = wallsOfLevel[index1];
                 {
                     if (wall.getLevel() === level){
                         this.deleteWall(wall);
                     }
                 }
             }
-            for(let index1 = 0; index1 < this.polylines.length; index1++) {
-                let polyline = this.polylines[index1];
+            const polylinesOfLevel = this.polylines; // Java's for-each iterates the list read here; each deletion replaces this.polylines
+            for(let index1 = 0; index1 < polylinesOfLevel.length; index1++) {
+                let polyline = polylinesOfLevel[index1];
                 {
                     if (polyline.getLevel() === level){
                         this.deletePolyline(polyline);
                     }
                 }
             }
-            for(let index1 = 0; index1 < this.dimensionLines.length; index1++) {
-                let dimensionLine = this.dimensionLines[index1];
+            const dimensionLinesOfLevel = this.dimensionLines; // Java's for-each iterates the list read here; each deletion replaces this.dimensionLines
+            for(let index1 = 0; index1 < dimensionLinesOfLevel.length; index1++) {
+                let dimensionLine = dimensionLinesOfLevel[index1];
                 {
                     if (dimensionLine.getLevel() === level){
                         this.deleteDimensionLine(dimensionLine);
                     }
                 }
             }
-            for(let index1 = 0; index1 < this.labels.length; index1++) {
-                let label = this.labels[index1];
+            const labelsOfLevel = this.labels; // Java's for-each iterates the list read here; each deletion replaces this.labels
+            for(let index1 = 0; index1 < labelsOfLevel.length; index1++) {
+                let label = labelsOfLevel[index1];
                 {
                     if (label.getLevel() === level){
                         this.deleteLabel(label);
@@ -982,7 +988,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addFurnitureListener(listener: CollectionListener<HomePieceOfFurniture>) {
-        this.furnitureChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.furnitureChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -990,7 +996,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removeFurnitureListener(listener: CollectionListener<HomePieceOfFurniture>) {
-        this.furnitureChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.furnitureChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -1009,6 +1015,10 @@ class Home {
     public addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(piece: HomePieceOfFurniture, index: number) {
         this.furniture = <any>(this.furniture.slice(0));
         piece.setLevel(this.selectedLevel);
+        if (index < 0 || index > this.furniture.length) {
+            // ArrayList.add(int, E) (rangeCheckForAdd)
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.furniture.length);
+        }
         /* add */this.furniture.splice(index, 0, piece);
         this.furnitureChangeSupport.fireCollectionChanged(piece, index, CollectionEvent.Type.ADD);
     }
@@ -1176,7 +1186,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addRoomsListener(listener: CollectionListener<Room>) {
-        this.roomsChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.roomsChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -1184,7 +1194,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removeRoomsListener(listener: CollectionListener<Room>) {
-        this.roomsChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.roomsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -1201,6 +1211,10 @@ class Home {
 
     public addRoom$com_eteks_sweethome3d_model_Room$int(room: Room, index: number) {
         this.rooms = <any>(this.rooms.slice(0));
+        if (index < 0 || index > this.rooms.length) {
+            // ArrayList.add(int, E) (rangeCheckForAdd)
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.rooms.length);
+        }
         /* add */this.rooms.splice(index, 0, room);
         room.setLevel(this.selectedLevel);
         this.roomsChangeSupport.fireCollectionChanged(room, index, CollectionEvent.Type.ADD);
@@ -1247,7 +1261,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addWallsListener(listener: CollectionListener<Wall>) {
-        this.wallsChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.wallsChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -1255,7 +1269,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removeWallsListener(listener: CollectionListener<Wall>) {
-        this.wallsChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.wallsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -1297,6 +1311,10 @@ class Home {
             for(let index = 0; index < array.length; index++) {
                 let otherWall = array[index];
                 {
+                    if (wall == null) {
+                        // wall.equals(...) (Home.java:1089)
+                        throw new TypeError('Cannot invoke "Object.equals(Object)" because "wall" is null');
+                    }
                     if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(wall,otherWall.getWallAtStart()))){
                         otherWall.setWallAtStart(null);
                     } else if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(wall,otherWall.getWallAtEnd()))){
@@ -1319,7 +1337,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addPolylinesListener(listener: CollectionListener<Polyline>) {
-        this.polylinesChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.polylinesChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -1327,7 +1345,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removePolylinesListener(listener: CollectionListener<Polyline>) {
-        this.polylinesChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.polylinesChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -1344,6 +1362,10 @@ class Home {
 
     public addPolyline$com_eteks_sweethome3d_model_Polyline$int(polyline: Polyline, index: number) {
         this.polylines = <any>(this.polylines.slice(0));
+        if (index < 0 || index > this.polylines.length) {
+            // ArrayList.add(int, E) (rangeCheckForAdd)
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.polylines.length);
+        }
         /* add */this.polylines.splice(index, 0, polyline);
         polyline.setLevel(this.selectedLevel);
         this.polylinesChangeSupport.fireCollectionChanged(polyline, CollectionEvent.Type.ADD);
@@ -1390,7 +1412,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addDimensionLinesListener(listener: CollectionListener<DimensionLine>) {
-        this.dimensionLinesChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.dimensionLinesChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -1398,7 +1420,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removeDimensionLinesListener(listener: CollectionListener<DimensionLine>) {
-        this.dimensionLinesChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.dimensionLinesChangeSupport.removeCollectionListener(listener);
     }
 
     /**
@@ -1450,7 +1472,7 @@ class Home {
      * @param {Object} listener the listener to add
      */
     public addLabelsListener(listener: CollectionListener<Label>) {
-        this.labelsChangeSupport.addCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.labelsChangeSupport.addCollectionListener(listener);
     }
 
     /**
@@ -1458,7 +1480,7 @@ class Home {
      * @param {Object} listener the listener to remove
      */
     public removeLabelsListener(listener: CollectionListener<Label>) {
-        this.labelsChangeSupport.removeCollectionListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(listener)));
+        this.labelsChangeSupport.removeCollectionListener(listener);
     }
 
     /**

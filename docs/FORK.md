@@ -412,6 +412,19 @@ the 15 counted are, in order:
 | 172 | Step 1d plan 4: `Compass.getPoints` added the side to the corner in doubles where Java's `RectIterator` adds floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
 | 173 | Step 1d plan 4: `DimensionLine`'s end mark circle was built in doubles where Java's `EllipseIterator` and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
 | 174 | Step 1d plan 4: the bridge `Path2DFloat` built a path for a negative width or height, where Java's iterators build none | `git log --grep "(defect 174)"` |
+| 179 | Step 1d plan 4: `Home.deleteLevel` skipped the item after each one it deleted (its loops read the lists the deletions replace) | `git log --grep "(defects 179-191)"` |
+| 180 | Step 1d plan 4: `Home`'s level order subtracted the elevations where Java uses `Float.compare` (-0 and NaN) | `git log --grep "(defects 179-191)"` |
+| 181 | Step 1d plan 4: `Home.addPieceOfFurniture(piece, index)` took an index outside the furniture where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 179-191)"` |
+| 182 | Step 1d plan 4: `Home.addRoom(room, index)`, the same for the rooms | `git log --grep "(defects 179-191)"` |
+| 183 | Step 1d plan 4: `Home.addPolyline(polyline, index)`, the same for the polylines | `git log --grep "(defects 179-191)"` |
+| 184 | Step 1d plan 4: `Home.deleteWall(null)` went through the walls without Java's `NullPointerException` | `git log --grep "(defects 179-191)"` |
+| 185 | Step 1d plan 4: `Home.removeLevelsListener` did not remove a listener object (JSweet's wrapper, defect 28's kind) | `git log --grep "(defects 179-191)"` |
+| 186 | Step 1d plan 4: `Home.removeFurnitureListener`, the same | `git log --grep "(defects 179-191)"` |
+| 187 | Step 1d plan 4: `Home.removeRoomsListener`, the same | `git log --grep "(defects 179-191)"` |
+| 188 | Step 1d plan 4: `Home.removeWallsListener`, the same | `git log --grep "(defects 179-191)"` |
+| 189 | Step 1d plan 4: `Home.removePolylinesListener`, the same | `git log --grep "(defects 179-191)"` |
+| 190 | Step 1d plan 4: `Home.removeDimensionLinesListener`, the same | `git log --grep "(defects 179-191)"` |
+| 191 | Step 1d plan 4: `Home.removeLabelsListener`, the same | `git log --grep "(defects 179-191)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -3031,6 +3044,88 @@ made.
   `getFurniture`; the core has none.
 - After: `Objects.checkIndex(0, length)` before the read, as for defect 167.
 - Proof: the `(defect 178)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
+
+### Home.deleteLevel skipped the item after each one it deleted (2026-11-27, model refactor plan 4, Task 8; defect 179)
+
+- Java: `deleteLevel` (`Home.java:673-705`) runs a for-each over `this.furniture`, then `this.rooms`, `this.walls`, `this.polylines`,
+  `this.dimensionLines` and `this.labels`, each on the list the field held when the loop started: each deletion replaces the field by a
+  copy without the item (`Home.java:864`, `:1030`, `:1099`, `:1178`, `:1240`, `:1301`), so the loop goes on over the old list and every
+  item of the level is deleted. Printed by OpenJDK 21 (a level holding three pieces and two items of each other kind): every item
+  deleted, in the lists' order, each deselected first.
+- Before: each loop read `this.furniture[i]` (and the other fields) at each step, so after a deletion it read the new, shorter list
+  and skipped the item that had moved into the deleted one's place: of two pieces, rooms, walls, polylines, dimension lines or labels
+  on the level, the second was left in the home, on a level the home no longer has. Reach: live for the polylines.
+  `PlanController.deleteSelectedLevel` (`PlanController.ts:3637-3661`) deletes the level's furniture, walls, rooms, dimension lines and
+  labels itself first, as Java's does, and leaves the polylines to `deleteLevel`: of two polylines on a deleted level, one stayed in the
+  home. Found by Review Focus 4.
+- After: each loop reads its field once, into a local, as Java's for-each does.
+- Proof: the `(defect 179)` test of `tests/unit/core/model/Home.test.mjs`, red before the fix (the second item of each kind left).
+
+### Home's level order subtracted the elevations where Java uses Float.compare (2026-11-27, model refactor plan 4, Task 8; defect 180)
+
+- Java: `LEVEL_ELEVATION_COMPARATOR` (`Home.java:58-67`) compares the elevations with `Float.compare` (-0 before 0, NaN after every
+  other value and equal to itself), then the elevation indices; `addLevel` places a level with `Collections.binarySearch` and this
+  comparator (`Home.java:652`), and an elevation change sorts the levels with it (`Home.java:457`). Printed by OpenJDK 21: a level at
+  -0 added after levels at 0 goes first (`[l3,l0,l2,l1]`), a level at NaN last, and a level moved to -0 sorts before those at 0.
+- Before: the converted comparator returned `elevation1 - elevation2`: -0 and 0 compared equal (then by elevation index, the -0 level
+  after the 0 ones), and NaN made the binary search stop at the first level it read and the sort treat the pair as equal.
+- After: `Float.compare` (the bridge of `sh3djs/src/core.js`), as for defects 150-152.
+- Proof: the `(defect 180)` test of `tests/unit/core/model/Home.test.mjs`, red before the fix.
+- With it, carry item 14's last inline helper: `addLevel`'s binary search is the bridge `Collections.binarySearch(list, key, comparator)`
+  of plan 4, Task 1 (`docs/REFACTOR.md`), no longer JSweet's inline function (no change of behaviour, the same search).
+
+### Home.addPieceOfFurniture(piece, index) took an index outside the furniture (2026-11-27, model refactor plan 4, Task 8; defect 181)
+
+- Java: `this.furniture.add(index, piece)` on an `ArrayList` (`Home.java:820`), after `piece.setLevel(this.selectedLevel)` (`:819`),
+  checks the index in [0, size]. Printed by OpenJDK 21: `java.lang.IndexOutOfBoundsException: Index: 5, Size: 2` and `Index: -1, Size: 2`,
+  the furniture unchanged, the piece on the selected level, no event.
+- Before: `splice` put the piece at the end (5) or before the last piece (-1) and fired that index. Reach: the furniture controller and
+  the undo of a deletion pass indices read from the home.
+- After: the bridge `IndexOutOfBoundsException` with Java's message (`ArrayList.rangeCheckForAdd`'s), after `setLevel`, as in Java; the
+  same check as defect 177's in `HomeFurnitureGroup`.
+- Proof: the `(defect 181)` test of `tests/unit/core/model/Home.test.mjs`, red before the fix.
+
+### Home.addRoom(room, index) took an index outside the rooms (2026-11-27, model refactor plan 4, Task 8; defect 182)
+
+- Java: `this.rooms.add(index, room)` (`Home.java:1010`) checks the index before `room.setLevel` (`:1011`). Printed by OpenJDK 21:
+  `Index: 9, Size: 2`, the rooms unchanged, the room's level unchanged.
+- Before: `splice` added the room, set its level and fired the index given. Reach: `PlanController`'s undo and paste pass indices read
+  from the home.
+- After: the same check before the list changes and before `setLevel`.
+- Proof: the `(defect 182)` test, red before the fix.
+
+### Home.addPolyline(polyline, index) took an index outside the polylines (2026-11-27, model refactor plan 4, Task 8; defect 183)
+
+- Java: `this.polylines.add(index, polyline)` (`Home.java:1157`) checks the index before `polyline.setLevel` (`:1158`). Printed by
+  OpenJDK 21: `Index: -1, Size: 2`, the polylines unchanged.
+- Before and after: as defect 182, for the polylines.
+- Proof: the `(defect 183)` test, red before the fix.
+
+### Home.deleteWall(null) went through the walls without Java's NullPointerException (2026-11-27, model refactor plan 4, Task 8; defect 184)
+
+- Java: `wall.equals(otherWall.getWallAtStart())` (`Home.java:1089`) on the first wall of the home. Printed by OpenJDK 21:
+  `java.lang.NullPointerException: Cannot invoke "Object.equals(Object)" because "<parameter1>" is null`, nothing changed; a home without
+  walls never calls it and returns.
+- Before: JSweet's equals helper compared `null === otherWall.getWallAtStart()`, true for a wall without a wall at its start, whose start
+  was then set to null again; no exception. Reach: none in the core (the controllers delete walls they read from the home).
+- After: a `TypeError` with Java's message, the parameter named (`"wall"`, as defect 53's message names `id`), at the first wall.
+- Proof: the `(defect 184)` test, red before the fix.
+
+### Home's collection listener objects could not be removed (2026-11-27, model refactor plan 4, Task 8; defects 185-191)
+
+- Java: `removeLevelsListener`, `removeFurnitureListener`, `removeRoomsListener`, `removeWallsListener`, `removePolylinesListener`,
+  `removeDimensionLinesListener` and `removeLabelsListener` (`Home.java:615-617`, `:785-787`, `:975-977`, `:1048-1050`, `:1119-1121`,
+  `:1196-1198`, `:1258-1260`) hand the listener to `CollectionChangeSupport.removeCollectionListener`, which removes its first occurrence;
+  a listener is an object implementing `CollectionListener`.
+- Before: each add and remove method wrapped a listener object in a new closure (JSweet's `funcInst` wrapper, defect 28's kind), so the
+  closure removed was never the one added: a listener object kept receiving events after its removal. One defect per method: 185
+  `removeLevelsListener`, 186 `removeFurnitureListener`, 187 `removeRoomsListener`, 188 `removeWallsListener`, 189
+  `removePolylinesListener`, 190 `removeDimensionLinesListener`, 191 `removeLabelsListener`. The page passes functions
+  (`PlanComponent.js:627-818`, `HomeComponent3D.js:2285-2707`, `FurnitureTablePanel.js:92`, `:121`), never wrapped, so it behaves the same.
+- After: the listener goes to the change support as it is; `CollectionChangeSupport` holds one function per listener object (defect 28,
+  plan 4 Task 1's registry), so a removal removes what the addition added, its first occurrence, and an object never added is ignored.
+- Proof: the `(defect 185)` to `(defect 191)` tests of `tests/unit/core/model/Home.test.mjs`, red before the fix (a listener object
+  added twice and removed once was told twice).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
