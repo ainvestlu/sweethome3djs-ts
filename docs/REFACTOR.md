@@ -22,11 +22,11 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Baseboard.ts` | 164 | 16 | 128 | 0 | 3 |
 | `BoxBounds.ts` | 132 | 2 | 99 | 0 | 3 |
 | `Camera.ts` | 505 | 30 | 324 | 0 | 3 |
-| `CatalogDoorOrWindow.ts` | 459 | 162 | 459 | 162 | 0 |
+| `CatalogDoorOrWindow.ts` | 459 | 162 | 330 | 35 | 2 |
 | `CatalogItem.ts` | 44 | 0 | 33 | 0 | 3 |
-| `CatalogLight.ts` | 256 | 148 | 256 | 148 | 0 |
-| `CatalogPieceOfFurniture.ts` | 2663 | 369 | 2663 | 369 | 0 |
-| `CatalogShelfUnit.ts` | 101 | 2 | 101 | 2 | 0 |
+| `CatalogLight.ts` | 256 | 148 | 202 | 33 | 2 |
+| `CatalogPieceOfFurniture.ts` | 2663 | 369 | 1146 | 40 | 2 |
+| `CatalogShelfUnit.ts` | 101 | 2 | 104 | 2 | 2 |
 | `CatalogTexture.ts` | 425 | 39 | 297 | 0 | 3 |
 | `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 21098 | 1084 | |
+| **62 files** | 24625 | 1724 | 19439 | 513 | |
 
 ## Rulings of plan 3
 

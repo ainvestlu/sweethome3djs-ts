@@ -47,14 +47,6 @@ HomePieceOfFurniture.TWICE_PI_$LI$();
 
 HomePieceOfFurniture.__static_initialize();
 
-CatalogShelfUnit.EMPTY_SHELF_BOXES_$LI$();
-
-CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS_$LI$();
-
-CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES_$LI$();
-
-CatalogLight.EMPTY_LIGHT_SOURCES_$LI$();
-
 TransferableView.DataType.FURNITURE_LIST_$LI$();
 
 TransferableView.DataType.PLAN_IMAGE_$LI$();
@@ -62,11 +54,3 @@ TransferableView.DataType.PLAN_IMAGE_$LI$();
 ExportableView.FormatType.CSV_$LI$();
 
 ExportableView.FormatType.SVG_$LI$();
-
-CatalogPieceOfFurniture.recentFilters_$LI$();
-
-CatalogPieceOfFurniture.COMPARATOR_$LI$();
-
-CatalogPieceOfFurniture.EMPTY_CRITERIA_$LI$();
-
-CatalogPieceOfFurniture.__static_initialize();

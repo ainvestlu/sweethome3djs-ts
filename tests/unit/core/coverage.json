@@ -298,23 +298,23 @@
   },
   "sh3djs/src/core/model/CatalogDoorOrWindow.ts": {
     "lines": {
-      "covered": 456,
-      "total": 456
+      "covered": 327,
+      "total": 327
     },
     "branches": {
-      "covered": 424,
-      "total": 541
+      "covered": 37,
+      "total": 37
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 36,
-        "dispatch": 80,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -324,9 +324,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 60
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/CatalogItem.ts": {
@@ -364,82 +364,16 @@
   },
   "sh3djs/src/core/model/CatalogLight.ts": {
     "lines": {
-      "covered": 253,
-      "total": 253
+      "covered": 199,
+      "total": 199
     },
     "branches": {
-      "covered": 236,
-      "total": 297
+      "covered": 22,
+      "total": 22
     },
     "functions": {
-      "covered": 5,
-      "total": 5
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 12,
-        "dispatch": 44,
-        "lazyStatic": 0,
-        "overloadThrow": 1
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 0
-    },
-    "leftovers": {
-      "dispatchChain": 1,
-      "lazyStatic": 2,
-      "fieldDefault": 20
-    }
-  },
-  "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
-    "lines": {
-      "covered": 2627,
-      "total": 2685
-    },
-    "branches": {
-      "covered": 922,
-      "total": 1706
-    },
-    "functions": {
-      "covered": 73,
-      "total": 86
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 663,
-        "dispatch": 80,
-        "lazyStatic": 0,
-        "overloadThrow": 1
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 0
-    },
-    "leftovers": {
-      "dispatchChain": 1,
-      "lazyStatic": 3,
-      "fieldDefault": 975
-    }
-  },
-  "sh3djs/src/core/model/CatalogShelfUnit.ts": {
-    "lines": {
-      "covered": 98,
-      "total": 98
-    },
-    "branches": {
-      "covered": 14,
-      "total": 15
-    },
-    "functions": {
-      "covered": 5,
-      "total": 5
+      "covered": 4,
+      "total": 4
     },
     "setAside": {
       "branches": {
@@ -457,8 +391,74 @@
     },
     "leftovers": {
       "dispatchChain": 0,
-      "lazyStatic": 2,
-      "fieldDefault": 2
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
+    "lines": {
+      "covered": 1143,
+      "total": 1143
+    },
+    "branches": {
+      "covered": 142,
+      "total": 142
+    },
+    "functions": {
+      "covered": 59,
+      "total": 59
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/core/model/CatalogShelfUnit.ts": {
+    "lines": {
+      "covered": 101,
+      "total": 101
+    },
+    "branches": {
+      "covered": 10,
+      "total": 10
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/CatalogTexture.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 72,
-      "total": 72
+      "covered": 56,
+      "total": 56
     },
     "branches": {
       "covered": 0,

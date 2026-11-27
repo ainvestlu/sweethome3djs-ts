@@ -62,163 +62,109 @@
  * @author Emmanuel Puybaret
  */
 class CatalogLight extends CatalogPieceOfFurniture implements Light {
-    static EMPTY_LIGHT_SOURCES: LightSource[]; public static EMPTY_LIGHT_SOURCES_$LI$(): LightSource[] { if (CatalogLight.EMPTY_LIGHT_SOURCES == null) { CatalogLight.EMPTY_LIGHT_SOURCES = []; }  return CatalogLight.EMPTY_LIGHT_SOURCES; }
+    /** No light source (CL:31). */
+    static EMPTY_LIGHT_SOURCES: LightSource[] = [];
 
-    static EMPTY_LIGHT_SOURCE_MATERIAL_NAMES: string[]; public static EMPTY_LIGHT_SOURCE_MATERIAL_NAMES_$LI$(): string[] { if (CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES == null) { CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES = []; }  return CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES; }
+    /** No material name (CL:32). */
+    static EMPTY_LIGHT_SOURCE_MATERIAL_NAMES: string[] = [];
 
     /*private*/ lightSources: LightSource[];
 
     /*private*/ lightSourceMaterialNames: string[];
 
-    public constructor(id?: any, name?: any, description?: any, information?: any, license?: any, tags?: any, creationDate?: any, grade?: any, icon?: any, planIcon?: any, model?: any, width?: any, depth?: any, height?: any, elevation?: any, dropOnTopElevation?: any, movable?: any, lightSources?: any, lightSourceMaterialNames?: any, staircaseCutOutShape?: any, modelRotation?: any, modelFlags?: any, modelSize?: any, creator?: any, resizable?: any, deformable?: any, texturable?: any, horizontallyRotatable?: any, price?: any, valueAddedTaxPercentage?: any, currency?: any, properties?: any, contents?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((typeof license === 'string') || license === null) && ((tags != null && tags instanceof <any>Array && (tags.length == 0 || tags[0] == null ||(typeof tags[0] === 'string'))) || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((model != null && (model.constructor != null && model.constructor["__interfaces"] != null && model.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'number') || dropOnTopElevation === null) && ((typeof movable === 'boolean') || movable === null) && ((lightSources != null && lightSources instanceof <any>Array && (lightSources.length == 0 || lightSources[0] == null ||(lightSources[0] != null && lightSources[0] instanceof <any>LightSource))) || lightSources === null) && ((lightSourceMaterialNames != null && lightSourceMaterialNames instanceof <any>Array && (lightSourceMaterialNames.length == 0 || lightSourceMaterialNames[0] == null ||(typeof lightSourceMaterialNames[0] === 'string'))) || lightSourceMaterialNames === null) && ((typeof staircaseCutOutShape === 'string') || staircaseCutOutShape === null) && ((modelRotation != null && modelRotation instanceof <any>Array && (modelRotation.length == 0 || modelRotation[0] == null ||modelRotation[0] instanceof Array)) || modelRotation === null) && ((typeof modelFlags === 'number') || modelFlags === null) && ((typeof modelSize === 'number') || modelSize === null) && ((typeof creator === 'string') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((typeof deformable === 'boolean') || deformable === null) && ((typeof texturable === 'boolean') || texturable === null) && ((typeof horizontallyRotatable === 'boolean') || horizontallyRotatable === null) && ((price != null && price instanceof <any>Big) || price === null) && ((valueAddedTaxPercentage != null && valueAddedTaxPercentage instanceof <any>Big) || valueAddedTaxPercentage === null) && ((typeof currency === 'string') || currency === null) && ((properties != null && (properties instanceof Object)) || properties === null) && ((contents != null && (contents instanceof Object)) || contents === null)) {
-            let __args = arguments;
-            super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-            if (this.lightSources === undefined) { this.lightSources = null; } 
-            if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-            this.lightSources = lightSources != null && lightSources.length > 0 ? /* clone */lightSources.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCES_$LI$();
-            this.lightSourceMaterialNames = lightSourceMaterialNames != null && lightSourceMaterialNames.length > 0 ? /* clone */lightSourceMaterialNames.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES_$LI$();
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((movable != null && movable instanceof <any>Array && (movable.length == 0 || movable[0] == null ||(movable[0] != null && movable[0] instanceof <any>LightSource))) || movable === null) && ((lightSources != null && lightSources instanceof <any>Array && (lightSources.length == 0 || lightSources[0] == null ||(typeof lightSources[0] === 'string'))) || lightSources === null) && ((typeof lightSourceMaterialNames === 'string') || lightSourceMaterialNames === null) && ((staircaseCutOutShape != null && staircaseCutOutShape instanceof <any>Array && (staircaseCutOutShape.length == 0 || staircaseCutOutShape[0] == null ||staircaseCutOutShape[0] instanceof Array)) || staircaseCutOutShape === null) && ((typeof modelRotation === 'number') || modelRotation === null) && ((typeof modelFlags === 'number') || modelFlags === null) && ((typeof modelSize === 'string') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((typeof deformable === 'boolean') || deformable === null) && ((typeof texturable === 'boolean') || texturable === null) && ((horizontallyRotatable != null && horizontallyRotatable instanceof <any>Big) || horizontallyRotatable === null) && ((price != null && price instanceof <any>Big) || price === null) && ((typeof valueAddedTaxPercentage === 'string') || valueAddedTaxPercentage === null) && ((currency != null && (currency instanceof Object)) || currency === null) && properties === undefined && contents === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let lightSources: any = __args[16];
-            let lightSourceMaterialNames: any = __args[17];
-            let staircaseCutOutShape: any = __args[18];
-            let modelRotation: any = __args[19];
-            let modelFlags: any = __args[20];
-            let modelSize: any = __args[21];
-            let creator: any = __args[22];
-            let resizable: any = __args[23];
-            let deformable: any = __args[24];
-            let texturable: any = __args[25];
-            let horizontallyRotatable: any = __args[26];
-            let price: any = __args[27];
-            let valueAddedTaxPercentage: any = __args[28];
-            let currency: any = __args[29];
-            let properties: any = __args[30];
-            {
-                let __args = arguments;
-                let license: any = null;
-                let contents: any = null;
-                super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-                if (this.lightSources === undefined) { this.lightSources = null; } 
-                if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-                this.lightSources = lightSources != null && lightSources.length > 0 ? /* clone */lightSources.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCES_$LI$();
-                this.lightSourceMaterialNames = lightSourceMaterialNames != null && lightSourceMaterialNames.length > 0 ? /* clone */lightSourceMaterialNames.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES_$LI$();
-            }
-            if (this.lightSources === undefined) { this.lightSources = null; } 
-            if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((movable != null && movable instanceof <any>Array && (movable.length == 0 || movable[0] == null ||(movable[0] != null && movable[0] instanceof <any>LightSource))) || movable === null) && ((typeof lightSources === 'string') || lightSources === null) && ((lightSourceMaterialNames != null && lightSourceMaterialNames instanceof <any>Array && (lightSourceMaterialNames.length == 0 || lightSourceMaterialNames[0] == null ||lightSourceMaterialNames[0] instanceof Array)) || lightSourceMaterialNames === null) && ((typeof staircaseCutOutShape === 'boolean') || staircaseCutOutShape === null) && ((typeof modelRotation === 'number') || modelRotation === null) && ((typeof modelFlags === 'string') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((typeof deformable === 'boolean') || deformable === null) && ((texturable != null && texturable instanceof <any>Big) || texturable === null) && ((horizontallyRotatable != null && horizontallyRotatable instanceof <any>Big) || horizontallyRotatable === null) && ((typeof price === 'string') || price === null) && ((valueAddedTaxPercentage != null && (valueAddedTaxPercentage instanceof Object)) || valueAddedTaxPercentage === null) && currency === undefined && properties === undefined && contents === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let lightSources: any = __args[16];
-            let staircaseCutOutShape: any = __args[17];
-            let modelRotation: any = __args[18];
-            let backFaceShown: any = __args[19];
-            let modelSize: any = __args[20];
-            let creator: any = __args[21];
-            let resizable: any = __args[22];
-            let deformable: any = __args[23];
-            let texturable: any = __args[24];
-            let horizontallyRotatable: any = __args[25];
-            let price: any = __args[26];
-            let valueAddedTaxPercentage: any = __args[27];
-            let currency: any = __args[28];
-            let properties: any = __args[29];
-            {
-                let __args = arguments;
-                let lightSourceMaterialNames: any = null;
-                let modelFlags: any = backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0;
-                {
-                    let __args = arguments;
-                    let license: any = null;
-                    let contents: any = null;
-                    super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-                    if (this.lightSources === undefined) { this.lightSources = null; } 
-                    if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-                    this.lightSources = lightSources != null && lightSources.length > 0 ? /* clone */lightSources.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCES_$LI$();
-                    this.lightSourceMaterialNames = lightSourceMaterialNames != null && lightSourceMaterialNames.length > 0 ? /* clone */lightSourceMaterialNames.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES_$LI$();
-                }
-                if (this.lightSources === undefined) { this.lightSources = null; } 
-                if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-            }
-            if (this.lightSources === undefined) { this.lightSources = null; } 
-            if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((movable != null && movable instanceof <any>Array && (movable.length == 0 || movable[0] == null ||(movable[0] != null && movable[0] instanceof <any>LightSource))) || movable === null) && ((typeof lightSources === 'string') || lightSources === null) && ((lightSourceMaterialNames != null && lightSourceMaterialNames instanceof <any>Array && (lightSourceMaterialNames.length == 0 || lightSourceMaterialNames[0] == null ||lightSourceMaterialNames[0] instanceof Array)) || lightSourceMaterialNames === null) && ((typeof staircaseCutOutShape === 'boolean') || staircaseCutOutShape === null) && ((typeof modelRotation === 'number') || modelRotation === null) && ((typeof modelFlags === 'string') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((typeof deformable === 'boolean') || deformable === null) && ((texturable != null && texturable instanceof <any>Big) || texturable === null) && ((horizontallyRotatable != null && horizontallyRotatable instanceof <any>Big) || horizontallyRotatable === null) && ((typeof price === 'string') || price === null) && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let lightSources: any = __args[16];
-            let staircaseCutOutShape: any = __args[17];
-            let modelRotation: any = __args[18];
-            let backFaceShown: any = __args[19];
-            let modelSize: any = __args[20];
-            let creator: any = __args[21];
-            let resizable: any = __args[22];
-            let deformable: any = __args[23];
-            let texturable: any = __args[24];
-            let horizontallyRotatable: any = __args[25];
-            let price: any = __args[26];
-            let valueAddedTaxPercentage: any = __args[27];
-            let currency: any = __args[28];
-            {
-                let __args = arguments;
-                let properties: any = null;
-                {
-                    let __args = arguments;
-                    let lightSourceMaterialNames: any = null;
-                    let modelFlags: any = backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0;
-                    {
-                        let __args = arguments;
-                        let license: any = null;
-                        let contents: any = null;
-                        super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-                        if (this.lightSources === undefined) { this.lightSources = null; } 
-                        if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-                        this.lightSources = lightSources != null && lightSources.length > 0 ? /* clone */lightSources.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCES_$LI$();
-                        this.lightSourceMaterialNames = lightSourceMaterialNames != null && lightSourceMaterialNames.length > 0 ? /* clone */lightSourceMaterialNames.slice(0) : CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES_$LI$();
-                    }
-                    if (this.lightSources === undefined) { this.lightSources = null; } 
-                    if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-                }
-                if (this.lightSources === undefined) { this.lightSources = null; } 
-                if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-            }
-            if (this.lightSources === undefined) { this.lightSources = null; } 
-            if (this.lightSourceMaterialNames === undefined) { this.lightSourceMaterialNames = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates an unmodifiable catalog light of the default catalog, with no property nor material name.
+     * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String,float[][],boolean,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, tags: string[] | null,
+                       creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null, model: Content | null,
+                       width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
+                       lightSources: LightSource[] | null, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
+                       backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
+                       texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+                       currency: string | null);
+    /**
+     * Creates an unmodifiable catalog light of the default catalog, with no material name.
+     * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String,float[][],boolean,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, tags: string[] | null,
+                       creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null, model: Content | null,
+                       width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
+                       lightSources: LightSource[] | null, staircaseCutOutShape: string | null, modelRotation: number[][] | null,
+                       backFaceShown: boolean, modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean,
+                       texturable: boolean, horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+                       currency: string | null, properties: { [name: string]: string } | null);
+    /**
+     * Creates an unmodifiable catalog light of the default catalog, with no license nor content.
+     * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String[],java.lang.String,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, tags: string[] | null,
+                       creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null, model: Content | null,
+                       width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
+                       lightSources: LightSource[] | null, lightSourceMaterialNames: string[] | null, staircaseCutOutShape: string | null,
+                       modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null,
+                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
+                       valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null);
+    /**
+     * Creates an unmodifiable catalog light of the default catalog.
+     * @java CatalogLight(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,com.eteks.sweethome3d.model.LightSource[],java.lang.String[],java.lang.String,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map,java.util.Map)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null, license: string | null,
+                       tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null, planIcon: Content | null,
+                       model: Content | null, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number,
+                       movable: boolean, lightSources: LightSource[] | null, lightSourceMaterialNames: string[] | null,
+                       staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number, modelSize: number | null,
+                       creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean,
+                       price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null,
+                       properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null);
+    public constructor(arg0?: any, arg1?: any, arg2?: any, arg3?: any, arg4?: any, arg5?: any, arg6?: any, arg7?: any, arg8?: any,
+                       arg9?: any, arg10?: any, arg11?: any, arg12?: any, arg13?: any, arg14?: any, arg15?: any, arg16?: any, arg17?: any,
+                       arg18?: any, arg19?: any, arg20?: any, arg21?: any, arg22?: any, arg23?: any, arg24?: any, arg25?: any, arg26?: any,
+                       arg27?: any, arg28?: any, arg29?: any, arg30?: any, arg31?: any, arg32?: any) {
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 33-argument constructor (CL:522-545), which
+        // calls the 31-argument CatalogPieceOfFurniture one (CPF:612). The parameters are named by their position: each branch is one
+        // of the shapes above, which names them.
+        if (arguments.length === 29) {
+            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+            // dropOnTopElevation, movable, lightSources, staircaseCutOutShape, modelRotation, backFaceShown, modelSize, creator,
+            // resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency), CL:355-367: no
+            // property (CL:363-366), no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no license nor content
+            // (CL:473-477)
+            super(arg0, arg1, arg2, arg3, null, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg17, arg18,
+                arg19 ? PieceOfFurniture.SHOW_BACK_FACE : 0, arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, null, null);
+            this.lightSources = CatalogLight.copyOf(arg16, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES;
+        } else if (arguments.length === 30) {
+            // (the 29 arguments above, properties), CL:408-422: no material name and backFaceShown ? SHOW_BACK_FACE : 0 (CL:417-421), no
+            // license nor content (CL:473-477)
+            super(arg0, arg1, arg2, arg3, null, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg17, arg18,
+                arg19 ? PieceOfFurniture.SHOW_BACK_FACE : 0, arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, null);
+            this.lightSources = CatalogLight.copyOf(arg16, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES;
+        } else if (arguments.length === 31) {
+            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+            // dropOnTopElevation, movable, lightSources, lightSourceMaterialNames, staircaseCutOutShape, modelRotation, modelFlags,
+            // modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency,
+            // properties), CL:464-478: no license nor content (CL:473-477)
+            super(arg0, arg1, arg2, arg3, null, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg18, arg19,
+                arg20, arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, arg30, null);
+            this.lightSources = CatalogLight.copyOf(arg16, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogLight.copyOf(arg17, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
+        } else {
+            // (id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
+            // elevation, dropOnTopElevation, movable, lightSources, lightSourceMaterialNames, staircaseCutOutShape, modelRotation,
+            // modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+            // currency, properties, contents), CL:522-545
+            super(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg19, arg20,
+                arg21, arg22, arg23, arg24, arg25, arg26, arg27, arg28, arg29, arg30, arg31, arg32);
+            this.lightSources = CatalogLight.copyOf(arg17, CatalogLight.EMPTY_LIGHT_SOURCES);
+            this.lightSourceMaterialNames = CatalogLight.copyOf(arg18, CatalogLight.EMPTY_LIGHT_SOURCE_MATERIAL_NAMES);
+        }
+    }
+
+    /** Returns a copy of the given array, or the shared empty one for a null or empty array (CL:538-543). */
+    private static copyOf<T>(array: T[] | null, empty: T[]): T[] {
+        return array != null && array.length > 0 ? array.slice(0) : empty;
     }
 
     /**
@@ -233,7 +179,7 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
         if (this.lightSources.length === 0){
             return this.lightSources;
         } else {
-            return /* clone */this.lightSources.slice(0);
+            return this.lightSources.slice(0);
         }
     }
 
@@ -245,7 +191,7 @@ class CatalogLight extends CatalogPieceOfFurniture implements Light {
         if (this.lightSourceMaterialNames.length === 0){
             return this.lightSourceMaterialNames;
         } else {
-            return /* clone */this.lightSourceMaterialNames.slice(0);
+            return this.lightSourceMaterialNames.slice(0);
         }
     }
 }

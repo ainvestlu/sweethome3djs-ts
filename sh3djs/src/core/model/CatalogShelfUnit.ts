@@ -62,9 +62,11 @@
  * @author Emmanuel Puybaret
  */
 class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
-    static EMPTY_SHELF_ELEVATIONS: number[]; public static EMPTY_SHELF_ELEVATIONS_$LI$(): number[] { if (CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS == null) { CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS = []; }  return CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS; }
+    /** No shelf elevation (CS:31). */
+    static EMPTY_SHELF_ELEVATIONS: number[] = [];
 
-    static EMPTY_SHELF_BOXES: BoxBounds[]; public static EMPTY_SHELF_BOXES_$LI$(): BoxBounds[] { if (CatalogShelfUnit.EMPTY_SHELF_BOXES == null) { CatalogShelfUnit.EMPTY_SHELF_BOXES = []; }  return CatalogShelfUnit.EMPTY_SHELF_BOXES; }
+    /** No shelf box (CS:32). */
+    static EMPTY_SHELF_BOXES: BoxBounds[] = [];
 
     /*private*/ shelfElevations: number[];
 
@@ -72,10 +74,9 @@ class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
 
     public constructor(id: string, name: string, description: string, information: string, license: string, tags: string[], creationDate: number, grade: number, icon: Content, planIcon: Content, model: Content, width: number, depth: number, height: number, elevation: number, dropOnTopElevation: number, shelfElevations: number[], shelfBoxes: BoxBounds[], movable: boolean, staircaseCutOutShape: string, modelRotation: number[][], modelFlags: number, modelSize: number, creator: string, resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big, valueAddedTaxPercentage: Big, currency: string, properties: any, contents: any) {
         super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-        if (this.shelfElevations === undefined) { this.shelfElevations = null; }
-        if (this.shelfBoxes === undefined) { this.shelfBoxes = null; }
-        this.shelfElevations = shelfElevations != null && shelfElevations.length > 0 ? /* clone */shelfElevations.slice(0) : CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS_$LI$();
-        this.shelfBoxes = shelfBoxes != null && shelfBoxes.length > 0 ? /* clone */shelfBoxes.slice(0) : CatalogShelfUnit.EMPTY_SHELF_BOXES_$LI$();
+        // CS:94-99: a copy of each array, or the shared empty one
+        this.shelfElevations = shelfElevations != null && shelfElevations.length > 0 ? shelfElevations.slice(0) : CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS;
+        this.shelfBoxes = shelfBoxes != null && shelfBoxes.length > 0 ? shelfBoxes.slice(0) : CatalogShelfUnit.EMPTY_SHELF_BOXES;
     }
 
     /**
@@ -83,7 +84,9 @@ class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
      * @return {float[]}
      */
     public getShelfElevations(): number[] {
-        return this.shelfElevations != null ? /* clone */this.shelfElevations.slice(0) : null;
+        // CS:105-109 returns null for a null array, Java's own guard on a final field the only constructor sets to a non-null array
+        // (the class is not Serializable): no object has it null, so the copy is all that is left (as ruling PR-9)
+        return this.shelfElevations.slice(0);
     }
 
     /**
@@ -91,7 +94,7 @@ class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
      * @return {com.eteks.sweethome3d.model.BoxBounds[]}
      */
     public getShelfBoxes(): BoxBounds[] {
-        return /* clone */this.shelfBoxes.slice(0);
+        return this.shelfBoxes.slice(0);
     }
 }
 CatalogShelfUnit["__class"] = "com.eteks.sweethome3d.model.CatalogShelfUnit";

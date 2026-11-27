@@ -60,10 +60,24 @@
  * @author Emmanuel Puybaret
  */
 class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
-    static __static_initialized: boolean = false;
-    static __static_initialize() { if (!CatalogPieceOfFurniture.__static_initialized) { CatalogPieceOfFurniture.__static_initialized = true; CatalogPieceOfFurniture.__static_initializer_0(); } }
+    /** No criterion (CPF:37). */
+    static EMPTY_CRITERIA: number[][] = [];
 
-    static EMPTY_CRITERIA: number[][]; public static EMPTY_CRITERIA_$LI$(): number[][] { CatalogPieceOfFurniture.__static_initialize(); if (CatalogPieceOfFurniture.EMPTY_CRITERIA == null) { CatalogPieceOfFurniture.EMPTY_CRITERIA = []; }  return CatalogPieceOfFurniture.EMPTY_CRITERIA; }
+    /**
+     * java.text.Collator.getInstance() set to PRIMARY strength (CPF:84-85): case and accents ignored (docs/FORK.md, defect 142), the
+     * bridge of src/core.js, whose PRIMARY collation keys the filter reads.
+     */
+    static COMPARATOR: Collator.Instance = CatalogPieceOfFurniture.createComparator();
+
+    /** The criteria keys of the filters met so far (CPF:86, a weak map in Java; a Map here, docs/FORK.md, defect 143, ruling PR-4). */
+    static recentFilters: Map<string, number[][]> = new Map<string, number[][]>();
+
+    /** Returns the collator of the default locale at the PRIMARY strength (CPF:84-85). */
+    private static createComparator(): Collator.Instance {
+        const comparator = Collator.getInstance();
+        comparator.setStrength(Collator.PRIMARY);
+        return comparator;
+    }
 
     /*private*/ id: string;
 
@@ -144,1956 +158,420 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     /*private*/ filterCollationKey: number[];
 
     /**
-     * java.text.Collator.getInstance() set to PRIMARY strength (CPF:84-85): case and accents ignored (docs/FORK.md, defect 142), the
-     * bridge of src/core.js, whose PRIMARY collation keys the filter reads.
+     * Creates an unmodifiable catalog piece of furniture of the default catalog, not a door or window whatever doorOrWindow says.
+     * @deprecated As of version 1.7, use the constructor without doorOrWindow: a catalog door or window is a CatalogDoorOrWindow.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,boolean,boolean,float[][],java.lang.String,boolean,java.math.BigDecimal,java.math.BigDecimal)
      */
-    static COMPARATOR: Collator.Instance; public static COMPARATOR_$LI$(): Collator.Instance { CatalogPieceOfFurniture.__static_initialize();  return CatalogPieceOfFurniture.COMPARATOR; }
-
-    /** The criteria keys of the filters met so far (CPF:86, a weak map in Java; a Map here, docs/FORK.md, defect 143, ruling PR-4). */
-    static recentFilters: Map<string, number[][]>; public static recentFilters_$LI$(): Map<string, number[][]> { CatalogPieceOfFurniture.__static_initialize();  return CatalogPieceOfFurniture.recentFilters; }
-
-    static  __static_initializer_0() {
-        CatalogPieceOfFurniture.COMPARATOR = Collator.getInstance();
-        CatalogPieceOfFurniture.COMPARATOR.setStrength(Collator.PRIMARY);
-        CatalogPieceOfFurniture.recentFilters = new Map<string, number[][]>();
+    public constructor(id: string | null, name: string | null, description: string | null, icon: Content | null, model: Content | null,
+                       width: number, depth: number, height: number, elevation: number, movable: boolean, doorOrWindow: boolean,
+                       modelRotation: number[][] | null, creator: string | null, resizable: boolean, price: Big | null,
+                       valueAddedTaxPercentage: Big | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog, deformable and texturable.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,boolean,float[][],java.lang.String,boolean,java.math.BigDecimal,java.math.BigDecimal)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, icon: Content | null,
+                       planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+                       movable: boolean, modelRotation: number[][] | null, creator: string | null, resizable: boolean,
+                       price: Big | null, valueAddedTaxPercentage: Big | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,boolean,float[][],java.lang.String,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, icon: Content | null,
+                       planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+                       movable: boolean, modelRotation: number[][] | null, creator: string | null, resizable: boolean,
+                       deformable: boolean, texturable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog, with no model size, horizontally rotatable.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,java.lang.String,float[][],boolean,java.lang.String,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+                       planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+                       dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null,
+                       modelRotation: number[][] | null, backFaceShown: boolean, creator: string | null, resizable: boolean,
+                       deformable: boolean, texturable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null,
+                       currency: string | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog, with no property.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,java.lang.String,float[][],boolean,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+                       planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+                       dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null,
+                       modelRotation: number[][] | null, backFaceShown: boolean, modelSize: number | null, creator: string | null,
+                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
+                       valueAddedTaxPercentage: Big | null, currency: string | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog, its back face shown or not.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,java.lang.String,float[][],boolean,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+                       planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+                       dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null,
+                       modelRotation: number[][] | null, backFaceShown: boolean, modelSize: number | null, creator: string | null,
+                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
+                       valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog, with no license nor content.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,java.lang.String,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       tags: string[] | null, creationDate: number | null, grade: number | null, icon: Content | null,
+                       planIcon: Content | null, model: Content | null, width: number, depth: number, height: number, elevation: number,
+                       dropOnTopElevation: number, movable: boolean, staircaseCutOutShape: string | null,
+                       modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null,
+                       resizable: boolean, deformable: boolean, texturable: boolean, horizontallyRotatable: boolean, price: Big | null,
+                       valueAddedTaxPercentage: Big | null, currency: string | null, properties: { [name: string]: string } | null);
+    /**
+     * Creates an unmodifiable catalog piece of furniture of the default catalog.
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,java.lang.String,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map,java.util.Map)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       license: string | null, tags: string[] | null, creationDate: number | null, grade: number | null,
+                       icon: Content | null, planIcon: Content | null, model: Content | null, width: number, depth: number,
+                       height: number, elevation: number, dropOnTopElevation: number, movable: boolean,
+                       staircaseCutOutShape: string | null, modelRotation: number[][] | null, modelFlags: number,
+                       modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean,
+                       horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null,
+                       properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null);
+    /**
+     * Creates a modifiable catalog piece of furniture, as the furniture import wizard makes them.
+     * @java CatalogPieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,boolean,java.lang.String,java.lang.Integer,float[][],boolean,java.lang.Long,java.lang.String,float,boolean)
+     */
+    public constructor(name: string | null, icon: Content | null, model: Content | null, width: number, depth: number, height: number,
+                       elevation: number, movable: boolean, staircaseCutOutShape: string | null, color: number | null,
+                       modelRotation: number[][] | null, backFaceShown: boolean, modelSize: number | null, creator: string | null,
+                       iconYaw: number, proportional: boolean);
+    /**
+     * Creates a modifiable catalog piece of furniture, as the furniture import wizard makes them.
+     * @java CatalogPieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,boolean,java.lang.String,java.lang.Integer,float[][],int,java.lang.Long,java.lang.String,float,float,float,boolean)
+     */
+    public constructor(name: string | null, icon: Content | null, model: Content | null, width: number, depth: number, height: number,
+                       elevation: number, movable: boolean, staircaseCutOutShape: string | null, color: number | null,
+                       modelRotation: number[][] | null, modelFlags: number, modelSize: number | null, creator: string | null,
+                       iconYaw: number, iconPitch: number, iconScale: number, proportional: boolean);
+    /**
+     * Creates a catalog piece of furniture with all its values (private in Java: the constructor every other one ends in).
+     * @java CatalogPieceOfFurniture(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[],java.lang.Long,java.lang.Float,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,com.eteks.sweethome3d.model.Content,float,float,float,float,float,boolean,boolean,java.lang.String,java.lang.Integer,float[][],int,java.lang.Long,java.lang.String,boolean,boolean,boolean,boolean,java.math.BigDecimal,java.math.BigDecimal,java.lang.String,java.util.Map,java.util.Map,float,float,float,boolean,boolean)
+     */
+    public constructor(id: string | null, name: string | null, description: string | null, information: string | null,
+                       license: string | null, tags: string[] | null, creationDate: number | null, grade: number | null,
+                       icon: Content | null, planIcon: Content | null, model: Content | null, width: number, depth: number,
+                       height: number, elevation: number, dropOnTopElevation: number, movable: boolean, doorOrWindow: boolean,
+                       staircaseCutOutShape: string | null, color: number | null, modelRotation: number[][] | null, modelFlags: number,
+                       modelSize: number | null, creator: string | null, resizable: boolean, deformable: boolean, texturable: boolean,
+                       horizontallyRotatable: boolean, price: Big | null, valueAddedTaxPercentage: Big | null, currency: string | null,
+                       properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null, iconYaw: number,
+                       iconPitch: number, iconScale: number, proportional: boolean, modifiable: boolean);
+    public constructor(id?: any, name?: any, description?: any, information?: any, license?: any, tags?: any, creationDate?: any,
+                       grade?: any, icon?: any, planIcon?: any, model?: any, width?: any, depth?: any, height?: any, elevation?: any,
+                       dropOnTopElevation?: any, movable?: any, doorOrWindow?: any, staircaseCutOutShape?: any, color?: any,
+                       modelRotation?: any, modelFlags?: any, modelSize?: any, creator?: any, resizable?: any, deformable?: any,
+                       texturable?: any, horizontallyRotatable?: any, price?: any, valueAddedTaxPercentage?: any, currency?: any,
+                       properties?: any, contents?: any, iconYaw?: any, iconPitch?: any, iconScale?: any, proportional?: any,
+                       modifiable?: any) {
+        // The parameters are named after the private 38-argument shape (CPF:778-849), which every other shape ends in; each other
+        // branch moves its arguments to their places, with the defaults its Java chain gives, as HomeTexture's constructor does.
+        if (arguments.length === 16 && typeof information === 'number') {
+            // (name, icon, model, width, depth, height, elevation, movable, staircaseCutOutShape, color, modelRotation, backFaceShown,
+            // modelSize, creator, iconYaw, proportional), CPF:734: the values of CPF:739-742
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                null, id, null, null, null,
+                [], Date.now(), null, name, null,
+                description, information, license, tags, creationDate,
+                1, grade, false, icon, planIcon,
+                model, width ? PieceOfFurniture.SHOW_BACK_FACE : 0, depth, height, true,
+                true, true, true, null, null,
+                null, null, null, elevation, <number>(-Math.PI / 16),
+                1, dropOnTopElevation, true
+            ];
+        } else if (arguments.length === 16 && typeof tags === 'number') {
+            // (id, name, description, icon, model, width, depth, height, elevation, movable, doorOrWindow, modelRotation, creator,
+            // resizable, price, valueAddedTaxPercentage), CPF:133: CPF:138-139 drops doorOrWindow, CPF:166-167 no plan icon, then the
+            // 16-argument constructor of CPF:191
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, null, null,
+                [], null, null, information, null,
+                license, tags, creationDate, grade, icon,
+                1, planIcon, false, null, null,
+                width, 0, null, depth, height,
+                true, true, true, elevation, dropOnTopElevation,
+                null, null, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 16) {
+            // (id, name, description, icon, planIcon, model, width, depth, height, elevation, movable, modelRotation, creator,
+            // resizable, price, valueAddedTaxPercentage), CPF:191: CPF:196-197 deformable and texturable, then the 18-argument
+            // constructor of CPF:224
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, null, null,
+                [], null, null, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                1, model, false, null, null,
+                width, 0, null, depth, height,
+                true, true, true, elevation, dropOnTopElevation,
+                null, null, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 18 && typeof information === 'number') {
+            // (name, icon, model, width, depth, height, elevation, movable, staircaseCutOutShape, color, modelRotation, modelFlags,
+            // modelSize, creator, iconYaw, iconPitch, iconScale, proportional), CPF:768: the values of CPF:773-775
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                null, id, null, null, null,
+                [], Date.now(), null, name, null,
+                description, information, license, tags, creationDate,
+                1, grade, false, icon, planIcon,
+                model, width, depth, height, true,
+                true, true, true, null, null,
+                null, null, null, elevation, dropOnTopElevation,
+                movable, doorOrWindow, true
+            ];
+        } else if (arguments.length === 18) {
+            // (id, name, description, icon, planIcon, model, width, depth, height, elevation, movable, modelRotation, creator,
+            // resizable, deformable, texturable, price, valueAddedTaxPercentage), CPF:224: CPF:231-232 no staircase cut-out shape nor
+            // currency, CPF:269 no information, no tag, no creation date nor grade, then the private constructor (CPF:313-315)
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, null, null,
+                [], null, null, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                1, model, false, null, null,
+                width, 0, null, depth, height,
+                elevation, dropOnTopElevation, true, movable, doorOrWindow,
+                null, null, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 26) {
+            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+            // dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown, creator, resizable, deformable,
+            // texturable, price, valueAddedTaxPercentage, currency), CPF:399: CPF:408-410 no model size, horizontally rotatable, then
+            // CPF:450, CPF:502 (no property), CPF:556 and CPF:612
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, information, null,
+                license, tags, creationDate, grade, icon,
+                planIcon, model, width, depth, height,
+                elevation, dropOnTopElevation, false, movable, null,
+                doorOrWindow, staircaseCutOutShape ? PieceOfFurniture.SHOW_BACK_FACE : 0, null, color, modelRotation,
+                modelFlags, modelSize, true, creator, resizable,
+                deformable, null, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 28) {
+            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+            // dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown, modelSize, creator, resizable,
+            // deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency), CPF:450: CPF:459-461 no
+            // property, then CPF:502, CPF:556 and CPF:612
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, information, null,
+                license, tags, creationDate, grade, icon,
+                planIcon, model, width, depth, height,
+                elevation, dropOnTopElevation, false, movable, null,
+                doorOrWindow, staircaseCutOutShape ? PieceOfFurniture.SHOW_BACK_FACE : 0, color, modelRotation, modelFlags,
+                modelSize, creator, resizable, deformable, texturable,
+                horizontallyRotatable, null, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 29 && typeof staircaseCutOutShape === 'boolean') {
+            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+            // dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, backFaceShown, modelSize, creator, resizable,
+            // deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties), CPF:502:
+            // CPF:512-515 backFaceShown ? SHOW_BACK_FACE : 0, then CPF:556 and CPF:612
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, information, null,
+                license, tags, creationDate, grade, icon,
+                planIcon, model, width, depth, height,
+                elevation, dropOnTopElevation, false, movable, null,
+                doorOrWindow, staircaseCutOutShape ? PieceOfFurniture.SHOW_BACK_FACE : 0, color, modelRotation, modelFlags,
+                modelSize, creator, resizable, deformable, texturable,
+                horizontallyRotatable, price, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 29) {
+            // (id, name, description, information, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation,
+            // dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable,
+            // texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties), CPF:556: CPF:566-569 no license
+            // nor content, then CPF:612
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, information, null,
+                license, tags, creationDate, grade, icon,
+                planIcon, model, width, depth, height,
+                elevation, dropOnTopElevation, false, movable, null,
+                doorOrWindow, staircaseCutOutShape, color, modelRotation, modelFlags,
+                modelSize, creator, resizable, deformable, texturable,
+                horizontallyRotatable, price, null, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else if (arguments.length === 31) {
+            // (id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
+            // elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,
+            // deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents), CPF:612:
+            // CPF:623-627: not a door or window, no color, the icon yaw (float)Math.PI / 8, pitch 0, scale 1, proportional, not
+            // modifiable
+            [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, doorOrWindow, staircaseCutOutShape, color,
+                modelRotation, modelFlags, modelSize, creator, resizable,
+                deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage,
+                currency, properties, contents, iconYaw, iconPitch,
+                iconScale, proportional, modifiable
+            ] = [
+                id, name, description, information, license,
+                tags, creationDate, grade, icon, planIcon,
+                model, width, depth, height, elevation,
+                dropOnTopElevation, movable, false, doorOrWindow, null,
+                staircaseCutOutShape, color, modelRotation, modelFlags, modelSize,
+                creator, resizable, deformable, texturable, horizontallyRotatable,
+                price, valueAddedTaxPercentage, currency, Math.PI / 8, 0,
+                1, true, false
+            ];
+        } else {
+            // the private 38-argument shape, CPF:778-849: each argument in its place
+        }
+        // CPF:794-849, the fields in the order of their declarations (the keys the page's recorder sends,
+        // tests/unit/core/recorder-keys.test.mjs)
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.information = information;
+        this.license = license;
+        this.tags = tags;
+        this.creationDate = creationDate;
+        this.grade = grade;
+        this.icon = icon;
+        this.planIcon = planIcon;
+        this.model = model;
+        this.width = width;
+        this.depth = depth;
+        this.height = height;
+        this.proportional = proportional;
+        this.elevation = elevation;
+        this.dropOnTopElevation = dropOnTopElevation;
+        this.movable = movable;
+        this.doorOrWindow = doorOrWindow;
+        this.staircaseCutOutShape = staircaseCutOutShape;
+        // CPF:834-838: no rotation is the identity, a rotation is copied
+        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION : CatalogPieceOfFurniture.deepClone(modelRotation);
+        this.modelFlags = modelFlags;
+        this.modelSize = modelSize;
+        this.creator = creator;
+        this.color = color;
+        this.iconYaw = iconYaw;
+        this.iconPitch = iconPitch;
+        this.iconScale = iconScale;
+        this.modifiable = modifiable;
+        this.resizable = resizable;
+        this.deformable = deformable;
+        this.texturable = texturable;
+        this.horizontallyRotatable = horizontallyRotatable;
+        this.price = price;
+        this.valueAddedTaxPercentage = valueAddedTaxPercentage;
+        this.currency = currency;
+        this.properties = CatalogPieceOfFurniture.mergeProperties(properties, contents);
+        this.category = null;
+        this.filterCollationKey = null;
     }
 
     /**
-     * Puts an entry in a map of this piece as Java's Map.put does: under its own key, "__proto__" included, which an assignment would
-     * take for the map's prototype (docs/FORK.md, defect 147). The map stays a plain object, as the page's recorders expect.
+     * Returns the properties and the contents in one map (CPF:803-830): Java's empty, singleton or hash map, the properties first, a
+     * content replacing a property of its name. Each entry is put under its own key, "__proto__" included (docs/FORK.md, defect 147);
+     * the map stays a plain object, as the page's recorders expect.
      */
-    private static putEntry(map: Object, key: string, value: any): void {
-        Object.defineProperty(map, key, { value: value, enumerable: true, writable: true, configurable: true });
-    }
-
-    public constructor(id?: any, name?: any, description?: any, information?: any, license?: any, tags?: any, creationDate?: any, grade?: any, icon?: any, planIcon?: any, model?: any, width?: any, depth?: any, height?: any, elevation?: any, dropOnTopElevation?: any, movable?: any, doorOrWindow?: any, staircaseCutOutShape?: any, color?: any, modelRotation?: any, modelFlags?: any, modelSize?: any, creator?: any, resizable?: any, deformable?: any, texturable?: any, horizontallyRotatable?: any, price?: any, valueAddedTaxPercentage?: any, currency?: any, properties?: any, contents?: any, iconYaw?: any, iconPitch?: any, iconScale?: any, proportional?: any, modifiable?: any) {
-        if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((typeof license === 'string') || license === null) && ((tags != null && tags instanceof <any>Array && (tags.length == 0 || tags[0] == null ||(typeof tags[0] === 'string'))) || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((model != null && (model.constructor != null && model.constructor["__interfaces"] != null && model.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'number') || dropOnTopElevation === null) && ((typeof movable === 'boolean') || movable === null) && ((typeof doorOrWindow === 'boolean') || doorOrWindow === null) && ((typeof staircaseCutOutShape === 'string') || staircaseCutOutShape === null) && ((typeof color === 'number') || color === null) && ((modelRotation != null && modelRotation instanceof <any>Array && (modelRotation.length == 0 || modelRotation[0] == null ||modelRotation[0] instanceof Array)) || modelRotation === null) && ((typeof modelFlags === 'number') || modelFlags === null) && ((typeof modelSize === 'number') || modelSize === null) && ((typeof creator === 'string') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((typeof deformable === 'boolean') || deformable === null) && ((typeof texturable === 'boolean') || texturable === null) && ((typeof horizontallyRotatable === 'boolean') || horizontallyRotatable === null) && ((price != null && price instanceof <any>Big) || price === null) && ((valueAddedTaxPercentage != null && valueAddedTaxPercentage instanceof <any>Big) || valueAddedTaxPercentage === null) && ((typeof currency === 'string') || currency === null) && ((properties != null && (properties instanceof Object)) || properties === null) && ((contents != null && (contents instanceof Object)) || contents === null) && ((typeof iconYaw === 'number') || iconYaw === null) && ((typeof iconPitch === 'number') || iconPitch === null) && ((typeof iconScale === 'number') || iconScale === null) && ((typeof proportional === 'boolean') || proportional === null) && ((typeof modifiable === 'boolean') || modifiable === null)) {
-            let __args = arguments;
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            this.id = id;
-            this.name = name;
-            this.description = description;
-            this.information = information;
-            this.license = license;
-            this.tags = tags;
-            this.creationDate = creationDate;
-            this.grade = grade;
-            this.icon = icon;
-            this.planIcon = planIcon;
-            this.model = model;
-            this.width = width;
-            this.depth = depth;
-            this.height = height;
-            this.elevation = elevation;
-            this.dropOnTopElevation = dropOnTopElevation;
-            this.movable = movable;
-            this.doorOrWindow = doorOrWindow;
-            this.color = color;
-            this.staircaseCutOutShape = staircaseCutOutShape;
-            this.creator = creator;
-            this.horizontallyRotatable = horizontallyRotatable;
-            this.price = price;
-            this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-            this.currency = currency;
-            if (properties == null || /* size */Object.keys(properties).length === 0){
-                if (contents == null || /* size */Object.keys(contents).length === 0){
-                    this.properties = /* emptyMap */{};
-                } else if (/* size */Object.keys(contents).length === 1){
-                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                }
-            } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-            } else {
-                this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                if (contents != null){
-                    /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
+    private static mergeProperties(properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null): Object {
+        const merged = {};
+        for (const map of [properties, contents]) {
+            if (map != null) {
+                for (const key of Object.keys(map)) {
+                    Object.defineProperty(merged, key, { value: map[key], enumerable: true, writable: true, configurable: true });
                 }
             }
-            if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-            } else {
-                this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-            }
-            this.modelFlags = modelFlags;
-            this.modelSize = modelSize;
-            this.resizable = resizable;
-            this.deformable = deformable;
-            this.texturable = texturable;
-            this.iconYaw = iconYaw;
-            this.iconPitch = iconPitch;
-            this.iconScale = iconScale;
-            this.proportional = proportional;
-            this.modifiable = modifiable;
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((typeof license === 'string') || license === null) && ((tags != null && tags instanceof <any>Array && (tags.length == 0 || tags[0] == null ||(typeof tags[0] === 'string'))) || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((model != null && (model.constructor != null && model.constructor["__interfaces"] != null && model.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'number') || dropOnTopElevation === null) && ((typeof movable === 'boolean') || movable === null) && ((typeof doorOrWindow === 'string') || doorOrWindow === null) && ((staircaseCutOutShape != null && staircaseCutOutShape instanceof <any>Array && (staircaseCutOutShape.length == 0 || staircaseCutOutShape[0] == null ||staircaseCutOutShape[0] instanceof Array)) || staircaseCutOutShape === null) && ((typeof color === 'number') || color === null) && ((typeof modelRotation === 'number') || modelRotation === null) && ((typeof modelFlags === 'string') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((typeof deformable === 'boolean') || deformable === null) && ((texturable != null && texturable instanceof <any>Big) || texturable === null) && ((horizontallyRotatable != null && horizontallyRotatable instanceof <any>Big) || horizontallyRotatable === null) && ((typeof price === 'string') || price === null) && ((valueAddedTaxPercentage != null && (valueAddedTaxPercentage instanceof Object)) || valueAddedTaxPercentage === null) && ((currency != null && (currency instanceof Object)) || currency === null) && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let staircaseCutOutShape: any = __args[17];
-            let modelRotation: any = __args[18];
-            let modelFlags: any = __args[19];
-            let modelSize: any = __args[20];
-            let creator: any = __args[21];
-            let resizable: any = __args[22];
-            let deformable: any = __args[23];
-            let texturable: any = __args[24];
-            let horizontallyRotatable: any = __args[25];
-            let price: any = __args[26];
-            let valueAddedTaxPercentage: any = __args[27];
-            let currency: any = __args[28];
-            let properties: any = __args[29];
-            let contents: any = __args[30];
-            {
-                let __args = arguments;
-                let doorOrWindow: any = false;
-                let color: any = null;
-                let iconYaw: any = <number>Math.PI / 8;
-                let iconPitch: any = 0;
-                let iconScale: any = 1;
-                let proportional: any = true;
-                let modifiable: any = false;
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                this.id = id;
-                this.name = name;
-                this.description = description;
-                this.information = information;
-                this.license = license;
-                this.tags = tags;
-                this.creationDate = creationDate;
-                this.grade = grade;
-                this.icon = icon;
-                this.planIcon = planIcon;
-                this.model = model;
-                this.width = width;
-                this.depth = depth;
-                this.height = height;
-                this.elevation = elevation;
-                this.dropOnTopElevation = dropOnTopElevation;
-                this.movable = movable;
-                this.doorOrWindow = doorOrWindow;
-                this.color = color;
-                this.staircaseCutOutShape = staircaseCutOutShape;
-                this.creator = creator;
-                this.horizontallyRotatable = horizontallyRotatable;
-                this.price = price;
-                this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                this.currency = currency;
-                if (properties == null || /* size */Object.keys(properties).length === 0){
-                    if (contents == null || /* size */Object.keys(contents).length === 0){
-                        this.properties = /* emptyMap */{};
-                    } else if (/* size */Object.keys(contents).length === 1){
-                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                    } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                    }
-                } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                    if (contents != null){
-                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                    }
-                }
-                if (modelRotation == null){
-                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                } else {
-                    this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                }
-                this.modelFlags = modelFlags;
-                this.modelSize = modelSize;
-                this.resizable = resizable;
-                this.deformable = deformable;
-                this.texturable = texturable;
-                this.iconYaw = iconYaw;
-                this.iconPitch = iconPitch;
-                this.iconScale = iconScale;
-                this.proportional = proportional;
-                this.modifiable = modifiable;
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((typeof movable === 'string') || movable === null) && ((doorOrWindow != null && doorOrWindow instanceof <any>Array && (doorOrWindow.length == 0 || doorOrWindow[0] == null ||doorOrWindow[0] instanceof Array)) || doorOrWindow === null) && ((typeof staircaseCutOutShape === 'boolean') || staircaseCutOutShape === null) && ((typeof color === 'number') || color === null) && ((typeof modelRotation === 'string') || modelRotation === null) && ((typeof modelFlags === 'boolean') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((deformable != null && deformable instanceof <any>Big) || deformable === null) && ((texturable != null && texturable instanceof <any>Big) || texturable === null) && ((typeof horizontallyRotatable === 'string') || horizontallyRotatable === null) && ((price != null && (price instanceof Object)) || price === null) && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let staircaseCutOutShape: any = __args[16];
-            let modelRotation: any = __args[17];
-            let backFaceShown: any = __args[18];
-            let modelSize: any = __args[19];
-            let creator: any = __args[20];
-            let resizable: any = __args[21];
-            let deformable: any = __args[22];
-            let texturable: any = __args[23];
-            let horizontallyRotatable: any = __args[24];
-            let price: any = __args[25];
-            let valueAddedTaxPercentage: any = __args[26];
-            let currency: any = __args[27];
-            let properties: any = __args[28];
-            {
-                let __args = arguments;
-                let modelFlags: any = backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0;
-                {
-                    let __args = arguments;
-                    let license: any = null;
-                    let contents: any = null;
-                    {
-                        let __args = arguments;
-                        let doorOrWindow: any = false;
-                        let color: any = null;
-                        let iconYaw: any = <number>Math.PI / 8;
-                        let iconPitch: any = 0;
-                        let iconScale: any = 1;
-                        let proportional: any = true;
-                        let modifiable: any = false;
-                        if (this.id === undefined) { this.id = null; } 
-                        if (this.name === undefined) { this.name = null; } 
-                        if (this.description === undefined) { this.description = null; } 
-                        if (this.information === undefined) { this.information = null; } 
-                        if (this.license === undefined) { this.license = null; } 
-                        if (this.tags === undefined) { this.tags = null; } 
-                        if (this.creationDate === undefined) { this.creationDate = null; } 
-                        if (this.grade === undefined) { this.grade = null; } 
-                        if (this.icon === undefined) { this.icon = null; } 
-                        if (this.planIcon === undefined) { this.planIcon = null; } 
-                        if (this.model === undefined) { this.model = null; } 
-                        if (this.width === undefined) { this.width = 0; } 
-                        if (this.depth === undefined) { this.depth = 0; } 
-                        if (this.height === undefined) { this.height = 0; } 
-                        if (this.proportional === undefined) { this.proportional = false; } 
-                        if (this.elevation === undefined) { this.elevation = 0; } 
-                        if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                        if (this.movable === undefined) { this.movable = false; } 
-                        if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                        if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                        if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                        if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                        if (this.modelSize === undefined) { this.modelSize = null; } 
-                        if (this.creator === undefined) { this.creator = null; } 
-                        if (this.color === undefined) { this.color = null; } 
-                        if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                        if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                        if (this.iconScale === undefined) { this.iconScale = 0; } 
-                        if (this.modifiable === undefined) { this.modifiable = false; } 
-                        if (this.resizable === undefined) { this.resizable = false; } 
-                        if (this.deformable === undefined) { this.deformable = false; } 
-                        if (this.texturable === undefined) { this.texturable = false; } 
-                        if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                        if (this.price === undefined) { this.price = null; } 
-                        if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                        if (this.currency === undefined) { this.currency = null; } 
-                        if (this.properties === undefined) { this.properties = null; } 
-                        if (this.category === undefined) { this.category = null; } 
-                        if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                        this.id = id;
-                        this.name = name;
-                        this.description = description;
-                        this.information = information;
-                        this.license = license;
-                        this.tags = tags;
-                        this.creationDate = creationDate;
-                        this.grade = grade;
-                        this.icon = icon;
-                        this.planIcon = planIcon;
-                        this.model = model;
-                        this.width = width;
-                        this.depth = depth;
-                        this.height = height;
-                        this.elevation = elevation;
-                        this.dropOnTopElevation = dropOnTopElevation;
-                        this.movable = movable;
-                        this.doorOrWindow = doorOrWindow;
-                        this.color = color;
-                        this.staircaseCutOutShape = staircaseCutOutShape;
-                        this.creator = creator;
-                        this.horizontallyRotatable = horizontallyRotatable;
-                        this.price = price;
-                        this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                        this.currency = currency;
-                        if (properties == null || /* size */Object.keys(properties).length === 0){
-                            if (contents == null || /* size */Object.keys(contents).length === 0){
-                                this.properties = /* emptyMap */{};
-                            } else if (/* size */Object.keys(contents).length === 1){
-                                this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                            } else {
-                                this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                            }
-                        } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                            this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                        } else {
-                            this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                            if (contents != null){
-                                /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                            }
-                        }
-                        if (modelRotation == null){
-                            this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                        } else {
-                            this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                        }
-                        this.modelFlags = modelFlags;
-                        this.modelSize = modelSize;
-                        this.resizable = resizable;
-                        this.deformable = deformable;
-                        this.texturable = texturable;
-                        this.iconYaw = iconYaw;
-                        this.iconPitch = iconPitch;
-                        this.iconScale = iconScale;
-                        this.proportional = proportional;
-                        this.modifiable = modifiable;
-                    }
-                    if (this.id === undefined) { this.id = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.description === undefined) { this.description = null; } 
-                    if (this.information === undefined) { this.information = null; } 
-                    if (this.license === undefined) { this.license = null; } 
-                    if (this.tags === undefined) { this.tags = null; } 
-                    if (this.creationDate === undefined) { this.creationDate = null; } 
-                    if (this.grade === undefined) { this.grade = null; } 
-                    if (this.icon === undefined) { this.icon = null; } 
-                    if (this.planIcon === undefined) { this.planIcon = null; } 
-                    if (this.model === undefined) { this.model = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.depth === undefined) { this.depth = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.proportional === undefined) { this.proportional = false; } 
-                    if (this.elevation === undefined) { this.elevation = 0; } 
-                    if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                    if (this.movable === undefined) { this.movable = false; } 
-                    if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                    if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                    if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                    if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                    if (this.modelSize === undefined) { this.modelSize = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.color === undefined) { this.color = null; } 
-                    if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                    if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                    if (this.iconScale === undefined) { this.iconScale = 0; } 
-                    if (this.modifiable === undefined) { this.modifiable = false; } 
-                    if (this.resizable === undefined) { this.resizable = false; } 
-                    if (this.deformable === undefined) { this.deformable = false; } 
-                    if (this.texturable === undefined) { this.texturable = false; } 
-                    if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                    if (this.price === undefined) { this.price = null; } 
-                    if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                    if (this.currency === undefined) { this.currency = null; } 
-                    if (this.properties === undefined) { this.properties = null; } 
-                    if (this.category === undefined) { this.category = null; } 
-                    if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                }
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((typeof movable === 'string') || movable === null) && ((doorOrWindow != null && doorOrWindow instanceof <any>Array && (doorOrWindow.length == 0 || doorOrWindow[0] == null ||doorOrWindow[0] instanceof Array)) || doorOrWindow === null) && ((typeof staircaseCutOutShape === 'number') || staircaseCutOutShape === null) && ((typeof color === 'number') || color === null) && ((typeof modelRotation === 'string') || modelRotation === null) && ((typeof modelFlags === 'boolean') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((deformable != null && deformable instanceof <any>Big) || deformable === null) && ((texturable != null && texturable instanceof <any>Big) || texturable === null) && ((typeof horizontallyRotatable === 'string') || horizontallyRotatable === null) && ((price != null && (price instanceof Object)) || price === null) && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let staircaseCutOutShape: any = __args[16];
-            let modelRotation: any = __args[17];
-            let modelFlags: any = __args[18];
-            let modelSize: any = __args[19];
-            let creator: any = __args[20];
-            let resizable: any = __args[21];
-            let deformable: any = __args[22];
-            let texturable: any = __args[23];
-            let horizontallyRotatable: any = __args[24];
-            let price: any = __args[25];
-            let valueAddedTaxPercentage: any = __args[26];
-            let currency: any = __args[27];
-            let properties: any = __args[28];
-            {
-                let __args = arguments;
-                let license: any = null;
-                let contents: any = null;
-                {
-                    let __args = arguments;
-                    let doorOrWindow: any = false;
-                    let color: any = null;
-                    let iconYaw: any = <number>Math.PI / 8;
-                    let iconPitch: any = 0;
-                    let iconScale: any = 1;
-                    let proportional: any = true;
-                    let modifiable: any = false;
-                    if (this.id === undefined) { this.id = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.description === undefined) { this.description = null; } 
-                    if (this.information === undefined) { this.information = null; } 
-                    if (this.license === undefined) { this.license = null; } 
-                    if (this.tags === undefined) { this.tags = null; } 
-                    if (this.creationDate === undefined) { this.creationDate = null; } 
-                    if (this.grade === undefined) { this.grade = null; } 
-                    if (this.icon === undefined) { this.icon = null; } 
-                    if (this.planIcon === undefined) { this.planIcon = null; } 
-                    if (this.model === undefined) { this.model = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.depth === undefined) { this.depth = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.proportional === undefined) { this.proportional = false; } 
-                    if (this.elevation === undefined) { this.elevation = 0; } 
-                    if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                    if (this.movable === undefined) { this.movable = false; } 
-                    if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                    if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                    if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                    if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                    if (this.modelSize === undefined) { this.modelSize = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.color === undefined) { this.color = null; } 
-                    if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                    if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                    if (this.iconScale === undefined) { this.iconScale = 0; } 
-                    if (this.modifiable === undefined) { this.modifiable = false; } 
-                    if (this.resizable === undefined) { this.resizable = false; } 
-                    if (this.deformable === undefined) { this.deformable = false; } 
-                    if (this.texturable === undefined) { this.texturable = false; } 
-                    if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                    if (this.price === undefined) { this.price = null; } 
-                    if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                    if (this.currency === undefined) { this.currency = null; } 
-                    if (this.properties === undefined) { this.properties = null; } 
-                    if (this.category === undefined) { this.category = null; } 
-                    if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                    this.id = id;
-                    this.name = name;
-                    this.description = description;
-                    this.information = information;
-                    this.license = license;
-                    this.tags = tags;
-                    this.creationDate = creationDate;
-                    this.grade = grade;
-                    this.icon = icon;
-                    this.planIcon = planIcon;
-                    this.model = model;
-                    this.width = width;
-                    this.depth = depth;
-                    this.height = height;
-                    this.elevation = elevation;
-                    this.dropOnTopElevation = dropOnTopElevation;
-                    this.movable = movable;
-                    this.doorOrWindow = doorOrWindow;
-                    this.color = color;
-                    this.staircaseCutOutShape = staircaseCutOutShape;
-                    this.creator = creator;
-                    this.horizontallyRotatable = horizontallyRotatable;
-                    this.price = price;
-                    this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                    this.currency = currency;
-                    if (properties == null || /* size */Object.keys(properties).length === 0){
-                        if (contents == null || /* size */Object.keys(contents).length === 0){
-                            this.properties = /* emptyMap */{};
-                        } else if (/* size */Object.keys(contents).length === 1){
-                            this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                        } else {
-                            this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                        }
-                    } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                    } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                        if (contents != null){
-                            /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                        }
-                    }
-                    if (modelRotation == null){
-                        this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                    } else {
-                        this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                    }
-                    this.modelFlags = modelFlags;
-                    this.modelSize = modelSize;
-                    this.resizable = resizable;
-                    this.deformable = deformable;
-                    this.texturable = texturable;
-                    this.iconYaw = iconYaw;
-                    this.iconPitch = iconPitch;
-                    this.iconScale = iconScale;
-                    this.proportional = proportional;
-                    this.modifiable = modifiable;
-                }
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((typeof movable === 'string') || movable === null) && ((doorOrWindow != null && doorOrWindow instanceof <any>Array && (doorOrWindow.length == 0 || doorOrWindow[0] == null ||doorOrWindow[0] instanceof Array)) || doorOrWindow === null) && ((typeof staircaseCutOutShape === 'boolean') || staircaseCutOutShape === null) && ((typeof color === 'number') || color === null) && ((typeof modelRotation === 'string') || modelRotation === null) && ((typeof modelFlags === 'boolean') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((typeof creator === 'boolean') || creator === null) && ((typeof resizable === 'boolean') || resizable === null) && ((deformable != null && deformable instanceof <any>Big) || deformable === null) && ((texturable != null && texturable instanceof <any>Big) || texturable === null) && ((typeof horizontallyRotatable === 'string') || horizontallyRotatable === null) && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let staircaseCutOutShape: any = __args[16];
-            let modelRotation: any = __args[17];
-            let backFaceShown: any = __args[18];
-            let modelSize: any = __args[19];
-            let creator: any = __args[20];
-            let resizable: any = __args[21];
-            let deformable: any = __args[22];
-            let texturable: any = __args[23];
-            let horizontallyRotatable: any = __args[24];
-            let price: any = __args[25];
-            let valueAddedTaxPercentage: any = __args[26];
-            let currency: any = __args[27];
-            {
-                let __args = arguments;
-                let properties: any = null;
-                {
-                    let __args = arguments;
-                    let modelFlags: any = backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0;
-                    {
-                        let __args = arguments;
-                        let license: any = null;
-                        let contents: any = null;
-                        {
-                            let __args = arguments;
-                            let doorOrWindow: any = false;
-                            let color: any = null;
-                            let iconYaw: any = <number>Math.PI / 8;
-                            let iconPitch: any = 0;
-                            let iconScale: any = 1;
-                            let proportional: any = true;
-                            let modifiable: any = false;
-                            if (this.id === undefined) { this.id = null; } 
-                            if (this.name === undefined) { this.name = null; } 
-                            if (this.description === undefined) { this.description = null; } 
-                            if (this.information === undefined) { this.information = null; } 
-                            if (this.license === undefined) { this.license = null; } 
-                            if (this.tags === undefined) { this.tags = null; } 
-                            if (this.creationDate === undefined) { this.creationDate = null; } 
-                            if (this.grade === undefined) { this.grade = null; } 
-                            if (this.icon === undefined) { this.icon = null; } 
-                            if (this.planIcon === undefined) { this.planIcon = null; } 
-                            if (this.model === undefined) { this.model = null; } 
-                            if (this.width === undefined) { this.width = 0; } 
-                            if (this.depth === undefined) { this.depth = 0; } 
-                            if (this.height === undefined) { this.height = 0; } 
-                            if (this.proportional === undefined) { this.proportional = false; } 
-                            if (this.elevation === undefined) { this.elevation = 0; } 
-                            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                            if (this.movable === undefined) { this.movable = false; } 
-                            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                            if (this.modelSize === undefined) { this.modelSize = null; } 
-                            if (this.creator === undefined) { this.creator = null; } 
-                            if (this.color === undefined) { this.color = null; } 
-                            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                            if (this.iconScale === undefined) { this.iconScale = 0; } 
-                            if (this.modifiable === undefined) { this.modifiable = false; } 
-                            if (this.resizable === undefined) { this.resizable = false; } 
-                            if (this.deformable === undefined) { this.deformable = false; } 
-                            if (this.texturable === undefined) { this.texturable = false; } 
-                            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                            if (this.price === undefined) { this.price = null; } 
-                            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                            if (this.currency === undefined) { this.currency = null; } 
-                            if (this.properties === undefined) { this.properties = null; } 
-                            if (this.category === undefined) { this.category = null; } 
-                            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                            this.id = id;
-                            this.name = name;
-                            this.description = description;
-                            this.information = information;
-                            this.license = license;
-                            this.tags = tags;
-                            this.creationDate = creationDate;
-                            this.grade = grade;
-                            this.icon = icon;
-                            this.planIcon = planIcon;
-                            this.model = model;
-                            this.width = width;
-                            this.depth = depth;
-                            this.height = height;
-                            this.elevation = elevation;
-                            this.dropOnTopElevation = dropOnTopElevation;
-                            this.movable = movable;
-                            this.doorOrWindow = doorOrWindow;
-                            this.color = color;
-                            this.staircaseCutOutShape = staircaseCutOutShape;
-                            this.creator = creator;
-                            this.horizontallyRotatable = horizontallyRotatable;
-                            this.price = price;
-                            this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                            this.currency = currency;
-                            if (properties == null || /* size */Object.keys(properties).length === 0){
-                                if (contents == null || /* size */Object.keys(contents).length === 0){
-                                    this.properties = /* emptyMap */{};
-                                } else if (/* size */Object.keys(contents).length === 1){
-                                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                                } else {
-                                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                                }
-                            } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                                this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                            } else {
-                                this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                                if (contents != null){
-                                    /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                                }
-                            }
-                            if (modelRotation == null){
-                                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                            } else {
-                                this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                            }
-                            this.modelFlags = modelFlags;
-                            this.modelSize = modelSize;
-                            this.resizable = resizable;
-                            this.deformable = deformable;
-                            this.texturable = texturable;
-                            this.iconYaw = iconYaw;
-                            this.iconPitch = iconPitch;
-                            this.iconScale = iconScale;
-                            this.proportional = proportional;
-                            this.modifiable = modifiable;
-                        }
-                        if (this.id === undefined) { this.id = null; } 
-                        if (this.name === undefined) { this.name = null; } 
-                        if (this.description === undefined) { this.description = null; } 
-                        if (this.information === undefined) { this.information = null; } 
-                        if (this.license === undefined) { this.license = null; } 
-                        if (this.tags === undefined) { this.tags = null; } 
-                        if (this.creationDate === undefined) { this.creationDate = null; } 
-                        if (this.grade === undefined) { this.grade = null; } 
-                        if (this.icon === undefined) { this.icon = null; } 
-                        if (this.planIcon === undefined) { this.planIcon = null; } 
-                        if (this.model === undefined) { this.model = null; } 
-                        if (this.width === undefined) { this.width = 0; } 
-                        if (this.depth === undefined) { this.depth = 0; } 
-                        if (this.height === undefined) { this.height = 0; } 
-                        if (this.proportional === undefined) { this.proportional = false; } 
-                        if (this.elevation === undefined) { this.elevation = 0; } 
-                        if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                        if (this.movable === undefined) { this.movable = false; } 
-                        if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                        if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                        if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                        if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                        if (this.modelSize === undefined) { this.modelSize = null; } 
-                        if (this.creator === undefined) { this.creator = null; } 
-                        if (this.color === undefined) { this.color = null; } 
-                        if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                        if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                        if (this.iconScale === undefined) { this.iconScale = 0; } 
-                        if (this.modifiable === undefined) { this.modifiable = false; } 
-                        if (this.resizable === undefined) { this.resizable = false; } 
-                        if (this.deformable === undefined) { this.deformable = false; } 
-                        if (this.texturable === undefined) { this.texturable = false; } 
-                        if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                        if (this.price === undefined) { this.price = null; } 
-                        if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                        if (this.currency === undefined) { this.currency = null; } 
-                        if (this.properties === undefined) { this.properties = null; } 
-                        if (this.category === undefined) { this.category = null; } 
-                        if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                    }
-                    if (this.id === undefined) { this.id = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.description === undefined) { this.description = null; } 
-                    if (this.information === undefined) { this.information = null; } 
-                    if (this.license === undefined) { this.license = null; } 
-                    if (this.tags === undefined) { this.tags = null; } 
-                    if (this.creationDate === undefined) { this.creationDate = null; } 
-                    if (this.grade === undefined) { this.grade = null; } 
-                    if (this.icon === undefined) { this.icon = null; } 
-                    if (this.planIcon === undefined) { this.planIcon = null; } 
-                    if (this.model === undefined) { this.model = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.depth === undefined) { this.depth = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.proportional === undefined) { this.proportional = false; } 
-                    if (this.elevation === undefined) { this.elevation = 0; } 
-                    if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                    if (this.movable === undefined) { this.movable = false; } 
-                    if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                    if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                    if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                    if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                    if (this.modelSize === undefined) { this.modelSize = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.color === undefined) { this.color = null; } 
-                    if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                    if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                    if (this.iconScale === undefined) { this.iconScale = 0; } 
-                    if (this.modifiable === undefined) { this.modifiable = false; } 
-                    if (this.resizable === undefined) { this.resizable = false; } 
-                    if (this.deformable === undefined) { this.deformable = false; } 
-                    if (this.texturable === undefined) { this.texturable = false; } 
-                    if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                    if (this.price === undefined) { this.price = null; } 
-                    if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                    if (this.currency === undefined) { this.currency = null; } 
-                    if (this.properties === undefined) { this.properties = null; } 
-                    if (this.category === undefined) { this.category = null; } 
-                    if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                }
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((typeof information === 'string') || information === null) && ((license != null && license instanceof <any>Array && (license.length == 0 || license[0] == null ||(typeof license[0] === 'string'))) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((grade != null && (grade.constructor != null && grade.constructor["__interfaces"] != null && grade.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || grade === null) && ((icon != null && (icon.constructor != null && icon.constructor["__interfaces"] != null && icon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || icon === null) && ((planIcon != null && (planIcon.constructor != null && planIcon.constructor["__interfaces"] != null && planIcon.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || planIcon === null) && ((typeof model === 'number') || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'number') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((typeof movable === 'string') || movable === null) && ((doorOrWindow != null && doorOrWindow instanceof <any>Array && (doorOrWindow.length == 0 || doorOrWindow[0] == null ||doorOrWindow[0] instanceof Array)) || doorOrWindow === null) && ((typeof staircaseCutOutShape === 'boolean') || staircaseCutOutShape === null) && ((typeof color === 'string') || color === null) && ((typeof modelRotation === 'boolean') || modelRotation === null) && ((typeof modelFlags === 'boolean') || modelFlags === null) && ((typeof modelSize === 'boolean') || modelSize === null) && ((creator != null && creator instanceof <any>Big) || creator === null) && ((resizable != null && resizable instanceof <any>Big) || resizable === null) && ((typeof deformable === 'string') || deformable === null) && texturable === undefined && horizontallyRotatable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let tags: any = __args[4];
-            let creationDate: any = __args[5];
-            let grade: any = __args[6];
-            let icon: any = __args[7];
-            let planIcon: any = __args[8];
-            let model: any = __args[9];
-            let width: any = __args[10];
-            let depth: any = __args[11];
-            let height: any = __args[12];
-            let elevation: any = __args[13];
-            let dropOnTopElevation: any = __args[14];
-            let movable: any = __args[15];
-            let staircaseCutOutShape: any = __args[16];
-            let modelRotation: any = __args[17];
-            let backFaceShown: any = __args[18];
-            let creator: any = __args[19];
-            let resizable: any = __args[20];
-            let deformable: any = __args[21];
-            let texturable: any = __args[22];
-            let price: any = __args[23];
-            let valueAddedTaxPercentage: any = __args[24];
-            let currency: any = __args[25];
-            {
-                let __args = arguments;
-                let modelSize: any = null;
-                let horizontallyRotatable: any = true;
-                {
-                    let __args = arguments;
-                    let properties: any = null;
-                    {
-                        let __args = arguments;
-                        let modelFlags: any = backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0;
-                        {
-                            let __args = arguments;
-                            let license: any = null;
-                            let contents: any = null;
-                            {
-                                let __args = arguments;
-                                let doorOrWindow: any = false;
-                                let color: any = null;
-                                let iconYaw: any = <number>Math.PI / 8;
-                                let iconPitch: any = 0;
-                                let iconScale: any = 1;
-                                let proportional: any = true;
-                                let modifiable: any = false;
-                                if (this.id === undefined) { this.id = null; } 
-                                if (this.name === undefined) { this.name = null; } 
-                                if (this.description === undefined) { this.description = null; } 
-                                if (this.information === undefined) { this.information = null; } 
-                                if (this.license === undefined) { this.license = null; } 
-                                if (this.tags === undefined) { this.tags = null; } 
-                                if (this.creationDate === undefined) { this.creationDate = null; } 
-                                if (this.grade === undefined) { this.grade = null; } 
-                                if (this.icon === undefined) { this.icon = null; } 
-                                if (this.planIcon === undefined) { this.planIcon = null; } 
-                                if (this.model === undefined) { this.model = null; } 
-                                if (this.width === undefined) { this.width = 0; } 
-                                if (this.depth === undefined) { this.depth = 0; } 
-                                if (this.height === undefined) { this.height = 0; } 
-                                if (this.proportional === undefined) { this.proportional = false; } 
-                                if (this.elevation === undefined) { this.elevation = 0; } 
-                                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                                if (this.movable === undefined) { this.movable = false; } 
-                                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                                if (this.modelSize === undefined) { this.modelSize = null; } 
-                                if (this.creator === undefined) { this.creator = null; } 
-                                if (this.color === undefined) { this.color = null; } 
-                                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                                if (this.modifiable === undefined) { this.modifiable = false; } 
-                                if (this.resizable === undefined) { this.resizable = false; } 
-                                if (this.deformable === undefined) { this.deformable = false; } 
-                                if (this.texturable === undefined) { this.texturable = false; } 
-                                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                                if (this.price === undefined) { this.price = null; } 
-                                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                                if (this.currency === undefined) { this.currency = null; } 
-                                if (this.properties === undefined) { this.properties = null; } 
-                                if (this.category === undefined) { this.category = null; } 
-                                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                                this.id = id;
-                                this.name = name;
-                                this.description = description;
-                                this.information = information;
-                                this.license = license;
-                                this.tags = tags;
-                                this.creationDate = creationDate;
-                                this.grade = grade;
-                                this.icon = icon;
-                                this.planIcon = planIcon;
-                                this.model = model;
-                                this.width = width;
-                                this.depth = depth;
-                                this.height = height;
-                                this.elevation = elevation;
-                                this.dropOnTopElevation = dropOnTopElevation;
-                                this.movable = movable;
-                                this.doorOrWindow = doorOrWindow;
-                                this.color = color;
-                                this.staircaseCutOutShape = staircaseCutOutShape;
-                                this.creator = creator;
-                                this.horizontallyRotatable = horizontallyRotatable;
-                                this.price = price;
-                                this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                                this.currency = currency;
-                                if (properties == null || /* size */Object.keys(properties).length === 0){
-                                    if (contents == null || /* size */Object.keys(contents).length === 0){
-                                        this.properties = /* emptyMap */{};
-                                    } else if (/* size */Object.keys(contents).length === 1){
-                                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                                    } else {
-                                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                                    }
-                                } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                                } else {
-                                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                                    if (contents != null){
-                                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                                    }
-                                }
-                                if (modelRotation == null){
-                                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                                } else {
-                                    this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                                }
-                                this.modelFlags = modelFlags;
-                                this.modelSize = modelSize;
-                                this.resizable = resizable;
-                                this.deformable = deformable;
-                                this.texturable = texturable;
-                                this.iconYaw = iconYaw;
-                                this.iconPitch = iconPitch;
-                                this.iconScale = iconScale;
-                                this.proportional = proportional;
-                                this.modifiable = modifiable;
-                            }
-                            if (this.id === undefined) { this.id = null; } 
-                            if (this.name === undefined) { this.name = null; } 
-                            if (this.description === undefined) { this.description = null; } 
-                            if (this.information === undefined) { this.information = null; } 
-                            if (this.license === undefined) { this.license = null; } 
-                            if (this.tags === undefined) { this.tags = null; } 
-                            if (this.creationDate === undefined) { this.creationDate = null; } 
-                            if (this.grade === undefined) { this.grade = null; } 
-                            if (this.icon === undefined) { this.icon = null; } 
-                            if (this.planIcon === undefined) { this.planIcon = null; } 
-                            if (this.model === undefined) { this.model = null; } 
-                            if (this.width === undefined) { this.width = 0; } 
-                            if (this.depth === undefined) { this.depth = 0; } 
-                            if (this.height === undefined) { this.height = 0; } 
-                            if (this.proportional === undefined) { this.proportional = false; } 
-                            if (this.elevation === undefined) { this.elevation = 0; } 
-                            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                            if (this.movable === undefined) { this.movable = false; } 
-                            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                            if (this.modelSize === undefined) { this.modelSize = null; } 
-                            if (this.creator === undefined) { this.creator = null; } 
-                            if (this.color === undefined) { this.color = null; } 
-                            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                            if (this.iconScale === undefined) { this.iconScale = 0; } 
-                            if (this.modifiable === undefined) { this.modifiable = false; } 
-                            if (this.resizable === undefined) { this.resizable = false; } 
-                            if (this.deformable === undefined) { this.deformable = false; } 
-                            if (this.texturable === undefined) { this.texturable = false; } 
-                            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                            if (this.price === undefined) { this.price = null; } 
-                            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                            if (this.currency === undefined) { this.currency = null; } 
-                            if (this.properties === undefined) { this.properties = null; } 
-                            if (this.category === undefined) { this.category = null; } 
-                            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                        }
-                        if (this.id === undefined) { this.id = null; } 
-                        if (this.name === undefined) { this.name = null; } 
-                        if (this.description === undefined) { this.description = null; } 
-                        if (this.information === undefined) { this.information = null; } 
-                        if (this.license === undefined) { this.license = null; } 
-                        if (this.tags === undefined) { this.tags = null; } 
-                        if (this.creationDate === undefined) { this.creationDate = null; } 
-                        if (this.grade === undefined) { this.grade = null; } 
-                        if (this.icon === undefined) { this.icon = null; } 
-                        if (this.planIcon === undefined) { this.planIcon = null; } 
-                        if (this.model === undefined) { this.model = null; } 
-                        if (this.width === undefined) { this.width = 0; } 
-                        if (this.depth === undefined) { this.depth = 0; } 
-                        if (this.height === undefined) { this.height = 0; } 
-                        if (this.proportional === undefined) { this.proportional = false; } 
-                        if (this.elevation === undefined) { this.elevation = 0; } 
-                        if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                        if (this.movable === undefined) { this.movable = false; } 
-                        if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                        if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                        if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                        if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                        if (this.modelSize === undefined) { this.modelSize = null; } 
-                        if (this.creator === undefined) { this.creator = null; } 
-                        if (this.color === undefined) { this.color = null; } 
-                        if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                        if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                        if (this.iconScale === undefined) { this.iconScale = 0; } 
-                        if (this.modifiable === undefined) { this.modifiable = false; } 
-                        if (this.resizable === undefined) { this.resizable = false; } 
-                        if (this.deformable === undefined) { this.deformable = false; } 
-                        if (this.texturable === undefined) { this.texturable = false; } 
-                        if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                        if (this.price === undefined) { this.price = null; } 
-                        if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                        if (this.currency === undefined) { this.currency = null; } 
-                        if (this.properties === undefined) { this.properties = null; } 
-                        if (this.category === undefined) { this.category = null; } 
-                        if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                    }
-                    if (this.id === undefined) { this.id = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.description === undefined) { this.description = null; } 
-                    if (this.information === undefined) { this.information = null; } 
-                    if (this.license === undefined) { this.license = null; } 
-                    if (this.tags === undefined) { this.tags = null; } 
-                    if (this.creationDate === undefined) { this.creationDate = null; } 
-                    if (this.grade === undefined) { this.grade = null; } 
-                    if (this.icon === undefined) { this.icon = null; } 
-                    if (this.planIcon === undefined) { this.planIcon = null; } 
-                    if (this.model === undefined) { this.model = null; } 
-                    if (this.width === undefined) { this.width = 0; } 
-                    if (this.depth === undefined) { this.depth = 0; } 
-                    if (this.height === undefined) { this.height = 0; } 
-                    if (this.proportional === undefined) { this.proportional = false; } 
-                    if (this.elevation === undefined) { this.elevation = 0; } 
-                    if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                    if (this.movable === undefined) { this.movable = false; } 
-                    if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                    if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                    if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                    if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                    if (this.modelSize === undefined) { this.modelSize = null; } 
-                    if (this.creator === undefined) { this.creator = null; } 
-                    if (this.color === undefined) { this.color = null; } 
-                    if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                    if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                    if (this.iconScale === undefined) { this.iconScale = 0; } 
-                    if (this.modifiable === undefined) { this.modifiable = false; } 
-                    if (this.resizable === undefined) { this.resizable = false; } 
-                    if (this.deformable === undefined) { this.deformable = false; } 
-                    if (this.texturable === undefined) { this.texturable = false; } 
-                    if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                    if (this.price === undefined) { this.price = null; } 
-                    if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                    if (this.currency === undefined) { this.currency = null; } 
-                    if (this.properties === undefined) { this.properties = null; } 
-                    if (this.category === undefined) { this.category = null; } 
-                    if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                }
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((name != null && (name.constructor != null && name.constructor["__interfaces"] != null && name.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || name === null) && ((description != null && (description.constructor != null && description.constructor["__interfaces"] != null && description.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || description === null) && ((typeof information === 'number') || information === null) && ((typeof license === 'number') || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'boolean') || grade === null) && ((typeof icon === 'string') || icon === null) && ((typeof planIcon === 'number') || planIcon === null) && ((model != null && model instanceof <any>Array && (model.length == 0 || model[0] == null ||model[0] instanceof Array)) || model === null) && ((typeof width === 'number') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'string') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'number') || dropOnTopElevation === null) && ((typeof movable === 'number') || movable === null) && ((typeof doorOrWindow === 'boolean') || doorOrWindow === null) && staircaseCutOutShape === undefined && color === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && horizontallyRotatable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let name: any = __args[0];
-            let icon: any = __args[1];
-            let model: any = __args[2];
-            let width: any = __args[3];
-            let depth: any = __args[4];
-            let height: any = __args[5];
-            let elevation: any = __args[6];
-            let movable: any = __args[7];
-            let staircaseCutOutShape: any = __args[8];
-            let color: any = __args[9];
-            let modelRotation: any = __args[10];
-            let modelFlags: any = __args[11];
-            let modelSize: any = __args[12];
-            let creator: any = __args[13];
-            let iconYaw: any = __args[14];
-            let iconPitch: any = __args[15];
-            let iconScale: any = __args[16];
-            let proportional: any = __args[17];
-            {
-                let __args = arguments;
-                let id: any = null;
-                let description: any = null;
-                let information: any = null;
-                let license: any = null;
-                let tags: any = [];
-                let creationDate: any = /* currentTimeMillis */Date.now();
-                let grade: any = null;
-                let planIcon: any = null;
-                let dropOnTopElevation: any = 1.0;
-                let doorOrWindow: any = false;
-                let resizable: any = true;
-                let deformable: any = true;
-                let texturable: any = true;
-                let horizontallyRotatable: any = true;
-                let price: any = null;
-                let valueAddedTaxPercentage: any = null;
-                let currency: any = null;
-                let properties: any = null;
-                let contents: any = null;
-                let modifiable: any = true;
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                this.id = id;
-                this.name = name;
-                this.description = description;
-                this.information = information;
-                this.license = license;
-                this.tags = tags;
-                this.creationDate = creationDate;
-                this.grade = grade;
-                this.icon = icon;
-                this.planIcon = planIcon;
-                this.model = model;
-                this.width = width;
-                this.depth = depth;
-                this.height = height;
-                this.elevation = elevation;
-                this.dropOnTopElevation = dropOnTopElevation;
-                this.movable = movable;
-                this.doorOrWindow = doorOrWindow;
-                this.color = color;
-                this.staircaseCutOutShape = staircaseCutOutShape;
-                this.creator = creator;
-                this.horizontallyRotatable = horizontallyRotatable;
-                this.price = price;
-                this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                this.currency = currency;
-                if (properties == null || /* size */Object.keys(properties).length === 0){
-                    if (contents == null || /* size */Object.keys(contents).length === 0){
-                        this.properties = /* emptyMap */{};
-                    } else if (/* size */Object.keys(contents).length === 1){
-                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                    } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                    }
-                } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                    if (contents != null){
-                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                    }
-                }
-                if (modelRotation == null){
-                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                } else {
-                    this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                }
-                this.modelFlags = modelFlags;
-                this.modelSize = modelSize;
-                this.resizable = resizable;
-                this.deformable = deformable;
-                this.texturable = texturable;
-                this.iconYaw = iconYaw;
-                this.iconPitch = iconPitch;
-                this.iconScale = iconScale;
-                this.proportional = proportional;
-                this.modifiable = modifiable;
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((information != null && (information.constructor != null && information.constructor["__interfaces"] != null && information.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || information === null) && ((license != null && (license.constructor != null && license.constructor["__interfaces"] != null && license.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || license === null) && ((tags != null && (tags.constructor != null && tags.constructor["__interfaces"] != null && tags.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'number') || planIcon === null) && ((typeof model === 'boolean') || model === null) && ((width != null && width instanceof <any>Array && (width.length == 0 || width[0] == null ||width[0] instanceof Array)) || width === null) && ((typeof depth === 'string') || depth === null) && ((typeof height === 'boolean') || height === null) && ((typeof elevation === 'boolean') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && ((movable != null && movable instanceof <any>Big) || movable === null) && ((doorOrWindow != null && doorOrWindow instanceof <any>Big) || doorOrWindow === null) && staircaseCutOutShape === undefined && color === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && horizontallyRotatable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            // CatalogPieceOfFurniture.java:224-233 at bb90e71 delegates through constructors upstream's adapter erased (java:262, 305) to the
-            // private 38-argument one: JSweet emitted no body, and the piece had no values at all (docs/FORK.md, "Defects fixed after the conversion")
-            const __args = arguments;
-            const icon: Content = __args[3];
-            const planIcon: Content = __args[4];
-            const model: Content = __args[5];
-            const width: number = __args[6];
-            const depth: number = __args[7];
-            const height: number = __args[8];
-            const elevation: number = __args[9];
-            const movable: boolean = __args[10];
-            const modelRotation: number[][] = __args[11];
-            const creator: string = __args[12];
-            const resizable: boolean = __args[13];
-            const deformable: boolean = __args[14];
-            const texturable: boolean = __args[15];
-            const price: Big = __args[16];
-            const valueAddedTaxPercentage: Big = __args[17];
-            // The values of the chain (java:231-232 staircaseCutOutShape and currency null; 269 information null, tags empty, creationDate
-            // and grade null; 313 passes null into the information slot of the private constructor (java:778-779) and the information of
-            // 269 into its license slot, upstream's argument order: both null; 313-315 dropOnTopElevation 1, doorOrWindow false, color
-            // null, modelFlags 0, modelSize null, horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8,
-            // iconPitch 0, iconScale 1, proportional, not modifiable), then the private 38-argument constructor's body (java:792-848)
-            this.id = id;
-            this.name = name;
-            this.description = description;
-            this.information = null;
-            this.license = null;
-            this.tags = [];
-            this.creationDate = null;
-            this.grade = null;
-            this.icon = icon;
-            this.planIcon = planIcon;
-            this.model = model;
-            this.width = width;
-            this.depth = depth;
-            this.height = height;
-            this.elevation = elevation;
-            this.dropOnTopElevation = 1;
-            this.movable = movable;
-            this.doorOrWindow = false;
-            this.color = null;
-            this.staircaseCutOutShape = null;
-            this.creator = creator;
-            this.horizontallyRotatable = true;
-            this.price = price;
-            this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-            this.currency = null;
-            this.properties = /* emptyMap */{};
-            if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-            } else {
-                this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-            }
-            this.modelFlags = 0;
-            this.modelSize = null;
-            this.resizable = resizable;
-            this.deformable = deformable;
-            this.texturable = texturable;
-            this.iconYaw = <number>Math.PI / 8;
-            this.iconPitch = 0;
-            this.iconScale = 1;
-            this.proportional = true;
-            this.modifiable = false;
-            this.category = null;
-            this.filterCollationKey = null;
-        } else if (((typeof id === 'string') || id === null) && ((name != null && (name.constructor != null && name.constructor["__interfaces"] != null && name.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || name === null) && ((description != null && (description.constructor != null && description.constructor["__interfaces"] != null && description.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || description === null) && ((typeof information === 'number') || information === null) && ((typeof license === 'number') || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'boolean') || grade === null) && ((typeof icon === 'string') || icon === null) && ((typeof planIcon === 'number') || planIcon === null) && ((model != null && model instanceof <any>Array && (model.length == 0 || model[0] == null ||model[0] instanceof Array)) || model === null) && ((typeof width === 'boolean') || width === null) && ((typeof depth === 'number') || depth === null) && ((typeof height === 'string') || height === null) && ((typeof elevation === 'number') || elevation === null) && ((typeof dropOnTopElevation === 'boolean') || dropOnTopElevation === null) && movable === undefined && doorOrWindow === undefined && staircaseCutOutShape === undefined && color === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && horizontallyRotatable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            let __args = arguments;
-            let name: any = __args[0];
-            let icon: any = __args[1];
-            let model: any = __args[2];
-            let width: any = __args[3];
-            let depth: any = __args[4];
-            let height: any = __args[5];
-            let elevation: any = __args[6];
-            let movable: any = __args[7];
-            let staircaseCutOutShape: any = __args[8];
-            let color: any = __args[9];
-            let modelRotation: any = __args[10];
-            let backFaceShown: any = __args[11];
-            let modelSize: any = __args[12];
-            let creator: any = __args[13];
-            let iconYaw: any = __args[14];
-            let proportional: any = __args[15];
-            {
-                let __args = arguments;
-                let id: any = null;
-                let description: any = null;
-                let information: any = null;
-                let license: any = null;
-                let tags: any = [];
-                let creationDate: any = /* currentTimeMillis */Date.now();
-                let grade: any = null;
-                let planIcon: any = null;
-                let dropOnTopElevation: any = 1.0;
-                let doorOrWindow: any = false;
-                let modelFlags: any = backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0;
-                let resizable: any = true;
-                let deformable: any = true;
-                let texturable: any = true;
-                let horizontallyRotatable: any = true;
-                let price: any = null;
-                let valueAddedTaxPercentage: any = null;
-                let currency: any = null;
-                let properties: any = null;
-                let contents: any = null;
-                let iconPitch: any = <number>(-Math.PI / 16);
-                let iconScale: any = 1;
-                let modifiable: any = true;
-                if (this.id === undefined) { this.id = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.description === undefined) { this.description = null; } 
-                if (this.information === undefined) { this.information = null; } 
-                if (this.license === undefined) { this.license = null; } 
-                if (this.tags === undefined) { this.tags = null; } 
-                if (this.creationDate === undefined) { this.creationDate = null; } 
-                if (this.grade === undefined) { this.grade = null; } 
-                if (this.icon === undefined) { this.icon = null; } 
-                if (this.planIcon === undefined) { this.planIcon = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-                if (this.modelSize === undefined) { this.modelSize = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.modifiable === undefined) { this.modifiable = false; } 
-                if (this.resizable === undefined) { this.resizable = false; } 
-                if (this.deformable === undefined) { this.deformable = false; } 
-                if (this.texturable === undefined) { this.texturable = false; } 
-                if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-                if (this.price === undefined) { this.price = null; } 
-                if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-                this.id = id;
-                this.name = name;
-                this.description = description;
-                this.information = information;
-                this.license = license;
-                this.tags = tags;
-                this.creationDate = creationDate;
-                this.grade = grade;
-                this.icon = icon;
-                this.planIcon = planIcon;
-                this.model = model;
-                this.width = width;
-                this.depth = depth;
-                this.height = height;
-                this.elevation = elevation;
-                this.dropOnTopElevation = dropOnTopElevation;
-                this.movable = movable;
-                this.doorOrWindow = doorOrWindow;
-                this.color = color;
-                this.staircaseCutOutShape = staircaseCutOutShape;
-                this.creator = creator;
-                this.horizontallyRotatable = horizontallyRotatable;
-                this.price = price;
-                this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-                this.currency = currency;
-                if (properties == null || /* size */Object.keys(properties).length === 0){
-                    if (contents == null || /* size */Object.keys(contents).length === 0){
-                        this.properties = /* emptyMap */{};
-                    } else if (/* size */Object.keys(contents).length === 1){
-                        this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any><any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(contents)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(contents)).next());
-                    } else {
-                        this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(contents));
-                    }
-                } else if (/* size */Object.keys(properties).length === 1 && (contents == null || /* size */Object.keys(contents).length === 0)){
-                    this.properties = /* singletonMap */(k => { let o = {}; CatalogPieceOfFurniture.putEntry(o, k, <any>/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* values */(obj => Object.keys(obj).map(key => obj[key]))(properties)).next()); return o; })(/* iterator */((a) => { var i = 0; return { next: function() { return i<a.length?a[i++]:null; }, hasNext: function() { return i<a.length; }}})(/* keySet */Object.keys(properties)).next());
-                } else {
-                    this.properties = <any>(((o) => { let r = {}; for(let p in o) CatalogPieceOfFurniture.putEntry(r, p, o[p]); return r; })(properties));
-                    if (contents != null){
-                        /* putAll */(function (m, n) {for (var i in n) CatalogPieceOfFurniture.putEntry(m, i, n [i]);})(this.properties,contents);
-                    }
-                }
-                if (modelRotation == null){
-                    this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-                } else {
-                    this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-                }
-                this.modelFlags = modelFlags;
-                this.modelSize = modelSize;
-                this.resizable = resizable;
-                this.deformable = deformable;
-                this.texturable = texturable;
-                this.iconYaw = iconYaw;
-                this.iconPitch = iconPitch;
-                this.iconScale = iconScale;
-                this.proportional = proportional;
-                this.modifiable = modifiable;
-            }
-            if (this.id === undefined) { this.id = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.description === undefined) { this.description = null; } 
-            if (this.information === undefined) { this.information = null; } 
-            if (this.license === undefined) { this.license = null; } 
-            if (this.tags === undefined) { this.tags = null; } 
-            if (this.creationDate === undefined) { this.creationDate = null; } 
-            if (this.grade === undefined) { this.grade = null; } 
-            if (this.icon === undefined) { this.icon = null; } 
-            if (this.planIcon === undefined) { this.planIcon = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.dropOnTopElevation === undefined) { this.dropOnTopElevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.modelFlags === undefined) { this.modelFlags = 0; } 
-            if (this.modelSize === undefined) { this.modelSize = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.modifiable === undefined) { this.modifiable = false; } 
-            if (this.resizable === undefined) { this.resizable = false; } 
-            if (this.deformable === undefined) { this.deformable = false; } 
-            if (this.texturable === undefined) { this.texturable = false; } 
-            if (this.horizontallyRotatable === undefined) { this.horizontallyRotatable = false; } 
-            if (this.price === undefined) { this.price = null; } 
-            if (this.valueAddedTaxPercentage === undefined) { this.valueAddedTaxPercentage = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.filterCollationKey === undefined) { this.filterCollationKey = null; } 
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((information != null && (information.constructor != null && information.constructor["__interfaces"] != null && information.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || information === null) && ((license != null && (license.constructor != null && license.constructor["__interfaces"] != null && license.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || license === null) && ((tags != null && (tags.constructor != null && tags.constructor["__interfaces"] != null && tags.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'number') || planIcon === null) && ((typeof model === 'boolean') || model === null) && ((width != null && width instanceof <any>Array && (width.length == 0 || width[0] == null ||width[0] instanceof Array)) || width === null) && ((typeof depth === 'string') || depth === null) && ((typeof height === 'boolean') || height === null) && ((elevation != null && elevation instanceof <any>Big) || elevation === null) && ((dropOnTopElevation != null && dropOnTopElevation instanceof <any>Big) || dropOnTopElevation === null) && movable === undefined && doorOrWindow === undefined && staircaseCutOutShape === undefined && color === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && horizontallyRotatable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            // CatalogPieceOfFurniture.java:191-197 at bb90e71 delegates to the 18-argument constructor (java:224) with deformable and texturable
-            // true, whose chain runs through constructors upstream's adapter erased: JSweet emitted no body, and the piece had no values at all
-            // (docs/FORK.md, "Defects fixed after the conversion")
-            const __args = arguments;
-            const icon: Content = __args[3];
-            const planIcon: Content = __args[4];
-            const model: Content = __args[5];
-            const width: number = __args[6];
-            const depth: number = __args[7];
-            const height: number = __args[8];
-            const elevation: number = __args[9];
-            const movable: boolean = __args[10];
-            const modelRotation: number[][] = __args[11];
-            const creator: string = __args[12];
-            const resizable: boolean = __args[13];
-            const price: Big = __args[14];
-            const valueAddedTaxPercentage: Big = __args[15];
-            // The values of the chain (java:231-232 staircaseCutOutShape and currency null; 269 information null, tags empty, creationDate
-            // and grade null; 313 passes null into the information slot of the private constructor (java:778-779) and the information of
-            // 269 into its license slot, upstream's argument order: both null; 313-315 dropOnTopElevation 1, doorOrWindow false, color
-            // null, modelFlags 0, modelSize null, horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8,
-            // iconPitch 0, iconScale 1, proportional, not modifiable), then the private 38-argument constructor's body (java:792-848)
-            this.id = id;
-            this.name = name;
-            this.description = description;
-            this.information = null;
-            this.license = null;
-            this.tags = [];
-            this.creationDate = null;
-            this.grade = null;
-            this.icon = icon;
-            this.planIcon = planIcon;
-            this.model = model;
-            this.width = width;
-            this.depth = depth;
-            this.height = height;
-            this.elevation = elevation;
-            this.dropOnTopElevation = 1;
-            this.movable = movable;
-            this.doorOrWindow = false;
-            this.color = null;
-            this.staircaseCutOutShape = null;
-            this.creator = creator;
-            this.horizontallyRotatable = true;
-            this.price = price;
-            this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-            this.currency = null;
-            this.properties = /* emptyMap */{};
-            if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-            } else {
-                this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-            }
-            this.modelFlags = 0;
-            this.modelSize = null;
-            this.resizable = resizable;
-            this.deformable = true;
-            this.texturable = true;
-            this.iconYaw = <number>Math.PI / 8;
-            this.iconPitch = 0;
-            this.iconScale = 1;
-            this.proportional = true;
-            this.modifiable = false;
-            this.category = null;
-            this.filterCollationKey = null;
-        } else if (((typeof id === 'string') || id === null) && ((typeof name === 'string') || name === null) && ((typeof description === 'string') || description === null) && ((information != null && (information.constructor != null && information.constructor["__interfaces"] != null && information.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || information === null) && ((license != null && (license.constructor != null && license.constructor["__interfaces"] != null && license.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)) || license === null) && ((typeof tags === 'number') || tags === null) && ((typeof creationDate === 'number') || creationDate === null) && ((typeof grade === 'number') || grade === null) && ((typeof icon === 'number') || icon === null) && ((typeof planIcon === 'boolean') || planIcon === null) && ((typeof model === 'boolean') || model === null) && ((width != null && width instanceof <any>Array && (width.length == 0 || width[0] == null ||width[0] instanceof Array)) || width === null) && ((typeof depth === 'string') || depth === null) && ((typeof height === 'boolean') || height === null) && ((elevation != null && elevation instanceof <any>Big) || elevation === null) && ((dropOnTopElevation != null && dropOnTopElevation instanceof <any>Big) || dropOnTopElevation === null) && movable === undefined && doorOrWindow === undefined && staircaseCutOutShape === undefined && color === undefined && modelRotation === undefined && modelFlags === undefined && modelSize === undefined && creator === undefined && resizable === undefined && deformable === undefined && texturable === undefined && horizontallyRotatable === undefined && price === undefined && valueAddedTaxPercentage === undefined && currency === undefined && properties === undefined && contents === undefined && iconYaw === undefined && iconPitch === undefined && iconScale === undefined && proportional === undefined && modifiable === undefined) {
-            // CatalogPieceOfFurniture.java:133-139 at bb90e71 delegates to the 15-argument constructor (java:162, erased), which drops
-            // doorOrWindow (__args[10]) and passes a null plan icon to the 16-argument one (java:191: deformable and texturable true), whose
-            // chain runs through constructors upstream's adapter erased: JSweet emitted no body, and the piece had no values at all
-            // (docs/FORK.md, "Defects fixed after the conversion")
-            const __args = arguments;
-            const icon: Content = __args[3];
-            const model: Content = __args[4];
-            const width: number = __args[5];
-            const depth: number = __args[6];
-            const height: number = __args[7];
-            const elevation: number = __args[8];
-            const movable: boolean = __args[9];
-            const modelRotation: number[][] = __args[11];
-            const creator: string = __args[12];
-            const resizable: boolean = __args[13];
-            const price: Big = __args[14];
-            const valueAddedTaxPercentage: Big = __args[15];
-            // The values of the chain (java:231-232 staircaseCutOutShape and currency null; 269 information null, tags empty, creationDate
-            // and grade null; 313 passes null into the information slot of the private constructor (java:778-779) and the information of
-            // 269 into its license slot, upstream's argument order: both null; 313-315 dropOnTopElevation 1, doorOrWindow false, color
-            // null, modelFlags 0, modelSize null, horizontallyRotatable true, properties and contents null, iconYaw (float)Math.PI / 8,
-            // iconPitch 0, iconScale 1, proportional, not modifiable), then the private 38-argument constructor's body (java:792-848)
-            this.id = id;
-            this.name = name;
-            this.description = description;
-            this.information = null;
-            this.license = null;
-            this.tags = [];
-            this.creationDate = null;
-            this.grade = null;
-            this.icon = icon;
-            this.planIcon = null;
-            this.model = model;
-            this.width = width;
-            this.depth = depth;
-            this.height = height;
-            this.elevation = elevation;
-            this.dropOnTopElevation = 1;
-            this.movable = movable;
-            this.doorOrWindow = false;
-            this.color = null;
-            this.staircaseCutOutShape = null;
-            this.creator = creator;
-            this.horizontallyRotatable = true;
-            this.price = price;
-            this.valueAddedTaxPercentage = valueAddedTaxPercentage;
-            this.currency = null;
-            this.properties = /* emptyMap */{};
-            if (modelRotation == null){
-                this.modelRotation = PieceOfFurniture.IDENTITY_ROTATION;
-            } else {
-                this.modelRotation = CatalogPieceOfFurniture.deepClone(modelRotation);
-            }
-            this.modelFlags = 0;
-            this.modelSize = null;
-            this.resizable = resizable;
-            this.deformable = true;
-            this.texturable = true;
-            this.iconYaw = <number>Math.PI / 8;
-            this.iconPitch = 0;
-            this.iconScale = 1;
-            this.proportional = true;
-            this.modifiable = false;
-            this.category = null;
-            this.filterCollationKey = null;
-        } else throw new Error('invalid overload');
+        }
+        return merged;
     }
 
     /**
@@ -2278,10 +756,10 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @private
      */
     static deepClone(array: number[][]): number[][] {
-        const clone: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(array.length);
-        for(let i: number = 0; i < array.length; i++) {{
-            clone[i] = /* clone */array[i].slice(0);
-        };}
+        const clone: number[][] = [];
+        for (let i = 0; i < array.length; i++) {
+            clone.push(array[i].slice(0));
+        }
         return clone;
     }
 
@@ -2430,16 +908,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @param {string} name
      */
     public getProperty(name: string): string {
-        if (name == null) {
-            // HashMap.get(null): no property has a null name here (docs/FORK.md, defect 144)
-            return null;
-        }
-        const propertyValue: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
-        if (typeof propertyValue === 'string'){
-            return <string>propertyValue;
-        } else {
-            return null;
-        }
+        const propertyValue = this.getPropertyValue(name);
+        return typeof propertyValue === 'string' ? propertyValue : null;
     }
 
     /**
@@ -2447,7 +917,24 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {string[]} a collection of all the names of the properties
      */
     public getPropertyNames(): Array<string> {
-        return /* keySet */Object.keys(this.properties);
+        return Object.keys(this.properties);
+    }
+
+    /**
+     * Returns the value of the property or content <code>name</code>, or <code>null</code>: Map.get of an own key of the map, never a
+     * member of Object.prototype; a null name reads null, as HashMap.get(null) of a map without a null key (docs/FORK.md, defects 144-146).
+     */
+    private getPropertyValue(name: string | null): string | Content | null {
+        return name != null && Object.prototype.hasOwnProperty.call(this.properties, name) ? this.properties[name] : null;
+    }
+
+    /**
+     * Returns <code>true</code> if a value of the properties is a content (Java's <code>instanceof Content</code>): a value is a String
+     * or a Content (the maps of CPF:612-628), and only a content's class lists the Content interface.
+     */
+    private static isContent(value: string | Content | null): boolean {
+        const interfaces: string[] | undefined = value == null ? undefined : value.constructor["__interfaces"];
+        return interfaces !== undefined && interfaces.indexOf("com.eteks.sweethome3d.model.Content") >= 0;
     }
 
     /**
@@ -2456,16 +943,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @param {string} name
      */
     public getContentProperty(name: string): Content {
-        if (name == null) {
-            // HashMap.get(null): no content has a null name here (docs/FORK.md, defect 145)
-            return null;
-        }
-        const propertyValue: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
-        if (propertyValue != null && (propertyValue.constructor != null && propertyValue.constructor["__interfaces"] != null && propertyValue.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0)){
-            return <Content><any>propertyValue;
-        } else {
-            return null;
-        }
+        const propertyValue = this.getPropertyValue(name);
+        return CatalogPieceOfFurniture.isContent(propertyValue) ? <Content>propertyValue : null;
     }
 
     /**
@@ -2474,11 +953,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {boolean}
      */
     public isContentProperty(name: string): boolean {
-        if (name == null) {
-            // HashMap.get(null): no content has a null name here (docs/FORK.md, defect 146)
-            return false;
-        }
-        return (/* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name) != null && (/* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor != null && /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor["__interfaces"] != null && /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name).constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Content") >= 0));
+        return CatalogPieceOfFurniture.isContent(this.getPropertyValue(name));
     }
 
     /**
@@ -2524,7 +999,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {number}
      */
     public compareTo(piece: CatalogPieceOfFurniture): number {
-        const nameComparison: number = CatalogPieceOfFurniture.COMPARATOR_$LI$().compare(this.name, piece.name);
+        const nameComparison: number = CatalogPieceOfFurniture.COMPARATOR.compare(this.name, piece.name);
         if (nameComparison !== 0){
             return nameComparison;
         } else {
@@ -2544,13 +1019,13 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         let checkedCriteria: number = 0;
         if (filterCriteriaCollationKeys.length > 0){
             const furnitureCollationKey: number[] = this.getPieceOfFurnitureCollationKey();
-            for(let i: number = 0; i < filterCriteriaCollationKeys.length; i++) {{
-                if (this.isSubCollationKey(furnitureCollationKey, filterCriteriaCollationKeys[i], 0)){
+            for (let i = 0; i < filterCriteriaCollationKeys.length; i++) {
+                if (this.isSubCollationKey(furnitureCollationKey, filterCriteriaCollationKeys[i], 0)) {
                     checkedCriteria++;
                 } else {
                     break;
                 }
-            };}
+            }
         }
         return checkedCriteria === filterCriteriaCollationKeys.length;
     }
@@ -2562,28 +1037,20 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @private
      */
     /*private*/ getFilterCollationKeys(filter: string): number[][] {
-        if (filter.length === 0){
-            return CatalogPieceOfFurniture.EMPTY_CRITERIA_$LI$();
+        if (filter.length === 0) {
+            return CatalogPieceOfFurniture.EMPTY_CRITERIA;
         }
-        let filterCollationKeys: number[][] = CatalogPieceOfFurniture.recentFilters_$LI$().get(filter);
-        if (filterCollationKeys == null){
+        let filterCollationKeys = CatalogPieceOfFurniture.recentFilters.get(filter);
+        if (filterCollationKeys === undefined) {
             // Java: filter.split("\\s|\\p{Punct}|\\|"): [ \t\n\x0B\f\r] or one of the 32 ASCII punctuation characters (docs/FORK.md, "Defects fixed after the conversion")
-            const filterCriteria: string[] = filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/);
-            const filterCriteriaCollationKeys: Array<number[]> = <any>([]);
-            for(let index = 0; index < filterCriteria.length; index++) {
-                let criterion = filterCriteria[index];
-                {
-                    if (criterion.length > 0){
-                        /* add */(filterCriteriaCollationKeys.push(CatalogPieceOfFurniture.COMPARATOR_$LI$().getCollationKey(criterion).toByteArray())>0);
-                    }
+            const filterCriteriaCollationKeys: number[][] = [];
+            for (const criterion of filter.split(/[ \t\n\v\f\r!-\/:-@\[-`{-~]/)) {
+                if (criterion.length > 0) {
+                    filterCriteriaCollationKeys.push(CatalogPieceOfFurniture.COMPARATOR.getCollationKey(criterion).toByteArray());
                 }
             }
-            if (/* size */(<number>filterCriteriaCollationKeys.length) === 0){
-                filterCollationKeys = CatalogPieceOfFurniture.EMPTY_CRITERIA_$LI$();
-            } else {
-                filterCollationKeys = /* toArray */filterCriteriaCollationKeys.slice(0);
-            }
-            CatalogPieceOfFurniture.recentFilters_$LI$().set(filter, filterCollationKeys);
+            filterCollationKeys = filterCriteriaCollationKeys.length === 0 ? CatalogPieceOfFurniture.EMPTY_CRITERIA : filterCriteriaCollationKeys;
+            CatalogPieceOfFurniture.recentFilters.set(filter, filterCollationKeys);
         }
         return filterCollationKeys;
     }
@@ -2594,21 +1061,17 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @private
      */
     /*private*/ getPieceOfFurnitureCollationKey(): number[] {
-        if (this.filterCollationKey == null){
-            const search: { str: string, toString: Function } = { str: "", toString: function() { return this.str; } };
-            {
-                let array = this.getFilterCriteria();
-                for(let index = 0; index < array.length; index++) {
-                    let criterion = array[index];
-                    {
-                        if (/* length */search.str.length !== 0){
-                            /* append */(sb => { sb.str += <any>'|'; return sb; })(search);
-                        }
-                        /* append */(sb => { sb.str += <any>criterion; return sb; })(search);
-                    }
+        if (this.filterCollationKey == null) {
+            // Prepare filter string collation key: the criteria joined with '|' (a null criterion appended as "null", as
+            // StringBuilder.append does)
+            let search = "";
+            for (const criterion of this.getFilterCriteria()) {
+                if (search.length !== 0) {
+                    search += '|';
                 }
+                search += criterion;
             }
-            this.filterCollationKey = CatalogPieceOfFurniture.COMPARATOR_$LI$().getCollationKey(/* toString */search.str).toByteArray();
+            this.filterCollationKey = CatalogPieceOfFurniture.COMPARATOR.getCollationKey(search).toByteArray();
         }
         return this.filterCollationKey;
     }
@@ -2619,30 +1082,23 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {java.lang.String[]}
      */
     getFilterCriteria(): string[] {
-        const criteria: Array<string> = <any>([]);
-        /* add */(criteria.push(this.getName())>0);
-        if (this.getCategory() != null){
-            /* add */(criteria.push(this.getCategory().getName())>0);
+        const criteria: string[] = [this.getName()];
+        if (this.getCategory() != null) {
+            criteria.push(this.getCategory().getName());
         }
-        if (this.getCreator() != null){
-            /* add */(criteria.push(this.getCreator())>0);
+        if (this.getCreator() != null) {
+            criteria.push(this.getCreator());
         }
-        if (this.getDescription() != null){
-            /* add */(criteria.push(this.getDescription())>0);
+        if (this.getDescription() != null) {
+            criteria.push(this.getDescription());
         }
-        if (this.getLicense() != null){
-            /* add */(criteria.push(this.getLicense())>0);
+        if (this.getLicense() != null) {
+            criteria.push(this.getLicense());
         }
-        {
-            let array = this.getTags();
-            for(let index = 0; index < array.length; index++) {
-                let tag = array[index];
-                {
-                    /* add */(criteria.push(tag)>0);
-                }
-            }
+        for (const tag of this.getTags()) {
+            criteria.push(tag);
         }
-        return /* toArray */criteria.slice(0);
+        return criteria;
     }
 
     /**
@@ -2654,16 +1110,17 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @private
      */
     /*private*/ isSubCollationKey(collationKey: number[], filterCollationKey: number[], start: number): boolean {
-        for(let i: number = start, n: number = collationKey.length - 4, m: number = filterCollationKey.length - 4; i < n && i < n - m + 1; i++) {{
-            if (collationKey[i] === filterCollationKey[0]){
-                for(let j: number = 1; j < m; j++) {{
-                    if (collationKey[i + j] !== filterCollationKey[j]){
+        // Ignore the last 4 bytes of the collator key
+        for (let i = start, n = collationKey.length - 4, m = filterCollationKey.length - 4; i < n && i < n - m + 1; i++) {
+            if (collationKey[i] === filterCollationKey[0]) {
+                for (let j = 1; j < m; j++) {
+                    if (collationKey[i + j] !== filterCollationKey[j]) {
                         return this.isSubCollationKey(collationKey, filterCollationKey, i + 1);
                     }
-                };}
+                }
                 return true;
             }
-        };}
+        }
         return false;
     }
 
@@ -2672,13 +1129,14 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * @return {CatalogPieceOfFurniture}
      */
     public clone(): CatalogPieceOfFurniture {
-        try {
-            const clone: CatalogPieceOfFurniture = <CatalogPieceOfFurniture>/* clone *//* clone */((o: any) => { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; })(this);
-            clone.category = null;
-            return clone;
-        } catch(ex) {
-            throw new IllegalStateException("Super class isn\'t cloneable");
+        // Object.clone: an object of the same class with a copy of each field, sharing nothing afterwards (ruling P4-D); Java's catch
+        // of CloneNotSupportedException is for a class that is not Cloneable, never this one
+        const clone: CatalogPieceOfFurniture = Object.create(Object.getPrototypeOf(this));
+        for (const key of Object.keys(this)) {
+            clone[key] = this[key];
         }
+        clone.category = null;
+        return clone;
     }
 }
 CatalogPieceOfFurniture["__class"] = "com.eteks.sweethome3d.model.CatalogPieceOfFurniture";
