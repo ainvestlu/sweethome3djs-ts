@@ -345,6 +345,7 @@ the 15 counted are, in order:
 | 105 | Step 1d plan 4: a clone had its original as prototype, so it read the fields the original got later (ruling P4-D) | `git log --grep "(defect 105)"` |
 | 106 | Step 1d plan 4: the `PropertyChangeSupport` bridge listed its registration records, not the listeners and the proxies of the named ones, and the named form in reverse order | `git log --grep "(defect 106)"` |
 | 107 | Step 1d plan 4: `CatalogTexture`'s filter cache was a plain object, so a filter named like an `Object.prototype` member read that member (item 27) | `git log --grep "(defect 107)"` |
+| 108 | Step 1d plan 4: `Transformation.getMatrix` copied undefined cells of a short matrix where Java throws `ArrayIndexOutOfBoundsException` (item 28, ruling PR-7) | `git log --grep "(defect 108)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -371,11 +372,8 @@ mismatches in files of plan 4, each with the plan that will take it):
   leave out, so a criterion spanning two words of a name matches in Java and not here. The default collator (TERTIARY, since plan 3)
   and `CatalogTexture`'s PRIMARY one (defect 26) had the same differences before. A port of Java's table and `RuleBasedCollator`
   would remove them; until a ruling, the bridge is what the tests pin.
-- `sh3djs/src/core/model/Transformation.ts`, `getMatrix`: Java (`Transformation.java:59-63`) reads `this.matrix[r][c]` for rows 0-2 and
-  columns 0-3, so a matrix with fewer than 3 rows or a row shorter than 4 throws an `ArrayIndexOutOfBoundsException` (OpenJDK 21: `Index 2
-  out of bounds for length 2` for a first row of 2 values); the JS copies `undefined` cells for a short row (and throws a `TypeError` for a
-  missing row). Longer rows are cut to 4 values in both. Every builder makes 3 rows of 4 values (defect 22's "Before"), so no live caller
-  sees it. Found after the cap (final review of Step 1d plan 1).
+- *Fixed in plan 4, Task 1 (defect 108)*: `Transformation.getMatrix` copied `undefined` cells of a short row where Java throws an
+  `ArrayIndexOutOfBoundsException`.
 - `HomeController.createPhoto/createVideo/createPhotos` and the photo and video views of `JSViewFactory` are empty stubs (see defect 11's
   "Reach"): the photo and video actions do nothing in the page.
 - `sh3djs/src/core/model/HomeMaterial.ts`, `equals`: Java (`HomeMaterial.java:115-116`) tests `material.key == this.key`, the identity
@@ -2142,6 +2140,20 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   answer changed. `matchesFilter` has no live caller in the page (defect 1's reach). `CatalogPieceOfFurniture`'s cache, the same idiom,
   is Task 3's. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 107)` test of `tests/unit/core/model/CatalogTexture.test.mjs`, red before the fix, printed by OpenJDK 21.
+
+### Transformation.getMatrix copied the cells a short matrix lacks (2026-11-27, model refactor plan 4, Task 1; defect 108)
+
+- Java: `getMatrix()` (`Transformation.java:59-63`) reads `this.matrix[r][c]` for rows 0-2 and columns 0-3, in that order, so a matrix
+  with fewer than 3 rows or a row shorter than 4 throws an `ArrayIndexOutOfBoundsException` at the first cell missing. Printed by
+  OpenJDK 21 running `Transformation.java` of bb90e71: a first row of 3 values gives `Index 3 out of bounds for length 3`, a second row
+  of 2 `Index 2 out of bounds for length 2`, two rows `Index 2 out of bounds for length 2`, no row or an empty first row `Index 0 out
+  of bounds for length 0`; a null row a `NullPointerException`.
+- Before: the JS copied `undefined` cells for a short row and threw a `TypeError` for a missing row (listed under "Findings left
+  unfixed" by the final review of plan 1; batch 4's item 28, ruling PR-7).
+- After: each cell is read through `Objects.checkArrayIndex` (the row, then the column), which throws Java's exception with OpenJDK's
+  message; a null row still gives the runtime's `TypeError` (the rows are typed non-null). Every builder makes 3 rows of 4 values
+  (defect 22's "Before"), so no live caller sees it. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 108)` test of `tests/unit/core/model/Transformation.test.mjs`, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

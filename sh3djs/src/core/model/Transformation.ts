@@ -41,16 +41,22 @@ class Transformation {
 
     /**
      * Returns a copy of the first 3 rows and 4 columns of the matrix of this transformation. A null matrix throws, as Java's
-     * NullPointerException (TR:60); a shorter matrix or row does not throw as Java does (docs/FORK.md, "Findings left unfixed").
+     * NullPointerException (TR:60); fewer than 3 rows, or a row shorter than 4, throws Java's ArrayIndexOutOfBoundsException at the
+     * first cell missing, read in Java's order (TR:60-62; docs/FORK.md, defect 108).
      */
     public getMatrix(): number[][] {
         if (this.matrix == null) {
             throw new TypeError('Cannot load from object array because "this.matrix" is null');
         }
         const matrix = this.matrix;
-        return [[matrix[0][0], matrix[0][1], matrix[0][2], matrix[0][3]],
-                [matrix[1][0], matrix[1][1], matrix[1][2], matrix[1][3]],
-                [matrix[2][0], matrix[2][1], matrix[2][2], matrix[2][3]]];
+        // TR:60-62 reads this.matrix[row][column]: past the end of the rows or of a row, an ArrayIndexOutOfBoundsException
+        const cell = (row: number, column: number): number => {
+            const values = matrix[Objects.checkArrayIndex(row, matrix.length)];
+            return values[Objects.checkArrayIndex(column, values.length)];
+        };
+        return [[cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 3)],
+                [cell(1, 0), cell(1, 1), cell(1, 2), cell(1, 3)],
+                [cell(2, 0), cell(2, 1), cell(2, 2), cell(2, 3)]];
     }
 
     /**

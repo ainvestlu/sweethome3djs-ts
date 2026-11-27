@@ -93,3 +93,18 @@ test('equals(Object) throws where Java does: an argument without a name, a short
 test('hashCode() of a transformation without a name throws, as Java (TR:93 this.name.hashCode(): a NullPointerException)', () => {
   assert.throws(() => new Transformation(null, pageArray(page, [[1]])).hashCode(), (e) => e instanceof PageTypeError);
 });
+
+test('getMatrix() throws Java\'s ArrayIndexOutOfBoundsException for fewer than 3 rows or a row shorter than 4 (TR:59-63) (defect 108)', () => {
+  // TR:60-62 reads this.matrix[r][c] for rows 0-2 and columns 0-3, in that order; printed by OpenJDK 21 running Transformation.java of
+  // bb90e71 (`java TrProbe`), the first cell out of bounds throws
+  const matrix = (rows) => new Transformation('t', pageArray(page, rows));
+  assert.throws(() => matrix([[1, 2, 3], [5, 6, 7, 8], [9, 10, 11, 12]]).getMatrix(), outOfBounds('Index 3 out of bounds for length 3'));
+  assert.throws(() => matrix([[1, 2, 3, 4], [5, 6], [9, 10, 11, 12]]).getMatrix(), outOfBounds('Index 2 out of bounds for length 2'));
+  assert.throws(() => matrix([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11]]).getMatrix(), outOfBounds('Index 3 out of bounds for length 3'));
+  assert.throws(() => matrix([[1, 2, 3, 4], [5, 6, 7, 8]]).getMatrix(), outOfBounds('Index 2 out of bounds for length 2'));
+  assert.throws(() => matrix([]).getMatrix(), outOfBounds('Index 0 out of bounds for length 0'));
+  assert.throws(() => matrix([[], [5, 6, 7, 8], [9, 10, 11, 12]]).getMatrix(), outOfBounds('Index 0 out of bounds for length 0'));
+  // a null row: Java's NullPointerException (`Cannot load from float array because "this.matrix[1]" is null`), the runtime's TypeError
+  // here (the rows are typed non-null: docs/TESTING.md, "Java exceptions in the core")
+  assert.throws(() => matrix([[1, 2, 3, 4], null, [9, 10, 11, 12]]).getMatrix(), (e) => e instanceof PageTypeError);
+});
