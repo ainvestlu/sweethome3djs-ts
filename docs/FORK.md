@@ -353,6 +353,12 @@ the 15 counted are, in order:
 | 113 | Step 1d plan 4: `ObserverCamera`'s shapes started at a corner computed in doubles (item 4, ruling PR-5) | `git log --grep "(defect 113)"` |
 | 114 | Step 1d plan 4: `Compass`'s disc started at a corner computed in doubles (ruling PR-5) | `git log --grep "(defect 114)"` |
 | 115 | Step 1d plan 4: `Compass.getPoints` computed its corner in doubles and did not round the points to floats (item 4, ruling PR-5) | `git log --grep "(defect 115)"` |
+| 116 | Step 1d plan 4: `Room.getXCenter` halved a double sum where Java's is a float (item 4, ruling PR-5) | `git log --grep "(defect 116)"` |
+| 117 | Step 1d plan 4: `Room.getYCenter`, the same (item 4, ruling PR-5) | `git log --grep "(defect 117)"` |
+| 118 | Step 1d plan 4: `Room.isNameCenterPointAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 118)"` |
+| 119 | Step 1d plan 4: `Room.isAreaCenterPointAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 119)"` |
+| 120 | Step 1d plan 4: `Room.getPointIndexAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 120)"` |
+| 121 | Step 1d plan 4: `Room.getArea` read the outlines of a crossed room as doubles where Java reads floats (item 4, ruling PR-5) | `git log --grep "(defect 121)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2269,6 +2275,72 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   ruling P4-E; under "Findings left unfixed"). Reach: the compass's rotation and resize indicators, which `PlanComponent.js:5254`
   draws and `PlanController.ts:5140`, `:5163` pick from `getPoints`. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 115)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.getXCenter halved a double sum (2026-11-27, model refactor plan 4, Task 2; defect 116)
+
+- Java: `getXCenter()` (`Room.java:459-467`) returns `(xMin + xMax) / 2`, a float sum halved in floats (batch 4's item 4); the name and
+  the area are drawn and picked around it (`isNameCenterPointAt`, `isAreaCenterPointAt`, `:796-809`: ruling PR-5, a boolean). Printed by
+  OpenJDK 21: the room `[[-141.24475, -29.28538], [478.58887, 465.7498], [-159.2972, 402.6448]]` (offsets 0) has its center at
+  `(159.64584, 218.23221)`, and its name and its area at `(164.37085f, 218.23221f)` with a margin of `4.7250075f`.
+- Before: the double half `159.645843505...`: both false. Of 45 000 rooms (3 to 6 random points at the scales of a plan, of `1E-3` and of
+  `1E30`, with a point near the name or area centre, within 4 floats of the margin), 550 answered otherwise for the name and 518 for the
+  area before defects 116-119, none after; with only this one left, 73 of the 20 000 at a plan's scale.
+- After: `Math.fround(Math.fround(xMin + xMax) / 2)`. Reach: the plan's name and area labels (`PlanComponent.js:2114`, `:3613`, `:3632`),
+  the 3D view's room centre (`HomeComponent3D.js:595`) by a float's rounding, and the picking of those labels (`PlanController.ts:4079`,
+  `:4118`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 116)` test of `tests/unit/core/model/Room.test.mjs`, red before the fix, printed by OpenJDK 21 running `Room.java` of
+  bb90e71; it stays red with defects 117-121 fixed and this one not.
+
+### Room.getYCenter halved a double sum (2026-11-27, model refactor plan 4, Task 2; defect 117)
+
+- Java: `getYCenter()` (`Room.java:472-480`), the same in y. Printed by OpenJDK 21: the room `[[358.58276, -197.5941], [171.80739,
+  202.8899], [193.85165, 466.71375]]` (offsets 0) has its center at `(265.19507, 134.55981)`, and its name and area at
+  `(265.195f, 126.772316f)` with a margin of `7.7875004f`.
+- Before: both false (with only this one left, 65 of the 20 000). After: as defect 116. Reach: as defect 116. No existing unit, golden or
+  e2e test changed outcome.
+- Proof: the `(defect 117)` test, red before the fix, printed by OpenJDK 21; it stays red with the other Room defects fixed.
+
+### Room.isNameCenterPointAt subtracted in doubles (2026-11-27, model refactor plan 4, Task 2; defect 118)
+
+- Java: `isNameCenterPointAt` (`Room.java:796-799`) compares `Math.abs(x - getXCenter() - getNameXOffset())` with the margin, float
+  differences (ruling PR-5, a boolean; the same kind as defect 97: a float rounding down onto the margin). Printed by OpenJDK 21: the room
+  `[[492.41556, 488.1371], [-346.69232, 1.4346797], [317.90005, -467.40918]]` (offsets 0, center `(72.86162, 10.363953)`) has its name
+  at `(72.86162f, 1.1650339f)` with a margin of `9.198918f`: `y - getYCenter()` is the float `-9.198918`.
+- Before: the double difference, just beyond the margin: false (with only this one left, 122 of the 20 000). After: `Math.fround` of
+  each difference. Reach: picking a room's name in the plan (`PlanController.ts:4079`). No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the `(defect 118)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.isAreaCenterPointAt subtracted in doubles (2026-11-27, model refactor plan 4, Task 2; defect 119)
+
+- Java: `isAreaCenterPointAt` (`Room.java:806-809`), the same with the area offsets. Printed by OpenJDK 21: the room and point of defect
+  118, true. Before: false (122 of the 20 000 with only this one left). After: as defect 118. Reach: picking a room's area in the plan
+  (`PlanController.ts:4118`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 119)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.getPointIndexAt subtracted in doubles (2026-11-27, model refactor plan 4, Task 2; defect 120)
+
+- Java: `getPointIndexAt` (`Room.java:782-789`) compares `Math.abs(x - points[i][0])` and `Math.abs(y - points[i][1])` with the margin,
+  float differences (ruling PR-5, an integer). Printed by OpenJDK 21: the room `[[267.53818, -12.740788], [291.5222, -280.3512],
+  [216.91638, 6.526262]]` finds its point 2 at `(216.91638f, 1.4462159f)` with a margin of `5.0800457f`.
+- Before: `-1`. Of the 45 000 rooms of defect 116 (a point within 4 floats of a vertex's margin), 55 answered otherwise; none after.
+- After: `Math.fround` of each difference. Reach: the plan's resize indicator of a selected room and dragging its points
+  (`PlanController.ts:4060`, `:4159`, `:4171`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 120)` test, red before the fix, printed by OpenJDK 21.
+
+### Room.getArea read the outlines of a crossed room as doubles (2026-11-27, model refactor plan 4, Task 2; defect 121)
+
+- Java: `getArea()` of a room that is not one polygon (`Room.java:698-727`) reads each point of the outlines of `new Area(getShape())`
+  with `currentSegment(float[])` (batch 4's item 4), so the crossing points `Area` computes are rounded to floats before the signed
+  areas. For a small crossed room far from the origin that rounding is a large part of it (ruling PR-5, beyond P3-C's tolerance).
+  Printed by OpenJDK 21: the crossed room `[[-145.44786, -26.160477], [-145.32863, -26.090225], [-145.32863, -26.160477],
+  [-145.44786, -26.155685]]` has an area of `0.003938906`.
+- Before: `0.0039389557...`, `1.3E-5` relative off. Of 20 000 small crossed rooms (bowties and pentagrams of 0.01 to 10 cm, up to 5E4 cm
+  from the origin, 9969 not singular), 3958 had an area beyond `1E-5` relative of Java's and 8268 differed; none after (all 20 000
+  bit-equal; the 45 000 rooms of defect 116: two of the 5000 at a scale of `1E30` differ in the last bit, within the tolerance).
+- After: `Math.fround` of each coordinate read. Reach: the area the plan shows (`PlanComponent.js:2124`) and the rooms the 3D view
+  keeps (`Object3DBranch.js:224`, `ModelManager.js:1414`), for crossed rooms. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 121)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

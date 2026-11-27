@@ -410,7 +410,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns the abscissa of the center point of this room.
+     * Returns the abscissa of the center point of this room, the float half of the float sum of its extremes as Java's (defect 116).
      * @throws Error (Java's ArrayIndexOutOfBoundsException) without points, or with a point without coordinates (defect 80)
      */
     public getXCenter(): number {
@@ -422,11 +422,11 @@ class Room extends HomeObject implements Selectable, Elevatable {
             xMin = Math.min(xMin, x);
             xMax = Math.max(xMax, x);
         }
-        return (xMin + xMax) / 2;
+        return Math.fround(Math.fround(xMin + xMax) / 2);
     }
 
     /**
-     * Returns the ordinate of the center point of this room.
+     * Returns the ordinate of the center point of this room, the float half of the float sum of its extremes as Java's (defect 117).
      * @throws Error (Java's ArrayIndexOutOfBoundsException) without points, or with a point of fewer than two coordinates (defect 81)
      */
     public getYCenter(): number {
@@ -438,7 +438,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
             yMin = Math.min(yMin, y);
             yMax = Math.max(yMax, y);
         }
-        return (yMin + yMax) / 2;
+        return Math.fround(Math.fround(yMin + yMax) / 2);
     }
 
     /** Returns the floor color of this room. */
@@ -607,7 +607,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
                     switch (it.currentSegment(roomPoint)) {
                         case java.awt.geom.PathIterator.SEG_MOVETO:
                         case java.awt.geom.PathIterator.SEG_LINETO:
-                            currentPathPoints.push(roomPoint);
+                            // Java reads each point with currentSegment(float[]), a float (defect 121)
+                            currentPathPoints.push([Math.fround(roomPoint[0]), Math.fround(roomPoint[1])]);
                             break;
                         case java.awt.geom.PathIterator.SEG_CLOSE:
                             area = Math.fround(area + Room.getSignedArea(currentPathPoints));
@@ -675,14 +676,14 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns the index of the point of this room equal to the point at (<code>x</code>, <code>y</code>) with a given
-     * <code>margin</code>: the index of the first found point or -1.
+     * <code>margin</code>: the index of the first found point or -1, each difference a float as Java's (defect 120).
      * @throws Error (Java's ArrayIndexOutOfBoundsException) if a point read has fewer than two coordinates (defect 83)
      */
     public getPointIndexAt(x: number, y: number, margin: number): number {
         for (let i = 0; i < this.points.length; i++) {
             // a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 83)
-            if (Math.abs(x - Room.coordinate(this.points[i], 0)) <= margin
-                && Math.abs(y - Room.coordinate(this.points[i], 1)) <= margin) {
+            if (Math.abs(Math.fround(x - Room.coordinate(this.points[i], 0))) <= margin
+                && Math.abs(Math.fround(y - Room.coordinate(this.points[i], 1))) <= margin) {
                 return i;
             }
         }
@@ -691,20 +692,20 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the center point at which is displayed the name of this room is equal to the point at
-     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>.
+     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>, each difference a float as Java's (defect 118).
      */
     public isNameCenterPointAt(x: number, y: number, margin: number): boolean {
-        return Math.abs(x - this.getXCenter() - this.getNameXOffset()) <= margin
-            && Math.abs(y - this.getYCenter() - this.getNameYOffset()) <= margin;
+        return Math.abs(Math.fround(Math.fround(x - this.getXCenter()) - this.getNameXOffset())) <= margin
+            && Math.abs(Math.fround(Math.fround(y - this.getYCenter()) - this.getNameYOffset())) <= margin;
     }
 
     /**
      * Returns <code>true</code> if the center point at which is displayed the area of this room is equal to the point at
-     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>.
+     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>, each difference a float as Java's (defect 119).
      */
     public isAreaCenterPointAt(x: number, y: number, margin: number): boolean {
-        return Math.abs(x - this.getXCenter() - this.getAreaXOffset()) <= margin
-            && Math.abs(y - this.getYCenter() - this.getAreaYOffset()) <= margin;
+        return Math.abs(Math.fround(Math.fround(x - this.getXCenter()) - this.getAreaXOffset())) <= margin
+            && Math.abs(Math.fround(Math.fround(y - this.getYCenter()) - this.getAreaYOffset())) <= margin;
     }
 
     /**

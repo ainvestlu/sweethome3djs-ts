@@ -254,8 +254,8 @@ own ES2015 `Map`, declared for the ES5 library.
      differences, products and casts).
    - *Done in plan 4, Task 2 (defects 114, 115)*: `Compass.getPoints` reads its points as floats and starts at the float corner, as
      the disc does; `geom.js`'s `RectIterator` sums stay (`docs/FORK.md`, "Findings left unfixed").
-   - `Room.getXCenter` / `getYCenter` (`Room.ts:416`, `:432`; `Room.java:459-480`, a float half of a float sum) and `getArea`'s path
-     points (`Room.ts:596`; `Room.java:698-727` reads them with `currentSegment(float[])`).
+   - *Done in plan 4, Task 2 (defects 116-121)*: `Room.getXCenter` / `getYCenter` and `getArea`'s path points are floats; so are the
+     differences of `isNameCenterPointAt`, `isAreaCenterPointAt` and `getPointIndexAt`, found by the same search.
    - *Done in plan 4, Task 2 (defects 110-113)*: `ObserverCamera.getWidth` / `getDepth` / `getHeight` and the corner of its shapes
      compute in floats; the bottom and right sides stay with `geom.js`'s `GeneralPath` (the bullet below).
    - The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,

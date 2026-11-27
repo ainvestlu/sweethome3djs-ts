@@ -690,3 +690,65 @@ test('Room looks around a point within the margin square Java computes in floats
   const room = new Room(vm.runInContext('[[0, -5], [100, -5], [100, 100], [0, 100]]', page));
   assert.equal(room.containsPoint(52, Math.fround(-7.2227254), Math.fround(2.2227259)), false);
 });
+
+/** A room of the float points <code>points</code>, its name and area drawn at its center (offsets 0). */
+function centredRoom(points) {
+  const centred = room(points.map((point) => point.map(Math.fround)));
+  centred.setNameXOffset(0);
+  centred.setNameYOffset(0);
+  centred.setAreaXOffset(0);
+  centred.setAreaYOffset(0);
+  return centred;
+}
+
+test('Room.getXCenter is the float Java computes, which places the name and the area (defect 116)', () => {
+  // Room.java:459-467: (xMin + xMax) / 2, a float sum halved in floats; isNameCenterPointAt and isAreaCenterPointAt (:796-809) test
+  // the point against it. Printed by OpenJDK 21: the room [[-141.24475, -29.28538], [478.58887, 465.7498], [-159.2972, 402.6448]],
+  // offsets 0, has its center at (159.64584, 218.23221), and its name and area at (164.37085f, 218.23221f) with a margin of 4.7250075f
+  const centred = centredRoom([[-141.24475, -29.28538], [478.58887, 465.7498], [-159.2972, 402.6448]]);
+  assert.equal(centred.getXCenter(), Math.fround(159.64584));
+  assert.equal(centred.isNameCenterPointAt(Math.fround(164.37085), Math.fround(218.23221), Math.fround(4.7250075)), true);
+  assert.equal(centred.isAreaCenterPointAt(Math.fround(164.37085), Math.fround(218.23221), Math.fround(4.7250075)), true);
+});
+
+test('Room.getYCenter is the float Java computes, which places the name and the area (defect 117)', () => {
+  // Room.java:472-480, the same in y. Printed by OpenJDK 21: the room [[358.58276, -197.5941], [171.80739, 202.8899],
+  // [193.85165, 466.71375]], offsets 0, has its center at (265.19507, 134.55981), and its name and area at (265.195f, 126.772316f) with a
+  // margin of 7.7875004f
+  const centred = centredRoom([[358.58276, -197.5941], [171.80739, 202.8899], [193.85165, 466.71375]]);
+  assert.equal(centred.getYCenter(), Math.fround(134.55981));
+  assert.equal(centred.isNameCenterPointAt(Math.fround(265.195), Math.fround(126.772316), Math.fround(7.7875004)), true);
+  assert.equal(centred.isAreaCenterPointAt(Math.fround(265.195), Math.fround(126.772316), Math.fround(7.7875004)), true);
+});
+
+test('Room.isNameCenterPointAt subtracts in floats as Java does (defect 118)', () => {
+  // Room.java:796-799: Math.abs(x - getXCenter() - getNameXOffset()) <= margin, float differences. Printed by OpenJDK 21: the room
+  // [[492.41556, 488.1371], [-346.69232, 1.4346797], [317.90005, -467.40918]], offsets 0 (center (72.86162, 10.363953)), has its name at
+  // (72.86162f, 1.1650339f) with a margin of 9.198918f: y - getYCenter() is the float -9.198918
+  const centred = centredRoom([[492.41556, 488.1371], [-346.69232, 1.4346797], [317.90005, -467.40918]]);
+  assert.equal(centred.isNameCenterPointAt(Math.fround(72.86162), Math.fround(1.1650339), Math.fround(9.198918)), true);
+});
+
+test('Room.isAreaCenterPointAt subtracts in floats as Java does (defect 119)', () => {
+  // Room.java:806-809, the same for the area: the room and the point of the defect 118 test, printed by OpenJDK 21: true
+  const centred = centredRoom([[492.41556, 488.1371], [-346.69232, 1.4346797], [317.90005, -467.40918]]);
+  assert.equal(centred.isAreaCenterPointAt(Math.fround(72.86162), Math.fround(1.1650339), Math.fround(9.198918)), true);
+});
+
+test('Room.getPointIndexAt subtracts in floats as Java does (defect 120)', () => {
+  // Room.java:782-789: Math.abs(x - points[i][0]) <= margin, float differences. Printed by OpenJDK 21: the room [[267.53818, -12.740788],
+  // [291.5222, -280.3512], [216.91638, 6.526262]] finds its point 2 at (216.91638f, 1.4462159f) with a margin of 5.0800457f
+  // (y - points[2][1] is the float -5.0800457)
+  const indexed = room([[267.53818, -12.740788], [291.5222, -280.3512], [216.91638, 6.526262]].map((point) => point.map(Math.fround)));
+  assert.equal(indexed.getPointIndexAt(Math.fround(216.91638), Math.fround(1.4462159), Math.fround(5.0800457)), 2);
+});
+
+test('Room.getArea reads the outlines of a room that is not one polygon as floats (defect 121)', () => {
+  // Room.java:698-727: each point of the outlines of new Area(getShape()) is read with currentSegment(float[]), so the crossing points
+  // are rounded to floats before the signed areas. Printed by OpenJDK 21: the crossed room [[-145.44786, -26.160477],
+  // [-145.32863, -26.090225], [-145.32863, -26.160477], [-145.44786, -26.155685]] (not singular) has an area of 0.003938906
+  const crossed = room([[-145.44786, -26.160477], [-145.32863, -26.090225], [-145.32863, -26.160477], [-145.44786, -26.155685]]
+    .map((point) => point.map(Math.fround)));
+  assert.equal(crossed.isSingular(), false);
+  assert.equal(crossed.getArea(), Math.fround(0.003938906));
+});
