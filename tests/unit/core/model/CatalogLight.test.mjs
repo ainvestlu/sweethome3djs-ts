@@ -91,3 +91,68 @@ test('33 arguments with the license, the properties and the contents (CL:522-545
   assert.deepEqual(plain(bare.getLightSources()), []);
   assert.deepEqual(plain(bare.getLightSourceMaterialNames()), []);
 });
+
+// Stage 1 of the model refactor (plan 4, Task 3): each shape with null for every object argument Java lets a caller pass as null
+// (a String, a Content, an array, a boxed Long or Float, a BigDecimal, a Map): CL:538-543 give a null or empty array of light
+// sources or material names the shared empty array
+const DEFAULT_ICON_YAW = Math.fround(Math.fround(Math.PI) / 8);
+const NULLS = {
+  id: null, name: null, description: null, information: null, license: null, tags: null, creationDate: null, grade: null,
+  icon: null, planIcon: null, model: null, size: [1, 2, 3], elevation: 4, dropOnTopElevation: 0.5, movable: true,
+  doorOrWindow: false, staircaseCutOutShape: null, color: null, modelRotation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], modelSize: null,
+  creator: null, resizable: true, deformable: false, texturable: true, horizontallyRotatable: false, price: null,
+  valueAddedTaxPercentage: null, currency: null, propertyNames: [], lightSources: [], lightSourceMaterialNames: [],
+};
+
+test('33 arguments (CL:522-545) with null for every object argument', () => {
+  const light = new CatalogLight(null, null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null, null,
+    null, null, 2, null, null, true, false, true, false, null, null, null, null, null);
+  assert.deepEqual(fields(light), { ...NULLS, modelFlags: 2 });
+  // CPF:623-627 through CL:534-537: the default catalog's icon angles, not modifiable
+  assert.equal(Math.fround(light.getIconYaw()), DEFAULT_ICON_YAW);
+  assert.equal(light.isModifiable(), false);
+});
+
+test('31 arguments (CL:464-478) with null for every object argument, and with empty arrays', () => {
+  const light = new CatalogLight(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null, null, null,
+    null, 2, null, null, true, false, true, false, null, null, null, null);
+  assert.deepEqual(fields(light), { ...NULLS, modelFlags: 2 });
+  const empty = new CatalogLight(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    pageArray(page, []), pageArray(page, []), null, null, 2, null, null, true, false, true, false, null, null, null, null);
+  assert.deepEqual(fields(empty), { ...NULLS, modelFlags: 2 });
+});
+
+test('30 arguments (CL:408-422) with null for every object argument, and with no light source', () => {
+  const light = new CatalogLight(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null, null, null,
+    true, null, null, true, false, true, false, null, null, null, null);
+  assert.deepEqual(fields(light), { ...NULLS, modelFlags: 1 });
+  const empty = new CatalogLight(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    pageArray(page, []), null, null, false, null, null, true, false, true, false, null, null, null, null);
+  assert.deepEqual(fields(empty), { ...NULLS, modelFlags: 0 });
+});
+
+test('29 arguments (CL:355-367) with null for every object argument, and with no light source', () => {
+  const light = new CatalogLight(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null, null, null,
+    false, null, null, true, false, true, false, null, null, null);
+  assert.deepEqual(fields(light), { ...NULLS, modelFlags: 0 });
+  const empty = new CatalogLight(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    pageArray(page, []), null, null, true, null, null, true, false, true, false, null, null, null);
+  assert.deepEqual(fields(empty), { ...NULLS, modelFlags: 1 });
+});
+
+test('getLightSources() and getLightSourceMaterialNames() return copies, the empty array itself (CL:553-571)', () => {
+  const names = pageArray(page, ['bulb']);
+  const light = new CatalogLight('lamp-3', 'Lamp', null, null, null, pageArray(page, []), null, null, icon, null, model,
+    20, 21, 60, 5, 1, true, sources(), names, null, null, 0, null, null, true, true, true, true, null, null, null, null, null);
+  names[0] = 'shade';
+  assert.deepEqual(plain(light.getLightSourceMaterialNames()), ['bulb']);
+  light.getLightSources()[0] = null;
+  light.getLightSourceMaterialNames()[0] = null;
+  assert.deepEqual(plain(light.getLightSources()), [source]);
+  assert.deepEqual(plain(light.getLightSourceMaterialNames()), ['bulb']);
+  const bare = new CatalogLight('lamp-4', 'Lamp', null, null, null, pageArray(page, []), null, null, icon, null, model,
+    20, 21, 60, 5, 1, true, null, null, null, null, 0, null, null, true, true, true, true, null, null, null, null, null);
+  // CL:554-555 and CL:567-568: the shared empty array, the same one each time
+  assert.equal(bare.getLightSources(), bare.getLightSources());
+  assert.equal(bare.getLightSourceMaterialNames(), bare.getLightSourceMaterialNames());
+});

@@ -302,8 +302,8 @@
       "total": 456
     },
     "branches": {
-      "covered": 296,
-      "total": 483
+      "covered": 424,
+      "total": 541
     },
     "functions": {
       "covered": 9,
@@ -312,7 +312,7 @@
     "setAside": {
       "branches": {
         "fieldDefault": 36,
-        "dispatch": 85,
+        "dispatch": 80,
         "lazyStatic": 0,
         "overloadThrow": 1
       },
@@ -368,8 +368,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 156,
-      "total": 254
+      "covered": 236,
+      "total": 297
     },
     "functions": {
       "covered": 5,
@@ -397,21 +397,21 @@
   },
   "sh3djs/src/core/model/CatalogPieceOfFurniture.ts": {
     "lines": {
-      "covered": 2540,
+      "covered": 2598,
       "total": 2660
     },
     "branches": {
-      "covered": 692,
-      "total": 1557
+      "covered": 919,
+      "total": 1703
     },
     "functions": {
-      "covered": 65,
-      "total": 77
+      "covered": 73,
+      "total": 89
     },
     "setAside": {
       "branches": {
         "fieldDefault": 663,
-        "dispatch": 89,
+        "dispatch": 80,
         "lazyStatic": 0,
         "overloadThrow": 1
       },

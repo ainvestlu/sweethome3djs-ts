@@ -10,6 +10,7 @@
 // Java's floats are doubles in the JS edition (JSweet maps float to number): a float default such as (float)Math.PI / 8 is
 // compared after rounding both sides to a float (Math.fround). The other inputs are exact in a float.
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, pageObject, plain } from '../../support/core.mjs';
 
@@ -387,4 +388,106 @@ test('35 arguments (CDW:594-615): every value as given, properties and contents 
   assert.equal(piece.getContentProperty('handleModel'), planIcon);
   assert.equal(piece.isContentProperty('handleModel'), true);
   assert.equal(piece.isContentProperty('supplier'), false);
+});
+
+// Stage 1 of the model refactor (plan 4, Task 3): each shape with null for every object argument Java lets a caller pass as null
+// (a String, a Content, an array, a boxed Long or Integer, a BigDecimal, a Map). A null sashes array is kept by the 35-argument
+// constructor (CDW:614, no copy), whose getSashes then reads its length: a NullPointerException in Java, the page's TypeError here.
+const PageTypeError = vm.runInContext('TypeError', page);
+/** fields() of a piece whose sashes are null: getSashes throws, the other getters are read through a view whose getSashes gives null. */
+function fieldsWithNullSashes(piece) {
+  assert.throws(() => piece.getSashes(), PageTypeError); // CDW:762-764: this.sashes.length on a null array
+  const { sashes, ...rest } = fields(Object.assign(Object.create(piece), { getSashes: () => null }));
+  assert.equal(sashes, null);
+  return rest;
+}
+// The values of a piece made with null for every object argument, besides what each test sets
+const NULLS = {
+  ...UNMODIFIABLE,
+  id: null, name: null, description: null, information: null, license: null, tags: null, creationDate: null, grade: null,
+  icon: null, planIcon: null, model: null, modelRotation: IDENTITY, modelSize: null, creator: null, price: null,
+  valueAddedTaxPercentage: null, currency: null, propertyNames: [], cutOutShape: null,
+  width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true, wallThickness: 0.5, wallDistance: 0.25,
+  resizable: true, deformable: false, texturable: true,
+};
+
+test('35 arguments (CDW:594-615) with null for every object argument', () => {
+  const piece = new CatalogDoorOrWindow(null, null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null,
+    0.5, 0.25, true, false, null, null, 0, null, null, true, false, true, null, null, null, null, null);
+  assert.deepEqual(fieldsWithNullSashes(piece), {
+    ...NULLS, wallCutOutOnBothSides: true, widthDepthDeformable: false, modelFlags: 0, backFaceShown: false,
+  });
+});
+
+test('33 arguments with model flags (CDW:533-548) with null for every object argument', () => {
+  const piece = new CatalogDoorOrWindow(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null,
+    0.5, 0.25, false, true, null, null, 2, null, null, true, false, true, null, null, null, null);
+  assert.deepEqual(fieldsWithNullSashes(piece), {
+    ...NULLS, wallCutOutOnBothSides: false, widthDepthDeformable: true, modelFlags: 2, backFaceShown: false,
+  });
+});
+
+test('33 arguments with the back face boolean (CDW:474-489) with null for every object argument', () => {
+  const piece = new CatalogDoorOrWindow(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null,
+    0.5, 0.25, false, true, null, null, true, null, null, true, false, true, null, null, null, null);
+  // CDW:484-487: backFaceShown ? SHOW_BACK_FACE : 0
+  assert.deepEqual(fieldsWithNullSashes(piece), {
+    ...NULLS, wallCutOutOnBothSides: false, widthDepthDeformable: true, modelFlags: SHOW_BACK_FACE, backFaceShown: true,
+  });
+});
+
+test('32 arguments (CDW:416-430) with null for every object argument', () => {
+  const piece = new CatalogDoorOrWindow(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null,
+    0.5, 0.25, true, true, null, null, false, null, null, true, false, true, null, null, null);
+  // CDW:484-487: a false backFaceShown gives no flag
+  assert.deepEqual(fieldsWithNullSashes(piece), {
+    ...NULLS, wallCutOutOnBothSides: true, widthDepthDeformable: true, modelFlags: 0, backFaceShown: false,
+  });
+});
+
+test('18 arguments, default catalog (CDW:60-67) with null for every object argument', () => {
+  const piece = new CatalogDoorOrWindow(null, null, null, null, null, 1, 2, 3, 4, true, 0.5, 0.25, null, null, null, true, null, null);
+  // CDW:178: no information, tags, creation date nor grade; CDW:270-272: drop on top elevation 1f; CDW:99-101: deformable and
+  // texturable; CDW:369-371: both wall flags true
+  assert.deepEqual(fieldsWithNullSashes(piece), {
+    ...NULLS, dropOnTopElevation: 1, deformable: true, wallCutOutOnBothSides: true, widthDepthDeformable: true, modelFlags: 0,
+    backFaceShown: false,
+  });
+});
+
+/** The values of a modifiable door or window (CPF:773-775 through CDW:712-713) made with null for every object argument. */
+const MODIFIABLE_NULLS = {
+  id: null, name: null, description: null, information: null, license: null, tags: [], creationDate: 'now', grade: null,
+  icon: null, planIcon: null, model: null, width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 1, movable: true,
+  doorOrWindow: true, staircaseCutOutShape: null, color: null, modelRotation: IDENTITY, modelSize: null, creator: null,
+  resizable: true, deformable: true, texturable: true, horizontallyRotatable: false, price: null, valueAddedTaxPercentage: null,
+  currency: null, propertyNames: [], modifiable: true, wallThickness: 0.5, wallDistance: 0.25, wallCutOutOnBothSides: true,
+  widthDepthDeformable: true, sashes: [], cutOutShape: null,
+};
+
+test('18 arguments, modifiable (CDW:670-679) with null for every object argument and no sash: the empty array kept', () => {
+  const sashes = pageArray(page, []);
+  const piece = new CatalogDoorOrWindow(null, null, null, 1, 2, 3, 4, true, 0.5, 0.25, sashes, null, null, false, null, null, 0.75,
+    true);
+  // CDW:719-720: an empty sashes array is kept as it is, and returned as it is (CDW:762-764)
+  assert.equal(piece.getSashes(), sashes);
+  assert.deepEqual({ ...fields(piece), creationDate: 'now' }, {
+    ...MODIFIABLE_NULLS, modelFlags: 0, backFaceShown: false, iconYaw: 0.75, iconPitch: 0, iconScale: 1, proportional: true,
+  });
+});
+
+test('20 arguments (CDW:706-722) with null for every object argument', () => {
+  const piece = new CatalogDoorOrWindow(null, null, null, 1, 2, 3, 4, true, 0.5, 0.25, pageArray(page, []), null, null, 4, null, null,
+    0.75, 0.5, 2, false);
+  assert.deepEqual({ ...fields(piece), creationDate: 'now' }, {
+    ...MODIFIABLE_NULLS, modelFlags: 4, backFaceShown: false, iconYaw: 0.75, iconPitch: 0.5, iconScale: 2, proportional: false,
+  });
+});
+
+test('a null sashes array throws in the modifiable constructors, as Java does (CDW:719)', () => {
+  // CDW:719: sashes.length on a null array, a NullPointerException
+  assert.throws(() => new CatalogDoorOrWindow('Window', icon, model, 1, 2, 3, 4, true, 0.5, 0.25, null, null, null, false, null, null,
+    0.75, true), PageTypeError);
+  assert.throws(() => new CatalogDoorOrWindow('Window', icon, model, 1, 2, 3, 4, true, 0.5, 0.25, null, null, null, 0, null, null,
+    0.75, 0, 1, true), PageTypeError);
 });

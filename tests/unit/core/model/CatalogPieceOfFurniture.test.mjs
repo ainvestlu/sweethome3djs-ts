@@ -415,3 +415,415 @@ test('16 arguments with a name, an icon and a model (CPF:734-743): a piece of th
     modifiable: true,
   });
 });
+
+// Stage 1 of the model refactor (plan 4, Task 3): every kept constructor with the values Java lets a caller pass, null for each object
+// argument above all (a String, a Content, an array, a boxed Long, Float or Integer, a BigDecimal, a Map), then the methods. The
+// kept shapes are those of upstream's adapter (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`,
+// lines 226-241: the constructors of 16, 26, 28, 29, 31 and 18 arguments) and the private one of 38 (CPF:778), which this file's
+// filter tests call.
+const FurnitureCatalog = page.FurnitureCatalog;
+const FurnitureCategory = page.FurnitureCategory;
+const IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+// CPF:742 and CPF:774: (float)(-Math.PI / 16), the icon pitch of a piece of the 3D importer
+const IMPORTER_ICON_PITCH = Math.fround(-Math.PI / 16);
+/** What a piece made with null for each object argument gives back: null, except a null model rotation, the identity (CPF:834-835). */
+const NULLS = {
+  id: null, name: null, description: null, information: null, license: null, tags: null, creationDate: null, grade: null,
+  icon: null, planIcon: null, model: null, staircaseCutOutShape: null, color: null, modelRotation: IDENTITY, modelSize: null,
+  creator: null, price: null, valueAddedTaxPercentage: null, currency: null, propertyNames: [],
+};
+
+test('38 arguments (CPF:778-849, private) with null for every object argument: each field as given, the identity rotation', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5,
+    true, true, null, null, null, 1, null, null, false, true, false, true, null, null, null, null, null, 0.5, 0.25, 2, false, true);
+  assert.deepEqual(fields(piece), {
+    ...NULLS,
+    width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true, doorOrWindow: true, modelFlags: 1,
+    backFaceShown: true, resizable: false, deformable: true, texturable: false, horizontallyRotatable: true,
+    iconYaw: 0.5, iconPitch: 0.25, iconScale: 2, proportional: false, modifiable: true,
+  });
+});
+
+test('38 arguments with an empty model rotation, prices and both maps (CPF:778-849): an empty rotation is kept as given', () => {
+  // CPF:836-837: a rotation that is not null is deep cloned, even an empty one (new float [0][])
+  const piece = new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3,
+    0, 1, false, false, null, null, pageArray(page, []), 0, null, null, true, true, true, true, price, vat, 'EUR',
+    pageObject(page, { a: 'b' }), pageObject(page, { c: icon }), 0, 0, 1, true, false);
+  assert.deepEqual(plain(piece.getModelRotation()), []);
+  assert.equal(piece.getPrice(), price);
+  assert.equal(piece.getValueAddedTaxPercentage(), vat);
+  assert.deepEqual(plain(piece.getPropertyNames()).sort(), ['a', 'c']);
+});
+
+/** A 38-argument piece with the given properties and contents. */
+function withMaps(properties, contents) {
+  return new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3,
+    0, 1, false, false, null, null, null, 0, null, null, true, true, true, true, null, null, null, properties, contents, 0, 0, 1, true, false);
+}
+
+test('the properties and the contents are merged in one map, whatever their sizes (CPF:803-830)', () => {
+  // CPF:804-806: no property and no content, an empty map
+  assert.deepEqual(plain(withMaps(pageObject(page), pageObject(page)).getPropertyNames()), []);
+  // CPF:807-808: no property and one content, a singleton map of the content
+  const one = withMaps(pageObject(page), pageObject(page, { image: icon }));
+  assert.deepEqual(plain(one.getPropertyNames()), ['image']);
+  assert.equal(one.getContentProperty('image'), icon);
+  assert.equal(one.isContentProperty('image'), true);
+  assert.equal(one.getProperty('image'), null); // CPF:1161-1167: a content is not a String
+  // CPF:809-810: no property and several contents, a copy of the contents
+  const two = withMaps(null, pageObject(page, { image: icon, model }));
+  assert.deepEqual(plain(two.getPropertyNames()).sort(), ['image', 'model']);
+  assert.equal(two.getContentProperty('model'), model);
+  // CPF:812-813: one property and no content, a singleton map of the property
+  const single = withMaps(pageObject(page, { brand: 'Acme' }), null);
+  assert.deepEqual(plain(single.getPropertyNames()), ['brand']);
+  assert.equal(single.getProperty('brand'), 'Acme');
+  assert.equal(single.isContentProperty('brand'), false);
+  assert.equal(single.getContentProperty('brand'), null); // CPF:1183-1189: a String is not a content
+  // CPF:812: one property and an empty content map, the same singleton map
+  assert.deepEqual(plain(withMaps(pageObject(page, { brand: 'Acme' }), pageObject(page)).getPropertyNames()), ['brand']);
+  // CPF:814-819: one property and one content, a map of both
+  const both = withMaps(pageObject(page, { brand: 'Acme' }), pageObject(page, { image: icon }));
+  assert.deepEqual(plain(both.getPropertyNames()).sort(), ['brand', 'image']);
+  assert.equal(both.getProperty('brand'), 'Acme');
+  assert.equal(both.getContentProperty('image'), icon);
+  // CPF:815-818: several properties and no content map
+  const many = withMaps(pageObject(page, { brand: 'Acme', size: 'L' }), null);
+  assert.deepEqual(plain(many.getPropertyNames()).sort(), ['brand', 'size']);
+  // a name that is not a property reads null (Map.get), and is not a content
+  assert.equal(many.getProperty('missing'), null);
+  assert.equal(many.getContentProperty('missing'), null);
+  assert.equal(many.isContentProperty('missing'), false);
+});
+
+test('31 arguments (CPF:612-628) with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    null, null, 0, null, null, true, false, true, false, null, null, null, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS,
+    width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true, resizable: true, deformable: false,
+    texturable: true, horizontallyRotatable: false,
+  });
+});
+
+test('29 arguments with backFaceShown (CPF:502-516) with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    null, null, true, null, null, true, false, true, false, null, null, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS,
+    width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true, modelFlags: 1, backFaceShown: true,
+    resizable: true, deformable: false, texturable: true, horizontallyRotatable: false,
+  });
+});
+
+test('29 arguments with model flags (CPF:556-570) with null for every object argument, and one property', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    null, null, 2, null, null, true, false, true, false, null, null, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS,
+    width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true, modelFlags: 2,
+    resizable: true, deformable: false, texturable: true, horizontallyRotatable: false,
+  });
+  // CPF:812-813 through CPF:612: one property, a singleton map
+  const single = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
+    1, true, null, null, 0, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme' }));
+  assert.equal(single.getProperty('brand'), 'Acme');
+  // CPF:815-818 through CPF:612: several properties, a copy
+  const many = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
+    1, true, null, null, 0, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme', size: 'L' }));
+  assert.deepEqual(plain(many.getPropertyNames()).sort(), ['brand', 'size']);
+});
+
+test('29 arguments with backFaceShown and several properties (CPF:502-516)', () => {
+  const many = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
+    1, true, null, null, false, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme', size: 'L' }));
+  assert.deepEqual(plain(many.getPropertyNames()).sort(), ['brand', 'size']);
+  assert.equal(many.getModelFlags(), 0);
+  const single = new CatalogPieceOfFurniture('id', 'Name', null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
+    1, true, null, null, false, null, null, true, true, true, true, null, null, null, pageObject(page, { brand: 'Acme' }));
+  assert.deepEqual(plain(single.getPropertyNames()), ['brand']);
+});
+
+test('31 arguments with the properties and the contents in each combination (CPF:612-628, CPF:803-830)', () => {
+  /** A 31-argument piece with the given maps. */
+  const piece31 = (properties, contents) => new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null,
+    null, icon, null, model, 1, 2, 3, 0, 1, true, null, null, 0, null, null, true, true, true, true, null, null, null, properties, contents);
+  assert.deepEqual(plain(piece31(null, pageObject(page, { image: icon })).getPropertyNames()), ['image']);
+  assert.deepEqual(plain(piece31(null, pageObject(page, { image: icon, model })).getPropertyNames()).sort(), ['image', 'model']);
+  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme' }), null).getPropertyNames()), ['brand']);
+  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme', size: 'L' }), pageObject(page, { image: icon })).getPropertyNames())
+    .sort(), ['brand', 'image', 'size']);
+  assert.deepEqual(plain(piece31(pageObject(page, { brand: 'Acme', size: 'L' }), null).getPropertyNames()).sort(), ['brand', 'size']);
+});
+
+test('28 arguments (CPF:450-462) with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    null, null, false, null, null, true, false, true, false, null, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS,
+    width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true,
+    resizable: true, deformable: false, texturable: true, horizontallyRotatable: false,
+  });
+});
+
+test('26 arguments (CPF:399-411) with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true,
+    null, null, false, null, true, false, true, null, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS,
+    width: 1, depth: 2, height: 3, elevation: 4, dropOnTopElevation: 0.5, movable: true,
+    resizable: true, deformable: false, texturable: true,
+  });
+});
+
+test('18 arguments, modifiable (CPF:768-776), as ModelPreviewComponent.js:569-571 calls it, then with null for every object argument', () => {
+  // ModelPreviewComponent.js:569-571: new CatalogPieceOfFurniture(null, null, model, size[0], size[2], size[1], 0, false, null, null,
+  // modelRotation, modelFlags, null, null, 0, 0, 1, false); CPF:773-775: id, description, information, license null, no tag, made
+  // now, no grade nor plan icon, drop on top elevation 1f, not a door or window, resizable, deformable, texturable, horizontally
+  // rotatable, no price, no property, modifiable
+  const before = Date.now();
+  const preview = new CatalogPieceOfFurniture(null, null, model, 40, 50, 60, 0, false, null, null, pageArray(page, ROTATION), 1, null,
+    null, 0, 0, 1, false);
+  const after = Date.now();
+  assert.ok(preview.getCreationDate() >= before && preview.getCreationDate() <= after, 'creation date is the time of the call');
+  const modifiable = {
+    ...NULLS, tags: [], creationDate: null, dropOnTopElevation: 1, doorOrWindow: false, resizable: true, deformable: true,
+    texturable: true, horizontallyRotatable: true, modifiable: true,
+  };
+  assert.deepEqual({ ...fields(preview), creationDate: null }, {
+    ...modifiable, model, width: 40, depth: 50, height: 60, elevation: 0, movable: false, modelRotation: ROTATION, modelFlags: 1,
+    backFaceShown: true, iconYaw: 0, iconPitch: 0, iconScale: 1, proportional: false,
+  });
+  // the importer's call (viewcontroller/ImportedFurnitureWizardController.ts:691) with values in every place
+  const imported = new CatalogPieceOfFurniture('Chair', icon, model, 45, 50, 90, 2, true, 'M0,0 L1,0 L1,1 Z', 0xFF112233 | 0,
+    pageArray(page, ROTATION), 0, 4096, 'eTeks', 0.75, 0.5, 2, true);
+  assert.deepEqual({ ...fields(imported), creationDate: null }, {
+    ...modifiable, name: 'Chair', icon, model, width: 45, depth: 50, height: 90, elevation: 2, movable: true,
+    staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z', color: 0xFF112233 | 0, modelRotation: ROTATION, modelFlags: 0, backFaceShown: false,
+    modelSize: 4096, creator: 'eTeks', iconYaw: 0.75, iconPitch: 0.5, iconScale: 2, proportional: true,
+  });
+});
+
+test('18 arguments, default catalog (CPF:224-233), with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, 45, 50, 90, 2, true, null, null, true, false, true,
+    null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS, tags: [],
+    width: 45, depth: 50, height: 90, elevation: 2, movable: true, resizable: true, deformable: false, texturable: true,
+  });
+});
+
+test('16 arguments, 3D importer (CPF:734-743), with null for every object argument', () => {
+  // CPF:739-742; a false backFaceShown gives the model flags 0 (CPF:740)
+  const piece = new CatalogPieceOfFurniture(null, null, null, 45, 50, 90, 2, true, null, null, null, false, null, null, 0.75, true);
+  assert.deepEqual({ ...fields(piece), creationDate: null }, {
+    ...DEFAULT_CATALOG, ...NULLS, tags: [], resizable: true, deformable: true, texturable: true, modifiable: true,
+    width: 45, depth: 50, height: 90, elevation: 2, movable: true, iconYaw: 0.75, iconPitch: IMPORTER_ICON_PITCH,
+  });
+});
+
+test('16 arguments with a plan icon (CPF:191-197), with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, null, 120, 80, 75, 0, false, null, null, false, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS, tags: [],
+    width: 120, depth: 80, height: 75, elevation: 0, movable: false, resizable: false, deformable: true, texturable: true,
+  });
+});
+
+test('16 arguments with doorOrWindow (CPF:133-139), with null for every object argument', () => {
+  const piece = new CatalogPieceOfFurniture(null, null, null, null, null, 92, 10, 210, 0, false, true, null, null, true, null, null);
+  assert.deepEqual(fields(piece), {
+    ...DEFAULT_CATALOG, ...NULLS, tags: [],
+    width: 92, depth: 10, height: 210, elevation: 0, movable: false, resizable: true, deformable: true, texturable: true,
+  });
+});
+
+test('isWidthDepthDeformable() is isDeformable() (CPF:1114-1116)', () => {
+  assert.equal(new CatalogPieceOfFurniture(null, null, null, null, null, null, 45, 50, 90, 2, true, null, null, true, false, true,
+    null, null).isWidthDepthDeformable(), false);
+  assert.equal(new CatalogPieceOfFurniture(null, null, null, null, null, null, 45, 50, 90, 2, true, null, null, true, true, true,
+    null, null).isWidthDepthDeformable(), true);
+});
+
+/** An unmodifiable piece (the 31-argument constructor, CPF:623-627) or a modifiable one (the 18-argument one, CPF:773-775). */
+function named(name, modifiable) {
+  return modifiable
+    ? new CatalogPieceOfFurniture(name, null, null, 1, 2, 3, 0, true, null, null, null, 0, null, null, 0, 0, 1, true)
+    : new CatalogPieceOfFurniture(null, name, null, null, null, pageArray(page, []), null, null, null, null, null, 1, 2, 3, 0, 1, true,
+      null, null, 0, null, null, true, true, true, true, null, null, null, null, null);
+}
+
+test('compareTo compares the names, then puts the unmodifiable piece first (CPF:1234-1243)', () => {
+  // Printed by OpenJDK 21 (Probe: named(...).compareTo(named(...)) of the bb90e71 classes): Chair/Table -1, Table/Chair 1, the same
+  // name 0 when both are unmodifiable, 1 for a modifiable piece against an unmodifiable one, -1 the other way round
+  assert.equal(named('Chair', false).compareTo(named('Table', false)), -1);
+  assert.equal(named('Table', false).compareTo(named('Chair', false)), 1);
+  assert.equal(named('Chair', false).compareTo(named('Chair', false)), 0);
+  assert.equal(named('Chair', true).compareTo(named('Chair', true)), 0);
+  assert.equal(named('Chair', true).compareTo(named('Chair', false)), 1);
+  assert.equal(named('Chair', false).compareTo(named('Chair', true)), -1);
+});
+
+test('a piece matches the words of its name, category, creator, description, license and tags (CPF:1251-1336)', () => {
+  // CPF:1317-1336: the criteria are the name, then the category's name, the creator, the description, the license and the tags,
+  // each when not null; CPF:1297-1310 joins them with '|'
+  const catalog = new FurnitureCatalog();
+  const piece = new CatalogPieceOfFurniture('id', 'Stool', 'Three legs', 'info', 'CC-BY', pageArray(page, ['oak', 'kitchen']), null, null,
+    icon, null, model, 1, 2, 3, 0, 1, true, null, null, 0, null, 'eTeks', true, true, true, true, null, null, null, null, null);
+  catalog.add(new FurnitureCategory('Seats'), piece);
+  for (const filter of ['stool', 'seats', 'eteks', 'legs', 'cc', 'oak', 'kitchen', 'stool seats eteks three cc oak kitchen']) {
+    assert.equal(piece.matchesFilter(filter), true, filter);
+  }
+  assert.equal(piece.matchesFilter('table'), false);
+  assert.equal(piece.matchesFilter('stool table'), false);
+  // CPF:1271-1272: an empty filter has no criterion, and matches (CPF:1265)
+  assert.equal(piece.matchesFilter(''), true);
+  // a piece without category, creator, description nor license looks at its name and tags only
+  const bare = named('Bench', false);
+  assert.equal(bare.matchesFilter('bench'), true);
+  assert.equal(bare.matchesFilter('seats'), false);
+});
+
+test('clone() copies the piece without its category (CPF:1361-1368)', () => {
+  const catalog = new FurnitureCatalog();
+  const piece = new CatalogPieceOfFurniture('id', 'Stool', 'Three legs', 'info', 'CC-BY', pageArray(page, ['oak']), CREATION_DATE, GRADE,
+    icon, planIcon, model, 1, 2, 3, 4, 0.5, true, 'M0,0 L1,0 L1,1 Z', pageArray(page, ROTATION), 1, 4096, 'eTeks', true, false, true,
+    false, price, vat, 'EUR', pageObject(page, { brand: 'Acme' }), pageObject(page, { image: icon }));
+  catalog.add(new FurnitureCategory('Seats'), piece);
+  // FurnitureCatalog.java:79-89 adds a new category of that name to the catalog, then the piece to it
+  assert.equal(piece.getCategory().getName(), 'Seats');
+  const clone = piece.clone();
+  assert.notEqual(clone, piece);
+  assert.ok(clone instanceof CatalogPieceOfFurniture);
+  assert.equal(clone.getCategory(), null);
+  assert.deepEqual(fields(clone), fields(piece));
+  assert.equal(clone.getProperty('brand'), 'Acme');
+  assert.equal(clone.getContentProperty('image'), icon);
+  // Printed by OpenJDK 21: a clone made before its original computed its filter key computes its own, without the category
+  // (clone(): clone.category = null; the original then matches "seats", the clone does not)
+  assert.equal(piece.matchesFilter('seats'), true);
+  assert.equal(clone.matchesFilter('seats'), false);
+});
+
+test('38 arguments with a model rotation: a deep copy (CPF:836-837, CPF:1019-1025)', () => {
+  const rotation = pageArray(page, ROTATION);
+  const piece = new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3,
+    0, 1, false, false, null, null, rotation, 0, null, null, true, true, true, true, null, null, null, null, null, 0, 0, 1, true, false);
+  rotation[1][1] = 9;
+  assert.deepEqual(plain(piece.getModelRotation()), ROTATION);
+  // CPF:1011-1013: the getter returns a deep copy too
+  piece.getModelRotation()[0][0] = 9;
+  assert.deepEqual(plain(piece.getModelRotation()), ROTATION);
+});
+
+test('16 arguments with doorOrWindow (CPF:133-139) keeps the prices', () => {
+  // CPF:138-139 -> CPF:166-167 -> CPF:196-197 -> CPF:231-232: the price and the value added tax percentage go down unchanged
+  const piece = new CatalogPieceOfFurniture('door-2', 'Door', null, icon, model, 92, 10, 210, 0, false, true, null, null, true, price, vat);
+  assert.equal(piece.getPrice(), price);
+  assert.equal(piece.getValueAddedTaxPercentage(), vat);
+  assert.deepEqual(plain(piece.getModelRotation()), IDENTITY);
+});
+
+// Review Focus 1 of plan 4: the page builds every piece of its furniture catalog in DefaultFurnitureCatalog.js:254-386
+// (readPieceOfFurniture), with the 31-argument CatalogPieceOfFurniture constructor and the 35-, 33- and 33-argument ones of its
+// subclasses (DefaultFurnitureCatalog.js:346, 357, 366, 372). The page file is loaded read-only (ruling PF-7) and runs on a resource
+// bundle as the page reads it (CoreTools.getStringFromKey: a key `<property>#<index>`); each getter is checked against the Java
+// constructor the page calls, which stores each argument as given (CPF:612-628 for the piece, CDW:594-615, CL:522-545, CS:78-99).
+// The creation date is left out: the page reads "yyyy-MM-dd" with JavaScript's 0-based months (DefaultFurnitureCatalog.js:276),
+// a month later than Java's SimpleDateFormat (DefaultFurnitureCatalog.java:789), page code listed under docs/FORK.md "Findings
+// left unfixed". So are the model flags: the page's PropertyKey has no MODEL_FLAGS (DefaultFurnitureCatalog.js:303 reads the key
+// "undefined#<index>", Java's is "modelFlags#<index>", DefaultFurnitureCatalog.java:320, 815), so a piece of the page's catalog
+// never has flags and a "modelFlags" entry becomes an additional property; the entries below give none.
+const catalogPage = loadCore({ application: ['CoreTools.js', 'DefaultFurnitureCatalog.js'] });
+
+/** The piece the page's reader makes of the given entries of one piece (index 1). */
+function readByPage(entries) {
+  const catalog = new catalogPage.DefaultFurnitureCatalog(pageArray(catalogPage, []), 'test://furniture/');
+  // a key without '#' is a property of the piece 1; the others are given whole
+  const resource = pageArray(catalogPage, [Object.fromEntries(Object.entries(entries).map(([key, value]) => [key.includes('#') ? key : `${key}#1`, value]))]);
+  return catalog.readPieceOfFurniture(resource, 1, 'test://furniture/catalog.json', 'test://furniture/');
+}
+
+// The entries every family below shares, and what the piece gives back for them
+const PAGE_ENTRIES = {
+  id: 'eTeks#chair', name: 'Chair', description: 'A chair', information: 'info', license: 'CC-BY', tags: 'oak, kitchen', grade: '4.5',
+  icon: 'chair.png', planIcon: 'chair-plan.png', model: 'chair.obj', width: '45', depth: '50', height: '90', elevation: '2',
+  dropOnTopElevation: '45', movable: 'true', doorOrWindow: 'false', modelRotation: '0 0 1 0 1 0 -1 0 0', modelSize: '4096', creator: 'eTeks', resizable: 'true', deformable: 'false', texturable: 'true', price: '99.9',
+  valueAddedTaxPercentage: '0.21', currency: 'EUR',
+};
+function pageValues(piece) {
+  return {
+    id: piece.getId(), name: piece.getName(), description: piece.getDescription(), information: piece.getInformation(),
+    license: piece.getLicense(), tags: plain(piece.getTags()), creationDate: piece.getCreationDate(), grade: piece.getGrade(),
+    icon: piece.getIcon().getURL(), planIcon: piece.getPlanIcon().getURL(), model: piece.getModel().getURL(),
+    width: piece.getWidth(), depth: piece.getDepth(), height: piece.getHeight(), elevation: piece.getElevation(),
+    dropOnTopElevation: piece.getDropOnTopElevation(), movable: piece.isMovable(), doorOrWindow: piece.isDoorOrWindow(),
+    staircaseCutOutShape: piece.getStaircaseCutOutShape(), color: piece.getColor(), modelRotation: plain(piece.getModelRotation()),
+    modelFlags: piece.getModelFlags(), modelSize: piece.getModelSize(), creator: piece.getCreator(), resizable: piece.isResizable(),
+    deformable: piece.isDeformable(), texturable: piece.isTexturable(), horizontallyRotatable: piece.isHorizontallyRotatable(),
+    price: piece.getPrice().toString(), valueAddedTaxPercentage: piece.getValueAddedTaxPercentage().toString(),
+    currency: piece.getCurrency(), propertyNames: plain(piece.getPropertyNames()).sort(), iconYaw: Math.fround(piece.getIconYaw()),
+    iconPitch: piece.getIconPitch(), iconScale: piece.getIconScale(), proportional: piece.isProportional(),
+    modifiable: piece.isModifiable(),
+  };
+}
+const PAGE_VALUES = {
+  id: 'eTeks#chair', name: 'Chair', description: 'A chair', information: 'info', license: 'CC-BY', tags: ['oak', 'kitchen'],
+  creationDate: null, grade: 4.5, icon: 'test://furniture/chair.png', planIcon: 'test://furniture/chair-plan.png',
+  model: 'test://furniture/chair.obj', width: 45, depth: 50, height: 90, elevation: 2, dropOnTopElevation: 0.5, movable: true,
+  doorOrWindow: false, staircaseCutOutShape: null, color: null, modelRotation: ROTATION, modelFlags: 0, modelSize: 4096,
+  creator: 'eTeks', resizable: true, deformable: false, texturable: true, horizontallyRotatable: true, price: '99.9',
+  valueAddedTaxPercentage: '0.21', currency: 'EUR', propertyNames: ['brand', 'manual'],
+  // CPF:623-627: the default catalog's icon yaw, pitch 0, scale 1, proportional, not modifiable
+  iconYaw: DEFAULT_ICON_YAW, iconPitch: 0, iconScale: 1, proportional: true, modifiable: false,
+};
+// An additional property and an additional content (DefaultFurnitureCatalog.js:138-232: a key of no known property, and one whose
+// type, after the index, is CONTENT)
+const ADDITIONAL = { 'brand#1': 'Acme', 'manual#1:CONTENT': 'manual.pdf' };
+
+test('the page\'s catalog reader builds a piece with the 31-argument constructor, each value in its field (DefaultFurnitureCatalog.js:372)', () => {
+  const piece = readByPage({ ...PAGE_ENTRIES, staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z', horizontallyRotatable: 'false', ...ADDITIONAL });
+  assert.equal(piece.constructor, catalogPage.CatalogPieceOfFurniture);
+  assert.deepEqual(pageValues(piece), { ...PAGE_VALUES, staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z', horizontallyRotatable: false });
+  assert.equal(piece.getProperty('brand'), 'Acme');
+  assert.equal(piece.getContentProperty('manual').getURL(), 'test://furniture/manual.pdf');
+});
+
+test('the page\'s catalog reader builds a door or window with the 35-argument constructor (DefaultFurnitureCatalog.js:346)', () => {
+  const piece = readByPage({ ...PAGE_ENTRIES, doorOrWindow: 'true', doorOrWindowCutOutShape: 'M0,0 L1,0 L1,1 z',
+    doorOrWindowWallThickness: '25', doorOrWindowWallDistance: '10', doorOrWindowWallCutOutOnBothSides: 'false',
+    doorOrWindowWidthDepthDeformable: 'false', doorOrWindowSashXAxis: '9', doorOrWindowSashYAxis: '25', doorOrWindowSashWidth: '36',
+    doorOrWindowSashStartAngle: '0', doorOrWindowSashEndAngle: '90', ...ADDITIONAL });
+  assert.equal(piece.constructor, catalogPage.CatalogDoorOrWindow);
+  // CDW:605-607: no staircase cut-out shape, not horizontally rotatable (CDW:788-791); CDW:780-783: a door or window
+  assert.deepEqual(pageValues(piece), { ...PAGE_VALUES, doorOrWindow: true, horizontallyRotatable: false });
+  // CDW:609-614: the door or window values, the wall ones as a part of the depth (DefaultFurnitureCatalog.js:336-339); the page
+  // divides in doubles where Java's reader divides floats (0.2f), within P3-C's tolerance, and so do the sashes, light sources and
+  // shelves below
+  assert.equal(piece.getCutOutShape(), 'M0,0 L1,0 L1,1 z');
+  assert.equal(piece.getWallThickness(), 0.5);
+  assert.equal(piece.getWallDistance(), 0.2);
+  assert.equal(piece.isWallCutOutOnBothSides(), false);
+  assert.equal(piece.isWidthDepthDeformable(), false);
+  const [sash] = piece.getSashes();
+  assert.deepEqual([sash.getXAxis(), sash.getYAxis(), sash.getWidth(), sash.getStartAngle(), sash.getEndAngle()],
+    [0.2, 0.5, 0.8, 0, Math.PI / 2]);
+});
+
+test('the page\'s catalog reader builds a light with the 33-argument constructor (DefaultFurnitureCatalog.js:357)', () => {
+  const piece = readByPage({ ...PAGE_ENTRIES, staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z', lightSourceX: '22.5', lightSourceY: '25',
+    lightSourceZ: '45', lightSourceColor: '#FFEECC', lightSourceDiameter: '9', lightSourceMaterialName: 'bulb glass', ...ADDITIONAL });
+  assert.equal(piece.constructor, catalogPage.CatalogLight);
+  assert.deepEqual(pageValues(piece), { ...PAGE_VALUES, staircaseCutOutShape: 'M0,0 L1,0 L1,1 Z' });
+  const [source] = piece.getLightSources();
+  assert.deepEqual([source.getX(), source.getY(), source.getZ(), source.getColor(), source.getDiameter()], [0.5, 0.5, 0.5, 0xFFEECC, 0.2]);
+  assert.deepEqual(plain(piece.getLightSourceMaterialNames()), ['bulb', 'glass']);
+});
+
+test('the page\'s catalog reader builds a shelf unit with the 33-argument constructor (DefaultFurnitureCatalog.js:366)', () => {
+  const piece = readByPage({ ...PAGE_ENTRIES, shelfElevations: '45 90', shelfBoxes: '0 0 0 45 50 9', ...ADDITIONAL });
+  assert.equal(piece.constructor, catalogPage.CatalogShelfUnit);
+  assert.deepEqual(pageValues(piece), PAGE_VALUES);
+  assert.deepEqual(plain(piece.getShelfElevations()), [0.5, 1]);
+  assert.equal(piece.getShelfBoxes()[0].equals(new catalogPage.BoxBounds(0, 0, 0, 1, 1, 0.1)), true);
+});
