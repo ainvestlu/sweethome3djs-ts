@@ -159,12 +159,12 @@ if [ "$status" -ne 0 ]; then
 fi
 # The bridges' bundle is pure ASCII (esbuild escapes non-ASCII strings, not regex literals: write a range as \u escapes), so that a
 # host serving it without a UTF-8 charset cannot misread it; sweethome3d.min.js is not checked: upstream's CoreTools.js holds raw
-# accented letters in its regexes
+# accented letters in its regexes. bin/lib/ascii-check.mjs (unit-tested) prints each line holding a byte above 0x7F and exits 1, or 2
+# when it cannot read the file
 rc=0
-LC_ALL=C grep -n -P '[^\x00-\x7F]' "$COPY/sh3djs/dist/lib/core.min.js" > "$COPY/ascii.txt" || rc=$?
-if [ "$rc" -ge 2 ]; then echo "check-build: grep failed (exit $rc) while looking for non-ASCII bytes in core.min.js" >&2; exit 1; fi
-if [ "$rc" -eq 0 ]; then
-  cut -c1-200 "$COPY/ascii.txt" >&2
+node "$COPY/bin/lib/ascii-check.mjs" "$COPY/sh3djs/dist/lib/core.min.js" || rc=$?
+if [ "$rc" -ge 2 ]; then echo "check-build: ascii-check failed (exit $rc) while looking for non-ASCII bytes in core.min.js" >&2; exit 1; fi
+if [ "$rc" -eq 1 ]; then
   echo "check-build: sh3djs/dist/lib/core.min.js holds a non-ASCII byte (lines above): write it as a \\u escape in sh3djs/src/core.js" >&2
   exit 1
 fi
