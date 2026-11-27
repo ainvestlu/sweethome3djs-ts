@@ -105,6 +105,7 @@ test('Collator.setStrength refuses a value that is no strength (java.text.Collat
   }
   assert.equal(collator.getStrength(), Collator.TERTIARY);
   // Java's IDENTICAL (3) is not bridged: no caller of the core uses it
+  assert.equal(Collator.IDENTICAL, 3);
   assert.throws(() => collator.setStrength(3), (e) => e instanceof UnsupportedOperationException);
 });
 

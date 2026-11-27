@@ -210,6 +210,8 @@ declare namespace Collator {
     const SECONDARY: number;
     /** The strength at which the letters, their accents and their case count: Java's <code>Collator.TERTIARY</code>, 2. */
     const TERTIARY: number;
+    /** Java's <code>Collator.IDENTICAL</code>, 3, not bridged: <code>setStrength</code> refuses it (UnsupportedOperationException). */
+    const IDENTICAL: number;
     /**
      * Returns a new collator of the default locale at its default strength, TERTIARY (letters, accents and case count): Java's
      * <code>Collator.getInstance()</code>. A null string given to its methods throws Java's NullPointerException (a TypeError).
@@ -231,7 +233,8 @@ declare namespace Collator {
     }
     /**
      * A collation key: <code>compareTo</code> returns -1, 0 or 1 as its collator compared the two strings at the strength the key
-     * was made at (a null target throws Java's NullPointerException, a TypeError); <code>toByteArray</code> the bytes of a PRIMARY
+     * was made at (a null target throws Java's NullPointerException, a TypeError; a target key of another strength is compared at
+     * this key's strength, not as Java compares the raw keys: no caller mixes them); <code>toByteArray</code> the bytes of a PRIMARY
      * key, whose criterion part of a name's key is a part of it when the criterion is, case and accents apart, a part of the name
      * (another strength throws UnsupportedOperationException).
      */

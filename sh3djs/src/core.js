@@ -351,6 +351,14 @@ Collator.SECONDARY = 1;
 Collator.TERTIARY = 2;
 
 /**
+ * Java's IDENTICAL strength, which this bridge does not take: <code>setStrength(Collator.IDENTICAL)</code> throws
+ * UnsupportedOperationException (no caller of the core uses it; Java accepts it).
+ * Adapted from java.text.Collator.IDENTICAL
+ * @private
+ */
+Collator.IDENTICAL = 3;
+
+/**
  * The Intl.Collator of each strength, made at its first use.
  * @private
  */
@@ -399,7 +407,7 @@ Collator.getInstance = function() {
       return strength;
     },
     setStrength: function(newStrength) {
-      if (newStrength === 3) {
+      if (newStrength === Collator.IDENTICAL) {
         throw new UnsupportedOperationException("Collator.IDENTICAL is not bridged");
       } else if (newStrength !== Collator.PRIMARY && newStrength !== Collator.SECONDARY && newStrength !== Collator.TERTIARY) {
         throw new IllegalArgumentException("Incorrect comparison level.");
@@ -434,7 +442,9 @@ Collator.CollationKey.prototype.getSourceString = function() {
 
 /**
  * Returns -1, 0 or 1 as the string of this key sorts before, with or after the one of <code>target</code>, at the strength this key
- * was made at. A null target throws a TypeError, as Java's NullPointerException.
+ * was made at. A null target throws a TypeError, as Java's NullPointerException. Two keys made at different strengths are compared
+ * at this key's strength, which is not Java's: Java compares the two raw keys (a PRIMARY key of "e" sorts before a TERTIARY key of
+ * "e"), and no caller of the core compares such keys.
  * Adapted from java.text.CollationKey.compareTo(CollationKey)
  * @param {Collator.CollationKey} target
  * @return {number}
@@ -458,7 +468,7 @@ Collator.CollationKey.prototype.toByteArray = function() {
   if (this.strength !== Collator.PRIMARY) {
     throw new UnsupportedOperationException("Only the bytes of a PRIMARY collation key are bridged");
   }
-  var primary = this.source.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var primary = this.source.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   var bytes = [];
   for (var i = 0; i < primary.length; i++) {
     bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255);
