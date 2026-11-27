@@ -843,17 +843,63 @@ PropertyChangeEvent.prototype.getOldValue = function() {
 
 
 /**
+ * Creates a PropertyChangeListenerProxy instance: a listener added for a property name, as
+ * <code>PropertyChangeSupport.getPropertyChangeListeners()</code> lists it.
+ * Adapted from java.beans.PropertyChangeListenerProxy
+ * @constructor
+ */
+function PropertyChangeListenerProxy(propertyName, listener) {
+  this.propertyName = propertyName;
+  this.listener = listener;
+}
+
+/**
+ * Returns the name of the property this proxy's listener was added for.
+ * @return {string}
+ */
+PropertyChangeListenerProxy.prototype.getPropertyName = function() {
+  return this.propertyName;
+}
+
+/**
+ * Returns the listener of this proxy.
+ * Adapted from java.util.EventListenerProxy.getListener()
+ */
+PropertyChangeListenerProxy.prototype.getListener = function() {
+  return this.listener;
+}
+
+/**
+ * Passes <code>event</code> to the listener of this proxy: its <code>propertyChange</code> method, or the listener itself when it
+ * is a function (a listener of the page).
+ * @param {PropertyChangeEvent} event
+ */
+PropertyChangeListenerProxy.prototype.propertyChange = function(event) {
+  if (typeof (this.listener) === "function") {
+    this.listener(event);
+  } else {
+    this.listener.propertyChange(event);
+  }
+}
+
+
+/**
  * Creates a PropertyChangeSupport instance.
  * Adapted from java.beans.PropertyChangeSupport
  * @constructor
  */
 function PropertyChangeSupport(source) {
   this.source = source;
-  this.listeners = [];
+  // Java's ChangeListenerMap.map: null while no listener is added, else its HashMap from a property name (null for the listeners
+  // of every property) to the listeners added for it, in the order added. Kept as the names in the order they came and the
+  // capacity of Java's table, from which getPropertyChangeListeners() lists the names in the order of Java's HashMap.
+  this.map = null;
 }
 
 /**
- * Adds the <code>listener</code> in parameter to the list of listeners that may be notified.
+ * Adds the <code>listener</code> in parameter to the list of listeners that may be notified. As in Java, a null listener, or a
+ * null property name, adds nothing, and a {@link PropertyChangeListenerProxy} (an element of
+ * <code>getPropertyChangeListeners()</code>) adds its listener for its property name.
  * @param {string} [propertyName] the name of an optional property to listen
  * @param listener  a callback that will be called with a {@link PropertyChangeEvent} instance
  */
@@ -861,62 +907,65 @@ PropertyChangeSupport.prototype.addPropertyChangeListener = function(propertyNam
   if (listener === undefined) {
     // One parameter
     listener = propertyName;
-    propertyName = null;
-  } else if (propertyName == null) {
-    // As in Java, a listener of a null property name is ignored
-    return;
-  }
-  if (listener) {
-    if (propertyName != null) {
-      this.listeners.push({ "listener": listener, "propertyName": propertyName });
-    } else {
-      this.listeners.push({ "listener": listener });
+    if (listener instanceof PropertyChangeListenerProxy) {
+      this.addPropertyChangeListener(listener.getPropertyName(), listener.getListener());
+    } else if (listener != null) {
+      this.addListener(null, listener);
+    }
+  } else if (propertyName != null && listener != null) {
+    listener = PropertyChangeSupport.extract(listener);
+    if (listener != null) {
+      this.addListener(propertyName, listener);
     }
   }
 }
 
 /**
- * Removes the <code>listener</code> in parameter to the list of listeners that may be notified.
+ * Removes the <code>listener</code> in parameter to the list of listeners that may be notified. As in Java, one registration of
+ * the listener for that property name goes (a listener added twice is still notified once), a null listener or property name
+ * removes nothing, and a {@link PropertyChangeListenerProxy} removes its listener for its property name.
  * @param listener the listener to remove. If it doesn't exist, it's simply ignored.
  */
 PropertyChangeSupport.prototype.removePropertyChangeListener = function(propertyName, listener) {
   if (listener === undefined) {
     // One parameter
     listener = propertyName;
-    propertyName = undefined;
-  } else if (propertyName == null) {
-    // As in Java, a null property name removes nothing
-    return;
-  }
-  if (listener) {
-    // As in Java, one registration of the listener is removed: a listener added twice is still notified once
-    for (var i = 0; i < this.listeners.length; i++) {
-      if (this.listeners[i].propertyName == propertyName
-          && this.listeners[i].listener === listener) {
-        this.listeners.splice(i, 1);
-        break;
-      }
+    if (listener instanceof PropertyChangeListenerProxy) {
+      this.removePropertyChangeListener(listener.getPropertyName(), listener.getListener());
+    } else if (listener != null) {
+      this.removeListener(null, listener);
+    }
+  } else if (propertyName != null && listener != null) {
+    listener = PropertyChangeSupport.extract(listener);
+    if (listener != null) {
+      this.removeListener(propertyName, listener);
     }
   }
 }
 
 /**
- * Returns an array of all the listeners that were added to the
- * PropertyChangeSupport object with addPropertyChangeListener().
+ * Returns the listeners added: without a property name, those added for every property, then, for each property name, a
+ * {@link PropertyChangeListenerProxy} of each listener added for it, the names in the order of Java's HashMap and each name's
+ * listeners in the order added; with a property name, the listeners added for it, in the order added (none for a null name).
+ * A new array at each call.
+ * Adapted from java.beans.PropertyChangeSupport.getPropertyChangeListeners() and getPropertyChangeListeners(String)
  * @param {string} [propertyName] the name of an optional listened property
- * @return [Array]
+ * @return {Array}
  */
 PropertyChangeSupport.prototype.getPropertyChangeListeners = function(propertyName) {
-  if (propertyName === undefined) {
-    return this.listeners.slice(0);
-  } else {
-    var listeners = [];
-    for (var i = this.listeners.length - 1; i >= 0; i--) {
-      if (this.listeners[i].propertyName == propertyName) {
-        listeners.push(this.listeners[i]);
+  if (arguments.length === 0) {
+    var listeners = this.getListeners(null);
+    var entries = this.getEntriesInHashMapOrder();
+    for (var i = 0; i < entries.length; i++) {
+      if (entries [i].name !== null) {
+        for (var j = 0; j < entries [i].listeners.length; j++) {
+          listeners.push(new PropertyChangeListenerProxy(entries [i].name, entries [i].listeners [j]));
+        }
       }
     }
     return listeners;
+  } else {
+    return propertyName != null ? this.getListeners(propertyName) : [];
   }
 }
 
@@ -932,17 +981,7 @@ PropertyChangeSupport.prototype.firePropertyChange = function(propertyName, oldV
     var ev = new PropertyChangeEvent(this.source, propertyName, oldValue, newValue);
     // As in Java, the listeners added with no property name, then those added for this name,
     // both lists read before any listener is told
-    var common = [];
-    var named = [];
-    for (var i = 0; i < this.listeners.length; i++) {
-      if (!("propertyName" in this.listeners[i])) {
-        common.push(this.listeners[i].listener);
-      } else if (propertyName != null
-                 && this.listeners[i].propertyName == propertyName) {
-        named.push(this.listeners[i].listener);
-      }
-    }
-    var listeners = common.concat(named);
+    var listeners = this.getListeners(null).concat(propertyName != null ? this.getListeners(propertyName) : []);
     for (var j = 0; j < listeners.length; j++) {
       if (typeof (listeners[j]) === "function") {
         listeners[j](ev);
@@ -951,6 +990,124 @@ PropertyChangeSupport.prototype.firePropertyChange = function(propertyName, oldV
       }
     }
   }
+}
+
+/**
+ * Returns a copy of the listeners added for <code>name</code> (null: for every property), in the order added.
+ * @private
+ */
+PropertyChangeSupport.prototype.getListeners = function(name) {
+  var entry = this.getEntry(name);
+  return entry !== null ? entry.listeners.slice(0) : [];
+}
+
+/**
+ * Returns the entry of <code>name</code> in the map, or null.
+ * @private
+ */
+PropertyChangeSupport.prototype.getEntry = function(name) {
+  if (this.map !== null) {
+    for (var i = 0; i < this.map.entries.length; i++) {
+      if (this.map.entries [i].name === name) {
+        return this.map.entries [i];
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Adds <code>listener</code> after the listeners of <code>name</code>, as Java's ChangeListenerMap.add puts the name in its
+ * HashMap: a new name goes at the end of its bucket, and the table doubles when the names outnumber three quarters of its
+ * capacity, or, below 64, when the bucket already held 8 names.
+ * @private
+ */
+PropertyChangeSupport.prototype.addListener = function(name, listener) {
+  if (this.map === null) {
+    this.map = { capacity: 16, entries: [] };
+  }
+  var entry = this.getEntry(name);
+  if (entry !== null) {
+    entry.listeners.push(listener);
+  } else {
+    var bucket = PropertyChangeSupport.bucket(name, this.map.capacity);
+    var bucketSize = 0;
+    for (var i = 0; i < this.map.entries.length; i++) {
+      if (PropertyChangeSupport.bucket(this.map.entries [i].name, this.map.capacity) === bucket) {
+        bucketSize++;
+      }
+    }
+    this.map.entries.push({ name: name, listeners: [listener] });
+    if (bucketSize >= 8 && this.map.capacity < 64) {
+      this.map.capacity *= 2;
+    }
+    if (this.map.entries.length > this.map.capacity * 0.75) {
+      this.map.capacity *= 2;
+    }
+  }
+}
+
+/**
+ * Removes the first registration of <code>listener</code> for <code>name</code>, then the name once it has no listener, then the
+ * map once it has no name, as Java's ChangeListenerMap.remove does.
+ * @private
+ */
+PropertyChangeSupport.prototype.removeListener = function(name, listener) {
+  var entry = this.getEntry(name);
+  if (entry !== null) {
+    var index = entry.listeners.indexOf(listener);
+    if (index >= 0) {
+      entry.listeners.splice(index, 1);
+      if (entry.listeners.length === 0) {
+        this.map.entries.splice(this.map.entries.indexOf(entry), 1);
+        if (this.map.entries.length === 0) {
+          this.map = null;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Returns the entries of the map in the order Java's HashMap iterates its keys: by bucket, and in a bucket in the order the keys
+ * came. A bucket of 8 keys or more in a table of 64 or more, which Java turns into a tree, is not reproduced.
+ * @private
+ */
+PropertyChangeSupport.prototype.getEntriesInHashMapOrder = function() {
+  if (this.map === null) {
+    return [];
+  }
+  var capacity = this.map.capacity;
+  var entries = this.map.entries.map(function(entry, index) {
+      return { entry: entry, bucket: PropertyChangeSupport.bucket(entry.name, capacity), index: index };
+    });
+  entries.sort(function(entry1, entry2) {
+      return entry1.bucket - entry2.bucket || entry1.index - entry2.index;
+    });
+  return entries.map(function(entry) {
+      return entry.entry;
+    });
+}
+
+/**
+ * Returns the bucket of <code>name</code> in a HashMap table of <code>capacity</code>: <code>(capacity - 1) & hash(name)</code>,
+ * Java's HashMap.hash spreading the String hash code (0 for null).
+ * @private
+ */
+PropertyChangeSupport.bucket = function(name, capacity) {
+  var hash = name === null ? 0 : JavaString.hashCode(name);
+  return (capacity - 1) & (hash ^ (hash >>> 16));
+}
+
+/**
+ * Returns the listener of <code>listener</code>, unwrapped from its proxies, as Java's ChangeListenerMap.extract.
+ * @private
+ */
+PropertyChangeSupport.extract = function(listener) {
+  while (listener instanceof PropertyChangeListenerProxy) {
+    listener = listener.getListener();
+  }
+  return listener;
 }
 
 /**

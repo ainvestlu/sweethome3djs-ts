@@ -312,6 +312,21 @@ interface PropertyChangeListener {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.beans.PropertyChangeListenerProxy (src/core.js): a listener added for a property
+ * name, as <code>PropertyChangeSupport.getPropertyChangeListeners()</code> lists it.
+ * @private
+ */
+declare class PropertyChangeListenerProxy implements PropertyChangeListener {
+    public constructor(propertyName: string, listener: PropertyChangeListener | ((event: PropertyChangeEvent) => void));
+
+    public getPropertyName(): string;
+
+    public getListener(): PropertyChangeListener | ((event: PropertyChangeEvent) => void);
+
+    public propertyChange(event: PropertyChangeEvent): void;
+}
+
+/**
  * A bridge to the JavaScript implementation of PropertyChangeSupport.
  * @author Renaud Pawlak
  * @param {Object} source
@@ -329,9 +344,14 @@ declare class PropertyChangeSupport {
 
     public removePropertyChangeListener(propertyName: string | null, listener: PropertyChangeListener | ((event: PropertyChangeEvent) => void) | null);
 
-    public getPropertyChangeListeners(propertyName: string): Array<PropertyChangeListener>;
+    /** Returns the listeners added for <code>propertyName</code>, in the order added (none for null). */
+    public getPropertyChangeListeners(propertyName: string | null): Array<PropertyChangeListener | ((event: PropertyChangeEvent) => void)>;
 
-    public getPropertyChangeListeners(): Array<PropertyChangeListener>;
+    /**
+     * Returns the listeners added for every property, then a {@link PropertyChangeListenerProxy} of each listener added for a name,
+     * in Java's order.
+     */
+    public getPropertyChangeListeners(): Array<PropertyChangeListener | ((event: PropertyChangeEvent) => void)>;
 
     public firePropertyChange(propertyName: string | null, oldValue: any, newValue: any);
 }

@@ -343,6 +343,7 @@ the 15 counted are, in order:
 | 103 | Step 1d plan 3, final review: `ObserverCamera` looked around a point within a margin square computed in doubles | 61a1aef |
 | 104 | Step 1d plan 3, final review: `Label.isAtLevel` added its elevations in doubles (defect 91's mismatch) | 05f9e42 |
 | 105 | Step 1d plan 4: a clone had its original as prototype, so it read the fields the original got later (ruling P4-D) | `git log --grep "(defect 105)"` |
+| 106 | Step 1d plan 4: the `PropertyChangeSupport` bridge listed its registration records, not the listeners and the proxies of the named ones, and the named form in reverse order | `git log --grep "(defect 106)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2096,6 +2097,25 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   P4-D of `docs/superpowers/plans/2026-11-27-model-refactor-batch4.md`). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 105)` test of `tests/unit/core/model/HomeObject.test.mjs` (the clone's prototype is the class's; a field set on the
   original after the clone is not read by it), red before the fix.
+
+### The PropertyChangeSupport bridge listed its registration records (2026-11-27, model refactor plan 4, Task 1; defect 106)
+
+- Java: `java.beans.PropertyChangeSupport.getPropertyChangeListeners()` (OpenJDK, `ChangeListenerMap.getListeners()`) returns the
+  listeners added for every property, then a `PropertyChangeListenerProxy` (`getPropertyName`, `getListener`) of each listener added
+  for a name: the names in the order of the map's `HashMap`, each name's listeners in the order added. `getPropertyChangeListeners(String)`
+  returns the listeners added for that name in the order added, none for null. A proxy given back to `addPropertyChangeListener` or
+  `removePropertyChangeListener` adds or removes its listener for its name, and a named add unwraps a proxy (`ChangeListenerMap.extract`).
+- Before: `sh3djs/src/core.js` (hand-written, upstream's) returned its registration records `{listener, propertyName}`, not the
+  listeners; the named form returned them in reverse order, and `getPropertyChangeListeners(null)` returned the listeners added for every
+  property. Reach: `HomeObject` reads only the length (unchanged); the page's only reader of the contents, `HTMLCanvas3D.js:903-914`
+  (`removeNodeListeners`), compares a listed listener's `canvas3D` with its own, which no listener it adds carries, so it removed nothing
+  before and removes nothing now (upstream's code, unchanged).
+- After: the bridge keeps Java's map (each name's listeners, and the names with the capacity of Java's `HashMap` table, doubled past
+  three quarters full or below 64 when a bucket held 8 names) and lists it as Java does; the new bridge `PropertyChangeListenerProxy`
+  passes an event to its listener. Compared with OpenJDK 21 on 9 000 listings after random adds and removes (3 runs of 3 000 operations
+  over 76 names, the table grown to 128): all equal. A bucket of 8 names or more in a table of 64 or more, which Java turns into a tree,
+  is not reproduced. No existing unit, golden or e2e test changed outcome.
+- Proof: the three `(defect 106)` tests of `tests/unit/core/PropertyChangeSupport.test.mjs`, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

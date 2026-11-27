@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { PropertyChangeSupport } = page;
+const { PropertyChangeSupport, PropertyChangeEvent } = page;
 
 function recorder() {
   const events = [];
@@ -167,4 +167,79 @@ test('the listeners told are those registered when the event is fired (defect 37
   told.length = 0;
   support.firePropertyChange('X', 2, 3);
   assert.deepEqual(told, ['late']); // OpenJDK 21
+});
+
+// Defect 106: java.beans.PropertyChangeSupport.getPropertyChangeListeners() returns the listeners added for every property, then a
+// PropertyChangeListenerProxy (getPropertyName, getListener) of each listener added for a name, the names in the order of the HashMap
+// of ChangeListenerMap, each name's listeners in the order added; getPropertyChangeListeners(String) returns the listeners added for
+// that name in the order added, none for null; a proxy given back to add or remove adds or removes its listener for its name, and a
+// named add unwraps a proxy (ChangeListenerMap.extract). Printed by OpenJDK 21 (`java Jdk.java`): after add("X", l3), add(l1),
+// add("X", l2), add(l2), add("X", l4), add("X", l3): all = l1 l2 proxy(X,l3) proxy(X,l2) proxy(X,l4) proxy(X,l3); "X" = l3 l2 l4 l3;
+// "Y" and null = none; add(proxy("Z", l1)): Z 1, all 1; remove(proxy("Z", l1)): all 0; add("W", proxy("V", l1)): W 1 (l1 itself), V 0.
+test('getPropertyChangeListeners returns the listeners, and proxies of the named ones, as Java orders them (defect 106)', () => {
+  const { PropertyChangeListenerProxy } = page;
+  const support = new PropertyChangeSupport({});
+  const [l1, l2, l3, l4] = [1, 2, 3, 4].map((n) => ({ n, propertyChange() {} }));
+  support.addPropertyChangeListener('X', l3);
+  support.addPropertyChangeListener(l1);
+  support.addPropertyChangeListener('X', l2);
+  support.addPropertyChangeListener(l2);
+  support.addPropertyChangeListener('X', l4);
+  support.addPropertyChangeListener('X', l3);
+  const describe = (listener) => (listener instanceof PropertyChangeListenerProxy
+    ? `proxy(${listener.getPropertyName()},l${listener.getListener().n})` : `l${listener.n}`);
+  assert.deepEqual([...support.getPropertyChangeListeners()].map(describe), ['l1', 'l2', 'proxy(X,l3)', 'proxy(X,l2)', 'proxy(X,l4)', 'proxy(X,l3)']);
+  assert.deepEqual([...support.getPropertyChangeListeners('X')].map(describe), ['l3', 'l2', 'l4', 'l3']);
+  assert.equal(support.getPropertyChangeListeners('Y').length, 0);
+  assert.equal(support.getPropertyChangeListeners(null).length, 0);
+  // a new array at each call
+  assert.notEqual(support.getPropertyChangeListeners('X'), support.getPropertyChangeListeners('X'));
+});
+
+test('a proxy of getPropertyChangeListeners() adds and removes its listener for its name, and passes events to it (defect 106)', () => {
+  const { PropertyChangeListenerProxy } = page;
+  const support = new PropertyChangeSupport({});
+  const { events, listener } = recorder();
+  support.addPropertyChangeListener(new PropertyChangeListenerProxy('Z', listener));
+  assert.equal(support.getPropertyChangeListeners('Z').length, 1);
+  assert.equal(support.getPropertyChangeListeners().length, 1);
+  support.firePropertyChange('Z', 1, 2);
+  assert.deepEqual(events, ['Z']);
+  // the proxy listed passes an event to its listener (PropertyChangeListenerProxy.propertyChange)
+  const [proxy] = support.getPropertyChangeListeners();
+  proxy.propertyChange(new PropertyChangeEvent({}, 'Z', 3, 4));
+  assert.deepEqual(events, ['Z', 'Z']);
+  support.removePropertyChangeListener(new PropertyChangeListenerProxy('Z', listener));
+  assert.equal(support.getPropertyChangeListeners().length, 0);
+  support.addPropertyChangeListener('W', new PropertyChangeListenerProxy('V', listener));
+  assert.equal(support.getPropertyChangeListeners('W')[0], listener);
+  assert.equal(support.getPropertyChangeListeners('V').length, 0);
+  support.removePropertyChangeListener('W', new PropertyChangeListenerProxy('V', listener));
+  assert.equal(support.getPropertyChangeListeners().length, 0);
+});
+
+test('getPropertyChangeListeners() lists the names in the order of Java\'s HashMap, which grows with them (defect 106)', () => {
+  // ChangeListenerMap.map is a java.util.HashMap: its keys iterate by bucket ((capacity - 1) & (h ^ h >>> 16), h the String hash
+  // code), then in the order they came into the bucket; its table of 16 doubles past 12 keys. Printed by OpenJDK 21 (`java
+  // Order.java`): one listener added for X, Y, NAME, COLOR, Aa, BB ("Aa" and "BB" share a hash code): Aa BB COLOR X Y NAME; then for
+  // n0 to n13: Aa BB n0 n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n12 NAME n11 n13 COLOR X Y; BB and Aa removed and added back in that order: BB
+  // first; a listener of every property: first of all.
+  const support = new PropertyChangeSupport({});
+  const listener = () => {};
+  const names = () => support.getPropertyChangeListeners().map((proxy) => (proxy === listener ? '-' : proxy.getPropertyName())).join(' ');
+  for (const name of ['X', 'Y', 'NAME', 'COLOR', 'Aa', 'BB']) {
+    support.addPropertyChangeListener(name, listener);
+  }
+  assert.equal(names(), 'Aa BB COLOR X Y NAME');
+  for (let i = 0; i < 14; i++) {
+    support.addPropertyChangeListener(`n${i}`, listener);
+  }
+  assert.equal(names(), 'Aa BB n0 n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n12 NAME n11 n13 COLOR X Y');
+  support.removePropertyChangeListener('BB', listener);
+  support.removePropertyChangeListener('Aa', listener);
+  support.addPropertyChangeListener('BB', listener);
+  support.addPropertyChangeListener('Aa', listener);
+  assert.equal(names(), 'BB Aa n0 n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n12 NAME n11 n13 COLOR X Y');
+  support.addPropertyChangeListener(listener);
+  assert.equal(names(), '- BB Aa n0 n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n12 NAME n11 n13 COLOR X Y');
 });
