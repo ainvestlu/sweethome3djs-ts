@@ -3,7 +3,8 @@
 // Expected values: DimensionLine.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/DimensionLine.java`), cited DL:<line>,
 // and its superclass HomeObject.java at bb90e71, cited HO:<line>. The values marked "printed by OpenJDK 21" were checked by running
 // DimensionLine.java of bb90e71 (Ruling L). Java computes the coordinates and the length in floats where the JS edition computes in
-// doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below).
+// doubles: they are compared within 1E-5 of the Java value, relatively (ruling P3-C; closeTo below). Since defects 122-132 (plan 4) the
+// angle, the length, the points and the hit tests compute in floats as Java's; the comparisons above are kept.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
@@ -444,4 +445,101 @@ test('DimensionLine.isAtLevel adds its level elevation and its highest end in fl
   line.setLevel(lower);
   assert.equal(line.isAtLevel(upper), false);
   assert.equal(line.isAtLevel(new Level('c', Math.fround(260.39), 12, 250)), true);
+});
+
+/**
+ * The dimension line of the float values <code>v</code>: xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset, pitch,
+ * end mark size (the witnesses below, as OpenJDK 21 printed them).
+ */
+function floatLine(v) {
+  const [xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset, pitch, endMarkSize] = v.map(Math.fround);
+  const line = new DimensionLine(xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset);
+  line.setPitch(pitch);
+  line.setEndMarkSize(endMarkSize);
+  return line;
+}
+
+test('DimensionLine takes the angle of the float differences of its ends, as Java (defect 122)', () => {
+  // DL:434, :471, :489, :506, :524, :543, :564, :583, :616: Math.atan2(this.yEnd - this.yStart, this.xEnd - this.xStart), float differences.
+  // Printed by OpenJDK 21: the line (-115.39707, -186.5003, 64.340256) - (120.82398, 120.14117, 64.340256), offset 48.46397, has its
+  // middle at (-35.679485f, -10.690002f) with a margin of 7.0864086f
+  const line = floatLine([-115.39707, -186.5003, 64.340256, 120.82398, 120.14117, 64.340256, 48.46397, 1.562753, 10]);
+  assert.equal(line.isMiddlePointAt(Math.fround(-35.679485), Math.fround(-10.690002), Math.fround(7.0864086)), true);
+});
+
+test('DimensionLine.getLength is the float Java computes (defect 123)', () => {
+  // DL:294-299: float differences, float squares and sums, (float)Math.sqrt. Printed by OpenJDK 21: the line (0,0) - (3e19f,0) is
+  // Infinity long (3e19f squared is above the largest float), the line (0,0) - (1e-23f,0) 0 long (its square is below the smallest)
+  assert.equal(new DimensionLine(0, 0, Math.fround(3e19), 0, 20).getLength(), Infinity);
+  assert.equal(new DimensionLine(0, 0, Math.fround(1e-23), 0, 20).getLength(), 0);
+});
+
+test('DimensionLine.getPoints computes the moved ends in floats, as Java (defect 124)', () => {
+  // DL:431-442: dx = (float)-Math.sin(angle) * offset and dy, float products, then float sums. Printed by OpenJDK 21: the line
+  // (-24.05156, -367.86826) - (-410.8751, 482.01077), offset -26.482992, has the points [[-24.05156, -367.86826], [0.052164078, -356.8974],
+  // [-386.77136, 492.98163], [-410.8751, 482.01077]]
+  const line = floatLine([-24.05156, -367.86826, 78.35042, -410.8751, 482.01077, 78.35042, -26.482992, 1.6428897, 10]);
+  assert.deepEqual(plain(line.getPoints()).map(plain), [[-24.05156, -367.86826], [0.052164078, -356.8974], [-386.77136, 492.98163],
+    [-410.8751, 482.01077]].map((point) => point.map(Math.fround)));
+});
+
+test('DimensionLine.isMiddlePointAt computes the middle and the differences in floats, as Java (defect 125)', () => {
+  // DL:469-480: the middle (xStart + xEnd) / 2 + dx, float operations, and Math.abs(x - xMiddle) <= margin, float differences. Printed by
+  // OpenJDK 21: the line (-478.79636, -399.3698) - (-265.50305, -201.13445), offset 0, has not its middle at (-366.5378f, -300.2521f) with a
+  // margin of 5.6119018f
+  const line = floatLine([-478.79636, -399.3698, 57.467846, -265.50305, -201.13445, 57.467846, 0, 5.7618413, 10]);
+  assert.equal(line.isMiddlePointAt(Math.fround(-366.5378), Math.fround(-300.2521), Math.fround(5.6119018)), false);
+});
+
+test('DimensionLine.containsStartExtensionLinetAt ends its extension line at a float sum, as Java (defect 126)', () => {
+  // DL:487-497: Line2D.Float(xStart, yStart, xStart + (float)-Math.sin(angle) * offset, ...), float operations. Printed by OpenJDK 21:
+  // the line (452.8479, 427.44678) - (266.5744, 132.10791), offset 28.10194, contains (482.94333f, 412.45526f) with a margin of 6.326243f
+  // on its start extension line
+  const line = floatLine([452.8479, 427.44678, 121.63041, 266.5744, 132.10791, 121.63041, 28.10194, 2.7841756, 10]);
+  assert.equal(line.containsStartExtensionLinetAt(Math.fround(482.94333), Math.fround(412.45526), Math.fround(6.326243)), true);
+});
+
+test('DimensionLine.containsEndExtensionLineAt ends its extension line at a float sum, as Java (defect 127)', () => {
+  // DL:504-514, the same at the end. Printed by OpenJDK 21: the line (432.91895, 183.13103) - (393.9048, -216.41718), offset -26.818727,
+  // contains (367.213f, -204.22908f) with a margin of 9.581755f on its end extension line
+  const line = floatLine([432.91895, 183.13103, 267.4345, 393.9048, -216.41718, 267.4345, -26.818727, 5.7174892, 10]);
+  assert.equal(line.containsEndExtensionLineAt(Math.fround(367.213), Math.fround(-204.22908), Math.fround(9.581755)), true);
+});
+
+test('DimensionLine.isTopPointAt computes the top point and the margin square in floats, as Java (defect 128)', () => {
+  // DL:521-533: dx = (float)-Math.sin(angle) * (offset - endMarkSize / 2 * side), float operations, the point xStart + dx, a float sum, and
+  // margin * margin, a float. Printed by OpenJDK 21: the elevation line at (345.2319, 327.42575), from 112.83831 to 39.31203, pitch
+  // 6.2532334, offset 0, has its top point at (345.38165f, 338.02234f) with a margin of 5.598818f
+  const line = floatLine([345.2319, 327.42575, 112.83831, 345.2319, 327.42575, 39.31203, 0, 6.2532334, 10]);
+  assert.equal(line.isTopPointAt(Math.fround(345.38165), Math.fround(338.02234), Math.fround(5.598818)), true);
+});
+
+test('DimensionLine.isRightPointAt computes the right point and the margin square in floats, as Java (defect 129)', () => {
+  // DL:540-554: sin and cos cast to floats, dx = -sin * offset + cos * endMarkSize / 2 and dy, float operations. Printed by OpenJDK 21:
+  // the elevation line at (369.8811, -472.19315), from 161.20226 to 221.75342, pitch 3.524038, offset 0, has its right point at
+  // (365.24234f, -478.64282f) with a margin of 4.583713f
+  const line = floatLine([369.8811, -472.19315, 161.20226, 369.8811, -472.19315, 221.75342, 0, 3.524038, 10]);
+  assert.equal(line.isRightPointAt(Math.fround(365.24234), Math.fround(-478.64282), Math.fround(4.583713)), true);
+});
+
+test('DimensionLine.isBottomPointAt computes the bottom point and the margin square in floats, as Java (defect 130)', () => {
+  // DL:561-573, as isTopPointAt with offset + endMarkSize / 2 * side. Printed by OpenJDK 21: the elevation line (336.11166, -79.95551,
+  // 92.74826) - (67.90449, -25.942055, 73.027565), offset 0, has its bottom point at (337.12518f, -75.7089f) with a margin of 0.6555078f
+  const line = floatLine([336.11166, -79.95551, 92.74826, 67.90449, -25.942055, 73.027565, 0, 2.2638702, 10]);
+  assert.equal(line.isBottomPointAt(Math.fround(337.12518), Math.fround(-75.7089), Math.fround(0.6555078)), true);
+});
+
+test('DimensionLine.isLeftPointAt computes the left point and the margin square in floats, as Java (defect 131)', () => {
+  // DL:580-594, as isRightPointAt with - cos * endMarkSize / 2 and - sin * endMarkSize / 2. Printed by OpenJDK 21: the elevation line
+  // (-14.009267, 128.90681, 253.08247) - (391.73346, -212.2674, 169.56348), offset 0, has its left point at (-15.929155f, 132.1247f) with a
+  // margin of 1.9070076f
+  const line = floatLine([-14.009267, 128.90681, 253.08247, 391.73346, -212.2674, 169.56348, 0, 5.1487594, 10]);
+  assert.equal(line.isLeftPointAt(Math.fround(-15.929155), Math.fround(132.1247), Math.fround(1.9070076)), true);
+});
+
+test('DimensionLine\'s shape is built on the float ends Java computes (defect 132)', () => {
+  // DL:612-637: dx and dy floats, the lines from xStart + dx, ..., float sums. Printed by OpenJDK 21: the line (433.7852, 170.4846) -
+  // (-486.8877, -59.384766), offset 2.7404966, does not contain (436.7725f, 167.82576f) with a margin of 2.3234444f
+  const line = floatLine([433.7852, 170.4846, 54.351303, -486.8877, -59.384766, 54.351303, 2.7404966, 1.5468057, 10]);
+  assert.equal(line.containsPoint(Math.fround(436.7725), Math.fround(167.82576), Math.fround(2.3234444)), false);
 });

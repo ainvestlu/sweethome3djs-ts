@@ -271,12 +271,13 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
         }
     }
 
-    /** Returns the length of this dimension line, between its ends in 3D. Java rounds it to a float; the JS edition computes in doubles. */
+    /** Returns the length of this dimension line, between its ends in 3D, computed in floats as Java's (defect 123). */
     public getLength(): number {
-        const deltaX = this.xEnd - this.xStart;
-        const deltaY = this.yEnd - this.yStart;
-        const deltaElevation = this.elevationEnd - this.elevationStart;
-        return Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaElevation * deltaElevation);
+        const deltaX = Math.fround(this.xEnd - this.xStart);
+        const deltaY = Math.fround(this.yEnd - this.yStart);
+        const deltaElevation = Math.fround(this.elevationEnd - this.elevationStart);
+        return Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(deltaX * deltaX) + Math.fround(deltaY * deltaY))
+            + Math.fround(deltaElevation * deltaElevation))));
     }
 
     /** Returns the text style used to display the length of this dimension line. */
@@ -376,13 +377,14 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns the points of the rectangle surrounding this dimension line and its extension lines: a new array of the 4 (x,y)
-     * coordinates of the rectangle, turned by the pitch for an elevation dimension line.
+     * coordinates of the rectangle, turned by the pitch for an elevation dimension line, computed in floats as Java's (defect 124).
      */
     public getPoints(): number[][] {
         const angle = this.isElevationDimensionLine() ? this.pitch : this.getAngleInPlan();
-        const dx = -Math.sin(angle) * this.offset;
-        const dy = Math.cos(angle) * this.offset;
-        return [[this.xStart, this.yStart], [this.xStart + dx, this.yStart + dy], [this.xEnd + dx, this.yEnd + dy], [this.xEnd, this.yEnd]];
+        const dx = DimensionLine.offsetX(angle, this.offset);
+        const dy = DimensionLine.offsetY(angle, this.offset);
+        return [[this.xStart, this.yStart], [Math.fround(this.xStart + dx), Math.fround(this.yStart + dy)],
+                [Math.fround(this.xEnd + dx), Math.fround(this.yEnd + dy)], [this.xEnd, this.yEnd]];
     }
 
     /**
@@ -405,14 +407,14 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the middle point of this dimension line is the point at (<code>x</code>, <code>y</code>) with a
-     * given <code>margin</code>; always <code>false</code> for a line between two elevations.
+     * given <code>margin</code>; always <code>false</code> for a line between two elevations. Computed in floats as Java's (defect 125).
      */
     public isMiddlePointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart === this.elevationEnd) {
             const angle = this.getAngleInPlan();
-            const xMiddle = (this.xStart + this.xEnd) / 2 + -Math.sin(angle) * this.offset;
-            const yMiddle = (this.yStart + this.yEnd) / 2 + Math.cos(angle) * this.offset;
-            return Math.abs(x - xMiddle) <= margin && Math.abs(y - yMiddle) <= margin;
+            const xMiddle = Math.fround(Math.fround(Math.fround(this.xStart + this.xEnd) / 2) + DimensionLine.offsetX(angle, this.offset));
+            const yMiddle = Math.fround(Math.fround(Math.fround(this.yStart + this.yEnd) / 2) + DimensionLine.offsetY(angle, this.offset));
+            return Math.abs(Math.fround(x - xMiddle)) <= margin && Math.abs(Math.fround(y - yMiddle)) <= margin;
         } else {
             return false;
         }
@@ -421,7 +423,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     /**
      * Returns <code>true</code> if the extension line at the start of this dimension line contains the point at (<code>x</code>,
      * <code>y</code>) with a given <code>margin</code> around the extension line; always <code>false</code> for a line between two
-     * elevations. (The Java name, with its typo.)
+     * elevations. (The Java name, with its typo.) The extension line ends at a float sum as Java's (defect 126).
      */
     public containsStartExtensionLinetAt(x: number, y: number, margin: number): boolean {
         return this.containsExtensionLineAt(this.xStart, this.yStart, x, y, margin);
@@ -430,7 +432,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     /**
      * Returns <code>true</code> if the extension line at the end of this dimension line contains the point at (<code>x</code>,
      * <code>y</code>) with a given <code>margin</code> around the extension line; always <code>false</code> for a line between two
-     * elevations.
+     * elevations. The extension line ends at a float sum as Java's (defect 127).
      */
     public containsEndExtensionLineAt(x: number, y: number, margin: number): boolean {
         return this.containsExtensionLineAt(this.xEnd, this.yEnd, x, y, margin);
@@ -444,7 +446,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
         if (this.elevationStart === this.elevationEnd) {
             const angle = this.getAngleInPlan();
             const extensionLine = new java.awt.geom.Line2D.Float(xEnd, yEnd,
-                xEnd + -Math.sin(angle) * this.offset, yEnd + Math.cos(angle) * this.offset);
+                Math.fround(xEnd + DimensionLine.offsetX(angle, this.offset)), Math.fround(yEnd + DimensionLine.offsetY(angle, this.offset)));
             return DimensionLine.containsShapeAtWithMargin(extensionLine, x, y, margin);
         } else {
             return false;
@@ -453,13 +455,14 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the top point of the end mark of this dimension line is the point at (<code>x</code>,
-     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation.
+     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation. Computed in floats as
+     * Java's (defect 128).
      */
     public isTopPointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
-            const distance = this.offset - this.endMarkSize / 2 * this.getOffsetSide();
-            return this.isStartMovedByAt(-Math.sin(angle) * distance, Math.cos(angle) * distance, x, y, margin);
+            const distance = Math.fround(this.offset - Math.fround(Math.fround(this.endMarkSize / 2) * this.getOffsetSide()));
+            return this.isStartMovedByAt(DimensionLine.offsetX(angle, distance), DimensionLine.offsetY(angle, distance), x, y, margin);
         } else {
             return false;
         }
@@ -467,15 +470,16 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the right point of the end mark of this dimension line is the point at (<code>x</code>,
-     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation.
+     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation. Computed in floats as
+     * Java's (defect 129).
      */
     public isRightPointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
-            const sin = Math.sin(angle);
-            const cos = Math.cos(angle);
-            return this.isStartMovedByAt(-sin * this.offset + cos * this.endMarkSize / 2, cos * this.offset + sin * this.endMarkSize / 2,
-                x, y, margin);
+            const sin = Math.fround(Math.sin(angle));
+            const cos = Math.fround(Math.cos(angle));
+            return this.isStartMovedByAt(Math.fround(Math.fround(-sin * this.offset) + Math.fround(Math.fround(cos * this.endMarkSize) / 2)),
+                Math.fround(Math.fround(cos * this.offset) + Math.fround(Math.fround(sin * this.endMarkSize) / 2)), x, y, margin);
         } else {
             return false;
         }
@@ -483,13 +487,14 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the bottom left point of the end mark of this dimension line is the point at (<code>x</code>,
-     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation.
+     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation. Computed in floats as
+     * Java's (defect 130).
      */
     public isBottomPointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
-            const distance = this.offset + this.endMarkSize / 2 * this.getOffsetSide();
-            return this.isStartMovedByAt(-Math.sin(angle) * distance, Math.cos(angle) * distance, x, y, margin);
+            const distance = Math.fround(this.offset + Math.fround(Math.fround(this.endMarkSize / 2) * this.getOffsetSide()));
+            return this.isStartMovedByAt(DimensionLine.offsetX(angle, distance), DimensionLine.offsetY(angle, distance), x, y, margin);
         } else {
             return false;
         }
@@ -497,15 +502,16 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the left point of the end mark of this dimension line is the point at (<code>x</code>,
-     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation.
+     * <code>y</code>) with a given <code>margin</code>; always <code>false</code> for a line at one elevation. Computed in floats as
+     * Java's (defect 131).
      */
     public isLeftPointAt(x: number, y: number, margin: number): boolean {
         if (this.elevationStart !== this.elevationEnd) {
             const angle = this.getAngleInPlanOrPitch();
-            const sin = Math.sin(angle);
-            const cos = Math.cos(angle);
-            return this.isStartMovedByAt(-sin * this.offset - cos * this.endMarkSize / 2, cos * this.offset - sin * this.endMarkSize / 2,
-                x, y, margin);
+            const sin = Math.fround(Math.sin(angle));
+            const cos = Math.fround(Math.cos(angle));
+            return this.isStartMovedByAt(Math.fround(Math.fround(-sin * this.offset) - Math.fround(Math.fround(cos * this.endMarkSize) / 2)),
+                Math.fround(Math.fround(cos * this.offset) - Math.fround(Math.fround(sin * this.endMarkSize) / 2)), x, y, margin);
         } else {
             return false;
         }
@@ -513,10 +519,22 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /**
      * Returns <code>true</code> if the start of this dimension line moved by (<code>dx</code>, <code>dy</code>) is the point at
-     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>.
+     * (<code>x</code>, <code>y</code>) with a given <code>margin</code>: the moved start and the square of the margin are floats, as
+     * Java's.
      */
     private isStartMovedByAt(dx: number, dy: number, x: number, y: number, margin: number): boolean {
-        return java.awt.geom.Point2D.distanceSq(x, y, this.xStart + dx, this.yStart + dy) <= margin * margin;
+        return java.awt.geom.Point2D.distanceSq(x, y, Math.fround(this.xStart + dx), Math.fround(this.yStart + dy))
+            <= Math.fround(margin * margin);
+    }
+
+    /** Returns the abscissa of the offset vector of <code>length</code> at <code>angle</code>: <code>(float)-Math.sin(angle) * length</code>. */
+    private static offsetX(angle: number, length: number): number {
+        return Math.fround(Math.fround(-Math.sin(angle)) * length);
+    }
+
+    /** Returns the ordinate of the offset vector of <code>length</code> at <code>angle</code>: <code>(float)Math.cos(angle) * length</code>. */
+    private static offsetY(angle: number, length: number): number {
+        return Math.fround(Math.fround(Math.cos(angle)) * length);
     }
 
     /** Returns the side of the offset: 1 or -1 as its sign, -1 for an offset 0. */
@@ -525,9 +543,12 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
         return sign === 0 ? -1 : sign;
     }
 
-    /** Returns the angle in plan of this dimension line, from its start to its end (Math.atan2 of their differences). */
+    /**
+     * Returns the angle in plan of this dimension line, from its start to its end: Math.atan2 of their differences, which are floats in
+     * Java (defect 122).
+     */
     private getAngleInPlan(): number {
-        return Math.atan2(this.yEnd - this.yStart, this.xEnd - this.xStart);
+        return Math.atan2(Math.fround(this.yEnd - this.yStart), Math.fround(this.xEnd - this.xStart));
     }
 
     /** Returns the angle in plan of this dimension line, or its pitch when its ends are one point in plan. */
@@ -554,17 +575,23 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
     private getShape(): java.awt.Shape {
         if (this.shapeCache == null) {
             const angle = this.getAngleInPlanOrPitch();
-            const dx = -Math.sin(angle) * this.offset;
-            const dy = Math.cos(angle) * this.offset;
+            const dx = DimensionLine.offsetX(angle, this.offset);
+            const dy = DimensionLine.offsetY(angle, this.offset);
+            // the ends moved by the offset, float sums as Java's (defect 132)
+            const xStartMoved = Math.fround(this.xStart + dx);
+            const yStartMoved = Math.fround(this.yStart + dy);
+            const xEndMoved = Math.fround(this.xEnd + dx);
+            const yEndMoved = Math.fround(this.yEnd + dy);
             const dimensionLineShape = new java.awt.geom.GeneralPath();
             if (this.elevationStart === this.elevationEnd) {
-                dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xStart + dx, this.yStart + dy, this.xEnd + dx, this.yEnd + dy), false);
-                dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xEnd, this.yEnd, this.xEnd + dx, this.yEnd + dy), false);
+                dimensionLineShape.append(new java.awt.geom.Line2D.Float(xStartMoved, yStartMoved, xEndMoved, yEndMoved), false);
+                dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xEnd, this.yEnd, xEndMoved, yEndMoved), false);
             } else {
-                dimensionLineShape.append(new java.awt.geom.Ellipse2D.Float(this.xStart + dx - this.endMarkSize / 2,
-                    this.yStart + dy - this.endMarkSize / 2, this.endMarkSize, this.endMarkSize), false);
+                const halfEndMarkSize = Math.fround(this.endMarkSize / 2);
+                dimensionLineShape.append(new java.awt.geom.Ellipse2D.Float(Math.fround(xStartMoved - halfEndMarkSize),
+                    Math.fround(yStartMoved - halfEndMarkSize), this.endMarkSize, this.endMarkSize), false);
             }
-            dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xStart, this.yStart, this.xStart + dx, this.yStart + dy), false);
+            dimensionLineShape.append(new java.awt.geom.Line2D.Float(this.xStart, this.yStart, xStartMoved, yStartMoved), false);
             this.shapeCache = dimensionLineShape;
         }
         return this.shapeCache;

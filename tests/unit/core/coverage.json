@@ -694,16 +694,16 @@
   },
   "sh3djs/src/core/model/DimensionLine.ts": {
     "lines": {
-      "covered": 588,
-      "total": 588
+      "covered": 615,
+      "total": 615
     },
     "branches": {
-      "covered": 107,
-      "total": 107
+      "covered": 109,
+      "total": 109
     },
     "functions": {
-      "covered": 49,
-      "total": 49
+      "covered": 51,
+      "total": 51
     },
     "setAside": {
       "branches": {

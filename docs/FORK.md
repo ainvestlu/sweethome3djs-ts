@@ -359,6 +359,17 @@ the 15 counted are, in order:
 | 119 | Step 1d plan 4: `Room.isAreaCenterPointAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 119)"` |
 | 120 | Step 1d plan 4: `Room.getPointIndexAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 120)"` |
 | 121 | Step 1d plan 4: `Room.getArea` read the outlines of a crossed room as doubles where Java reads floats (item 4, ruling PR-5) | `git log --grep "(defect 121)"` |
+| 122 | Step 1d plan 4: `DimensionLine` took the angle of the double differences of its ends where Java's are floats (ruling PR-5) | `git log --grep "(defect 122)"` |
+| 123 | Step 1d plan 4: `DimensionLine.getLength` was computed in doubles (item 4, ruling PR-5) | `git log --grep "(defect 123)"` |
+| 124 | Step 1d plan 4: `DimensionLine.getPoints` moved its ends in doubles (item 4, ruling PR-5) | `git log --grep "(defect 124)"` |
+| 125 | Step 1d plan 4: `DimensionLine.isMiddlePointAt` computed in doubles (ruling PR-5) | `git log --grep "(defect 125)"` |
+| 126 | Step 1d plan 4: `DimensionLine.containsStartExtensionLinetAt` ended its extension line at a double sum (ruling PR-5) | `git log --grep "(defect 126)"` |
+| 127 | Step 1d plan 4: `DimensionLine.containsEndExtensionLineAt`, the same (ruling PR-5) | `git log --grep "(defect 127)"` |
+| 128 | Step 1d plan 4: `DimensionLine.isTopPointAt` computed its point and the margin square in doubles (ruling PR-5) | `git log --grep "(defect 128)"` |
+| 129 | Step 1d plan 4: `DimensionLine.isRightPointAt`, the same (ruling PR-5) | `git log --grep "(defect 129)"` |
+| 130 | Step 1d plan 4: `DimensionLine.isBottomPointAt`, the same (ruling PR-5) | `git log --grep "(defect 130)"` |
+| 131 | Step 1d plan 4: `DimensionLine.isLeftPointAt`, the same (ruling PR-5) | `git log --grep "(defect 131)"` |
+| 132 | Step 1d plan 4: `DimensionLine`'s shape was built on ends moved in doubles (ruling PR-5) | `git log --grep "(defect 132)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -482,6 +493,9 @@ mismatches in files of plan 4, each with the plan that will take it):
   Java's `GeneralPath` (a `Path2D.Float`) rounds to floats when the shape is appended and `geom.js`'s `GeneralPath` keeps in doubles (the
   page library, not changed: ruling P4-E). Of 20 000 random cameras' points near the four sides (`ObserverCamera.java` of bb90e71,
   OpenJDK 21), 244 still answer otherwise after defects 110-113, all on the bottom and right; none on the top and left.
+- `PlanController.ts:2768` and `:17607` drop the dimension lines shorter than the double `0.01`, where Java compares with the float
+  `0.01f` (`PlanController.java:3100`, `:11299`; JSweet dropped the suffix): a line whose float length is `0.01f` (`0.0099999998`) is
+  kept by Java and dropped by the JS (found in plan 4, Task 2; a controller, for the next wave, P4-B).
 - `java.awt.geom.RectIterator.currentSegment(float[])` adds the width and the height to the corner in floats (`(float) x + (float) w`)
   before it transforms the point; `geom.js`'s rectangle iterator adds in doubles (found in plan 4, Task 2; the page library, not changed:
   ruling P4-E). So the points of a rotated rectangle can differ from Java's beyond P3-C's tolerance where a point lies near an axis
@@ -2192,7 +2206,7 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 
 ### ObserverCamera computed its depth in doubles (2026-11-27, model refactor plan 4, Task 2; defect 110)
 
-- Java: `getDepth()` (`ObserverCamera.java:189-198`) is a `float`: `18.6f * planScale` for a fixed size, else `getZ() * 8 / 70` (float
+- Java: `getDepth()` (`ObserverCamera.java:189-197`) is a `float`: `18.6f * planScale` for a fixed size, else `getZ() * 8 / 70` (float
   operations) within [8, 25] times the plan scale. The ellipse and the rectangle of the camera (`:258-260`, `:281-283`) are built on
   it, so their top and bottom decide `containsPoint` and `intersectsRectangle` (ruling PR-5, a boolean). Printed by OpenJDK 21: the
   camera (50,20), 170 high, yaw 0, pitch 0, field of view 1 contains `(50, 9.460422f)` with a margin of `0.82529265f`, the witness
@@ -2200,7 +2214,7 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   `(50, 27.433165f)` with a margin of `0.5133978f`.
 - Before: the depth in doubles (`19.428571...` for 170 high): false for the first point, true for the second. Of 20 000 points near
   the item-38 camera's top (margins up to 12, the float square ending within 4 floats of the top), 20 answered otherwise.
-- After: each float operation of `ObserverCamera.java:191`, `:195-196` through `Math.fround` (`46.6f`, `18.6f` as Java's float
+- After: each float operation of `ObserverCamera.java:191`, `:194-195` through `Math.fround` (`46.6f`, `18.6f` as Java's float
   literals). The same 20 000 points: no difference.
 - Reach: plan picking and rubber-band selection of the observer camera (`PlanController` asks `containsPoint` and
   `intersectsRectangle`), within a float's rounding of its outline; the `DEPTH` events (defect 112's kind). The plan draws the
@@ -2210,7 +2224,7 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 
 ### ObserverCamera computed its width in doubles (2026-11-27, model refactor plan 4, Task 2; defect 111)
 
-- Java: `getWidth()` (`ObserverCamera.java:175-184`), `46.6f * planScale` or `getZ() * 4 / 14` within [20, 62.5] times the plan scale,
+- Java: `getWidth()` (`ObserverCamera.java:175-183`), `46.6f * planScale` or `getZ() * 4 / 14` within [20, 62.5] times the plan scale,
   in floats; the left and right of the shapes follow it (ruling PR-5). Printed by OpenJDK 21: the camera (50,20), `90.24587f` high, yaw
   0 (width `25.784534`) does not contain `(66.16394f, 20)` with a margin of `3.2716706f`.
 - Before: the width `25.784534999...`, a double: true.
@@ -2330,7 +2344,7 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 
 ### Room.getArea read the outlines of a crossed room as doubles (2026-11-27, model refactor plan 4, Task 2; defect 121)
 
-- Java: `getArea()` of a room that is not one polygon (`Room.java:698-727`) reads each point of the outlines of `new Area(getShape())`
+- Java: `getArea()` of a room that is not one polygon (`Room.java:698-729`) reads each point of the outlines of `new Area(getShape())`
   with `currentSegment(float[])` (batch 4's item 4), so the crossing points `Area` computes are rounded to floats before the signed
   areas. For a small crossed room far from the origin that rounding is a large part of it (ruling PR-5, beyond P3-C's tolerance).
   Printed by OpenJDK 21: the crossed room `[[-145.44786, -26.160477], [-145.32863, -26.090225], [-145.32863, -26.160477],
@@ -2341,6 +2355,133 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
 - After: `Math.fround` of each coordinate read. Reach: the area the plan shows (`PlanComponent.js:2124`) and the rooms the 3D view
   keeps (`Object3DBranch.js:224`, `ModelManager.js:1414`), for crossed rooms. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 121)` test, red before the fix, printed by OpenJDK 21.
+
+### The DimensionLine float search (2026-11-27, model refactor plan 4, Task 2; defects 122-132)
+
+The DimensionLine search (defects 122-132): 70 000 lines (random ends, offsets, pitches and end marks, a third of them between two
+elevations, at the scales of a plan, of `1E-2`, of `1E20` and of `1E-21`; a point near the middle, an extension line's end, one of
+the four end-mark points or the dimension line's end, on the margin square's edge or circle within 4 floats), compared with
+`DimensionLine.java` of bb90e71 under OpenJDK 21. Before, the answers differed 120 times for `isMiddlePointAt`, 80 and 58 for the
+extension lines, 1143, 1164, 1059 and 1057 for the top, right, bottom and left points (most at `1E20`, where `margin * margin`
+overflows to `Infinity` in floats), 144 for `containsPoint`; 12 lines had a point and 19 a length beyond `1E-5` relative. After: the
+lengths and the points are bit-equal to Java's, every answer is Java's but 4 `containsPoint` of lines between two elevations, whose
+end-mark circle `geom.js`'s `GeneralPath` keeps in doubles where Java's rounds it to floats (ruling P4-E, as defect 113's bottom and
+right sides). Each defect's test stays red with the others fixed and this one not.
+
+### DimensionLine took the angle of the double differences of its ends (2026-11-27, model refactor plan 4, Task 2; defect 122)
+
+- Java: every method that turns by the line's angle (`DimensionLine.java:434`, `:471`, `:489`, `:506`, `:524`, `:543`, `:564`, `:583`,
+  `:616`) takes `Math.atan2(this.yEnd - this.yStart, this.xEnd - this.xStart)`, of float differences (ruling PR-5). Printed by OpenJDK 21:
+  the line `(-115.39707, -186.5003, 64.340256) - (120.82398, 120.14117, 64.340256)`, offset `48.46397`, has its middle at
+  `(-35.679485f, -10.690002f)` with a margin of `7.0864086f`.
+- Before: the differences in doubles, so an angle a last bit away: false.
+- After: `getAngleInPlan()` takes `Math.fround` of each difference. Reach: every hit test of a dimension line in the plan and its points (the defects below). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 122)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.getLength was computed in doubles (2026-11-27, model refactor plan 4, Task 2; defect 123)
+
+- Java: `getLength()` (`DimensionLine.java:294-299`) squares and sums float differences in floats and casts the square root to a float
+  (batch 4's item 4; ruling PR-5, a value beyond P3-C's tolerance). Printed by OpenJDK 21: the line (0,0) - (3e19f,0) is `Infinity`
+  long, its square being above the largest float, and (0,0) - (1e-23f,0) is 0 long, its square below the smallest.
+- Before: the double lengths `3E19` and `1E-23`. At a plan's scale every length of the 70 000 lines was within a float's rounding of
+  Java's (P3-C); 19 lines of the `1E-21` scale were beyond `1E-5` relative.
+- After: each operation through `Math.fround`. Reach: the length the plan writes along the line (`PlanComponent.js:2158`, `:4903`), the 3D view's (`DimensionLine3D.js:55`) and the
+  dimension dialog (`DimensionLineController.ts:458`); `PlanController.ts:2768`, `:17607` drop the dimension lines shorter than
+  `0.01`, where Java compares with `0.01f` (a controller mismatch, under "Findings left unfixed"). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 123)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.getPoints moved its ends in doubles (2026-11-27, model refactor plan 4, Task 2; defect 124)
+
+- Java: `getPoints()` (`DimensionLine.java:431-442`) moves the ends by `(float)-Math.sin(angle) * offset` and `(float)Math.cos(angle) *
+  offset`, float products, as float sums (batch 4's item 4). A moved end near an axis is a difference of large coordinates, so the
+  rounding is a large part of it (ruling PR-5, beyond P3-C's tolerance). Printed by OpenJDK 21: the line `(-24.05156, -367.86826) -
+  (-410.8751, 482.01077)`, offset `-26.482992`, has the second point `(0.052164078, -356.8974)`.
+- Before: that point `1E-4` relative off.
+- After: the products and the sums through `Math.fround`, by `offsetX` and `offsetY`, shared with the methods below. Reach: the rectangle `HomeController3D.ts:1261` reads. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 124)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.isMiddlePointAt computed in doubles (2026-11-27, model refactor plan 4, Task 2; defect 125)
+
+- Java: `isMiddlePointAt` (`DimensionLine.java:469-480`) computes the middle `(xStart + xEnd) / 2 + dx` and `Math.abs(x - xMiddle)` in floats
+  (ruling PR-5, a boolean). Printed by OpenJDK 21: the line `(-478.79636, -399.3698) - (-265.50305, -201.13445)`, offset 0, has not its
+  middle at `(-366.5378f, -300.2521f)` with a margin of `5.6119018f`.
+- Before: true.
+- After: each operation through `Math.fround`. Reach: picking a dimension line's middle in the plan (`PlanController.ts:4324`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 125)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.containsStartExtensionLinetAt ended its extension line at a double sum (2026-11-27, model refactor plan 4, Task 2; defect 126)
+
+- Java: `containsStartExtensionLinetAt` (`DimensionLine.java:487-497`) tests `Line2D.Float(xStart, yStart, xStart + (float)-Math.sin(angle) *
+  offset, ...)`, float operations (ruling PR-5). Printed by OpenJDK 21: the line `(452.8479, 427.44678) - (266.5744, 132.10791)`, offset
+  `28.10194`, contains `(482.94333f, 412.45526f)` with a margin of `6.326243f` on its start extension line.
+- Before: false.
+- After: the end of the extension line through `Math.fround`. Reach: picking the start extension line (`PlanController.ts:4284`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 126)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.containsEndExtensionLineAt ended its extension line at a double sum (2026-11-27, model refactor plan 4, Task 2; defect 127)
+
+- Java: `containsEndExtensionLineAt` (`DimensionLine.java:504-514`), the same at the end. Printed by OpenJDK 21: the line `(432.91895,
+  183.13103) - (393.9048, -216.41718)`, offset `-26.818727`, contains `(367.213f, -204.22908f)` with a margin of `9.581755f` on its end
+  extension line.
+- Before: false.
+- After: as defect 126 (one helper, `containsExtensionLineAt`). Reach: picking the end extension line (`PlanController.ts:4304`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 127)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.isTopPointAt computed its point and the margin square in doubles (2026-11-27, model refactor plan 4, Task 2; defect 128)
+
+- Java: `isTopPointAt` (`DimensionLine.java:521-533`) moves the start by `(float)-Math.sin(angle) * (offset - endMarkSize / 2 * side)`, float operations, as float sums, and compares the
+  squared distance with `margin * margin`, a float (ruling PR-5, a boolean; at `1E20` the float square is `Infinity`). Printed by
+  OpenJDK 21: the elevation line at `(345.2319, 327.42575)`, from `112.83831` to `39.31203`, pitch `6.2532334`, offset 0, has its top point at `(345.38165f, 338.02234f)` with a margin of `5.598818f`.
+- Before: false.
+- After: each operation through `Math.fround` (the moved start and the square in `isStartMovedByAt`, shared by the four). Reach: picking the end marks of an elevation dimension line in the plan (`PlanController.ts:4324`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 128)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.isRightPointAt computed its point and the margin square in doubles (2026-11-27, model refactor plan 4, Task 2; defect 129)
+
+- Java: `isRightPointAt` (`DimensionLine.java:540-554`) moves the start by `-sin * offset + cos * endMarkSize / 2` of float `sin` and `cos`, float operations, as float sums, and compares the
+  squared distance with `margin * margin`, a float (ruling PR-5, a boolean; at `1E20` the float square is `Infinity`). Printed by
+  OpenJDK 21: the elevation line at `(369.8811, -472.19315)`, from `161.20226` to `221.75342`, pitch `3.524038`, offset 0, has its right point at `(365.24234f, -478.64282f)` with a margin of `4.583713f`.
+- Before: false.
+- After: each operation through `Math.fround` (the moved start and the square in `isStartMovedByAt`, shared by the four). Reach: picking the end marks of an elevation dimension line in the plan (`PlanController.ts:4385`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 129)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.isBottomPointAt computed its point and the margin square in doubles (2026-11-27, model refactor plan 4, Task 2; defect 130)
+
+- Java: `isBottomPointAt` (`DimensionLine.java:561-573`) moves the start by `(float)-Math.sin(angle) * (offset + endMarkSize / 2 * side)`, float operations, as float sums, and compares the
+  squared distance with `margin * margin`, a float (ruling PR-5, a boolean; at `1E20` the float square is `Infinity`). Printed by
+  OpenJDK 21: the elevation line `(336.11166, -79.95551, 92.74826) - (67.90449, -25.942055, 73.027565)`, offset 0, has its bottom point at `(337.12518f, -75.7089f)` with a margin of `0.6555078f`.
+- Before: false.
+- After: each operation through `Math.fround` (the moved start and the square in `isStartMovedByAt`, shared by the four). Reach: picking the end marks of an elevation dimension line in the plan (`PlanController.ts:4344`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 130)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine.isLeftPointAt computed its point and the margin square in doubles (2026-11-27, model refactor plan 4, Task 2; defect 131)
+
+- Java: `isLeftPointAt` (`DimensionLine.java:580-594`) moves the start by `-sin * offset - cos * endMarkSize / 2` of float `sin` and `cos`, float operations, as float sums, and compares the
+  squared distance with `margin * margin`, a float (ruling PR-5, a boolean; at `1E20` the float square is `Infinity`). Printed by
+  OpenJDK 21: the elevation line `(-14.009267, 128.90681, 253.08247) - (391.73346, -212.2674, 169.56348)`, offset 0, has its left point at `(-15.929155f, 132.1247f)` with a margin of `1.9070076f`.
+- Before: false.
+- After: each operation through `Math.fround` (the moved start and the square in `isStartMovedByAt`, shared by the four). Reach: picking the end marks of an elevation dimension line in the plan (`PlanController.ts:4364`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 131)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
+
+### DimensionLine's shape was built on ends moved in doubles (2026-11-27, model refactor plan 4, Task 2; defect 132)
+
+- Java: `getShape()` (`DimensionLine.java:612-637`) builds its lines and its end-mark circle from `xStart + dx`, ..., float sums of float
+  products (ruling PR-5, through `containsPoint` and `intersectsRectangle`). Printed by OpenJDK 21: the line `(433.7852, 170.4846) -
+  (-486.8877, -59.384766)`, offset `2.7404966`, does not contain `(436.7725f, 167.82576f)` with a margin of `2.3234444f`.
+- Before: true.
+- After: the moved ends and the circle's corner through `Math.fround`. Reach: plan picking and rubber-band selection of dimension lines (`PlanController` asks `containsPoint` and `intersectsRectangle`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 132)` test of `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `DimensionLine.java` of bb90e71.
 
 ## Upstream JUnit tests (2026-11-23)
 

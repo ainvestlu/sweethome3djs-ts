@@ -250,8 +250,8 @@ own ES2015 `Map`, declared for the ES5 library.
      wall's `getXArcCircleCenter` / `getYArcCircleCenter` (`:294`).
    - `Polyline.getLength` (`Polyline.ts:591`): Java accumulates in a `float` (`Polyline.java:626-646`), so the difference grows with
      the number of flattened segments.
-   - `DimensionLine.getLength` and `getPoints` (`DimensionLine.ts:271`, `:377`; `DimensionLine.java:294-299`, `:431-442`, float
-     differences, products and casts).
+   - *Done in plan 4, Task 2 (defects 122-132)*: `DimensionLine.getLength` and `getPoints` compute in floats, and so do its angle, its
+     hit tests (the middle, the extension lines, the four end-mark points) and its shape, found by the same search.
    - *Done in plan 4, Task 2 (defects 114, 115)*: `Compass.getPoints` reads its points as floats and starts at the float corner, as
      the disc does; `geom.js`'s `RectIterator` sums stay (`docs/FORK.md`, "Findings left unfixed").
    - *Done in plan 4, Task 2 (defects 116-121)*: `Room.getXCenter` / `getYCenter` and `getArea`'s path points are floats; so are the

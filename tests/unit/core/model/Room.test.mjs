@@ -744,7 +744,7 @@ test('Room.getPointIndexAt subtracts in floats as Java does (defect 120)', () =>
 });
 
 test('Room.getArea reads the outlines of a room that is not one polygon as floats (defect 121)', () => {
-  // Room.java:698-727: each point of the outlines of new Area(getShape()) is read with currentSegment(float[]), so the crossing points
+  // Room.java:698-729: each point of the outlines of new Area(getShape()) is read with currentSegment(float[]), so the crossing points
   // are rounded to floats before the signed areas. Printed by OpenJDK 21: the crossed room [[-145.44786, -26.160477],
   // [-145.32863, -26.090225], [-145.32863, -26.160477], [-145.44786, -26.155685]] (not singular) has an area of 0.003938906
   const crossed = room([[-145.44786, -26.160477], [-145.32863, -26.090225], [-145.32863, -26.160477], [-145.44786, -26.155685]]

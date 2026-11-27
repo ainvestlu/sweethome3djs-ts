@@ -221,7 +221,7 @@ test('ObserverCamera looks around a point within the margin square Java computes
 });
 
 test('ObserverCamera\'s depth is the float Java computes, and so the top of its ellipse (defect 110)', () => {
-  // OC:189-198: depth = getZ() * 8 / 70, a float, within [8, 25], times the plan scale, a float product; the ellipse's top is
+  // OC:189-197: depth = getZ() * 8 / 70, a float, within [8, 25], times the plan scale, a float product; the ellipse's top is
   // getY() - getDepth() / 2 (OC:258-260). Printed by OpenJDK 21: the camera at (50,20), 170 high, yaw 0, pitch 0, field of view 1
   // contains (50, 9.460422f) with a margin of 0.82529265f, its float square ending on the ellipse's float top 10.285714 (the carried
   // witness, docs/REFACTOR.md, batch 4's item 38); the camera 121.09593f high (depth 13.839535, top 13.080233) does not contain
@@ -233,7 +233,7 @@ test('ObserverCamera\'s depth is the float Java computes, and so the top of its 
 });
 
 test('ObserverCamera\'s width is the float Java computes, and so the right side of its ellipse (defect 111)', () => {
-  // OC:175-184: width = getZ() * 4 / 14, a float, within [20, 62.5], times the plan scale, a float product. Printed by OpenJDK 21: the
+  // OC:175-183: width = getZ() * 4 / 14, a float, within [20, 62.5], times the plan scale, a float product. Printed by OpenJDK 21: the
   // camera at (50,20), 90.24587f high, yaw 0 (width 25.784534, left 37.107735) does not contain (66.16394f, 20) with a margin of
   // 3.2716706f
   const camera = new ObserverCamera(50, 20, Math.fround(90.24587), 0, 0, 1);
