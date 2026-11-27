@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2299,
+    "callsMatched": 2320,
     "callsDefect": 1,
     "callsUnverified": 100,
     "callsByName": 148,
@@ -538,7 +538,7 @@
       {"id":"setRenderer(java.lang.String)","kind":"method","access":"public","line":330,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getRenderer()","kind":"method","access":"public","line":343,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setCamera(com.eteks.sweethome3d.model.Camera)","kind":"method","access":"public","line":351,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":365,"adapter":"kept","scope":"later","ts":"method","calls":2}
+      {"id":"clone()","kind":"method","access":"public","line":365,"adapter":"kept","scope":"later","ts":"method","calls":4}
     ]
   },
   {
@@ -827,7 +827,7 @@
       {"id":"intersectsRectangle(float,float,float,float)","kind":"method","access":"public","line":284,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"containsPoint(float,float,float)","kind":"method","access":"public","line":296,"adapter":"kept","scope":"later","ts":"method","calls":3},
       {"id":"move(float,float)","kind":"method","access":"public","line":308,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":317,"adapter":"kept","scope":"later","ts":"method","calls":0},
+      {"id":"clone()","kind":"method","access":"public","line":317,"adapter":"kept","scope":"later","ts":"method","calls":1},
       {"id":"getSunElevation(long)","kind":"method","access":"public","line":327,"adapter":"erased(list \"com.eteks.sweethome3d.model.Compass.getSunElevation(..)\")","scope":"later","ts":"none","calls":0},
       {"id":"getSunAzimuth(long)","kind":"method","access":"public","line":338,"adapter":"erased(list \"com.eteks.sweethome3d.model.Compass.getSunAzimuth(..)\")","scope":"later","ts":"none","calls":0}
     ]
@@ -1015,10 +1015,10 @@
     "implements": ["java.io.Serializable","java.lang.Cloneable"],
     "adapter": "kept",
     "members": [
-      {"id":"Home()","kind":"constructor","access":"public","line":139,"adapter":"kept","scope":"wave1","delegatesTo":["Home(float)","Home(java.util.List,float)"],"ts":"branch 5","calls":2,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"a new home is empty, with walls 250 high"}]},
-      {"id":"Home(float)","kind":"constructor","access":"public","line":147,"adapter":"kept","scope":"wave1","delegatesTo":["Home(java.util.List,float)"],"ts":"branch 4","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"a new home is empty, with walls 250 high"}]},
-      {"id":"Home(java.util.List)","kind":"constructor","access":"public","line":155,"adapter":"kept","scope":"wave1","delegatesTo":["Home(java.util.List,float)"],"ts":"branch 2","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home(List) holds a copy of the furniture, with walls 250 high"}]},
-      {"id":"Home(com.eteks.sweethome3d.model.Home)","kind":"constructor","access":"protected","line":184,"adapter":"kept","scope":"wave1","ts":"branch 3","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home(Home) copies the data of the other home, its items cloned and its listeners not"}]},
+      {"id":"Home()","kind":"constructor","access":"public","line":139,"adapter":"kept","scope":"wave1","delegatesTo":["Home(float)","Home(java.util.List,float)"],"ts":"@java constructor overload 1","calls":2,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"a new home is empty, with walls 250 high"}]},
+      {"id":"Home(float)","kind":"constructor","access":"public","line":147,"adapter":"kept","scope":"wave1","delegatesTo":["Home(java.util.List,float)"],"ts":"@java constructor overload 2","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"a new home is empty, with walls 250 high"}]},
+      {"id":"Home(java.util.List)","kind":"constructor","access":"public","line":155,"adapter":"kept","scope":"wave1","delegatesTo":["Home(java.util.List,float)"],"ts":"@java constructor overload 3","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home(List) holds a copy of the furniture, with walls 250 high"}]},
+      {"id":"Home(com.eteks.sweethome3d.model.Home)","kind":"constructor","access":"protected","line":184,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 4","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"Home(Home) copies the data of the other home, its items cloned and its listeners not"}]},
       {"id":"addLevelsListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":606,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeLevelsListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":615,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getLevels()","kind":"method","access":"public","line":623,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -1031,8 +1031,8 @@
       {"id":"addFurnitureListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":777,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeFurnitureListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":785,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getFurniture()","kind":"method","access":"public","line":793,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"public","line":804,"adapter":"kept","scope":"wave1","ts":"branch 2 -> addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPieceOfFurniture appends or inserts, deletePieceOfFurniture removes, with the index in the events"}]},
-      {"id":"addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,int)","kind":"method","access":"public","line":816,"adapter":"kept","scope":"wave1","ts":"branch 1 -> addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPieceOfFurniture appends or inserts, deletePieceOfFurniture removes, with the index in the events"}]},
+      {"id":"addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"public","line":804,"adapter":"kept","scope":"wave1","ts":"@java addPieceOfFurniture","calls":2,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPieceOfFurniture appends or inserts, deletePieceOfFurniture removes, with the index in the events"}]},
+      {"id":"addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,int)","kind":"method","access":"public","line":816,"adapter":"kept","scope":"wave1","ts":"@java addPieceOfFurniture","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPieceOfFurniture appends or inserts, deletePieceOfFurniture removes, with the index in the events"}]},
       {"id":"addPieceOfFurnitureToGroup(com.eteks.sweethome3d.model.HomePieceOfFurniture,com.eteks.sweethome3d.model.HomeFurnitureGroup,int)","kind":"method","access":"public","line":833,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"deletePieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"public","line":847,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addSelectionListener(com.eteks.sweethome3d.model.SelectionListener)","kind":"method","access":"public","line":900,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -1044,8 +1044,8 @@
       {"id":"addRoomsListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":967,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeRoomsListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":975,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getRooms()","kind":"method","access":"public","line":982,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"addRoom(com.eteks.sweethome3d.model.Room)","kind":"method","access":"public","line":994,"adapter":"kept","scope":"wave1","ts":"branch 2 -> addRoom$com_eteks_sweethome3d_model_Room","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addRoom appends or inserts, deleteRoom removes, with the index in the events"}]},
-      {"id":"addRoom(com.eteks.sweethome3d.model.Room,int)","kind":"method","access":"public","line":1007,"adapter":"kept","scope":"wave1","ts":"branch 1 -> addRoom$com_eteks_sweethome3d_model_Room$int","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addRoom appends or inserts, deleteRoom removes, with the index in the events"}]},
+      {"id":"addRoom(com.eteks.sweethome3d.model.Room)","kind":"method","access":"public","line":994,"adapter":"kept","scope":"wave1","ts":"@java addRoom","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addRoom appends or inserts, deleteRoom removes, with the index in the events"}]},
+      {"id":"addRoom(com.eteks.sweethome3d.model.Room,int)","kind":"method","access":"public","line":1007,"adapter":"kept","scope":"wave1","ts":"@java addRoom","calls":2,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addRoom appends or inserts, deleteRoom removes, with the index in the events"}]},
       {"id":"deleteRoom(com.eteks.sweethome3d.model.Room)","kind":"method","access":"public","line":1023,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addWallsListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":1040,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeWallsListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":1048,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -1055,8 +1055,8 @@
       {"id":"addPolylinesListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":1110,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removePolylinesListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":1119,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getPolylines()","kind":"method","access":"public","line":1127,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"addPolyline(com.eteks.sweethome3d.model.Polyline)","kind":"method","access":"public","line":1140,"adapter":"kept","scope":"wave1","ts":"branch 2 -> addPolyline$com_eteks_sweethome3d_model_Polyline","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPolyline(Polyline) appends the polyline, gives it the selected level and fires ADD"}]},
-      {"id":"addPolyline(com.eteks.sweethome3d.model.Polyline,int)","kind":"method","access":"public","line":1154,"adapter":"kept","scope":"wave1","ts":"branch 1 -> addPolyline$com_eteks_sweethome3d_model_Polyline$int","calls":0,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPolyline(Polyline, int) inserts the polyline at the index"}]},
+      {"id":"addPolyline(com.eteks.sweethome3d.model.Polyline)","kind":"method","access":"public","line":1140,"adapter":"kept","scope":"wave1","ts":"@java addPolyline","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPolyline(Polyline) appends the polyline, gives it the selected level and fires ADD"}]},
+      {"id":"addPolyline(com.eteks.sweethome3d.model.Polyline,int)","kind":"method","access":"public","line":1154,"adapter":"kept","scope":"wave1","ts":"@java addPolyline","calls":2,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPolyline(Polyline, int) inserts the polyline at the index"}]},
       {"id":"deletePolyline(com.eteks.sweethome3d.model.Polyline)","kind":"method","access":"public","line":1171,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addDimensionLinesListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":1188,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"removeDimensionLinesListener(com.eteks.sweethome3d.model.CollectionListener)","kind":"method","access":"public","line":1196,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -1284,7 +1284,7 @@
       {"id":"setVideoFrameRate(int)","kind":"method","access":"public","line":620,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getVideoCameraPath()","kind":"method","access":"public","line":632,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setVideoCameraPath(java.util.List)","kind":"method","access":"public","line":641,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":658,"adapter":"kept","scope":"later","ts":"method","calls":0}
+      {"id":"clone()","kind":"method","access":"public","line":658,"adapter":"kept","scope":"later","ts":"method","calls":1}
     ]
   },
   {
@@ -1834,7 +1834,7 @@
       {"id":"isViewableAndVisible()","kind":"method","access":"public","line":227,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevationIndex()","kind":"method","access":"public","line":235,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setElevationIndex(int)","kind":"method","access":"public","line":243,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":255,"adapter":"kept","scope":"later","ts":"method","calls":0}
+      {"id":"clone()","kind":"method","access":"public","line":255,"adapter":"kept","scope":"later","ts":"method","calls":1}
     ]
   },
   {
@@ -1960,7 +1960,7 @@
       {"id":"intersectsRectangle(float,float,float,float)","kind":"method","access":"public","line":231,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"containsPoint(float,float,float)","kind":"method","access":"public","line":243,"adapter":"kept","scope":"later","ts":"method","calls":4},
       {"id":"move(float,float)","kind":"method","access":"public","line":298,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":307,"adapter":"kept","scope":"later","ts":"method","calls":0}
+      {"id":"clone()","kind":"method","access":"public","line":307,"adapter":"kept","scope":"later","ts":"method","calls":1}
     ]
   },
   {

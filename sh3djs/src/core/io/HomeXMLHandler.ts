@@ -711,7 +711,7 @@ class HomeXMLHandler extends DefaultHandler {
             const piece: HomePieceOfFurniture = "furnitureGroup" === name ? this.createFurnitureGroup(name, attributesMap, /* pop */this.groupsFurniture.pop()) : this.createPieceOfFurniture(name, attributesMap);
             this.setPieceOfFurnitureAttributes(piece, name, attributesMap);
             if (this.homeElementName != null && (this.homeElementName === parent)){
-                this.home.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
+                this.home.addPieceOfFurniture(piece);
                 const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
                 if (levelId != null){
                     piece.setLevel(/* get */((m,k) => m[k]===undefined?null:m[k])(this.levels, levelId));
@@ -738,7 +738,7 @@ class HomeXMLHandler extends DefaultHandler {
         } else if ("room" === name){
             const room: Room = this.createRoom(name, attributesMap, /* toArray */this.points.slice(0));
             this.setRoomAttributes(room, name, attributesMap);
-            this.home.addRoom$com_eteks_sweethome3d_model_Room(room);
+            this.home.addRoom(room);
             const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
             if (levelId != null){
                 room.setLevel(/* get */((m,k) => m[k]===undefined?null:m[k])(this.levels, levelId));
@@ -746,7 +746,7 @@ class HomeXMLHandler extends DefaultHandler {
         } else if ("polyline" === name){
             const polyline: Polyline = this.createPolyline(name, attributesMap, /* toArray */this.points.slice(0));
             this.setPolylineAttributes(polyline, name, attributesMap);
-            this.home.addPolyline$com_eteks_sweethome3d_model_Polyline(polyline);
+            this.home.addPolyline(polyline);
             const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
             if (levelId != null){
                 polyline.setLevel(/* get */((m,k) => m[k]===undefined?null:m[k])(this.levels, levelId));

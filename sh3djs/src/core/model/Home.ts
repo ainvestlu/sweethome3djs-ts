@@ -18,9 +18,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a home with no furniture and no walls.
- * @param {number} wallHeight default height for home walls
- * @class
+ * The home managed by the application with its furniture and walls.
  * @author Emmanuel Puybaret
  */
 class Home {
@@ -39,7 +37,15 @@ class Home {
 
     static HOME_COMPASS_ID: string = "compass-homeCompass";
 
-    static KEEP_BACKWARD_COMPATIBLITY: boolean = true;
+    /** The order of the levels (Home.java:58-67): their elevations by Float.compare, then their elevation indices. */
+    static LEVEL_ELEVATION_COMPARATOR: (level1: Level, level2: Level) => number = (level1: Level, level2: Level): number => {
+        const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
+        if (elevationComparison !== 0) {
+            return elevationComparison;
+        } else {
+            return level1.getElevationIndex() - level2.getElevationIndex();
+        }
+    };
 
     /**
      * The names of the constants of HomePieceOfFurniture.SortableProperty (HomePieceOfFurniture.java:66-68): strings in the JS edition,
@@ -141,7 +147,7 @@ class Home {
      * D; the nearest double (FloatingDecimal.readJavaFormatString).
      */
     static parseDouble(value: string): number | null {
-        const text = value.replace(/^[\u0000- ]+|[\u0000- ]+$/g, "");
+        const text = value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
         const special = /^([+-]?)(NaN|Infinity)$/.exec(text);
         if (special != null) {
             return special[2] === "NaN" ? NaN : special[1] === "-" ? -Infinity : Infinity;
@@ -195,709 +201,291 @@ class Home {
         return result;
     }
 
+    furniture: Array<HomePieceOfFurniture>;
 
-    static LEVEL_ELEVATION_COMPARATOR: any; public static LEVEL_ELEVATION_COMPARATOR_$LI$(): any { if (Home.LEVEL_ELEVATION_COMPARATOR == null) { Home.LEVEL_ELEVATION_COMPARATOR = (level1: Level, level2: Level) => {
-        const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
-        if (elevationComparison !== 0){
-            return elevationComparison;
-        } else {
-            return level1.getElevationIndex() - level2.getElevationIndex();
-        }
-    }; }  return Home.LEVEL_ELEVATION_COMPARATOR; }
+    furnitureChangeSupport: CollectionChangeSupport<HomePieceOfFurniture>;
 
-    /*private*/ furniture: Array<HomePieceOfFurniture>;
+    selectedItems: Array<Selectable>;
 
-    /*private*/ furnitureChangeSupport: CollectionChangeSupport<HomePieceOfFurniture>;
+    selectionListeners: Array<SelectionListener>;
 
-    /*private*/ selectedItems: Array<Selectable>;
+    allLevelsSelection: boolean;
 
-    /*private*/ selectionListeners: Array<SelectionListener>;
+    levels: Array<Level>;
 
-    /*private*/ allLevelsSelection: boolean;
+    selectedLevel: Level;
 
-    /*private*/ levels: Array<Level>;
+    levelsChangeSupport: CollectionChangeSupport<Level>;
 
-    /*private*/ selectedLevel: Level;
+    walls: Array<Wall>;
 
-    /*private*/ levelsChangeSupport: CollectionChangeSupport<Level>;
+    wallsChangeSupport: CollectionChangeSupport<Wall>;
 
-    /*private*/ walls: Array<Wall>;
+    rooms: Array<Room>;
 
-    /*private*/ wallsChangeSupport: CollectionChangeSupport<Wall>;
+    roomsChangeSupport: CollectionChangeSupport<Room>;
 
-    /*private*/ rooms: Array<Room>;
+    polylines: Array<Polyline>;
 
-    /*private*/ roomsChangeSupport: CollectionChangeSupport<Room>;
+    polylinesChangeSupport: CollectionChangeSupport<Polyline>;
 
-    /*private*/ polylines: Array<Polyline>;
+    dimensionLines: Array<DimensionLine>;
 
-    /*private*/ polylinesChangeSupport: CollectionChangeSupport<Polyline>;
+    dimensionLinesChangeSupport: CollectionChangeSupport<DimensionLine>;
 
-    /*private*/ dimensionLines: Array<DimensionLine>;
+    labels: Array<Label>;
 
-    /*private*/ dimensionLinesChangeSupport: CollectionChangeSupport<DimensionLine>;
+    labelsChangeSupport: CollectionChangeSupport<Label>;
 
-    /*private*/ labels: Array<Label>;
+    camera: Camera;
 
-    /*private*/ labelsChangeSupport: CollectionChangeSupport<Label>;
+    name: string;
 
-    /*private*/ camera: Camera;
+    wallHeight: number;
 
-    /*private*/ name: string;
+    modified: boolean;
 
-    /*private*/ wallHeight: number;
+    recovered: boolean;
 
-    /*private*/ modified: boolean;
+    repaired: boolean;
 
-    /*private*/ recovered: boolean;
+    backgroundImage: BackgroundImage;
 
-    /*private*/ repaired: boolean;
+    observerCamera: ObserverCamera;
 
-    /*private*/ backgroundImage: BackgroundImage;
+    topCamera: Camera;
 
-    /*private*/ observerCamera: ObserverCamera;
+    storedCameras: Array<Camera>;
 
-    /*private*/ topCamera: Camera;
+    environment: HomeEnvironment;
 
-    /*private*/ storedCameras: Array<Camera>;
+    print: HomePrint;
 
-    /*private*/ environment: HomeEnvironment;
+    furnitureSortedPropertyName: string;
 
-    /*private*/ print: HomePrint;
+    furnitureVisiblePropertyNames: Array<string>;
 
-    /*private*/ furnitureSortedPropertyName: string;
+    furnitureDescendingSorted: boolean;
 
-    /*private*/ furnitureVisiblePropertyNames: Array<string>;
+    visualProperties: any;
 
-    /*private*/ furnitureDescendingSorted: boolean;
+    properties: any;
 
-    /*private*/ visualProperties: any;
+    propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ properties: any;
+    version: number;
+
+    basePlanLocked: boolean;
+
+    compass: Compass;
+
+    furnitureAdditionalProperties: Array<ObjectProperty>;
+
+    // The 5 following environment fields are still declared for compatibility reasons (Home.java:118-123): copied by
+    // copyHomeData, written and read only by Java's serialization, which the JS edition never runs (ruling PR-9)
+    skyColor: number;
+
+    groundColor: number;
+
+    groundTexture: HomeTexture;
+
+    lightColor: number;
+
+    wallsAlpha: number;
+
+    // The two following fields aren't transient for backward compatibility reasons (Home.java:124-126)
+    furnitureSortedProperty: any;
+
+    furnitureVisibleProperties: Array<any>;
+
+    // The two following fields hold copies of the furniture only while Java's serialization writes a home (Home.java:127-132),
+    // which the JS edition never does (ruling PR-9): always null, kept for the recorders' keys (docs/REFACTOR.md, carry item 12)
+    furnitureWithDoorsAndWindows: Array<HomePieceOfFurniture>;
+
+    furnitureWithGroups: Array<HomePieceOfFurniture>;
 
     /**
      * The value of the property named null, which Java's map keeps apart from the one named "null", or <code>undefined</code> when
      * there is none: set only then, so that the recorders see no new key in other homes (docs/FORK.md, defect 198).
      */
-    /*private*/ nullNamedProperty: string | undefined;
+    nullNamedProperty: string | undefined;
 
     /** The value of the visual property named null, or <code>undefined</code> when none was set (docs/FORK.md, defect 203). */
-    /*private*/ nullNamedVisualProperty: any;
+    nullNamedVisualProperty: any;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
-
-    /*private*/ version: number;
-
-    /*private*/ basePlanLocked: boolean;
-
-    /*private*/ compass: Compass;
-
-    /*private*/ furnitureAdditionalProperties: Array<ObjectProperty>;
-
-    /*private*/ skyColor: number;
-
-    /*private*/ groundColor: number;
-
-    /*private*/ groundTexture: HomeTexture;
-
-    /*private*/ lightColor: number;
-
-    /*private*/ wallsAlpha: number;
-
-    /*private*/ furnitureSortedProperty: any;
-
-    /*private*/ furnitureVisibleProperties: Array<any>;
-
-    /*private*/ furnitureWithDoorsAndWindows: Array<HomePieceOfFurniture>;
-
-    /*private*/ furnitureWithGroups: Array<HomePieceOfFurniture>;
-
-    public constructor(furniture?: any, wallHeight?: any) {
-        if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((typeof wallHeight === 'number') || wallHeight === null)) {
-            let __args = arguments;
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-            if (this.levels === undefined) { this.levels = null; } 
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-            if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-            if (this.walls === undefined) { this.walls = null; } 
-            if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-            if (this.rooms === undefined) { this.rooms = null; } 
-            if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-            if (this.polylines === undefined) { this.polylines = null; } 
-            if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-            if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-            if (this.labels === undefined) { this.labels = null; } 
-            if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-            if (this.camera === undefined) { this.camera = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.modified === undefined) { this.modified = false; } 
-            if (this.recovered === undefined) { this.recovered = false; } 
-            if (this.repaired === undefined) { this.repaired = false; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.observerCamera === undefined) { this.observerCamera = null; } 
-            if (this.topCamera === undefined) { this.topCamera = null; } 
-            if (this.storedCameras === undefined) { this.storedCameras = null; } 
-            if (this.environment === undefined) { this.environment = null; } 
-            if (this.print === undefined) { this.print = null; } 
-            if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-            if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-            if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-            if (this.visualProperties === undefined) { this.visualProperties = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.version === undefined) { this.version = 0; } 
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-            if (this.compass === undefined) { this.compass = null; } 
-            if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-            if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-            if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-            if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-            this.furniture = <any>(furniture.slice(0));
-            this.walls = <any>([]);
-            this.wallHeight = wallHeight;
-            this.furnitureVisibleProperties = /* asList */["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"].slice(0);
-            this.furnitureVisiblePropertyNames = <any>([]);
-            for(let index = 0; index < this.furnitureVisibleProperties.length; index++) {
-                let property = this.furnitureVisibleProperties[index];
-                {
-                    /* add */(this.furnitureVisiblePropertyNames.push(/* name */property)>0);
-                }
-            }
-            this.init(true);
-            this.addModelListeners();
-        } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && wallHeight === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let wallHeight: any = 250;
-                if (this.furniture === undefined) { this.furniture = null; } 
-                if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-                if (this.selectedItems === undefined) { this.selectedItems = null; } 
-                if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-                if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-                if (this.levels === undefined) { this.levels = null; } 
-                if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-                if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-                if (this.walls === undefined) { this.walls = null; } 
-                if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-                if (this.rooms === undefined) { this.rooms = null; } 
-                if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-                if (this.polylines === undefined) { this.polylines = null; } 
-                if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-                if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-                if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-                if (this.labels === undefined) { this.labels = null; } 
-                if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-                if (this.camera === undefined) { this.camera = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                if (this.modified === undefined) { this.modified = false; } 
-                if (this.recovered === undefined) { this.recovered = false; } 
-                if (this.repaired === undefined) { this.repaired = false; } 
-                if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-                if (this.observerCamera === undefined) { this.observerCamera = null; } 
-                if (this.topCamera === undefined) { this.topCamera = null; } 
-                if (this.storedCameras === undefined) { this.storedCameras = null; } 
-                if (this.environment === undefined) { this.environment = null; } 
-                if (this.print === undefined) { this.print = null; } 
-                if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-                if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-                if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-                if (this.visualProperties === undefined) { this.visualProperties = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (this.version === undefined) { this.version = 0; } 
-                if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-                if (this.compass === undefined) { this.compass = null; } 
-                if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-                if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-                if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-                if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-                this.furniture = <any>(furniture.slice(0));
-                this.walls = <any>([]);
-                this.wallHeight = wallHeight;
-                this.furnitureVisibleProperties = /* asList */["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"].slice(0);
-                this.furnitureVisiblePropertyNames = <any>([]);
-                for(let index = 0; index < this.furnitureVisibleProperties.length; index++) {
-                    let property = this.furnitureVisibleProperties[index];
-                    {
-                        /* add */(this.furnitureVisiblePropertyNames.push(/* name */property)>0);
-                    }
-                }
-                this.init(true);
-                this.addModelListeners();
-            }
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-            if (this.levels === undefined) { this.levels = null; } 
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-            if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-            if (this.walls === undefined) { this.walls = null; } 
-            if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-            if (this.rooms === undefined) { this.rooms = null; } 
-            if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-            if (this.polylines === undefined) { this.polylines = null; } 
-            if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-            if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-            if (this.labels === undefined) { this.labels = null; } 
-            if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-            if (this.camera === undefined) { this.camera = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.modified === undefined) { this.modified = false; } 
-            if (this.recovered === undefined) { this.recovered = false; } 
-            if (this.repaired === undefined) { this.repaired = false; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.observerCamera === undefined) { this.observerCamera = null; } 
-            if (this.topCamera === undefined) { this.topCamera = null; } 
-            if (this.storedCameras === undefined) { this.storedCameras = null; } 
-            if (this.environment === undefined) { this.environment = null; } 
-            if (this.print === undefined) { this.print = null; } 
-            if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-            if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-            if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-            if (this.visualProperties === undefined) { this.visualProperties = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.version === undefined) { this.version = 0; } 
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-            if (this.compass === undefined) { this.compass = null; } 
-            if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-            if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-            if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-            if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-        } else if (((furniture != null && furniture instanceof <any>Home) || furniture === null) && wallHeight === undefined) {
-            let __args = arguments;
-            let home: any = __args[0];
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-            if (this.levels === undefined) { this.levels = null; } 
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-            if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-            if (this.walls === undefined) { this.walls = null; } 
-            if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-            if (this.rooms === undefined) { this.rooms = null; } 
-            if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-            if (this.polylines === undefined) { this.polylines = null; } 
-            if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-            if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-            if (this.labels === undefined) { this.labels = null; } 
-            if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-            if (this.camera === undefined) { this.camera = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.modified === undefined) { this.modified = false; } 
-            if (this.recovered === undefined) { this.recovered = false; } 
-            if (this.repaired === undefined) { this.repaired = false; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.observerCamera === undefined) { this.observerCamera = null; } 
-            if (this.topCamera === undefined) { this.topCamera = null; } 
-            if (this.storedCameras === undefined) { this.storedCameras = null; } 
-            if (this.environment === undefined) { this.environment = null; } 
-            if (this.print === undefined) { this.print = null; } 
-            if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-            if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-            if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-            if (this.visualProperties === undefined) { this.visualProperties = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.version === undefined) { this.version = 0; } 
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-            if (this.compass === undefined) { this.compass = null; } 
-            if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-            if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-            if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-            if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-            this.wallHeight = home.getWallHeight();
-            Home.copyHomeData(home, this);
+    /**
+     * Creates a home with no furniture, no walls, and a height equal to 250 cm.
+     * @java Home()
+     */
+    public constructor();
+    /**
+     * Creates a home with no furniture and no walls.
+     * @param wallHeight default height for home walls
+     * @java Home(float)
+     */
+    public constructor(wallHeight: number);
+    /**
+     * Creates a home with the given <code>furniture</code>, no walls and a height equal to 250 cm.
+     * @java Home(java.util.List)
+     */
+    public constructor(furniture: Array<HomePieceOfFurniture>);
+    /**
+     * Creates a home from an other one. All mutable data of the source <code>home</code> is cloned to this home and listeners
+     * support is reset. Protected in Java: TypeScript gives all the overload signatures of a constructor one visibility.
+     * @java Home(com.eteks.sweethome3d.model.Home)
+     */
+    public constructor(home: Home);
+    public constructor(furnitureOrWallHeightOrHome?: Array<HomePieceOfFurniture> | number | Home, wallHeight?: number) {
+        // The shape called (docs/AUDIT.md, form 2): the home Home(Home) copies, or the furniture and wall height of the private
+        // Home(List, float) (Home.java:159-177) the other ones call through this(...)
+        let source: Home;
+        let furniture: Array<HomePieceOfFurniture>;
+        let height: number;
+        if (furnitureOrWallHeightOrHome === undefined) {
+            // Home(), Home.java:139-141: this(250), then this(new ArrayList<HomePieceOfFurniture>(), 250)
+            [source, furniture, height] = [null, [], 250];
+        } else if (furnitureOrWallHeightOrHome instanceof Home) {
+            // Home(Home), Home.java:184-189
+            [source, furniture, height] = [furnitureOrWallHeightOrHome, null, furnitureOrWallHeightOrHome.getWallHeight()];
+        } else if (typeof furnitureOrWallHeightOrHome === 'number') {
+            // Home(float), Home.java:147-149: this(new ArrayList<HomePieceOfFurniture>(), wallHeight)
+            [source, furniture, height] = [null, [], furnitureOrWallHeightOrHome];
+        } else {
+            // Home(List), Home.java:155-157: this(furniture, 250); with a wall height, the private Home(List, float)
+            [source, furniture, height] = [null, furnitureOrWallHeightOrHome, wallHeight === undefined ? 250 : wallHeight];
+        }
+        // Java's default values of the fields (Home.java:78-132), in the order of their declarations: the recorders send the
+        // fields in this order (tests/unit/core/recorder-keys.test.mjs)
+        this.furniture = null;
+        this.furnitureChangeSupport = null;
+        this.selectedItems = null;
+        this.selectionListeners = null;
+        this.allLevelsSelection = false;
+        this.levels = null;
+        this.selectedLevel = null;
+        this.levelsChangeSupport = null;
+        this.walls = null;
+        this.wallsChangeSupport = null;
+        this.rooms = null;
+        this.roomsChangeSupport = null;
+        this.polylines = null;
+        this.polylinesChangeSupport = null;
+        this.dimensionLines = null;
+        this.dimensionLinesChangeSupport = null;
+        this.labels = null;
+        this.labelsChangeSupport = null;
+        this.camera = null;
+        this.name = null;
+        this.wallHeight = 0;
+        this.modified = false;
+        this.recovered = false;
+        this.repaired = false;
+        this.backgroundImage = null;
+        this.observerCamera = null;
+        this.topCamera = null;
+        this.storedCameras = null;
+        this.environment = null;
+        this.print = null;
+        this.furnitureSortedPropertyName = null;
+        this.furnitureVisiblePropertyNames = null;
+        this.furnitureDescendingSorted = false;
+        this.visualProperties = null;
+        this.properties = null;
+        this.propertyChangeSupport = null;
+        this.version = 0;
+        this.basePlanLocked = false;
+        this.compass = null;
+        this.furnitureAdditionalProperties = null;
+        this.skyColor = 0;
+        this.groundColor = 0;
+        this.groundTexture = null;
+        this.lightColor = 0;
+        this.wallsAlpha = 0;
+        this.furnitureSortedProperty = null;
+        this.furnitureVisibleProperties = null;
+        this.furnitureWithDoorsAndWindows = null;
+        this.furnitureWithGroups = null;
+        if (source != null) {
+            // Home(Home), Home.java:185-188
+            this.wallHeight = height;
+            Home.copyHomeData(source, this);
             Home.initListenersSupport(this);
             this.addModelListeners();
-        } else if (((typeof furniture === 'number') || furniture === null) && wallHeight === undefined) {
-            let __args = arguments;
-            let wallHeight: any = __args[0];
-            {
-                let __args = arguments;
-                let furniture: any = [];
-                if (this.furniture === undefined) { this.furniture = null; } 
-                if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-                if (this.selectedItems === undefined) { this.selectedItems = null; } 
-                if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-                if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-                if (this.levels === undefined) { this.levels = null; } 
-                if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-                if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-                if (this.walls === undefined) { this.walls = null; } 
-                if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-                if (this.rooms === undefined) { this.rooms = null; } 
-                if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-                if (this.polylines === undefined) { this.polylines = null; } 
-                if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-                if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-                if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-                if (this.labels === undefined) { this.labels = null; } 
-                if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-                if (this.camera === undefined) { this.camera = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                if (this.modified === undefined) { this.modified = false; } 
-                if (this.recovered === undefined) { this.recovered = false; } 
-                if (this.repaired === undefined) { this.repaired = false; } 
-                if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-                if (this.observerCamera === undefined) { this.observerCamera = null; } 
-                if (this.topCamera === undefined) { this.topCamera = null; } 
-                if (this.storedCameras === undefined) { this.storedCameras = null; } 
-                if (this.environment === undefined) { this.environment = null; } 
-                if (this.print === undefined) { this.print = null; } 
-                if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-                if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-                if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-                if (this.visualProperties === undefined) { this.visualProperties = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (this.version === undefined) { this.version = 0; } 
-                if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-                if (this.compass === undefined) { this.compass = null; } 
-                if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-                if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-                if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-                if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-                this.furniture = <any>(furniture.slice(0));
-                this.walls = <any>([]);
-                this.wallHeight = wallHeight;
-                this.furnitureVisibleProperties = /* asList */["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"].slice(0);
-                this.furnitureVisiblePropertyNames = <any>([]);
-                for(let index = 0; index < this.furnitureVisibleProperties.length; index++) {
-                    let property = this.furnitureVisibleProperties[index];
-                    {
-                        /* add */(this.furnitureVisiblePropertyNames.push(/* name */property)>0);
-                    }
-                }
-                this.init(true);
-                this.addModelListeners();
+        } else {
+            // Home(List, float), Home.java:160-176
+            this.furniture = furniture.slice(0);
+            this.walls = [];
+            this.wallHeight = height;
+            this.furnitureVisibleProperties = ["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"];
+            this.furnitureVisiblePropertyNames = [];
+            for (const property of this.furnitureVisibleProperties) {
+                this.furnitureVisiblePropertyNames.push(property);
             }
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-            if (this.levels === undefined) { this.levels = null; } 
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-            if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-            if (this.walls === undefined) { this.walls = null; } 
-            if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-            if (this.rooms === undefined) { this.rooms = null; } 
-            if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-            if (this.polylines === undefined) { this.polylines = null; } 
-            if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-            if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-            if (this.labels === undefined) { this.labels = null; } 
-            if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-            if (this.camera === undefined) { this.camera = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.modified === undefined) { this.modified = false; } 
-            if (this.recovered === undefined) { this.recovered = false; } 
-            if (this.repaired === undefined) { this.repaired = false; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.observerCamera === undefined) { this.observerCamera = null; } 
-            if (this.topCamera === undefined) { this.topCamera = null; } 
-            if (this.storedCameras === undefined) { this.storedCameras = null; } 
-            if (this.environment === undefined) { this.environment = null; } 
-            if (this.print === undefined) { this.print = null; } 
-            if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-            if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-            if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-            if (this.visualProperties === undefined) { this.visualProperties = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.version === undefined) { this.version = 0; } 
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-            if (this.compass === undefined) { this.compass = null; } 
-            if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-            if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-            if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-            if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-        } else if (furniture === undefined && wallHeight === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let wallHeight: any = 250;
-                {
-                    let __args = arguments;
-                    let furniture: any = [];
-                    if (this.furniture === undefined) { this.furniture = null; } 
-                    if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-                    if (this.selectedItems === undefined) { this.selectedItems = null; } 
-                    if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-                    if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-                    if (this.levels === undefined) { this.levels = null; } 
-                    if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-                    if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-                    if (this.walls === undefined) { this.walls = null; } 
-                    if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-                    if (this.rooms === undefined) { this.rooms = null; } 
-                    if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-                    if (this.polylines === undefined) { this.polylines = null; } 
-                    if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-                    if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-                    if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-                    if (this.labels === undefined) { this.labels = null; } 
-                    if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-                    if (this.camera === undefined) { this.camera = null; } 
-                    if (this.name === undefined) { this.name = null; } 
-                    if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                    if (this.modified === undefined) { this.modified = false; } 
-                    if (this.recovered === undefined) { this.recovered = false; } 
-                    if (this.repaired === undefined) { this.repaired = false; } 
-                    if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-                    if (this.observerCamera === undefined) { this.observerCamera = null; } 
-                    if (this.topCamera === undefined) { this.topCamera = null; } 
-                    if (this.storedCameras === undefined) { this.storedCameras = null; } 
-                    if (this.environment === undefined) { this.environment = null; } 
-                    if (this.print === undefined) { this.print = null; } 
-                    if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-                    if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-                    if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-                    if (this.visualProperties === undefined) { this.visualProperties = null; } 
-                    if (this.properties === undefined) { this.properties = null; } 
-                    if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                    if (this.version === undefined) { this.version = 0; } 
-                    if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-                    if (this.compass === undefined) { this.compass = null; } 
-                    if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-                    if (this.skyColor === undefined) { this.skyColor = 0; } 
-                    if (this.groundColor === undefined) { this.groundColor = 0; } 
-                    if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                    if (this.lightColor === undefined) { this.lightColor = 0; } 
-                    if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                    if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-                    if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-                    if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-                    if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-                    this.furniture = <any>(furniture.slice(0));
-                    this.walls = <any>([]);
-                    this.wallHeight = wallHeight;
-                    this.furnitureVisibleProperties = /* asList */["NAME", "WIDTH", "DEPTH", "HEIGHT", "VISIBLE"].slice(0);
-                    this.furnitureVisiblePropertyNames = <any>([]);
-                    for(let index = 0; index < this.furnitureVisibleProperties.length; index++) {
-                        let property = this.furnitureVisibleProperties[index];
-                        {
-                            /* add */(this.furnitureVisiblePropertyNames.push(/* name */property)>0);
-                        }
-                    }
-                    this.init(true);
-                    this.addModelListeners();
-                }
-                if (this.furniture === undefined) { this.furniture = null; } 
-                if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-                if (this.selectedItems === undefined) { this.selectedItems = null; } 
-                if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-                if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-                if (this.levels === undefined) { this.levels = null; } 
-                if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-                if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-                if (this.walls === undefined) { this.walls = null; } 
-                if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-                if (this.rooms === undefined) { this.rooms = null; } 
-                if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-                if (this.polylines === undefined) { this.polylines = null; } 
-                if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-                if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-                if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-                if (this.labels === undefined) { this.labels = null; } 
-                if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-                if (this.camera === undefined) { this.camera = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-                if (this.modified === undefined) { this.modified = false; } 
-                if (this.recovered === undefined) { this.recovered = false; } 
-                if (this.repaired === undefined) { this.repaired = false; } 
-                if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-                if (this.observerCamera === undefined) { this.observerCamera = null; } 
-                if (this.topCamera === undefined) { this.topCamera = null; } 
-                if (this.storedCameras === undefined) { this.storedCameras = null; } 
-                if (this.environment === undefined) { this.environment = null; } 
-                if (this.print === undefined) { this.print = null; } 
-                if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-                if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-                if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-                if (this.visualProperties === undefined) { this.visualProperties = null; } 
-                if (this.properties === undefined) { this.properties = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (this.version === undefined) { this.version = 0; } 
-                if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-                if (this.compass === undefined) { this.compass = null; } 
-                if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-                if (this.skyColor === undefined) { this.skyColor = 0; } 
-                if (this.groundColor === undefined) { this.groundColor = 0; } 
-                if (this.groundTexture === undefined) { this.groundTexture = null; } 
-                if (this.lightColor === undefined) { this.lightColor = 0; } 
-                if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-                if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-                if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-                if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-                if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-            }
-            if (this.furniture === undefined) { this.furniture = null; } 
-            if (this.furnitureChangeSupport === undefined) { this.furnitureChangeSupport = null; } 
-            if (this.selectedItems === undefined) { this.selectedItems = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; } 
-            if (this.levels === undefined) { this.levels = null; } 
-            if (this.selectedLevel === undefined) { this.selectedLevel = null; } 
-            if (this.levelsChangeSupport === undefined) { this.levelsChangeSupport = null; } 
-            if (this.walls === undefined) { this.walls = null; } 
-            if (this.wallsChangeSupport === undefined) { this.wallsChangeSupport = null; } 
-            if (this.rooms === undefined) { this.rooms = null; } 
-            if (this.roomsChangeSupport === undefined) { this.roomsChangeSupport = null; } 
-            if (this.polylines === undefined) { this.polylines = null; } 
-            if (this.polylinesChangeSupport === undefined) { this.polylinesChangeSupport = null; } 
-            if (this.dimensionLines === undefined) { this.dimensionLines = null; } 
-            if (this.dimensionLinesChangeSupport === undefined) { this.dimensionLinesChangeSupport = null; } 
-            if (this.labels === undefined) { this.labels = null; } 
-            if (this.labelsChangeSupport === undefined) { this.labelsChangeSupport = null; } 
-            if (this.camera === undefined) { this.camera = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.wallHeight === undefined) { this.wallHeight = 0; } 
-            if (this.modified === undefined) { this.modified = false; } 
-            if (this.recovered === undefined) { this.recovered = false; } 
-            if (this.repaired === undefined) { this.repaired = false; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.observerCamera === undefined) { this.observerCamera = null; } 
-            if (this.topCamera === undefined) { this.topCamera = null; } 
-            if (this.storedCameras === undefined) { this.storedCameras = null; } 
-            if (this.environment === undefined) { this.environment = null; } 
-            if (this.print === undefined) { this.print = null; } 
-            if (this.furnitureSortedPropertyName === undefined) { this.furnitureSortedPropertyName = null; } 
-            if (this.furnitureVisiblePropertyNames === undefined) { this.furnitureVisiblePropertyNames = null; } 
-            if (this.furnitureDescendingSorted === undefined) { this.furnitureDescendingSorted = false; } 
-            if (this.visualProperties === undefined) { this.visualProperties = null; } 
-            if (this.properties === undefined) { this.properties = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.version === undefined) { this.version = 0; } 
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; } 
-            if (this.compass === undefined) { this.compass = null; } 
-            if (this.furnitureAdditionalProperties === undefined) { this.furnitureAdditionalProperties = null; } 
-            if (this.skyColor === undefined) { this.skyColor = 0; } 
-            if (this.groundColor === undefined) { this.groundColor = 0; } 
-            if (this.groundTexture === undefined) { this.groundTexture = null; } 
-            if (this.lightColor === undefined) { this.lightColor = 0; } 
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; } 
-            if (this.furnitureSortedProperty === undefined) { this.furnitureSortedProperty = null; } 
-            if (this.furnitureVisibleProperties === undefined) { this.furnitureVisibleProperties = null; } 
-            if (this.furnitureWithDoorsAndWindows === undefined) { this.furnitureWithDoorsAndWindows = null; } 
-            if (this.furnitureWithGroups === undefined) { this.furnitureWithGroups = null; } 
-        } else throw new Error('invalid overload');
-    }
-
-    moveVisualProperty(visualPropertyName: string) {
-        if (/* containsKey */this.visualProperties.hasOwnProperty(visualPropertyName)){
-            const value: any = /* get */((m,k) => m[k]===undefined?null:m[k])(this.visualProperties, visualPropertyName);
-            /* put */(this.properties[visualPropertyName] = value != null ? /* valueOf */String(value).toString() : null);
-            /* remove */(map => { let deleted = this.visualProperties[visualPropertyName];delete this.visualProperties[visualPropertyName];return deleted;})(this.visualProperties);
+            // Init transient lists and other fields
+            this.init(true);
+            this.addModelListeners();
         }
     }
 
+    /**
+     * Initializes new and transient home fields to their default values, Home.java:394-433. Java's readObject calls it with
+     * <code>false</code> before the fields are read, which the JS edition never does (ruling PR-9): its branch for
+     * <code>furnitureVisibleProperties</code> still null (Home.java:399-410) is left out.
+     */
     init(newHome: boolean) {
-        this.selectedItems = <any>([]);
+        // Initialize transient lists
+        this.selectedItems = [];
         Home.initListenersSupport(this);
-        if (this.furnitureVisibleProperties == null){
-            this.furnitureVisibleProperties = /* asList */["NAME", "WIDTH", "DEPTH", "HEIGHT", "COLOR", "MOVABLE", "DOOR_OR_WINDOW", "VISIBLE"].slice(0);
-        }
-        this.topCamera = new Camera(Home.HOME_TOP_CAMERA_ID, 50, 1050, 1010, <number>Math.PI, <number>Math.PI / 4, <number>Math.PI * 63 / 180);
-        this.observerCamera = new ObserverCamera(Home.HOME_OBSERVER_CAMERA_ID, 50, 50, 170, 7 * <number>Math.PI / 4, <number>Math.PI / 16, <number>Math.PI * 63 / 180);
-        this.storedCameras = /* emptyList */[];
+        // Create a default top camera that matches default point of view (Java's floats are kept as doubles: docs/FORK.md,
+        // "Findings left unfixed", a stored value that waits for the exporter)
+        this.topCamera = new Camera(Home.HOME_TOP_CAMERA_ID, 50, 1050, 1010, Math.PI, Math.PI / 4, Math.PI * 63 / 180);
+        // Create a default observer camera (use a 63° field of view equivalent to a 35mm lens for a 24x36 film)
+        this.observerCamera = new ObserverCamera(Home.HOME_OBSERVER_CAMERA_ID, 50, 50, 170, 7 * Math.PI / 4, Math.PI / 16, Math.PI * 63 / 180);
+        this.storedCameras = [];
+        // Initialize new fields
         this.environment = new HomeEnvironment(Home.HOME_ENVIRONMENT_ID);
-        this.rooms = <any>([]);
-        this.polylines = <any>([]);
-        this.dimensionLines = <any>([]);
-        this.labels = <any>([]);
+        this.rooms = [];
+        this.polylines = [];
+        this.dimensionLines = [];
+        this.labels = [];
         this.compass = new Compass(Home.HOME_COMPASS_ID, -100, 50, 100);
-        this.levels = <any>([]);
+        this.levels = [];
+        // Let compass be visible only on new homes
         this.compass.setVisible(newHome);
-        this.visualProperties = <any>({});
-        this.properties = <any>({});
-        this.furnitureAdditionalProperties = <any>([]);
+        this.visualProperties = {};
+        this.properties = {};
+        this.furnitureAdditionalProperties = [];
         this.version = Home.CURRENT_VERSION;
     }
 
     static initListenersSupport(home: Home) {
-        home.furnitureChangeSupport = <any>(new CollectionChangeSupport<HomePieceOfFurniture>(home));
-        home.selectionListeners = <any>([]);
-        home.levelsChangeSupport = <any>(new CollectionChangeSupport<Level>(home));
-        home.wallsChangeSupport = <any>(new CollectionChangeSupport<Wall>(home));
-        home.roomsChangeSupport = <any>(new CollectionChangeSupport<Room>(home));
-        home.polylinesChangeSupport = <any>(new CollectionChangeSupport<Polyline>(home));
-        home.dimensionLinesChangeSupport = <any>(new CollectionChangeSupport<DimensionLine>(home));
-        home.labelsChangeSupport = <any>(new CollectionChangeSupport<Label>(home));
+        home.furnitureChangeSupport = new CollectionChangeSupport<HomePieceOfFurniture>(home);
+        home.selectionListeners = [];
+        home.levelsChangeSupport = new CollectionChangeSupport<Level>(home);
+        home.wallsChangeSupport = new CollectionChangeSupport<Wall>(home);
+        home.roomsChangeSupport = new CollectionChangeSupport<Room>(home);
+        home.polylinesChangeSupport = new CollectionChangeSupport<Polyline>(home);
+        home.dimensionLinesChangeSupport = new CollectionChangeSupport<DimensionLine>(home);
+        home.labelsChangeSupport = new CollectionChangeSupport<Label>(home);
         home.propertyChangeSupport = new PropertyChangeSupport(home);
     }
 
     /**
      * Adds listeners to model.
-     * @private
      */
     addModelListeners() {
-        const levelElevationChangeListener: PropertyChangeListener = new Home.Home$0(this);
-        for(let index = 0; index < this.levels.length; index++) {
-            let level = this.levels[index];
-            {
-                level.addPropertyChangeListener(levelElevationChangeListener);
+        // Add listeners to levels to maintain its elevation order
+        const levelElevationChangeListener = (ev: PropertyChangeEvent): void => {
+            if ("ELEVATION" === ev.getPropertyName() || "ELEVATION_INDEX" === ev.getPropertyName()) {
+                this.levels = this.levels.slice(0);
+                this.levels.sort(Home.LEVEL_ELEVATION_COMPARATOR);
             }
+        };
+        for (const level of this.levels) {
+            level.addPropertyChangeListener(levelElevationChangeListener);
         }
         this.addLevelsListener((ev: CollectionEvent<Level>) => {
-            switch((ev.getType())) {
+            switch (ev.getType()) {
             case CollectionEvent.Type.ADD:
                 ev.getItem().addPropertyChangeListener(levelElevationChangeListener);
                 break;
@@ -909,82 +497,26 @@ class Home {
     }
 
     /**
-     * Returns <code>true</code> if the given <code>property</code> is compatible
-     * with the first set of sortable properties that existed in <code>HomePieceOfFurniture</code> class.
-     * @param {string} property
-     * @return {boolean}
-     * @private
-     */
-    isFurnitureSortedPropertyBackwardCompatible(property: any): boolean {
-        if (property != null){
-            switch((property)) {
-            case "NAME":
-            case "WIDTH":
-            case "DEPTH":
-            case "HEIGHT":
-            case "MOVABLE":
-            case "DOOR_OR_WINDOW":
-            case "COLOR":
-            case "VISIBLE":
-            case "X":
-            case "Y":
-            case "ELEVATION":
-            case "ANGLE":
-                return true;
-            default:
-                return false;
-            }
-        } else {
-            return false;
-        }
-    }
-
-    /**
-     * Returns all the pieces of the given <code>furnitureGroup</code>.
-     * @param {HomeFurnitureGroup} furnitureGroup
-     * @return {HomePieceOfFurniture[]}
-     * @private
-     */
-    getGroupFurniture(furnitureGroup: HomeFurnitureGroup): Array<HomePieceOfFurniture> {
-        const groupFurniture: Array<HomePieceOfFurniture> = <any>([]);
-        {
-            let array = furnitureGroup.getFurniture();
-            for(let index = 0; index < array.length; index++) {
-                let piece = array[index];
-                {
-                    if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(groupFurniture, this.getGroupFurniture(<HomeFurnitureGroup>piece));
-                    } else {
-                        /* add */(groupFurniture.push(piece)>0);
-                    }
-                }
-            }
-        }
-        return groupFurniture;
-    }
-
-    /**
      * Adds the level <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addLevelsListener(listener: CollectionListener<Level>) {
+    public addLevelsListener(listener: CollectionListener<Level> | CollectionListenerObject<Level>) {
         this.levelsChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the level <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removeLevelsListener(listener: CollectionListener<Level>) {
+    public removeLevelsListener(listener: CollectionListener<Level> | CollectionListenerObject<Level>) {
         this.levelsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a collection of the levels of this home.
-     * @return {Level[]}
      */
     public getLevels(): Array<Level> {
-        return /* unmodifiableList */this.levels.slice(0);
+        return this.levels.slice(0);
     }
 
     /**
@@ -993,32 +525,32 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {Level} level  the level to add
+     * @param level  the level to add
      */
     public addLevel(level: Level) {
-        if (level.getElevationIndex() < 0){
+        if (level.getElevationIndex() < 0) {
+            // Search elevation index of the added level
             let elevationIndex: number = 0;
-            for(let index = 0; index < this.levels.length; index++) {
-                let homeLevel = this.levels[index];
-                {
-                    if (homeLevel.getElevation() === level.getElevation()){
-                        elevationIndex = homeLevel.getElevationIndex() + 1;
-                    } else if (homeLevel.getElevation() > level.getElevation()){
-                        break;
-                    }
+            for (const homeLevel of this.levels) {
+                if (homeLevel.getElevation() === level.getElevation()) {
+                    elevationIndex = homeLevel.getElevationIndex() + 1;
+                } else if (homeLevel.getElevation() > level.getElevation()) {
+                    break;
                 }
             }
             level.setElevationIndex(elevationIndex);
         }
-        this.levels = <any>(this.levels.slice(0));
-        const index: number = Collections.binarySearch(this.levels, level, Home.LEVEL_ELEVATION_COMPARATOR_$LI$());
+        // Make a copy of the list to avoid conflicts in the list returned by getLevels
+        this.levels = this.levels.slice(0);
+        // Search at which index should be inserted the new level
+        const index: number = Collections.binarySearch(this.levels, level, Home.LEVEL_ELEVATION_COMPARATOR);
         let levelIndex: number;
-        if (index >= 0){
+        if (index >= 0) {
             levelIndex = index;
         } else {
             levelIndex = -(index + 1);
         }
-        /* add */this.levels.splice(levelIndex, 0, level);
+        this.levels.splice(levelIndex, 0, level);
         this.levelsChangeSupport.fireCollectionChanged(level, levelIndex, CollectionEvent.Type.ADD);
     }
 
@@ -1029,88 +561,71 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#DELETE}.
-     * @param {Level} level  the level to remove
+     * @param level  the level to remove
      */
     public deleteLevel(level: Level) {
         const index: number = this.levels.indexOf(level);
-        if (index !== -1){
-            const furnitureOfLevel = this.furniture; // Java's for-each iterates the list read here; each deletion replaces this.furniture
-            for(let index1 = 0; index1 < furnitureOfLevel.length; index1++) {
-                let piece = furnitureOfLevel[index1];
-                {
-                    if (piece.getLevel() === level){
-                        this.deletePieceOfFurniture(piece);
-                    }
+        if (index !== -1) {
+            // Each loop iterates the list the home holds when it starts, as Java's for-each: each deletion replaces the home's list
+            // by a copy (docs/FORK.md, defect 179)
+            for (const piece of this.furniture) {
+                if (piece.getLevel() === level) {
+                    this.deletePieceOfFurniture(piece);
                 }
             }
-            const roomsOfLevel = this.rooms; // Java's for-each iterates the list read here; each deletion replaces this.rooms
-            for(let index1 = 0; index1 < roomsOfLevel.length; index1++) {
-                let room = roomsOfLevel[index1];
-                {
-                    if (room.getLevel() === level){
-                        this.deleteRoom(room);
-                    }
+            for (const room of this.rooms) {
+                if (room.getLevel() === level) {
+                    this.deleteRoom(room);
                 }
             }
-            const wallsOfLevel = this.walls; // Java's for-each iterates the list read here; each deletion replaces this.walls
-            for(let index1 = 0; index1 < wallsOfLevel.length; index1++) {
-                let wall = wallsOfLevel[index1];
-                {
-                    if (wall.getLevel() === level){
-                        this.deleteWall(wall);
-                    }
+            for (const wall of this.walls) {
+                if (wall.getLevel() === level) {
+                    this.deleteWall(wall);
                 }
             }
-            const polylinesOfLevel = this.polylines; // Java's for-each iterates the list read here; each deletion replaces this.polylines
-            for(let index1 = 0; index1 < polylinesOfLevel.length; index1++) {
-                let polyline = polylinesOfLevel[index1];
-                {
-                    if (polyline.getLevel() === level){
-                        this.deletePolyline(polyline);
-                    }
+            for (const polyline of this.polylines) {
+                if (polyline.getLevel() === level) {
+                    this.deletePolyline(polyline);
                 }
             }
-            const dimensionLinesOfLevel = this.dimensionLines; // Java's for-each iterates the list read here; each deletion replaces this.dimensionLines
-            for(let index1 = 0; index1 < dimensionLinesOfLevel.length; index1++) {
-                let dimensionLine = dimensionLinesOfLevel[index1];
-                {
-                    if (dimensionLine.getLevel() === level){
-                        this.deleteDimensionLine(dimensionLine);
-                    }
+            for (const dimensionLine of this.dimensionLines) {
+                if (dimensionLine.getLevel() === level) {
+                    this.deleteDimensionLine(dimensionLine);
                 }
             }
-            const labelsOfLevel = this.labels; // Java's for-each iterates the list read here; each deletion replaces this.labels
-            for(let index1 = 0; index1 < labelsOfLevel.length; index1++) {
-                let label = labelsOfLevel[index1];
-                {
-                    if (label.getLevel() === level){
-                        this.deleteLabel(label);
-                    }
+            for (const label of this.labels) {
+                if (label.getLevel() === level) {
+                    this.deleteLabel(label);
                 }
             }
-            if (this.selectedLevel === level){
-                if (/* size */(<number>this.levels.length) === 1){
+            if (this.selectedLevel === level) {
+                if (this.levels.length === 1) {
                     this.setSelectedLevel(null);
                     this.setAllLevelsSelection(false);
                 } else {
-                    this.setSelectedLevel(/* get */this.levels[index >= 1 ? index - 1 : index + 1]);
+                    this.setSelectedLevel(this.levels[index >= 1 ? index - 1 : index + 1]);
                 }
             }
-            if (this.print != null && this.print.getPrintedLevels() != null){
-                const printedLevels: Array<Level> = <any>(this.print.getPrintedLevels().slice(0));
-                if (/* remove */(a => { let index = a.indexOf(level); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(printedLevels)){
-                    this.print = new HomePrint(this.print.getPaperOrientation(), this.print.getPaperWidth(), this.print.getPaperHeight(), this.print.getPaperTopMargin(), this.print.getPaperLeftMargin(), this.print.getPaperBottomMargin(), this.print.getPaperRightMargin(), this.print.isFurniturePrinted(), this.print.isPlanPrinted(), printedLevels, this.print.isView3DPrinted(), this.print.getPlanScale(), this.print.getHeaderFormat(), this.print.getFooterFormat());
+            if (this.print != null && this.print.getPrintedLevels() != null) {
+                const printedLevels: Array<Level> = this.print.getPrintedLevels().slice(0);
+                const printedLevelIndex = printedLevels.indexOf(level);
+                if (printedLevelIndex >= 0) {
+                    printedLevels.splice(printedLevelIndex, 1);
+                    this.print = new HomePrint(this.print.getPaperOrientation(), this.print.getPaperWidth(), this.print.getPaperHeight(),
+                        this.print.getPaperTopMargin(), this.print.getPaperLeftMargin(), this.print.getPaperBottomMargin(),
+                        this.print.getPaperRightMargin(), this.print.isFurniturePrinted(), this.print.isPlanPrinted(), printedLevels,
+                        this.print.isView3DPrinted(), this.print.getPlanScale(), this.print.getHeaderFormat(), this.print.getFooterFormat());
                 }
             }
-            this.levels = <any>(this.levels.slice(0));
-            /* remove */this.levels.splice(index, 1)[0];
+            // Make a copy of the list to avoid conflicts in the list returned by getLevels
+            this.levels = this.levels.slice(0);
+            this.levels.splice(index, 1);
             this.levelsChangeSupport.fireCollectionChanged(level, index, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
      * Returns the selected level in home or <code>null</code> if home has no level.
-     * @return {Level}
      */
     public getSelectedLevel(): Level {
         return this.selectedLevel;
@@ -1118,19 +633,18 @@ class Home {
 
     /**
      * Sets the selected level in home and notifies listeners of the change.
-     * @param {Level} selectedLevel  the level to select
+     * @param selectedLevel  the level to select
      */
     public setSelectedLevel(selectedLevel: Level) {
-        if (selectedLevel !== this.selectedLevel){
+        if (selectedLevel !== this.selectedLevel) {
             const oldSelectedLevel: Level = this.selectedLevel;
             this.selectedLevel = selectedLevel;
-            this.propertyChangeSupport.firePropertyChange(/* name */"SELECTED_LEVEL", oldSelectedLevel, selectedLevel);
+            this.propertyChangeSupport.firePropertyChange("SELECTED_LEVEL", oldSelectedLevel, selectedLevel);
         }
     }
 
     /**
      * Returns <code>true</code> if the selected items in this home are from all levels.
-     * @return {boolean}
      */
     public isAllLevelsSelection(): boolean {
         return this.allLevelsSelection;
@@ -1138,69 +652,66 @@ class Home {
 
     /**
      * Sets whether the selected items in this home are from all levels, and notifies listeners of the change.
-     * @param {boolean} selectionAtAllLevels
      */
     public setAllLevelsSelection(selectionAtAllLevels: boolean) {
-        if (selectionAtAllLevels !== this.allLevelsSelection){
+        if (selectionAtAllLevels !== this.allLevelsSelection) {
             this.allLevelsSelection = selectionAtAllLevels;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ALL_LEVELS_SELECTION", !selectionAtAllLevels, selectionAtAllLevels);
+            this.propertyChangeSupport.firePropertyChange("ALL_LEVELS_SELECTION", !selectionAtAllLevels, selectionAtAllLevels);
         }
     }
 
     /**
      * Adds the furniture <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addFurnitureListener(listener: CollectionListener<HomePieceOfFurniture>) {
+    public addFurnitureListener(listener: CollectionListener<HomePieceOfFurniture> | CollectionListenerObject<HomePieceOfFurniture>) {
         this.furnitureChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the furniture <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removeFurnitureListener(listener: CollectionListener<HomePieceOfFurniture>) {
+    public removeFurnitureListener(listener: CollectionListener<HomePieceOfFurniture> | CollectionListenerObject<HomePieceOfFurniture>) {
         this.furnitureChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a list of the furniture managed by this home.
      * This furniture in this list is always sorted in the index order they were added to home.
-     * @return {HomePieceOfFurniture[]}
      */
     public getFurniture(): Array<HomePieceOfFurniture> {
-        return /* unmodifiableList */this.furniture.slice(0);
+        return this.furniture.slice(0);
     }
 
-    public addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece: HomePieceOfFurniture) {
-        this.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(piece, /* size */(<number>this.furniture.length));
-    }
-
-    public addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(piece: HomePieceOfFurniture, index: number) {
-        this.furniture = <any>(this.furniture.slice(0));
+    /**
+     * Adds the <code>piece</code> in parameter at a given <code>index</code>, at the end of the furniture list without one.
+     * Once the <code>piece</code> is added, furniture listeners added to this home will receive a
+     * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
+     * notification.
+     * @param piece  the piece to add
+     * @param index  the index at which the piece will be added
+     * @throws IndexOutOfBoundsException if <code>index</code> is negative or greater than the count of pieces
+     * @java addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture)
+     * @java addPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,int)
+     */
+    public addPieceOfFurniture(piece: HomePieceOfFurniture, index: number = this.furniture.length) {
+        // Make a copy of the list to avoid conflicts in the list returned by getFurniture
+        this.furniture = this.furniture.slice(0);
         piece.setLevel(this.selectedLevel);
-        if (index < 0 || index > this.furniture.length) {
-            // ArrayList.add(int, E) (rangeCheckForAdd)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.furniture.length);
-        }
-        /* add */this.furniture.splice(index, 0, piece);
+        Home.checkIndexForAdd(index, this.furniture.length);
+        this.furniture.splice(index, 0, piece);
         this.furnitureChangeSupport.fireCollectionChanged(piece, index, CollectionEvent.Type.ADD);
     }
 
     /**
-     * Adds the <code>piece</code> in parameter at a given <code>index</code>.
-     * Once the <code>piece</code> is added, furniture listeners added to this home will receive a
-     * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
-     * notification.
-     * @param {HomePieceOfFurniture} piece  the piece to add
-     * @param {number} index  the index at which the piece will be added
+     * Throws Java's IndexOutOfBoundsException of <code>ArrayList.add(int, E)</code> (rangeCheckForAdd) when <code>index</code> is
+     * outside [0, <code>size</code>] (docs/FORK.md, defects 181-183).
      */
-    public addPieceOfFurniture(piece?: any, index?: any) {
-        if (((piece != null && piece instanceof <any>HomePieceOfFurniture) || piece === null) && ((typeof index === 'number') || index === null)) {
-            return <any>this.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(piece, index);
-        } else if (((piece != null && piece instanceof <any>HomePieceOfFurniture) || piece === null) && index === undefined) {
-            return <any>this.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
-        } else throw new Error('invalid overload');
+    static checkIndexForAdd(index: number, size: number) {
+        if (index < 0 || index > size) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+        }
     }
 
     /**
@@ -1208,9 +719,9 @@ class Home {
      * Once the <code>piece</code> is added, furniture listeners added to this home will receive a
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification with an event {@link CollectionEvent#getIndex() index} equal to -1.
-     * @param {HomePieceOfFurniture} piece  the piece to add
-     * @param {HomeFurnitureGroup} group  the group to which the piece will be added
-     * @param {number} index  the index at which the piece will be added
+     * @param piece  the piece to add
+     * @param group  the group to which the piece will be added
+     * @param index  the index at which the piece will be added
      */
     public addPieceOfFurnitureToGroup(piece: HomePieceOfFurniture, group: HomeFurnitureGroup, index: number) {
         piece.setLevel(this.selectedLevel);
@@ -1224,56 +735,44 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification. If the removed <code>piece</code> belongs to a group, the
      * {@link CollectionEvent#getIndex() index} of the event will be -1.
-     * @param {HomePieceOfFurniture} piece  the piece to remove
+     * @param piece  the piece to remove
      */
     public deletePieceOfFurniture(piece: HomePieceOfFurniture) {
+        // Ensure selectedItems don't keep a reference to piece or to a child piece
         this.deselectItem(piece);
-        if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-            {
-                let array = (<HomeFurnitureGroup>piece).getAllFurniture();
-                for(let index = 0; index < array.length; index++) {
-                    let groupPiece = array[index];
-                    {
-                        this.deselectItem(groupPiece);
-                    }
-                }
+        if (piece instanceof HomeFurnitureGroup) {
+            for (const groupPiece of piece.getAllFurniture()) {
+                this.deselectItem(groupPiece);
             }
         }
         const index: number = this.furniture.indexOf(piece);
         const group: HomeFurnitureGroup = index === -1 ? this.getPieceOfFurnitureGroup(piece, null, this.furniture) : null;
-        if (index !== -1 || group != null){
+        if (index !== -1 || group != null) {
             piece.setLevel(null);
-            this.furniture = <any>(this.furniture.slice(0));
-            if (group != null){
+            // Make a copy of the list to avoid conflicts in the list returned by getFurniture
+            this.furniture = this.furniture.slice(0);
+            if (group != null) {
                 group.deletePieceOfFurniture(piece);
                 this.furnitureChangeSupport.fireCollectionChanged(piece, CollectionEvent.Type.DELETE);
             } else {
-                /* remove */this.furniture.splice(index, 1)[0];
+                this.furniture.splice(index, 1);
                 this.furnitureChangeSupport.fireCollectionChanged(piece, index, CollectionEvent.Type.DELETE);
             }
         }
     }
 
     /**
-     * Returns the furniture group that contains the given <code>piece</code> or <code>null</code>
-     * if it can't be found.
-     * @param {HomePieceOfFurniture} piece
-     * @param {HomeFurnitureGroup} furnitureGroup
-     * @param {HomePieceOfFurniture[]} furniture
-     * @return {HomeFurnitureGroup}
-     * @private
+     * Returns the furniture group that contains the given <code>piece</code> or <code>null</code> if it can't be found: each piece
+     * compared by identity, Java's <code>Object.equals</code>, which no piece of the core overrides.
      */
     getPieceOfFurnitureGroup(piece: HomePieceOfFurniture, furnitureGroup: HomeFurnitureGroup, furniture: Array<HomePieceOfFurniture>): HomeFurnitureGroup {
-        for(let index = 0; index < furniture.length; index++) {
-            let homePiece = furniture[index];
-            {
-                if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(homePiece,piece))){
-                    return furnitureGroup;
-                } else if (homePiece != null && homePiece instanceof <any>HomeFurnitureGroup){
-                    const group: HomeFurnitureGroup = this.getPieceOfFurnitureGroup(piece, <HomeFurnitureGroup>homePiece, (<HomeFurnitureGroup>homePiece).getFurniture());
-                    if (group != null){
-                        return group;
-                    }
+        for (const homePiece of furniture) {
+            if (homePiece === piece) {
+                return furnitureGroup;
+            } else if (homePiece instanceof HomeFurnitureGroup) {
+                const group: HomeFurnitureGroup = this.getPieceOfFurnitureGroup(piece, homePiece, homePiece.getFurniture());
+                if (group != null) {
+                    return group;
                 }
             }
         }
@@ -1282,123 +781,111 @@ class Home {
 
     /**
      * Adds the selection <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
     public addSelectionListener(listener: SelectionListener) {
-        /* add */(this.selectionListeners.push(listener)>0);
+        this.selectionListeners.push(listener);
     }
 
     /**
      * Removes the selection <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
     public removeSelectionListener(listener: SelectionListener) {
-        /* remove */(a => { let index = a.indexOf(listener); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.selectionListeners);
+        const index = this.selectionListeners.indexOf(listener);
+        if (index >= 0) {
+            this.selectionListeners.splice(index, 1);
+        }
     }
 
     /**
      * Returns a list of the selected items in home.
-     * @return {*[]}
      */
     public getSelectedItems(): Array<Selectable> {
-        return /* unmodifiableList */this.selectedItems.slice(0);
+        return this.selectedItems.slice(0);
     }
 
     /**
      * Returns <code>true</code> if the given <code>item</code> is selected in this home
-     * @param {Object} item a selectable item.
-     * @return {boolean}
+     * @param item a selectable item.
      */
     public isItemSelected(item: Selectable): boolean {
-        return /* contains */(this.selectedItems.indexOf(<any>(item)) >= 0);
+        return this.selectedItems.indexOf(item) >= 0;
     }
 
     /**
      * Sets the selected items in home and notifies listeners selection change.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} selectedItems the list of selected items
+     * @param selectedItems the list of selected items
      */
     public setSelectedItems(selectedItems: Array<any>) {
-        const oldSelectedItems: Array<Selectable> = /* unmodifiableList */this.selectedItems.slice(0);
-        this.selectedItems = <any>(selectedItems.slice(0));
-        if (!/* isEmpty */(this.selectionListeners.length == 0)){
+        const oldSelectedItems: Array<Selectable> = this.selectedItems.slice(0);
+        // Make a copy of the list to avoid conflicts in the list returned by getSelectedItems
+        this.selectedItems = selectedItems.slice(0);
+        if (this.selectionListeners.length !== 0) {
             const selectionEvent: SelectionEvent = new SelectionEvent(this, oldSelectedItems, this.getSelectedItems());
-            const listeners: SelectionListener[] = /* toArray */this.selectionListeners.slice(0);
-            for(let index = 0; index < listeners.length; index++) {
-                let listener = listeners[index];
-                {
-                    listener.selectionChanged(selectionEvent);
-                }
+            // Work on a copy of selectionListeners to ensure a listener can modify safely listeners list
+            const listeners: SelectionListener[] = this.selectionListeners.slice(0);
+            for (const listener of listeners) {
+                listener.selectionChanged(selectionEvent);
             }
         }
     }
 
     /**
      * Deselects <code>item</code> if it's selected and notifies listeners selection change.
-     * @param {Object} item  the item to remove from selected items
+     * @param item  the item to remove from selected items
      */
     public deselectItem(item: Selectable) {
         const pieceSelectionIndex: number = this.selectedItems.indexOf(item);
-        if (pieceSelectionIndex !== -1){
-            const selectedItems: Array<Selectable> = <any>(this.getSelectedItems().slice(0));
-            /* remove */selectedItems.splice(pieceSelectionIndex, 1)[0];
+        if (pieceSelectionIndex !== -1) {
+            const selectedItems: Array<Selectable> = this.getSelectedItems();
+            selectedItems.splice(pieceSelectionIndex, 1);
             this.setSelectedItems(selectedItems);
         }
     }
 
     /**
      * Adds the room <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addRoomsListener(listener: CollectionListener<Room>) {
+    public addRoomsListener(listener: CollectionListener<Room> | CollectionListenerObject<Room>) {
         this.roomsChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the room <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removeRoomsListener(listener: CollectionListener<Room>) {
+    public removeRoomsListener(listener: CollectionListener<Room> | CollectionListenerObject<Room>) {
         this.roomsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a collection of the rooms of this home.
-     * @return {Room[]}
      */
     public getRooms(): Array<Room> {
-        return /* unmodifiableList */this.rooms.slice(0);
-    }
-
-    public addRoom$com_eteks_sweethome3d_model_Room(room: Room) {
-        this.addRoom$com_eteks_sweethome3d_model_Room$int(room, /* size */(<number>this.rooms.length));
-    }
-
-    public addRoom$com_eteks_sweethome3d_model_Room$int(room: Room, index: number) {
-        this.rooms = <any>(this.rooms.slice(0));
-        if (index < 0 || index > this.rooms.length) {
-            // ArrayList.add(int, E) (rangeCheckForAdd)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.rooms.length);
-        }
-        /* add */this.rooms.splice(index, 0, room);
-        room.setLevel(this.selectedLevel);
-        this.roomsChangeSupport.fireCollectionChanged(room, index, CollectionEvent.Type.ADD);
+        return this.rooms.slice(0);
     }
 
     /**
-     * Adds the <code>room</code> in parameter at a given <code>index</code>.
+     * Adds the <code>room</code> in parameter at a given <code>index</code>, at the end of the rooms list without one.
      * Once the <code>room</code> is added, room listeners added to this home will receive a
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {Room} room   the room to add
-     * @param {number} index  the index at which the room will be added
+     * @param room   the room to add
+     * @param index  the index at which the room will be added
+     * @throws IndexOutOfBoundsException if <code>index</code> is negative or greater than the count of rooms
+     * @java addRoom(com.eteks.sweethome3d.model.Room)
+     * @java addRoom(com.eteks.sweethome3d.model.Room,int)
      */
-    public addRoom(room?: any, index?: any) {
-        if (((room != null && room instanceof <any>Room) || room === null) && ((typeof index === 'number') || index === null)) {
-            return <any>this.addRoom$com_eteks_sweethome3d_model_Room$int(room, index);
-        } else if (((room != null && room instanceof <any>Room) || room === null) && index === undefined) {
-            return <any>this.addRoom$com_eteks_sweethome3d_model_Room(room);
-        } else throw new Error('invalid overload');
+    public addRoom(room: Room, index: number = this.rooms.length) {
+        // Make a copy of the list to avoid conflicts in the list returned by getRooms
+        this.rooms = this.rooms.slice(0);
+        Home.checkIndexForAdd(index, this.rooms.length);
+        this.rooms.splice(index, 0, room);
+        room.setLevel(this.selectedLevel);
+        this.roomsChangeSupport.fireCollectionChanged(room, index, CollectionEvent.Type.ADD);
     }
 
     /**
@@ -1407,41 +894,42 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#DELETE}.
-     * @param {Room} room  the room to remove
+     * @param room  the room to remove
      */
     public deleteRoom(room: Room) {
+        //  Ensure selectedItems don't keep a reference to room
         this.deselectItem(room);
         const index: number = this.rooms.indexOf(room);
-        if (index !== -1){
+        if (index !== -1) {
             room.setLevel(null);
-            this.rooms = <any>(this.rooms.slice(0));
-            /* remove */this.rooms.splice(index, 1)[0];
+            // Make a copy of the list to avoid conflicts in the list returned by getRooms
+            this.rooms = this.rooms.slice(0);
+            this.rooms.splice(index, 1);
             this.roomsChangeSupport.fireCollectionChanged(room, index, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
      * Adds the wall <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addWallsListener(listener: CollectionListener<Wall>) {
+    public addWallsListener(listener: CollectionListener<Wall> | CollectionListenerObject<Wall>) {
         this.wallsChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the wall <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removeWallsListener(listener: CollectionListener<Wall>) {
+    public removeWallsListener(listener: CollectionListener<Wall> | CollectionListenerObject<Wall>) {
         this.wallsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a collection of the walls of this home.
-     * @return {Wall[]}
      */
     public getWalls(): Array<Wall> {
-        return /* unmodifiableCollection */this.walls.slice(0);
+        return this.walls.slice(0);
     }
 
     /**
@@ -1450,11 +938,12 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {Wall} wall  the wall to add
+     * @param wall  the wall to add
      */
     public addWall(wall: Wall) {
-        this.walls = <any>(this.walls.slice(0));
-        /* add */(this.walls.push(wall)>0);
+        // Make a copy of the list to avoid conflicts in the list returned by getWalls
+        this.walls = this.walls.slice(0);
+        this.walls.push(wall);
         wall.setLevel(this.selectedLevel);
         this.wallsChangeSupport.fireCollectionChanged(wall, CollectionEvent.Type.ADD);
     }
@@ -1466,90 +955,75 @@ class Home {
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#DELETE}.
      * If any wall is attached to <code>wall</code> they will be detached from it.
-     * @param {Wall} wall  the wall to remove
+     * @param wall  the wall to remove
      */
     public deleteWall(wall: Wall) {
+        //  Ensure selectedItems don't keep a reference to wall
         this.deselectItem(wall);
-        {
-            let array = this.getWalls();
-            for(let index = 0; index < array.length; index++) {
-                let otherWall = array[index];
-                {
-                    if (wall == null) {
-                        // wall.equals(...) (Home.java:1089)
-                        throw new TypeError('Cannot invoke "Object.equals(Object)" because "wall" is null');
-                    }
-                    if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(wall,otherWall.getWallAtStart()))){
-                        otherWall.setWallAtStart(null);
-                    } else if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(wall,otherWall.getWallAtEnd()))){
-                        otherWall.setWallAtEnd(null);
-                    }
-                }
+        // Detach any other wall attached to wall (Java's wall.equals: the identity, which Wall does not override)
+        for (const otherWall of this.getWalls()) {
+            if (wall == null) {
+                // wall.equals(...), Home.java:1089 (docs/FORK.md, defect 184)
+                throw new TypeError('Cannot invoke "Object.equals(Object)" because "wall" is null');
+            }
+            if (wall === otherWall.getWallAtStart()) {
+                otherWall.setWallAtStart(null);
+            } else if (wall === otherWall.getWallAtEnd()) {
+                otherWall.setWallAtEnd(null);
             }
         }
         const index: number = this.walls.indexOf(wall);
-        if (index !== -1){
+        if (index !== -1) {
             wall.setLevel(null);
-            this.walls = <any>(this.walls.slice(0));
-            /* remove */this.walls.splice(index, 1)[0];
+            // Make a copy of the list to avoid conflicts in the list returned by getWalls
+            this.walls = this.walls.slice(0);
+            this.walls.splice(index, 1);
             this.wallsChangeSupport.fireCollectionChanged(wall, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
      * Adds the polyline <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addPolylinesListener(listener: CollectionListener<Polyline>) {
+    public addPolylinesListener(listener: CollectionListener<Polyline> | CollectionListenerObject<Polyline>) {
         this.polylinesChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the polyline <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removePolylinesListener(listener: CollectionListener<Polyline>) {
+    public removePolylinesListener(listener: CollectionListener<Polyline> | CollectionListenerObject<Polyline>) {
         this.polylinesChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a collection of the polylines of this home.
-     * @return {Polyline[]}
      */
     public getPolylines(): Array<Polyline> {
-        return /* unmodifiableList */this.polylines.slice(0);
-    }
-
-    public addPolyline$com_eteks_sweethome3d_model_Polyline(polyline: Polyline) {
-        this.addPolyline$com_eteks_sweethome3d_model_Polyline$int(polyline, /* size */(<number>this.polylines.length));
-    }
-
-    public addPolyline$com_eteks_sweethome3d_model_Polyline$int(polyline: Polyline, index: number) {
-        this.polylines = <any>(this.polylines.slice(0));
-        if (index < 0 || index > this.polylines.length) {
-            // ArrayList.add(int, E) (rangeCheckForAdd)
-            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.polylines.length);
-        }
-        /* add */this.polylines.splice(index, 0, polyline);
-        polyline.setLevel(this.selectedLevel);
-        this.polylinesChangeSupport.fireCollectionChanged(polyline, CollectionEvent.Type.ADD);
+        return this.polylines.slice(0);
     }
 
     /**
-     * Adds a <code>polyline</code> at a given <code>index</code> of the set of polylines of this home.
+     * Adds a <code>polyline</code> at a given <code>index</code> of the set of polylines of this home, at its end without one.
      * Once the <code>polyline</code> is added, polyline listeners added to this home will receive a
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
-     * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {Polyline} polyline  the polyline to add
-     * @param {number} index  the index at which the polyline will be added
+     * equal to {@link CollectionEvent.Type#ADD} (and the index -1, as Java's).
+     * @param polyline  the polyline to add
+     * @param index  the index at which the polyline will be added
+     * @throws IndexOutOfBoundsException if <code>index</code> is negative or greater than the count of polylines
+     * @java addPolyline(com.eteks.sweethome3d.model.Polyline)
+     * @java addPolyline(com.eteks.sweethome3d.model.Polyline,int)
      */
-    public addPolyline(polyline?: any, index?: any) {
-        if (((polyline != null && polyline instanceof <any>Polyline) || polyline === null) && ((typeof index === 'number') || index === null)) {
-            return <any>this.addPolyline$com_eteks_sweethome3d_model_Polyline$int(polyline, index);
-        } else if (((polyline != null && polyline instanceof <any>Polyline) || polyline === null) && index === undefined) {
-            return <any>this.addPolyline$com_eteks_sweethome3d_model_Polyline(polyline);
-        } else throw new Error('invalid overload');
+    public addPolyline(polyline: Polyline, index: number = this.polylines.length) {
+        // Make a copy of the list to avoid conflicts in the list returned by getPolylines
+        this.polylines = this.polylines.slice(0);
+        Home.checkIndexForAdd(index, this.polylines.length);
+        this.polylines.splice(index, 0, polyline);
+        polyline.setLevel(this.selectedLevel);
+        this.polylinesChangeSupport.fireCollectionChanged(polyline, CollectionEvent.Type.ADD);
     }
 
     /**
@@ -1558,41 +1032,42 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#DELETE}.
-     * @param {Polyline} polyline  the polyline to remove
+     * @param polyline  the polyline to remove
      */
     public deletePolyline(polyline: Polyline) {
+        //  Ensure selectedItems don't keep a reference to polyline
         this.deselectItem(polyline);
         const index: number = this.polylines.indexOf(polyline);
-        if (index !== -1){
+        if (index !== -1) {
             polyline.setLevel(null);
-            this.polylines = <any>(this.polylines.slice(0));
-            /* remove */this.polylines.splice(index, 1)[0];
+            // Make a copy of the list to avoid conflicts in the list returned by getPolylines
+            this.polylines = this.polylines.slice(0);
+            this.polylines.splice(index, 1);
             this.polylinesChangeSupport.fireCollectionChanged(polyline, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
      * Adds the dimension line <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addDimensionLinesListener(listener: CollectionListener<DimensionLine>) {
+    public addDimensionLinesListener(listener: CollectionListener<DimensionLine> | CollectionListenerObject<DimensionLine>) {
         this.dimensionLinesChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the dimension line <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removeDimensionLinesListener(listener: CollectionListener<DimensionLine>) {
+    public removeDimensionLinesListener(listener: CollectionListener<DimensionLine> | CollectionListenerObject<DimensionLine>) {
         this.dimensionLinesChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a collection of the dimension lines of this home.
-     * @return {DimensionLine[]}
      */
     public getDimensionLines(): Array<DimensionLine> {
-        return /* unmodifiableCollection */this.dimensionLines.slice(0);
+        return this.dimensionLines.slice(0);
     }
 
     /**
@@ -1602,11 +1077,12 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {DimensionLine} dimensionLine  the dimension line to add
+     * @param dimensionLine  the dimension line to add
      */
     public addDimensionLine(dimensionLine: DimensionLine) {
-        this.dimensionLines = <any>(this.dimensionLines.slice(0));
-        /* add */(this.dimensionLines.push(dimensionLine)>0);
+        // Make a copy of the list to avoid conflicts in the list returned by getDimensionLines
+        this.dimensionLines = this.dimensionLines.slice(0);
+        this.dimensionLines.push(dimensionLine);
         dimensionLine.setLevel(this.selectedLevel);
         this.dimensionLinesChangeSupport.fireCollectionChanged(dimensionLine, CollectionEvent.Type.ADD);
     }
@@ -1618,41 +1094,42 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#DELETE}.
-     * @param {DimensionLine} dimensionLine  the dimension line to remove
+     * @param dimensionLine  the dimension line to remove
      */
     public deleteDimensionLine(dimensionLine: DimensionLine) {
+        //  Ensure selectedItems don't keep a reference to dimension line
         this.deselectItem(dimensionLine);
         const index: number = this.dimensionLines.indexOf(dimensionLine);
-        if (index !== -1){
+        if (index !== -1) {
             dimensionLine.setLevel(null);
-            this.dimensionLines = <any>(this.dimensionLines.slice(0));
-            /* remove */this.dimensionLines.splice(index, 1)[0];
+            // Make a copy of the list to avoid conflicts in the list returned by getDimensionLines
+            this.dimensionLines = this.dimensionLines.slice(0);
+            this.dimensionLines.splice(index, 1);
             this.dimensionLinesChangeSupport.fireCollectionChanged(dimensionLine, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
      * Adds the label <code>listener</code> in parameter to this home.
-     * @param {Object} listener the listener to add
+     * @param listener the listener to add
      */
-    public addLabelsListener(listener: CollectionListener<Label>) {
+    public addLabelsListener(listener: CollectionListener<Label> | CollectionListenerObject<Label>) {
         this.labelsChangeSupport.addCollectionListener(listener);
     }
 
     /**
      * Removes the label <code>listener</code> in parameter from this home.
-     * @param {Object} listener the listener to remove
+     * @param listener the listener to remove
      */
-    public removeLabelsListener(listener: CollectionListener<Label>) {
+    public removeLabelsListener(listener: CollectionListener<Label> | CollectionListenerObject<Label>) {
         this.labelsChangeSupport.removeCollectionListener(listener);
     }
 
     /**
      * Returns a collection of the labels of this home.
-     * @return {Label[]}
      */
     public getLabels(): Array<Label> {
-        return /* unmodifiableCollection */this.labels.slice(0);
+        return this.labels.slice(0);
     }
 
     /**
@@ -1662,11 +1139,12 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#ADD}.
-     * @param {Label} label  the label to add
+     * @param label  the label to add
      */
     public addLabel(label: Label) {
-        this.labels = <any>(this.labels.slice(0));
-        /* add */(this.labels.push(label)>0);
+        // Make a copy of the list to avoid conflicts in the list returned by getLabels
+        this.labels = this.labels.slice(0);
+        this.labels.push(label);
         label.setLevel(this.selectedLevel);
         this.labelsChangeSupport.fireCollectionChanged(label, CollectionEvent.Type.ADD);
     }
@@ -1677,62 +1155,52 @@ class Home {
      * {@link CollectionListener#collectionChanged(CollectionEvent) collectionChanged}
      * notification, with an {@link CollectionEvent#getType() event type}
      * equal to {@link CollectionEvent.Type#DELETE}.
-     * @param {Label} label  the label to remove
+     * @param label  the label to remove
      */
     public deleteLabel(label: Label) {
+        //  Ensure selectedItems don't keep a reference to label
         this.deselectItem(label);
         const index: number = this.labels.indexOf(label);
-        if (index !== -1){
+        if (index !== -1) {
             label.setLevel(null);
-            this.labels = <any>(this.labels.slice(0));
-            /* remove */this.labels.splice(index, 1)[0];
+            // Make a copy of the list to avoid conflicts in the list returned by getLabels
+            this.labels = this.labels.slice(0);
+            this.labels.splice(index, 1);
             this.labelsChangeSupport.fireCollectionChanged(label, CollectionEvent.Type.DELETE);
         }
     }
 
     /**
      * Returns all the selectable and viewable items in this home, except the observer camera.
-     * @return {*[]} a list containing viewable walls, rooms, furniture, dimension lines, polylines, labels and compass.
+     * @return a list containing viewable walls, rooms, furniture, dimension lines, polylines, labels and compass.
      */
     public getSelectableViewableItems(): Array<Selectable> {
-        const items: Array<Selectable> = <any>([]);
-        this.addViewableItems<any>(this.walls, items);
-        this.addViewableItems<any>(this.rooms, items);
-        this.addViewableItems<any>(this.dimensionLines, items);
-        this.addViewableItems<any>(this.polylines, items);
-        this.addViewableItems<any>(this.labels, items);
-        {
-            let array = this.getFurniture();
-            for(let index = 0; index < array.length; index++) {
-                let piece = array[index];
-                {
-                    if (piece.isVisible() && (piece.getLevel() == null || piece.getLevel().isViewable())){
-                        /* add */(items.push(piece)>0);
-                    }
-                }
+        const items: Array<Selectable> = [];
+        this.addViewableItems(this.walls, items);
+        this.addViewableItems(this.rooms, items);
+        this.addViewableItems(this.dimensionLines, items);
+        this.addViewableItems(this.polylines, items);
+        this.addViewableItems(this.labels, items);
+        for (const piece of this.getFurniture()) {
+            if (piece.isVisible() && (piece.getLevel() == null || piece.getLevel().isViewable())) {
+                items.push(piece);
             }
         }
-        if (this.compass.isVisible()){
-            /* add */(items.push(this.compass)>0);
+        if (this.compass.isVisible()) {
+            items.push(this.compass);
         }
         return items;
     }
 
     /**
-     * Adds the viewable items to the set of selectable viewable items.
-     * @param {*[]} items
-     * @param {*[]} selectableViewableItems
-     * @private
+     * Adds the viewable items to the set of selectable viewable items. Java tests <code>item instanceof Elevatable</code>, true for
+     * every item of these lists but a null one, which a failed add leaves (Home.java:1335-1346).
      */
-    addViewableItems<T extends Selectable>(items: Array<T>, selectableViewableItems: Array<Selectable>) {
-        for(let index = 0; index < items.length; index++) {
-            let item = items[index];
-            {
-                if (item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)){
-                    const elevatableItem: Elevatable = <any>item;
-                    if (elevatableItem.getLevel() == null || elevatableItem.getLevel().isViewable()){
-                        /* add */(selectableViewableItems.push(item)>0);
-                    }
+    addViewableItems(items: Array<Selectable & Elevatable>, selectableViewableItems: Array<Selectable>) {
+        for (const item of items) {
+            if (item != null) {
+                if (item.getLevel() == null || item.getLevel().isViewable()) {
+                    selectableViewableItems.push(item);
                 }
             }
         }
@@ -1740,50 +1208,36 @@ class Home {
 
     /**
      * Returns all the mutable objects handled by this home.
-     * @return {HomeObject[]} a list containing environment, compass, levels, walls, rooms, furniture and their possible children,
+     * @return a list containing environment, compass, levels, walls, rooms, furniture and their possible children,
      * polylines, dimension lines, labels and cameras.
      */
     public getHomeObjects(): Array<HomeObject> {
-        const homeItems: Array<HomeObject> = <any>([]);
-        /* add */(homeItems.push(this.environment)>0);
-        /* add */(homeItems.push(this.compass)>0);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.levels);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.walls);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.rooms);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.dimensionLines);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.polylines);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.labels);
-        {
-            let array = this.getFurniture();
-            for(let index = 0; index < array.length; index++) {
-                let piece = array[index];
-                {
-                    /* add */(homeItems.push(piece)>0);
-                    if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, (<HomeFurnitureGroup>piece).getAllFurniture());
-                    }
-                }
+        let homeItems: Array<HomeObject> = [];
+        homeItems.push(this.environment);
+        homeItems.push(this.compass);
+        homeItems = homeItems.concat(this.levels, this.walls, this.rooms, this.dimensionLines, this.polylines, this.labels);
+        for (const piece of this.getFurniture()) {
+            homeItems.push(piece);
+            if (piece instanceof HomeFurnitureGroup) {
+                homeItems = homeItems.concat(piece.getAllFurniture());
             }
         }
-        /* add */(homeItems.push(this.topCamera)>0);
-        /* add */(homeItems.push(this.observerCamera)>0);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.storedCameras);
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(homeItems, this.environment.getVideoCameraPath());
-        return homeItems;
+        homeItems.push(this.topCamera);
+        homeItems.push(this.observerCamera);
+        return homeItems.concat(this.storedCameras, this.environment.getVideoCameraPath());
     }
 
     /**
      * Returns <code>true</code> if this home doesn't contain any item i.e.
      * no piece of furniture, no wall, no room, no dimension line and no label.
-     * @return {boolean}
      */
     public isEmpty(): boolean {
-        return /* isEmpty */(this.furniture.length == 0) && /* isEmpty */(this.walls.length == 0) && /* isEmpty */(this.rooms.length == 0) && /* isEmpty */(this.dimensionLines.length == 0) && /* isEmpty */(this.polylines.length == 0) && /* isEmpty */(this.labels.length == 0);
+        return this.furniture.length === 0 && this.walls.length === 0 && this.rooms.length === 0
+            && this.dimensionLines.length === 0 && this.polylines.length === 0 && this.labels.length === 0;
     }
 
     /**
      * Returns the wall height of this home.
-     * @return {number}
      */
     public getWallHeight(): number {
         return this.wallHeight;
@@ -1791,7 +1245,6 @@ class Home {
 
     /**
      * Returns the name of this home.
-     * @return {string}
      */
     public getName(): string {
         return this.name;
@@ -1799,19 +1252,18 @@ class Home {
 
     /**
      * Sets the name of this home and fires a <code>PropertyChangeEvent</code>.
-     * @param {string} name  the new name of this home
+     * @param name  the new name of this home
      */
     public setName(name: string) {
-        if (name !== this.name && (name == null || !(name === this.name))){
+        if (name !== this.name) {
             const oldName: string = this.name;
             this.name = name;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NAME", oldName, name);
+            this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
         }
     }
 
     /**
      * Returns whether the state of this home is modified or not.
-     * @return {boolean}
      */
     public isModified(): boolean {
         return this.modified;
@@ -1819,18 +1271,16 @@ class Home {
 
     /**
      * Sets the modified state of this home and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} modified
      */
     public setModified(modified: boolean) {
-        if (modified !== this.modified){
+        if (modified !== this.modified) {
             this.modified = modified;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MODIFIED", !modified, modified);
+            this.propertyChangeSupport.firePropertyChange("MODIFIED", !modified, modified);
         }
     }
 
     /**
      * Returns whether this home was recovered or not.
-     * @return {boolean}
      */
     public isRecovered(): boolean {
         return this.recovered;
@@ -1838,18 +1288,16 @@ class Home {
 
     /**
      * Sets whether this home was recovered or not and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} recovered
      */
     public setRecovered(recovered: boolean) {
-        if (recovered !== this.recovered){
+        if (recovered !== this.recovered) {
             this.recovered = recovered;
-            this.propertyChangeSupport.firePropertyChange(/* name */"RECOVERED", !recovered, recovered);
+            this.propertyChangeSupport.firePropertyChange("RECOVERED", !recovered, recovered);
         }
     }
 
     /**
      * Returns whether this home was repaired or not.
-     * @return {boolean}
      */
     public isRepaired(): boolean {
         return this.repaired;
@@ -1857,19 +1305,17 @@ class Home {
 
     /**
      * Sets whether this home is repaired or not and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} repaired
      */
     public setRepaired(repaired: boolean) {
-        if (repaired !== this.repaired){
+        if (repaired !== this.repaired) {
             this.repaired = repaired;
-            this.propertyChangeSupport.firePropertyChange(/* name */"REPAIRED", !repaired, repaired);
+            this.propertyChangeSupport.firePropertyChange("REPAIRED", !repaired, repaired);
         }
     }
 
     /**
      * Returns the furniture property name on which home is sorted or <code>null</code> if
      * home furniture isn't sorted.
-     * @return {string}
      */
     public getFurnitureSortedPropertyName(): string {
         return this.furnitureSortedPropertyName;
@@ -1878,14 +1324,14 @@ class Home {
     /**
      * Sets the furniture property name on which this home should be sorted
      * and fires a <code>PropertyChangeEvent</code>.
-     * @param {string} furnitureSortedPropertyName the name of the property
+     * @param furnitureSortedPropertyName the name of the property
      */
     public setFurnitureSortedPropertyName(furnitureSortedPropertyName: string) {
-        if (furnitureSortedPropertyName !== this.furnitureSortedPropertyName && (furnitureSortedPropertyName == null || !(furnitureSortedPropertyName === this.furnitureSortedPropertyName))){
+        if (furnitureSortedPropertyName !== this.furnitureSortedPropertyName) {
             const oldFurnitureSortedPropertyName: string = this.furnitureSortedPropertyName;
             this.furnitureSortedPropertyName = furnitureSortedPropertyName;
             this.furnitureSortedProperty = furnitureSortedPropertyName != null ? Home.sortablePropertyOf(furnitureSortedPropertyName) : null;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_SORTED_PROPERTY", oldFurnitureSortedPropertyName, furnitureSortedPropertyName);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_SORTED_PROPERTY", oldFurnitureSortedPropertyName, furnitureSortedPropertyName);
         }
     }
 
@@ -1895,7 +1341,6 @@ class Home {
      * @deprecated {@link #getFurnitureSortedProperty()} and {@link #setFurnitureSortedProperty(HomePieceOfFurniture.SortableProperty)}
      * should be replaced by calls to {@link #getFurnitureSortedPropertyName()} and {@link #setFurnitureSortedPropertyName(String)}
      * to allow sorting on additional properties.
-     * @return {string}
      */
     public getFurnitureSortedProperty(): any {
         return this.furnitureSortedProperty;
@@ -1904,23 +1349,22 @@ class Home {
     /**
      * Sets the furniture property on which this home should be sorted
      * and fires a <code>PropertyChangeEvent</code>.
-     * @param {string} furnitureSortedProperty the new property
+     * @param furnitureSortedProperty the new property
      * @deprecated {@link #getFurnitureSortedProperty()} and {@link #setFurnitureSortedProperty(HomePieceOfFurniture.SortableProperty)}
      * should be replaced by calls to {@link #getFurnitureSortedPropertyName()} and {@link #setFurnitureSortedPropertyName(String)}
      * to allow sorting on additional properties.
      */
     public setFurnitureSortedProperty(furnitureSortedProperty: any) {
-        if (furnitureSortedProperty !== this.furnitureSortedProperty && (furnitureSortedProperty == null || !/* equals */(furnitureSortedProperty == this.furnitureSortedProperty))){
+        if (furnitureSortedProperty !== this.furnitureSortedProperty) {
             const oldFurnitureSortedProperty: any = this.furnitureSortedProperty;
             this.furnitureSortedProperty = furnitureSortedProperty;
-            this.furnitureSortedPropertyName = furnitureSortedProperty != null ? /* name */furnitureSortedProperty : null;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_SORTED_PROPERTY", oldFurnitureSortedProperty, furnitureSortedProperty);
+            this.furnitureSortedPropertyName = furnitureSortedProperty;
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_SORTED_PROPERTY", oldFurnitureSortedProperty, furnitureSortedProperty);
         }
     }
 
     /**
      * Returns whether furniture is sorted in ascending or descending order.
-     * @return {boolean}
      */
     public isFurnitureDescendingSorted(): boolean {
         return this.furnitureDescendingSorted;
@@ -1929,127 +1373,118 @@ class Home {
     /**
      * Sets the furniture sort order on which home should be sorted
      * and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} furnitureDescendingSorted
      */
     public setFurnitureDescendingSorted(furnitureDescendingSorted: boolean) {
-        if (furnitureDescendingSorted !== this.furnitureDescendingSorted){
+        if (furnitureDescendingSorted !== this.furnitureDescendingSorted) {
             this.furnitureDescendingSorted = furnitureDescendingSorted;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_DESCENDING_SORTED", !furnitureDescendingSorted, furnitureDescendingSorted);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_DESCENDING_SORTED", !furnitureDescendingSorted, furnitureDescendingSorted);
         }
     }
 
     /**
-     * Returns a list of the furniture property names that are visible.
-     * @return {string[]}
+     * Returns a list of the furniture property names that are visible. Java's branch for a null list (Home.java:1585-1586) is left
+     * out: only Java's readObject leaves the field null (ruling PR-9).
      */
     public getFurnitureVisiblePropertyNames(): Array<string> {
-        if (this.furnitureVisiblePropertyNames == null){
-            return /* emptyList */[];
-        } else {
-            return /* unmodifiableList */this.furnitureVisiblePropertyNames.slice(0);
-        }
+        return this.furnitureVisiblePropertyNames.slice(0);
     }
 
     /**
      * Sets the furniture property names that are visible and the order in which they are visible,
      * then fires a <code>PropertyChangeEvent</code>.
-     * @param {string[]} furnitureVisiblePropertyNames  the property names to display
+     * @param furnitureVisiblePropertyNames  the property names to display
      */
     public setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames: Array<string>) {
-        if (furnitureVisiblePropertyNames !== this.furnitureVisiblePropertyNames && (furnitureVisiblePropertyNames == null || !/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(furnitureVisiblePropertyNames, this.furnitureVisiblePropertyNames))){
+        if (furnitureVisiblePropertyNames !== this.furnitureVisiblePropertyNames
+            && (furnitureVisiblePropertyNames == null || !Arrays.equals(furnitureVisiblePropertyNames, this.furnitureVisiblePropertyNames))) {
             const oldFurnitureVisiblePropertyNames: Array<string> = this.furnitureVisiblePropertyNames;
-            this.furnitureVisiblePropertyNames = <any>(furnitureVisiblePropertyNames.slice(0));
-            this.furnitureVisibleProperties = <any>([]);
-            for(let index = 0; index < furnitureVisiblePropertyNames.length; index++) {
-                let propertyName = furnitureVisiblePropertyNames[index];
-                {
-                    const property = Home.sortablePropertyOf(propertyName);
-                    if (property != null) {
-                        this.furnitureVisibleProperties.push(property);
-                    }
+            this.furnitureVisiblePropertyNames = furnitureVisiblePropertyNames.slice(0);
+            this.furnitureVisibleProperties = [];
+            for (const propertyName of furnitureVisiblePropertyNames) {
+                const property = Home.sortablePropertyOf(propertyName);
+                if (property != null) {
+                    this.furnitureVisibleProperties.push(property);
                 }
             }
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_VISIBLE_PROPERTIES", /* unmodifiableList */oldFurnitureVisiblePropertyNames.slice(0), /* unmodifiableList */furnitureVisiblePropertyNames.slice(0));
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_VISIBLE_PROPERTIES", oldFurnitureVisiblePropertyNames.slice(0),
+                furnitureVisiblePropertyNames.slice(0));
         }
     }
 
     /**
-     * Returns a list of the furniture properties that are visible.
+     * Returns a list of the furniture properties that are visible. Java's branch for a null list (Home.java:1625-1626) is left out:
+     * only Java's readObject leaves the field null (ruling PR-9).
      * @deprecated {@link #getFurnitureVisibleProperties()} and {@link #setFurnitureVisibleProperties(List<HomePieceOfFurniture.SortableProperty>)}
      * should be replaced by calls to {@link #getFurnitureVisiblePropertyNames()} and {@link #setFurnitureSortedPropertyName(List<String>)}
      * to allow displaying additional properties.
-     * @return {string[]}
      */
     public getFurnitureVisibleProperties(): Array<any> {
-        if (this.furnitureVisibleProperties == null){
-            return /* emptyList */[];
-        } else {
-            return /* unmodifiableList */this.furnitureVisibleProperties.slice(0);
-        }
+        return this.furnitureVisibleProperties.slice(0);
     }
 
     /**
      * Sets the furniture properties that are visible and the order in which they are visible,
      * then fires a <code>PropertyChangeEvent</code>.
-     * @param {string[]} furnitureVisibleProperties  the properties to display
+     * @param furnitureVisibleProperties  the properties to display
      * @deprecated {@link #getFurnitureVisibleProperties()} and {@link #setFurnitureVisibleProperties(List<HomePieceOfFurniture.SortableProperty>)}
      * should be replaced by calls to {@link #getFurnitureVisiblePropertyNames()} and {@link #setFurnitureSortedPropertyName(List<String>)}
      * to allow displaying additional properties.
      */
     public setFurnitureVisibleProperties(furnitureVisibleProperties: Array<any>) {
-        if (furnitureVisibleProperties !== this.furnitureVisibleProperties && (furnitureVisibleProperties == null || !/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(furnitureVisibleProperties, this.furnitureVisibleProperties))){
+        if (furnitureVisibleProperties !== this.furnitureVisibleProperties
+            && (furnitureVisibleProperties == null || !Arrays.equals(furnitureVisibleProperties, this.furnitureVisibleProperties))) {
             const oldFurnitureVisibleProperties: Array<any> = this.furnitureVisibleProperties;
-            this.furnitureVisibleProperties = <any>(furnitureVisibleProperties.slice(0));
-            this.furnitureVisiblePropertyNames = <any>([]);
-            for(let index = 0; index < furnitureVisibleProperties.length; index++) {
-                let property = furnitureVisibleProperties[index];
-                {
-                    if (property == null) {
-                        // property.name() (Home.java:1647)
-                        throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null');
-                    }
-                    /* add */(this.furnitureVisiblePropertyNames.push(/* name */property)>0);
+            this.furnitureVisibleProperties = furnitureVisibleProperties.slice(0);
+            this.furnitureVisiblePropertyNames = [];
+            for (const property of furnitureVisibleProperties) {
+                if (property == null) {
+                    // property.name(), Home.java:1647 (docs/FORK.md, defect 196)
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null');
                 }
+                this.furnitureVisiblePropertyNames.push(property);
             }
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_VISIBLE_PROPERTIES", /* unmodifiableList */oldFurnitureVisibleProperties.slice(0), /* unmodifiableList */furnitureVisibleProperties.slice(0));
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_VISIBLE_PROPERTIES", oldFurnitureVisibleProperties.slice(0),
+                furnitureVisibleProperties.slice(0));
         }
     }
 
     /**
      * Returns the list of furniture additional properties which should be handled in the user interface.
-     * @return {ObjectProperty[]}
      */
     public getFurnitureAdditionalProperties(): Array<ObjectProperty> {
-        return /* unmodifiableList */this.furnitureAdditionalProperties.slice(0);
+        return this.furnitureAdditionalProperties.slice(0);
     }
 
     /**
      * Sets the list of furniture additional properties which should be handled in the user interface.
-     * @param {ObjectProperty[]} furnitureAdditionalProperties
      */
     public setFurnitureAdditionalProperties(furnitureAdditionalProperties: Array<ObjectProperty>) {
-        if (furnitureAdditionalProperties !== this.furnitureAdditionalProperties && (furnitureAdditionalProperties == null || !/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(furnitureAdditionalProperties, this.furnitureAdditionalProperties))){
+        if (furnitureAdditionalProperties !== this.furnitureAdditionalProperties
+            && (furnitureAdditionalProperties == null || !Arrays.equals(furnitureAdditionalProperties, this.furnitureAdditionalProperties))) {
             const oldFurnitureAdditionalProperties: Array<ObjectProperty> = this.furnitureAdditionalProperties;
-            this.furnitureAdditionalProperties = <any>(furnitureAdditionalProperties.slice(0));
-            const furnitureVisiblePropertyNames: Array<string> = <any>(this.getFurnitureVisiblePropertyNames().slice(0));
-            for(let i: number = /* size */(<number>furnitureVisiblePropertyNames.length) - 1; i >= 0; i--) {{
+            this.furnitureAdditionalProperties = furnitureAdditionalProperties.slice(0);
+            // Remove visible properties not in additional properties
+            const furnitureVisiblePropertyNames: Array<string> = this.getFurnitureVisiblePropertyNames();
+            for (let i: number = furnitureVisiblePropertyNames.length - 1; i >= 0; i--) {
+                // Additional properties are ObjectProperty instances
                 if (Home.sortablePropertyOf(furnitureVisiblePropertyNames[i]) == null
                     && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(furnitureVisiblePropertyNames[i]))) {
                     furnitureVisiblePropertyNames.splice(i, 1);
                 }
-            };}
+            }
             this.setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames);
+            // Reset sorted property if not in additional properties
             if (this.getFurnitureSortedPropertyName() != null
                 && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(this.getFurnitureSortedPropertyName()))) {
                 this.setFurnitureSortedPropertyName(null);
             }
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_ADDITIONAL_PROPERTIES", /* unmodifiableList */oldFurnitureAdditionalProperties.slice(0), /* unmodifiableList */furnitureAdditionalProperties.slice(0));
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_ADDITIONAL_PROPERTIES", oldFurnitureAdditionalProperties.slice(0),
+                furnitureAdditionalProperties.slice(0));
         }
     }
 
     /**
      * Returns the plan background image of this home.
-     * @return {BackgroundImage}
      */
     public getBackgroundImage(): BackgroundImage {
         return this.backgroundImage;
@@ -2057,19 +1492,18 @@ class Home {
 
     /**
      * Sets the plan background image of this home and fires a <code>PropertyChangeEvent</code>.
-     * @param {BackgroundImage} backgroundImage  the new background image
+     * @param backgroundImage  the new background image
      */
     public setBackgroundImage(backgroundImage: BackgroundImage) {
-        if (backgroundImage !== this.backgroundImage){
+        if (backgroundImage !== this.backgroundImage) {
             const oldBackgroundImage: BackgroundImage = this.backgroundImage;
             this.backgroundImage = backgroundImage;
-            this.propertyChangeSupport.firePropertyChange(/* name */"BACKGROUND_IMAGE", oldBackgroundImage, backgroundImage);
+            this.propertyChangeSupport.firePropertyChange("BACKGROUND_IMAGE", oldBackgroundImage, backgroundImage);
         }
     }
 
     /**
      * Returns the camera used to display this home from a top point of view.
-     * @return {Camera}
      */
     public getTopCamera(): Camera {
         return this.topCamera;
@@ -2077,7 +1511,6 @@ class Home {
 
     /**
      * Returns the camera used to display this home from an observer point of view.
-     * @return {ObserverCamera}
      */
     public getObserverCamera(): ObserverCamera {
         return this.observerCamera;
@@ -2085,22 +1518,22 @@ class Home {
 
     /**
      * Sets the camera used to display this home and fires a <code>PropertyChangeEvent</code>.
-     * @param {Camera} camera  the camera to use
+     * @param camera  the camera to use
      */
     public setCamera(camera: Camera) {
-        if (camera !== this.camera){
+        if (camera !== this.camera) {
             const oldCamera: Camera = this.camera;
             this.camera = camera;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CAMERA", oldCamera, camera);
+            this.propertyChangeSupport.firePropertyChange("CAMERA", oldCamera, camera);
         }
     }
 
     /**
      * Returns the camera used to display this home.
-     * @return {Camera}
      */
     public getCamera(): Camera {
-        if (this.camera == null){
+        if (this.camera == null) {
+            // Use by default top camera
             this.camera = this.getTopCamera();
         }
         return this.camera;
@@ -2109,31 +1542,29 @@ class Home {
     /**
      * Sets the cameras stored by this home and fires a <code>PropertyChangeEvent</code>.
      * The list given as parameter is cloned but not the camera instances it contains.
-     * @param {Camera[]} storedCameras  the new list of cameras
+     * @param storedCameras  the new list of cameras
      */
     public setStoredCameras(storedCameras: Array<Camera>) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(this.storedCameras, storedCameras)){
+        if (!Arrays.equals(this.storedCameras, storedCameras)) {
             const oldStoredCameras: Array<Camera> = this.storedCameras;
-            if (storedCameras == null){
-                this.storedCameras = /* emptyList */[];
+            if (storedCameras == null) {
+                this.storedCameras = [];
             } else {
-                this.storedCameras = <any>(storedCameras.slice(0));
+                this.storedCameras = storedCameras.slice(0);
             }
-            this.propertyChangeSupport.firePropertyChange(/* name */"STORED_CAMERAS", /* unmodifiableList */oldStoredCameras.slice(0), /* unmodifiableList */storedCameras.slice(0));
+            this.propertyChangeSupport.firePropertyChange("STORED_CAMERAS", oldStoredCameras.slice(0), storedCameras.slice(0));
         }
     }
 
     /**
      * Returns a list of the cameras stored by this home.
-     * @return {Camera[]}
      */
     public getStoredCameras(): Array<Camera> {
-        return /* unmodifiableList */this.storedCameras.slice(0);
+        return this.storedCameras.slice(0);
     }
 
     /**
      * Returns the environment attributes of this home.
-     * @return {HomeEnvironment}
      */
     public getEnvironment(): HomeEnvironment {
         return this.environment;
@@ -2141,7 +1572,6 @@ class Home {
 
     /**
      * Returns the compass associated to this home.
-     * @return {Compass}
      */
     public getCompass(): Compass {
         return this.compass;
@@ -2149,7 +1579,6 @@ class Home {
 
     /**
      * Returns the print attributes of this home.
-     * @return {HomePrint}
      */
     public getPrint(): HomePrint {
         return this.print;
@@ -2157,13 +1586,13 @@ class Home {
 
     /**
      * Sets the print attributes of this home and fires a <code>PropertyChangeEvent</code>.
-     * @param {HomePrint} print  the new print attributes
+     * @param print  the new print attributes
      */
     public setPrint(print: HomePrint) {
-        if (print !== this.print){
+        if (print !== this.print) {
             const oldPrint: HomePrint = this.print;
             this.print = print;
-            this.propertyChangeSupport.firePropertyChange(/* name */"PRINT", oldPrint, print);
+            this.propertyChangeSupport.firePropertyChange("PRINT", oldPrint, print);
         }
         this.print = print;
     }
@@ -2173,8 +1602,6 @@ class Home {
      * @deprecated {@link #getVisualProperty(String)} and {@link #setVisualProperty(String, Object)}
      * should be replaced by calls to {@link #getProperty(String)} and {@link #setProperty(String, String)}
      * to ensure they can be easily saved and read. Future file format might not save visual properties anymore.
-     * @param {string} name
-     * @return {Object}
      */
     public getVisualProperty(name: string): any {
         const value = name == null ? this.nullNamedVisualProperty : Home.getEntry(this.visualProperties, name);
@@ -2186,8 +1613,6 @@ class Home {
      * @deprecated {@link #getVisualProperty(String)} and {@link #setVisualProperty(String, Object)}
      * should be replaced by calls to {@link #getProperty(String)} and {@link #setProperty(String, String)}
      * to ensure they can be easily saved and read. Future file format might not save visual properties anymore.
-     * @param {string} name
-     * @param {Object} value
      */
     public setVisualProperty(name: string, value: any) {
         if (name == null) {
@@ -2199,8 +1624,7 @@ class Home {
 
     /**
      * Returns the value of the property <code>name</code> associated with this home.
-     * @return {string} the value of the property or <code>null</code> if it doesn't exist.
-     * @param {string} name
+     * @return the value of the property or <code>null</code> if it doesn't exist.
      */
     public getProperty(name: string): string {
         const value = name == null ? this.nullNamedProperty : Home.getEntry<string>(this.properties, name);
@@ -2209,13 +1633,12 @@ class Home {
 
     /**
      * Returns the numeric value of the property <code>name</code> associated with this home.
-     * @return {number} an instance of {@link Long}, {@link Double} or <code>null</code> if the property
+     * @return an instance of {@link Long}, {@link Double} or <code>null</code> if the property
      * doesn't exist or can't be parsed.
-     * @param {string} name
      */
     public getNumericProperty(name: string): number {
         const value: string = this.getProperty(name);
-        if (value != null){
+        if (value != null) {
             const longValue = Home.parseLong(value);
             return longValue != null ? longValue : Home.parseDouble(value);
         }
@@ -2228,13 +1651,13 @@ class Home {
      * {@link PropertyChangeEvent} class.<br>
      * To avoid any issue with existing or future properties of Sweet Home 3D classes,
      * do not use property names written with only upper case letters.
-     * @param {string} name   the name of the property to set
-     * @param {string} value  the new value of the property
+     * @param name   the name of the property to set
+     * @param value  the new value of the property
      */
     public setProperty(name: string, value: string) {
         const oldValue: string = this.getProperty(name);
-        if (value == null){
-            if (oldValue != null){
+        if (value == null) {
+            if (oldValue != null) {
                 if (name == null) {
                     this.nullNamedProperty = undefined;
                 } else {
@@ -2248,13 +1671,14 @@ class Home {
             } else {
                 Home.putEntry(this.properties, name, value);
             }
+            // Event fired only if not null value changed
             this.propertyChangeSupport.firePropertyChange(name, oldValue, value);
         }
     }
 
     /**
-     * Returns the property names.
-     * @return {string[]} a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
+     * Returns the property names, the name null first when it is one (a HashMap's order).
+     * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
     public getPropertyNames(): Array<string> {
         const names: Array<string> = Object.keys(this.properties);
@@ -2271,8 +1695,6 @@ class Home {
      * an event of {@link PropertyChangeEvent} class which property name will be equal to the property,
      * whereas changes on properties of {@link Property} enum will be notified with an event where
      * the property name will be equal to the value returned by {@link Property#name()} call.
-     * @param {string} propertyName
-     * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(propertyName: string, listener: PropertyChangeListener) {
         this.propertyChangeSupport.addPropertyChangeListener(propertyName, listener);
@@ -2280,8 +1702,6 @@ class Home {
 
     /**
      * Removes the property change <code>listener</code> in parameter from this object.
-     * @param {string} propertyName
-     * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(propertyName: string, listener: PropertyChangeListener) {
         this.propertyChangeSupport.removePropertyChangeListener(propertyName, listener);
@@ -2290,7 +1710,6 @@ class Home {
     /**
      * Returns <code>true</code> if the home objects belonging to the base plan
      * (generally walls, rooms, dimension lines and texts) are locked.
-     * @return {boolean}
      */
     public isBasePlanLocked(): boolean {
         return this.basePlanLocked;
@@ -2299,12 +1718,11 @@ class Home {
     /**
      * Sets whether home objects belonging to the base plan (generally walls, rooms,
      * dimension lines and texts) are locked and fires a <code>PropertyChangeEvent</code>.
-     * @param {boolean} basePlanLocked
      */
     public setBasePlanLocked(basePlanLocked: boolean) {
-        if (basePlanLocked !== this.basePlanLocked){
+        if (basePlanLocked !== this.basePlanLocked) {
             this.basePlanLocked = basePlanLocked;
-            this.propertyChangeSupport.firePropertyChange(/* name */"BASE_PLAN_LOCKED", !basePlanLocked, basePlanLocked);
+            this.propertyChangeSupport.firePropertyChange("BASE_PLAN_LOCKED", !basePlanLocked, basePlanLocked);
         }
     }
 
@@ -2315,7 +1733,6 @@ class Home {
      * Version is useful to know with which Sweet Home 3D version this home was saved
      * and warn user that he may lose information if he saves with
      * current application a home created by a more recent version.
-     * @return {number}
      */
     public getVersion(): number {
         return this.version;
@@ -2323,8 +1740,7 @@ class Home {
 
     /**
      * Sets the version of this home.
-     * @return {void} version  the new version
-     * @param {number} version
+     * @param version  the new version
      */
     public setVersion(version: number) {
         this.version = version;
@@ -2333,13 +1749,13 @@ class Home {
     /**
      * Returns a clone of this home and the objects it contains.
      * Listeners bound to this home aren't added to the returned home.
-     * @return {Home}
      */
     public clone(): Home {
-        // Java catches only CloneNotSupportedException, which a Cloneable Home never throws: any other exception of the copy goes
-        // through (docs/FORK.md, defect 206)
-        // Java's Object.clone: a copy of the fields, the class's prototype (not the original, which the clone would read through: ruling P4-D)
-        const clone: Home = <Home>((o: any) => { let clone = Object.create(Object.getPrototypeOf(o)); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; })(this);
+        // Java's Object.clone: a copy of the fields with the class's prototype (not the original's: ruling P4-D)
+        const clone: Home = Object.create(Object.getPrototypeOf(this));
+        for (const name of Object.keys(this)) {
+            clone[name] = this[name];
+        }
         Home.copyHomeData(this, clone);
         Home.initListenersSupport(clone);
         clone.addModelListeners();
@@ -2358,11 +1774,9 @@ class Home {
 
     /**
      * Copies all data of a <code>source</code> home to a <code>destination</code> home.
-     * @param {Home} source
-     * @param {Home} destination
-     * @private
      */
     static copyHomeData(source: Home, destination: Home) {
+        // Copy non mutable data
         destination.allLevelsSelection = source.allLevelsSelection;
         destination.name = source.name;
         destination.modified = source.modified;
@@ -2377,97 +1791,104 @@ class Home {
         destination.lightColor = source.lightColor;
         destination.wallsAlpha = source.wallsAlpha;
         destination.furnitureSortedProperty = source.furnitureSortedProperty;
-        destination.selectedItems = <any>([]);
-        destination.furniture = Home.cloneSelectableItems<any>(source.furniture, source.selectedItems, destination.selectedItems);
-        destination.rooms = Home.cloneSelectableItems<any>(source.rooms, source.selectedItems, destination.selectedItems);
-        destination.dimensionLines = Home.cloneSelectableItems<any>(source.dimensionLines, source.selectedItems, destination.selectedItems);
-        destination.polylines = Home.cloneSelectableItems<any>(source.polylines, source.selectedItems, destination.selectedItems);
-        destination.labels = Home.cloneSelectableItems<any>(source.labels, source.selectedItems, destination.selectedItems);
-        destination.walls = /* clone */Wall.clone(source.walls);
-        for(let i: number = 0; i < /* size */(<number>source.walls.length); i++) {{
-            const wall: Wall = /* get */source.walls[i];
-            if (/* contains */(source.selectedItems.indexOf(<any>(wall)) >= 0)){
-                /* add */(destination.selectedItems.push(/* get */destination.walls[i])>0);
+
+        // Deep copy selectable items
+        destination.selectedItems = [];
+        destination.furniture = Home.cloneSelectableItems(source.furniture, source.selectedItems, destination.selectedItems);
+        destination.rooms = Home.cloneSelectableItems(source.rooms, source.selectedItems, destination.selectedItems);
+        destination.dimensionLines = Home.cloneSelectableItems(source.dimensionLines, source.selectedItems, destination.selectedItems);
+        destination.polylines = Home.cloneSelectableItems(source.polylines, source.selectedItems, destination.selectedItems);
+        destination.labels = Home.cloneSelectableItems(source.labels, source.selectedItems, destination.selectedItems);
+        // Deep copy walls
+        destination.walls = Wall.clone(source.walls);
+        for (let i: number = 0; i < source.walls.length; i++) {
+            const wall: Wall = source.walls[i];
+            if (source.selectedItems.indexOf(wall) >= 0) {
+                destination.selectedItems.push(destination.walls[i]);
             }
-        };}
-        destination.levels = <any>([]);
-        if (/* size */(<number>source.levels.length) > 0){
-            for(let index = 0; index < source.levels.length; index++) {
-                let level = source.levels[index];
-                {
-                    /* add */(destination.levels.push(/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(level))>0);
+        }
+        // Clone levels and set the level of cloned objects
+        destination.levels = [];
+        if (source.levels.length > 0) {
+            for (const level of source.levels) {
+                destination.levels.push(level.clone());
+            }
+            for (let i: number = 0; i < source.furniture.length; i++) {
+                const pieceLevel: Level = source.furniture[i].getLevel();
+                if (pieceLevel != null) {
+                    // As soon as there's more than one level, every object is supposed to have its level set
+                    // but as level can still be null for a undetermined reason, prefer to keep level
+                    // to null in the cloned object and having errors further than throwing exception here
+                    destination.furniture[i].setLevel(Home.copiedLevel(source, destination, pieceLevel));
                 }
             }
-            for(let i: number = 0; i < /* size */(<number>source.furniture.length); i++) {{
-                const pieceLevel: Level = /* get */source.furniture[i].getLevel();
-                if (pieceLevel != null){
-                    /* get */destination.furniture[i].setLevel(Home.copiedLevel(source, destination, pieceLevel));
+            for (let i: number = 0; i < source.rooms.length; i++) {
+                const roomLevel: Level = source.rooms[i].getLevel();
+                if (roomLevel != null) {
+                    destination.rooms[i].setLevel(Home.copiedLevel(source, destination, roomLevel));
                 }
-            };}
-            for(let i: number = 0; i < /* size */(<number>source.rooms.length); i++) {{
-                const roomLevel: Level = /* get */source.rooms[i].getLevel();
-                if (roomLevel != null){
-                    /* get */destination.rooms[i].setLevel(Home.copiedLevel(source, destination, roomLevel));
+            }
+            for (let i: number = 0; i < source.dimensionLines.length; i++) {
+                const dimensionLineLevel: Level = source.dimensionLines[i].getLevel();
+                if (dimensionLineLevel != null) {
+                    destination.dimensionLines[i].setLevel(Home.copiedLevel(source, destination, dimensionLineLevel));
                 }
-            };}
-            for(let i: number = 0; i < /* size */(<number>source.dimensionLines.length); i++) {{
-                const dimensionLineLevel: Level = /* get */source.dimensionLines[i].getLevel();
-                if (dimensionLineLevel != null){
-                    /* get */destination.dimensionLines[i].setLevel(Home.copiedLevel(source, destination, dimensionLineLevel));
+            }
+            for (let i: number = 0; i < source.polylines.length; i++) {
+                const polylineLevel: Level = source.polylines[i].getLevel();
+                if (polylineLevel != null) {
+                    destination.polylines[i].setLevel(Home.copiedLevel(source, destination, polylineLevel));
                 }
-            };}
-            for(let i: number = 0; i < /* size */(<number>source.polylines.length); i++) {{
-                const polylineLevel: Level = /* get */source.polylines[i].getLevel();
-                if (polylineLevel != null){
-                    /* get */destination.polylines[i].setLevel(Home.copiedLevel(source, destination, polylineLevel));
+            }
+            for (let i: number = 0; i < source.labels.length; i++) {
+                const labelLevel: Level = source.labels[i].getLevel();
+                if (labelLevel != null) {
+                    destination.labels[i].setLevel(Home.copiedLevel(source, destination, labelLevel));
                 }
-            };}
-            for(let i: number = 0; i < /* size */(<number>source.labels.length); i++) {{
-                const labelLevel: Level = /* get */source.labels[i].getLevel();
-                if (labelLevel != null){
-                    /* get */destination.labels[i].setLevel(Home.copiedLevel(source, destination, labelLevel));
+            }
+            for (let i: number = 0; i < source.walls.length; i++) {
+                const wallLevel: Level = source.walls[i].getLevel();
+                if (wallLevel != null) {
+                    destination.walls[i].setLevel(Home.copiedLevel(source, destination, wallLevel));
                 }
-            };}
-            for(let i: number = 0; i < /* size */(<number>source.walls.length); i++) {{
-                const wallLevel: Level = /* get */source.walls[i].getLevel();
-                if (wallLevel != null){
-                    /* get */destination.walls[i].setLevel(Home.copiedLevel(source, destination, wallLevel));
-                }
-            };}
-            if (source.selectedLevel != null){
+            }
+            if (source.selectedLevel != null) {
                 destination.selectedLevel = Home.copiedLevel(source, destination, source.selectedLevel);
             }
         }
-        if (source.print != null && source.print.getPrintedLevels() != null){
-            const printedLevels: Array<Level> = <any>(source.print.getPrintedLevels().slice(0));
-            for(let i: number = 0; i < /* size */(<number>printedLevels.length); i++) {{
-                /* set */(printedLevels[i] = Home.copiedLevel(source, destination, /* get */printedLevels[i]));
-            };}
-            destination.print = new HomePrint(source.print.getPaperOrientation(), source.print.getPaperWidth(), source.print.getPaperHeight(), source.print.getPaperTopMargin(), source.print.getPaperLeftMargin(), source.print.getPaperBottomMargin(), source.print.getPaperRightMargin(), source.print.isFurniturePrinted(), source.print.isPlanPrinted(), printedLevels, source.print.isView3DPrinted(), source.print.getPlanScale(), source.print.getHeaderFormat(), source.print.getFooterFormat());
+        if (source.print != null && source.print.getPrintedLevels() != null) {
+            // Copy printedLevels with updated levels
+            const printedLevels: Array<Level> = source.print.getPrintedLevels().slice(0);
+            for (let i: number = 0; i < printedLevels.length; i++) {
+                printedLevels[i] = Home.copiedLevel(source, destination, printedLevels[i]);
+            }
+            destination.print = new HomePrint(source.print.getPaperOrientation(), source.print.getPaperWidth(), source.print.getPaperHeight(),
+                source.print.getPaperTopMargin(), source.print.getPaperLeftMargin(), source.print.getPaperBottomMargin(),
+                source.print.getPaperRightMargin(), source.print.isFurniturePrinted(), source.print.isPlanPrinted(), printedLevels,
+                source.print.isView3DPrinted(), source.print.getPlanScale(), source.print.getHeaderFormat(), source.print.getFooterFormat());
         } else {
             destination.print = source.print;
         }
-        destination.observerCamera = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(source.observerCamera);
-        destination.topCamera = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(source.topCamera);
-        if (source.camera === source.observerCamera){
+        // Copy cameras
+        destination.observerCamera = source.observerCamera.clone();
+        destination.topCamera = source.topCamera.clone();
+        if (source.camera === source.observerCamera) {
             destination.camera = destination.observerCamera;
-            if (/* contains */(source.selectedItems.indexOf(<any>(source.observerCamera)) >= 0)){
-                /* add */(destination.selectedItems.push(destination.observerCamera)>0);
+            if (source.selectedItems.indexOf(source.observerCamera) >= 0) {
+                destination.selectedItems.push(destination.observerCamera);
             }
         } else {
             destination.camera = destination.topCamera;
         }
-        destination.storedCameras = <any>([]);
-        for(let index = 0; index < source.storedCameras.length; index++) {
-            let camera = source.storedCameras[index];
-            {
-                /* add */(destination.storedCameras.push(/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(camera))>0);
-            }
+        destination.storedCameras = [];
+        for (const camera of source.storedCameras) {
+            destination.storedCameras.push(camera.clone());
         }
-        destination.environment = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(source.environment);
-        destination.compass = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(source.compass);
-        destination.furnitureVisibleProperties = <any>(source.furnitureVisibleProperties.slice(0));
-        destination.furnitureVisiblePropertyNames = <any>(source.furnitureVisiblePropertyNames.slice(0));
+        // Copy other mutable objects
+        destination.environment = source.environment.clone();
+        destination.compass = source.compass.clone();
+        destination.furnitureVisibleProperties = source.furnitureVisibleProperties.slice(0);
+        destination.furnitureVisiblePropertyNames = source.furnitureVisiblePropertyNames.slice(0);
         destination.visualProperties = Home.copyMap(source.visualProperties);
         destination.properties = Home.copyMap(source.properties);
         if (source.nullNamedVisualProperty !== undefined) {
@@ -2482,33 +1903,26 @@ class Home {
      * Returns the list of cloned items in <code>source</code>.
      * If a cloned item is selected its clone will be selected too (ie added to
      * <code>destinationSelectedItems</code>).
-     * @param {*[]} source
-     * @param {*[]} sourceSelectedItems
-     * @param {*[]} destinationSelectedItems
-     * @return {*[]}
-     * @private
      */
     static cloneSelectableItems<T extends Selectable>(source: Array<T>, sourceSelectedItems: Array<Selectable>, destinationSelectedItems: Array<Selectable>): Array<T> {
-        const destination: Array<T> = <any>([]);
-        for(let index = 0; index < source.length; index++) {
-            let item = source[index];
-            {
-                const clone: T = <T><any>/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(item);
-                /* add */(destination.push(clone)>0);
-                if (/* contains */(sourceSelectedItems.indexOf(<any>(item)) >= 0)){
-                    /* add */(destinationSelectedItems.push(clone)>0);
-                } else if (item != null && item instanceof <any>HomeFurnitureGroup){
-                    const sourceFurnitureGroup: Array<HomePieceOfFurniture> = (<any>item).getAllFurniture();
-                    let destinationFurnitureGroup: Array<HomePieceOfFurniture> = null;
-                    for(let i: number = 0, n: number = /* size */(<number>sourceFurnitureGroup.length); i < n; i++) {{
-                        const piece: HomePieceOfFurniture = /* get */sourceFurnitureGroup[i];
-                        if (/* contains */(sourceSelectedItems.indexOf(<any>(piece)) >= 0)){
-                            if (destinationFurnitureGroup == null){
-                                destinationFurnitureGroup = (<any>clone).getAllFurniture();
-                            }
-                            /* add */(destinationSelectedItems.push(/* get */destinationFurnitureGroup[i])>0);
+        const destination: Array<T> = [];
+        for (const item of source) {
+            const clone: T = <T>item.clone();
+            destination.push(clone);
+            if (sourceSelectedItems.indexOf(item) >= 0) {
+                destinationSelectedItems.push(clone);
+            } else if (item instanceof HomeFurnitureGroup) {
+                // Check if furniture in group is selected
+                const sourceFurnitureGroup: Array<HomePieceOfFurniture> = item.getAllFurniture();
+                let destinationFurnitureGroup: Array<HomePieceOfFurniture> = null;
+                for (let i: number = 0, n: number = sourceFurnitureGroup.length; i < n; i++) {
+                    const piece: HomePieceOfFurniture = sourceFurnitureGroup[i];
+                    if (sourceSelectedItems.indexOf(piece) >= 0) {
+                        if (destinationFurnitureGroup == null) {
+                            destinationFurnitureGroup = (<HomeFurnitureGroup><any>clone).getAllFurniture();
                         }
-                    };}
+                        destinationSelectedItems.push(destinationFurnitureGroup[i]);
+                    }
                 }
             }
         }
@@ -2518,23 +1932,20 @@ class Home {
     /**
      * Returns a deep copy of home selectable <code>items</code>.
      * Duplicated items are at the same index as their original and use different ids.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items to duplicate
-     * @return {*[]}
+     * @param items  the items to duplicate
      */
     public static duplicate(items: Array<any>): Array<Selectable> {
-        const list: Array<Selectable> = <any>([]);
+        const list: Array<Selectable> = [];
+        // Clone first walls list with their walls at start and end point set
         const duplicatedWalls: Array<Wall> = Wall.duplicate(Home.getWallsSubList(items));
         let wallIndex: number = 0;
-        for(let index = 0; index < items.length; index++) {
-            let item = items[index];
-            {
-                if (item != null && item instanceof <any>Wall){
-                    /* add */(list.push(/* get */duplicatedWalls[wallIndex++])>0);
-                } else if (item != null && item instanceof <any>HomeObject){
-                    /* add */(list.push(<Selectable><any>(<HomeObject><any>item).duplicate())>0);
-                } else {
-                    /* add */(list.push(/* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(item))>0);
-                }
+        for (const item of items) {
+            if (item instanceof Wall) {
+                list.push(duplicatedWalls[wallIndex++]);
+            } else if (item instanceof HomeObject) {
+                list.push(<Selectable><any>item.duplicate());
+            } else {
+                list.push(item.clone());
             }
         }
         return list;
@@ -2542,72 +1953,66 @@ class Home {
 
     /**
      * Returns a sub list of <code>items</code> that contains only home furniture.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items among which the search is done
-     * @return {HomePieceOfFurniture[]}
+     * @param items  the items among which the search is done
      */
     public static getFurnitureSubList(items: Array<any>): Array<HomePieceOfFurniture> {
-        return Home.getSubList<any>(items, HomePieceOfFurniture);
+        return Home.getSubList<HomePieceOfFurniture>(items, HomePieceOfFurniture);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only walls.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items among which the search is done
-     * @return {Wall[]}
+     * @param items  the items among which the search is done
      */
     public static getWallsSubList(items: Array<any>): Array<Wall> {
-        return Home.getSubList<any>(items, Wall);
+        return Home.getSubList<Wall>(items, Wall);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only rooms.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items among which the search is done
-     * @return {Room[]}
+     * @param items  the items among which the search is done
      */
     public static getRoomsSubList(items: Array<any>): Array<Room> {
-        return Home.getSubList<any>(items, Room);
+        return Home.getSubList<Room>(items, Room);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only labels.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items among which the search is done
-     * @return {Polyline[]}
+     * @param items  the items among which the search is done
      */
     public static getPolylinesSubList(items: Array<any>): Array<Polyline> {
-        return Home.getSubList<any>(items, Polyline);
+        return Home.getSubList<Polyline>(items, Polyline);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only dimension lines.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items among which the search is done
-     * @return {DimensionLine[]}
+     * @param items  the items among which the search is done
      */
     public static getDimensionLinesSubList(items: Array<any>): Array<DimensionLine> {
-        return Home.getSubList<any>(items, DimensionLine);
+        return Home.getSubList<DimensionLine>(items, DimensionLine);
     }
 
     /**
      * Returns a sub list of <code>items</code> that contains only labels.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items  the items among which the search is done
-     * @return {Label[]}
+     * @param items  the items among which the search is done
      */
     public static getLabelsSubList(items: Array<any>): Array<Label> {
-        return Home.getSubList<any>(items, Label);
+        return Home.getSubList<Label>(items, Label);
     }
 
     /**
-     * Returns a sub list of <code>items</code> that contains only instances of <code>subListClass</code>.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items         the items among which the search is done
-     * @param {Object} subListClass  the class of the searched items
-     * @return {*[]}
+     * Returns a sub list of <code>items</code> that contains only instances of <code>subListClass</code>: Java's
+     * <code>Class.isInstance</code>, a class's <code>instanceof</code>, or for an interface named as Java names it (the JS edition
+     * has no interface objects), an item whose class lists it.
+     * @param items         the items among which the search is done
+     * @param subListClass  the class of the searched items
      */
     public static getSubList<T>(items: Array<any>, subListClass: any): Array<T> {
-        const subList: Array<T> = <any>([]);
-        for(let index = 0; index < items.length; index++) {
-            let item = items[index];
-            {
-                if (/* isInstance */((c:any,o:any) => { if(typeof c === 'string') return (o.constructor && o.constructor["__interfaces"] && o.constructor["__interfaces"].indexOf(c) >= 0) || (o["__interfaces"] && o["__interfaces"].indexOf(c) >= 0); else if(typeof c === 'function') return (o instanceof c) || (o.constructor && o.constructor === c); })(subListClass, item)){
-                    /* add */(subList.push(<T><any>item)>0);
-                }
+        const subList: Array<T> = [];
+        for (const item of items) {
+            if (typeof subListClass === 'string'
+                ? item != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf(subListClass) >= 0
+                : item instanceof subListClass) {
+                subList.push(item);
             }
         }
         return subList;
@@ -2615,23 +2020,4 @@ class Home {
 }
 Home["__class"] = "com.eteks.sweethome3d.model.Home";
 
-
-namespace Home {
-
-    export class Home$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            if ((/* name */"ELEVATION" === ev.getPropertyName()) || (/* name */"ELEVATION_INDEX" === ev.getPropertyName())){
-                this.__parent.levels = <any>(this.__parent.levels.slice(0));
-                /* sort */((l,c) => { if((<any>c).compare) l.sort((e1,e2)=>(<any>c).compare(e1,e2)); else l.sort(<any>c); })(this.__parent.levels,Home.LEVEL_ELEVATION_COMPARATOR_$LI$());
-            }
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
-}
 Home['__transients'] = ['furnitureChangeSupport', 'selectedItems', 'selectionListeners', 'allLevelsSelection', 'levelsChangeSupport', 'wallsChangeSupport', 'roomsChangeSupport', 'polylinesChangeSupport', 'dimensionLinesChangeSupport', 'labelsChangeSupport', 'modified', 'recovered', 'repaired', 'propertyChangeSupport', 'furnitureAdditionalProperties'];
-

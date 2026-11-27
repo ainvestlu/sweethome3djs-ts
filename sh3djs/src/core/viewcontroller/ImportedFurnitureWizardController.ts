@@ -713,7 +713,7 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
         const oldSelection: Array<Selectable> = this.home.getSelectedItems();
         const pieceIndex: number = /* size */(<number>this.home.getFurniture().length);
-        this.home.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(piece, pieceIndex);
+        this.home.addPieceOfFurniture(piece, pieceIndex);
         this.home.setSelectedItems(/* asList */[piece]);
         if (!piece.isMovable() && basePlanLocked){
             this.home.setBasePlanLocked(false);
@@ -1346,7 +1346,7 @@ namespace ImportedFurnitureWizardController {
          */
         public redo() {
             super.redo();
-            this.home.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(this.piece, this.pieceIndex);
+            this.home.addPieceOfFurniture(this.piece, this.pieceIndex);
             this.home.setSelectedItems(/* asList */[this.piece]);
             if (!this.piece.isMovable() && this.oldBasePlanLocked){
                 this.home.setBasePlanLocked(false);

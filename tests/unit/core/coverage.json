@@ -859,35 +859,35 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 2588,
-      "total": 2636
+      "covered": 2023,
+      "total": 2023
     },
     "branches": {
-      "covered": 507,
-      "total": 736
+      "covered": 392,
+      "total": 392
     },
     "functions": {
-      "covered": 132,
-      "total": 135
+      "covered": 125,
+      "total": 125
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 196,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 4
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
     },
     "emitted": {
       "superReturn": 0,
-      "namespaceMerge": 1
+      "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 4,
-      "lazyStatic": 1,
-      "fieldDefault": 441
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/model/HomeApplication.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 44,
-      "total": 44
+      "covered": 42,
+      "total": 42
     },
     "branches": {
       "covered": 0,

@@ -3868,7 +3868,7 @@ class PlanController extends FurnitureController implements Controller {
     createRoom(roomPoints: number[][]): Room {
         const newRoom: Room = new Room(roomPoints);
         newRoom.setFloorColor(this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getNewRoomFloorColor());
-        this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom$com_eteks_sweethome3d_model_Room(newRoom);
+        this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom(newRoom);
         return newRoom;
     }
 
@@ -4399,7 +4399,7 @@ class PlanController extends FurnitureController implements Controller {
         const newPolyline: Polyline = new Polyline(polylinePoints);
         const lengthUnit: any = this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.getLengthUnit();
         newPolyline.setThickness(lengthUnit.isMetric() ? 2 : LengthUnit.inchToCentimeter(1));
-        this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline$com_eteks_sweethome3d_model_Polyline(newPolyline);
+        this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline(newPolyline);
         return newPolyline;
     }
 
@@ -5721,7 +5721,7 @@ class PlanController extends FurnitureController implements Controller {
         let endIndex: number = /* size */(<number>this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getRooms().length);
         for(let i: number = 0; i < roomsIndex.length; i++) {{
             roomsIndex[i] = endIndex++;
-            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom$com_eteks_sweethome3d_model_Room$int(newRooms[i], roomsIndex[i]);
+            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom(newRooms[i], roomsIndex[i]);
         };}
         this.postCreateRooms$com_eteks_sweethome3d_model_Room_A$int_A$java_util_List$boolean$boolean(newRooms, roomsIndex, this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems(), this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isBasePlanLocked(), this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
     }
@@ -5783,7 +5783,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     doAddRooms(rooms: Room[], roomsIndices: number[], roomsLevels: Level[], uniqueRoomsLevel: Level, basePlanLocked: boolean) {
         for(let i: number = 0; i < roomsIndices.length; i++) {{
-            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom$com_eteks_sweethome3d_model_Room$int(rooms[i], roomsIndices[i]);
+            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom(rooms[i], roomsIndices[i]);
             rooms[i].setLevel(roomsLevels != null ? roomsLevels[i] : uniqueRoomsLevel);
         };}
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -5890,7 +5890,7 @@ class PlanController extends FurnitureController implements Controller {
         let endIndex: number = /* size */(<number>this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getPolylines().length);
         for(let i: number = 0; i < polylinesIndex.length; i++) {{
             polylinesIndex[i] = endIndex++;
-            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline$com_eteks_sweethome3d_model_Polyline$int(newPolylines[i], polylinesIndex[i]);
+            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline(newPolylines[i], polylinesIndex[i]);
         };}
         this.postCreatePolylines$com_eteks_sweethome3d_model_Polyline_A$int_A$java_util_List$boolean$boolean(newPolylines, polylinesIndex, this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.getSelectedItems(), this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isBasePlanLocked(), this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.isAllLevelsSelection());
     }
@@ -5952,7 +5952,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     doAddPolylines(polylines: Polyline[], polylinesIndex: number[], polylinesLevels: Level[], uniqueDimensionLinesLevel: Level, basePlanLocked: boolean) {
         for(let i: number = 0; i < polylinesIndex.length; i++) {{
-            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline$com_eteks_sweethome3d_model_Polyline$int(polylines[i], polylinesIndex[i]);
+            this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline(polylines[i], polylinesIndex[i]);
             polylines[i].setLevel(polylinesLevels != null ? polylinesLevels[i] : uniqueDimensionLinesLevel);
         };}
         this.__com_eteks_sweethome3d_viewcontroller_PlanController_home.setBasePlanLocked(basePlanLocked);
@@ -11578,13 +11578,13 @@ namespace PlanController {
                                 if (item != null && item instanceof <any>Wall){
                                     this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addWall(<Wall><any>item);
                                 } else if (item != null && item instanceof <any>Room){
-                                    this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom$com_eteks_sweethome3d_model_Room(<Room><any>item);
+                                    this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addRoom(<Room><any>item);
                                 } else if (item != null && item instanceof <any>Polyline){
-                                    this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline$com_eteks_sweethome3d_model_Polyline(<Polyline><any>item);
+                                    this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPolyline(<Polyline><any>item);
                                 } else if (item != null && item instanceof <any>DimensionLine){
                                     this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addDimensionLine(<DimensionLine><any>item);
                                 } else if (item != null && item instanceof <any>HomePieceOfFurniture){
-                                    this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(<HomePieceOfFurniture><any>item);
+                                    this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addPieceOfFurniture(<HomePieceOfFurniture><any>item);
                                 } else if (item != null && item instanceof <any>Label){
                                     this.__parent.__com_eteks_sweethome3d_viewcontroller_PlanController_home.addLabel(<Label><any>item);
                                 } else {

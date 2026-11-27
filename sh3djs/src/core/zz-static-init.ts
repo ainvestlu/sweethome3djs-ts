@@ -31,8 +31,6 @@ PlanController.Mode.PANNING_$LI$();
 
 PlanController.Mode.SELECTION_$LI$();
 
-Home.LEVEL_ELEVATION_COMPARATOR_$LI$();
-
 HomeController.UserPreferencesChangeListener.writingPreferences_$LI$();
 
 TransferableView.DataType.FURNITURE_LIST_$LI$();

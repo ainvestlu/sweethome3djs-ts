@@ -229,7 +229,7 @@ class FurnitureController implements Controller {
                 home.addPieceOfFurnitureToGroup(furniture[i], furnitureGroups[i], furnitureIndex[i]);
                 furniture[i].setVisible(furnitureGroups[i].isVisible());
             } else {
-                home.addPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$int(furniture[i], furnitureIndex[i]);
+                home.addPieceOfFurniture(furniture[i], furnitureIndex[i]);
             }
             furniture[i].setLevel(furnitureLevels != null ? furnitureLevels[i] : furnitureLevel);
         };}

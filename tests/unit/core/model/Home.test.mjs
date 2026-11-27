@@ -1444,3 +1444,31 @@ test('clone lets the exceptions of its copy through, as Java\'s catches only Clo
   assert.throws(() => home.clone(), PageTypeError);
   assert.throws(() => new Home(home), PageTypeError);
 });
+
+test('a null item a failed add left is no viewable item, and is one of the home objects', () => {
+  // HJ:1335-1346: null is no instance of Elevatable; HJ:1354-1375: addAll copies it; printed by OpenJDK 21: the wall and the
+  // compass viewable, 7 home objects (environment, compass, the wall, null, the null label, the two cameras), the home not empty
+  const home = new Home();
+  const wall = new Wall(0, 0, 1, 0, 1, 1);
+  home.addWall(wall);
+  assert.throws(() => home.addWall(null), PageTypeError);
+  assert.throws(() => home.addLabel(null), PageTypeError);
+  assert.deepEqual(plain(home.getSelectableViewableItems()), [wall, home.getCompass()]);
+  const objects = plain(home.getHomeObjects());
+  assert.deepEqual([objects.length, objects[2], objects[3], objects[4], home.isEmpty()], [7, wall, null, null, false]);
+});
+
+test('a home made by Home(Home) has no additional furniture properties: Java\'s NullPointerException when they are read', () => {
+  // HJ:184-189: the protected constructor calls copyHomeData, not init (HJ:430), so furnitureAdditionalProperties stays null and
+  // Collections.unmodifiableList(null) throws (HJ:1661, and HJ:1692 after the list, the visible names and the sorted name were set);
+  // printed by OpenJDK 21: 'Cannot invoke "java.util.List.getClass()" because "list" is null', the visible names [NAME] and no sorted
+  // name after setFurnitureAdditionalProperties, then a list; a clone of such a home shares the null
+  const copy = new Home(new Home());
+  assert.throws(() => copy.getFurnitureAdditionalProperties(), PageTypeError);
+  assert.throws(() => copy.clone().getFurnitureAdditionalProperties(), PageTypeError);
+  copy.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'custom']));
+  copy.setFurnitureSortedPropertyName('custom');
+  assert.throws(() => copy.setFurnitureAdditionalProperties(pageArray(page, [])), PageTypeError);
+  assert.deepEqual([plain(copy.getFurnitureVisiblePropertyNames()), copy.getFurnitureSortedPropertyName(),
+    plain(copy.getFurnitureAdditionalProperties())], [['NAME'], null, []]);
+});
