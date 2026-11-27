@@ -1217,9 +1217,15 @@ export function dispatcherOf(body) {
  * The hand-written dispatch chain of a refactored overload family (form 2, docs/AUDIT.md "Refactored overload families"): the
  * `if` / `else if` / `else` chain the body starts with, its last branch a plain `else` (test null), or null. Recognised only in
  * a function that has TypeScript overload signatures; never a JSweet chain (`dispatcherOf`, which the set-aside checker uses).
+ * Locals declared without a value may come first (`let piece: PieceOfFurniture;`, which the branches assign for after the chain):
+ * they cannot change what the chain's tests answer.
  */
 function formTwoChainOf(body) {
-  const first = body && body.statements.length ? body.statements[0] : null;
+  const statements = body ? body.statements : [];
+  let start = 0;
+  while (start < statements.length && ts.isVariableStatement(statements[start])
+      && statements[start].declarationList.declarations.every((d) => !d.initializer)) start++;
+  const first = start < statements.length ? statements[start] : null;
   if (!first || !ts.isIfStatement(first)) return null;
   const branches = [];
   let s = first;
@@ -2480,8 +2486,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (q) return { k: 'object', cls: q };
       }
     }
-    // `list[0]` of a value known to be an array
-    if (depth < MAX_DEPTH && ts.isElementAccessExpression(e) && ts.isNumericLiteral(e.argumentExpression)) {
+    // `list[0]` of a value known to be an array; an element of a tuple (a rest parameter of tuple shapes, `args[2]`) is read below
+    // by its own static type, as a tuple's value holds the type of its first member only
+    const tupleTyped = (t) => checker.isTupleType(t) || (t.isUnion() && t.types.every((u) => checker.isTupleType(u)));
+    if (depth < MAX_DEPTH && ts.isElementAccessExpression(e) && ts.isNumericLiteral(e.argumentExpression)
+        && !tupleTyped(checker.getTypeAtLocation(e.expression))) {
       const base = valueOfArg(e.expression, depth + 1);
       if (base && base.k === 'array' && base.elem && base.elem.k !== 'unknown') return base.elem;
       if (base && base.union) return { k: 'unknown', union: base.union.map((u) => (u.k === 'array' ? u.elem || V.unknown : u.k === 'null' ? V.unknown : V.unknown)) };

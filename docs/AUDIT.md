@@ -426,9 +426,13 @@ take"):
    `HomeFurnitureGroup.ts`; plan 4, Task 6) are such chains too, with every Java shape kept: 1 to 3 arguments, the two 2-argument
    shapes told apart by their second argument (an array or null: the piece and its copied property names; anything else: the id
    and the piece), and 2 to 5 arguments for the group, one shape per arity. No arity is erased; a call of another arity reaches
-   the `else` (the longest shape) with `undefined` arguments, where Java's compiler refuses it. The group's four `super(...)`
-   calls cast their arguments to their Java types (`<string>id`, `<HomePieceOfFurniture>furniture[0]`), so that the audit places
-   them on `HomePieceOfFurniture(String, PieceOfFurniture)` rather than on both 2-argument branches.
+   the `else` (the longest shape) with `undefined` arguments, where Java's compiler refuses it. At stage 2 the group's four
+   `super(...)` calls cast their arguments to their Java types (`<string>id`, `<HomePieceOfFurniture>furniture[0]`), so that the
+   audit placed them on `HomePieceOfFurniture(String, PieceOfFurniture)` rather than on both 2-argument branches. At stage 3 (plan
+   4, Task 7) the five take the tuple form below: the 2-argument split is a static type guard per class
+   (`HomePieceOfFurniture.isPiecePropertiesArguments`, `isDoorOrWindowPropertiesArguments`, `isLightPropertiesArguments`,
+   `isShelfUnitPropertiesArguments`: `args[1] instanceof Array || args[1] === null`), and the super calls need no cast, their
+   arguments typed. The inventory is the same, call for call.
    **A rest parameter and its type guards** (plan 4, Task 4, the catalogue furniture constructors at stage 3). An overload
    signature may take its shape as one rest parameter of a labelled tuple type (`public constructor(...args:
    CatalogLight.ModelFlagsArguments)`, the tuple declared in the class's namespace), and the implementation one rest parameter of
@@ -442,6 +446,11 @@ take"):
    audit cannot decide, so the shapes it splits are `shadowed`; so is a guard that calls guards more than 8 deep (one calling itself),
    which stops there instead of recursing. TypeScript narrows the union of tuples by `args.length` and by the
    guards, so each branch reads its shape's arguments with their own types, with no cast.
+   Two additions of plan 4, Task 7 (the home furniture constructors). The chain may follow locals declared without a value
+   (`let piece: PieceOfFurniture;`), which its branches assign for the code after it (the argument a subclass reads once `super`
+   returns): such a declaration cannot change what a test answers. One with a value is a statement before the chain, and the function
+   is `form2-without-chain`. And an argument read from a tuple, `args[2]` passed on to `super(...)`, is typed by the checker (the
+   narrowed tuple's member), where the rule for `list[0]` of an array took the type of the tuple's first member.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
    the most live callers, each other one `<javaName>With<ParamName>` (for a family `scale(float)` with 9 live callers and
    `scale(Unit)` with 2: `scale` and `scaleWithUnit`); constructors get static factories named the same way. These map through

@@ -131,13 +131,13 @@ test('the recorder sends the same keys, in the same order, for a HomeShelfUnit m
 });
 
 test('the recorder sends the same keys, in the same order, for a HomeFurnitureGroup and its pieces', () => {
-  // the JSweet names of the fields HomeFurnitureGroup.java:45-53 shares with HomePieceOfFurniture (resizable, ...) are what the
-  // recorder sends today: a rename at stage 2 or 3 changes them (docs/REFACTOR.md, carry item 12)
+  // The fields HomeFurnitureGroup.java:45-53 shares by name with HomePieceOfFurniture (resizable, ...) were sent under their JSweet
+  // names until the stage-3 rewrite (plan 4, Task 7, ruling PF4-7), which named them group...: the same places, other names, kept for
+  // Step 2 (docs/FORK.md, "Recorder keys renamed for Step 2"; docs/REFACTOR.md, carry item 12). Recorded before that rewrite:
+  // '__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable', '..._deformable', '..._texturable', '..._doorOrWindow',
+  // 'fixedWidth', 'fixedDepth', 'fixedHeight', '..._dropOnTopElevation', '..._currency'.
   const group = new HomeFurnitureGroup(pageArray(page, [new HomePieceOfFurniture(homeCatalogPiece()), new HomeLight(homeCatalogLight())]),
     'group');
-  assert.deepEqual(recordedNewObjects(group), [3, [...HOME_PIECE_KEYS, 'furniture',
-    '__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable', '__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable',
-    '__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable', '__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow',
-    'fixedWidth', 'fixedDepth', 'fixedHeight', '__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation',
-    '__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency']]);
+  assert.deepEqual(recordedNewObjects(group), [3, [...HOME_PIECE_KEYS, 'furniture', 'groupResizable', 'groupDeformable',
+    'groupTexturable', 'groupDoorOrWindow', 'fixedWidth', 'fixedDepth', 'fixedHeight', 'groupDropOnTopElevation', 'groupCurrency']]);
 });

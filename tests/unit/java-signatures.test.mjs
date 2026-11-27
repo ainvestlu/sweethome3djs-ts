@@ -1583,6 +1583,39 @@ test('auditTypeScript reads overload signatures of labelled tuples, and a chain 
   }
 });
 
+test('auditTypeScript reads a rest-parameter chain after locals declared without a value, which its branches assign', () => {
+  // A strict constructor keeps an argument of each shape for after the chain (plan 4, Task 7, the home furniture family): it declares
+  // the local first, with no value, and each branch assigns it. Such a declaration cannot change what the chain's tests answer, so the
+  // chain still starts the body; a declaration with a value is a statement before the chain, as any other
+  const declared = REST_PLACE.replace('        if (args.length === 1 && Family.isNamePlace(args)) {\n        } else if (args.length === 2) {\n        } else {\n        }\n',
+    '        let first: string | Base | number;\n        let second: number | undefined, third: number | undefined;\n'
+    + '        if (args.length === 1 && Family.isNamePlace(args)) {\n            first = args[0];\n        } else if (args.length === 2) {\n'
+    + '            [first, second] = args;\n        } else {\n            first = args[0];\n        }\n');
+  assert.notEqual(declared, REST_PLACE);
+  const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
+  const members = (audit) => placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]);
+  const audit = familyAudit(declared);
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'form2-without-chain'
+    || (d.kind === 'shadowed' && d.member.includes('#place('))), []);
+  assert.deepEqual(members(audit), members(familyAudit(REST_PLACE)));
+  const valued = declared.replace('        let first: string | Base | number;\n', '        let first: string | Base | number = args[0];\n');
+  assert.notEqual(valued, declared);
+  assert.equal(familyDefects(familyAudit(valued)).filter((d) => d.kind === 'form2-without-chain').length, 1);
+});
+
+test('auditTypeScript reads an element of a tuple by its own type, not by the type of the tuple\'s first member', () => {
+  // args[2] of a rest parameter of tuples, passed on in a strict constructor (plan 4, Task 7: super(args[0], piece, args[2])): the
+  // element's type is the checker's (string[] | null there), where the rule for list[0] of an array took the first member's
+  const pair = TS_FAMILY.replace('        this.resize(1);\n', '        const pair: [string, number] = ["a", 2];\n        this.resize(pair[1]);\n');
+  assert.notEqual(pair, TS_FAMILY);
+  const at = (audit) => familyDefects(audit).filter((d) => d.kind === 'call' && d.at && d.at.includes('Family.ts'));
+  assert.deepEqual(at(familyAudit(pair)), []);
+  // the element of a plain array still reads as its element type: a string array's element is refused by resize(float)
+  const list = TS_FAMILY.replace('        this.resize(1);\n', '        const names: string[] = ["a"];\n        this.resize(names[0]);\n');
+  assert.notEqual(list, TS_FAMILY);
+  assert.equal(at(familyAudit(list)).length, 1);
+});
+
 test('auditTypeScript reads a tuple overload by position, and refuses one it cannot hold to one Java shape (near misses)', () => {
   const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
   const members = (audit) => placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]);

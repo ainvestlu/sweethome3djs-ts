@@ -196,3 +196,14 @@ test('HomeShelfUnit.setShelfElevations compares the elevations with Arrays.equal
   unit.setShelfElevations(pageArray(page, [NaN]));
   assert.equal(events.length, 2);
 });
+
+test('HomeShelfUnit.setShelfElevations throws Java\'s NullPointerException messages for a null array (HS:101, 104)', () => {
+  // Printed by OpenJDK 21 (a probe of HomeShelfUnit.java of bb90e71, compiled without local variable names, for a shelf unit whose
+  // ShelfUnit gave null elevations, then for null elevations given): Cannot read the array length because "this.shelfElevations" is
+  // null, and Cannot read the array length because "<parameter1>" is null
+  const nullPointer = (message) => (error) => error instanceof PageTypeError && error.message === message;
+  assert.throws(() => new HomeShelfUnit(nullArraysShelf()).setShelfElevations(pageArray(page, [10])),
+    nullPointer('Cannot read the array length because "this.shelfElevations" is null'));
+  assert.throws(() => new HomeShelfUnit(catalogShelf()).setShelfElevations(null),
+    nullPointer('Cannot read the array length because "<parameter1>" is null'));
+});

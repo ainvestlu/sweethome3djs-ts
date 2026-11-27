@@ -19,113 +19,154 @@
  */
 /**
  * A shelf unit in {@linkplain Home home}.
- * @class
- * @extends HomePieceOfFurniture
  * @author Emmanuel Puybaret
  */
 class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
-    /*private*/ shelfElevations: number[];
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeShelfUnit";
 
-    /*private*/ shelfBoxes: BoxBounds[];
+    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
+    public static __interfaces: string[];
+
+    /** The fields the page's recorder does not send (Java's transient ones and the cache). */
+    public static readonly __transients: string[] = ['shapeCache', 'propertyChangeSupport'];
+
+    // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
+    private shelfElevations: number[] | null;
+
+    private shelfBoxes: BoxBounds[];
 
     /**
      * Creates a shelf unit from an existing one. No additional properties will be copied.
      * @java HomeShelfUnit(com.eteks.sweethome3d.model.ShelfUnit)
      */
-    public constructor(shelfUnit: ShelfUnit);
+    public constructor(...args: HomeShelfUnit.ShelfUnitArguments);
     /**
      * Creates a shelf unit from an existing one, with the additional properties named in <code>copiedProperties</code>, or all of
      * them if it is <code>null</code>.
      * @java HomeShelfUnit(com.eteks.sweethome3d.model.ShelfUnit,java.lang.String[])
      */
-    public constructor(shelfUnit: ShelfUnit, copiedProperties: string[] | null);
+    public constructor(...args: HomeShelfUnit.ShelfUnitPropertiesArguments);
     /**
      * Creates a shelf unit of the given <code>id</code> from an existing one. No additional properties will be copied.
      * @java HomeShelfUnit(java.lang.String,com.eteks.sweethome3d.model.ShelfUnit)
      */
-    public constructor(id: string | null, shelfUnit: ShelfUnit);
+    public constructor(...args: HomeShelfUnit.IdArguments);
     /**
      * Creates a shelf unit of the given <code>id</code> from an existing one, with the additional properties named in
      * <code>copiedProperties</code>, or all of them if it is <code>null</code>.
      * @java HomeShelfUnit(java.lang.String,com.eteks.sweethome3d.model.ShelfUnit,java.lang.String[])
      */
-    public constructor(id: string | null, shelfUnit: ShelfUnit, copiedProperties: string[] | null);
-    public constructor(id?: any, shelfUnit?: any, copiedProperties?: any) {
-        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 3-argument constructor (HS:79-83). The
-        // parameters are named after it; each other branch moves its arguments to their places, with its chain's defaults.
-        if (arguments.length === 1) {
+    public constructor(...args: HomeShelfUnit.IdPropertiesArguments);
+    public constructor(...args: HomeShelfUnit.Arguments) {
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 3-argument constructor (HS:79-83), which
+        // calls HomePieceOfFurniture's (HPF:409). Each branch takes the shelf unit and the names to copy from its shape, with its chain's
+        // defaults; TypeScript narrows the union of the shapes by the number of arguments and the type guard (docs/AUDIT.md, "A rest
+        // parameter and its type guards").
+        let shelfUnit: ShelfUnit;
+        if (args.length === 1) {
             // (shelfUnit), HS:46-48: this(shelfUnit, EMPTY_PROPERTY_ARRAY), then HS:57-59: this(createId("shelfUnit"), ...)
-            [shelfUnit, copiedProperties] = [id, HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY];
-            super(HomeObject.createId("shelfUnit"), shelfUnit, copiedProperties);
-        } else if (arguments.length === 2 && (shelfUnit instanceof Array || shelfUnit === null)) {
+            shelfUnit = args[0];
+            super(HomeObject.createId("shelfUnit"), shelfUnit, HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY);
+        } else if (args.length === 2 && HomeShelfUnit.isShelfUnitPropertiesArguments(args)) {
             // (shelfUnit, copiedProperties), HS:57-59: this(createId("shelfUnit"), shelfUnit, copiedProperties)
-            [shelfUnit, copiedProperties] = [id, shelfUnit];
-            super(HomeObject.createId("shelfUnit"), shelfUnit, copiedProperties);
-        } else if (arguments.length === 2) {
+            shelfUnit = args[0];
+            super(HomeObject.createId("shelfUnit"), shelfUnit, args[1]);
+        } else if (args.length === 2) {
             // (id, shelfUnit), HS:67-69: this(id, shelfUnit, EMPTY_PROPERTY_ARRAY)
-            copiedProperties = HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY;
-            super(id, shelfUnit, copiedProperties);
+            shelfUnit = args[1];
+            super(args[0], shelfUnit, HomePieceOfFurniture.EMPTY_PROPERTY_ARRAY);
         } else {
-            // (id, shelfUnit, copiedProperties), HS:79-80
-            super(id, shelfUnit, copiedProperties);
+            // (id, shelfUnit, copiedProperties), HS:79-83
+            shelfUnit = args[1];
+            super(args[0], shelfUnit, args[2]);
         }
         this.shelfElevations = shelfUnit.getShelfElevations();
         this.shelfBoxes = shelfUnit.getShelfBoxes();
     }
 
     /**
-     * Returns the elevation(s) at which other objects can be placed on this shelf unit.
-     * @return {float[]}
+     * Returns <code>true</code> for the arguments of the (shelfUnit, copiedProperties) shape: an array or null second, where the (id,
+     * shelfUnit) shape has a shelf unit (HS:57-59, HS:67-69).
      */
-    public getShelfElevations(): number[] {
-        return this.shelfElevations != null ? /* clone */this.shelfElevations.slice(0) : null;
+    private static isShelfUnitPropertiesArguments(args: HomeShelfUnit.ShelfUnitPropertiesArguments | HomeShelfUnit.IdArguments):
+            args is HomeShelfUnit.ShelfUnitPropertiesArguments {
+        return args[1] instanceof Array || args[1] === null;
+    }
+
+    /**
+     * Returns the elevation(s) at which other objects can be placed on this shelf unit.
+     */
+    public getShelfElevations(): number[] | null {
+        return this.shelfElevations != null ? this.shelfElevations.slice(0) : null;
     }
 
     /**
      * Sets the elevation(s) at which other objects can be placed on this shelf unit.
      * Once this light is updated, listeners added to this light will receive a change notification.
-     * @param {float[]} shelfElevations elevation of the shelves
+     * @param shelfElevations elevation of the shelves
      */
-    public setShelfElevations(shelfElevations: number[]) {
-        if (!Arrays.equals(shelfElevations, this.shelfElevations)){
-            const oldShelfElevations: number[] = this.shelfElevations.length === 0 ? this.shelfElevations : /* clone */this.shelfElevations.slice(0);
-            this.shelfElevations = shelfElevations.length === 0 ? shelfElevations : /* clone */shelfElevations.slice(0);
-            this.firePropertyChange(/* name */"SHELF_ELEVATIONS", oldShelfElevations, shelfElevations);
+    public setShelfElevations(shelfElevations: number[] | null): void {
+        if (!Arrays.equals(shelfElevations, this.shelfElevations)) {
+            // Java's NullPointerExceptions at HS:101 and HS:104 (messages printed by OpenJDK 21)
+            if (this.shelfElevations == null) {
+                throw new TypeError('Cannot read the array length because "this.shelfElevations" is null');
+            }
+            const oldShelfElevations = this.shelfElevations.length === 0 ? this.shelfElevations : this.shelfElevations.slice(0);
+            if (shelfElevations == null) {
+                throw new TypeError('Cannot read the array length because "<parameter1>" is null');
+            }
+            this.shelfElevations = shelfElevations.length === 0 ? shelfElevations : shelfElevations.slice(0);
+            this.firePropertyChange("SHELF_ELEVATIONS", oldShelfElevations, shelfElevations);
         }
     }
 
     /**
      * Returns the coordinates of the shelf box(es) in which other objects can be placed in this shelf unit.
-     * @return {com.eteks.sweethome3d.model.BoxBounds[]}
      */
     public getShelfBoxes(): BoxBounds[] {
-        return /* clone */this.shelfBoxes.slice(0);
+        return this.shelfBoxes.slice(0);
     }
 
     /**
      * Sets the coordinates of the shelf box(es) in which other objects can be placed in this shelf.
      * Once this light is updated, listeners added to this light will receive a change notification.
      * @param shelfElevations elevation of the shelves
-     * @param {com.eteks.sweethome3d.model.BoxBounds[]} shelfBoxes
      */
-    public setShelfBoxes(shelfBoxes: BoxBounds[]) {
-        if (!Arrays.equals(shelfBoxes, this.shelfBoxes)){
-            const oldShelfBoxes: BoxBounds[] = this.shelfBoxes.length === 0 ? this.shelfBoxes : /* clone */this.shelfBoxes.slice(0);
-            this.shelfBoxes = shelfBoxes.length === 0 ? shelfBoxes : /* clone */shelfBoxes.slice(0);
-            this.firePropertyChange(/* name */"SHELF_BOXES", oldShelfBoxes, shelfBoxes);
+    public setShelfBoxes(shelfBoxes: BoxBounds[]): void {
+        if (!Arrays.equals(shelfBoxes, this.shelfBoxes)) {
+            const oldShelfBoxes = this.shelfBoxes.length === 0 ? this.shelfBoxes : this.shelfBoxes.slice(0);
+            this.shelfBoxes = shelfBoxes.length === 0 ? shelfBoxes : shelfBoxes.slice(0);
+            this.firePropertyChange("SHELF_BOXES", oldShelfBoxes, shelfBoxes);
         }
     }
 
     /**
      * Returns a clone of this shelf unit.
-     * @return {HomeShelfUnit}
      */
     public clone(): HomeShelfUnit {
-        return <HomeShelfUnit>super.clone();
+        return super.clone() as HomeShelfUnit;
     }
 }
-HomeShelfUnit["__class"] = "com.eteks.sweethome3d.model.HomeShelfUnit";
-HomeShelfUnit["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable","com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.ShelfUnit","com.eteks.sweethome3d.model.Elevatable"];
+HomeShelfUnit["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.PieceOfFurniture",
+    "com.eteks.sweethome3d.model.ShelfUnit", "com.eteks.sweethome3d.model.Elevatable"];
 
-HomeShelfUnit['__transients'] = ['shapeCache', 'propertyChangeSupport'];
+namespace HomeShelfUnit {
+    // The arguments of each Java constructor, in the order of the overload signatures (each tuple is the parameter list of its
+    // overload): the implementation takes their union, and TypeScript narrows it by their number and the type guard
+
+    /** HS:46-48. */
+    export type ShelfUnitArguments = [shelfUnit: ShelfUnit];
+
+    /** HS:57-59. */
+    export type ShelfUnitPropertiesArguments = [shelfUnit: ShelfUnit, copiedProperties: string[] | null];
+
+    /** HS:67-69. */
+    export type IdArguments = [id: string | null, shelfUnit: ShelfUnit];
+
+    /** HS:79-83, the shape every other one ends in. */
+    export type IdPropertiesArguments = [id: string | null, shelfUnit: ShelfUnit, copiedProperties: string[] | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = ShelfUnitArguments | ShelfUnitPropertiesArguments | IdArguments | IdPropertiesArguments;
+}
 

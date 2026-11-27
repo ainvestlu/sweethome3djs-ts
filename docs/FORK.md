@@ -3032,6 +3032,21 @@ made.
 - After: `Objects.checkIndex(0, length)` before the read, as for defect 167.
 - Proof: the `(defect 178)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
 
+## Recorder keys renamed for Step 2 (2026-11-27)
+
+The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own
+properties under their JS names, less its class's `__transients`; Step 2's server will read these records (`docs/REFACTOR.md`, carry
+item 12). A rename of a field is a change of what it receives, listed here.
+
+- `HomeFurnitureGroup` (model refactor plan 4, Task 7, ruling PF4-7): the six fields `HomeFurnitureGroup.java:45-53` shares by name with
+  `HomePieceOfFurniture` were sent under JSweet's names, `__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, `..._deformable`,
+  `..._texturable`, `..._doorOrWindow`, `..._dropOnTopElevation` and `..._currency`; they are now `groupResizable`, `groupDeformable`,
+  `groupTexturable`, `groupDoorOrWindow`, `groupDropOnTopElevation` and `groupCurrency`, at the same places in the record (after
+  `furniture`; `fixedWidth`, `fixedDepth` and `fixedHeight` between the fourth and the fifth). Not the plain Java names: those are the
+  piece's own fields, which Java keeps apart from the group's (`HomePieceOfFurniture.setCurrency` on a group writes the piece's
+  `currency`, which the group's `getCurrency` does not read). Pinned by `tests/unit/core/recorder-keys.test.mjs`, which keeps the old
+  names in a comment. No other key of the home furniture family changed name or place.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

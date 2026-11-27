@@ -42,16 +42,16 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `Home.ts` | 2425 | 226 | 2425 | 226 | 0 |
 | `HomeApplication.ts` | 154 | 12 | 117 | 0 | 3 |
 | `HomeDescriptor.ts` | 70 | 0 | 59 | 0 | 3 |
-| `HomeDoorOrWindow.ts` | 528 | 14 | 417 | 3 | 2 |
+| `HomeDoorOrWindow.ts` | 528 | 14 | 441 | 0 | 3 |
 | `HomeEnvironment.ts` | 995 | 44 | 560 | 0 | 3 |
-| `HomeFurnitureGroup.ts` | 1488 | 35 | 1289 | 14 | 2 |
-| `HomeLight.ts` | 196 | 17 | 166 | 3 | 2 |
+| `HomeFurnitureGroup.ts` | 1488 | 35 | 1172 | 0 | 3 |
+| `HomeLight.ts` | 196 | 17 | 206 | 0 | 3 |
 | `HomeMaterial.ts` | 162 | 23 | 132 | 0 | 3 |
 | `HomeObject.ts` | 233 | 30 | 324 | 0 | 3 |
-| `HomePieceOfFurniture.ts` | 2690 | 96 | 1854 | 16 | 2 |
+| `HomePieceOfFurniture.ts` | 2690 | 96 | 1810 | 0 | 3 |
 | `HomePrint.ts` | 285 | 19 | 181 | 0 | 3 |
 | `HomeRecorder.ts` | 51 | 0 | 37 | 0 | 3 |
-| `HomeShelfUnit.ts` | 150 | 15 | 131 | 3 | 2 |
+| `HomeShelfUnit.ts` | 150 | 15 | 172 | 0 | 3 |
 | `HomeTexture.ts` | 637 | 66 | 261 | 0 | 3 |
 | `IllegalHomonymException.ts` | 45 | 1 | 39 | 0 | 3 |
 | `InterruptedRecorderException.ts` | 43 | 1 | 36 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 18164 | 265 | |
+| **62 files** | 24625 | 1724 | 18108 | 226 | |
 
 ## Rulings of plan 3
 
@@ -237,6 +237,8 @@ own ES2015 `Map`, declared for the ES5 library.
 Plan 4, Task 4 added: the browser's own ES2015 `Object.assign`, declared for the ES5 library (the field copy of a stage-3 `clone`,
 P4-D), and the audit's reading of overload signatures of labelled tuples, a rest-parameter chain and its static type guards
 (`docs/AUDIT.md`, "A rest parameter and its type guards").
+Plan 4, Task 7 added to the audit: a form-2 chain may follow locals declared without a value, and an element of a tuple (`args[2]`)
+is typed by the checker (`docs/AUDIT.md`, the same section).
 
 **Code, found by plan 3**
 3. Floats saved in every home, to change together with `HomeXMLExporter`'s float writing (so that a default home still omits its
@@ -322,6 +324,13 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
     lists the change here and in `docs/FORK.md` for Step 2. Not for the plain names: those are the piece's own fields, which Java
     keeps apart from the group's (`HomePieceOfFurniture.setCurrency` on a group writes the piece's `currency`, the group's
     `getCurrency` reads its own; the DOOR_OR_WINDOW comparator reads the piece's `doorOrWindow`).
+    *The home furniture family's stage 3 (plan 4, Task 7)*: the group's six JSweet names are now `groupResizable`,
+    `groupDeformable`, `groupTexturable`, `groupDoorOrWindow`, `groupDropOnTopElevation` and `groupCurrency`, at the same places
+    (ruling PF4-7; listed for Step 2 in `docs/FORK.md`, "Recorder keys renamed for Step 2"; the recorder-keys test pins the new names
+    and keeps the old ones in a comment). Every other key of the five classes keeps its name and place: the fields are declared
+    without initializers and first set in the constructors in the order of their declarations (the piece's `modelRotation` read from
+    the copied piece at its place, as Java's default null is never seen), the group's `furniture` and abilities at once with their
+    first values (HG:106-109).
 
 **Code, still open from plans 1 and 2** (details in the batch-3 list below)
 13. `AspectRatio.ts:43`, `getValue(): number | null`: narrow it at the controllers' division sites (item 5) when they go strict;

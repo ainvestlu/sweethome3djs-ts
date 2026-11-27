@@ -958,16 +958,16 @@
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 416,
-      "total": 416
+      "covered": 440,
+      "total": 440
     },
     "branches": {
-      "covered": 62,
-      "total": 66
+      "covered": 63,
+      "total": 67
     },
     "functions": {
-      "covered": 29,
-      "total": 29
+      "covered": 30,
+      "total": 30
     },
     "setAside": {
       "branches": {
@@ -1024,12 +1024,12 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1299,
-      "total": 1299
+      "covered": 1172,
+      "total": 1172
     },
     "branches": {
-      "covered": 217,
-      "total": 222
+      "covered": 219,
+      "total": 224
     },
     "functions": {
       "covered": 78,
@@ -1057,16 +1057,16 @@
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 165,
-      "total": 165
+      "covered": 205,
+      "total": 205
     },
     "branches": {
-      "covered": 33,
-      "total": 37
+      "covered": 34,
+      "total": 38
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -1156,16 +1156,16 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 1858,
-      "total": 1858
+      "covered": 1809,
+      "total": 1809
     },
     "branches": {
-      "covered": 393,
-      "total": 393
+      "covered": 386,
+      "total": 386
     },
     "functions": {
-      "covered": 123,
-      "total": 123
+      "covered": 125,
+      "total": 125
     },
     "setAside": {
       "branches": {
@@ -1255,16 +1255,16 @@
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
     "lines": {
-      "covered": 130,
-      "total": 130
+      "covered": 171,
+      "total": 171
     },
     "branches": {
-      "covered": 28,
-      "total": 32
+      "covered": 33,
+      "total": 37
     },
     "functions": {
-      "covered": 6,
-      "total": 6
+      "covered": 7,
+      "total": 7
     },
     "setAside": {
       "branches": {

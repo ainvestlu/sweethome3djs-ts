@@ -605,7 +605,7 @@ test('a door bound to its wall is unbound when its group moves, turns or deepens
     [206.63351, 93.18422, 0.5, 120.0, 30.0, 100.0, 100.0, false]], 'deepened');
 });
 
-// Plan 4, Task 7: the defects 176-178. The values were printed by
+// Plan 4, Task 7: the defects 176-178, and Java's NullPointerExceptions of updateLocationAndSize (stage 3). The values were printed by
 // OpenJDK 21 running a probe of HomeFurnitureGroup.java of bb90e71, in the model package (for the package-private
 // addPieceOfFurniture), on the same groups: a subclass of HomeFurnitureGroup whose getFurniture returns a new empty ArrayList, a
 // subclass of HomePieceOfFurniture whose getLevel returns null at its first call and a level after.
@@ -660,4 +660,24 @@ test('a piece moved in a group whose getFurniture is empty throws Java\'s IndexO
   const child = piece('child');
   new EmptyFurnitureGroup(pageArray(page, [child]), 'empty');
   assertThrowsOutOfBounds(() => child.setX(100), 'Index 0 out of bounds for length 0');
+});
+
+test('updateLocationAndSize throws Java\'s NullPointerException for no piece once the groups are opened, or a level found late (HG:180-232)', () => {
+  // HG:226-232: a group of a group whose getFurniture is empty finds no piece, and reads the center of a null rectangle. Printed:
+  // java.lang.NullPointerException: Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "<local8>" is null
+  const empty = new EmptyFurnitureGroup(pageArray(page, [piece('other')]), 'empty');
+  assertThrowsNullPointer(() => new HomeFurnitureGroup(pageArray(page, [empty]), 'group'),
+    'Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "<local8>" is null');
+  // HG:180-197: a piece without a level in the first loop and with one in the second leaves minLevel null. Printed:
+  // java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null
+  const level = new Level('level', 0, 12, 250);
+  class LateLevelPiece extends HomePieceOfFurniture {
+    getLevel() {
+      this.levelCalls = (this.levelCalls || 0) + 1;
+      return this.levelCalls > 1 ? level : null;
+    }
+  }
+  const late = new LateLevelPiece(catalogPiece('late', 10, 10, 10, 0));
+  assertThrowsNullPointer(() => new HomeFurnitureGroup(pageArray(page, [late]), 'group'),
+    'Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null');
 });

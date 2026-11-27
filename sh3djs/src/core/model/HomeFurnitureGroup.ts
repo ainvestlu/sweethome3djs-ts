@@ -19,32 +19,42 @@
  */
 /**
  * A group of furniture of furniture.
- * @class
- * @extends HomePieceOfFurniture
  * @author Emmanuel Puybaret
  */
 class HomeFurnitureGroup extends HomePieceOfFurniture {
-    /*private*/ furniture: Array<HomePieceOfFurniture>;
+    public static readonly __class: string = "com.eteks.sweethome3d.model.HomeFurnitureGroup";
 
-    /*private*/ __com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable: boolean;
+    /** The Java interfaces, read by JSweet-style interface tests (set below the class, where the signature audit reads it). */
+    public static __interfaces: string[];
 
-    /*private*/ __com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable: boolean;
+    /** The fields the page's recorder does not send (Java's transient ones and the cache). */
+    public static readonly __transients: string[] = ['furnitureListener', 'shapeCache', 'propertyChangeSupport'];
 
-    /*private*/ __com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable: boolean;
+    // The fields of HG:44-58, in the order of their declarations: the order of the keys the page's recorder sends
+    // (tests/unit/core/recorder-keys.test.mjs). Java's resizable, deformable, texturable, doorOrWindow, dropOnTopElevation and
+    // currency are named group... here: they are the group's own, apart from the piece's fields of the same Java names, which
+    // HomePieceOfFurniture's methods read (docs/FORK.md, "Recorder keys renamed for Step 2")
+    private furniture: HomePieceOfFurniture[];
 
-    /*private*/ __com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow: boolean;
+    private groupResizable: boolean;
 
-    /*private*/ fixedWidth: number;
+    private groupDeformable: boolean;
 
-    /*private*/ fixedDepth: number;
+    private groupTexturable: boolean;
 
-    /*private*/ fixedHeight: number;
+    private groupDoorOrWindow: boolean;
 
-    /*private*/ __com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation: number;
+    private fixedWidth: number;
 
-    /*private*/ __com_eteks_sweethome3d_model_HomeFurnitureGroup_currency: string;
+    private fixedDepth: number;
 
-    /*private*/ furnitureListener: PropertyChangeListener;
+    private fixedHeight: number;
+
+    private groupDropOnTopElevation: number;
+
+    private groupCurrency: string | null;
+
+    private furnitureListener: PropertyChangeListener | null;
 
     /**
      * Creates a group from the given <code>furniture</code> list, at the angle of its first piece.
@@ -52,72 +62,75 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * with different elevations, their elevation will be updated to be relative to the elevation of the lowest level.
      * @java HomeFurnitureGroup(java.util.List,java.lang.String)
      */
-    public constructor(furniture: HomePieceOfFurniture[], name: string | null);
+    public constructor(...args: HomeFurnitureGroup.NameArguments);
     /**
      * Creates a group from the given <code>furniture</code> list, at the angle of the leading piece.
      * @java HomeFurnitureGroup(java.util.List,com.eteks.sweethome3d.model.HomePieceOfFurniture,java.lang.String)
      */
-    public constructor(furniture: HomePieceOfFurniture[], leadingPiece: HomePieceOfFurniture, name: string | null);
+    public constructor(...args: HomeFurnitureGroup.LeadingPieceArguments);
     /**
      * Creates a group from the given <code>furniture</code> list, at the given <code>angle</code>.
      * @java HomeFurnitureGroup(java.util.List,float,boolean,java.lang.String)
      */
-    public constructor(furniture: HomePieceOfFurniture[], angle: number, modelMirrored: boolean, name: string | null);
+    public constructor(...args: HomeFurnitureGroup.AngleArguments);
     /**
      * Creates a group of the given <code>id</code> from the given <code>furniture</code> list, at the given <code>angle</code>.
      * @java HomeFurnitureGroup(java.lang.String,java.util.List,float,boolean,java.lang.String)
      */
-    public constructor(id: string | null, furniture: HomePieceOfFurniture[], angle: number, modelMirrored: boolean, name: string | null);
-    public constructor(id?: any, furniture?: any, angle?: any, modelMirrored?: any, name?: any) {
-        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 5-argument constructor (HG:101-139). The
-        // parameters are named after it; each other branch moves its arguments to their places, with its chain's values. Each
-        // super call reads furniture.get(0) after its own check (Java's IndexOutOfBoundsException for an empty list, defect 167),
-        // its arguments cast to their Java types: the signature audit then places it on the (String, PieceOfFurniture) shape.
-        if (arguments.length === 2) {
+    public constructor(...args: HomeFurnitureGroup.IdArguments);
+    public constructor(...args: HomeFurnitureGroup.Arguments) {
+        // super(...) in each branch (docs/AUDIT.md, form 2): every Java chain ends in the 5-argument constructor (HG:101-139). Each
+        // branch takes the values of its shape, with its chain's, in Java's order of evaluation; TypeScript narrows the union of the
+        // shapes by the number of arguments. Each super call reads furniture.get(0) after its own check (Java's
+        // IndexOutOfBoundsException for an empty list, defect 167).
+        let furniture: HomePieceOfFurniture[];
+        let angle: number;
+        let modelMirrored: boolean;
+        let name: string | null;
+        if (args.length === 2) {
             // (furniture, name), HG:65-68: this(furniture, furniture.get(0), name), then HG:80: leadingPiece.getAngle()
-            [furniture, name] = [id, furniture];
+            [furniture, name] = args;
             Objects.checkIndex(0, furniture.length);
             [angle, modelMirrored] = [furniture[0].getAngle(), false];
-            id = HomeObject.createId("furnitureGroup");
+            const id = HomeObject.createId("furnitureGroup");
             Objects.checkIndex(0, furniture.length);
-            super(<string>id, <HomePieceOfFurniture>furniture[0]);
-        } else if (arguments.length === 3) {
+            super(id, furniture[0]);
+        } else if (args.length === 3) {
             // (furniture, leadingPiece, name), HG:77-81: this(furniture, leadingPiece.getAngle(), false, name)
-            [furniture, angle, modelMirrored, name] = [id, furniture.getAngle(), false, angle];
-            id = HomeObject.createId("furnitureGroup");
+            const leadingPiece = args[1];
+            [furniture, name] = [args[0], args[2]];
+            [angle, modelMirrored] = [leadingPiece.getAngle(), false];
+            const id = HomeObject.createId("furnitureGroup");
             Objects.checkIndex(0, furniture.length);
-            super(<string>id, <HomePieceOfFurniture>furniture[0]);
-        } else if (arguments.length === 4) {
+            super(id, furniture[0]);
+        } else if (args.length === 4) {
             // (furniture, angle, modelMirrored, name), HG:89-93: this(createId("furnitureGroup"), furniture, angle, modelMirrored, name)
-            [furniture, angle, modelMirrored, name] = [id, furniture, angle, modelMirrored];
-            id = HomeObject.createId("furnitureGroup");
+            [furniture, angle, modelMirrored, name] = args;
+            const id = HomeObject.createId("furnitureGroup");
             Objects.checkIndex(0, furniture.length);
-            super(<string>id, <HomePieceOfFurniture>furniture[0]);
+            super(id, furniture[0]);
         } else {
             // (id, furniture, angle, modelMirrored, name), HG:101-105
+            const id = args[0];
+            [furniture, angle, modelMirrored, name] = [args[1], args[2], args[3], args[4]];
             Objects.checkIndex(0, furniture.length);
-            super(<string>id, <HomePieceOfFurniture>furniture[0]);
+            super(id, furniture[0]);
         }
-        // Java's default values of the fields (HG:44-58), set in the order of their declarations: the order of the keys the page's
-        // recorder sends (tests/unit/core/recorder-keys.test.mjs)
-        this.furniture = null;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = false;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = false;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = false;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = false;
+        // HG:106-109, each field first set in the order of the declarations: Java's default value for those it sets later (HG:44-58)
+        this.furniture = furniture.slice(0);
+        this.groupResizable = true;
+        this.groupDeformable = true;
+        this.groupTexturable = true;
+        this.groupDoorOrWindow = false;
         this.fixedWidth = 0;
         this.fixedDepth = 0;
         this.fixedHeight = 0;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = 0;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null;
+        this.groupDropOnTopElevation = 0;
+        this.groupCurrency = null;
         this.furnitureListener = null;
-        // HG:106-138
-        this.furniture = /* unmodifiableList */furniture.slice(0);
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
-        let movable: boolean = true;
-        let visible: boolean = false;
+        // HG:111-138
+        let movable = true;
+        let visible = false;
         for (let index = 0; index < furniture.length; index++) {
             const piece = furniture[index];
             movable = piece.isMovable() && movable;
@@ -145,154 +158,138 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Updates the location and size of this group from the furniture it contains.
-     * @param {HomePieceOfFurniture[]} furniture
-     * @param {number} angle
-     * @param {boolean} init
-     * @private
+     * Updates the location and size of this group from the furniture it contains (HG:156-261). Private in Java; not private here,
+     * as the nested <code>LocationAndSizeChangeListener</code> calls it from outside the class body.
      */
-    updateLocationAndSize(furniture: Array<HomePieceOfFurniture>, angle: number, init: boolean) {
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = true;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = true;
+    updateLocationAndSize(furniture: HomePieceOfFurniture[], angle: number, init: boolean): void {
+        this.groupResizable = true;
+        this.groupDeformable = true;
+        this.groupTexturable = true;
+        this.groupDoorOrWindow = true;
         // List.get(0): the list of a subclass's getFurniture may be empty (defect 178)
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = /* get */furniture[Objects.checkIndex(0, furniture.length)].getCurrency();
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable = piece.isResizable() && this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable;
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = piece.isDeformable() && this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable;
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = piece.isTexturable() && this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable;
-                this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = piece.isDoorOrWindow() && this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow;
-                if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency != null){
-                    if (piece.getCurrency() == null || !(piece.getCurrency() === this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency)){
-                        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = null;
-                    }
+        this.groupCurrency = furniture[Objects.checkIndex(0, furniture.length)].getCurrency();
+        for (let index = 0; index < furniture.length; index++) {
+            const piece = furniture[index];
+            this.groupResizable = piece.isResizable() && this.groupResizable;
+            this.groupDeformable = piece.isDeformable() && this.groupDeformable;
+            this.groupTexturable = piece.isTexturable() && this.groupTexturable;
+            this.groupDoorOrWindow = piece.isDoorOrWindow() && this.groupDoorOrWindow;
+            if (this.groupCurrency != null) {
+                const pieceCurrency = piece.getCurrency();
+                if (pieceCurrency == null || !(pieceCurrency === this.groupCurrency)) {
+                    this.groupCurrency = null;
                 }
             }
         }
-        let elevation: number = 3.4028235E38;
-        if (init){
-            let minLevel: Level = null;
-            for(let index = 0; index < furniture.length; index++) {
-                let piece = furniture[index];
-                {
-                    const level: Level = piece.getLevel();
-                    if (level != null && (minLevel == null || level.getElevation() < minLevel.getElevation())){
-                        minLevel = level;
-                    }
+        let elevation = 3.4028235E38; // Float.MAX_VALUE
+        if (init) {
+            let minLevel: Level | null = null;
+            for (let index = 0; index < furniture.length; index++) {
+                const level = furniture[index].getLevel();
+                if (level != null && (minLevel == null || level.getElevation() < minLevel.getElevation())) {
+                    minLevel = level;
                 }
             }
-            for(let index = 0; index < furniture.length; index++) {
-                let piece = furniture[index];
-                {
-                    if (piece.getLevel() != null){
-                        elevation = Math.min(elevation, piece.getGroundElevation() - minLevel.getElevation());
-                        piece.setElevation(piece.getGroundElevation() - minLevel.getElevation());
-                        piece.setLevel(null);
-                    } else {
-                        elevation = Math.min(elevation, piece.getElevation());
+            for (let index = 0; index < furniture.length; index++) {
+                const piece = furniture[index];
+                if (piece.getLevel() != null) {
+                    if (minLevel == null) {
+                        // Java's NullPointerException at HG:189 (message printed by OpenJDK 21): a piece without a level in the
+                        // first loop has one here (a subclass's getLevel)
+                        throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "<local5>" is null');
                     }
-                }
-            }
-        } else {
-            for(let index = 0; index < furniture.length; index++) {
-                let piece = furniture[index];
-                {
+                    elevation = Math.min(elevation, piece.getGroundElevation() - minLevel.getElevation());
+                    piece.setElevation(piece.getGroundElevation() - minLevel.getElevation());
+                    piece.setLevel(null);
+                } else {
                     elevation = Math.min(elevation, piece.getElevation());
                 }
             }
+        } else {
+            for (let index = 0; index < furniture.length; index++) {
+                elevation = Math.min(elevation, furniture[index].getElevation());
+            }
         }
-        let height: number = 0;
-        let dropOnTopElevation: number = -1;
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                height = Math.max(height, piece.getElevation() + piece.getHeightInPlan());
-                if (piece.getDropOnTopElevation() >= 0){
-                    dropOnTopElevation = Math.max(dropOnTopElevation, piece.getElevation() + piece.getHeightInPlan() * piece.getDropOnTopElevation());
-                }
+        let height = 0;
+        let dropOnTopElevation = -1;
+        for (let index = 0; index < furniture.length; index++) {
+            const piece = furniture[index];
+            height = Math.max(height, piece.getElevation() + piece.getHeightInPlan());
+            if (piece.getDropOnTopElevation() >= 0) {
+                dropOnTopElevation = Math.max(dropOnTopElevation,
+                    piece.getElevation() + piece.getHeightInPlan() * piece.getDropOnTopElevation());
             }
         }
         height -= elevation;
         dropOnTopElevation -= elevation;
-        const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(-angle);
-        let unrotatedBoundingRectangle: java.awt.geom.Rectangle2D = null;
-        {
-            let array = this.getFurnitureWithoutGroups(furniture);
-            for(let index = 0; index < array.length; index++) {
-                let piece = array[index];
-                {
-                    const pieceShape: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-                    const points: number[][] = piece.getPoints();
-                    pieceShape.moveTo(points[0][0], points[0][1]);
-                    for(let i: number = 1; i < points.length; i++) {{
-                        pieceShape.lineTo(points[i][0], points[i][1]);
-                    };}
-                    pieceShape.closePath();
-                    if (unrotatedBoundingRectangle == null){
-                        unrotatedBoundingRectangle = pieceShape.createTransformedShape(rotation).getBounds2D();
-                    } else {
-                        unrotatedBoundingRectangle.add(pieceShape.createTransformedShape(rotation).getBounds2D());
-                    }
-                }
+        const rotation = java.awt.geom.AffineTransform.getRotateInstance(-angle);
+        let unrotatedBoundingRectangle: java.awt.geom.Rectangle2D | null = null;
+        const pieces = this.getFurnitureWithoutGroups(furniture);
+        for (let index = 0; index < pieces.length; index++) {
+            const pieceShape = new java.awt.geom.GeneralPath();
+            const points = pieces[index].getPoints();
+            pieceShape.moveTo(points[0][0], points[0][1]);
+            for (let i = 1; i < points.length; i++) {
+                pieceShape.lineTo(points[i][0], points[i][1]);
+            }
+            pieceShape.closePath();
+            if (unrotatedBoundingRectangle == null) {
+                unrotatedBoundingRectangle = pieceShape.createTransformedShape(rotation).getBounds2D();
+            } else {
+                unrotatedBoundingRectangle.add(pieceShape.createTransformedShape(rotation).getBounds2D());
             }
         }
-        const center: java.awt.geom.Point2D = new java.awt.geom.Point2D.Float(<number>unrotatedBoundingRectangle.getCenterX(), <number>unrotatedBoundingRectangle.getCenterY());
+        if (unrotatedBoundingRectangle == null) {
+            // Java's NullPointerException at HG:232 (message printed by OpenJDK 21): no piece once the groups are opened (a
+            // subclass's getFurniture)
+            throw new TypeError('Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "<local8>" is null');
+        }
+        const center = new java.awt.geom.Point2D.Float(unrotatedBoundingRectangle.getCenterX(), unrotatedBoundingRectangle.getCenterY());
         rotation.setToRotation(angle);
         rotation.transform(center, center);
-        if (this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable){
-            const width: number = <number>unrotatedBoundingRectangle.getWidth();
+        if (this.groupResizable) {
+            const width = unrotatedBoundingRectangle.getWidth();
             super.setWidth(width);
             super.setWidthInPlan(width);
-            const depth: number = <number>unrotatedBoundingRectangle.getHeight();
+            const depth = unrotatedBoundingRectangle.getHeight();
             super.setDepth(depth);
             super.setDepthInPlan(depth);
             super.setHeight(height);
             super.setHeightInPlan(height);
         } else {
-            this.fixedWidth = <number>unrotatedBoundingRectangle.getWidth();
-            this.fixedDepth = <number>unrotatedBoundingRectangle.getHeight();
+            this.fixedWidth = unrotatedBoundingRectangle.getWidth();
+            this.fixedDepth = unrotatedBoundingRectangle.getHeight();
             this.fixedHeight = height;
         }
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation = dropOnTopElevation / height;
-        super.setX(<number>center.getX());
-        super.setY(<number>center.getY());
+        this.groupDropOnTopElevation = dropOnTopElevation / height;
+        super.setX(center.getX());
+        super.setY(center.getY());
         super.setElevation(elevation);
     }
 
     /**
      * Adds a listener to the furniture of this group that will update the size and location
      * of the group when its furniture is moved or resized.
-     * @private
      */
-    addFurnitureListener() {
-        this.furnitureListener = new HomeFurnitureGroup.LocationAndSizeChangeListener(this);
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                piece.addPropertyChangeListener(this.furnitureListener);
-            }
+    private addFurnitureListener(): void {
+        const furnitureListener = new HomeFurnitureGroup.LocationAndSizeChangeListener(this);
+        this.furnitureListener = furnitureListener;
+        for (let index = 0; index < this.furniture.length; index++) {
+            this.furniture[index].addPropertyChangeListener(furnitureListener);
         }
     }
 
     /**
      * Returns all the pieces of the given <code>furniture</code> list.
-     * @param {HomePieceOfFurniture[]} furniture
-     * @return {HomePieceOfFurniture[]}
-     * @private
      */
-    getFurnitureWithoutGroups(furniture: Array<HomePieceOfFurniture>): Array<HomePieceOfFurniture> {
-        const pieces: Array<HomePieceOfFurniture> = <any>([]);
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                    /* addAll */((l1, l2) => l1.push.apply(l1, l2))(pieces, this.getFurnitureWithoutGroups((<HomeFurnitureGroup>piece).getFurniture()));
-                } else {
-                    /* add */(pieces.push(piece)>0);
-                }
+    private getFurnitureWithoutGroups(furniture: HomePieceOfFurniture[]): HomePieceOfFurniture[] {
+        let pieces: HomePieceOfFurniture[] = [];
+        for (let index = 0; index < furniture.length; index++) {
+            const piece = furniture[index];
+            if (piece instanceof HomeFurnitureGroup) {
+                pieces = pieces.concat(this.getFurnitureWithoutGroups(piece.getFurniture()));
+            } else {
+                pieces.push(piece);
             }
         }
         return pieces;
@@ -300,19 +297,14 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns the furniture of this group and of all its subgroups, including the possible child furniture groups.
-     * @return {HomePieceOfFurniture[]}
      */
-    public getAllFurniture(): Array<HomePieceOfFurniture> {
-        const pieces: Array<HomePieceOfFurniture> = <any>(this.furniture.slice(0));
-        {
-            let array = this.getFurniture();
-            for(let index = 0; index < array.length; index++) {
-                let piece = array[index];
-                {
-                    if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(pieces, (<HomeFurnitureGroup>piece).getAllFurniture());
-                    }
-                }
+    public getAllFurniture(): HomePieceOfFurniture[] {
+        let pieces = this.furniture.slice(0);
+        const furniture = this.getFurniture();
+        for (let index = 0; index < furniture.length; index++) {
+            const piece = furniture[index];
+            if (piece instanceof HomeFurnitureGroup) {
+                pieces = pieces.concat(piece.getAllFurniture());
             }
         }
         return pieces;
@@ -320,70 +312,61 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns a list of the furniture of this group.
-     * @return {HomePieceOfFurniture[]}
      */
-    public getFurniture(): Array<HomePieceOfFurniture> {
-        return /* unmodifiableList */this.furniture.slice(0);
+    public getFurniture(): HomePieceOfFurniture[] {
+        return this.furniture.slice(0);
     }
 
     /**
-     * Adds the <code>piece</code> in parameter at the given <code>index</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @param {number} index
-     * @private
+     * Adds the <code>piece</code> in parameter at the given <code>index</code>. Package-private in Java: <code>Home</code> calls it.
      */
-    addPieceOfFurniture(piece: HomePieceOfFurniture, index: number) {
-        this.furniture = <any>(this.furniture.slice(0));
+    addPieceOfFurniture(piece: HomePieceOfFurniture, index: number): void {
+        this.furniture = this.furniture.slice(0);
         piece.setLevel(this.getLevel());
         // ArrayList.add(int, E): an index out of [0, size] throws (defect 177; message printed by OpenJDK 21)
         if (index < 0 || index > this.furniture.length) {
             throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.furniture.length);
         }
-        /* add */this.furniture.splice(index, 0, piece);
+        this.furniture.splice(index, 0, piece);
         piece.addPropertyChangeListener(this.furnitureListener);
         this.updateLocationAndSize(this.furniture, this.getAngle(), false);
     }
 
     /**
-     * Deletes the <code>piece</code> in parameter from this group.
+     * Deletes the <code>piece</code> in parameter from this group. Package-private in Java: <code>Home</code> calls it.
      * @throws IllegalStateException if the last piece in this group is the one in parameter
-     * @param {HomePieceOfFurniture} piece
-     * @private
      */
-    deletePieceOfFurniture(piece: HomePieceOfFurniture) {
-        const index: number = this.furniture.indexOf(piece);
-        if (index !== -1){
-            if (/* size */(<number>this.furniture.length) > 1){
+    deletePieceOfFurniture(piece: HomePieceOfFurniture): void {
+        const index = this.furniture.indexOf(piece);
+        if (index !== -1) {
+            if (this.furniture.length > 1) {
                 piece.setLevel(null);
                 piece.removePropertyChangeListener(this.furnitureListener);
-                this.furniture = <any>(this.furniture.slice(0));
-                /* remove */this.furniture.splice(index, 1)[0];
+                this.furniture = this.furniture.slice(0);
+                this.furniture.splice(index, 1);
                 this.updateLocationAndSize(this.furniture, this.getAngle(), false);
             } else {
-                throw new IllegalStateException("Group can\'t be empty");
+                throw new IllegalStateException("Group can't be empty");
             }
         }
     }
 
     /**
      * Returns the catalog ID of this group.
-     * @return {string}
      */
-    public getCatalogId(): string {
+    public getCatalogId(): string | null {
         return super.getCatalogId();
     }
 
     /**
      * Returns the information associated with this group.
-     * @return {string}
      */
-    public getInformation(): string {
+    public getInformation(): string | null {
         return super.getInformation();
     }
 
     /**
      * Returns <code>true</code> if this group is movable.
-     * @return {boolean}
      */
     public isMovable(): boolean {
         return super.isMovable();
@@ -391,47 +374,41 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Sets whether this group is movable or not.
-     * @param {boolean} movable
      */
-    public setMovable(movable: boolean) {
+    public setMovable(movable: boolean): void {
         super.setMovable(movable);
     }
 
     /**
      * Returns <code>true</code> if all furniture of this group are doors or windows.
-     * @return {boolean}
      */
     public isDoorOrWindow(): boolean {
-        return this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow;
+        return this.groupDoorOrWindow;
     }
 
     /**
      * Returns <code>true</code> if all furniture of this group are resizable.
-     * @return {boolean}
      */
     public isResizable(): boolean {
-        return this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable;
+        return this.groupResizable;
     }
 
     /**
      * Returns <code>true</code> if all furniture of this group are deformable.
-     * @return {boolean}
      */
     public isDeformable(): boolean {
-        return this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable;
+        return this.groupDeformable;
     }
 
     /**
      * Returns <code>true</code> if all furniture of this group are texturable.
-     * @return {boolean}
      */
     public isTexturable(): boolean {
-        return this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable;
+        return this.groupTexturable;
     }
 
     /**
      * Returns <code>false</code>.
-     * @return {boolean}
      */
     public isHorizontallyRotatable(): boolean {
         return false;
@@ -439,10 +416,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns the width of this group.
-     * @return {number}
      */
     public getWidth(): number {
-        if (!this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable){
+        if (!this.groupResizable) {
             return this.fixedWidth;
         } else {
             return super.getWidth();
@@ -452,7 +428,6 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the width of this group. As a group can't be rotated around an horizontal axis,
      * its width in the horizontal plan is equal to its width.
-     * @return {number}
      */
     public getWidthInPlan(): number {
         return this.getWidth();
@@ -460,10 +435,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns the depth of this group.
-     * @return {number}
      */
     public getDepth(): number {
-        if (!this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable){
+        if (!this.groupResizable) {
             return this.fixedDepth;
         } else {
             return super.getDepth();
@@ -473,7 +447,6 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the depth of this group. As a group can't be rotated around an horizontal axis,
      * its depth in the horizontal plan is equal to its depth.
-     * @return {number}
      */
     public getDepthInPlan(): number {
         return this.getDepth();
@@ -481,10 +454,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns the height of this group.
-     * @return {number}
      */
     public getHeight(): number {
-        if (!this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable){
+        if (!this.groupResizable) {
             return this.fixedHeight;
         } else {
             return super.getHeight();
@@ -494,7 +466,6 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Returns the height of this group. As a group can't be rotated around an horizontal axis,
      * its height in the horizontal plan is equal to its height.
-     * @return {number}
      */
     public getHeightInPlan(): number {
         return this.getHeight();
@@ -502,21 +473,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns <code>true</code> if this piece or a child of this group is rotated around an horizontal axis.
-     * @return {boolean}
      */
     public isHorizontallyRotated(): boolean {
-        if (super.isHorizontallyRotated()){
+        if (super.isHorizontallyRotated()) {
             return true;
         } else {
-            {
-                let array = this.getFurniture();
-                for(let index = 0; index < array.length; index++) {
-                    let childPiece = array[index];
-                    {
-                        if (childPiece.isHorizontallyRotated()){
-                            return true;
-                        }
-                    }
+            const furniture = this.getFurniture();
+            for (let index = 0; index < furniture.length; index++) {
+                if (furniture[index].isHorizontallyRotated()) {
+                    return true;
                 }
             }
             return false;
@@ -525,79 +490,69 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns the elevation at which should be placed an object dropped on this group.
-     * @return {number}
      */
     public getDropOnTopElevation(): number {
-        return this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_dropOnTopElevation;
+        return this.groupDropOnTopElevation;
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {Object}
      */
-    public getIcon(): Content {
+    public getIcon(): Content | null {
         return null;
     }
 
     /**
      * @throws IllegalStateException
-     * @param {Object} icon
      */
-    public setIcon(icon: Content) {
-        throw new IllegalStateException("Can\'t set icon of a group");
+    public setIcon(icon: Content | null): void {
+        throw new IllegalStateException("Can't set icon of a group");
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {Object}
      */
-    public getPlanIcon(): Content {
+    public getPlanIcon(): Content | null {
         return null;
     }
 
     /**
      * @throws IllegalStateException
-     * @param {Object} planIcon
      */
-    public setPlanIcon(planIcon: Content) {
-        throw new IllegalStateException("Can\'t set plan icon of a group");
+    public setPlanIcon(planIcon: Content | null): void {
+        throw new IllegalStateException("Can't set plan icon of a group");
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {Object}
      */
-    public getModel(): Content {
+    public getModel(): Content | null {
         return null;
     }
 
     /**
      * @throws IllegalStateException
-     * @param {Object} model
      */
-    public setModel(model: Content) {
-        throw new IllegalStateException("Can\'t set model of a group");
+    public setModel(model: Content | null): void {
+        throw new IllegalStateException("Can't set model of a group");
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {number}
      */
-    public getModelSize(): number {
+    public getModelSize(): number | null {
         return null;
     }
 
     /**
      * @throws IllegalStateException
-     * @param {number} modelSize
      */
-    public setModelSize(modelSize: number) {
-        throw new IllegalStateException("Can\'t set model size of a group");
+    public setModelSize(modelSize: number | null): void {
+        throw new IllegalStateException("Can't set model size of a group");
     }
 
     /**
      * Returns an identity matrix.
-     * @return {float[][]}
      */
     public getModelRotation(): number[][] {
         return PieceOfFurniture.IDENTITY_ROTATION;
@@ -605,15 +560,13 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * @throws IllegalStateException
-     * @param {float[][]} modelRotation
      */
-    public setModelRotation(modelRotation: number[][]) {
-        throw new IllegalStateException("Can\'t set model rotation of a group");
+    public setModelRotation(modelRotation: number[][]): void {
+        throw new IllegalStateException("Can't set model rotation of a group");
     }
 
     /**
      * Returns <code>true</code>.
-     * @return {boolean}
      */
     public isModelCenteredAtOrigin(): boolean {
         return true;
@@ -621,7 +574,6 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns 0.
-     * @return {number}
      */
     public getModelFlags(): number {
         return 0;
@@ -629,15 +581,13 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * @throws IllegalStateException
-     * @param {number} modelFlags
      */
-    public setModelFlags(modelFlags: number) {
-        throw new IllegalStateException("Can\'t set model flags attribute of a group");
+    public setModelFlags(modelFlags: number): void {
+        throw new IllegalStateException("Can't set model flags attribute of a group");
     }
 
     /**
      * Returns <code>false</code>.
-     * @return {boolean}
      */
     public isBackFaceShown(): boolean {
         return false;
@@ -646,38 +596,32 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * @throws IllegalStateException
      * @deprecated
-     * @param {boolean} backFaceShown
      */
-    public setBackFaceShown(backFaceShown: boolean) {
-        throw new IllegalStateException("Can\'t set back face shown attribute of a group");
+    public setBackFaceShown(backFaceShown: boolean): void {
+        throw new IllegalStateException("Can't set back face shown attribute of a group");
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {com.eteks.sweethome3d.model.Transformation[]}
      */
-    public getModelTransformations(): Transformation[] {
+    public getModelTransformations(): Transformation[] | null {
         return null;
     }
 
     /**
      * Sets the transformations of this group.
-     * @param {com.eteks.sweethome3d.model.Transformation[]} modelTransformations
      */
-    public setModelTransformations(modelTransformations: Transformation[]) {
-        if (this.isDeformable()){
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.setModelTransformations(modelTransformations);
-                }
+    public setModelTransformations(modelTransformations: Transformation[] | null): void {
+        if (this.isDeformable()) {
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.setModelTransformations(modelTransformations);
             }
         }
     }
 
     /**
      * Returns 0.
-     * @return {number}
      */
     public getPitch(): number {
         return 0;
@@ -685,7 +629,6 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns 0.
-     * @return {number}
      */
     public getRoll(): number {
         return 0;
@@ -693,47 +636,42 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns <code>null</code>.
-     * @return {string}
      */
-    public getStaircaseCutOutShape(): string {
+    public getStaircaseCutOutShape(): string | null {
         return null;
     }
 
     /**
      * @throws IllegalStateException
-     * @param {string} staircaseCutOutShape
      */
-    public setStaircaseCutOutShape(staircaseCutOutShape: string) {
-        throw new IllegalStateException("Can\'t set staircase cut out shape of a group");
+    public setStaircaseCutOutShape(staircaseCutOutShape: string | null): void {
+        throw new IllegalStateException("Can't set staircase cut out shape of a group");
     }
 
     /**
      * Returns the creator set for this group.
-     * @return {string}
      */
-    public getCreator(): string {
+    public getCreator(): string | null {
         return super.getCreator();
     }
 
     /**
      * Returns the price of the furniture of this group with a price.
-     * @return {Big}
      */
-    public getPrice(): Big {
-        let price: Big = null;
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                if (piece.getPrice() != null){
-                    if (price == null){
-                        price = piece.getPrice();
-                    } else {
-                        price = /* add */price.plus(piece.getPrice());
-                    }
+    public getPrice(): Big | null {
+        let price: Big | null = null;
+        for (let index = 0; index < this.furniture.length; index++) {
+            // read once where Java calls the getter again for the value it tested
+            const piecePrice = this.furniture[index].getPrice();
+            if (piecePrice != null) {
+                if (price == null) {
+                    price = piecePrice;
+                } else {
+                    price = price.plus(piecePrice);
                 }
             }
         }
-        if (price == null){
+        if (price == null) {
             return super.getPrice();
         } else {
             return price;
@@ -743,15 +681,12 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Sets the price of this group.
      * @throws UnsupportedOperationException if the price of one of the pieces is set
-     * @param {Big} price
      */
-    public setPrice(price: Big) {
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                if (piece.getPrice() != null){
-                    throw new UnsupportedOperationException("Can\'t change the price of a group containing pieces with a price");
-                }
+    public setPrice(price: Big | null): void {
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            if (piece.getPrice() != null) {
+                throw new UnsupportedOperationException("Can't change the price of a group containing pieces with a price");
             }
         }
         super.setPrice(price);
@@ -761,18 +696,14 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Returns the VAT percentage of the furniture of this group
      * or <code>null</code> if one piece has no VAT percentage
      * or has a VAT percentage different from the other furniture.
-     * @return {Big}
      */
-    public getValueAddedTaxPercentage(): Big {
-        const valueAddedTaxPercentage: Big = /* get */this.furniture[0].getValueAddedTaxPercentage();
-        if (valueAddedTaxPercentage != null){
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    const pieceValueAddedTaxPercentage: Big = piece.getValueAddedTaxPercentage();
-                    if (pieceValueAddedTaxPercentage == null || !pieceValueAddedTaxPercentage.eq(valueAddedTaxPercentage)){
-                        return null;
-                    }
+    public getValueAddedTaxPercentage(): Big | null {
+        const valueAddedTaxPercentage = this.furniture[0].getValueAddedTaxPercentage();
+        if (valueAddedTaxPercentage != null) {
+            for (let index = 0; index < this.furniture.length; index++) {
+                const pieceValueAddedTaxPercentage = this.furniture[index].getValueAddedTaxPercentage();
+                if (pieceValueAddedTaxPercentage == null || !pieceValueAddedTaxPercentage.eq(valueAddedTaxPercentage)) {
+                    return null;
                 }
             }
         }
@@ -783,28 +714,23 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Returns the currency of the furniture of this group
      * or <code>null</code> if one piece has no currency
      * or has a currency different from the other furniture.
-     * @return {string}
      */
-    public getCurrency(): string {
-        return this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency;
+    public getCurrency(): string | null {
+        return this.groupCurrency;
     }
 
     /**
      * Returns the VAT of the furniture of this group.
-     * @return {Big}
      */
-    public getValueAddedTax(): Big {
-        let valueAddedTax: Big = null;
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                const pieceValueAddedTax: Big = piece.getValueAddedTax();
-                if (pieceValueAddedTax != null){
-                    if (valueAddedTax == null){
-                        valueAddedTax = pieceValueAddedTax;
-                    } else {
-                        valueAddedTax = /* add */valueAddedTax.plus(pieceValueAddedTax);
-                    }
+    public getValueAddedTax(): Big | null {
+        let valueAddedTax: Big | null = null;
+        for (let index = 0; index < this.furniture.length; index++) {
+            const pieceValueAddedTax = this.furniture[index].getValueAddedTax();
+            if (pieceValueAddedTax != null) {
+                if (valueAddedTax == null) {
+                    valueAddedTax = pieceValueAddedTax;
+                } else {
+                    valueAddedTax = valueAddedTax.plus(pieceValueAddedTax);
                 }
             }
         }
@@ -813,25 +739,22 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns the total price of the furniture of this group.
-     * @return {Big}
      */
-    public getPriceValueAddedTaxIncluded(): Big {
-        let priceValueAddedTaxIncluded: Big = null;
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                if (piece.getPrice() != null){
-                    if (priceValueAddedTaxIncluded == null){
-                        priceValueAddedTaxIncluded = piece.getPriceValueAddedTaxIncluded();
-                    } else {
-                        const piecePriceValueAddedTaxIncluded: Big = piece.getPriceValueAddedTaxIncluded();
+    public getPriceValueAddedTaxIncluded(): Big | null {
+        let priceValueAddedTaxIncluded: Big | null = null;
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            if (piece.getPrice() != null) {
+                if (priceValueAddedTaxIncluded == null) {
+                    priceValueAddedTaxIncluded = piece.getPriceValueAddedTaxIncluded();
+                } else {
+                    const piecePriceValueAddedTaxIncluded = piece.getPriceValueAddedTaxIncluded();
                     if (piecePriceValueAddedTaxIncluded == null) {
                         // BigDecimal.add(null): a child group priced by its own price, without priced pieces (defect 176; message
                         // printed by OpenJDK 21)
                         throw new TypeError('Cannot read field "intCompact" because "augend" is null');
                     }
-                    priceValueAddedTaxIncluded = /* add */priceValueAddedTaxIncluded.plus(piecePriceValueAddedTaxIncluded);
-                    }
+                    priceValueAddedTaxIncluded = priceValueAddedTaxIncluded.plus(piecePriceValueAddedTaxIncluded);
                 }
             }
         }
@@ -840,116 +763,97 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns <code>null</code>.
-     * @return {number}
      */
-    public getColor(): number {
+    public getColor(): number | null {
         return null;
     }
 
     /**
      * Sets the <code>color</code> of the furniture of this group.
-     * @param {number} color
      */
-    public setColor(color: number) {
-        if (this.isTexturable()){
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.setColor(color);
-                }
+    public setColor(color: number | null): void {
+        if (this.isTexturable()) {
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.setColor(color);
             }
         }
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {HomeTexture}
      */
-    public getTexture(): HomeTexture {
+    public getTexture(): HomeTexture | null {
         return null;
     }
 
     /**
      * Sets the <code>texture</code> of the furniture of this group.
-     * @param {HomeTexture} texture
      */
-    public setTexture(texture: HomeTexture) {
-        if (this.isTexturable()){
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.setTexture(texture);
-                }
+    public setTexture(texture: HomeTexture | null): void {
+        if (this.isTexturable()) {
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.setTexture(texture);
             }
         }
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {com.eteks.sweethome3d.model.HomeMaterial[]}
      */
-    public getModelMaterials(): HomeMaterial[] {
+    public getModelMaterials(): HomeMaterial[] | null {
         return null;
     }
 
     /**
      * Sets the materials of the furniture of this group.
-     * @param {com.eteks.sweethome3d.model.HomeMaterial[]} modelMaterials
      */
-    public setModelMaterials(modelMaterials: HomeMaterial[]) {
-        if (this.isTexturable()){
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.setModelMaterials(modelMaterials);
-                }
+    public setModelMaterials(modelMaterials: HomeMaterial[] | null): void {
+        if (this.isTexturable()) {
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.setModelMaterials(modelMaterials);
             }
         }
     }
 
     /**
      * Returns <code>null</code>.
-     * @return {number}
      */
-    public getShininess(): number {
+    public getShininess(): number | null {
         return null;
     }
 
     /**
      * Sets the shininess of the furniture of this group.
-     * @param {number} shininess
      */
-    public setShininess(shininess: number) {
-        if (this.isTexturable()){
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.setShininess(shininess);
-                }
+    public setShininess(shininess: number | null): void {
+        if (this.isTexturable()) {
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.setShininess(shininess);
             }
         }
     }
 
     /**
      * Sets the <code>angle</code> of the furniture of this group.
-     * @param {number} angle
      */
-    public setAngle(angle: number) {
-        if (angle !== this.getAngle()){
-            const angleDelta: number = angle - this.getAngle();
-            const cosAngleDelta: number = Math.cos(angleDelta);
-            const sinAngleDelta: number = Math.sin(angleDelta);
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    piece.setAngle(piece.getAngle() + angleDelta);
-                    const newX: number = this.getX() + <number>((piece.getX() - this.getX()) * cosAngleDelta - (piece.getY() - this.getY()) * sinAngleDelta);
-                    const newY: number = this.getY() + <number>((piece.getX() - this.getX()) * sinAngleDelta + (piece.getY() - this.getY()) * cosAngleDelta);
-                    piece.setX(newX);
-                    piece.setY(newY);
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setAngle(angle: number): void {
+        if (angle !== this.getAngle()) {
+            const angleDelta = angle - this.getAngle();
+            const cosAngleDelta = Math.cos(angleDelta);
+            const sinAngleDelta = Math.sin(angleDelta);
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                piece.setAngle(piece.getAngle() + angleDelta);
+                const newX = this.getX() + ((piece.getX() - this.getX()) * cosAngleDelta - (piece.getY() - this.getY()) * sinAngleDelta);
+                const newY = this.getY() + ((piece.getX() - this.getX()) * sinAngleDelta + (piece.getY() - this.getY()) * cosAngleDelta);
+                piece.setX(newX);
+                piece.setY(newY);
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setAngle(angle);
         }
@@ -957,18 +861,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Sets the <code>abscissa</code> of this group and moves its furniture accordingly.
-     * @param {number} x
      */
-    public setX(x: number) {
-        if (x !== this.getX()){
-            const dx: number = x - this.getX();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    piece.setX(piece.getX() + dx);
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setX(x: number): void {
+        if (x !== this.getX()) {
+            const dx = x - this.getX();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                piece.setX(piece.getX() + dx);
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setX(x);
         }
@@ -976,18 +877,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Sets the <code>ordinate</code> of this group and moves its furniture accordingly.
-     * @param {number} y
      */
-    public setY(y: number) {
-        if (y !== this.getY()){
-            const dy: number = y - this.getY();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    piece.setY(piece.getY() + dy);
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setY(y: number): void {
+        if (y !== this.getY()) {
+            const dy = y - this.getY();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                piece.setY(piece.getY() + dy);
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setY(y);
         }
@@ -996,30 +894,27 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Sets the <code>width</code> of this group, then moves and resizes its furniture accordingly.
      * This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
-     * @param {number} width
      */
-    public setWidth(width: number) {
-        if (width !== this.getWidth()){
-            const widthFactor: number = width / this.getWidth();
-            const angle: number = this.getAngle();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    const angleDelta: number = piece.getAngle() - angle;
-                    const pieceWidth: number = piece.getWidth();
-                    const pieceDepth: number = piece.getDepth();
-                    piece.setWidth(pieceWidth + pieceWidth * (widthFactor - 1) * Math.abs(<number>Math.cos(angleDelta)));
-                    piece.setDepth(pieceDepth + pieceDepth * (widthFactor - 1) * Math.abs(<number>Math.sin(angleDelta)));
-                    const cosAngle: number = Math.cos(angle);
-                    const sinAngle: number = Math.sin(angle);
-                    let newX: number = this.getX() + <number>((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                    const newY: number = this.getY() + <number>((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                    newX = this.getX() + (newX - this.getX()) * widthFactor;
-                    piece.setX(this.getX() + <number>((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                    piece.setY(this.getY() + <number>((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setWidth(width: number): void {
+        if (width !== this.getWidth()) {
+            const widthFactor = width / this.getWidth();
+            const angle = this.getAngle();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                const angleDelta = piece.getAngle() - angle;
+                const pieceWidth = piece.getWidth();
+                const pieceDepth = piece.getDepth();
+                piece.setWidth(pieceWidth + pieceWidth * (widthFactor - 1) * Math.abs(Math.cos(angleDelta)));
+                piece.setDepth(pieceDepth + pieceDepth * (widthFactor - 1) * Math.abs(Math.sin(angleDelta)));
+                const cosAngle = Math.cos(angle);
+                const sinAngle = Math.sin(angle);
+                let newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
+                const newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
+                newX = this.getX() + (newX - this.getX()) * widthFactor;
+                piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
+                piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setWidth(width);
         }
@@ -1028,30 +923,27 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Sets the <code>depth</code> of this group, then moves and resizes its furniture accordingly.
      * This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
-     * @param {number} depth
      */
-    public setDepth(depth: number) {
-        if (depth !== this.getDepth()){
-            const depthFactor: number = depth / this.getDepth();
-            const angle: number = this.getAngle();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    const angleDelta: number = piece.getAngle() - angle;
-                    const pieceWidth: number = piece.getWidth();
-                    const pieceDepth: number = piece.getDepth();
-                    piece.setWidth(pieceWidth + pieceWidth * (depthFactor - 1) * Math.abs(<number>Math.sin(angleDelta)));
-                    piece.setDepth(pieceDepth + pieceDepth * (depthFactor - 1) * Math.abs(<number>Math.cos(angleDelta)));
-                    const cosAngle: number = Math.cos(angle);
-                    const sinAngle: number = Math.sin(angle);
-                    const newX: number = this.getX() + <number>((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                    let newY: number = this.getY() + <number>((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                    newY = this.getY() + (newY - this.getY()) * depthFactor;
-                    piece.setX(this.getX() + <number>((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                    piece.setY(this.getY() + <number>((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setDepth(depth: number): void {
+        if (depth !== this.getDepth()) {
+            const depthFactor = depth / this.getDepth();
+            const angle = this.getAngle();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                const angleDelta = piece.getAngle() - angle;
+                const pieceWidth = piece.getWidth();
+                const pieceDepth = piece.getDepth();
+                piece.setWidth(pieceWidth + pieceWidth * (depthFactor - 1) * Math.abs(Math.sin(angleDelta)));
+                piece.setDepth(pieceDepth + pieceDepth * (depthFactor - 1) * Math.abs(Math.cos(angleDelta)));
+                const cosAngle = Math.cos(angle);
+                const sinAngle = Math.sin(angle);
+                const newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
+                let newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
+                newY = this.getY() + (newY - this.getY()) * depthFactor;
+                piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
+                piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setDepth(depth);
         }
@@ -1060,19 +952,16 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     /**
      * Sets the <code>height</code> of this group, then moves and resizes its furniture accordingly.
      * This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
-     * @param {number} height
      */
-    public setHeight(height: number) {
-        if (height !== this.getHeight()){
-            const heightFactor: number = height / this.getHeight();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    piece.setHeight(piece.getHeight() * heightFactor);
-                    piece.setElevation(this.getElevation() + (piece.getElevation() - this.getElevation()) * heightFactor);
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setHeight(height: number): void {
+        if (height !== this.getHeight()) {
+            const heightFactor = height / this.getHeight();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                piece.setHeight(piece.getHeight() * heightFactor);
+                piece.setElevation(this.getElevation() + (piece.getElevation() - this.getElevation()) * heightFactor);
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setHeight(height);
         }
@@ -1080,28 +969,25 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Scales this group and its children with the given <code>ratio</code>.
-     * @param {number} scale
      */
-    public scale(scale: number) {
-        const angle: number = this.getAngle();
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                piece.removePropertyChangeListener(this.furnitureListener);
-                piece.setWidth(piece.getWidth() * scale);
-                piece.setDepth(piece.getDepth() * scale);
-                piece.setHeight(piece.getHeight() * scale);
-                const cosAngle: number = Math.cos(angle);
-                const sinAngle: number = Math.sin(angle);
-                let newX: number = this.getX() + <number>((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                let newY: number = this.getY() + <number>((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                newX = this.getX() + (newX - this.getX()) * scale;
-                newY = this.getY() + (newY - this.getY()) * scale;
-                piece.setX(this.getX() + <number>((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                piece.setY(this.getY() + <number>((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
-                piece.setElevation(this.getElevation() + (piece.getElevation() - this.getElevation()) * scale);
-                piece.addPropertyChangeListener(this.furnitureListener);
-            }
+    public scale(scale: number): void {
+        const angle = this.getAngle();
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            piece.removePropertyChangeListener(this.furnitureListener);
+            piece.setWidth(piece.getWidth() * scale);
+            piece.setDepth(piece.getDepth() * scale);
+            piece.setHeight(piece.getHeight() * scale);
+            const cosAngle = Math.cos(angle);
+            const sinAngle = Math.sin(angle);
+            let newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
+            let newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
+            newX = this.getX() + (newX - this.getX()) * scale;
+            newY = this.getY() + (newY - this.getY()) * scale;
+            piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
+            piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+            piece.setElevation(this.getElevation() + (piece.getElevation() - this.getElevation()) * scale);
+            piece.addPropertyChangeListener(this.furnitureListener);
         }
         super.setWidth(this.getWidth() * scale);
         super.setDepth(this.getDepth() * scale);
@@ -1110,18 +996,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Sets the <code>elevation</code> of this group, then moves its furniture accordingly.
-     * @param {number} elevation
      */
-    public setElevation(elevation: number) {
-        if (elevation !== this.getElevation()){
-            const elevationDelta: number = elevation - this.getElevation();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    piece.setElevation(piece.getElevation() + elevationDelta);
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setElevation(elevation: number): void {
+        if (elevation !== this.getElevation()) {
+            const elevationDelta = elevation - this.getElevation();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                piece.setElevation(piece.getElevation() + elevationDelta);
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setElevation(elevation);
         }
@@ -1129,26 +1012,23 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Sets whether the furniture of this group should be mirrored or not.
-     * @param {boolean} modelMirrored
      */
-    public setModelMirrored(modelMirrored: boolean) {
-        if (modelMirrored !== this.isModelMirrored()){
-            const angle: number = this.getAngle();
-            for(let index = 0; index < this.furniture.length; index++) {
-                let piece = this.furniture[index];
-                {
-                    piece.removePropertyChangeListener(this.furnitureListener);
-                    piece.setModelMirrored(!piece.isModelMirrored());
-                    piece.setAngle(2 * angle - piece.getAngle());
-                    const cosAngle: number = Math.cos(angle);
-                    const sinAngle: number = Math.sin(angle);
-                    let newX: number = this.getX() + <number>((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                    const newY: number = this.getY() + <number>((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                    newX = this.getX() - (newX - this.getX());
-                    piece.setX(this.getX() + <number>((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                    piece.setY(this.getY() + <number>((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
-                    piece.addPropertyChangeListener(this.furnitureListener);
-                }
+    public setModelMirrored(modelMirrored: boolean): void {
+        if (modelMirrored !== this.isModelMirrored()) {
+            const angle = this.getAngle();
+            for (let index = 0; index < this.furniture.length; index++) {
+                const piece = this.furniture[index];
+                piece.removePropertyChangeListener(this.furnitureListener);
+                piece.setModelMirrored(!piece.isModelMirrored());
+                piece.setAngle(2 * angle - piece.getAngle());
+                const cosAngle = Math.cos(angle);
+                const sinAngle = Math.sin(angle);
+                let newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
+                const newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
+                newX = this.getX() - (newX - this.getX());
+                piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
+                piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+                piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setModelMirrored(modelMirrored);
         }
@@ -1156,28 +1036,22 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Sets whether the furniture of this group should be visible or not.
-     * @param {boolean} visible
      */
-    public setVisible(visible: boolean) {
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                piece.setVisible(visible);
-            }
+    public setVisible(visible: boolean): void {
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            piece.setVisible(visible);
         }
         super.setVisible(visible);
     }
 
     /**
      * Set the level of this group and the furniture it contains.
-     * @param {Level} level
      */
-    public setLevel(level: Level) {
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                piece.setLevel(level);
-            }
+    public setLevel(level: Level | null): void {
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            piece.setLevel(level);
         }
         super.setLevel(level);
     }
@@ -1186,19 +1060,12 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Returns <code>true</code> if one of the pieces of this group intersects
      * with the horizontal rectangle which opposite corners are at points
      * (<code>x0</code>, <code>y0</code>) and (<code>x1</code>, <code>y1</code>).
-     * @param {number} x0
-     * @param {number} y0
-     * @param {number} x1
-     * @param {number} y1
-     * @return {boolean}
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                if (piece.intersectsRectangle(x0, y0, x1, y1)){
-                    return true;
-                }
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            if (piece.intersectsRectangle(x0, y0, x1, y1)) {
+                return true;
             }
         }
         return false;
@@ -1208,18 +1075,12 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Returns <code>true</code> if one of the pieces of this group contains
      * the point at (<code>x</code>, <code>y</code>)
      * with a given <code>margin</code>.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} margin
-     * @return {boolean}
      */
     public containsPoint(x: number, y: number, margin: number): boolean {
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                if (piece.containsPoint(x, y, margin)){
-                    return true;
-                }
+        for (let index = 0; index < this.furniture.length; index++) {
+            const piece = this.furniture[index];
+            if (piece.containsPoint(x, y, margin)) {
+                return true;
             }
         }
         return false;
@@ -1227,74 +1088,85 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Returns a copy of this object and its children with new ids.
-     * @return {HomeObject}
      */
     public duplicate(): HomeObject {
-        const copy: HomeFurnitureGroup = <HomeFurnitureGroup>super.duplicate();
-        const duplicatedFurniture: Array<HomePieceOfFurniture> = <any>([]);
-        for(let index = 0; index < copy.furniture.length; index++) {
-            let piece = copy.furniture[index];
-            {
-                piece.removePropertyChangeListener(copy.furnitureListener);
-                const duplicatedPiece: HomePieceOfFurniture = <HomePieceOfFurniture>piece.duplicate();
-                /* add */(duplicatedFurniture.push(duplicatedPiece)>0);
-                duplicatedPiece.addPropertyChangeListener(copy.furnitureListener);
-            }
+        const copy = super.duplicate() as HomeFurnitureGroup;
+        const duplicatedFurniture: HomePieceOfFurniture[] = [];
+        for (let index = 0; index < copy.furniture.length; index++) {
+            const piece = copy.furniture[index];
+            piece.removePropertyChangeListener(copy.furnitureListener);
+            const duplicatedPiece = piece.duplicate() as HomePieceOfFurniture;
+            duplicatedFurniture.push(duplicatedPiece);
+            duplicatedPiece.addPropertyChangeListener(copy.furnitureListener);
         }
-        copy.furniture = /* unmodifiableList */duplicatedFurniture.slice(0);
+        copy.furniture = duplicatedFurniture;
         return copy;
     }
 
     /**
      * Returns a clone of this group with cloned furniture.
-     * @return {HomeFurnitureGroup}
      */
     public clone(): HomeFurnitureGroup {
-        const clone: HomeFurnitureGroup = <HomeFurnitureGroup>super.clone();
-        clone.furniture = <any>([]);
-        for(let index = 0; index < this.furniture.length; index++) {
-            let piece = this.furniture[index];
-            {
-                clone.furniture.push(piece.clone());
-            }
+        const clone = super.clone() as HomeFurnitureGroup;
+        const clonedFurniture: HomePieceOfFurniture[] = [];
+        for (let index = 0; index < this.furniture.length; index++) {
+            clonedFurniture.push(this.furniture[index].clone());
         }
-        clone.furniture = /* unmodifiableList */clone.furniture.slice(0);
+        clone.furniture = clonedFurniture;
         clone.addFurnitureListener();
         return clone;
     }
 }
-HomeFurnitureGroup["__class"] = "com.eteks.sweethome3d.model.HomeFurnitureGroup";
-HomeFurnitureGroup["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable","com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.Elevatable"];
-
-
+HomeFurnitureGroup["__interfaces"] = ["com.eteks.sweethome3d.model.Selectable", "com.eteks.sweethome3d.model.PieceOfFurniture",
+    "com.eteks.sweethome3d.model.Elevatable"];
 
 namespace HomeFurnitureGroup {
-
     /**
-     * Properties listener that updates the size and location of this group.
+     * Properties listener that updates the size and location of this group (HG:276-298).
      * This listener is bound to this group with a weak reference to avoid a strong link
-     * of this group towards the furniture it contains.
-     * @param {HomeFurnitureGroup} group
-     * @class
+     * of this group towards the furniture it contains: a plain reference here, which a test sets to null for the garbage collected
+     * group of Java's weak reference.
      */
-    export class LocationAndSizeChangeListener {
-        group: HomeFurnitureGroup;
+    export class LocationAndSizeChangeListener implements PropertyChangeListener {
+        public static readonly __class: string = "com.eteks.sweethome3d.model.HomeFurnitureGroup.LocationAndSizeChangeListener";
 
-        public constructor(group: HomeFurnitureGroup) {
-            this.group = <any>(group);
+        private readonly group: HomeFurnitureGroup | null;
+
+        public constructor(group: HomeFurnitureGroup | null) {
+            this.group = group;
         }
 
-        public propertyChange(ev: PropertyChangeEvent) {
-            const group: HomeFurnitureGroup = /* get */this.group;
-            if (group == null){
-                (<HomePieceOfFurniture>ev.getSource()).removePropertyChangeListener(this);
-            } else if ((/* name */"X" === ev.getPropertyName()) || (/* name */"Y" === ev.getPropertyName()) || (/* name */"ELEVATION" === ev.getPropertyName()) || (/* name */"ANGLE" === ev.getPropertyName()) || (/* name */"WIDTH_IN_PLAN" === ev.getPropertyName()) || (/* name */"DEPTH_IN_PLAN" === ev.getPropertyName()) || (/* name */"HEIGHT_IN_PLAN" === ev.getPropertyName())){
-                group.updateLocationAndSize(group.getFurniture(), group.getAngle(), false);
+        public propertyChange(ev: PropertyChangeEvent): void {
+            const group = this.group;
+            if (group == null) {
+                const source: HomePieceOfFurniture = ev.getSource();
+                source.removePropertyChangeListener(this);
+            } else {
+                const propertyName = ev.getPropertyName();
+                if ("X" === propertyName || "Y" === propertyName || "ELEVATION" === propertyName || "ANGLE" === propertyName
+                    || "WIDTH_IN_PLAN" === propertyName || "DEPTH_IN_PLAN" === propertyName || "HEIGHT_IN_PLAN" === propertyName) {
+                    group.updateLocationAndSize(group.getFurniture(), group.getAngle(), false);
+                }
             }
         }
     }
-    LocationAndSizeChangeListener["__class"] = "com.eteks.sweethome3d.model.HomeFurnitureGroup.LocationAndSizeChangeListener";
 
+    // The arguments of each Java constructor, in the order of the overload signatures (each tuple is the parameter list of its
+    // overload): the implementation takes their union, and TypeScript narrows it by their number
+
+    /** HG:65. */
+    export type NameArguments = [furniture: HomePieceOfFurniture[], name: string | null];
+
+    /** HG:77. */
+    export type LeadingPieceArguments = [furniture: HomePieceOfFurniture[], leadingPiece: HomePieceOfFurniture, name: string | null];
+
+    /** HG:89. */
+    export type AngleArguments = [furniture: HomePieceOfFurniture[], angle: number, modelMirrored: boolean, name: string | null];
+
+    /** HG:101, the shape every other one ends in. */
+    export type IdArguments = [id: string | null, furniture: HomePieceOfFurniture[], angle: number, modelMirrored: boolean,
+        name: string | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = NameArguments | LeadingPieceArguments | AngleArguments | IdArguments;
 }
-HomeFurnitureGroup['__transients'] = ['furnitureListener', 'shapeCache', 'propertyChangeSupport'];
-
