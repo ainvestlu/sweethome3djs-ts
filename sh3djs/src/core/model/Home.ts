@@ -41,6 +41,161 @@ class Home {
 
     static KEEP_BACKWARD_COMPATIBLITY: boolean = true;
 
+    /**
+     * The names of the constants of HomePieceOfFurniture.SortableProperty (HomePieceOfFurniture.java:66-68): strings in the JS edition,
+     * whose adapter writes SortableProperty.valueOf(name) as the name itself, which never throws (docs/FORK.md, defects 192-194).
+     */
+    static SORTABLE_PROPERTIES: string[] = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH", "HEIGHT", "MOVABLE",
+        "DOOR_OR_WINDOW", "COLOR", "TEXTURE", "VISIBLE", "X", "Y", "ELEVATION", "ANGLE", "MODEL_SIZE", "PRICE", "VALUE_ADDED_TAX",
+        "VALUE_ADDED_TAX_PERCENTAGE", "PRICE_VALUE_ADDED_TAX_INCLUDED", "LEVEL"];
+
+    /**
+     * Returns the sortable property named <code>name</code>, as Java's <code>SortableProperty.valueOf(name)</code>, or <code>null</code>
+     * where it throws the IllegalArgumentException its callers catch; a null name throws its NullPointerException.
+     */
+    static sortablePropertyOf(name: string): string | null {
+        if (name == null) {
+            throw new TypeError("Name is null");
+        }
+        return Home.SORTABLE_PROPERTIES.indexOf(name) >= 0 ? name : null;
+    }
+
+    /** Returns <code>true</code> if <code>properties</code> holds a property equal to <code>property</code>: Java's List.contains. */
+    static containsEqualProperty(properties: Array<ObjectProperty>, property: ObjectProperty): boolean {
+        return properties.some((element) => property.equals(element));
+    }
+
+    /**
+     * Stores <code>value</code> as the own property <code>name</code> of <code>map</code>, whatever the name (an assignment to
+     * <code>__proto__</code> would set the object's prototype), as HomeObject's properties are (docs/FORK.md, defect 32).
+     */
+    static putEntry(map: object, name: string, value: unknown) {
+        Object.defineProperty(map, name, { value: value, enumerable: true, writable: true, configurable: true });
+    }
+
+    /** Returns a copy of <code>map</code>, each own key put as <code>putEntry</code> puts it. */
+    static copyMap<T>(map: { [name: string]: T }): { [name: string]: T } {
+        const copy: { [name: string]: T } = {};
+        for (const name of Object.keys(map)) {
+            Home.putEntry(copy, name, map[name]);
+        }
+        return copy;
+    }
+
+    /** Returns the value of the own key <code>name</code> of <code>map</code>, or <code>undefined</code>: Java's HashMap.get. */
+    static getEntry<T>(map: { [name: string]: T }, name: string): T | undefined {
+        return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : undefined;
+    }
+
+    /** The decimal digits of Unicode (category Nd), which Java's <code>Character.digit(char, 10)</code> reads. */
+    static UNICODE_DECIMAL_DIGIT: RegExp = new RegExp("^\\p{Nd}$", "u");
+
+    /**
+     * Returns the value of the decimal digit <code>code</code> (a UTF-16 unit), or -1: Java's <code>Character.digit(char, 10)</code>,
+     * which reads the ASCII digits and every other Unicode decimal digit (the digits of a script run from 0 to 9 in ten code points).
+     */
+    static decimalDigit(code: number): number {
+        const isDigit = (unit: number): boolean => Home.UNICODE_DECIMAL_DIGIT.test(String.fromCharCode(unit));
+        if (!isDigit(code)) {
+            return -1;
+        }
+        let zero = code;
+        while (code - zero < 9 && isDigit(zero - 1)) {
+            zero--;
+        }
+        return code - zero;
+    }
+
+    /**
+     * Returns the long <code>value</code> holds, or <code>null</code> where Java's <code>Long.parseLong</code> throws a
+     * NumberFormatException: an optional sign then at least one decimal digit, the value within a long. The result is the double
+     * nearest the long (a long beyond 2^53 loses its last digits: a limit of the language).
+     */
+    static parseLong(value: string): number | null {
+        const negative = value.charAt(0) === "-";
+        const start = negative || value.charAt(0) === "+" ? 1 : 0;
+        if (value.length === start) {
+            return null;
+        }
+        let digits = "";
+        for (let i = start; i < value.length; i++) {
+            const digit = Home.decimalDigit(value.charCodeAt(i));
+            if (digit < 0) {
+                return null;
+            }
+            digits += digit;
+        }
+        digits = digits.replace(/^0+(?=.)/, "");
+        const limit = negative ? "9223372036854775808" : "9223372036854775807";
+        if (digits.length > limit.length || digits.length === limit.length && digits > limit) {
+            return null;
+        }
+        // 0 - n, not -n: Long.parseLong("-0") is 0
+        return negative ? 0 - Number(digits) : Number(digits);
+    }
+
+    /**
+     * Returns the double <code>value</code> holds, or <code>null</code> where Java's <code>Double.parseDouble</code> throws a
+     * NumberFormatException: the text without the characters up to U+0020 at its ends (String.trim), an optional sign, then NaN,
+     * Infinity, a decimal number with an optional exponent or a hexadecimal one with a binary exponent, and an optional f, F, d or
+     * D; the nearest double (FloatingDecimal.readJavaFormatString).
+     */
+    static parseDouble(value: string): number | null {
+        const text = value.replace(/^[\u0000- ]+|[\u0000- ]+$/g, "");
+        const special = /^([+-]?)(NaN|Infinity)$/.exec(text);
+        if (special != null) {
+            return special[2] === "NaN" ? NaN : special[1] === "-" ? -Infinity : Infinity;
+        }
+        const decimal = /^([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)[fFdD]?$/.exec(text);
+        if (decimal != null) {
+            return Number(decimal[1]);
+        }
+        const hexadecimal = /^([+-]?)0[xX]([0-9a-fA-F]*)\.?([0-9a-fA-F]*)[pP]([+-]?[0-9]+)[fFdD]?$/.exec(text);
+        if (hexadecimal != null && hexadecimal[2].length + hexadecimal[3].length > 0) {
+            const magnitude = Home.hexadecimalValue(hexadecimal[2] + hexadecimal[3], hexadecimal[4], hexadecimal[3].length);
+            return hexadecimal[1] === "-" ? -magnitude : magnitude;
+        }
+        return null;
+    }
+
+    /**
+     * Returns the double nearest the hexadecimal <code>digits</code> times 2 to the power <code>exponent</code> (decimal digits)
+     * less 4 per fraction digit, rounded half to even as Java's FloatingDecimal.parseHexString rounds it, subnormals included.
+     */
+    static hexadecimalValue(digits: string, exponent: string, fractionDigits: number): number {
+        let bits = "";
+        for (let i = 0; i < digits.length; i++) {
+            bits += ("000" + parseInt(digits.charAt(i), 16).toString(2)).slice(-4);
+        }
+        const first = bits.indexOf("1");
+        if (first < 0) {
+            return 0;
+        }
+        bits = bits.substring(first);
+        // the exponent of the leading 1; an exponent of more than 9 digits is beyond every double either way
+        const binaryExponent = (exponent.replace(/^[+-]?0*/, "").length > 9 ? (exponent.charAt(0) === "-" ? -1E9 : 1E9) : parseInt(exponent, 10))
+            - 4 * fractionDigits + bits.length - 1;
+        if (binaryExponent > 1023) {
+            return Infinity;
+        }
+        // 53 significant bits for a normal double, fewer below 2^-1022 (a subnormal ends at 2^-1074)
+        const kept = binaryExponent >= -1022 ? 53 : 53 - (-1022 - binaryExponent);
+        if (kept < 0) {
+            return 0;
+        }
+        let mantissa = kept > 0 ? parseInt(bits.substring(0, Math.min(kept, bits.length)), 2) * Math.pow(2, Math.max(0, kept - bits.length)) : 0;
+        const rest = bits.substring(Math.min(kept, bits.length));
+        if (rest.charAt(0) === "1" && (rest.indexOf("1", 1) > 0 || mantissa % 2 === 1)) {
+            mantissa++;
+        }
+        // the scale of the last kept bit; mantissa * 2^scale is a double (2^53 after a carry stays exact)
+        const scale = binaryExponent - kept + 1;
+        const half = Math.floor(scale / 2);
+        const result = mantissa * Math.pow(2, half) * Math.pow(2, scale - half);
+        return result;
+    }
+
+
     static LEVEL_ELEVATION_COMPARATOR: any; public static LEVEL_ELEVATION_COMPARATOR_$LI$(): any { if (Home.LEVEL_ELEVATION_COMPARATOR == null) { Home.LEVEL_ELEVATION_COMPARATOR = (level1: Level, level2: Level) => {
         const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
         if (elevationComparison !== 0){
@@ -119,6 +274,15 @@ class Home {
     /*private*/ visualProperties: any;
 
     /*private*/ properties: any;
+
+    /**
+     * The value of the property named null, which Java's map keeps apart from the one named "null", or <code>undefined</code> when
+     * there is none: set only then, so that the recorders see no new key in other homes (docs/FORK.md, defect 198).
+     */
+    /*private*/ nullNamedProperty: string | undefined;
+
+    /** The value of the visual property named null, or <code>undefined</code> when none was set (docs/FORK.md, defect 203). */
+    /*private*/ nullNamedVisualProperty: any;
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
@@ -1720,11 +1884,7 @@ class Home {
         if (furnitureSortedPropertyName !== this.furnitureSortedPropertyName && (furnitureSortedPropertyName == null || !(furnitureSortedPropertyName === this.furnitureSortedPropertyName))){
             const oldFurnitureSortedPropertyName: string = this.furnitureSortedPropertyName;
             this.furnitureSortedPropertyName = furnitureSortedPropertyName;
-            try {
-                this.furnitureSortedProperty = furnitureSortedPropertyName != null ? /* valueOf */furnitureSortedPropertyName : null;
-            } catch(ex) {
-                this.furnitureSortedProperty = null;
-            }
+            this.furnitureSortedProperty = furnitureSortedPropertyName != null ? Home.sortablePropertyOf(furnitureSortedPropertyName) : null;
             this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_SORTED_PROPERTY", oldFurnitureSortedPropertyName, furnitureSortedPropertyName);
         }
     }
@@ -1803,9 +1963,9 @@ class Home {
             for(let index = 0; index < furnitureVisiblePropertyNames.length; index++) {
                 let propertyName = furnitureVisiblePropertyNames[index];
                 {
-                    try {
-                        /* add */(this.furnitureVisibleProperties.push(/* valueOf */propertyName)>0);
-                    } catch(ex) {
+                    const property = Home.sortablePropertyOf(propertyName);
+                    if (property != null) {
+                        this.furnitureVisibleProperties.push(property);
                     }
                 }
             }
@@ -1844,6 +2004,10 @@ class Home {
             for(let index = 0; index < furnitureVisibleProperties.length; index++) {
                 let property = furnitureVisibleProperties[index];
                 {
+                    if (property == null) {
+                        // property.name() (Home.java:1647)
+                        throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null');
+                    }
                     /* add */(this.furnitureVisiblePropertyNames.push(/* name */property)>0);
                 }
             }
@@ -1869,16 +2033,14 @@ class Home {
             this.furnitureAdditionalProperties = <any>(furnitureAdditionalProperties.slice(0));
             const furnitureVisiblePropertyNames: Array<string> = <any>(this.getFurnitureVisiblePropertyNames().slice(0));
             for(let i: number = /* size */(<number>furnitureVisiblePropertyNames.length) - 1; i >= 0; i--) {{
-                try {
-                    /* valueOf *//* get */furnitureVisiblePropertyNames[i];
-                } catch(ex) {
-                    if (!/* contains */(furnitureAdditionalProperties.indexOf(<any>(new ObjectProperty(/* get */furnitureVisiblePropertyNames[i]))) >= 0)){
-                        /* remove */furnitureVisiblePropertyNames.splice(i, 1)[0];
-                    }
+                if (Home.sortablePropertyOf(furnitureVisiblePropertyNames[i]) == null
+                    && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(furnitureVisiblePropertyNames[i]))) {
+                    furnitureVisiblePropertyNames.splice(i, 1);
                 }
             };}
             this.setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames);
-            if (this.getFurnitureSortedPropertyName() != null && !/* contains */(furnitureAdditionalProperties.indexOf(<any>(new ObjectProperty(this.getFurnitureSortedPropertyName()))) >= 0)){
+            if (this.getFurnitureSortedPropertyName() != null
+                && !Home.containsEqualProperty(furnitureAdditionalProperties, new ObjectProperty(this.getFurnitureSortedPropertyName()))) {
                 this.setFurnitureSortedPropertyName(null);
             }
             this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_ADDITIONAL_PROPERTIES", /* unmodifiableList */oldFurnitureAdditionalProperties.slice(0), /* unmodifiableList */furnitureAdditionalProperties.slice(0));
@@ -2015,7 +2177,8 @@ class Home {
      * @return {Object}
      */
     public getVisualProperty(name: string): any {
-        return /* get */((m,k) => m[k]===undefined?null:m[k])(this.visualProperties, name);
+        const value = name == null ? this.nullNamedVisualProperty : Home.getEntry(this.visualProperties, name);
+        return value === undefined ? null : value;
     }
 
     /**
@@ -2027,7 +2190,11 @@ class Home {
      * @param {Object} value
      */
     public setVisualProperty(name: string, value: any) {
-        /* put */(this.visualProperties[name] = value);
+        if (name == null) {
+            this.nullNamedVisualProperty = value;
+        } else {
+            Home.putEntry(this.visualProperties, name, value);
+        }
     }
 
     /**
@@ -2036,7 +2203,8 @@ class Home {
      * @param {string} name
      */
     public getProperty(name: string): string {
-        return /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
+        const value = name == null ? this.nullNamedProperty : Home.getEntry<string>(this.properties, name);
+        return value === undefined ? null : value;
     }
 
     /**
@@ -2046,16 +2214,10 @@ class Home {
      * @param {string} name
      */
     public getNumericProperty(name: string): number {
-        const value: string = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
+        const value: string = this.getProperty(name);
         if (value != null){
-            try {
-                return new Number(value).valueOf();
-            } catch(ex) {
-                try {
-                    return new Number(value).valueOf();
-                } catch(ex1) {
-                }
-            }
+            const longValue = Home.parseLong(value);
+            return longValue != null ? longValue : Home.parseDouble(value);
         }
         return null;
     }
@@ -2070,14 +2232,22 @@ class Home {
      * @param {string} value  the new value of the property
      */
     public setProperty(name: string, value: string) {
-        const oldValue: string = /* get */((m,k) => m[k]===undefined?null:m[k])(this.properties, name);
+        const oldValue: string = this.getProperty(name);
         if (value == null){
             if (oldValue != null){
-                /* remove */(map => { let deleted = this.properties[name];delete this.properties[name];return deleted;})(this.properties);
+                if (name == null) {
+                    this.nullNamedProperty = undefined;
+                } else {
+                    delete this.properties[name];
+                }
                 this.propertyChangeSupport.firePropertyChange(name, oldValue, null);
             }
         } else {
-            /* put */(this.properties[name] = value);
+            if (name == null) {
+                this.nullNamedProperty = value;
+            } else {
+                Home.putEntry(this.properties, name, value);
+            }
             this.propertyChangeSupport.firePropertyChange(name, oldValue, value);
         }
     }
@@ -2087,7 +2257,12 @@ class Home {
      * @return {string[]} a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
     public getPropertyNames(): Array<string> {
-        return /* keySet */Object.keys(this.properties);
+        const names: Array<string> = Object.keys(this.properties);
+        if (this.nullNamedProperty !== undefined) {
+            // A HashMap lists its null key first
+            names.unshift(null);
+        }
+        return names;
     }
 
     /**
@@ -2161,15 +2336,24 @@ class Home {
      * @return {Home}
      */
     public clone(): Home {
-        try {
-            const clone: Home = <Home>/* clone *//* clone */((o: any) => { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; })(this);
-            Home.copyHomeData(this, clone);
-            Home.initListenersSupport(clone);
-            clone.addModelListeners();
-            return clone;
-        } catch(ex) {
-            throw new IllegalStateException("Super class isn\'t cloneable");
-        }
+        // Java catches only CloneNotSupportedException, which a Cloneable Home never throws: any other exception of the copy goes
+        // through (docs/FORK.md, defect 206)
+        // Java's Object.clone: a copy of the fields, the class's prototype (not the original, which the clone would read through: ruling P4-D)
+        const clone: Home = <Home>((o: any) => { let clone = Object.create(Object.getPrototypeOf(o)); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; })(this);
+        Home.copyHomeData(this, clone);
+        Home.initListenersSupport(clone);
+        clone.addModelListeners();
+        return clone;
+    }
+
+    /**
+     * Returns the copy of the level <code>level</code> of <code>source</code> among the levels of <code>destination</code>, as Java's
+     * <code>destination.levels.get(source.levels.indexOf(level))</code>: an IndexOutOfBoundsException for a level that is not one of
+     * the source's (docs/FORK.md, defect 205).
+     */
+    static copiedLevel(source: Home, destination: Home, level: Level): Level {
+        const index = source.levels.indexOf(level);
+        return destination.levels[Objects.checkIndex(index, destination.levels.length)];
     }
 
     /**
@@ -2217,47 +2401,47 @@ class Home {
             for(let i: number = 0; i < /* size */(<number>source.furniture.length); i++) {{
                 const pieceLevel: Level = /* get */source.furniture[i].getLevel();
                 if (pieceLevel != null){
-                    /* get */destination.furniture[i].setLevel(/* get */destination.levels[source.levels.indexOf(pieceLevel)]);
+                    /* get */destination.furniture[i].setLevel(Home.copiedLevel(source, destination, pieceLevel));
                 }
             };}
             for(let i: number = 0; i < /* size */(<number>source.rooms.length); i++) {{
                 const roomLevel: Level = /* get */source.rooms[i].getLevel();
                 if (roomLevel != null){
-                    /* get */destination.rooms[i].setLevel(/* get */destination.levels[source.levels.indexOf(roomLevel)]);
+                    /* get */destination.rooms[i].setLevel(Home.copiedLevel(source, destination, roomLevel));
                 }
             };}
             for(let i: number = 0; i < /* size */(<number>source.dimensionLines.length); i++) {{
                 const dimensionLineLevel: Level = /* get */source.dimensionLines[i].getLevel();
                 if (dimensionLineLevel != null){
-                    /* get */destination.dimensionLines[i].setLevel(/* get */destination.levels[source.levels.indexOf(dimensionLineLevel)]);
+                    /* get */destination.dimensionLines[i].setLevel(Home.copiedLevel(source, destination, dimensionLineLevel));
                 }
             };}
             for(let i: number = 0; i < /* size */(<number>source.polylines.length); i++) {{
                 const polylineLevel: Level = /* get */source.polylines[i].getLevel();
                 if (polylineLevel != null){
-                    /* get */destination.polylines[i].setLevel(/* get */destination.levels[source.levels.indexOf(polylineLevel)]);
+                    /* get */destination.polylines[i].setLevel(Home.copiedLevel(source, destination, polylineLevel));
                 }
             };}
             for(let i: number = 0; i < /* size */(<number>source.labels.length); i++) {{
                 const labelLevel: Level = /* get */source.labels[i].getLevel();
                 if (labelLevel != null){
-                    /* get */destination.labels[i].setLevel(/* get */destination.levels[source.levels.indexOf(labelLevel)]);
+                    /* get */destination.labels[i].setLevel(Home.copiedLevel(source, destination, labelLevel));
                 }
             };}
             for(let i: number = 0; i < /* size */(<number>source.walls.length); i++) {{
                 const wallLevel: Level = /* get */source.walls[i].getLevel();
                 if (wallLevel != null){
-                    /* get */destination.walls[i].setLevel(/* get */destination.levels[source.levels.indexOf(wallLevel)]);
+                    /* get */destination.walls[i].setLevel(Home.copiedLevel(source, destination, wallLevel));
                 }
             };}
             if (source.selectedLevel != null){
-                destination.selectedLevel = /* get */destination.levels[source.levels.indexOf(source.selectedLevel)];
+                destination.selectedLevel = Home.copiedLevel(source, destination, source.selectedLevel);
             }
         }
         if (source.print != null && source.print.getPrintedLevels() != null){
             const printedLevels: Array<Level> = <any>(source.print.getPrintedLevels().slice(0));
             for(let i: number = 0; i < /* size */(<number>printedLevels.length); i++) {{
-                /* set */(printedLevels[i] = /* get */destination.levels[source.levels.indexOf(/* get */printedLevels[i])]);
+                /* set */(printedLevels[i] = Home.copiedLevel(source, destination, /* get */printedLevels[i]));
             };}
             destination.print = new HomePrint(source.print.getPaperOrientation(), source.print.getPaperWidth(), source.print.getPaperHeight(), source.print.getPaperTopMargin(), source.print.getPaperLeftMargin(), source.print.getPaperBottomMargin(), source.print.getPaperRightMargin(), source.print.isFurniturePrinted(), source.print.isPlanPrinted(), printedLevels, source.print.isView3DPrinted(), source.print.getPlanScale(), source.print.getHeaderFormat(), source.print.getFooterFormat());
         } else {
@@ -2284,8 +2468,14 @@ class Home {
         destination.compass = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(source.compass);
         destination.furnitureVisibleProperties = <any>(source.furnitureVisibleProperties.slice(0));
         destination.furnitureVisiblePropertyNames = <any>(source.furnitureVisiblePropertyNames.slice(0));
-        destination.visualProperties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(source.visualProperties));
-        destination.properties = <any>(((o) => { let r = {}; for(let p in o) r[p]=o[p]; return r; })(source.properties));
+        destination.visualProperties = Home.copyMap(source.visualProperties);
+        destination.properties = Home.copyMap(source.properties);
+        if (source.nullNamedVisualProperty !== undefined) {
+            destination.nullNamedVisualProperty = source.nullNamedVisualProperty;
+        }
+        if (source.nullNamedProperty !== undefined) {
+            destination.nullNamedProperty = source.nullNamedProperty;
+        }
     }
 
     /**

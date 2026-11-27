@@ -295,6 +295,8 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
    `SortableProperty.valueOf(name)` never throws, so no visible column is ever removed (`Home.java:1677`); `Home.ts:1859` (and
    `:1853`), `indexOf` of a new `ObjectProperty` where Java's `List.contains` uses `ObjectProperty.equals` (`Home.java:1688`,
    `:1680`), so a sorted additional-property column is reset to none.
+   *Done in plan 4, Task 8* (defects 194 and 195; with them 192 and 193, the same `valueOf` in `setFurnitureSortedPropertyName` and
+   `setFurnitureVisiblePropertyNames`).
 9. `HomeXMLExporter` writes a point of one coordinate as `y='undefined'` (`HomeXMLExporter.ts:1229` for a room, `:1314` for a
    polyline) where Java reads `point [1]` and throws (`HomeXMLExporter.java:665-669`, `:712-716`; PR-7). No live caller makes such a
    point.
@@ -360,6 +362,8 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
     `"null"` (Java's `HashMap.get(null)` gives null), and `HomeFurnitureController.ts` (`ModifiedPieceOfFurniture`) captures
     properties into a plain `{}` read with prototype lookup.
     *`CatalogPieceOfFurniture`'s three done in plan 4, Task 3* (defects 144-146); `Home.ts:2017` is Task 8's, the controller's the next wave's.
+    *`Home.ts:2017` done in plan 4, Task 8* (defect 197, with the same idiom in `setProperty`, `getPropertyNames`, `getNumericProperty`,
+    `getVisualProperty`, `setVisualProperty` and the copies of `copyHomeData`: defects 198-200 and 202-204).
 20. `HomeController.ts:2489` removes a texture listener through a fresh `funcInst` wrapper, so the object listener added at `:562` is
     never removed.
 21. `sh3djs/src/core.js:889`, `PropertyChangeSupport.getPropertyChangeListeners` returns the registration records, the named form in

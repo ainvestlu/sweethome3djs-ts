@@ -1171,3 +1171,276 @@ for (const [collection, add, remove, addItem, defect] of COLLECTIONS) {
     assert.equal(events.length, 1, `the ${collection} listener removed`);
   });
 }
+
+test('setFurnitureSortedPropertyName with a name that is no SortableProperty sets no sorted property (defect 192)', () => {
+  // HJ:1516-1522: HomePieceOfFurniture.SortableProperty.valueOf throws IllegalArgumentException for "custom", and the sorted property
+  // becomes null; printed by OpenJDK 21: "custom" and null, then "WIDTH" and WIDTH
+  const home = new Home();
+  home.setFurnitureSortedPropertyName('WIDTH');
+  home.setFurnitureSortedPropertyName('custom');
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty()], ['custom', null]);
+  home.setFurnitureSortedPropertyName('WIDTH');
+  assert.deepEqual([home.getFurnitureSortedPropertyName(), home.getFurnitureSortedProperty()], ['WIDTH', 'WIDTH']);
+});
+
+test('setFurnitureVisiblePropertyNames keeps as visible properties only the names that are SortableProperty values (defect 193)', () => {
+  // HJ:1603-1610: the names valueOf refuses are ignored; printed by OpenJDK 21: [NAME, custom, other, PRICE] gives the properties
+  // [NAME, PRICE]; "visible" (another case) is no SortableProperty either
+  const home = new Home();
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'custom', 'other', 'PRICE']));
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), plain(home.getFurnitureVisibleProperties())],
+    [['NAME', 'custom', 'other', 'PRICE'], ['NAME', 'PRICE']]);
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'visible']));
+  assert.deepEqual(plain(home.getFurnitureVisibleProperties()), ['NAME', 'WIDTH', 'DEPTH', 'HEIGHT']);
+  // a null name: valueOf throws its NullPointerException ("Name is null", Enum.valueOf), which the catch of IllegalArgumentException
+  // lets through, after the names were copied and the properties before it made (HJ:1602-1606); printed by OpenJDK 21: the names
+  // [NAME, null, custom], the properties [NAME], no event; then setFurnitureAdditionalProperties reads the null name the same way
+  // (HJ:1675-1677), after it kept the list it was given
+  const events = [];
+  home.addPropertyChangeListener('FURNITURE_VISIBLE_PROPERTIES', (ev) => events.push(ev));
+  const nameIsNull = (e) => e instanceof PageTypeError && e.message === 'Name is null';
+  assert.throws(() => home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', null, 'custom'])), nameIsNull);
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), plain(home.getFurnitureVisibleProperties()), events.length],
+    [['NAME', null, 'custom'], ['NAME'], 0]);
+  assert.throws(() => home.setFurnitureAdditionalProperties(pageArray(page, [new ObjectProperty('custom')])), nameIsNull);
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), home.getFurnitureAdditionalProperties().length], [['NAME', null, 'custom'], 1]);
+});
+
+test('setFurnitureAdditionalProperties removes the visible columns that are neither SortableProperty values nor additional properties (defect 194)', () => {
+  // HJ:1674-1685: from the end, a name valueOf refuses stays only if an equal ObjectProperty is additional; printed by OpenJDK 21
+  // (the events in order: the visible names, the sorted name, the additional properties)
+  const home = new Home();
+  const events = [];
+  for (const property of ['FURNITURE_VISIBLE_PROPERTIES', 'FURNITURE_SORTED_PROPERTY', 'FURNITURE_ADDITIONAL_PROPERTIES']) {
+    home.addPropertyChangeListener(property, (ev) => events.push([ev.getPropertyName(), plain(ev.getOldValue()), plain(ev.getNewValue())]));
+  }
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'custom', 'other', 'PRICE']));
+  home.setFurnitureSortedPropertyName('other');
+  events.length = 0;
+  const custom = new ObjectProperty('custom');
+  const extra = new ObjectProperty('extra');
+  home.setFurnitureAdditionalProperties(pageArray(page, [custom, extra]));
+  assert.deepEqual(events, [['FURNITURE_VISIBLE_PROPERTIES', ['NAME', 'custom', 'other', 'PRICE'], ['NAME', 'custom', 'PRICE']],
+    ['FURNITURE_SORTED_PROPERTY', 'other', null], ['FURNITURE_ADDITIONAL_PROPERTIES', [], [custom, extra]]]);
+  events.length = 0;
+  home.setFurnitureAdditionalProperties(pageArray(page, []));
+  assert.deepEqual(events, [['FURNITURE_VISIBLE_PROPERTIES', ['NAME', 'custom', 'PRICE'], ['NAME', 'PRICE']],
+    ['FURNITURE_ADDITIONAL_PROPERTIES', [custom, extra], []]]);
+});
+
+test('setFurnitureAdditionalProperties keeps the sorted name of an additional property equal to one of the list (defect 195)', () => {
+  // HJ:1687-1690: List.contains compares with ObjectProperty.equals (the name), so a new ObjectProperty("custom") is in the list;
+  // printed by OpenJDK 21: the sorted name stays "custom", only the additional properties fire
+  const home = new Home();
+  home.setFurnitureVisiblePropertyNames(pageArray(page, ['NAME', 'custom']));
+  home.setFurnitureSortedPropertyName('custom');
+  const events = [];
+  for (const property of ['FURNITURE_VISIBLE_PROPERTIES', 'FURNITURE_SORTED_PROPERTY', 'FURNITURE_ADDITIONAL_PROPERTIES']) {
+    home.addPropertyChangeListener(property, (ev) => events.push(ev.getPropertyName()));
+  }
+  home.setFurnitureAdditionalProperties(pageArray(page, [new ObjectProperty('custom')]));
+  assert.deepEqual([events, home.getFurnitureSortedPropertyName(), plain(home.getFurnitureVisiblePropertyNames())],
+    [['FURNITURE_ADDITIONAL_PROPERTIES'], 'custom', ['NAME', 'custom']]);
+  home.setFurnitureAdditionalProperties(pageArray(page, []));
+  assert.deepEqual([events, home.getFurnitureSortedPropertyName()], [['FURNITURE_ADDITIONAL_PROPERTIES', 'FURNITURE_VISIBLE_PROPERTIES',
+    'FURNITURE_SORTED_PROPERTY', 'FURNITURE_ADDITIONAL_PROPERTIES'], null]);
+});
+
+test('setFurnitureVisibleProperties with a null property throws Java\'s NullPointerException, the lists as far as Java made them (defect 196)', () => {
+  // HJ:1644-1648: the properties copied, then the names made one by one: SortableProperty.name() on null throws; printed by OpenJDK
+  // 21: 'Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null', the
+  // names [WIDTH], the properties [WIDTH, null], no event
+  const home = new Home();
+  const events = [];
+  home.addPropertyChangeListener('FURNITURE_VISIBLE_PROPERTIES', (ev) => events.push(ev));
+  assert.throws(() => home.setFurnitureVisibleProperties(pageArray(page, ['WIDTH', null])), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null');
+  assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), plain(home.getFurnitureVisibleProperties()), events.length],
+    [['WIDTH'], ['WIDTH', null], 0]);
+});
+
+// The properties of a home are Java HashMaps (HJ:111-112): the name null is a key of its own, apart from "null", and so is every
+// String, "__proto__" and the names of Object.prototype's members included. Printed by OpenJDK 21: the values, events and names below.
+// A HashMap lists its names in the order of their hashes: the tests compare the names as sets, the name null first (HomeObject's
+// getPropertyNames gives the same order, docs/FORK.md defect 32).
+
+/** A home with a listener of the properties "null", "toString", "__proto__" and "constructor", logging [name, old, new]. */
+function propertiesHome() {
+  const home = new Home();
+  const events = [];
+  for (const name of ['null', 'toString', '__proto__', 'constructor']) {
+    home.addPropertyChangeListener(name, (ev) => events.push([ev.getPropertyName(), ev.getOldValue(), ev.getNewValue()]));
+  }
+  return { home, events };
+}
+
+test('getProperty reads the property named null apart from "null", and no member of Object.prototype (defect 197)', () => {
+  // HJ:1842-1844: HashMap.get; printed by OpenJDK 21: null for null and for "constructor" on a new home, then "n" and "nn"
+  const { home } = propertiesHome();
+  assert.deepEqual([home.getProperty(null), home.getProperty('constructor'), home.getProperty('toString')], [null, null, null]);
+  home.setProperty('null', 'nn');
+  assert.equal(home.getProperty(null), null);
+  home.setProperty(null, 'n');
+  assert.deepEqual([home.getProperty(null), home.getProperty('null')], ['n', 'nn']);
+});
+
+test('setProperty stores and removes the property named null, "__proto__" and the names of Object.prototype\'s members as any other (defect 198)', () => {
+  // HJ:1877-1889: HashMap.get, put and remove; printed by OpenJDK 21: removing "constructor", never set, fires nothing; the events
+  // of "null", "toString" and "__proto__" (the name null fires for no listener of a name); the values read back
+  const { home, events } = propertiesHome();
+  home.setProperty('constructor', null);
+  home.setProperty(null, 'n'); home.setProperty('null', 'nn'); home.setProperty('toString', 't'); home.setProperty('__proto__', 'p');
+  home.setProperty('a', '1');
+  assert.deepEqual([home.getProperty(null), home.getProperty('null'), home.getProperty('toString'), home.getProperty('__proto__'),
+    home.getProperty('a')], ['n', 'nn', 't', 'p', '1']);
+  home.setProperty(null, null); home.setProperty('toString', null); home.setProperty('__proto__', null);
+  assert.deepEqual(events, [['null', null, 'nn'], ['toString', null, 't'], ['__proto__', null, 'p'], ['toString', 't', null],
+    ['__proto__', 'p', null]]);
+  assert.deepEqual([home.getProperty(null), home.getProperty('null'), home.getProperty('toString'), home.getProperty('__proto__')],
+    [null, 'nn', null, null]);
+});
+
+test('getPropertyNames lists the name null first and as null, apart from "null" (defect 199)', () => {
+  // HJ:1896-1898: HashMap.keySet; printed by OpenJDK 21: [null, __proto__, a, null, toString], then [a, null] after the removals
+  const { home } = propertiesHome();
+  home.setProperty(null, 'n'); home.setProperty('null', 'nn'); home.setProperty('toString', 't'); home.setProperty('__proto__', 'p');
+  home.setProperty('a', '1');
+  const names = plain(home.getPropertyNames());
+  assert.deepEqual([names[0], names.slice(1).sort()], [null, ['__proto__', 'a', 'null', 'toString']]);
+  home.setProperty(null, null); home.setProperty('toString', null); home.setProperty('__proto__', null);
+  assert.deepEqual(plain(home.getPropertyNames()).sort(), ['a', 'null']);
+});
+
+test('getNumericProperty reads the property named null apart from "null", and no member of Object.prototype (defect 200)', () => {
+  // HJ:1852-1865: HashMap.get, then null for no value; printed by OpenJDK 21: null for "constructor"
+  const { home } = propertiesHome();
+  home.setProperty('null', '2');
+  assert.deepEqual([home.getNumericProperty('constructor'), home.getNumericProperty('toString'), home.getNumericProperty(null)],
+    [null, null, null]);
+  home.setProperty(null, '1');
+  assert.deepEqual([home.getNumericProperty(null), home.getNumericProperty('null')], [1, 2]);
+});
+
+test('getNumericProperty parses as Java\'s Long and Double constructors parse, and gives null for what they refuse (defect 201)', () => {
+  // HJ:1852-1865: new Long(value) (Long.parseLong: a sign and decimal digits, Character.digit's, within a long), else new Double(value)
+  // (Double.parseDouble: trimmed, NaN, Infinity, decimal or hexadecimal with an exponent, an f or d suffix), else null; printed by
+  // OpenJDK 21 (a Long, a Double given by its bits, or null)
+  const home = new Home();
+  const bits = (value) => {
+    const view = new DataView(new ArrayBuffer(8));
+    view.setFloat64(0, value);
+    return view.getBigUint64(0).toString(16);
+  };
+  // [value, Java's result: "L <long>", "D <the double's bits>" or null]
+  const cases = [['12', 'L 12'], ['-0', 'L 0'], ['+5', 'L 5'], ['\u0663\u0664', 'L 34'], ['\uff11\uff12', 'L 12'],
+    ['-9223372036854775808', 'L -9223372036854775808'], ['1.5', 'D 3ff8000000000000'], [' 12 ', 'D 4028000000000000'],
+    ['1d', 'D 3ff0000000000000'], ['1f', 'D 3ff0000000000000'], ['1e3', 'D 408f400000000000'], ['0x1p3', 'D 4020000000000000'],
+    ['-0x1.8P-1', 'D bfe8000000000000'], ['Infinity', 'D 7ff0000000000000'], ['-Infinity', 'D fff0000000000000'],
+    ['NaN', 'D 7ff8000000000000'], ['+NaN', 'D 7ff8000000000000'], ['-NaN', 'D 7ff8000000000000'],
+    ['9223372036854775808', 'D 43e0000000000000'], ['-9223372036854775809', 'D c3e0000000000000'], ['.5', 'D 3fe0000000000000'],
+    ['5.', 'D 4014000000000000'], ['0X1.Fp1d', 'D 400f000000000000'], ['1E400', 'D 7ff0000000000000'], ['4.9e-325', 'D 0'],
+    ['0x1.0000000000000801p0', 'D 3ff0000000000001'], ['0x1.00000000000008p0', 'D 3ff0000000000000'],
+    ['0x1.00000000000018p0', 'D 3ff0000000000002'], ['0x1.0000000000000800000000000000000001p0', 'D 3ff0000000000001'],
+    ['0x.8p1', 'D 3ff0000000000000'], ['0x1.p1', 'D 4000000000000000'], ['0x1p-1074', 'D 1'], ['0x1p-1075', 'D 0'],
+    ['0x1.8p-1075', 'D 1'], ['0x1p-1076', 'D 0'], ['0x1p1024', 'D 7ff0000000000000'], ['0x1.fffffffffffff8p1023', 'D 7ff0000000000000'],
+    ['0x1.fffffffffffff7p1023', 'D 7fefffffffffffff'], ['0x0.0000000000001p-1022', 'D 1'], ['0x0.00000000000018p-1022', 'D 2'],
+    ['0x0p99999999999', 'D 0'], ['0x1p99999999999', 'D 7ff0000000000000'], ['-0x1p-99999999999', 'D 8000000000000000'],
+    ['0x1p2147483647', 'D 7ff0000000000000'], ['0x1p-2147483648', 'D 0'], ['-0x0p0', 'D 8000000000000000'],
+    ['\t7\n', 'D 401c000000000000'], ['1e-5f', 'D 3ee4f8b588e368f1'], ['1e+5', 'D 40f86a0000000000'], ['+.5', 'D 3fe0000000000000'],
+    ['1.e5', 'D 40f86a0000000000'], ['0x1P+0001', 'D 4000000000000000'], ['0x1p-0000000000001', 'D 3fe0000000000000'],
+    ['1.7976931348623157e308', 'D 7fefffffffffffff'], ['1.7976931348623159e308', 'D 7ff0000000000000'],
+    ['2.4703282292062328e-324', 'D 1'],
+    ['abc', null], ['', null], ['0x10', null], ['NaNd', null], ['Infinityf', null], ['infinity', null], ['.', null], ['1e', null],
+    ['1_000', null], ['0x.p1', null], ['0xp1', null], ['+', null], ['-', null], ['e5', null], ['1.5e-', null], ['--1', null],
+    ['1 2', null]];
+  // JavaScript has one kind of number: a Long is compared by the bits of the double equal to it (-0 is not 0)
+  const expected = cases.map(([value, result]) => [value, result == null ? null
+    : result.startsWith('L ') ? bits(Number(BigInt(result.slice(2)))) : result.slice(2)]);
+  const actual = cases.map(([value]) => {
+    home.setProperty('n', value);
+    const number = home.getNumericProperty('n');
+    return [value, number == null ? null : bits(number)];
+  });
+  assert.deepEqual(actual, expected);
+  // a long beyond 2^53 is the double nearest it, a limit of the language: Long 9223372036854775807 reads 2^63
+  home.setProperty('n', '9223372036854775807');
+  assert.equal(home.getNumericProperty('n'), 2 ** 63);
+});
+
+test('getVisualProperty reads the visual property named null apart from "null", and no member of Object.prototype (defect 202)', () => {
+  // HJ:1823-1825: HashMap.get; printed by OpenJDK 21: null, then "v" and "vv", null for "toString", "vp" for "__proto__"
+  const home = new Home();
+  home.setVisualProperty('null', 'vv');
+  assert.deepEqual([home.getVisualProperty(null), home.getVisualProperty('toString'), home.getVisualProperty('constructor')],
+    [null, null, null]);
+});
+
+test('setVisualProperty stores the visual property named null and the one named "__proto__" as any other (defect 203)', () => {
+  // HJ:1833-1835: HashMap.put; printed by OpenJDK 21: "v", "vv", null for "toString", "vp"
+  const home = new Home();
+  home.setVisualProperty(null, 'v'); home.setVisualProperty('null', 'vv'); home.setVisualProperty('__proto__', 'vp');
+  assert.deepEqual([home.getVisualProperty(null), home.getVisualProperty('null'), home.getVisualProperty('toString'),
+    home.getVisualProperty('__proto__')], ['v', 'vv', null, 'vp']);
+});
+
+test('clone and Home(Home) copy the properties and visual properties named null and "__proto__" (defect 204)', () => {
+  // HJ:2106-2107: new HashMap(source.properties) and new HashMap(source.visualProperties) copy every key; printed by OpenJDK 21: the
+  // clone's names [null, a] (another order of the same names), its values
+  const home = new Home();
+  home.setProperty(null, 'n'); home.setProperty('__proto__', 'p'); home.setProperty('a', '1');
+  home.setVisualProperty(null, 'v'); home.setVisualProperty('__proto__', 'vp');
+  for (const copy of [home.clone(), new Home(home)]) {
+    const names = plain(copy.getPropertyNames());
+    assert.deepEqual([names[0], names.slice(1).sort()], [null, ['__proto__', 'a']]);
+    assert.deepEqual([copy.getProperty(null), copy.getProperty('__proto__'), copy.getProperty('a'), copy.getVisualProperty(null),
+      copy.getVisualProperty('__proto__')], ['n', 'p', '1', 'v', 'vp']);
+    // the copy's own maps
+    copy.setProperty(null, 'm'); copy.setVisualProperty(null, 'w');
+    assert.deepEqual([home.getProperty(null), home.getVisualProperty(null)], ['n', 'v']);
+  }
+  // nor does a clone read the original's maps afterwards: Java's clone copies the fields and shares nothing (ruling P4-D)
+  const other = new Home();
+  const clone = other.clone();
+  other.setProperty(null, 'later'); other.setVisualProperty(null, 'later');
+  assert.deepEqual([clone.getProperty(null), clone.getVisualProperty(null), plain(clone.getPropertyNames())], [null, null, []]);
+});
+
+test('clone and Home(Home) throw Java\'s IndexOutOfBoundsException for an item, a selected or a printed level of no level of the home (defect 205)', () => {
+  // HJ:2025-2073: destination.levels.get(source.levels.indexOf(level)) for each item's level, the selected level and each printed
+  // level; ArrayList.get(-1) throws; printed by OpenJDK 21: "Index -1 out of bounds for length 2" for each kind, "... length 0" for a
+  // printed level of a home without levels
+  const outOfBounds = (length) => (e) => e instanceof page.IndexOutOfBoundsException
+    && e.__classes[1] === 'java.lang.IndexOutOfBoundsException' && e.message === `Index -1 out of bounds for length ${length}`;
+  const foreign = new Level('foreign', 0, 12, 250);
+  const kinds = [
+    (home) => { const item = piece('p'); home.addPieceOfFurniture(item); item.setLevel(foreign); },
+    (home) => { const item = room(); home.addRoom(item); item.setLevel(foreign); },
+    (home) => { const item = new DimensionLine(0, 0, 1, 0, 5); home.addDimensionLine(item); item.setLevel(foreign); },
+    (home) => { const item = polyline(); home.addPolyline(item); item.setLevel(foreign); },
+    (home) => { const item = new Label('t', 0, 0); home.addLabel(item); item.setLevel(foreign); },
+    (home) => { const item = new Wall(0, 0, 1, 0, 1, 1); home.addWall(item); item.setLevel(foreign); },
+    (home) => home.setSelectedLevel(foreign),
+    (home) => home.setPrint(new HomePrint(HomePrint.PaperOrientation.PORTRAIT, 21, 29.7, 1, 1, 1, 1, true, true, pageArray(page, [foreign]),
+      true, null, null, null))];
+  for (const make of kinds) {
+    const home = new Home();
+    home.addLevel(new Level('l0', 0, 12, 250));
+    home.addLevel(new Level('l1', 100, 12, 250));
+    make(home);
+    assert.throws(() => home.clone(), outOfBounds(2));
+    assert.throws(() => new Home(home), outOfBounds(2));
+  }
+  const withoutLevels = new Home();
+  kinds[7](withoutLevels);
+  assert.throws(() => withoutLevels.clone(), outOfBounds(0));
+});
+
+test('clone lets the exceptions of its copy through, as Java\'s catches only CloneNotSupportedException (defect 206)', () => {
+  // HJ:1969-1979: the catch of CloneNotSupportedException (which a Cloneable Home never throws); printed by OpenJDK 21: a home holding
+  // the null room a failed addRoom(null) left (HJ:1010-1011) throws 'Cannot invoke "com.eteks.sweethome3d.model.Selectable.clone()"
+  // because "<local5>" is null' from clone (cloneSelectableItems, HJ:2121) and from Home(Home)
+  const home = new Home();
+  assert.throws(() => home.addRoom(null), PageTypeError);
+  assert.throws(() => home.clone(), PageTypeError);
+  assert.throws(() => new Home(home), PageTypeError);
+});

@@ -425,6 +425,21 @@ the 15 counted are, in order:
 | 189 | Step 1d plan 4: `Home.removePolylinesListener`, the same | `git log --grep "(defects 179-191)"` |
 | 190 | Step 1d plan 4: `Home.removeDimensionLinesListener`, the same | `git log --grep "(defects 179-191)"` |
 | 191 | Step 1d plan 4: `Home.removeLabelsListener`, the same | `git log --grep "(defects 179-191)"` |
+| 192 | Step 1d plan 4: `Home.setFurnitureSortedPropertyName` took any name as a `SortableProperty` value (the adapter's `valueOf`, which never throws; item 8) | `git log --grep "(defects 192-206)"` |
+| 193 | Step 1d plan 4: `Home.setFurnitureVisiblePropertyNames` took every name, null included, as a `SortableProperty` value (item 8) | `git log --grep "(defects 192-206)"` |
+| 194 | Step 1d plan 4: `Home.setFurnitureAdditionalProperties` never removed a visible column that is neither a `SortableProperty` value nor an additional property (item 8) | `git log --grep "(defects 192-206)"` |
+| 195 | Step 1d plan 4: `Home.setFurnitureAdditionalProperties` looked for a new `ObjectProperty` by identity where Java's `List.contains` uses `equals` (item 8) | `git log --grep "(defects 192-206)"` |
+| 196 | Step 1d plan 4: `Home.setFurnitureVisibleProperties` took a null property where Java throws a `NullPointerException` | `git log --grep "(defects 192-206)"` |
+| 197 | Step 1d plan 4: `Home.getProperty` read the property "null" for null and the members of `Object.prototype` (item 19) | `git log --grep "(defects 192-206)"` |
+| 198 | Step 1d plan 4: `Home.setProperty`, the same map idiom (null, `__proto__`, `Object.prototype`'s names) | `git log --grep "(defects 192-206)"` |
+| 199 | Step 1d plan 4: `Home.getPropertyNames` listed the name null as "null" | `git log --grep "(defects 192-206)"` |
+| 200 | Step 1d plan 4: `Home.getNumericProperty` read its value with the same map idiom | `git log --grep "(defects 192-206)"` |
+| 201 | Step 1d plan 4: `Home.getNumericProperty` did not parse as Java's `Long` and `Double` constructors (`NaN` where Java gives null) | `git log --grep "(defects 192-206)"` |
+| 202 | Step 1d plan 4: `Home.getVisualProperty`, the map idiom | `git log --grep "(defects 192-206)"` |
+| 203 | Step 1d plan 4: `Home.setVisualProperty`, the map idiom | `git log --grep "(defects 192-206)"` |
+| 204 | Step 1d plan 4: `Home`'s copies (`clone`, `Home(Home)`) lost the properties named `__proto__` | `git log --grep "(defects 192-206)"` |
+| 205 | Step 1d plan 4: `Home`'s copies took an item's level that is not one of the home's where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 192-206)"` |
+| 206 | Step 1d plan 4: `Home.clone` turned every exception of its copy into `IllegalStateException` | `git log --grep "(defects 192-206)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -3126,6 +3141,116 @@ made.
   plan 4 Task 1's registry), so a removal removes what the addition added, its first occurrence, and an object never added is ignored.
 - Proof: the `(defect 185)` to `(defect 191)` tests of `tests/unit/core/model/Home.test.mjs`, red before the fix (a listener object
   added twice and removed once was told twice).
+
+### Home read every name as a SortableProperty value (2026-11-27, model refactor plan 4, Task 8; defects 192-194, carry item 8)
+
+- Java: `HomePieceOfFurniture.SortableProperty.valueOf(name)` throws `IllegalArgumentException` for a name that is none of its 23
+  constants (`HomePieceOfFurniture.java:66-68`) and `NullPointerException("Name is null")` for null. `setFurnitureSortedPropertyName`
+  catches the first and sets no sorted property (`Home.java:1516-1522`); `setFurnitureVisiblePropertyNames` skips the name
+  (`Home.java:1603-1610`); `setFurnitureAdditionalProperties` keeps such a visible name only while an `ObjectProperty` of that name is
+  an additional property (`Home.java:1674-1685`). Printed by OpenJDK 21: `"custom"` sets the sorted name and no sorted property; the
+  names `[NAME, custom, other, PRICE]` give the properties `[NAME, PRICE]`; with the visible names `[NAME, custom, other, PRICE]`, the
+  additional properties `[custom, extra]` leave the names `[NAME, custom, PRICE]`; a null name throws `Name is null` after the names
+  were copied and the properties before it made, and `setFurnitureAdditionalProperties` then throws it too, after keeping its list.
+- Before: the adapter writes `valueOf(name)` of the `*Property` enums, which are strings in the JS edition, as the name itself
+  (`SweetHome3DJSweetAdapter.java`, "Map model Property enums to strings"), which never throws: one defect per method, 192
+  `setFurnitureSortedPropertyName` (any name became the sorted property), 193 `setFurnitureVisiblePropertyNames` (every name, null
+  included, became a visible property), 194 `setFurnitureAdditionalProperties` (no visible name was ever removed, item 8's first
+  mismatch). Reach: `HomeXMLHandler` sets the sorted name and the visible names read from a saved home (`HomeXMLHandler.ts:956`, `:971`),
+  so a home sorted on, or showing, a column of an additional property read back a sorted property and visible properties Java does not
+  have, which the deprecated getters gave (`IncrementalHomeRecorder.js:485`, `:491` read them); `setFurnitureAdditionalProperties` has
+  no caller in the core or the page.
+- After: `Home.sortablePropertyOf(name)`, the 23 names of `HomePieceOfFurniture.java:66-68` in a list of `Home` (the enum has no class in
+  the JS edition), gives the property, null for another name, and throws Java's `TypeError("Name is null")` for null; the three
+  methods use it as the Java uses `valueOf`.
+- Proof: the `(defect 192)`, `(defect 193)` and `(defect 194)` tests of `tests/unit/core/model/Home.test.mjs`, red before the fix.
+
+### Home.setFurnitureAdditionalProperties reset the sorted name of an additional property (2026-11-27, model refactor plan 4, Task 8; defect 195, carry item 8)
+
+- Java: `furnitureAdditionalProperties.contains(new ObjectProperty(name))` (`Home.java:1680`, `:1688`) compares with
+  `ObjectProperty.equals` (the name, `ObjectProperty.java`). Printed by OpenJDK 21: the sorted name `"custom"` stays when
+  `[ObjectProperty("custom")]` becomes the additional properties, and only `FURNITURE_ADDITIONAL_PROPERTIES` fires.
+- Before: `indexOf` of a new `ObjectProperty`, never in the list by identity, so the sorted name was reset to null whatever the list
+  (and, with defect 194 fixed, the visible column of an additional property would have been removed): item 8's second mismatch.
+- After: `Home.containsEqualProperty`, the list's `some` of `ObjectProperty.equals`, as `List.contains` asks `o.equals(e)`.
+- Proof: the `(defect 195)` test, red before the fix.
+
+### Home.setFurnitureVisibleProperties took a null property (2026-11-27, model refactor plan 4, Task 8; defect 196)
+
+- Java: `property.name()` (`Home.java:1647`) on each property of the list given, after `this.furnitureVisibleProperties` was set to a
+  copy of it (`:1644`). Printed by OpenJDK 21 for `[WIDTH, null]`: `java.lang.NullPointerException: Cannot invoke
+  "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null`, the names `[WIDTH]`, the
+  properties `[WIDTH, null]`, no event.
+- Before: the null property went into the names, and the event fired. No live caller passes one.
+- After: a `TypeError` with Java's message at the null property, the lists as far as Java made them.
+- Proof: the `(defect 196)` test, red before the fix.
+
+### Home's properties and visual properties were read as plain objects (2026-11-27, model refactor plan 4, Task 8; defects 197-200, 202-204, carry item 19)
+
+- Java: `Map<String, String> properties` and `Map<String, Object> visualProperties`, `HashMap`s (`Home.java:111-112`, `:428-429`): the name
+  null is a key of its own, apart from `"null"` (`HashMap.get(null)` reads only it, `keySet()` lists it first), and so is every
+  String, `"__proto__"` and the names of `Object.prototype`'s members; `copyHomeData` copies both maps (`Home.java:2106-2107`). Printed by
+  OpenJDK 21: `getProperty(null)`, `getProperty("constructor")` and `getNumericProperty("constructor")` null on a new home; removing
+  `"constructor"` fires nothing; `null`, `"null"`, `"toString"` and `"__proto__"` hold their own values and fire their own events; the
+  names `[null, __proto__, a, null, toString]`; the visual properties alike; a clone and `Home(Home)` hold the same names and values.
+- Before: JSweet's map idiom (`m[k]` reads, assignments, `Object.keys`, a `for in` copy) on plain objects: a null name was the key
+  `"null"`, a name of an `Object.prototype` member read that member (a function), and `"__proto__"` set the map's prototype. One defect
+  per method, as defects 144-146 (carry item 19, `Home.ts:2017`, is defect 197's line): 197 `getProperty`, 198 `setProperty` (removing
+  `"constructor"` fired an event from the function it read; `"__proto__"` was not stored), 199 `getPropertyNames` (null listed as
+  `"null"`), 200 `getNumericProperty` (its read of the map), 202 `getVisualProperty`, 203 `setVisualProperty`, 204 `copyHomeData`
+  (`"__proto__"` lost by the copy of `clone` and `Home(Home)`). No live caller uses such names (`HomePane.js` reads named numeric
+  properties; `HomeXMLHandler` sets the properties read from a file, any name included).
+- After: as `HomeObject`'s since defect 32: the maps stay plain objects (the recorders and `HomeRecorder.searchContents` walk them), read
+  by their own keys only (`Home.getEntry`, `hasOwnProperty`) and written with `Object.defineProperty` (`Home.putEntry`, `Home.copyMap`);
+  the entry named null of each has its own field, `nullNamedProperty` and `nullNamedVisualProperty`, set only when such an entry is set
+  (so a home without one keeps its record keys, `tests/unit/core/recorder-keys.test.mjs`), listed first by `getPropertyNames` and copied
+  by `copyHomeData`. A HashMap lists its names in the order of their hashes, the JS in the order they were set: the names are the same,
+  in another order, as for `HomeObject`. `Home.clone` makes its object from the class's prototype (ruling P4-D), as `HomeObject.clone`
+  does since defect 105: with the object of the original as its prototype, a clone would read the original's null-named entries set
+  after it (the test of defect 204 sets them on the original after cloning).
+- What the recorders send: a home with no property named null sends the same keys (no new field); one with such a property would send
+  the field `nullNamedProperty` (defect 32's case; the recorder never sends a `Home`, which has no id, IHR:704-707).
+- Proof: the `(defect 197)` to `(defect 200)` and `(defect 202)` to `(defect 204)` tests of `tests/unit/core/model/Home.test.mjs`,
+  red before the fix.
+
+### Home.getNumericProperty did not parse as Java's Long and Double constructors (2026-11-27, model refactor plan 4, Task 8; defect 201)
+
+- Java: `new Long(value)` (`Long.parseLong`: an optional sign, then the decimal digits `Character.digit(char, 10)` reads, Unicode ones
+  included, within a long), else `new Double(value)` (`Double.parseDouble`: the text trimmed, an optional sign, `NaN`, `Infinity`, a
+  decimal number with an optional exponent or a hexadecimal one with a binary exponent, an optional `f`, `F`, `d` or `D`), else null
+  (`Home.java:1852-1865`). Printed by OpenJDK 21 for 72 strings: `"abc"`, `""`, `"0x10"`, `"1_000"` null; `"-0"` the long 0; `"1d"` and
+  `" 12 "` doubles; `"٣٤"` the long 34; the hexadecimal ones rounded half to even, subnormals included (the test lists them all).
+- Before: `new Number(value).valueOf()` twice, which never throws: `NaN` for what Java refuses (`"abc"`), 0 for `""`, 16 for `"0x10"`,
+  -0 for `"-0"`, `NaN` for `"1d"`, `"0x1p3"` and the other Java forms JavaScript does not read. Reach: `HomePane.js:99-100` and `:1563`
+  read the plan viewport and the splitters from home properties; a non-numeric value gave `NaN` where Java gives null.
+- After: `Home.parseLong` and `Home.parseDouble`, Java's grammars, the decimal values by `Number` (correctly rounded, as Java's), the
+  hexadecimal ones by `Home.hexadecimalValue` (round half to even to 53 bits, fewer for a subnormal). A long beyond 2^53 gives the
+  nearest double (Java's long 9223372036854775807 reads 2^63): JavaScript has one kind of number, a limit of the language.
+- Proof: the `(defect 201)` test, red before the fix.
+
+### Home's copies took an item's level that is not one of the home's (2026-11-27, model refactor plan 4, Task 8; defect 205)
+
+- Java: `copyHomeData` (`Home.java:2025-2073`), which `clone` and `Home(Home)` call, gives each copied piece, room, dimension line,
+  polyline, label and wall, the selected level and each printed level the copy of its level,
+  `destination.levels.get(source.levels.indexOf(level))`: `ArrayList.get(-1)` throws for a level that is not one of the home's (an item
+  given another level with `setLevel`, `setSelectedLevel` of another home's level). Printed by OpenJDK 21, for each of these eight:
+  `java.lang.IndexOutOfBoundsException: Index -1 out of bounds for length 2`, and `... for length 0` for a printed level of a home
+  without levels.
+- Before: `destination.levels[-1]` was `undefined`, which the copy took as the item's level (or the selected or printed level), and the
+  copy was made. One defect: the eight reads are one method's. Reach: none in the core (the controllers give items the home's levels).
+- After: `Objects.checkIndex(index, length)` (the bridge, OpenJDK's message) before each read, as `ArrayList.get` checks.
+- Proof: the `(defect 205)` test of `tests/unit/core/model/Home.test.mjs`, red before the fix.
+
+### Home.clone turned every exception of its copy into IllegalStateException (2026-11-27, model refactor plan 4, Task 8; defect 206)
+
+- Java: `clone` (`Home.java:1969-1979`) catches only `CloneNotSupportedException`, which `super.clone()` never throws for a `Cloneable`
+  class; an exception of `copyHomeData` goes through. Printed by OpenJDK 21: a home holding the null room a failed `addRoom(null)` leaves
+  (`Home.java:1010-1011` add it before its `setLevel` throws) throws `java.lang.NullPointerException: Cannot invoke
+  "com.eteks.sweethome3d.model.Selectable.clone()" because "<local5>" is null` from `clone` and from `Home(Home)`.
+- Before: the converted `catch (ex)` caught any error and threw `IllegalStateException("Super class isn't cloneable")`, so `clone` threw
+  that for the null room (and, with defect 205 fixed, for its `IndexOutOfBoundsException`). Reach: none in the core.
+- After: no catch: the copy's exception goes through, as Java's.
+- Proof: the `(defect 206)` test, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
