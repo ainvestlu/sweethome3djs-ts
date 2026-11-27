@@ -55,15 +55,10 @@ class Home {
     };
 
     /**
-     * The names of the constants of HomePieceOfFurniture.SortableProperty (HomePieceOfFurniture.java:66-68): strings in the JS edition,
-     * whose adapter writes SortableProperty.valueOf(name) as the name itself, which never throws (docs/FORK.md, defects 192-194).
+     * The decimal digits of Unicode (category Nd), which Java's <code>Character.digit(char, 10)</code> reads: made at its first use,
+     * so that an engine without Unicode property escapes (before ES2018) still loads the core.
      */
-    private static readonly SORTABLE_PROPERTIES: string[] = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH",
-        "HEIGHT", "MOVABLE", "DOOR_OR_WINDOW", "COLOR", "TEXTURE", "VISIBLE", "X", "Y", "ELEVATION", "ANGLE", "MODEL_SIZE", "PRICE",
-        "VALUE_ADDED_TAX", "VALUE_ADDED_TAX_PERCENTAGE", "PRICE_VALUE_ADDED_TAX_INCLUDED", "LEVEL"];
-
-    /** The decimal digits of Unicode (category Nd), which Java's <code>Character.digit(char, 10)</code> reads. */
-    private static readonly UNICODE_DECIMAL_DIGIT: RegExp = new RegExp("^\\p{Nd}$", "u");
+    private static unicodeDecimalDigit: RegExp | null = null;
 
     private furniture: HomePieceOfFurniture[];
 
@@ -581,11 +576,15 @@ class Home {
 
     /**
      * Returns the furniture group that contains the given <code>piece</code> or <code>null</code> if it can't be found: each piece
-     * compared by identity, Java's <code>Object.equals</code>, which no piece of the core overrides.
+     * compared by identity, Java's <code>Object.equals</code>, which no piece of the core overrides, and a null one throwing.
      */
     private getPieceOfFurnitureGroup(piece: HomePieceOfFurniture, furnitureGroup: HomeFurnitureGroup | null,
                                      furniture: ReadonlyArray<HomePieceOfFurniture>): HomeFurnitureGroup | null {
         for (const homePiece of furniture) {
+            if (homePiece == null) {
+                // homePiece.equals(piece), Home.java:883, on a null piece Home(List) took (docs/FORK.md, defect 209)
+                throw new TypeError('Cannot invoke "Object.equals(Object)" because "homePiece" is null');
+            }
             if (homePiece === piece) {
                 return furnitureGroup;
             } else if (homePiece instanceof HomeFurnitureGroup) {
@@ -1229,7 +1228,7 @@ class Home {
                 if (property == null) {
                     // property.name(), Home.java:1647 (docs/FORK.md, defect 196)
                     throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()"'
-                        + ' because "<local4>" is null');
+                        + ' because "property" is null');
                 }
                 // the property's name: the property itself in the JS edition
                 this.furnitureVisiblePropertyNames.push(property);
@@ -1802,7 +1801,7 @@ class Home {
         if (name == null) {
             throw new TypeError("Name is null");
         }
-        return Home.SORTABLE_PROPERTIES.indexOf(name) >= 0 ? name : null;
+        return HomePieceOfFurniture.isSortableProperty(name) ? name : null;
     }
 
     /** Returns <code>true</code> if <code>properties</code> holds a property equal to <code>property</code>: Java's List.contains. */
@@ -1838,7 +1837,11 @@ class Home {
      * which reads the ASCII digits and every other Unicode decimal digit (the digits of a script run from 0 to 9 in ten code points).
      */
     private static decimalDigit(code: number): number {
-        const isDigit = (unit: number): boolean => Home.UNICODE_DECIMAL_DIGIT.test(String.fromCharCode(unit));
+        if (Home.unicodeDecimalDigit == null) {
+            Home.unicodeDecimalDigit = new RegExp("^\\p{Nd}$", "u");
+        }
+        const unicodeDecimalDigit = Home.unicodeDecimalDigit;
+        const isDigit = (unit: number): boolean => unicodeDecimalDigit.test(String.fromCharCode(unit));
         if (!isDigit(code)) {
             return -1;
         }

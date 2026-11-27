@@ -445,6 +445,8 @@ the 15 counted are, in order:
 | 205 | Step 1d plan 4: `Home`'s copies took an item's level that is not one of the home's where Java throws `IndexOutOfBoundsException` | `git log --grep "(defects 192-206)"` |
 | 206 | Step 1d plan 4: `Home.clone` turned every exception of its copy into `IllegalStateException` | `git log --grep "(defects 192-206)"` |
 | 207 | Step 1d plan 4: `HomeFurnitureGroup.getPrice` threw Big.js's error where a piece's second price read is null, where Java throws `NullPointerException` | `git log --grep "(defect 207)"` |
+| 208 | Step 1d plan 4: `Home.getSubList` threw for a null item where Java's `Class.isInstance(null)` is false (fixed at 969ef2c, numbered in Task 8's fix round) | `git log --grep "(defects 208, 209)"` |
+| 209 | Step 1d plan 4: `Home.getPieceOfFurnitureGroup` went past a null piece where Java's `homePiece.equals` throws a `NullPointerException` | `git log --grep "(defects 208, 209)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -3173,11 +3175,15 @@ made.
   included, became a visible property), 194 `setFurnitureAdditionalProperties` (no visible name was ever removed, item 8's first
   mismatch). Reach: `HomeXMLHandler` sets the sorted name and the visible names read from a saved home (`HomeXMLHandler.ts:956`, `:971`),
   so a home sorted on, or showing, a column of an additional property read back a sorted property and visible properties Java does not
-  have, which the deprecated getters gave (`IncrementalHomeRecorder.js:485`, `:491` read them); `setFurnitureAdditionalProperties` has
-  no caller in the core or the page.
-- After: `Home.sortablePropertyOf(name)`, the 23 names of `HomePieceOfFurniture.java:66-68` in a list of `Home` (the enum has no class in
-  the JS edition), gives the property, null for another name, and throws Java's `TypeError("Name is null")` for null; the three
-  methods use it as the Java uses `valueOf`.
+  have, which the deprecated getters gave. The page reads them: `FurnitureTablePanel.js:250` and `:316` build the table's visible
+  columns and its initial sort from `getFurnitureVisibleProperties()` and `getFurnitureSortedProperty()`, `HomePane.js:812` and `:867` tick
+  the sort and column menu items, and `IncrementalHomeRecorder.js:485`, `:491` record them. With the fix, a loaded home sorted on an
+  additional property shows no sort indicator and no column of it in those menus, as in Java; `setFurnitureAdditionalProperties` has no
+  caller in the core or the page.
+- After: `Home.sortablePropertyOf(name)` gives the property, null for another name, and throws Java's `TypeError("Name is null")` for
+  null; it reads the names through `HomePieceOfFurniture.isSortableProperty(name)`, the keys of `HomePieceOfFurniture`'s comparators'
+  map, one per constant of `HomePieceOfFurniture.java:66-68` (the enum has no class in the JS edition; one list, fix round 1 of the
+  review). The three methods use it as the Java uses `valueOf`.
 - Proof: the `(defect 192)`, `(defect 193)` and `(defect 194)` tests of `tests/unit/core/model/Home.test.mjs`, red before the fix.
 
 ### Home.setFurnitureAdditionalProperties reset the sorted name of an additional property (2026-11-27, model refactor plan 4, Task 8; defect 195, carry item 8)
@@ -3195,9 +3201,10 @@ made.
 - Java: `property.name()` (`Home.java:1647`) on each property of the list given, after `this.furnitureVisibleProperties` was set to a
   copy of it (`:1644`). Printed by OpenJDK 21 for `[WIDTH, null]`: `java.lang.NullPointerException: Cannot invoke
   "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null`, the names `[WIDTH]`, the
-  properties `[WIDTH, null]`, no event.
+  properties `[WIDTH, null]`, no event. Compiled with `-g`, which names the source local, the message ends `because "property" is
+  null` (fix round 1 of the review: a parameter or a source local by its name, a synthetic local javac never names by its `<localN>`).
 - Before: the null property went into the names, and the event fired. No live caller passes one.
-- After: a `TypeError` with Java's message at the null property, the lists as far as Java made them.
+- After: a `TypeError` with Java's message (`"property"`) at the null property, the lists as far as Java made them.
 - Proof: the `(defect 196)` test, red before the fix.
 
 ### Home's properties and visual properties were read as plain objects (2026-11-27, model refactor plan 4, Task 8; defects 197-200, 202-204, carry item 19)
@@ -3225,6 +3232,9 @@ made.
   after it (the test of defect 204 sets them on the original after cloning).
 - What the recorders send: a home with no property named null sends the same keys (no new field); one with such a property would send
   the field `nullNamedProperty` (defect 32's case; the recorder never sends a `Home`, which has no id, IHR:704-707).
+- What the exporter reads (defect 199): `HomeXMLExporter.ts:123` sorts `home.getPropertyNames()` and writes each name; a home property
+  named null, which `HomeXMLHandler` can make from a `<property>` element without a name, now reaches it as null where it was the
+  string "null", and Java's sort throws a `NullPointerException` there: carry item 22 (`HomeObject`'s case), for the exporter's task.
 - Proof: the `(defect 197)` to `(defect 200)` and `(defect 202)` to `(defect 204)` tests of `tests/unit/core/model/Home.test.mjs`,
   red before the fix.
 
@@ -3261,7 +3271,8 @@ made.
 - Java: `clone` (`Home.java:1969-1979`) catches only `CloneNotSupportedException`, which `super.clone()` never throws for a `Cloneable`
   class; an exception of `copyHomeData` goes through. Printed by OpenJDK 21: a home holding the null room a failed `addRoom(null)` leaves
   (`Home.java:1010-1011` add it before its `setLevel` throws) throws `java.lang.NullPointerException: Cannot invoke
-  "com.eteks.sweethome3d.model.Selectable.clone()" because "<local5>" is null` from `clone` and from `Home(Home)`.
+  "com.eteks.sweethome3d.model.Selectable.clone()" because "item" is null` (compiled with `-g`; `<local5>` without it) from `clone`
+  and from `Home(Home)`.
 - Before: the converted `catch (ex)` caught any error and threw `IllegalStateException("Super class isn't cloneable")`, so `clone` threw
   that for the null room (and, with defect 205 fixed, for its `IndexOutOfBoundsException`). Reach: none in the core.
 - After: no catch: the copy's exception goes through, as Java's.
@@ -3279,6 +3290,33 @@ made.
 - After: Java's two reads; a null second read in the sum throws Java's `NullPointerException` (a `TypeError` with OpenJDK's message),
   one in the first branch is stored, as in Java.
 - Proof: the `(defect 207)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red at e2cee7d (no exception).
+
+### Home.getSubList threw for a null item where Java leaves it out (2026-11-27, model refactor plan 4, Task 8, fix round 1; defect 208)
+
+- Java: `getSubList` (`Home.java:2221-2230`) keeps each item for which `subListClass.isInstance(item)`; `Class.isInstance(null)` is false
+  (its documentation), so a null item is left out, for a class and for an interface. The lists reach it with null: `setSelectedItems`
+  takes a list holding null, and a failed `addRoom(null)` or `addWall(null)` leaves a null in the home's list (the defect tests above);
+  the controllers call `Home.getFurnitureSubList(home.getSelectedItems())` and the other sub lists.
+- Before (to cf188fb): JSweet's `isInstance` helper read `o.constructor` for a class, `(o instanceof c) || (o.constructor && o.constructor
+  === c)`, and for an interface name `o.constructor["__interfaces"]` then `o["__interfaces"]`: a null item threw `TypeError: Cannot read
+  properties of null (reading 'constructor')`.
+- After (since 969ef2c, the stage-2 rewrite, which made the change without a number): a class is tested with `instanceof`, an interface
+  name with the item's class's `__interfaces` (`Home.implementsInterface`), a null item with neither. The helper's instance-level test,
+  `o["__interfaces"]` (an interface list on the object itself), is dropped: no core class puts one on an instance, and no core or page
+  caller passes an interface name (the only live caller, `HomeController.ts:1359`, passes `Compass`).
+- Proof: the `(defect 208)` test of `tests/unit/core/model/Home.test.mjs`, red against cf188fb's `getSubList` (`TypeError: Cannot read
+  properties of null (reading 'constructor')`).
+
+### Home.getPieceOfFurnitureGroup went past a null piece where Java's equals throws (2026-11-27, model refactor plan 4, Task 8, fix round 1; defect 209)
+
+- Java: `getPieceOfFurnitureGroup` (`Home.java:879-894`), which `deletePieceOfFurniture` calls for a piece not in the home's list
+  (`:856-858`), calls `homePiece.equals(piece)` on each piece; `Home(List)` copies its list, null included (`:160`). Printed by OpenJDK 21
+  (compiled with `-g`): `java.lang.NullPointerException: Cannot invoke "Object.equals(Object)" because "homePiece" is null`, the furniture
+  unchanged; a piece of the list itself is found by `indexOf` first and deleted.
+- Before: `homePiece === piece` went past the null piece and returned null: nothing deleted, no exception. Reach: none in the core (no
+  caller builds a home from a list holding null).
+- After: a `TypeError` with Java's message at the null piece, then the identity, Java's `Object.equals` (no piece of the core overrides it).
+- Proof: the `(defect 209)` test, red before the fix (no exception).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -380,6 +380,8 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
     named form in the order added (defect 106).
 22. `HomeObject.getPropertyNames()` may return a null name, which `HomeXMLExporter.ts:405` (and `:123`) and
     `FurnitureController.ts:488` sort where Java's sort throws a `NullPointerException`: for the exporter's task.
+    *`Home` too since plan 4, Task 8* (defect 199): `Home.getPropertyNames()` lists a property named null as null, which
+    `HomeXMLExporter.ts:123` sorts and writes; `HomeXMLHandler` can make one from a `<property>` element without a name.
 23. A content property named `__proto__` sets a prototype in the page's recorders (`HomeRecorder.js`, `searchContents`;
     `IncrementalHomeRecorder.js:733`): page code.
 24. `CollectionChangeSupport.ts:56`, `:80`: an undefined listener is stored and removed as null (no Java call observes it); `:61`,
@@ -445,6 +447,11 @@ of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddl
     `PropertyChangeListenerProxy` (a registration record before defect 106) and it is never removed: the page keeps the `COLOR` listener
     of every light it removes. With the bridge of defect 106 the fix is one call, `getPropertyChangeListeners("COLOR")`, or reading
     `getListener().canvas3D` of each proxy.
+41. Dev harness, not shipped (found by the review of plan 4, Task 8): the e2e run's PHP server logs warnings, `JIT is incompatible with
+    third party extensions that override zend_execute_ex(). JIT disabled.` at its start and `mkdir(): File exists in
+    /tmp/render-dev-e2e/writeData.php on line 25` at each save (four in a run), from `dev/writeData.php` (upstream's localhost script,
+    never deployed) creating a directory that exists, and the machine's PHP configuration. No test outcome depends on them; a
+    `is_dir` test before `mkdir` and the harness's PHP flags would silence them.
 
 ## Rulings of plan 2
 

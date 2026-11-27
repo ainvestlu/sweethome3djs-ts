@@ -1165,3 +1165,13 @@ test('getPriceValueAddedTaxIncluded throws Java\'s NullPointerException for a su
   assert.throws(() => piece.getPriceValueAddedTaxIncluded(),
     (error) => error instanceof PageTypeError && error.message === 'Cannot read field "intCompact" because "augend" is null');
 });
+
+test('HomePieceOfFurniture.isSortableProperty is true for the 23 names of SortableProperty only (HPF:66-68)', () => {
+  // HPF:66-68: the constants of the enum, case-sensitive (Enum.valueOf); the JS edition has strings for them (plan 4, Task 8)
+  const names = ['CATALOG_ID', 'NAME', 'DESCRIPTION', 'CREATOR', 'LICENSE', 'WIDTH', 'DEPTH', 'HEIGHT', 'MOVABLE', 'DOOR_OR_WINDOW',
+    'COLOR', 'TEXTURE', 'VISIBLE', 'X', 'Y', 'ELEVATION', 'ANGLE', 'MODEL_SIZE', 'PRICE', 'VALUE_ADDED_TAX', 'VALUE_ADDED_TAX_PERCENTAGE',
+    'PRICE_VALUE_ADDED_TAX_INCLUDED', 'LEVEL'];
+  assert.deepEqual(names.filter((name) => HomePieceOfFurniture.isSortableProperty(name)), names);
+  assert.deepEqual(['custom', 'name', 'Width', '', 'toString'].map((name) => HomePieceOfFurniture.isSortableProperty(name)),
+    [false, false, false, false, false]);
+});

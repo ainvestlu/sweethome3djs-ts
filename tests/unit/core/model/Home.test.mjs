@@ -2,7 +2,7 @@
 // the selectable viewable items, against the Java it was converted from.
 // Expected values: Home.java, CollectionChangeSupport.java and CollectionEvent.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/Home.java`). A Java CollectionListener is a function in the JS
-// edition (CollectionChangeSupport.ts calls listener(event)).
+// edition or an object with a collectionChanged method, as page code may pass one (CollectionListener.ts; defects 185-191).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -1248,13 +1248,14 @@ test('setFurnitureAdditionalProperties keeps the sorted name of an additional pr
 
 test('setFurnitureVisibleProperties with a null property throws Java\'s NullPointerException, the lists as far as Java made them (defect 196)', () => {
   // HJ:1644-1648: the properties copied, then the names made one by one: SortableProperty.name() on null throws; printed by OpenJDK
-  // 21: 'Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null', the
-  // names [WIDTH], the properties [WIDTH, null], no event
+  // 21 (Home.java compiled with -g, which names the source local): 'Cannot invoke
+  // "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "property" is null', the names [WIDTH], the
+  // properties [WIDTH, null], no event
   const home = new Home();
   const events = [];
   home.addPropertyChangeListener('FURNITURE_VISIBLE_PROPERTIES', (ev) => events.push(ev));
   assert.throws(() => home.setFurnitureVisibleProperties(pageArray(page, ['WIDTH', null])), (e) => e instanceof PageTypeError
-    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "<local4>" is null');
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "property" is null');
   assert.deepEqual([plain(home.getFurnitureVisiblePropertyNames()), plain(home.getFurnitureVisibleProperties()), events.length],
     [['WIDTH'], ['WIDTH', null], 0]);
 });
@@ -1438,7 +1439,7 @@ test('clone and Home(Home) throw Java\'s IndexOutOfBoundsException for an item, 
 test('clone lets the exceptions of its copy through, as Java\'s catches only CloneNotSupportedException (defect 206)', () => {
   // HJ:1969-1979: the catch of CloneNotSupportedException (which a Cloneable Home never throws); printed by OpenJDK 21: a home holding
   // the null room a failed addRoom(null) left (HJ:1010-1011) throws 'Cannot invoke "com.eteks.sweethome3d.model.Selectable.clone()"
-  // because "<local5>" is null' from clone (cloneSelectableItems, HJ:2121) and from Home(Home)
+  // because "item" is null' (compiled with -g) from clone (cloneSelectableItems, HJ:2121) and from Home(Home)
   const home = new Home();
   assert.throws(() => home.addRoom(null), PageTypeError);
   assert.throws(() => home.clone(), PageTypeError);
@@ -1484,10 +1485,26 @@ test('setStoredCameras(null) and the additional properties of a home made by Hom
   assert.throws(() => copy.setFurnitureAdditionalProperties(pageArray(page, [])), isJavaNullPointer);
 });
 
-test('getSubList leaves out a null item, which no class has an instance of', () => {
-  // HJ:2221-2230: Class.isInstance(null) is false (its documentation), for a class and for an interface
+test('getSubList leaves out a null item, which no class has an instance of (defect 208)', () => {
+  // HJ:2221-2230: Class.isInstance(null) is false (its documentation), for a class and for an interface; red against cf188fb's
+  // getSubList, whose JSweet isInstance read null.constructor (docs/FORK.md, defect 208)
   const wall = new Wall(0, 0, 1, 0, 1, 1);
   const items = pageArray(page, [null, wall]);
   assert.deepEqual(plain(Home.getSubList(items, Wall)), [wall]);
   assert.deepEqual(plain(Home.getSubList(items, 'com.eteks.sweethome3d.model.Elevatable')), [wall]);
+});
+
+test('deletePieceOfFurniture of a piece out of the home\'s list throws Java\'s NullPointerException at a null piece Home(List) took (defect 209)', () => {
+  // HJ:155-160: Home(List) copies the list, null included; HJ:856-858, 879-894: a piece not in the home's list is looked for in its
+  // groups, homePiece.equals(piece) on each piece; printed by OpenJDK 21 (Home.java compiled with -g): 'Cannot invoke
+  // "Object.equals(Object)" because "homePiece" is null', the furniture unchanged; a piece of the list itself is found by indexOf
+  // first and deleted
+  const [p, q] = [piece('p'), piece('q')];
+  const home = new Home(pageArray(page, [p, null]));
+  assert.throws(() => home.deletePieceOfFurniture(q), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "Object.equals(Object)" because "homePiece" is null');
+  assert.deepEqual(plain(home.getFurniture()), [p, null]);
+  const other = new Home(pageArray(page, [null, p]));
+  other.deletePieceOfFurniture(p);
+  assert.deepEqual(plain(other.getFurniture()), [null]);
 });

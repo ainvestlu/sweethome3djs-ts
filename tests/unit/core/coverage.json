@@ -859,12 +859,12 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1953,
-      "total": 1953
+      "covered": 1956,
+      "total": 1956
     },
     "branches": {
-      "covered": 388,
-      "total": 388
+      "covered": 391,
+      "total": 391
     },
     "functions": {
       "covered": 127,
@@ -1156,16 +1156,16 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 1810,
-      "total": 1810
+      "covered": 1819,
+      "total": 1819
     },
     "branches": {
-      "covered": 386,
-      "total": 386
+      "covered": 387,
+      "total": 387
     },
     "functions": {
-      "covered": 125,
-      "total": 125
+      "covered": 126,
+      "total": 126
     },
     "setAside": {
       "branches": {

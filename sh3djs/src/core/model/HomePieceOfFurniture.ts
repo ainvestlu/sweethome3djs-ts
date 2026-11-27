@@ -1767,6 +1767,15 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     }
 
     /**
+     * Returns <code>true</code> if <code>name</code> names a constant of <code>SortableProperty</code> (HPF:66-68): the keys of the
+     * comparators' map, one per constant. The enum is strings in the JS edition, with no object of its own: this is the list
+     * <code>SortableProperty.valueOf(name)</code> reads, for <code>Home</code> (docs/FORK.md, defects 192-194).
+     */
+    public static isSortableProperty(name: string): boolean {
+        return HomePieceOfFurniture.SORTABLE_PROPERTY_COMPARATORS.has(name);
+    }
+
+    /**
      * Returns <code>angle</code> brought between 0 and 2 PI (HPF:661, 1374, 1399, 1427), kept in doubles where Java casts it to a float
      * (docs/FORK.md, "Findings left unfixed": the io wave's).
      */
