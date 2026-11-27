@@ -425,11 +425,15 @@ take"):
    **A rest parameter and its type guards** (plan 4, Task 4, the catalogue furniture constructors at stage 3). An overload
    signature may take its shape as one rest parameter of a labelled tuple type (`public constructor(...args:
    CatalogLight.ModelFlagsArguments)`, the tuple declared in the class's namespace), and the implementation one rest parameter of
-   their union. The audit reads the tuple's members as the signature's parameters (their names and types, each required). The
-   chain may then test `args.length` (the number of arguments, as `arguments.length`), `args[i]` (the i-th argument) and call a
+   their union. The audit reads the tuple's members by position as the signature's parameters, each with its own type (a
+   labelled member by its label, an unlabelled one as `arg<i>`), so a member of the wrong type or a dropped one fails the shape as
+   it would with named parameters. A tuple it cannot hold to one Java shape, one with an optional or a rest member or one not written
+   as a tuple type or a plain alias of one, is the diagnostic `<file>:<line>: tuple overload: ...`, which fails `--check` as a
+   `@java` tag naming no shape does. The chain may then test `args.length` (the number of arguments, as `arguments.length`), `args[i]` (the i-th argument) and call a
    static type guard of a core class, `C.isShape(args)`: a method whose return type is a type predicate on its one parameter and
    whose body is one `return <test>;`, evaluated with that parameter bound to the argument. A guard of any other form is a test the
-   audit cannot decide, so the shapes it splits are `shadowed`. TypeScript narrows the union of tuples by `args.length` and by the
+   audit cannot decide, so the shapes it splits are `shadowed`; so is a guard that calls guards more than 8 deep (one calling itself),
+   which stops there instead of recursing. TypeScript narrows the union of tuples by `args.length` and by the
    guards, so each branch reads its shape's arguments with their own types, with no cast.
 3. **Not distinguishable at run time** (a `float` and an enum, both numbers): separate methods, the Java name on the shape with
    the most live callers, each other one `<javaName>With<ParamName>` (for a family `scale(float)` with 9 live callers and

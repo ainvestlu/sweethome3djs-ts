@@ -1583,6 +1583,45 @@ test('auditTypeScript reads overload signatures of labelled tuples, and a chain 
   }
 });
 
+test('auditTypeScript reads a tuple overload by position, and refuses one it cannot hold to one Java shape (near misses)', () => {
+  const placeIds = ['place(java.lang.String)', 'place(com.eteks.sweethome3d.model.Base)', 'place(float,float)'];
+  const members = (audit) => placeIds.map((id) => [memberOf(audit.inventory, F, id).ts, memberOf(audit.inventory, F, id).calls]);
+  const variant = (from, to) => { const text = REST_PLACE.replace(from, to); assert.notEqual(text, REST_PLACE); return familyAudit(text); };
+  const memberDefects = (audit, id) => familyDefects(audit).filter((d) => d.member === `${F}#${id}`).map((d) => d.kind);
+  // an unlabelled member is read by position, its type checked: the same answers as the labelled tuple, and a written-in-place tuple too
+  const expected = members(familyAudit(REST_PLACE));
+  assert.deepEqual(members(variant('export type NamePlace = [name: string];', 'export type NamePlace = [string];')), expected);
+  assert.deepEqual(members(variant('    public place(...args: Family.NamePlace): void;\n', '    public place(...args: [name: string]): void;\n')), expected);
+  // an unlabelled member of the wrong type: place(String) has no overload that takes it
+  const wrong = variant('export type NamePlace = [name: string];', 'export type NamePlace = [number];');
+  assert.deepEqual(memberDefects(wrong, 'place(java.lang.String)'), ['kept-without-branch']);
+  // a member dropped: place(float,float) has no overload of two parameters
+  const dropped = variant('export type PointPlace = [x: number, y: number];', 'export type PointPlace = [x: number];');
+  assert.deepEqual(memberDefects(dropped, 'place(float,float)'), ['kept-without-branch']);
+  // an optional or a rest member, or a tuple the audit cannot find written: a diagnostic, which fails --check
+  for (const [from, to] of [
+    ['export type PointPlace = [x: number, y: number];', 'export type PointPlace = [x: number, y?: number];'],
+    ['export type PointPlace = [x: number, y: number];', 'export type PointPlace = [number, number?];'],
+    ['export type NamePlace = [name: string];', 'export type NamePlace = [...names: string[]];'],
+    ['export type NamePlace = [name: string];', 'export type NamePlace = Readonly<[name: string]> extends infer T ? [name: string] : never;'],
+  ]) {
+    const audit = variant(from, to);
+    const tuples = audit.diagnostics.filter((d) => d.includes(': tuple overload: '));
+    assert.equal(tuples.length, 1, to);
+    assert.match(tuples[0], /^sh3djs\/src\/core\/model\/Family\.ts:\d+: tuple overload: /);
+    assert.deepEqual(checkProblems({ diagnostics: audit.diagnostics }), tuples, to);
+  }
+  assert.deepEqual(familyAudit(REST_PLACE).diagnostics, []);
+});
+
+test('auditTypeScript leaves undecided a type guard that calls guards too deep, and stops (one calling itself)', () => {
+  const recursive = REST_PLACE.replace("        return typeof args[0] === 'string';\n", '        return Family.isNamePlace(args);\n');
+  assert.notEqual(recursive, REST_PLACE);
+  const audit = familyAudit(recursive);
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'shadowed' && d.member.includes('#place(')).map((d) => d.member).sort(),
+    [`${F}#place(com.eteks.sweethome3d.model.Base)`, `${F}#place(java.lang.String)`]);
+});
+
 test('auditTypeScript maps each shape of a form-3 split onto the method its @java tag names', () => {
   const audit = familyAudit();
   const kind = memberOf(audit.inventory, F, `derive(${F}.Kind)`);

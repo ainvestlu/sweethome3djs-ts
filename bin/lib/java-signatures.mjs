@@ -901,6 +901,9 @@ function overUnion(v, f) {
   return f(v);
 }
 
+/** How deep static type guards may call each other in a chain test before the test is left undecided (as dispatch's 8). */
+const MAX_GUARD_DEPTH = 8;
+
 /**
  * Evaluates a dispatcher test (an expression over the parameters) for abstract argument values: YES, NO or MAYBE.
  * `world` answers class questions: isSubclass(a, b), implementsIface(cls, q), resolveClass(text).
@@ -994,11 +997,14 @@ function evaluate(expr, env, params, world) {
   if (e.kind === ts.SyntaxKind.TrueKeyword) return YES;
   if (e.kind === ts.SyntaxKind.FalseKeyword) return NO;
   // `C.isShape(p)`: a static type guard of a core class (world.typeGuardOf), whose one statement `return <test>;` is evaluated
-  // with its own parameter bound to the value of p
+  // with its own parameter bound to the value of p; a guard that calls guards more than MAX_GUARD_DEPTH deep (one calling
+  // itself) cannot be decided
   if (ts.isCallExpression(e) && e.arguments.length === 1 && world.typeGuardOf) {
+    const depth = env['#guardDepth'] || 0;
     const guard = world.typeGuardOf(e);
     const path = guard ? subjectPath(e.arguments[0], params) : null;
-    if (path) return evaluate(guard.test, { [guard.param]: valueAt(env, path) }, [guard.param], world);
+    if (path && depth >= MAX_GUARD_DEPTH) return MAYBE;
+    if (path) return evaluate(guard.test, { [guard.param]: valueAt(env, path), '#guardDepth': depth + 1 }, [guard.param], world);
   }
   return MAYBE;
 }
@@ -1313,22 +1319,44 @@ function tsQualifiedName(node) {
 }
 
 /**
- * The members of the labelled tuple type a declaration's only parameter, a rest parameter, takes (`(...args: Shape)`, `type
- * Shape = [name: string, size: number]`), each required; null for any other parameter list.
+ * The parameters an overload signature takes as one rest parameter of a tuple type (`(...args: Shape)`, `type Shape = [name: string,
+ * size: number]`, or the tuple written in place): { params, paramTypes } read by position, a labelled member by its label, an
+ * unlabelled one as `arg<i>`, each with its own type node; { problem } for a tuple the audit cannot hold to one Java shape (an
+ * optional or rest member, or a tuple type it cannot find the declaration of); null for any other parameter list.
  */
-function tupleMembers(d, checker) {
+function tupleParameters(d, checker) {
   if (d.parameters.length !== 1 || !d.parameters[0].dotDotDotToken || !d.parameters[0].type) return null;
-  const type = checker.getTypeFromTypeNode(d.parameters[0].type);
-  if (!checker.isTupleType(type)) return null;
-  const members = type.target.labeledElementDeclarations || [];
-  if (members.length !== type.target.fixedLength || type.target.minLength !== type.target.fixedLength
-    || members.some((m) => !m || !ts.isNamedTupleMember(m) || m.dotDotDotToken || m.questionToken)) return null;
-  return members;
+  const strip = (n) => { while (n && ts.isParenthesizedTypeNode(n)) n = n.type; return n; };
+  let node = strip(d.parameters[0].type);
+  if (ts.isTypeReferenceNode(node) && !node.typeArguments) {
+    let symbol = checker.getSymbolAtLocation(node.typeName);
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    const alias = symbol && (symbol.declarations || []).find((x) => ts.isTypeAliasDeclaration(x) && !x.typeParameters);
+    if (alias) node = strip(alias.type);
+  }
+  if (!ts.isTupleTypeNode(node)) {
+    // a rest parameter whose type is a tuple, or a union holding one, that is not a tuple written in a plain alias
+    const type = checker.getTypeFromTypeNode(d.parameters[0].type);
+    const tuples = type.isUnion() ? type.types.some((t) => checker.isTupleType(t)) : checker.isTupleType(type);
+    return tuples ? { problem: `the tuple ${d.parameters[0].type.getText()} is not written as a tuple type or a plain alias of one` } : null;
+  }
+  const params = [];
+  const paramTypes = [];
+  for (const [i, m] of node.elements.entries()) {
+    const named = ts.isNamedTupleMember(m);
+    if ((named && (m.questionToken || m.dotDotDotToken)) || ts.isOptionalTypeNode(m) || ts.isRestTypeNode(m)) {
+      return { problem: `member ${i + 1} of ${d.parameters[0].type.getText()} is optional or a rest: each member of a tuple overload is one parameter of its Java shape` };
+    }
+    params.push(named ? m.name.text : `arg${i}`);
+    paramTypes.push(named ? m.type : m);
+  }
+  return { params, paramTypes };
 }
 
 /** The classes, interfaces and enums of the core's TS files: constructors and methods with their dispatchers. */
 function indexTypeScript(program, coreFiles) {
   const checker = program.getTypeChecker();
+  const diagnostics = [];
   const classes = new Map();
   const interfacesOf = new Map();
   for (const path of coreFiles) {
@@ -1359,12 +1387,17 @@ function indexTypeScript(program, coreFiles) {
           groups.get(key).push(member);
         }
         const signatureOf = (d) => {
-          // an overload signature that takes its shape as one rest parameter of a labelled tuple type (`...args: Shape`): the
-          // tuple's members are its parameters
-          const tuple = d.body ? null : tupleMembers(d, checker);
-          if (tuple) {
-            return { node: d, params: tuple.map((m) => m.name.text), paramTypes: tuple.map((m) => m.type), optional: tuple.map(() => false),
-              rest: false, javaTags: javaTagsOf(d) };
+          // an overload signature that takes its shape as one rest parameter of a tuple type (`...args: Shape`): the tuple's
+          // members are its parameters; a tuple the audit cannot read as one shape is a diagnostic that fails --check
+          const tuple = d.body ? null : tupleParameters(d, checker);
+          if (tuple && tuple.problem) {
+            const sf = d.getSourceFile();
+            const line = sf.getLineAndCharacterOfPosition(d.getStart(sf)).line + 1;
+            const file = sf.fileName.startsWith('/virtual/') ? sf.fileName.slice('/virtual/'.length) : sf.fileName;
+            diagnostics.push(`${file}:${line}: tuple overload: ${tuple.problem}`);
+          } else if (tuple) {
+            return { node: d, params: tuple.params, paramTypes: tuple.paramTypes, optional: tuple.params.map(() => false), rest: false,
+              javaTags: javaTagsOf(d) };
           }
           return { node: d, params: d.parameters.map((p) => p.name.getText()), paramTypes: d.parameters.map((p) => p.type || null),
             optional: d.parameters.map((p) => !!p.questionToken || !!p.initializer), rest: d.parameters.some((p) => p.dotDotDotToken),
@@ -1410,7 +1443,7 @@ function indexTypeScript(program, coreFiles) {
     };
     visit(sf);
   }
-  return { classes, interfacesOf };
+  return { classes, interfacesOf, diagnostics };
 }
 
 function makeProgram(files) {
@@ -1445,7 +1478,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   const { program, sourceFile } = makeProgram(all);
   const checker = program.getTypeChecker();
   const coreFiles = tsFiles.filter((f) => javaPackageOfTs(f.path) && !f.path.endsWith('.d.ts')).map((f) => resolve('/virtual', f.path));
-  const { classes: tsClasses, interfacesOf } = indexTypeScript(program, coreFiles);
+  const { classes: tsClasses, interfacesOf, diagnostics: indexDiagnostics } = indexTypeScript(program, coreFiles);
   const rel = (sf) => (sf.fileName.startsWith('/virtual/') ? sf.fileName.slice('/virtual/'.length) : sf.fileName);
   const where = (node) => {
     const sf = node.getSourceFile();
@@ -1591,7 +1624,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   };
 
   // --- refactored overload families (docs/AUDIT.md, "Refactored overload families"): the three forms and the @java tag ---
-  const diagnostics = [];
+  const diagnostics = [...indexDiagnostics];
   // the Java shape `id` of q or of one of its ancestors (private shapes included: a tag may name one)
   const javaShapeById = (q, id) => {
     for (const a of [q, ...inventory.ancestorsOf(q)]) {
@@ -2882,9 +2915,12 @@ export function dispatchShapesOf({ inventory, ts: tsFiles, js = [], shipped = nu
   return shapes;
 }
 
-/** The diagnostics of a generated record that fail --check: a `@java` tag naming no Java shape (docs/AUDIT.md). */
+/**
+ * The diagnostics of a generated record that fail --check: a `@java` tag naming no Java shape, and a tuple overload the audit
+ * cannot read as one Java shape (docs/AUDIT.md).
+ */
 export function checkProblems(record) {
-  return (record.diagnostics || []).filter((d) => /: @java /.test(d));
+  return (record.diagnostics || []).filter((d) => /: @java |: tuple overload: /.test(d));
 }
 
 /** The TS of the core (in the build's order, declaration files included) and the hand-written JS, from a tree or a commit. */
@@ -3176,11 +3212,12 @@ export function staleTestNames(testFiles, root) {
 function main(argv) {
   const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
   if (opt('--git')) gitDir = resolve(opt('--git'));
-  // a @java tag naming no Java shape fails --write (after writing) and --check, whatever the committed file says
+  // a @java tag naming no Java shape, or a tuple overload the audit cannot read, fails --write (after writing) and --check, whatever
+  // the committed file says
   const tagProblems = (record) => {
     const problems = checkProblems(record);
     for (const p of problems) console.error(`java-signatures: ${p}`);
-    if (problems.length) console.error(`${problems.length} @java tag(s) name no Java shape of their class (docs/AUDIT.md, "Refactored overload families")`);
+    if (problems.length) console.error(`${problems.length} @java tag(s) naming no Java shape of their class, or tuple overload(s) the audit cannot read (docs/AUDIT.md, "Refactored overload families")`);
     return problems.length;
   };
   if (argv.includes('--write')) {

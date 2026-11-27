@@ -397,9 +397,6 @@ const PageTypeError = vm.runInContext('TypeError', page);
 /** fields() of a piece whose sashes are null: getSashes throws, the other getters are read through a view whose getSashes gives null. */
 function fieldsWithNullSashes(piece) {
   assert.throws(() => piece.getSashes(), PageTypeError); // CDW:762-764: this.sashes.length on a null array
-  // the message of Java's NullPointerException, printed by OpenJDK 21 (getSashes() of a CatalogDoorOrWindow made with null sashes
-  // by the 35-argument constructor, the bb90e71 classes): docs/TESTING.md, "Java exceptions in the core"
-  assert.throws(() => piece.getSashes(), { message: 'Cannot read the array length because "this.sashes" is null' });
   const { sashes, ...rest } = fields(Object.assign(Object.create(piece), { getSashes: () => null }));
   assert.equal(sashes, null);
   return rest;
@@ -420,6 +417,16 @@ test('35 arguments (CDW:594-615) with null for every object argument', () => {
   assert.deepEqual(fieldsWithNullSashes(piece), {
     ...NULLS, wallCutOutOnBothSides: true, widthDepthDeformable: false, modelFlags: 0, backFaceShown: false,
   });
+});
+
+test('getSashes() of a door or window made with null sashes throws Java\'s NullPointerException (CDW:762-764)', () => {
+  // the 35-argument constructor keeps a null sashes array as given (CDW:614); getSashes then reads its length. The message is
+  // Java's, printed by OpenJDK 21 (getSashes() of a CatalogDoorOrWindow made so, the bb90e71 classes): docs/TESTING.md, "Java
+  // exceptions in the core"
+  const piece = new CatalogDoorOrWindow(null, null, null, null, null, null, null, null, null, null, null, 1, 2, 3, 4, 0.5, true, null,
+    0.5, 0.25, true, false, null, null, 0, null, null, true, false, true, null, null, null, null, null);
+  assert.throws(() => piece.getSashes(),
+    (e) => e instanceof PageTypeError && e.message === 'Cannot read the array length because "this.sashes" is null');
 });
 
 test('33 arguments with model flags (CDW:533-548) with null for every object argument', () => {
