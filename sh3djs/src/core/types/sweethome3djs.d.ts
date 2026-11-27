@@ -286,6 +286,8 @@ declare class StringBuilder {
 declare namespace Float {
     /** Returns the IEEE 754 single-precision bits of <code>value</code> as a signed int, every NaN as 0x7fc00000. */
     function floatToIntBits(value: number): number;
+    /** Returns -1, 0 or 1 as the floats compare in Java's <code>Float.compare</code>: -0 before 0, NaN after every other value. */
+    function compare(value1: number, value2: number): number;
 }
 
 /**

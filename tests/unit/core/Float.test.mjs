@@ -32,3 +32,13 @@ test('Float.floatToIntBits collapses every NaN to 0x7fc00000 (java.lang.Float.fl
   assert.equal(Float.floatToIntBits(otherNaN), 0x7fc00000);
   assert.equal(Float.floatToIntBits(-NaN), 0x7fc00000);
 });
+
+test('Float.compare orders floats as Java: -1, 0 or 1, -0 before 0, NaN after everything and equal to itself (java.lang.Float.compare)', () => {
+  // printed by OpenJDK 21: Float.compare of each pair
+  assert.deepEqual([Float.compare(1, 2), Float.compare(2, 1), Float.compare(1, 1), Float.compare(45, 10)], [-1, 1, 0, 1]);
+  assert.deepEqual([Float.compare(0, -0), Float.compare(-0, 0)], [1, -1]);
+  assert.deepEqual([Float.compare(NaN, 1), Float.compare(1, NaN), Float.compare(NaN, NaN), Float.compare(Infinity, NaN)], [1, -1, 0, -1]);
+  assert.equal(Float.compare(-Infinity, -3.4028235e38), -1);
+  // the arguments are Java floats: two numbers of the same float are equal, (float) 0.1 and (float) 0.1000000001
+  assert.equal(Float.compare(0.1, 0.1000000001), 0);
+});

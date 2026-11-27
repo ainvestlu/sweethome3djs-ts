@@ -70,7 +70,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     }
 
     static compare$float$float(value1: number, value2: number): number {
-        return /* compare */(value1 - value2);
+        return Float.compare(value1, value2);
     }
 
     static compare$boolean$boolean(value1: boolean, value2: boolean): number {
@@ -109,7 +109,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
         } else if (level2 == null){
             return 1;
         } else {
-            const elevationComparison: number = /* compare */(level1.getElevation() - level2.getElevation());
+            const elevationComparison: number = Float.compare(level1.getElevation(), level2.getElevation());
             if (elevationComparison !== 0){
                 return elevationComparison;
             } else {
@@ -2539,7 +2539,8 @@ namespace HomePieceOfFurniture {
             } else if (piece2.color == null){
                 return 1;
             } else {
-                return piece1.color - piece2.color;
+                // Java's int subtraction, which wraps (defect 152)
+                return (piece1.color - piece2.color) | 0;
             }
         }
 

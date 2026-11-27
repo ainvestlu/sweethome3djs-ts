@@ -866,3 +866,36 @@ test('HomePieceOfFurniture.move adds the offsets to its location, firing X then 
 test('HomePieceOfFurniture.getFurnitureComparator(null) is null (HPF:1846-1848, HashMap.get(null))', () => {
   assert.equal(HomePieceOfFurniture.getFurnitureComparator(null), null);
 });
+
+test('HomePieceOfFurniture\'s float comparators return Float.compare\'s -1, 0 or 1, -0 before 0 and NaN last (defect 150)', () => {
+  // HPF:140-215 call compare(float, float), HPF:260-262: Float.compare. Printed by OpenJDK 21 (the comparators of two pieces 45 and
+  // 10 wide, at x 0 and -0, at y 25 and NaN): WIDTH 1 and -1, X 1 and -1, Y -1 and 1
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  b.setWidth(10);
+  a.setX(0);
+  b.setX(-0);
+  b.setY(NaN);
+  assert.deepEqual([both('WIDTH', a, b), both('X', a, b), both('Y', a, b)], [[1, -1], [1, -1], [-1, 1]]);
+  assert.equal(HomePieceOfFurniture.compare(45, 10), 1); // the private compare(float, float)
+});
+
+test('HomePieceOfFurniture\'s level comparator compares the elevations with Float.compare (defect 151)', () => {
+  // HPF:290: Float.compare(level1.getElevation(), level2.getElevation()). Printed by OpenJDK 21: pieces on levels at 0 and 250.5
+  // compare -1 and 1
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  a.setLevel(new Level('l1', 0, 12, 250));
+  b.setLevel(new Level('l2', 250.5, 12, 250));
+  assert.deepEqual(both('LEVEL', a, b), [-1, 1]);
+});
+
+test('HomePieceOfFurniture\'s color comparator subtracts the colors in Java\'s int arithmetic (defect 152)', () => {
+  // HPF:174: piece1.color - piece2.color, an int subtraction that wraps. Printed by OpenJDK 21: the colors 0x7FFFFFFF and -1 compare
+  // -2147483648 both ways (0x7FFFFFFF - -1 overflows to Integer.MIN_VALUE, and -1 - 0x7FFFFFFF is it)
+  const a = namedPiece('a');
+  const b = namedPiece('b');
+  a.setColor(0x7FFFFFFF);
+  b.setColor(-1);
+  assert.deepEqual(both('COLOR', a, b), [-2147483648, -2147483648]);
+});

@@ -387,6 +387,9 @@ the 15 counted are, in order:
 | 147 | Step 1d plan 4: a catalogue piece dropped a property or content named `__proto__` | `git log --grep "(defects 142-149)"` |
 | 148 | Step 1d plan 4: `CatalogPieceOfFurniture.equals` overflowed the stack | `git log --grep "(defects 142-149)"` |
 | 149 | Step 1d plan 4: `CatalogPieceOfFurniture.hashCode` overflowed the stack | `git log --grep "(defects 142-149)"` |
+| 150 | Step 1d plan 4: `HomePieceOfFurniture`'s float comparators returned the difference where Java's `Float.compare` returns -1, 0 or 1 | `git log --grep "(defects 150-152)"` |
+| 151 | Step 1d plan 4: `HomePieceOfFurniture`'s level comparator returned the elevations' difference, the same | `git log --grep "(defects 150-152)"` |
+| 152 | Step 1d plan 4: `HomePieceOfFurniture`'s color comparator subtracted without Java's int overflow | `git log --grep "(defects 150-152)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2678,6 +2681,24 @@ Java's and every length bit-equal to Java's, curved polylines included (`geom.js
   One defect per method: 148 `equals`, 149 `hashCode`. No live caller (`indexOf` compares with `===`).
 - After: `this === obj`, and `System.identityHashCode(this)` (the bridge of defect 25).
 - Proof: the `(defect 148)` and `(defect 149)` tests, red before the fix.
+
+### HomePieceOfFurniture's comparators did not compare as Java's (2026-11-27, model refactor plan 4, Task 5; defects 150-152)
+
+- Java: `getFurnitureComparator` (`HomePieceOfFurniture.java:1846-1848`) returns the comparators of `:71-258`. Those of a float call
+  `compare(float, float)` (`:260-262`), which is `Float.compare`: -1, 0 or 1, `-0.0` before `0.0`, NaN after every other value and
+  equal to itself; the level comparator compares the elevations with `Float.compare` (`:290`); the color comparator returns
+  `piece1.color - piece2.color` (`:174`), an `int` subtraction that wraps. Printed by OpenJDK 21: pieces 45 and 10 wide compare
+  `1` and `-1` by WIDTH, at x `0` and `-0` `1` and `-1` by X, at y `25` and NaN `-1` and `1` by Y; on levels at `0` and `250.5`, `-1`
+  and `1` by LEVEL; of colors `0x7FFFFFFF` and `-1`, `-2147483648` both ways by COLOR.
+- Before: the conversion wrote each `Float.compare` as a subtraction (`35`, `0`, NaN; `-250.5`), and the color difference without the
+  wrap (`2147483648`). One defect per method: 150 `compare(float, float)` (the seven float comparators), 151 `compare(Level, Level)`, 152
+  the color comparator. Reach: `FurnitureTablePanel.js:281` sorts the furniture list with these comparators, by sign: a `-0` and a NaN
+  sorted otherwise, and two colors more than 2^31 apart in the opposite order.
+- After: the bridge `Float.compare` of `sh3djs/src/core.js` (Java's, its arguments rounded to floats as Java's are floats; tested
+  in `tests/unit/core/Float.test.mjs` against OpenJDK 21), and `| 0` on the color difference. `Home.ts:45` holds the same
+  subtraction for its level comparator (`Home.java:60`), plan 4's Task 8.
+- Proof: the `(defect 150)`, `(defect 151)` and `(defect 152)` tests of `tests/unit/core/model/HomePieceOfFurniture.test.mjs`, red before
+  the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

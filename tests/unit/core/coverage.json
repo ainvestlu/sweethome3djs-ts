@@ -1156,12 +1156,12 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 2657,
-      "total": 2689
+      "covered": 2658,
+      "total": 2690
     },
     "branches": {
-      "covered": 828,
-      "total": 1141
+      "covered": 827,
+      "total": 1140
     },
     "functions": {
       "covered": 179,

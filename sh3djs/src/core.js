@@ -585,6 +585,29 @@ Float.floatToIntBits = function(value) {
   return new Int32Array(buffer)[0];
 }
 
+/**
+ * Returns -1, 0 or 1 as the float <code>value1</code> is less than, equal to or greater than <code>value2</code>, -0 less than 0
+ * and NaN greater than every other value and equal to itself. Each argument is a Java float: a number is rounded to the nearest
+ * float first, as Java's (float) cast does.
+ * Adapted from java.lang.Float.compare
+ * @param {number} value1
+ * @param {number} value2
+ * @return {number}
+ */
+Float.compare = function(value1, value2) {
+  var float1 = Math.fround(value1);
+  var float2 = Math.fround(value2);
+  if (float1 < float2) {
+    return -1;
+  } else if (float1 > float2) {
+    return 1;
+  } else {
+    var bits1 = Float.floatToIntBits(float1);
+    var bits2 = Float.floatToIntBits(float2);
+    return bits1 === bits2 ? 0 : (bits1 < bits2 ? -1 : 1);
+  }
+}
+
 
 /**
  * Creates a TimeZone instance: a zone of the browser's zone data (<code>format</code>, an Intl.DateTimeFormat of the zone)
