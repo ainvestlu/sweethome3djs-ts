@@ -604,3 +604,60 @@ test('a door bound to its wall is unbound when its group moves, turns or deepens
   assertStates([group, door].map(state), [[182.5, 80.0, 0.5, 175.0, 60.0, 190.0, 10.0, false],
     [206.63351, 93.18422, 0.5, 120.0, 30.0, 100.0, 100.0, false]], 'deepened');
 });
+
+// Plan 4, Task 7: the defects 176-178. The values were printed by
+// OpenJDK 21 running a probe of HomeFurnitureGroup.java of bb90e71, in the model package (for the package-private
+// addPieceOfFurniture), on the same groups: a subclass of HomeFurnitureGroup whose getFurniture returns a new empty ArrayList, a
+// subclass of HomePieceOfFurniture whose getLevel returns null at its first call and a level after.
+
+/** Asserts that <code>call</code> throws Java's NullPointerException with <code>message</code>, the page's own TypeError. */
+function assertThrowsNullPointer(call, message) {
+  assert.throws(call, (error) => error instanceof PageTypeError && error.message === message);
+}
+
+/** Asserts that <code>call</code> throws the bridge IndexOutOfBoundsException with <code>message</code>. */
+function assertThrowsOutOfBounds(call, message) {
+  assert.throws(call, (error) => error instanceof page.IndexOutOfBoundsException && error.message === message
+    && error.__classes[1] === 'java.lang.IndexOutOfBoundsException');
+}
+
+test('the price with tax of a group throws Java\'s NullPointerException after a priced piece, for a child group priced by its own price (defect 176)', () => {
+  // HG:824-834: priceValueAddedTaxIncluded.add(piece.getPriceValueAddedTaxIncluded()), which is null for a child group without a
+  // priced piece (HG:824-834) whose own price makes getPrice() not null (HG:747-748). Printed: price 15, the child group's price
+  // with tax null, then java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null; the child group first,
+  // 12 (its null, then the piece's 10 + 2)
+  const inner = new HomeFurnitureGroup(pageArray(page, [homePiece('a', 10, 10, 10, 0)]), 'inner');
+  inner.setPrice(new Big('5'));
+  const outer = new HomeFurnitureGroup(pageArray(page, [homePiece('b', 10, 10, 10, 0, { price: new Big('10'), percentage: new Big('0.2') }),
+    inner]), 'outer');
+  assert.equal(outer.getPrice().toString(), '15');
+  assert.equal(inner.getPriceValueAddedTaxIncluded(), null);
+  assertThrowsNullPointer(() => outer.getPriceValueAddedTaxIncluded(), 'Cannot read field "intCompact" because "augend" is null');
+  const reversed = new HomeFurnitureGroup(pageArray(page, [inner.clone(),
+    homePiece('c', 10, 10, 10, 0, { price: new Big('10'), percentage: new Big('0.2') })]), 'reversed');
+  assert.equal(reversed.getPriceValueAddedTaxIncluded().toString(), '12');
+});
+
+test('HomeFurnitureGroup.addPieceOfFurniture at an index out of the list throws Java\'s IndexOutOfBoundsException (defect 177)', () => {
+  // HG:341-344: ArrayList.add(index, piece) checks the index in [0, size]. Printed for a group of two pieces, the group keeping them:
+  // java.lang.IndexOutOfBoundsException: Index: 3, Size: 2, and Index: -1, Size: 2
+  const group = new HomeFurnitureGroup(pageArray(page, twoPieces()), 'two');
+  for (const index of [3, -1]) {
+    assertThrowsOutOfBounds(() => group.addPieceOfFurniture(piece('extra'), index), `Index: ${index}, Size: 2`);
+    assert.equal(group.getFurniture().length, 2);
+  }
+});
+
+// A group whose getFurniture is empty: a subclass may return any list, and the listener (HG:294) and getFurnitureWithoutGroups
+// (HG:307) call it
+class EmptyFurnitureGroup extends HomeFurnitureGroup {
+  getFurniture() { return pageArray(page, []); }
+}
+
+test('a piece moved in a group whose getFurniture is empty throws Java\'s IndexOutOfBoundsException (defect 178)', () => {
+  // HG:283-296: the listener calls updateLocationAndSize(group.getFurniture(), ...), whose HG:164 reads furniture.get(0). Printed:
+  // java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+  const child = piece('child');
+  new EmptyFurnitureGroup(pageArray(page, [child]), 'empty');
+  assertThrowsOutOfBounds(() => child.setX(100), 'Index 0 out of bounds for length 0');
+});

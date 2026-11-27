@@ -156,7 +156,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
         this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_deformable = true;
         this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_texturable = true;
         this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_doorOrWindow = true;
-        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = /* get */furniture[0].getCurrency();
+        // List.get(0): the list of a subclass's getFurniture may be empty (defect 178)
+        this.__com_eteks_sweethome3d_model_HomeFurnitureGroup_currency = /* get */furniture[Objects.checkIndex(0, furniture.length)].getCurrency();
         for(let index = 0; index < furniture.length; index++) {
             let piece = furniture[index];
             {
@@ -334,6 +335,10 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     addPieceOfFurniture(piece: HomePieceOfFurniture, index: number) {
         this.furniture = <any>(this.furniture.slice(0));
         piece.setLevel(this.getLevel());
+        // ArrayList.add(int, E): an index out of [0, size] throws (defect 177; message printed by OpenJDK 21)
+        if (index < 0 || index > this.furniture.length) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.furniture.length);
+        }
         /* add */this.furniture.splice(index, 0, piece);
         piece.addPropertyChangeListener(this.furnitureListener);
         this.updateLocationAndSize(this.furniture, this.getAngle(), false);
@@ -819,7 +824,13 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                     if (priceValueAddedTaxIncluded == null){
                         priceValueAddedTaxIncluded = piece.getPriceValueAddedTaxIncluded();
                     } else {
-                        priceValueAddedTaxIncluded = /* add */priceValueAddedTaxIncluded.plus(piece.getPriceValueAddedTaxIncluded());
+                        const piecePriceValueAddedTaxIncluded: Big = piece.getPriceValueAddedTaxIncluded();
+                    if (piecePriceValueAddedTaxIncluded == null) {
+                        // BigDecimal.add(null): a child group priced by its own price, without priced pieces (defect 176; message
+                        // printed by OpenJDK 21)
+                        throw new TypeError('Cannot read field "intCompact" because "augend" is null');
+                    }
+                    priceValueAddedTaxIncluded = /* add */priceValueAddedTaxIncluded.plus(piecePriceValueAddedTaxIncluded);
                     }
                 }
             }

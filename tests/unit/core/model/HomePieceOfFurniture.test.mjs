@@ -1153,3 +1153,15 @@ test('a HomePieceOfFurniture of a negative width in plan has no outline, as Java
   assert.deepEqual([piece.containsPoint(100, 50, 0), piece.intersectsRectangle(95, 45, 105, 55)], [false, false]);
   assert.deepEqual(plain(piece.getPoints()).map(plain), [[0, 0], [0, 0], [0, 0], [0, 0]]);
 });
+
+test('getPriceValueAddedTaxIncluded throws Java\'s NullPointerException for a subclass whose tax is null (defect 175)', () => {
+  // HPF:1273-1274: price.add(getValueAddedTax()), with the null tax a subclass may return. Printed by OpenJDK 21 (a probe subclass of
+  // HomePieceOfFurniture.java of bb90e71 whose getValueAddedTax returns null, made from a catalogue piece of price 10 and percentage 0.2):
+  // java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null
+  class NoTaxPiece extends HomePieceOfFurniture {
+    getValueAddedTax() { return null; }
+  }
+  const piece = new NoTaxPiece(catalogPiece());
+  assert.throws(() => piece.getPriceValueAddedTaxIncluded(),
+    (error) => error instanceof PageTypeError && error.message === 'Cannot read field "intCompact" because "augend" is null');
+});

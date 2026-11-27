@@ -2985,6 +2985,53 @@ made.
 - Proof: the `(defect 174)` tests of `tests/unit/core/Path2DFloat.test.mjs`, `tests/unit/core/model/HomePieceOfFurniture.test.mjs`,
   `DimensionLine.test.mjs` and `Compass.test.mjs`, red before the fix.
 
+### HomePieceOfFurniture.getPriceValueAddedTaxIncluded threw Big.js's error for a subclass's null tax (2026-11-27, model refactor plan 4, Task 7; defect 175)
+
+- Java: `price.add(getValueAddedTax())` (`HomePieceOfFurniture.java:1273-1274`) calls the overridable `getValueAddedTax`; a subclass
+  returning null there makes `BigDecimal.add(null)` throw. Printed by OpenJDK 21 (a probe subclass whose `getValueAddedTax` returns
+  null, price 10, percentage 0.2): `java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null`.
+- Before: `this.price.plus(null)` made Big.js parse `null` and throw its own `Error` (`[big.js] Invalid number`), not a `TypeError`.
+  Reach: a subclass of `HomePieceOfFurniture` overriding the tax; none of the core's does (`HomeFurnitureGroup` overrides both methods).
+- After: the tax is read into a local and a null one throws Java's `NullPointerException`, a `TypeError` with OpenJDK's message
+  (`docs/TESTING.md`, "Java exceptions in the core").
+- Proof: the `(defect 175)` test of `tests/unit/core/model/HomePieceOfFurniture.test.mjs`, red before the fix.
+
+### HomeFurnitureGroup.getPriceValueAddedTaxIncluded threw Big.js's error for a child group priced by its own price (2026-11-27, model refactor plan 4, Task 7; defect 176)
+
+- Java: the sum adds `piece.getPriceValueAddedTaxIncluded()` for each piece whose `getPrice()` is not null (`HomeFurnitureGroup.java:824-834`).
+  A child group without priced pieces, given its own price with `setPrice` (`:747-748`, `:766`), has a price and a null price with tax:
+  after a priced piece, `BigDecimal.add(null)` throws. Printed by OpenJDK 21 (a group of a piece of price 10 at 0.2, then a child group
+  of one unpriced piece set to the price 5): the price 15, the child group's price with tax null, then
+  `java.lang.NullPointerException: Cannot read field "intCompact" because "augend" is null`; the child group first, 12.
+- Before: Big.js's own `Error` (`[big.js] Invalid number`). Reach: a group holding, after a priced piece, a child group given its own
+  price by `HomeFurnitureGroup.setPrice` (which the exporter saves as the group's `price` attribute, `HomeXMLExporter.ts:538-552`; the
+  core's furniture controller never prices a group, `HomeFurnitureController.ts:1952`); the furniture table asks for the price with tax
+  when its column is shown (`FurnitureTablePanel.js:240`).
+- After: a null child price with tax throws Java's `NullPointerException` (a `TypeError` with OpenJDK's message); a null first one is
+  kept, as Java keeps it.
+- Proof: the `(defect 176)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
+
+### HomeFurnitureGroup.addPieceOfFurniture accepted an index out of the list (2026-11-27, model refactor plan 4, Task 7; defect 177)
+
+- Java: `this.furniture.add(index, piece)` on an `ArrayList` (`HomeFurnitureGroup.java:341-344`) checks the index in [0, size]. Printed by
+  OpenJDK 21 (a probe in the model package, for this package-private method, on a group of two pieces): `Index: 3, Size: 2` and
+  `Index: -1, Size: 2`, `java.lang.IndexOutOfBoundsException`, the group keeping its two pieces.
+- Before: `splice` put the piece at the end for 3 and before the last piece for -1, and the group grew. Reach:
+  `Home.addPieceOfFurnitureToGroup` with an index out of the group (its callers, the furniture controller and the undo of a deletion,
+  pass indices they read from the group).
+- After: the bridge `IndexOutOfBoundsException` with Java's message before the list changes, after `setLevel`, as in Java.
+- Proof: the `(defect 177)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
+
+### HomeFurnitureGroup.updateLocationAndSize read the first piece of an empty list (2026-11-27, model refactor plan 4, Task 7; defect 178)
+
+- Java: `furniture.get(0).getCurrency()` (`HomeFurnitureGroup.java:164`); the group's listener passes `group.getFurniture()` (`:294`),
+  which a subclass may override. Printed by OpenJDK 21 (a probe subclass whose `getFurniture` returns a new empty `ArrayList`, a piece of
+  it moved): `java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0`.
+- Before: `furniture[0]` was `undefined`, and its `getCurrency` threw a `TypeError`. Reach: a subclass of `HomeFurnitureGroup` overriding
+  `getFurniture`; the core has none.
+- After: `Objects.checkIndex(0, length)` before the read, as for defect 167.
+- Proof: the `(defect 178)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
+
 ## Upstream JUnit tests (2026-11-23)
 
 Upstream's `SweetHome3D-7.5-src.zip` (same sha256 as in "Sources") holds 28 files under `test/com/eteks/sweethome3d/junit/`. The tests

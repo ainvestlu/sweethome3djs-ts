@@ -1024,12 +1024,12 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1288,
-      "total": 1288
+      "covered": 1299,
+      "total": 1299
     },
     "branches": {
-      "covered": 206,
-      "total": 211
+      "covered": 217,
+      "total": 222
     },
     "functions": {
       "covered": 78,
@@ -1156,12 +1156,12 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 1853,
-      "total": 1853
+      "covered": 1858,
+      "total": 1858
     },
     "branches": {
-      "covered": 391,
-      "total": 391
+      "covered": 393,
+      "total": 393
     },
     "functions": {
       "covered": 123,

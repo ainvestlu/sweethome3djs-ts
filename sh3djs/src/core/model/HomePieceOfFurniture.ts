@@ -1223,7 +1223,12 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      */
     public getPriceValueAddedTaxIncluded(): Big {
         if (this.price != null && this.valueAddedTaxPercentage != null){
-            return /* add */this.price.plus(this.getValueAddedTax());
+            const valueAddedTax: Big = this.getValueAddedTax();
+            if (valueAddedTax == null) {
+                // BigDecimal.add(null), with the tax of a subclass (defect 175; message printed by OpenJDK 21)
+                throw new TypeError('Cannot read field "intCompact" because "augend" is null');
+            }
+            return /* add */this.price.plus(valueAddedTax);
         } else {
             return this.price;
         }
