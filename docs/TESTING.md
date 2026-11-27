@@ -255,7 +255,8 @@ that threw before the guard: a guard always taken by the calls that reached it t
 after it (plan 2, Task 1). `npm run refactor:status` prints each file's leftover count and the totals;
 `--file` lists them as `line:column leftover <kind>`.
 
-    npm run refactor:status                                         # each model file: stage, covered/total +set aside per metric, emitted, leftovers
+    npm run refactor:status                                         # each model file, then each io file (P5-B): stage, covered/total +set aside
+                                                                    # per metric, emitted, leftovers; a summary line per directory
     npm run refactor:status -- --file sh3djs/src/core/model/Wall.ts  # that file's set-aside and emitted items, `line:column kind metric`, then its
                                                                     # real uncovered items, `line:column real metric`, then the leftovers
                                                                     # in its source, `line:column leftover kind` (after npm test)

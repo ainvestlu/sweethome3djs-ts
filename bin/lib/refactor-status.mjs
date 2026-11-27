@@ -1,11 +1,12 @@
-// bin/lib/refactor-status.mjs: the refactoring stage of each model file, from the coverage record (docs/TESTING.md,
-// "Refactoring a class: the three stages").
+// bin/lib/refactor-status.mjs: the refactoring stage of each model file and each io file (ruling P5-B of the io wave), from the
+// coverage record (docs/TESTING.md, "Refactoring a class: the three stages").
 //
 // Usage (npm run refactor:status [-- --file <path>]):
-//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts of tests/unit/core/coverage.json, its
-//                                                    stage (stageOf) and, per metric, covered/total and the set-aside count,
-//                                                    then the emitted branches (tsc's ES5 output no call runs, recorded apart)
-//                                                    and the leftovers still in the source (covered or not: stage 2 removes them)
+//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts, then each sh3djs/src/core/io/*.ts, of
+//                                                    tests/unit/core/coverage.json, its stage (stageOf) and, per metric,
+//                                                    covered/total and the set-aside count, then the emitted branches (tsc's ES5
+//                                                    output no call runs, recorded apart) and the leftovers still in the source
+//                                                    (covered or not: stage 2 removes them); a summary line per directory
 //   (stage 3 = stage 2 and listed in sh3djs/strict-files.json)
 //   node bin/lib/refactor-status.mjs --file <path>   the set-aside and emitted items of that core file (`line:column kind metric`),
 //                                                    the leftovers still in its source (`line:column leftover kind`),
@@ -22,36 +23,53 @@ import { readList } from './strict-check.mjs';
 import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const MODEL = 'sh3djs/src/core/model/';
-
 function fail(message) {
   console.error(`refactor-status: ${message}`);
   process.exit(2);
 }
 
+/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model). */
+export const STAGED_DIRECTORIES = [['sh3djs/src/core/model/', 'model'], ['sh3djs/src/core/io/', 'io']];
+
+/**
+ * The lines the stage table prints for <record> (the coverage record) and <strictPaths> (the paths of sh3djs/strict-files.json):
+ * for each directory of STAGED_DIRECTORIES, a header, one line per file of the directory itself (in the record's order) and a
+ * summary line with the count of each stage, the set-aside branches, the emitted branches and the leftovers; an empty line
+ * between two directories.
+ */
+export function statusLines(record, strictPaths) {
+  const strict = new Set(strictPaths);
+  const cell = 18;
+  const lines = [];
+  for (const [directory, name] of STAGED_DIRECTORIES) {
+    const files = Object.keys(record).filter((f) => f.startsWith(directory) && !f.slice(directory.length).includes('/'));
+    const stages = [0, 0, 0, 0];
+    const width = Math.max(...files.map((f) => f.length - directory.length));
+    if (lines.length > 0) lines.push('');
+    lines.push(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}emitted  leftovers  (covered/total +set aside)`);
+    for (const f of files) {
+      const entry = record[f];
+      // stage 3: stage 2 and on the strict list (sh3djs/strict-files.json; stageOf itself stays 0-2)
+      const stage = stageOf(entry) === 2 && strict.has(f) ? 3 : stageOf(entry);
+      stages[stage]++;
+      const cells = METRICS.map((m) => `${entry[m].covered}/${entry[m].total} +${setAsideOf(entry, m)}`);
+      lines.push(`${f.slice(directory.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('')}`
+        + `${String(emittedOf(entry, 'branches')).padEnd(9)}${leftoversOf(entry)}`);
+    }
+    const kinds = Object.fromEntries(KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].setAside.branches[k], 0)]));
+    const emitted = Object.fromEntries(EMITTED_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].emitted[k], 0)]));
+    const leftovers = Object.fromEntries(LEFTOVER_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].leftovers[k], 0)]));
+    lines.push(`${files.length} ${name} files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}, stage 3 ${stages[3]}; `
+      + 'set-aside branches: ' + KINDS.map((k) => `${k} ${kinds[k]}`).join(', ')
+      + '; emitted branches: ' + EMITTED_KINDS.map((k) => `${k} ${emitted[k]}`).join(', ')
+      + '; leftovers in the source: ' + LEFTOVER_KINDS.map((k) => `${k} ${leftovers[k]}`).join(', '));
+  }
+  return lines;
+}
+
 function status() {
   const record = JSON.parse(readFileSync(join(ROOT, RECORD_PATH), 'utf8'));
-  const files = Object.keys(record).filter((f) => f.startsWith(MODEL) && !f.slice(MODEL.length).includes('/'));
-  const strict = new Set(readList(ROOT));
-  const stages = [0, 0, 0, 0];
-  const width = Math.max(...files.map((f) => f.length - MODEL.length));
-  const cell = 18;
-  console.log(`${'file'.padEnd(width)}  stage  ${METRICS.map((m) => m.padEnd(cell)).join('')}emitted  leftovers  (covered/total +set aside)`);
-  for (const f of files) {
-    const entry = record[f];
-    // stage 3: stage 2 and on the strict list (sh3djs/strict-files.json; stageOf itself stays 0-2)
-    const stage = stageOf(entry) === 2 && strict.has(f) ? 3 : stageOf(entry);
-    stages[stage]++;
-    const cells = METRICS.map((m) => `${entry[m].covered}/${entry[m].total} +${setAsideOf(entry, m)}`);
-    console.log(`${f.slice(MODEL.length).padEnd(width)}  ${String(stage).padEnd(5)}  ${cells.map((c) => c.padEnd(cell)).join('')}`
-      + `${String(emittedOf(entry, 'branches')).padEnd(9)}${leftoversOf(entry)}`);
-  }
-  const kinds = Object.fromEntries(KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].setAside.branches[k], 0)]));
-  const emitted = Object.fromEntries(EMITTED_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].emitted[k], 0)]));
-  const leftovers = Object.fromEntries(LEFTOVER_KINDS.map((k) => [k, files.reduce((n, f) => n + record[f].leftovers[k], 0)]));
-  console.log(`${files.length} model files: stage 0 ${stages[0]}, stage 1 ${stages[1]}, stage 2 ${stages[2]}, stage 3 ${stages[3]}; set-aside branches: `
-    + KINDS.map((k) => `${k} ${kinds[k]}`).join(', ') + '; emitted branches: ' + EMITTED_KINDS.map((k) => `${k} ${emitted[k]}`).join(', ')
-    + '; leftovers in the source: ' + LEFTOVER_KINDS.map((k) => `${k} ${leftovers[k]}`).join(', '));
+  for (const line of statusLines(record, readList(ROOT))) console.log(line);
 }
 
 function items(path) {
