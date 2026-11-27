@@ -49,3 +49,11 @@ test('Path2DFloat.ellipse is Java\'s path of an Ellipse2D.Float: a move to its r
     [3, 320.1743, -21.329535, 316.1312, -32.34237, 320.15582, -35.993553], [3, 324.18045, -39.644737, 334.74878, -34.551643, 343.76086, -24.617802],
     [3, 352.77292, -14.683962, 356.81607, -3.6711051, 352.7914, -0.019921402], [4]]));
 });
+
+test('Path2DFloat.rectangle and ellipse are empty for a negative width or height, as Java\'s iterators are done at once (defect 174)', () => {
+  // RectIterator and EllipseIterator set index = 6 when w < 0 || h < 0: appending them adds no segment. Printed by OpenJDK 21: the
+  // paths of Rectangle2D.Float(0, 0, -1, 5) and Ellipse2D.Float(0, 0, 5, -1) appended to a GeneralPath are empty (isDone() at once)
+  assert.deepEqual(segments(Path2DFloat.rectangle(0, 0, -1, 5, null)), []);
+  assert.deepEqual(segments(Path2DFloat.ellipse(0, 0, 5, -1, AffineTransform.getRotateInstance(1, 2, 3))), []);
+  assert.deepEqual(segments(Path2DFloat.rectangle(0, 0, -0, 5, null)).length, 6); // -0 is not below 0
+});

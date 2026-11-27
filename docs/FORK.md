@@ -411,6 +411,7 @@ the 15 counted are, in order:
 | 171 | Step 1d plan 4: `ObserverCamera`'s ellipse, the same (ruling PF4-6) | `git log --grep "(defects 170, 171)"` |
 | 172 | Step 1d plan 4: `Compass.getPoints` added the side to the corner in doubles where Java's `RectIterator` adds floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
 | 173 | Step 1d plan 4: `DimensionLine`'s end mark circle was built in doubles where Java's `EllipseIterator` and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 172, 173)"` |
+| 174 | Step 1d plan 4: the bridge `Path2DFloat` built a path for a negative width or height, where Java's iterators build none | `git log --grep "(defect 174)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -532,8 +533,8 @@ mismatches in files of plan 4, each with the plan that will take it):
   (`PlanController` asks `containsPoint` and `intersectsRectangle`, with and without the baseboards) after a joined wall moved or after
   the other outline was asked; the plan and 3D views draw from `getPoints`, which is cleared. A fix, if one is wanted, is a shape per
   outline and the joined walls' shapes cleared with their points, and that test's expectations.
-- *Fixed in plan 4, Task 2 (defects 110-140, ruling P4-E; the item-4 sites of the six classes, each with a witness; what stays is
-  `geom.js`'s, the items below)*: `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
+- *Fixed in plan 4, Task 2 (defects 110-140, ruling P4-E; the item-4 sites of the six classes, each with a witness; what stayed was
+  `geom.js`'s, fixed since in the model by defects 168 and 170-174, ruling PF4-6)*: `Wall` computes some returned floats in doubles (found in plan 3, Task 10; P3-C, listed for plan 4 if it wants them exact): the
   middle line of `isMiddlePointAt` (`Wall.java:1119-1122`, float halves; 20 000 points around the middle lines of a straight and a
   round wall, compared with OpenJDK 21, gave no other answer), `getLength` (`Wall.java:225`, `:228-230`), `getStartPointToEndPointDistance`
   (`Wall.java:239`, a `(float)` cast) and the straight `getXArcCircleCenter` / `getYArcCircleCenter` (`Wall.java:272`, `:285`). The
@@ -2441,7 +2442,7 @@ extension lines, 1143, 1164, 1059 and 1057 for the top, right, bottom and left p
 overflows to `Infinity` in floats), 144 for `containsPoint`; 12 lines had a point and 19 a length beyond `1E-5` relative. After: the
 lengths and the points are bit-equal to Java's, every answer is Java's but 4 `containsPoint` of lines between two elevations, whose
 end-mark circle `geom.js`'s `GeneralPath` keeps in doubles where Java's rounds it to floats (ruling P4-E, as defect 113's bottom and
-right sides). Each defect's test stays red with the others fixed and this one not.
+right sides; fixed since by defect 173, the bridge `Path2DFloat`). Each defect's test stays red with the others fixed and this one not.
 
 ### DimensionLine took the angle of the double differences of its ends (2026-11-27, model refactor plan 4, Task 2; defect 122)
 
@@ -2965,6 +2966,24 @@ made.
   lines (`Line2D.Float`, the same); `Label` and the others' `intersectsRectangle` (a `Rectangle2D.Float` tested directly).
 - Proof: the `(defect 172)` test of `tests/unit/core/model/Compass.test.mjs` and the `(defect 173)` test of
   `tests/unit/core/model/DimensionLine.test.mjs`, red before the fix.
+
+### Path2DFloat built a path for a negative width or height (2026-11-27, model refactor plan 4, Task 5, fix round 2; defect 174)
+
+- Java: `RectIterator` and `EllipseIterator` set `index = 6` when `w < 0 || h < 0`: `isDone()` is true at once, appending one adds no
+  segment, and reading one with `currentSegment` throws `NoSuchElementException("rect iterator out of bounds")` (geom.js's iterators keep
+  that guard). Printed by OpenJDK 21 (found by the re-review of the fix round): a piece at `(100, 50)`, `-60` × `40` in plan, does not
+  contain `(100, 50)` nor intersect the rectangle from `(95, 45)` to `(105, 55)`, and its points are four `(0, 0)`; a dimension line from
+  `(0, 0)` at 0 to `(0, 0)` at 100, offset 0, end mark size `-10`, does not contain `(2.5, 0)` nor intersect the rectangle from
+  `(2, -1)` to `(3, 1)`; `new Compass(0, 0, -50).getPoints()` throws `java.util.NoSuchElementException: rect iterator out of bounds`.
+- Before (defects 168 and 172-173 made, the bridge of fix round 1): the bridge dropped the guard and built the mirrored rectangle or
+  ellipse: true, true, the points `[[130, 30], [70, 30], [70, 70], [130, 70]]`, true, true, and the compass's points. The core before
+  fix round 1 answered as Java (geom.js's guard). Reach: a saved home with a negative piece size, end-mark size or compass diameter,
+  which the editors never make (their minimums are positive) and the XML handler reads unchecked, as Java's.
+- After: `Path2DFloat.rectangle` and `ellipse` return an empty `GeneralPath` when the float width or height is below 0 (`-0` and NaN pass,
+  as in Java); `Compass.getPoints`, which Java reads from the iterator itself, throws the bridge `NoSuchElementException` with Java's
+  message for a negative diameter. One defect, the bridge's dropped guard, seen in three classes.
+- Proof: the `(defect 174)` tests of `tests/unit/core/Path2DFloat.test.mjs`, `tests/unit/core/model/HomePieceOfFurniture.test.mjs`,
+  `DimensionLine.test.mjs` and `Compass.test.mjs`, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

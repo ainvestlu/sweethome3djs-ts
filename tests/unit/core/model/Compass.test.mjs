@@ -313,3 +313,10 @@ test('Compass.getPoints adds the side to the corner in floats and rounds each ro
   assert.deepEqual(plain(compass.getPoints()).map(plain), [[272.996, 110.79329], [-0.18160817, 109.863976], [0.74770296, -163.31364],
     [273.9253, -162.38434]].map((point) => point.map(F)));
 });
+
+test('Compass.getPoints of a negative diameter throws Java\'s NoSuchElementException (defect 174)', () => {
+  // CO:259-277 read the RectIterator of Rectangle2D.Float(...) directly; for a negative size it is done at once, and its
+  // currentSegment throws. Printed by OpenJDK 21: java.util.NoSuchElementException: rect iterator out of bounds
+  assert.throws(() => new Compass(0, 0, -50).getPoints(),
+    (error) => error instanceof page.NoSuchElementException && error.message === 'rect iterator out of bounds');
+});

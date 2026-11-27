@@ -615,7 +615,8 @@ Float.compare = function(value1, value2) {
  * each point of their segments as a float (<code>currentSegment(float[])</code>: the corner plus the size, in floats, for a rectangle;
  * <code>(float)(x + ctrl * w)</code> for an ellipse's curves) before the transform, the transform's result is a float again, and the
  * <code>GeneralPath</code>, a <code>Path2D.Float</code>, stores floats. geom.js (the page library, unchanged) does all three in doubles.
- * Each returns a geom.js <code>GeneralPath</code> holding Java's float points.
+ * Each returns a geom.js <code>GeneralPath</code> holding Java's float points, an empty one for a negative width or height (the
+ * iterators are done at once then: <code>w &lt; 0 || h &lt; 0</code>).
  * Adapted from java.awt.geom.RectIterator, java.awt.geom.EllipseIterator and java.awt.geom.Path2D.Float.append (OpenJDK 21)
  * @class
  * @ignore
@@ -648,10 +649,16 @@ Path2DFloat.transformed = function(coordinates, transform) {
  * @return {java.awt.geom.GeneralPath}
  */
 Path2DFloat.rectangle = function(x, y, width, height, transform) {
+  var w = Math.fround(width);
+  var h = Math.fround(height);
+  if (w < 0 || h < 0) {
+    // RectIterator: index = 6, no segment
+    return new java.awt.geom.GeneralPath();
+  }
   var left = Math.fround(x);
   var top = Math.fround(y);
-  var right = Math.fround(left + Math.fround(width));
-  var bottom = Math.fround(top + Math.fround(height));
+  var right = Math.fround(left + w);
+  var bottom = Math.fround(top + h);
   var points = Path2DFloat.transformed([left, top, right, top, right, bottom, left, bottom, left, top], transform);
   var path = new java.awt.geom.GeneralPath();
   path.moveTo(points[0], points[1]);
@@ -685,10 +692,14 @@ Path2DFloat.ELLIPSE_CONTROL_POINTS = (function() {
  * @return {java.awt.geom.GeneralPath}
  */
 Path2DFloat.ellipse = function(x, y, width, height, transform) {
-  var left = Math.fround(x);
-  var top = Math.fround(y);
   var w = Math.fround(width);
   var h = Math.fround(height);
+  if (w < 0 || h < 0) {
+    // EllipseIterator: index = 6, no segment
+    return new java.awt.geom.GeneralPath();
+  }
+  var left = Math.fround(x);
+  var top = Math.fround(y);
   var curvePoints = function(fractions) {
     var coordinates = [];
     for (var i = 0; i < fractions.length; i += 2) {

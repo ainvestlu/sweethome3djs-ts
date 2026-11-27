@@ -31,7 +31,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `CollectionChangeSupport.ts` | 87 | 9 | 152 | 0 | 3 |
 | `CollectionEvent.ts` | 108 | 6 | 91 | 0 | 3 |
 | `CollectionListener.ts` | 33 | 0 | 38 | 0 | 3 |
-| `Compass.ts` | 1084 | 14 | 985 | 0 | 3 |
+| `Compass.ts` | 1084 | 14 | 989 | 0 | 3 |
 | `Content.ts` | 26 | 0 | 26 | 0 | 3 |
 | `DamagedHomeRecorderException.ts` | 74 | 5 | 55 | 0 | 3 |
 | `DimensionLine.ts` | 831 | 30 | 617 | 0 | 3 |
@@ -79,7 +79,7 @@ after plan 1), the whole core 3328 `any` (3605 after plan 2; `docs/TYPING.md`). 
 | `TexturesCategory.ts` | 139 | 8 | 108 | 0 | 3 |
 | `Transformation.ts` | 87 | 4 | 120 | 0 | 3 |
 | `Wall.ts` | 1580 | 48 | 1074 | 0 | 3 |
-| **62 files** | 24625 | 1724 | 18160 | 265 | |
+| **62 files** | 24625 | 1724 | 18164 | 265 | |
 
 ## Rulings of plan 3
 
@@ -249,7 +249,7 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
 4. *Done in plan 4, Task 2 (defects 110-141, ruling P4-E)*: every site below had a witness in a search of at least 20 000 inputs
    near its edge (`docs/FORK.md`: the search sizes are in each defect's section, and `DimensionLine`, `Wall` and `Polyline` have a
    "float search" section of their own), and the same search found the float differences of `Label.containsPoint`
-   (defect 141), outside the six classes. What stays is `geom.js`'s (the last bullet). Floats kept in doubles (P3-C), exact if plan 4
+   (defect 141), outside the six classes. What stayed was `geom.js`'s (the last bullet, done since in Task 5's fix rounds). Floats kept in doubles (P3-C), exact if plan 4
    wants them, to take with plan 4's float pass and the exporter; a boolean they decide is a defect once a case shows it, as defects
    96-104 were (item 38 is one):
    - *Done in plan 4, Task 2 (defects 133-137)*: `Wall`'s middle line (a search aimed at its ends found 457 answers of 45 000 that
@@ -259,16 +259,17 @@ P4-D), and the audit's reading of overload signatures of labelled tuples, a rest
    - *Done in plan 4, Task 2 (defects 122-132)*: `DimensionLine.getLength` and `getPoints` compute in floats, and so do its angle, its
      hit tests (the middle, the extension lines, the four end-mark points) and its shape, found by the same search.
    - *Done in plan 4, Task 2 (defects 114, 115)*: `Compass.getPoints` reads its points as floats and starts at the float corner, as
-     the disc does; `geom.js`'s `RectIterator` sums stay (`docs/FORK.md`, "Findings left unfixed").
+     the disc does; `geom.js`'s `RectIterator` sums stayed until plan 4, Task 5's fix round (defect 172, the bridge `Path2DFloat`).
    - *Done in plan 4, Task 2 (defects 116-121)*: `Room.getXCenter` / `getYCenter` and `getArea`'s path points are floats; so are the
      differences of `isNameCenterPointAt`, `isAreaCenterPointAt` and `getPointIndexAt`, found by the same search.
    - *Done in plan 4, Task 2 (defects 110-113)*: `ObserverCamera.getWidth` / `getDepth` / `getHeight` and the corner of its shapes
-     compute in floats; the bottom and right sides stay with `geom.js`'s `GeneralPath` (the bullet below).
-   - *Done in plan 4, Task 5's fix round (defects 168 and 170-173, ruling PF4-6: the bridge `Path2DFloat`)*. The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
-     `GeneralPath`), which do not round their fields to floats as Java's do. Kept (ruling P4-E, page library), measured in plan 4,
-     Task 2: `GeneralPath` keeps the curves and sums it is given in doubles (the observer camera's bottom and right sides, a dimension
-     line's end-mark circle) and the rectangle iterator adds `x + w` in doubles (`Compass.getPoints`, `ObserverCamera.getPoints`);
-     `docs/FORK.md`, "Findings left unfixed". Carried to the io and page waves.
+     compute in floats; the bottom and right sides stayed with `geom.js`'s `GeneralPath` until defects 170 and 171 (the bullet below).
+   - *Done in plan 4, Task 5's fix rounds (defects 168 and 170-174, ruling PF4-6: the bridge `Path2DFloat`)*. The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
+     `GeneralPath`), which do not round their fields to floats as Java's do. Measured in plan 4, Task 2: `GeneralPath` keeps the curves
+     and sums it is given in doubles (the observer camera's bottom and right sides, a dimension line's end-mark circle) and the
+     rectangle iterator adds `x + w` in doubles (`Compass.getPoints`, `ObserverCamera.getPoints`). `geom.js` stays unchanged (ruling P4-E);
+     the model now builds these paths through the bridge `Path2DFloat` of `sh3djs/src/core.js` (ruling PF4-6; defects 168, 170-174), so
+     nothing of this is left for the io and page waves.
 5. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
    `:205`, `:225`, `AbstractPhotoController.ts:129`, `:153`, `:179` (with `RATIO_24_10` a width of 18 gives 8 where Java gives 7). Reach
    none today (the photo and video dialogs are empty stubs, defect 11). To fix with item 13 (`AspectRatio.getValue` narrowed there).

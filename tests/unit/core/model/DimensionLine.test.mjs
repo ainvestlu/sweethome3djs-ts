@@ -555,3 +555,11 @@ test('DimensionLine\'s end mark circle is Java\'s float path of an Ellipse2D.Flo
   line.setEndMarkSize(F(9.447452));
   assert.equal(line.intersectsRectangle(F(-924.92365), F(-849.49976), F(-916.25397), F(-845.11346)), false);
 });
+
+test('DimensionLine\'s end mark circle of a negative size is no shape, as Java\'s EllipseIterator gives none (defect 174)', () => {
+  // DL:629-630: an Ellipse2D.Float of a negative size appends nothing. Printed by OpenJDK 21: the line from (0, 0) at 0 to (0, 0) at
+  // 100, offset 0, end mark size -10, does not contain (2.5, 0) nor intersect the rectangle from (2, -1) to (3, 1)
+  const line = new DimensionLine(0, 0, 0, 0, 0, 100, 0);
+  line.setEndMarkSize(-10);
+  assert.deepEqual([line.containsPoint(2.5, 0, 0), line.intersectsRectangle(2, -1, 3, 1)], [false, false]);
+});

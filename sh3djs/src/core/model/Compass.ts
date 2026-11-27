@@ -250,6 +250,10 @@ class Compass extends HomeObject implements Selectable {
      */
     public getPoints(): number[][] {
         if (this.pointsCache === null) {
+            if (Math.fround(this.diameter) < 0) {
+                // Java reads its RectIterator, done at once for a negative size: currentSegment throws (defect 174)
+                throw new NoSuchElementException("rect iterator out of bounds");
+            }
             const rotation = java.awt.geom.AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
             const square = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.diameter, this.diameter, rotation);
             const points = [[0, 0], [0, 0], [0, 0], [0, 0]];

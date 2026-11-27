@@ -1140,3 +1140,16 @@ test('white box: a clone shares the arrays of its original, as Java\'s Object.cl
   assert.notEqual(groupClone.furniture, group.furniture);
   plain(groupClone.getFurniture()).forEach((piece, i) => assert.notEqual(piece, group.getFurniture()[i]));
 });
+
+test('a HomePieceOfFurniture of a negative width in plan has no outline, as Java\'s RectIterator gives none (defect 174)', () => {
+  // HPF:1810-1818: the Rectangle2D.Float of a negative size has a path iterator done at once, so the GeneralPath is empty. Printed by
+  // OpenJDK 21: the piece at (100, 50), -60 × 40 in plan, does not contain (100, 50), does not intersect the rectangle from (95, 45) to
+  // (105, 55), and its points are four (0, 0) (HPF:1667-1675 reading an empty Path2D.Float)
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(100);
+  piece.setY(50);
+  piece.setWidthInPlan(-60);
+  piece.setDepthInPlan(40);
+  assert.deepEqual([piece.containsPoint(100, 50, 0), piece.intersectsRectangle(95, 45, 105, 55)], [false, false]);
+  assert.deepEqual(plain(piece.getPoints()).map(plain), [[0, 0], [0, 0], [0, 0], [0, 0]]);
+});
