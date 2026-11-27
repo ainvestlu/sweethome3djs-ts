@@ -407,6 +407,8 @@ the 15 counted are, in order:
 | 167 | Step 1d plan 4: a `HomeFurnitureGroup` of no piece threw a TypeError or "invalid overload" where Java throws `IndexOutOfBoundsException` | `git log --grep "(defect 167)"` |
 | 168 | Step 1d plan 4: `HomePieceOfFurniture`'s outline was built in doubles where Java's path iterator and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 168, 169)"` |
 | 169 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` subtracted a round wall's centre in doubles (ruling PR-5) | `git log --grep "(defects 168, 169)"` |
+| 170 | Step 1d plan 4: `ObserverCamera`'s rectangle was built in doubles where Java's path iterator and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 170, 171)"` |
+| 171 | Step 1d plan 4: `ObserverCamera`'s ellipse, the same (ruling PF4-6) | `git log --grep "(defects 170, 171)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -538,7 +540,9 @@ mismatches in files of plan 4, each with the plan that will take it):
   a boolean (batch 4's item 38). What stays: the bottom and right sides of its ellipse and rectangle are `y + h` and `x + w`, which
   Java's `GeneralPath` (a `Path2D.Float`) rounds to floats when the shape is appended and `geom.js`'s `GeneralPath` keeps in doubles (the
   page library, not changed: ruling P4-E). Of 20 000 random cameras' points near the four sides (`ObserverCamera.java` of bb90e71,
-  OpenJDK 21), 244 still answer otherwise after defects 110-113, all on the bottom and right; none on the top and left.
+  OpenJDK 21), 244 still answer otherwise after defects 110-113, all on the bottom and right; none on the top and left. *Fixed in plan 4,
+  Task 5's fix round (defects 170 and 171, ruling PF4-6)*: the camera's rectangle and ellipse are built from Java's float values; the
+  same sweep, run again (20 000 points), and 120 000 queries of 7 500 rotated cameras at three scales agree with Java.
 - `PlanController.ts:2768` and `:17607` drop the dimension lines shorter than the double `0.01`, where Java compares with the float
   `0.01f` (`PlanController.java:3100`, `:11299`; JSweet dropped the suffix): a line whose float length is `0.01f` (`0.0099999998`) is
   kept by Java and dropped by the JS (found in plan 4, Task 2; a controller, for the next wave, P4-B).
@@ -549,7 +553,9 @@ mismatches in files of plan 4, each with the plan that will take it):
   observer cameras (`ObserverCamera.getPoints`, whose points Java also reads with `currentSegment(float[])`; rounding them changes none of
   the 46) still have a coordinate beyond `1E-5` relative. Emulating the float sums at the call site makes all 45 000 compasses' points
   bit-equal to Java's (checked with OpenJDK 21), so this iterator is the whole remaining difference. Reach: the plan's drawing and
-  picking of the compass's and the camera's indicators, by a fraction of a float step.
+  picking of the compass's and the camera's indicators, by a fraction of a float step. *The camera's fixed in plan 4, Task 5's fix
+  round (defect 170, ruling PF4-6)*: its points are now Java's to the bit; the compass's stay (ruling PF4-6 named the furniture and
+  the camera only).
 - *Fixed in plan 4, Task 5 (defects 158-163)*: `HomePieceOfFurniture`'s float differences (found in plan 4, Task 2; for its own stage, Tasks 5-7): `isNameCenterPointAt`, `isPointAt`
   and the four corner indicators subtract and square in doubles where Java's are floats, the mismatches of defects 118-120,
   128-131, 140 and 141 (`docs/REFACTOR.md`, batch 4's item 36).
@@ -2910,6 +2916,31 @@ made.
   After: `Math.fround` of each difference, as defect 165 for a straight wall; none answer otherwise. Reach: the magnetism that turns a
   piece along a round wall (`PlanController`).
 - Proof: the `(defect 169)` test, red before the fix.
+
+### ObserverCamera's rectangle and ellipse were built in doubles (2026-11-27, model refactor plan 4, Task 5, fix round 1; defects 170, 171)
+
+- Java: the camera's shapes (`ObserverCamera.java:256-290`) append `Rectangle2D.Float(...)` and `Ellipse2D.Float(...)` through their
+  rotated path iterators to a `GeneralPath`: `RectIterator.currentSegment(float[])` adds the size to the float corner in floats, and
+  `EllipseIterator.currentSegment(float[])` computes each point of its four curves as a float, before the rotation; the `GeneralPath`, a
+  `Path2D.Float`, stores each rotated point as a float. The same mechanism as defect 168 (ruling PF4-6: the controller asked for the
+  camera's residual to be checked). Printed by OpenJDK 21: at a plan scale of 2, the camera at `(680.3011f, -131.4123f)`, `272.29968f`
+  high, yaw 0, has its points at `[[633.7011, -150.0123], [726.9011, -150.0123], [726.9011, -112.8123], [633.7011, -112.8123]]` and does
+  not contain `(712.7135f, -111.917725f)` with a margin of `0.8945757f`, and the camera at `(725.9534f, -591.47815f)`, `143.04497f` high,
+  yaw `3.1415927f`, does not intersect the rectangle from `(745.7229f, -572.8782f)` to `(748.9792f, -572.71765f)` (170); the camera at
+  `(50, 20)`, 170 high, yaw 0, does not contain `(82.16118f, 20)` with a margin of `7.8754635f`, nor the camera at `(276.7463f,
+  -297.55814f)`, `172.18608f` high, `(276.7463f, -281.53995f)` with a margin of `6.1789827f` (171).
+- Before (with defects 110-113): `geom.js`'s iterators and `GeneralPath` in doubles: true for each. A sweep of 7 500 cameras (random
+  centres, elevations and yaws, a quarter of them at a multiple of π/2, half at a plan scale of 1 (the ellipse) and half at 2 (the
+  rectangle), at the scales of a plan, of 0.001 and of 1000), 16 queries each near the outline (`containsPoint` with a margin,
+  `intersectsRectangle`): 372 of the 59 152 queries on rectangles and 11 of the 60 848 on ellipses answered otherwise, and the points of
+  7 255 cameras were not Java's (7 beyond `1E-5`); Task 2's sweep of 20 000 points near the sides of unrotated cameras (the finding
+  above): 249. One defect per shape: 170 the rectangle (`getRectangleShape`, which `getPoints` reads and the shape is above a plan scale
+  of 1), 171 the ellipse (`getShape`).
+- After: the rectangle's five points (the float corner, the float sums, back to the corner) and the ellipse's start and four curves of
+  three points each (Java's control points, `EllipseIterator`'s `ctrlpts`, as floats), rotated and appended as floats (`moveTo`,
+  `lineTo` or `curveTo`, `closePath`); `geom.js` unchanged. All the queries of both sweeps agree with Java, and every camera's points
+  are bit-equal. Reach: picking and selecting the observer camera in the plan, and its indicators.
+- Proof: the `(defect 170)` and `(defect 171)` tests of `tests/unit/core/model/ObserverCamera.test.mjs`, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

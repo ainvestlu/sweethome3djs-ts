@@ -12,7 +12,8 @@
 // and nothing wider. Since defects 110-113 (plan 4) the sizes and the corner of the shapes are Java's floats; the comparisons above
 // are kept, and the points may still differ from Java's: java.awt.geom.RectIterator adds the width and the depth to the corner in
 // floats before the rotation, where geom.js's iterator adds in doubles (docs/FORK.md, "Findings left unfixed"; rounding each point to a
-// float, Java's currentSegment(float[]), changes none of those differences).
+// float, Java's currentSegment(float[]), changes none of those differences). Since defects 170 and 171 (plan 4, Task 5's fix round) the
+// outlines are built from Java's float values: the points are Java's to the bit, and the delta above is kept.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
@@ -260,4 +261,38 @@ test('ObserverCamera\'s shapes start at the float corner Java computes (defect 1
   // -223.04642) does not contain (-223.47041f, 371.7679f) with a margin of 0.42399478f, its float square stopping short of the left
   const camera = new ObserverCamera(Math.fround(-197.1756), Math.fround(371.7679), Math.fround(181.09576), 0, 0, 1);
   assert.equal(camera.containsPoint(Math.fround(-223.47041), Math.fround(371.7679), Math.fround(0.42399478)), false);
+});
+
+const f = Math.fround;
+
+test('ObserverCamera\'s rectangle is Java\'s float path: the size added in floats, each rotated point a float (defect 170)', () => {
+  // OC:281-288: Rectangle2D.Float(...).getPathIterator(rotation) appended to a GeneralPath: RectIterator.currentSegment(float[]) adds
+  // the size to the corner in floats before the rotation, and the GeneralPath (a Path2D.Float) stores each rotated point as a float
+  // (ruling PF4-6, as HomePieceOfFurniture's defect 168). Printed by OpenJDK 21, at a plan scale of 2 (the rectangle is the shape): the
+  // camera at (680.3011f, -131.4123f), 272.29968f high, yaw 0, has its points at [[633.7011, -150.0123], [726.9011, -150.0123],
+  // [726.9011, -112.8123], [633.7011, -112.8123]] and does not contain (712.7135f, -111.917725f) with a margin of 0.8945757f; the camera at
+  // (725.9534f, -591.47815f), 143.04497f high, yaw 3.1415927f, has its points at [[772.5534, -572.8782], [679.3534, -572.8782],
+  // [679.3534, -610.0782], [772.5534, -610.0782]] and does not intersect the rectangle from (745.7229f, -572.8782f) to
+  // (748.9792f, -572.71765f), which only touches its side
+  const camera = new ObserverCamera(f(680.3011), f(-131.4123), f(272.29968), 0, 0, 1);
+  camera.setPlanScale(2);
+  assert.deepEqual(plain(camera.getPoints()).map(plain), [[633.7011, -150.0123], [726.9011, -150.0123], [726.9011, -112.8123],
+    [633.7011, -112.8123]].map((point) => point.map(f)));
+  assert.equal(camera.containsPoint(f(712.7135), f(-111.917725), f(0.8945757)), false);
+  const turned = new ObserverCamera(f(725.9534), f(-591.47815), f(143.04497), f(3.1415927), 0, 1);
+  turned.setPlanScale(2);
+  assert.deepEqual(plain(turned.getPoints()).map(plain), [[772.5534, -572.8782], [679.3534, -572.8782], [679.3534, -610.0782],
+    [772.5534, -610.0782]].map((point) => point.map(f)));
+  assert.equal(turned.intersectsRectangle(f(745.7229), f(-572.8782), f(748.9792), f(-572.71765)), false);
+});
+
+test('ObserverCamera\'s ellipse is Java\'s float path: each point of its curves and each rotated point a float (defect 171)', () => {
+  // OC:258-265: Ellipse2D.Float(...).getPathIterator(rotation) appended to a GeneralPath: EllipseIterator.currentSegment(float[])
+  // computes each point of its four curves as a float before the rotation, and the GeneralPath stores each rotated point as a float.
+  // Printed by OpenJDK 21: the camera at (50, 20), 170 high, yaw 0 (48.57143 wide) does not contain (82.16118f, 20) with a margin of
+  // 7.8754635f, nor the camera at (276.7463f, -297.55814f), 172.18608f high (19.67841 deep), (276.7463f, -281.53995f) with a margin of
+  // 6.1789827f: each float square stops short of the right or bottom of the float ellipse
+  assert.equal(new ObserverCamera(50, 20, 170, 0, 0, 1).containsPoint(f(82.16118), 20, f(7.8754635)), false);
+  assert.equal(new ObserverCamera(f(276.7463), f(-297.55814), f(172.18608), 0, 0, 1)
+    .containsPoint(f(276.7463), f(-281.53995), f(6.1789827)), false);
 });
