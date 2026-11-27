@@ -2344,7 +2344,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 return pieceWallAngle <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN_$LI$() || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.STRAIGHT_WALL_ANGLE_MARGIN_$LI$();
             }
         } else {
-            const tangentAngle: number = Math.PI / 2 + Math.atan2(wall.getYArcCircleCenter() - this.getY(), wall.getXArcCircleCenter() - this.getX());
+            // float differences, as Java's (defect 169)
+            const tangentAngle: number = Math.PI / 2 + Math.atan2(Math.fround(wall.getYArcCircleCenter() - this.getY()), Math.fround(wall.getXArcCircleCenter() - this.getX()));
             const pieceWallAngle: number = Math.abs(tangentAngle - this.getAngle()) % Math.PI;
             return pieceWallAngle <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN_$LI$() || (Math.PI - pieceWallAngle) <= HomePieceOfFurniture.ROUND_WALL_ANGLE_MARGIN_$LI$();
         }
@@ -2358,11 +2359,22 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     getShape(): java.awt.Shape {
         if (this.shapeCache == null){
             // the corner, float differences as Java's (defect 155)
-            const pieceRectangle: java.awt.geom.Rectangle2D = new java.awt.geom.Rectangle2D.Float(Math.fround(this.getX() - Math.fround(this.getWidthInPlan() / 2)), Math.fround(this.getY() - Math.fround(this.getDepthInPlan() / 2)), this.getWidthInPlan(), this.getDepthInPlan());
+            const xLeft: number = Math.fround(this.getX() - Math.fround(this.getWidthInPlan() / 2));
+            const yTop: number = Math.fround(this.getY() - Math.fround(this.getDepthInPlan() / 2));
+            // Java's Rectangle2D.Float(xLeft, yTop, widthInPlan, depthInPlan) appended to a GeneralPath through its turned path iterator:
+            // RectIterator adds the size to the corner in floats, and the GeneralPath, a Path2D.Float, keeps each turned point as a
+            // float (moveTo, four lineTo back to the start, close); geom.js's do both in doubles (defect 168)
+            const xRight: number = Math.fround(xLeft + Math.fround(this.getWidthInPlan()));
+            const yBottom: number = Math.fround(yTop + Math.fround(this.getDepthInPlan()));
+            const points: number[] = [xLeft, yTop, xRight, yTop, xRight, yBottom, xLeft, yBottom, xLeft, yTop];
             const rotation: java.awt.geom.AffineTransform = java.awt.geom.AffineTransform.getRotateInstance(this.getAngle(), this.getX(), this.getY());
-            const it: java.awt.geom.PathIterator = pieceRectangle.getPathIterator(rotation);
+            rotation.transform$double_A$int$double_A$int$int(points, 0, points, 0, 5);
             const pieceShape: java.awt.geom.GeneralPath = new java.awt.geom.GeneralPath();
-            pieceShape.append(it, false);
+            pieceShape.moveTo(Math.fround(points[0]), Math.fround(points[1]));
+            for(let i: number = 2; i < points.length; i += 2) {
+                pieceShape.lineTo(Math.fround(points[i]), Math.fround(points[i + 1]));
+            }
+            pieceShape.closePath();
             this.shapeCache = pieceShape;
         }
         return this.shapeCache;

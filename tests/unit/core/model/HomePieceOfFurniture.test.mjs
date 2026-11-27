@@ -1038,3 +1038,34 @@ test('HomePieceOfFurniture.getGroundElevation adds the level\'s elevation in flo
   piece.setElevation(f(3.0E38));
   assert.equal(piece.getGroundElevation(), Infinity);
 });
+
+test('HomePieceOfFurniture\'s outline is Java\'s float path: the size added in floats, each turned point a float (defect 168)', () => {
+  // HPF:1810-1818: Rectangle2D.Float(...).getPathIterator(rotation) appended to a GeneralPath: RectIterator.currentSegment(float[])
+  // adds the size to the corner in floats before the rotation, and the GeneralPath (a Path2D.Float) stores each turned point as a
+  // float (ruling PF4-6). Printed by OpenJDK 21: the piece of the defect 156 test has its points at [[393.59396, -108.866936],
+  // [368.11136, -210.06526], [529.9188, -250.80978], [555.4014, -149.61147]] and does not contain (529.9188f, -257.2355f) with a margin of
+  // 6.4256887f; the piece at (158.72438f, 42.79346f), 204.28748f × 168.3289f, turned by 4.712389f, has its points at [[74.55993,
+  // 144.9372], [74.55993, -59.35026], [242.88884, -59.35026], [242.88884, 144.9372]] and does not intersect the rectangle from
+  // (141.2451f, 144.9372f) to (146.87881f, 154.27223f), which only touches its side
+  const piece = floatPiece(461.75638, -179.83838, 104.35742, 166.85852, 4.4657087);
+  assert.deepEqual(plain(piece.getPoints()), [[393.59396, -108.866936], [368.11136, -210.06526], [529.9188, -250.80978],
+    [555.4014, -149.61147]].map((point) => point.map(f)));
+  assert.equal(piece.containsPoint(f(529.9188), f(-257.2355), f(6.4256887)), false);
+  const turned = floatPiece(158.72438, 42.79346, 204.28748, 168.3289, 4.712389);
+  assert.deepEqual(plain(turned.getPoints()), [[74.55993, 144.9372], [74.55993, -59.35026], [242.88884, -59.35026],
+    [242.88884, 144.9372]].map((point) => point.map(f)));
+  assert.equal(turned.intersectsRectangle(f(141.2451), f(144.9372), f(146.87881), f(154.27223)), false);
+});
+
+test('HomePieceOfFurniture.isParallelToWall subtracts the round wall\'s center in floats, as Java does (defect 169)', () => {
+  // HPF:1796-1797: Math.atan2(wall.getYArcCircleCenter() - getY(), wall.getXArcCircleCenter() - getX()), float differences.
+  // Printed by OpenJDK 21: the wall from (-692.4491f, -718.8886f) to (-802.8259f, 488.41406f), 10 thick, 250 high, with an arc extent of
+  // -0.40092418f (its circle's center (2223.2168, 156.37106)), is not parallel to a piece at (2700.121f, 739.9989f) turned by 5.7726145f
+  const wall = new Wall(f(-692.4491), f(-718.8886), f(-802.8259), f(488.41406), 10, 250);
+  wall.setArcExtent(f(-0.40092418));
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(f(2700.121));
+  piece.setY(f(739.9989));
+  piece.setAngle(f(5.7726145));
+  assert.equal(piece.isParallelToWall(wall), false);
+});

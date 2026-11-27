@@ -405,6 +405,8 @@ the 15 counted are, in order:
 | 165 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` read the wall's direction as a double difference (ruling PR-5) | `git log --grep "(defects 155-166)"` |
 | 166 | Step 1d plan 4: `HomePieceOfFurniture.getGroundElevation` added the level's elevation in doubles (an overflow, ruling PR-5) | `git log --grep "(defects 155-166)"` |
 | 167 | Step 1d plan 4: a `HomeFurnitureGroup` of no piece threw a TypeError or "invalid overload" where Java throws `IndexOutOfBoundsException` | `git log --grep "(defect 167)"` |
+| 168 | Step 1d plan 4: `HomePieceOfFurniture`'s outline was built in doubles where Java's path iterator and `Path2D.Float` hold floats (ruling PF4-6) | `git log --grep "(defects 168, 169)"` |
+| 169 | Step 1d plan 4: `HomePieceOfFurniture.isParallelToWall` subtracted a round wall's centre in doubles (ruling PR-5) | `git log --grep "(defects 168, 169)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -555,7 +557,7 @@ mismatches in files of plan 4, each with the plan that will take it):
   (`HomePieceOfFurniture.java:1694-1700`) is computed in doubles, defect 97's mismatch, and `isTopAtLevel`'s `topElevation`
   (`HomePieceOfFurniture.java:1653-1661`, a float sum of three) in doubles, defect 91's expression (`docs/REFACTOR.md`, batch 4's
   items 36 and 37). `PlanController`'s own margin squares (`PlanController.java:3651`, `:2715-2716`) likewise (item 39).
-- `HomePieceOfFurniture`'s outline (found in plan 4, Task 5; the page library, ruling P4-E): after defects 155-163, `geom.js`'s rectangle
+- *Fixed in plan 4, Task 5's fix round (defect 168, ruling PF4-6)*: `HomePieceOfFurniture`'s outline (found in plan 4, Task 5; the page library, ruling P4-E): after defects 155-163, `geom.js`'s rectangle
   iterator adds the width and the depth to the corner in doubles (Java's `RectIterator.currentSegment(float[])` in floats) and its
   `GeneralPath` keeps the turned corners in doubles (Java's `Path2D.Float` in floats), as for `Compass` and `ObserverCamera` above. Of
   the 60 000 queries of each kind of "The HomePieceOfFurniture float search", `containsPoint` still answers otherwise 537 times,
@@ -2760,7 +2762,7 @@ Java's and every length bit-equal to Java's, curved polylines included (`geom.js
 - After: the bridge `Arrays.equals` of `sh3djs/src/core.js` (Java's `Float.equals` for numbers, defect 14's bridge).
 - Proof: the `(defect 154)` test of `tests/unit/core/model/HomeShelfUnit.test.mjs`, red before the fix.
 
-### The HomePieceOfFurniture float search (2026-11-27, model refactor plan 4, Task 5; defects 155-166)
+### The HomePieceOfFurniture float search (2026-11-27, model refactor plan 4, Task 5; defects 155-166, 168 and 169)
 
 Ruling PR-5 and P4-E, batch 4's items 36 and 37: a scratch harness ran `HomePieceOfFurniture.java` of bb90e71 under OpenJDK 21
 (`docs/TESTING.md`, "The OpenJDK 21 harness") on 7 500 pieces (random centres, sizes and angles, a quarter of them at a multiple of
@@ -2769,11 +2771,16 @@ floats of a side or corner shifted by the margin along an axis (`containsPoint`,
 corner (the four corner indicators), a point at the margin's distance of the name center (`isNameCenterPointAt`), a rectangle cornered
 there (`intersectsRectangle`): 60 000 queries of each kind, the inputs as raw float bits, and the four points of each piece. Answers
 that differed before / after the fixes: `containsPoint` 883 / 537, `isPointAt` 2157 / 744, the corner indicators 3442 / 1300,
-`isNameCenterPointAt` 213 / 0, `intersectsRectangle` 1840 / 1632, pieces with a point beyond P3-C's `1E-5` 52 / 28 of 7 500. What is left is `geom.js`'s (page library, ruling P4-E;
-"Findings left unfixed"). A second sweep ran 60 000 `isAtLevel` queries (a level within two floats of the piece's top) and 60 000
-`isParallelToWall` queries (an angle within two floats of 1° from a wall's direction), at four scales up to `1E30`: 5352 and 605
-answers differed before, none after. Each site below had a witness, and each fix was measured alone in the order of the defects:
-every test is red before its own fix, with the earlier ones made.
+`isNameCenterPointAt` 213 / 0, `intersectsRectangle` 1840 / 1632, pieces with a point beyond P3-C's `1E-5` 52 / 28 of 7 500, after
+defects 155-163. What was left was `geom.js`'s double arithmetic in the outline: defect 168 (the task's fix round, ruling PF4-6)
+builds it from Java's float values, after which the same queries, and those of ten more sweeps of 2 500 pieces at the plan's scale
+(1 300 000 queries in all), agree with Java, and every point of the 32 500 pieces is bit-equal to Java's. A second sweep ran 60 000
+`isAtLevel` queries (a level within two floats of the piece's top) and 60 000 `isParallelToWall` queries on straight walls only (an
+angle within two floats of 1° from a wall's direction), at four scales up to `1E30`: 5352 and 605 answers differed before, none after.
+A third, in the fix round, ran 80 000 `isParallelToWall` queries on round walls (an angle within two floats of 10° from the tangent
+at the piece's centre, at the scales 1, 0.001, 1000 and `1E6`): 1068 differed before defect 169, none after. Each site below had a
+witness, and each fix was measured alone in the order of the defects: every test is red before its own fix, with the earlier ones
+made.
 
 ### HomePieceOfFurniture's rectangle started at a corner computed in doubles (2026-11-27, model refactor plan 4, Task 5; defect 155)
 
@@ -2846,7 +2853,7 @@ every test is red before its own fix, with the earlier ones made.
 ### HomePieceOfFurniture.isParallelToWall read the wall's direction as a double difference (2026-11-27, model refactor plan 4, Task 5; defect 165)
 
 - Java: `isParallelToWall` (`HomePieceOfFurniture.java:1782-1802`) takes `float deltaY = wall.getYEnd() - wall.getYStart()` and `float
-  deltaX` for a straight wall, then compares the angles in doubles. Printed by OpenJDK 21: a piece turned by `0.25830668f` is parallel to
+  deltaX` for a straight wall, then compares the angles in doubles (its round-wall branch is defect 169's). Printed by OpenJDK 21: a piece turned by `0.25830668f` is parallel to
   the wall from `(677.5398f, 279.94037f)` to `(-777.26605f, -131.72498f)`, within 1° of its opposite direction.
 - Before: false. After: `Math.fround` of each difference. Reach: the magnetism that turns a piece along a wall (`PlanController`).
 - Proof: the `(defect 165)` test, red before the fix.
@@ -2872,6 +2879,37 @@ every test is red before its own fix, with the earlier ones made.
 - After: `Objects.checkIndex(0, length)` before each read, the bridge's `IndexOutOfBoundsException` with OpenJDK's message, as
   `FurnitureCategory.getPieceOfFurniture` does.
 - Proof: the `(defect 167)` test of `tests/unit/core/model/HomeFurnitureGroup.test.mjs`, red before the fix.
+
+### HomePieceOfFurniture's outline was built in doubles (2026-11-27, model refactor plan 4, Task 5, fix round 1; defect 168)
+
+- Java: `getShape()` (`HomePieceOfFurniture.java:1807-1823`) appends `Rectangle2D.Float(...).getPathIterator(rotation)` to a `GeneralPath`:
+  `RectIterator.currentSegment(float[])` adds the width and the depth to the float corner in floats before the rotation, and the
+  `GeneralPath`, a `Path2D.Float`, stores each turned point as a float. Printed by OpenJDK 21: the piece of the defect 156 test has its points
+  at `[[393.59396, -108.866936], [368.11136, -210.06526], [529.9188, -250.80978], [555.4014, -149.61147]]` and does not contain
+  `(529.9188f, -257.2355f)` with a margin of `6.4256887f`; the piece at `(158.72438f, 42.79346f)`, `204.28748f` × `168.3289f`, turned by
+  `4.712389f`, has its points at `[[74.55993, 144.9372], [74.55993, -59.35026], [242.88884, -59.35026], [242.88884, 144.9372]]` and does
+  not intersect the rectangle from `(141.2451f, 144.9372f)` to `(146.87881f, 154.27223f)`.
+- Before (with defects 155 and 156): `geom.js`'s iterator added in doubles and its `GeneralPath` kept the doubles; the points were within
+  a float of Java's, and the answers true. Of the 300 000 queries of the float search, 4 213 still answered otherwise (the "Findings
+  left unfixed" entry of Task 5, now marked fixed).
+- After: the controller's ruling PF4-6 (the call-site fix, `geom.js` unchanged): `getShape` turns the five points of Java's rectangle
+  iterator (the float corner, the float sums, back to the corner) with the same rotation and appends each as a float (`moveTo`,
+  `lineTo`, `closePath`). All 1 300 000 queries of the float search's thirteen sweeps agree with Java, and the points of their 32 500
+  pieces are bit-equal (defect 156's rounding now leaves them unchanged). Reach: picking and selecting furniture in the plan, its
+  indicators, and a group's size from its pieces' points. No golden or e2e test changed outcome.
+- Proof: the `(defect 168)` test of `tests/unit/core/model/HomePieceOfFurniture.test.mjs`, red before the fix.
+
+### HomePieceOfFurniture.isParallelToWall subtracted a round wall's centre in doubles (2026-11-27, model refactor plan 4, Task 5, fix round 1; defect 169)
+
+- Java: for a round wall, `isParallelToWall` (`HomePieceOfFurniture.java:1796-1797`) takes `Math.atan2(wall.getYArcCircleCenter() -
+  getY(), wall.getXArcCircleCenter() - getX())`, float differences (the wall's centre and the piece's location are floats). Printed by
+  OpenJDK 21 (found by the task's review): the wall from `(-692.4491f, -718.8886f)` to `(-802.8259f, 488.41406f)`, 10 thick, 250 high,
+  with an arc extent of `-0.40092418f` (its circle's centre `(2223.2168, 156.37106)`), is not parallel to a piece at `(2700.121f,
+  739.9989f)` turned by `5.7726145f`.
+- Before: the double differences: true. Of 80 000 round-wall queries near the 10° margin (the float search), 1068 answered otherwise.
+  After: `Math.fround` of each difference, as defect 165 for a straight wall; none answer otherwise. Reach: the magnetism that turns a
+  piece along a round wall (`PlanController`).
+- Proof: the `(defect 169)` test, red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 
