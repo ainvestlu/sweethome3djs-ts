@@ -189,6 +189,25 @@ test('removeCollectionListener(null) removes the first null added and ignores nu
   assert.deepEqual(calls, ['listener', 'listener']);
 });
 
+test('an undefined listener is added and removed as a null one: a JS undefined has no Java counterpart (CCS:47-49, 55-57) (item 24)', () => {
+  // No Java call passes undefined; the core reads it as Java's null (`== null`), so it is kept as a null listener (the next fire
+  // throws a NullPointerException) and removeCollectionListener(undefined) takes out the first null. No behaviour change: pinned.
+  const support = new CollectionChangeSupport({});
+  const calls = [];
+  support.addCollectionListener(undefined);
+  support.addCollectionListener(() => calls.push('listener'));
+  assert.throws(() => support.fireCollectionChanged('x', CollectionEvent.Type.ADD), nullListener);
+  assert.deepEqual(calls, []);
+  support.addCollectionListener(null);
+  support.removeCollectionListener(undefined);
+  // the first null went (the one added as undefined): the listener runs, then the null added after it throws
+  assert.throws(() => support.fireCollectionChanged('x', CollectionEvent.Type.ADD), nullListener);
+  assert.deepEqual(calls, ['listener']);
+  support.removeCollectionListener(undefined);
+  support.fireCollectionChanged('x', CollectionEvent.Type.ADD);
+  assert.deepEqual(calls, ['listener', 'listener']);
+});
+
 // Review Focus 3: a listener given as an object, Java's CollectionListener implemented by a class (page code passes one, the
 // core's subclasses hand theirs on). CCS:47-49 adds the object itself to the list and CCS:55-57 ArrayList.remove(Object) takes out
 // its first occurrence, or nothing when the list does not hold it; CCS:83-84 calls listener.collectionChanged(event) on each

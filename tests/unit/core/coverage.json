@@ -496,16 +496,16 @@
   },
   "sh3djs/src/core/model/CollectionChangeSupport.ts": {
     "lines": {
-      "covered": 152,
-      "total": 152
+      "covered": 142,
+      "total": 142
     },
     "branches": {
-      "covered": 35,
-      "total": 35
+      "covered": 31,
+      "total": 31
     },
     "functions": {
-      "covered": 6,
-      "total": 6
+      "covered": 5,
+      "total": 5
     },
     "setAside": {
       "branches": {

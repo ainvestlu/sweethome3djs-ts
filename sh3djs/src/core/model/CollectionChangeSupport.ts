@@ -34,10 +34,11 @@ class CollectionChangeSupport<T> {
     private readonly collectionListeners: Array<CollectionListener<T> | null> = [];
 
     /**
-     * The listener objects added (Java's CollectionListener, which page code may pass as an object), each with the one function
-     * this support holds for it while it is added, and the count of its additions (docs/FORK.md, defect 28).
+     * The listener objects added (Java's CollectionListener, which page code may pass as an object), each mapped to the one function
+     * this support holds for it while it is added and the count of its additions (docs/FORK.md, defect 28).
      */
-    private readonly listenerObjects: CollectionListenerEntry<T>[] = [];
+    private readonly listenerObjects: Map<CollectionListenerObject<T>, CollectionListenerEntry<T>> =
+        new Map<CollectionListenerObject<T>, CollectionListenerEntry<T>>();
 
     /**
      * Creates a collection change support.
@@ -48,8 +49,8 @@ class CollectionChangeSupport<T> {
     }
 
     /**
-     * Adds the <code>listener</code> in parameter to the list of listeners that may be notified (null too, as in Java). A listener
-     * object is notified through its <code>collectionChanged</code> method.
+     * Adds the <code>listener</code> in parameter to the list of listeners that may be notified (null too, as in Java; an undefined
+     * one, which no Java call passes, as a null one). A listener object is notified through its <code>collectionChanged</code> method.
      */
     public addCollectionListener(listener: CollectionListener<T> | CollectionListenerObject<T> | null): void {
         let listenerFunction: CollectionListener<T> | null;
@@ -58,11 +59,11 @@ class CollectionChangeSupport<T> {
         } else if (typeof listener === 'function') {
             listenerFunction = listener;
         } else {
-            let entry = this.findListenerObject(listener);
-            if (entry == null) {
+            let entry = this.listenerObjects.get(listener);
+            if (entry === undefined) {
                 const listenerObject = listener;
-                entry = { listener: listenerObject, wrapper: (ev) => listenerObject.collectionChanged(ev), count: 0 };
-                this.listenerObjects.push(entry);
+                entry = { wrapper: (ev) => listenerObject.collectionChanged(ev), count: 0 };
+                this.listenerObjects.set(listenerObject, entry);
             }
             entry.count++;
             listenerFunction = entry.wrapper;
@@ -72,8 +73,8 @@ class CollectionChangeSupport<T> {
 
     /**
      * Removes the <code>listener</code> in parameter to the list of listeners that may be notified.
-     * If it doesn't exist, it's simply ignored; if it was added several times, its first occurrence goes. A listener object takes out
-     * the function it was added as, and an object never added is ignored.
+     * If it doesn't exist, it's simply ignored; if it was added several times, its first occurrence goes. An undefined listener is
+     * removed as a null one. A listener object takes out the function it was added as, and an object never added is ignored.
      */
     public removeCollectionListener(listener: CollectionListener<T> | CollectionListenerObject<T> | null): void {
         let listenerFunction: CollectionListener<T> | null;
@@ -82,13 +83,13 @@ class CollectionChangeSupport<T> {
         } else if (typeof listener === 'function') {
             listenerFunction = listener;
         } else {
-            const entry = this.findListenerObject(listener);
-            if (entry == null) {
+            const entry = this.listenerObjects.get(listener);
+            if (entry === undefined) {
                 return;
             }
             entry.count--;
             if (entry.count === 0) {
-                this.listenerObjects.splice(this.listenerObjects.indexOf(entry), 1);
+                this.listenerObjects.delete(listener);
             }
             listenerFunction = entry.wrapper;
         }
@@ -96,16 +97,6 @@ class CollectionChangeSupport<T> {
         if (index >= 0) {
             this.collectionListeners.splice(index, 1);
         }
-    }
-
-    /** Returns the entry of a listener object while it is added, else null. */
-    private findListenerObject(listener: CollectionListenerObject<T>): CollectionListenerEntry<T> | null {
-        for (const entry of this.listenerObjects) {
-            if (entry.listener === listener) {
-                return entry;
-            }
-        }
-        return null;
     }
 
     /**
@@ -144,9 +135,8 @@ class CollectionChangeSupport<T> {
     }
 }
 
-/** A listener object added to a CollectionChangeSupport, the one function the support holds for it, and the count of its additions. */
+/** The one function a CollectionChangeSupport holds for a listener object added to it, and the count of its additions. */
 interface CollectionListenerEntry<T> {
-    listener: CollectionListenerObject<T>;
     wrapper: CollectionListener<T>;
     count: number;
 }
