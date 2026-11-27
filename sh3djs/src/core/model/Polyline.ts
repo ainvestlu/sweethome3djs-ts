@@ -594,16 +594,20 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         const point = [0, 0];
         let length = 0;
         for (const it: java.awt.geom.PathIterator = this.getPolylinePath().getPathIterator(null, 0.1); !it.isDone(); it.next()) {
-            switch (it.currentSegment(point)) {
+            const segmentType = it.currentSegment(point);
+            // Java reads each point with currentSegment(float[]) and sums the length in a float (defect 138)
+            point[0] = Math.fround(point[0]);
+            point[1] = Math.fround(point[1]);
+            switch (segmentType) {
                 case java.awt.geom.PathIterator.SEG_CLOSE:
-                    length += java.awt.geom.Point2D.distance(firstPoint[0], firstPoint[1], previousPoint[0], previousPoint[1]);
+                    length = Math.fround(length + java.awt.geom.Point2D.distance(firstPoint[0], firstPoint[1], previousPoint[0], previousPoint[1]));
                     break;
                 case java.awt.geom.PathIterator.SEG_MOVETO:
                     firstPoint[0] = previousPoint[0] = point[0];
                     firstPoint[1] = previousPoint[1] = point[1];
                     break;
                 case java.awt.geom.PathIterator.SEG_LINETO:
-                    length += java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], point[0], point[1]);
+                    length = Math.fround(length + java.awt.geom.Point2D.distance(previousPoint[0], previousPoint[1], point[0], point[1]));
                     previousPoint[0] = point[0];
                     previousPoint[1] = point[1];
                     break;
@@ -644,8 +648,8 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     public getPointIndexAt(x: number, y: number, margin: number): number {
         for (let i = 0; i < this.points.length; i++) {
             // a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 75)
-            if (Math.abs(x - Polyline.coordinate(this.points[i], 0)) <= margin
-                && Math.abs(y - Polyline.coordinate(this.points[i], 1)) <= margin) {
+            if (Math.abs(Math.fround(x - Polyline.coordinate(this.points[i], 0))) <= margin
+                && Math.abs(Math.fround(y - Polyline.coordinate(this.points[i], 1))) <= margin) {
                 return i;
             }
         }
@@ -682,20 +686,21 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
                     const previousPoint = points[i === 0 ? points.length - 1 : i - 1];
                     const point = points[i];
                     const nextPoint = points[i === points.length - 1 ? 0 : i + 1];
-                    // the coordinates read in Java's order: a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 76)
-                    const vectorToBisectorPoint = [Polyline.coordinate(nextPoint, 0) - Polyline.coordinate(previousPoint, 0),
-                                                   Polyline.coordinate(nextPoint, 1) - Polyline.coordinate(previousPoint, 1)];
+                    // the coordinates read in Java's order: a shorter point throws Java's ArrayIndexOutOfBoundsException (defect 76);
+                    // the vectors and the control points are float operations, as Java's (defect 139)
+                    const vectorToBisectorPoint = [Math.fround(Polyline.coordinate(nextPoint, 0) - Polyline.coordinate(previousPoint, 0)),
+                                                   Math.fround(Polyline.coordinate(nextPoint, 1) - Polyline.coordinate(previousPoint, 1))];
                     const nextNextPoint = points[(i + 2) % points.length];
-                    const vectorToBisectorNextPoint = [Polyline.coordinate(point, 0) - Polyline.coordinate(nextNextPoint, 0),
-                                                       Polyline.coordinate(point, 1) - Polyline.coordinate(nextNextPoint, 1)];
+                    const vectorToBisectorNextPoint = [Math.fround(Polyline.coordinate(point, 0) - Polyline.coordinate(nextNextPoint, 0)),
+                                                       Math.fround(Polyline.coordinate(point, 1) - Polyline.coordinate(nextNextPoint, 1))];
                     const curvedAtPoint = i !== 0 || this.closedPath;
                     const curvedAtNextPoint = i !== points.length - 2 || this.closedPath;
                     // point and nextPoint were read above, so their coordinates 0 and 1 exist
                     curve2D.setCurve(point[0], point[1],
-                        point[0] + (curvedAtPoint ? vectorToBisectorPoint[0] / 3.625 : 0),
-                        point[1] + (curvedAtPoint ? vectorToBisectorPoint[1] / 3.625 : 0),
-                        nextPoint[0] + (curvedAtNextPoint ? vectorToBisectorNextPoint[0] / 3.625 : 0),
-                        nextPoint[1] + (curvedAtNextPoint ? vectorToBisectorNextPoint[1] / 3.625 : 0),
+                        Math.fround(point[0] + (curvedAtPoint ? Math.fround(vectorToBisectorPoint[0] / 3.625) : 0)),
+                        Math.fround(point[1] + (curvedAtPoint ? Math.fround(vectorToBisectorPoint[1] / 3.625) : 0)),
+                        Math.fround(nextPoint[0] + (curvedAtNextPoint ? Math.fround(vectorToBisectorNextPoint[0] / 3.625) : 0)),
+                        Math.fround(nextPoint[1] + (curvedAtNextPoint ? Math.fround(vectorToBisectorNextPoint[1] / 3.625) : 0)),
                         nextPoint[0], nextPoint[1]);
                     polylinePath.append(curve2D, true);
                 }

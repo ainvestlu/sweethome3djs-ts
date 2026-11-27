@@ -1717,12 +1717,12 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 846,
-      "total": 846
+      "covered": 851,
+      "total": 851
     },
     "branches": {
-      "covered": 184,
-      "total": 185
+      "covered": 183,
+      "total": 184
     },
     "functions": {
       "covered": 52,

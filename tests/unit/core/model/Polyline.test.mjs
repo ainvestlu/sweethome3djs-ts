@@ -808,3 +808,36 @@ test('Polyline looks around a point within the margin square Java computes in fl
   const line = new Polyline(vm.runInContext('[[0, -5], [100, -5], [100, 50]]', page));
   assert.equal(line.containsPoint(52, Math.fround(-10.847468), Math.fround(5.3474693)), false);
 });
+
+/** A polyline of the float points <code>coordinates</code>. */
+function floatPolyline(coordinates) {
+  return new Polyline(pageArray(page, coordinates.map((point) => point.map(Math.fround))));
+}
+
+test('Polyline.getLength reads the flattened points as floats and sums them in a float, as Java (defect 138)', () => {
+  // PL:626-647: each point read with currentSegment(float[]), and length += Point2D.distance(...) on a float length (a float sum).
+  // Printed by OpenJDK 21: the zigzag of 5000 points (0 or 1.3f, i * 0.01f) is 6498.49 long (the double sum is 6498.892...: each float sum
+  // rounds the same way)
+  const zigzag = [];
+  for (let i = 0; i < 5000; i++) {
+    zigzag.push([i % 2 === 0 ? 0 : 1.3, Math.fround(i * Math.fround(0.01))]);
+  }
+  assert.equal(floatPolyline(zigzag).getLength(), Math.fround(6498.49));
+});
+
+test('Polyline computes the control points of its curves in floats, as Java (defect 139)', () => {
+  // PL:698-731: the vectors nextPoint - previousPoint and point - nextNextPoint, their quotients by 3.625f and the control points are
+  // float operations. Printed by OpenJDK 21: the curved polyline [[-1e38f, 0], [0, 1e37f], [3e38f, 0]] is NaN long (-1e38f - 3e38f is
+  // -Infinity in floats, and so is a control point)
+  const curved = floatPolyline([[-1e38, 0], [0, 1e37], [3e38, 0]]);
+  curved.setJoinStyle(JoinStyle.CURVED);
+  assert.ok(Number.isNaN(curved.getLength()));
+});
+
+test('Polyline.getPointIndexAt subtracts in floats, as Java (defect 140)', () => {
+  // PL:673-680: Math.abs(x - points[i][0]) <= margin, float differences. Printed by OpenJDK 21: the polyline [[25.79854, 15.851497],
+  // [-0.69792145, 21.213947], [28.401527, 19.61113]] finds its point 1 at (-2.300339f, 21.213951f) with a margin of 1.6024175f
+  // (x - points[1][0] is the float -1.6024175)
+  const polyline = floatPolyline([[25.79854, 15.851497], [-0.69792145, 21.213947], [28.401527, 19.61113]]);
+  assert.equal(polyline.getPointIndexAt(Math.fround(-2.300339), Math.fround(21.213951), Math.fround(1.6024175)), 1);
+});

@@ -375,6 +375,9 @@ the 15 counted are, in order:
 | 135 | Step 1d plan 4: `Wall.getXArcCircleCenter` of a straight wall halved a double sum (item 4, ruling PR-5) | `git log --grep "(defect 135)"` |
 | 136 | Step 1d plan 4: `Wall.getYArcCircleCenter`, the same (item 4, ruling PR-5) | `git log --grep "(defect 136)"` |
 | 137 | Step 1d plan 4: `Wall.isMiddlePointAt` ended its middle line at double halves (item 4, ruling PR-5) | `git log --grep "(defect 137)"` |
+| 138 | Step 1d plan 4: `Polyline.getLength` read the flattened points as doubles and summed them in a double (item 4, ruling PR-5) | `git log --grep "(defect 138)"` |
+| 139 | Step 1d plan 4: `Polyline` computed the control points of its curves in doubles (ruling PR-5) | `git log --grep "(defect 139)"` |
+| 140 | Step 1d plan 4: `Polyline.getPointIndexAt` subtracted in doubles (ruling PR-5) | `git log --grep "(defect 140)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2540,6 +2543,47 @@ every answer is Java's and every value bit-equal. Each defect's test stays red w
 - Before: false. After: `Math.fround` of each sum and half. Reach: picking a wall's middle in the plan (`PlanController.ts:3855`). No
   existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 137)` test, red before the fix, printed by OpenJDK 21.
+
+### The Polyline float search (2026-11-27, model refactor plan 4, Task 2; defects 138-140)
+
+27 000 polylines (2 to 8 points at the scales of a plan and of `1E-3`, and 2000 of up to 400 points; half curved, a third closed; a point
+within 4 floats of a vertex's margin), compared with `Polyline.java` of bb90e71 under OpenJDK 21. Before: 16 `getPointIndexAt` answers
+differed (`PlanController.ts:4418`) and every length differed from Java's float in its last bits, all within P3-C's tolerance; a random polyline of up to 4000
+points stayed within `7.2E-6` relative, but a long zigzag of 5000 short segments is `6.2E-5` off (defect 138). After: every answer is
+Java's and every length bit-equal to Java's, curved polylines included (`geom.js`'s flattening iterator gives Java's points).
+
+### Polyline.getLength read the flattened points as doubles and summed them in a double (2026-11-27, model refactor plan 4, Task 2; defect 138)
+
+- Java: `getLength()` (`Polyline.java:626-647`) reads each point of the flattened path with `currentSegment(float[])` and adds each
+  distance to a `float` length (`length +=`, a float sum; batch 4's item 4). The float sum's rounding grows with the number of segments
+  (ruling PR-5, beyond P3-C's tolerance). Printed by OpenJDK 21: the zigzag polyline of 5000 points `(0 or 1.3f, i * 0.01f)` is
+  `6498.49` long.
+- Before: `6498.892...`, the double sum, `6.2E-5` relative off.
+- After: `Math.fround` on each coordinate read and on each sum. Reach: no caller in the core or the page reads `Polyline.getLength`
+  today. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 138)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `Polyline.java` of bb90e71.
+
+### Polyline computed the control points of its curves in doubles (2026-11-27, model refactor plan 4, Task 2; defect 139)
+
+- Java: `getPolylinePath()` (`Polyline.java:698-731`) computes the vectors `nextPoint - previousPoint` and `point - nextNextPoint`, their
+  quotients by `3.625f` and the control points of each `CubicCurve2D.Float` in floats (ruling PR-5). At a plan's scale this moves a
+  curved polyline's length in its last bits only (6248 of the 13 441 curved polylines of the search were not bit-equal with defect 138
+  fixed and this one not, none beyond P3-C's tolerance); the witness is a float overflow. Printed by OpenJDK 21: the curved polyline
+  `[[-1e38f, 0], [0, 1e37f], [3e38f, 0]]` is `NaN` long (`-1e38f - 3e38f` is `-Infinity` in floats, and so is a control point).
+- Before: a finite length (`Infinity` with defect 138 fixed).
+- After: `Math.fround` on each vector, quotient and control point. Reach: the curved polylines' length and shape (`containsPoint`,
+  `intersectsRectangle`), by a float's rounding of the control points. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 139)` test, red before the fix, printed by OpenJDK 21.
+
+### Polyline.getPointIndexAt subtracted in doubles (2026-11-27, model refactor plan 4, Task 2; defect 140)
+
+- Java: `getPointIndexAt` (`Polyline.java:673-680`) compares `Math.abs(x - points[i][0])` with the margin, float differences (ruling
+  PR-5, an integer; defect 120's mismatch). Printed by OpenJDK 21: the polyline `[[25.79854, 15.851497], [-0.69792145, 21.213947],
+  [28.401527, 19.61113]]` finds its point 1 at `(-2.300339f, 21.213951f)` with a margin of `1.6024175f`.
+- Before: `-1`. After: `Math.fround` of each difference. Reach: the plan's resize indicator of a selected polyline and dragging its
+  points (`PlanController`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 140)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

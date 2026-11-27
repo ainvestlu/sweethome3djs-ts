@@ -247,8 +247,8 @@ own ES2015 `Map`, declared for the ES5 library.
    decide is a defect once a case shows it, as defects 96-104 were (item 38 is one):
    - *Done in plan 4, Task 2 (defects 133-137)*: `Wall`'s middle line (a search aimed at its ends found 457 answers of 45 000 that
      differed), `getLength`, `getStartPointToEndPointDistance` and the straight `getXArcCircleCenter` / `getYArcCircleCenter`.
-   - `Polyline.getLength` (`Polyline.ts:591`): Java accumulates in a `float` (`Polyline.java:626-646`), so the difference grows with
-     the number of flattened segments.
+   - *Done in plan 4, Task 2 (defects 138-140)*: `Polyline.getLength` reads its points and sums in floats; the curves' control points
+     and `getPointIndexAt`'s differences too, found by the same search.
    - *Done in plan 4, Task 2 (defects 122-132)*: `DimensionLine.getLength` and `getPoints` compute in floats, and so do its angle, its
      hit tests (the middle, the extension lines, the four end-mark points) and its shape, found by the same search.
    - *Done in plan 4, Task 2 (defects 114, 115)*: `Compass.getPoints` reads its points as floats and starts at the float corner, as
