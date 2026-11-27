@@ -150,6 +150,21 @@ test('clone() is a copy with the same id, its own properties and no listeners', 
   assert.deepEqual(events, [3]);
 });
 
+test('clone() shares nothing with the original afterwards: a field the original gets later is not read by the clone (P4-D) (defect 105)', () => {
+  // HO:313-326: super.clone(), Object.clone, copies the fields into a new object of the same class, which shares nothing with
+  // the original afterwards
+  const original = label();
+  const copy = original.clone();
+  assert.equal(Object.getPrototypeOf(copy), Label.prototype); // an object of the original's class, not one made from the original
+  assert.ok(copy instanceof Label);
+  original.laterField = 'set after the clone';
+  assert.equal(copy.laterField, undefined);
+  assert.equal('laterField' in copy, false);
+  // the copied fields and the methods are the copy's own and its class's
+  assert.deepEqual(Object.keys(copy).sort(), Object.keys(original).filter((key) => key !== 'laterField').sort());
+  assert.equal(copy.getText(), 'text');
+});
+
 test('getProperty, getContentProperty and isContentProperty of a name not set, while another one is, answer null and false', () => {
   // HO:180-186, 195-201, 209-210: properties.get(name) is null for a missing name
   const object = label();

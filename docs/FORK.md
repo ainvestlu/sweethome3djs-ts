@@ -342,6 +342,7 @@ the 15 counted are, in order:
 | 102 | Step 1d plan 3, final review: `Compass` looked around a point within a margin square computed in doubles | c289791 |
 | 103 | Step 1d plan 3, final review: `ObserverCamera` looked around a point within a margin square computed in doubles | 61a1aef |
 | 104 | Step 1d plan 3, final review: `Label.isAtLevel` added its elevations in doubles (defect 91's mismatch) | 05f9e42 |
+| 105 | Step 1d plan 4: a clone had its original as prototype, so it read the fields the original got later (ruling P4-D) | `git log --grep "(defect 105)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -2081,6 +2082,20 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   left out the branches of a cleared weak reference (`TextStyle`, `Baseboard`), and the stage-1 test that wrote the private field to
   reach it went with them. A wall no longer carries an own `symmetric` property; `IncrementalHomeRecorder.js`, which sends a wall's
   own properties, no longer sends `symmetric: true`. No other test changed outcome.
+
+### A clone read the fields its original got later (2026-11-27, model refactor plan 4, Task 1; defect 105)
+
+- Java: `HomeObject.clone()` (`HomeObject.java:313-326`) starts with `super.clone()`, `Object.clone`, which makes a new object of the
+  same class and copies each field into it; the clone shares nothing with its original afterwards. Every model class's `clone` (31
+  sites in the core) starts from it.
+- Before: `HomeObject.ts` made the clone with `Object.create(this)`, the original as its prototype, then copied the original's own
+  fields: a field the original got after the clone was read by the clone through its prototype, and the clone was an object made from
+  the original rather than an object of its class. No call of the core or the page is known to rely on it: every field of a model
+  object is its own from its constructor, so only a field added later (by page code) showed it.
+- After: `Object.create(Object.getPrototypeOf(this))`, an object of the original's class, then the same copy of the own fields (ruling
+  P4-D of `docs/superpowers/plans/2026-11-27-model-refactor-batch4.md`). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 105)` test of `tests/unit/core/model/HomeObject.test.mjs` (the clone's prototype is the class's; a field set on the
+  original after the clone is not read by it), red before the fix.
 
 ## Upstream JUnit tests (2026-11-23)
 

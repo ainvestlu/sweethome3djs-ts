@@ -1123,8 +1123,8 @@
   },
   "sh3djs/src/core/model/HomeObject.ts": {
     "lines": {
-      "covered": 324,
-      "total": 324
+      "covered": 325,
+      "total": 325
     },
     "branches": {
       "covered": 78,

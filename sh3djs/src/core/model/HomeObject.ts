@@ -290,11 +290,12 @@ abstract class HomeObject {
     }
 
     /**
-     * Returns a clone of this object: the same id, its own copy of the properties and no listener. As the conversion's
-     * <code>clone</code> made it, the clone's prototype is this object and it holds a copy of each of this object's own fields.
+     * Returns a clone of this object: the same id, its own copy of the properties and no listener. As Java's
+     * <code>Object.clone</code>, the clone is an object of this object's class holding a copy of each of its fields, and shares
+     * nothing with it afterwards: a field this object gets later is not read by the clone (docs/FORK.md, defect 105).
      */
     public clone(): HomeObject {
-        const clone: HomeObject = Object.create(this);
+        const clone: HomeObject = Object.create(Object.getPrototypeOf(this));
         const source = this as unknown as { [field: string]: unknown };
         const target = clone as unknown as { [field: string]: unknown };
         for (const field of Object.keys(this)) {
