@@ -131,6 +131,19 @@ declare class IndexOutOfBoundsException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.NumberFormatException(String) (src/core.js), which
+ * <code>Float.parseFloat</code> throws: <code>new</code> gives an Error, an instance of this bridge, with the Java classes in
+ * <code>__classes</code> (IllegalArgumentException's, NumberFormatException after Throwable). Not an instance of the
+ * IllegalArgumentException bridge.
+ * @private
+ */
+declare class NumberFormatException extends Error {
+    /** The Java class, then its superclasses: java.lang.Throwable, java.lang.NumberFormatException, java.lang.IllegalArgumentException, ... */
+    public __classes: string[];
+    public constructor(message: string);
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
  * @private
  */
@@ -288,6 +301,18 @@ declare namespace Float {
     function floatToIntBits(value: number): number;
     /** Returns -1, 0 or 1 as the floats compare in Java's <code>Float.compare</code>: -0 before 0, NaN after every other value. */
     function compare(value1: number, value2: number): number;
+    /**
+     * Returns what Java's <code>Float.toString</code> prints for the float nearest <code>value</code> (OpenJDK 19 and later): the
+     * shortest decimal that reads back to the float, plain from 10^-3 up to 10^7 (<code>0.001</code>, <code>9999999.0</code>), else in
+     * computerized scientific notation (<code>1.0E-5</code>, <code>1.0E7</code>); <code>NaN</code>, <code>Infinity</code>,
+     * <code>-0.0</code>.
+     */
+    function toString(value: number): string;
+    /**
+     * Returns the float Java's <code>Float.parseFloat</code> reads from <code>text</code> (rounded once to the nearest float), or throws
+     * its NumberFormatException with Java's message; a null text throws Java's NullPointerException, a TypeError.
+     */
+    function parseFloat(text: string): number;
 }
 
 /**

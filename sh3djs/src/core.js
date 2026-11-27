@@ -119,6 +119,25 @@ IndexOutOfBoundsException.prototype = Object.create(Error.prototype,
 
 
 /**
+ * Creates a NumberFormatException instance, as <code>Float.parseFloat</code> throws it: like IndexOutOfBoundsException, a JavaScript
+ * Error, an instance of this bridge, whose <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java
+ * exceptions in the core"): the class of an IllegalArgumentException with NumberFormatException added after Throwable. It is not an
+ * instance of the IllegalArgumentException bridge: only its <code>__classes</code> names that class.
+ * Adapted from java.lang.NumberFormatException(String)
+ * @constructor
+ */
+function NumberFormatException(message) {
+  var exception = Object.defineProperty(new Error(message), "__classes",
+      { configurable: true, value: ["java.lang.Throwable", "java.lang.NumberFormatException", "java.lang.IllegalArgumentException",
+                                    "java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"] });
+  Object.setPrototypeOf(exception, NumberFormatException.prototype);
+  return exception;
+}
+NumberFormatException.prototype = Object.create(Error.prototype,
+    { constructor: { configurable: true, writable: true, value: NumberFormatException } });
+
+
+/**
  * System class.
  * @class
  * @ignore
@@ -606,6 +625,272 @@ Float.compare = function(value1, value2) {
     var bits2 = Float.floatToIntBits(float2);
     return bits1 === bits2 ? 0 : (bits1 < bits2 ? -1 : 1);
   }
+}
+
+/**
+ * The exact arithmetic of <code>Float.toString</code> and <code>Float.parseFloat</code>, on BigInts (called as functions, so the
+ * script stays ES5 syntax): the powers of ten and of two, and the rounding of a positive fraction to the nearest float.
+ * @private
+ */
+Float.exact = (function() {
+  var zero = BigInt(0);
+  var one = BigInt(1);
+  var two = BigInt(2);
+  var tens = [one];
+  var powerOfTen = function(n) {
+    while (tens.length <= n) {
+      tens.push(tens[tens.length - 1] * BigInt(10));
+    }
+    return tens[n];
+  };
+  var powerOfTwo = function(n) {
+    return one << BigInt(n);
+  };
+  var bitLength = function(n) {
+    return n.toString(2).length;
+  };
+  /**
+   * Returns the float nearest <code>numerator / denominator</code> (positive BigInts), half to even, subnormals included and
+   * Infinity from 2^128 on, as IEEE 754 and Java's FloatingDecimal round a decimal to a float, in one rounding.
+   */
+  var roundToFloat = function(numerator, denominator) {
+    // the exponent b of the leading bit: 2^b <= numerator / denominator < 2^(b + 1)
+    var b = bitLength(numerator) - bitLength(denominator);
+    if (numerator * powerOfTwo(Math.max(-b, 0)) < denominator * powerOfTwo(Math.max(b, 0))) {
+      b--;
+    }
+    if (b > 127) {
+      return Infinity;
+    }
+    // the exponent of the float's last significand bit: 24 bits for a normal float, a subnormal's last bit is 2^-149
+    var unit = Math.max(b - 23, -149);
+    var scaledNumerator = numerator * powerOfTwo(Math.max(-unit, 0));
+    var scaledDenominator = denominator * powerOfTwo(Math.max(unit, 0));
+    var significand = scaledNumerator / scaledDenominator;
+    var twiceRemainder = (scaledNumerator - significand * scaledDenominator) * two;
+    if (twiceRemainder > scaledDenominator || twiceRemainder === scaledDenominator && significand % two === one) {
+      significand += one;
+    }
+    // at most 2^24 times 2^unit, exact in a double; 2^128 after a carry becomes Infinity
+    return Math.fround(Number(significand) * Math.pow(2, unit));
+  };
+  return { zero: zero, one: one, two: two, powerOfTen: powerOfTen, powerOfTwo: powerOfTwo, bitLength: bitLength,
+           roundToFloat: roundToFloat };
+})();
+
+/**
+ * Returns the string Java's <code>Float.toString</code> gives for the float nearest <code>value</code>, as OpenJDK 19 and later print
+ * it: the decimal <i>d</i> of the fewest digits that rounds to the float (the closest one to the float among them, the even one of two;
+ * when one digit is enough, the closest among the decimals of one or two digits), in plain notation from 10^-3 up to but not
+ * including 10^7 (<code>100.0</code>, <code>0.001</code>, at least one digit after the point), else in computerized scientific
+ * notation (<code>1.0E-5</code>, <code>1.0E7</code>, <code>1.4E-45</code>); <code>NaN</code>, <code>Infinity</code>,
+ * <code>-Infinity</code>, <code>0.0</code> and <code>-0.0</code> as they are.
+ * Adapted from java.lang.Float.toString(float) (OpenJDK 21, its javadoc) and jdk.internal.math.FloatToDecimal
+ * @param {number} value
+ * @return {string}
+ */
+Float.toString = function(value) {
+  var x = Math.fround(value);
+  if (x !== x) {
+    return "NaN";
+  } else if (x === Infinity || x === -Infinity) {
+    return x > 0 ? "Infinity" : "-Infinity";
+  } else if (x === 0) {
+    return 1 / x < 0 ? "-0.0" : "0.0";
+  }
+  var exact = Float.exact;
+  var sign = x < 0 ? "-" : "";
+  var bits = Float.floatToIntBits(Math.abs(x));
+  var biasedExponent = bits >>> 23;
+  // x = significand * 2^exponent
+  var significand = biasedExponent === 0 ? bits : (bits & 0x7fffff) + 0x800000;
+  var exponent = biasedExponent === 0 ? -149 : biasedExponent - 150;
+  // The decimals that round to x lie between the midpoints with its two neighbours, counted in units of 2^(exponent - 2): the
+  // neighbour below a normal power of two is half as far. A midpoint itself rounds to x when its significand is even
+  var center = BigInt(4 * significand);
+  var low = BigInt(4 * significand - (significand === 0x800000 && biasedExponent > 1 ? 1 : 2));
+  var high = BigInt(4 * significand + 2);
+  var inclusive = significand % 2 === 0;
+  var unitExponent = exponent - 2;
+  // Returns [least, greatest, nearest] multiplier c of 10^q such that c * 10^q rounds to x, nearest the multiplier closest to x
+  // (the even one of two); least > greatest when no multiple of 10^q rounds to x
+  var multipliers = function(q) {
+    var scale = exact.powerOfTen(Math.max(q, 0)) * exact.powerOfTwo(Math.max(-unitExponent, 0));
+    var units = exact.powerOfTen(Math.max(-q, 0)) * exact.powerOfTwo(Math.max(unitExponent, 0));
+    var lowUnits = low * units;
+    var least = lowUnits / scale;
+    if (least * scale < lowUnits || !inclusive && least * scale === lowUnits) {
+      least += exact.one;
+    }
+    var highUnits = high * units;
+    var greatest = highUnits / scale;
+    if (!inclusive && greatest * scale === highUnits) {
+      greatest -= exact.one;
+    }
+    var centerUnits = center * units;
+    var nearest = centerUnits / scale;
+    var twiceRemainder = (centerUnits - nearest * scale) * exact.two;
+    if (twiceRemainder > scale || twiceRemainder === scale && nearest % exact.two === exact.one) {
+      nearest += exact.one;
+    }
+    return [least, greatest, nearest < least ? least : (nearest > greatest ? greatest : nearest)];
+  };
+  // the greatest q such that a multiple of 10^q rounds to x: its decimals have the fewest digits; Math.log10 may be one off
+  var q = Math.floor(Math.log10(Math.abs(x))) + 2;
+  var range = multipliers(q);
+  while (range[0] > range[1]) {
+    range = multipliers(--q);
+  }
+  var chosen = range[2];
+  if (range[1] < BigInt(10)) {
+    // One digit is enough: the closest decimal of one or two digits. Those from 10^q up are multiples of 10^(q - 1); when 10^q
+    // itself rounds to x, those below it are multiples of 10^(q - 2) less than 100 * 10^(q - 2) (9.8E-45, not 1.0E-44). R never
+    // reaches 10^(q + 1), nor 10^(q - 1)
+    var tens = multipliers(q - 1);
+    var hundreds = multipliers(q - 2);
+    var hundredsGreatest = hundreds[1] < BigInt(99) ? hundreds[1] : BigInt(99);
+    chosen = tens[2];
+    // Compares the distances to x of multiplier * 10^(q - 2 + tensDigit), all times 10^max(2 - q, 0) * 2^max(-unitExponent, 0), which
+    // makes them integers
+    var xScaled = center * exact.powerOfTwo(Math.max(unitExponent, 0)) * exact.powerOfTen(Math.max(2 - q, 0));
+    var distance = function(multiplier, tensDigit) {
+      var scaled = multiplier * exact.powerOfTen(tensDigit + Math.max(q - 2, 0)) * exact.powerOfTwo(Math.max(-unitExponent, 0));
+      return scaled > xScaled ? scaled - xScaled : xScaled - scaled;
+    };
+    if (hundreds[0] <= hundredsGreatest) {
+      var below = hundreds[2] > hundredsGreatest ? hundredsGreatest : hundreds[2];
+      if (distance(below, 0) < distance(tens[2], 1)) {
+        chosen = below;
+        q -= 2;
+      } else {
+        q -= 1;
+      }
+    } else {
+      q -= 1;
+    }
+  }
+  var digits = chosen.toString();
+  while (digits.length > 1 && digits.charAt(digits.length - 1) === "0") {
+    digits = digits.substring(0, digits.length - 1);
+    q++;
+  }
+  // d = 0.digits * 10^(point)
+  var point = q + digits.length;
+  var zeros = function(count) {
+    var text = "";
+    while (text.length < count) {
+      text += "0";
+    }
+    return text;
+  };
+  if (point >= -2 && point <= 7) {
+    if (point <= 0) {
+      return sign + "0." + zeros(-point) + digits;
+    } else if (point >= digits.length) {
+      return sign + digits + zeros(point - digits.length) + ".0";
+    } else {
+      return sign + digits.substring(0, point) + "." + digits.substring(point);
+    }
+  } else {
+    return sign + digits.charAt(0) + "." + (digits.length > 1 ? digits.substring(1) : "0") + "E" + (point - 1);
+  }
+}
+
+/**
+ * Returns the float Java's <code>Float.parseFloat</code> reads from <code>text</code>: the text without the characters up to U+0020 at
+ * its ends (String.trim), an optional sign, then <code>NaN</code>, <code>Infinity</code>, a decimal number (digits with at most one
+ * point, at least one digit, an optional exponent <code>e</code> or <code>E</code> with an optional sign) or a hexadecimal one
+ * (<code>0x</code> or <code>0X</code>, hexadecimal digits with at most one point, a binary exponent <code>p</code> or <code>P</code>),
+ * then an optional <code>f</code>, <code>F</code>, <code>d</code> or <code>D</code>. The number is rounded once to the nearest float,
+ * half to even, as Java rounds it (not to a double first). Anything else throws Java's NumberFormatException: "empty String",
+ * "multiple points" for a second point among the digits, else <code>For input string: "&lt;the trimmed text&gt;"</code>; a null text
+ * Java's NullPointerException, a TypeError.
+ * Adapted from java.lang.Float.parseFloat(String) and jdk.internal.math.FloatingDecimal.readJavaFormatString and parseHexString
+ * (OpenJDK 21)
+ * @param {string} text
+ * @return {number}
+ */
+Float.parseFloat = function(text) {
+  if (text == null) {
+    throw new TypeError('Cannot invoke "String.trim()" because "in" is null');
+  }
+  var exact = Float.exact;
+  var trimmed = text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+  if (trimmed.length === 0) {
+    throw new NumberFormatException("empty String");
+  }
+  var invalid = function() {
+    return new NumberFormatException("For input string: \"" + trimmed + "\"");
+  };
+  var negative = trimmed.charAt(0) === "-";
+  var start = negative || trimmed.charAt(0) === "+" ? 1 : 0;
+  var unsigned = trimmed.substring(start);
+  var signed = function(magnitude) {
+    return negative ? -magnitude : magnitude;
+  };
+  if (unsigned.charAt(0) === "N" || unsigned.charAt(0) === "I") {
+    if (unsigned === "NaN") {
+      return NaN;
+    } else if (unsigned === "Infinity") {
+      return signed(Infinity);
+    }
+    throw invalid();
+  } else if (/^0[xX]/.test(unsigned)) {
+    var hexadecimal = /^[+-]?0[xX](?:([0-9a-fA-F]+)\.?|([0-9a-fA-F]*)\.([0-9a-fA-F]+))[pP]([+-]?)([0-9]+)[fFdD]?$/.exec(trimmed);
+    if (hexadecimal == null) {
+      throw invalid();
+    }
+    var fraction = hexadecimal[3] !== undefined ? hexadecimal[3] : "";
+    var hexadecimalDigits = (hexadecimal[1] !== undefined ? hexadecimal[1] : hexadecimal[2]) + fraction;
+    var hexadecimalValue = BigInt("0x" + hexadecimalDigits);
+    if (hexadecimalValue === exact.zero) {
+      return signed(0);
+    }
+    var binaryDigits = hexadecimal[5].replace(/^0+(?=.)/, "");
+    // an exponent beyond an int (Integer.parseInt refuses it): Infinity or 0, whatever the significand
+    if (binaryDigits.length > 10 || Number(binaryDigits) > 2147483647) {
+      return signed(hexadecimal[4] === "-" ? 0 : Infinity);
+    }
+    var binaryExponent = (hexadecimal[4] === "-" ? -Number(binaryDigits) : Number(binaryDigits)) - 4 * fraction.length;
+    // the exponent of the leading bit, beyond the floats: Infinity above 2^128, 0 below 2^-151
+    var leadingBit = exact.bitLength(hexadecimalValue) - 1 + binaryExponent;
+    if (leadingBit > 128) {
+      return signed(Infinity);
+    } else if (leadingBit < -151) {
+      return signed(0);
+    }
+    return signed(exact.roundToFloat(hexadecimalValue * exact.powerOfTwo(Math.max(binaryExponent, 0)),
+        exact.powerOfTwo(Math.max(-binaryExponent, 0))));
+  }
+  // readJavaFormatString reads the digits and points first, and throws at the second point
+  var digitsAndPoints = /^[0-9.]*/.exec(unsigned)[0];
+  if (digitsAndPoints.indexOf(".") !== digitsAndPoints.lastIndexOf(".")) {
+    throw new NumberFormatException("multiple points");
+  }
+  var decimal = /^([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?)([0-9]+))?[fFdD]?$/.exec(unsigned);
+  if (decimal == null || decimal[1].length === 0 && (decimal[2] === undefined || decimal[2].length === 0)) {
+    throw invalid();
+  }
+  var fractionDigits = decimal[2] !== undefined ? decimal[2] : "";
+  var digits = (decimal[1] + fractionDigits).replace(/^0+/, "");
+  if (digits.length === 0) {
+    return signed(0);
+  }
+  var exponentDigits = decimal[4] !== undefined ? decimal[4].replace(/^0+(?=.)/, "") : "0";
+  // an exponent of more than 10 digits puts every number Java reads beyond the floats (as readJavaFormatString's expLimit does)
+  var decimalExponent = exponentDigits.length > 10 ? 1E10 : Number(exponentDigits);
+  // the number is digits * 10^power, its leading digit of weight 10^(power + digits.length - 1)
+  var power = (decimal[3] === "-" ? -decimalExponent : decimalExponent) - fractionDigits.length;
+  var leadingDigit = power + digits.length - 1;
+  if (leadingDigit > 38) {
+    // 10^39 and more: beyond Float.MAX_VALUE and its half unit, Infinity
+    return signed(Infinity);
+  } else if (leadingDigit < -46) {
+    // below 10^-46: under half of Float.MIN_VALUE, 0
+    return signed(0);
+  }
+  var digitsValue = BigInt(digits);
+  return signed(exact.roundToFloat(digitsValue * exact.powerOfTen(Math.max(power, 0)), exact.powerOfTen(Math.max(-power, 0))));
 }
 
 

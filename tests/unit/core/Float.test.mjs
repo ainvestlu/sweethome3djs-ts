@@ -3,11 +3,43 @@
 // specified floating-point value according to the IEEE 754 floating-point "single format" bit layout": bit 31 the sign, bits 30-23
 // the exponent, bits 22-0 the significand, read as a Java int (signed); "If the argument is NaN, the result is 0x7fc00000". The
 // argument is a Java float: a JavaScript number is rounded to the nearest float first, as Java's (float) cast does.
+// Float.toString and Float.parseFloat (the io wave, ruling P5-C): every expected value is printed by OpenJDK 21, by the program each
+// fixture of tests/unit/fixtures/float/ holds in its "#" lines (run with the source launcher; docs/TESTING.md, "The OpenJDK 21
+// harness"): float-to-string.txt holds 3000 floats as bits with Java's Float.toString of each (JDK 19 and later print the shortest
+// decimal that reads back to the float, Raffaello Giulietti's algorithm), float-parse.txt 784 texts with what Java's Float.parseFloat
+// gives, the float's bits or the exception's class and message (FloatingDecimal.readJavaFormatString and parseHexString).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
-const { Float } = loadCore();
+const page = loadCore();
+const { Float } = page;
+
+/** The float of the 8 hex digits <code>hex</code> (Float.intBitsToFloat), and the bits of a float as 8 hex digits. */
+function floatOfBits(hex) {
+  const view = new DataView(new ArrayBuffer(4));
+  view.setUint32(0, parseInt(hex, 16));
+  return view.getFloat32(0);
+}
+function bitsOf(value) {
+  const view = new DataView(new ArrayBuffer(4));
+  view.setFloat32(0, value);
+  return view.getUint32(0).toString(16).padStart(8, '0');
+}
+/** The data lines of a fixture of tests/unit/fixtures/float/: neither empty nor one of the "#" lines of the program printing them. */
+const fixture = (name) => readFileSync(new URL(`../fixtures/float/${name}`, import.meta.url), 'utf8').split('\n')
+  .filter((line) => line !== '' && !line.startsWith('#'));
+/** [bits, Java's Float.toString] of each float of float-to-string.txt. */
+const TO_STRING = fixture('float-to-string.txt').map((line) => line.split(' '));
+/** [text (null for Java's null), Java's answer: 8 hex digits, or the exception's class and message] of float-parse.txt. */
+const PARSE = fixture('float-parse.txt').map((line) => {
+  const tab = line.indexOf('\t');
+  const answer = line.slice(tab + 1);
+  const colon = answer.indexOf(': ');
+  return [JSON.parse(line.slice(0, tab)), colon < 0 ? answer : [answer.slice(0, colon), JSON.parse(answer.slice(colon + 2))]];
+});
 
 test('Float.floatToIntBits gives the single-format bits as a signed int (java.lang.Float.floatToIntBits)', () => {
   assert.equal(Float.floatToIntBits(0), 0);
@@ -41,4 +73,92 @@ test('Float.compare orders floats as Java: -1, 0 or 1, -0 before 0, NaN after ev
   assert.equal(Float.compare(-Infinity, -3.4028235e38), -1);
   // the arguments are Java floats: two numbers of the same float are equal, (float) 0.1 and (float) 0.1000000001
   assert.equal(Float.compare(0.1, 0.1000000001), 0);
+});
+
+test('Float.toString prints what OpenJDK 21 prints for 3000 floats: every exponent, the boundaries, subnormals, zeros, NaN and infinities', () => {
+  // float-to-string.txt: the zeros, NaNs, infinities, Float.MIN_VALUE, MIN_NORMAL and MAX_VALUE with their neighbours, the 64
+  // smallest subnormals, each power of ten from 1e-45 to 1e38 and each power of two with their neighbours (the 1.0E-3 and 1.0E7
+  // notation boundaries among them), four random floats per exponent, then random bit patterns
+  assert.equal(TO_STRING.length, 3000);
+  const differing = TO_STRING.filter(([bits, java]) => Float.toString(floatOfBits(bits)) !== java)
+    .map(([bits, java]) => `${bits}: ${Float.toString(floatOfBits(bits))} instead of ${java}`);
+  assert.deepEqual(differing, []);
+});
+
+test('Float.toString uses plain notation from 1.0E-3 up to 1.0E7 and computerized scientific notation outside (java.lang.Float.toString)', () => {
+  // printed by OpenJDK 21 (float-to-string.txt among them): Float.toString(1f), (0.5f), (3.1415927f), (1.0E-5f), (1.0E7f), (-0f),
+  // (Float.NaN), (Float.POSITIVE_INFINITY), (0.001f), (9999999f), (1.4E-45f), (Float.MAX_VALUE), (100f), (-273.15f)
+  assert.deepEqual([1, 0.5, 3.1415927, 1.0E-5, 1.0E7, -0, NaN, Infinity, -Infinity, 0, 0.001, 9999999, 1.4E-45, 3.4028235E38, 100, -273.15]
+    .map(Float.toString), ['1.0', '0.5', '3.1415927', '1.0E-5', '1.0E7', '-0.0', 'NaN', 'Infinity', '-Infinity', '0.0', '0.001',
+    '9999999.0', '1.4E-45', '3.4028235E38', '100.0', '-273.15']);
+  // the argument is a Java float: Float.toString((float) Math.PI), ((float) 0.1), ((float) (2400.0 / 3600)), ((float) 1e39) and
+  // ((float) -1e-46), printed by OpenJDK 21
+  assert.deepEqual([Math.PI, 0.1, 2400 / 3600, 1e39, -1e-46].map(Float.toString), ['3.1415927', '0.1', '0.6666667', 'Infinity', '-0.0']);
+});
+
+test('Float.parseFloat gives what OpenJDK 21 gives for 784 texts: Java\'s grammar, its rounding to the nearest float, its exceptions', () => {
+  // float-parse.txt: decimal and hexadecimal texts with signs, suffixes f F d D, spaces and control characters trimmed, NaN and
+  // Infinity, exponents beyond int, under- and overflow, 1200 digits; refused texts; 200 floats' exact midpoints and a 1e-30
+  // relative step above and below each
+  assert.equal(PARSE.length, 784);
+  const pageTypeError = vm.runInContext('TypeError', page);
+  const differing = [];
+  for (const [text, java] of PARSE) {
+    let answer;
+    try {
+      answer = bitsOf(Float.parseFloat(text));
+      // Java's Float.floatToRawIntBits of its NaN: 7fc00000
+      if (Number.isNaN(Float.parseFloat(text))) answer = '7fc00000';
+    } catch (exception) {
+      const javaClass = exception instanceof pageTypeError ? 'java.lang.NullPointerException'
+        : exception instanceof page.NumberFormatException ? exception.__classes[1] : String(exception);
+      answer = [javaClass, exception.message];
+    }
+    if (JSON.stringify(answer) !== JSON.stringify(java)) differing.push(`${JSON.stringify(text)}: ${JSON.stringify(answer)} instead of ${JSON.stringify(java)}`);
+  }
+  assert.deepEqual(differing, []);
+});
+
+test('Float.parseFloat rounds the decimal itself to the nearest float, where rounding it to a double first would not', () => {
+  // The last 600 texts of float-parse.txt (before Java's null): for each of 200 floats, the midpoint with the next float up, then
+  // the midpoint a 1e-30 relative step above and below. Math.fround(Number(text)) rounds a stepped text to the double of the
+  // midpoint first, then the midpoint to the even float: for the step towards the odd float it gives the even one, 200 texts. Java's
+  // FloatingDecimal rounds the decimal once (printed by OpenJDK 21: Float.parseFloat of each, float-parse.txt)
+  const hard = PARSE.slice(-601, -1);
+  assert.equal(hard.length, 600);
+  const doubleRounded = hard.filter(([text, java]) => bitsOf(Math.fround(Number(text))) !== java);
+  assert.equal(doubleRounded.length, 200);
+  assert.deepEqual(doubleRounded.filter(([text, java]) => bitsOf(Float.parseFloat(text)) !== java), []);
+  // the first of them: the midpoint of the subnormals 0x004a9de3 and 0x004a9de4 (6.852466...E-39), less its 1e-30 step, is
+  // 0x004a9de3 for Java; through the double of the midpoint it would be the even 0x004a9de4
+  const [text, java] = hard[2];
+  assert.ok(text.startsWith('6.85246649897012659904245979370104212345847267104926635316'));
+  assert.deepEqual([java, bitsOf(Float.parseFloat(text)), bitsOf(Math.fround(Number(text)))], ['004a9de3', '004a9de3', '004a9de4']);
+});
+
+test('Float.parseFloat reads back every float Float.toString prints, to the bit (the shortest decimal reads back to the float)', () => {
+  const differing = TO_STRING.filter(([bits, java]) => !Number.isNaN(floatOfBits(bits)) && bitsOf(Float.parseFloat(java)) !== bits);
+  assert.deepEqual(differing, []);
+});
+
+test('Float.parseFloat refuses as Java does: NumberFormatException with Java\'s message, a null text Java\'s NullPointerException', () => {
+  // printed by OpenJDK 21: Float.parseFloat("") throws NumberFormatException("empty String"), (" 1.0.0 ") "multiple points",
+  // (" 1e ") "For input string: \"1e\"" (the text trimmed), ("0x1") "For input string: \"0x1\"", (null) NullPointerException
+  // 'Cannot invoke "String.trim()" because "in" is null'
+  const refused = (text) => {
+    try {
+      Float.parseFloat(text);
+    } catch (exception) {
+      return [exception instanceof page.NumberFormatException, Array.from(exception.__classes), exception.message];
+    }
+    return null;
+  };
+  const classes = ['java.lang.Throwable', 'java.lang.NumberFormatException', 'java.lang.IllegalArgumentException', 'java.lang.Object',
+    'java.lang.RuntimeException', 'java.lang.Exception'];
+  assert.deepEqual(refused(''), [true, classes, 'empty String']);
+  assert.deepEqual(refused(' 1.0.0 '), [true, classes, 'multiple points']);
+  assert.deepEqual(refused(' 1e '), [true, classes, 'For input string: "1e"']);
+  assert.deepEqual(refused('0x1'), [true, classes, 'For input string: "0x1"']);
+  assert.throws(() => Float.parseFloat(null), (exception) => exception instanceof vm.runInContext('TypeError', page)
+    && exception.message === 'Cannot invoke "String.trim()" because "in" is null');
 });

@@ -80,6 +80,17 @@ that changes a float), at least 20 000 per site (ruling P4-E). A test cites a wi
 as `Float.toString` prints them, read back in the test with `Math.fround`; a search without a witness is cited in `docs/FORK.md`,
 "Findings left unfixed", with its size.
 
+A probe that needs only the JDK (no class of bb90e71) skips steps 1-2: OpenJDK 21's source launcher compiles and runs one file,
+`java Probe.java` (any file name). The only probes kept are those that print a committed fixture, and they are kept inside it, as its
+`#` lines (`bin/check-build` refuses a tracked `.java` file outside `tests/unit/upstream-junit/`): `tests/unit/fixtures/float/`
+holds `float-to-string.txt` (3000 floats: bits and `Float.toString`) and `float-parse.txt` (784 texts: what `Float.parseFloat` gives,
+bits or exception), read by `tests/unit/core/Float.test.mjs` (the io wave, ruling P5-C). Each program's inputs are fixed (listed, or
+from a seeded `java.util.Random`), so a fixture is regenerated, never edited by hand, in the same bytes:
+
+    cd tests/unit/fixtures/float && f=float-parse                      # or float-to-string
+    sed -n 's/^# \{0,1\}//p' $f.txt > /tmp/$f.java                      # the program, from the "#" lines
+    (sed -n '/^#/p' $f.txt; java /tmp/$f.java) > $f.new && mv $f.new $f.txt
+
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a
