@@ -279,7 +279,7 @@ test('each HomePieceOfFurniture constructor shape copies a home piece, every pro
   assert.equal(copies[3][0].getId(), 'copy-1');
 });
 
-test('a HomePieceOfFurniture copies the arrays of its piece: changing the source\'s afterwards changes nothing in the copy (HPF:428, 451, 460)', () => {
+test('a HomePieceOfFurniture copied from a home piece keeps its arrays\' values when the source\'s getter copies change or its arrays are replaced, and its own getters return copies (HPF:428, 451, 460)', () => {
   const source = fullHomePiece();
   const copy = new HomePieceOfFurniture(source);
   source.getModelRotation()[0][0] = 9; // HPF:1453: a deep copy each time
@@ -1068,4 +1068,75 @@ test('HomePieceOfFurniture.isParallelToWall subtracts the round wall\'s center i
   piece.setY(f(739.9989));
   piece.setAngle(f(5.7726145));
   assert.equal(piece.isParallelToWall(wall), false);
+});
+
+// White box (Review Focus 2, the task's review M1): sharing an array cannot be seen through Java's API (each getter copies, each setter
+// replaces), so these tests read the fields themselves, under the names the core and the recorder give them
+// (tests/unit/core/recorder-keys.test.mjs).
+test('white box: a home piece, door or window, light or shelf unit made from a catalogue piece holds arrays of its own (HPF:428, HDW:102, HL:87-88, HS:81-82)', () => {
+  // each constructor stores what the catalogue piece's getter returns: a deep copy of the rotation (CPF getModelRotation), a clone of a
+  // non-empty sashes, sources, names, elevations or boxes array (CDW, CL, CS getters)
+  const catalog = catalogPiece();
+  const piece = new HomePieceOfFurniture(catalog);
+  assert.notEqual(piece.modelRotation, catalog.modelRotation);
+  piece.modelRotation.forEach((row, i) => assert.notEqual(row, catalog.modelRotation[i]));
+  const catalogDoor = new page.CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.75, 0.125,
+    pageArray(page, [new page.Sash(0.25, 0.5, 0.75, 0, Math.PI / 2)]), null, null, false, 2048, 'AInvest', 0.5, true);
+  const door = new page.HomeDoorOrWindow(catalogDoor);
+  assert.notEqual(door.sashes, catalogDoor.sashes);
+  assert.equal(door.sashes[0], catalogDoor.sashes[0]); // the same Sash, immutable
+  const catalogLight = new page.CatalogLight('lamp-1', 'Lamp', 'A lamp', null, pageArray(page, []), null, null, icon, null, model,
+    20, 21, 60, 5, 1, true, pageArray(page, [new page.LightSource(0.25, 0.5, 0.75, 0xFFFFFF, 10)]), null, null, false, null, 'eTeks', true,
+    true, true, true, null, null, null);
+  const light = new page.HomeLight(catalogLight);
+  assert.notEqual(light.lightSources, catalogLight.lightSources);
+  const catalogShelf = new page.CatalogShelfUnit('shelf-1', 'Shelf', null, null, null, pageArray(page, []), null, null, icon, null, model,
+    80, 30, 180, 0, 1, pageArray(page, [30, 70]), pageArray(page, [new page.BoxBounds(0, 0, 0, 80, 30, 2)]), true, null, null, 0, null,
+    null, true, true, true, true, null, null, null, null, null);
+  const shelf = new page.HomeShelfUnit(catalogShelf);
+  assert.notEqual(shelf.shelfElevations, catalogShelf.shelfElevations);
+  assert.notEqual(shelf.shelfBoxes, catalogShelf.shelfBoxes);
+});
+
+test('white box: a home piece, door or window, light or shelf unit copied from a home piece holds arrays of its own (HPF:428, 451, 460, HDW:102, HL:87-88, HS:81-82)', () => {
+  // the copy constructors store what the home piece's getters return: copies of a non-empty array
+  const source = fullHomePiece();
+  const copy = new HomePieceOfFurniture(source);
+  for (const field of ['modelRotation', 'modelMaterials', 'modelTransformations']) {
+    assert.notEqual(copy[field], source[field], field);
+  }
+  const door = new page.HomeDoorOrWindow(new page.CatalogDoorOrWindow('Window', icon, model, 120, 15, 100, 90, true, 0.75, 0.125,
+    pageArray(page, [new page.Sash(0.25, 0.5, 0.75, 0, Math.PI / 2)]), null, null, false, 2048, 'AInvest', 0.5, true));
+  assert.notEqual(new page.HomeDoorOrWindow(door).sashes, door.sashes);
+  const light = new page.HomeLight(new page.CatalogLight('lamp-1', 'Lamp', 'A lamp', null, pageArray(page, []), null, null, icon, null,
+    model, 20, 21, 60, 5, 1, true, pageArray(page, [new page.LightSource(0.25, 0.5, 0.75, 0xFFFFFF, 10)]), null, null, false, null,
+    'eTeks', true, true, true, true, null, null, null));
+  light.setLightSourceMaterialNames(pageArray(page, ['bulb']));
+  const lightCopy = new page.HomeLight(light);
+  assert.notEqual(lightCopy.lightSources, light.lightSources);
+  assert.notEqual(lightCopy.lightSourceMaterialNames, light.lightSourceMaterialNames);
+  const shelf = new page.HomeShelfUnit(new page.CatalogShelfUnit('shelf-1', 'Shelf', null, null, null, pageArray(page, []), null, null,
+    icon, null, model, 80, 30, 180, 0, 1, pageArray(page, [30, 70]), pageArray(page, [new page.BoxBounds(0, 0, 0, 80, 30, 2)]), true, null,
+    null, 0, null, null, true, true, true, true, null, null, null, null, null));
+  const shelfCopy = new page.HomeShelfUnit(shelf);
+  assert.notEqual(shelfCopy.shelfElevations, shelf.shelfElevations);
+  assert.notEqual(shelfCopy.shelfBoxes, shelf.shelfBoxes);
+});
+
+test('white box: a clone shares the arrays of its original, as Java\'s Object.clone does, and a group\'s clone holds pieces of its own (HPF:1837-1841, HG:1209-1219)', () => {
+  // HomeObject.clone is Object.clone (HomeObject.java:313-322): a field copy, so a clone's array fields are the original's arrays; none
+  // can change through the API (each getter copies, each setter replaces the array), which the clone tests above check. A group's clone
+  // clones its pieces (HG:1212-1215)
+  const source = fullHomePiece();
+  const clone = source.clone();
+  for (const field of ['modelRotation', 'modelMaterials', 'modelTransformations']) {
+    assert.equal(clone[field], source[field], field);
+  }
+  clone.setModelRotation(pageArray(page, [[0, 1, 0], [1, 0, 0], [0, 0, 1]]));
+  assert.notEqual(clone.modelRotation, source.modelRotation); // a setter replaces the clone's own field
+  assert.deepEqual(plain(source.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  const group = new HomeFurnitureGroup(pageArray(page, [namedPiece('a'), namedPiece('b')]), 'group');
+  const groupClone = group.clone();
+  assert.notEqual(groupClone.furniture, group.furniture);
+  plain(groupClone.getFurniture()).forEach((piece, i) => assert.notEqual(piece, group.getFurniture()[i]));
 });

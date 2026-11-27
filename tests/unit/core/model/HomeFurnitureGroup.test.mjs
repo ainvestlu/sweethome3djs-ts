@@ -550,3 +550,57 @@ test('each HomeFurnitureGroup constructor of an empty list throws Java\'s IndexO
   assert.throws(() => new HomeFurnitureGroup(empty(), 0, false, 'g'), outOfBounds);
   assert.throws(() => new HomeFurnitureGroup('group-1', empty(), 0, false, 'g'), outOfBounds);
 });
+
+test('a resizable HomeFurnitureGroup of a piece that is not deformable resizes and scales its pieces all the same (HG:166-167, 979-1004, 1062-1086, printed by OpenJDK 21)', () => {
+  // the group is resizable (every piece is) and not deformable (one piece is not); its setWidth (HG:979-1004) and scale
+  // (HG:1062-1086) do not read the flag: keeping a piece's proportions is the controller's job
+  const a = homePiece('a', 40, 20, 80, 0, { deformable: false });
+  a.setX(20);
+  a.setY(10);
+  a.setAngle(0.5);
+  const b = homePiece('b', 30, 30, 60, 0);
+  b.setX(90);
+  b.setY(40);
+  const group = new HomeFurnitureGroup(pageArray(page, [a, b]), 'g');
+  assert.deepEqual([group.isResizable(), group.isDeformable(), group.isTexturable()], [true, false, true]);
+  assertStates([group, a, b].map(state), [[56.889503, 21.911652, 0.5, 116.16866, 40.710243, 80.0, 0.0, false],
+    [20.0, 10.0, 0.5, 40.0, 20.0, 80.0, 0.0, false], [90.0, 40.0, 0.0, 30.0, 30.0, 60.0, 0.0, false]], 'made');
+  group.setWidth(group.getWidth() * 1.5);
+  assertStates([group, a, b].map(state), [[56.889503, 21.911652, 0.5, 174.25299, 40.710243, 80.0, 0.0, false],
+    [3.2889252, 0.870697, 0.5, 60.0, 20.0, 80.0, 0.0, false], [106.55525, 49.044174, 0.0, 43.16374, 37.191383, 60.0, 0.0, false]], 'widened');
+  group.scale(0.5);
+  assertStates([group, a, b].map(state), [[56.889503, 21.911652, 0.5, 87.126495, 20.355122, 40.0, 0.0, false],
+    [30.089214, 11.391174, 0.5, 30.0, 10.0, 40.0, 0.0, false], [81.72238, 35.477913, 0.0, 21.58187, 18.595692, 30.0, 0.0, false]], 'scaled');
+});
+
+test('a door bound to its wall is unbound when its group moves, turns or deepens it, not when the group is made or raised (HDW:384-425, HG:924-1036, printed by OpenJDK 21)', () => {
+  const door = new HomeDoorOrWindow(new CatalogDoorOrWindow('Window', null, null, 120, 15, 100, 90, true, 0.75, 0.125,
+    pageArray(page, []), null, null, false, 2048, 'AInvest', 0.5, true));
+  door.setX(200);
+  door.setY(80);
+  door.setBoundToWall(true);
+  const other = homePiece('c', 30, 30, 60, 0);
+  other.setX(100);
+  other.setY(80);
+  const group = new HomeFurnitureGroup(pageArray(page, [other, door]), 'h');
+  assert.equal(door.isBoundToWall(), true); // the group's creation moves no piece
+  assertStates([group, door].map(state), [[172.5, 80.0, 0.0, 175.0, 30.0, 190.0, 0.0, false],
+    [200.0, 80.0, 0.0, 120.0, 15.0, 100.0, 90.0, false]], 'made');
+  group.setElevation(10);
+  group.move(0, 0);
+  assert.equal(door.isBoundToWall(), true); // HDW overrides setX, setY, setAngle and setDepth only, and the same x and y keep it
+  group.move(10, 0);
+  assert.equal(door.isBoundToWall(), false); // HG:946-956 -> HDW:384-389
+  assertStates([group, door].map(state), [[182.5, 80.0, 0.0, 175.0, 30.0, 190.0, 10.0, false],
+    [210.0, 80.0, 0.0, 120.0, 15.0, 100.0, 100.0, false]], 'moved');
+  door.setBoundToWall(true);
+  group.setAngle(0.5);
+  assert.equal(door.isBoundToWall(), false); // HG:924-940 -> HDW:408-413
+  assertStates([group, door].map(state), [[182.5, 80.0, 0.5, 175.0, 30.0, 190.0, 10.0, false],
+    [206.63351, 93.184204, 0.5, 120.0, 15.0, 100.0, 100.0, false]], 'turned');
+  door.setBoundToWall(true);
+  group.setDepth(group.getDepth() * 2);
+  assert.equal(door.isBoundToWall(), false); // HG:1011-1036 -> HDW:420-425
+  assertStates([group, door].map(state), [[182.5, 80.0, 0.5, 175.0, 60.0, 190.0, 10.0, false],
+    [206.63351, 93.18422, 0.5, 120.0, 30.0, 100.0, 100.0, false]], 'deepened');
+});

@@ -20,7 +20,11 @@ const { Home, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeShelfUnit, 
 const url = (file) => page.URLContent.fromURL(`https://golden.test/${file}`);
 const TIME = 1795348800000;
 
-/** Every value of a home piece the exporter writes (HXE:381-546), read through its getters; a group's pieces too. */
+/**
+ * The values of a home piece the exporter writes (HXE:381-546) that this home sets away from the golden homes' defaults, read through
+ * its getters, a group's pieces too: not every one (the texture, materials, shininess, prices, name style, description and others are
+ * left out); the final comparison of the re-exported XML covers those.
+ */
 function written(piece) {
   const content = (c) => (c == null ? null : c.getURL());
   const view = {
