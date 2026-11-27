@@ -56,6 +56,30 @@ minimally and gets a line in `docs/FORK.md`, "Defects fixed after the conversion
 the JDK API and its documented behaviour, and, when the value was checked by running the bb90e71 Java, says "printed by OpenJDK 21"
 (Ruling L: running the Java is a confirmation aid only; no test or gate needs a JDK).
 
+### The OpenJDK 21 harness (not committed)
+
+The values "printed by OpenJDK 21" and the float witness searches (defects 91-104 of plan 3, 110 on of plan 4, ruling PR-5) come from a
+scratch harness, rebuilt when needed and never committed (no gate needs it). OpenJDK 21 is installed, without `javac` on the path, so
+the sources are compiled through `javax.tools`:
+
+1. In a scratch directory: `git archive bb90e71 sh3d/src | tar -x -C src`, and a launcher `tool/Compile.java` whose `main` is
+   `System.exit(ToolProvider.getSystemJavaCompiler().run(null, null, null, args))`, compiled by `java Compile.java -d tool Compile.java`
+   (the source launcher).
+2. The classes a search needs: `java -cp tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src
+   src/sh3d/src/com/eteks/sweethome3d/model/Wall.java ...` (`-sourcepath` brings their dependencies; the sources are Latin-1).
+3. A probe, `java -cp tool Compile -nowarn -d probe -cp out Probe.java`, run with `java -cp out:probe Probe`: it builds the model
+   objects in Java and prints the answers, or, for a sweep, one line per input with the inputs as `Float.floatToRawIntBits` integers
+   (exact, no decimal round trip) and Java's answers.
+4. A Node script reads those lines, decodes the floats (`DataView.setInt32` then `getFloat32`), builds the same objects through
+   `loadCore()` of `tests/unit/support/core.mjs` (compile the core first: `node tests/unit/support/core.mjs`), and counts the inputs
+   whose answers differ. Variants of a partial fix are measured by overriding methods of the loaded core in that script only (a test
+   never patches the core).
+
+A sweep picks its inputs near the decision edge (a point whose float margin square ends within a few floats of the shape, a length
+that changes a float), at least 20 000 per site (ruling P4-E). A test cites a witness as "printed by OpenJDK 21" with the Java values
+as `Float.toString` prints them, read back in the test with `Math.fround`; a search without a witness is cited in `docs/FORK.md`,
+"Findings left unfixed", with its size.
+
 ## Java exceptions in the core
 
 Where the Java throws, the core throws the matching JavaScript error, in one way (settled 2026-11-25, final review of Step 1d plan 1):

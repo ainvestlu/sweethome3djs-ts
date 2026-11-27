@@ -255,8 +255,8 @@ own ES2015 `Map`, declared for the ES5 library.
    - `Compass.getPoints` (`Compass.ts:247`), whose cache Java fills with `currentSegment(float[])` (`Compass.java:259-277`).
    - `Room.getXCenter` / `getYCenter` (`Room.ts:416`, `:432`; `Room.java:459-480`, a float half of a float sum) and `getArea`'s path
      points (`Room.ts:596`; `Room.java:698-727` reads them with `currentSegment(float[])`).
-   - `ObserverCamera.getWidth` / `getDepth` (`ObserverCamera.ts:148`, `:159`; `ObserverCamera.java:175-197` compute floats), and so
-     its shape: see item 38.
+   - *Done in plan 4, Task 2 (defects 110-113)*: `ObserverCamera.getWidth` / `getDepth` / `getHeight` and the corner of its shapes
+     compute in floats; the bottom and right sides stay with `geom.js`'s `GeneralPath` (the bullet below).
    - The shapes of these classes are built with `geom.js`'s `*.Float` classes (`Line2D.Float`, `Ellipse2D.Float`, `Rectangle2D.Float`,
      `GeneralPath`), which do not round their fields to floats as Java's do.
 5. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
@@ -373,7 +373,7 @@ of defect 91 in the sibling classes, and closed deferred minor 35, `Wall.isMiddl
 37. `HomePieceOfFurniture.isAtLevel` (`HomePieceOfFurniture.ts:2146`) through `isTopAtLevel` (`:2164`): Java's `topElevation` is a
     float sum of three (`HomePieceOfFurniture.java:1653-1661`), compared with `>` or `>=`; check it under PR-5 as defects 91, 99 and
     104 were.
-38. `ObserverCamera`'s size in doubles decides a boolean (PR-5), found after defect 103: printed by OpenJDK 21, the camera (50,20),
+38. *Done in plan 4, Task 2 (defects 110-113; the witness below is defect 110's test)*. `ObserverCamera`'s size in doubles decides a boolean (PR-5), found after defect 103: printed by OpenJDK 21, the camera (50,20),
     170 high, yaw 0, pitch 0, field of view 1 contains `(50, 9.460422f)` with a margin of `0.82529265f` (the float square ends on
     the ellipse's float top, `20 - getDepth() / 2` = `10.285714`); the core, whose depth and top are doubles
     (`ObserverCamera.ts:159`; item 4), answers false (2 of 20 000 points near the top). A stage-3 file of plan 1, left by the fix round's

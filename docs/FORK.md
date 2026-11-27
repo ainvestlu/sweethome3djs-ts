@@ -347,6 +347,10 @@ the 15 counted are, in order:
 | 107 | Step 1d plan 4: `CatalogTexture`'s filter cache was a plain object, so a filter named like an `Object.prototype` member read that member (item 27) | `git log --grep "(defect 107)"` |
 | 108 | Step 1d plan 4: `Transformation.getMatrix` copied undefined cells of a short matrix where Java throws `ArrayIndexOutOfBoundsException` (item 28, ruling PR-7) | `git log --grep "(defect 108)"` |
 | 109 | Step 1d plan 4: `HomeTexture.hashCode` hashed an image without its own `hashCode` by its `toString()` text where Java takes `Object.hashCode`, the identity (item 25) | `git log --grep "(defect 109)"` |
+| 110 | Step 1d plan 4: `ObserverCamera.getDepth` was computed in doubles, so the camera's top and bottom decided a point otherwise (items 4 and 38, ruling PR-5) | `git log --grep "(defect 110)"` |
+| 111 | Step 1d plan 4: `ObserverCamera.getWidth`, the same, on its left and right (item 4, ruling PR-5) | `git log --grep "(defect 111)"` |
+| 112 | Step 1d plan 4: `ObserverCamera.getHeight` was computed in doubles, so `setZ` fired a `HEIGHT` change Java does not (item 4, ruling PR-5) | `git log --grep "(defect 112)"` |
+| 113 | Step 1d plan 4: `ObserverCamera`'s shapes started at a corner computed in doubles (item 4, ruling PR-5) | `git log --grep "(defect 113)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -465,12 +469,11 @@ mismatches in files of plan 4, each with the plan that will take it):
   the final review of plan 3; listed in `docs/REFACTOR.md`, batch 4's item 4): `Polyline.getLength` (a float sum in
   `Polyline.java:626-646`), `DimensionLine.getLength` and `getPoints`, `Compass.getPoints`, `Room.getXCenter`, `getYCenter` and
   `getArea`'s path points, `ObserverCamera.getWidth` and `getDepth`; and `geom.js`'s `*.Float` shapes do not round their fields.
-- `ObserverCamera`'s size kept in doubles decides a boolean (found by the final review's fix round of plan 3, after defect 103;
-  `docs/REFACTOR.md`, batch 4's item 38): printed by OpenJDK 21, the camera (50,20), 170 high, yaw 0, pitch 0, field of view 1
-  contains `(50, 9.460422f)` with a margin of `0.82529265f`, its float square ending on the ellipse's float top `10.285714`
-  (`20 - getDepth() / 2` in floats, `ObserverCamera.java:189-197`); the core's top, the double `20 - 19.428571... / 2`, is just above,
-  so it answers false (2 of 20 000 points near the top). Reach: plan picking of the observer camera within a float's rounding of its
-  outline. A stage-3 file of plan 1, left for plan 4's float pass (ruling of the fix round: the margin square only).
+- *Fixed in plan 4, Task 2 (defects 110-113)*: `ObserverCamera`'s size and the corner of its shapes were kept in doubles, which decided
+  a boolean (batch 4's item 38). What stays: the bottom and right sides of its ellipse and rectangle are `y + h` and `x + w`, which
+  Java's `GeneralPath` (a `Path2D.Float`) rounds to floats when the shape is appended and `geom.js`'s `GeneralPath` keeps in doubles (the
+  page library, not changed: ruling P4-E). Of 20 000 random cameras' points near the four sides (`ObserverCamera.java` of bb90e71,
+  OpenJDK 21), 244 still answer otherwise after defects 110-113, all on the bottom and right; none on the top and left.
 - `HomePieceOfFurniture` (found by the final review of plan 3; for plan 4, which takes the class): its margin square
   (`HomePieceOfFurniture.java:1694-1700`) is computed in doubles, defect 97's mismatch, and `isTopAtLevel`'s `topElevation`
   (`HomePieceOfFurniture.java:1653-1661`, a float sum of three) in doubles, defect 91's expression (`docs/REFACTOR.md`, batch 4's
@@ -2170,6 +2173,61 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   does). Every content of the page (`URLContent` and its subclasses, `sh3djs/src/URLContent.js`) has its own `hashCode`, so no live
   caller sees it. No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 109)` test of `tests/unit/core/model/HomeTexture.test.mjs`, red before the fix.
+
+### ObserverCamera computed its depth in doubles (2026-11-27, model refactor plan 4, Task 2; defect 110)
+
+- Java: `getDepth()` (`ObserverCamera.java:189-198`) is a `float`: `18.6f * planScale` for a fixed size, else `getZ() * 8 / 70` (float
+  operations) within [8, 25] times the plan scale. The ellipse and the rectangle of the camera (`:258-260`, `:281-283`) are built on
+  it, so their top and bottom decide `containsPoint` and `intersectsRectangle` (ruling PR-5, a boolean). Printed by OpenJDK 21: the
+  camera (50,20), 170 high, yaw 0, pitch 0, field of view 1 contains `(50, 9.460422f)` with a margin of `0.82529265f`, the witness
+  carried by plan 3 (`docs/REFACTOR.md`, batch 4's item 38); the camera `121.09593f` high (depth `13.839535`) does not contain
+  `(50, 27.433165f)` with a margin of `0.5133978f`.
+- Before: the depth in doubles (`19.428571...` for 170 high): false for the first point, true for the second. Of 20 000 points near
+  the item-38 camera's top (margins up to 12, the float square ending within 4 floats of the top), 20 answered otherwise.
+- After: each float operation of `ObserverCamera.java:191`, `:195-196` through `Math.fround` (`46.6f`, `18.6f` as Java's float
+  literals). The same 20 000 points: no difference.
+- Reach: plan picking and rubber-band selection of the observer camera (`PlanController` asks `containsPoint` and
+  `intersectsRectangle`), within a float's rounding of its outline; the `DEPTH` events (defect 112's kind). The plan draws the
+  camera from `getPoints`, now on the float corner (defect 113). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 110)` test of `tests/unit/core/model/ObserverCamera.test.mjs`, red before the fix, printed by OpenJDK 21 running
+  `ObserverCamera.java` of bb90e71; its second point stays red with defects 111-113 fixed and this one not.
+
+### ObserverCamera computed its width in doubles (2026-11-27, model refactor plan 4, Task 2; defect 111)
+
+- Java: `getWidth()` (`ObserverCamera.java:175-184`), `46.6f * planScale` or `getZ() * 4 / 14` within [20, 62.5] times the plan scale,
+  in floats; the left and right of the shapes follow it (ruling PR-5). Printed by OpenJDK 21: the camera (50,20), `90.24587f` high, yaw
+  0 (width `25.784534`) does not contain `(66.16394f, 20)` with a margin of `3.2716706f`.
+- Before: the width `25.784534999...`, a double: true.
+- After: `Math.fround` on each operation of `:177`, `:180-181`. Reach: as defect 110, on the left and right of the camera, and the
+  `WIDTH` events. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 111)` test, red before the fix, printed by OpenJDK 21; it stays red with defects 110, 112 and 113 fixed and this
+  one not.
+
+### ObserverCamera computed its height in doubles (2026-11-27, model refactor plan 4, Task 2; defect 112)
+
+- Java: `getHeight()` (`ObserverCamera.java:203-210`), `175f * planScale` or `getZ() * 15 / 14 * planScale`, float operations; `setZ`,
+  `setFixedSize` and `setPlanScale` fire `HEIGHT` from the height before to the one after through `java.beans.PropertyChangeSupport`,
+  which fires nothing when the two `Float`s are equal. Printed by OpenJDK 21: `setZ` from `183.01598f` to `183.01599f` fires `Z`,
+  `WIDTH` and `DEPTH`, and no `HEIGHT` (the float height stays `196.08856`).
+- Before: the double heights differ: a `HEIGHT` event Java does not fire (an event, ruling PR-5's kind of observable change). Of
+  20 000 elevations from 0 to 300 and the next float up, 2178 keep Java's float height.
+- After: `Math.fround` on each operation of `:205`, `:208`. Reach: a listener of the camera hears one `HEIGHT` event more; the page's
+  (`PlanComponent.js:830`, which revalidates the plan, and `IncrementalHomeRecorder.js:276`, which marks the camera changed) also hear
+  the `Z` change of the same call, so nothing they do differs; the height itself differed within a float's rounding. No existing unit,
+  golden or e2e test changed outcome.
+- Proof: the `(defect 112)` test, red before the fix, printed by OpenJDK 21.
+
+### ObserverCamera's shapes started at a corner computed in doubles (2026-11-27, model refactor plan 4, Task 2; defect 113)
+
+- Java: the ellipse and the rectangle of the camera (`ObserverCamera.java:258-260`, `:281-283`) start at
+  `(getX() - getWidth() / 2, getY() - getDepth() / 2)`, float differences (ruling PR-5). Printed by OpenJDK 21: the camera at
+  `(-197.1756f, 371.7679f)`, `181.09576f` high, yaw 0 (its left at `-223.04642`) does not contain `(-223.47041f, 371.7679f)` with a
+  margin of `0.42399478f`.
+- Before: the corner in doubles: true; with defects 110-112 fixed and this one not, 112 of 20 000 random cameras' points near the four
+  sides answered otherwise, top and left.
+- After: `getXLeft()` and `getYTop()`, `Math.fround` of each operation, used by both shapes. Reach: as defect 110, on the top and left
+  sides of the camera, and the corners `getPoints` returns. No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 113)` test, red before the fix, printed by OpenJDK 21.
 
 ## Upstream JUnit tests (2026-11-23)
 

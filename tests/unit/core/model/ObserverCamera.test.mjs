@@ -9,7 +9,8 @@
 // computes through float sums (OC:281-283) before the rotation, with a delta of 1E-5: Java's sums round each step to a float, so a
 // point may land one float step away from the JS edition's (a step is 7.6e-6 from 64 to 128, 3.8e-6 from 32 to 64); the largest
 // difference over the 112 coordinates below, against the printed decimals, is 8.0e-6 (measured 2026-11-25). 1E-5 accepts that one step
-// and nothing wider.
+// and nothing wider. Since defects 110-113 (plan 4) the sizes and the corner of the shapes are Java's floats; the comparisons above
+// are kept, and the points still differ by Java's final rounding of each rotated corner to a float (currentSegment(float[])).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
@@ -217,4 +218,44 @@ test('ObserverCamera looks around a point within the margin square Java computes
   // square stops short of the ellipse)
   const camera = new ObserverCamera(50, 20, 170, 0, 0, 1);
   assert.equal(camera.containsPoint(50, Math.fround(-0.18423334), Math.fround(10.469948)), false);
+});
+
+test('ObserverCamera\'s depth is the float Java computes, and so the top of its ellipse (defect 110)', () => {
+  // OC:189-198: depth = getZ() * 8 / 70, a float, within [8, 25], times the plan scale, a float product; the ellipse's top is
+  // getY() - getDepth() / 2 (OC:258-260). Printed by OpenJDK 21: the camera at (50,20), 170 high, yaw 0, pitch 0, field of view 1
+  // contains (50, 9.460422f) with a margin of 0.82529265f, its float square ending on the ellipse's float top 10.285714 (the carried
+  // witness, docs/REFACTOR.md, batch 4's item 38); the camera 121.09593f high (depth 13.839535, top 13.080233) does not contain
+  // (50, 27.433165f) with a margin of 0.5133978f, the float square starting just below the ellipse's bottom
+  assert.equal(new ObserverCamera(50, 20, 170, 0, 0, 1).containsPoint(50, Math.fround(9.460422), Math.fround(0.82529265)), true);
+  const camera = new ObserverCamera(50, 20, Math.fround(121.09593), 0, 0, 1);
+  assert.equal(camera.getDepth(), Math.fround(13.839535));
+  assert.equal(camera.containsPoint(50, Math.fround(27.433165), Math.fround(0.5133978)), false);
+});
+
+test('ObserverCamera\'s width is the float Java computes, and so the right side of its ellipse (defect 111)', () => {
+  // OC:175-184: width = getZ() * 4 / 14, a float, within [20, 62.5], times the plan scale, a float product. Printed by OpenJDK 21: the
+  // camera at (50,20), 90.24587f high, yaw 0 (width 25.784534, left 37.107735) does not contain (66.16394f, 20) with a margin of
+  // 3.2716706f
+  const camera = new ObserverCamera(50, 20, Math.fround(90.24587), 0, 0, 1);
+  assert.equal(camera.getWidth(), Math.fround(25.784534));
+  assert.equal(camera.containsPoint(Math.fround(66.16394), 20, Math.fround(3.2716706)), false);
+});
+
+test('ObserverCamera\'s height is the float Java computes, so setZ fires no HEIGHT for the same float (defect 112)', () => {
+  // OC:203-210: height = getZ() * 15 / 14 * planScale, float operations; OC:159-169 fires each size through
+  // java.beans.PropertyChangeSupport, which fires nothing for equal old and new values. Printed by OpenJDK 21: setZ from 183.01598f to
+  // 183.01599f fires [Z:183.01598->183.01599, WIDTH:52.29028->52.290283, DEPTH:20.916111->20.916113], the height staying 196.08856
+  const camera = new ObserverCamera(50, 20, Math.fround(183.01598), 0, 0, 1);
+  const heard = events(camera);
+  camera.setZ(Math.fround(183.01599));
+  assert.deepEqual(heard, [['Z', ...floats([183.01598, 183.01599])], ['WIDTH', ...floats([52.29028, 52.290283])],
+    ['DEPTH', ...floats([20.916111, 20.916113])]]);
+});
+
+test('ObserverCamera\'s shapes start at the float corner Java computes (defect 113)', () => {
+  // OC:258-260 and OC:281-283: Ellipse2D.Float and Rectangle2D.Float at (getX() - getWidth() / 2, getY() - getDepth() / 2), float
+  // differences. Printed by OpenJDK 21: the camera at (-197.1756f, 371.7679f), 181.09576f high, yaw 0 (width 51.741646, left
+  // -223.04642) does not contain (-223.47041f, 371.7679f) with a margin of 0.42399478f, its float square stopping short of the left
+  const camera = new ObserverCamera(Math.fround(-197.1756), Math.fround(371.7679), Math.fround(181.09576), 0, 0, 1);
+  assert.equal(camera.containsPoint(Math.fround(-223.47041), Math.fround(371.7679), Math.fround(0.42399478)), false);
 });

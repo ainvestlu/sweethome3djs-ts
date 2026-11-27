@@ -147,32 +147,32 @@ class ObserverCamera extends Camera implements Selectable {
     /** Returns the width of this observer camera according to human proportions with an eyes elevation at z. */
     public getWidth(): number {
         if (this.fixedSize || this.planScale > 1) {
-            return 46.6 * this.planScale;
+            return Math.fround(Math.fround(46.6) * this.planScale);
         } else {
             // Adult width is 4 times the distance between head and eyes location
-            const width = this.getZ() * 4 / 14;
-            return Math.min(Math.max(width, 20), 62.5) * this.planScale;
+            const width = Math.fround(Math.fround(this.getZ() * 4) / 14);
+            return Math.fround(Math.min(Math.max(width, 20), 62.5) * this.planScale);
         }
     }
 
     /** Returns the depth of this observer camera according to human proportions with an eyes elevation at z. */
     public getDepth(): number {
         if (this.fixedSize || this.planScale > 1) {
-            return 18.6 * this.planScale;
+            return Math.fround(Math.fround(18.6) * this.planScale);
         } else {
             // Adult depth is equal to the 2 / 5 of its width
-            const depth = this.getZ() * 8 / 70;
-            return Math.min(Math.max(depth, 8), 25) * this.planScale;
+            const depth = Math.fround(Math.fround(this.getZ() * 8) / 70);
+            return Math.fround(Math.min(Math.max(depth, 8), 25) * this.planScale);
         }
     }
 
     /** Returns the height of this observer camera according to human proportions with an eyes elevation at z. */
     public getHeight(): number {
         if (this.fixedSize || this.planScale > 1) {
-            return 175 * this.planScale;
+            return Math.fround(175 * this.planScale);
         } else {
             // Eyes are 14 / 15 of an adult height
-            return this.getZ() * 15 / 14 * this.planScale;
+            return Math.fround(Math.fround(Math.fround(this.getZ() * 15) / 14) * this.planScale);
         }
     }
 
@@ -214,8 +214,8 @@ class ObserverCamera extends Camera implements Selectable {
     private getShape(): java.awt.Shape {
         if (this.shapeCache == null) {
             if (this.planScale <= 1) {
-                this.shapeCache = this.rotated(new java.awt.geom.Ellipse2D.Float(this.getX() - this.getWidth() / 2,
-                    this.getY() - this.getDepth() / 2, this.getWidth(), this.getDepth()));
+                this.shapeCache = this.rotated(new java.awt.geom.Ellipse2D.Float(this.getXLeft(), this.getYTop(),
+                    this.getWidth(), this.getDepth()));
             } else {
                 this.shapeCache = this.getRectangleShape();
             }
@@ -226,10 +226,20 @@ class ObserverCamera extends Camera implements Selectable {
     /** Returns the rectangle of this camera's width and depth, rotated by its yaw. */
     private getRectangleShape(): java.awt.Shape {
         if (this.rectangleShapeCache == null) {
-            this.rectangleShapeCache = this.rotated(new java.awt.geom.Rectangle2D.Float(this.getX() - this.getWidth() / 2,
-                this.getY() - this.getDepth() / 2, this.getWidth(), this.getDepth()));
+            this.rectangleShapeCache = this.rotated(new java.awt.geom.Rectangle2D.Float(this.getXLeft(), this.getYTop(),
+                this.getWidth(), this.getDepth()));
         }
         return this.rectangleShapeCache;
+    }
+
+    /** Returns the abscissa of the left side of this camera before its rotation, a float difference as Java's (defect 113). */
+    private getXLeft(): number {
+        return Math.fround(this.getX() - Math.fround(this.getWidth() / 2));
+    }
+
+    /** Returns the ordinate of the top side of this camera before its rotation, a float difference as Java's (defect 113). */
+    private getYTop(): number {
+        return Math.fround(this.getY() - Math.fround(this.getDepth() / 2));
     }
 
     /** Returns the path of <code>shape</code> rotated by the yaw of this camera around its location. */

@@ -1618,16 +1618,16 @@
   },
   "sh3djs/src/core/model/ObserverCamera.ts": {
     "lines": {
-      "covered": 254,
-      "total": 254
+      "covered": 264,
+      "total": 264
     },
     "branches": {
-      "covered": 47,
-      "total": 49
+      "covered": 49,
+      "total": 51
     },
     "functions": {
-      "covered": 22,
-      "total": 22
+      "covered": 24,
+      "total": 24
     },
     "setAside": {
       "branches": {
