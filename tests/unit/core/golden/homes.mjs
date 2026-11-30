@@ -29,7 +29,7 @@ export const FIXTURE = { name: 'casa-fixture', source: 'casa-fixture.home.xml' }
 
 // The URL the content names of a home are resolved against (HomeRecorder.js gives the handler the URL of the .sh3x file);
 // every content below is an absolute URL, which the handler keeps as it is (HomeXMLHandler.parseContent)
-const HOME_URL = 'https://golden.test/homes/Golden.sh3x';
+export const HOME_URL = 'https://golden.test/homes/Golden.sh3x';
 // 2026-11-22 12:00:00 UTC, the time of every camera and the creation date of every catalogue piece
 const TIME = 1795348800000;
 

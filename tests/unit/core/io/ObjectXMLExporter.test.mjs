@@ -3,9 +3,11 @@
 // cited OXE:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['CoreTools.js'] });
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 const { ObjectXMLExporter, XMLWriter, StringWriter, Wall, Home, HomePieceOfFurniture, CatalogPieceOfFurniture } = page;
 
 const HEADER = "<?xml version='1.0'?>\n";
@@ -79,4 +81,19 @@ test('ObjectXMLExporter.writeElement tags the element with the simple class name
   // OXE:51-53: HomePieceOfFurniture loses its prefix
   const piece = new HomePieceOfFurniture(new CatalogPieceOfFurniture('p', null, null, 1, 1, 1, 0, true, null, null, null, 0, null, null, 0, 0, 1, false));
   assert.equal(tagOf(piece), '<pieceOfFurniture/>');
+});
+
+test('ObjectXMLExporter.writeElement tags an object of a class outside the core with the simple name of its class (OXE:48, 53)', () => {
+  // OXE:48: object.getClass().getSimpleName(); printed by OpenJDK 21: an ObjectXMLExporter<String> writes "text" as <string/>
+  const { out, writer } = newWriter();
+  new ObjectXMLExporter().writeElement(writer, 'text');
+  assert.equal(out.toString().slice(HEADER.length), '<string/>');
+});
+
+test('ObjectXMLExporter.writeElement(XMLWriter, null) throws NullPointerException before writing anything (OXE:36, 48)', () => {
+  // OXE:36 evaluates getTag(object) before it starts the element, and OXE:48 reads the class of null; printed by OpenJDK 21:
+  // NullPointerException 'Cannot invoke "Object.getClass()" because "object" is null', nothing written
+  const { out, writer } = newWriter();
+  assert.throws(() => new ObjectXMLExporter().writeElement(writer, null), PageTypeError);
+  assert.equal(out.toString(), HEADER);
 });

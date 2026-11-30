@@ -663,6 +663,18 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   on a change), the core returns copies, which a caller may change silently. As every change replaces the home's list by a new copy
   (`Home.java:818`, `:1009`, ...), a view never sees a later change either: only the exception differs. No caller of the core or the page
   changes a returned list.
+- `HomeXMLExporter.getId`'s message for a value of no Java class (found in the io wave, Task 3; a limit of the language runtime, as
+  PF4-5's): Java names the object's class, `object.getClass().getName()` (`HomeXMLExporter.java:89`); a core object carries its Java
+  name (`__class`), so `getId(room)` gives Java's `No Id provided for object of class com.eteks.sweethome3d.model.Room`, but a JavaScript
+  value outside the core has none (a number may stand for an `Integer`, a `Float` or a `Double`): the core names its constructor, `... of
+  class String` where OpenJDK 21 prints `java.lang.String`. Reach: none (the exporter asks `getId` for levels and walls only); pinned by
+  `tests/unit/core/io/HomeXMLExporter.test.mjs`.
+- The exporters' generic bridges (found in the io wave, Task 3; the JS edition's design, kept): `HomeXMLExporter` and each of its piece
+  and element exporters override `writeElement`, `writeAttributes` and `writeChildren` of `ObjectXMLExporter<T>` for their own `T`, so
+  javac adds a bridge method `(XMLWriter, Object)` that casts its argument to `T`: a raw call with an object of another class throws
+  `ClassCastException` before the body runs, and a typed call cannot make one. The JSweet dispatchers send such an object to
+  `ObjectXMLExporter`'s empty bodies; once they are removed (the exporters' stage 2) the TypeScript override takes it as a typed call.
+  Reach: none (every caller passes the exporter's own type).
 
 ### Catalogue search did not split on punctuation, and the comparator had no collation key (2026-11-22)
 

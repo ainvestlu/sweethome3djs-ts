@@ -1,15 +1,15 @@
 {
   "sh3djs/src/core/io/HomeXMLExporter.ts": {
     "lines": {
-      "covered": 1499,
+      "covered": 1506,
       "total": 1570
     },
     "branches": {
-      "covered": 222,
-      "total": 334
+      "covered": 282,
+      "total": 378
     },
     "functions": {
-      "covered": 102,
+      "covered": 103,
       "total": 108
     },
     "setAside": {
@@ -38,8 +38,8 @@
       "total": 1964
     },
     "branches": {
-      "covered": 785,
-      "total": 894
+      "covered": 797,
+      "total": 901
     },
     "functions": {
       "covered": 52,
@@ -71,8 +71,8 @@
       "total": 71
     },
     "branches": {
-      "covered": 10,
-      "total": 12
+      "covered": 13,
+      "total": 14
     },
     "functions": {
       "covered": 5,
@@ -1028,8 +1028,8 @@
       "total": 1181
     },
     "branches": {
-      "covered": 223,
-      "total": 228
+      "covered": 224,
+      "total": 229
     },
     "functions": {
       "covered": 78,
