@@ -9,7 +9,9 @@
 // attribute landed in the field the Java constructor gives it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../../support/core.mjs';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 page.Locale.setDefault('en');
@@ -215,4 +217,186 @@ test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &
   assert.equal(read.getProperty('note'), decoded);
   assert.equal(read.getFurniture()[0].getName(), decoded);
   assert.equal(read.getFurniture()[0].getDescription(), decoded);
+});
+
+// ---- The same text read by OpenJDK 21 (Review Focus 2 and 4 of the io wave) ---------------------------------------------------
+// tests/unit/fixtures/home-xml-handler/cases.txt holds Home.xml texts: every element with all its attributes and with only the
+// required ones, malformed and unexpected ones (an unknown element or attribute, a missing required attribute, a reference to an
+// unknown id, an element out of order, a duplicate id, a value that is not a number, a document whose root is not a home, two
+// documents read by one handler) and homes whose elements come in other orders. java-output.txt is what OpenJDK 21 printed reading
+// each with HomeXMLHandler.java of bb90e71 (the program is its "#" lines): the home's version and properties, then the home written
+// back by HomeXMLExporter (each content as its URL), or the exception thrown. Each test reads the same text with the page's SAX
+// parser, as HomeRecorder.js does, prints the same way and compares:
+// - the exporter writes a Java float "1.0" where the JS edition writes "1" (XMLWriter.test.mjs), and the defaults the core still holds
+//   in doubles (Home's cameras, the compass's latitude: docs/FORK.md, "Findings left unfixed", for the io wave's float task) differ
+//   from Java's floats past their seventh digit: a number is compared to six significant digits;
+// - a camera time the text does not give is the clock's (Camera's default), in both;
+// - a NullPointerException is the page's TypeError, its message the runtime's (docs/TESTING.md, "Java exceptions in the core");
+//   any other exception has Java's class and message, and so has each cause.
+const FIXTURES = new URL('../../fixtures/home-xml-handler/', import.meta.url);
+const javaPage = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+javaPage.Locale.setDefault('en');
+const JavaPageTypeError = vm.runInContext('TypeError', javaPage);
+
+/** The cases of a file: a "=== <name>" line then the text, as a map of name to text (comment lines "#" left out). */
+function readCases(file) {
+  const text = fs.readFileSync(new URL(file, FIXTURES), 'utf8').replace(/^#.*\n/gm, '');
+  return new Map(text.split(/^=== /m).filter((c) => c).map((c) => [c.slice(0, c.indexOf('\n')), c.slice(c.indexOf('\n') + 1)]));
+}
+const CASES = readCases('cases.txt');
+const JAVA_OUTPUT = readCases('java-output.txt');
+
+/** Preferences with the patterns catalog of the Java program (two patterns), or without one. */
+class PatternPreferences extends javaPage.UserPreferences {
+  constructor(patterns) {
+    super();
+    if (patterns) {
+      this.setPatternsCatalog(new javaPage.PatternsCatalog(pageArray(javaPage, [new javaPage.CatalogTexture('foreground', null, 10, 10),
+        new javaPage.CatalogTexture('hatchUp', null, 10, 10)])));
+    }
+  }
+}
+
+/** The Java class of an exception thrown by the page: a SAXException, a bridge of src/core.js (its __classes) or a page's Error. */
+function javaClassOf(ex) {
+  if (ex instanceof javaPage.SAXException) {
+    return 'org.xml.sax.SAXException';
+  } else if (ex instanceof JavaPageTypeError) {
+    return 'java.lang.NullPointerException';
+  } else if (ex.__classes !== undefined) {
+    return ex.__classes[1];
+  }
+  for (const name of ['IllegalArgumentException', 'IllegalStateException']) {
+    if (ex instanceof javaPage[name]) {
+      return 'java.lang.' + name;
+    }
+  }
+  return 'unexpected ' + ex;
+}
+
+/** An exception and its causes as the Java program prints them (a Java null message prints "null"). */
+function describe(ex) {
+  let text = `! ${javaClassOf(ex)}: ${ex.message === '' || ex.message === undefined ? null : ex.message}`;
+  for (let cause = ex instanceof javaPage.SAXException ? ex.exception : ex.cause; cause != null; cause = cause.cause) {
+    text += `\n!   cause ${javaClassOf(cause)}: ${cause.message === '' ? null : cause.message}`;
+  }
+  return text;
+}
+
+/** The properties of the home or of a home object, as the Java program prints them. */
+function properties(owner, object) {
+  const names = Array.from(object.getPropertyNames()).sort((a, b) => a === null ? -1 : b === null ? 1 : a < b ? -1 : a > b ? 1 : 0);
+  return names.map((name) => {
+    const value = object instanceof javaPage.Home ? object.getProperty(name)
+      : object.isContentProperty(name) ? object.getContentProperty(name).getURL() : object.getProperty(name);
+    return `@ ${owner} property ${name === null ? 'null' : `"${name}"`}=${value}\n`;
+  }).join('');
+}
+
+/** What the Java program prints for each document of a case, read by one handler. */
+function readWithHandler(name, text) {
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(!name.endsWith('|nopatterns')));
+  handler.homeUrl = 'test://home.sh3d';
+  return text.split(/^---\n/m).map((document) => {
+    try {
+      new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(document);
+      const home = handler.getHome();
+      let output = `@ version ${home.getVersion()}\n${properties('home', home)}`;
+      for (const wall of home.getWalls()) {
+        output += properties('wall ' + wall.getId(), wall);
+      }
+      try {
+        const out = new javaPage.StringWriter();
+        new javaPage.HomeXMLExporter().writeElement(new javaPage.XMLWriter(out), home);
+        return output + out.toString().replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'UUID');
+      } catch (ex) {
+        return output + describe(ex);
+      }
+    } catch (ex) {
+      return describe(ex);
+    }
+  });
+}
+
+/** A line as compared: numbers to six significant digits, a time the text does not give, a NullPointerException's message. */
+function normalized(line, text) {
+  return line.replace(/ (\w+)='([^']*)'/g, (attribute, name, value) => {
+    if (name === 'time' && !text.includes(`time="${value}"`)) {
+      return ` time='(clock)'`;
+    } else if (/^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(value)) {
+      const number = Number(value);
+      return ` ${name}='${Number.isInteger(number) ? number : Number(number.toPrecision(6))}'`;
+    }
+    return attribute;
+  }).replace(/^! java\.lang\.NullPointerException: .*$/, '! java.lang.NullPointerException');
+}
+
+const [BASELINE_NAME, BASELINE_TEXT] = CASES.entries().next().value;
+const BASELINE = new Set(JAVA_OUTPUT.get(BASELINE_NAME).split('\n').filter((line) => line !== '---')
+  .map((line) => normalized(line, BASELINE_TEXT)));
+
+test('the cases of cases.txt are those OpenJDK 21 read (java-output.txt), in the same order', () => {
+  assert.deepEqual([...JAVA_OUTPUT.keys()], [...CASES.keys()].map((name) => name.replace(/\|.*/, '')));
+});
+
+for (const [name, text] of CASES) {
+  test(`HomeXMLHandler reads "${name}" as OpenJDK 21 does (tests/unit/fixtures/home-xml-handler)`, () => {
+    // each document's output ends with a line "---"
+    const expected = JAVA_OUTPUT.get(name.replace(/\|.*/, '')).split(/^---\n/m).slice(0, -1)
+      .map((document) => document.split('\n').filter((line) => line !== '').map((line) => normalized(line, text)));
+    const actual = readWithHandler(name, text).map((document) => document.split('\n').filter((line) => line !== '')
+      .map((line) => normalized(line, text)).filter((line) => name === BASELINE_NAME || !BASELINE.has(line)));
+    assert.deepEqual(actual, expected);
+  });
+}
+
+// ---- What the Java cases above cannot show -------------------------------------------------------------------------------------
+
+test('setHomeAttributes stores the structure attribute as a content (the JS edition\'s @Replace of setHomeAttributes)', () => {
+  // SweetHome3DJSweetAdapter.java:296-301 at bb90e71 appends to setHomeAttributes: if (attributes['structure']) home['structure'] =
+  // this.parseContent(this.homeElementName, attributes, 'structure'); read by viewHome.js and HomeComponent3D.js (the home's 3D
+  // structure). parseContent is the adapter's too (:284-294): an absolute URL as it is, a name inside the home's file
+  const read = (attributes) => {
+    const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+    handler.homeUrl = 'test://home.sh3d';
+    new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(`<home version="7400" ${attributes}/>`);
+    return handler.getHome();
+  };
+  const absolute = read('structure="http://ainvest.test/structure.obj"').structure;
+  assert.ok(absolute instanceof javaPage.URLContent);
+  assert.equal(absolute.getURL(), 'http://ainvest.test/structure.obj');
+  const inside = read('structure="0/structure.obj"').structure;
+  assert.ok(inside instanceof javaPage.HomeURLContent);
+  assert.equal(inside.getURL(), 'jar:test://home.sh3d!/0/structure.obj');
+  // an empty value or none sets nothing
+  assert.equal(read('structure=""').structure, undefined);
+  assert.equal(read('').structure, undefined);
+});
+
+/** A handler whose resolveObject (HXH:892-894, "might be overridden") lets the test see the home it creates. */
+function handlerWithHome(prepare) {
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+  handler.homeUrl = 'test://home.sh3d';
+  const resolveObject = handler.resolveObject;
+  handler.resolveObject = function (elementObject, elementName, attributes) {
+    if (elementObject instanceof javaPage.Home) {
+      prepare(elementObject);
+    }
+    return resolveObject.call(this, elementObject, elementName, attributes);
+  };
+  return handler;
+}
+
+test('setHomeAttributes ignores an IllegalArgumentException of setFurnitureSortedPropertyName (HXH:944-951)', () => {
+  // HXH:946-950: try { home.setFurnitureSortedPropertyName(name); } catch (IllegalArgumentException ex) { // Ignore malformed enum
+  // constant }. Home.java:1511-1527 catches an unknown name itself, so only a listener of the home (a Home made by resolveObject)
+  // can throw there: Home.java:1515 stores the name before firing, and the home is read
+  const handler = handlerWithHome((home) => home.addPropertyChangeListener('FURNITURE_SORTED_PROPERTY', () => {
+    throw new javaPage.IllegalArgumentException('listener');
+  }));
+  new javaPage.SAXParser(handler, handler, handler, handler, handler)
+    .parseString('<home version="7400" furnitureSortedProperty="NAME" furnitureDescendingSorted="true"/>');
+  assert.equal(handler.getHome().getFurnitureSortedPropertyName(), 'NAME');
+  // HXH:952: the attributes after it are read
+  assert.equal(handler.getHome().isFurnitureDescendingSorted(), true);
 });

@@ -91,6 +91,11 @@ from a seeded `java.util.Random`), so a fixture is regenerated, never edited by 
     sed -n 's/^# \{0,1\}//p' $f.txt > /tmp/$f.java                      # the program, from the "#" lines
     (sed -n '/^#/p' $f.txt; java /tmp/$f.java) > $f.new && mv $f.new $f.txt
 
+`tests/unit/fixtures/home-xml-handler/java-output.txt` (the io wave, Task 4) is printed by a probe that needs the sources of bb90e71
+(`HomeXMLHandler.java` and what it reads, compiled with the probe in one step 2): what OpenJDK 21 gives reading each text of
+`cases.txt` beside it, read by `tests/unit/core/io/HomeXMLHandler.test.mjs`. Its `#` lines are the program and the commands that
+regenerate it.
+
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a

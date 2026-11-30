@@ -5,8 +5,8 @@
       "total": 1327
     },
     "branches": {
-      "covered": 217,
-      "total": 218
+      "covered": 219,
+      "total": 220
     },
     "functions": {
       "covered": 72,
@@ -34,12 +34,12 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1927,
+      "covered": 1940,
       "total": 1964
     },
     "branches": {
-      "covered": 797,
-      "total": 901
+      "covered": 939,
+      "total": 984
     },
     "functions": {
       "covered": 52,
@@ -1028,8 +1028,8 @@
       "total": 1181
     },
     "branches": {
-      "covered": 224,
-      "total": 229
+      "covered": 223,
+      "total": 228
     },
     "functions": {
       "covered": 78,
@@ -1721,8 +1721,8 @@
       "total": 852
     },
     "branches": {
-      "covered": 184,
-      "total": 185
+      "covered": 185,
+      "total": 186
     },
     "functions": {
       "covered": 52,

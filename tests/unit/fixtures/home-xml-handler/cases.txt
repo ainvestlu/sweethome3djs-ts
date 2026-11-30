@@ -1,0 +1,286 @@
+# Home.xml texts read by HomeXMLHandler in OpenJDK 21 (java-output.txt) and in the page (tests/unit/core/io/HomeXMLHandler.test.mjs).
+# "=== <name>" starts a case, "=== <name>|nopatterns" one read with preferences without a patterns catalog; a line "---" splits two
+# documents read by the same handler. The first case, the empty home, is the baseline: the other outputs leave its lines out.
+=== baseline
+<home version="7400"/>
+=== home every attribute
+<home version="6500" name="My home" camera="observerCamera" selectedLevel="l2" wallHeight="240.5" basePlanLocked="true" furnitureSortedProperty="WIDTH" furnitureDescendingSorted="true">
+<property name="b" value="2"/><property name="a" value="1"/><property name="c" value="http://ainvest.test/c.png" type="CONTENT"/>
+<furnitureVisibleProperty name="NAME"/><furnitureVisibleProperty name="PRICE"/>
+<backgroundImage image="http://ainvest.test/plan.png" scaleDistance="100.5" scaleDistanceXStart="0.5" scaleDistanceYStart="1.5" scaleDistanceXEnd="100.5" scaleDistanceYEnd="1.5" xOrigin="10.5" yOrigin="20.5" visible="false"/>
+<level id="l1" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/>
+<level id="l2" name="First" elevation="250.5" floorThickness="12.5" height="240.5" elevationIndex="2" visible="false" viewable="false"><property name="p" value="v"/><backgroundImage image="http://ainvest.test/l2.png" scaleDistance="50.5" scaleDistanceXStart="0.5" scaleDistanceYStart="1.5" scaleDistanceXEnd="50.5" scaleDistanceYEnd="1.5"/></level>
+</home>
+=== home minimal attributes
+<home/>
+=== home unknown sorted property and camera
+<home version="7400" camera="nowhere" furnitureSortedProperty="NOWHERE" basePlanLocked="yes" furnitureDescendingSorted="TRUE"/>
+=== environment every attribute
+<home version="7400"><environment groundColor="FF112233" backgroundImageVisibleOnGround3D="true" skyColor="00445566" lightColor="00778899" wallsAlpha="0.25" allLevelsVisible="true" observerCameraElevationAdjusted="false" ceillingLightColor="00111111" drawingMode="OUTLINE" subpartSizeUnderLight="2.5" photoWidth="640" photoHeight="480" photoAspectRatio="RATIO_16_9" photoQuality="2" videoWidth="1280" videoAspectRatio="RATIO_16_9" videoQuality="3" videoSpeed="0.5" videoFrameRate="30">
+<property name="e" value="1"/>
+<camera attribute="cameraPath" lens="NORMAL" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/>
+<observerCamera attribute="cameraPath" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001" fixedSize="true"/>
+<texture attribute="groundTexture" name="Grass" width="20.5" height="10.5" image="http://ainvest.test/grass.jpg"/>
+<texture attribute="skyTexture" catalogId="sky#1" name="Sky" width="30.5" height="15.5" xOffset="0.5" yOffset="0.25" angle="0.125" scale="2.5" creator="me" fittingArea="true" leftToRightOriented="false" image="http://ainvest.test/sky.jpg"/>
+</environment></home>
+=== environment out of the range
+<home version="7400"><environment wallsAlpha="0.5" photoAspectRatio="FREE_RATIO" videoAspectRatio="FREE_RATIO" drawingMode="FILL_AND_OUTLINE"/></home>
+=== print every attribute
+<home version="7400"><level id="a" name="A" elevation="0.5" floorThickness="1.5" height="2.5"/><level id="b" name="B" elevation="3.5" floorThickness="1.5" height="2.5"/><print paperOrientation="REVERSE_LANDSCAPE" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125" furniturePrinted="false" planPrinted="false" view3DPrinted="false" planScale="0.5" headerFormat="H" footerFormat="F"><printedLevel level="b"/><printedLevel level="nope"/><printedLevel level="a"/></print></home>
+=== print printed level before its level
+<home version="7400"><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel level="z"/></print><level id="z" name="Z" elevation="0.5" floorThickness="1.5" height="2.5"/></home>
+=== print printed level outside print
+<home version="7400"><level id="a" name="A" elevation="0.5" floorThickness="1.5" height="2.5"/><printedLevel level="a"/><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"/></home>
+=== print without printed level and minimal
+<home version="7400"><print paperOrientation="LANDSCAPE" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"/></home>
+=== print printed level without level
+<home version="7400"><print paperOrientation="LANDSCAPE" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel/></print></home>
+=== print without paperWidth
+<home version="7400"><print paperOrientation="LANDSCAPE" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"/></home>
+=== compass every attribute
+<home version="7400"><compass x="10.5" y="20.5" diameter="30.5" northDirection="0.5" longitude="0.125" latitude="0.25" timeZone="Europe/Paris" visible="false"><property name="c" value="1"/></compass></home>
+=== compass minimal
+<home version="7400"><compass x="10.5" y="20.5" diameter="30.5"/></home>
+=== cameras
+<home version="7400">
+<camera id="top" attribute="topCamera" lens="SPHERICAL" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000" name="T" renderer="r"><property name="t" value="1"/></camera>
+<observerCamera id="obs" attribute="observerCamera" lens="FISHEYE" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001" fixedSize="true" name="O" renderer="s"/>
+<observerCamera id="s1" attribute="storedCamera" x="7.5" y="8.5" z="9.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800002" name="S1"/>
+<camera attribute="storedCamera" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800003" name="S2"/>
+<camera attribute="nowhere" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5"/>
+<camera x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5"/>
+</home>
+=== observer camera minimal
+<home version="7400"><observerCamera attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125"/></home>
+=== camera without fieldOfView
+<home version="7400"><camera attribute="topCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125"/></home>
+=== level minimal
+<home version="7400"><level name="L" elevation="0.5" floorThickness="1.5" height="2.5"/></home>
+=== level without name and id
+<home version="7400"><level elevation="0.5" floorThickness="1.5" height="2.5"/></home>
+=== level without height
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5"/></home>
+=== version with a plus
+<home version="+6000"/>
+=== piece every attribute
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<pieceOfFurniture id="p1" level="l" catalogId="cat#1" name="Chair" angle="0.5" visible="false" movable="false" description="D" information="I" license="Li" creator="C" modelMirrored="true" nameVisible="true" nameAngle="0.25" nameXOffset="1.5" nameYOffset="2.5" price="12.50" x="10.5" y="20.5" elevation="5.5" width="40.5" depth="50.5" height="90.5" dropOnTopElevation="0.5" model="http://ainvest.test/m.obj" icon="http://ainvest.test/i.png" planIcon="http://ainvest.test/p.png" modelRotation="0 1 0 1 0 0 0 0 1" modelCenteredAtOrigin="false" modelFlags="3" modelSize="1234" resizable="true" deformable="true" texturable="true" staircaseCutOutShape="M0,0 L1,1" color="00FF0000" shininess="0.5" valueAddedTaxPercentage="0.2" currency="EUR" horizontallyRotatable="true" pitch="0.125" roll="0.25" widthInPlan="41.5" depthInPlan="51.5" heightInPlan="91.5" tags="a b" creationDate="1795348800000" grade="0.5">
+<property name="z" value="1"/><property name="y" value="http://ainvest.test/y.png" type="CONTENT"/>
+<textStyle attribute="nameStyle" fontName="Serif" fontSize="12.5" bold="true" italic="true" alignment="RIGHT"/>
+<texture name="Wood" width="20.5" height="10.5" image="http://ainvest.test/wood.jpg"/>
+<material name="m1" key="k1" color="00112233" shininess="0.25"><texture name="Oak" width="5.5" height="6.5" image="http://ainvest.test/oak.jpg"/></material>
+<material name="m2"/>
+<transformation name="t1" matrix="1 0 0 0.5 0 1 0 0.25 0 0 1 0.125"/>
+</pieceOfFurniture></home>
+=== piece minimal
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></home>
+=== piece flags false
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" resizable="false" deformable="false" texturable="false" horizontallyRotatable="false" pitch="0.5" roll="0.5" modelMirrored="true" color="00FF0000" shininess="0.5" backFaceShown="true"><texture name="Wood" width="20.5" height="10.5" image="http://ainvest.test/wood.jpg"/><material name="m"/><transformation name="t" matrix="1 0 0 0 0 1 0 0 0 0 1 0"/></pieceOfFurniture></home>
+=== piece old version model centered
+<home version="5000"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><pieceOfFurniture name="Rotated" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelRotation="1 0 0 0 1 0 0 0 1"/></home>
+=== piece without width
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" depth="4.5" height="5.5"/></home>
+=== piece without x
+<home version="7400"><pieceOfFurniture name="Box" y="2.5" width="3.5" depth="4.5" height="5.5"/></home>
+=== piece modelRotation short
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelRotation="1 0 0 0 1 0 0 0"/></home>
+=== piece price exponent
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" price="1.25E+2" valueAddedTaxPercentage=".5"/></home>
+=== piece price point
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" price="12."/></home>
+=== piece color negative
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color="-1"/></home>
+=== piece color with plus
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color="+ff00"/></home>
+=== door or window every attribute
+<home version="7400"><doorOrWindow id="d" name="Door" x="1.5" y="2.5" width="90.5" depth="10.5" height="200.5" wallThickness="0.5" wallDistance="0.25" wallWidth="0.75" wallLeft="0.125" wallHeight="0.875" wallTop="0.0625" wallCutOutOnBothSides="true" widthDepthDeformable="false" cutOutShape="M0,0 z" boundToWall="false"><sash xAxis="1.5" yAxis="2.5" width="3.5" startAngle="0.5" endAngle="1.5"/><sash xAxis="4.5" yAxis="5.5" width="6.5" startAngle="0.25" endAngle="1.25"/></doorOrWindow></home>
+=== door or window minimal
+<home version="7400"><doorOrWindow name="Door" x="1.5" y="2.5" width="90.5" depth="10.5" height="200.5"/></home>
+=== door or window sash without endAngle
+<home version="7400"><doorOrWindow name="Door" x="1.5" y="2.5" width="90.5" depth="10.5" height="200.5"><sash xAxis="1.5" yAxis="2.5" width="3.5" startAngle="0.5"/></doorOrWindow></home>
+=== piece with doorOrWindow attribute
+<home version="7400"><pieceOfFurniture name="Old door" doorOrWindow="true" x="1.5" y="2.5" width="90.5" depth="10.5" height="200.5" wallThickness="0.5" boundToWall="false" wallWidth="0.5"/></home>
+=== light every attribute
+<home version="7400"><light name="Lamp" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" power="0.75"><lightSource x="0.5" y="0.25" z="0.125" color="00FFEE00" diameter="0.5"/><lightSource x="0.75" y="0.5" z="0.25" color="FFFFFFFF"/><lightSourceMaterial name="bulb"/><lightSourceMaterial/></light></home>
+=== light minimal
+<home version="7400"><light name="Lamp" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></home>
+=== light source without z
+<home version="7400"><light name="Lamp" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><lightSource x="0.5" y="0.25" color="00FFFFFF"/></light></home>
+=== shelf unit
+<home version="7400"><shelfUnit name="Shelf" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><shelf elevation="0.5"/><shelf xLower="0.5" yLower="0.25" zLower="0.125" xUpper="1.5" yUpper="1.25" zUpper="1.125"/><shelf elevation="1.5"/></shelfUnit></home>
+=== shelf without zUpper
+<home version="7400"><shelfUnit name="Shelf" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><shelf xLower="0.5" yLower="0.25" zLower="0.125" xUpper="1.5" yUpper="1.25"/></shelfUnit></home>
+=== shelf without elevation
+<home version="7400"><shelfUnit name="Shelf" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><shelf/></shelfUnit></home>
+=== group nested
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<furnitureGroup id="g" level="l" name="G" angle="0" modelMirrored="false" catalogId="gc" description="GD" information="GI" license="GL" creator="GC" visible="false" nameVisible="true" nameAngle="0.5" nameXOffset="1.5" nameYOffset="2.5" price="99" x="1000" y="2000" width="3" depth="4" height="5">
+<pieceOfFurniture name="A" level="l" x="10.5" y="20.5" width="3.5" depth="4.5" height="5.5"/>
+<furnitureGroup name="Inner"><light name="B" x="30.5" y="40.5" width="3.5" depth="4.5" height="5.5"/><doorOrWindow name="C" x="50.5" y="60.5" width="3.5" depth="4.5" height="5.5"/></furnitureGroup>
+<property name="g" value="1"/><textStyle attribute="nameStyle" fontSize="10.5"/>
+</furnitureGroup></home>
+=== group empty
+<home version="7400"><furnitureGroup name="G"/></home>
+=== material without name and texture outside material
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><material color="00FFFFFF" shininess="0.5"/><texture attribute="nowhere" name="T" width="1.5" height="1.5" image="http://ainvest.test/t.jpg"/></pieceOfFurniture></home>
+=== transformation without matrix
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><transformation name="t"/></pieceOfFurniture></home>
+=== transformation short matrix
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><transformation name="t" matrix="1 0 0 0 0 1 0 0 0 0 1"/></pieceOfFurniture></home>
+=== transformation without name
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><transformation matrix="1 0 0 0 0 1 0 0 0 0 1 0"/></pieceOfFurniture></home>
+=== texture without width
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><texture name="T" height="1.5" image="http://ainvest.test/t.jpg"/></pieceOfFurniture></home>
+=== texture without image and name
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><texture width="1.5" height="1.5"/></pieceOfFurniture></home>
+=== text style without fontSize
+<home version="7400"><label x="1.5" y="2.5"><textStyle fontName="Serif"/><text>T</text></label></home>
+=== wall every attribute
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<wall id="w1" level="l" wallAtStart="w2" wallAtEnd="w2" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" height="250.5" heightAtEnd="200.5" thickness="7.5" arcExtent="0.5" pattern="hatchUp" topColor="00112233" leftSideColor="00445566" leftSideShininess="0.25" rightSideColor="00778899" rightSideShininess="0.5">
+<property name="w" value="1"/>
+<texture attribute="leftSideTexture" name="L" width="1.5" height="2.5" image="http://ainvest.test/l.jpg"/>
+<texture attribute="rightSideTexture" name="R" width="1.5" height="2.5" image="http://ainvest.test/r.jpg"/>
+<baseboard attribute="leftSideBaseboard" thickness="1.5" height="10.5" color="00ABCDEF"/>
+<baseboard attribute="rightSideBaseboard" thickness="2.5" height="12.5"><texture name="B" width="1.5" height="2.5" image="http://ainvest.test/b.jpg"/></baseboard>
+</wall>
+<wall id="w2" wallAtStart="w1" wallAtEnd="w1" xStart="100.5" yStart="0.25" xEnd="100.5" yEnd="50.5" thickness="7.5"/>
+</home>
+=== wall minimal
+<home version="7400"><wall xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/></home>
+=== wall without thickness
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25"/></home>
+=== wall unknown pattern
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5" pattern="nowhere"/></home>
+=== wall joined to itself and unknown
+<home version="7400"><wall id="w" wallAtStart="w" wallAtEnd="nope" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/></home>
+=== baseboard without attribute and texture order
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><texture name="U" width="1.5" height="2.5" image="http://ainvest.test/u.jpg"/><baseboard thickness="1.5" height="10.5"/><baseboard attribute="leftSideBaseboard" thickness="2.5" height="11.5"><texture name="B" width="1.5" height="2.5" image="http://ainvest.test/b.jpg"/></baseboard></wall></home>
+=== baseboard without height
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><baseboard attribute="leftSideBaseboard" thickness="1.5"/></wall></home>
+=== room every attribute
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<room id="r" level="l" name="Kitchen" nameAngle="0.5" nameXOffset="1.5" nameYOffset="2.5" areaVisible="true" areaAngle="0.25" areaXOffset="3.5" areaYOffset="4.5" floorVisible="false" floorColor="00112233" floorShininess="0.25" ceilingVisible="false" ceilingColor="00445566" ceilingShininess="0.5" ceilingFlat="true">
+<property name="r" value="1"/>
+<textStyle attribute="nameStyle" fontSize="20.5"/><textStyle attribute="areaStyle" fontSize="10.5" alignment="LEFT"/>
+<texture attribute="floorTexture" name="F" width="1.5" height="2.5" image="http://ainvest.test/f.jpg"/><texture attribute="ceilingTexture" name="C" width="1.5" height="2.5" image="http://ainvest.test/c.jpg"/>
+<point x="0.5" y="0.5"/><point x="100.5" y="0.5"/><point x="100.5" y="100.5"/>
+</room></home>
+=== room minimal
+<home version="7400"><room><point x="0.5" y="0.5"/><point x="100.5" y="0.5"/><point x="100.5" y="100.5"/></room></home>
+=== room one point
+<home version="7400"><room id="r"><point x="0.5" y="0.5"/></room></home>
+=== room without point
+<home version="7400"><room id="r"/></home>
+=== room point without y
+<home version="7400"><room id="r"><point x="0.5"/><point x="1.5" y="1.5"/></room></home>
+=== polyline every attribute
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<polyline id="p" level="l" thickness="2.5" capStyle="ROUND" joinStyle="BEVEL" dashStyle="CUSTOMIZED" dashPattern="1.5 0.5 2.5" dashOffset="0.25" startArrowStyle="DELTA" endArrowStyle="DISC" elevation="10.5" color="00112233" closedPath="true"><property name="p" value="1"/><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/><point x="10.5" y="10.5"/></polyline></home>
+=== polyline minimal
+<home version="7400"><polyline><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline></home>
+=== polyline one point
+<home version="7400"><polyline id="p"><point x="0.5" y="0.5"/></polyline></home>
+=== dimension line every attribute
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<dimensionLine id="d" level="l" xStart="0.5" yStart="0.25" elevationStart="1.5" xEnd="100.5" yEnd="0.25" elevationEnd="2.5" offset="20.5" endMarkSize="5.5" pitch="0.5" color="00112233" visibleIn3D="true"><property name="d" value="1"/><textStyle attribute="lengthStyle" fontSize="15.5"/></dimensionLine></home>
+=== dimension line minimal
+<home version="7400"><dimensionLine xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/></home>
+=== dimension line without offset
+<home version="7400"><dimensionLine id="d" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25"/></home>
+=== label every attribute
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<label id="t" level="l" x="10.5" y="20.5" angle="0.5" elevation="5.5" pitch="0.25" color="00112233" outlineColor="00445566"><property name="t" value="1"/><textStyle fontName="Serif" fontSize="18.5" bold="true"/><text>Line 1
+Line &lt;2&gt; &amp; "3"</text></label></home>
+=== label minimal
+<home version="7400"><label x="10.5" y="20.5"><text>T</text></label></home>
+=== label without text
+<home version="7400"><label id="t" x="10.5" y="20.5"/></home>
+=== label without y
+<home version="7400"><label id="t" x="10.5"><text>T</text></label></home>
+=== text outside label
+<home version="7400"><text>Orphan</text><label id="t" x="10.5" y="20.5"/></home>
+=== unknown element and attributes
+<home version="7400" unknown="1"><unknown a="b"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5" foo="bar"/><pieceOfFurniture name="Lost" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></unknown><label x="1.5" y="2.5" bogus="x"><bogus/><text>T</text></label></home>
+=== piece inside a wall and a level
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"><pieceOfFurniture name="InLevel" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></level><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><pieceOfFurniture name="InWall" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></wall></home>
+=== unknown level references
+<home version="7400" selectedLevel="nope"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<wall id="w" level="nope" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/>
+<pieceOfFurniture level="nope" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/>
+<room level="nope"><point x="0.5" y="0.5"/><point x="1.5" y="0.5"/></room>
+<polyline level="nope"><point x="0.5" y="0.5"/><point x="1.5" y="0.5"/></polyline>
+<dimensionLine level="nope" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/>
+<label level="nope" x="10.5" y="20.5"><text>T</text></label></home>
+=== walls without id joined
+<home version="7400"><wall wallAtEnd="w2" xStart="0.5" yStart="0.5" xEnd="10.5" yEnd="0.5" thickness="1.5"/><wall wallAtStart="w2" xStart="10.5" yStart="0.5" xEnd="10.5" yEnd="10.5" thickness="1.5"/><wall id="w2" xStart="10.5" yStart="10.5" xEnd="0.5" yEnd="0.5" thickness="1.5"/></home>
+=== forward level reference
+<home version="7400" selectedLevel="l"><wall id="w" level="l" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/></home>
+=== duplicate level ids
+<home version="7400" selectedLevel="l"><level id="l" name="First" elevation="0.5" floorThickness="1.5" height="2.5"/><wall id="w1" level="l" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/><level id="l" name="Second" elevation="3.5" floorThickness="1.5" height="2.5"/><wall id="w2" level="l" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/></home>
+=== duplicate wall ids
+<home version="7400"><wall id="w" wallAtStart="x" xStart="0.5" yStart="0.5" xEnd="10.5" yEnd="0.5" thickness="1.5"/><wall id="w" wallAtEnd="x" xStart="10.5" yStart="0.5" xEnd="10.5" yEnd="10.5" thickness="1.5"/><wall id="x" wallAtStart="w" wallAtEnd="w" xStart="10.5" yStart="10.5" xEnd="0.5" yEnd="0.5" thickness="1.5"/></home>
+=== duplicate piece ids
+<home version="7400"><pieceOfFurniture id="p" name="A" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><pieceOfFurniture id="p" name="B" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></home>
+=== property without value
+<home version="7400"><property name="h"/><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><property name="a"/></wall></home>
+=== property content without value
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><property name="c" type="CONTENT"/><property name="d" type="OTHER" value="x"/></wall></home>
+=== property repeated
+<home version="7400"><property name="a" value="1"/><property name="a" value="2"/></home>
+=== property after children
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><texture attribute="leftSideTexture" name="L" width="1.5" height="2.5" image="http://ainvest.test/l.jpg"/><property name="late" value="1"/></wall></home>
+=== furniture visible property without name
+<home version="7400"><furnitureVisibleProperty/></home>
+=== furniture visible properties unknown
+<home version="7400"><furnitureVisibleProperty name="NAME"/><furnitureVisibleProperty name="NOWHERE"/></home>
+=== text style named like object members
+<home version="7400"><label x="1.5" y="2.5"><textStyle attribute="__proto__" fontSize="9.5"/><textStyle attribute="constructor" fontSize="8.5"/><text>T</text></label><room><textStyle attribute="__proto__" fontSize="9.5"/><point x="0.5" y="0.5"/><point x="1.5" y="0.5"/></room></home>
+=== texture named like object members
+<home version="7400"><room><texture attribute="__proto__" name="P" width="1.5" height="2.5" image="http://ainvest.test/p.jpg"/><point x="0.5" y="0.5"/><point x="1.5" y="0.5"/></room></home>
+=== two documents
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/><wall id="w" level="l" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/><furnitureVisibleProperty name="NAME"/><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel level="l"/></print></home>
+---
+<home version="7400"><level id="m" name="M" elevation="0.5" floorThickness="1.5" height="2.5"/><wall id="v" wallAtStart="w" level="l" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"/></home>
+=== two documents environment textures
+<home version="7400"><environment><texture attribute="groundTexture" name="G" width="1.5" height="2.5" image="http://ainvest.test/g.jpg"/></environment></home>
+---
+<home version="7400"><environment/></home>
+=== nested home
+<home version="7400" name="Outer"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/><home version="6000" name="Inner"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/></home></home>
+=== root wall
+<wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/>
+=== root property
+<property name="a" value="b"/>
+=== root unknown element
+<nothing/>
+=== root furniture visible property and printed level
+<furnitureVisibleProperty name="NAME"/>
+=== reordered canonical
+<home version="7400" selectedLevel="f"><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/><environment><camera attribute="cameraPath" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><camera attribute="cameraPath" x="4.5" y="5.5" z="6.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800001"/></environment><observerCamera id="o" attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001"/><camera id="t" attribute="topCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><observerCamera id="s1" attribute="storedCamera" x="7.5" y="8.5" z="9.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800002" name="S1"/><camera id="s2" attribute="storedCamera" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800003" name="S2"/><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel level="f"/><printedLevel level="g"/></print><doorOrWindow id="door" level="g" name="Door" x="50.5" y="0.5" width="90.5" depth="10.5" height="200.5" boundToWall="true"/><furnitureGroup id="grp" level="f" name="Group"><pieceOfFurniture id="a" name="A" x="10.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><furnitureGroup id="inner" name="Inner"><light id="b" name="B" x="30.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><pieceOfFurniture id="c" name="C" x="30.5" y="40.5" width="4.5" depth="4.5" height="4.5"/></furnitureGroup></furnitureGroup><pieceOfFurniture id="p" level="f" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><wall id="w1" level="g" wallAtStart="w4" wallAtEnd="w2" xStart="0.5" yStart="0.5" xEnd="100.5" yEnd="0.5" thickness="7.5"/><wall id="w2" level="g" wallAtStart="w1" wallAtEnd="w3" xStart="100.5" yStart="0.5" xEnd="100.5" yEnd="100.5" thickness="7.5"/><wall id="w3" level="g" wallAtStart="w2" wallAtEnd="w4" xStart="100.5" yStart="100.5" xEnd="0.5" yEnd="100.5" thickness="7.5"/><wall id="w4" level="g" wallAtStart="w3" wallAtEnd="w1" xStart="0.5" yStart="100.5" xEnd="0.5" yEnd="0.5" thickness="7.5"/><room id="r" level="g" name="R"><point x="0.5" y="0.5"/><point x="100.5" y="0.5"/><point x="100.5" y="100.5"/></room><polyline id="pl" level="f"><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline><dimensionLine id="dl" level="f" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/><label id="lb" level="g" x="10.5" y="20.5"><text>T</text></label></home>
+=== reordered reversed
+<home version="7400" selectedLevel="f"><label id="lb" level="g" x="10.5" y="20.5"><text>T</text></label><dimensionLine id="dl" level="f" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/><polyline id="pl" level="f"><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline><room id="r" level="g" name="R"><point x="0.5" y="0.5"/><point x="100.5" y="0.5"/><point x="100.5" y="100.5"/></room><wall id="w4" level="g" wallAtStart="w3" wallAtEnd="w1" xStart="0.5" yStart="100.5" xEnd="0.5" yEnd="0.5" thickness="7.5"/><wall id="w3" level="g" wallAtStart="w2" wallAtEnd="w4" xStart="100.5" yStart="100.5" xEnd="0.5" yEnd="100.5" thickness="7.5"/><wall id="w2" level="g" wallAtStart="w1" wallAtEnd="w3" xStart="100.5" yStart="0.5" xEnd="100.5" yEnd="100.5" thickness="7.5"/><wall id="w1" level="g" wallAtStart="w4" wallAtEnd="w2" xStart="0.5" yStart="0.5" xEnd="100.5" yEnd="0.5" thickness="7.5"/><pieceOfFurniture id="p" level="f" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><furnitureGroup id="grp" level="f" name="Group"><pieceOfFurniture id="a" name="A" x="10.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><furnitureGroup id="inner" name="Inner"><light id="b" name="B" x="30.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><pieceOfFurniture id="c" name="C" x="30.5" y="40.5" width="4.5" depth="4.5" height="4.5"/></furnitureGroup></furnitureGroup><doorOrWindow id="door" level="g" name="Door" x="50.5" y="0.5" width="90.5" depth="10.5" height="200.5" boundToWall="true"/><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel level="f"/><printedLevel level="g"/></print><camera id="s2" attribute="storedCamera" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800003" name="S2"/><observerCamera id="s1" attribute="storedCamera" x="7.5" y="8.5" z="9.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800002" name="S1"/><camera id="t" attribute="topCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><observerCamera id="o" attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001"/><environment><camera attribute="cameraPath" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><camera attribute="cameraPath" x="4.5" y="5.5" z="6.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800001"/></environment><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/></home>
+=== reordered walls reversed and before levels
+<home version="7400" selectedLevel="f"><wall id="w4" level="g" wallAtStart="w3" wallAtEnd="w1" xStart="0.5" yStart="100.5" xEnd="0.5" yEnd="0.5" thickness="7.5"/><wall id="w3" level="g" wallAtStart="w2" wallAtEnd="w4" xStart="100.5" yStart="100.5" xEnd="0.5" yEnd="100.5" thickness="7.5"/><wall id="w2" level="g" wallAtStart="w1" wallAtEnd="w3" xStart="100.5" yStart="0.5" xEnd="100.5" yEnd="100.5" thickness="7.5"/><wall id="w1" level="g" wallAtStart="w4" wallAtEnd="w2" xStart="0.5" yStart="0.5" xEnd="100.5" yEnd="0.5" thickness="7.5"/><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/><environment><camera attribute="cameraPath" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><camera attribute="cameraPath" x="4.5" y="5.5" z="6.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800001"/></environment><observerCamera id="o" attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001"/><camera id="t" attribute="topCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><observerCamera id="s1" attribute="storedCamera" x="7.5" y="8.5" z="9.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800002" name="S1"/><camera id="s2" attribute="storedCamera" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800003" name="S2"/><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel level="f"/><printedLevel level="g"/></print><doorOrWindow id="door" level="g" name="Door" x="50.5" y="0.5" width="90.5" depth="10.5" height="200.5" boundToWall="true"/><furnitureGroup id="grp" level="f" name="Group"><pieceOfFurniture id="a" name="A" x="10.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><furnitureGroup id="inner" name="Inner"><light id="b" name="B" x="30.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><pieceOfFurniture id="c" name="C" x="30.5" y="40.5" width="4.5" depth="4.5" height="4.5"/></furnitureGroup></furnitureGroup><pieceOfFurniture id="p" level="f" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><room id="r" level="g" name="R"><point x="0.5" y="0.5"/><point x="100.5" y="0.5"/><point x="100.5" y="100.5"/></room><polyline id="pl" level="f"><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline><dimensionLine id="dl" level="f" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/><label id="lb" level="g" x="10.5" y="20.5"><text>T</text></label></home>
+=== reordered elements before levels
+<home version="7400" selectedLevel="f"><doorOrWindow id="door" level="g" name="Door" x="50.5" y="0.5" width="90.5" depth="10.5" height="200.5" boundToWall="true"/><furnitureGroup id="grp" level="f" name="Group"><pieceOfFurniture id="a" name="A" x="10.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><furnitureGroup id="inner" name="Inner"><light id="b" name="B" x="30.5" y="20.5" width="4.5" depth="4.5" height="4.5"/><pieceOfFurniture id="c" name="C" x="30.5" y="40.5" width="4.5" depth="4.5" height="4.5"/></furnitureGroup></furnitureGroup><pieceOfFurniture id="p" level="f" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><wall id="w1" level="g" wallAtStart="w4" wallAtEnd="w2" xStart="0.5" yStart="0.5" xEnd="100.5" yEnd="0.5" thickness="7.5"/><wall id="w2" level="g" wallAtStart="w1" wallAtEnd="w3" xStart="100.5" yStart="0.5" xEnd="100.5" yEnd="100.5" thickness="7.5"/><wall id="w3" level="g" wallAtStart="w2" wallAtEnd="w4" xStart="100.5" yStart="100.5" xEnd="0.5" yEnd="100.5" thickness="7.5"/><wall id="w4" level="g" wallAtStart="w3" wallAtEnd="w1" xStart="0.5" yStart="100.5" xEnd="0.5" yEnd="0.5" thickness="7.5"/><room id="r" level="g" name="R"><point x="0.5" y="0.5"/><point x="100.5" y="0.5"/><point x="100.5" y="100.5"/></room><polyline id="pl" level="f"><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline><dimensionLine id="dl" level="f" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/><label id="lb" level="g" x="10.5" y="20.5"><text>T</text></label><print paperOrientation="PORTRAIT" paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"><printedLevel level="f"/><printedLevel level="g"/></print><observerCamera id="o" attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001"/><camera id="t" attribute="topCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><observerCamera id="s1" attribute="storedCamera" x="7.5" y="8.5" z="9.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800002" name="S1"/><camera id="s2" attribute="storedCamera" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800003" name="S2"/><environment><camera attribute="cameraPath" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><camera attribute="cameraPath" x="4.5" y="5.5" z="6.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800001"/></environment><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/></home>
+=== reordered cameras
+<home version="7400" selectedLevel="f"><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/><camera id="s2" attribute="storedCamera" x="10.5" y="11.5" z="12.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800003" name="S2"/><observerCamera id="s1" attribute="storedCamera" x="7.5" y="8.5" z="9.5" yaw="0.5" pitch="0.5" fieldOfView="0.5" time="1795348800002" name="S1"/><camera id="t" attribute="topCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><observerCamera id="o" attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001"/><environment><camera attribute="cameraPath" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800000"/><camera attribute="cameraPath" x="4.5" y="5.5" z="6.5" yaw="0.5" pitch="0.25" fieldOfView="1.25" time="1795348800001"/></environment></home>
+=== reordered group children
+<home version="7400" selectedLevel="f"><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/><furnitureGroup id="grp" level="f" name="Group"><furnitureGroup id="inner" name="Inner"><pieceOfFurniture id="c" name="C" x="30.5" y="40.5" width="4.5" depth="4.5" height="4.5"/><light id="b" name="B" x="30.5" y="20.5" width="4.5" depth="4.5" height="4.5"/></furnitureGroup><pieceOfFurniture id="a" name="A" x="10.5" y="20.5" width="4.5" depth="4.5" height="4.5"/></furnitureGroup></home>
+=== reordered door after walls
+<home version="7400" selectedLevel="f"><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/><wall id="w1" level="g" wallAtStart="w4" wallAtEnd="w2" xStart="0.5" yStart="0.5" xEnd="100.5" yEnd="0.5" thickness="7.5"/><wall id="w2" level="g" wallAtStart="w1" wallAtEnd="w3" xStart="100.5" yStart="0.5" xEnd="100.5" yEnd="100.5" thickness="7.5"/><wall id="w3" level="g" wallAtStart="w2" wallAtEnd="w4" xStart="100.5" yStart="100.5" xEnd="0.5" yEnd="100.5" thickness="7.5"/><wall id="w4" level="g" wallAtStart="w3" wallAtEnd="w1" xStart="0.5" yStart="100.5" xEnd="0.5" yEnd="0.5" thickness="7.5"/><doorOrWindow id="door" level="g" name="Door" x="50.5" y="0.5" width="90.5" depth="10.5" height="200.5" boundToWall="true"/></home>
+=== reordered wall children
+<home version="7400" selectedLevel="f"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><baseboard attribute="rightSideBaseboard" thickness="2.5" height="12.5"><texture name="B" width="1.5" height="2.5" image="http://ainvest.test/b.jpg"/></baseboard><texture attribute="rightSideTexture" name="R" width="1.5" height="2.5" image="http://ainvest.test/r.jpg"/><property name="w" value="1"/><baseboard attribute="leftSideBaseboard" thickness="1.5" height="10.5"/><texture attribute="leftSideTexture" name="L" width="1.5" height="2.5" image="http://ainvest.test/l.jpg"/></wall></home>
+=== reordered room children
+<home version="7400" selectedLevel="f"><room id="r"><point x="0.5" y="0.5"/><texture attribute="ceilingTexture" name="C" width="1.5" height="2.5" image="http://ainvest.test/c.jpg"/><point x="100.5" y="0.5"/><textStyle attribute="areaStyle" fontSize="10.5"/><property name="r" value="1"/><point x="100.5" y="100.5"/><textStyle attribute="nameStyle" fontSize="20.5"/></room></home>
+=== reordered piece children
+<home version="7400" selectedLevel="f"><pieceOfFurniture id="p" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><transformation name="t" matrix="1 0 0 0 0 1 0 0 0 0 1 0"/><material name="m2"/><texture name="W" width="1.5" height="2.5" image="http://ainvest.test/w.jpg"/><material name="m1"><texture name="O" width="1.5" height="2.5" image="http://ainvest.test/o.jpg"/></material><textStyle attribute="nameStyle" fontSize="10.5"/><property name="z" value="1"/></pieceOfFurniture></home>
+=== reordered label children
+<home version="7400" selectedLevel="f"><label id="lb" x="10.5" y="20.5"><text>T</text><textStyle fontSize="10.5"/><property name="l" value="1"/></label></home>
+=== reordered home children
+<home version="7400" selectedLevel="f"><backgroundImage image="http://ainvest.test/h.png" scaleDistance="1.5" scaleDistanceXStart="0.5" scaleDistanceYStart="0.5" scaleDistanceXEnd="1.5" scaleDistanceYEnd="0.5"/><furnitureVisibleProperty name="PRICE"/><compass x="1.5" y="2.5" diameter="3.5"/><property name="h" value="1"/><furnitureVisibleProperty name="NAME"/><level id="g" name="Ground" elevation="0.5" floorThickness="12.5" height="250.5"/><level id="f" name="First" elevation="263.5" floorThickness="12.5" height="250.5" elevationIndex="1"/></home>
+=== piece without name
+<home version="7400"><pieceOfFurniture id="p" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><light id="l" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></home>
+=== group without name
+<home version="7400"><furnitureGroup id="g"><pieceOfFurniture id="p" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></furnitureGroup></home>

@@ -1,0 +1,902 @@
+# // Prints the data of tests/unit/fixtures/home-xml-handler/java-output.txt, whose "#" lines are this program: OpenJDK 21 reads each
+# // case of cases.txt with HomeXMLHandler of bb90e71 through the JDK's SAX parser, as HomeFileRecorder does, and prints "=== <name>",
+# // then, for each document of the case (cases.txt splits them with a line "---"; one handler reads them all, in order), the home's
+# // version and the properties of the home and of its walls ("@ " lines, a null name first, then by name), then the home written back
+# // by HomeXMLExporter (each content written as its URL, the random UUIDs masked, a time the text does not give, the clock's, written
+# // "(clock)"), or the exception thrown ("! <class>: <message>", then each cause), then "---". After the first case (the empty home)
+# // the lines equal to one of its lines are left out. Lines of cases.txt starting with "#" are comments; a case named
+# // "<name>|nopatterns" is read with preferences that have no patterns catalog.
+# // Regenerate (it needs the sources of bb90e71, not only the JDK): in a directory holding src/ and tool/ of docs/TESTING.md, "The
+# // OpenJDK 21 harness", step 1, with F the fixture directory (DefaultUserPreferences below stands in for the desktop's, whose sources
+# // need the macOS classes):
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > HandlerProbe.java
+# //   java -cp tool Compile -nowarn -proc:none -g -encoding ISO-8859-1 -d probe -sourcepath src/sh3d/src HandlerProbe.java \
+# //     src/sh3d/src/com/eteks/sweethome3d/io/HomeXMLHandler.java src/sh3d/src/com/eteks/sweethome3d/io/HomeXMLExporter.java
+# //   (sed -n '/^#/p' $F/java-output.txt; java -Duser.timezone=UTC -Duser.language=en -Duser.country=US \
+# //     -cp probe:src/sh3d/src com.eteks.sweethome3d.io.HandlerProbe $F/cases.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // (src/sh3d/src is on the class path for SupportedLanguages.properties, which UserPreferences reads.)
+# package com.eteks.sweethome3d.io;
+#
+# import java.io.ByteArrayOutputStream;
+# import java.io.StringReader;
+# import java.nio.charset.StandardCharsets;
+# import java.nio.file.Files;
+# import java.nio.file.Paths;
+# import java.util.ArrayList;
+# import java.util.Arrays;
+# import java.util.Comparator;
+# import java.util.List;
+#
+# import javax.xml.parsers.SAXParserFactory;
+#
+# import org.xml.sax.InputSource;
+# import org.xml.sax.SAXException;
+#
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+#
+# public class HandlerProbe {
+#   /** Preferences with a patterns catalog of two patterns, or none. */
+#   static class Preferences extends UserPreferences {
+#     Preferences(boolean patterns) {
+#       if (patterns) {
+#         setPatternsCatalog(new PatternsCatalog(Arrays.<TextureImage>asList(
+#             new CatalogTexture("foreground", null, 10, 10), new CatalogTexture("hatchUp", null, 10, 10))));
+#       }
+#     }
+#     public void write() { }
+#     public void addLanguageLibrary(String location) { }
+#     public boolean languageLibraryExists(String location) { return false; }
+#     public void addFurnitureLibrary(String location) { }
+#     public boolean furnitureLibraryExists(String location) { return false; }
+#     public void addTexturesLibrary(String location) { }
+#     public boolean texturesLibraryExists(String location) { return false; }
+#     public List<Library> getLibraries() { return new ArrayList<Library>(); }
+#   }
+#
+#   /** The home written back, the random UUIDs masked, and each time the document does not give (the clock's) written "(clock)". */
+#   static String export(Home home, String document) throws Exception {
+#     HomeXMLExporter exporter = new HomeXMLExporter() {
+#         @Override
+#         protected String getExportedContentName(Object owner, Content content) {
+#           return content == null ? null : ((URLContent)content).getURL().toString();
+#         }
+#       };
+#     ByteArrayOutputStream out = new ByteArrayOutputStream();
+#     XMLWriter writer = new XMLWriter(out);
+#     exporter.writeElement(writer, home);
+#     writer.flush();
+#     java.util.regex.Matcher time = java.util.regex.Pattern.compile(" time='([0-9]+)'").matcher(
+#         out.toString("UTF-8").replaceAll("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "UUID"));
+#     StringBuffer text = new StringBuffer();
+#     while (time.find()) {
+#       time.appendReplacement(text, document.contains("time=\"" + time.group(1) + "\"") ? "$0" : " time='(clock)'");
+#     }
+#     return time.appendTail(text).toString();
+#   }
+#
+#   static String properties(String owner, java.util.Collection<String> propertyNames, Object object) {
+#     List<String> names = new ArrayList<String>(propertyNames);
+#     names.sort(Comparator.nullsFirst(Comparator.<String>naturalOrder()));
+#     StringBuilder text = new StringBuilder();
+#     for (String name : names) {
+#       Object value = object instanceof Home
+#           ? ((Home)object).getProperty(name)
+#           : ((HomeObject)object).isContentProperty(name)
+#               ? ((URLContent)((HomeObject)object).getContentProperty(name)).getURL()
+#               : ((HomeObject)object).getProperty(name);
+#       text.append("@ " + owner + " property " + (name == null ? "null" : "\"" + name + "\"") + "=" + value + "\n");
+#     }
+#     return text.toString();
+#   }
+#
+#   static String describe(Throwable ex) {
+#     StringBuilder text = new StringBuilder("! " + ex.getClass().getName() + ": " + ex.getMessage());
+#     for (Throwable cause = ex instanceof SAXException ? ((SAXException)ex).getException() : ex.getCause();
+#          cause != null; cause = cause.getCause()) {
+#       text.append("\n!   cause " + cause.getClass().getName() + ": " + cause.getMessage());
+#     }
+#     return text.toString();
+#   }
+#
+#   public static void main(String [] args) throws Exception {
+#     String text = new String(Files.readAllBytes(Paths.get(args [0])), StandardCharsets.UTF_8)
+#         .replaceAll("(?m)^#.*\n", "");
+#     List<String> baseline = null;
+#     for (String c : text.split("(?m)^=== ")) {
+#       if (c.isEmpty()) {
+#         continue;
+#       }
+#       String [] header = c.substring(0, c.indexOf('\n')).split("\\|", -1);
+#       System.out.println("=== " + header [0]);
+#       HomeXMLHandler handler = new HomeXMLHandler(new Preferences(header.length == 1 || !header [1].equals("nopatterns")));
+#       for (String document : c.substring(c.indexOf('\n') + 1).split("(?m)^---\n")) {
+#         String output;
+#         try {
+#           SAXParserFactory.newInstance().newSAXParser().parse(new InputSource(new StringReader(document)), handler);
+#           Home home = handler.getHome();
+#           output = "@ version " + home.getVersion() + "\n" + properties("home", home.getPropertyNames(), home);
+#           for (Wall wall : home.getWalls()) {
+#             output += properties("wall " + wall.getId(), wall.getPropertyNames(), wall);
+#           }
+#           try {
+#             output += export(home, document);
+#           } catch (Exception ex) {
+#             output += describe(ex);
+#           }
+#         } catch (Exception ex) {
+#           output = describe(ex);
+#         }
+#         List<String> lines = new ArrayList<String>(Arrays.asList(output.split("\n")));
+#         if (baseline == null) {
+#           baseline = new ArrayList<String>(lines);
+#         } else {
+#           lines.removeAll(baseline);
+#         }
+#         for (String line : lines) {
+#           System.out.println(line);
+#         }
+#         System.out.println("---");
+#       }
+#     }
+#   }
+# }
+#
+# /** HomeXMLHandler names DefaultUserPreferences (its constructor without preferences), which needs the desktop's classes: the probe
+#     passes its own preferences, and this class stands in for it, never made. */
+# class DefaultUserPreferences extends UserPreferences {
+#   DefaultUserPreferences(boolean readCatalogs, UserPreferences localizedPreferences) {
+#     throw new UnsupportedOperationException();
+#   }
+#   public void write() { }
+#   public void addLanguageLibrary(String location) { }
+#   public boolean languageLibraryExists(String location) { return false; }
+#   public void addFurnitureLibrary(String location) { }
+#   public boolean furnitureLibraryExists(String location) { return false; }
+#   public void addTexturesLibrary(String location) { }
+#   public boolean texturesLibraryExists(String location) { return false; }
+#   public List<Library> getLibraries() { return null; }
+# }
+=== baseline
+@ version 7400
+<?xml version='1.0'?>
+<home version='7400' camera='topCamera' wallHeight='250.0'>
+  <furnitureVisibleProperty name='NAME'/>
+  <furnitureVisibleProperty name='WIDTH'/>
+  <furnitureVisibleProperty name='DEPTH'/>
+  <furnitureVisibleProperty name='HEIGHT'/>
+  <furnitureVisibleProperty name='VISIBLE'/>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'/>
+  <compass x='-100.0' y='50.0' diameter='100.0' northDirection='0.0' longitude='0.0' latitude='0.8982628' timeZone='UTC'/>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50.0' y='50.0' z='170.0' yaw='5.4977875' pitch='0.19634955' fieldOfView='1.0995575' time='(clock)'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='50.0' y='1050.0' z='1010.0' yaw='3.1415927' pitch='0.7853982' fieldOfView='1.0995575' time='(clock)'/>
+</home>
+---
+=== home every attribute
+@ version 6500
+@ home property "a"=1
+@ home property "b"=2
+<home version='7400' name='My home' camera='observerCamera' selectedLevel='l2' wallHeight='240.5' basePlanLocked='true' furnitureSortedProperty='WIDTH' furnitureDescendingSorted='true'>
+  <property name='a' value='1'/>
+  <property name='b' value='2'/>
+  <furnitureVisibleProperty name='PRICE'/>
+  <backgroundImage image='http://ainvest.test/plan.png' scaleDistance='100.5' scaleDistanceXStart='0.5' scaleDistanceYStart='1.5' scaleDistanceXEnd='100.5' scaleDistanceYEnd='1.5' xOrigin='10.5' yOrigin='20.5' visible='false'/>
+  <level id='l1' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='l2' name='First' elevation='250.5' floorThickness='12.5' height='240.5' elevationIndex='2' visible='false' viewable='false'>
+    <property name='p' value='v'/>
+    <backgroundImage image='http://ainvest.test/l2.png' scaleDistance='50.5' scaleDistanceXStart='0.5' scaleDistanceYStart='1.5' scaleDistanceXEnd='50.5' scaleDistanceYEnd='1.5'/>
+  </level>
+---
+=== home minimal attributes
+---
+=== home unknown sorted property and camera
+<home version='7400' camera='topCamera' wallHeight='250.0' furnitureSortedProperty='NOWHERE'>
+---
+=== environment every attribute
+  <environment groundColor='FF112233' backgroundImageVisibleOnGround3D='true' skyColor='00445566' lightColor='00778899' wallsAlpha='0.25' allLevelsVisible='true' observerCameraElevationAdjusted='false' ceillingLightColor='00111111' drawingMode='OUTLINE' subpartSizeUnderLight='2.5' photoWidth='640' photoHeight='480' photoAspectRatio='RATIO_16_9' photoQuality='2' videoWidth='1280' videoAspectRatio='RATIO_16_9' videoQuality='3' videoSpeed='0.5' videoFrameRate='30'>
+    <property name='e' value='1'/>
+    <camera attribute='cameraPath' id='camera-UUID' lens='NORMAL' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+    <observerCamera attribute='cameraPath' id='observerCamera-UUID' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001' fixedSize='true'/>
+    <texture attribute='groundTexture' name='Grass' width='20.5' height='10.5' image='http://ainvest.test/grass.jpg'/>
+    <texture attribute='skyTexture' name='Sky' creator='me' catalogId='sky#1' width='30.5' height='15.5' xOffset='0.5' yOffset='0.25' angle='0.125' scale='2.5' fittingArea='true' leftToRightOriented='false' image='http://ainvest.test/sky.jpg'/>
+  </environment>
+---
+=== environment out of the range
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' wallsAlpha='0.5' ceillingLightColor='00D0D0D0' drawingMode='FILL_AND_OUTLINE' photoWidth='400' photoHeight='300' photoAspectRatio='FREE_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'/>
+---
+=== print every attribute
+  <print headerFormat='H' footerFormat='F' furniturePrinted='false' planPrinted='false' view3DPrinted='false' planScale='0.5' paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='REVERSE_LANDSCAPE'>
+    <printedLevel level='b'/>
+    <printedLevel level='a'/>
+  </print>
+  <level id='a' name='A' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <level id='b' name='B' elevation='3.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+---
+=== print printed level before its level
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'>
+    <printedLevel level='z'/>
+  </print>
+  <level id='z' name='Z' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+---
+=== print printed level outside print
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'/>
+  <level id='a' name='A' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+---
+=== print without printed level and minimal
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='LANDSCAPE'/>
+---
+=== print printed level without level
+! org.xml.sax.SAXException: Missing level attribute
+---
+=== print without paperWidth
+! org.xml.sax.SAXException: Missing float attribute paperWidth
+---
+=== compass every attribute
+  <compass x='10.5' y='20.5' diameter='30.5' northDirection='0.5' longitude='0.125' latitude='0.25' timeZone='Europe/Paris' visible='false'>
+    <property name='c' value='1'/>
+  </compass>
+---
+=== compass minimal
+  <compass x='10.5' y='20.5' diameter='30.5' northDirection='0.0' longitude='0.0' latitude='0.8982628' timeZone='UTC'/>
+---
+=== cameras
+  <observerCamera attribute='observerCamera' lens='FISHEYE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001' fixedSize='true'/>
+  <camera attribute='topCamera' lens='SPHERICAL' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+  <observerCamera attribute='storedCamera' id='s1' name='S1' lens='PINHOLE' x='7.5' y='8.5' z='9.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800002'/>
+  <camera attribute='storedCamera' id='camera-UUID' name='S2' lens='PINHOLE' x='10.5' y='11.5' z='12.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800003'/>
+---
+=== observer camera minimal
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='(clock)'/>
+---
+=== camera without fieldOfView
+! org.xml.sax.SAXException: Missing float attribute fieldOfView
+---
+=== level minimal
+  <level id='level-UUID' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+---
+=== level without name and id
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
+=== level without height
+! org.xml.sax.SAXException: Missing float attribute height
+---
+=== version with a plus
+@ version 6000
+---
+=== piece every attribute
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <pieceOfFurniture id='p1' level='l' catalogId='cat#1' name='Chair' creator='C' model='http://ainvest.test/m.obj' icon='http://ainvest.test/i.png' planIcon='http://ainvest.test/p.png' x='10.5' y='20.5' elevation='5.5' angle='0.5' pitch='0.125' roll='0.25' width='40.5' widthInPlan='41.5' depth='50.5' depthInPlan='51.5' height='90.5' heightInPlan='91.5' modelFlags='3' modelMirrored='true' visible='false' color='00FF0000' shininess='0.5' modelRotation='0 1 0 1 0 0 0 0 1' modelCenteredAtOrigin='false' modelSize='1234' description='D' information='I' license='Li' movable='false' price='12.50' valueAddedTaxPercentage='0.2' currency='EUR' staircaseCutOutShape='M0,0 L1,1' dropOnTopElevation='0.5' nameVisible='true' nameAngle='0.25' nameXOffset='1.5' nameYOffset='2.5'>
+    <property name='y' value='http://ainvest.test/y.png' type='CONTENT'/>
+    <property name='z' value='1'/>
+    <textStyle attribute='nameStyle' fontName='Serif' fontSize='12.5' bold='true' italic='true' alignment='RIGHT'/>
+    <texture name='Wood' width='20.5' height='10.5' image='http://ainvest.test/wood.jpg'/>
+    <material name='m1' key='k1' color='00112233' shininess='0.25'>
+      <texture name='Oak' width='5.5' height='6.5' image='http://ainvest.test/oak.jpg'/>
+    </material>
+    <material name='m2'/>
+    <transformation name='t1' matrix='1 0 0 0.5 0 1 0 0.25 0 0 1 0.125'/>
+  </pieceOfFurniture>
+---
+=== piece minimal
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+---
+=== piece flags false
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' modelFlags='1' horizontallyRotatable='false' resizable='false' deformable='false' texturable='false'/>
+---
+=== piece old version model centered
+@ version 5000
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Rotated' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' modelCenteredAtOrigin='false'/>
+---
+=== piece without width
+! org.xml.sax.SAXException: Missing float attribute width
+---
+=== piece without x
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.75' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+---
+=== piece modelRotation short
+! org.xml.sax.SAXException: Missing values for attribute modelRotation
+---
+=== piece price exponent
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' price='125' valueAddedTaxPercentage='0.5'/>
+---
+=== piece price point
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' price='12'/>
+---
+=== piece color negative
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' color='FFFFFFFF'/>
+---
+=== piece color with plus
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' color='0000FF00'/>
+---
+=== door or window every attribute
+  <doorOrWindow id='d' name='Door' x='1.5' y='2.5' width='90.5' depth='10.5' height='200.5' wallThickness='0.5' wallDistance='0.25' wallWidth='0.75' wallLeft='0.125' wallHeight='0.875' wallTop='0.0625' cutOutShape='M0,0 z' wallCutOutOnBothSides='true' widthDepthDeformable='false' boundToWall='false'>
+    <sash xAxis='1.5' yAxis='2.5' width='3.5' startAngle='0.5' endAngle='1.5'/>
+    <sash xAxis='4.5' yAxis='5.5' width='6.5' startAngle='0.25' endAngle='1.25'/>
+  </doorOrWindow>
+---
+=== door or window minimal
+  <doorOrWindow id='doorOrWindow-UUID' name='Door' x='1.5' y='2.5' width='90.5' depth='10.5' height='200.5'/>
+---
+=== door or window sash without endAngle
+! org.xml.sax.SAXException: Missing float attribute endAngle
+---
+=== piece with doorOrWindow attribute
+  <doorOrWindow id='doorOrWindow-UUID' name='Old door' x='1.5' y='2.5' width='90.5' depth='10.5' height='200.5' wallThickness='0.5' cutOutShape='M0,0 v1 h1 v-1 z' boundToWall='false'/>
+---
+=== light every attribute
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
+=== light minimal
+  <light id='light-UUID' name='Lamp' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' power='0.5'/>
+---
+=== light source without z
+! org.xml.sax.SAXException: Missing float attribute z
+---
+=== shelf unit
+  <shelfUnit id='shelfUnit-UUID' name='Shelf' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'>
+    <shelf elevation='0.5'/>
+    <shelf elevation='1.5'/>
+    <shelf xLower='0.5' yLower='0.25' zLower='0.125' xUpper='1.5' yUpper='1.25' zUpper='1.125'/>
+  </shelfUnit>
+---
+=== shelf without zUpper
+! org.xml.sax.SAXException: Missing float attribute zUpper
+---
+=== shelf without elevation
+! org.xml.sax.SAXException: Missing float attribute elevation
+---
+=== group nested
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <furnitureGroup id='g' level='l' catalogId='gc' name='G' creator='GC' x='30.5' y='40.5' width='43.5' depth='44.5' height='5.5' visible='false' description='GD' information='GI' license='GL' nameVisible='true' nameAngle='0.5' nameXOffset='1.5' nameYOffset='2.5'>
+    <pieceOfFurniture id='pieceOfFurniture-UUID' level='l' name='A' x='10.5' y='20.5' width='3.5' depth='4.5' height='5.5' visible='false'/>
+    <furnitureGroup id='furnitureGroup-UUID' level='l' name='Inner' x='40.5' y='50.5' width='23.5' depth='24.5' height='5.5' visible='false'>
+      <light id='light-UUID' level='l' name='B' x='30.5' y='40.5' width='3.5' depth='4.5' height='5.5' visible='false' power='0.5'/>
+      <doorOrWindow id='doorOrWindow-UUID' level='l' name='C' x='50.5' y='60.5' width='3.5' depth='4.5' height='5.5' visible='false'/>
+    </furnitureGroup>
+    <property name='g' value='1'/>
+    <textStyle attribute='nameStyle' fontSize='10.5'/>
+  </furnitureGroup>
+---
+=== group empty
+! java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+---
+=== material without name and texture outside material
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
+=== transformation without matrix
+! org.xml.sax.SAXException: Missing attribute matrix
+---
+=== transformation short matrix
+! org.xml.sax.SAXException: Missing values for attribute matrix
+---
+=== transformation without name
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'>
+    <transformation matrix='1 0 0 0 0 1 0 0 0 0 1 0'/>
+  </pieceOfFurniture>
+---
+=== texture without width
+! org.xml.sax.SAXException: Missing float attribute width
+---
+=== texture without image and name
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'>
+    <texture width='1.5' height='1.5'/>
+  </pieceOfFurniture>
+---
+=== text style without fontSize
+! org.xml.sax.SAXException: Missing float attribute fontSize
+---
+=== wall every attribute
+@ wall w1 property "w"=1
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w1' level='l' wallAtStart='w2' wallAtEnd='w2' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' height='250.5' heightAtEnd='200.5' thickness='7.5' arcExtent='0.5' pattern='hatchUp' topColor='00112233' leftSideColor='00445566' leftSideShininess='0.25' rightSideColor='00778899' rightSideShininess='0.5'>
+    <property name='w' value='1'/>
+    <texture attribute='leftSideTexture' name='L' width='1.5' height='2.5' image='http://ainvest.test/l.jpg'/>
+    <texture attribute='rightSideTexture' name='R' width='1.5' height='2.5' image='http://ainvest.test/r.jpg'/>
+    <baseboard attribute='leftSideBaseboard' thickness='1.5' height='10.5' color='00ABCDEF'/>
+    <baseboard attribute='rightSideBaseboard' thickness='2.5' height='12.5'>
+      <texture name='B' width='1.5' height='2.5' image='http://ainvest.test/b.jpg'/>
+    </baseboard>
+  </wall>
+  <wall id='w2' wallAtStart='w1' wallAtEnd='w1' xStart='100.5' yStart='0.25' xEnd='100.5' yEnd='50.5' thickness='7.5'/>
+---
+=== wall minimal
+  <wall id='wall-UUID' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== wall without thickness
+! org.xml.sax.SAXException: Missing float attribute thickness
+---
+=== wall unknown pattern
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== wall joined to itself and unknown
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== baseboard without attribute and texture order
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'>
+    <baseboard attribute='leftSideBaseboard' thickness='2.5' height='11.5'>
+      <texture name='B' width='1.5' height='2.5' image='http://ainvest.test/b.jpg'/>
+    </baseboard>
+    <baseboard attribute='rightSideBaseboard' thickness='1.5' height='10.5'/>
+  </wall>
+---
+=== baseboard without height
+! org.xml.sax.SAXException: Missing float attribute height
+---
+=== room every attribute
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <room id='r' level='l' name='Kitchen' nameAngle='0.5' nameXOffset='1.5' nameYOffset='2.5' areaVisible='true' areaAngle='0.25' areaXOffset='3.5' areaYOffset='4.5' floorVisible='false' floorColor='00112233' floorShininess='0.25' ceilingVisible='false' ceilingColor='00445566' ceilingShininess='0.5' ceilingFlat='true'>
+    <property name='r' value='1'/>
+    <textStyle attribute='nameStyle' fontSize='20.5'/>
+    <textStyle attribute='areaStyle' fontSize='10.5' alignment='LEFT'/>
+    <texture attribute='floorTexture' name='F' width='1.5' height='2.5' image='http://ainvest.test/f.jpg'/>
+    <texture attribute='ceilingTexture' name='C' width='1.5' height='2.5' image='http://ainvest.test/c.jpg'/>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+---
+=== room minimal
+  <room id='room-UUID'>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+---
+=== room one point
+! java.lang.IllegalStateException: Room points must containt at least two points
+---
+=== room without point
+! java.lang.IllegalStateException: Room points must containt at least two points
+---
+=== room point without y
+! org.xml.sax.SAXException: Missing float attribute y
+---
+=== polyline every attribute
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <polyline id='p' level='l' thickness='2.5' capStyle='ROUND' joinStyle='BEVEL' dashStyle='CUSTOMIZED' dashPattern='1.5 0.5 2.5' dashOffset='0.25' startArrowStyle='DELTA' endArrowStyle='DISC' elevation='10.5' color='00112233' closedPath='true'>
+    <property name='p' value='1'/>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+    <point x='10.5' y='10.5'/>
+  </polyline>
+---
+=== polyline minimal
+  <polyline id='polyline-UUID' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+  </polyline>
+---
+=== polyline one point
+  <polyline id='p' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+  </polyline>
+---
+=== dimension line every attribute
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <dimensionLine id='d' level='l' xStart='0.5' yStart='0.25' elevationStart='1.5' xEnd='100.5' yEnd='0.25' elevationEnd='2.5' offset='20.5' endMarkSize='5.5' pitch='0.5' color='00112233' visibleIn3D='true'>
+    <property name='d' value='1'/>
+    <textStyle attribute='lengthStyle' fontSize='15.5'/>
+  </dimensionLine>
+---
+=== dimension line minimal
+  <dimensionLine id='dimensionLine-UUID' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+---
+=== dimension line without offset
+! org.xml.sax.SAXException: Missing float attribute offset
+---
+=== label every attribute
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <label id='t' level='l' x='10.5' y='20.5' angle='0.5' elevation='5.5' pitch='0.25' color='00112233' outlineColor='00445566'>
+    <property name='t' value='1'/>
+    <textStyle fontName='Serif' fontSize='18.5' bold='true'/>
+    <text>Line 1&#10;Line &lt;2> &amp; &quot;3&quot;</text>
+  </label>
+---
+=== label minimal
+  <label id='label-UUID' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== label without text
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
+=== label without y
+! org.xml.sax.SAXException: Missing float attribute y
+---
+=== text outside label
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
+=== unknown element and attributes
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+  <label id='label-UUID' x='1.5' y='2.5'>
+    <text>T</text>
+  </label>
+---
+=== piece inside a wall and a level
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== unknown level references
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+  <room id='room-UUID'>
+    <point x='0.5' y='0.5'/>
+    <point x='1.5' y='0.5'/>
+  </room>
+  <polyline id='polyline-UUID' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='1.5' y='0.5'/>
+  </polyline>
+  <dimensionLine id='dimensionLine-UUID' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+  <label id='label-UUID' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== walls without id joined
+  <wall id='wall-UUID' xStart='0.5' yStart='0.5' xEnd='10.5' yEnd='0.5' thickness='1.5'/>
+  <wall id='wall-UUID' wallAtStart='w2' xStart='10.5' yStart='0.5' xEnd='10.5' yEnd='10.5' thickness='1.5'/>
+  <wall id='w2' xStart='10.5' yStart='10.5' xEnd='0.5' yEnd='0.5' thickness='1.5'/>
+---
+=== forward level reference
+<home version='7400' camera='topCamera' selectedLevel='l' wallHeight='250.0'>
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== duplicate level ids
+<home version='7400' camera='topCamera' selectedLevel='l' wallHeight='250.0'>
+  <level id='l' name='First' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <level id='l' name='Second' elevation='3.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w1' level='l' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+  <wall id='w2' level='l' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== duplicate wall ids
+  <wall id='w' xStart='0.5' yStart='0.5' xEnd='10.5' yEnd='0.5' thickness='1.5'/>
+  <wall id='w' wallAtEnd='x' xStart='10.5' yStart='0.5' xEnd='10.5' yEnd='10.5' thickness='1.5'/>
+  <wall id='x' wallAtStart='w' wallAtEnd='w' xStart='10.5' yStart='10.5' xEnd='0.5' yEnd='0.5' thickness='1.5'/>
+---
+=== duplicate piece ids
+  <pieceOfFurniture id='p' name='A' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <pieceOfFurniture id='p' name='B' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+---
+=== property without value
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== property content without value
+@ wall w property "d"=x
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'>
+    <property name='d' value='x'/>
+  </wall>
+---
+=== property repeated
+@ home property "a"=2
+  <property name='a' value='2'/>
+---
+=== property after children
+@ wall w property "late"=1
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'>
+    <property name='late' value='1'/>
+    <texture attribute='leftSideTexture' name='L' width='1.5' height='2.5' image='http://ainvest.test/l.jpg'/>
+  </wall>
+---
+=== furniture visible property without name
+! org.xml.sax.SAXException: Missing name attribute
+---
+=== furniture visible properties unknown
+  <furnitureVisibleProperty name='NOWHERE'/>
+---
+=== text style named like object members
+  <room id='room-UUID'>
+    <point x='0.5' y='0.5'/>
+    <point x='1.5' y='0.5'/>
+  </room>
+  <label id='label-UUID' x='1.5' y='2.5'>
+    <text>T</text>
+  </label>
+---
+=== texture named like object members
+  <room id='room-UUID'>
+    <point x='0.5' y='0.5'/>
+    <point x='1.5' y='0.5'/>
+  </room>
+---
+=== two documents
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'>
+    <printedLevel level='l'/>
+  </print>
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w' level='l' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'/>
+  <level id='m' name='M' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='v' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== two documents environment textures
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'>
+    <texture attribute='groundTexture' name='G' width='1.5' height='2.5' image='http://ainvest.test/g.jpg'/>
+  </environment>
+---
+---
+=== nested home
+@ version 6000
+<home version='7400' name='Outer' camera='topCamera' wallHeight='250.0'>
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+---
+=== root wall
+! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.addWall(com.eteks.sweethome3d.model.Wall)" because "this.home" is null
+---
+=== root property
+! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getPrint()" because "this.home" is null
+---
+=== root unknown element
+! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getPrint()" because "this.home" is null
+---
+=== root furniture visible property and printed level
+! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getPrint()" because "this.home" is null
+---
+=== reordered canonical
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800001'/>
+  </environment>
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'>
+    <printedLevel level='f'/>
+    <printedLevel level='g'/>
+  </print>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+  <observerCamera attribute='storedCamera' id='s1' name='S1' lens='PINHOLE' x='7.5' y='8.5' z='9.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800002'/>
+  <camera attribute='storedCamera' id='s2' name='S2' lens='PINHOLE' x='10.5' y='11.5' z='12.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800003'/>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+  <doorOrWindow id='door' level='g' name='Door' x='50.5' y='0.5' width='90.5' depth='10.5' height='200.5'/>
+  <furnitureGroup id='grp' level='f' name='Group' x='20.5' y='30.5' width='24.5' depth='24.5' height='4.5'>
+    <pieceOfFurniture id='a' level='f' name='A' x='10.5' y='20.5' width='4.5' depth='4.5' height='4.5'/>
+    <furnitureGroup id='inner' level='f' name='Inner' x='30.5' y='30.5' width='4.5' depth='24.5' height='4.5'>
+      <light id='b' level='f' name='B' x='30.5' y='20.5' width='4.5' depth='4.5' height='4.5' power='0.5'/>
+      <pieceOfFurniture id='c' level='f' name='C' x='30.5' y='40.5' width='4.5' depth='4.5' height='4.5'/>
+    </furnitureGroup>
+  </furnitureGroup>
+  <pieceOfFurniture id='p' level='f' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <wall id='w1' level='g' wallAtStart='w4' wallAtEnd='w2' xStart='0.5' yStart='0.5' xEnd='100.5' yEnd='0.5' thickness='7.5'/>
+  <wall id='w2' level='g' wallAtStart='w1' wallAtEnd='w3' xStart='100.5' yStart='0.5' xEnd='100.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w3' level='g' wallAtStart='w2' wallAtEnd='w4' xStart='100.5' yStart='100.5' xEnd='0.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w4' level='g' wallAtStart='w3' wallAtEnd='w1' xStart='0.5' yStart='100.5' xEnd='0.5' yEnd='0.5' thickness='7.5'/>
+  <room id='r' level='g' name='R'>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+  <polyline id='pl' level='f' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+  </polyline>
+  <dimensionLine id='dl' level='f' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+  <label id='lb' level='g' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== reordered reversed
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800001'/>
+  </environment>
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'>
+    <printedLevel level='f'/>
+    <printedLevel level='g'/>
+  </print>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+  <camera attribute='storedCamera' id='s2' name='S2' lens='PINHOLE' x='10.5' y='11.5' z='12.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800003'/>
+  <observerCamera attribute='storedCamera' id='s1' name='S1' lens='PINHOLE' x='7.5' y='8.5' z='9.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800002'/>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+  <pieceOfFurniture id='p' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <furnitureGroup id='grp' name='Group' x='20.5' y='30.5' width='24.5' depth='24.5' height='4.5'>
+    <pieceOfFurniture id='a' name='A' x='10.5' y='20.5' width='4.5' depth='4.5' height='4.5'/>
+    <furnitureGroup id='inner' name='Inner' x='30.5' y='30.5' width='4.5' depth='24.5' height='4.5'>
+      <light id='b' name='B' x='30.5' y='20.5' width='4.5' depth='4.5' height='4.5' power='0.5'/>
+      <pieceOfFurniture id='c' name='C' x='30.5' y='40.5' width='4.5' depth='4.5' height='4.5'/>
+    </furnitureGroup>
+  </furnitureGroup>
+  <doorOrWindow id='door' name='Door' x='50.5' y='0.5' width='90.5' depth='10.5' height='200.5'/>
+  <wall id='w4' wallAtStart='w3' wallAtEnd='w1' xStart='0.5' yStart='100.5' xEnd='0.5' yEnd='0.5' thickness='7.5'/>
+  <wall id='w3' wallAtStart='w2' wallAtEnd='w4' xStart='100.5' yStart='100.5' xEnd='0.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w2' wallAtStart='w1' wallAtEnd='w3' xStart='100.5' yStart='0.5' xEnd='100.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w1' wallAtStart='w4' wallAtEnd='w2' xStart='0.5' yStart='0.5' xEnd='100.5' yEnd='0.5' thickness='7.5'/>
+  <room id='r' name='R'>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+  <polyline id='pl' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+  </polyline>
+  <dimensionLine id='dl' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+  <label id='lb' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== reordered walls reversed and before levels
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800001'/>
+  </environment>
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'>
+    <printedLevel level='f'/>
+    <printedLevel level='g'/>
+  </print>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+  <observerCamera attribute='storedCamera' id='s1' name='S1' lens='PINHOLE' x='7.5' y='8.5' z='9.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800002'/>
+  <camera attribute='storedCamera' id='s2' name='S2' lens='PINHOLE' x='10.5' y='11.5' z='12.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800003'/>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+  <doorOrWindow id='door' level='g' name='Door' x='50.5' y='0.5' width='90.5' depth='10.5' height='200.5'/>
+  <furnitureGroup id='grp' level='f' name='Group' x='20.5' y='30.5' width='24.5' depth='24.5' height='4.5'>
+    <pieceOfFurniture id='a' level='f' name='A' x='10.5' y='20.5' width='4.5' depth='4.5' height='4.5'/>
+    <furnitureGroup id='inner' level='f' name='Inner' x='30.5' y='30.5' width='4.5' depth='24.5' height='4.5'>
+      <light id='b' level='f' name='B' x='30.5' y='20.5' width='4.5' depth='4.5' height='4.5' power='0.5'/>
+      <pieceOfFurniture id='c' level='f' name='C' x='30.5' y='40.5' width='4.5' depth='4.5' height='4.5'/>
+    </furnitureGroup>
+  </furnitureGroup>
+  <pieceOfFurniture id='p' level='f' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <wall id='w4' wallAtStart='w3' wallAtEnd='w1' xStart='0.5' yStart='100.5' xEnd='0.5' yEnd='0.5' thickness='7.5'/>
+  <wall id='w3' wallAtStart='w2' wallAtEnd='w4' xStart='100.5' yStart='100.5' xEnd='0.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w2' wallAtStart='w1' wallAtEnd='w3' xStart='100.5' yStart='0.5' xEnd='100.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w1' wallAtStart='w4' wallAtEnd='w2' xStart='0.5' yStart='0.5' xEnd='100.5' yEnd='0.5' thickness='7.5'/>
+  <room id='r' level='g' name='R'>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+  <polyline id='pl' level='f' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+  </polyline>
+  <dimensionLine id='dl' level='f' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+  <label id='lb' level='g' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== reordered elements before levels
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800001'/>
+  </environment>
+  <print paperWidth='20.5' paperHeight='29.5' paperTopMargin='1.5' paperLeftMargin='1.25' paperBottomMargin='1.75' paperRightMargin='1.125' paperOrientation='PORTRAIT'>
+    <printedLevel level='f'/>
+    <printedLevel level='g'/>
+  </print>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+  <observerCamera attribute='storedCamera' id='s1' name='S1' lens='PINHOLE' x='7.5' y='8.5' z='9.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800002'/>
+  <camera attribute='storedCamera' id='s2' name='S2' lens='PINHOLE' x='10.5' y='11.5' z='12.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800003'/>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+  <doorOrWindow id='door' name='Door' x='50.5' y='0.5' width='90.5' depth='10.5' height='200.5'/>
+  <furnitureGroup id='grp' name='Group' x='20.5' y='30.5' width='24.5' depth='24.5' height='4.5'>
+    <pieceOfFurniture id='a' name='A' x='10.5' y='20.5' width='4.5' depth='4.5' height='4.5'/>
+    <furnitureGroup id='inner' name='Inner' x='30.5' y='30.5' width='4.5' depth='24.5' height='4.5'>
+      <light id='b' name='B' x='30.5' y='20.5' width='4.5' depth='4.5' height='4.5' power='0.5'/>
+      <pieceOfFurniture id='c' name='C' x='30.5' y='40.5' width='4.5' depth='4.5' height='4.5'/>
+    </furnitureGroup>
+  </furnitureGroup>
+  <pieceOfFurniture id='p' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <wall id='w1' wallAtStart='w4' wallAtEnd='w2' xStart='0.5' yStart='0.5' xEnd='100.5' yEnd='0.5' thickness='7.5'/>
+  <wall id='w2' wallAtStart='w1' wallAtEnd='w3' xStart='100.5' yStart='0.5' xEnd='100.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w3' wallAtStart='w2' wallAtEnd='w4' xStart='100.5' yStart='100.5' xEnd='0.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w4' wallAtStart='w3' wallAtEnd='w1' xStart='0.5' yStart='100.5' xEnd='0.5' yEnd='0.5' thickness='7.5'/>
+  <room id='r' name='R'>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+  <polyline id='pl' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+  </polyline>
+  <dimensionLine id='dl' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+  <label id='lb' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== reordered cameras
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+    <camera attribute='cameraPath' id='camera-UUID' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800001'/>
+  </environment>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='4.5' y='5.5' z='6.5' yaw='0.75' pitch='0.125' fieldOfView='1.125' time='1795348800001'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='1.5' y='2.5' z='3.5' yaw='0.5' pitch='0.25' fieldOfView='1.25' time='1795348800000'/>
+  <camera attribute='storedCamera' id='s2' name='S2' lens='PINHOLE' x='10.5' y='11.5' z='12.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800003'/>
+  <observerCamera attribute='storedCamera' id='s1' name='S1' lens='PINHOLE' x='7.5' y='8.5' z='9.5' yaw='0.5' pitch='0.5' fieldOfView='0.5' time='1795348800002'/>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+---
+=== reordered group children
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+  <furnitureGroup id='grp' level='f' name='Group' x='20.5' y='30.5' width='24.5' depth='24.5' height='4.5'>
+    <furnitureGroup id='inner' level='f' name='Inner' x='30.5' y='30.5' width='4.5' depth='24.5' height='4.5'>
+      <pieceOfFurniture id='c' level='f' name='C' x='30.5' y='40.5' width='4.5' depth='4.5' height='4.5'/>
+      <light id='b' level='f' name='B' x='30.5' y='20.5' width='4.5' depth='4.5' height='4.5' power='0.5'/>
+    </furnitureGroup>
+    <pieceOfFurniture id='a' level='f' name='A' x='10.5' y='20.5' width='4.5' depth='4.5' height='4.5'/>
+  </furnitureGroup>
+---
+=== reordered door after walls
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+  <doorOrWindow id='door' level='g' name='Door' x='50.5' y='0.5' width='90.5' depth='10.5' height='200.5'/>
+  <wall id='w1' level='g' wallAtStart='w4' wallAtEnd='w2' xStart='0.5' yStart='0.5' xEnd='100.5' yEnd='0.5' thickness='7.5'/>
+  <wall id='w2' level='g' wallAtStart='w1' wallAtEnd='w3' xStart='100.5' yStart='0.5' xEnd='100.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w3' level='g' wallAtStart='w2' wallAtEnd='w4' xStart='100.5' yStart='100.5' xEnd='0.5' yEnd='100.5' thickness='7.5'/>
+  <wall id='w4' level='g' wallAtStart='w3' wallAtEnd='w1' xStart='0.5' yStart='100.5' xEnd='0.5' yEnd='0.5' thickness='7.5'/>
+---
+=== reordered wall children
+@ wall w property "w"=1
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'>
+    <property name='w' value='1'/>
+    <texture attribute='leftSideTexture' name='L' width='1.5' height='2.5' image='http://ainvest.test/l.jpg'/>
+    <texture attribute='rightSideTexture' name='R' width='1.5' height='2.5' image='http://ainvest.test/r.jpg'/>
+    <baseboard attribute='leftSideBaseboard' thickness='1.5' height='10.5'/>
+    <baseboard attribute='rightSideBaseboard' thickness='2.5' height='12.5'>
+      <texture name='B' width='1.5' height='2.5' image='http://ainvest.test/b.jpg'/>
+    </baseboard>
+  </wall>
+---
+=== reordered room children
+  <room id='r'>
+    <property name='r' value='1'/>
+    <textStyle attribute='nameStyle' fontSize='20.5'/>
+    <textStyle attribute='areaStyle' fontSize='10.5'/>
+    <texture attribute='ceilingTexture' name='C' width='1.5' height='2.5' image='http://ainvest.test/c.jpg'/>
+    <point x='0.5' y='0.5'/>
+    <point x='100.5' y='0.5'/>
+    <point x='100.5' y='100.5'/>
+  </room>
+---
+=== reordered piece children
+  <pieceOfFurniture id='p' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'>
+    <property name='z' value='1'/>
+    <textStyle attribute='nameStyle' fontSize='10.5'/>
+    <texture name='W' width='1.5' height='2.5' image='http://ainvest.test/w.jpg'/>
+    <material name='m2'/>
+    <material name='m1'>
+      <texture name='O' width='1.5' height='2.5' image='http://ainvest.test/o.jpg'/>
+    </material>
+    <transformation name='t' matrix='1 0 0 0 0 1 0 0 0 0 1 0'/>
+  </pieceOfFurniture>
+---
+=== reordered label children
+  <label id='lb' x='10.5' y='20.5'>
+    <property name='l' value='1'/>
+    <textStyle fontSize='10.5'/>
+    <text>T</text>
+  </label>
+---
+=== reordered home children
+@ home property "h"=1
+<home version='7400' camera='topCamera' selectedLevel='f' wallHeight='250.0'>
+  <property name='h' value='1'/>
+  <furnitureVisibleProperty name='PRICE'/>
+  <backgroundImage image='http://ainvest.test/h.png' scaleDistance='1.5' scaleDistanceXStart='0.5' scaleDistanceYStart='0.5' scaleDistanceXEnd='1.5' scaleDistanceYEnd='0.5'/>
+  <compass x='1.5' y='2.5' diameter='3.5' northDirection='0.0' longitude='0.0' latitude='0.8982628' timeZone='UTC'/>
+  <level id='g' name='Ground' elevation='0.5' floorThickness='12.5' height='250.5' elevationIndex='0'/>
+  <level id='f' name='First' elevation='263.5' floorThickness='12.5' height='250.5' elevationIndex='1'/>
+---
+=== piece without name
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
+=== group without name
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---
