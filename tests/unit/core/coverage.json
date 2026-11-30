@@ -34,23 +34,23 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1996,
-      "total": 2006
+      "covered": 1971,
+      "total": 1971
     },
     "branches": {
-      "covered": 960,
-      "total": 992
+      "covered": 469,
+      "total": 470
     },
     "functions": {
-      "covered": 53,
+      "covered": 56,
       "total": 56
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 9,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -60,9 +60,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 30
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/io/ObjectXMLExporter.ts": {

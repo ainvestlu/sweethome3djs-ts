@@ -413,290 +413,212 @@
  * @extends DefaultHandler
  */
 class HomeXMLHandler extends DefaultHandler {
-    /*private*/ preferences: any;
+    private preferences: UserPreferences;
 
-    /*private*/ home: Home;
+    private home: Home = null;
 
-    /*private*/ buffer: { str: string, toString: Function }
+    /**
+     * The URL of the home file whose <code>Home.xml</code> entry is read, set by HomeRecorder.js: parseContent reads the contents
+     * it names inside it (the JS edition's replacement of Java's content context).
+     */
+    homeUrl: string;
 
-    /*private*/ elements: Array<string>;
+    private buffer: StringBuilder = new StringBuilder();
 
-    /*private*/ attributes: Array<any>;
+    private elements: string[] = [];
 
-    /*private*/ groupsFurniture: Array<Array<HomePieceOfFurniture>>;
+    private attributes: Array<Map<string, string>> = [];
 
-    /*private*/ properties: Array<Map<string | null, string | Content | null>>;
+    private groupsFurniture: Array<HomePieceOfFurniture[]> = [];
 
-    /*private*/ textStyles: Array<any>;
+    private properties: Array<Map<string | null, string | Content | null>> = [];
 
-    /*private*/ levels: Map<string | null, Level>;
+    private textStyles: Array<Map<string, TextStyle>> = [];
 
-    /*private*/ joinedWalls: Map<string | null, HomeXMLHandler.JoinedWall>;
+    private levels: Map<string | null, Level> = new Map();
 
-    /*private*/ homeElementName: string;
+    private joinedWalls: Map<string | null, HomeXMLHandler.JoinedWall> = new Map();
 
-    /*private*/ labelText: string;
+    private homeElementName: string = null;
 
-    /*private*/ leftSideBaseboard: Baseboard;
+    private labelText: string = null;
 
-    /*private*/ rightSideBaseboard: Baseboard;
+    private leftSideBaseboard: Baseboard = null;
 
-    /*private*/ homeBackgroundImage: BackgroundImage;
+    private rightSideBaseboard: Baseboard = null;
 
-    /*private*/ backgroundImage: BackgroundImage;
+    private homeBackgroundImage: BackgroundImage = null;
 
-    /*private*/ textures: any;
+    private backgroundImage: BackgroundImage = null;
 
-    /*private*/ materials: Array<HomeMaterial>;
+    private textures: Map<string, HomeTexture> = new Map();
 
-    /*private*/ transformations: Array<Transformation>;
+    private materials: HomeMaterial[] = [];
 
-    /*private*/ materialTexture: HomeTexture;
+    private transformations: Transformation[] = [];
 
-    /*private*/ sashes: Array<Sash>;
+    private materialTexture: HomeTexture = null;
 
-    /*private*/ lightSources: Array<LightSource>;
+    private sashes: Sash[] = [];
 
-    /*private*/ lightSourceMaterialNames: Array<string>;
+    private lightSources: LightSource[] = [];
 
-    /*private*/ shelfBoxes: Array<BoxBounds>;
+    private lightSourceMaterialNames: string[] = [];
 
-    /*private*/ shelfElevations: Array<number>;
+    private shelfBoxes: BoxBounds[] = [];
 
-    /*private*/ points: Array<number[]>;
+    private shelfElevations: number[] = [];
 
-    /*private*/ furnitureVisiblePropertyNames: Array<string>;
+    private points: number[][] = [];
 
-    /*private*/ printedLevelIds: Array<string>;
+    private furnitureVisiblePropertyNames: string[] = [];
+
+    private printedLevelIds: string[] = [];
 
     static UNIQUE_ATTRIBUTE: string = "@&unique&@";
 
-    public constructor(preferences?: any) {
-        if (((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null)) {
-            let __args = arguments;
-            super();
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.home === undefined) { this.home = null; } 
-            if (this.homeElementName === undefined) { this.homeElementName = null; } 
-            if (this.labelText === undefined) { this.labelText = null; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.homeBackgroundImage === undefined) { this.homeBackgroundImage = null; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.materialTexture === undefined) { this.materialTexture = null; } 
-            this.buffer = { str: "", toString: function() { return this.str; } };
-            this.elements = <any>([]);
-            this.attributes = <any>([]);
-            this.groupsFurniture = <any>([]);
-            this.properties = <any>([]);
-            this.textStyles = <any>([]);
-            this.levels = new Map();
-            this.joinedWalls = new Map();
-            this.textures = <any>({});
-            this.materials = <any>([]);
-            this.transformations = <any>([]);
-            this.sashes = <any>([]);
-            this.lightSources = <any>([]);
-            this.lightSourceMaterialNames = <any>([]);
-            this.shelfBoxes = <any>([]);
-            this.shelfElevations = <any>([]);
-            this.points = <any>([]);
-            this.furnitureVisiblePropertyNames = <any>([]);
-            this.printedLevelIds = <any>([]);
-            this.preferences = preferences != null ? preferences : new DefaultUserPreferences(false, null);
-        } else if (preferences === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let preferences: any = null;
-                super();
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.home === undefined) { this.home = null; } 
-                if (this.homeElementName === undefined) { this.homeElementName = null; } 
-                if (this.labelText === undefined) { this.labelText = null; } 
-                if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-                if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-                if (this.homeBackgroundImage === undefined) { this.homeBackgroundImage = null; } 
-                if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-                if (this.materialTexture === undefined) { this.materialTexture = null; } 
-                this.buffer = { str: "", toString: function() { return this.str; } };
-                this.elements = <any>([]);
-                this.attributes = <any>([]);
-                this.groupsFurniture = <any>([]);
-                this.properties = <any>([]);
-                this.textStyles = <any>([]);
-                this.levels = new Map();
-                this.joinedWalls = new Map();
-                this.textures = <any>({});
-                this.materials = <any>([]);
-                this.transformations = <any>([]);
-                this.sashes = <any>([]);
-                this.lightSources = <any>([]);
-                this.lightSourceMaterialNames = <any>([]);
-                this.shelfBoxes = <any>([]);
-                this.shelfElevations = <any>([]);
-                this.points = <any>([]);
-                this.furnitureVisiblePropertyNames = <any>([]);
-                this.printedLevelIds = <any>([]);
-                this.preferences = preferences != null ? preferences : new DefaultUserPreferences(false, null);
-            }
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.home === undefined) { this.home = null; } 
-            if (this.homeElementName === undefined) { this.homeElementName = null; } 
-            if (this.labelText === undefined) { this.labelText = null; } 
-            if (this.leftSideBaseboard === undefined) { this.leftSideBaseboard = null; } 
-            if (this.rightSideBaseboard === undefined) { this.rightSideBaseboard = null; } 
-            if (this.homeBackgroundImage === undefined) { this.homeBackgroundImage = null; } 
-            if (this.backgroundImage === undefined) { this.backgroundImage = null; } 
-            if (this.materialTexture === undefined) { this.materialTexture = null; } 
-            this.buffer = { str: "", toString: function() { return this.str; } };
-            this.elements = <any>([]);
-            this.attributes = <any>([]);
-            this.groupsFurniture = <any>([]);
-            this.properties = <any>([]);
-            this.textStyles = <any>([]);
-            this.levels = new Map();
-            this.joinedWalls = new Map();
-            this.textures = <any>({});
-            this.materials = <any>([]);
-            this.transformations = <any>([]);
-            this.sashes = <any>([]);
-            this.lightSources = <any>([]);
-            this.lightSourceMaterialNames = <any>([]);
-            this.shelfBoxes = <any>([]);
-            this.shelfElevations = <any>([]);
-            this.points = <any>([]);
-            this.furnitureVisiblePropertyNames = <any>([]);
-            this.printedLevelIds = <any>([]);
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a handler that reads homes with the given preferences, or with new default preferences when they are null or not
+     * given: the two Java constructors (HomeXMLHandler.java:505-511) telescope, <code>HomeXMLHandler()</code> being
+     * <code>this(null)</code>.
+     * @java HomeXMLHandler()
+     * @java HomeXMLHandler(com.eteks.sweethome3d.model.UserPreferences)
+     */
+    public constructor(preferences: UserPreferences | null = null) {
+        super();
+        this.preferences = preferences != null ? preferences : new DefaultUserPreferences(false, null);
     }
 
     /**
-     * 
+     *
      */
     public startDocument() {
         this.home = null;
-        /* clear */(this.elements.length = 0);
-        /* clear */(this.attributes.length = 0);
-        /* clear */(this.groupsFurniture.length = 0);
+        this.elements.length = 0;
+        this.attributes.length = 0;
+        this.groupsFurniture.length = 0;
         this.levels.clear();
         this.joinedWalls.clear();
     }
 
     /**
-     * 
+     *
      * @param {string} uri
      * @param {string} localName
      * @param {string} name
      * @param {Attributes} attributes
      */
     public startElement(uri: string, localName: string, name: string, attributes: Attributes) {
-        /* setLength */((sb, length) => sb.str = sb.str.substring(0, length))(this.buffer, 0);
-        /* push */(this.elements.push(name)>0);
-        const attributesMap: any = <any>({});
-        for(let i: number = 0; i < attributes.getLength(); i++) {{
-            /* put */(attributesMap[attributes.getQName(i)] = attributes.getValue(i).replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
-        };}
-        /* push */(this.attributes.push(attributesMap)>0);
-        if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)){
-            /* push */(this.properties.push(new Map())>0);
-            /* push */(this.textStyles.push({})>0);
+        this.buffer.setLength(0);
+        this.elements.push(name);
+        const attributesMap: Map<string, string> = new Map();
+        for (let i = 0; i < attributes.getLength(); i++) {
+            // the adapter decodes the entities jsXmlSaxParser leaves in a value (SAXParserJSweetAdapter.java:63-68, defect 16)
+            attributesMap.set(attributes.getQName(i), attributes.getValue(i).replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
         }
-        if ("home" === name){
+        this.attributes.push(attributesMap);
+        if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)) {
+            this.properties.push(new Map());
+            this.textStyles.push(new Map());
+        }
+        if ("home" === name) {
             this.setHome(this.createHome(name, attributesMap));
-            /* clear */(this.furnitureVisiblePropertyNames.length = 0);
+            this.furnitureVisiblePropertyNames.length = 0;
             this.homeBackgroundImage = null;
-        } else if ("environment" === name){
-            /* clear */(obj => { for (let member in obj) delete obj[member]; })(this.textures);
-        } else if ("level" === name){
+        } else if ("environment" === name) {
+            this.textures.clear();
+        } else if ("level" === name) {
             this.backgroundImage = null;
-        } else if (("pieceOfFurniture" === name) || ("doorOrWindow" === name) || ("light" === name) || ("shelfUnit" === name) || ("furnitureGroup" === name)){
-            /* clear */(obj => { for (let member in obj) delete obj[member]; })(this.textures);
-            /* clear */(this.materials.length = 0);
-            /* clear */(this.transformations.length = 0);
-            /* clear */(this.sashes.length = 0);
-            /* clear */(this.lightSources.length = 0);
-            /* clear */(this.lightSourceMaterialNames.length = 0);
-            /* clear */(this.shelfBoxes.length = 0);
-            /* clear */(this.shelfElevations.length = 0);
-            if ("furnitureGroup" === name){
-                /* push */(this.groupsFurniture.push([])>0);
+        } else if (("pieceOfFurniture" === name) || ("doorOrWindow" === name) || ("light" === name) || ("shelfUnit" === name) || ("furnitureGroup" === name)) {
+            this.textures.clear();
+            this.materials.length = 0;
+            this.transformations.length = 0;
+            this.sashes.length = 0;
+            this.lightSources.length = 0;
+            this.lightSourceMaterialNames.length = 0;
+            this.shelfBoxes.length = 0;
+            this.shelfElevations.length = 0;
+            if ("furnitureGroup" === name) {
+                this.groupsFurniture.push([]);
             }
-        } else if ("room" === name){
-            /* clear */(obj => { for (let member in obj) delete obj[member]; })(this.textures);
-            /* clear */(this.points.length = 0);
-        } else if ("polyline" === name){
-            /* clear */(this.points.length = 0);
-        } else if ("label" === name){
+        } else if ("room" === name) {
+            this.textures.clear();
+            this.points.length = 0;
+        } else if ("polyline" === name) {
+            this.points.length = 0;
+        } else if ("label" === name) {
             this.labelText = null;
-        } else if ("wall" === name){
-            /* clear */(obj => { for (let member in obj) delete obj[member]; })(this.textures);
+        } else if ("wall" === name) {
+            this.textures.clear();
             this.leftSideBaseboard = null;
             this.rightSideBaseboard = null;
-        } else if ("baseboard" === name){
-            /* remove */(map => { let deleted = this.textures[HomeXMLHandler.UNIQUE_ATTRIBUTE];delete this.textures[HomeXMLHandler.UNIQUE_ATTRIBUTE];return deleted;})(this.textures);
-        } else if ("material" === name){
+        } else if ("baseboard" === name) {
+            this.textures.delete(HomeXMLHandler.UNIQUE_ATTRIBUTE);
+        } else if ("material" === name) {
             this.materialTexture = null;
         }
     }
 
     /**
-     * 
+     *
      * @param {char[]} ch
      * @param {number} start
      * @param {number} length
      */
     public characters(ch: string[], start: number, length: number) {
-        /* append */(sb => { sb.str += (<any>ch).substr(start, length); return sb; })(this.buffer);
+        // StringBuilder.append(char[], int, int); the page's SAX parser (jsXmlSaxParser) gives the characters as a string, which
+        // Array.prototype.slice reads as it reads a char[]
+        this.buffer.append(Array.prototype.slice.call(ch, start, start + length).join(""));
     }
 
     /**
-     * 
+     *
      * @param {string} uri
      * @param {string} localName
      * @param {string} name
      */
     public endElement(uri: string, localName: string, name: string) {
-        /* pop */this.elements.pop();
-        const parent: string = /* isEmpty */(this.elements.length == 0) ? null : /* peek */(a => a.length==0 ? null : a[a.length-1])(this.elements);
-        const attributesMap: any = /* pop */this.attributes.pop();
-        if (this.homeElementName != null && (this.homeElementName === name)){
+        this.elements.pop();
+        const parent: string = this.elements.length === 0 ? null : HomeXMLHandler.peek(this.elements);
+        const attributesMap: Map<string, string> = this.attributes.pop();
+        const get = (attribute: string): string => HomeXMLHandler.get(attributesMap, attribute);
+        if (this.homeElementName != null && this.homeElementName === name) {
             this.setHomeAttributes(this.home, name, attributesMap);
-        } else if ("furnitureVisibleProperty" === name){
-            if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "name") == null){
+        } else if ("furnitureVisibleProperty" === name) {
+            if (get("name") == null) {
                 throw new SAXException("Missing name attribute");
             }
-            /* add */(this.furnitureVisiblePropertyNames.push(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "name"))>0);
-        } else if ("environment" === name){
+            this.furnitureVisiblePropertyNames.push(get("name"));
+        } else if ("environment" === name) {
             this.setEnvironmentAttributes(this.home.getEnvironment(), name, attributesMap);
-        } else if ("compass" === name){
+        } else if ("compass" === name) {
             this.setCompassAttributes(this.home.getCompass(), name, attributesMap);
-        } else if ("print" === name){
+        } else if ("print" === name) {
             this.home.setPrint(this.createPrint(attributesMap));
-        } else if (("printedLevel" === name) && ("print" === parent)){
-            if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level") == null){
+        } else if (("printedLevel" === name) && ("print" === parent)) {
+            if (get("level") == null) {
                 throw new SAXException("Missing level attribute");
             }
-            /* add */(this.printedLevelIds.push(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level"))>0);
-        } else if ("level" === name){
+            this.printedLevelIds.push(get("level"));
+        } else if ("level" === name) {
             const level: Level = this.createLevel(name, attributesMap);
             this.setLevelAttributes(level, name, attributesMap);
-            this.levels.set(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "id"), level);
+            this.levels.set(get("id"), level);
             this.home.addLevel(level);
-        } else if (("camera" === name) || ("observerCamera" === name)){
+        } else if (("camera" === name) || ("observerCamera" === name)) {
             const camera: Camera = this.createCamera(name, attributesMap);
             this.setCameraAttributes(camera, name, attributesMap);
-            const attribute: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "attribute");
-            if ("cameraPath" === attribute){
-                const cameraPath: Array<Camera> = <any>(this.home.getEnvironment().getVideoCameraPath().slice(0));
-                /* add */(cameraPath.push(camera)>0);
+            const attribute: string = get("attribute");
+            if ("cameraPath" === attribute) {
+                const cameraPath: Camera[] = this.home.getEnvironment().getVideoCameraPath().slice(0);
+                cameraPath.push(camera);
                 this.home.getEnvironment().setVideoCameraPath(cameraPath);
-            } else if ("topCamera" === attribute){
+            } else if ("topCamera" === attribute) {
                 const topCamera: Camera = this.home.getTopCamera();
                 topCamera.setCamera(camera);
                 topCamera.setTime(camera.getTime());
                 topCamera.setLens(camera.getLens());
-            } else if ("observerCamera" === attribute){
+            } else if ("observerCamera" === attribute) {
                 const observerCamera: ObserverCamera = this.home.getObserverCamera();
                 observerCamera.setCamera(camera);
                 observerCamera.setTime(camera.getTime());
@@ -705,198 +627,203 @@ class HomeXMLHandler extends DefaultHandler {
                     throw ClassCastException.cannotCast((camera.constructor as HomeObject.JavaClass).__class, "com.eteks.sweethome3d.model.ObserverCamera");
                 }
                 observerCamera.setFixedSize(camera.isFixedSize());
-            } else if ("storedCamera" === attribute){
-                const storedCameras: Array<Camera> = <any>(this.home.getStoredCameras().slice(0));
-                /* add */(storedCameras.push(camera)>0);
+            } else if ("storedCamera" === attribute) {
+                const storedCameras: Camera[] = this.home.getStoredCameras().slice(0);
+                storedCameras.push(camera);
                 this.home.setStoredCameras(storedCameras);
             }
-        } else if (("pieceOfFurniture" === name) || ("doorOrWindow" === name) || ("light" === name) || ("shelfUnit" === name) || ("furnitureGroup" === name)){
-            const piece: HomePieceOfFurniture = "furnitureGroup" === name ? this.createFurnitureGroup(name, attributesMap, /* pop */this.groupsFurniture.pop()) : this.createPieceOfFurniture(name, attributesMap);
+        } else if (("pieceOfFurniture" === name) || ("doorOrWindow" === name) || ("light" === name) || ("shelfUnit" === name) || ("furnitureGroup" === name)) {
+            const piece: HomePieceOfFurniture = "furnitureGroup" === name
+                ? this.createFurnitureGroup(name, attributesMap, this.groupsFurniture.pop())
+                : this.createPieceOfFurniture(name, attributesMap);
             this.setPieceOfFurnitureAttributes(piece, name, attributesMap);
-            if (this.homeElementName != null && (this.homeElementName === parent)){
+            if (this.homeElementName != null && this.homeElementName === parent) {
                 this.home.addPieceOfFurniture(piece);
-                const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
-                if (levelId != null){
+                const levelId: string = get("level");
+                if (levelId != null) {
                     piece.setLevel(HomeXMLHandler.get(this.levels, levelId));
                 }
-            } else if ("furnitureGroup" === parent){
-                /* add */(/* peek */(a => a.length==0 ? null : a[a.length-1])(this.groupsFurniture).push(piece)>0);
+            } else if ("furnitureGroup" === parent) {
+                HomeXMLHandler.peek(this.groupsFurniture).push(piece);
             }
-        } else if ("wall" === name){
+        } else if ("wall" === name) {
             const wall: Wall = this.createWall(name, attributesMap);
-            this.joinedWalls.set(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "id"), new HomeXMLHandler.JoinedWall(wall, /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "wallAtStart"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "wallAtEnd")));
+            this.joinedWalls.set(get("id"), new HomeXMLHandler.JoinedWall(wall, get("wallAtStart"), get("wallAtEnd")));
             this.setWallAttributes(wall, name, attributesMap);
             this.home.addWall(wall);
-            const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
-            if (levelId != null){
+            const levelId: string = get("level");
+            if (levelId != null) {
                 wall.setLevel(HomeXMLHandler.get(this.levels, levelId));
             }
-        } else if ("baseboard" === name){
+        } else if ("baseboard" === name) {
             const baseboard: Baseboard = this.createBaseboard(name, attributesMap);
-            if ("leftSideBaseboard" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "attribute")){
+            if ("leftSideBaseboard" === get("attribute")) {
                 this.leftSideBaseboard = baseboard;
             } else {
                 this.rightSideBaseboard = baseboard;
             }
-        } else if ("room" === name){
-            const room: Room = this.createRoom(name, attributesMap, /* toArray */this.points.slice(0));
+        } else if ("room" === name) {
+            const room: Room = this.createRoom(name, attributesMap, this.points.slice(0));
             this.setRoomAttributes(room, name, attributesMap);
             this.home.addRoom(room);
-            const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
-            if (levelId != null){
+            const levelId: string = get("level");
+            if (levelId != null) {
                 room.setLevel(HomeXMLHandler.get(this.levels, levelId));
             }
-        } else if ("polyline" === name){
-            const polyline: Polyline = this.createPolyline(name, attributesMap, /* toArray */this.points.slice(0));
+        } else if ("polyline" === name) {
+            const polyline: Polyline = this.createPolyline(name, attributesMap, this.points.slice(0));
             this.setPolylineAttributes(polyline, name, attributesMap);
             this.home.addPolyline(polyline);
-            const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
-            if (levelId != null){
+            const levelId: string = get("level");
+            if (levelId != null) {
                 polyline.setLevel(HomeXMLHandler.get(this.levels, levelId));
             }
-        } else if ("dimensionLine" === name){
+        } else if ("dimensionLine" === name) {
             const dimensionLine: DimensionLine = this.createDimensionLine(name, attributesMap);
             this.setDimensionLineAttributes(dimensionLine, name, attributesMap);
             this.home.addDimensionLine(dimensionLine);
-            const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
-            if (levelId != null){
+            const levelId: string = get("level");
+            if (levelId != null) {
                 dimensionLine.setLevel(HomeXMLHandler.get(this.levels, levelId));
             }
-        } else if ("label" === name){
+        } else if ("label" === name) {
             const label: Label = this.createLabel(name, attributesMap, this.labelText);
             this.setLabelAttributes(label, name, attributesMap);
             this.home.addLabel(label);
-            const levelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "level");
-            if (levelId != null){
+            const levelId: string = get("level");
+            if (levelId != null) {
                 label.setLevel(HomeXMLHandler.get(this.levels, levelId));
             }
-        } else if ("text" === name){
+        } else if ("text" === name) {
             this.labelText = this.getCharacters();
-        } else if ("textStyle" === name){
-            const attribute: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "attribute");
-            /* put */(HomeXMLHandler.peek(this.textStyles)[attribute != null ? attribute : HomeXMLHandler.UNIQUE_ATTRIBUTE] = this.createTextStyle(name, attributesMap));
-        } else if ("texture" === name){
-            if ("material" === parent){
+        } else if ("textStyle" === name) {
+            const attribute: string = get("attribute");
+            HomeXMLHandler.peek(this.textStyles).set(attribute != null ? attribute : HomeXMLHandler.UNIQUE_ATTRIBUTE, this.createTextStyle(name, attributesMap));
+        } else if ("texture" === name) {
+            if ("material" === parent) {
                 this.materialTexture = this.createTexture(name, attributesMap);
             } else {
-                const attribute: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "attribute");
-                /* put */(this.textures[attribute != null ? attribute : HomeXMLHandler.UNIQUE_ATTRIBUTE] = this.createTexture(name, attributesMap));
+                const attribute: string = get("attribute");
+                this.textures.set(attribute != null ? attribute : HomeXMLHandler.UNIQUE_ATTRIBUTE, this.createTexture(name, attributesMap));
             }
-        } else if ("material" === name){
-            /* add */(this.materials.push(this.createMaterial(name, attributesMap))>0);
-        } else if ("transformation" === name){
-            const matrixAttribute: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "matrix");
-            if (matrixAttribute == null){
+        } else if ("material" === name) {
+            this.materials.push(this.createMaterial(name, attributesMap));
+        } else if ("transformation" === name) {
+            const matrixAttribute: string = get("matrix");
+            if (matrixAttribute == null) {
                 throw new SAXException("Missing attribute matrix");
             } else {
                 const values: string[] = JavaString.split(matrixAttribute, " ", 12);
-                if (values.length < 12){
+                if (values.length < 12) {
                     throw new SAXException("Missing values for attribute matrix");
                 }
-                try {
-                    const matrix: number[][] = [[/* parseFloat */parseFloat(values[0]), /* parseFloat */parseFloat(values[1]), /* parseFloat */parseFloat(values[2]), /* parseFloat */parseFloat(values[3])], [/* parseFloat */parseFloat(values[4]), /* parseFloat */parseFloat(values[5]), /* parseFloat */parseFloat(values[6]), /* parseFloat */parseFloat(values[7])], [/* parseFloat */parseFloat(values[8]), /* parseFloat */parseFloat(values[9]), /* parseFloat */parseFloat(values[10]), /* parseFloat */parseFloat(values[11])]];
-                    const transformation: Transformation = new Transformation(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "name"), matrix);
-                    /* add */(this.transformations.push(<Transformation>this.resolveObject(transformation, name, attributesMap))>0);
-                } catch(ex) {
-                    throw new SAXException("Invalid value for attribute matrix", ex);
-                }
+                // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for attribute matrix"): JavaScript's
+                // parseFloat never throws, and the io wave's Task 5 brings Java's float parsing
+                const matrix: number[][] = [
+                    [parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2]), parseFloat(values[3])],
+                    [parseFloat(values[4]), parseFloat(values[5]), parseFloat(values[6]), parseFloat(values[7])],
+                    [parseFloat(values[8]), parseFloat(values[9]), parseFloat(values[10]), parseFloat(values[11])]];
+                const transformation: Transformation = new Transformation(get("name"), matrix);
+                this.transformations.push(<Transformation>this.resolveObject(transformation, name, attributesMap));
             }
-        } else if ("point" === name){
-            /* add */(this.points.push([this.parseFloat(attributesMap, "x"), this.parseFloat(attributesMap, "y")])>0);
-        } else if ("sash" === name){
-            const sash: Sash = new Sash(this.parseFloat(attributesMap, "xAxis"), this.parseFloat(attributesMap, "yAxis"), this.parseFloat(attributesMap, "width"), this.parseFloat(attributesMap, "startAngle"), this.parseFloat(attributesMap, "endAngle"));
-            /* add */(this.sashes.push(<Sash>this.resolveObject(sash, name, attributesMap))>0);
-        } else if ("lightSource" === name){
-            const lightSource: LightSource = new LightSource(this.parseFloat(attributesMap, "x"), this.parseFloat(attributesMap, "y"), this.parseFloat(attributesMap, "z"), HomeXMLHandler.intValue(this.parseOptionalColor(attributesMap, "color")), this.parseOptionalFloat(attributesMap, "diameter"));
-            /* add */(this.lightSources.push(<LightSource>this.resolveObject(lightSource, name, attributesMap))>0);
-        } else if ("lightSourceMaterial" === name){
-            /* add */(this.lightSourceMaterialNames.push(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "name"))>0);
-        } else if ("shelf" === name){
-            if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "xLower") != null){
-                /* add */(this.shelfBoxes.push(new BoxBounds(this.parseFloat(attributesMap, "xLower"), this.parseFloat(attributesMap, "yLower"), this.parseFloat(attributesMap, "zLower"), this.parseFloat(attributesMap, "xUpper"), this.parseFloat(attributesMap, "yUpper"), this.parseFloat(attributesMap, "zUpper")))>0);
+        } else if ("point" === name) {
+            this.points.push([this.parseFloat(attributesMap, "x"), this.parseFloat(attributesMap, "y")]);
+        } else if ("sash" === name) {
+            const sash: Sash = new Sash(this.parseFloat(attributesMap, "xAxis"), this.parseFloat(attributesMap, "yAxis"),
+                this.parseFloat(attributesMap, "width"), this.parseFloat(attributesMap, "startAngle"), this.parseFloat(attributesMap, "endAngle"));
+            this.sashes.push(<Sash>this.resolveObject(sash, name, attributesMap));
+        } else if ("lightSource" === name) {
+            const lightSource: LightSource = new LightSource(this.parseFloat(attributesMap, "x"), this.parseFloat(attributesMap, "y"),
+                this.parseFloat(attributesMap, "z"), HomeXMLHandler.intValue(this.parseOptionalColor(attributesMap, "color")),
+                this.parseOptionalFloat(attributesMap, "diameter"));
+            this.lightSources.push(<LightSource>this.resolveObject(lightSource, name, attributesMap));
+        } else if ("lightSourceMaterial" === name) {
+            this.lightSourceMaterialNames.push(get("name"));
+        } else if ("shelf" === name) {
+            if (get("xLower") != null) {
+                this.shelfBoxes.push(new BoxBounds(this.parseFloat(attributesMap, "xLower"), this.parseFloat(attributesMap, "yLower"),
+                    this.parseFloat(attributesMap, "zLower"), this.parseFloat(attributesMap, "xUpper"), this.parseFloat(attributesMap, "yUpper"),
+                    this.parseFloat(attributesMap, "zUpper")));
             } else {
-                /* add */(this.shelfElevations.push(this.parseFloat(attributesMap, "elevation"))>0);
+                this.shelfElevations.push(this.parseFloat(attributesMap, "elevation"));
             }
-        } else if ("backgroundImage" === name){
-            let backgroundImage: BackgroundImage = new BackgroundImage(this.parseContent(name, attributesMap, "image"), this.parseFloat(attributesMap, "scaleDistance"), this.parseFloat(attributesMap, "scaleDistanceXStart"), this.parseFloat(attributesMap, "scaleDistanceYStart"), this.parseFloat(attributesMap, "scaleDistanceXEnd"), this.parseFloat(attributesMap, "scaleDistanceYEnd"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "xOrigin") != null ? this.parseFloat(attributesMap, "xOrigin") : 0, /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "yOrigin") != null ? this.parseFloat(attributesMap, "yOrigin") : 0, !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "visible")));
+        } else if ("backgroundImage" === name) {
+            let backgroundImage: BackgroundImage = new BackgroundImage(this.parseContent(name, attributesMap, "image"),
+                this.parseFloat(attributesMap, "scaleDistance"), this.parseFloat(attributesMap, "scaleDistanceXStart"),
+                this.parseFloat(attributesMap, "scaleDistanceYStart"), this.parseFloat(attributesMap, "scaleDistanceXEnd"),
+                this.parseFloat(attributesMap, "scaleDistanceYEnd"),
+                get("xOrigin") != null ? this.parseFloat(attributesMap, "xOrigin") : 0,
+                get("yOrigin") != null ? this.parseFloat(attributesMap, "yOrigin") : 0,
+                !("false" === get("visible")));
             backgroundImage = <BackgroundImage>this.resolveObject(backgroundImage, name, attributesMap);
-            if (this.homeElementName != null && (this.homeElementName === parent)){
+            if (this.homeElementName != null && this.homeElementName === parent) {
                 this.homeBackgroundImage = backgroundImage;
             } else {
                 this.backgroundImage = backgroundImage;
             }
-        } else if ("property" === name){
-            if (this.homeElementName != null){
-                if (/* Enum.name */ObjectProperty.Type[ObjectProperty.Type.CONTENT] === /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "type")){
-                    HomeXMLHandler.peek(this.properties).set(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "name"), this.parseContent(name, attributesMap, "value"));
+        } else if ("property" === name) {
+            if (this.homeElementName != null) {
+                if (ObjectProperty.Type[ObjectProperty.Type.CONTENT] === get("type")) {
+                    HomeXMLHandler.peek(this.properties).set(get("name"), this.parseContent(name, attributesMap, "value"));
                 } else {
-                    HomeXMLHandler.peek(this.properties).set(/* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "name"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributesMap, "value"));
+                    HomeXMLHandler.peek(this.properties).set(get("name"), get("value"));
                 }
             }
         }
-        if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)){
-            /* pop */this.properties.pop();
-            /* pop */this.textStyles.pop();
+        if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)) {
+            // Clear properties and text styles that may be cited in child elements
+            this.properties.pop();
+            this.textStyles.pop();
         }
     }
 
     /**
-     * Returns the trimmed string of last element value.
+     * Returns the trimmed string of last element value: the characters read, the entities jsXmlSaxParser leaves in a text decoded
+     * (the adapter's replacement, SAXParserJSweetAdapter.java:41-44 at bb90e71).
      * @return {string}
      * @private
      */
     getCharacters(): string {
-        return this.buffer.str.replace(/&quot;/g, '\"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        return this.buffer.toString().replace(/&quot;/g, '\"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     }
 
     /**
-     * 
+     *
      */
     public endDocument() {
-        const printedLevels: Array<Level> = <any>([]);
-        for(let index = 0; index < this.printedLevelIds.length; index++) {
-            let levelId = this.printedLevelIds[index];
-            {
-                {
-                    let array = this.home.getLevels();
-                    for(let index1 = 0; index1 < array.length; index1++) {
-                        let level = array[index1];
-                        {
-                            if (levelId === level.getId()){
-                                /* add */(printedLevels.push(level)>0);
-                                break;
-                            }
-                        }
-                    }
+        // Rebind printed levels
+        const printedLevels: Level[] = [];
+        for (const levelId of this.printedLevelIds) {
+            for (const level of this.home.getLevels()) {
+                if (levelId === level.getId()) {
+                    printedLevels.push(level);
+                    break;
                 }
             }
         }
         const print: HomePrint = this.home.getPrint();
-        if (print != null && !/* isEmpty */(printedLevels.length == 0) && (<any>print.constructor) === HomePrint){
-            this.home.setPrint(new HomePrint(print.getPaperOrientation(), print.getPaperWidth(), print.getPaperHeight(), print.getPaperTopMargin(), print.getPaperLeftMargin(), print.getPaperBottomMargin(), print.getPaperRightMargin(), print.isFurniturePrinted(), print.isPlanPrinted(), printedLevels, print.isView3DPrinted(), print.getPlanScale(), print.getHeaderFormat(), print.getFooterFormat()));
+        if (print != null && printedLevels.length !== 0 && print.constructor === HomePrint) {
+            this.home.setPrint(new HomePrint(print.getPaperOrientation(), print.getPaperWidth(), print.getPaperHeight(), print.getPaperTopMargin(),
+                print.getPaperLeftMargin(), print.getPaperBottomMargin(), print.getPaperRightMargin(), print.isFurniturePrinted(),
+                print.isPlanPrinted(), printedLevels, print.isView3DPrinted(), print.getPlanScale(), print.getHeaderFormat(), print.getFooterFormat()));
         }
-        {
-            let array: Array<HomeXMLHandler.JoinedWall> = [];
-            this.joinedWalls.forEach((joinedWall) => array.push(joinedWall));
-            for(let index = 0; index < array.length; index++) {
-                let joinedWall = array[index];
-                {
-                    const wall: Wall = joinedWall.getWall();
-                    if (joinedWall.getWallAtStartId() != null && !(joinedWall.getWallAtStartId() === wall.getId())){
-                        const joinedWallAtStart: HomeXMLHandler.JoinedWall = HomeXMLHandler.get(this.joinedWalls, joinedWall.getWallAtStartId());
-                        if (joinedWallAtStart != null){
-                            wall.setWallAtStart(joinedWallAtStart.getWall());
-                        }
-                    }
-                    if (joinedWall.getWallAtEndId() != null && !(joinedWall.getWallAtEndId() === wall.getId())){
-                        const joinedWallAtEnd: HomeXMLHandler.JoinedWall = HomeXMLHandler.get(this.joinedWalls, joinedWall.getWallAtEndId());
-                        if (joinedWallAtEnd != null){
-                            wall.setWallAtEnd(joinedWallAtEnd.getWall());
-                        }
-                    }
+        // Rebind wall starts and ends
+        this.joinedWalls.forEach((joinedWall) => {
+            const wall: Wall = joinedWall.getWall();
+            // Check wall doesn't point to itself (bug in version 6.4)
+            if (joinedWall.getWallAtStartId() != null && !(joinedWall.getWallAtStartId() === wall.getId())) {
+                const joinedWallAtStart: HomeXMLHandler.JoinedWall = HomeXMLHandler.get(this.joinedWalls, joinedWall.getWallAtStartId());
+                if (joinedWallAtStart != null) {
+                    wall.setWallAtStart(joinedWallAtStart.getWall());
                 }
             }
-        }
+            if (joinedWall.getWallAtEndId() != null && !(joinedWall.getWallAtEndId() === wall.getId())) {
+                const joinedWallAtEnd: HomeXMLHandler.JoinedWall = HomeXMLHandler.get(this.joinedWalls, joinedWall.getWallAtEndId());
+                if (joinedWallAtEnd != null) {
+                    wall.setWallAtEnd(joinedWallAtEnd.getWall());
+                }
+            }
+        });
     }
 
     /**
@@ -905,10 +832,10 @@ class HomeXMLHandler extends DefaultHandler {
      * parsed from an XML element and its attributes for an other one of a different subclass if needed.
      * @param {Object} elementObject
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {Object}
      */
-    resolveObject(elementObject: any, elementName: string, attributes: any): any {
+    protected resolveObject(elementObject: Object, elementName: string, attributes: Map<string, string>): Object {
         return elementObject;
     }
 
@@ -916,21 +843,21 @@ class HomeXMLHandler extends DefaultHandler {
      * Returns a new {@link Home} instance initialized from the given <code>attributes</code>.
      * @return {Home} a home instance with its version set.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @private
      */
-    createHome(elementName: string, attributes: any): Home {
+    private createHome(elementName: string, attributes: Map<string, string>): Home {
         let home: Home;
-        if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "wallHeight") != null){
+        if (HomeXMLHandler.get(attributes, "wallHeight") != null) {
             home = new Home(this.parseFloat(attributes, "wallHeight"));
         } else {
             home = new Home();
         }
-        const version: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "version");
-        if (version != null){
+        const version: string = HomeXMLHandler.get(attributes, "version");
+        if (version != null) {
             try {
                 home.setVersion(Integer.parseInt(version));
-            } catch(ex) {
+            } catch (ex) {
                 throw new SAXException("Invalid value for integer attribute version", ex);
             }
         }
@@ -942,37 +869,38 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Home} home
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setHomeAttributes(home: Home, elementName: string, attributes: any) {
-                {
-            /* peek */(a => a.length==0 ? null : a[a.length-1])(this.properties).forEach((value, name) => {
-                if (typeof value === 'string'){
-                    home.setProperty(name, value);
-                }
-            });
-        }
-        if (/* size */(<number>this.furnitureVisiblePropertyNames.length) > 0){
+    protected setHomeAttributes(home: Home, elementName: string, attributes: Map<string, string>) {
+        HomeXMLHandler.peek(this.properties).forEach((value, name) => {
+            if (typeof value === "string") {
+                home.setProperty(name, value);
+            }
+        });
+        if (this.furnitureVisiblePropertyNames.length > 0) {
             this.home.setFurnitureVisiblePropertyNames(this.furnitureVisiblePropertyNames);
         }
         this.home.setBackgroundImage(this.homeBackgroundImage);
-        home.setName(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name"));
-        const selectedLevelId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "selectedLevel");
-        if (selectedLevelId != null){
+        home.setName(HomeXMLHandler.get(attributes, "name"));
+        const selectedLevelId: string = HomeXMLHandler.get(attributes, "selectedLevel");
+        if (selectedLevelId != null) {
             this.home.setSelectedLevel(HomeXMLHandler.get(this.levels, selectedLevelId));
         }
-        if ("observerCamera" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "camera")){
+        if ("observerCamera" === HomeXMLHandler.get(attributes, "camera")) {
             this.home.setCamera(this.home.getObserverCamera());
         }
-        home.setBasePlanLocked("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "basePlanLocked"));
-        const furnitureSortedPropertyName: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "furnitureSortedProperty");
-        if (furnitureSortedPropertyName != null){
+        home.setBasePlanLocked("true" === HomeXMLHandler.get(attributes, "basePlanLocked"));
+        const furnitureSortedPropertyName: string = HomeXMLHandler.get(attributes, "furnitureSortedProperty");
+        if (furnitureSortedPropertyName != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 home.setFurnitureSortedPropertyName(furnitureSortedPropertyName);
             });
         }
-        home.setFurnitureDescendingSorted("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "furnitureDescendingSorted"));
-                if (attributes['structure']) {           home['structure'] = this.parseContent(this.homeElementName, attributes, 'structure');         }
+        home.setFurnitureDescendingSorted("true" === HomeXMLHandler.get(attributes, "furnitureDescendingSorted"));
+        // the adapter's addition (SweetHome3DJSweetAdapter.java:295-301 at bb90e71): the home's 3D structure, if the file has one
+        if (attributes.get("structure")) {
+            home["structure"] = this.parseContent(this.homeElementName, attributes, "structure");
+        }
     }
 
     /**
@@ -980,102 +908,106 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {HomeEnvironment} environment
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @private
      */
-    setEnvironmentAttributes(environment: HomeEnvironment, elementName: string, attributes: any) {
+    private setEnvironmentAttributes(environment: HomeEnvironment, elementName: string, attributes: Map<string, string>) {
         this.setProperties(environment, elementName, attributes);
         const groundColor: number = this.parseOptionalColor(attributes, "groundColor");
-        if (groundColor != null){
+        if (groundColor != null) {
             environment.setGroundColor(groundColor);
         }
-        environment.setGroundTexture(/* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, "groundTexture"));
-        environment.setBackgroundImageVisibleOnGround3D("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "backgroundImageVisibleOnGround3D"));
+        environment.setGroundTexture(HomeXMLHandler.get(this.textures, "groundTexture"));
+        environment.setBackgroundImageVisibleOnGround3D("true" === HomeXMLHandler.get(attributes, "backgroundImageVisibleOnGround3D"));
         const skyColor: number = this.parseOptionalColor(attributes, "skyColor");
-        if (skyColor != null){
+        if (skyColor != null) {
             environment.setSkyColor(skyColor);
         }
-        environment.setSkyTexture(/* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, "skyTexture"));
+        environment.setSkyTexture(HomeXMLHandler.get(this.textures, "skyTexture"));
         const lightColor: number = this.parseOptionalColor(attributes, "lightColor");
-        if (lightColor != null){
+        if (lightColor != null) {
             environment.setLightColor(lightColor);
         }
         const wallsAlpha: number = this.parseOptionalFloat(attributes, "wallsAlpha");
-        if (wallsAlpha != null){
+        if (wallsAlpha != null) {
             environment.setWallsAlpha(wallsAlpha);
         }
-        environment.setAllLevelsVisible("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "allLevelsVisible"));
-        environment.setObserverCameraElevationAdjusted(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "observerCameraElevationAdjusted")));
+        environment.setAllLevelsVisible("true" === HomeXMLHandler.get(attributes, "allLevelsVisible"));
+        environment.setObserverCameraElevationAdjusted(!("false" === HomeXMLHandler.get(attributes, "observerCameraElevationAdjusted")));
         const ceillingLightColor: number = this.parseOptionalColor(attributes, "ceillingLightColor");
-        if (ceillingLightColor != null){
+        if (ceillingLightColor != null) {
             environment.setCeillingLightColor(ceillingLightColor);
         }
-        const drawingMode: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "drawingMode");
-        if (drawingMode != null){
+        const drawingMode: string = HomeXMLHandler.get(attributes, "drawingMode");
+        if (drawingMode != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 environment.setDrawingMode(Enum.valueOf(HomeEnvironment.DrawingMode, "com.eteks.sweethome3d.model.HomeEnvironment.DrawingMode", drawingMode));
             });
         }
         const subpartSizeUnderLight: number = this.parseOptionalFloat(attributes, "subpartSizeUnderLight");
-        if (subpartSizeUnderLight != null){
+        if (subpartSizeUnderLight != null) {
             environment.setSubpartSizeUnderLight(subpartSizeUnderLight);
         }
         const photoWidth: number = this.parseOptionalInteger(attributes, "photoWidth");
-        if (photoWidth != null){
+        if (photoWidth != null) {
             environment.setPhotoWidth(photoWidth);
         }
         const photoHeight: number = this.parseOptionalInteger(attributes, "photoHeight");
-        if (photoHeight != null){
+        if (photoHeight != null) {
             environment.setPhotoHeight(photoHeight);
         }
-        const photoAspectRatio: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "photoAspectRatio");
-        if (photoAspectRatio != null){
+        const photoAspectRatio: string = HomeXMLHandler.get(attributes, "photoAspectRatio");
+        if (photoAspectRatio != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 environment.setPhotoAspectRatio(Enum.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", photoAspectRatio));
             });
         }
         const photoQuality: number = this.parseOptionalInteger(attributes, "photoQuality");
-        if (photoQuality != null){
+        if (photoQuality != null) {
             environment.setPhotoQuality(photoQuality);
         }
         const videoWidth: number = this.parseOptionalInteger(attributes, "videoWidth");
-        if (videoWidth != null){
+        if (videoWidth != null) {
             environment.setVideoWidth(videoWidth);
         }
-        const videoAspectRatio: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "videoAspectRatio");
-        if (videoAspectRatio != null){
+        const videoAspectRatio: string = HomeXMLHandler.get(attributes, "videoAspectRatio");
+        if (videoAspectRatio != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 environment.setVideoAspectRatio(Enum.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", videoAspectRatio));
             });
         }
         const videoQuality: number = this.parseOptionalInteger(attributes, "videoQuality");
-        if (videoQuality != null){
+        if (videoQuality != null) {
             environment.setVideoQuality(videoQuality);
         }
         const videoSpeed: number = this.parseOptionalFloat(attributes, "videoSpeed");
-        if (videoSpeed != null){
+        if (videoSpeed != null) {
             environment.setVideoSpeed(videoSpeed);
         }
         const videoFrameRate: number = this.parseOptionalInteger(attributes, "videoFrameRate");
-        if (videoFrameRate != null){
+        if (videoFrameRate != null) {
             environment.setVideoFrameRate(videoFrameRate);
         }
     }
 
     /**
      * Returns a new {@link HomePrint} instance initialized from the given <code>attributes</code>.
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {HomePrint}
      */
-    createPrint(attributes: any): HomePrint {
+    protected createPrint(attributes: Map<string, string>): HomePrint {
         let paperOrientation: HomePrint.PaperOrientation = HomePrint.PaperOrientation.PORTRAIT;
         HomeXMLHandler.ignoreIllegalArgument(() => {
-            if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "paperOrientation") == null){
+            if (HomeXMLHandler.get(attributes, "paperOrientation") == null) {
                 throw new SAXException("Missing paperOrientation attribute");
             }
-            paperOrientation = Enum.valueOf(HomePrint.PaperOrientation, "com.eteks.sweethome3d.model.HomePrint.PaperOrientation", /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "paperOrientation"));
+            paperOrientation = Enum.valueOf(HomePrint.PaperOrientation, "com.eteks.sweethome3d.model.HomePrint.PaperOrientation", HomeXMLHandler.get(attributes, "paperOrientation"));
         });
-        const homePrint: HomePrint = new HomePrint(paperOrientation, this.parseFloat(attributes, "paperWidth"), this.parseFloat(attributes, "paperHeight"), this.parseFloat(attributes, "paperTopMargin"), this.parseFloat(attributes, "paperLeftMargin"), this.parseFloat(attributes, "paperBottomMargin"), this.parseFloat(attributes, "paperRightMargin"), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "furniturePrinted")), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "planPrinted")), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "view3DPrinted")), this.parseOptionalFloat(attributes, "planScale"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "headerFormat"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "footerFormat"));
+        const homePrint: HomePrint = new HomePrint(paperOrientation, this.parseFloat(attributes, "paperWidth"), this.parseFloat(attributes, "paperHeight"),
+            this.parseFloat(attributes, "paperTopMargin"), this.parseFloat(attributes, "paperLeftMargin"), this.parseFloat(attributes, "paperBottomMargin"),
+            this.parseFloat(attributes, "paperRightMargin"), !("false" === HomeXMLHandler.get(attributes, "furniturePrinted")),
+            !("false" === HomeXMLHandler.get(attributes, "planPrinted")), !("false" === HomeXMLHandler.get(attributes, "view3DPrinted")),
+            this.parseOptionalFloat(attributes, "planScale"), HomeXMLHandler.get(attributes, "headerFormat"), HomeXMLHandler.get(attributes, "footerFormat"));
         return <HomePrint>this.resolveObject(homePrint, "print", attributes);
     }
 
@@ -1084,41 +1016,41 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Compass} compass
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setCompassAttributes(compass: Compass, elementName: string, attributes: any) {
+    protected setCompassAttributes(compass: Compass, elementName: string, attributes: Map<string, string>) {
         this.setProperties(compass, elementName, attributes);
         compass.setX(HomeXMLHandler.floatValue(this.parseOptionalFloat(attributes, "x")));
         compass.setY(HomeXMLHandler.floatValue(this.parseOptionalFloat(attributes, "y")));
         compass.setDiameter(HomeXMLHandler.floatValue(this.parseOptionalFloat(attributes, "diameter")));
         const northDirection: number = this.parseOptionalFloat(attributes, "northDirection");
-        if (northDirection != null){
+        if (northDirection != null) {
             compass.setNorthDirection(northDirection);
         }
         const longitude: number = this.parseOptionalFloat(attributes, "longitude");
-        if (longitude != null){
+        if (longitude != null) {
             compass.setLongitude(longitude);
         }
         const latitude: number = this.parseOptionalFloat(attributes, "latitude");
-        if (latitude != null){
+        if (latitude != null) {
             compass.setLatitude(latitude);
         }
-        const timeZone: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "timeZone");
-        if (timeZone != null){
+        const timeZone: string = HomeXMLHandler.get(attributes, "timeZone");
+        if (timeZone != null) {
             compass.setTimeZone(timeZone);
         }
-        compass.setVisible(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "visible")));
+        compass.setVisible(!("false" === HomeXMLHandler.get(attributes, "visible")));
     }
 
     /**
      * Returns a new {@link Camera} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {Camera}
      * @private
      */
-    createCamera(elementName: string, attributes: any): Camera {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
+    private createCamera(elementName: string, attributes: Map<string, string>): Camera {
+        const id: string = HomeXMLHandler.get(attributes, "id");
         const x: number = this.parseFloat(attributes, "x");
         const y: number = this.parseFloat(attributes, "y");
         const z: number = this.parseFloat(attributes, "z");
@@ -1126,7 +1058,7 @@ class HomeXMLHandler extends DefaultHandler {
         const pitch: number = this.parseFloat(attributes, "pitch");
         const fieldOfView: number = this.parseFloat(attributes, "fieldOfView");
         let camera: Camera;
-        if ("observerCamera" === elementName){
+        if ("observerCamera" === elementName) {
             camera = id != null ? new ObserverCamera(id, x, y, z, yaw, pitch, fieldOfView) : new ObserverCamera(x, y, z, yaw, pitch, fieldOfView);
         } else {
             camera = id != null ? new Camera(id, x, y, z, yaw, pitch, fieldOfView) : new Camera(x, y, z, yaw, pitch, fieldOfView);
@@ -1139,41 +1071,41 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Camera} camera
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setCameraAttributes(camera: Camera, elementName: string, attributes: any) {
+    protected setCameraAttributes(camera: Camera, elementName: string, attributes: Map<string, string>) {
         this.setProperties(camera, elementName, attributes);
-        if (camera != null && camera instanceof <any>ObserverCamera){
-            (<ObserverCamera>camera).setFixedSize("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "fixedSize"));
+        if (camera instanceof ObserverCamera) {
+            camera.setFixedSize("true" === HomeXMLHandler.get(attributes, "fixedSize"));
         }
-        const lens: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "lens");
-        if (lens != null){
+        const lens: string = HomeXMLHandler.get(attributes, "lens");
+        if (lens != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 camera.setLens(Enum.valueOf(Camera.Lens, "com.eteks.sweethome3d.model.Camera.Lens", lens));
             });
         }
-        const time: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "time");
-        if (time != null){
+        const time: string = HomeXMLHandler.get(attributes, "time");
+        if (time != null) {
             try {
                 camera.setTime(Long.parseLong(time));
-            } catch(ex) {
+            } catch (ex) {
                 throw new SAXException("Invalid value for long attribute time", ex);
             }
         }
-        camera.setName(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name"));
-        camera.setRenderer(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "renderer"));
+        camera.setName(HomeXMLHandler.get(attributes, "name"));
+        camera.setRenderer(HomeXMLHandler.get(attributes, "renderer"));
     }
 
     /**
      * Returns a new {@link Level} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {Level}
      * @private
      */
-    createLevel(elementName: string, attributes: any): Level {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
-        const name: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name");
+    private createLevel(elementName: string, attributes: Map<string, string>): Level {
+        const id: string = HomeXMLHandler.get(attributes, "id");
+        const name: string = HomeXMLHandler.get(attributes, "name");
         const elevation: number = this.parseFloat(attributes, "elevation");
         const floorThickness: number = this.parseFloat(attributes, "floorThickness");
         const height: number = this.parseFloat(attributes, "height");
@@ -1186,48 +1118,49 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Level} level
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setLevelAttributes(level: Level, elementName: string, attributes: any) {
+    protected setLevelAttributes(level: Level, elementName: string, attributes: Map<string, string>) {
         this.setProperties(level, elementName, attributes);
         level.setBackgroundImage(this.backgroundImage);
         const elevationIndex: number = this.parseOptionalInteger(attributes, "elevationIndex");
-        if (elevationIndex != null){
+        if (elevationIndex != null) {
             level.setElevationIndex(elevationIndex);
         }
-        level.setVisible(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "visible")));
-        level.setViewable(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "viewable")));
+        level.setVisible(!("false" === HomeXMLHandler.get(attributes, "visible")));
+        level.setViewable(!("false" === HomeXMLHandler.get(attributes, "viewable")));
     }
 
     /**
      * Returns a new {@link HomePieceOfFurniture} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {HomePieceOfFurniture}
      * @private
      */
-    createPieceOfFurniture(elementName: string, attributes: any): HomePieceOfFurniture {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
-        const catalogId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "catalogId");
-        const tags: string[] = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "tags") != null ? JavaString.split(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "tags"), " ") : null;
-        const elevation: number = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "elevation") != null ? this.parseFloat(attributes, "elevation") : 0;
-        const dropOnTopElevation: number = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "dropOnTopElevation") != null ? this.parseFloat(attributes, "dropOnTopElevation") : 1;
+    private createPieceOfFurniture(elementName: string, attributes: Map<string, string>): HomePieceOfFurniture {
+        const get = (attribute: string): string => HomeXMLHandler.get(attributes, attribute);
+        const id: string = get("id");
+        const catalogId: string = get("catalogId");
+        const tags: string[] = get("tags") != null ? JavaString.split(get("tags"), " ") : null;
+        const elevation: number = get("elevation") != null ? this.parseFloat(attributes, "elevation") : 0;
+        const dropOnTopElevation: number = get("dropOnTopElevation") != null ? this.parseFloat(attributes, "dropOnTopElevation") : 1;
         let modelRotation: number[][] = null;
-        if (/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "modelRotation") != null){
-            const values: string[] = JavaString.split(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "modelRotation"), " ", 9);
-            if (values.length < 9){
+        if (get("modelRotation") != null) {
+            const values: string[] = JavaString.split(get("modelRotation"), " ", 9);
+            if (values.length < 9) {
                 throw new SAXException("Missing values for attribute modelRotation");
             }
-            try {
-                modelRotation = [[/* parseFloat */parseFloat(values[0]), /* parseFloat */parseFloat(values[1]), /* parseFloat */parseFloat(values[2])], [/* parseFloat */parseFloat(values[3]), /* parseFloat */parseFloat(values[4]), /* parseFloat */parseFloat(values[5])], [/* parseFloat */parseFloat(values[6]), /* parseFloat */parseFloat(values[7]), /* parseFloat */parseFloat(values[8])]];
-            } catch(ex) {
-                throw new SAXException("Invalid value for attribute modelRotation", ex);
-            }
+            // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for attribute modelRotation"):
+            // JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing
+            modelRotation = [[parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2])],
+                [parseFloat(values[3]), parseFloat(values[4]), parseFloat(values[5])],
+                [parseFloat(values[6]), parseFloat(values[7]), parseFloat(values[8])]];
         }
-        const name: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name");
-        const description: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "description");
-        const information: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "information");
-        const license: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "license");
+        const name: string = get("name");
+        const description: string = get("description");
+        const information: string = get("information");
+        const license: string = get("license");
         const creationDate: number = this.parseOptionalLong(attributes, "creationDate");
         const grade: number = this.parseOptionalFloat(attributes, "grade");
         const icon: Content = this.parseContent(elementName, attributes, "icon");
@@ -1236,46 +1169,57 @@ class HomeXMLHandler extends DefaultHandler {
         const width: number = this.parseFloat(attributes, "width");
         const depth: number = this.parseFloat(attributes, "depth");
         const height: number = this.parseFloat(attributes, "height");
-        const movable: boolean = !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "movable"));
+        const movable: boolean = !("false" === get("movable"));
         let modelFlags: number = this.parseOptionalInteger(attributes, "modelFlags");
-        if (modelFlags == null){
-            modelFlags = "true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "backFaceShown") ? PieceOfFurniture.SHOW_BACK_FACE : 0;
+        if (modelFlags == null) {
+            modelFlags = "true" === get("backFaceShown") ? PieceOfFurniture.SHOW_BACK_FACE : 0;
         }
         const modelSize: number = this.parseOptionalLong(attributes, "modelSize");
-        const creator: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "creator");
-        const resizable: boolean = !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "resizable"));
-        const deformable: boolean = !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "deformable"));
-        const texturable: boolean = !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "texturable"));
+        const creator: string = get("creator");
+        const resizable: boolean = !("false" === get("resizable"));
+        const deformable: boolean = !("false" === get("deformable"));
+        const texturable: boolean = !("false" === get("texturable"));
         const price: Big = this.parseOptionalDecimal(attributes, "price");
         const valueAddedTaxPercentage: Big = this.parseOptionalDecimal(attributes, "valueAddedTaxPercentage");
-        const currency: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "currency");
+        const currency: string = get("currency");
         let piece: HomePieceOfFurniture;
-        if (("doorOrWindow" === elementName) || ("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "doorOrWindow"))){
-            const wallThickness: number = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "wallThickness") != null ? this.parseFloat(attributes, "wallThickness") : 1;
-            const wallDistance: number = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "wallDistance") != null ? this.parseFloat(attributes, "wallDistance") : 0;
-            let cutOutShape: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "cutOutShape");
-            if (cutOutShape == null && !("doorOrWindow" === elementName)){
+        // Replace old HomePieceOfFurniture instances with doorOrWindow attribute set to true by HomeDoorOrWindow instances
+        if (("doorOrWindow" === elementName) || ("true" === get("doorOrWindow"))) {
+            const wallThickness: number = get("wallThickness") != null ? this.parseFloat(attributes, "wallThickness") : 1;
+            const wallDistance: number = get("wallDistance") != null ? this.parseFloat(attributes, "wallDistance") : 0;
+            let cutOutShape: string = get("cutOutShape");
+            if (cutOutShape == null && !("doorOrWindow" === elementName)) {
+                // Set default cut out shape set on old HomePieceOfFurniture instances with doorOrWindow attribute set to true
                 cutOutShape = PieceOfFurniture.DEFAULT_CUT_OUT_SHAPE;
             }
-            const wallCutOutOnBothSides: boolean = "true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "wallCutOutOnBothSides");
-            const widthDepthDeformable: boolean = !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "widthDepthDeformable"));
-            const catalogDoorOrWindow: CatalogDoorOrWindow = new CatalogDoorOrWindow(catalogId, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, cutOutShape, wallThickness, wallDistance, wallCutOutOnBothSides, widthDepthDeformable, /* toArray */this.sashes.slice(0), modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, price, valueAddedTaxPercentage, currency, null, null);
+            const wallCutOutOnBothSides: boolean = "true" === get("wallCutOutOnBothSides");
+            const widthDepthDeformable: boolean = !("false" === get("widthDepthDeformable"));
+            const catalogDoorOrWindow: CatalogDoorOrWindow = new CatalogDoorOrWindow(catalogId, name, description, information, license, tags,
+                creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, cutOutShape, wallThickness,
+                wallDistance, wallCutOutOnBothSides, widthDepthDeformable, this.sashes.slice(0), modelRotation, modelFlags, modelSize, creator,
+                resizable, deformable, texturable, price, valueAddedTaxPercentage, currency, null, null);
             piece = id != null ? new HomeDoorOrWindow(id, catalogDoorOrWindow) : new HomeDoorOrWindow(catalogDoorOrWindow);
         } else {
-            const staircaseCutOutShape: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "staircaseCutOutShape");
-            const horizontallyRotatable: boolean = !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "horizontallyRotatable"));
-            if ("light" === elementName){
-                const catalogLight: CatalogLight = new CatalogLight(catalogId, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, /* toArray */this.lightSources.slice(0), /* toArray */this.lightSourceMaterialNames.slice(0), staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null, null);
+            const staircaseCutOutShape: string = get("staircaseCutOutShape");
+            const horizontallyRotatable: boolean = !("false" === get("horizontallyRotatable"));
+            if ("light" === elementName) {
+                const catalogLight: CatalogLight = new CatalogLight(catalogId, name, description, information, license, tags, creationDate, grade,
+                    icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, this.lightSources.slice(0),
+                    this.lightSourceMaterialNames.slice(0), staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,
+                    deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null, null);
                 piece = id != null ? new HomeLight(id, catalogLight) : new HomeLight(catalogLight);
-            } else if ("shelfUnit" === elementName){
-                const shelfElevations: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(/* size */(<number>this.shelfElevations.length));
-                for(let i: number = 0; i < shelfElevations.length; i++) {{
-                    shelfElevations[i] = /* floatValue *//* get */this.shelfElevations[i];
-                };}
-                const catalogShelfUnit: CatalogShelfUnit = new CatalogShelfUnit(catalogId, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, shelfElevations, /* toArray */this.shelfBoxes.slice(0), movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null, null);
+            } else if ("shelfUnit" === elementName) {
+                const shelfElevations: number[] = this.shelfElevations.slice(0);
+                const catalogShelfUnit: CatalogShelfUnit = new CatalogShelfUnit(catalogId, name, description, information, license, tags,
+                    creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, shelfElevations,
+                    this.shelfBoxes.slice(0), movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable,
+                    texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null, null);
                 piece = id != null ? new HomeShelfUnit(id, catalogShelfUnit) : new HomeShelfUnit(catalogShelfUnit);
             } else {
-                const catalogPiece: CatalogPieceOfFurniture = new CatalogPieceOfFurniture(catalogId, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, null, null);
+                const catalogPiece: CatalogPieceOfFurniture = new CatalogPieceOfFurniture(catalogId, name, description, information, license,
+                    tags, creationDate, grade, icon, planIcon, model, width, depth, height, elevation, dropOnTopElevation, movable,
+                    staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable, deformable, texturable, horizontallyRotatable,
+                    price, valueAddedTaxPercentage, currency, null, null);
                 piece = id != null ? new HomePieceOfFurniture(id, catalogPiece) : new HomePieceOfFurniture(catalogPiece);
             }
         }
@@ -1285,17 +1229,19 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns a new {@link HomeFurnitureGroup} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @param {HomePieceOfFurniture[]} furniture
      * @return {HomeFurnitureGroup}
      * @private
      */
-    createFurnitureGroup(elementName: string, attributes: any, furniture: Array<HomePieceOfFurniture>): HomeFurnitureGroup {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
-        const angle: number = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "angle") != null ? this.parseFloat(attributes, "angle") : 0;
-        const modelMirrored: boolean = "true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "modelMirrored");
-        const name: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name");
-        const furnitureGroup: HomeFurnitureGroup = id != null ? new HomeFurnitureGroup(id, furniture, angle, modelMirrored, name) : new HomeFurnitureGroup(furniture, angle, modelMirrored, name);
+    private createFurnitureGroup(elementName: string, attributes: Map<string, string>, furniture: HomePieceOfFurniture[]): HomeFurnitureGroup {
+        const id: string = HomeXMLHandler.get(attributes, "id");
+        const angle: number = HomeXMLHandler.get(attributes, "angle") != null ? this.parseFloat(attributes, "angle") : 0;
+        const modelMirrored: boolean = "true" === HomeXMLHandler.get(attributes, "modelMirrored");
+        const name: string = HomeXMLHandler.get(attributes, "name");
+        const furnitureGroup: HomeFurnitureGroup = id != null
+            ? new HomeFurnitureGroup(id, furniture, angle, modelMirrored, name)
+            : new HomeFurnitureGroup(furniture, angle, modelMirrored, name);
         return <HomeFurnitureGroup>this.resolveObject(furnitureGroup, elementName, attributes);
     }
 
@@ -1304,128 +1250,134 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {HomePieceOfFurniture} piece
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setPieceOfFurnitureAttributes(piece: HomePieceOfFurniture, elementName: string, attributes: any) {
+    protected setPieceOfFurnitureAttributes(piece: HomePieceOfFurniture, elementName: string, attributes: Map<string, string>) {
         this.setProperties(piece, elementName, attributes);
-        piece.setNameStyle(/* get */((m,k) => m[k]===undefined?null:m[k])(/* peek */(a => a.length==0 ? null : a[a.length-1])(this.textStyles), "nameStyle"));
-        piece.setNameVisible("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "nameVisible"));
+        piece.setNameStyle(HomeXMLHandler.get(HomeXMLHandler.peek(this.textStyles), "nameStyle"));
+        piece.setNameVisible("true" === HomeXMLHandler.get(attributes, "nameVisible"));
         const nameAngle: number = this.parseOptionalFloat(attributes, "nameAngle");
-        if (nameAngle != null){
+        if (nameAngle != null) {
             piece.setNameAngle(nameAngle);
         }
         const nameXOffset: number = this.parseOptionalFloat(attributes, "nameXOffset");
-        if (nameXOffset != null){
+        if (nameXOffset != null) {
             piece.setNameXOffset(nameXOffset);
         }
         const nameYOffset: number = this.parseOptionalFloat(attributes, "nameYOffset");
-        if (nameYOffset != null){
+        if (nameYOffset != null) {
             piece.setNameYOffset(nameYOffset);
         }
-        piece.setVisible(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "visible")));
-        if (!(piece != null && piece instanceof <any>HomeFurnitureGroup)){
+        piece.setVisible(!("false" === HomeXMLHandler.get(attributes, "visible")));
+        if (!(piece instanceof HomeFurnitureGroup)) {
+            // Location is computed for HomeFurnitureGroup instances during their creation
             const x: number = this.parseOptionalFloat(attributes, "x");
-            if (x != null){
+            if (x != null) {
                 piece.setX(x);
             }
             const y: number = this.parseOptionalFloat(attributes, "y");
-            if (y != null){
+            if (y != null) {
                 piece.setY(y);
             }
+            // Angle is already set for HomeFurnitureGroup instances during creation
             const angle: number = this.parseOptionalFloat(attributes, "angle");
-            if (angle != null){
+            if (angle != null) {
                 piece.setAngle(angle);
             }
-            if (piece.isHorizontallyRotatable()){
+            if (piece.isHorizontallyRotatable()) {
                 const pitch: number = this.parseOptionalFloat(attributes, "pitch");
-                if (pitch != null){
+                if (pitch != null) {
                     piece.setPitch(pitch);
                 }
                 const roll: number = this.parseOptionalFloat(attributes, "roll");
-                if (roll != null){
+                if (roll != null) {
                     piece.setRoll(roll);
                 }
             }
             const widthInPlan: number = this.parseOptionalFloat(attributes, "widthInPlan");
-            if (widthInPlan != null){
+            if (widthInPlan != null) {
                 piece.setWidthInPlan(widthInPlan);
             }
             const depthInPlan: number = this.parseOptionalFloat(attributes, "depthInPlan");
-            if (depthInPlan != null){
+            if (depthInPlan != null) {
                 piece.setDepthInPlan(depthInPlan);
             }
             const heightInPlan: number = this.parseOptionalFloat(attributes, "heightInPlan");
-            if (heightInPlan != null){
+            if (heightInPlan != null) {
                 piece.setHeightInPlan(heightInPlan);
             }
-            if (this.home.getVersion() < 5500 || ("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "modelCenteredAtOrigin"))){
-                piece.setModelCenteredAtOrigin(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "modelRotation") == null);
+            if (this.home.getVersion() < 5500 || ("false" === HomeXMLHandler.get(attributes, "modelCenteredAtOrigin"))) {
+                // Set value to false only if model rotation matrix is defined
+                piece.setModelCenteredAtOrigin(HomeXMLHandler.get(attributes, "modelRotation") == null);
             }
-            if (piece.isResizable()){
-                piece.setModelMirrored("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "modelMirrored"));
+            if (piece.isResizable()) {
+                // Attribute already set for HomeFurnitureGroup instances during creation
+                piece.setModelMirrored("true" === HomeXMLHandler.get(attributes, "modelMirrored"));
             }
-            if (piece.isTexturable()){
-                if (/* size */(<number>this.materials.length) > 0){
-                    piece.setModelMaterials(/* toArray */this.materials.slice(0));
+            if (piece.isTexturable()) {
+                // Attributes ignored in HomeFurnitureGroup instances
+                if (this.materials.length > 0) {
+                    piece.setModelMaterials(this.materials.slice(0));
                 }
                 const color: number = this.parseOptionalColor(attributes, "color");
-                if (color != null){
+                if (color != null) {
                     piece.setColor(color);
                 }
-                const texture: HomeTexture = /* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, HomeXMLHandler.UNIQUE_ATTRIBUTE);
-                if (texture != null){
+                const texture: HomeTexture = HomeXMLHandler.get(this.textures, HomeXMLHandler.UNIQUE_ATTRIBUTE);
+                if (texture != null) {
                     piece.setTexture(texture);
                 }
                 const shininess: number = this.parseOptionalFloat(attributes, "shininess");
-                if (shininess != null){
+                if (shininess != null) {
                     piece.setShininess(shininess);
                 }
             }
-            if (piece.isDeformable()){
-                if (/* size */(<number>this.transformations.length) > 0){
-                    piece.setModelTransformations(/* toArray */this.transformations.slice(0));
+            if (piece.isDeformable()) {
+                if (this.transformations.length > 0) {
+                    piece.setModelTransformations(this.transformations.slice(0));
                 }
             }
-            if ((piece != null && piece instanceof <any>HomeLight) && /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "power") != null){
-                (<HomeLight>piece).setPower(this.parseFloat(attributes, "power"));
-            } else if ((piece != null && piece instanceof <any>HomeDoorOrWindow) && ("doorOrWindow" === elementName)){
-                const doorOrWindow: HomeDoorOrWindow = <HomeDoorOrWindow>piece;
-                doorOrWindow.setBoundToWall(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "boundToWall")));
+            if (piece instanceof HomeLight && HomeXMLHandler.get(attributes, "power") != null) {
+                piece.setPower(this.parseFloat(attributes, "power"));
+            } else if (piece instanceof HomeDoorOrWindow && ("doorOrWindow" === elementName)) {
+                const doorOrWindow: HomeDoorOrWindow = piece;
+                doorOrWindow.setBoundToWall(!("false" === HomeXMLHandler.get(attributes, "boundToWall")));
                 const wallWidth: number = this.parseOptionalFloat(attributes, "wallWidth");
-                if (wallWidth != null){
+                if (wallWidth != null) {
                     doorOrWindow.setWallWidth(wallWidth);
                 }
                 const wallLeft: number = this.parseOptionalFloat(attributes, "wallLeft");
-                if (wallLeft != null){
+                if (wallLeft != null) {
                     doorOrWindow.setWallLeft(wallLeft);
                 }
                 const wallHeight: number = this.parseOptionalFloat(attributes, "wallHeight");
-                if (wallHeight != null){
+                if (wallHeight != null) {
                     doorOrWindow.setWallHeight(wallHeight);
                 }
                 const wallTop: number = this.parseOptionalFloat(attributes, "wallTop");
-                if (wallTop != null){
+                if (wallTop != null) {
                     doorOrWindow.setWallTop(wallTop);
                 }
             }
         } else {
-            piece.setCatalogId(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "catalogId"));
-            piece.setDescription(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "description"));
-            piece.setInformation(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "information"));
-            piece.setLicense(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "license"));
-            piece.setCreator(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "creator"));
+            // Set group attributes that may exist but can't be set at instantiation time
+            piece.setCatalogId(HomeXMLHandler.get(attributes, "catalogId"));
+            piece.setDescription(HomeXMLHandler.get(attributes, "description"));
+            piece.setInformation(HomeXMLHandler.get(attributes, "information"));
+            piece.setLicense(HomeXMLHandler.get(attributes, "license"));
+            piece.setCreator(HomeXMLHandler.get(attributes, "creator"));
         }
     }
 
     /**
      * Returns a new {@link Wall} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {Wall}
      * @private
      */
-    createWall(elementName: string, attributes: any): Wall {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
+    private createWall(elementName: string, attributes: Map<string, string>): Wall {
+        const id: string = HomeXMLHandler.get(attributes, "id");
         const xStart: number = this.parseFloat(attributes, "xStart");
         const yStart: number = this.parseFloat(attributes, "yStart");
         const xEnd: number = this.parseFloat(attributes, "xEnd");
@@ -1440,9 +1392,9 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Wall} wall
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setWallAttributes(wall: Wall, elementName: string, attributes: any) {
+    protected setWallAttributes(wall: Wall, elementName: string, attributes: Map<string, string>) {
         this.setProperties(wall, elementName, attributes);
         wall.setLeftSideBaseboard(this.leftSideBaseboard);
         wall.setRightSideBaseboard(this.rightSideBaseboard);
@@ -1451,19 +1403,19 @@ class HomeXMLHandler extends DefaultHandler {
         wall.setArcExtent(this.parseOptionalFloat(attributes, "arcExtent"));
         wall.setTopColor(this.parseOptionalColor(attributes, "topColor"));
         wall.setLeftSideColor(this.parseOptionalColor(attributes, "leftSideColor"));
-        wall.setLeftSideTexture(/* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, "leftSideTexture"));
+        wall.setLeftSideTexture(HomeXMLHandler.get(this.textures, "leftSideTexture"));
         const leftSideShininess: number = this.parseOptionalFloat(attributes, "leftSideShininess");
-        if (leftSideShininess != null){
+        if (leftSideShininess != null) {
             wall.setLeftSideShininess(leftSideShininess);
         }
         wall.setRightSideColor(this.parseOptionalColor(attributes, "rightSideColor"));
-        wall.setRightSideTexture(/* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, "rightSideTexture"));
+        wall.setRightSideTexture(HomeXMLHandler.get(this.textures, "rightSideTexture"));
         const rightSideShininess: number = this.parseOptionalFloat(attributes, "rightSideShininess");
-        if (rightSideShininess != null){
+        if (rightSideShininess != null) {
             wall.setRightSideShininess(rightSideShininess);
         }
-        const pattern: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "pattern");
-        if (pattern != null){
+        const pattern: string = HomeXMLHandler.get(attributes, "pattern");
+        if (pattern != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 wall.setPattern(this.preferences.getPatternsCatalog().getPattern(pattern));
             });
@@ -1473,13 +1425,13 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns a new {@link Room} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @param {float[][]} points
      * @return {Room}
      * @private
      */
-    createRoom(elementName: string, attributes: any, points: number[][]): Room {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
+    private createRoom(elementName: string, attributes: Map<string, string>, points: number[][]): Room {
+        const id: string = HomeXMLHandler.get(attributes, "id");
         const room: Room = id != null ? new Room(id, points) : new Room(points);
         return <Room>this.resolveObject(room, elementName, attributes);
     }
@@ -1489,65 +1441,65 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Room} room
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setRoomAttributes(room: Room, elementName: string, attributes: any) {
+    protected setRoomAttributes(room: Room, elementName: string, attributes: Map<string, string>) {
         this.setProperties(room, elementName, attributes);
-        room.setNameStyle(/* get */((m,k) => m[k]===undefined?null:m[k])(/* peek */(a => a.length==0 ? null : a[a.length-1])(this.textStyles), "nameStyle"));
-        room.setAreaStyle(/* get */((m,k) => m[k]===undefined?null:m[k])(/* peek */(a => a.length==0 ? null : a[a.length-1])(this.textStyles), "areaStyle"));
-        room.setName(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name"));
+        room.setNameStyle(HomeXMLHandler.get(HomeXMLHandler.peek(this.textStyles), "nameStyle"));
+        room.setAreaStyle(HomeXMLHandler.get(HomeXMLHandler.peek(this.textStyles), "areaStyle"));
+        room.setName(HomeXMLHandler.get(attributes, "name"));
         const nameAngle: number = this.parseOptionalFloat(attributes, "nameAngle");
-        if (nameAngle != null){
+        if (nameAngle != null) {
             room.setNameAngle(nameAngle);
         }
         const nameXOffset: number = this.parseOptionalFloat(attributes, "nameXOffset");
-        if (nameXOffset != null){
+        if (nameXOffset != null) {
             room.setNameXOffset(nameXOffset);
         }
         const nameYOffset: number = this.parseOptionalFloat(attributes, "nameYOffset");
-        if (nameYOffset != null){
+        if (nameYOffset != null) {
             room.setNameYOffset(nameYOffset);
         }
-        room.setAreaVisible("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "areaVisible"));
+        room.setAreaVisible("true" === HomeXMLHandler.get(attributes, "areaVisible"));
         const areaAngle: number = this.parseOptionalFloat(attributes, "areaAngle");
-        if (areaAngle != null){
+        if (areaAngle != null) {
             room.setAreaAngle(areaAngle);
         }
         const areaXOffset: number = this.parseOptionalFloat(attributes, "areaXOffset");
-        if (areaXOffset != null){
+        if (areaXOffset != null) {
             room.setAreaXOffset(areaXOffset);
         }
         const areaYOffset: number = this.parseOptionalFloat(attributes, "areaYOffset");
-        if (areaYOffset != null){
+        if (areaYOffset != null) {
             room.setAreaYOffset(areaYOffset);
         }
-        room.setFloorVisible(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "floorVisible")));
+        room.setFloorVisible(!("false" === HomeXMLHandler.get(attributes, "floorVisible")));
         room.setFloorColor(this.parseOptionalColor(attributes, "floorColor"));
-        room.setFloorTexture(/* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, "floorTexture"));
+        room.setFloorTexture(HomeXMLHandler.get(this.textures, "floorTexture"));
         const floorShininess: number = this.parseOptionalFloat(attributes, "floorShininess");
-        if (floorShininess != null){
+        if (floorShininess != null) {
             room.setFloorShininess(floorShininess);
         }
-        room.setCeilingVisible(!("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "ceilingVisible")));
+        room.setCeilingVisible(!("false" === HomeXMLHandler.get(attributes, "ceilingVisible")));
         room.setCeilingColor(this.parseOptionalColor(attributes, "ceilingColor"));
-        room.setCeilingTexture(/* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, "ceilingTexture"));
+        room.setCeilingTexture(HomeXMLHandler.get(this.textures, "ceilingTexture"));
         const ceilingShininess: number = this.parseOptionalFloat(attributes, "ceilingShininess");
-        if (ceilingShininess != null){
+        if (ceilingShininess != null) {
             room.setCeilingShininess(ceilingShininess);
         }
-        room.setCeilingFlat("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "ceilingFlat"));
+        room.setCeilingFlat("true" === HomeXMLHandler.get(attributes, "ceilingFlat"));
     }
 
     /**
      * Returns a new {@link Polyline} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @param {float[][]} points
      * @return {Polyline}
      * @private
      */
-    createPolyline(elementName: string, attributes: any, points: number[][]): Polyline {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
+    private createPolyline(elementName: string, attributes: Map<string, string>, points: number[][]): Polyline {
+        const id: string = HomeXMLHandler.get(attributes, "id");
         const polyline: Polyline = id != null ? new Polyline(id, points) : new Polyline(points);
         return <Polyline>this.resolveObject(polyline, elementName, attributes);
     }
@@ -1557,105 +1509,105 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Polyline} polyline
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setPolylineAttributes(polyline: Polyline, elementName: string, attributes: any) {
+    protected setPolylineAttributes(polyline: Polyline, elementName: string, attributes: Map<string, string>) {
         this.setProperties(polyline, elementName, attributes);
         const thickness: number = this.parseOptionalFloat(attributes, "thickness");
-        if (thickness != null){
+        if (thickness != null) {
             polyline.setThickness(thickness);
         }
-        const capStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "capStyle");
-        if (capStyle != null){
+        const capStyle: string = HomeXMLHandler.get(attributes, "capStyle");
+        if (capStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 polyline.setCapStyle(Enum.valueOf(Polyline.CapStyle, "com.eteks.sweethome3d.model.Polyline.CapStyle", capStyle));
             });
         }
-        const joinStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "joinStyle");
-        if (joinStyle != null){
+        const joinStyle: string = HomeXMLHandler.get(attributes, "joinStyle");
+        if (joinStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 polyline.setJoinStyle(Enum.valueOf(Polyline.JoinStyle, "com.eteks.sweethome3d.model.Polyline.JoinStyle", joinStyle));
             });
         }
-        const dashStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "dashStyle");
-        if (dashStyle != null){
+        const dashStyle: string = HomeXMLHandler.get(attributes, "dashStyle");
+        if (dashStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 polyline.setDashStyle(Enum.valueOf(Polyline.DashStyle, "com.eteks.sweethome3d.model.Polyline.DashStyle", dashStyle));
             });
         }
-        const dashPattern: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "dashPattern");
-        if (dashPattern != null){
-            try {
-                const values: string[] = JavaString.split(dashPattern, " ");
-                const pattern: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(values.length);
-                for(let i: number = 0; i < values.length; i++) {{
-                    pattern[i] = /* parseFloat */parseFloat(values[i]);
-                };}
-                polyline.setDashPattern(pattern);
-            } catch(ex) {
-                throw new SAXException("Invalid value for dash pattern", ex);
+        const dashPattern: string = HomeXMLHandler.get(attributes, "dashPattern");
+        if (dashPattern != null) {
+            const values: string[] = JavaString.split(dashPattern, " ");
+            const pattern: number[] = [];
+            // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for dash pattern"): JavaScript's
+            // parseFloat never throws, and the io wave's Task 5 brings Java's float parsing
+            for (let i = 0; i < values.length; i++) {
+                pattern.push(parseFloat(values[i]));
             }
+            polyline.setDashPattern(pattern);
         }
         const dashOffset: number = this.parseOptionalFloat(attributes, "dashOffset");
-        if (dashOffset != null){
+        if (dashOffset != null) {
             polyline.setDashOffset(dashOffset);
         }
-        const startArrowStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "startArrowStyle");
-        if (startArrowStyle != null){
+        const startArrowStyle: string = HomeXMLHandler.get(attributes, "startArrowStyle");
+        if (startArrowStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 polyline.setStartArrowStyle(Enum.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", startArrowStyle));
             });
         }
-        const endArrowStyle: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "endArrowStyle");
-        if (endArrowStyle != null){
+        const endArrowStyle: string = HomeXMLHandler.get(attributes, "endArrowStyle");
+        if (endArrowStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 polyline.setEndArrowStyle(Enum.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", endArrowStyle));
             });
         }
         const elevation: number = this.parseOptionalFloat(attributes, "elevation");
-        if (elevation != null){
+        if (elevation != null) {
             polyline.setVisibleIn3D(true);
             polyline.setElevation(elevation);
         }
         const color: number = this.parseOptionalColor(attributes, "color");
-        if (color != null){
+        if (color != null) {
             polyline.setColor(color);
         }
-        polyline.setClosedPath("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "closedPath"));
+        polyline.setClosedPath("true" === HomeXMLHandler.get(attributes, "closedPath"));
     }
 
     /**
      * Returns a new {@link DimensionLine} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {DimensionLine}
      * @private
      */
-    createDimensionLine(elementName: string, attributes: any): DimensionLine {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
+    private createDimensionLine(elementName: string, attributes: Map<string, string>): DimensionLine {
+        const id: string = HomeXMLHandler.get(attributes, "id");
         const xStart: number = this.parseFloat(attributes, "xStart");
         const yStart: number = this.parseFloat(attributes, "yStart");
         let optionalValue: number = this.parseOptionalFloat(attributes, "elevationStart");
-        const elevationStart: number = optionalValue != null ? /* floatValue */optionalValue : 0;
+        const elevationStart: number = optionalValue != null ? optionalValue : 0;
         const xEnd: number = this.parseFloat(attributes, "xEnd");
         const yEnd: number = this.parseFloat(attributes, "yEnd");
         optionalValue = this.parseOptionalFloat(attributes, "elevationEnd");
-        const elevationEnd: number = optionalValue != null ? /* floatValue */optionalValue : 0;
+        const elevationEnd: number = optionalValue != null ? optionalValue : 0;
         const offset: number = this.parseFloat(attributes, "offset");
-        const dimensionLine: DimensionLine = id != null ? new DimensionLine(id, xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset) : new DimensionLine(xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset);
+        const dimensionLine: DimensionLine = id != null
+            ? new DimensionLine(id, xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset)
+            : new DimensionLine(xStart, yStart, elevationStart, xEnd, yEnd, elevationEnd, offset);
         optionalValue = this.parseOptionalFloat(attributes, "endMarkSize");
-        if (optionalValue != null){
-            dimensionLine.setEndMarkSize(/* floatValue */optionalValue);
+        if (optionalValue != null) {
+            dimensionLine.setEndMarkSize(optionalValue);
         }
         optionalValue = this.parseOptionalFloat(attributes, "pitch");
-        if (optionalValue != null){
-            dimensionLine.setPitch(/* floatValue */optionalValue);
+        if (optionalValue != null) {
+            dimensionLine.setPitch(optionalValue);
         }
         const color: number = this.parseOptionalColor(attributes, "color");
-        if (color != null){
+        if (color != null) {
             dimensionLine.setColor(color);
         }
-        dimensionLine.setVisibleIn3D("true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "visibleIn3D"));
+        dimensionLine.setVisibleIn3D("true" === HomeXMLHandler.get(attributes, "visibleIn3D"));
         return <DimensionLine>this.resolveObject(dimensionLine, elementName, attributes);
     }
 
@@ -1664,23 +1616,23 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {DimensionLine} dimensionLine
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setDimensionLineAttributes(dimensionLine: DimensionLine, elementName: string, attributes: any) {
+    protected setDimensionLineAttributes(dimensionLine: DimensionLine, elementName: string, attributes: Map<string, string>) {
         this.setProperties(dimensionLine, elementName, attributes);
-        dimensionLine.setLengthStyle(/* get */((m,k) => m[k]===undefined?null:m[k])(/* peek */(a => a.length==0 ? null : a[a.length-1])(this.textStyles), "lengthStyle"));
+        dimensionLine.setLengthStyle(HomeXMLHandler.get(HomeXMLHandler.peek(this.textStyles), "lengthStyle"));
     }
 
     /**
      * Returns a new {@link Label} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @param {string} text
      * @return {Label}
      * @private
      */
-    createLabel(elementName: string, attributes: any, text: string): Label {
-        const id: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "id");
+    private createLabel(elementName: string, attributes: Map<string, string>, text: string): Label {
+        const id: string = HomeXMLHandler.get(attributes, "id");
         const x: number = this.parseFloat(attributes, "x");
         const y: number = this.parseFloat(attributes, "y");
         const label: Label = id != null ? new Label(id, text, x, y) : new Label(text, x, y);
@@ -1692,21 +1644,21 @@ class HomeXMLHandler extends DefaultHandler {
      * If needed, this method should be called from {@link #endElement}.
      * @param {Label} label
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      */
-    setLabelAttributes(label: Label, elementName: string, attributes: any) {
+    protected setLabelAttributes(label: Label, elementName: string, attributes: Map<string, string>) {
         this.setProperties(label, elementName, attributes);
-        label.setStyle(/* get */((m,k) => m[k]===undefined?null:m[k])(/* peek */(a => a.length==0 ? null : a[a.length-1])(this.textStyles), HomeXMLHandler.UNIQUE_ATTRIBUTE));
+        label.setStyle(HomeXMLHandler.get(HomeXMLHandler.peek(this.textStyles), HomeXMLHandler.UNIQUE_ATTRIBUTE));
         const angle: number = this.parseOptionalFloat(attributes, "angle");
-        if (angle != null){
+        if (angle != null) {
             label.setAngle(angle);
         }
         const elevation: number = this.parseOptionalFloat(attributes, "elevation");
-        if (elevation != null){
+        if (elevation != null) {
             label.setElevation(elevation);
         }
         const pitch: number = this.parseOptionalFloat(attributes, "pitch");
-        if (pitch != null){
+        if (pitch != null) {
             label.setPitch(pitch);
         }
         label.setColor(this.parseOptionalColor(attributes, "color"));
@@ -1716,56 +1668,66 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Returns a new {@link Baseboard} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {Baseboard}
      * @private
      */
-    createBaseboard(elementName: string, attributes: any): Baseboard {
-        const baseboard: Baseboard = Baseboard.getInstance(this.parseFloat(attributes, "thickness"), this.parseFloat(attributes, "height"), this.parseOptionalColor(attributes, "color"), /* get */((m,k) => m[k]===undefined?null:m[k])(this.textures, HomeXMLHandler.UNIQUE_ATTRIBUTE));
+    private createBaseboard(elementName: string, attributes: Map<string, string>): Baseboard {
+        const baseboard: Baseboard = Baseboard.getInstance(this.parseFloat(attributes, "thickness"), this.parseFloat(attributes, "height"),
+            this.parseOptionalColor(attributes, "color"), HomeXMLHandler.get(this.textures, HomeXMLHandler.UNIQUE_ATTRIBUTE));
         return <Baseboard>this.resolveObject(baseboard, elementName, attributes);
     }
 
     /**
      * Returns a new {@link TextStyle} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {TextStyle}
      * @private
      */
-    createTextStyle(elementName: string, attributes: any): TextStyle {
+    private createTextStyle(elementName: string, attributes: Map<string, string>): TextStyle {
         let alignment: TextStyle.Alignment = TextStyle.Alignment.CENTER;
-        const alignmentString: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "alignment");
-        if (alignmentString != null){
+        const alignmentString: string = HomeXMLHandler.get(attributes, "alignment");
+        if (alignmentString != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
                 alignment = Enum.valueOf(TextStyle.Alignment, "com.eteks.sweethome3d.model.TextStyle.Alignment", alignmentString);
             });
         }
-        const textStyle: TextStyle = new TextStyle(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "fontName"), this.parseFloat(attributes, "fontSize"), "true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "bold"), "true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "italic"), alignment);
+        const textStyle: TextStyle = new TextStyle(HomeXMLHandler.get(attributes, "fontName"), this.parseFloat(attributes, "fontSize"),
+            "true" === HomeXMLHandler.get(attributes, "bold"), "true" === HomeXMLHandler.get(attributes, "italic"), alignment);
         return <TextStyle>this.resolveObject(textStyle, elementName, attributes);
     }
 
     /**
      * Returns a new {@link HomeTexture} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {HomeTexture}
      * @private
      */
-    createTexture(elementName: string, attributes: any): HomeTexture {
-        const catalogId: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "catalogId");
-        const texture: HomeTexture = new HomeTexture(new CatalogTexture(catalogId, /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name"), this.parseContent(elementName, attributes, "image"), this.parseFloat(attributes, "width"), this.parseFloat(attributes, "height"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "creator")), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "xOffset") != null ? this.parseFloat(attributes, "xOffset") : 0, /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "yOffset") != null ? this.parseFloat(attributes, "yOffset") : 0, /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "angle") != null ? this.parseFloat(attributes, "angle") : 0, /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "scale") != null ? this.parseFloat(attributes, "scale") : 1, "true" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "fittingArea"), !("false" === /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "leftToRightOriented")));
+    private createTexture(elementName: string, attributes: Map<string, string>): HomeTexture {
+        const get = (attribute: string): string => HomeXMLHandler.get(attributes, attribute);
+        const catalogId: string = get("catalogId");
+        const texture: HomeTexture = new HomeTexture(new CatalogTexture(catalogId, get("name"), this.parseContent(elementName, attributes, "image"),
+                this.parseFloat(attributes, "width"), this.parseFloat(attributes, "height"), get("creator")),
+            get("xOffset") != null ? this.parseFloat(attributes, "xOffset") : 0,
+            get("yOffset") != null ? this.parseFloat(attributes, "yOffset") : 0,
+            get("angle") != null ? this.parseFloat(attributes, "angle") : 0,
+            get("scale") != null ? this.parseFloat(attributes, "scale") : 1,
+            "true" === get("fittingArea"), !("false" === get("leftToRightOriented")));
         return <HomeTexture>this.resolveObject(texture, elementName, attributes);
     }
 
     /**
      * Returns a new {@link HomeMaterial} instance initialized from the given <code>attributes</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @return {HomeMaterial}
      * @private
      */
-    createMaterial(elementName: string, attributes: any): HomeMaterial {
-        const material: HomeMaterial = new HomeMaterial(/* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "name"), /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, "key"), this.parseOptionalColor(attributes, "color"), this.materialTexture, this.parseOptionalFloat(attributes, "shininess"));
+    private createMaterial(elementName: string, attributes: Map<string, string>): HomeMaterial {
+        const material: HomeMaterial = new HomeMaterial(HomeXMLHandler.get(attributes, "name"), HomeXMLHandler.get(attributes, "key"),
+            this.parseOptionalColor(attributes, "color"), this.materialTexture, this.parseOptionalFloat(attributes, "shininess"));
         return <HomeMaterial>this.resolveObject(material, elementName, attributes);
     }
 
@@ -1773,30 +1735,29 @@ class HomeXMLHandler extends DefaultHandler {
      * Sets the properties of the given <code>object</code>.
      * @param {HomeObject} object
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @private
      */
-    setProperties(object: HomeObject, elementName: string, attributes: any) {
-        {
-            /* peek */(a => a.length==0 ? null : a[a.length-1])(this.properties).forEach((value, name) => {
-                object.setProperty(name, value);
-            });
-        }
+    private setProperties(object: HomeObject, elementName: string, attributes: Map<string, string>) {
+        HomeXMLHandler.peek(this.properties).forEach((value, name) => {
+            object.setProperty(name, value);
+        });
     }
 
     /**
      * Returns the color integer from a hexadecimal string.
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @param {string} name
      * @return {number}
      * @private
      */
-    parseOptionalColor(attributes: any, name: string): number {
-        const color: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, name);
-        if (color != null){
+    private parseOptionalColor(attributes: Map<string, string>, name: string): number {
+        const color: string = HomeXMLHandler.get(attributes, name);
+        if (color != null) {
             try {
+                // Need to use parseLong in case parsed number is bigger than 2^31
                 return Long.parseLongToInt(color, 16);
-            } catch(ex) {
+            } catch (ex) {
                 throw new SAXException("Invalid value for color attribute " + name, ex);
             }
         } else {
@@ -1804,12 +1765,12 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    parseOptionalInteger(attributes: any, name: string): number {
-        const value: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, name);
-        if (value != null){
+    private parseOptionalInteger(attributes: Map<string, string>, name: string): number {
+        const value: string = HomeXMLHandler.get(attributes, name);
+        if (value != null) {
             try {
                 return Integer.parseInt(value);
-            } catch(ex) {
+            } catch (ex) {
                 throw new SAXException("Invalid value for integer attribute " + name, ex);
             }
         } else {
@@ -1817,12 +1778,12 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    parseOptionalLong(attributes: any, name: string): number {
-        const value: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, name);
-        if (value != null){
+    private parseOptionalLong(attributes: Map<string, string>, name: string): number {
+        const value: string = HomeXMLHandler.get(attributes, name);
+        if (value != null) {
             try {
                 return Long.parseLong(value);
-            } catch(ex) {
+            } catch (ex) {
                 throw new SAXException("Invalid value for long attribute " + name, ex);
             }
         } else {
@@ -1830,12 +1791,12 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    parseOptionalDecimal(attributes: any, name: string): Big {
-        const value: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, name);
-        if (value != null){
+    private parseOptionalDecimal(attributes: Map<string, string>, name: string): Big {
+        const value: string = HomeXMLHandler.get(attributes, name);
+        if (value != null) {
             try {
                 return BigDecimal.parse(value);
-            } catch(ex) {
+            } catch (ex) {
                 throw new SAXException("Invalid value for decimal attribute " + name, ex);
             }
         } else {
@@ -1843,48 +1804,56 @@ class HomeXMLHandler extends DefaultHandler {
         }
     }
 
-    parseOptionalFloat(attributes: any, name: string): number {
-        const value: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, name);
-        if (value != null){
-            try {
-                return /* parseFloat */parseFloat(value);
-            } catch(ex) {
-                throw new SAXException("Invalid value for float attribute " + name, ex);
-            }
+    /**
+     * Java catches the NumberFormatException of <code>Float.parseFloat</code> here and throws <code>SAXException("Invalid value for float
+     * attribute " + name, ex)</code>: JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing.
+     */
+    private parseOptionalFloat(attributes: Map<string, string>, name: string): number {
+        const value: string = HomeXMLHandler.get(attributes, name);
+        if (value != null) {
+            return parseFloat(value);
         } else {
             return null;
         }
     }
 
-    parseFloat(attributes: any, name: string): number {
-        const value: string = /* get */((m,k) => m[k]===undefined?null:m[k])(attributes, name);
-        if (value != null){
-            try {
-                return /* parseFloat */parseFloat(value);
-            } catch(ex) {
-                throw new SAXException("Invalid value for float attribute " + name, ex);
-            }
+    /**
+     * Java catches the NumberFormatException of <code>Float.parseFloat</code> here, as parseOptionalFloat.
+     */
+    private parseFloat(attributes: Map<string, string>, name: string): number {
+        const value: string = HomeXMLHandler.get(attributes, name);
+        if (value != null) {
+            return parseFloat(value);
         } else {
             throw new SAXException("Missing float attribute " + name);
         }
     }
 
     /**
-     * Returns the content object matching the attribute named <code>attributeName</code> in the given element.
+     * Returns the content object matching the attribute named <code>attributeName</code> in the given element: the JS edition's
+     * replacement (SweetHome3DJSweetAdapter.java:284-294 at bb90e71), an absolute URL (holding <code>://</code>) as it is, any other
+     * name an entry of the home file <code>homeUrl</code>.
      * @param {string} elementName
-     * @param {Object} attributes
+     * @param {Map} attributes
      * @param {string} attributeName
      * @return {Object}
      */
-    parseContent(elementName: string, attributes: any, attributeName: string): Content {
-        var contentFile = attributes[attributeName];        if (contentFile === undefined) {           return null;        } else if (contentFile.indexOf('://') >= 0) {          return URLContent.fromURL(contentFile);        } else {           return new HomeURLContent('jar:' + this['homeUrl'] + '!/' + contentFile);         }
+    protected parseContent(elementName: string, attributes: Map<string, string>, attributeName: string): Content {
+        const contentFile: string = attributes.get(attributeName);
+        if (contentFile === undefined) {
+            return null;
+        } else if (contentFile.indexOf("://") >= 0) {
+            return URLContent.fromURL(contentFile);
+        } else {
+            return new HomeURLContent("jar:" + this.homeUrl + "!/" + contentFile);
+        }
     }
 
     /**
      * Returns the value of <code>key</code> in <code>map</code>, or null, as Java's <code>HashMap.get</code> (a null key included).
      * @private
      */
-    static get<K, V>(map: Map<K, V>, key: K): V | null {
+    private static get<K, V>(map: Map<K, V>, key: K): V | null {
         const value = map.get(key);
         return value === undefined ? null : value;
     }
@@ -1893,7 +1862,7 @@ class HomeXMLHandler extends DefaultHandler {
      * Returns the top of <code>stack</code>, or throws Java's EmptyStackException when it is empty, as <code>Stack.peek</code>.
      * @private
      */
-    static peek<T>(stack: T[]): T {
+    private static peek<T>(stack: T[]): T {
         if (stack.length === 0) {
             throw new EmptyStackException();
         }
@@ -1905,10 +1874,10 @@ class HomeXMLHandler extends DefaultHandler {
      * ex)</code> blocks of the Java around an enum's <code>valueOf</code> and a setter: any other exception goes on.
      * @private
      */
-    static ignoreIllegalArgument(action: () => void): void {
+    private static ignoreIllegalArgument(action: () => void): void {
         try {
             action();
-        } catch(ex) {
+        } catch (ex) {
             if (!(ex instanceof IllegalArgumentException)) {
                 throw ex;
             }
@@ -1920,7 +1889,7 @@ class HomeXMLHandler extends DefaultHandler {
      * throws the NullPointerException of Java's unboxing.
      * @private
      */
-    static floatValue(value: number | null): number {
+    private static floatValue(value: number | null): number {
         if (value == null) {
             throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)" is null');
         }
@@ -1932,7 +1901,7 @@ class HomeXMLHandler extends DefaultHandler {
      * throws the NullPointerException of Java's unboxing.
      * @private
      */
-    static intValue(value: number | null): number {
+    private static intValue(value: number | null): number {
         if (value == null) {
             throw new TypeError('Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)" is null');
         }
@@ -1946,9 +1915,9 @@ class HomeXMLHandler extends DefaultHandler {
      * {@link Home} subclass instance read from the XML stream.
      * @param {Home} home
      */
-    setHome(home: Home) {
+    protected setHome(home: Home) {
         this.home = home;
-        this.homeElementName = /* peek */(a => a.length==0 ? null : a[a.length-1])(this.elements);
+        this.homeElementName = HomeXMLHandler.peek(this.elements);
     }
 
     /**
@@ -1963,7 +1932,6 @@ HomeXMLHandler["__class"] = "com.eteks.sweethome3d.io.HomeXMLHandler";
 HomeXMLHandler["__interfaces"] = ["org.xml.sax.ErrorHandler","org.xml.sax.DTDHandler","org.xml.sax.ContentHandler","org.xml.sax.EntityResolver"];
 
 
-
 namespace HomeXMLHandler {
 
     /**
@@ -1974,16 +1942,13 @@ namespace HomeXMLHandler {
      * @class
      */
     export class JoinedWall {
-        wall: Wall;
+        private wall: Wall;
 
-        wallAtStartId: string;
+        private wallAtStartId: string;
 
-        wallAtEndId: string;
+        private wallAtEndId: string;
 
         public constructor(wall: Wall, wallAtStartId: string, wallAtEndId: string) {
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.wallAtStartId === undefined) { this.wallAtStartId = null; }
-            if (this.wallAtEndId === undefined) { this.wallAtEndId = null; }
             this.wall = wall;
             this.wallAtStartId = wallAtStartId;
             this.wallAtEndId = wallAtEndId;
@@ -2004,5 +1969,4 @@ namespace HomeXMLHandler {
     JoinedWall["__class"] = "com.eteks.sweethome3d.io.HomeXMLHandler.JoinedWall";
 
 }
-
 

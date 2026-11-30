@@ -1105,6 +1105,9 @@ declare class TransformGroup3D extends Group3D {
 declare class UserPreferences {
     FURNITURE_LIBRARY_TYPE: string;
 
+    /** Returns the patterns catalog available to fill plan areas (UserPreferences.js), null when none was set. */
+    getPatternsCatalog(): PatternsCatalog;
+
     TEXTURES_LIBRARY_TYPE: string;
 
     LANGUAGE_LIBRARY_TYPE: string;
@@ -1675,7 +1678,7 @@ declare class LengthUnit {
     public unitToCentimeter(length: number): number;
 }
 
-declare class DefaultUserPreferences {
+declare class DefaultUserPreferences extends UserPreferences {
     public constructor(readCatalogs: boolean, localizedPreferences: UserPreferences);
 }
 
