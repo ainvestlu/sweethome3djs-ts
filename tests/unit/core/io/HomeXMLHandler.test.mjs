@@ -471,3 +471,62 @@ test('a <property> without a name gives a property named null, apart from one na
   assert.equal(home.getWalls()[0].getProperty(null), 'v');
   assert.equal(home.getWalls()[0].getProperty('null'), null);
 });
+
+// ---- Only a NumberFormatException becomes a SAXException (defects 247-249) -----------------------------------------------------
+// HXH:1148-1155 (a camera's time), 740-760 (a transformation: its matrix, the Transformation and resolveObject) and 1631-1640 (a
+// dash pattern: its values and polyline.setDashPattern) wrap their block in try { ... } catch (NumberFormatException ex) { throw new
+// SAXException("...", ex); }: any other exception of the block goes on. A resolveObject override (HXH:892-894) reaches each block,
+// throwing itself or through a listener of the object it returns. Printed by OpenJDK 21 (HandlerProbe's sibling CatchProbe, the
+// fix round 1 of the io wave's Task 4): with a NumberFormatException("listener"), SAXException("Invalid value for long attribute
+// time"), ("Invalid value for attribute matrix") and ("Invalid value for dash pattern"), each caused by it; with an
+// IllegalStateException("listener"), that exception itself.
+const NUMBER_FORMAT_SITES = [
+  // [the block, its text, the SAXException's message, the lines of HomeXMLHandler.java, the defect]
+  ['time', '<camera attribute="storedCamera" x="1" y="2" z="3" yaw="0" pitch="0" fieldOfView="1" time="5"/>',
+    'Invalid value for long attribute time', '1148-1155', 247],
+  ['matrix', '<pieceOfFurniture name="P" x="1" y="2" width="3" depth="4" height="5"><transformation name="t" '
+    + 'matrix="1 0 0 0 0 1 0 0 0 0 1 0"/></pieceOfFurniture>', 'Invalid value for attribute matrix', '740-760', 248],
+  ['dash', '<polyline dashStyle="CUSTOMIZED" dashPattern="1 2"><point x="0" y="0"/><point x="1" y="0"/></polyline>',
+    'Invalid value for dash pattern', '1629-1641', 249],
+];
+
+/** Reads the text with a resolveObject override that throws the exception in the given block (itself, or by a listener). */
+function readThrowingIn(site, body, exception) {
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+  handler.homeUrl = 'test://home.sh3d';
+  const listener = () => {
+    throw exception;
+  };
+  handler.resolveObject = function (elementObject) {
+    if (site === 'matrix' && elementObject instanceof javaPage.Transformation) {
+      throw exception;
+    } else if (site === 'time' && elementObject instanceof javaPage.Camera) {
+      elementObject.addPropertyChangeListener('TIME', listener);
+    } else if (site === 'dash' && elementObject instanceof javaPage.Polyline) {
+      elementObject.addPropertyChangeListener('DASH_PATTERN', listener);
+    }
+    return elementObject;
+  };
+  new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(`<home version="7400">${body}</home>`);
+}
+
+for (const [site, body, message, lines, defect] of NUMBER_FORMAT_SITES) {
+  test(`HomeXMLHandler wraps only a NumberFormatException of the ${site} block in a SAXException (HXH:${lines}, defect ${defect})`, () => {
+    const numberFormat = new javaPage.NumberFormatException('listener');
+    assert.throws(() => readThrowingIn(site, body, numberFormat),
+      (ex) => ex instanceof javaPage.SAXException && ex.message === message && ex.exception === numberFormat);
+    const other = new javaPage.IllegalStateException('listener');
+    assert.throws(() => readThrowingIn(site, body, other), (ex) => ex === other);
+  });
+}
+
+// A NumberFormatException is an IllegalArgumentException in Java (java.lang.NumberFormatException extends it), so the catch
+// (IllegalArgumentException ex) blocks of defect 234 ignore it too (defect 250). Printed by OpenJDK 21 (CatchProbe, fix round 1):
+// a listener of the environment's drawing mode, a camera's lens, a wall's pattern, the home's sorted property or a polyline's cap
+// style throwing NumberFormatException("listener"): the home is read.
+for (const [kind, property, body, lines] of LISTENED_SETTERS) {
+  test(`HomeXMLHandler ignores a NumberFormatException of a ${kind}'s ${property} listener, an IllegalArgumentException (HXH:${lines}, defect 250)`, () => {
+    const home = readWithThrowingListener(kind, property, body, new javaPage.NumberFormatException('listener'));
+    assert.ok(home instanceof javaPage.Home);
+  });
+}

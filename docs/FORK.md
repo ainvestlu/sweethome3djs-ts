@@ -484,6 +484,10 @@ the 15 counted are, in order:
 | 244 | io wave, Task 4: `HomeXMLHandler` stored a `<property>` without a name under `"null"` where Java's `HashMap` keeps a null name (next-wave item 3) | `git log --grep "(defects 229-246)"` |
 | 245 | io wave, Task 4: `HomeXMLHandler` lost a property named `__proto__` | `git log --grep "(defects 229-246)"` |
 | 246 | io wave, Task 4: `HomeXMLHandler` threw a `TypeError` for a `<textStyle>` or `<property>` read with an empty stack where Java's `Stack.peek` throws `EmptyStackException` | `git log --grep "(defects 229-246)"` |
+| 247 | io wave, Task 4 fix round 1: `HomeXMLHandler` wrapped any exception of a camera's time (a listener's) in a `SAXException` where Java wraps `NumberFormatException` only | `git log --grep "(defects 247-250)"` |
+| 248 | io wave, Task 4 fix round 1: `HomeXMLHandler`'s transformation block let a `NumberFormatException` of `resolveObject` go unwrapped where Java wraps it | `git log --grep "(defects 247-250)"` |
+| 249 | io wave, Task 4 fix round 1: `HomeXMLHandler`'s dash pattern block let a listener's `NumberFormatException` go unwrapped where Java wraps it | `git log --grep "(defects 247-250)"` |
+| 250 | io wave, Task 4 fix round 1: `HomeXMLHandler`'s `IllegalArgumentException` catches let a `NumberFormatException` (its subclass in Java) go | `git log --grep "(defects 247-250)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -3805,6 +3809,54 @@ made.
 - Before: the converted `peek` gave null, and the write into it threw a `TypeError`.
 - After: `HomeXMLHandler.peek` throws the `EmptyStackException` bridge (Task 2's), as `Stack.peek`.
 - Proof: the cases "root text style" and "root property after a home", red before the fix.
+
+### HomeXMLHandler wrapped any exception of a camera's time in a SAXException (2026-11-30, io wave, Task 4 fix round 1; defect 247)
+
+- Java: `setCameraAttributes` (`HomeXMLHandler.java:1148-1155`) wraps `camera.setTime(Long.parseLong(time))` in `try { ... } catch
+  (NumberFormatException ex) { throw new SAXException("Invalid value for long attribute time", ex); }`: a camera listener's other
+  exception (a camera made by a `resolveObject` override, as for defect 234) goes on. Printed by OpenJDK 21
+  (`CatchProbe`, a TIME listener): an `IllegalStateException` goes out of the parse; a `NumberFormatException` is wrapped.
+- Before: the converted `catch (ex)` wrapped every exception.
+- After: `HomeXMLHandler.wrapNumberFormat(message, action)` turns only the `NumberFormatException` bridge into the `SAXException`. The
+  version (`createHome`) and `parseOptionalColor`, `parseOptionalInteger`, `parseOptionalLong` and `parseOptionalDecimal` use it too:
+  only their bridge's `NumberFormatException` can arise there, so no answer changes for them.
+- Reach: a listener added by a `resolveObject` override. No existing unit, golden or e2e test changed outcome.
+- Proof: the test "HomeXMLHandler wraps only a NumberFormatException of the time block in a SAXException (... defect 247)", red before
+  the fix (the listener's `IllegalStateException` wrapped).
+
+### HomeXMLHandler's transformation block let a NumberFormatException of resolveObject go unwrapped (2026-11-30, io wave, Task 4 fix round 1; defect 248)
+
+- Java: the `transformation` branch of `endElement` (`HomeXMLHandler.java:740-760`) encloses the matrix's `Float.parseFloat`s, `new
+  Transformation(...)` and `resolveObject(transformation, ...)` in `try { ... } catch (NumberFormatException ex) { throw new
+  SAXException("Invalid value for attribute matrix", ex); }`. Printed by OpenJDK 21 (`CatchProbe`, a `resolveObject` override that
+  throws for the transformation): a `NumberFormatException` is wrapped, an `IllegalStateException` goes on.
+- Before: until the stage-2 commit (3b3f611) the converted `catch (ex)` wrapped any exception; that commit removed the block as
+  unreachable (JavaScript's `parseFloat` never throws), so a `NumberFormatException` of `resolveObject` went out unwrapped.
+- After: the block runs through `HomeXMLHandler.wrapNumberFormat` (defect 247), around the same statements as Java's `try`; the io
+  wave's Task 5 makes its parses `Float.parseFloat`.
+- Reach: a `resolveObject` override. No existing unit, golden or e2e test changed outcome.
+- Proof: the test "... of the matrix block ... (defect 248)", red before the fix.
+
+### HomeXMLHandler's dash pattern block let a listener's NumberFormatException go unwrapped (2026-11-30, io wave, Task 4 fix round 1; defect 249)
+
+- Java: `setPolylineAttributes` (`HomeXMLHandler.java:1629-1641`) encloses the split, the `Float.parseFloat`s and
+  `polyline.setDashPattern(pattern)` in `try { ... } catch (NumberFormatException ex) { throw new SAXException("Invalid value for
+  dash pattern", ex); }`. Printed by OpenJDK 21 (`CatchProbe`, a DASH_PATTERN listener): a `NumberFormatException` is wrapped, an
+  `IllegalStateException` goes on (out of `setDashStyle`, which fires DASH_PATTERN first, `Polyline.java:392`).
+- Before / After / Reach: as defect 248 (the block removed by 3b3f611; now `wrapNumberFormat` around Java's statements).
+- Proof: the test "... of the dash block ... (defect 249)", red before the fix.
+
+### HomeXMLHandler's IllegalArgumentException catches let a NumberFormatException go (2026-11-30, io wave, Task 4 fix round 1; defect 250)
+
+- Java: `NumberFormatException` extends `IllegalArgumentException`, so each `catch (IllegalArgumentException ex)` of the handler
+  (defect 234's sites) ignores it too. Printed by OpenJDK 21 (`CatchProbe`): a listener of the environment's drawing mode, a camera's
+  lens, a wall's pattern, the home's sorted property or a polyline's cap style throwing `NumberFormatException` leaves the home read.
+- Before: `HomeXMLHandler.ignoreIllegalArgument` (defect 234) tested `instanceof IllegalArgumentException`, which the core's
+  `NumberFormatException` bridge is not (its `__classes` names the superclass): the exception went out of the parse.
+- After: it ignores the `NumberFormatException` bridge too.
+- Reach: as defect 234. No existing unit, golden or e2e test changed outcome.
+- Proof: the 11 tests "HomeXMLHandler ignores a NumberFormatException of a ... listener, an IllegalArgumentException (... defect
+  250)", red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

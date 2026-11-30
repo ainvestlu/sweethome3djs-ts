@@ -717,14 +717,16 @@ class HomeXMLHandler extends DefaultHandler {
                 if (values.length < 12) {
                     throw new SAXException("Missing values for attribute matrix");
                 }
-                // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for attribute matrix"): JavaScript's
-                // parseFloat never throws, and the io wave's Task 5 brings Java's float parsing
-                const matrix: number[][] = [
-                    [parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2]), parseFloat(values[3])],
-                    [parseFloat(values[4]), parseFloat(values[5]), parseFloat(values[6]), parseFloat(values[7])],
-                    [parseFloat(values[8]), parseFloat(values[9]), parseFloat(values[10]), parseFloat(values[11])]];
-                const transformation: Transformation = new Transformation(get("name"), matrix);
-                this.transformations.push(<Transformation>this.resolveObject(transformation, name, attributesMap));
+                // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (which the io wave's Task 5 brings:
+                // JavaScript's parseFloat never throws) or resolveObject's (defect 248)
+                HomeXMLHandler.wrapNumberFormat("Invalid value for attribute matrix", () => {
+                    const matrix: number[][] = [
+                        [parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2]), parseFloat(values[3])],
+                        [parseFloat(values[4]), parseFloat(values[5]), parseFloat(values[6]), parseFloat(values[7])],
+                        [parseFloat(values[8]), parseFloat(values[9]), parseFloat(values[10]), parseFloat(values[11])]];
+                    const transformation: Transformation = new Transformation(get("name"), matrix);
+                    this.transformations.push(<Transformation>this.resolveObject(transformation, name, attributesMap));
+                });
             }
         } else if ("point" === name) {
             this.points.push([this.parseFloat(attributesMap, "x"), this.parseFloat(attributesMap, "y")]);
@@ -855,11 +857,9 @@ class HomeXMLHandler extends DefaultHandler {
         }
         const version: string = HomeXMLHandler.get(attributes, "version");
         if (version != null) {
-            try {
+            HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute version", () => {
                 home.setVersion(Integer.parseInt(version));
-            } catch (ex) {
-                throw new SAXException("Invalid value for integer attribute version", ex);
-            }
+            });
         }
         return <Home>this.resolveObject(home, elementName, attributes);
     }
@@ -1086,11 +1086,9 @@ class HomeXMLHandler extends DefaultHandler {
         }
         const time: string = HomeXMLHandler.get(attributes, "time");
         if (time != null) {
-            try {
+            HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute time", () => {
                 camera.setTime(Long.parseLong(time));
-            } catch (ex) {
-                throw new SAXException("Invalid value for long attribute time", ex);
-            }
+            });
         }
         camera.setName(HomeXMLHandler.get(attributes, "name"));
         camera.setRenderer(HomeXMLHandler.get(attributes, "renderer"));
@@ -1152,7 +1150,8 @@ class HomeXMLHandler extends DefaultHandler {
                 throw new SAXException("Missing values for attribute modelRotation");
             }
             // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for attribute modelRotation"):
-            // JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing
+            // JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing (its catch takes
+            // NumberFormatException only, around the nine parses)
             modelRotation = [[parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2])],
                 [parseFloat(values[3]), parseFloat(values[4]), parseFloat(values[5])],
                 [parseFloat(values[6]), parseFloat(values[7]), parseFloat(values[8])]];
@@ -1537,14 +1536,16 @@ class HomeXMLHandler extends DefaultHandler {
         }
         const dashPattern: string = HomeXMLHandler.get(attributes, "dashPattern");
         if (dashPattern != null) {
-            const values: string[] = JavaString.split(dashPattern, " ");
-            const pattern: number[] = [];
-            // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for dash pattern"): JavaScript's
-            // parseFloat never throws, and the io wave's Task 5 brings Java's float parsing
-            for (let i = 0; i < values.length; i++) {
-                pattern.push(parseFloat(values[i]));
-            }
-            polyline.setDashPattern(pattern);
+            // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (which the io wave's Task 5 brings:
+            // JavaScript's parseFloat never throws) or setDashPattern's (a listener's, defect 249)
+            HomeXMLHandler.wrapNumberFormat("Invalid value for dash pattern", () => {
+                const values: string[] = JavaString.split(dashPattern, " ");
+                const pattern: number[] = [];
+                for (let i = 0; i < values.length; i++) {
+                    pattern.push(parseFloat(values[i]));
+                }
+                polyline.setDashPattern(pattern);
+            });
         }
         const dashOffset: number = this.parseOptionalFloat(attributes, "dashOffset");
         if (dashOffset != null) {
@@ -1754,12 +1755,10 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalColor(attributes: Map<string, string>, name: string): number {
         const color: string = HomeXMLHandler.get(attributes, name);
         if (color != null) {
-            try {
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for color attribute " + name, () => {
                 // Need to use parseLong in case parsed number is bigger than 2^31
                 return Long.parseLongToInt(color, 16);
-            } catch (ex) {
-                throw new SAXException("Invalid value for color attribute " + name, ex);
-            }
+            });
         } else {
             return null;
         }
@@ -1768,11 +1767,9 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalInteger(attributes: Map<string, string>, name: string): number {
         const value: string = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            try {
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for integer attribute " + name, () => {
                 return Integer.parseInt(value);
-            } catch (ex) {
-                throw new SAXException("Invalid value for integer attribute " + name, ex);
-            }
+            });
         } else {
             return null;
         }
@@ -1781,11 +1778,9 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalLong(attributes: Map<string, string>, name: string): number {
         const value: string = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            try {
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for long attribute " + name, () => {
                 return Long.parseLong(value);
-            } catch (ex) {
-                throw new SAXException("Invalid value for long attribute " + name, ex);
-            }
+            });
         } else {
             return null;
         }
@@ -1794,11 +1789,9 @@ class HomeXMLHandler extends DefaultHandler {
     private parseOptionalDecimal(attributes: Map<string, string>, name: string): Big {
         const value: string = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            try {
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => {
                 return BigDecimal.parse(value);
-            } catch (ex) {
-                throw new SAXException("Invalid value for decimal attribute " + name, ex);
-            }
+            });
         } else {
             return null;
         }
@@ -1806,7 +1799,8 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Java catches the NumberFormatException of <code>Float.parseFloat</code> here and throws <code>SAXException("Invalid value for float
-     * attribute " + name, ex)</code>: JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing.
+     * attribute " + name, ex)</code>: JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing, with
+     * wrapNumberFormat around the parse alone.
      */
     private parseOptionalFloat(attributes: Map<string, string>, name: string): number {
         const value: string = HomeXMLHandler.get(attributes, name);
@@ -1871,16 +1865,33 @@ class HomeXMLHandler extends DefaultHandler {
 
     /**
      * Runs <code>action</code> and ignores the IllegalArgumentException it may throw, as the <code>catch (IllegalArgumentException
-     * ex)</code> blocks of the Java around an enum's <code>valueOf</code> and a setter: any other exception goes on.
+     * ex)</code> blocks of the Java around an enum's <code>valueOf</code> and a setter, a NumberFormatException included (a subclass
+     * in Java, defect 250; the core's bridge is not an instance of the IllegalArgumentException bridge): any other exception goes on.
      * @private
      */
     private static ignoreIllegalArgument(action: () => void): void {
         try {
             action();
         } catch (ex) {
-            if (!(ex instanceof IllegalArgumentException)) {
+            if (!(ex instanceof IllegalArgumentException) && !(ex instanceof NumberFormatException)) {
                 throw ex;
             }
+        }
+    }
+
+    /**
+     * Returns what <code>action</code> returns; a NumberFormatException it throws becomes <code>new SAXException(message, ex)</code>, as
+     * the <code>try { ... } catch (NumberFormatException ex)</code> blocks of the Java: any other exception goes on (defects 247-249).
+     * @private
+     */
+    private static wrapNumberFormat<T>(message: string, action: () => T): T {
+        try {
+            return action();
+        } catch (ex) {
+            if (ex instanceof NumberFormatException) {
+                throw new SAXException(message, ex);
+            }
+            throw ex;
         }
     }
 
