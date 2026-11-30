@@ -284,3 +284,100 @@ Line &lt;2&gt; &amp; "3"</text></label></home>
 <home version="7400"><pieceOfFurniture id="p" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/><light id="l" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></home>
 === group without name
 <home version="7400"><furnitureGroup id="g"><pieceOfFurniture id="p" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/></furnitureGroup></home>
+=== print without paperOrientation
+<home version="7400"><print paperWidth="20.5" paperHeight="29.5" paperTopMargin="1.5" paperLeftMargin="1.25" paperBottomMargin="1.75" paperRightMargin="1.125"/></home>
+=== compass without x
+<home version="7400"><compass y="20.5" diameter="30.5"/></home>
+=== compass without diameter
+<home version="7400"><compass x="10.5" y="20.5"/></home>
+=== camera as observer camera
+<home version="7400"><camera attribute="observerCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1.125" time="1795348800001"/></home>
+=== camera time not a long
+<home version="7400"><camera attribute="topCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1" time="12abc"/></home>
+=== camera time a decimal
+<home version="7400"><camera attribute="topCamera" x="4.5" y="5.5" z="6.5" yaw="0.75" pitch="0.125" fieldOfView="1" time="1795348800000.5"/></home>
+=== level elevationIndex not an integer
+<home version="7400"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5" elevationIndex="1.5"/></home>
+=== version not an integer
+<home version="abc"/>
+=== version with spaces
+<home version=" 7400"/>
+=== version hexadecimal
+<home version="0x10"/>
+=== version beyond an int
+<home version="99999999999"/>
+=== version decimal
+<home version="6000.5"/>
+=== version empty
+<home version=""/>
+=== version arabic digits
+<home version="&#1638;&#1632;&#1632;&#1632;"/>
+=== piece modelFlags not an integer
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelFlags="x"/></home>
+=== piece modelSize not a long
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelSize="1e3"/></home>
+=== piece creationDate not a long
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" creationDate="soon"/></home>
+=== piece price not a decimal
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" price="12,5"/></home>
+=== piece price with a plus
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" price="+12.5"/></home>
+=== piece vat not a decimal
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" valueAddedTaxPercentage=""/></home>
+=== piece color not hexadecimal
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color="zz"/></home>
+=== piece color partly hexadecimal
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color="12zz"/></home>
+=== piece color sixteen digits
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color="123456789ABCDEF0"/></home>
+=== piece color beyond a long
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color="FFFFFFFFFFFFFFFFF"/></home>
+=== piece color empty
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" color=""/></home>
+=== light source without color
+<home version="7400"><light name="Lamp" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><lightSource x="0.5" y="0.25" z="0.125"/></light></home>
+=== wall pattern without catalog|nopatterns
+<home version="7400"><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5" pattern="hatchUp"/></home>
+=== polyline dash pattern trailing space
+<home version="7400"><polyline id="p" dashStyle="CUSTOMIZED" dashPattern="1.5 0.5 "><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline></home>
+=== polyline dash pattern only spaces
+<home version="7400"><polyline id="p" dashStyle="CUSTOMIZED" dashPattern="  "><point x="0.5" y="0.5"/><point x="10.5" y="0.5"/></polyline></home>
+=== level references named like object members
+<home version="7400" selectedLevel="toString"><level id="l" name="L" elevation="0.5" floorThickness="1.5" height="2.5"/>
+<wall id="w" level="constructor" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/>
+<pieceOfFurniture level="hasOwnProperty" name="P" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"/>
+<room level="valueOf"><point x="0.5" y="0.5"/><point x="1.5" y="0.5"/></room>
+<polyline level="__proto__"><point x="0.5" y="0.5"/><point x="1.5" y="0.5"/></polyline>
+<dimensionLine level="isPrototypeOf" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" offset="20.5"/>
+<label level="toLocaleString" x="10.5" y="20.5"><text>T</text></label></home>
+=== wall joins named like object members
+<home version="7400"><wall id="w" wallAtStart="constructor" wallAtEnd="toString" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/></home>
+=== level and wall ids named like object members
+<home version="7400" selectedLevel="constructor"><level id="constructor" name="C" elevation="0.5" floorThickness="1.5" height="2.5"/><level id="__proto__" name="P" elevation="3.5" floorThickness="1.5" height="2.5"/>
+<wall id="__proto__" level="__proto__" wallAtEnd="toString" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/>
+<wall id="toString" level="constructor" wallAtStart="__proto__" xStart="100.5" yStart="0.25" xEnd="100.5" yEnd="50.5" thickness="7.5"/>
+<label level="nope" x="10.5" y="20.5"><text>T</text></label></home>
+=== level without id and reference null
+<home version="7400"><level name="NoId" elevation="0.5" floorThickness="1.5" height="2.5"/><wall id="w" level="null" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/></home>
+=== level id null and level without id
+<home version="7400" selectedLevel="null"><level id="null" name="Named null" elevation="0.5" floorThickness="1.5" height="2.5"/><level name="NoId" elevation="3.5" floorThickness="1.5" height="2.5"/><wall id="w" level="null" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"/></home>
+=== walls without id and wall id null
+<home version="7400"><wall id="null" xStart="0.5" yStart="0.5" xEnd="10.5" yEnd="0.5" thickness="1.5"/><wall xStart="10.5" yStart="0.5" xEnd="10.5" yEnd="10.5" thickness="1.5"/><wall id="w3" wallAtStart="null" xStart="10.5" yStart="10.5" xEnd="0.5" yEnd="0.5" thickness="1.5"/></home>
+=== property without name
+<home version="7400"><property value="home"/><property name="null" value="string null"/><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><property value="v"/><property name="n" value="n"/></wall></home>
+=== property named like object members
+<home version="7400"><property name="__proto__" value="p"/><property name="constructor" value="c"/><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><property name="__proto__" value="wp"/><property name="toString" value="ts"/></wall></home>
+=== root text style
+<textStyle fontSize="10.5"/>
+=== root property after a home
+<home version="7400"/>
+---
+<property name="a" value="b"/>
+=== piece price negative zero and others
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" price="-0" valueAddedTaxPercentage="&#1633;&#1634;.&#1637;"/></home>
+=== video and photo sizes not integers
+<home version="7400"><environment photoWidth="640px" videoFrameRate="+25"/></home>
+=== piece tags and modelRotation with trailing spaces
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" tags="a b " modelRotation="1 0 0 0 1 0 0 0 1 "/></home>
+=== property content without name
+<home version="7400"><property type="CONTENT" value="http://ainvest.test/home.png"/><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><property type="CONTENT" value="http://ainvest.test/wall.png"/></wall></home>

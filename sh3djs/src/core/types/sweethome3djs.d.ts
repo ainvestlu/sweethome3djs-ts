@@ -156,6 +156,22 @@ declare class EmptyStackException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.lang.ClassCastException(String) (src/core.js): <code>new</code> gives an Error
+ * with the message, an instance of this bridge, with the Java classes in <code>__classes</code>.
+ * @private
+ */
+declare class ClassCastException extends Error {
+    /** The Java class, then its superclasses: java.lang.Throwable, java.lang.ClassCastException, java.lang.Object, ... */
+    public __classes: string[];
+    public constructor(message: string);
+    /**
+     * Returns the exception of a cast of an object of the Java class <code>fromClass</code> to <code>toClass</code>, with OpenJDK 21's
+     * message for two classes of the application.
+     */
+    static cannotCast(fromClass: string, toClass: string): ClassCastException;
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
  * @private
  */
@@ -289,6 +305,12 @@ declare namespace JavaString {
      * outside the array throws Java's StringIndexOutOfBoundsException.
      */
     function valueOf(data: string[], offset: number, count: number): string;
+    /**
+     * Returns <code>value.split(regex, limit)</code> as Java's <code>String.split</code> does for a regex of one character that is not
+     * a metacharacter (the only kind supported): at most <code>limit</code> parts when it is positive, the empty parts at the end
+     * left out when it is 0 (the default).
+     */
+    function split(value: string, regex: string, limit?: number): string[];
 }
 
 /**
@@ -327,6 +349,44 @@ declare class StringBuilder {
  * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
  * @private
  */
+/**
+ * A bridge to the JavaScript implementation of java.lang.Integer.parseInt (src/core.js).
+ * @private
+ */
+declare namespace Integer {
+    /**
+     * Returns the int Java's <code>Integer.parseInt(text, radix)</code> reads (radix 10 when omitted), or throws its
+     * NumberFormatException with Java's message.
+     */
+    function parseInt(text: string, radix?: number): number;
+}
+
+/**
+ * A bridge to the JavaScript implementation of java.lang.Long.parseLong (src/core.js).
+ * @private
+ */
+declare namespace Long {
+    /**
+     * Returns the long Java's <code>Long.parseLong(text, radix)</code> reads (radix 10 when omitted), the nearest double beyond 2^53,
+     * or throws its NumberFormatException with Java's message.
+     */
+    function parseLong(text: string, radix?: number): number;
+    /** Returns <code>(int)Long.parseLong(text, radix)</code>, the low 32 bits of the long, exact, or throws as parseLong. */
+    function parseLongToInt(text: string, radix?: number): number;
+}
+
+/**
+ * A bridge to the JavaScript implementation of java.math.BigDecimal(String) (src/core.js).
+ * @private
+ */
+declare namespace BigDecimal {
+    /**
+     * Returns the value of <code>new BigDecimal(text)</code> as a Big (which keeps no scale), or throws Java's NumberFormatException
+     * with its message.
+     */
+    function parse(text: string): Big;
+}
+
 declare namespace Float {
     /** Returns the IEEE 754 single-precision bits of <code>value</code> as a signed int, every NaN as 0x7fc00000. */
     function floatToIntBits(value: number): number;
@@ -418,6 +478,10 @@ interface Map<K, V> {
     set(key: K, value: V): this;
     has(key: K): boolean;
     delete(key: K): boolean;
+    /** Removes every entry. */
+    clear(): void;
+    /** Calls <code>callback</code> with each value and key, in the order the keys were first set. */
+    forEach(callback: (value: V, key: K, map: Map<K, V>) => void): void;
     readonly size: number;
 }
 

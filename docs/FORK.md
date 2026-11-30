@@ -466,6 +466,24 @@ the 15 counted are, in order:
 | 226 | io wave, Task 3: `HomeXMLExporter` sorted the property names of a home object with a null one and wrote the others, where Java's sort throws `NullPointerException` | `git log --grep "(defects 224-228)"` |
 | 227 | io wave, Task 3: the same for the properties of the home itself | `git log --grep "(defects 224-228)"` |
 | 228 | io wave, Task 3: `HomeXMLExporter` wrote `dashPattern=''` for an empty custom dash pattern where Java's `setLength(-1)` throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 224-228)"` |
+| 229 | io wave, Task 4: `HomeXMLHandler` read a `<print>` without `paperOrientation` as `PORTRAIT` where Java throws `SAXException("Missing paperOrientation attribute")` | `git log --grep "(defects 229-246)"` |
+| 230 | io wave, Task 4: `HomeXMLHandler` set a compass's missing `x`, `y` or `diameter` to null where Java's unboxing throws `NullPointerException` | `git log --grep "(defects 229-246)"` |
+| 231 | io wave, Task 4: `HomeXMLHandler` read a light source without color where Java's unboxing throws `NullPointerException` | `git log --grep "(defects 229-246)"` |
+| 232 | io wave, Task 4: `HomeXMLHandler` threw a `TypeError` for a `<camera attribute="observerCamera">` where Java throws `ClassCastException` | `git log --grep "(defects 229-246)"` |
+| 233 | io wave, Task 4: `HomeXMLHandler` ignored the `NullPointerException` of a wall pattern read without a patterns catalog | `git log --grep "(defects 229-246)"` |
+| 234 | io wave, Task 4: `HomeXMLHandler` ignored any exception of a setter (a listener's) where Java ignores `IllegalArgumentException` only | `git log --grep "(defects 229-246)"` |
+| 235 | io wave, Task 4: `HomeXMLHandler` read the home's version with JavaScript's `parseInt` where Java's `Integer.parseInt` throws | `git log --grep "(defects 229-246)"` |
+| 236 | io wave, Task 4: `HomeXMLHandler` read a camera's time with `parseInt` where Java's `Long.parseLong` throws | `git log --grep "(defects 229-246)"` |
+| 237 | io wave, Task 4: `HomeXMLHandler.parseOptionalInteger` read with `parseInt` where Java's `Integer.parseInt` throws | `git log --grep "(defects 229-246)"` |
+| 238 | io wave, Task 4: `HomeXMLHandler.parseOptionalLong` read with `parseInt` where Java's `Long.parseLong` throws | `git log --grep "(defects 229-246)"` |
+| 239 | io wave, Task 4: `HomeXMLHandler.parseOptionalColor` read with JavaScript's `parseInt` where Java's `(int)Long.parseLong(color, 16)` throws or keeps the long's low bits | `git log --grep "(defects 229-246)"` |
+| 240 | io wave, Task 4: `HomeXMLHandler.parseOptionalDecimal` read with Big.js's syntax where Java's `new BigDecimal` reads a `+` and any script's digits | `git log --grep "(defects 229-246)"` |
+| 241 | io wave, Task 4: `HomeXMLHandler` split a dash pattern keeping its trailing empty parts where Java's `split(" ")` leaves them out | `git log --grep "(defects 229-246)"` |
+| 242 | io wave, Task 4: `HomeXMLHandler` kept the levels in an object (a reference named like an `Object.prototype` member, a null id) where Java keeps them in a `HashMap` | `git log --grep "(defects 229-246)"` |
+| 243 | io wave, Task 4: `HomeXMLHandler` kept the joined walls in an object where Java keeps them in a `HashMap` | `git log --grep "(defects 229-246)"` |
+| 244 | io wave, Task 4: `HomeXMLHandler` stored a `<property>` without a name under `"null"` where Java's `HashMap` keeps a null name (next-wave item 3) | `git log --grep "(defects 229-246)"` |
+| 245 | io wave, Task 4: `HomeXMLHandler` lost a property named `__proto__` | `git log --grep "(defects 229-246)"` |
+| 246 | io wave, Task 4: `HomeXMLHandler` threw a `TypeError` for a `<textStyle>` or `<property>` read with an empty stack where Java's `Stack.peek` throws `EmptyStackException` | `git log --grep "(defects 229-246)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -674,6 +692,11 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   value outside the core has none (a number may stand for an `Integer`, a `Float` or a `Double`): the core names its constructor, `... of
   class String` where OpenJDK 21 prints `java.lang.String`. Reach: none (the exporter asks `getId` for levels and walls only); pinned by
   `tests/unit/core/io/HomeXMLExporter.test.mjs`.
+- The digits of other scripts (found in the io wave, Task 4; a limit of the language runtime, as PF-14's Unicode version):
+  `Integer.parseInt`, `Long.parseLong` and `BigDecimal.parse` (`sh3djs/src/core.js`, defects 235-240) read a decimal digit of any
+  script as Java's `Character.digit` does, through the runtime's Unicode tables (`\p{Nd}`); OpenJDK 21 has Unicode 15.0. The 370
+  decimal digits of the BMP agree today (Node 24; `tests/unit/core/Integer.test.mjs` checks every char against OpenJDK 21's); a later
+  Unicode version of the browser could add digits Java's does not read.
 - The exporters' generic bridges (found in the io wave, Task 3; the JS edition's design, kept): `HomeXMLExporter` and each of its piece
   and element exporters override `writeElement`, `writeAttributes` and `writeChildren` of `ObjectXMLExporter<T>` for their own `T`, so
   javac adds a bridge method `(XMLWriter, Object)` that casts its argument to `T`: a raw call with an object of another class throws
@@ -3581,6 +3604,207 @@ made.
   golden or e2e test changed outcome.
 - Proof: the `(defect 228)` tests of `HomeXMLExporter.test.mjs` and `StringBuilder.test.mjs`, red before the fix (`Missing expected
   exception`; `builder.length is not a function`).
+
+### HomeXMLHandler read a print without paperOrientation as PORTRAIT (2026-11-30, io wave, Task 4; defect 229)
+
+- Java: `createPrint` (`HomeXMLHandler.java:1049-1073`) throws `SAXException("Missing paperOrientation attribute")` inside a `try`
+  whose `catch` takes only `IllegalArgumentException` (an unknown orientation's `valueOf`), so the `SAXException` goes out of the
+  parse. Printed by OpenJDK 21 (`tests/unit/fixtures/home-xml-handler/java-output.txt`, "print without paperOrientation").
+- Before: the converted `catch (ex) {}` took every exception: the print was read as `PORTRAIT`.
+- After: `HomeXMLHandler.ignoreIllegalArgument` runs the block and ignores an `IllegalArgumentException` only, as each Java `catch
+  (IllegalArgumentException ex)` of the handler (defect 234).
+- Reach: a `Home.xml` whose `<print>` has no `paperOrientation` (a `#REQUIRED` attribute of the DTD; the exporters always write it).
+  No existing unit, golden or e2e test changed outcome.
+- Proof: `tests/unit/core/io/HomeXMLHandler.test.mjs`, the case "print without paperOrientation", red before the fix (the print
+  written where Java throws).
+
+### HomeXMLHandler set a compass without x, y or diameter to null (2026-11-30, io wave, Task 4; defect 230)
+
+- Java: `setCompassAttributes` (`HomeXMLHandler.java:1079-1101`) passes `parseOptionalFloat(attributes, "x")`, a `Float`, to
+  `Compass.setX(float)` (`Compass.java:103`), and so `y` and `diameter` (`:143`): a missing attribute is a null `Float`, whose
+  unboxing throws `NullPointerException` (`Cannot invoke "java.lang.Float.floatValue()" because the return value of
+  "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)" is null`, printed by OpenJDK 21).
+- Before: the compass's `x`, `y` or `diameter` became null.
+- After: `HomeXMLHandler.floatValue` throws that `NullPointerException` (a `TypeError` with OpenJDK 21's message) for a null value.
+- Reach: a `<compass>` without one of its three `#REQUIRED` attributes. No existing unit, golden or e2e test changed outcome.
+- Proof: the cases "compass without x" and "compass without diameter", red before the fix.
+
+### HomeXMLHandler read a light source without color (2026-11-30, io wave, Task 4; defect 231)
+
+- Java: the `lightSource` branch of `endElement` (`HomeXMLHandler.java:774-781`) passes `parseOptionalColor(attributesMap, "color")`,
+  an `Integer`, to `LightSource(float, float, float, int, Float)` (`LightSource.java:48`): a missing color throws the unboxing's
+  `NullPointerException` (`... "java.lang.Integer.intValue()" because the return value of "...parseOptionalColor(java.util.Map,
+  String)" is null`, printed by OpenJDK 21).
+- Before: a light source with a null color.
+- After: `HomeXMLHandler.intValue` throws that `NullPointerException` (a `TypeError`).
+- Reach: a `<lightSource>` without its `#REQUIRED` color. No existing unit, golden or e2e test changed outcome.
+- Proof: the case "light source without color", red before the fix.
+
+### HomeXMLHandler read a camera element as the observer camera with a TypeError (2026-11-30, io wave, Task 4; defect 232)
+
+- Java: for `attribute="observerCamera"`, `endElement` (`HomeXMLHandler.java:637-642`) copies the camera into the home's observer
+  camera, then casts it, `((ObserverCamera)camera).isFixedSize()`: a `<camera>` element (a `Camera`) throws `ClassCastException`
+  (`class com.eteks.sweethome3d.model.Camera cannot be cast to class com.eteks.sweethome3d.model.ObserverCamera
+  (com.eteks.sweethome3d.model.Camera and com.eteks.sweethome3d.model.ObserverCamera are in unnamed module of loader 'app')`, printed
+  by OpenJDK 21) after the copy.
+- Before: `camera.isFixedSize is not a function`, a `TypeError`, at the same point.
+- After: a new bridge, `ClassCastException` (`sh3djs/src/core.js`, `ClassCastException.cannotCast` with OpenJDK 21's message; tested
+  in `tests/unit/core/ClassCastException.test.mjs`), thrown when the camera is no `ObserverCamera`.
+- Reach: a `<camera attribute="observerCamera">` (the DTD allows the attribute on `<observerCamera>` only). No existing unit, golden or
+  e2e test changed outcome.
+- Proof: the case "camera as observer camera", red before the fix (`TypeError` where Java throws `ClassCastException`).
+
+### HomeXMLHandler ignored a wall pattern without a patterns catalog (2026-11-30, io wave, Task 4; defect 233)
+
+- Java: `setWallAttributes` (`HomeXMLHandler.java:1506-1513`) reads `this.preferences.getPatternsCatalog().getPattern(pattern)` in a
+  `try` that ignores `IllegalArgumentException` only (an unknown pattern, `PatternsCatalog.java:69`): preferences without a patterns
+  catalog throw `NullPointerException` (`Cannot invoke "com.eteks.sweethome3d.model.PatternsCatalog.getPattern(String)" because the
+  return value of "com.eteks.sweethome3d.model.UserPreferences.getPatternsCatalog()" is null`, printed by OpenJDK 21), which goes on.
+- Before: the converted `catch (ex) {}` ignored it: the wall was read without its pattern.
+- After: `HomeXMLHandler.ignoreIllegalArgument` (defect 234).
+- Reach: a handler given `UserPreferences` that have no patterns catalog (the page's `DefaultUserPreferences` has one). No existing unit,
+  golden or e2e test changed outcome.
+- Proof: the case "wall pattern without catalog|nopatterns", red before the fix.
+
+### HomeXMLHandler ignored any exception of a setter where Java ignores IllegalArgumentException (2026-11-30, io wave, Task 4; defect 234)
+
+- Java: `setHomeAttributes`, `setEnvironmentAttributes`, `setCameraAttributes` and `setPolylineAttributes` (`HomeXMLHandler.java:944-951`,
+  `988-995`, `1008-1015`, `1024-1031`, `1140-1147`, `1605-1628`, `1646-1661`) wrap a setter in `try { ... } catch
+  (IllegalArgumentException ex) { // Ignore ... }`: the setter's other exceptions, a listener's among them (a handler whose
+  `resolveObject` makes the object), go on.
+- Before: each converted `catch (ex) {}` ignored every exception.
+- After: each block runs through `HomeXMLHandler.ignoreIllegalArgument`, which rethrows anything but the `IllegalArgumentException`
+  bridge (`createTextStyle`'s, around `valueOf` alone, too; defects 229 and 233 are the two other blocks).
+- Reach: a listener added by a `resolveObject` override (none in the core or the page). No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the 11 tests "HomeXMLHandler lets any exception but an IllegalArgumentException of a ... listener go", red before the fix (the
+  listener's exception swallowed).
+
+### HomeXMLHandler read the version with JavaScript's parseInt (2026-11-30, io wave, Task 4; defect 235)
+
+- Java: `createHome` (`HomeXMLHandler.java:900-915`) reads `version` with `Integer.parseInt`, and turns its `NumberFormatException`
+  into `SAXException("Invalid value for integer attribute version", ex)`: an optional sign and decimal digits (of any script,
+  `Character.digit`) within an int, nothing else (no space, no point, no `0x`). Printed by OpenJDK 21 for `abc`, ` 7400`, `0x10`,
+  `99999999999`, `6000.5`, the empty text (each `For input string: "..."`) and `٦٠٠٠` (6000).
+- Before: JavaScript's `parseInt` read what it could and never threw: `NaN`, 7400, 16, 99999999999, 6000.
+- After: a new bridge, `Integer.parseInt` (`sh3djs/src/core.js`, with `Long.parseLong` and `Long.parseLongToInt`: Java's digits and
+  bounds, `NumberFormatException` with Java's message; tested in `tests/unit/core/Integer.test.mjs` against 906 answers and every
+  digit printed by OpenJDK 21, `tests/unit/fixtures/java-parse/integer-parse.txt` and `digit-ranges.txt`).
+- Reach: a hand-edited or damaged `Home.xml`. No existing unit, golden or e2e test changed outcome.
+- Proof: the 8 cases "version ..." of `HomeXMLHandler.test.mjs`, red before the fix.
+
+### HomeXMLHandler read a camera's time with JavaScript's parseInt (2026-11-30, io wave, Task 4; defect 236)
+
+- Java: `setCameraAttributes` (`HomeXMLHandler.java:1148-1155`) reads `time` with `Long.parseLong` (`SAXException("Invalid value for
+  long attribute time", ex)`). Printed by OpenJDK 21 for `12abc` and `1795348800000.5`.
+- Before: `parseInt` read 12 and 1795348800000.
+- After: `Long.parseLong` (defect 235's bridge).
+- Reach / Proof: as defect 235; the cases "camera time not a long" and "camera time a decimal".
+
+### HomeXMLHandler read integer attributes with JavaScript's parseInt (2026-11-30, io wave, Task 4; defect 237)
+
+- Java: `parseOptionalInteger` (`HomeXMLHandler.java:1861-1872`, for `photoWidth`, `photoHeight`, `photoQuality`, `videoWidth`,
+  `videoQuality`, `videoFrameRate`, `elevationIndex` and `modelFlags`) reads with `Integer.parseInt`. Printed by OpenJDK 21 for
+  `elevationIndex="1.5"`, `modelFlags="x"` and `photoWidth="640px"`.
+- Before: `parseInt` gave 1, `NaN` and 640.
+- After: `Integer.parseInt` (defect 235's bridge).
+- Reach / Proof: as defect 235; the cases "level elevationIndex not an integer", "piece modelFlags not an integer" and "video and photo
+  sizes not integers".
+
+### HomeXMLHandler read long attributes with JavaScript's parseInt (2026-11-30, io wave, Task 4; defect 238)
+
+- Java: `parseOptionalLong` (`HomeXMLHandler.java:1874-1885`, for `creationDate` and `modelSize`) reads with `Long.parseLong`. Printed
+  by OpenJDK 21 for `modelSize="1e3"` and `creationDate="soon"`.
+- Before: `parseInt` gave 1 and `NaN`.
+- After: `Long.parseLong` (defect 235's bridge).
+- Reach / Proof: as defect 235; the cases "piece modelSize not a long" and "piece creationDate not a long".
+
+### HomeXMLHandler read colors with JavaScript's parseInt (2026-11-30, io wave, Task 4; defect 239)
+
+- Java: `parseOptionalColor` (`HomeXMLHandler.java:1847-1859`) returns `(int)Long.parseLong(color, 16)`: hexadecimal digits within a
+  long, the low 32 bits kept. Printed by OpenJDK 21: `zz`, `12zz`, the empty text and the 17 digits `FFFFFFFFFFFFFFFFF` throw
+  (`For input string: "..." under radix 16`); `123456789ABCDEF0` gives `9ABCDEF0`.
+- Before: `parseInt(color, 16) | 0` gave 0, 0x12, 0 and 0, and `9ABCDF00` (the long rounded to a double before its low bits were
+  taken).
+- After: `Long.parseLongToInt(color, 16)` (defect 235's bridge), exact for every long.
+- Reach / Proof: as defect 235; the 6 cases "piece color ...".
+
+### HomeXMLHandler read decimals with Big.js's syntax (2026-11-30, io wave, Task 4; defect 240)
+
+- Java: `parseOptionalDecimal` (`HomeXMLHandler.java:1887-1898`, for `price` and `valueAddedTaxPercentage`) reads with `new
+  BigDecimal(value)`: a leading `+` and the digits of any script are read; a `NumberFormatException` gives `SAXException("Invalid value
+  for decimal attribute ...", ex)`. Printed by OpenJDK 21: `+12.5` is 12.5, `١٢.٥` 12.5, `-0` 0, and `12,5` and the empty text throw.
+- Before: `new Big(value)` refused `+12.5` and `١٢.٥`, kept the sign of `-0`, and its own `Error` (`[big.js] Invalid number`) was the
+  cause.
+- After: a new bridge, `BigDecimal.parse` (`sh3djs/src/core.js`: `BigDecimal(String)`'s two loops and `parseExp`, its messages and its
+  `ArrayIndexOutOfBoundsException` cause; tested in `tests/unit/core/BigDecimal.test.mjs` against 420 texts printed by OpenJDK 21,
+  `tests/unit/fixtures/java-parse/decimal-parse.txt`), giving a Big (the JS edition keeps no scale: "Findings left unfixed").
+- Reach / Proof: as defect 235; the cases "piece price not a decimal", "piece price with a plus", "piece vat not a decimal" and "piece
+  price negative zero and others".
+
+### HomeXMLHandler split a dash pattern with JavaScript's split (2026-11-30, io wave, Task 4; defect 241)
+
+- Java: `setPolylineAttributes` (`HomeXMLHandler.java:1629-1641`) splits `dashPattern` with `split(" ")`, which leaves out the empty
+  parts at the end: `1.5 0.5 ` is the pattern `[1.5, 0.5]`, and two spaces an empty pattern (whose export then throws, defect 228).
+  Printed by OpenJDK 21.
+- Before: JavaScript's `split` kept them: `[1.5, 0.5, NaN]` and `[NaN, NaN, NaN]`.
+- After: a new bridge, `JavaString.split(value, regex, limit)` (`sh3djs/src/core.js`, Java's fast path for a one-character regex;
+  tested in `tests/unit/core/JavaString.test.mjs` against 1110 splits printed by OpenJDK 21,
+  `tests/unit/fixtures/java-parse/string-split.txt`). The handler's three other splits go through it too, with Java's limits
+  (`split(" ", 12)` for a transformation's matrix, `split(" ", 9)` for `modelRotation`, `split(" ")` for `tags`): no answer changes
+  until Task 5's float parsing reads their last part as Java does.
+- Reach / Proof: a dash pattern ending with a space; the cases "polyline dash pattern trailing space" and "... only spaces".
+
+### HomeXMLHandler kept levels in a JavaScript object (2026-11-30, io wave, Task 4; defect 242)
+
+- Java: `levels` is a `HashMap` (`HomeXMLHandler.java:481`): `put` with the level's id, a null key for a level without id
+  (`:620`), `get` for each level reference (`:661`, `:674`, `:689`, `:697`, `:705`, `:713`) and the selected level (`:938`); any other
+  id gives null. Printed by OpenJDK 21: a reference `constructor`, `toString`, `__proto__` ... finds no level; a reference `null`
+  finds the level whose id is `null`, never one without id.
+- Before: an object: a reference named like a member of `Object.prototype` gave that member (a function: the exporter then threw
+  `No Id provided for object of class Function`), a level with id `__proto__` replaced the object's prototype, and a level without id
+  was stored under `"null"`.
+- After: a `Map`, read through `HomeXMLHandler.get` (null for a missing key, as `HashMap.get`).
+- Reach: a `Home.xml` with such ids. No existing unit, golden or e2e test changed outcome.
+- Proof: the cases "level references named like object members", "level and wall ids named like object members", "level without id
+  and reference null" and "level id null and level without id", red before the fix.
+
+### HomeXMLHandler kept the joined walls in a JavaScript object (2026-11-30, io wave, Task 4; defect 243)
+
+- Java: `joinedWalls` is a `HashMap` (`HomeXMLHandler.java:482`, `:668`, `:868-882`), as `levels` (defect 242).
+- Before: an object: `wallAtStart="constructor"` threw `joinedWallAtStart.getWall is not a function` at the end of the document, and
+  a wall without id (stored under `"null"`) answered for `wallAtStart="null"`.
+- After: a `Map`, as defect 242.
+- Proof: the cases "wall joins named like object members", "level and wall ids named like object members" and "walls without id and
+  wall id null", red before the fix.
+
+### HomeXMLHandler stored a property without a name under "null" (2026-11-30, io wave, Task 4; defect 244)
+
+- Java: `<property>` puts `attributesMap.get("name")` into a `HashMap` (`HomeXMLHandler.java:817-824`): a null key without a name,
+  apart from a property named `"null"`; `setHomeAttributes` and `setProperties` (`:926-930`, `:1839-1841`) set each entry, so the
+  home and the object get a property named null (`docs/REFACTOR.md`, next-wave item 3, the handler's part; the exporter's is defects
+  226 and 227). Printed by OpenJDK 21.
+- Before: an object: the name became `"null"`, and one property named `"null"` overwrote the other.
+- After: the stack of properties holds `Map`s.
+- Proof: the cases "property without name" and "property content without name", and the test "a <property> without a name gives a
+  property named null, apart from one named "null"", red before the fix.
+
+### HomeXMLHandler lost a property named __proto__ (2026-11-30, io wave, Task 4; defect 245)
+
+- Java: the same `HashMap` (defect 244) keeps any name. Printed by OpenJDK 21 for `__proto__`, `constructor` and `toString` on the
+  home and on a wall.
+- Before: `object["__proto__"] = value` set the object's prototype (to nothing, for a string): the property was lost.
+- After: the `Map`s of defect 244.
+- Proof: the case "property named like object members", red before the fix.
+
+### HomeXMLHandler threw a TypeError for an element read with an empty stack (2026-11-30, io wave, Task 4; defect 246)
+
+- Java: `<textStyle>` and `<property>` read the top of the `textStyles` and `properties` stacks (`HomeXMLHandler.java:719`, `:820`,
+  `:822`), which `Stack.peek` refuses when empty: a document whose root is a `<textStyle>`, or a `<property>` read after a home by the
+  same handler, throws `EmptyStackException` (printed by OpenJDK 21).
+- Before: the converted `peek` gave null, and the write into it threw a `TypeError`.
+- After: `HomeXMLHandler.peek` throws the `EmptyStackException` bridge (Task 2's), as `Stack.peek`.
+- Proof: the cases "root text style" and "root property after a home", red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

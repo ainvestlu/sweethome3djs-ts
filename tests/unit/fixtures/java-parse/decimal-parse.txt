@@ -1,0 +1,474 @@
+# // Prints the data of tests/unit/fixtures/java-parse/decimal-parse.txt, whose "#" lines are this program: one line per text, the
+# // text as a JSON string, a tab, then what new BigDecimal(text) gives: its unscaled value and its scale, tab-separated, or "!", the
+# // exception's class and its message as a JSON string, then, for a cause, a tab and the same of the cause.
+# // Run with OpenJDK 21's source launcher (docs/TESTING.md, "The OpenJDK 21 harness").
+# import java.math.BigDecimal;
+# import java.util.LinkedHashSet;
+# import java.util.List;
+# import java.util.Random;
+#
+# public class ParseDecimal {
+#   static String json(String s) {
+#     if (s == null) return "null";
+#     StringBuilder b = new StringBuilder("\"");
+#     for (char c : s.toCharArray()) {
+#       if (c == '"' || c == '\\') b.append('\\').append(c);
+#       else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+#       else b.append(c);
+#     }
+#     return b.append('"').toString();
+#   }
+#
+#   public static void main(String[] args) {
+#     LinkedHashSet<String> texts = new LinkedHashSet<>(List.of(
+#         "0", "1", "-1", "+1", "12.50", "12.5", "-0", "-0.00", "+0", ".5", "-.5", "5.", "1.", "0.000", "007.10", "1e5", "1E5", "1e+5",
+#         "1E-5", "1.25E+2", "-1.5e-3", "123456789012345678901234567890.123456789", "0.1e1", "", "+", "-", ".", "e5", "E1", "1e", "1e+",
+#         "1e-", "e", "1.2.3", "1..2", "1,5", " 1", "1 ", "++1", "+-1", "1-", "1e1.5", "1e+-1", "1d", "0x10", "Infinity", "NaN", "1_000",
+#         "١٢.٣", "１２", "١e٢", "1.5e٣", "1e2147483647", "1e2147483648", "1e-2147483647",
+#         "1e-2147483648", "1e-2147483649", "0e99999999999", "1e99999999999", "1e0000000000005", "1e00000000005", "1.5e-2147483647",
+#         "12345678901234567890e-5", "1234567890123456789.5", "12345678901234567,5", "123456789012345678901..5", "0e2147483648",
+#         "1e9999999999", "1e10000000000", "1.0e-2147483648", "10e-2147483648", "Ａ", "1Ａ", "1.5\u0000"));
+#     Random random = new Random(20261130);
+#     String alphabet = "0123456789.eE+-, x١１";
+#     for (int i = 0; i < 400; i++) {
+#       StringBuilder text = new StringBuilder();
+#       for (int n = random.nextInt(i < 200 ? 9 : 25); n > 0; n--) {
+#         text.append(alphabet.charAt(random.nextInt(i % 2 == 0 ? 15 : alphabet.length())));
+#       }
+#       texts.add(text.toString());
+#     }
+#     for (String text : texts) {
+#       String line = json(text) + "\t";
+#       try {
+#         BigDecimal value = new BigDecimal(text);
+#         line += value.unscaledValue() + "\t" + value.scale();
+#       } catch (Exception ex) {
+#         line += "!" + ex.getClass().getName() + " " + json(ex.getMessage());
+#         if (ex.getCause() != null) {
+#           line += "\t" + ex.getCause().getClass().getName() + " " + json(ex.getCause().getMessage());
+#         }
+#       }
+#       System.out.println(line);
+#     }
+#   }
+# }
+"0"	0	0
+"1"	1	0
+"-1"	-1	0
+"+1"	1	0
+"12.50"	1250	2
+"12.5"	125	1
+"-0"	0	0
+"-0.00"	0	2
+"+0"	0	0
+".5"	5	1
+"-.5"	-5	1
+"5."	5	0
+"1."	1	0
+"0.000"	0	3
+"007.10"	710	2
+"1e5"	1	-5
+"1E5"	1	-5
+"1e+5"	1	-5
+"1E-5"	1	5
+"1.25E+2"	125	0
+"-1.5e-3"	-15	4
+"123456789012345678901234567890.123456789"	123456789012345678901234567890123456789	9
+"0.1e1"	1	0
+""	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 0 out of bounds for length 0"
+"+"	!java.lang.NumberFormatException "No digits found."
+"-"	!java.lang.NumberFormatException "No digits found."
+"."	!java.lang.NumberFormatException "No digits found."
+"e5"	!java.lang.NumberFormatException "No digits found."
+"E1"	!java.lang.NumberFormatException "No digits found."
+"1e"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 2 out of bounds for length 2"
+"1e+"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 3 out of bounds for length 3"
+"1e-"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 3 out of bounds for length 3"
+"e"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 1 out of bounds for length 1"
+"1.2.3"	!java.lang.NumberFormatException "Character array contains more than one decimal point."
+"1..2"	!java.lang.NumberFormatException "Character array contains more than one decimal point."
+"1,5"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+" 1"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1 "	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"++1"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+-1"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1-"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1e1.5"	!java.lang.NumberFormatException "Not a digit."
+"1e+-1"	!java.lang.NumberFormatException "Not a digit."
+"1d"	!java.lang.NumberFormatException "Character d is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"0x10"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"Infinity"	!java.lang.NumberFormatException "Character I is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"NaN"	!java.lang.NumberFormatException "Character N is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1_000"	!java.lang.NumberFormatException "Character _ is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"\u0661\u0662.\u0663"	123	1
+"\uff11\uff12"	12	0
+"\u0661e\u0662"	1	-2
+"1.5e\u0663"	15	-2
+"1e2147483647"	1	-2147483647
+"1e2147483648"	1	-2147483648
+"1e-2147483647"	1	2147483647
+"1e-2147483648"	!java.lang.NumberFormatException "Exponent overflow."
+"1e-2147483649"	!java.lang.NumberFormatException "Exponent overflow."
+"0e99999999999"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"1e99999999999"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"1e0000000000005"	1	-5
+"1e00000000005"	1	-5
+"1.5e-2147483647"	!java.lang.NumberFormatException "Exponent overflow."
+"12345678901234567890e-5"	12345678901234567890	5
+"1234567890123456789.5"	12345678901234567895	1
+"12345678901234567,5"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"123456789012345678901..5"	!java.lang.NumberFormatException "Character array contains more than one decimal point."
+"0e2147483648"	0	-2147483648
+"1e9999999999"	!java.lang.NumberFormatException "Exponent overflow."
+"1e10000000000"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"1.0e-2147483648"	!java.lang.NumberFormatException "Exponent overflow."
+"10e-2147483648"	!java.lang.NumberFormatException "Exponent overflow."
+"\uff21"	!java.lang.NumberFormatException "Character \uff21 is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1\uff21"	!java.lang.NumberFormatException "Character \uff21 is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1.5\u0000"	!java.lang.NumberFormatException "Character \u0000 is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4E05+.-"	!java.lang.NumberFormatException "Not a digit."
+"+-,,93"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"48+6"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"e8"	!java.lang.NumberFormatException "No digits found."
+",e,6"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4"	4	0
+"\u0661+"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+".1457Ee4"	!java.lang.NumberFormatException "Not a digit."
+"36"	36	0
+"85"	85	0
+"9229,0-"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"7+5"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4.1"	41	1
+"07.0925"	70925	4
+"+0290555"	290555	0
+"6"	6	0
+"15"	15	0
+"434"	434	0
+"x6,\u0661.9"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"..7"	!java.lang.NumberFormatException "Character array contains more than one decimal point."
+"1419.3,"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"137.2"	1372	1
+"-3\u06617e8ee"	!java.lang.NumberFormatException "Not a digit."
+"2"	2	0
+"3"	3	0
+"598"	598	0
+"724e+6e"	!java.lang.NumberFormatException "Not a digit."
+"41e"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 3 out of bounds for length 3"
+" 8\u0661\u06610+.\uff11"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"961.155"	961155	3
+"295"	295	0
+"1e67e+"	!java.lang.NumberFormatException "Not a digit."
+"981e7-,,"	!java.lang.NumberFormatException "Not a digit."
+"49."	49	0
+"\uff112E0E8"	!java.lang.NumberFormatException "Not a digit."
+"79"	79	0
+"6E2x "	!java.lang.NumberFormatException "Not a digit."
+"E1E"	!java.lang.NumberFormatException "Not a digit."
+"8x9EE-0x"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4-6"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"5"	5	0
+"2172E8"	2172	-8
+"e+237."	!java.lang.NumberFormatException "Not a digit."
+"182 , "	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"732"	732	0
+"9\uff11,ex\u066161"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+4"	4	0
+"0876e1"	876	-1
+"-5 "	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-8-xE4x1"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"11261-63"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"e\uff11"	!java.lang.NumberFormatException "No digits found."
+"7"	7	0
+"-\uff11"	-1	0
+"+4E1"	4	-1
+"0ee"	!java.lang.NumberFormatException "Not a digit."
+"210"	210	0
+"54++22"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+4\uff119\u0661"	4191	0
+".0+e-+0"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"69  "	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"148-.2e3"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+e."	!java.lang.NumberFormatException "Not a digit."
+" 5"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"860-E913"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"9"	9	0
+"E +121"	!java.lang.NumberFormatException "Not a digit."
+"eE3"	!java.lang.NumberFormatException "Not a digit."
+"55"	55	0
+"5E.5"	!java.lang.NumberFormatException "Not a digit."
+"33408+97"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"816221"	816221	0
+" -E-362"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-+-e+92"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"e0"	!java.lang.NumberFormatException "No digits found."
+"9457x"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"07-5510"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"\u0661+-"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"40-5101"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"88,\u0661 "	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+e5"	!java.lang.NumberFormatException "No digits found."
+"E"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 1 out of bounds for length 1"
+"1+03"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"910--"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+4568E"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 6 out of bounds for length 6"
+"03 5+e"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"665e06E5"	!java.lang.NumberFormatException "Not a digit."
+"+\u0661.x"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"87-7+"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+7e66e"	!java.lang.NumberFormatException "Not a digit."
+"0E57 ,4"	!java.lang.NumberFormatException "Not a digit."
+"1,9\uff118+6"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"21+9-12"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1 e"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+74"	74	0
+"x\uff11E3\uff11"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1e0++79"	!java.lang.NumberFormatException "Not a digit."
+"73"	73	0
+" \u066111"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"89.98"	8998	2
+"8 2eE"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+0-88"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-E7"	!java.lang.NumberFormatException "No digits found."
+"8649e1++"	!java.lang.NumberFormatException "Not a digit."
+"\u0661925\u0661"	19251	0
+"4000E0E"	!java.lang.NumberFormatException "Not a digit."
+"ex+\u066108+-"	!java.lang.NumberFormatException "Not a digit."
+"547"	547	0
+"\u0661"	1	0
+"60"	60	0
+"1\u0661\uff111-"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+".654"	654	3
+" \u066174"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"062"	62	0
+"4+-99.+"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"e4175\u066120"	!java.lang.NumberFormatException "No digits found."
+"30309e9"	30309	-9
+"x3515"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"E1+"	!java.lang.NumberFormatException "Not a digit."
+"\u0661-73"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"0391+93."	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4xx8-5.e"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"8"	8	0
+".+-6EE"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"418ee2.."	!java.lang.NumberFormatException "Not a digit."
+"7+13.7"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"\u0661E-++"	!java.lang.NumberFormatException "Not a digit."
+".6017"	6017	4
+"54x"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"20"	20	0
+"\u066169e"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 4 out of bounds for length 4"
+"94350020"	94350020	0
+"46"	46	0
+"25"	25	0
+"2502 46"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4\uff11"	41	0
+"E\uff117xE9"	!java.lang.NumberFormatException "Not a digit."
+"0.1"	1	1
+"\uff11\uff115e .7"	!java.lang.NumberFormatException "Not a digit."
+"91731"	91731	0
+"e-95,E +"	!java.lang.NumberFormatException "Not a digit."
+"23+.e"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"38E7+"	!java.lang.NumberFormatException "Not a digit."
+"8523e87"	8523	-87
+"48 \uff1182"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"e484..-5"	!java.lang.NumberFormatException "Not a digit."
+"e.9x1"	!java.lang.NumberFormatException "Not a digit."
+"774-343"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"43"	43	0
+".e.."	!java.lang.NumberFormatException "Not a digit."
+"\uff115e4e"	!java.lang.NumberFormatException "Not a digit."
+"89"	89	0
+"88"	88	0
+"78"	78	0
+"00"	0	0
+"- 3-4\u0661-"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"06+"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-.+\u0661498"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"99+7-0E0224-.21355+11886"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"e\u06616x,219E2\uff115e,\uff11+383"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"59+9e-4868402716870"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"0+5\uff118e6,,+121-2\u066194-1"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"43..5-+76+65"	!java.lang.NumberFormatException "Character array contains more than one decimal point."
+"721x.1+3 +3 8-E95.38,\u0661"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"7+512-6"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"035\u0661x3x"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+1+97768.1749."	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"8e90284e2e"	!java.lang.NumberFormatException "Not a digit."
+"34"	34	0
+"Ex36\u066154"	!java.lang.NumberFormatException "Not a digit."
+"617-90E2-3"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+".\u06612,1e18"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"e8278+7e068"	!java.lang.NumberFormatException "Not a digit."
+"E45"	!java.lang.NumberFormatException "No digits found."
+"+,331+ -6"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"035E4"	35	-4
+"\u0661 \u06611-\u0661e +6-6"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"Ee"	!java.lang.NumberFormatException "Not a digit."
+"E+7615932-\uff11\uff11e1\u0661\u066198exeE3"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"7071"	7071	0
+"\uff117"	17	0
+"E351+89"	!java.lang.NumberFormatException "Not a digit."
+"2-53"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"18.e876E38e801"	!java.lang.NumberFormatException "Not a digit."
+",6334 02+18 e5  x,4x150"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"8659E5e2e4478292"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"4,.x128 9e4"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"87-3+92176"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"6\uff11e\u06611\uff110.121,3,3xE"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"77107e18e063"	!java.lang.NumberFormatException "Not a digit."
+"E085--23.96496+076.79026"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"2e--9085 015 "	!java.lang.NumberFormatException "Not a digit."
+"1-+--+4eE769556"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"31287x0 007001,E.1\uff116xx "	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"872+e5949.575"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"97\uff11+9+,,\u06615\u0661+7x9-4"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"5E0e926"	!java.lang.NumberFormatException "Not a digit."
+"8.2e++,4x4-2+1,"	!java.lang.NumberFormatException "Not a digit."
+"-e+640+-.9.+"	!java.lang.NumberFormatException "Not a digit."
+"49,E498x\uff1173"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"5+1+0Ee-+89.3"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"801-+\uff11+-76E61 +945e+7xE7"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+" 39\uff11-\u0661,\u0661e+4xEE-5196\uff11"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"9 695E-7\uff118x782430"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"90.e23814.0+5."	!java.lang.NumberFormatException "Not a digit."
+"-.6"	-6	1
+"653811-91EE1"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-66.53Ex5"	!java.lang.NumberFormatException "Not a digit."
+"22152-eE-"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+E0,5.+98-496e.\u066191.,E64"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"8e3769+4+8.E+.5"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"\uff119. -\u0661-3\uff1151.36-+,e58-0"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+".9E1E16E97E3ee+e4"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+",5"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"465E.54.e.-6"	!java.lang.NumberFormatException "Not a digit."
+"+1\uff11-,8e -5.84286,\uff111"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"8529\uff11"	85291	0
+"573+72"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"9+ ."	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"166-04.5.194e2"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+" 24\u066132+\u0661+.53-,7464"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"6501582"	6501582	0
+"4,-7- 5- E8.."	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"74.9E575e4e"	!java.lang.NumberFormatException "Not a digit."
+". 847 24-86,E\uff113+4e1"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"8053020567e1"	8053020567	-1
+"+2xE499x1701.x\uff11813649"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"813+81796.7E10627"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"67e5\uff112\u066184\uff11558+ 5x00e,"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+",1\u0661,e5\uff11648838"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"57"	57	0
+"4-e9x5x1e759+7-\uff11"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"E8+765+.67974--.8-039"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"\uff11e082.x,02E768287545810-"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"+58E080e9604"	!java.lang.NumberFormatException "Not a digit."
+"56.+368E\u0661 +x90\u0661"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-29.4"	-294	1
+"4,3904-,\u0661-"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-2E..41+6E0-85"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"  63160"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"5131e350--9-"	!java.lang.NumberFormatException "Not a digit."
+"3\u06611513\uff117x7211,-.295xe"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"E619e19939736+5-+119.01"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"4e4 4+"	!java.lang.NumberFormatException "Not a digit."
+"937"	937	0
+".36-0+456 +1119E\u0661x"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"58985.+e85967e."	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"85513"	85513	0
+"-8.4"	-84	1
+"42e.5,,59490e,"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"67e81+0..+-02229332536"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"\uff11 65.+ 9 5x98319"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"-8E476989-E-1606."	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+".-7\u0661 E63e890869-\uff111 \u0661+"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"8569+69"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"4E\u0661\u06616xx30,2E1-."	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"\uff1168 4339-96"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+".E-2E+29++.E2-8"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"647-e"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"E67"	!java.lang.NumberFormatException "No digits found."
+"089+\u0661"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"9e8631-12E5E966e--155"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"7 3xE\u0661\u0661,. xx4\uff11.+\uff11"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"80e108e5583E.8e89-.6+533"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+".70,218xx\uff1141E8\uff112"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"871203+716"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"7141-E1"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"7245"	7245	0
+"3+411+26483.0+"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"7+x 7e8E \uff11 2348 0"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+".540"	540	3
+"\uff11-"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"934\uff11e"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 5 out of bounds for length 5"
+"53318612e06.EEe64e3291."	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"e9\u0661\uff11"	!java.lang.NumberFormatException "No digits found."
+"834e9422.6595169799+573"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"0E124e622.E5"	!java.lang.NumberFormatException "Not a digit."
+"49-+652248.4E-e3+28-83E"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"E7998e3x\uff11362.8\uff11120\u06615"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"8.E"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 3 out of bounds for length 3"
+"0,"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"302574667111+230.9--5242"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"E4232955e9+1+\u066174"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"9295+9e57"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"exE-.E39,-2\uff11049"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"1e1843e"	!java.lang.NumberFormatException "Not a digit."
+"x5 e1E\u066135\uff11.--x091,+6"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"2-Ee"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"344185+ 73,-+8e+-213"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"088E76+8707+9130e"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"367,34"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"99ee0+691741EE++2"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+" +5077"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"92624906083212795594E1E"	!java.lang.NumberFormatException "Not a digit."
+"-. 6x620046"	!java.lang.NumberFormatException "Character   is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"5-242424808"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"7x8\u06610.7e0 8.E\uff11\u0661\u0661-"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"2056651302E4"	2056651302	-4
+"7E7e71\u0661e+E2,82791"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+".36-590"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"2\uff11.1x\uff11\u0661e4\u0661\u0661884\uff11\u0661 ,8"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"4-997"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"48"	48	0
+"8261-6325"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"\uff110,\u0661+73E,556E-648\u0661685"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"028298+9872-188e5"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"671\uff11,xE"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"42548+E--57e9164.2774+E7"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"97x-\uff11E7e22+x.  e, .x"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"9e0993"	9	-993
+"921"	921	0
+"942Ee7885+855-"	!java.lang.NumberFormatException "Not a digit."
+"e66\uff11x077.E,566\u0661+0Ee58+\uff11"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"098E368.05EEE.79-"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"7\u0661\u06618\uff11E-"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 7 out of bounds for length 7"
+"258.3756e4"	2583756	0
+"5-e\uff11+"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"1+"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"6\uff113E45"	613	-45
+"53e+"	!java.lang.NumberFormatException null	java.lang.ArrayIndexOutOfBoundsException "Index 4 out of bounds for length 4"
+"\uff111\u06615\uff11"	11151	0
+"80717+-9275"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"+ 23+E-9\uff119+2+e167-e8"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"9014+2832.0."	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"2x\u066185\u0661 \uff1168.0\u0661\u06610"	!java.lang.NumberFormatException "Character x is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+".9+"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+", "	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"06"	6	0
+",x3"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"6+8655-786+.188--4833"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"E96x76.306\u0661"	!java.lang.NumberFormatException "Not a digit."
+"0E70879-e71666"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"+3-184 0e x+40"	!java.lang.NumberFormatException "Character - is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"06149.20"	614920	2
+",4x1\uff119x E71833e-\uff119.x2"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"5958+7+19+93e53e-544"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"6,E 8"	!java.lang.NumberFormatException "Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"E1.E.7+533+603E+03-76Ee3"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"690 93398x83+68+4,  537"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."
+"Ee1"	!java.lang.NumberFormatException "Not a digit."
+"2683"	2683	0
+"5719.e\u0661,87E\u06611e2."	!java.lang.NumberFormatException "Not a digit."
+"3059e+4e.876E6.3.4"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"95+012e3611,x0E556"	!java.lang.NumberFormatException "Character + is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+"17ee5406e.59-99369-50"	!java.lang.NumberFormatException "Too many nonzero exponent digits."
+"08+324+03-e9 2x9e79,9170"	!java.lang.NumberFormatException "Character array is missing \"e\" notation exponential mark."

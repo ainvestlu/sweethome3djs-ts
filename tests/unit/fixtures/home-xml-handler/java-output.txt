@@ -900,3 +900,197 @@
 === group without name
 ! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
 ---
+=== print without paperOrientation
+! org.xml.sax.SAXException: Missing paperOrientation attribute
+---
+=== compass without x
+! java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)" is null
+---
+=== compass without diameter
+! java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)" is null
+---
+=== camera as observer camera
+! java.lang.ClassCastException: class com.eteks.sweethome3d.model.Camera cannot be cast to class com.eteks.sweethome3d.model.ObserverCamera (com.eteks.sweethome3d.model.Camera and com.eteks.sweethome3d.model.ObserverCamera are in unnamed module of loader 'app')
+---
+=== camera time not a long
+! org.xml.sax.SAXException: Invalid value for long attribute time
+!   cause java.lang.NumberFormatException: For input string: "12abc"
+---
+=== camera time a decimal
+! org.xml.sax.SAXException: Invalid value for long attribute time
+!   cause java.lang.NumberFormatException: For input string: "1795348800000.5"
+---
+=== level elevationIndex not an integer
+! org.xml.sax.SAXException: Invalid value for integer attribute elevationIndex
+!   cause java.lang.NumberFormatException: For input string: "1.5"
+---
+=== version not an integer
+! org.xml.sax.SAXException: Invalid value for integer attribute version
+!   cause java.lang.NumberFormatException: For input string: "abc"
+---
+=== version with spaces
+! org.xml.sax.SAXException: Invalid value for integer attribute version
+!   cause java.lang.NumberFormatException: For input string: " 7400"
+---
+=== version hexadecimal
+! org.xml.sax.SAXException: Invalid value for integer attribute version
+!   cause java.lang.NumberFormatException: For input string: "0x10"
+---
+=== version beyond an int
+! org.xml.sax.SAXException: Invalid value for integer attribute version
+!   cause java.lang.NumberFormatException: For input string: "99999999999"
+---
+=== version decimal
+! org.xml.sax.SAXException: Invalid value for integer attribute version
+!   cause java.lang.NumberFormatException: For input string: "6000.5"
+---
+=== version empty
+! org.xml.sax.SAXException: Invalid value for integer attribute version
+!   cause java.lang.NumberFormatException: For input string: ""
+---
+=== version arabic digits
+@ version 6000
+---
+=== piece modelFlags not an integer
+! org.xml.sax.SAXException: Invalid value for integer attribute modelFlags
+!   cause java.lang.NumberFormatException: For input string: "x"
+---
+=== piece modelSize not a long
+! org.xml.sax.SAXException: Invalid value for long attribute modelSize
+!   cause java.lang.NumberFormatException: For input string: "1e3"
+---
+=== piece creationDate not a long
+! org.xml.sax.SAXException: Invalid value for long attribute creationDate
+!   cause java.lang.NumberFormatException: For input string: "soon"
+---
+=== piece price not a decimal
+! org.xml.sax.SAXException: Invalid value for decimal attribute price
+!   cause java.lang.NumberFormatException: Character , is neither a decimal digit number, decimal point, nor "e" notation exponential mark.
+---
+=== piece price with a plus
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' price='12.5'/>
+---
+=== piece vat not a decimal
+! org.xml.sax.SAXException: Invalid value for decimal attribute valueAddedTaxPercentage
+!   cause java.lang.NumberFormatException: null
+!   cause java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+---
+=== piece color not hexadecimal
+! org.xml.sax.SAXException: Invalid value for color attribute color
+!   cause java.lang.NumberFormatException: For input string: "zz" under radix 16
+---
+=== piece color partly hexadecimal
+! org.xml.sax.SAXException: Invalid value for color attribute color
+!   cause java.lang.NumberFormatException: For input string: "12zz" under radix 16
+---
+=== piece color sixteen digits
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' color='9ABCDEF0'/>
+---
+=== piece color beyond a long
+! org.xml.sax.SAXException: Invalid value for color attribute color
+!   cause java.lang.NumberFormatException: For input string: "FFFFFFFFFFFFFFFFF" under radix 16
+---
+=== piece color empty
+! org.xml.sax.SAXException: Invalid value for color attribute color
+!   cause java.lang.NumberFormatException: For input string: "" under radix 16
+---
+=== light source without color
+! java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)" is null
+---
+=== wall pattern without catalog
+! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.PatternsCatalog.getPattern(String)" because the return value of "com.eteks.sweethome3d.model.UserPreferences.getPatternsCatalog()" is null
+---
+=== polyline dash pattern trailing space
+  <polyline id='p' dashStyle='CUSTOMIZED' dashPattern='1.5 0.5' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='10.5' y='0.5'/>
+  </polyline>
+---
+=== polyline dash pattern only spaces
+! java.lang.StringIndexOutOfBoundsException: String index out of range: -1
+---
+=== level references named like object members
+  <level id='l' name='L' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='P' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+  <room id='room-UUID'>
+    <point x='0.5' y='0.5'/>
+    <point x='1.5' y='0.5'/>
+  </room>
+  <polyline id='polyline-UUID' color='FF000000'>
+    <point x='0.5' y='0.5'/>
+    <point x='1.5' y='0.5'/>
+  </polyline>
+  <dimensionLine id='dimensionLine-UUID' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' offset='20.5'/>
+  <label id='label-UUID' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== wall joins named like object members
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== level and wall ids named like object members
+<home version='7400' camera='topCamera' selectedLevel='constructor' wallHeight='250.0'>
+  <level id='constructor' name='C' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <level id='__proto__' name='P' elevation='3.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='__proto__' level='__proto__' wallAtEnd='toString' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+  <wall id='toString' level='constructor' wallAtStart='__proto__' xStart='100.5' yStart='0.25' xEnd='100.5' yEnd='50.5' thickness='7.5'/>
+  <label id='label-UUID' x='10.5' y='20.5'>
+    <text>T</text>
+  </label>
+---
+=== level without id and reference null
+  <level id='level-UUID' name='NoId' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== level id null and level without id
+<home version='7400' camera='topCamera' selectedLevel='null' wallHeight='250.0'>
+  <level id='null' name='Named null' elevation='0.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <level id='level-UUID' name='NoId' elevation='3.5' floorThickness='1.5' height='2.5' elevationIndex='0'/>
+  <wall id='w' level='null' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'/>
+---
+=== walls without id and wall id null
+  <wall id='null' xStart='0.5' yStart='0.5' xEnd='10.5' yEnd='0.5' thickness='1.5'/>
+  <wall id='wall-UUID' xStart='10.5' yStart='0.5' xEnd='10.5' yEnd='10.5' thickness='1.5'/>
+  <wall id='w3' wallAtStart='null' xStart='10.5' yStart='10.5' xEnd='0.5' yEnd='0.5' thickness='1.5'/>
+---
+=== property without name
+@ home property null=home
+@ home property "null"=string null
+@ wall w property null=v
+@ wall w property "n"=n
+! java.lang.NullPointerException: Cannot read field "value" because "anotherString" is null
+---
+=== property named like object members
+@ home property "__proto__"=p
+@ home property "constructor"=c
+@ wall w property "__proto__"=wp
+@ wall w property "toString"=ts
+  <property name='__proto__' value='p'/>
+  <property name='constructor' value='c'/>
+  <wall id='w' xStart='0.5' yStart='0.25' xEnd='100.5' yEnd='0.25' thickness='7.5'>
+    <property name='__proto__' value='wp'/>
+    <property name='toString' value='ts'/>
+  </wall>
+---
+=== root text style
+! java.util.EmptyStackException: null
+---
+=== root property after a home
+---
+! java.util.EmptyStackException: null
+---
+=== piece price negative zero and others
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5' price='0' valueAddedTaxPercentage='12.5'/>
+---
+=== video and photo sizes not integers
+! org.xml.sax.SAXException: Invalid value for integer attribute photoWidth
+!   cause java.lang.NumberFormatException: For input string: "640px"
+---
+=== piece tags and modelRotation with trailing spaces
+  <pieceOfFurniture id='pieceOfFurniture-UUID' name='Box' x='1.5' y='2.5' width='3.5' depth='4.5' height='5.5'/>
+---
+=== property content without name
+@ wall w property null=http://ainvest.test/wall.png
+! java.lang.NullPointerException: Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null
+---

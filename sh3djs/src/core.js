@@ -157,6 +157,31 @@ EmptyStackException.prototype = Object.create(Error.prototype,
 
 
 /**
+ * Creates a ClassCastException instance, as a Java cast of an object to a class it is not an instance of throws it: like
+ * IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose <code>__classes</code> lists the Java class and its
+ * superclasses (docs/TESTING.md, "Java exceptions in the core"). <code>ClassCastException.cannotCast(fromClass, toClass)</code> makes
+ * the one of a cast from the object of class <code>fromClass</code> to <code>toClass</code> (two Java class names), with the message
+ * OpenJDK 21 gives for two classes of the application (the unnamed module of the class loader 'app').
+ * Adapted from java.lang.ClassCastException(String) and the message of SharedRuntime::generate_class_cast_message (OpenJDK 21)
+ * @constructor
+ */
+function ClassCastException(message) {
+  var exception = Object.defineProperty(new Error(message), "__classes",
+      { configurable: true, value: ["java.lang.Throwable", "java.lang.ClassCastException", "java.lang.Object",
+                                    "java.lang.RuntimeException", "java.lang.Exception"] });
+  Object.setPrototypeOf(exception, ClassCastException.prototype);
+  return exception;
+}
+ClassCastException.prototype = Object.create(Error.prototype,
+    { constructor: { configurable: true, writable: true, value: ClassCastException } });
+
+ClassCastException.cannotCast = function(fromClass, toClass) {
+  return new ClassCastException("class " + fromClass + " cannot be cast to class " + toClass + " (" + fromClass + " and "
+      + toClass + " are in unnamed module of loader 'app')");
+}
+
+
+/**
  * System class.
  * @class
  * @ignore
@@ -608,6 +633,54 @@ JavaString.indexOutOfBounds = function(message) {
   return exception;
 }
 
+/**
+ * Returns <code>value.split(regex, limit)</code> as Java's <code>String.split</code> does for a regex of one character that is not
+ * a regex metacharacter (<code>.$|()[{^?*+\</code>), its fast path: the parts between the occurrences of that character, at most
+ * <code>limit</code> of them when it is positive (the last holding the rest of the string); with a limit of 0 (the default, as
+ * <code>split(regex)</code>) the empty parts at the end are left out, so <code>" ".split(" ")</code> has no part and
+ * <code>"a b ".split(" ")</code> two, where JavaScript's <code>split</code> keeps every part and has no such limit. A string without
+ * the character is its only part. Another regex throws an Error: no caller passes one. A null value throws a TypeError, as Java's
+ * NullPointerException.
+ * Adapted from java.lang.String.split(String, int) (OpenJDK 21)
+ * @param {string} value
+ * @param {string} regex
+ * @param {number} [limit]
+ * @return {string[]}
+ */
+JavaString.split = function(value, regex, limit) {
+  if (regex.length !== 1 || ".$|()[{^?*+\\".indexOf(regex) >= 0) {
+    throw new Error("JavaString.split: only a one-character regex that is not a metacharacter is supported, not " + regex);
+  }
+  limit = limit === undefined ? 0 : limit;
+  var length = value.length;
+  var parts = [];
+  var offset = 0;
+  var next;
+  while ((next = value.indexOf(regex, offset)) !== -1) {
+    if (limit <= 0 || parts.length < limit - 1) {
+      parts.push(value.substring(offset, next));
+      offset = next + 1;
+    } else {
+      // the last part: the rest of the string
+      parts.push(value.substring(offset, length));
+      offset = length;
+      break;
+    }
+  }
+  if (offset === 0) {
+    return [value];
+  }
+  if (limit <= 0 || parts.length < limit) {
+    parts.push(value.substring(offset, length));
+  }
+  if (limit === 0) {
+    while (parts.length > 0 && parts[parts.length - 1].length === 0) {
+      parts.pop();
+    }
+  }
+  return parts;
+}
+
 
 /**
  * Enum class: the constants of a TypeScript numeric enum, as those of a Java enum.
@@ -1008,6 +1081,235 @@ Float.parseFloat = function(text) {
   }
   var digitsValue = BigInt(digits);
   return signed(exact.roundToFloat(digitsValue * exact.powerOfTen(Math.max(power, 0)), exact.powerOfTen(Math.max(-power, 0))));
+}
+
+
+/**
+ * The digit of the char <code>c</code> (a one-character string) in the given radix as Java's <code>Character.digit(char, int)</code>
+ * gives it, or -1: an ASCII digit or Latin letter (a and A are 10, ...), a fullwidth Latin letter (U+FF21 to U+FF3A, U+FF41 to
+ * U+FF5A), or a decimal digit of another script (the general category Nd, its value counted in its run of ten), when below
+ * <code>radix</code>. The parse bridges below read their digits with it, as Java's do.
+ * Adapted from java.lang.Character.digit(char, int) (OpenJDK 21)
+ * @param {string} c
+ * @param {number} radix
+ * @return {number}
+ * @ignore
+ */
+function characterDigit(c, radix) {
+  var code = c.charCodeAt(0);
+  var digit = -1;
+  if (code >= 0x30 && code <= 0x39) {
+    digit = code - 0x30;
+  } else if (code >= 0x41 && code <= 0x5A || code >= 0x61 && code <= 0x7A) {
+    digit = (code | 0x20) - 0x61 + 10;
+  } else if (code >= 0xFF21 && code <= 0xFF3A) {
+    digit = code - 0xFF21 + 10;
+  } else if (code >= 0xFF41 && code <= 0xFF5A) {
+    digit = code - 0xFF41 + 10;
+  } else if (characterDigit.DECIMAL.test(c)) {
+    // Unicode assigns the decimal digits of a script in runs of ten, from 0 to 9
+    var first = code;
+    while (characterDigit.DECIMAL.test(String.fromCharCode(first - 1))) {
+      first--;
+    }
+    digit = (code - first) % 10;
+  }
+  return digit < radix ? digit : -1;
+}
+characterDigit.DECIMAL = /^\p{Nd}$/u;
+
+/**
+ * Returns the BigInt Java's <code>Integer.parseInt(text, radix)</code> or <code>Long.parseLong(text, radix)</code> reads from
+ * <code>text</code>, when it lies within [<code>min</code>, <code>max</code>]: an optional sign, then at least one digit
+ * (characterDigit, so a decimal digit of any script). Anything else throws Java's NumberFormatException, <code>For input string:
+ * "&lt;text&gt;"</code> followed by <code>under radix &lt;radix&gt;</code> when the radix is not 10.
+ * @ignore
+ */
+function parseJavaInteger(text, radix, min, max) {
+  if (text == null) {
+    throw new NumberFormatException("Cannot parse null string: null");
+  }
+  var negative = text.charAt(0) === "-";
+  var start = negative || text.charAt(0) === "+" ? 1 : 0;
+  var value = BigInt(0);
+  var bigRadix = BigInt(radix);
+  for (var i = start; i < text.length; i++) {
+    var digit = characterDigit(text.charAt(i), radix);
+    if (digit < 0) {
+      break;
+    }
+    value = value * bigRadix + BigInt(digit);
+  }
+  value = negative ? -value : value;
+  if (start === text.length || i < text.length || value < min || value > max) {
+    throw new NumberFormatException("For input string: \"" + text + "\"" + (radix === 10 ? "" : " under radix " + radix));
+  }
+  return value;
+}
+
+/**
+ * The parse of java.lang.Integer (src/core.js).
+ * @class
+ * @ignore
+ */
+var Integer = {}
+
+/**
+ * Returns the int Java's <code>Integer.parseInt(text, radix)</code> reads (radix 10 when omitted): an optional sign, then digits of
+ * the radix (ASCII or of any script, as <code>Character.digit</code>), within [-2^31, 2^31 - 1]; anything else, spaces included,
+ * throws its NumberFormatException with Java's message, where JavaScript's <code>parseInt</code> reads what it can.
+ * Adapted from java.lang.Integer.parseInt(String, int) (OpenJDK 21)
+ * @param {string} text
+ * @param {number} [radix]
+ * @return {number}
+ */
+Integer.parseInt = function(text, radix) {
+  return Number(parseJavaInteger(text, radix === undefined ? 10 : radix, BigInt(-2147483648), BigInt(2147483647)));
+}
+
+/**
+ * The parse of java.lang.Long (src/core.js).
+ * @class
+ * @ignore
+ */
+var Long = {}
+
+/**
+ * Returns the long Java's <code>Long.parseLong(text, radix)</code> reads (radix 10 when omitted), as Integer.parseInt within
+ * [-2^63, 2^63 - 1], as a number: exact up to 2^53, the nearest double beyond, as every Java long the core holds.
+ * Adapted from java.lang.Long.parseLong(String, int) (OpenJDK 21)
+ * @param {string} text
+ * @param {number} [radix]
+ * @return {number}
+ */
+Long.parseLong = function(text, radix) {
+  return Number(Long.parse(text, radix));
+}
+
+/**
+ * Returns <code>(int)Long.parseLong(text, radix)</code>: the low 32 bits of the long, as a signed int, exact whatever the long (a
+ * number holds a long exactly only up to 2^53).
+ * @param {string} text
+ * @param {number} [radix]
+ * @return {number}
+ */
+Long.parseLongToInt = function(text, radix) {
+  return Number(BigInt.asIntN(32, Long.parse(text, radix)));
+}
+
+/** @ignore */
+Long.parse = function(text, radix) {
+  return parseJavaInteger(text, radix === undefined ? 10 : radix, -(BigInt(1) << BigInt(63)), (BigInt(1) << BigInt(63)) - BigInt(1));
+}
+
+/**
+ * The parse of java.math.BigDecimal (src/core.js), whose values the JS edition holds as Big (big.js), which keeps no scale.
+ * @class
+ * @ignore
+ */
+var BigDecimal = {}
+
+/**
+ * Returns the value of <code>new BigDecimal(text)</code> as a Big, or throws the NumberFormatException Java's constructor throws,
+ * with its message: an optional sign, digits (ASCII or of any script, <code>Character.isDigit</code>) with at most one point, then
+ * an optional exponent (<code>e</code> or <code>E</code>, an optional sign, digits) whose scale stays within an int, as Java reads
+ * them, where Big.js refuses a leading <code>+</code> and the digits of other scripts and throws its own Error. Java's two loops
+ * are kept: up to 18 characters after the sign, a character that is not a digit, a point or an exponent mark is named in the
+ * message, beyond it is not; a text that ends inside the exponent, or is empty, gives Java's NumberFormatException without a message
+ * whose cause is the ArrayIndexOutOfBoundsException of its array read. Zero has no sign, as in Java.
+ * Adapted from java.math.BigDecimal(char[], int, int, MathContext) and BigDecimal.parseExp (OpenJDK 21)
+ * @param {string} text
+ * @return {Big}
+ */
+BigDecimal.parse = function(text) {
+  // Java reads the text as a char[]: past its end, the ArrayIndexOutOfBoundsException becomes the cause of a NumberFormatException
+  var arrayRead = function(index) {
+    try {
+      Objects.checkArrayIndex(index, text.length);
+    } catch (ex) {
+      var exception = new NumberFormatException();
+      exception.cause = ex;
+      throw exception;
+    }
+    return text.charAt(index);
+  };
+  var offset = 0;
+  var length = text.length;
+  var negative = arrayRead(0) === "-";
+  if (negative || text.charAt(0) === "+") {
+    offset++;
+    length--;
+  }
+  var compact = length <= 18;
+  var digits = "";
+  var scale = 0;
+  var point = false;
+  var exponent = 0;
+  for (; length > 0; offset++, length--) {
+    var c = text.charAt(offset);
+    var digit = characterDigit.DECIMAL.test(c) ? characterDigit(c, 10) : -1;
+    if (digit >= 0) {
+      digits += digit;
+      scale += point ? 1 : 0;
+    } else if (c === ".") {
+      if (point) {
+        throw new NumberFormatException("Character array contains more than one decimal point.");
+      }
+      point = true;
+    } else if (c === "e" || c === "E") {
+      exponent = BigDecimal.parseExponent(text, offset, length, arrayRead);
+      break;
+    } else if (compact) {
+      throw new NumberFormatException("Character " + c + " is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.");
+    } else {
+      throw new NumberFormatException("Character array is missing \"e\" notation exponential mark.");
+    }
+  }
+  if (digits.length === 0) {
+    throw new NumberFormatException("No digits found.");
+  }
+  scale -= exponent;
+  if (scale > 2147483647 || scale < -2147483648) {
+    throw new NumberFormatException("Exponent overflow.");
+  }
+  var unscaled = digits.replace(/^0+(?=.)/, "");
+  return new Big((negative && unscaled !== "0" ? "-" : "") + unscaled + "e" + -scale);
+}
+
+/** @ignore */
+BigDecimal.parseExponent = function(text, offset, length, arrayRead) {
+  offset++;
+  var c = arrayRead(offset);
+  length--;
+  var negative = c === "-";
+  if (negative || c === "+") {
+    offset++;
+    c = arrayRead(offset);
+    length--;
+  }
+  // leading zeros skipped while more than 10 characters are left: 11 digits or more after them are too many
+  while (length > 10 && characterDigit(c, 10) === 0) {
+    offset++;
+    c = arrayRead(offset);
+    length--;
+  }
+  if (length > 10) {
+    throw new NumberFormatException("Too many nonzero exponent digits.");
+  }
+  var exponent = 0;
+  for (;; length--) {
+    var digit = characterDigit(c, 10);
+    if (digit < 0) {
+      throw new NumberFormatException("Not a digit.");
+    }
+    exponent = exponent * 10 + digit;
+    if (length === 1) {
+      break;
+    }
+    offset++;
+    c = arrayRead(offset);
+  }
+  return negative ? -exponent : exponent;
 }
 
 

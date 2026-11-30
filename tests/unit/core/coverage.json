@@ -5,8 +5,8 @@
       "total": 1327
     },
     "branches": {
-      "covered": 219,
-      "total": 220
+      "covered": 220,
+      "total": 221
     },
     "functions": {
       "covered": 72,
@@ -34,16 +34,16 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1940,
-      "total": 1964
+      "covered": 1996,
+      "total": 2006
     },
     "branches": {
-      "covered": 939,
-      "total": 984
+      "covered": 960,
+      "total": 992
     },
     "functions": {
-      "covered": 52,
-      "total": 55
+      "covered": 53,
+      "total": 56
     },
     "setAside": {
       "branches": {

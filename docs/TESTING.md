@@ -119,6 +119,11 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
   `XMLWriter`) and `StringBuilder.setLength` (used by `HomeXMLExporter`) do; only `__classes` tells a subclass apart. The message is
   OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
 - **IllegalArgumentException** and the other bridged exceptions are the bridges of `sh3djs/src/core.js` (`new IllegalArgumentException(...)`).
+- **NumberFormatException**, **EmptyStackException** and **ClassCastException** are made as the IndexOutOfBoundsException bridge is:
+  an `Error` and an instance of the bridge, its classes in `__classes`. `NumberFormatException` comes from `Float.parseFloat`,
+  `Integer.parseInt`, `Long.parseLong` and `BigDecimal.parse` (with Java's messages; it is not an instance of the
+  IllegalArgumentException bridge), `EmptyStackException` from `XMLWriter` and `HomeXMLHandler`'s stacks, `ClassCastException`
+  (`ClassCastException.cannotCast(from, to)`, OpenJDK 21's message) from `HomeXMLHandler`'s cast of a camera.
 - A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:
   the page runs in its own realm, and `page.TypeError` is undefined) or the `__classes` and the message.
 

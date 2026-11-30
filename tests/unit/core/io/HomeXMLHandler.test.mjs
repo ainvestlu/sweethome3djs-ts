@@ -400,3 +400,74 @@ test('setHomeAttributes ignores an IllegalArgumentException of setFurnitureSorte
   // HXH:952: the attributes after it are read
   assert.equal(handler.getHome().isFurnitureDescendingSorted(), true);
 });
+
+// ---- Only an IllegalArgumentException is ignored (defect 234) ------------------------------------------------------------------
+// HXH:946-950, 989-994, 1009-1014, 1025-1030, 1141-1146, 1506-1513, 1605-1660 wrap a setter in try { ... } catch
+// (IllegalArgumentException ex) { // Ignore ... }: Enum.valueOf's exception for an unknown name, and the setter's own (an aspect
+// ratio without value, HomeEnvironment.java:556-558; an unknown pattern, PatternsCatalog.java:69). Any other exception the setter
+// throws goes on: a listener of the object, which a handler whose resolveObject (HXH:892-894) makes the object, sees each change.
+const LISTENED_SETTERS = [
+  // [the object the listener goes on, its property, the text whose reading sets it, the lines of HomeXMLHandler.java]
+  ['environment', 'DRAWING_MODE', '<environment drawingMode="OUTLINE"/>', '988-995'],
+  ['environment', 'PHOTO_ASPECT_RATIO', '<environment photoAspectRatio="RATIO_16_9"/>', '1008-1015'],
+  ['environment', 'VIDEO_ASPECT_RATIO', '<environment videoAspectRatio="RATIO_16_9"/>', '1024-1031'],
+  ['home', 'FURNITURE_SORTED_PROPERTY', '', '944-951'],
+  ['camera', 'LENS', '<camera attribute="storedCamera" lens="SPHERICAL" x="1" y="2" z="3" yaw="0" pitch="0" fieldOfView="1"/>',
+    '1140-1147'],
+  ['wall', 'PATTERN', '<wall id="w" xStart="0" yStart="0" xEnd="1" yEnd="0" thickness="1" pattern="hatchUp"/>', '1506-1513'],
+  ...['CAP_STYLE capStyle="ROUND" 1605-1612', 'JOIN_STYLE joinStyle="BEVEL" 1613-1620', 'DASH_STYLE dashStyle="DOT" 1621-1628',
+    'START_ARROW_STYLE startArrowStyle="DISC" 1646-1653', 'END_ARROW_STYLE endArrowStyle="DISC" 1654-1661'].map((setter) => {
+    const [property, attribute, lines] = setter.split(' ');
+    return ['polyline', property, `<polyline ${attribute}><point x="0" y="0"/><point x="1" y="0"/></polyline>`, lines];
+  }),
+];
+
+/** Reads the text with a listener on the object of the given kind that throws the given exception when its property changes. */
+function readWithThrowingListener(kind, property, body, exception) {
+  const listener = (ev) => {
+    if (ev.getPropertyName() === property) {
+      throw exception;
+    }
+  };
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+  handler.homeUrl = 'test://home.sh3d';
+  handler.resolveObject = function (elementObject, elementName) {
+    if (elementObject instanceof javaPage.Home && kind === 'home') {
+      elementObject.addPropertyChangeListener(property, listener);
+    } else if (elementObject instanceof javaPage.Home && kind === 'environment') {
+      elementObject.getEnvironment().addPropertyChangeListener(property, listener);
+    } else if (elementName === kind) {
+      elementObject.addPropertyChangeListener(property, listener);
+    }
+    return elementObject;
+  };
+  new javaPage.SAXParser(handler, handler, handler, handler, handler)
+    .parseString(`<home version="7400"${kind === 'home' ? ' furnitureSortedProperty="NAME"' : ''}>${body}</home>`);
+  return handler.getHome();
+}
+
+for (const [kind, property, body, lines] of LISTENED_SETTERS) {
+  test(`HomeXMLHandler lets any exception but an IllegalArgumentException of a ${kind}'s ${property} listener go (HXH:${lines})`, () => {
+    // an IllegalArgumentException is ignored, and the home read
+    assert.ok(readWithThrowingListener(kind, property, body, new javaPage.IllegalArgumentException('ignored')) instanceof javaPage.Home);
+    // another goes on, out of the parse
+    const exception = new javaPage.IllegalStateException('listener');
+    assert.throws(() => readWithThrowingListener(kind, property, body, exception), (ex) => ex === exception);
+  });
+}
+
+test('a <property> without a name gives a property named null, apart from one named "null" (HXH:818-823, next-wave item 3)', () => {
+  // HXH:822: this.properties.peek().put(attributesMap.get("name"), attributesMap.get("value")): a HashMap keeps a null key apart
+  // from "null"; HXH:926-930 and 1839-1841 set each entry on the home and on the wall (Home.setProperty, HomeObject.setProperty
+  // with a null name). Printed by OpenJDK 21 (java-output.txt, "property without name")
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+  handler.homeUrl = 'test://home.sh3d';
+  new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(`<home version="7400"><property value="home"/>
+    <property name="null" value="string null"/><wall id="w" xStart="0" yStart="0" xEnd="1" yEnd="0" thickness="1">
+    <property value="v"/></wall></home>`);
+  const home = handler.getHome();
+  assert.equal(home.getProperty(null), 'home');
+  assert.equal(home.getProperty('null'), 'string null');
+  assert.equal(home.getWalls()[0].getProperty(null), 'v');
+  assert.equal(home.getWalls()[0].getProperty('null'), null);
+});

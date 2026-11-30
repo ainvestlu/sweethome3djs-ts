@@ -1,0 +1,963 @@
+# // Prints the data of tests/unit/fixtures/java-parse/integer-parse.txt, whose "#" lines are this program: one line per text and
+# // radix (10, then 16), the text as a JSON string, a tab, the radix, then what Integer.parseInt(text, radix), Long.parseLong(text,
+# // radix) and (int) Long.parseLong(text, radix) give, tab-separated: the number, or "!" and the NumberFormatException's message as a
+# // JSON string.
+# // Run with OpenJDK 21's source launcher (docs/TESTING.md, "The OpenJDK 21 harness").
+# import java.util.LinkedHashSet;
+# import java.util.List;
+# import java.util.Random;
+#
+# public class ParseInteger {
+#   static String json(String s) {
+#     StringBuilder b = new StringBuilder("\"");
+#     for (char c : s.toCharArray()) {
+#       if (c == '"' || c == '\\') b.append('\\').append(c);
+#       else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+#       else b.append(c);
+#     }
+#     return b.append('"').toString();
+#   }
+#
+#   interface Parse { Object parse(String text, int radix); }
+#
+#   static String result(Parse parse, String text, int radix) {
+#     try {
+#       return String.valueOf(parse.parse(text, radix));
+#     } catch (NumberFormatException ex) {
+#       return "!" + json(ex.getMessage());
+#     }
+#   }
+#
+#   public static void main(String[] args) {
+#     LinkedHashSet<String> texts = new LinkedHashSet<>(List.of(
+#         "0", "1", "-1", "+1", "+", "-", "", " 1", "1 ", "01", "-0", "+0", "007", "12abc", "1.5", "1e3", "0x10", "ff", "FF", "fF",
+#         "-ff", "+ff", "g", "z", "Z", "7400", "6000", "2147483647", "2147483648", "-2147483648", "-2147483649", "4294967295",
+#         "4294967296", "9007199254740993", "9223372036854775807", "9223372036854775808", "-9223372036854775808",
+#         "-9223372036854775809", "7fffffff", "80000000", "-80000000", "-80000001", "ffffffff", "100000000", "FF112233",
+#         "00A8A8A8", "123456789ABCDEF0", "7FFFFFFFFFFFFFFF", "8000000000000000", "-8000000000000000", "-8000000000000001",
+#         "FFFFFFFFFFFFFFFF", "FFFFFFFFFFFFFFFFF", "0000000000000000000000000001", "--1", "+-1", "-+1", "1-", "1+", "١٢",
+#         "०१", "１２", "Ａ", "ａｚ", "٣٤٥٦", "𝟎", "²", "①",
+#         "༠༩", "꯹", "၀", "0٠", "\t1", "1\n", " 1"));
+#     Random random = new Random(20261130);
+#     String alphabet = "0123456789abcdefABCDEFxz+- .١１ａ";
+#     for (int i = 0; i < 400; i++) {
+#       StringBuilder text = new StringBuilder();
+#       for (int n = random.nextInt(21); n > 0; n--) {
+#         text.append(alphabet.charAt(random.nextInt(i % 2 == 0 ? 10 : alphabet.length())));
+#       }
+#       texts.add(text.toString());
+#     }
+#     for (int radix : new int [] {10, 16}) {
+#       for (String text : texts) {
+#         System.out.println(json(text) + "\t" + radix + "\t" + result(Integer::parseInt, text, radix) + "\t"
+#             + result(Long::parseLong, text, radix) + "\t" + result((t, r) -> (int)Long.parseLong(t, r), text, radix));
+#       }
+#     }
+#   }
+# }
+"0"	10	0	0	0
+"1"	10	1	1	1
+"-1"	10	-1	-1	-1
+"+1"	10	1	1	1
+"+"	10	!"For input string: \"+\""	!"For input string: \"+\""	!"For input string: \"+\""
+"-"	10	!"For input string: \"-\""	!"For input string: \"-\""	!"For input string: \"-\""
+""	10	!"For input string: \"\""	!"For input string: \"\""	!"For input string: \"\""
+" 1"	10	!"For input string: \" 1\""	!"For input string: \" 1\""	!"For input string: \" 1\""
+"1 "	10	!"For input string: \"1 \""	!"For input string: \"1 \""	!"For input string: \"1 \""
+"01"	10	1	1	1
+"-0"	10	0	0	0
+"+0"	10	0	0	0
+"007"	10	7	7	7
+"12abc"	10	!"For input string: \"12abc\""	!"For input string: \"12abc\""	!"For input string: \"12abc\""
+"1.5"	10	!"For input string: \"1.5\""	!"For input string: \"1.5\""	!"For input string: \"1.5\""
+"1e3"	10	!"For input string: \"1e3\""	!"For input string: \"1e3\""	!"For input string: \"1e3\""
+"0x10"	10	!"For input string: \"0x10\""	!"For input string: \"0x10\""	!"For input string: \"0x10\""
+"ff"	10	!"For input string: \"ff\""	!"For input string: \"ff\""	!"For input string: \"ff\""
+"FF"	10	!"For input string: \"FF\""	!"For input string: \"FF\""	!"For input string: \"FF\""
+"fF"	10	!"For input string: \"fF\""	!"For input string: \"fF\""	!"For input string: \"fF\""
+"-ff"	10	!"For input string: \"-ff\""	!"For input string: \"-ff\""	!"For input string: \"-ff\""
+"+ff"	10	!"For input string: \"+ff\""	!"For input string: \"+ff\""	!"For input string: \"+ff\""
+"g"	10	!"For input string: \"g\""	!"For input string: \"g\""	!"For input string: \"g\""
+"z"	10	!"For input string: \"z\""	!"For input string: \"z\""	!"For input string: \"z\""
+"Z"	10	!"For input string: \"Z\""	!"For input string: \"Z\""	!"For input string: \"Z\""
+"7400"	10	7400	7400	7400
+"6000"	10	6000	6000	6000
+"2147483647"	10	2147483647	2147483647	2147483647
+"2147483648"	10	!"For input string: \"2147483648\""	2147483648	-2147483648
+"-2147483648"	10	-2147483648	-2147483648	-2147483648
+"-2147483649"	10	!"For input string: \"-2147483649\""	-2147483649	2147483647
+"4294967295"	10	!"For input string: \"4294967295\""	4294967295	-1
+"4294967296"	10	!"For input string: \"4294967296\""	4294967296	0
+"9007199254740993"	10	!"For input string: \"9007199254740993\""	9007199254740993	1
+"9223372036854775807"	10	!"For input string: \"9223372036854775807\""	9223372036854775807	-1
+"9223372036854775808"	10	!"For input string: \"9223372036854775808\""	!"For input string: \"9223372036854775808\""	!"For input string: \"9223372036854775808\""
+"-9223372036854775808"	10	!"For input string: \"-9223372036854775808\""	-9223372036854775808	0
+"-9223372036854775809"	10	!"For input string: \"-9223372036854775809\""	!"For input string: \"-9223372036854775809\""	!"For input string: \"-9223372036854775809\""
+"7fffffff"	10	!"For input string: \"7fffffff\""	!"For input string: \"7fffffff\""	!"For input string: \"7fffffff\""
+"80000000"	10	80000000	80000000	80000000
+"-80000000"	10	-80000000	-80000000	-80000000
+"-80000001"	10	-80000001	-80000001	-80000001
+"ffffffff"	10	!"For input string: \"ffffffff\""	!"For input string: \"ffffffff\""	!"For input string: \"ffffffff\""
+"100000000"	10	100000000	100000000	100000000
+"FF112233"	10	!"For input string: \"FF112233\""	!"For input string: \"FF112233\""	!"For input string: \"FF112233\""
+"00A8A8A8"	10	!"For input string: \"00A8A8A8\""	!"For input string: \"00A8A8A8\""	!"For input string: \"00A8A8A8\""
+"123456789ABCDEF0"	10	!"For input string: \"123456789ABCDEF0\""	!"For input string: \"123456789ABCDEF0\""	!"For input string: \"123456789ABCDEF0\""
+"7FFFFFFFFFFFFFFF"	10	!"For input string: \"7FFFFFFFFFFFFFFF\""	!"For input string: \"7FFFFFFFFFFFFFFF\""	!"For input string: \"7FFFFFFFFFFFFFFF\""
+"8000000000000000"	10	!"For input string: \"8000000000000000\""	8000000000000000	640942080
+"-8000000000000000"	10	!"For input string: \"-8000000000000000\""	-8000000000000000	-640942080
+"-8000000000000001"	10	!"For input string: \"-8000000000000001\""	-8000000000000001	-640942081
+"FFFFFFFFFFFFFFFF"	10	!"For input string: \"FFFFFFFFFFFFFFFF\""	!"For input string: \"FFFFFFFFFFFFFFFF\""	!"For input string: \"FFFFFFFFFFFFFFFF\""
+"FFFFFFFFFFFFFFFFF"	10	!"For input string: \"FFFFFFFFFFFFFFFFF\""	!"For input string: \"FFFFFFFFFFFFFFFFF\""	!"For input string: \"FFFFFFFFFFFFFFFFF\""
+"0000000000000000000000000001"	10	1	1	1
+"--1"	10	!"For input string: \"--1\""	!"For input string: \"--1\""	!"For input string: \"--1\""
+"+-1"	10	!"For input string: \"+-1\""	!"For input string: \"+-1\""	!"For input string: \"+-1\""
+"-+1"	10	!"For input string: \"-+1\""	!"For input string: \"-+1\""	!"For input string: \"-+1\""
+"1-"	10	!"For input string: \"1-\""	!"For input string: \"1-\""	!"For input string: \"1-\""
+"1+"	10	!"For input string: \"1+\""	!"For input string: \"1+\""	!"For input string: \"1+\""
+"\u0661\u0662"	10	12	12	12
+"\u0966\u0967"	10	1	1	1
+"\uff11\uff12"	10	12	12	12
+"\uff21"	10	!"For input string: \"\uff21\""	!"For input string: \"\uff21\""	!"For input string: \"\uff21\""
+"\uff41\uff5a"	10	!"For input string: \"\uff41\uff5a\""	!"For input string: \"\uff41\uff5a\""	!"For input string: \"\uff41\uff5a\""
+"\u0663\u0664\u0665\u0666"	10	3456	3456	3456
+"\ud835\udfce"	10	!"For input string: \"\ud835\udfce\""	!"For input string: \"\ud835\udfce\""	!"For input string: \"\ud835\udfce\""
+"\u00b2"	10	!"For input string: \"\u00b2\""	!"For input string: \"\u00b2\""	!"For input string: \"\u00b2\""
+"\u2460"	10	!"For input string: \"\u2460\""	!"For input string: \"\u2460\""	!"For input string: \"\u2460\""
+"\u0f20\u0f29"	10	9	9	9
+"\uabf9"	10	9	9	9
+"\u1040"	10	0	0	0
+"0\u0660"	10	0	0	0
+"\u00091"	10	!"For input string: \"\u00091\""	!"For input string: \"\u00091\""	!"For input string: \"\u00091\""
+"1\u000a"	10	!"For input string: \"1\u000a\""	!"For input string: \"1\u000a\""	!"For input string: \"1\u000a\""
+"\u00a01"	10	!"For input string: \"\u00a01\""	!"For input string: \"\u00a01\""	!"For input string: \"\u00a01\""
+"4755359934559304381"	10	!"For input string: \"4755359934559304381\""	4755359934559304381	1585986237
+"5fe\uff11+6.b79bA0\uff11E"	10	!"For input string: \"5fe\uff11+6.b79bA0\uff11E\""	!"For input string: \"5fe\uff11+6.b79bA0\uff11E\""	!"For input string: \"5fe\uff11+6.b79bA0\uff11E\""
+"9077191367305922"	10	!"For input string: \"9077191367305922\""	9077191367305922	1325509314
+"7D"	10	!"For input string: \"7D\""	!"For input string: \"7D\""	!"For input string: \"7D\""
+"37306401"	10	37306401	37306401	37306401
+"C-a  B23BA\uff41EECd2-8E"	10	!"For input string: \"C-a  B23BA\uff41EECd2-8E\""	!"For input string: \"C-a  B23BA\uff41EECd2-8E\""	!"For input string: \"C-a  B23BA\uff41EECd2-8E\""
+"10304899765809"	10	!"For input string: \"10304899765809\""	10304899765809	1273222705
+"bc3"	10	!"For input string: \"bc3\""	!"For input string: \"bc3\""	!"For input string: \"bc3\""
+"1419035013202643871"	10	!"For input string: \"1419035013202643871\""	1419035013202643871	2110327711
+"E6b\uff41\uff41+\u0661b3"	10	!"For input string: \"E6b\uff41\uff41+\u0661b3\""	!"For input string: \"E6b\uff41\uff41+\u0661b3\""	!"For input string: \"E6b\uff41\uff41+\u0661b3\""
+"87241361991646888030"	10	!"For input string: \"87241361991646888030\""	!"For input string: \"87241361991646888030\""	!"For input string: \"87241361991646888030\""
+"dz\uff41d8095983f.zDbaCE"	10	!"For input string: \"dz\uff41d8095983f.zDbaCE\""	!"For input string: \"dz\uff41d8095983f.zDbaCE\""	!"For input string: \"dz\uff41d8095983f.zDbaCE\""
+"98117455793370995192"	10	!"For input string: \"98117455793370995192\""	!"For input string: \"98117455793370995192\""	!"For input string: \"98117455793370995192\""
+"ba \uff41"	10	!"For input string: \"ba \uff41\""	!"For input string: \"ba \uff41\""	!"For input string: \"ba \uff41\""
+"9362276421218792"	10	!"For input string: \"9362276421218792\""	9362276421218792	-664784408
+"F-Faa6f413.E\uff412AdB"	10	!"For input string: \"F-Faa6f413.E\uff412AdB\""	!"For input string: \"F-Faa6f413.E\uff412AdB\""	!"For input string: \"F-Faa6f413.E\uff412AdB\""
+"33137820718265627373"	10	!"For input string: \"33137820718265627373\""	!"For input string: \"33137820718265627373\""	!"For input string: \"33137820718265627373\""
+"x6aaxFx"	10	!"For input string: \"x6aaxFx\""	!"For input string: \"x6aaxFx\""	!"For input string: \"x6aaxFx\""
+"834153766134"	10	!"For input string: \"834153766134\""	834153766134	930110710
+"C0EC1.AF\u0661\u0661 "	10	!"For input string: \"C0EC1.AF\u0661\u0661 \""	!"For input string: \"C0EC1.AF\u0661\u0661 \""	!"For input string: \"C0EC1.AF\u0661\u0661 \""
+"2612664"	10	2612664	2612664	2612664
+"cx+-5Cc51\uff41\uff11 "	10	!"For input string: \"cx+-5Cc51\uff41\uff11 \""	!"For input string: \"cx+-5Cc51\uff41\uff11 \""	!"For input string: \"cx+-5Cc51\uff41\uff11 \""
+"637516621045483774"	10	!"For input string: \"637516621045483774\""	637516621045483774	936560894
+"de\uff11E1x.\uff41.\u0661xzAdda"	10	!"For input string: \"de\uff11E1x.\uff41.\u0661xzAdda\""	!"For input string: \"de\uff11E1x.\uff41.\u0661xzAdda\""	!"For input string: \"de\uff11E1x.\uff41.\u0661xzAdda\""
+"614340213333"	10	!"For input string: \"614340213333\""	614340213333	159890005
+"4 b-+\uff11a12xfz2 .82B4\u0661"	10	!"For input string: \"4 b-+\uff11a12xfz2 .82B4\u0661\""	!"For input string: \"4 b-+\uff11a12xfz2 .82B4\u0661\""	!"For input string: \"4 b-+\uff11a12xfz2 .82B4\u0661\""
+"21062"	10	21062	21062	21062
+"D\uff112 a2+F57ab12E7d+"	10	!"For input string: \"D\uff112 a2+F57ab12E7d+\""	!"For input string: \"D\uff112 a2+F57ab12E7d+\""	!"For input string: \"D\uff112 a2+F57ab12E7d+\""
+"036172616424"	10	!"For input string: \"036172616424\""	36172616424	1812878056
+"ef632"	10	!"For input string: \"ef632\""	!"For input string: \"ef632\""	!"For input string: \"ef632\""
+"18"	10	18	18	18
+"\u06612Ez3AD8\uff11d6bb6c"	10	!"For input string: \"\u06612Ez3AD8\uff11d6bb6c\""	!"For input string: \"\u06612Ez3AD8\uff11d6bb6c\""	!"For input string: \"\u06612Ez3AD8\uff11d6bb6c\""
+"06521383439590656930"	10	!"For input string: \"06521383439590656930\""	6521383439590656930	-1058370654
+"8d"	10	!"For input string: \"8d\""	!"For input string: \"8d\""	!"For input string: \"8d\""
+"86036572968033910442"	10	!"For input string: \"86036572968033910442\""	!"For input string: \"86036572968033910442\""	!"For input string: \"86036572968033910442\""
+"e"	10	!"For input string: \"e\""	!"For input string: \"e\""	!"For input string: \"e\""
+"68740365"	10	68740365	68740365	68740365
+"-\u0661f7"	10	!"For input string: \"-\u0661f7\""	!"For input string: \"-\u0661f7\""	!"For input string: \"-\u0661f7\""
+"10170638"	10	10170638	10170638	10170638
+"5ffz6+1cB5Ae8dcbx"	10	!"For input string: \"5ffz6+1cB5Ae8dcbx\""	!"For input string: \"5ffz6+1cB5Ae8dcbx\""	!"For input string: \"5ffz6+1cB5Ae8dcbx\""
+"25765451715998"	10	!"For input string: \"25765451715998\""	25765451715998	-57092706
+"0E76\uff410x3d194d+"	10	!"For input string: \"0E76\uff410x3d194d+\""	!"For input string: \"0E76\uff410x3d194d+\""	!"For input string: \"0E76\uff410x3d194d+\""
+"2977923906"	10	!"For input string: \"2977923906\""	2977923906	-1317043390
+"\uff11 "	10	!"For input string: \"\uff11 \""	!"For input string: \"\uff11 \""	!"For input string: \"\uff11 \""
+"7995295523768114840"	10	!"For input string: \"7995295523768114840\""	7995295523768114840	7872152
+"BxA52EB0AA628C9-\u06615"	10	!"For input string: \"BxA52EB0AA628C9-\u06615\""	!"For input string: \"BxA52EB0AA628C9-\u06615\""	!"For input string: \"BxA52EB0AA628C9-\u06615\""
+"14461882892581900025"	10	!"For input string: \"14461882892581900025\""	!"For input string: \"14461882892581900025\""	!"For input string: \"14461882892581900025\""
+"FE33\u06616z-c.a8"	10	!"For input string: \"FE33\u06616z-c.a8\""	!"For input string: \"FE33\u06616z-c.a8\""	!"For input string: \"FE33\u06616z-c.a8\""
+"7866568618914"	10	!"For input string: \"7866568618914\""	7866568618914	-1811467358
+"0B8E0a8zCaF3a8+1\u0661\uff11x"	10	!"For input string: \"0B8E0a8zCaF3a8+1\u0661\uff11x\""	!"For input string: \"0B8E0a8zCaF3a8+1\u0661\uff11x\""	!"For input string: \"0B8E0a8zCaF3a8+1\u0661\uff11x\""
+"581141758200"	10	!"For input string: \"581141758200\""	581141758200	1321173240
+"309195297351"	10	!"For input string: \"309195297351\""	309195297351	-42347961
+"4+\u06610C5e99A7E3"	10	!"For input string: \"4+\u06610C5e99A7E3\""	!"For input string: \"4+\u06610C5e99A7E3\""	!"For input string: \"4+\u06610C5e99A7E3\""
+"891848"	10	891848	891848	891848
+"218\u0661C4\uff41\uff415b\uff1107a-EEDA"	10	!"For input string: \"218\u0661C4\uff41\uff415b\uff1107a-EEDA\""	!"For input string: \"218\u0661C4\uff41\uff415b\uff1107a-EEDA\""	!"For input string: \"218\u0661C4\uff41\uff415b\uff1107a-EEDA\""
+"41811200378130258243"	10	!"For input string: \"41811200378130258243\""	!"For input string: \"41811200378130258243\""	!"For input string: \"41811200378130258243\""
+"7F1357a1z4dbabc"	10	!"For input string: \"7F1357a1z4dbabc\""	!"For input string: \"7F1357a1z4dbabc\""	!"For input string: \"7F1357a1z4dbabc\""
+"9149985007"	10	!"For input string: \"9149985007\""	9149985007	560050415
+"+..5E a\uff114\uff41-0937"	10	!"For input string: \"+..5E a\uff114\uff41-0937\""	!"For input string: \"+..5E a\uff114\uff41-0937\""	!"For input string: \"+..5E a\uff114\uff41-0937\""
+"46292496829"	10	!"For input string: \"46292496829\""	46292496829	-952143427
+"F38Aea89aE\uff11aAfC3+"	10	!"For input string: \"F38Aea89aE\uff11aAfC3+\""	!"For input string: \"F38Aea89aE\uff11aAfC3+\""	!"For input string: \"F38Aea89aE\uff11aAfC3+\""
+"7812149552"	10	!"For input string: \"7812149552\""	7812149552	-777785040
+" f6c"	10	!"For input string: \" f6c\""	!"For input string: \" f6c\""	!"For input string: \" f6c\""
+"5613827363028182"	10	!"For input string: \"5613827363028182\""	5613827363028182	164478166
+"9eB"	10	!"For input string: \"9eB\""	!"For input string: \"9eB\""	!"For input string: \"9eB\""
+"8256"	10	8256	8256	8256
+" czbe3F1-\uff11"	10	!"For input string: \" czbe3F1-\uff11\""	!"For input string: \" czbe3F1-\uff11\""	!"For input string: \" czbe3F1-\uff11\""
+"1077443"	10	1077443	1077443	1077443
+"B"	10	!"For input string: \"B\""	!"For input string: \"B\""	!"For input string: \"B\""
+"43406503"	10	43406503	43406503	43406503
+"Ddd2A\uff41B--fc\uff41c\uff11c.xfA"	10	!"For input string: \"Ddd2A\uff41B--fc\uff41c\uff11c.xfA\""	!"For input string: \"Ddd2A\uff41B--fc\uff41c\uff11c.xfA\""	!"For input string: \"Ddd2A\uff41B--fc\uff41c\uff11c.xfA\""
+"346344"	10	346344	346344	346344
+"82DCD"	10	!"For input string: \"82DCD\""	!"For input string: \"82DCD\""	!"For input string: \"82DCD\""
+"4038498949379070779"	10	!"For input string: \"4038498949379070779\""	4038498949379070779	-947446981
+"93+a\uff1101AExc"	10	!"For input string: \"93+a\uff1101AExc\""	!"For input string: \"93+a\uff1101AExc\""	!"For input string: \"93+a\uff1101AExc\""
+"918"	10	918	918	918
+"x5 F"	10	!"For input string: \"x5 F\""	!"For input string: \"x5 F\""	!"For input string: \"x5 F\""
+"229515933839548"	10	!"For input string: \"229515933839548\""	229515933839548	1471475900
+".66cEFz.4fdf-c42zb"	10	!"For input string: \".66cEFz.4fdf-c42zb\""	!"For input string: \".66cEFz.4fdf-c42zb\""	!"For input string: \".66cEFz.4fdf-c42zb\""
+"981655312142894417"	10	!"For input string: \"981655312142894417\""	981655312142894417	740754769
+"x"	10	!"For input string: \"x\""	!"For input string: \"x\""	!"For input string: \"x\""
+"5098"	10	5098	5098	5098
+"fB2z\u0661AD0cfB51"	10	!"For input string: \"fB2z\u0661AD0cfB51\""	!"For input string: \"fB2z\u0661AD0cfB51\""	!"For input string: \"fB2z\u0661AD0cfB51\""
+"3368429503858223"	10	!"For input string: \"3368429503858223\""	3368429503858223	-1677244881
+"bACb-"	10	!"For input string: \"bACb-\""	!"For input string: \"bACb-\""	!"For input string: \"bACb-\""
+"35873793"	10	35873793	35873793	35873793
+"0B6267a\uff118Dx9.\uff41Ea\uff414x"	10	!"For input string: \"0B6267a\uff118Dx9.\uff41Ea\uff414x\""	!"For input string: \"0B6267a\uff118Dx9.\uff41Ea\uff414x\""	!"For input string: \"0B6267a\uff118Dx9.\uff41Ea\uff414x\""
+"46712341122736854"	10	!"For input string: \"46712341122736854\""	46712341122736854	1933533910
+"5zc72034AD"	10	!"For input string: \"5zc72034AD\""	!"For input string: \"5zc72034AD\""	!"For input string: \"5zc72034AD\""
+"082511181637"	10	!"For input string: \"082511181637\""	82511181637	906803013
+"603ef+8+\uff41dx+6"	10	!"For input string: \"603ef+8+\uff41dx+6\""	!"For input string: \"603ef+8+\uff41dx+6\""	!"For input string: \"603ef+8+\uff41dx+6\""
+"533136460035"	10	!"For input string: \"533136460035\""	533136460035	560515331
+"04\uff11"	10	41	41	41
+"81481636467"	10	!"For input string: \"81481636467\""	81481636467	-122742157
+"82376"	10	82376	82376	82376
+"E fa "	10	!"For input string: \"E fa \""	!"For input string: \"E fa \""	!"For input string: \"E fa \""
+"911889"	10	911889	911889	911889
+"aDdE0.e8 1"	10	!"For input string: \"aDdE0.e8 1\""	!"For input string: \"aDdE0.e8 1\""	!"For input string: \"aDdE0.e8 1\""
+"972280638992453"	10	!"For input string: \"972280638992453\""	972280638992453	-1172574139
+"z4.dE"	10	!"For input string: \"z4.dE\""	!"For input string: \"z4.dE\""	!"For input string: \"z4.dE\""
+"6788130635633"	10	!"For input string: \"6788130635633\""	6788130635633	2082307953
+"6fz5\uff4117-C3x"	10	!"For input string: \"6fz5\uff4117-C3x\""	!"For input string: \"6fz5\uff4117-C3x\""	!"For input string: \"6fz5\uff4117-C3x\""
+"54715018659256719423"	10	!"For input string: \"54715018659256719423\""	!"For input string: \"54715018659256719423\""	!"For input string: \"54715018659256719423\""
+"\uff117\uff414d+1\uff417AEDa-"	10	!"For input string: \"\uff117\uff414d+1\uff417AEDa-\""	!"For input string: \"\uff117\uff414d+1\uff417AEDa-\""	!"For input string: \"\uff117\uff414d+1\uff417AEDa-\""
+"874889267176"	10	!"For input string: \"874889267176\""	874889267176	-1284061208
+"ddx-0+\u0661AeaF9eE6BE"	10	!"For input string: \"ddx-0+\u0661AeaF9eE6BE\""	!"For input string: \"ddx-0+\u0661AeaF9eE6BE\""	!"For input string: \"ddx-0+\u0661AeaF9eE6BE\""
+"6"	10	6	6	6
+"\uff4156"	10	!"For input string: \"\uff4156\""	!"For input string: \"\uff4156\""	!"For input string: \"\uff4156\""
+"60686197035997"	10	!"For input string: \"60686197035997\""	60686197035997	-1690856483
+"\u0661.fAx2c6D5+x"	10	!"For input string: \"\u0661.fAx2c6D5+x\""	!"For input string: \"\u0661.fAx2c6D5+x\""	!"For input string: \"\u0661.fAx2c6D5+x\""
+"571"	10	571	571	571
+"-++9fFAd369C.4C"	10	!"For input string: \"-++9fFAd369C.4C\""	!"For input string: \"-++9fFAd369C.4C\""	!"For input string: \"-++9fFAd369C.4C\""
+"34127690"	10	34127690	34127690	34127690
+"e.5zd"	10	!"For input string: \"e.5zd\""	!"For input string: \"e.5zd\""	!"For input string: \"e.5zd\""
+"770600700152019"	10	!"For input string: \"770600700152019\""	770600700152019	1962870995
+"5\u0661C4590B+AB\uff410\u0661873"	10	!"For input string: \"5\u0661C4590B+AB\uff410\u0661873\""	!"For input string: \"5\u0661C4590B+AB\uff410\u0661873\""	!"For input string: \"5\u0661C4590B+AB\uff410\u0661873\""
+"9793935585837794"	10	!"For input string: \"9793935585837794\""	9793935585837794	1401684706
+"xEBEcC+6\uff11zE\uff41.\uff41"	10	!"For input string: \"xEBEcC+6\uff11zE\uff41.\uff41\""	!"For input string: \"xEBEcC+6\uff11zE\uff41.\uff41\""	!"For input string: \"xEBEcC+6\uff11zE\uff41.\uff41\""
+"54"	10	54	54	54
+"\u06611Cddz+2d3z-"	10	!"For input string: \"\u06611Cddz+2d3z-\""	!"For input string: \"\u06611Cddz+2d3z-\""	!"For input string: \"\u06611Cddz+2d3z-\""
+"390403649"	10	390403649	390403649	390403649
+"EdB"	10	!"For input string: \"EdB\""	!"For input string: \"EdB\""	!"For input string: \"EdB\""
+"79738086"	10	79738086	79738086	79738086
+"143395848"	10	143395848	143395848	143395848
+"B-cC86\uff41566a8"	10	!"For input string: \"B-cC86\uff41566a8\""	!"For input string: \"B-cC86\uff41566a8\""	!"For input string: \"B-cC86\uff41566a8\""
+"94513772717563994858"	10	!"For input string: \"94513772717563994858\""	!"For input string: \"94513772717563994858\""	!"For input string: \"94513772717563994858\""
+"3D"	10	!"For input string: \"3D\""	!"For input string: \"3D\""	!"For input string: \"3D\""
+"22451969"	10	22451969	22451969	22451969
+"2966952479877824309"	10	!"For input string: \"2966952479877824309\""	2966952479877824309	-1802174667
+"6+.Bc\uff410cA\u0661\uff115"	10	!"For input string: \"6+.Bc\uff410cA\u0661\uff115\""	!"For input string: \"6+.Bc\uff410cA\u0661\uff115\""	!"For input string: \"6+.Bc\uff410cA\u0661\uff115\""
+"3"	10	3	3	3
+"-A7B788A8d0\uff110"	10	!"For input string: \"-A7B788A8d0\uff110\""	!"For input string: \"-A7B788A8d0\uff110\""	!"For input string: \"-A7B788A8d0\uff110\""
+"194660532"	10	194660532	194660532	194660532
+"+AC\u0661\u0661e2 "	10	!"For input string: \"+AC\u0661\u0661e2 \""	!"For input string: \"+AC\u0661\u0661e2 \""	!"For input string: \"+AC\u0661\u0661e2 \""
+"24832"	10	24832	24832	24832
+"5"	10	5	5	5
+"039844961"	10	39844961	39844961	39844961
+"CB\uff11 a9693"	10	!"For input string: \"CB\uff11 a9693\""	!"For input string: \"CB\uff11 a9693\""	!"For input string: \"CB\uff11 a9693\""
+"18769848"	10	18769848	18769848	18769848
+"A6"	10	!"For input string: \"A6\""	!"For input string: \"A6\""	!"For input string: \"A6\""
+"0079906484"	10	79906484	79906484	79906484
+"a1a-cz. b571.b-"	10	!"For input string: \"a1a-cz. b571.b-\""	!"For input string: \"a1a-cz. b571.b-\""	!"For input string: \"a1a-cz. b571.b-\""
+"9717667477811819"	10	!"For input string: \"9717667477811819\""	9717667477811819	-972066197
+"b\uff112\uff411F"	10	!"For input string: \"b\uff112\uff411F\""	!"For input string: \"b\uff112\uff411F\""	!"For input string: \"b\uff112\uff411F\""
+"559065414319"	10	!"For input string: \"559065414319\""	559065414319	719665839
+"d7z"	10	!"For input string: \"d7z\""	!"For input string: \"d7z\""	!"For input string: \"d7z\""
+"4508428659"	10	!"For input string: \"4508428659\""	4508428659	213461363
+" 1Ca-6Ff+x"	10	!"For input string: \" 1Ca-6Ff+x\""	!"For input string: \" 1Ca-6Ff+x\""	!"For input string: \" 1Ca-6Ff+x\""
+"3827993609"	10	!"For input string: \"3827993609\""	3827993609	-466973687
+"f"	10	!"For input string: \"f\""	!"For input string: \"f\""	!"For input string: \"f\""
+"954555649628624"	10	!"For input string: \"954555649628624\""	954555649628624	-831907376
+"23"	10	23	23	23
+"644C01\uff41E7e030\uff11b x0f"	10	!"For input string: \"644C01\uff41E7e030\uff11b x0f\""	!"For input string: \"644C01\uff41E7e030\uff11b x0f\""	!"For input string: \"644C01\uff41E7e030\uff11b x0f\""
+"54746546280067959"	10	!"For input string: \"54746546280067959\""	54746546280067959	-1682705545
+"4\u0661aE6x"	10	!"For input string: \"4\u0661aE6x\""	!"For input string: \"4\u0661aE6x\""	!"For input string: \"4\u0661aE6x\""
+".5D804\u0661"	10	!"For input string: \".5D804\u0661\""	!"For input string: \".5D804\u0661\""	!"For input string: \".5D804\u0661\""
+"8652933411780"	10	!"For input string: \"8652933411780\""	8652933411780	-1425689660
+"df6b7+C2eECd\uff418"	10	!"For input string: \"df6b7+C2eECd\uff418\""	!"For input string: \"df6b7+C2eECd\uff418\""	!"For input string: \"df6b7+C2eECd\uff418\""
+"997170107981364928"	10	!"For input string: \"997170107981364928\""	997170107981364928	316538560
+"d6b0-7c479xx1"	10	!"For input string: \"d6b0-7c479xx1\""	!"For input string: \"d6b0-7c479xx1\""	!"For input string: \"d6b0-7c479xx1\""
+"71671592884955836570"	10	!"For input string: \"71671592884955836570\""	!"For input string: \"71671592884955836570\""	!"For input string: \"71671592884955836570\""
+" Fa1 b6"	10	!"For input string: \" Fa1 b6\""	!"For input string: \" Fa1 b6\""	!"For input string: \" Fa1 b6\""
+"85159648838752644"	10	!"For input string: \"85159648838752644\""	85159648838752644	-633661052
+"0x9e4dE "	10	!"For input string: \"0x9e4dE \""	!"For input string: \"0x9e4dE \""	!"For input string: \"0x9e4dE \""
+"374912"	10	374912	374912	374912
+"7+\uff11258\uff41.5f9\uff4136\uff41 c"	10	!"For input string: \"7+\uff11258\uff41.5f9\uff4136\uff41 c\""	!"For input string: \"7+\uff11258\uff41.5f9\uff4136\uff41 c\""	!"For input string: \"7+\uff11258\uff41.5f9\uff4136\uff41 c\""
+"999108207"	10	999108207	999108207	999108207
+"b\u0661Dff\uff41Fx0EbBz\uff11B2c"	10	!"For input string: \"b\u0661Dff\uff41Fx0EbBz\uff11B2c\""	!"For input string: \"b\u0661Dff\uff41Fx0EbBz\uff11B2c\""	!"For input string: \"b\u0661Dff\uff41Fx0EbBz\uff11B2c\""
+"5825856915"	10	!"For input string: \"5825856915\""	5825856915	1530889619
+"F"	10	!"For input string: \"F\""	!"For input string: \"F\""	!"For input string: \"F\""
+"603368"	10	603368	603368	603368
+"FC"	10	!"For input string: \"FC\""	!"For input string: \"FC\""	!"For input string: \"FC\""
+"790"	10	790	790	790
+"66BaC..5.\uff11F+4+83.\uff41x"	10	!"For input string: \"66BaC..5.\uff11F+4+83.\uff41x\""	!"For input string: \"66BaC..5.\uff11F+4+83.\uff41x\""	!"For input string: \"66BaC..5.\uff11F+4+83.\uff41x\""
+"25546"	10	25546	25546	25546
+"ex6\uff11a\uff411b0fzcF72\uff41"	10	!"For input string: \"ex6\uff11a\uff411b0fzcF72\uff41\""	!"For input string: \"ex6\uff11a\uff411b0fzcF72\uff41\""	!"For input string: \"ex6\uff11a\uff411b0fzcF72\uff41\""
+"3613054499138151"	10	!"For input string: \"3613054499138151\""	3613054499138151	-839275929
+"57cf CE"	10	!"For input string: \"57cf CE\""	!"For input string: \"57cf CE\""	!"For input string: \"57cf CE\""
+"2957137619614984"	10	!"For input string: \"2957137619614984\""	2957137619614984	1096711432
+"\uff118F\uff11c+668.3xB"	10	!"For input string: \"\uff118F\uff11c+668.3xB\""	!"For input string: \"\uff118F\uff11c+668.3xB\""	!"For input string: \"\uff118F\uff11c+668.3xB\""
+"14"	10	14	14	14
+"3 6c6fd5F5\u0661\uff11"	10	!"For input string: \"3 6c6fd5F5\u0661\uff11\""	!"For input string: \"3 6c6fd5F5\u0661\uff11\""	!"For input string: \"3 6c6fd5F5\u0661\uff11\""
+"4566"	10	4566	4566	4566
+".8\u0661 Ed+bcfc\uff41C"	10	!"For input string: \".8\u0661 Ed+bcfc\uff41C\""	!"For input string: \".8\u0661 Ed+bcfc\uff41C\""	!"For input string: \".8\u0661 Ed+bcfc\uff41C\""
+"3685467100"	10	!"For input string: \"3685467100\""	3685467100	-609500196
+"6\uff11ec.-a"	10	!"For input string: \"6\uff11ec.-a\""	!"For input string: \"6\uff11ec.-a\""	!"For input string: \"6\uff11ec.-a\""
+"4442105555949015717"	10	!"For input string: \"4442105555949015717\""	4442105555949015717	-987671899
+"48\u06614+\uff413E"	10	!"For input string: \"48\u06614+\uff413E\""	!"For input string: \"48\u06614+\uff413E\""	!"For input string: \"48\u06614+\uff413E\""
+"\uff11\u0661b 3+B4\uff418\uff114D-1e8"	10	!"For input string: \"\uff11\u0661b 3+B4\uff418\uff114D-1e8\""	!"For input string: \"\uff11\u0661b 3+B4\uff418\uff114D-1e8\""	!"For input string: \"\uff11\u0661b 3+B4\uff418\uff114D-1e8\""
+"65"	10	65	65	65
+" b\uff41f\u0661E+8x3\uff41ecz"	10	!"For input string: \" b\uff41f\u0661E+8x3\uff41ecz\""	!"For input string: \" b\uff41f\u0661E+8x3\uff41ecz\""	!"For input string: \" b\uff41f\u0661E+8x3\uff41ecz\""
+"979660651047862631"	10	!"For input string: \"979660651047862631\""	979660651047862631	-232603289
+"1+B89-F \u0661c5CBce\uff11z"	10	!"For input string: \"1+B89-F \u0661c5CBce\uff11z\""	!"For input string: \"1+B89-F \u0661c5CBce\uff11z\""	!"For input string: \"1+B89-F \u0661c5CBce\uff11z\""
+"404288677305"	10	!"For input string: \"404288677305\""	404288677305	561751481
+"8D-aE.F4ad2Ee339F85-"	10	!"For input string: \"8D-aE.F4ad2Ee339F85-\""	!"For input string: \"8D-aE.F4ad2Ee339F85-\""	!"For input string: \"8D-aE.F4ad2Ee339F85-\""
+"2EE\u0661.cAf9BABzF\uff41A+"	10	!"For input string: \"2EE\u0661.cAf9BABzF\uff41A+\""	!"For input string: \"2EE\u0661.cAf9BABzF\uff41A+\""	!"For input string: \"2EE\u0661.cAf9BABzF\uff41A+\""
+"82125089381413"	10	!"For input string: \"82125089381413\""	82125089381413	1019714597
+"6+x.x\uff41F3Dz.1\uff111 "	10	!"For input string: \"6+x.x\uff41F3Dz.1\uff111 \""	!"For input string: \"6+x.x\uff41F3Dz.1\uff111 \""	!"For input string: \"6+x.x\uff41F3Dz.1\uff111 \""
+"52763728850"	10	!"For input string: \"52763728850\""	52763728850	1224121298
+"90394801653"	10	!"For input string: \"90394801653\""	90394801653	200488437
+"2\uff41D.D\u06619b5e-f+3"	10	!"For input string: \"2\uff41D.D\u06619b5e-f+3\""	!"For input string: \"2\uff41D.D\u06619b5e-f+3\""	!"For input string: \"2\uff41D.D\u06619b5e-f+3\""
+"38607052"	10	38607052	38607052	38607052
+"..5xCda\uff41Bf \uff41FxBFcBF"	10	!"For input string: \"..5xCda\uff41Bf \uff41FxBFcBF\""	!"For input string: \"..5xCda\uff41Bf \uff41FxBFcBF\""	!"For input string: \"..5xCda\uff41Bf \uff41FxBFcBF\""
+"6271414214774054"	10	!"For input string: \"6271414214774054\""	6271414214774054	1753402662
+"D2D9d\uff4109f"	10	!"For input string: \"D2D9d\uff4109f\""	!"For input string: \"D2D9d\uff4109f\""	!"For input string: \"D2D9d\uff4109f\""
+"503273767"	10	503273767	503273767	503273767
+" 4cbDac53852C+559CBE"	10	!"For input string: \" 4cbDac53852C+559CBE\""	!"For input string: \" 4cbDac53852C+559CBE\""	!"For input string: \" 4cbDac53852C+559CBE\""
+"5934913088681626"	10	!"For input string: \"5934913088681626\""	5934913088681626	-1569950054
+"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+"	10	!"For input string: \"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+\""	!"For input string: \"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+\""	!"For input string: \"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+\""
+"834149275159"	10	!"For input string: \"834149275159\""	834149275159	925619735
+"72e4CCx\uff41-ze.f\uff41"	10	!"For input string: \"72e4CCx\uff41-ze.f\uff41\""	!"For input string: \"72e4CCx\uff41-ze.f\uff41\""	!"For input string: \"72e4CCx\uff41-ze.f\uff41\""
+"416220258449"	10	!"For input string: \"416220258449\""	416220258449	-391569263
+".44z796bz\uff11"	10	!"For input string: \".44z796bz\uff11\""	!"For input string: \".44z796bz\uff11\""	!"For input string: \".44z796bz\uff11\""
+"38789887527998"	10	!"For input string: \"38789887527998\""	38789887527998	2037877822
+"bd"	10	!"For input string: \"bd\""	!"For input string: \"bd\""	!"For input string: \"bd\""
+"3620891208533"	10	!"For input string: \"3620891208533\""	3620891208533	233778005
+"+92B-\uff41\uff41312az "	10	!"For input string: \"+92B-\uff41\uff41312az \""	!"For input string: \"+92B-\uff41\uff41312az \""	!"For input string: \"+92B-\uff41\uff41312az \""
+"1618"	10	1618	1618	1618
+"aE9\uff118A10Bc+f70"	10	!"For input string: \"aE9\uff118A10Bc+f70\""	!"For input string: \"aE9\uff118A10Bc+f70\""	!"For input string: \"aE9\uff118A10Bc+f70\""
+"d2 0fzd43C"	10	!"For input string: \"d2 0fzd43C\""	!"For input string: \"d2 0fzd43C\""	!"For input string: \"d2 0fzd43C\""
+"492953965201724023"	10	!"For input string: \"492953965201724023\""	492953965201724023	41423479
+"\u066122dA-9xxBDded-DFaz\uff41"	10	!"For input string: \"\u066122dA-9xxBDded-DFaz\uff41\""	!"For input string: \"\u066122dA-9xxBDded-DFaz\uff41\""	!"For input string: \"\u066122dA-9xxBDded-DFaz\uff41\""
+"28359044709153697471"	10	!"For input string: \"28359044709153697471\""	!"For input string: \"28359044709153697471\""	!"For input string: \"28359044709153697471\""
+"\uff41DE.-1b1 +7\u0661 A5cb\uff410"	10	!"For input string: \"\uff41DE.-1b1 +7\u0661 A5cb\uff410\""	!"For input string: \"\uff41DE.-1b1 +7\u0661 A5cb\uff410\""	!"For input string: \"\uff41DE.-1b1 +7\u0661 A5cb\uff410\""
+"2538276832073413011"	10	!"For input string: \"2538276832073413011\""	2538276832073413011	-1789464173
+" 7AB\uff11"	10	!"For input string: \" 7AB\uff11\""	!"For input string: \" 7AB\uff11\""	!"For input string: \" 7AB\uff11\""
+"446658141291273"	10	!"For input string: \"446658141291273\""	446658141291273	-1277623543
+"\u06613x \uff41.d"	10	!"For input string: \"\u06613x \uff41.d\""	!"For input string: \"\u06613x \uff41.d\""	!"For input string: \"\u06613x \uff41.d\""
+"847129"	10	847129	847129	847129
+"653376274"	10	653376274	653376274	653376274
+"00D587dddac"	10	!"For input string: \"00D587dddac\""	!"For input string: \"00D587dddac\""	!"For input string: \"00D587dddac\""
+"6200461547429"	10	!"For input string: \"6200461547429\""	6200461547429	-1471227995
+"1A-3AD1c48-bc\uff11"	10	!"For input string: \"1A-3AD1c48-bc\uff11\""	!"For input string: \"1A-3AD1c48-bc\uff11\""	!"For input string: \"1A-3AD1c48-bc\uff11\""
+"8029884225016563022"	10	!"For input string: \"8029884225016563022\""	8029884225016563022	-1818229426
+"33Aacd.D1e+f4"	10	!"For input string: \"33Aacd.D1e+f4\""	!"For input string: \"33Aacd.D1e+f4\""	!"For input string: \"33Aacd.D1e+f4\""
+"27917"	10	27917	27917	27917
+"+5CD3eFBzd"	10	!"For input string: \"+5CD3eFBzd\""	!"For input string: \"+5CD3eFBzd\""	!"For input string: \"+5CD3eFBzd\""
+"7"	10	7	7	7
+"\uff11FCc4\u0661"	10	!"For input string: \"\uff11FCc4\u0661\""	!"For input string: \"\uff11FCc4\u0661\""	!"For input string: \"\uff11FCc4\u0661\""
+"498"	10	498	498	498
+"0944472484876191825"	10	!"For input string: \"0944472484876191825\""	944472484876191825	-1859319727
+"f 3DEe2959E"	10	!"For input string: \"f 3DEe2959E\""	!"For input string: \"f 3DEe2959E\""	!"For input string: \"f 3DEe2959E\""
+"2"	10	2	2	2
+"6E"	10	!"For input string: \"6E\""	!"For input string: \"6E\""	!"For input string: \"6E\""
+"86857528248393724638"	10	!"For input string: \"86857528248393724638\""	!"For input string: \"86857528248393724638\""	!"For input string: \"86857528248393724638\""
+"\uff11\uff4159D4Fz95+\uff1140"	10	!"For input string: \"\uff11\uff4159D4Fz95+\uff1140\""	!"For input string: \"\uff11\uff4159D4Fz95+\uff1140\""	!"For input string: \"\uff11\uff4159D4Fz95+\uff1140\""
+"87440219114527748"	10	!"For input string: \"87440219114527748\""	87440219114527748	2137480196
+"B.z-cb\u0661BEbAAbD2"	10	!"For input string: \"B.z-cb\u0661BEbAAbD2\""	!"For input string: \"B.z-cb\u0661BEbAAbD2\""	!"For input string: \"B.z-cb\u0661BEbAAbD2\""
+"61"	10	61	61	61
+"cd\uff41x0\uff41c+d435Dd"	10	!"For input string: \"cd\uff41x0\uff41c+d435Dd\""	!"For input string: \"cd\uff41x0\uff41c+d435Dd\""	!"For input string: \"cd\uff41x0\uff41c+d435Dd\""
+"442712380"	10	442712380	442712380	442712380
+"D6+0F1."	10	!"For input string: \"D6+0F1.\""	!"For input string: \"D6+0F1.\""	!"For input string: \"D6+0F1.\""
+"970770255668302158"	10	!"For input string: \"970770255668302158\""	970770255668302158	2006962510
+"+8d8\u0661d84 d"	10	!"For input string: \"+8d8\u0661d84 d\""	!"For input string: \"+8d8\u0661d84 d\""	!"For input string: \"+8d8\u0661d84 d\""
+"077752"	10	77752	77752	77752
+"812.9+4ce\uff41\u0661\u06619ABE53"	10	!"For input string: \"812.9+4ce\uff41\u0661\u06619ABE53\""	!"For input string: \"812.9+4ce\uff41\u0661\u06619ABE53\""	!"For input string: \"812.9+4ce\uff41\u0661\u06619ABE53\""
+"40541932"	10	40541932	40541932	40541932
+"xeBc454"	10	!"For input string: \"xeBc454\""	!"For input string: \"xeBc454\""	!"For input string: \"xeBc454\""
+"90318091859180"	10	!"For input string: \"90318091859180\""	90318091859180	-775408404
+"z+\uff1113C0"	10	!"For input string: \"z+\uff1113C0\""	!"For input string: \"z+\uff1113C0\""	!"For input string: \"z+\uff1113C0\""
+"03"	10	3	3	3
+"3x84-b"	10	!"For input string: \"3x84-b\""	!"For input string: \"3x84-b\""	!"For input string: \"3x84-b\""
+"93"	10	93	93	93
+"\uff419Acc\u0661\u0661\u0661\uff11x.xb4"	10	!"For input string: \"\uff419Acc\u0661\u0661\u0661\uff11x.xb4\""	!"For input string: \"\uff419Acc\u0661\u0661\u0661\uff11x.xb4\""	!"For input string: \"\uff419Acc\u0661\u0661\u0661\uff11x.xb4\""
+"33200502788586968008"	10	!"For input string: \"33200502788586968008\""	!"For input string: \"33200502788586968008\""	!"For input string: \"33200502788586968008\""
+"E8efz0B72"	10	!"For input string: \"E8efz0B72\""	!"For input string: \"E8efz0B72\""	!"For input string: \"E8efz0B72\""
+"135"	10	135	135	135
+"\uff41"	10	!"For input string: \"\uff41\""	!"For input string: \"\uff41\""	!"For input string: \"\uff41\""
+"138650423180638994"	10	!"For input string: \"138650423180638994\""	138650423180638994	1168358162
+"b-5zdA.4CxbE1+ECC"	10	!"For input string: \"b-5zdA.4CxbE1+ECC\""	!"For input string: \"b-5zdA.4CxbE1+ECC\""	!"For input string: \"b-5zdA.4CxbE1+ECC\""
+"5829412666"	10	!"For input string: \"5829412666\""	5829412666	1534445370
+"37A"	10	!"For input string: \"37A\""	!"For input string: \"37A\""	!"For input string: \"37A\""
+"1846016734035169"	10	!"For input string: \"1846016734035169\""	1846016734035169	1135508705
+"6z4.D0dfCed7C46\u0661+\uff41"	10	!"For input string: \"6z4.D0dfCed7C46\u0661+\uff41\""	!"For input string: \"6z4.D0dfCed7C46\u0661+\uff41\""	!"For input string: \"6z4.D0dfCed7C46\u0661+\uff41\""
+"4990720"	10	4990720	4990720	4990720
+"9\uff41x0Eacx"	10	!"For input string: \"9\uff41x0Eacx\""	!"For input string: \"9\uff41x0Eacx\""	!"For input string: \"9\uff41x0Eacx\""
+"9860319044565"	10	!"For input string: \"9860319044565\""	9860319044565	-925867051
+"4\uff419\uff41F213a134x9.\uff41b-D"	10	!"For input string: \"4\uff419\uff41F213a134x9.\uff41b-D\""	!"For input string: \"4\uff419\uff41F213a134x9.\uff41b-D\""	!"For input string: \"4\uff419\uff41F213a134x9.\uff41b-D\""
+"342676"	10	342676	342676	342676
+"+cE6+\uff11Bc3Fff9\uff41d"	10	!"For input string: \"+cE6+\uff11Bc3Fff9\uff41d\""	!"For input string: \"+cE6+\uff11Bc3Fff9\uff41d\""	!"For input string: \"+cE6+\uff11Bc3Fff9\uff41d\""
+"34566537871654"	10	!"For input string: \"34566537871654\""	34566537871654	641073446
+".-"	10	!"For input string: \".-\""	!"For input string: \".-\""	!"For input string: \".-\""
+"657190185872811"	10	!"For input string: \"657190185872811\""	657190185872811	60042667
+"Aa-21fDc.8d-F"	10	!"For input string: \"Aa-21fDc.8d-F\""	!"For input string: \"Aa-21fDc.8d-F\""	!"For input string: \"Aa-21fDc.8d-F\""
+"715859395301213"	10	!"For input string: \"715859395301213\""	715859395301213	16207709
+"bD6  F1"	10	!"For input string: \"bD6  F1\""	!"For input string: \"bD6  F1\""	!"For input string: \"bD6  F1\""
+"6117610"	10	6117610	6117610	6117610
+"2x6eFfd0xz11\u0661d\uff41a"	10	!"For input string: \"2x6eFfd0xz11\u0661d\uff41a\""	!"For input string: \"2x6eFfd0xz11\u0661d\uff41a\""	!"For input string: \"2x6eFfd0xz11\u0661d\uff41a\""
+"8"	10	8	8	8
+" 95z5ezF-1\uff113+z\uff419bA"	10	!"For input string: \" 95z5ezF-1\uff113+z\uff419bA\""	!"For input string: \" 95z5ezF-1\uff113+z\uff419bA\""	!"For input string: \" 95z5ezF-1\uff113+z\uff419bA\""
+"703331"	10	703331	703331	703331
+"xb4Df\u0661 z.E9F."	10	!"For input string: \"xb4Df\u0661 z.E9F.\""	!"For input string: \"xb4Df\u0661 z.E9F.\""	!"For input string: \"xb4Df\u0661 z.E9F.\""
+"545216"	10	545216	545216	545216
+"7c\uff11"	10	!"For input string: \"7c\uff11\""	!"For input string: \"7c\uff11\""	!"For input string: \"7c\uff11\""
+"6533142527019676879"	10	!"For input string: \"6533142527019676879\""	6533142527019676879	-1509854001
+"D7\u0661 d\u0661bzB+"	10	!"For input string: \"D7\u0661 d\u0661bzB+\""	!"For input string: \"D7\u0661 d\u0661bzB+\""	!"For input string: \"D7\u0661 d\u0661bzB+\""
+"72"	10	72	72	72
+"20d-B2Cx2\u06616"	10	!"For input string: \"20d-B2Cx2\u06616\""	!"For input string: \"20d-B2Cx2\u06616\""	!"For input string: \"20d-B2Cx2\u06616\""
+"51060427"	10	51060427	51060427	51060427
+"eFxaF6f-C+7+08f"	10	!"For input string: \"eFxaF6f-C+7+08f\""	!"For input string: \"eFxaF6f-C+7+08f\""	!"For input string: \"eFxaF6f-C+7+08f\""
+"59826018187503171765"	10	!"For input string: \"59826018187503171765\""	!"For input string: \"59826018187503171765\""	!"For input string: \"59826018187503171765\""
+"42 d646E+A6-3.8a20"	10	!"For input string: \"42 d646E+A6-3.8a20\""	!"For input string: \"42 d646E+A6-3.8a20\""	!"For input string: \"42 d646E+A6-3.8a20\""
+"6450756"	10	6450756	6450756	6450756
+"-d \u0661bE\u0661a\uff41x5"	10	!"For input string: \"-d \u0661bE\u0661a\uff41x5\""	!"For input string: \"-d \u0661bE\u0661a\uff41x5\""	!"For input string: \"-d \u0661bE\u0661a\uff41x5\""
+"33601064378150263"	10	!"For input string: \"33601064378150263\""	33601064378150263	1918217591
+"8\uff114"	10	814	814	814
+"151820"	10	151820	151820	151820
+"C3d\u0661"	10	!"For input string: \"C3d\u0661\""	!"For input string: \"C3d\u0661\""	!"For input string: \"C3d\u0661\""
+"95"	10	95	95	95
+"A\uff41EB6bzb+8"	10	!"For input string: \"A\uff41EB6bzb+8\""	!"For input string: \"A\uff41EB6bzb+8\""	!"For input string: \"A\uff41EB6bzb+8\""
+"58"	10	58	58	58
+"ac+-a\uff115f0"	10	!"For input string: \"ac+-a\uff115f0\""	!"For input string: \"ac+-a\uff115f0\""	!"For input string: \"ac+-a\uff115f0\""
+"04338246362744094"	10	!"For input string: \"04338246362744094\""	4338246362744094	-1318697698
+"c5zcBx0d1"	10	!"For input string: \"c5zcBx0d1\""	!"For input string: \"c5zcBx0d1\""	!"For input string: \"c5zcBx0d1\""
+"02095337163587"	10	!"For input string: \"02095337163587\""	2095337163587	-606876861
+"816361"	10	816361	816361	816361
+"2\uff1180\uff4178xbd7DBe0"	10	!"For input string: \"2\uff1180\uff4178xbd7DBe0\""	!"For input string: \"2\uff1180\uff4178xbd7DBe0\""	!"For input string: \"2\uff1180\uff4178xbd7DBe0\""
+"16704854752464216149"	10	!"For input string: \"16704854752464216149\""	!"For input string: \"16704854752464216149\""	!"For input string: \"16704854752464216149\""
+"544cc5.\uff1150\uff11Dcf7"	10	!"For input string: \"544cc5.\uff1150\uff11Dcf7\""	!"For input string: \"544cc5.\uff1150\uff11Dcf7\""	!"For input string: \"544cc5.\uff1150\uff11Dcf7\""
+"112121"	10	112121	112121	112121
+".\uff41"	10	!"For input string: \".\uff41\""	!"For input string: \".\uff41\""	!"For input string: \".\uff41\""
+"1367186339324"	10	!"For input string: \"1367186339324\""	1367186339324	1386739196
+"588EE7+F6f75.B"	10	!"For input string: \"588EE7+F6f75.B\""	!"For input string: \"588EE7+F6f75.B\""	!"For input string: \"588EE7+F6f75.B\""
+"683"	10	683	683	683
+". z9"	10	!"For input string: \". z9\""	!"For input string: \". z9\""	!"For input string: \". z9\""
+"24927172311323"	10	!"For input string: \"24927172311323\""	24927172311323	-817874661
+"4C.D."	10	!"For input string: \"4C.D.\""	!"For input string: \"4C.D.\""	!"For input string: \"4C.D.\""
+"4002487039283762"	10	!"For input string: \"4002487039283762\""	4002487039283762	-1573793230
+"B7E54FD6c99aFf"	10	!"For input string: \"B7E54FD6c99aFf\""	!"For input string: \"B7E54FD6c99aFf\""	!"For input string: \"B7E54FD6c99aFf\""
+"2780150784"	10	!"For input string: \"2780150784\""	2780150784	-1514816512
+"xb275fc9ACx+"	10	!"For input string: \"xb275fc9ACx+\""	!"For input string: \"xb275fc9ACx+\""	!"For input string: \"xb275fc9ACx+\""
+"22031485507"	10	!"For input string: \"22031485507\""	22031485507	556649027
+"d3F9z8"	10	!"For input string: \"d3F9z8\""	!"For input string: \"d3F9z8\""	!"For input string: \"d3F9z8\""
+"7866984110997484"	10	!"For input string: \"7866984110997484\""	7866984110997484	-110903316
+"cz7b\uff41"	10	!"For input string: \"cz7b\uff41\""	!"For input string: \"cz7b\uff41\""	!"For input string: \"cz7b\uff41\""
+"93712218444589"	10	!"For input string: \"93712218444589\""	93712218444589	327013165
+"74xD\uff41A"	10	!"For input string: \"74xD\uff41A\""	!"For input string: \"74xD\uff41A\""	!"For input string: \"74xD\uff41A\""
+"2522411903"	10	!"For input string: \"2522411903\""	2522411903	-1772555393
+"6\u0661z50A"	10	!"For input string: \"6\u0661z50A\""	!"For input string: \"6\u0661z50A\""	!"For input string: \"6\u0661z50A\""
+"71206032"	10	71206032	71206032	71206032
+".e 8C7CBC -0eD-z"	10	!"For input string: \".e 8C7CBC -0eD-z\""	!"For input string: \".e 8C7CBC -0eD-z\""	!"For input string: \".e 8C7CBC -0eD-z\""
+"B\uff41C"	10	!"For input string: \"B\uff41C\""	!"For input string: \"B\uff41C\""	!"For input string: \"B\uff41C\""
+"116"	10	116	116	116
+"34\uff11\uff11AB5Ff. xz8\uff41ex5D"	10	!"For input string: \"34\uff11\uff11AB5Ff. xz8\uff41ex5D\""	!"For input string: \"34\uff11\uff11AB5Ff. xz8\uff41ex5D\""	!"For input string: \"34\uff11\uff11AB5Ff. xz8\uff41ex5D\""
+"3962319251529177846"	10	!"For input string: \"3962319251529177846\""	3962319251529177846	-1307141386
+"a1"	10	!"For input string: \"a1\""	!"For input string: \"a1\""	!"For input string: \"a1\""
+"8773558756"	10	!"For input string: \"8773558756\""	8773558756	183624164
+"43"	10	43	43	43
+"3131948126793531"	10	!"For input string: \"3131948126793531\""	3131948126793531	2139975483
+"acf9eF8C6bA"	10	!"For input string: \"acf9eF8C6bA\""	!"For input string: \"acf9eF8C6bA\""	!"For input string: \"acf9eF8C6bA\""
+"E\uff117F19\u0661\u06618f\uff41559E6\uff412"	10	!"For input string: \"E\uff117F19\u0661\u06618f\uff41559E6\uff412\""	!"For input string: \"E\uff117F19\u0661\u06618f\uff41559E6\uff412\""	!"For input string: \"E\uff117F19\u0661\u06618f\uff41559E6\uff412\""
+"6d7- \uff11\uff1187z9\u0661591"	10	!"For input string: \"6d7- \uff11\uff1187z9\u0661591\""	!"For input string: \"6d7- \uff11\uff1187z9\u0661591\""	!"For input string: \"6d7- \uff11\uff1187z9\u0661591\""
+"-d+7.8Fx\u06612zBFEA+0B+0"	10	!"For input string: \"-d+7.8Fx\u06612zBFEA+0B+0\""	!"For input string: \"-d+7.8Fx\u06612zBFEA+0B+0\""	!"For input string: \"-d+7.8Fx\u06612zBFEA+0B+0\""
+"037519073232674"	10	!"For input string: \"037519073232674\""	37519073232674	-1761065182
+"4\uff41fe7.F2ef"	10	!"For input string: \"4\uff41fe7.F2ef\""	!"For input string: \"4\uff41fe7.F2ef\""	!"For input string: \"4\uff41fe7.F2ef\""
+"3370"	10	3370	3370	3370
+"c\uff41x\uff11e"	10	!"For input string: \"c\uff41x\uff11e\""	!"For input string: \"c\uff41x\uff11e\""	!"For input string: \"c\uff41x\uff11e\""
+"3502477874117748481"	10	!"For input string: \"3502477874117748481\""	3502477874117748481	-797694207
+"B\u06613A"	10	!"For input string: \"B\u06613A\""	!"For input string: \"B\u06613A\""	!"For input string: \"B\u06613A\""
+"27066560"	10	27066560	27066560	27066560
+"aAEz2bb1C\u0661E36z-"	10	!"For input string: \"aAEz2bb1C\u0661E36z-\""	!"For input string: \"aAEz2bb1C\u0661E36z-\""	!"For input string: \"aAEz2bb1C\u0661E36z-\""
+"29114131161"	10	!"For input string: \"29114131161\""	29114131161	-950639911
+"abBde0"	10	!"For input string: \"abBde0\""	!"For input string: \"abBde0\""	!"For input string: \"abBde0\""
+"3085075"	10	3085075	3085075	3085075
+"5zF 3"	10	!"For input string: \"5zF 3\""	!"For input string: \"5zF 3\""	!"For input string: \"5zF 3\""
+"fxF\u0661Ax-Acbb0\uff41 A7c4"	10	!"For input string: \"fxF\u0661Ax-Acbb0\uff41 A7c4\""	!"For input string: \"fxF\u0661Ax-Acbb0\uff41 A7c4\""	!"For input string: \"fxF\u0661Ax-Acbb0\uff41 A7c4\""
+"73708669947422"	10	!"For input string: \"73708669947422\""	73708669947422	-1558786530
+"BxF41f7579+D5+"	10	!"For input string: \"BxF41f7579+D5+\""	!"For input string: \"BxF41f7579+D5+\""	!"For input string: \"BxF41f7579+D5+\""
+"26141"	10	26141	26141	26141
+"\uff41c\uff11"	10	!"For input string: \"\uff41c\uff11\""	!"For input string: \"\uff41c\uff11\""	!"For input string: \"\uff41c\uff11\""
+"69884318699363554"	10	!"For input string: \"69884318699363554\""	69884318699363554	-411951902
+"4\uff1127bDBd66C"	10	!"For input string: \"4\uff1127bDBd66C\""	!"For input string: \"4\uff1127bDBd66C\""	!"For input string: \"4\uff1127bDBd66C\""
+"76179320350"	10	!"For input string: \"76179320350\""	76179320350	-1130090978
+"\uff11"	10	1	1	1
+"835299923172011232"	10	!"For input string: \"835299923172011232\""	835299923172011232	-1047253792
+"b-\uff411E2Bb\u0661+F"	10	!"For input string: \"b-\uff411E2Bb\u0661+F\""	!"For input string: \"b-\uff411E2Bb\u0661+F\""	!"For input string: \"b-\uff411E2Bb\u0661+F\""
+"654101540931729726"	10	!"For input string: \"654101540931729726\""	654101540931729726	-901416642
+" e"	10	!"For input string: \" e\""	!"For input string: \" e\""	!"For input string: \" e\""
+"0"	16	0	0	0
+"1"	16	1	1	1
+"-1"	16	-1	-1	-1
+"+1"	16	1	1	1
+"+"	16	!"For input string: \"+\" under radix 16"	!"For input string: \"+\" under radix 16"	!"For input string: \"+\" under radix 16"
+"-"	16	!"For input string: \"-\" under radix 16"	!"For input string: \"-\" under radix 16"	!"For input string: \"-\" under radix 16"
+""	16	!"For input string: \"\" under radix 16"	!"For input string: \"\" under radix 16"	!"For input string: \"\" under radix 16"
+" 1"	16	!"For input string: \" 1\" under radix 16"	!"For input string: \" 1\" under radix 16"	!"For input string: \" 1\" under radix 16"
+"1 "	16	!"For input string: \"1 \" under radix 16"	!"For input string: \"1 \" under radix 16"	!"For input string: \"1 \" under radix 16"
+"01"	16	1	1	1
+"-0"	16	0	0	0
+"+0"	16	0	0	0
+"007"	16	7	7	7
+"12abc"	16	76476	76476	76476
+"1.5"	16	!"For input string: \"1.5\" under radix 16"	!"For input string: \"1.5\" under radix 16"	!"For input string: \"1.5\" under radix 16"
+"1e3"	16	483	483	483
+"0x10"	16	!"For input string: \"0x10\" under radix 16"	!"For input string: \"0x10\" under radix 16"	!"For input string: \"0x10\" under radix 16"
+"ff"	16	255	255	255
+"FF"	16	255	255	255
+"fF"	16	255	255	255
+"-ff"	16	-255	-255	-255
+"+ff"	16	255	255	255
+"g"	16	!"For input string: \"g\" under radix 16"	!"For input string: \"g\" under radix 16"	!"For input string: \"g\" under radix 16"
+"z"	16	!"For input string: \"z\" under radix 16"	!"For input string: \"z\" under radix 16"	!"For input string: \"z\" under radix 16"
+"Z"	16	!"For input string: \"Z\" under radix 16"	!"For input string: \"Z\" under radix 16"	!"For input string: \"Z\" under radix 16"
+"7400"	16	29696	29696	29696
+"6000"	16	24576	24576	24576
+"2147483647"	16	!"For input string: \"2147483647\" under radix 16"	142929835591	1195914823
+"2147483648"	16	!"For input string: \"2147483648\" under radix 16"	142929835592	1195914824
+"-2147483648"	16	!"For input string: \"-2147483648\" under radix 16"	-142929835592	-1195914824
+"-2147483649"	16	!"For input string: \"-2147483649\" under radix 16"	-142929835593	-1195914825
+"4294967295"	16	!"For input string: \"4294967295\" under radix 16"	285960729237	-1802079595
+"4294967296"	16	!"For input string: \"4294967296\" under radix 16"	285960729238	-1802079594
+"9007199254740993"	16	!"For input string: \"9007199254740993\" under radix 16"	!"For input string: \"9007199254740993\" under radix 16"	!"For input string: \"9007199254740993\" under radix 16"
+"9223372036854775807"	16	!"For input string: \"9223372036854775807\" under radix 16"	!"For input string: \"9223372036854775807\" under radix 16"	!"For input string: \"9223372036854775807\" under radix 16"
+"9223372036854775808"	16	!"For input string: \"9223372036854775808\" under radix 16"	!"For input string: \"9223372036854775808\" under radix 16"	!"For input string: \"9223372036854775808\" under radix 16"
+"-9223372036854775808"	16	!"For input string: \"-9223372036854775808\" under radix 16"	!"For input string: \"-9223372036854775808\" under radix 16"	!"For input string: \"-9223372036854775808\" under radix 16"
+"-9223372036854775809"	16	!"For input string: \"-9223372036854775809\" under radix 16"	!"For input string: \"-9223372036854775809\" under radix 16"	!"For input string: \"-9223372036854775809\" under radix 16"
+"7fffffff"	16	2147483647	2147483647	2147483647
+"80000000"	16	!"For input string: \"80000000\" under radix 16"	2147483648	-2147483648
+"-80000000"	16	-2147483648	-2147483648	-2147483648
+"-80000001"	16	!"For input string: \"-80000001\" under radix 16"	-2147483649	2147483647
+"ffffffff"	16	!"For input string: \"ffffffff\" under radix 16"	4294967295	-1
+"100000000"	16	!"For input string: \"100000000\" under radix 16"	4294967296	0
+"FF112233"	16	!"For input string: \"FF112233\" under radix 16"	4279312947	-15654349
+"00A8A8A8"	16	11053224	11053224	11053224
+"123456789ABCDEF0"	16	!"For input string: \"123456789ABCDEF0\" under radix 16"	1311768467463790320	-1698898192
+"7FFFFFFFFFFFFFFF"	16	!"For input string: \"7FFFFFFFFFFFFFFF\" under radix 16"	9223372036854775807	-1
+"8000000000000000"	16	!"For input string: \"8000000000000000\" under radix 16"	!"For input string: \"8000000000000000\" under radix 16"	!"For input string: \"8000000000000000\" under radix 16"
+"-8000000000000000"	16	!"For input string: \"-8000000000000000\" under radix 16"	-9223372036854775808	0
+"-8000000000000001"	16	!"For input string: \"-8000000000000001\" under radix 16"	!"For input string: \"-8000000000000001\" under radix 16"	!"For input string: \"-8000000000000001\" under radix 16"
+"FFFFFFFFFFFFFFFF"	16	!"For input string: \"FFFFFFFFFFFFFFFF\" under radix 16"	!"For input string: \"FFFFFFFFFFFFFFFF\" under radix 16"	!"For input string: \"FFFFFFFFFFFFFFFF\" under radix 16"
+"FFFFFFFFFFFFFFFFF"	16	!"For input string: \"FFFFFFFFFFFFFFFFF\" under radix 16"	!"For input string: \"FFFFFFFFFFFFFFFFF\" under radix 16"	!"For input string: \"FFFFFFFFFFFFFFFFF\" under radix 16"
+"0000000000000000000000000001"	16	1	1	1
+"--1"	16	!"For input string: \"--1\" under radix 16"	!"For input string: \"--1\" under radix 16"	!"For input string: \"--1\" under radix 16"
+"+-1"	16	!"For input string: \"+-1\" under radix 16"	!"For input string: \"+-1\" under radix 16"	!"For input string: \"+-1\" under radix 16"
+"-+1"	16	!"For input string: \"-+1\" under radix 16"	!"For input string: \"-+1\" under radix 16"	!"For input string: \"-+1\" under radix 16"
+"1-"	16	!"For input string: \"1-\" under radix 16"	!"For input string: \"1-\" under radix 16"	!"For input string: \"1-\" under radix 16"
+"1+"	16	!"For input string: \"1+\" under radix 16"	!"For input string: \"1+\" under radix 16"	!"For input string: \"1+\" under radix 16"
+"\u0661\u0662"	16	18	18	18
+"\u0966\u0967"	16	1	1	1
+"\uff11\uff12"	16	18	18	18
+"\uff21"	16	10	10	10
+"\uff41\uff5a"	16	!"For input string: \"\uff41\uff5a\" under radix 16"	!"For input string: \"\uff41\uff5a\" under radix 16"	!"For input string: \"\uff41\uff5a\" under radix 16"
+"\u0663\u0664\u0665\u0666"	16	13398	13398	13398
+"\ud835\udfce"	16	!"For input string: \"\ud835\udfce\" under radix 16"	!"For input string: \"\ud835\udfce\" under radix 16"	!"For input string: \"\ud835\udfce\" under radix 16"
+"\u00b2"	16	!"For input string: \"\u00b2\" under radix 16"	!"For input string: \"\u00b2\" under radix 16"	!"For input string: \"\u00b2\" under radix 16"
+"\u2460"	16	!"For input string: \"\u2460\" under radix 16"	!"For input string: \"\u2460\" under radix 16"	!"For input string: \"\u2460\" under radix 16"
+"\u0f20\u0f29"	16	9	9	9
+"\uabf9"	16	9	9	9
+"\u1040"	16	0	0	0
+"0\u0660"	16	0	0	0
+"\u00091"	16	!"For input string: \"\u00091\" under radix 16"	!"For input string: \"\u00091\" under radix 16"	!"For input string: \"\u00091\" under radix 16"
+"1\u000a"	16	!"For input string: \"1\u000a\" under radix 16"	!"For input string: \"1\u000a\" under radix 16"	!"For input string: \"1\u000a\" under radix 16"
+"\u00a01"	16	!"For input string: \"\u00a01\" under radix 16"	!"For input string: \"\u00a01\" under radix 16"	!"For input string: \"\u00a01\" under radix 16"
+"4755359934559304381"	16	!"For input string: \"4755359934559304381\" under radix 16"	!"For input string: \"4755359934559304381\" under radix 16"	!"For input string: \"4755359934559304381\" under radix 16"
+"5fe\uff11+6.b79bA0\uff11E"	16	!"For input string: \"5fe\uff11+6.b79bA0\uff11E\" under radix 16"	!"For input string: \"5fe\uff11+6.b79bA0\uff11E\" under radix 16"	!"For input string: \"5fe\uff11+6.b79bA0\uff11E\" under radix 16"
+"9077191367305922"	16	!"For input string: \"9077191367305922\" under radix 16"	!"For input string: \"9077191367305922\" under radix 16"	!"For input string: \"9077191367305922\" under radix 16"
+"7D"	16	125	125	125
+"37306401"	16	925918209	925918209	925918209
+"C-a  B23BA\uff41EECd2-8E"	16	!"For input string: \"C-a  B23BA\uff41EECd2-8E\" under radix 16"	!"For input string: \"C-a  B23BA\uff41EECd2-8E\" under radix 16"	!"For input string: \"C-a  B23BA\uff41EECd2-8E\" under radix 16"
+"10304899765809"	16	!"For input string: \"10304899765809\" under radix 16"	4556687997818889	-1720297463
+"bc3"	16	3011	3011	3011
+"1419035013202643871"	16	!"For input string: \"1419035013202643871\" under radix 16"	!"For input string: \"1419035013202643871\" under radix 16"	!"For input string: \"1419035013202643871\" under radix 16"
+"E6b\uff41\uff41+\u0661b3"	16	!"For input string: \"E6b\uff41\uff41+\u0661b3\" under radix 16"	!"For input string: \"E6b\uff41\uff41+\u0661b3\" under radix 16"	!"For input string: \"E6b\uff41\uff41+\u0661b3\" under radix 16"
+"87241361991646888030"	16	!"For input string: \"87241361991646888030\" under radix 16"	!"For input string: \"87241361991646888030\" under radix 16"	!"For input string: \"87241361991646888030\" under radix 16"
+"dz\uff41d8095983f.zDbaCE"	16	!"For input string: \"dz\uff41d8095983f.zDbaCE\" under radix 16"	!"For input string: \"dz\uff41d8095983f.zDbaCE\" under radix 16"	!"For input string: \"dz\uff41d8095983f.zDbaCE\" under radix 16"
+"98117455793370995192"	16	!"For input string: \"98117455793370995192\" under radix 16"	!"For input string: \"98117455793370995192\" under radix 16"	!"For input string: \"98117455793370995192\" under radix 16"
+"ba \uff41"	16	!"For input string: \"ba \uff41\" under radix 16"	!"For input string: \"ba \uff41\" under radix 16"	!"For input string: \"ba \uff41\" under radix 16"
+"9362276421218792"	16	!"For input string: \"9362276421218792\" under radix 16"	!"For input string: \"9362276421218792\" under radix 16"	!"For input string: \"9362276421218792\" under radix 16"
+"F-Faa6f413.E\uff412AdB"	16	!"For input string: \"F-Faa6f413.E\uff412AdB\" under radix 16"	!"For input string: \"F-Faa6f413.E\uff412AdB\" under radix 16"	!"For input string: \"F-Faa6f413.E\uff412AdB\" under radix 16"
+"33137820718265627373"	16	!"For input string: \"33137820718265627373\" under radix 16"	!"For input string: \"33137820718265627373\" under radix 16"	!"For input string: \"33137820718265627373\" under radix 16"
+"x6aaxFx"	16	!"For input string: \"x6aaxFx\" under radix 16"	!"For input string: \"x6aaxFx\" under radix 16"	!"For input string: \"x6aaxFx\" under radix 16"
+"834153766134"	16	!"For input string: \"834153766134\" under radix 16"	144316596379956	1400267060
+"C0EC1.AF\u0661\u0661 "	16	!"For input string: \"C0EC1.AF\u0661\u0661 \" under radix 16"	!"For input string: \"C0EC1.AF\u0661\u0661 \" under radix 16"	!"For input string: \"C0EC1.AF\u0661\u0661 \" under radix 16"
+"2612664"	16	39921252	39921252	39921252
+"cx+-5Cc51\uff41\uff11 "	16	!"For input string: \"cx+-5Cc51\uff41\uff11 \" under radix 16"	!"For input string: \"cx+-5Cc51\uff41\uff11 \" under radix 16"	!"For input string: \"cx+-5Cc51\uff41\uff11 \" under radix 16"
+"637516621045483774"	16	!"For input string: \"637516621045483774\" under radix 16"	!"For input string: \"637516621045483774\" under radix 16"	!"For input string: \"637516621045483774\" under radix 16"
+"de\uff11E1x.\uff41.\u0661xzAdda"	16	!"For input string: \"de\uff11E1x.\uff41.\u0661xzAdda\" under radix 16"	!"For input string: \"de\uff11E1x.\uff41.\u0661xzAdda\" under radix 16"	!"For input string: \"de\uff11E1x.\uff41.\u0661xzAdda\" under radix 16"
+"614340213333"	16	!"For input string: \"614340213333\" under radix 16"	106941466620723	1075917619
+"4 b-+\uff11a12xfz2 .82B4\u0661"	16	!"For input string: \"4 b-+\uff11a12xfz2 .82B4\u0661\" under radix 16"	!"For input string: \"4 b-+\uff11a12xfz2 .82B4\u0661\" under radix 16"	!"For input string: \"4 b-+\uff11a12xfz2 .82B4\u0661\" under radix 16"
+"21062"	16	135266	135266	135266
+"D\uff112 a2+F57ab12E7d+"	16	!"For input string: \"D\uff112 a2+F57ab12E7d+\" under radix 16"	!"For input string: \"D\uff112 a2+F57ab12E7d+\" under radix 16"	!"For input string: \"D\uff112 a2+F57ab12E7d+\" under radix 16"
+"036172616424"	16	!"For input string: \"036172616424\" under radix 16"	3717065696292	1918985252
+"ef632"	16	980530	980530	980530
+"18"	16	24	24	24
+"\u06612Ez3AD8\uff11d6bb6c"	16	!"For input string: \"\u06612Ez3AD8\uff11d6bb6c\" under radix 16"	!"For input string: \"\u06612Ez3AD8\uff11d6bb6c\" under radix 16"	!"For input string: \"\u06612Ez3AD8\uff11d6bb6c\" under radix 16"
+"06521383439590656930"	16	!"For input string: \"06521383439590656930\" under radix 16"	!"For input string: \"06521383439590656930\" under radix 16"	!"For input string: \"06521383439590656930\" under radix 16"
+"8d"	16	141	141	141
+"86036572968033910442"	16	!"For input string: \"86036572968033910442\" under radix 16"	!"For input string: \"86036572968033910442\" under radix 16"	!"For input string: \"86036572968033910442\" under radix 16"
+"e"	16	14	14	14
+"68740365"	16	1752433509	1752433509	1752433509
+"-\u0661f7"	16	-503	-503	-503
+"10170638"	16	269944376	269944376	269944376
+"5ffz6+1cB5Ae8dcbx"	16	!"For input string: \"5ffz6+1cB5Ae8dcbx\" under radix 16"	!"For input string: \"5ffz6+1cB5Ae8dcbx\" under radix 16"	!"For input string: \"5ffz6+1cB5Ae8dcbx\" under radix 16"
+"25765451715998"	16	!"For input string: \"25765451715998\" under radix 16"	10544678654007704	1366383000
+"0E76\uff410x3d194d+"	16	!"For input string: \"0E76\uff410x3d194d+\" under radix 16"	!"For input string: \"0E76\uff410x3d194d+\" under radix 16"	!"For input string: \"0E76\uff410x3d194d+\" under radix 16"
+"2977923906"	16	!"For input string: \"2977923906\" under radix 16"	178099730694	2006071558
+"\uff11 "	16	!"For input string: \"\uff11 \" under radix 16"	!"For input string: \"\uff11 \" under radix 16"	!"For input string: \"\uff11 \" under radix 16"
+"7995295523768114840"	16	!"For input string: \"7995295523768114840\" under radix 16"	!"For input string: \"7995295523768114840\" under radix 16"	!"For input string: \"7995295523768114840\" under radix 16"
+"BxA52EB0AA628C9-\u06615"	16	!"For input string: \"BxA52EB0AA628C9-\u06615\" under radix 16"	!"For input string: \"BxA52EB0AA628C9-\u06615\" under radix 16"	!"For input string: \"BxA52EB0AA628C9-\u06615\" under radix 16"
+"14461882892581900025"	16	!"For input string: \"14461882892581900025\" under radix 16"	!"For input string: \"14461882892581900025\" under radix 16"	!"For input string: \"14461882892581900025\" under radix 16"
+"FE33\u06616z-c.a8"	16	!"For input string: \"FE33\u06616z-c.a8\" under radix 16"	!"For input string: \"FE33\u06616z-c.a8\" under radix 16"	!"For input string: \"FE33\u06616z-c.a8\" under radix 16"
+"7866568618914"	16	!"For input string: \"7866568618914\" under radix 16"	2118094938016020	1751222548
+"0B8E0a8zCaF3a8+1\u0661\uff11x"	16	!"For input string: \"0B8E0a8zCaF3a8+1\u0661\uff11x\" under radix 16"	!"For input string: \"0B8E0a8zCaF3a8+1\u0661\uff11x\" under radix 16"	!"For input string: \"0B8E0a8zCaF3a8+1\u0661\uff11x\" under radix 16"
+"581141758200"	16	!"For input string: \"581141758200\" under radix 16"	96831135908352	1098220032
+"309195297351"	16	!"For input string: \"309195297351\" under radix 16"	53401830912849	-1792445615
+"4+\u06610C5e99A7E3"	16	!"For input string: \"4+\u06610C5e99A7E3\" under radix 16"	!"For input string: \"4+\u06610C5e99A7E3\" under radix 16"	!"For input string: \"4+\u06610C5e99A7E3\" under radix 16"
+"891848"	16	8984648	8984648	8984648
+"218\u0661C4\uff41\uff415b\uff1107a-EEDA"	16	!"For input string: \"218\u0661C4\uff41\uff415b\uff1107a-EEDA\" under radix 16"	!"For input string: \"218\u0661C4\uff41\uff415b\uff1107a-EEDA\" under radix 16"	!"For input string: \"218\u0661C4\uff41\uff415b\uff1107a-EEDA\" under radix 16"
+"41811200378130258243"	16	!"For input string: \"41811200378130258243\" under radix 16"	!"For input string: \"41811200378130258243\" under radix 16"	!"For input string: \"41811200378130258243\" under radix 16"
+"7F1357a1z4dbabc"	16	!"For input string: \"7F1357a1z4dbabc\" under radix 16"	!"For input string: \"7F1357a1z4dbabc\" under radix 16"	!"For input string: \"7F1357a1z4dbabc\" under radix 16"
+"9149985007"	16	!"For input string: \"9149985007\" under radix 16"	624004976647	1234718727
+"+..5E a\uff114\uff41-0937"	16	!"For input string: \"+..5E a\uff114\uff41-0937\" under radix 16"	!"For input string: \"+..5E a\uff114\uff41-0937\" under radix 16"	!"For input string: \"+..5E a\uff114\uff41-0937\" under radix 16"
+"46292496829"	16	!"For input string: \"46292496829\" under radix 16"	4821407590441	-1840682967
+"F38Aea89aE\uff11aAfC3+"	16	!"For input string: \"F38Aea89aE\uff11aAfC3+\" under radix 16"	!"For input string: \"F38Aea89aE\uff11aAfC3+\" under radix 16"	!"For input string: \"F38Aea89aE\uff11aAfC3+\" under radix 16"
+"7812149552"	16	!"For input string: \"7812149552\" under radix 16"	515699414354	303338834
+" f6c"	16	!"For input string: \" f6c\" under radix 16"	!"For input string: \" f6c\" under radix 16"	!"For input string: \" f6c\" under radix 16"
+"5613827363028182"	16	!"For input string: \"5613827363028182\" under radix 16"	6202444543913263490	1661108610
+"9eB"	16	2539	2539	2539
+"8256"	16	33366	33366	33366
+" czbe3F1-\uff11"	16	!"For input string: \" czbe3F1-\uff11\" under radix 16"	!"For input string: \" czbe3F1-\uff11\" under radix 16"	!"For input string: \" czbe3F1-\uff11\" under radix 16"
+"1077443"	16	17265731	17265731	17265731
+"B"	16	11	11	11
+"43406503"	16	1128293635	1128293635	1128293635
+"Ddd2A\uff41B--fc\uff41c\uff11c.xfA"	16	!"For input string: \"Ddd2A\uff41B--fc\uff41c\uff11c.xfA\" under radix 16"	!"For input string: \"Ddd2A\uff41B--fc\uff41c\uff11c.xfA\" under radix 16"	!"For input string: \"Ddd2A\uff41B--fc\uff41c\uff11c.xfA\" under radix 16"
+"346344"	16	3433284	3433284	3433284
+"82DCD"	16	536013	536013	536013
+"4038498949379070779"	16	!"For input string: \"4038498949379070779\" under radix 16"	!"For input string: \"4038498949379070779\" under radix 16"	!"For input string: \"4038498949379070779\" under radix 16"
+"93+a\uff1101AExc"	16	!"For input string: \"93+a\uff1101AExc\" under radix 16"	!"For input string: \"93+a\uff1101AExc\" under radix 16"	!"For input string: \"93+a\uff1101AExc\" under radix 16"
+"918"	16	2328	2328	2328
+"x5 F"	16	!"For input string: \"x5 F\" under radix 16"	!"For input string: \"x5 F\" under radix 16"	!"For input string: \"x5 F\" under radix 16"
+"229515933839548"	16	!"For input string: \"229515933839548\" under radix 16"	155745105679193416	864261448
+".66cEFz.4fdf-c42zb"	16	!"For input string: \".66cEFz.4fdf-c42zb\" under radix 16"	!"For input string: \".66cEFz.4fdf-c42zb\" under radix 16"	!"For input string: \".66cEFz.4fdf-c42zb\" under radix 16"
+"981655312142894417"	16	!"For input string: \"981655312142894417\" under radix 16"	!"For input string: \"981655312142894417\" under radix 16"	!"For input string: \"981655312142894417\" under radix 16"
+"x"	16	!"For input string: \"x\" under radix 16"	!"For input string: \"x\" under radix 16"	!"For input string: \"x\" under radix 16"
+"5098"	16	20632	20632	20632
+"fB2z\u0661AD0cfB51"	16	!"For input string: \"fB2z\u0661AD0cfB51\" under radix 16"	!"For input string: \"fB2z\u0661AD0cfB51\" under radix 16"	!"For input string: \"fB2z\u0661AD0cfB51\" under radix 16"
+"3368429503858223"	16	!"For input string: \"3368429503858223\" under radix 16"	3704283901288874531	59081251
+"bACb-"	16	!"For input string: \"bACb-\" under radix 16"	!"For input string: \"bACb-\" under radix 16"	!"For input string: \"bACb-\" under radix 16"
+"35873793"	16	898054035	898054035	898054035
+"0B6267a\uff118Dx9.\uff41Ea\uff414x"	16	!"For input string: \"0B6267a\uff118Dx9.\uff41Ea\uff414x\" under radix 16"	!"For input string: \"0B6267a\uff118Dx9.\uff41Ea\uff414x\" under radix 16"	!"For input string: \"0B6267a\uff118Dx9.\uff41Ea\uff414x\" under radix 16"
+"46712341122736854"	16	!"For input string: \"46712341122736854\" under radix 16"	!"For input string: \"46712341122736854\" under radix 16"	!"For input string: \"46712341122736854\" under radix 16"
+"5zc72034AD"	16	!"For input string: \"5zc72034AD\" under radix 16"	!"For input string: \"5zc72034AD\" under radix 16"	!"For input string: \"5zc72034AD\" under radix 16"
+"082511181637"	16	!"For input string: \"082511181637\" under radix 16"	8955293603383	286791223
+"603ef+8+\uff41dx+6"	16	!"For input string: \"603ef+8+\uff41dx+6\" under radix 16"	!"For input string: \"603ef+8+\uff41dx+6\" under radix 16"	!"For input string: \"603ef+8+\uff41dx+6\" under radix 16"
+"533136460035"	16	!"For input string: \"533136460035\" under radix 16"	91470829060149	910557237
+"04\uff11"	16	65	65	65
+"81481636467"	16	!"For input string: \"81481636467\" under radix 16"	8884163142759	-2124192665
+"82376"	16	533366	533366	533366
+"E fa "	16	!"For input string: \"E fa \" under radix 16"	!"For input string: \"E fa \" under radix 16"	!"For input string: \"E fa \" under radix 16"
+"911889"	16	9509001	9509001	9509001
+"aDdE0.e8 1"	16	!"For input string: \"aDdE0.e8 1\" under radix 16"	!"For input string: \"aDdE0.e8 1\" under radix 16"	!"For input string: \"aDdE0.e8 1\" under radix 16"
+"972280638992453"	16	!"For input string: \"972280638992453\" under radix 16"	680650500870841427	949560403
+"z4.dE"	16	!"For input string: \"z4.dE\" under radix 16"	!"For input string: \"z4.dE\" under radix 16"	!"For input string: \"z4.dE\" under radix 16"
+"6788130635633"	16	!"For input string: \"6788130635633\" under radix 16"	1821346118194739	811816499
+"6fz5\uff4117-C3x"	16	!"For input string: \"6fz5\uff4117-C3x\" under radix 16"	!"For input string: \"6fz5\uff4117-C3x\" under radix 16"	!"For input string: \"6fz5\uff4117-C3x\" under radix 16"
+"54715018659256719423"	16	!"For input string: \"54715018659256719423\" under radix 16"	!"For input string: \"54715018659256719423\" under radix 16"	!"For input string: \"54715018659256719423\" under radix 16"
+"\uff117\uff414d+1\uff417AEDa-"	16	!"For input string: \"\uff117\uff414d+1\uff417AEDa-\" under radix 16"	!"For input string: \"\uff117\uff414d+1\uff417AEDa-\" under radix 16"	!"For input string: \"\uff117\uff414d+1\uff417AEDa-\" under radix 16"
+"874889267176"	16	!"For input string: \"874889267176\" under radix 16"	148745608393078	-1993969290
+"ddx-0+\u0661AeaF9eE6BE"	16	!"For input string: \"ddx-0+\u0661AeaF9eE6BE\" under radix 16"	!"For input string: \"ddx-0+\u0661AeaF9eE6BE\" under radix 16"	!"For input string: \"ddx-0+\u0661AeaF9eE6BE\" under radix 16"
+"6"	16	6	6	6
+"\uff4156"	16	2646	2646	2646
+"60686197035997"	16	!"For input string: \"60686197035997\" under radix 16"	27136366118918551	-1761388137
+"\u0661.fAx2c6D5+x"	16	!"For input string: \"\u0661.fAx2c6D5+x\" under radix 16"	!"For input string: \"\u0661.fAx2c6D5+x\" under radix 16"	!"For input string: \"\u0661.fAx2c6D5+x\" under radix 16"
+"571"	16	1393	1393	1393
+"-++9fFAd369C.4C"	16	!"For input string: \"-++9fFAd369C.4C\" under radix 16"	!"For input string: \"-++9fFAd369C.4C\" under radix 16"	!"For input string: \"-++9fFAd369C.4C\" under radix 16"
+"34127690"	16	873625232	873625232	873625232
+"e.5zd"	16	!"For input string: \"e.5zd\" under radix 16"	!"For input string: \"e.5zd\" under radix 16"	!"For input string: \"e.5zd\" under radix 16"
+"770600700152019"	16	!"For input string: \"770600700152019\" under radix 16"	536033938839511065	1384473
+"5\u0661C4590B+AB\uff410\u0661873"	16	!"For input string: \"5\u0661C4590B+AB\uff410\u0661873\" under radix 16"	!"For input string: \"5\u0661C4590B+AB\uff410\u0661873\" under radix 16"	!"For input string: \"5\u0661C4590B+AB\uff410\u0661873\" under radix 16"
+"9793935585837794"	16	!"For input string: \"9793935585837794\" under radix 16"	!"For input string: \"9793935585837794\" under radix 16"	!"For input string: \"9793935585837794\" under radix 16"
+"xEBEcC+6\uff11zE\uff41.\uff41"	16	!"For input string: \"xEBEcC+6\uff11zE\uff41.\uff41\" under radix 16"	!"For input string: \"xEBEcC+6\uff11zE\uff41.\uff41\" under radix 16"	!"For input string: \"xEBEcC+6\uff11zE\uff41.\uff41\" under radix 16"
+"54"	16	84	84	84
+"\u06611Cddz+2d3z-"	16	!"For input string: \"\u06611Cddz+2d3z-\" under radix 16"	!"For input string: \"\u06611Cddz+2d3z-\" under radix 16"	!"For input string: \"\u06611Cddz+2d3z-\" under radix 16"
+"390403649"	16	!"For input string: \"390403649\" under radix 16"	15305029193	-1874839991
+"EdB"	16	3803	3803	3803
+"79738086"	16	2037612678	2037612678	2037612678
+"143395848"	16	!"For input string: \"143395848\" under radix 16"	5422798920	1127831624
+"B-cC86\uff41566a8"	16	!"For input string: \"B-cC86\uff41566a8\" under radix 16"	!"For input string: \"B-cC86\uff41566a8\" under radix 16"	!"For input string: \"B-cC86\uff41566a8\" under radix 16"
+"94513772717563994858"	16	!"For input string: \"94513772717563994858\" under radix 16"	!"For input string: \"94513772717563994858\" under radix 16"	!"For input string: \"94513772717563994858\" under radix 16"
+"3D"	16	61	61	61
+"22451969"	16	574953833	574953833	574953833
+"2966952479877824309"	16	!"For input string: \"2966952479877824309\" under radix 16"	!"For input string: \"2966952479877824309\" under radix 16"	!"For input string: \"2966952479877824309\" under radix 16"
+"6+.Bc\uff410cA\u0661\uff115"	16	!"For input string: \"6+.Bc\uff410cA\u0661\uff115\" under radix 16"	!"For input string: \"6+.Bc\uff410cA\u0661\uff115\" under radix 16"	!"For input string: \"6+.Bc\uff410cA\u0661\uff115\" under radix 16"
+"3"	16	3	3	3
+"-A7B788A8d0\uff110"	16	!"For input string: \"-A7B788A8d0\uff110\" under radix 16"	-184406713618448	2002202608
+"194660532"	16	!"For input string: \"194660532\" under radix 16"	6784681266	-1805253326
+"+AC\u0661\u0661e2 "	16	!"For input string: \"+AC\u0661\u0661e2 \" under radix 16"	!"For input string: \"+AC\u0661\u0661e2 \" under radix 16"	!"For input string: \"+AC\u0661\u0661e2 \" under radix 16"
+"24832"	16	149554	149554	149554
+"5"	16	5	5	5
+"039844961"	16	964970849	964970849	964970849
+"CB\uff11 a9693"	16	!"For input string: \"CB\uff11 a9693\" under radix 16"	!"For input string: \"CB\uff11 a9693\" under radix 16"	!"For input string: \"CB\uff11 a9693\" under radix 16"
+"18769848"	16	410425416	410425416	410425416
+"A6"	16	166	166	166
+"0079906484"	16	2039506052	2039506052	2039506052
+"a1a-cz. b571.b-"	16	!"For input string: \"a1a-cz. b571.b-\" under radix 16"	!"For input string: \"a1a-cz. b571.b-\" under radix 16"	!"For input string: \"a1a-cz. b571.b-\" under radix 16"
+"9717667477811819"	16	!"For input string: \"9717667477811819\" under radix 16"	!"For input string: \"9717667477811819\" under radix 16"	!"For input string: \"9717667477811819\" under radix 16"
+"b\uff112\uff411F"	16	11610655	11610655	11610655
+"559065414319"	16	!"For input string: \"559065414319\" under radix 16"	94078662427417	1698775833
+"d7z"	16	!"For input string: \"d7z\" under radix 16"	!"For input string: \"d7z\" under radix 16"	!"For input string: \"d7z\" under radix 16"
+"4508428659"	16	!"For input string: \"4508428659\" under radix 16"	296491320921	138577497
+" 1Ca-6Ff+x"	16	!"For input string: \" 1Ca-6Ff+x\" under radix 16"	!"For input string: \" 1Ca-6Ff+x\" under radix 16"	!"For input string: \" 1Ca-6Ff+x\" under radix 16"
+"3827993609"	16	!"For input string: \"3827993609\" under radix 16"	241182520841	664352265
+"f"	16	15	15	15
+"954555649628624"	16	!"For input string: \"954555649628624\" under radix 16"	672256073471788580	1231193636
+"23"	16	35	35	35
+"644C01\uff41E7e030\uff11b x0f"	16	!"For input string: \"644C01\uff41E7e030\uff11b x0f\" under radix 16"	!"For input string: \"644C01\uff41E7e030\uff11b x0f\" under radix 16"	!"For input string: \"644C01\uff41E7e030\uff11b x0f\" under radix 16"
+"54746546280067959"	16	!"For input string: \"54746546280067959\" under radix 16"	!"For input string: \"54746546280067959\" under radix 16"	!"For input string: \"54746546280067959\" under radix 16"
+"4\u0661aE6x"	16	!"For input string: \"4\u0661aE6x\" under radix 16"	!"For input string: \"4\u0661aE6x\" under radix 16"	!"For input string: \"4\u0661aE6x\" under radix 16"
+".5D804\u0661"	16	!"For input string: \".5D804\u0661\" under radix 16"	!"For input string: \".5D804\u0661\" under radix 16"	!"For input string: \".5D804\u0661\" under radix 16"
+"8652933411780"	16	!"For input string: \"8652933411780\" under radix 16"	2363027441653632	859903872
+"df6b7+C2eECd\uff418"	16	!"For input string: \"df6b7+C2eECd\uff418\" under radix 16"	!"For input string: \"df6b7+C2eECd\uff418\" under radix 16"	!"For input string: \"df6b7+C2eECd\uff418\" under radix 16"
+"997170107981364928"	16	!"For input string: \"997170107981364928\" under radix 16"	!"For input string: \"997170107981364928\" under radix 16"	!"For input string: \"997170107981364928\" under radix 16"
+"d6b0-7c479xx1"	16	!"For input string: \"d6b0-7c479xx1\" under radix 16"	!"For input string: \"d6b0-7c479xx1\" under radix 16"	!"For input string: \"d6b0-7c479xx1\" under radix 16"
+"71671592884955836570"	16	!"For input string: \"71671592884955836570\" under radix 16"	!"For input string: \"71671592884955836570\" under radix 16"	!"For input string: \"71671592884955836570\" under radix 16"
+" Fa1 b6"	16	!"For input string: \" Fa1 b6\" under radix 16"	!"For input string: \" Fa1 b6\" under radix 16"	!"For input string: \" Fa1 b6\" under radix 16"
+"85159648838752644"	16	!"For input string: \"85159648838752644\" under radix 16"	!"For input string: \"85159648838752644\" under radix 16"	!"For input string: \"85159648838752644\" under radix 16"
+"0x9e4dE "	16	!"For input string: \"0x9e4dE \" under radix 16"	!"For input string: \"0x9e4dE \" under radix 16"	!"For input string: \"0x9e4dE \" under radix 16"
+"374912"	16	3623186	3623186	3623186
+"7+\uff11258\uff41.5f9\uff4136\uff41 c"	16	!"For input string: \"7+\uff11258\uff41.5f9\uff4136\uff41 c\" under radix 16"	!"For input string: \"7+\uff11258\uff41.5f9\uff4136\uff41 c\" under radix 16"	!"For input string: \"7+\uff11258\uff41.5f9\uff4136\uff41 c\" under radix 16"
+"999108207"	16	!"For input string: \"999108207\" under radix 16"	41222701575	-1726971385
+"b\u0661Dff\uff41Fx0EbBz\uff11B2c"	16	!"For input string: \"b\u0661Dff\uff41Fx0EbBz\uff11B2c\" under radix 16"	!"For input string: \"b\u0661Dff\uff41Fx0EbBz\uff11B2c\" under radix 16"	!"For input string: \"b\u0661Dff\uff41Fx0EbBz\uff11B2c\" under radix 16"
+"5825856915"	16	!"For input string: \"5825856915\" under radix 16"	378586622229	629500181
+"F"	16	15	15	15
+"603368"	16	6304616	6304616	6304616
+"FC"	16	252	252	252
+"790"	16	1936	1936	1936
+"66BaC..5.\uff11F+4+83.\uff41x"	16	!"For input string: \"66BaC..5.\uff11F+4+83.\uff41x\" under radix 16"	!"For input string: \"66BaC..5.\uff11F+4+83.\uff41x\" under radix 16"	!"For input string: \"66BaC..5.\uff11F+4+83.\uff41x\" under radix 16"
+"25546"	16	152902	152902	152902
+"ex6\uff11a\uff411b0fzcF72\uff41"	16	!"For input string: \"ex6\uff11a\uff411b0fzcF72\uff41\" under radix 16"	!"For input string: \"ex6\uff11a\uff411b0fzcF72\uff41\" under radix 16"	!"For input string: \"ex6\uff11a\uff411b0fzcF72\uff41\" under radix 16"
+"3613054499138151"	16	!"For input string: \"3613054499138151\" under radix 16"	3896463894789718353	-1726774959
+"57cf CE"	16	!"For input string: \"57cf CE\" under radix 16"	!"For input string: \"57cf CE\" under radix 16"	!"For input string: \"57cf CE\" under radix 16"
+"2957137619614984"	16	!"For input string: \"2957137619614984\" under radix 16"	2978871076481747332	425806212
+"\uff118F\uff11c+668.3xB"	16	!"For input string: \"\uff118F\uff11c+668.3xB\" under radix 16"	!"For input string: \"\uff118F\uff11c+668.3xB\" under radix 16"	!"For input string: \"\uff118F\uff11c+668.3xB\" under radix 16"
+"14"	16	20	20	20
+"3 6c6fd5F5\u0661\uff11"	16	!"For input string: \"3 6c6fd5F5\u0661\uff11\" under radix 16"	!"For input string: \"3 6c6fd5F5\u0661\uff11\" under radix 16"	!"For input string: \"3 6c6fd5F5\u0661\uff11\" under radix 16"
+"4566"	16	17766	17766	17766
+".8\u0661 Ed+bcfc\uff41C"	16	!"For input string: \".8\u0661 Ed+bcfc\uff41C\" under radix 16"	!"For input string: \".8\u0661 Ed+bcfc\uff41C\" under radix 16"	!"For input string: \".8\u0661 Ed+bcfc\uff41C\" under radix 16"
+"3685467100"	16	!"For input string: \"3685467100\" under radix 16"	234164220160	-2058981120
+"6\uff11ec.-a"	16	!"For input string: \"6\uff11ec.-a\" under radix 16"	!"For input string: \"6\uff11ec.-a\" under radix 16"	!"For input string: \"6\uff11ec.-a\" under radix 16"
+"4442105555949015717"	16	!"For input string: \"4442105555949015717\" under radix 16"	!"For input string: \"4442105555949015717\" under radix 16"	!"For input string: \"4442105555949015717\" under radix 16"
+"48\u06614+\uff413E"	16	!"For input string: \"48\u06614+\uff413E\" under radix 16"	!"For input string: \"48\u06614+\uff413E\" under radix 16"	!"For input string: \"48\u06614+\uff413E\" under radix 16"
+"\uff11\u0661b 3+B4\uff418\uff114D-1e8"	16	!"For input string: \"\uff11\u0661b 3+B4\uff418\uff114D-1e8\" under radix 16"	!"For input string: \"\uff11\u0661b 3+B4\uff418\uff114D-1e8\" under radix 16"	!"For input string: \"\uff11\u0661b 3+B4\uff418\uff114D-1e8\" under radix 16"
+"65"	16	101	101	101
+" b\uff41f\u0661E+8x3\uff41ecz"	16	!"For input string: \" b\uff41f\u0661E+8x3\uff41ecz\" under radix 16"	!"For input string: \" b\uff41f\u0661E+8x3\uff41ecz\" under radix 16"	!"For input string: \" b\uff41f\u0661E+8x3\uff41ecz\" under radix 16"
+"979660651047862631"	16	!"For input string: \"979660651047862631\" under radix 16"	!"For input string: \"979660651047862631\" under radix 16"	!"For input string: \"979660651047862631\" under radix 16"
+"1+B89-F \u0661c5CBce\uff11z"	16	!"For input string: \"1+B89-F \u0661c5CBce\uff11z\" under radix 16"	!"For input string: \"1+B89-F \u0661c5CBce\uff11z\" under radix 16"	!"For input string: \"1+B89-F \u0661c5CBce\uff11z\" under radix 16"
+"404288677305"	16	!"For input string: \"404288677305\" under radix 16"	70654500500229	-2006486267
+"8D-aE.F4ad2Ee339F85-"	16	!"For input string: \"8D-aE.F4ad2Ee339F85-\" under radix 16"	!"For input string: \"8D-aE.F4ad2Ee339F85-\" under radix 16"	!"For input string: \"8D-aE.F4ad2Ee339F85-\" under radix 16"
+"2EE\u0661.cAf9BABzF\uff41A+"	16	!"For input string: \"2EE\u0661.cAf9BABzF\uff41A+\" under radix 16"	!"For input string: \"2EE\u0661.cAf9BABzF\uff41A+\" under radix 16"	!"For input string: \"2EE\u0661.cAf9BABzF\uff41A+\" under radix 16"
+"82125089381413"	16	!"For input string: \"82125089381413\" under radix 16"	36611884081222675	-1992813549
+"6+x.x\uff41F3Dz.1\uff111 "	16	!"For input string: \"6+x.x\uff41F3Dz.1\uff111 \" under radix 16"	!"For input string: \"6+x.x\uff41F3Dz.1\uff111 \" under radix 16"	!"For input string: \"6+x.x\uff41F3Dz.1\uff111 \" under radix 16"
+"52763728850"	16	!"For input string: \"52763728850\" under radix 16"	5666730313808	1668450384
+"90394801653"	16	!"For input string: \"90394801653\" under radix 16"	9910980974163	-1803545005
+"2\uff41D.D\u06619b5e-f+3"	16	!"For input string: \"2\uff41D.D\u06619b5e-f+3\" under radix 16"	!"For input string: \"2\uff41D.D\u06619b5e-f+3\" under radix 16"	!"For input string: \"2\uff41D.D\u06619b5e-f+3\" under radix 16"
+"38607052"	16	945844306	945844306	945844306
+"..5xCda\uff41Bf \uff41FxBFcBF"	16	!"For input string: \"..5xCda\uff41Bf \uff41FxBFcBF\" under radix 16"	!"For input string: \"..5xCda\uff41Bf \uff41FxBFcBF\" under radix 16"	!"For input string: \"..5xCda\uff41Bf \uff41FxBFcBF\" under radix 16"
+"6271414214774054"	16	!"For input string: \"6271414214774054\" under radix 16"	7093522640152248404	343359572
+"D2D9d\uff4109f"	16	!"For input string: \"D2D9d\uff4109f\" under radix 16"	56599879839	765304991
+"503273767"	16	!"For input string: \"503273767\" under radix 16"	21527738215	52901735
+" 4cbDac53852C+559CBE"	16	!"For input string: \" 4cbDac53852C+559CBE\" under radix 16"	!"For input string: \" 4cbDac53852C+559CBE\" under radix 16"	!"For input string: \" 4cbDac53852C+559CBE\" under radix 16"
+"5934913088681626"	16	!"For input string: \"5934913088681626\" under radix 16"	6427922205797520934	-2006444506
+"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+"	16	!"For input string: \"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+\" under radix 16"	!"For input string: \"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+\" under radix 16"	!"For input string: \"zd\u0661Bf7 \uff413\u0661ed2FE6\uff11+\" under radix 16"
+"834149275159"	16	!"For input string: \"834149275159\" under radix 16"	144316423426393	1227313497
+"72e4CCx\uff41-ze.f\uff41"	16	!"For input string: \"72e4CCx\uff41-ze.f\uff41\" under radix 16"	!"For input string: \"72e4CCx\uff41-ze.f\uff41\" under radix 16"	!"For input string: \"72e4CCx\uff41-ze.f\uff41\" under radix 16"
+"416220258449"	16	!"For input string: \"416220258449\" under radix 16"	71889701930057	539329609
+".44z796bz\uff11"	16	!"For input string: \".44z796bz\uff11\" under radix 16"	!"For input string: \".44z796bz\uff11\" under radix 16"	!"For input string: \".44z796bz\uff11\" under radix 16"
+"38789887527998"	16	!"For input string: \"38789887527998\" under radix 16"	15895195196488088	-2024638056
+"bd"	16	189	189	189
+"3620891208533"	16	!"For input string: \"3620891208533\" under radix 16"	952213864219955	-1860139725
+"+92B-\uff41\uff41312az "	16	!"For input string: \"+92B-\uff41\uff41312az \" under radix 16"	!"For input string: \"+92B-\uff41\uff41312az \" under radix 16"	!"For input string: \"+92B-\uff41\uff41312az \" under radix 16"
+"1618"	16	5656	5656	5656
+"aE9\uff118A10Bc+f70"	16	!"For input string: \"aE9\uff118A10Bc+f70\" under radix 16"	!"For input string: \"aE9\uff118A10Bc+f70\" under radix 16"	!"For input string: \"aE9\uff118A10Bc+f70\" under radix 16"
+"d2 0fzd43C"	16	!"For input string: \"d2 0fzd43C\" under radix 16"	!"For input string: \"d2 0fzd43C\" under radix 16"	!"For input string: \"d2 0fzd43C\" under radix 16"
+"492953965201724023"	16	!"For input string: \"492953965201724023\" under radix 16"	!"For input string: \"492953965201724023\" under radix 16"	!"For input string: \"492953965201724023\" under radix 16"
+"\u066122dA-9xxBDded-DFaz\uff41"	16	!"For input string: \"\u066122dA-9xxBDded-DFaz\uff41\" under radix 16"	!"For input string: \"\u066122dA-9xxBDded-DFaz\uff41\" under radix 16"	!"For input string: \"\u066122dA-9xxBDded-DFaz\uff41\" under radix 16"
+"28359044709153697471"	16	!"For input string: \"28359044709153697471\" under radix 16"	!"For input string: \"28359044709153697471\" under radix 16"	!"For input string: \"28359044709153697471\" under radix 16"
+"\uff41DE.-1b1 +7\u0661 A5cb\uff410"	16	!"For input string: \"\uff41DE.-1b1 +7\u0661 A5cb\uff410\" under radix 16"	!"For input string: \"\uff41DE.-1b1 +7\u0661 A5cb\uff410\" under radix 16"	!"For input string: \"\uff41DE.-1b1 +7\u0661 A5cb\uff410\" under radix 16"
+"2538276832073413011"	16	!"For input string: \"2538276832073413011\" under radix 16"	!"For input string: \"2538276832073413011\" under radix 16"	!"For input string: \"2538276832073413011\" under radix 16"
+" 7AB\uff11"	16	!"For input string: \" 7AB\uff11\" under radix 16"	!"For input string: \" 7AB\uff11\" under radix 16"	!"For input string: \" 7AB\uff11\" under radix 16"
+"446658141291273"	16	!"For input string: \"446658141291273\" under radix 16"	308045230339854963	1093210739
+"\u06613x \uff41.d"	16	!"For input string: \"\u06613x \uff41.d\" under radix 16"	!"For input string: \"\u06613x \uff41.d\" under radix 16"	!"For input string: \"\u06613x \uff41.d\" under radix 16"
+"847129"	16	8679721	8679721	8679721
+"653376274"	16	!"For input string: \"653376274\" under radix 16"	27165942388	1396138612
+"00D587dddac"	16	!"For input string: \"00D587dddac\" under radix 16"	57319218604	1484643756
+"6200461547429"	16	!"For input string: \"6200461547429\" under radix 16"	1724053045146665	1632924713
+"1A-3AD1c48-bc\uff11"	16	!"For input string: \"1A-3AD1c48-bc\uff11\" under radix 16"	!"For input string: \"1A-3AD1c48-bc\uff11\" under radix 16"	!"For input string: \"1A-3AD1c48-bc\uff11\" under radix 16"
+"8029884225016563022"	16	!"For input string: \"8029884225016563022\" under radix 16"	!"For input string: \"8029884225016563022\" under radix 16"	!"For input string: \"8029884225016563022\" under radix 16"
+"33Aacd.D1e+f4"	16	!"For input string: \"33Aacd.D1e+f4\" under radix 16"	!"For input string: \"33Aacd.D1e+f4\" under radix 16"	!"For input string: \"33Aacd.D1e+f4\" under radix 16"
+"27917"	16	162071	162071	162071
+"+5CD3eFBzd"	16	!"For input string: \"+5CD3eFBzd\" under radix 16"	!"For input string: \"+5CD3eFBzd\" under radix 16"	!"For input string: \"+5CD3eFBzd\" under radix 16"
+"7"	16	7	7	7
+"\uff11FCc4\u0661"	16	2083905	2083905	2083905
+"498"	16	1176	1176	1176
+"0944472484876191825"	16	!"For input string: \"0944472484876191825\" under radix 16"	!"For input string: \"0944472484876191825\" under radix 16"	!"For input string: \"0944472484876191825\" under radix 16"
+"f 3DEe2959E"	16	!"For input string: \"f 3DEe2959E\" under radix 16"	!"For input string: \"f 3DEe2959E\" under radix 16"	!"For input string: \"f 3DEe2959E\" under radix 16"
+"2"	16	2	2	2
+"6E"	16	110	110	110
+"86857528248393724638"	16	!"For input string: \"86857528248393724638\" under radix 16"	!"For input string: \"86857528248393724638\" under radix 16"	!"For input string: \"86857528248393724638\" under radix 16"
+"\uff11\uff4159D4Fz95+\uff1140"	16	!"For input string: \"\uff11\uff4159D4Fz95+\uff1140\" under radix 16"	!"For input string: \"\uff11\uff4159D4Fz95+\uff1140\" under radix 16"	!"For input string: \"\uff11\uff4159D4Fz95+\uff1140\" under radix 16"
+"87440219114527748"	16	!"For input string: \"87440219114527748\" under radix 16"	!"For input string: \"87440219114527748\" under radix 16"	!"For input string: \"87440219114527748\" under radix 16"
+"B.z-cb\u0661BEbAAbD2"	16	!"For input string: \"B.z-cb\u0661BEbAAbD2\" under radix 16"	!"For input string: \"B.z-cb\u0661BEbAAbD2\" under radix 16"	!"For input string: \"B.z-cb\u0661BEbAAbD2\" under radix 16"
+"61"	16	97	97	97
+"cd\uff41x0\uff41c+d435Dd"	16	!"For input string: \"cd\uff41x0\uff41c+d435Dd\" under radix 16"	!"For input string: \"cd\uff41x0\uff41c+d435Dd\" under radix 16"	!"For input string: \"cd\uff41x0\uff41c+d435Dd\" under radix 16"
+"442712380"	16	!"For input string: \"442712380\" under radix 16"	18294580096	1114710912
+"D6+0F1."	16	!"For input string: \"D6+0F1.\" under radix 16"	!"For input string: \"D6+0F1.\" under radix 16"	!"For input string: \"D6+0F1.\" under radix 16"
+"970770255668302158"	16	!"For input string: \"970770255668302158\" under radix 16"	!"For input string: \"970770255668302158\" under radix 16"	!"For input string: \"970770255668302158\" under radix 16"
+"+8d8\u0661d84 d"	16	!"For input string: \"+8d8\u0661d84 d\" under radix 16"	!"For input string: \"+8d8\u0661d84 d\" under radix 16"	!"For input string: \"+8d8\u0661d84 d\" under radix 16"
+"077752"	16	489298	489298	489298
+"812.9+4ce\uff41\u0661\u06619ABE53"	16	!"For input string: \"812.9+4ce\uff41\u0661\u06619ABE53\" under radix 16"	!"For input string: \"812.9+4ce\uff41\u0661\u06619ABE53\" under radix 16"	!"For input string: \"812.9+4ce\uff41\u0661\u06619ABE53\" under radix 16"
+"40541932"	16	1079253298	1079253298	1079253298
+"xeBc454"	16	!"For input string: \"xeBc454\" under radix 16"	!"For input string: \"xeBc454\" under radix 16"	!"For input string: \"xeBc454\" under radix 16"
+"90318091859180"	16	!"For input string: \"90318091859180\" under radix 16"	40586824913359232	-1853517440
+"z+\uff1113C0"	16	!"For input string: \"z+\uff1113C0\" under radix 16"	!"For input string: \"z+\uff1113C0\" under radix 16"	!"For input string: \"z+\uff1113C0\" under radix 16"
+"03"	16	3	3	3
+"3x84-b"	16	!"For input string: \"3x84-b\" under radix 16"	!"For input string: \"3x84-b\" under radix 16"	!"For input string: \"3x84-b\" under radix 16"
+"93"	16	147	147	147
+"\uff419Acc\u0661\u0661\u0661\uff11x.xb4"	16	!"For input string: \"\uff419Acc\u0661\u0661\u0661\uff11x.xb4\" under radix 16"	!"For input string: \"\uff419Acc\u0661\u0661\u0661\uff11x.xb4\" under radix 16"	!"For input string: \"\uff419Acc\u0661\u0661\u0661\uff11x.xb4\" under radix 16"
+"33200502788586968008"	16	!"For input string: \"33200502788586968008\" under radix 16"	!"For input string: \"33200502788586968008\" under radix 16"	!"For input string: \"33200502788586968008\" under radix 16"
+"E8efz0B72"	16	!"For input string: \"E8efz0B72\" under radix 16"	!"For input string: \"E8efz0B72\" under radix 16"	!"For input string: \"E8efz0B72\" under radix 16"
+"135"	16	309	309	309
+"\uff41"	16	10	10	10
+"138650423180638994"	16	!"For input string: \"138650423180638994\" under radix 16"	!"For input string: \"138650423180638994\" under radix 16"	!"For input string: \"138650423180638994\" under radix 16"
+"b-5zdA.4CxbE1+ECC"	16	!"For input string: \"b-5zdA.4CxbE1+ECC\" under radix 16"	!"For input string: \"b-5zdA.4CxbE1+ECC\" under radix 16"	!"For input string: \"b-5zdA.4CxbE1+ECC\" under radix 16"
+"5829412666"	16	!"For input string: \"5829412666\" under radix 16"	378649257574	692135526
+"37A"	16	890	890	890
+"1846016734035169"	16	!"For input string: \"1846016734035169\" under radix 16"	1749087048045908329	872632681
+"6z4.D0dfCed7C46\u0661+\uff41"	16	!"For input string: \"6z4.D0dfCed7C46\u0661+\uff41\" under radix 16"	!"For input string: \"6z4.D0dfCed7C46\u0661+\uff41\" under radix 16"	!"For input string: \"6z4.D0dfCed7C46\u0661+\uff41\" under radix 16"
+"4990720"	16	77137696	77137696	77137696
+"9\uff41x0Eacx"	16	!"For input string: \"9\uff41x0Eacx\" under radix 16"	!"For input string: \"9\uff41x0Eacx\" under radix 16"	!"For input string: \"9\uff41x0Eacx\" under radix 16"
+"9860319044565"	16	!"For input string: \"9860319044565\" under radix 16"	2680622653130085	419710309
+"4\uff419\uff41F213a134x9.\uff41b-D"	16	!"For input string: \"4\uff419\uff41F213a134x9.\uff41b-D\" under radix 16"	!"For input string: \"4\uff419\uff41F213a134x9.\uff41b-D\" under radix 16"	!"For input string: \"4\uff419\uff41F213a134x9.\uff41b-D\" under radix 16"
+"342676"	16	3417718	3417718	3417718
+"+cE6+\uff11Bc3Fff9\uff41d"	16	!"For input string: \"+cE6+\uff11Bc3Fff9\uff41d\" under radix 16"	!"For input string: \"+cE6+\uff11Bc3Fff9\uff41d\" under radix 16"	!"For input string: \"+cE6+\uff11Bc3Fff9\uff41d\" under radix 16"
+"34566537871654"	16	!"For input string: \"34566537871654\" under radix 16"	14731691512239700	931599956
+".-"	16	!"For input string: \".-\" under radix 16"	!"For input string: \".-\" under radix 16"	!"For input string: \".-\" under radix 16"
+"657190185872811"	16	!"For input string: \"657190185872811\" under radix 16"	456861381527283729	-2054739951
+"Aa-21fDc.8d-F"	16	!"For input string: \"Aa-21fDc.8d-F\" under radix 16"	!"For input string: \"Aa-21fDc.8d-F\" under radix 16"	!"For input string: \"Aa-21fDc.8d-F\" under radix 16"
+"715859395301213"	16	!"For input string: \"715859395301213\" under radix 16"	510461001686061587	-1792011757
+"bD6  F1"	16	!"For input string: \"bD6  F1\" under radix 16"	!"For input string: \"bD6  F1\" under radix 16"	!"For input string: \"bD6  F1\" under radix 16"
+"6117610"	16	101807632	101807632	101807632
+"2x6eFfd0xz11\u0661d\uff41a"	16	!"For input string: \"2x6eFfd0xz11\u0661d\uff41a\" under radix 16"	!"For input string: \"2x6eFfd0xz11\u0661d\uff41a\" under radix 16"	!"For input string: \"2x6eFfd0xz11\u0661d\uff41a\" under radix 16"
+"8"	16	8	8	8
+" 95z5ezF-1\uff113+z\uff419bA"	16	!"For input string: \" 95z5ezF-1\uff113+z\uff419bA\" under radix 16"	!"For input string: \" 95z5ezF-1\uff113+z\uff419bA\" under radix 16"	!"For input string: \" 95z5ezF-1\uff113+z\uff419bA\" under radix 16"
+"703331"	16	7353137	7353137	7353137
+"xb4Df\u0661 z.E9F."	16	!"For input string: \"xb4Df\u0661 z.E9F.\" under radix 16"	!"For input string: \"xb4Df\u0661 z.E9F.\" under radix 16"	!"For input string: \"xb4Df\u0661 z.E9F.\" under radix 16"
+"545216"	16	5526038	5526038	5526038
+"7c\uff11"	16	1985	1985	1985
+"6533142527019676879"	16	!"For input string: \"6533142527019676879\" under radix 16"	!"For input string: \"6533142527019676879\" under radix 16"	!"For input string: \"6533142527019676879\" under radix 16"
+"D7\u0661 d\u0661bzB+"	16	!"For input string: \"D7\u0661 d\u0661bzB+\" under radix 16"	!"For input string: \"D7\u0661 d\u0661bzB+\" under radix 16"	!"For input string: \"D7\u0661 d\u0661bzB+\" under radix 16"
+"72"	16	114	114	114
+"20d-B2Cx2\u06616"	16	!"For input string: \"20d-B2Cx2\u06616\" under radix 16"	!"For input string: \"20d-B2Cx2\u06616\" under radix 16"	!"For input string: \"20d-B2Cx2\u06616\" under radix 16"
+"51060427"	16	1359348775	1359348775	1359348775
+"eFxaF6f-C+7+08f"	16	!"For input string: \"eFxaF6f-C+7+08f\" under radix 16"	!"For input string: \"eFxaF6f-C+7+08f\" under radix 16"	!"For input string: \"eFxaF6f-C+7+08f\" under radix 16"
+"59826018187503171765"	16	!"For input string: \"59826018187503171765\" under radix 16"	!"For input string: \"59826018187503171765\" under radix 16"	!"For input string: \"59826018187503171765\" under radix 16"
+"42 d646E+A6-3.8a20"	16	!"For input string: \"42 d646E+A6-3.8a20\" under radix 16"	!"For input string: \"42 d646E+A6-3.8a20\" under radix 16"	!"For input string: \"42 d646E+A6-3.8a20\" under radix 16"
+"6450756"	16	105187158	105187158	105187158
+"-d \u0661bE\u0661a\uff41x5"	16	!"For input string: \"-d \u0661bE\u0661a\uff41x5\" under radix 16"	!"For input string: \"-d \u0661bE\u0661a\uff41x5\" under radix 16"	!"For input string: \"-d \u0661bE\u0661a\uff41x5\" under radix 16"
+"33601064378150263"	16	!"For input string: \"33601064378150263\" under radix 16"	!"For input string: \"33601064378150263\" under radix 16"	!"For input string: \"33601064378150263\" under radix 16"
+"8\uff114"	16	2068	2068	2068
+"151820"	16	1382432	1382432	1382432
+"C3d\u0661"	16	50129	50129	50129
+"95"	16	149	149	149
+"A\uff41EB6bzb+8"	16	!"For input string: \"A\uff41EB6bzb+8\" under radix 16"	!"For input string: \"A\uff41EB6bzb+8\" under radix 16"	!"For input string: \"A\uff41EB6bzb+8\" under radix 16"
+"58"	16	88	88	88
+"ac+-a\uff115f0"	16	!"For input string: \"ac+-a\uff115f0\" under radix 16"	!"For input string: \"ac+-a\uff115f0\" under radix 16"	!"For input string: \"ac+-a\uff115f0\" under radix 16"
+"04338246362744094"	16	!"For input string: \"04338246362744094\" under radix 16"	4843661408509116564	1651785876
+"c5zcBx0d1"	16	!"For input string: \"c5zcBx0d1\" under radix 16"	!"For input string: \"c5zcBx0d1\" under radix 16"	!"For input string: \"c5zcBx0d1\" under radix 16"
+"02095337163587"	16	!"For input string: \"02095337163587\" under radix 16"	573202964559239	924202375
+"816361"	16	8479585	8479585	8479585
+"2\uff1180\uff4178xbd7DBe0"	16	!"For input string: \"2\uff1180\uff4178xbd7DBe0\" under radix 16"	!"For input string: \"2\uff1180\uff4178xbd7DBe0\" under radix 16"	!"For input string: \"2\uff1180\uff4178xbd7DBe0\" under radix 16"
+"16704854752464216149"	16	!"For input string: \"16704854752464216149\" under radix 16"	!"For input string: \"16704854752464216149\" under radix 16"	!"For input string: \"16704854752464216149\" under radix 16"
+"544cc5.\uff1150\uff11Dcf7"	16	!"For input string: \"544cc5.\uff1150\uff11Dcf7\" under radix 16"	!"For input string: \"544cc5.\uff1150\uff11Dcf7\" under radix 16"	!"For input string: \"544cc5.\uff1150\uff11Dcf7\" under radix 16"
+"112121"	16	1122593	1122593	1122593
+".\uff41"	16	!"For input string: \".\uff41\" under radix 16"	!"For input string: \".\uff41\" under radix 16"	!"For input string: \".\uff41\" under radix 16"
+"1367186339324"	16	!"For input string: \"1367186339324\" under radix 16"	341336187441956	-2043440348
+"588EE7+F6f75.B"	16	!"For input string: \"588EE7+F6f75.B\" under radix 16"	!"For input string: \"588EE7+F6f75.B\" under radix 16"	!"For input string: \"588EE7+F6f75.B\" under radix 16"
+"683"	16	1667	1667	1667
+". z9"	16	!"For input string: \". z9\" under radix 16"	!"For input string: \". z9\" under radix 16"	!"For input string: \". z9\" under radix 16"
+"24927172311323"	16	!"For input string: \"24927172311323\" under radix 16"	10294115106362147	1915818787
+"4C.D."	16	!"For input string: \"4C.D.\" under radix 16"	!"For input string: \"4C.D.\" under radix 16"	!"For input string: \"4C.D.\" under radix 16"
+"4002487039283762"	16	!"For input string: \"4002487039283762\" under radix 16"	4612328615213283170	958936930
+"B7E54FD6c99aFf"	16	!"For input string: \"B7E54FD6c99aFf\" under radix 16"	51762051806763775	-691430657
+"2780150784"	16	!"For input string: \"2780150784\" under radix 16"	169652586372	-2146105468
+"xb275fc9ACx+"	16	!"For input string: \"xb275fc9ACx+\" under radix 16"	!"For input string: \"xb275fc9ACx+\" under radix 16"	!"For input string: \"xb275fc9ACx+\" under radix 16"
+"22031485507"	16	!"For input string: \"22031485507\" under radix 16"	2337289032967	826823943
+"d3F9z8"	16	!"For input string: \"d3F9z8\" under radix 16"	!"For input string: \"d3F9z8\" under radix 16"	!"For input string: \"d3F9z8\" under radix 16"
+"7866984110997484"	16	!"For input string: \"7866984110997484\" under radix 16"	8675789137394627716	278492292
+"cz7b\uff41"	16	!"For input string: \"cz7b\uff41\" under radix 16"	!"For input string: \"cz7b\uff41\" under radix 16"	!"For input string: \"cz7b\uff41\" under radix 16"
+"93712218444589"	16	!"For input string: \"93712218444589\" under radix 16"	41501212826420617	407127433
+"74xD\uff41A"	16	!"For input string: \"74xD\uff41A\" under radix 16"	!"For input string: \"74xD\uff41A\" under radix 16"	!"For input string: \"74xD\uff41A\" under radix 16"
+"2522411903"	16	!"For input string: \"2522411903\" under radix 16"	159488481539	574691587
+"6\u0661z50A"	16	!"For input string: \"6\u0661z50A\" under radix 16"	!"For input string: \"6\u0661z50A\" under radix 16"	!"For input string: \"6\u0661z50A\" under radix 16"
+"71206032"	16	1897947186	1897947186	1897947186
+".e 8C7CBC -0eD-z"	16	!"For input string: \".e 8C7CBC -0eD-z\" under radix 16"	!"For input string: \".e 8C7CBC -0eD-z\" under radix 16"	!"For input string: \".e 8C7CBC -0eD-z\" under radix 16"
+"B\uff41C"	16	2988	2988	2988
+"116"	16	278	278	278
+"34\uff11\uff11AB5Ff. xz8\uff41ex5D"	16	!"For input string: \"34\uff11\uff11AB5Ff. xz8\uff41ex5D\" under radix 16"	!"For input string: \"34\uff11\uff11AB5Ff. xz8\uff41ex5D\" under radix 16"	!"For input string: \"34\uff11\uff11AB5Ff. xz8\uff41ex5D\" under radix 16"
+"3962319251529177846"	16	!"For input string: \"3962319251529177846\" under radix 16"	!"For input string: \"3962319251529177846\" under radix 16"	!"For input string: \"3962319251529177846\" under radix 16"
+"a1"	16	161	161	161
+"8773558756"	16	!"For input string: \"8773558756\" under radix 16"	581755570006	1934985046
+"43"	16	67	67	67
+"3131948126793531"	16	!"For input string: \"3131948126793531\" under radix 16"	3544777664134460721	645477681
+"acf9eF8C6bA"	16	!"For input string: \"acf9eF8C6bA\" under radix 16"	11886841611962	-1627863366
+"E\uff117F19\u0661\u06618f\uff41559E6\uff412"	16	!"For input string: \"E\uff117F19\u0661\u06618f\uff41559E6\uff412\" under radix 16"	!"For input string: \"E\uff117F19\u0661\u06618f\uff41559E6\uff412\" under radix 16"	!"For input string: \"E\uff117F19\u0661\u06618f\uff41559E6\uff412\" under radix 16"
+"6d7- \uff11\uff1187z9\u0661591"	16	!"For input string: \"6d7- \uff11\uff1187z9\u0661591\" under radix 16"	!"For input string: \"6d7- \uff11\uff1187z9\u0661591\" under radix 16"	!"For input string: \"6d7- \uff11\uff1187z9\u0661591\" under radix 16"
+"-d+7.8Fx\u06612zBFEA+0B+0"	16	!"For input string: \"-d+7.8Fx\u06612zBFEA+0B+0\" under radix 16"	!"For input string: \"-d+7.8Fx\u06612zBFEA+0B+0\" under radix 16"	!"For input string: \"-d+7.8Fx\u06612zBFEA+0B+0\" under radix 16"
+"037519073232674"	16	!"For input string: \"037519073232674\" under radix 16"	15570804567910004	1931683444
+"4\uff41fe7.F2ef"	16	!"For input string: \"4\uff41fe7.F2ef\" under radix 16"	!"For input string: \"4\uff41fe7.F2ef\" under radix 16"	!"For input string: \"4\uff41fe7.F2ef\" under radix 16"
+"3370"	16	13168	13168	13168
+"c\uff41x\uff11e"	16	!"For input string: \"c\uff41x\uff11e\" under radix 16"	!"For input string: \"c\uff41x\uff11e\" under radix 16"	!"For input string: \"c\uff41x\uff11e\" under radix 16"
+"3502477874117748481"	16	!"For input string: \"3502477874117748481\" under radix 16"	!"For input string: \"3502477874117748481\" under radix 16"	!"For input string: \"3502477874117748481\" under radix 16"
+"B\u06613A"	16	45370	45370	45370
+"27066560"	16	654730592	654730592	654730592
+"aAEz2bb1C\u0661E36z-"	16	!"For input string: \"aAEz2bb1C\u0661E36z-\" under radix 16"	!"For input string: \"aAEz2bb1C\u0661E36z-\" under radix 16"	!"For input string: \"aAEz2bb1C\u0661E36z-\" under radix 16"
+"29114131161"	16	!"For input string: \"29114131161\" under radix 16"	2822130307425	336793953
+"abBde0"	16	11255264	11255264	11255264
+"3085075"	16	50876533	50876533	50876533
+"5zF 3"	16	!"For input string: \"5zF 3\" under radix 16"	!"For input string: \"5zF 3\" under radix 16"	!"For input string: \"5zF 3\" under radix 16"
+"fxF\u0661Ax-Acbb0\uff41 A7c4"	16	!"For input string: \"fxF\u0661Ax-Acbb0\uff41 A7c4\" under radix 16"	!"For input string: \"fxF\u0661Ax-Acbb0\uff41 A7c4\" under radix 16"	!"For input string: \"fxF\u0661Ax-Acbb0\uff41 A7c4\" under radix 16"
+"73708669947422"	16	!"For input string: \"73708669947422\" under radix 16"	32493344920990754	1771336738
+"BxF41f7579+D5+"	16	!"For input string: \"BxF41f7579+D5+\" under radix 16"	!"For input string: \"BxF41f7579+D5+\" under radix 16"	!"For input string: \"BxF41f7579+D5+\" under radix 16"
+"26141"	16	155969	155969	155969
+"\uff41c\uff11"	16	2753	2753	2753
+"69884318699363554"	16	!"For input string: \"69884318699363554\" under radix 16"	!"For input string: \"69884318699363554\" under radix 16"	!"For input string: \"69884318699363554\" under radix 16"
+"4\uff1127bDBd66C"	16	!"For input string: \"4\uff1127bDBd66C\" under radix 16"	4477433927276	2078004844
+"76179320350"	16	!"For input string: \"76179320350\" under radix 16"	8115226542928	2033320784
+"\uff11"	16	1	1	1
+"835299923172011232"	16	!"For input string: \"835299923172011232\" under radix 16"	!"For input string: \"835299923172011232\" under radix 16"	!"For input string: \"835299923172011232\" under radix 16"
+"b-\uff411E2Bb\u0661+F"	16	!"For input string: \"b-\uff411E2Bb\u0661+F\" under radix 16"	!"For input string: \"b-\uff411E2Bb\u0661+F\" under radix 16"	!"For input string: \"b-\uff411E2Bb\u0661+F\" under radix 16"
+"654101540931729726"	16	!"For input string: \"654101540931729726\" under radix 16"	!"For input string: \"654101540931729726\" under radix 16"	!"For input string: \"654101540931729726\" under radix 16"
+" e"	16	!"For input string: \" e\" under radix 16"	!"For input string: \" e\" under radix 16"	!"For input string: \" e\" under radix 16"

@@ -4,6 +4,7 @@
 // zero"; printed by OpenJDK 21.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
@@ -75,4 +76,30 @@ test('JavaString.valueOf is java.lang.String.valueOf(char[], int, int): the rang
   assert.throws(() => JavaString.valueOf(chars(), 5, 0), outOfBounds('Range [5, 5 + 0) out of bounds for length 4'));
   assert.throws(() => JavaString.valueOf(chars(), 2, -1), outOfBounds('Range [2, 2 + -1) out of bounds for length 4'));
   assert.throws(() => JavaString.valueOf(null, 0, 0), (e) => e instanceof PageTypeError);
+});
+
+// JavaString.split (the io wave, Task 4): every expected value printed by OpenJDK 21, by the program tests/unit/fixtures/java-parse/
+// string-split.txt holds in its "#" lines (run with the source launcher; docs/TESTING.md, "The OpenJDK 21 harness"): 185 texts split
+// by " " with the limits 0, -1, 1, 2, 9 and 12, as HomeXMLHandler.java splits its lists of values (split(" "), split(" ", 9),
+// split(" ", 12)).
+const SPLIT = readFileSync(new URL('../fixtures/java-parse/string-split.txt', import.meta.url), 'utf8').split('\n')
+  .filter((line) => line !== '' && !line.startsWith('#')).map((line) => line.split('\t'));
+
+test('JavaString.split is java.lang.String.split(String, int) with a one-character regex (string-split.txt, OpenJDK 21)', () => {
+  assert.equal(SPLIT.length, 1110);
+  for (const [text, limit, parts] of SPLIT) {
+    assert.deepEqual(Array.from(JavaString.split(JSON.parse(text), ' ', Number(limit))), JSON.parse(parts), `${text} ${limit}`);
+  }
+  // String.split(regex) is split(regex, 0): the empty parts at the end left out (" ".split(" ") has none)
+  assert.deepEqual(Array.from(JavaString.split('a b  ', ' ')), ['a', 'b']);
+  assert.deepEqual(Array.from(JavaString.split(' ', ' ')), []);
+  // another one-character regex that is no metacharacter splits the same way
+  assert.deepEqual(Array.from(JavaString.split('a,b,', ',')), ['a', 'b']);
+});
+
+test('JavaString.split refuses a regex outside its one case, and a null value throws (a NullPointerException)', () => {
+  for (const regex of ['.', '|', '\\', 'ab', '']) {
+    assert.throws(() => JavaString.split('a.b', regex), /only a one-character regex that is not a metacharacter is supported/);
+  }
+  assert.throws(() => JavaString.split(null, ' '), (e) => e instanceof PageTypeError);
 });
