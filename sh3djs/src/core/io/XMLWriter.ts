@@ -60,6 +60,10 @@ class XMLWriter {
      * Writes an end tag for the given element.
      */
     public writeEndElement() {
+        if (this.elements.length === 0) {
+            // Stack.pop of an empty stack (docs/FORK.md, defect 220)
+            throw new EmptyStackException();
+        }
         const element: string = /* pop */this.elements.pop();
         if (this.emptyElement){
             this.out.write("/>");
@@ -199,7 +203,9 @@ class XMLWriter {
      */
     public writeBigDecimalAttribute(name: string, value: Big) {
         if (value != null){
-            this.writeAttribute$java_lang_String$java_lang_String(name, /* valueOf */String(value).toString());
+            // BigDecimal.toString of the value at its smallest scale that is not negative, as Big.js keeps no scale: the digits,
+            // "E" and the exponent below 10^-6, else plain digits (docs/FORK.md, defect 223)
+            this.writeAttribute$java_lang_String$java_lang_String(name, value.e < -6 ? value.toExponential().replace("e", "E") : value.toFixed());
         }
     }
 
@@ -256,6 +262,10 @@ class XMLWriter {
     }
 
     public write$char_A$int$int(buffer: string[], offset: number, length: number) {
+        if ((buffer.length | offset | length) < 0 || length > buffer.length - offset) {
+            // new String(char[], int, int) checks the range first (docs/FORK.md, defect 221)
+            throw XMLWriter.stringIndexOutOfBounds("Range [" + offset + ", " + offset + " + " + length + ") out of bounds for length " + buffer.length);
+        }
         this.writeText(buffer.join('').substr(offset, length));
     }
 
@@ -276,7 +286,23 @@ class XMLWriter {
     }
 
     public write$java_lang_String$int$int(str: string, offset: number, length: number) {
-        this.writeText(str.substring(offset, offset + length));
+        const end = (offset + length) | 0; // an int sum
+        if (offset < 0 || offset > end || end > str.length) {
+            // String.substring checks the range first (docs/FORK.md, defect 222)
+            throw XMLWriter.stringIndexOutOfBounds("Range [" + offset + ", " + end + ") out of bounds for length " + str.length);
+        }
+        this.writeText(str.substring(offset, end));
+    }
+
+    /**
+     * Returns Java's StringIndexOutOfBoundsException with the given message, as the core throws it: the IndexOutOfBoundsException
+     * bridge with its subclass after Throwable (docs/TESTING.md, "Java exceptions in the core").
+     * @private
+     */
+    /*private*/ static stringIndexOutOfBounds(message: string): Error {
+        const exception = new IndexOutOfBoundsException(message);
+        exception.__classes.splice(1, 0, 'java.lang.StringIndexOutOfBoundsException');
+        return exception;
     }
 }
 XMLWriter["__class"] = "com.eteks.sweethome3d.io.XMLWriter";

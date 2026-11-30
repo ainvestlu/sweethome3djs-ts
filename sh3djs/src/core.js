@@ -138,6 +138,25 @@ NumberFormatException.prototype = Object.create(Error.prototype,
 
 
 /**
+ * Creates an EmptyStackException instance, as <code>XMLWriter.writeEndElement</code> throws it when no element is open
+ * (<code>java.util.Stack.pop</code>): like IndexOutOfBoundsException, a JavaScript Error, an instance of this bridge, whose
+ * <code>__classes</code> lists the Java class and its superclasses (docs/TESTING.md, "Java exceptions in the core"). Java's message
+ * is null: the Error has none of its own (<code>message</code> is Error's empty one).
+ * Adapted from java.util.EmptyStackException()
+ * @constructor
+ */
+function EmptyStackException() {
+  var exception = Object.defineProperty(new Error(), "__classes",
+      { configurable: true, value: ["java.lang.Throwable", "java.util.EmptyStackException", "java.lang.Object",
+                                    "java.lang.RuntimeException", "java.lang.Exception"] });
+  Object.setPrototypeOf(exception, EmptyStackException.prototype);
+  return exception;
+}
+EmptyStackException.prototype = Object.create(Error.prototype,
+    { constructor: { configurable: true, writable: true, value: EmptyStackException } });
+
+
+/**
  * System class.
  * @class
  * @ignore

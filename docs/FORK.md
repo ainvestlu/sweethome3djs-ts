@@ -457,6 +457,10 @@ the 15 counted are, in order:
 | 217 | Step 1d plan 4, final review: `ObserverCamera.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
 | 218 | Step 1d plan 4, final review: `Label.getGroundElevation` added the level's elevation in doubles (defect 166's mismatch, an overflow) | `git log --grep "(defects 218, 219)"` |
 | 219 | Step 1d plan 4, final review: `Polyline.getGroundElevation` added the level's elevation in doubles (defect 166's mismatch, an overflow) | `git log --grep "(defects 218, 219)"` |
+| 220 | io wave, Task 2: `XMLWriter.writeEndElement` with no element open wrote `</undefined>` or `/>` where Java's `Stack.pop` throws `EmptyStackException` | `git log --grep "(defects 220-223)"` |
+| 221 | io wave, Task 2: `XMLWriter.write(char[], int, int)` wrote what it found of a range outside the array where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 220-223)"` |
+| 222 | io wave, Task 2: `XMLWriter.write(String, int, int)` clamped or swapped a range outside the string where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 220-223)"` |
+| 223 | io wave, Task 2: `XMLWriter.writeBigDecimalAttribute` wrote Big.js's exponent (`1.5e-7`, `1.5e+21`) where Java's `BigDecimal.toString` writes `1.5E-7` and plain digits | `git log --grep "(defects 220-223)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -633,6 +637,11 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   `0.196`, the core `1.96`; equal for a price of scale 2 (`10.00`). Likewise `setPrice` and `setValueAddedTaxPercentage` compare with
   Big.js's `eq` (the adapter's `equals` macro, `:502-508`), where Java's `BigDecimal.equals` also compares the scales (`2.0` and `2.00`
   differ). A port of Java's scale would need a decimal type that keeps it.
+- `XMLWriter.writeBigDecimalAttribute` (found in the io wave, Task 2; the JS edition's design, kept, as `getValueAddedTax`'s scale
+  above): Java's `BigDecimal.toString` writes the value's scale, `12.50` for `new BigDecimal("12.50")` and `1E+21` for
+  `new BigDecimal("1e21")` (scale -21), printed by OpenJDK 21; the adapter maps `BigDecimal` to Big.js, which keeps no scale, so the
+  core writes `12.5` and `1000000000000000000000` (defect 223 writes each value at its smallest scale that is not negative). Java
+  reads both back as the same number; `BigDecimal.equals` would tell them apart.
 - *Kept in plan 4, Task 8, with `Home`'s lists (the last entry below; the JS edition's design)*: `HomeFurnitureGroup`'s lists (found in plan 4, Task 5; to settle with `Home`'s, plan 4 Task 8): Java keeps
   `Collections.unmodifiableList(furniture)`, a view of the list the constructor is given (`HomeFurnitureGroup.java:106`), and
   `getFurniture` returns an unmodifiable view (`:332-334`, `UnsupportedOperationException` on a change); the core copies the given
@@ -3445,6 +3454,52 @@ made.
 - Before: `6.0000000109955115E38`. After: `Math.fround` of the sum. Reach: none at a plan's scale (the overflow alone);
   `Polyline3D.js:175` reads the value.
 - Proof: the `(defect 219)` test of `tests/unit/core/model/Polyline.test.mjs`, red before the fix.
+
+### XMLWriter.writeEndElement with no element open wrote an end tag (2026-11-30, io wave, Task 2; defect 220)
+
+- Java: `writeEndElement` (`XMLWriter.java:65-77`) starts with `this.elements.pop()`, and `Stack.pop` of an empty stack throws
+  `java.util.EmptyStackException` (message null). Printed by OpenJDK 21: with no element ever open, the exception and only the XML
+  declaration written; after `<a/>`, the exception and nothing more.
+- Before: the JS array's `pop()` gave `undefined`, and the writer went on: it wrote `\n</undefined>`, with no element ever open as
+  after `<a/>`. Reach: none in the core (the exporters close what they open).
+- After: the writer throws the new bridge `EmptyStackException` of `sh3djs/src/core.js` (an Error listing Java's classes in
+  `__classes`, docs/TESTING.md "Java exceptions in the core") before writing anything.
+- Proof: the `(defect 220)` test of `tests/unit/core/io/XMLWriter.test.mjs`, red before the fix (no exception);
+  `tests/unit/core/EmptyStackException.test.mjs` for the bridge.
+
+### XMLWriter.write(char[], int, int) wrote a range outside the array (2026-11-30, io wave, Task 2; defect 221)
+
+- Java: `write(char[], int, int)` (`XMLWriter.java:231-233`) writes `new String(buffer, offset, length)`, which checks the range
+  first (`Preconditions.checkFromIndexSize`). Printed by OpenJDK 21 for `{'a', '&', 'c', 'd'}`: `(1, 5)`, `(-1, 2)`, `(5, 0)` and
+  `(2, -1)` throw `StringIndexOutOfBoundsException` (`Range [1, 1 + 5) out of bounds for length 4`, ...), the start tag still open.
+- Before: `buffer.join('').substr(offset, length)` wrote what it found (`&amp;cd` for `(1, 5)`, `d` for `(-1, 2)`), counted a negative offset from the end
+  and wrote nothing for a negative length, closing the start tag each time. Reach: none in the core (no caller).
+- After: Java's check and message, then the text, as before.
+- Proof: the `(defect 221)` test, red before the fix (no exception).
+
+### XMLWriter.write(String, int, int) clamped or swapped a range outside the string (2026-11-30, io wave, Task 2; defect 222)
+
+- Java: `write(String, int, int)` (`XMLWriter.java:238-240`) writes `str.substring(offset, offset + length)`, the end an int sum,
+  which checks the range first (`Preconditions.checkFromToIndex`). Printed by OpenJDK 21 for `"hello world"`: `(6, 10)`, `(-1, 2)`,
+  `(12, 0)`, `(2, -1)`, `(3, -3)` and `(1, 2147483647)` throw `StringIndexOutOfBoundsException` (`Range [6, 16) out of bounds for
+  length 11`, ..., `Range [1, -2147483648) ...`: the sum wraps), the start tag still open.
+- Before: JavaScript's `substring` clamped the indices to the string and swapped them when the end came first (`world` for
+  `(6, 10)`, `e` for `(2, -1)`), closing the start tag. Reach: none in the core (no caller).
+- After: the int end, Java's check and message, then the text.
+- Proof: the `(defect 222)` test, red before the fix (no exception).
+
+### XMLWriter.writeBigDecimalAttribute wrote Big.js's exponent (2026-11-30, io wave, Task 2; defect 223)
+
+- Java: `writeBigDecimalAttribute` (`XMLWriter.java:176-180`) writes `String.valueOf(value)`, `BigDecimal.toString`: plain digits
+  while the adjusted exponent is at least -6 and the scale not negative, else the digits, `E` and the exponent. Printed by OpenJDK
+  21 for `new BigDecimal(<text>)`: `1.5E-7`, `1E-7` (also from `0.0000001`), `-1.5E-7`, `1.23456789E-10`, and plain digits for
+  `1500000000000000000000`, `1000000000000000000000` and `123456789012345678901234567890` (scale 0).
+- Before: `String(value)`, Big.js's `toString`, which writes an exponent with a lower case `e` below 10^-6 (`1.5e-7`) and from
+  10^21 up (`1.5e+21`, `1.2345678901234567890123456789e+29`). Reach: a price under a millionth or from 10^21 up (none in the bundled
+  catalogues); Java reads either form back.
+- After: `BigDecimal.toString` of the value at its smallest scale that is not negative, which is what Big.js holds: below 10^-6
+  Big.js's `toExponential()` with `E`, else `toFixed()`. A Big keeps no scale (the next entry of "Findings left unfixed").
+- Proof: the `(defect 223)` test, red before the fix (`1.5e-7`, ...).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

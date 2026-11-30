@@ -22,7 +22,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['CoreTools.js'] });
-const { XMLWriter, StringWriter, Big } = page;
+const { XMLWriter, StringWriter, Big, IndexOutOfBoundsException } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 const HEADER = "<?xml version='1.0'?>\n";
@@ -321,4 +321,67 @@ test('write(char[], int, int) and write(String, int, int) of null throw NullPoin
   // both. A JS null has no type: both are this one call
   assert.throws(() => writer.write(null, 0, 0), PageTypeError);
   assert.equal(out.toString(), `${HEADER}<e`);
+});
+
+test('writeEndElement() with no element open throws EmptyStackException and writes nothing (XW:65-66) (defect 220)', () => {
+  // XW:66: Stack.pop of an empty stack throws java.util.EmptyStackException, whose message is null (printed by OpenJDK 21:
+  // "java.util.EmptyStackException: null", the declaration alone written; after <a/>, "<a/>" and nothing more)
+  const emptyStack = (e) => e instanceof page.EmptyStackException && e.message === ''
+    && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.util.EmptyStackException',
+      'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
+  const out = new StringWriter();
+  const writer = new XMLWriter(out);
+  assert.throws(() => writer.writeEndElement(), emptyStack);
+  assert.equal(out.toString(), HEADER);
+  writer.writeStartElement('a');
+  writer.writeEndElement();
+  assert.throws(() => writer.writeEndElement(), emptyStack);
+  assert.equal(out.toString(), `${HEADER}<a/>`);
+});
+
+/** Java's StringIndexOutOfBoundsException of the given message, as the core makes it (docs/TESTING.md, "Java exceptions in the core"). */
+const stringIndexOutOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsException && e.message === message
+  && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
+    'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
+
+test('write(char[], int, int) of a range outside the array throws StringIndexOutOfBoundsException and writes nothing (XW:231-233) (defect 221)', () => {
+  // XW:232: new String(char[], int, int) checks the range first (Preconditions.checkFromIndexSize); printed by OpenJDK 21, each
+  // time with the start tag still open (written: <e)
+  const cases = [[1, 5, 'Range [1, 1 + 5) out of bounds for length 4'], [-1, 2, 'Range [-1, -1 + 2) out of bounds for length 4'],
+    [5, 0, 'Range [5, 5 + 0) out of bounds for length 4'], [2, -1, 'Range [2, 2 + -1) out of bounds for length 4']];
+  for (const [offset, length, message] of cases) {
+    const { out, writer } = open();
+    assert.throws(() => writer.write(pageArray(page, ['a', '&', 'c', 'd']), offset, length), stringIndexOutOfBounds(message));
+    assert.equal(out.toString(), `${HEADER}<e`);
+  }
+  // within the range: printed by OpenJDK 21, &amp;c for (1, 2)
+  const { out, writer } = open();
+  writer.write(pageArray(page, ['a', '&', 'c', 'd']), 1, 2);
+  assert.equal(out.toString(), `${HEADER}<e>&amp;c`);
+});
+
+test('write(String, int, int) of a range outside the string throws StringIndexOutOfBoundsException and writes nothing (XW:238-240) (defect 222)', () => {
+  // XW:239: String.substring(offset, offset + length) checks the range first (Preconditions.checkFromToIndex), the end an int
+  // sum; printed by OpenJDK 21, each time with the start tag still open (written: <e)
+  const cases = [[6, 10, 'Range [6, 16) out of bounds for length 11'], [-1, 2, 'Range [-1, 1) out of bounds for length 11'],
+    [12, 0, 'Range [12, 12) out of bounds for length 11'], [2, -1, 'Range [2, 1) out of bounds for length 11'],
+    [3, -3, 'Range [3, 0) out of bounds for length 11'], [1, 2147483647, 'Range [1, -2147483648) out of bounds for length 11']];
+  for (const [offset, length, message] of cases) {
+    const { out, writer } = open();
+    assert.throws(() => writer.write('hello world', offset, length), stringIndexOutOfBounds(message));
+    assert.equal(out.toString(), `${HEADER}<e`);
+  }
+});
+
+test('writeBigDecimalAttribute(String, BigDecimal) writes an exponent as BigDecimal.toString does (XW:176-180) (defect 223)', () => {
+  const { out, writer } = open();
+  for (const value of ['1.5e-7', '1e-7', '-1.5e-7', '1.23456789e-10', '0.0000001', '1500000000000000000000', '1000000000000000000000',
+    '123456789012345678901234567890']) {
+    writer.writeBigDecimalAttribute('v', new Big(value));
+  }
+  // printed by OpenJDK 21 for new BigDecimal(<the same text>): below 10^-6 (an adjusted exponent under -6) the digits, "E" and the
+  // exponent; from 10^21 up plain digits, those texts giving a BigDecimal of scale 0. A Big holds no scale (docs/FORK.md, "Findings
+  // left unfixed"): Java writes new BigDecimal("1e21") as 1E+21, its scale -21, where the core writes every value as its smallest
+  // scale that is not negative would
+  assert.equal(out.toString(), `${HEADER}<e v='1.5E-7' v='1E-7' v='-1.5E-7' v='1.23456789E-10' v='1E-7' v='1500000000000000000000' v='1000000000000000000000' v='123456789012345678901234567890'`);
 });

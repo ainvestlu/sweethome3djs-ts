@@ -144,6 +144,18 @@ declare class NumberFormatException extends Error {
 }
 
 /**
+ * A bridge to the JavaScript implementation of java.util.EmptyStackException() (src/core.js), which
+ * <code>XMLWriter.writeEndElement</code> throws when no element is open: <code>new</code> gives an Error with no message (Java's
+ * is null), an instance of this bridge, with the Java classes in <code>__classes</code>.
+ * @private
+ */
+declare class EmptyStackException extends Error {
+    /** The Java class, then its superclasses: java.lang.Throwable, java.util.EmptyStackException, java.lang.Object, ... */
+    public __classes: string[];
+    public constructor();
+}
+
+/**
  * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
  * @private
  */
