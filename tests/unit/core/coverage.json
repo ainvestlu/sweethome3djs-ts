@@ -100,16 +100,16 @@
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
     "lines": {
-      "covered": 295,
-      "total": 295
+      "covered": 276,
+      "total": 276
     },
     "branches": {
-      "covered": 58,
-      "total": 58
+      "covered": 50,
+      "total": 50
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 14,
+      "total": 14
     },
     "setAside": {
       "branches": {
@@ -1585,16 +1585,16 @@
   },
   "sh3djs/src/core/model/ObjectProperty.ts": {
     "lines": {
-      "covered": 293,
-      "total": 293
+      "covered": 261,
+      "total": 261
     },
     "branches": {
-      "covered": 73,
-      "total": 74
+      "covered": 66,
+      "total": 67
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {

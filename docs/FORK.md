@@ -1445,6 +1445,8 @@ keeps a returned list across an `add` (`TextureChoiceComponent.js:235`, `:342`, 
 - Before: JavaScript's `substring` returned `""` and the flag became false.
 - After: a private static `ObjectProperty.substring` throws an `Error` whose `__classes` name `java.lang.StringIndexOutOfBoundsException`
   and its superclasses, with Java's message (docs/TESTING.md, "Java exceptions in the core"), else returns JavaScript's `substring`.
+  Since the io wave's Task 2 (review fix round) the check is the `JavaString.substring` bridge of `sh3djs/src/core.js`, shared with
+  `XMLWriter`.
 - Reach: as defect 43 (no caller). No existing unit, golden or e2e test changed outcome.
 - Proof: the `(defect 45)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (printed by OpenJDK 21). With
   it plan 2's 15 numbers (31-45) are used; the mismatches found after them are under "Findings left unfixed".
@@ -1619,7 +1621,8 @@ was given. A new compass therefore always sits at Greenwich, the table's `"UTC"`
   length 0`), for `new ObjectProperty("")` and the empty names `fromDescription` reads from `" "` or `" :PRICE"` (`:119`).
 - Before: JavaScript's `charAt(0)` returned `""`, and so did the method. Listed under "Findings left unfixed" by plan 2.
 - After: a private static `ObjectProperty.charAt` throws the `Error` whose `__classes` name `java.lang.StringIndexOutOfBoundsException`
-  and its superclasses, as `ObjectProperty.substring` does (defect 45; docs/TESTING.md, "Java exceptions in the core").
+  and its superclasses, as `ObjectProperty.substring` does (defect 45; docs/TESTING.md, "Java exceptions in the core"). Since the io
+  wave's Task 2 (review fix round) it is the `JavaString.charAt` bridge of `sh3djs/src/core.js`.
 - Reach: as defect 54 (no caller).
 - Proof: the `(defect 55)` test of `tests/unit/core/model/ObjectProperty.test.mjs`, red before the fix (`Missing expected exception`).
 

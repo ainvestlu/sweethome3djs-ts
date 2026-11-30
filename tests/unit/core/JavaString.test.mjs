@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { JavaString } = page;
+const { JavaString, IndexOutOfBoundsException } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 test('JavaString.hashCode is java.lang.String.hashCode over the UTF-16 code units, in int arithmetic', () => {
@@ -24,4 +24,55 @@ test('JavaString.hashCode is java.lang.String.hashCode over the UTF-16 code unit
 
 test('JavaString.hashCode of null throws, as a call on a null String does (a NullPointerException)', () => {
   assert.throws(() => JavaString.hashCode(null), (e) => e instanceof PageTypeError);
+});
+
+// java.lang.String's range checks (JDK 21: Preconditions.checkFromToIndex, checkIndex and checkFromIndexSize with the
+// StringIndexOutOfBoundsException formatter). Every value below printed by OpenJDK 21 (`"hello world".substring(6, 16)`, ...,
+// `new String(new char[] {'a', '&', 'c', 'd'}, 1, 5)`).
+/** Java's StringIndexOutOfBoundsException of the given message, as the core makes it (docs/TESTING.md, "Java exceptions in the core"). */
+const outOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsException && e.message === message
+  && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
+    'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
+
+test('JavaString.substring is java.lang.String.substring(int, int) and substring(int): the range checked first', () => {
+  const s = 'hello world';
+  assert.equal(JavaString.substring(s, 0, 11), 'hello world');
+  assert.equal(JavaString.substring(s, 6, 11), 'world');
+  assert.equal(JavaString.substring(s, 11, 11), '');
+  assert.equal(JavaString.substring(s, 0, 0), '');
+  assert.equal(JavaString.substring(s, 3, 5), 'lo');
+  assert.equal(JavaString.substring(s, 0), 'hello world');
+  assert.equal(JavaString.substring(s, 6), 'world');
+  assert.equal(JavaString.substring(s, 11), '');
+  assert.throws(() => JavaString.substring(s, 6, 16), outOfBounds('Range [6, 16) out of bounds for length 11'));
+  assert.throws(() => JavaString.substring(s, -1, 1), outOfBounds('Range [-1, 1) out of bounds for length 11'));
+  assert.throws(() => JavaString.substring(s, 12, 12), outOfBounds('Range [12, 12) out of bounds for length 11'));
+  assert.throws(() => JavaString.substring(s, 2, 1), outOfBounds('Range [2, 1) out of bounds for length 11'));
+  assert.throws(() => JavaString.substring(s, 1, -2147483648), outOfBounds('Range [1, -2147483648) out of bounds for length 11'));
+  assert.throws(() => JavaString.substring(s, 12), outOfBounds('Range [12, 11) out of bounds for length 11'));
+  assert.throws(() => JavaString.substring(s, -1), outOfBounds('Range [-1, 11) out of bounds for length 11'));
+  // a null string: Java's NullPointerException
+  assert.throws(() => JavaString.substring(null, 0, 0), (e) => e instanceof PageTypeError);
+});
+
+test('JavaString.charAt is java.lang.String.charAt: the index checked first', () => {
+  assert.equal(JavaString.charAt('hello world', 0), 'h');
+  assert.equal(JavaString.charAt('hello world', 10), 'd');
+  assert.throws(() => JavaString.charAt('hello world', 11), outOfBounds('Index 11 out of bounds for length 11'));
+  assert.throws(() => JavaString.charAt('hello world', -1), outOfBounds('Index -1 out of bounds for length 11'));
+  assert.throws(() => JavaString.charAt('', 0), outOfBounds('Index 0 out of bounds for length 0'));
+  assert.throws(() => JavaString.charAt(null, 0), (e) => e instanceof PageTypeError);
+});
+
+test('JavaString.valueOf is java.lang.String.valueOf(char[], int, int): the range checked first', () => {
+  const chars = () => vm.runInContext("['a', '&', 'c', 'd']", page); // a char[] of the page's realm
+  assert.equal(JavaString.valueOf(chars(), 0, 4), 'a&cd');
+  assert.equal(JavaString.valueOf(chars(), 1, 2), '&c');
+  assert.equal(JavaString.valueOf(chars(), 4, 0), '');
+  assert.equal(JavaString.valueOf(chars(), 0, 0), '');
+  assert.throws(() => JavaString.valueOf(chars(), 1, 5), outOfBounds('Range [1, 1 + 5) out of bounds for length 4'));
+  assert.throws(() => JavaString.valueOf(chars(), -1, 2), outOfBounds('Range [-1, -1 + 2) out of bounds for length 4'));
+  assert.throws(() => JavaString.valueOf(chars(), 5, 0), outOfBounds('Range [5, 5 + 0) out of bounds for length 4'));
+  assert.throws(() => JavaString.valueOf(chars(), 2, -1), outOfBounds('Range [2, 2 + -1) out of bounds for length 4'));
+  assert.throws(() => JavaString.valueOf(null, 0, 0), (e) => e instanceof PageTypeError);
 });

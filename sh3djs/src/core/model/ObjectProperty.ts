@@ -120,13 +120,14 @@ class ObjectProperty {
                 // OP:130, Type.valueOf (docs/FORK.md, defect 43)
                 type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", attributes[0]);
                 for (let i = 1; i < attributes.length; i++) {
-                    // each value is read one character after its '=' (OP:133, 135, 137, upstream's own offset, kept)
+                    // each value is read one character after its '=' (OP:133, 135, 137, upstream's own offset, kept); past the
+                    // end, Java's substring throws StringIndexOutOfBoundsException (docs/FORK.md, defect 45)
                     if (ObjectProperty.startsWith(attributes[i], "displayable=")) {
-                        displayable = ObjectProperty.isTrue(ObjectProperty.substring(attributes[i], "displayable=".length + 1));
+                        displayable = ObjectProperty.isTrue(JavaString.substring(attributes[i], "displayable=".length + 1));
                     } else if (ObjectProperty.startsWith(attributes[i], "modifiable=")) {
-                        modifiable = ObjectProperty.isTrue(ObjectProperty.substring(attributes[i], "modifiable=".length + 1));
+                        modifiable = ObjectProperty.isTrue(JavaString.substring(attributes[i], "modifiable=".length + 1));
                     } else if (ObjectProperty.startsWith(attributes[i], "exportable=")) {
-                        exportable = ObjectProperty.isTrue(ObjectProperty.substring(attributes[i], "exportable=".length + 1));
+                        exportable = ObjectProperty.isTrue(JavaString.substring(attributes[i], "exportable=".length + 1));
                     } else if (ObjectProperty.startsWith(attributes[i], "displayedName=")) {
                         displayedName = description.substring(description.indexOf("displayedName=") + "displayedName=".length);
                     }
@@ -163,39 +164,6 @@ class ObjectProperty {
      */
     private static isTrue(value: string): boolean {
         return /^true$/i.test(value);
-    }
-
-    /**
-     * Returns the end of <code>s</code> from <code>beginIndex</code>, as <code>java.lang.String.substring(int)</code> does: past
-     * the end it throws Java's StringIndexOutOfBoundsException (docs/FORK.md, defect 45), where JavaScript returns "".
-     */
-    private static substring(s: string, beginIndex: number): string {
-        if (beginIndex > s.length) {
-            throw ObjectProperty.stringIndexOutOfBounds("Range [" + beginIndex + ", " + s.length + ") out of bounds for length " + s.length);
-        }
-        return s.substring(beginIndex);
-    }
-
-    /**
-     * Returns the character of <code>s</code> at <code>index</code>, as <code>java.lang.String.charAt</code> does: out of range
-     * it throws Java's StringIndexOutOfBoundsException (docs/FORK.md, defect 55), where JavaScript returns "".
-     */
-    private static charAt(s: string, index: number): string {
-        if (index < 0 || index >= s.length) {
-            throw ObjectProperty.stringIndexOutOfBounds("Index " + index + " out of bounds for length " + s.length);
-        }
-        return s.charAt(index);
-    }
-
-    /**
-     * Returns Java's StringIndexOutOfBoundsException with the given message, as the core throws it: the IndexOutOfBoundsException
-     * bridge with its subclass after Throwable (docs/TESTING.md, "Java exceptions in the core"), as Objects.checkArrayIndex makes an
-     * ArrayIndexOutOfBoundsException.
-     */
-    private static stringIndexOutOfBounds(message: string): Error {
-        const exception = new IndexOutOfBoundsException(message);
-        exception.__classes.splice(1, 0, 'java.lang.StringIndexOutOfBoundsException');
-        return exception;
     }
 
     /**
@@ -258,8 +226,8 @@ class ObjectProperty {
             throw new TypeError('Cannot invoke "String.replace(char, char)" because "this.name" is null');
         }
         const displayedName = this.name.split('_').join(' ').toLowerCase();
-        // OP:190, Character.toUpperCase(displayedName.charAt(0)) (docs/FORK.md, defects 54, 55)
-        return ObjectProperty.toUpperCase(ObjectProperty.charAt(displayedName, 0))
+        // OP:190, Character.toUpperCase(displayedName.charAt(0)) (docs/FORK.md, defects 54, 55: Java's charAt throws for "")
+        return ObjectProperty.toUpperCase(JavaString.charAt(displayedName, 0))
             + (displayedName.length > 1 ? displayedName.substring(1) : "");
     }
 

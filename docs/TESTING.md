@@ -109,7 +109,9 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
   wrote them: `['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
   'java.lang.Exception']`. A subclass is the same exception with its class added after `Throwable`: `java.lang.ArrayIndexOutOfBoundsException`
   for an array, as `Objects.checkArrayIndex` (`sh3djs/src/core.js`, the bounds check of a Java array access) does,
-  `java.lang.StringIndexOutOfBoundsException` for a string (`ObjectProperty`); only `__classes` tells a subclass apart. The message is
+  `java.lang.StringIndexOutOfBoundsException` for a string, as the bridges `JavaString.substring`, `JavaString.charAt` and
+  `JavaString.valueOf(char[], int, int)` (`sh3djs/src/core.js`, Java's string range checks, used by `ObjectProperty` and
+  `XMLWriter`) do; only `__classes` tells a subclass apart. The message is
   OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
 - **IllegalArgumentException** and the other bridged exceptions are the bridges of `sh3djs/src/core.js` (`new IllegalArgumentException(...)`).
 - A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:

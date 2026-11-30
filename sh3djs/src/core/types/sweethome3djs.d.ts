@@ -277,6 +277,18 @@ declare namespace Collator {
 declare namespace JavaString {
     /** Returns the hash code of <code>value</code>, java.lang.String.hashCode (an int). */
     function hashCode(value: string): number;
+    /**
+     * Returns <code>value.substring(beginIndex, endIndex)</code> as Java does (to the end when <code>endIndex</code> is omitted): a
+     * range outside the string throws Java's StringIndexOutOfBoundsException.
+     */
+    function substring(value: string, beginIndex: number, endIndex?: number): string;
+    /** Returns <code>value.charAt(index)</code> as Java does: an index out of range throws Java's StringIndexOutOfBoundsException. */
+    function charAt(value: string, index: number): string;
+    /**
+     * Returns Java's <code>String.valueOf(data, offset, count)</code> of a char[] (an array of one-character strings): a range
+     * outside the array throws Java's StringIndexOutOfBoundsException.
+     */
+    function valueOf(data: string[], offset: number, count: number): string;
 }
 
 /**

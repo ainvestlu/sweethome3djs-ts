@@ -265,31 +265,12 @@ class XMLWriter {
             // (char)c: the int's low 16 bits
             this.writeText(String.fromCharCode(text));
         } else if (typeof text === "string") {
-            // str.substring(offset, offset + length), the end an int sum, checked first
+            // str.substring(offset, offset + length), the end an int sum
             const begin = offset as number;
-            const end = (begin + (length as number)) | 0;
-            if (begin < 0 || begin > end || end > text.length) {
-                throw XMLWriter.stringIndexOutOfBounds("Range [" + begin + ", " + end + ") out of bounds for length " + text.length);
-            }
-            this.writeText(text.substring(begin, end));
+            this.writeText(JavaString.substring(text, begin, (begin + (length as number)) | 0));
         } else {
-            // new String(buffer, offset, length), the range checked first
-            const begin = offset as number;
-            const count = length as number;
-            if ((text.length | begin | count) < 0 || count > text.length - begin) {
-                throw XMLWriter.stringIndexOutOfBounds("Range [" + begin + ", " + begin + " + " + count + ") out of bounds for length " + text.length);
-            }
-            this.writeText(text.slice(begin, begin + count).join(""));
+            // new String(buffer, offset, length)
+            this.writeText(JavaString.valueOf(text, offset as number, length as number));
         }
-    }
-
-    /**
-     * Returns Java's StringIndexOutOfBoundsException with the given message, as the core throws it: the IndexOutOfBoundsException
-     * bridge with its subclass after Throwable (docs/TESTING.md, "Java exceptions in the core").
-     */
-    private static stringIndexOutOfBounds(message: string): Error {
-        const exception = new IndexOutOfBoundsException(message);
-        exception.__classes.splice(1, 0, "java.lang.StringIndexOutOfBoundsException");
-        return exception;
     }
 }

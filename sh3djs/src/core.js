@@ -101,7 +101,7 @@ function NoSuchElementException(message) {
  * lists the Java class and its superclasses, as every IndexOutOfBoundsException of the core is (docs/TESTING.md, "Java exceptions
  * in the core"). Like the exceptions above, it is an instance of this bridge: <code>instanceof IndexOutOfBoundsException</code> and
  * <code>instanceof Error</code> both hold, also for the subclasses the core makes from it (<code>Objects.checkArrayIndex</code>'s
- * ArrayIndexOutOfBoundsException, <code>ObjectProperty</code>'s StringIndexOutOfBoundsException), which only their
+ * ArrayIndexOutOfBoundsException, <code>JavaString</code>'s StringIndexOutOfBoundsException), which only their
  * <code>__classes</code> tell apart.
  * Adapted from java.lang.IndexOutOfBoundsException(String)
  * @constructor
@@ -536,6 +536,76 @@ JavaString.hashCode = function(value) {
     hash = (((hash << 5) - hash) + value.charCodeAt(i)) | 0; // 31 * hash + c, wrapped to an int
   }
   return hash;
+}
+
+/**
+ * Returns the part of <code>value</code> from <code>beginIndex</code> to <code>endIndex</code> (excluded), or to its end when
+ * <code>endIndex</code> is omitted, checking the range first as Java does: a range outside the string, or ending before it begins,
+ * throws Java's StringIndexOutOfBoundsException ("Range [b, e) out of bounds for length n", Preconditions.checkFromToIndex), where
+ * JavaScript's substring clamps and swaps the indices. A null value throws a TypeError, as Java's NullPointerException.
+ * Adapted from java.lang.String.substring(int, int) and substring(int)
+ * @param {string} value
+ * @param {number} beginIndex
+ * @param {number} [endIndex]
+ * @return {string}
+ */
+JavaString.substring = function(value, beginIndex, endIndex) {
+  var length = value.length;
+  if (endIndex === undefined) {
+    endIndex = length;
+  }
+  if (beginIndex < 0 || beginIndex > endIndex || endIndex > length) {
+    throw JavaString.indexOutOfBounds("Range [" + beginIndex + ", " + endIndex + ") out of bounds for length " + length);
+  }
+  return value.substring(beginIndex, endIndex);
+}
+
+/**
+ * Returns the character of <code>value</code> at <code>index</code>, checking the index first as Java does: out of range it
+ * throws Java's StringIndexOutOfBoundsException ("Index i out of bounds for length n"), where JavaScript returns "". A null value
+ * throws a TypeError, as Java's NullPointerException.
+ * Adapted from java.lang.String.charAt(int)
+ * @param {string} value
+ * @param {number} index
+ * @return {string}
+ */
+JavaString.charAt = function(value, index) {
+  if (index < 0 || index >= value.length) {
+    throw JavaString.indexOutOfBounds("Index " + index + " out of bounds for length " + value.length);
+  }
+  return value.charAt(index);
+}
+
+/**
+ * Returns the string of the <code>count</code> characters of <code>data</code> (a Java char[], an array of one-character
+ * strings) from <code>offset</code>, checking the range first as Java does: a range outside the array throws Java's
+ * StringIndexOutOfBoundsException ("Range [o, o + c) out of bounds for length n", Preconditions.checkFromIndexSize). A null
+ * array throws a TypeError, as Java's NullPointerException.
+ * Adapted from java.lang.String.valueOf(char[], int, int) (new String(char[], int, int))
+ * @param {string[]} data
+ * @param {number} offset
+ * @param {number} count
+ * @return {string}
+ */
+JavaString.valueOf = function(data, offset, count) {
+  var length = data.length;
+  if ((length | offset | count) < 0 || count > length - offset) {
+    throw JavaString.indexOutOfBounds("Range [" + offset + ", " + offset + " + " + count + ") out of bounds for length " + length);
+  }
+  return data.slice(offset, offset + count).join("");
+}
+
+/**
+ * Returns Java's StringIndexOutOfBoundsException with the given message: the IndexOutOfBoundsException bridge with its subclass
+ * after Throwable (docs/TESTING.md, "Java exceptions in the core").
+ * @param {string} message
+ * @return {IndexOutOfBoundsException}
+ * @private
+ */
+JavaString.indexOutOfBounds = function(message) {
+  var exception = new IndexOutOfBoundsException(message);
+  exception.__classes.splice(1, 0, "java.lang.StringIndexOutOfBoundsException");
+  return exception;
 }
 
 
