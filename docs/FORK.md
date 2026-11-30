@@ -516,6 +516,14 @@ the 15 counted are, in order:
 | 276 | io wave, Task 5: `HomeFurnitureGroup.setElevation` raised its pieces by a double where Java stores float sums | `git log --grep "(defects 268-277)"` |
 | 277 | io wave, Task 5: `HomeFurnitureGroup.setModelMirrored` mirrored its pieces in doubles where Java stores float angles and coordinates | `git log --grep "(defects 268-277)"` |
 | 278 | io wave, Task 5: `Home`'s default cameras held double angles where Java's are float expressions (`(float)Math.PI`, ...) | `git log --grep "(defect 278)"` |
+| 279 | io wave, Task 5: `Polyline.move` added `dx` and `dy` to its points in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 280 | io wave, Task 5: `Label.move` added `dx` and `dy` to its point in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 281 | io wave, Task 5: `DimensionLine.move` added `dx` and `dy` to its ends in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 282 | io wave, Task 5: `Room.move` added `dx` and `dy` to its points in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 283 | io wave, Task 5: `Wall.move` added `dx` and `dy` to its ends in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 284 | io wave, Task 5: `HomePieceOfFurniture.move` added `dx` and `dy` to its location in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 285 | io wave, Task 5: `Compass.move` added `dx` and `dy` to its center in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 286 | io wave, Task 5: `ObserverCamera.move` added `dx` and `dy` to its location in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -612,7 +620,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. A room's
   points the same (`HomeXMLExporter.java:665-669`, plan 3, Task 9). Reach: no live caller makes such a point (defects 74 and 79's
   reach).
-- The moves add in doubles (found in plan 3, Task 8; ruling PR-8, for plan 4 with the exporter's float rounding):
+- *Fixed in the io wave, Task 5 (defects 279-283, with `HomePieceOfFurniture`'s, `Compass`'s and `ObserverCamera`'s moves, 284-286)*: The moves add in doubles (found in plan 3, Task 8; ruling PR-8, for plan 4 with the exporter's float rounding):
   `Polyline.move` (`Polyline.java:746-755`), `Label.move` (`Label.java:348-351`), `DimensionLine.move`
   (`DimensionLine.java:642-647`), `Room.move` (`Room.java:844-853`, plan 3, Task 9) and `Wall.move` (`Wall.java:1185-1190`, plan 3,
   Task 10) add `dx` and `dy` to float coordinates, so Java stores float sums; the core adds and stores doubles
@@ -4120,6 +4128,78 @@ made.
   attributes in the commit message). The handler fixture (`tests/unit/fixtures/home-xml-handler`) now compares every number as the text
   Java writes: these were the last values that differed past the sixth digit.
 - Proof: the test "a new home's cameras hold Java's float angles (HJ:412-416, defect 278)", red before the fix.
+
+### Polyline.move added in doubles (2026-12-01, io wave, Task 5; defect 279)
+
+- Java: `move(float dx, float dy)` (`Polyline.java:746-755`) adds `dx` and `dy` to its points (`points [i][0] += dx`), float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved Polyline's coordinates in the model and in a saved home. Proof: the test "Polyline.move stores the float sums Java stores ..."
+  (defect 279), red before the fix.
+
+### Label.move added in doubles (2026-12-01, io wave, Task 5; defect 280)
+
+- Java: `move(float dx, float dy)` (`Label.java:348-351`) adds `dx` and `dy` to its point, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved Label's coordinates in the model and in a saved home. Proof: the test "Label.move stores the float sums Java stores ..."
+  (defect 280), red before the fix.
+
+### DimensionLine.move added in doubles (2026-12-01, io wave, Task 5; defect 281)
+
+- Java: `move(float dx, float dy)` (`DimensionLine.java:642-647`) adds `dx` and `dy` to its ends, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved DimensionLine's coordinates in the model and in a saved home. Proof: the test "DimensionLine.move stores the float sums Java stores ..."
+  (defect 281), red before the fix.
+
+### Room.move added in doubles (2026-12-01, io wave, Task 5; defect 282)
+
+- Java: `move(float dx, float dy)` (`Room.java:844-853`) adds `dx` and `dy` to its points, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved Room's coordinates in the model and in a saved home. Proof: the test "Room.move stores the float sums Java stores ..."
+  (defect 282), red before the fix.
+
+### Wall.move added in doubles (2026-12-01, io wave, Task 5; defect 283)
+
+- Java: `move(float dx, float dy)` (`Wall.java:1185-1190`) adds `dx` and `dy` to its ends, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved Wall's coordinates in the model and in a saved home. Proof: the test "Wall.move stores the float sums Java stores ..."
+  (defect 283), red before the fix.
+
+### HomePieceOfFurniture.move added in doubles (2026-12-01, io wave, Task 5; defect 284)
+
+- Java: `move(float dx, float dy)` (`HomePieceOfFurniture.java:1828-1831`) adds `dx` and `dy` to its location, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved HomePieceOfFurniture's coordinates in the model and in a saved home. Proof: the test "HomePieceOfFurniture.move stores the float sums Java stores ..."
+  (defect 284), red before the fix.
+
+### Compass.move added in doubles (2026-12-01, io wave, Task 5; defect 285)
+
+- Java: `move(float dx, float dy)` (`Compass.java:308-311`) adds `dx` and `dy` to its center, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved Compass's coordinates in the model and in a saved home. Proof: the test "Compass.move stores the float sums Java stores ..."
+  (defect 285), red before the fix.
+
+### ObserverCamera.move added in doubles (2026-12-01, io wave, Task 5; defect 286)
+
+- Java: `move(float dx, float dy)` (`ObserverCamera.java:298-301`) adds `dx` and `dy` to its location, float sums. Printed by OpenJDK 21: coordinates `0.1f` and
+  `0.7f` (or `0.2f`) moved by `0.2f` and `0.1f` (or `0.7f`) give `0.3` and `0.8` (or `0.9`).
+- Before: double sums (`0.30000000447034836`, `0.7999999895691872`), left so by ruling PR-8 until the exporter wrote floats.
+- After: `Math.fround` of each sum.
+- Reach: a moved ObserverCamera's coordinates in the model and in a saved home. Proof: the test "ObserverCamera.move stores the float sums Java stores ..."
+  (defect 286), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

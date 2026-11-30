@@ -305,10 +305,10 @@ class Compass extends HomeObject implements Selectable {
         return Math.fround(this.y - Math.fround(this.diameter / 2));
     }
 
-    /** Moves this compass of (<code>dx</code>, <code>dy</code>) units. */
+    /** Moves this compass of (<code>dx</code>, <code>dy</code>) units, its center the float sums Java stores (Compass.java:308-311, defect 285). */
     public move(dx: number, dy: number): void {
-        this.setX(this.x + dx);
-        this.setY(this.y + dy);
+        this.setX(Math.fround(this.x + dx));
+        this.setY(Math.fround(this.y + dy));
     }
 
     /** Returns a clone of this compass. */

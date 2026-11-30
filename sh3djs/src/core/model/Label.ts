@@ -293,10 +293,10 @@ class Label extends HomeObject implements Selectable, Elevatable {
         return Math.abs(Math.fround(x - this.x)) <= margin && Math.abs(Math.fround(y - this.y)) <= margin;
     }
 
-    /** Moves this label of (<code>dx</code>, <code>dy</code>) units. */
+    /** Moves this label of (<code>dx</code>, <code>dy</code>) units, its point the float sums Java stores (LB:348-351, defect 280). */
     public move(dx: number, dy: number): void {
-        this.setX(this.getX() + dx);
-        this.setY(this.getY() + dy);
+        this.setX(Math.fround(this.getX() + dx));
+        this.setY(Math.fround(this.getY() + dy));
     }
 
     /** Returns a clone of this label, which belongs to no level. */

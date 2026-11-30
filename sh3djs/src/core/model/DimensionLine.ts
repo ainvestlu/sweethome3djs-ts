@@ -599,12 +599,12 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
         return this.shapeCache;
     }
 
-    /** Moves this dimension line of (<code>dx</code>, <code>dy</code>) units. */
+    /** Moves this dimension line of (<code>dx</code>, <code>dy</code>) units, its ends the float sums Java stores (DimensionLine.java:642-647, defect 281). */
     public move(dx: number, dy: number): void {
-        this.setXStart(this.getXStart() + dx);
-        this.setYStart(this.getYStart() + dy);
-        this.setXEnd(this.getXEnd() + dx);
-        this.setYEnd(this.getYEnd() + dy);
+        this.setXStart(Math.fround(this.getXStart() + dx));
+        this.setYStart(Math.fround(this.getYStart() + dy));
+        this.setXEnd(Math.fround(this.getXEnd() + dx));
+        this.setYEnd(Math.fround(this.getYEnd() + dy));
     }
 
     /** Returns a clone of this dimension line, which belongs to no level. */

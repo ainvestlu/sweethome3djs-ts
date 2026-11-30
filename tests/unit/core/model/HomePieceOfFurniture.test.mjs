@@ -1222,3 +1222,14 @@ test('HomePieceOfFurniture.intersectsRectangle tests the rectangle Java stores i
     piece.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
     [false, true]);
 });
+
+test('HomePieceOfFurniture.move stores the float sums Java stores (HPF:1828-1831, defect 284)', () => {
+  // HPF:1829-1830: setX(getX() + dx), setY(getY() + dy), float sums. Printed by OpenJDK 21: a piece at (0.1f, 0.7f) moved by
+  // (0.2f, 0.1f) is at (0.3, 0.8)
+  const f = Math.fround;
+  const piece = new HomePieceOfFurniture(catalogPiece());
+  piece.setX(f(0.1));
+  piece.setY(f(0.7));
+  piece.move(f(0.2), f(0.1));
+  assert.deepEqual([piece.getX(), piece.getY()], [f(0.3), f(0.8)]);
+});

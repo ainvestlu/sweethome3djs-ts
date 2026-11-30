@@ -778,3 +778,12 @@ test('Room.intersectsRectangle tests the rectangle Java stores in floats (defect
     square.intersectsRectangle(Math.fround(1.0E-5), 3, -1000, 2),
     square.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)], [false, false, true]);
 });
+
+test('Room.move stores the float sums Java\'s += stores (Room.java:844-853, defect 282)', () => {
+  // Room.java:848-849: points [i][0] += dx; points [i][1] += dy, float sums. Printed by OpenJDK 21: new Room({{0.1f, 0.2f}, {1.3f, 2.7f},
+  // {0.7f, 3.1f}}) moved by (0.2f, 0.7f) holds [[0.3, 0.9], [1.5, 3.4], [0.9, 3.8]]
+  const f = Math.fround;
+  const moved = new Room(pageArray(page, [[f(0.1), f(0.2)], [f(1.3), f(2.7)], [f(0.7), f(3.1)]]));
+  moved.move(f(0.2), f(0.7));
+  assert.deepEqual(plain(moved.getPoints()), [[f(0.3), f(0.9)], [f(1.5), f(3.4)], [f(0.9), f(3.8)]]);
+});

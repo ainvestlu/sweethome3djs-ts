@@ -574,3 +574,12 @@ test('DimensionLine.intersectsRectangle tests the rectangle Java stores in float
     line.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
     [false, true]);
 });
+
+test('DimensionLine.move stores the float sums Java stores (DL:642-647, defect 281)', () => {
+  // DL:643-646: setXStart(getXStart() + dx), ..., float sums. Printed by OpenJDK 21: new DimensionLine(0.1f, 0.2f, 1.3f, 2.7f, 5)
+  // moved by (0.2f, 0.7f) runs from (0.3, 0.9) to (1.5, 3.4)
+  const f = Math.fround;
+  const line = new DimensionLine(f(0.1), f(0.2), f(1.3), f(2.7), 5);
+  line.move(f(0.2), f(0.7));
+  assert.deepEqual([line.getXStart(), line.getYStart(), line.getXEnd(), line.getYEnd()], [f(0.3), f(0.9), f(1.5), f(3.4)]);
+});

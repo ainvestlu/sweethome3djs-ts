@@ -863,3 +863,12 @@ test('Polyline.getGroundElevation adds the level\'s elevation in floats, as Java
   polyline.setLevel(new Level('l', Math.fround(3.0E38), 12, 250));
   assert.equal(polyline.getGroundElevation(), Infinity);
 });
+
+test('Polyline.move stores the float sums Java\'s += stores (PL:746-755, defect 279)', () => {
+  // PL:750-751: points [i][0] += dx; points [i][1] += dy, float sums. Printed by OpenJDK 21: new Polyline({{0.1f, 0.2f}, {1.3f, 2.7f}})
+  // moved by (0.2f, 0.7f) holds [[0.3, 0.9], [1.5, 3.4]] (the double sums: 0.30000000447034836, ...)
+  const f = Math.fround;
+  const line = new Polyline(pageArray(page, [[f(0.1), f(0.2)], [f(1.3), f(2.7)]]));
+  line.move(f(0.2), f(0.7));
+  assert.deepEqual(plain(line.getPoints()), [[f(0.3), f(0.9)], [f(1.5), f(3.4)]]);
+});

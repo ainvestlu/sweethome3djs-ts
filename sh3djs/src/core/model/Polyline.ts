@@ -729,8 +729,8 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Moves this polyline of (<code>dx</code>, <code>dy</code>) units, its coordinates added in doubles where Java adds floats (ruling
-     * PR-8).
+     * Moves this polyline of (<code>dx</code>, <code>dy</code>) units, each coordinate the float sum Java's <code>+=</code> stores
+     * (Polyline.java:750-751, defect 279).
      * @throws Error (Java's ArrayIndexOutOfBoundsException) if a point has fewer than two coordinates, the polyline unchanged (defect 77)
      */
     public move(dx: number, dy: number): void {
@@ -738,8 +738,10 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             const points = this.getPoints();
             for (const point of points) {
                 // a shorter point throws Java's ArrayIndexOutOfBoundsException, before any change (defect 77)
-                point[Objects.checkArrayIndex(0, point.length)] += dx;
-                point[Objects.checkArrayIndex(1, point.length)] += dy;
+                const x = Objects.checkArrayIndex(0, point.length);
+                point[x] = Math.fround(point[x] + dx);
+                const y = Objects.checkArrayIndex(1, point.length);
+                point[y] = Math.fround(point[y] + dy);
             }
             this.updatePoints(points);
         }

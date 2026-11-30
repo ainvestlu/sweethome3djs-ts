@@ -1018,12 +1018,12 @@ class Wall extends HomeObject implements Selectable, Elevatable {
         return this.shapeCache;
     }
 
-    /** Moves this wall of (<code>dx</code>, <code>dy</code>) units, its ends added in doubles where Java adds floats (ruling PR-8). */
+    /** Moves this wall of (<code>dx</code>, <code>dy</code>) units, its ends the float sums Java stores (Wall.java:1185-1190, defect 283). */
     public move(dx: number, dy: number): void {
-        this.setXStart(this.getXStart() + dx);
-        this.setYStart(this.getYStart() + dy);
-        this.setXEnd(this.getXEnd() + dx);
-        this.setYEnd(this.getYEnd() + dy);
+        this.setXStart(Math.fround(this.getXStart() + dx));
+        this.setYStart(Math.fround(this.getYStart() + dy));
+        this.setXEnd(Math.fround(this.getXEnd() + dx));
+        this.setYEnd(Math.fround(this.getYEnd() + dy));
     }
 
     /**

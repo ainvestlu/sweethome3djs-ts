@@ -1717,12 +1717,12 @@
   },
   "sh3djs/src/core/model/Polyline.ts": {
     "lines": {
-      "covered": 852,
-      "total": 852
+      "covered": 854,
+      "total": 854
     },
     "branches": {
-      "covered": 183,
-      "total": 184
+      "covered": 182,
+      "total": 183
     },
     "functions": {
       "covered": 52,
@@ -1783,8 +1783,8 @@
   },
   "sh3djs/src/core/model/Room.ts": {
     "lines": {
-      "covered": 776,
-      "total": 776
+      "covered": 778,
+      "total": 778
     },
     "branches": {
       "covered": 157,

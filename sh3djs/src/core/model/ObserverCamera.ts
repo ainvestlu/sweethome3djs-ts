@@ -250,10 +250,10 @@ class ObserverCamera extends Camera implements Selectable {
         return java.awt.geom.AffineTransform.getRotateInstance(this.getYaw(), this.getX(), this.getY());
     }
 
-    /** Moves this camera of (<code>dx</code>, <code>dy</code>) units. */
+    /** Moves this camera of (<code>dx</code>, <code>dy</code>) units, its location the float sums Java stores (ObserverCamera.java:298-301, defect 286). */
     public move(dx: number, dy: number): void {
-        this.setX(this.getX() + dx);
-        this.setY(this.getY() + dy);
+        this.setX(Math.fround(this.getX() + dx));
+        this.setY(Math.fround(this.getY() + dy));
     }
 
     /** Returns a clone of this camera. */

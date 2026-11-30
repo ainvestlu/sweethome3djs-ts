@@ -1741,11 +1741,11 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     }
 
     /**
-     * Moves this piece of (<code>dx</code>, <code>dy</code>) units.
+     * Moves this piece of (<code>dx</code>, <code>dy</code>) units, its location the float sums Java stores (HPF:1828-1831, defect 284).
      */
     public move(dx: number, dy: number): void {
-        this.setX(this.getX() + dx);
-        this.setY(this.getY() + dy);
+        this.setX(Math.fround(this.getX() + dx));
+        this.setY(Math.fround(this.getY() + dy));
     }
 
     /**

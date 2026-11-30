@@ -308,3 +308,12 @@ test('ObserverCamera.intersectsRectangle tests the rectangle Java stores in floa
     camera.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
     [false, true]);
 });
+
+test('ObserverCamera.move stores the float sums Java stores (OC:298-301, defect 286)', () => {
+  // OC:299-300: setX(getX() + dx), setY(getY() + dy), float sums. Printed by OpenJDK 21: new ObserverCamera(0.1f,
+  // 0.7f, 170, 0, 0, 1) moved by (0.2f, 0.1f) is at (0.3, 0.8)
+  const f = Math.fround;
+  const camera = new ObserverCamera(f(0.1), f(0.7), 170, 0, 0, 1);
+  camera.move(f(0.2), f(0.1));
+  assert.deepEqual([camera.getX(), camera.getY()], [f(0.3), f(0.8)]);
+});

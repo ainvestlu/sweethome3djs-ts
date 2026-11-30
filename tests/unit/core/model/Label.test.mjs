@@ -334,3 +334,12 @@ test('Label.getGroundElevation adds the level\'s elevation in floats, as Java do
   label.setLevel(new Level('l', Math.fround(3.0E38), 12, 250));
   assert.equal(label.getGroundElevation(), Infinity);
 });
+
+test('Label.move stores the float sums Java stores (LB:348-351, defect 280)', () => {
+  // LB:349-350: setX(getX() + dx), setY(getY() + dy), float sums. Printed by OpenJDK 21: new Label("t", 0.1f, 0.7f) moved by
+  // (0.2f, 0.1f) is at (0.3, 0.8) (the double sums: 0.30000000447034836, 0.7999999895691872)
+  const f = Math.fround;
+  const label = new Label('t', f(0.1), f(0.7));
+  label.move(f(0.2), f(0.1));
+  assert.deepEqual([label.getX(), label.getY()], [f(0.3), f(0.8)]);
+});

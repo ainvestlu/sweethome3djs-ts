@@ -330,3 +330,12 @@ test('Compass.intersectsRectangle tests the rectangle Java stores in floats (def
   assert.deepEqual([compass.intersectsRectangle(-1000, 2, Math.fround(1.0E-5), 3),
     compass.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)], [false, true]);
 });
+
+test('Compass.move stores the float sums Java stores (CO:308-311, defect 285)', () => {
+  // CO:309-310: setX(getX() + dx), setY(getY() + dy), float sums. Printed by OpenJDK 21: new Compass(0.1f, 0.7f, 100) moved by
+  // (0.2f, 0.1f) is at (0.3, 0.8)
+  const f = Math.fround;
+  const compass = new Compass(f(0.1), f(0.7), 100);
+  compass.move(f(0.2), f(0.1));
+  assert.deepEqual([compass.getX(), compass.getY()], [f(0.3), f(0.8)]);
+});

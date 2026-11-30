@@ -1143,3 +1143,12 @@ test('Wall.intersectsRectangle tests the rectangle Java stores in floats (defect
     wall.intersectsRectangle(-1000, 2, Math.fround(1.0E-4), 3)],
     [false, true]);
 });
+
+test('Wall.move stores the float sums Java stores (Wall.java:1185-1190, defect 283)', () => {
+  // Wall.java:1186-1189: setXStart(getXStart() + dx), ..., float sums. Printed by OpenJDK 21: new Wall(0.1f, 0.2f, 1.3f, 2.7f, 5, 250)
+  // moved by (0.2f, 0.7f) runs from (0.3, 0.9) to (1.5, 3.4)
+  const f = Math.fround;
+  const wall = new Wall(f(0.1), f(0.2), f(1.3), f(2.7), 5, 250);
+  wall.move(f(0.2), f(0.7));
+  assert.deepEqual([wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd()], [f(0.3), f(0.9), f(1.5), f(3.4)]);
+});
