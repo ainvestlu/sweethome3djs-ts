@@ -461,6 +461,11 @@ the 15 counted are, in order:
 | 221 | io wave, Task 2: `XMLWriter.write(char[], int, int)` wrote what it found of a range outside the array where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 220-223)"` |
 | 222 | io wave, Task 2: `XMLWriter.write(String, int, int)` clamped or swapped a range outside the string where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 220-223)"` |
 | 223 | io wave, Task 2: `XMLWriter.writeBigDecimalAttribute` wrote Big.js's exponent (`1.5e-7`, `1.5e+21`) where Java's `BigDecimal.toString` writes `1.5E-7` and plain digits | `git log --grep "(defects 220-223)"` |
+| 224 | io wave, Task 3: `HomeXMLExporter` wrote a room point of fewer than two coordinates (`y='undefined'`) where Java throws `ArrayIndexOutOfBoundsException` | `git log --grep "(defects 224-228)"` |
+| 225 | io wave, Task 3: `HomeXMLExporter` wrote a polyline point of fewer than two coordinates where Java throws `ArrayIndexOutOfBoundsException` | `git log --grep "(defects 224-228)"` |
+| 226 | io wave, Task 3: `HomeXMLExporter` sorted the property names of a home object with a null one and wrote the others, where Java's sort throws `NullPointerException` | `git log --grep "(defects 224-228)"` |
+| 227 | io wave, Task 3: the same for the properties of the home itself | `git log --grep "(defects 224-228)"` |
+| 228 | io wave, Task 3: `HomeXMLExporter` wrote `dashPattern=''` for an empty custom dash pattern where Java's `setLength(-1)` throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 224-228)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -552,7 +557,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   `:153`, `:179` (`Math.round(width / ratio.getValue())` and `Math.round(height * ratio.getValue())`, an `int` and a `Float` in
   `VideoController.java` and `AbstractPhotoController.java`): with `RATIO_24_10` a width of 18 gives a height of 8 where Java gives 7.
   Reach: none today (the photo and video dialogs are empty stubs in the JS edition, defect 11's entry).
-- `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
+- *Fixed in the io wave, Task 3 (defects 224 and 225)*: `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
   exporter): `HomeXMLExporter.java:712-716` reads `point [0]` and `point [1]` of each point, so a point of one coordinate throws an
   `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. A room's
   points the same (`HomeXMLExporter.java:665-669`, plan 3, Task 9). Reach: no live caller makes such a point (defects 74 and 79's
@@ -3515,6 +3520,67 @@ made.
 - After: `BigDecimal.toString` of the value at its smallest scale that is not negative, which is what Big.js holds: below 10^-6
   Big.js's `toExponential()` with `E`, else `toFixed()`. A Big keeps no scale (the next entry of "Findings left unfixed").
 - Proof: the `(defect 223)` test, red before the fix (`1.5e-7`, ...).
+
+### HomeXMLExporter wrote a room point of fewer than two coordinates (2026-11-30, io wave, Task 3; defect 224)
+
+- Java: `writeRoom` (`HomeXMLExporter.java:665-669`) writes each point's `point [0]` and `point [1]`; a `Room` point is a `float[]`
+  that may be shorter (ruling PR-7, as for `Room.setPoint`, defect 79), and the read past its end throws `ArrayIndexOutOfBoundsException`. Printed by
+  OpenJDK 21: on `[[1.5], [2.5, 3.5]]`, `Index 1 out of bounds for length 1` after `<point x='1.5'`; on `[[2.5, 3.5], []]`, `Index 0
+  out of bounds for length 0` after the first point and `<point`.
+- Before: `point[1]` was `undefined`, written `y='undefined'` (and `x='undefined'` for an empty point); no exception.
+- After: both reads through `Objects.checkArrayIndex`, in Java's order ("Findings left unfixed" listed it; marked fixed there).
+- Reach: every point the core and the page make has two coordinates (defect 74's reach). No existing unit, golden or e2e test changed
+  outcome.
+- Proof: the `(defect 224)` test of `tests/unit/core/io/HomeXMLExporter.test.mjs`, red before the fix (`Missing expected exception`).
+
+### HomeXMLExporter wrote a polyline point of fewer than two coordinates (2026-11-30, io wave, Task 3; defect 225)
+
+- Java: `writePolyline` (`HomeXMLExporter.java:712-716`), as defect 224; printed by OpenJDK 21 on the same points, the same exceptions
+  after `<polyline id='polyline-1' color='FF000000'>`.
+- Before / After / Reach: as defect 224.
+- Proof: the `(defect 225)` test, red before the fix (`Missing expected exception`).
+
+### HomeXMLExporter sorted a null property name (2026-11-30, io wave, Task 3; defect 226)
+
+- Java: `writeProperties` (`HomeXMLExporter.java:859-868`) sorts a copy of `object.getPropertyNames()` with `Collections.sort`, the
+  natural order: with a null name and at least one other, the sort's first comparison, of the second name with the first
+  (`ComparableTimSort.countRunAndMakeAscending`), meets the null name, which a `HashMap` lists first. Printed by OpenJDK 21 for a label
+  whose properties are named null and `b` (`getPropertyNames()` `[null, b]`), and null, `a`, `b`: `NullPointerException` `Cannot read
+  field "value" because "anotherString" is null` (`String.compareTo(null)`), nothing written after the label's attributes. A null name
+  alone is never compared: `HomeXMLExporter.java:877` writes it, and `XMLWriter`'s `NullPointerException` follows `<property`
+  (`Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null`).
+- Before: JavaScript's `sort()` compared `"null"` as a string: the other properties were written, then the null name threw (the
+  `XMLWriter` exception above) after them. A null name alone gave Java's result already.
+- After: `HomeXMLExporter.sortPropertyNames` throws that `NullPointerException` (a `TypeError` with OpenJDK 21's message) when a null
+  name is among two or more, before anything is written, else sorts as before (a string's `compareTo` compares UTF-16 code units, as
+  JavaScript's default sort does). The core lists a null name first (`HomeObject.getPropertyNames`, defect 32), so its first comparison
+  is always `String.compareTo(null)`, whose message this is.
+- Reach: a property named null (`HomeObject.setProperty(null, ...)`; `HomeXMLHandler` can make one from a `<property>` without a name,
+  `docs/REFACTOR.md`, next-wave item 3). No existing unit, golden or e2e test changed outcome.
+- Proof: the `(defect 226)` test, red before the fix (the `XMLWriter` message after the other properties).
+
+### HomeXMLExporter sorted a null property name of the home (2026-11-30, io wave, Task 3; defect 227)
+
+- Java: `writeChildren` (`HomeXMLExporter.java:133-137`) sorts the home's own names as defect 226 does (`Home.getPropertyNames`, the
+  null name first, defect 199). Printed by OpenJDK 21: names null and `b`, the same `NullPointerException`, nothing written in the
+  home element; the null name alone, `XMLWriter`'s after `<property`.
+- Before / After / Reach: as defect 226, through the same `sortPropertyNames`.
+- Proof: the `(defect 227)` test, red before the fix.
+
+### HomeXMLExporter wrote an empty custom dash pattern (2026-11-30, io wave, Task 3; defect 228)
+
+- Java: `writePolyline` (`HomeXMLExporter.java:690-698`) appends each dash part and a space to a `StringBuilder`, then
+  `setLength(length() - 1)`; `Polyline.setDashPattern(new float [0])` makes the style `CUSTOMIZED` with an empty pattern
+  (`Polyline.java:416-434`), so that is `setLength(-1)`, which throws `StringIndexOutOfBoundsException` (`String index out of range:
+  -1`, printed by OpenJDK 21) after `dashStyle='CUSTOMIZED'`.
+- Before: JSweet's inline builder cut the string with JavaScript's `substring(0, -1)`, which clamps: `dashPattern=''` was written.
+- After: the `StringBuilder` bridge (`sh3djs/src/core.js`) gains Java's `length()` and `setLength(int)` (a negative length throws the
+  `IndexOutOfBoundsException` bridge as `java.lang.StringIndexOutOfBoundsException`, a longer one pads with `\u0000`; tested in
+  `tests/unit/core/StringBuilder.test.mjs` against OpenJDK 21), and the exporter writes the pattern through it, as Java does.
+- Reach: a custom dash pattern of no part, which no dialog makes (the polyline dialog offers the fixed styles). No existing unit,
+  golden or e2e test changed outcome.
+- Proof: the `(defect 228)` tests of `HomeXMLExporter.test.mjs` and `StringBuilder.test.mjs`, red before the fix (`Missing expected
+  exception`; `builder.length is not a function`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

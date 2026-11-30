@@ -668,6 +668,34 @@ StringBuilder.prototype.toString = function() {
   return this.str;
 }
 
+/**
+ * Returns the number of characters (UTF-16 code units) appended to this builder.
+ * Adapted from java.lang.StringBuilder.length()
+ * @return {number}
+ */
+StringBuilder.prototype.length = function() {
+  return this.str.length;
+}
+
+/**
+ * Sets the length of this builder: a shorter length cuts its characters, a longer one appends the character '\u0000' up to it, and
+ * a negative one throws Java's StringIndexOutOfBoundsException ("String index out of range: " + newLength), the builder unchanged.
+ * Adapted from java.lang.StringBuilder.setLength(int) (AbstractStringBuilder.setLength)
+ * @param {number} newLength
+ */
+StringBuilder.prototype.setLength = function(newLength) {
+  if (newLength < 0) {
+    throw JavaString.indexOutOfBounds("String index out of range: " + newLength);
+  }
+  if (newLength < this.str.length) {
+    this.str = this.str.substring(0, newLength);
+  } else {
+    while (this.str.length < newLength) {
+      this.str += "\u0000";
+    }
+  }
+}
+
 
 /**
  * Float class.

@@ -314,6 +314,13 @@ declare class StringBuilder {
     /** Appends <code>value</code> ("null" for null) and returns this builder. */
     public append(value: string | null): StringBuilder;
     public toString(): string;
+    /** Returns the number of characters (UTF-16 code units) appended to this builder. */
+    public length(): number;
+    /**
+     * Cuts this builder to <code>newLength</code> characters, or pads it with '\u0000'; a negative length throws Java's
+     * StringIndexOutOfBoundsException (the IndexOutOfBoundsException bridge).
+     */
+    public setLength(newLength: number): void;
 }
 
 /**

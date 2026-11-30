@@ -825,3 +825,107 @@ test('HomeXMLExporter.getId names the constructor of a value of no Java class in
   assert.throws(() => new HomeXMLExporter().getId('x'),
     (e) => e instanceof IllegalArgumentException && e.message === 'No Id provided for object of class String');
 });
+
+// Defects of the io wave, Task 3 (docs/FORK.md), each printed by OpenJDK 21 running HomeXMLExporter.java of bb90e71 on the same objects
+const shortPoint = (index, length) => (e) => e instanceof page.IndexOutOfBoundsException
+  && e.message === `Index ${index} out of bounds for length ${length}`
+  && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.ArrayIndexOutOfBoundsException',
+    'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
+
+test('HomeXMLExporter.writeRoom throws ArrayIndexOutOfBoundsException for a point of fewer than two coordinates (HXE:665-669) (defect 224)', () => {
+  // HXE:667-668 read point[0], then point[1] (PR-7: a Room point is a float[] that may be shorter). Printed by OpenJDK 21: on
+  // [[1.5], [2.5, 3.5]], 'Index 1 out of bounds for length 1' after <point x='1.5'; on [[2.5, 3.5], []], 'Index 0 out of bounds for
+  // length 0' after the first point and <point
+  const { Room } = page;
+  let { out, writer } = newWriter();
+  assert.throws(() => new HomeXMLExporter().writeRoom(writer, new Room('room-1', pageArray(page, [[1.5], [2.5, 3.5]]))), shortPoint(1, 1));
+  assert.equal(out.toString().slice(HEADER.length), "<room id='room-1' areaVisible='true' ceilingFlat='true'>\n  <point x='1.5'");
+  ({ out, writer } = newWriter());
+  assert.throws(() => new HomeXMLExporter().writeRoom(writer, new Room('room-1', pageArray(page, [[2.5, 3.5], []]))), shortPoint(0, 0));
+  assert.equal(out.toString().slice(HEADER.length),
+    "<room id='room-1' areaVisible='true' ceilingFlat='true'>\n  <point x='2.5' y='3.5'/>\n  <point");
+});
+
+test('HomeXMLExporter.writePolyline throws ArrayIndexOutOfBoundsException for a point of fewer than two coordinates (HXE:712-716) (defect 225)', () => {
+  // HXE:714-715 read point[0], then point[1] (PR-7). Printed by OpenJDK 21: on [[1.5], [2.5, 3.5]], 'Index 1 out of bounds for
+  // length 1' after <point x='1.5'; on [[2.5, 3.5], []], 'Index 0 out of bounds for length 0' after the first point and <point
+  const { Polyline } = page;
+  let { out, writer } = newWriter();
+  assert.throws(() => new HomeXMLExporter().writePolyline(writer, new Polyline('polyline-1', pageArray(page, [[1.5], [2.5, 3.5]]))),
+    shortPoint(1, 1));
+  assert.equal(out.toString().slice(HEADER.length), "<polyline id='polyline-1' color='FF000000'>\n  <point x='1.5'");
+  ({ out, writer } = newWriter());
+  assert.throws(() => new HomeXMLExporter().writePolyline(writer, new Polyline('polyline-1', pageArray(page, [[2.5, 3.5], []]))),
+    shortPoint(0, 0));
+  assert.equal(out.toString().slice(HEADER.length),
+    "<polyline id='polyline-1' color='FF000000'>\n  <point x='2.5' y='3.5'/>\n  <point");
+});
+
+test('HomeXMLExporter writes the properties of an object with a null name as Java does: its sort throws NullPointerException (HXE:859-868) (defect 226)', () => {
+  // HXE:860-861: Collections.sort of the names; the core lists a null name first, as Java's HashMap does (HomeObject.getPropertyNames,
+  // defect 32), and ComparableTimSort first compares a[1] with a[0], String.compareTo(null). Printed by OpenJDK 21 for a label whose
+  // properties are named null and "b" (getPropertyNames [null, b]), then null, "a" and "b": NullPointerException 'Cannot read field
+  // "value" because "anotherString" is null', nothing written after the label's attributes. With the null name alone, the sort compares
+  // nothing and HXE:877 writes the name null: XMLWriter's NullPointerException 'Cannot invoke "String.replace(java.lang.CharSequence,
+  // java.lang.CharSequence)" because "s" is null' after <property
+  const named = (...names) => {
+    const label = new Label('label-1', 't', 1.5, 2.5);
+    for (const name of names) {
+      label.setProperty(name, 'v');
+    }
+    return label;
+  };
+  for (const names of [['b', null], ['b', 'a', null]]) {
+    const { out, writer } = newWriter();
+    assert.throws(() => new HomeXMLExporter().writeLabel(writer, named(...names)),
+      (e) => e instanceof PageTypeError && e.message === 'Cannot read field "value" because "anotherString" is null');
+    assert.equal(out.toString().slice(HEADER.length), "<label id='label-1' x='1.5' y='2.5'");
+  }
+  const { out, writer } = newWriter();
+  assert.throws(() => new HomeXMLExporter().writeLabel(writer, named(null)), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null');
+  assert.equal(out.toString().slice(HEADER.length), "<label id='label-1' x='1.5' y='2.5'>\n  <property");
+});
+
+test('HomeXMLExporter.writeChildren writes the properties of a home with a null name as Java does: its sort throws NullPointerException (HXE:133-137) (defect 227)', () => {
+  // HXE:133-134: Collections.sort of the home's names, listed with the null name first (Home.getPropertyNames, defect 199). Printed by
+  // OpenJDK 21: properties null and "b", NullPointerException 'Cannot read field "value" because "anotherString" is null', nothing
+  // written in the home element; the null name alone: 'Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)"
+  // because "s" is null' after <property
+  const home = new Home(250.5);
+  home.setProperty('b', '2');
+  home.setProperty(null, 'v');
+  let { out, writer } = newWriter();
+  writer.writeStartElement('home');
+  assert.throws(() => new HomeXMLExporter().writeChildren(writer, home),
+    (e) => e instanceof PageTypeError && e.message === 'Cannot read field "value" because "anotherString" is null');
+  assert.equal(out.toString().slice(HEADER.length), '<home');
+  const alone = new Home(250.5);
+  alone.setProperty(null, 'v');
+  ({ out, writer } = newWriter());
+  writer.writeStartElement('home');
+  assert.throws(() => new HomeXMLExporter().writeChildren(writer, alone), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null');
+  assert.equal(out.toString().slice(HEADER.length), '<home>\n  <property');
+});
+
+test('HomeXMLExporter.writePolyline throws StringIndexOutOfBoundsException for an empty custom dash pattern (HXE:690-698) (defect 228)', () => {
+  // Polyline.setDashPattern(new float [0]) makes the style CUSTOMIZED with an empty pattern (Polyline.java:416-434); HXE:696
+  // dashPattern.setLength(dashPattern.length() - 1) is setLength(-1). Printed by OpenJDK 21: StringIndexOutOfBoundsException 'String
+  // index out of range: -1' after dashStyle='CUSTOMIZED'. A CUSTOMIZED style without a pattern: HXE:692's for-each reads the length of
+  // null, NullPointerException at the same point
+  const { Polyline, IndexOutOfBoundsException } = page;
+  const polyline = new Polyline('polyline-1', pageArray(page, [[0.5, 0.5], [1.5, 1.5]]));
+  polyline.setDashPattern(pageArray(page, []));
+  let { out, writer } = newWriter();
+  assert.throws(() => new HomeXMLExporter().writePolyline(writer, polyline), (e) => e instanceof IndexOutOfBoundsException
+    && e.message === 'String index out of range: -1'
+    && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
+      'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']));
+  assert.equal(out.toString().slice(HEADER.length), "<polyline id='polyline-1' dashStyle='CUSTOMIZED'");
+  const withoutPattern = new Polyline('polyline-1', pageArray(page, [[0.5, 0.5], [1.5, 1.5]]));
+  withoutPattern.setDashStyle(Polyline.DashStyle.CUSTOMIZED);
+  ({ out, writer } = newWriter());
+  assert.throws(() => new HomeXMLExporter().writePolyline(writer, withoutPattern), PageTypeError);
+  assert.equal(out.toString().slice(HEADER.length), "<polyline id='polyline-1' dashStyle='CUSTOMIZED'");
+});

@@ -121,7 +121,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
 
     public writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home(writer: XMLWriter, home: Home) {
         const propertiesNames: Array<string> = <any>(home.getPropertyNames().slice(0));
-        /* sort */propertiesNames.sort();
+        HomeXMLExporter.sortPropertyNames(propertiesNames);
         for(let index = 0; index < propertiesNames.length; index++) {
             let propertyName = propertiesNames[index];
             {
@@ -403,7 +403,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
      */
     writeProperties(writer: XMLWriter, object: HomeObject) {
         const propertiesNames: Array<string> = <any>(object.getPropertyNames().slice(0));
-        /* sort */propertiesNames.sort();
+        HomeXMLExporter.sortPropertyNames(propertiesNames);
         for(let index = 0; index < propertiesNames.length; index++) {
             let propertyName = propertiesNames[index];
             {
@@ -432,6 +432,22 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
             }
             writer.writeEndElement();
         }
+    }
+
+    /**
+     * Sorts the property names in place in the natural order of Java's <code>Collections.sort(List)</code> (HXE:134, 861): a string's
+     * <code>compareTo</code>, which compares UTF-16 code units as JavaScript's default sort does. A null name among two or more
+     * throws Java's NullPointerException (defects 226 and 227): the core lists a null name first, as Java's HashMap does
+     * (<code>HomeObject.getPropertyNames</code>, <code>Home.getPropertyNames</code>), and Java's sort first compares the second name
+     * with the first (ComparableTimSort.countRunAndMakeAscending), <code>String.compareTo(null)</code>. One name is never compared.
+     * @param {string[]} names
+     * @private
+     */
+    static sortPropertyNames(names: Array<string | null>) {
+        if (names.length > 1 && names.indexOf(null) >= 0) {
+            throw new TypeError('Cannot read field "value" because "anotherString" is null');
+        }
+        names.sort();
     }
 
     /**
@@ -1225,8 +1241,8 @@ namespace HomeXMLExporter {
                     let point = array[index];
                     {
                         writer.writeStartElement("point");
-                        writer.writeFloatAttribute("x", point[0]);
-                        writer.writeFloatAttribute("y", point[1]);
+                        writer.writeFloatAttribute("x", point[Objects.checkArrayIndex(0, point.length)]);
+                        writer.writeFloatAttribute("y", point[Objects.checkArrayIndex(1, point.length)]);
                         writer.writeEndElement();
                     }
                 }
@@ -1265,19 +1281,19 @@ namespace HomeXMLExporter {
             writer.writeAttribute("joinStyle", /* Enum.name */Polyline.JoinStyle[polyline.getJoinStyle()], /* Enum.name */Polyline.JoinStyle[Polyline.JoinStyle.MITER]);
             writer.writeAttribute("dashStyle", /* Enum.name */Polyline.DashStyle[polyline.getDashStyle()], /* Enum.name */Polyline.DashStyle[Polyline.DashStyle.SOLID]);
             if (polyline.getDashStyle() === Polyline.DashStyle.CUSTOMIZED){
-                const dashPattern: { str: string, toString: Function } = { str: "", toString: function() { return this.str; } };
+                const dashPattern: StringBuilder = new StringBuilder();
                 {
                     let array = polyline.getDashPattern();
                     for(let index = 0; index < array.length; index++) {
                         let dashPart = array[index];
                         {
-                            /* append */(sb => { sb.str += <any>HomeXMLExporter.floatToString(dashPart); return sb; })(dashPattern);
-                            /* append */(sb => { sb.str += <any>" "; return sb; })(dashPattern);
+                            dashPattern.append(HomeXMLExporter.floatToString(dashPart));
+                            dashPattern.append(" ");
                         }
                     }
                 }
-                /* setLength */((sb, length) => sb.str = sb.str.substring(0, length))(dashPattern, /* length */dashPattern.str.length - 1);
-                writer.writeAttribute("dashPattern", /* toString */dashPattern.str);
+                dashPattern.setLength(dashPattern.length() - 1);
+                writer.writeAttribute("dashPattern", dashPattern.toString());
             }
             writer.writeFloatAttribute("dashOffset", polyline.getDashOffset(), 0.0);
             writer.writeAttribute("startArrowStyle", /* Enum.name */Polyline.ArrowStyle[polyline.getStartArrowStyle()], /* Enum.name */Polyline.ArrowStyle[Polyline.ArrowStyle.NONE]);
@@ -1310,8 +1326,8 @@ namespace HomeXMLExporter {
                     let point = array[index];
                     {
                         writer.writeStartElement("point");
-                        writer.writeFloatAttribute("x", point[0]);
-                        writer.writeFloatAttribute("y", point[1]);
+                        writer.writeFloatAttribute("x", point[Objects.checkArrayIndex(0, point.length)]);
+                        writer.writeFloatAttribute("y", point[Objects.checkArrayIndex(1, point.length)]);
                         writer.writeEndElement();
                     }
                 }

@@ -1,15 +1,15 @@
 {
   "sh3djs/src/core/io/HomeXMLExporter.ts": {
     "lines": {
-      "covered": 1506,
-      "total": 1570
+      "covered": 1522,
+      "total": 1586
     },
     "branches": {
-      "covered": 282,
-      "total": 378
+      "covered": 286,
+      "total": 382
     },
     "functions": {
-      "covered": 103,
+      "covered": 104,
       "total": 108
     },
     "setAside": {
