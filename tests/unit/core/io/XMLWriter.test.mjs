@@ -385,3 +385,12 @@ test('writeBigDecimalAttribute(String, BigDecimal) writes an exponent as BigDeci
   // scale that is not negative would
   assert.equal(out.toString(), `${HEADER}<e v='1.5E-7' v='1E-7' v='-1.5E-7' v='1.23456789E-10' v='1E-7' v='1500000000000000000000' v='1000000000000000000000' v='123456789012345678901234567890'`);
 });
+
+test('the NullPointerExceptions of a null text and of a null value against a default carry Java\'s messages (XW:103, 218)', () => {
+  // printed by OpenJDK 21 (XMLWriter.java compiled with -g, as docs/TESTING.md names a parameter): the messages of the tests above
+  const replace = 'Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null';
+  const npe = (message) => (e) => e instanceof PageTypeError && e.message === message;
+  assert.throws(() => open().writer.writeAttribute('n', null), npe(replace));
+  assert.throws(() => open().writer.writeText(null), npe(replace));
+  assert.throws(() => open().writer.writeAttribute('n', null, 'x'), npe('Cannot invoke "String.equals(Object)" because "value" is null'));
+});

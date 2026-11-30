@@ -106,7 +106,9 @@ then (for an inherited shape) through each subclass that declares the name again
   the float shape's entry is `direct deriveStyle$float (through the dispatcher: branch 2 may take it before branch 3)`: a size of
   0, 1 or 2 is an alignment's value, and only the direct call is sure for it); 2 harmless
   (`XMLWriter.writeFloatAttribute(String, float)` and `writeLongAttribute(String, long)` reach their boxed twins `(String, Float)`
-  and `(String, Long)`, which write the same text for a value that is not null: `shadowed-by-boxed-twin`); 3 by design
+  and `(String, Long)`, which write the same text for a value that is not null: `shadowed-by-boxed-twin`; since the io wave's
+  Task 2 each pair is a form-2 family, one overload signature per shape, both shapes on one branch, and the note names the boxed
+  shape, which reaches the primitive one's branch); 3 by design
   (`FurnitureController.sortFurniture`, `toggleFurnitureSort` and `toggleFurnitureVisibleProperty` of a `SortableProperty`
   reach their `String` twins: a `*Property` enum is its name in the JS, `shadowed-by-property-twin`);
 - the Java superclass against the TS one (`hierarchy`, with JSweet's mappings: `Exception` to `Error`, `EventObject`,

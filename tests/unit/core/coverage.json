@@ -100,12 +100,12 @@
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
     "lines": {
-      "covered": 291,
-      "total": 291
+      "covered": 295,
+      "total": 295
     },
     "branches": {
-      "covered": 55,
-      "total": 55
+      "covered": 58,
+      "total": 58
     },
     "functions": {
       "covered": 15,
