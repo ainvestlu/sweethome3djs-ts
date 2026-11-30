@@ -217,10 +217,14 @@ class Home {
         // The fields in the order of their declarations (Home.java:78-132), the recorders' order (tests/unit/core/recorder-keys.test.mjs),
         // each with its first value: that of Home(List, float) and of init (Home.java:160-176, 394-433), which Home(Home) then replaces
         // by the copies of copyHomeData. Java's init makes the top camera first (Home.java:412-416), each camera reading the time
-        const topCamera = new Camera(Home.HOME_TOP_CAMERA_ID, 50, 1050, 1010, Math.PI, Math.PI / 4, Math.PI * 63 / 180);
-        // A 63° field of view equivalent to a 35mm lens for a 24x36 film. The angles are Java floats ((float)Math.PI), kept here as
-        // doubles: a stored value that waits for the exporter (docs/FORK.md, "Findings left unfixed")
-        const observerCamera = new ObserverCamera(Home.HOME_OBSERVER_CAMERA_ID, 50, 50, 170, 7 * Math.PI / 4, Math.PI / 16, Math.PI * 63 / 180);
+        // The angles are Java's float expressions (defect 278): (float)Math.PI, (float)Math.PI / 4 and (float)Math.PI * 63 / 180, each
+        // operation of a float and an int a float
+        const floatPi = Math.fround(Math.PI);
+        const fieldOfView = Math.fround(Math.fround(floatPi * 63) / 180);
+        const topCamera = new Camera(Home.HOME_TOP_CAMERA_ID, 50, 1050, 1010, floatPi, Math.fround(floatPi / 4), fieldOfView);
+        // A 63° field of view equivalent to a 35mm lens for a 24x36 film; the yaw 7 * (float)Math.PI / 4 (Home.java:415-416)
+        const observerCamera = new ObserverCamera(Home.HOME_OBSERVER_CAMERA_ID, 50, 50, 170, Math.fround(Math.fround(7 * floatPi) / 4),
+            Math.fround(floatPi / 16), fieldOfView);
         this.furniture = furniture.slice(0);
         this.furnitureChangeSupport = new CollectionChangeSupport<HomePieceOfFurniture>(this);
         this.selectedItems = [];

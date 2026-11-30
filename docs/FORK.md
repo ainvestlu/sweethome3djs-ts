@@ -515,6 +515,7 @@ the 15 counted are, in order:
 | 275 | io wave, Task 5: `HomeFurnitureGroup.scale` scaled itself and its pieces in doubles where Java stores floats | `git log --grep "(defects 268-277)"` |
 | 276 | io wave, Task 5: `HomeFurnitureGroup.setElevation` raised its pieces by a double where Java stores float sums | `git log --grep "(defects 268-277)"` |
 | 277 | io wave, Task 5: `HomeFurnitureGroup.setModelMirrored` mirrored its pieces in doubles where Java stores float angles and coordinates | `git log --grep "(defects 268-277)"` |
+| 278 | io wave, Task 5: `Home`'s default cameras held double angles where Java's are float expressions (`(float)Math.PI`, ...) | `git log --grep "(defect 278)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -707,7 +708,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   same double, so a default home still omits `videoSpeed` as Java's does. Rounding the model default alone to the float would make every
   saved home write `videoSpeed`: the two change together, in plan 4. Reach: `getVideoSpeed()` of a default environment differs from
   Java's by 2E-8; nothing saved differs.
-- `Home`'s default cameras hold double angles (found in plan 4, Task 8; for the io wave, ruling P4-B, with batch 4's item 3): `Home.java:412-416`
+- *Fixed in the io wave, Task 5 (defect 278)*: `Home`'s default cameras hold double angles (found in plan 4, Task 8; for the io wave, ruling P4-B, with batch 4's item 3): `Home.java:412-416`
   makes the top camera with the yaw `(float)Math.PI`, the pitch `(float)Math.PI / 4` and the field of view `(float)Math.PI * 63 / 180`,
   and the observer camera with `7 * (float)Math.PI / 4`, `(float)Math.PI / 16` and the same field of view, floats; the core passes the
   doubles. Every saved home writes both cameras (`golden/*.xml`: `yaw='3.141592653589793'`, Java writes `3.1415927`), so they change with
@@ -4106,6 +4107,19 @@ made.
 - Java: `setModelMirrored(boolean)` (`HomeFurnitureGroup.java:1108-1129`): each piece's float angle `2 * angle - piece.getAngle()`
   (`:1114`) and its position turned, mirrored (`:1121`) and turned back in floats.
 - Before: doubles. After: `Math.fround` at each. Reach / Proof: as defect 268 (`setModelMirrored(true)`).
+
+### Home's default cameras held double angles (2026-12-01, io wave, Task 5; defect 278)
+
+- Java: `init` (`Home.java:412-416`) makes the top camera with `(float)Math.PI`, `(float)Math.PI / 4` and `(float)Math.PI * 63 / 180`,
+  and the observer camera with `7 * (float)Math.PI / 4`, `(float)Math.PI / 16` and the same field of view, each operation of a float and
+  an int a float. Printed by OpenJDK 21 (`new Home()`): yaw `3.1415927`, pitch `0.7853982`, field of view `1.0995575`; observer yaw
+  `5.4977875`, pitch `0.19634955`.
+- Before: the doubles (`Math.PI * 63 / 180`, whose float is `1.0995574`; `7 * Math.PI / 4`, whose float is `5.497787`).
+- After: Java's float expressions, `Math.fround` at each operation.
+- Reach: every new home's cameras, and so every saved home that keeps them. The golden files changed (`--replace 278`, the
+  attributes in the commit message). The handler fixture (`tests/unit/fixtures/home-xml-handler`) now compares every number as the text
+  Java writes: these were the last values that differed past the sixth digit.
+- Proof: the test "a new home's cameras hold Java's float angles (HJ:412-416, defect 278)", red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

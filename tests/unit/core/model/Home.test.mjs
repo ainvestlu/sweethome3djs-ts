@@ -652,8 +652,7 @@ test('a new home holds Java\'s default cameras, environment, compass and furnitu
   // HJ:159-177 then init(true), HJ:394-433: the top camera (HJ:412-413), the observer camera (HJ:415-416), no stored camera, the
   // environment and the compass with their ids (HJ:419, 424), the compass visible on a new home (HJ:427), the version (HJ:432) and
   // the five visible furniture columns (HJ:163-172); getCamera gives the top camera until one is set (HJ:1747-1753). The camera
-  // angles are Java floats ((float)Math.PI): the core keeps the doubles, P3-C's tolerance, a stored float that waits for the
-  // exporter (docs/FORK.md, "Findings left unfixed")
+  // angles are Java floats ((float)Math.PI), the core's too since defect 278 (pinned exactly by the test after this one)
   const home = new Home();
   const top = home.getTopCamera();
   const observer = home.getObserverCamera();
@@ -687,6 +686,19 @@ test('a new home holds Java\'s default cameras, environment, compass and furnitu
     false, false, false, false, false, false, 0]);
   assert.deepEqual(plain(home.getFurnitureAdditionalProperties()), []);
   assert.equal(home.isEmpty(), true);
+});
+
+test('a new home\'s cameras hold Java\'s float angles (HJ:412-416, defect 278)', () => {
+  // HJ:412-416: (float)Math.PI, (float)Math.PI / 4, (float)Math.PI * 63 / 180, 7 * (float)Math.PI / 4, (float)Math.PI / 16, each
+  // operation of a float and an int a float. Printed by OpenJDK 21 (new Home()): top camera yaw 3.1415927, pitch 0.7853982, field of
+  // view 1.0995575; observer camera yaw 5.4977875, pitch 0.19634955, field of view 1.0995575 (the doubles gave 1.0995574 and 5.497787)
+  const home = new Home();
+  const top = home.getTopCamera();
+  const observer = home.getObserverCamera();
+  assert.deepEqual([top.getYaw(), top.getPitch(), top.getFieldOfView()],
+    [Math.fround(3.1415927), Math.fround(0.7853982), Math.fround(1.0995575)]);
+  assert.deepEqual([observer.getYaw(), observer.getPitch(), observer.getFieldOfView()],
+    [Math.fround(5.4977875), Math.fround(0.19634955), Math.fround(1.0995575)]);
 });
 
 test('Home(List, float), the private constructor the public ones delegate to, sets the furniture and the wall height', () => {
