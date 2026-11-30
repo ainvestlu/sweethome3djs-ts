@@ -159,7 +159,11 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
 
     /**
      * Updates the location and size of this group from the furniture it contains (HG:156-261). Private in Java; not private here,
-     * as the nested <code>LocationAndSizeChangeListener</code> calls it from outside the class body.
+     * as the nested <code>LocationAndSizeChangeListener</code> calls it from outside the class body. Each value Java computes in
+     * floats is rounded as Java stores it (defect 268): the elevations, heights and drop-on-top elevation (float locals), the turned
+     * piece outlines (a <code>Path2D.Float</code> turned by <code>createTransformedShape</code>, its points floats; OpenJDK 21's
+     * <code>getBounds2D</code> gives a <code>Rectangle2D.Double</code> of them), the center (a <code>Point2D.Float</code>) and the
+     * <code>(float)</code> casts of the size.
      */
     updateLocationAndSize(furniture: HomePieceOfFurniture[], angle: number, init: boolean): void {
         this.groupResizable = true;
@@ -198,8 +202,9 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                         // without a level in the first loop has one here (a subclass's getLevel)
                         throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.getElevation()" because "minLevel" is null');
                     }
-                    elevation = Math.min(elevation, piece.getGroundElevation() - minLevel.getElevation());
-                    piece.setElevation(piece.getGroundElevation() - minLevel.getElevation());
+                    // HG:192, 194: float differences
+                    elevation = Math.min(elevation, Math.fround(piece.getGroundElevation() - minLevel.getElevation()));
+                    piece.setElevation(Math.fround(piece.getGroundElevation() - minLevel.getElevation()));
                     piece.setLevel(null);
                 } else {
                     elevation = Math.min(elevation, piece.getElevation());
@@ -214,14 +219,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
         let dropOnTopElevation = -1;
         for (let index = 0; index < furniture.length; index++) {
             const piece = furniture[index];
-            height = Math.max(height, piece.getElevation() + piece.getHeightInPlan());
+            // HG:209-213: float sums and products
+            height = Math.max(height, Math.fround(piece.getElevation() + piece.getHeightInPlan()));
             if (piece.getDropOnTopElevation() >= 0) {
                 dropOnTopElevation = Math.max(dropOnTopElevation,
-                    piece.getElevation() + piece.getHeightInPlan() * piece.getDropOnTopElevation());
+                    Math.fround(piece.getElevation() + Math.fround(piece.getHeightInPlan() * piece.getDropOnTopElevation())));
             }
         }
-        height -= elevation;
-        dropOnTopElevation -= elevation;
+        height = Math.fround(height - elevation);
+        dropOnTopElevation = Math.fround(dropOnTopElevation - elevation);
         const rotation = java.awt.geom.AffineTransform.getRotateInstance(-angle);
         let unrotatedBoundingRectangle: java.awt.geom.Rectangle2D | null = null;
         const pieces = this.getFurnitureWithoutGroups(furniture);
@@ -233,10 +239,12 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                 pieceShape.lineTo(points[i][0], points[i][1]);
             }
             pieceShape.closePath();
+            // HG:230, 232: the turned path of Path2D.Float holds float points (P5-D)
+            const turnedShape = Path2DFloat.createTransformedShape(pieceShape, rotation);
             if (unrotatedBoundingRectangle == null) {
-                unrotatedBoundingRectangle = pieceShape.createTransformedShape(rotation).getBounds2D();
+                unrotatedBoundingRectangle = turnedShape.getBounds2D();
             } else {
-                unrotatedBoundingRectangle.add(pieceShape.createTransformedShape(rotation).getBounds2D());
+                unrotatedBoundingRectangle.add(turnedShape.getBounds2D());
             }
         }
         if (unrotatedBoundingRectangle == null) {
@@ -244,27 +252,69 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
             // opened (a subclass's getFurniture)
             throw new TypeError('Cannot invoke "java.awt.geom.Rectangle2D.getCenterX()" because "unrotatedBoundingRectangle" is null');
         }
-        const center = new java.awt.geom.Point2D.Float(unrotatedBoundingRectangle.getCenterX(), unrotatedBoundingRectangle.getCenterY());
+        // HG:236-238: a Point2D.Float, its coordinates floats when it is made and when the rotation sets them
+        const center = new java.awt.geom.Point2D.Float(Math.fround(unrotatedBoundingRectangle.getCenterX()),
+            Math.fround(unrotatedBoundingRectangle.getCenterY()));
         rotation.setToRotation(angle);
         rotation.transform(center, center);
         if (this.groupResizable) {
-            const width = unrotatedBoundingRectangle.getWidth();
+            const width = Math.fround(unrotatedBoundingRectangle.getWidth()); // HG:241
             super.setWidth(width);
             super.setWidthInPlan(width);
-            const depth = unrotatedBoundingRectangle.getHeight();
+            const depth = Math.fround(unrotatedBoundingRectangle.getHeight()); // HG:244
             super.setDepth(depth);
             super.setDepthInPlan(depth);
             super.setHeight(height);
             super.setHeightInPlan(height);
         } else {
-            this.fixedWidth = unrotatedBoundingRectangle.getWidth();
-            this.fixedDepth = unrotatedBoundingRectangle.getHeight();
+            this.fixedWidth = Math.fround(unrotatedBoundingRectangle.getWidth()); // HG:250
+            this.fixedDepth = Math.fround(unrotatedBoundingRectangle.getHeight()); // HG:251
             this.fixedHeight = height;
         }
-        this.groupDropOnTopElevation = dropOnTopElevation / height;
-        super.setX(center.getX());
-        super.setY(center.getY());
+        this.groupDropOnTopElevation = Math.fround(dropOnTopElevation / height); // HG:254
+        super.setX(Math.fround(center.getX())); // HG:255
+        super.setY(Math.fround(center.getY())); // HG:256
         super.setElevation(elevation);
+    }
+
+    /**
+     * Returns the abscissa of the point (<code>x</code>, <code>y</code>) turned around this group's center, as Java computes it:
+     * <code>getX() + (float)((x - getX()) * cos - (y - getY()) * sin)</code>, the differences floats, the turn in doubles, the sum a
+     * float (HG:932, 993, 998, 1025, 1030, 1072, 1078, 1118, 1123; a negative <code>sin</code> turns the other way).
+     */
+    private turnedX(x: number, y: number, cos: number, sin: number): number {
+        return Math.fround(this.getX() + Math.fround(Math.fround(x - this.getX()) * cos - Math.fround(y - this.getY()) * sin));
+    }
+
+    /**
+     * Returns the ordinate of the point (<code>x</code>, <code>y</code>) turned around this group's center, as Java computes it:
+     * <code>getY() + (float)((x - getX()) * sin + (y - getY()) * cos)</code> (HG:933, 994, 999, 1026, 1031, 1073, 1079, 1119, 1124).
+     */
+    private turnedY(x: number, y: number, cos: number, sin: number): number {
+        return Math.fround(this.getY() + Math.fround(Math.fround(x - this.getX()) * sin + Math.fround(y - this.getY()) * cos));
+    }
+
+    /** Returns <code>getX() + (x - getX()) * factor</code> in floats (HG:996, 1075). */
+    private scaledX(x: number, factor: number): number {
+        return Math.fround(this.getX() + Math.fround(Math.fround(x - this.getX()) * factor));
+    }
+
+    /** Returns <code>getY() + (y - getY()) * factor</code> in floats (HG:1028, 1076). */
+    private scaledY(y: number, factor: number): number {
+        return Math.fround(this.getY() + Math.fround(Math.fround(y - this.getY()) * factor));
+    }
+
+    /** Returns <code>getElevation() + (elevation - getElevation()) * factor</code> in floats (HG:1049-1050, 1080). */
+    private scaledElevation(elevation: number, factor: number): number {
+        return Math.fround(this.getElevation() + Math.fround(Math.fround(elevation - this.getElevation()) * factor));
+    }
+
+    /**
+     * Returns <code>size + size * (factor - 1) * Math.abs((float)Math.cos(angleDelta))</code> (or its sine) in floats (HG:988-989,
+     * 1020-1021): <code>trigonometry</code> is the double Java casts to a float.
+     */
+    private static resized(size: number, factor: number, trigonometry: number): number {
+        return Math.fround(size + Math.fround(Math.fround(size * Math.fround(factor - 1)) * Math.abs(Math.fround(trigonometry))));
     }
 
     /**
@@ -844,19 +894,20 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets the <code>angle</code> of the furniture of this group.
+     * Sets the <code>angle</code> of the furniture of this group, each piece turned around the group's center in Java's floats
+     * (HG:924-940, defect 269).
      */
     public setAngle(angle: number): void {
         if (angle !== this.getAngle()) {
-            const angleDelta = angle - this.getAngle();
+            const angleDelta = Math.fround(angle - this.getAngle());
             const cosAngleDelta = Math.cos(angleDelta);
             const sinAngleDelta = Math.sin(angleDelta);
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                piece.setAngle(piece.getAngle() + angleDelta);
-                const newX = this.getX() + ((piece.getX() - this.getX()) * cosAngleDelta - (piece.getY() - this.getY()) * sinAngleDelta);
-                const newY = this.getY() + ((piece.getX() - this.getX()) * sinAngleDelta + (piece.getY() - this.getY()) * cosAngleDelta);
+                piece.setAngle(Math.fround(piece.getAngle() + angleDelta));
+                const newX = this.turnedX(piece.getX(), piece.getY(), cosAngleDelta, sinAngleDelta);
+                const newY = this.turnedY(piece.getX(), piece.getY(), cosAngleDelta, sinAngleDelta);
                 piece.setX(newX);
                 piece.setY(newY);
                 piece.addPropertyChangeListener(this.furnitureListener);
@@ -866,15 +917,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets the <code>abscissa</code> of this group and moves its furniture accordingly.
+     * Sets the <code>abscissa</code> of this group and moves its furniture accordingly, in Java's floats (HG:946-956, defect 270).
      */
     public setX(x: number): void {
         if (x !== this.getX()) {
-            const dx = x - this.getX();
+            const dx = Math.fround(x - this.getX());
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                piece.setX(piece.getX() + dx);
+                piece.setX(Math.fround(piece.getX() + dx));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setX(x);
@@ -882,15 +933,15 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets the <code>ordinate</code> of this group and moves its furniture accordingly.
+     * Sets the <code>ordinate</code> of this group and moves its furniture accordingly, in Java's floats (HG:962-972, defect 271).
      */
     public setY(y: number): void {
         if (y !== this.getY()) {
-            const dy = y - this.getY();
+            const dy = Math.fround(y - this.getY());
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                piece.setY(piece.getY() + dy);
+                piece.setY(Math.fround(piece.getY() + dy));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setY(y);
@@ -898,28 +949,28 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets the <code>width</code> of this group, then moves and resizes its furniture accordingly.
-     * This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
+     * Sets the <code>width</code> of this group, then moves and resizes its furniture accordingly, in Java's floats (HG:979-1004,
+     * defect 272). This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
      */
     public setWidth(width: number): void {
         if (width !== this.getWidth()) {
-            const widthFactor = width / this.getWidth();
+            const widthFactor = Math.fround(width / this.getWidth());
             const angle = this.getAngle();
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                const angleDelta = piece.getAngle() - angle;
+                const angleDelta = Math.fround(piece.getAngle() - angle);
                 const pieceWidth = piece.getWidth();
                 const pieceDepth = piece.getDepth();
-                piece.setWidth(pieceWidth + pieceWidth * (widthFactor - 1) * Math.abs(Math.cos(angleDelta)));
-                piece.setDepth(pieceDepth + pieceDepth * (widthFactor - 1) * Math.abs(Math.sin(angleDelta)));
+                piece.setWidth(HomeFurnitureGroup.resized(pieceWidth, widthFactor, Math.cos(angleDelta)));
+                piece.setDepth(HomeFurnitureGroup.resized(pieceDepth, widthFactor, Math.sin(angleDelta)));
                 const cosAngle = Math.cos(angle);
                 const sinAngle = Math.sin(angle);
-                let newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                const newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                newX = this.getX() + (newX - this.getX()) * widthFactor;
-                piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+                let newX = this.turnedX(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+                const newY = this.turnedY(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+                newX = this.scaledX(newX, widthFactor);
+                piece.setX(this.turnedX(newX, newY, cosAngle, sinAngle));
+                piece.setY(this.turnedY(newX, newY, cosAngle, sinAngle));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setWidth(width);
@@ -927,28 +978,28 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets the <code>depth</code> of this group, then moves and resizes its furniture accordingly.
-     * This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
+     * Sets the <code>depth</code> of this group, then moves and resizes its furniture accordingly, in Java's floats (HG:1011-1036,
+     * defect 273). This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
      */
     public setDepth(depth: number): void {
         if (depth !== this.getDepth()) {
-            const depthFactor = depth / this.getDepth();
+            const depthFactor = Math.fround(depth / this.getDepth());
             const angle = this.getAngle();
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                const angleDelta = piece.getAngle() - angle;
+                const angleDelta = Math.fround(piece.getAngle() - angle);
                 const pieceWidth = piece.getWidth();
                 const pieceDepth = piece.getDepth();
-                piece.setWidth(pieceWidth + pieceWidth * (depthFactor - 1) * Math.abs(Math.sin(angleDelta)));
-                piece.setDepth(pieceDepth + pieceDepth * (depthFactor - 1) * Math.abs(Math.cos(angleDelta)));
+                piece.setWidth(HomeFurnitureGroup.resized(pieceWidth, depthFactor, Math.sin(angleDelta)));
+                piece.setDepth(HomeFurnitureGroup.resized(pieceDepth, depthFactor, Math.cos(angleDelta)));
                 const cosAngle = Math.cos(angle);
                 const sinAngle = Math.sin(angle);
-                const newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                let newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                newY = this.getY() + (newY - this.getY()) * depthFactor;
-                piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+                const newX = this.turnedX(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+                let newY = this.turnedY(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+                newY = this.scaledY(newY, depthFactor);
+                piece.setX(this.turnedX(newX, newY, cosAngle, sinAngle));
+                piece.setY(this.turnedY(newX, newY, cosAngle, sinAngle));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setDepth(depth);
@@ -956,17 +1007,17 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets the <code>height</code> of this group, then moves and resizes its furniture accordingly.
-     * This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
+     * Sets the <code>height</code> of this group, then moves and resizes its furniture accordingly, in Java's floats (HG:1043-1055,
+     * defect 274). This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
      */
     public setHeight(height: number): void {
         if (height !== this.getHeight()) {
-            const heightFactor = height / this.getHeight();
+            const heightFactor = Math.fround(height / this.getHeight());
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                piece.setHeight(piece.getHeight() * heightFactor);
-                piece.setElevation(this.getElevation() + (piece.getElevation() - this.getElevation()) * heightFactor);
+                piece.setHeight(Math.fround(piece.getHeight() * heightFactor));
+                piece.setElevation(this.scaledElevation(piece.getElevation(), heightFactor));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setHeight(height);
@@ -974,42 +1025,42 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Scales this group and its children with the given <code>ratio</code>.
+     * Scales this group and its children with the given <code>ratio</code>, in Java's floats (HG:1062-1086, defect 275).
      */
     public scale(scale: number): void {
         const angle = this.getAngle();
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             piece.removePropertyChangeListener(this.furnitureListener);
-            piece.setWidth(piece.getWidth() * scale);
-            piece.setDepth(piece.getDepth() * scale);
-            piece.setHeight(piece.getHeight() * scale);
+            piece.setWidth(Math.fround(piece.getWidth() * scale));
+            piece.setDepth(Math.fround(piece.getDepth() * scale));
+            piece.setHeight(Math.fround(piece.getHeight() * scale));
             const cosAngle = Math.cos(angle);
             const sinAngle = Math.sin(angle);
-            let newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-            let newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-            newX = this.getX() + (newX - this.getX()) * scale;
-            newY = this.getY() + (newY - this.getY()) * scale;
-            piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-            piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
-            piece.setElevation(this.getElevation() + (piece.getElevation() - this.getElevation()) * scale);
+            let newX = this.turnedX(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+            let newY = this.turnedY(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+            newX = this.scaledX(newX, scale);
+            newY = this.scaledY(newY, scale);
+            piece.setX(this.turnedX(newX, newY, cosAngle, sinAngle));
+            piece.setY(this.turnedY(newX, newY, cosAngle, sinAngle));
+            piece.setElevation(this.scaledElevation(piece.getElevation(), scale));
             piece.addPropertyChangeListener(this.furnitureListener);
         }
-        super.setWidth(this.getWidth() * scale);
-        super.setDepth(this.getDepth() * scale);
-        super.setHeight(this.getHeight() * scale);
+        super.setWidth(Math.fround(this.getWidth() * scale));
+        super.setDepth(Math.fround(this.getDepth() * scale));
+        super.setHeight(Math.fround(this.getHeight() * scale));
     }
 
     /**
-     * Sets the <code>elevation</code> of this group, then moves its furniture accordingly.
+     * Sets the <code>elevation</code> of this group, then moves its furniture accordingly, in Java's floats (HG:1092-1102, defect 276).
      */
     public setElevation(elevation: number): void {
         if (elevation !== this.getElevation()) {
-            const elevationDelta = elevation - this.getElevation();
+            const elevationDelta = Math.fround(elevation - this.getElevation());
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
-                piece.setElevation(piece.getElevation() + elevationDelta);
+                piece.setElevation(Math.fround(piece.getElevation() + elevationDelta));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setElevation(elevation);
@@ -1017,7 +1068,8 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
     }
 
     /**
-     * Sets whether the furniture of this group should be mirrored or not.
+     * Sets whether the furniture of this group should be mirrored or not, each piece mirrored around the group's center in Java's
+     * floats (HG:1108-1129, defect 277).
      */
     public setModelMirrored(modelMirrored: boolean): void {
         if (modelMirrored !== this.isModelMirrored()) {
@@ -1026,14 +1078,14 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                 const piece = this.furniture[index];
                 piece.removePropertyChangeListener(this.furnitureListener);
                 piece.setModelMirrored(!piece.isModelMirrored());
-                piece.setAngle(2 * angle - piece.getAngle());
+                piece.setAngle(Math.fround(2 * angle - piece.getAngle()));
                 const cosAngle = Math.cos(angle);
                 const sinAngle = Math.sin(angle);
-                let newX = this.getX() + ((piece.getX() - this.getX()) * cosAngle + (piece.getY() - this.getY()) * sinAngle);
-                const newY = this.getY() + ((piece.getX() - this.getX()) * -sinAngle + (piece.getY() - this.getY()) * cosAngle);
-                newX = this.getX() - (newX - this.getX());
-                piece.setX(this.getX() + ((newX - this.getX()) * cosAngle - (newY - this.getY()) * sinAngle));
-                piece.setY(this.getY() + ((newX - this.getX()) * sinAngle + (newY - this.getY()) * cosAngle));
+                let newX = this.turnedX(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+                const newY = this.turnedY(piece.getX(), piece.getY(), cosAngle, -sinAngle);
+                newX = Math.fround(this.getX() - Math.fround(newX - this.getX()));
+                piece.setX(this.turnedX(newX, newY, cosAngle, sinAngle));
+                piece.setY(this.turnedY(newX, newY, cosAngle, sinAngle));
                 piece.addPropertyChangeListener(this.furnitureListener);
             }
             super.setModelMirrored(modelMirrored);

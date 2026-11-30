@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import fs from 'node:fs';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -709,4 +710,73 @@ test('a HomeFurnitureGroup reads each piece\'s price twice, and throws Java\'s N
   first.armed = true;
   assert.equal(before.getPrice().toString(), '10');
   assert.equal(first.calls, 2);
+});
+
+// ---- Java's floats (the io wave's Task 5, ruling P5-C) ---------------------------------------------------------------------------
+// tests/unit/fixtures/home-furniture-group/java-output.txt is what OpenJDK 21 printed running HomeFurnitureGroup.java of bb90e71 (its "#"
+// lines are the program): three groups of two pieces, then each operation below, each followed by the group's location, sizes,
+// elevations and angle and each piece's. The page runs the same calls with the same float inputs and prints the same line, a value
+// that is not a float as its double: every line must be Java's. Before defects 268-277 every computed value was a double.
+const GROUP_FIXTURE = fs.readFileSync(new URL('../../fixtures/home-furniture-group/java-output.txt', import.meta.url), 'utf8')
+  .split('\n').filter((line) => line !== '' && !line.startsWith('#'));
+
+/** Java's Float.toString of a float, or "<double> (not a float)". */
+const javaFloat = (value) => (Math.fround(value) === value || value !== value ? page.Float.toString(value) : `${value} (not a float)`);
+
+/** The line GroupProbe prints for a group. */
+function groupState(group) {
+  return [group.getX(), group.getY(), group.getWidth(), group.getDepth(), group.getHeight(), group.getWidthInPlan(), group.getDepthInPlan(),
+    group.getHeightInPlan(), group.getElevation(), group.getDropOnTopElevation(), group.getAngle()].map(javaFloat).join(' ')
+    + plain(group.getFurniture()).map((p) => ' | ' + [p.getX(), p.getY(), p.getWidth(), p.getDepth(), p.getHeight(), p.getElevation(),
+      p.getAngle()].map(javaFloat).join(' ')).join('');
+}
+
+/** GroupProbe's group(title, resizable, levels): its lines. */
+function groupLines(title, resizable, levels) {
+  const f = Math.fround;
+  const floatPiece = (name, w, d, h, elevation, dropOnTop, pieceResizable) => new HomePieceOfFurniture(new CatalogPieceOfFurniture(null,
+    name, null, null, null, null, null, null, null, null, f(w), f(d), f(h), f(elevation), f(dropOnTop), true, null, null, false, null,
+    null, pieceResizable, true, true, false, null, null, null));
+  const p1 = floatPiece('p1', 30.7, 40.9, 50.3, 1.1, 0.7, resizable);
+  p1.setX(f(10.1));
+  p1.setY(f(20.3));
+  p1.setAngle(f(0.3));
+  const p2 = floatPiece('p2', 12.3, 8.1, 70.7, 2.3, 0.45, true);
+  p2.setX(f(-15.7));
+  p2.setY(f(5.9));
+  p2.setAngle(f(1.7));
+  if (levels) {
+    p1.setLevel(new page.Level('L1', f(10.3), 12, 250));
+    p2.setLevel(new page.Level('L2', f(25.7), 12, 250));
+  }
+  const group = new HomeFurnitureGroup(pageArray(page, [p1, p2]), f(0.4), false, 'G');
+  const lines = [`${title} new: ${groupState(group)}`];
+  const step = (name, call) => {
+    call();
+    lines.push(`${title} ${name}: ${groupState(group)}`);
+  };
+  step('setAngle(1.1)', () => group.setAngle(f(1.1)));
+  step('setX(33.3)', () => group.setX(f(33.3)));
+  step('setY(-7.7)', () => group.setY(f(-7.7)));
+  if (resizable) {
+    step('setWidth(55.5)', () => group.setWidth(f(55.5)));
+    step('setDepth(44.4)', () => group.setDepth(f(44.4)));
+    step('setHeight(66.6)', () => group.setHeight(f(66.6)));
+    step('scale(1.3)', () => group.scale(f(1.3)));
+  }
+  step('setElevation(4.4)', () => group.setElevation(f(4.4)));
+  if (resizable) {
+    step('setModelMirrored(true)', () => group.setModelMirrored(true));
+  }
+  step('p1.setX(12.7)', () => p1.setX(f(12.7)));
+  step('p2.setElevation(3.9)', () => p2.setElevation(f(3.9)));
+  return lines;
+}
+
+test('HomeFurnitureGroup computes its location and size and moves, turns, resizes and mirrors its pieces in Java\'s floats (HG:156-258, 924-1129, defects 268-277)', () => {
+  // the fixture's lines, in order: "new" is updateLocationAndSize from the constructor (defect 268), then setAngle (269), setX (270),
+  // setY (271), setWidth (272), setDepth (273), setHeight (274), scale (275), setElevation (276), setModelMirrored (277), and two
+  // changes of a piece, which the group's listener answers with updateLocationAndSize (268)
+  assert.deepEqual([...groupLines('group', true, false), ...groupLines('fixed', false, false), ...groupLines('levels', true, true)],
+    GROUP_FIXTURE);
 });

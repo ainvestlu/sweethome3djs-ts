@@ -163,7 +163,12 @@ test('golden: casa-fixture.home.xml is the Home.xml entry of the e2e fixture, re
 // float of its old value, Float.parseFloat's (defects 253-257), which the exporter writes as Float.toString (defects 251, 252):
 // written again, every attribute is the old text or, number for number (a matrix, a rotation and a dash pattern hold several), a text
 // of the same float. Java's Float.parseFloat and Math.fround of the double agree on every number of these files (printed by OpenJDK 21:
-// no old text there lies near the midpoint of two floats).
+// no old text there lies near the midpoint of two floats). A group's location and size are not read but computed from its pieces
+// (HomeFurnitureGroup.java:156-258, as Java's reader does), in floats since defect 268: furniture.xml's group gives Java's values,
+// printed by OpenJDK 21 (its two pieces and new HomeFurnitureGroup(..., 0.5f, true, "Dining") built in Java), where the old text held
+// the core's doubles.
+const JAVA_GROUPS = new Map([['furnitureGroup-dining',
+  { x: '304.84366', y: '252.549', angle: '0.5', width: '144.34247', depth: '146.53642', height: '90.5' }]]);
 /** The elements of an XML text in order: [name, [[attribute, value], ...]]. */
 const xmlElements = (text) => Array.from(text.matchAll(/<([A-Za-z]\w*)((?:\s+\w+='[^']*')*)\s*\/?>/g),
   (m) => [m[1], Array.from(m[2].matchAll(/(\w+)='([^']*)'/g), (a) => [a[1], a[2]])]);
@@ -181,7 +186,8 @@ for (const { name } of cases) {
       before.map(([element, attributes]) => [element, attributes.map(([attribute]) => attribute)]));
     const differences = [];
     now.forEach(([element, attributes], i) => attributes.forEach(([attribute, value], j) => {
-      const oldValue = before[i][1][j][1];
+      const group = element === 'furnitureGroup' ? JAVA_GROUPS.get(new Map(attributes).get('id')) : undefined;
+      const oldValue = group !== undefined && attribute in group ? group[attribute] : before[i][1][j][1];
       const numbers = value.split(' ');
       const oldNumbers = oldValue.split(' ');
       const sameFloats = numbers.length === oldNumbers.length && numbers.every((number, k) => /^-?(\d+\.?\d*(E-?\d+)?|NaN|Infinity)$/.test(number)

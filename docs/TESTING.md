@@ -95,6 +95,9 @@ from a seeded `java.util.Random`), so a fixture is regenerated, never edited by 
 (`HomeXMLHandler.java` and what it reads, compiled with the probe in one step 2): what OpenJDK 21 gives reading each text of
 `cases.txt` beside it, read by `tests/unit/core/io/HomeXMLHandler.test.mjs`, which compares every line, in order. Its `#` lines are the
 program and the commands that regenerate it.
+`tests/unit/fixtures/home-furniture-group/java-output.txt` (the io wave, Task 5) is printed the same way by a probe of the package
+`com.eteks.sweethome3d.model` run against the classes of bb90e71 (steps 1-2): the floats `HomeFurnitureGroup` stores, read by
+`tests/unit/core/model/HomeFurnitureGroup.test.mjs`.
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core

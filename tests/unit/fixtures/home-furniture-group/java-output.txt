@@ -1,0 +1,117 @@
+# // Prints the data of tests/unit/fixtures/home-furniture-group/java-output.txt, whose "#" lines are this program (the io wave, Task 5):
+# // three groups of two pieces built by HomeFurnitureGroup of bb90e71, resizable, with a piece that is not resizable ("fixed") and with
+# // pieces on two levels ("levels"), then the operations below one after the other, each followed by one line: the step, then the
+# // group's x, y, width, depth, height, widthInPlan, depthInPlan, heightInPlan, elevation, dropOnTopElevation and angle, then for each
+# // piece "|" and its x, y, width, depth, height, elevation and angle, every value as Float.toString prints it. The inputs are floats.
+# // Regenerate (it needs the classes of bb90e71, not only the JDK): in a directory holding src/ and tool/ of docs/TESTING.md, "The
+# // OpenJDK 21 harness", steps 1 and 2 (HomeFurnitureGroup.java and what it reads compiled into out/), with F the fixture directory:
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > GroupProbe.java
+# //   java -cp tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d probe -cp out GroupProbe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; java -cp out:probe com.eteks.sweethome3d.model.GroupProbe) > java-output.new \
+# //     && mv java-output.new $F/java-output.txt
+# package com.eteks.sweethome3d.model;
+#
+# import java.util.Arrays;
+#
+# public class GroupProbe {
+#   static String f(float v) {
+#     return Float.toString(v);
+#   }
+#
+#   /** A piece of the catalogue constructor of 28 arguments, not horizontally rotatable. */
+#   static HomePieceOfFurniture piece(String name, float w, float d, float h, float elevation, float dropOnTop, boolean resizable) {
+#     return new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, name, null, null, null, null, null, null, null, null,
+#         w, d, h, elevation, dropOnTop, true, null, null, false, null, null, resizable, true, true, false, null, null, null));
+#   }
+#
+#   static String state(HomeFurnitureGroup g) {
+#     StringBuilder s = new StringBuilder(f(g.getX()) + " " + f(g.getY()) + " " + f(g.getWidth()) + " " + f(g.getDepth()) + " "
+#         + f(g.getHeight()) + " " + f(g.getWidthInPlan()) + " " + f(g.getDepthInPlan()) + " " + f(g.getHeightInPlan()) + " "
+#         + f(g.getElevation()) + " " + f(g.getDropOnTopElevation()) + " " + f(g.getAngle()));
+#     for (HomePieceOfFurniture p : g.getFurniture()) {
+#       s.append(" | " + f(p.getX()) + " " + f(p.getY()) + " " + f(p.getWidth()) + " " + f(p.getDepth()) + " " + f(p.getHeight()) + " "
+#           + f(p.getElevation()) + " " + f(p.getAngle()));
+#     }
+#     return s.toString();
+#   }
+#
+#   static void group(String title, boolean resizable, boolean levels) {
+#     HomePieceOfFurniture p1 = piece("p1", 30.7f, 40.9f, 50.3f, 1.1f, 0.7f, resizable);
+#     p1.setX(10.1f);
+#     p1.setY(20.3f);
+#     p1.setAngle(0.3f);
+#     HomePieceOfFurniture p2 = piece("p2", 12.3f, 8.1f, 70.7f, 2.3f, 0.45f, true);
+#     p2.setX(-15.7f);
+#     p2.setY(5.9f);
+#     p2.setAngle(1.7f);
+#     if (levels) {
+#       p1.setLevel(new Level("L1", 10.3f, 12f, 250f));
+#       p2.setLevel(new Level("L2", 25.7f, 12f, 250f));
+#     }
+#     HomeFurnitureGroup g = new HomeFurnitureGroup(Arrays.asList(p1, p2), 0.4f, false, "G");
+#     System.out.println(title + " new: " + state(g));
+#     g.setAngle(1.1f);
+#     System.out.println(title + " setAngle(1.1): " + state(g));
+#     g.setX(33.3f);
+#     System.out.println(title + " setX(33.3): " + state(g));
+#     g.setY(-7.7f);
+#     System.out.println(title + " setY(-7.7): " + state(g));
+#     if (resizable) {
+#       g.setWidth(55.5f);
+#       System.out.println(title + " setWidth(55.5): " + state(g));
+#       g.setDepth(44.4f);
+#       System.out.println(title + " setDepth(44.4): " + state(g));
+#       g.setHeight(66.6f);
+#       System.out.println(title + " setHeight(66.6): " + state(g));
+#       g.scale(1.3f);
+#       System.out.println(title + " scale(1.3): " + state(g));
+#     }
+#     g.setElevation(4.4f);
+#     System.out.println(title + " setElevation(4.4): " + state(g));
+#     if (resizable) {
+#       g.setModelMirrored(true);
+#       System.out.println(title + " setModelMirrored(true): " + state(g));
+#     }
+#     p1.setX(12.7f);
+#     System.out.println(title + " p1.setX(12.7): " + state(g));
+#     p2.setElevation(3.9f);
+#     System.out.println(title + " p2.setElevation(3.9): " + state(g));
+#   }
+#
+#   public static void main(String [] args) {
+#     group("group", true, false);
+#     group("fixed", false, false);
+#     group("levels", true, true);
+#   }
+# }
+group new: 1.9929965 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 0.4 | 10.1 20.3 30.7 40.9 50.3 1.1 0.3 | -15.7 5.9 12.3 8.1 70.7 2.3 1.7
+group setAngle(1.1): 1.9929965 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 1.1 | 5.9854636 24.716652 30.7 40.9 50.3 1.1 1.0 | -4.47073 -2.9178925 12.3 8.1 70.7 2.3 2.4
+group setX(33.3): 33.3 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 1.1 | 37.292465 24.716652 30.7 40.9 50.3 1.1 1.0 | 26.836273 -2.9178925 12.3 8.1 70.7 2.3 2.4
+group setY(-7.7): 33.3 -7.7 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 1.1 | 37.292465 0.14423752 30.7 40.9 50.3 1.1 1.0 | 26.836273 -27.490307 12.3 8.1 70.7 2.3 2.4
+group setWidth(55.5): 33.3 -7.7 55.5 43.76056 71.9 55.5 43.76056 71.9 1.1 0.48970792 1.1 | 37.542145 0.6347971 32.61032 41.155354 50.3 1.1 1.0 | 26.252789 -28.636711 12.505764 8.588097 70.7 2.3 2.4
+group setDepth(44.4): 33.3 -7.7 55.5 44.4 71.9 55.5 44.4 71.9 1.1 0.48970792 1.1 | 37.542145 0.6347971 32.657894 41.753723 50.3 1.1 1.0 | 26.294672 -28.658028 12.681843 8.621666 70.7 2.3 2.4
+group setHeight(66.6): 33.3 -7.7 55.5 44.4 66.6 55.5 44.4 66.6 1.1 0.48970792 1.1 | 37.542145 0.6347971 32.657894 41.753723 46.59221 1.1 1.0 | 26.294672 -28.658028 12.681843 8.621666 65.48845 2.2115436 2.4
+group scale(1.3): 33.3 -7.7 72.149994 57.72 86.579994 72.149994 57.72 86.579994 1.1 0.48970792 1.1 | 38.81479 3.1352358 42.45526 54.27984 60.56987 1.1 1.0 | 24.193073 -34.945435 16.486395 11.208165 85.13498 2.5450065 2.4
+group setElevation(4.4): 33.3 -7.7 72.149994 57.72 86.579994 72.149994 57.72 86.579994 4.4 0.48970792 1.1 | 38.81479 3.1352358 42.45526 54.27984 60.56987 4.4 1.0 | 24.193073 -34.945435 16.486395 11.208165 85.13498 5.845007 2.4
+group setModelMirrored(true): 33.3 -7.7 72.149994 57.72 86.579994 72.149994 57.72 86.579994 4.4 0.48970792 1.1 | 27.78521 -18.535236 42.45526 54.27984 60.56987 4.4 1.2 | 49.9684 15.696885 16.486395 11.208165 85.13498 5.845007 6.083185
+group p1.setX(12.7): 22.038797 -3.290044 70.275154 46.575848 72.145004 70.275154 46.575848 72.145004 4.4 0.48804486 1.1 | 12.7 -18.535236 42.45526 54.27984 60.56987 4.4 1.2 | 49.9684 15.696885 16.486395 11.208165 85.13498 5.845007 6.083185
+group p2.setElevation(3.9): 22.038797 -3.290044 70.275154 46.575848 70.7 70.275154 46.575848 70.7 3.9 0.50509197 1.1 | 12.7 -18.535236 42.45526 54.27984 60.56987 4.4 1.2 | 49.9684 15.696885 16.486395 11.208165 85.13498 3.9 6.083185
+fixed new: 1.9929965 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 0.4 | 10.1 20.3 30.7 40.9 50.3 1.1 0.3 | -15.7 5.9 12.3 8.1 70.7 2.3 1.7
+fixed setAngle(1.1): 1.9929965 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 1.1 | 5.9854636 24.716652 30.7 40.9 50.3 1.1 1.0 | -4.47073 -2.9178925 12.3 8.1 70.7 2.3 2.4
+fixed setX(33.3): 33.3 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 1.1 | 37.292465 24.716652 30.7 40.9 50.3 1.1 1.0 | 26.836273 -2.9178925 12.3 8.1 70.7 2.3 2.4
+fixed setY(-7.7): 33.3 -7.7 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 1.1 | 37.292465 0.14423752 30.7 40.9 50.3 1.1 1.0 | 26.836273 -27.490307 12.3 8.1 70.7 2.3 2.4
+fixed setElevation(4.4): 33.3 -7.7 52.233437 43.76056 71.9 52.233437 43.76056 71.9 4.4 0.48970792 1.1 | 37.292465 0.14423752 30.7 40.9 50.3 4.4 1.0 | 26.836273 -27.490307 12.3 8.1 70.7 5.6000004 2.4
+fixed p1.setX(12.7): 15.810369 -5.056728 41.07839 54.022804 71.899994 41.07839 54.022804 71.899994 4.4 0.48970795 1.1 | 12.7 0.14423752 30.7 40.9 50.3 4.4 1.0 | 26.836273 -27.490307 12.3 8.1 70.7 5.6000004 2.4
+fixed p2.setElevation(3.9): 15.810369 -5.056728 41.07839 54.022804 70.7 41.07839 54.022804 70.7 3.9 0.50509197 1.1 | 12.7 0.14423752 30.7 40.9 50.3 4.4 1.0 | 26.836273 -27.490307 12.3 8.1 70.7 3.9 2.4
+levels new: 1.9929965 16.872414 52.233437 43.76056 87.299995 52.233437 43.76056 87.299995 1.1000004 0.55458194 0.4 | 10.1 20.3 30.7 40.9 50.3 1.1000004 0.3 | -15.7 5.9 12.3 8.1 70.7 17.7 1.7
+levels setAngle(1.1): 1.9929965 16.872414 52.233437 43.76056 87.299995 52.233437 43.76056 87.299995 1.1000004 0.55458194 1.1 | 5.9854636 24.716652 30.7 40.9 50.3 1.1000004 1.0 | -4.47073 -2.9178925 12.3 8.1 70.7 17.7 2.4
+levels setX(33.3): 33.3 16.872414 52.233437 43.76056 87.299995 52.233437 43.76056 87.299995 1.1000004 0.55458194 1.1 | 37.292465 24.716652 30.7 40.9 50.3 1.1000004 1.0 | 26.836273 -2.9178925 12.3 8.1 70.7 17.7 2.4
+levels setY(-7.7): 33.3 -7.7 52.233437 43.76056 87.299995 52.233437 43.76056 87.299995 1.1000004 0.55458194 1.1 | 37.292465 0.14423752 30.7 40.9 50.3 1.1000004 1.0 | 26.836273 -27.490307 12.3 8.1 70.7 17.7 2.4
+levels setWidth(55.5): 33.3 -7.7 55.5 43.76056 87.299995 55.5 43.76056 87.299995 1.1000004 0.55458194 1.1 | 37.542145 0.6347971 32.61032 41.155354 50.3 1.1000004 1.0 | 26.252789 -28.636711 12.505764 8.588097 70.7 17.7 2.4
+levels setDepth(44.4): 33.3 -7.7 55.5 44.4 87.299995 55.5 44.4 87.299995 1.1000004 0.55458194 1.1 | 37.542145 0.6347971 32.657894 41.753723 50.3 1.1000004 1.0 | 26.294672 -28.658028 12.681843 8.621666 70.7 17.7 2.4
+levels setHeight(66.6): 33.3 -7.7 55.5 44.4 66.6 55.5 44.4 66.6 1.1000004 0.55458194 1.1 | 37.542145 0.6347971 32.657894 41.753723 38.3732 1.1000004 1.0 | 26.294672 -28.658028 12.681843 8.621666 53.936085 13.763919 2.4
+levels scale(1.3): 33.3 -7.7 72.149994 57.72 86.579994 72.149994 57.72 86.579994 1.1000004 0.55458194 1.1 | 38.81479 3.1352358 42.45526 54.27984 49.88516 1.1000004 1.0 | 24.193073 -34.945435 16.486395 11.208165 70.116905 17.563093 2.4
+levels setElevation(4.4): 33.3 -7.7 72.149994 57.72 86.579994 72.149994 57.72 86.579994 4.4 0.55458194 1.1 | 38.81479 3.1352358 42.45526 54.27984 49.88516 4.4 1.0 | 24.193073 -34.945435 16.486395 11.208165 70.116905 20.863092 2.4
+levels setModelMirrored(true): 33.3 -7.7 72.149994 57.72 86.579994 72.149994 57.72 86.579994 4.4 0.55458194 1.1 | 27.78521 -18.535236 42.45526 54.27984 49.88516 4.4 1.2 | 49.9684 15.696885 16.486395 11.208165 70.116905 20.863092 6.083185
+levels p1.setX(12.7): 22.038797 -3.290044 70.275154 46.575848 87.163086 70.275154 46.575848 87.163086 4.4 0.5538823 1.1 | 12.7 -18.535236 42.45526 54.27984 49.88516 4.4 1.2 | 49.9684 15.696885 16.486395 11.208165 70.116905 20.863092 6.083185
+levels p2.setElevation(3.9): 22.038797 -3.290044 70.275154 46.575848 70.7 70.275154 46.575848 70.7 3.9 0.50509197 1.1 | 12.7 -18.535236 42.45526 54.27984 49.88516 4.4 1.2 | 49.9684 15.696885 16.486395 11.208165 70.116905 3.9 6.083185

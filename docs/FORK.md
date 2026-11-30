@@ -505,6 +505,16 @@ the 15 counted are, in order:
 | 265 | io wave, Task 5: `HomePieceOfFurniture.setPitch`, the same | `git log --grep "(defects 263-267)"` |
 | 266 | io wave, Task 5: `HomePieceOfFurniture.setRoll`, the same | `git log --grep "(defects 263-267)"` |
 | 267 | io wave, Task 5: `HomePieceOfFurniture.scale` stored double products of the sizes where Java stores float products | `git log --grep "(defects 263-267)"` |
+| 268 | io wave, Task 5: `HomeFurnitureGroup.updateLocationAndSize` computed the group's elevation, height, drop-on-top elevation, size and center in doubles where Java stores floats | `git log --grep "(defects 268-277)"` |
+| 269 | io wave, Task 5: `HomeFurnitureGroup.setAngle` turned its pieces in doubles where Java stores float angles and coordinates | `git log --grep "(defects 268-277)"` |
+| 270 | io wave, Task 5: `HomeFurnitureGroup.setX` moved its pieces by a double where Java stores float sums | `git log --grep "(defects 268-277)"` |
+| 271 | io wave, Task 5: `HomeFurnitureGroup.setY`, the same | `git log --grep "(defects 268-277)"` |
+| 272 | io wave, Task 5: `HomeFurnitureGroup.setWidth` resized and moved its pieces in doubles where Java stores floats | `git log --grep "(defects 268-277)"` |
+| 273 | io wave, Task 5: `HomeFurnitureGroup.setDepth`, the same | `git log --grep "(defects 268-277)"` |
+| 274 | io wave, Task 5: `HomeFurnitureGroup.setHeight` resized and raised its pieces in doubles where Java stores floats | `git log --grep "(defects 268-277)"` |
+| 275 | io wave, Task 5: `HomeFurnitureGroup.scale` scaled itself and its pieces in doubles where Java stores floats | `git log --grep "(defects 268-277)"` |
+| 276 | io wave, Task 5: `HomeFurnitureGroup.setElevation` raised its pieces by a double where Java stores float sums | `git log --grep "(defects 268-277)"` |
+| 277 | io wave, Task 5: `HomeFurnitureGroup.setModelMirrored` mirrored its pieces in doubles where Java stores float angles and coordinates | `git log --grep "(defects 268-277)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -669,7 +679,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   Building the outline at the call site from the float sums and the float corners (as Java's iterator and path hold them) makes all
   300 000 queries agree with Java (measured with the harness); kept for the page wave with the compass's and the camera's. Reach:
   picking a piece in the plan within a float's rounding of its outline, and a group's size computed from its pieces' points.
-- *`HomePieceOfFurniture`'s part fixed in the io wave, Task 5 (defects 263-267)*: `HomePieceOfFurniture`'s stored floats (found in plan 4, Task 5; for the io wave, ruling P4-B, with batch 4's item 3): `setAngle`,
+- *Fixed in the io wave, Task 5 (`HomePieceOfFurniture`'s: defects 263-267; `HomeFurnitureGroup`'s: defects 268-277)*: `HomePieceOfFurniture`'s stored floats (found in plan 4, Task 5; for the io wave, ruling P4-B, with batch 4's item 3): `setAngle`,
   `setNameAngle`, `setPitch` and `setRoll` store `(float)` of the angle brought into [0, 2π) (`HomePieceOfFurniture.java:661`, `:1374`,
   `:1399`, `:1427`), the core the double; `scale` stores the float products (`:901-903`); and `HomeFurnitureGroup`'s operations store
   float sums and products in its pieces (`HomeFurnitureGroup.java:156-258`, `:924-1129`: the group's size and center, each piece's
@@ -4022,6 +4032,80 @@ made.
 - Before: the double products (`39.90999952793118`, ...). After: `Math.fround` of each product.
 - Reach: a scaled piece's sizes in the model and in a saved home. Proof: the test "HomePieceOfFurniture.scale stores the float
   products of its sizes (HPF:900-904, defect 267)", red before the fix.
+
+### HomeFurnitureGroup.updateLocationAndSize computed in doubles (2026-12-01, io wave, Task 5; defect 268)
+
+- Java: `updateLocationAndSize` (`HomeFurnitureGroup.java:156-258`) computes in floats: the elevation (`Math.min` of float differences,
+  `:192`, and each piece's new elevation, `:194`), the height and drop-on-top elevation (float sums and products, `:209-216`), the
+  pieces' outlines (`GeneralPath`, a `Path2D.Float`, turned by `createTransformedShape`, which rounds every turned point to a float,
+  `:222-233`; OpenJDK 21's `Path2D.getBounds2D` gives a `Rectangle2D.Double` of those points, not the `Rectangle2D.Float` of older JDKs,
+  printed by OpenJDK 21), the center (a `Point2D.Float`, `:236-238`), the `(float)` size (`:241-251`), the float division of the
+  drop-on-top elevation (`:254`) and the `(float)` center (`:255-256`).
+- Before: every value in doubles, the outline turned by `geom.js`'s `createTransformedShape`, which keeps doubles.
+- After: `Math.fround` at each of those places, the outline turned by `Path2DFloat.createTransformedShape` (ruling P5-D, the bridge of
+  the io wave's Task 1).
+- Reach: a group's location and size in the model and in a saved home, and its pieces' elevations when it is made. The group of
+  `golden/furniture.xml` now writes `width='144.34247' depth='146.53642'` (was `144.34245` and `146.5364`, the floats of the core's
+  doubles), Java's values: printed by OpenJDK 21 for its two pieces grouped by `new HomeFurnitureGroup(..., 0.5f, true, "Dining")`
+  (`--replace 268`; `roundtrip.test.mjs`'s pre-floats check compares a group's computed values with those).
+- Proof: the test "HomeFurnitureGroup computes its location and size and moves, turns, resizes and mirrors its pieces in Java's floats
+  (... defects 268-277)", against `tests/unit/fixtures/home-furniture-group/java-output.txt` (31 lines printed by OpenJDK 21, its
+  program kept as its `#` lines): every line differed before the fix. Each method of defects 268-277, its rounding removed alone (and
+  that of the helpers it calls, during its own call; a scratch script of the task), gives a line of its own step that differs from
+  Java's; so does the outline turned by `geom.js` alone.
+
+### HomeFurnitureGroup.setAngle turned its pieces in doubles (2026-12-01, io wave, Task 5; defect 269)
+
+- Java: `setAngle(float)` (`HomeFurnitureGroup.java:924-940`): the float `angleDelta` (`:926`), each piece's float angle sum (`:931`)
+  and its turned position `getX() + (float)((piece.getX() - getX()) * cos - (piece.getY() - getY()) * sin)` (`:932-933`: float
+  differences, a turn in doubles, a float sum).
+- Before: doubles. After: `Math.fround` at each, the turn through the helpers `turnedX` and `turnedY`, which the other methods share.
+- Reach / Proof: as defect 268 (the fixture's `setAngle(1.1)` lines).
+
+### HomeFurnitureGroup.setX moved its pieces by a double (2026-12-01, io wave, Task 5; defect 270)
+
+- Java: `setX(float)` (`HomeFurnitureGroup.java:946-956`): `float dx = x - getX()`, each piece at `piece.getX() + dx`, a float sum.
+- Before: double sums. After: `Math.fround` of the difference and of each sum. Reach / Proof: as defect 268 (`setX(33.3)`).
+
+### HomeFurnitureGroup.setY moved its pieces by a double (2026-12-01, io wave, Task 5; defect 271)
+
+- Java: `setY(float)` (`HomeFurnitureGroup.java:962-972`), as `setX`. Before / After / Reach / Proof: as defect 270 (`setY(-7.7)`).
+
+### HomeFurnitureGroup.setWidth resized and moved its pieces in doubles (2026-12-01, io wave, Task 5; defect 272)
+
+- Java: `setWidth(float)` (`HomeFurnitureGroup.java:979-1004`): the float factor (`:981`) and angle difference (`:985`), each piece's
+  float width and depth `size + size * (factor - 1) * Math.abs((float)Math.cos(angleDelta))` (`:988-989`), its position turned to the
+  group's axes, stretched (`:996`) and turned back, each step a float (`:993-999`).
+- Before: doubles. After: `Math.fround` at each, through the helpers `resized`, `turnedX`, `turnedY` and `scaledX`.
+- Reach / Proof: as defect 268 (`setWidth(55.5)`).
+
+### HomeFurnitureGroup.setDepth resized and moved its pieces in doubles (2026-12-01, io wave, Task 5; defect 273)
+
+- Java: `setDepth(float)` (`HomeFurnitureGroup.java:1011-1036`), as `setWidth` along the other axis. Before / After / Reach / Proof: as
+  defect 272 (`setDepth(44.4)`; the helper `scaledY`).
+
+### HomeFurnitureGroup.setHeight resized and raised its pieces in doubles (2026-12-01, io wave, Task 5; defect 274)
+
+- Java: `setHeight(float)` (`HomeFurnitureGroup.java:1043-1055`): the float factor, each piece's float height product and its elevation
+  `getElevation() + (piece.getElevation() - getElevation()) * heightFactor` in floats.
+- Before: doubles. After: `Math.fround` at each (the helper `scaledElevation`). Reach / Proof: as defect 268 (`setHeight(66.6)`).
+
+### HomeFurnitureGroup.scale scaled in doubles (2026-12-01, io wave, Task 5; defect 275)
+
+- Java: `scale(float)` (`HomeFurnitureGroup.java:1062-1086`): each piece's float size products, its position turned, scaled and turned
+  back in floats, its elevation scaled in floats, then the group's own float size products (`:1083-1085`).
+- Before: doubles. After: `Math.fround` at each. Reach / Proof: as defect 268 (`scale(1.3)`).
+
+### HomeFurnitureGroup.setElevation raised its pieces by a double (2026-12-01, io wave, Task 5; defect 276)
+
+- Java: `setElevation(float)` (`HomeFurnitureGroup.java:1092-1102`): `float elevationDelta`, each piece at a float sum.
+- Before: doubles. After: `Math.fround`. Reach / Proof: as defect 268 (`setElevation(4.4)`).
+
+### HomeFurnitureGroup.setModelMirrored mirrored its pieces in doubles (2026-12-01, io wave, Task 5; defect 277)
+
+- Java: `setModelMirrored(boolean)` (`HomeFurnitureGroup.java:1108-1129`): each piece's float angle `2 * angle - piece.getAngle()`
+  (`:1114`) and its position turned, mirrored (`:1121`) and turned back in floats.
+- Before: doubles. After: `Math.fround` at each. Reach / Proof: as defect 268 (`setModelMirrored(true)`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -38,7 +38,7 @@
     <shelf elevation='70.25'/>
     <shelf xLower='0.0' yLower='0.0' zLower='0.0' xUpper='80.5' yUpper='30.5' zUpper='2.5'/>
   </shelfUnit>
-  <furnitureGroup id='furnitureGroup-dining' level='level-main' name='Dining' x='304.84366' y='252.549' angle='0.5' width='144.34245' depth='146.5364' height='90.5' modelMirrored='true' license='CC-BY'>
+  <furnitureGroup id='furnitureGroup-dining' level='level-main' name='Dining' x='304.84366' y='252.549' angle='0.5' width='144.34247' depth='146.53642' height='90.5' modelMirrored='true' license='CC-BY'>
     <pieceOfFurniture id='pieceOfFurniture-chair' level='level-main' catalogId='golden#chair' name='Chair' creator='AInvest' model='https://golden.test/models/chair.obj' icon='https://golden.test/icons/chair.png' planIcon='https://golden.test/plan-icons/chair.png' x='300.5' y='200.5' width='40.5' depth='45.5' height='90.5' modelSize='2048' description='Chair description' information='Chair information' license='CC-BY'/>
     <pieceOfFurniture id='pieceOfFurniture-table' level='level-main' catalogId='golden#table' name='Table' creator='AInvest' model='https://golden.test/models/table.obj' icon='https://golden.test/icons/table.png' planIcon='https://golden.test/plan-icons/table.png' x='300.5' y='260.5' width='120.5' depth='80.5' height='75.5' modelSize='2048' description='Table description' information='Table information' license='CC-BY'/>
     <property name='set' value='dining'/>
