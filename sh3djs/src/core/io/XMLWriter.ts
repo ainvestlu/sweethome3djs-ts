@@ -26,16 +26,13 @@
  */
 class XMLWriter {
 /*private*/ out : StringWriter;
-    /*private*/ elements: Array<string>;
+    /*private*/ elements: Array<string> = [];
 
-    /*private*/ emptyElement: boolean;
+    /*private*/ emptyElement: boolean = false;
 
-    /*private*/ elementWithText: boolean;
+    /*private*/ elementWithText: boolean = false;
 
     public constructor(out: StringWriter) {
-        this.elements = <any>([]);
-        if (this.emptyElement === undefined) { this.emptyElement = false; }
-        if (this.elementWithText === undefined) { this.elementWithText = false; }
         this.out = out;        this.out.write("<?xml version='1.0'?>\n");
     }
 
@@ -88,110 +85,99 @@ class XMLWriter {
         };}
     }
 
-    public writeAttribute$java_lang_String$java_lang_String(name: string, value: string) {
-        this.out.write(" " + name + "=\'" + XMLWriter.replaceByEntities(value) + "\'");
-    }
-
-    public writeAttribute$java_lang_String$java_lang_String$java_lang_String(name: string, value: string, defaultValue: string) {
-        if ((value != null || value !== defaultValue) && !(value === defaultValue)){
-            this.writeAttribute$java_lang_String$java_lang_String(name, value);
-        }
-    }
-
+    /**
+     * Writes the attribute of the given <code>name</code> with its <code>value</code>
+     * in the tag of the last started element.
+     * @java writeAttribute(java.lang.String,java.lang.String)
+     */
+    public writeAttribute(name: string, value: string): void;
     /**
      * Writes the name and the value of an attribute in the tag of the last started element,
      * except if <code>value</code> equals <code>defaultValue</code>.
-     * @param {string} name
-     * @param {string} value
-     * @param {string} defaultValue
+     * @java writeAttribute(java.lang.String,java.lang.String,java.lang.String)
      */
-    public writeAttribute(name?: any, value?: any, defaultValue?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof value === 'string') || value === null) && ((typeof defaultValue === 'string') || defaultValue === null)) {
-            return <any>this.writeAttribute$java_lang_String$java_lang_String$java_lang_String(name, value, defaultValue);
-        } else if (((typeof name === 'string') || name === null) && ((typeof value === 'string') || value === null) && defaultValue === undefined) {
-            return <any>this.writeAttribute$java_lang_String$java_lang_String(name, value);
-        } else throw new Error('invalid overload');
-    }
-
-    public writeIntegerAttribute$java_lang_String$int(name: string, value: number) {
-        this.writeAttribute$java_lang_String$java_lang_String(name, /* valueOf */String(value).toString());
-    }
-
-    public writeIntegerAttribute$java_lang_String$int$int(name: string, value: number, defaultValue: number) {
-        if (value !== defaultValue){
-            this.writeAttribute$java_lang_String$java_lang_String(name, /* valueOf */String(value).toString());
+    public writeAttribute(name: string, value: string, defaultValue: string): void;
+    public writeAttribute(name: string, value: string, defaultValue?: string): void {
+        if (arguments.length === 2) {
+            this.out.write(" " + name + "=\'" + XMLWriter.replaceByEntities(value) + "\'");
+        } else {
+            if ((value != null || value !== defaultValue) && !(value === defaultValue)){
+                this.writeAttribute(name, value);
+            }
         }
     }
 
+    /**
+     * Writes the attribute of the given <code>name</code> with its integer <code>value</code>
+     * in the tag of the last started element.
+     * @java writeIntegerAttribute(java.lang.String,int)
+     */
+    public writeIntegerAttribute(name: string, value: number): void;
     /**
      * Writes the name and the integer value of an attribute in the tag of the last started element,
      * except if <code>value</code> equals <code>defaultValue</code>.
-     * @param {string} name
-     * @param {number} value
-     * @param {number} defaultValue
+     * @java writeIntegerAttribute(java.lang.String,int,int)
      */
-    public writeIntegerAttribute(name?: any, value?: any, defaultValue?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null) && ((typeof defaultValue === 'number') || defaultValue === null)) {
-            return <any>this.writeIntegerAttribute$java_lang_String$int$int(name, value, defaultValue);
-        } else if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null) && defaultValue === undefined) {
-            return <any>this.writeIntegerAttribute$java_lang_String$int(name, value);
-        } else throw new Error('invalid overload');
-    }
-
-    public writeLongAttribute$java_lang_String$long(name: string, value: number) {
-        this.writeAttribute$java_lang_String$java_lang_String(name, /* valueOf */String(value).toString());
-    }
-
-    public writeLongAttribute$java_lang_String$java_lang_Long(name: string, value: number) {
-        if (value != null){
-            this.writeAttribute$java_lang_String$java_lang_String(name, value.toString());
+    public writeIntegerAttribute(name: string, value: number, defaultValue: number): void;
+    public writeIntegerAttribute(name: string, value: number, defaultValue?: number): void {
+        if (arguments.length === 2) {
+            this.writeAttribute(name, /* valueOf */String(value).toString());
+        } else {
+            if (value !== defaultValue){
+                this.writeAttribute(name, /* valueOf */String(value).toString());
+            }
         }
     }
 
+    /**
+     * Writes the attribute of the given <code>name</code> with its long <code>value</code>
+     * in the tag of the last started element.
+     * @java writeLongAttribute(java.lang.String,long)
+     */
+    public writeLongAttribute(name: string, value: number): void;
     /**
      * Writes the name and the long value of an attribute in the tag of the last started element,
      * except if <code>value</code> equals <code>null</code>.
-     * @param {string} name
-     * @param {number} value
+     * A JS number does not tell a long from a Long: both shapes write the same text for a value that is not null.
+     * @java writeLongAttribute(java.lang.String,java.lang.Long)
      */
-    public writeLongAttribute(name?: any, value?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null)) {
-            return <any>this.writeLongAttribute$java_lang_String$java_lang_Long(name, value);
-        } else if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null)) {
-            return <any>this.writeLongAttribute$java_lang_String$long(name, value);
-        } else throw new Error('invalid overload');
-    }
-
-    public writeFloatAttribute$java_lang_String$float(name: string, value: number) {
-        this.writeAttribute$java_lang_String$java_lang_String(name, /* valueOf */String(value).toString());
-    }
-
-    public writeFloatAttribute$java_lang_String$float$float(name: string, value: number, defaultValue: number) {
-        if (value !== defaultValue){
-            this.writeFloatAttribute$java_lang_String$float(name, value);
+    public writeLongAttribute(name: string, value: number | null): void;
+    public writeLongAttribute(name: string, value: number | null): void {
+        if (value != null) {
+            this.writeAttribute(name, value.toString());
+        } else {
+            // a null Long: nothing written
         }
     }
 
     /**
+     * Writes the attribute of the given <code>name</code> with its float <code>value</code>
+     * in the tag of the last started element.
+     * @java writeFloatAttribute(java.lang.String,float)
+     */
+    public writeFloatAttribute(name: string, value: number): void;
+    /**
      * Writes the name and the float value of an attribute in the tag of the last started element,
      * except if <code>value</code> equals <code>defaultValue</code>.
-     * @param {string} name
-     * @param {number} value
-     * @param {number} defaultValue
+     * @java writeFloatAttribute(java.lang.String,float,float)
      */
-    public writeFloatAttribute(name?: any, value?: any, defaultValue?: any) {
-        if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null) && ((typeof defaultValue === 'number') || defaultValue === null)) {
-            return <any>this.writeFloatAttribute$java_lang_String$float$float(name, value, defaultValue);
-        } else if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null) && defaultValue === undefined) {
-            return <any>this.writeFloatAttribute$java_lang_String$java_lang_Float(name, value);
-        } else if (((typeof name === 'string') || name === null) && ((typeof value === 'number') || value === null) && defaultValue === undefined) {
-            return <any>this.writeFloatAttribute$java_lang_String$float(name, value);
-        } else throw new Error('invalid overload');
-    }
-
-    public writeFloatAttribute$java_lang_String$java_lang_Float(name: string, value: number) {
-        if (value != null){
-            this.writeAttribute$java_lang_String$java_lang_String(name, value.toString());
+    public writeFloatAttribute(name: string, value: number, defaultValue: number): void;
+    /**
+     * Writes the name and the float value of an attribute in the tag of the last started element,
+     * except if <code>value</code> equals <code>null</code>.
+     * A JS number does not tell a float from a Float: both shapes write the same text for a value that is not null.
+     * @java writeFloatAttribute(java.lang.String,java.lang.Float)
+     */
+    public writeFloatAttribute(name: string, value: number | null): void;
+    public writeFloatAttribute(name: string, value: number | null, defaultValue?: number): void {
+        if (arguments.length === 3) {
+            if (value !== defaultValue){
+                this.writeFloatAttribute(name, value);
+            }
+        } else {
+            if (value != null){
+                this.writeAttribute(name, value.toString());
+            }
         }
     }
 
@@ -205,7 +191,7 @@ class XMLWriter {
         if (value != null){
             // BigDecimal.toString of the value at its smallest scale that is not negative, as Big.js keeps no scale: the digits,
             // "E" and the exponent below 10^-6, else plain digits (docs/FORK.md, defect 223)
-            this.writeAttribute$java_lang_String$java_lang_String(name, value.e < -6 ? value.toExponential().replace("e", "E") : value.toFixed());
+            this.writeAttribute(name, value.e < -6 ? value.toExponential().replace("e", "E") : value.toFixed());
         }
     }
 
@@ -218,7 +204,7 @@ class XMLWriter {
      */
     public writeBooleanAttribute(name: string, value: boolean, defaultValue: boolean) {
         if (value !== defaultValue){
-            this.writeAttribute$java_lang_String$java_lang_String(name, /* valueOf */String(value).toString());
+            this.writeAttribute(name, /* valueOf */String(value).toString());
         }
     }
 
@@ -230,7 +216,7 @@ class XMLWriter {
      */
     public writeColorAttribute(name: string, color: number) {
         if (color != null){
-            this.writeAttribute$java_lang_String$java_lang_String(name, CoreTools.format("%08X", color));
+            this.writeAttribute(name, CoreTools.format("%08X", color));
         }
     }
 
@@ -257,41 +243,38 @@ class XMLWriter {
         return /* replace *//* replace *//* replace *//* replace *//* replace */s.split("&").join("&amp;").split("<").join("&lt;").split("\'").join("&apos;").split("\"").join("&quot;").split("\n").join("&#10;");
     }
 
-    public write$int(c: number) {
-        this.writeText(/* valueOf */String(String.fromCharCode(c)).toString());
-    }
-
-    public write$char_A$int$int(buffer: string[], offset: number, length: number) {
-        if ((buffer.length | offset | length) < 0 || length > buffer.length - offset) {
-            // new String(char[], int, int) checks the range first (docs/FORK.md, defect 221)
-            throw XMLWriter.stringIndexOutOfBounds("Range [" + offset + ", " + offset + " + " + length + ") out of bounds for length " + buffer.length);
-        }
-        this.writeText(buffer.join('').substr(offset, length));
-    }
-
+    /**
+     * Writes the given character as the content of the current element.
+     * @java write(int)
+     */
+    public write(c: number): void;
     /**
      * Writes the given characters array as the content of the current element.
-     * @param {char[]} buffer
-     * @param {number} offset
-     * @param {number} length
+     * @java write(char[],int,int)
      */
-    public write(buffer?: any, offset?: any, length?: any) {
-        if (((buffer != null && buffer instanceof <any>Array && (buffer.length == 0 || buffer[0] == null ||(typeof buffer[0] === 'string'))) || buffer === null) && ((typeof offset === 'number') || offset === null) && ((typeof length === 'number') || length === null)) {
-            return <any>this.write$char_A$int$int(buffer, offset, length);
-        } else if (((typeof buffer === 'string') || buffer === null) && ((typeof offset === 'number') || offset === null) && ((typeof length === 'number') || length === null)) {
-            return <any>this.write$java_lang_String$int$int(buffer, offset, length);
-        } else if (((typeof buffer === 'number') || buffer === null) && offset === undefined && length === undefined) {
-            return <any>this.write$int(buffer);
-        } else throw new Error('invalid overload');
-    }
-
-    public write$java_lang_String$int$int(str: string, offset: number, length: number) {
-        const end = (offset + length) | 0; // an int sum
-        if (offset < 0 || offset > end || end > str.length) {
-            // String.substring checks the range first (docs/FORK.md, defect 222)
-            throw XMLWriter.stringIndexOutOfBounds("Range [" + offset + ", " + end + ") out of bounds for length " + str.length);
+    public write(buffer: string[], offset: number, length: number): void;
+    /**
+     * Writes the given string as the content of the current element.
+     * @java write(java.lang.String,int,int)
+     */
+    public write(str: string, offset: number, length: number): void;
+    public write(text: number | string[] | string, offset?: number, length?: number): void {
+        if (typeof text === 'number') {
+            this.writeText(/* valueOf */String(String.fromCharCode(text)).toString());
+        } else if (typeof text === 'string') {
+            const end = (<number>offset + <number>length) | 0; // an int sum
+            if (<number>offset < 0 || <number>offset > end || end > text.length) {
+                // String.substring checks the range first (docs/FORK.md, defect 222)
+                throw XMLWriter.stringIndexOutOfBounds("Range [" + offset + ", " + end + ") out of bounds for length " + text.length);
+            }
+            this.writeText(text.substring(<number>offset, end));
+        } else {
+            if ((text.length | <number>offset | <number>length) < 0 || <number>length > text.length - <number>offset) {
+                // new String(char[], int, int) checks the range first (docs/FORK.md, defect 221)
+                throw XMLWriter.stringIndexOutOfBounds("Range [" + offset + ", " + offset + " + " + length + ") out of bounds for length " + text.length);
+            }
+            this.writeText(text.join('').substr(<number>offset, <number>length));
         }
-        this.writeText(str.substring(offset, end));
     }
 
     /**

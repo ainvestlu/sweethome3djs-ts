@@ -94,14 +94,14 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
 
     public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home(writer: XMLWriter, home: Home) {
         home.setVersion(Home.CURRENT_VERSION);
-        writer.writeAttribute$java_lang_String$java_lang_String("version", /* valueOf */String(home.getVersion()).toString());
-        writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("name", home.getName(), null);
-        writer.writeAttribute$java_lang_String$java_lang_String("camera", home.getCamera() === home.getObserverCamera() ? "observerCamera" : "topCamera");
-        writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("selectedLevel", this.getId(home.getSelectedLevel()), null);
-        writer.writeFloatAttribute$java_lang_String$float("wallHeight", home.getWallHeight());
+        writer.writeAttribute("version", /* valueOf */String(home.getVersion()).toString());
+        writer.writeAttribute("name", home.getName(), null);
+        writer.writeAttribute("camera", home.getCamera() === home.getObserverCamera() ? "observerCamera" : "topCamera");
+        writer.writeAttribute("selectedLevel", this.getId(home.getSelectedLevel()), null);
+        writer.writeFloatAttribute("wallHeight", home.getWallHeight());
         writer.writeBooleanAttribute("basePlanLocked", home.isBasePlanLocked(), false);
         if (home.getFurnitureSortedPropertyName() != null){
-            writer.writeAttribute$java_lang_String$java_lang_String("furnitureSortedProperty", home.getFurnitureSortedPropertyName());
+            writer.writeAttribute("furnitureSortedProperty", home.getFurnitureSortedPropertyName());
         }
         writer.writeBooleanAttribute("furnitureDescendingSorted", home.isFurnitureDescendingSorted(), false);
     }
@@ -134,7 +134,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
                 let property = array[index];
                 {
                     writer.writeStartElement("furnitureVisibleProperty");
-                    writer.writeAttribute$java_lang_String$java_lang_String("name", property);
+                    writer.writeAttribute("name", property);
                     writer.writeEndElement();
                 }
             }
@@ -425,10 +425,10 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
     writeProperty(writer: XMLWriter, object: any, propertyName: string, propertyValue: any, content: boolean) {
         if (propertyValue != null){
             writer.writeStartElement("property");
-            writer.writeAttribute$java_lang_String$java_lang_String("name", propertyName);
-            writer.writeAttribute$java_lang_String$java_lang_String("value", content ? this.getExportedContentName(object, <Content><any>propertyValue) : propertyValue.toString());
+            writer.writeAttribute("name", propertyName);
+            writer.writeAttribute("value", content ? this.getExportedContentName(object, <Content><any>propertyValue) : propertyValue.toString());
             if (content){
-                writer.writeAttribute$java_lang_String$java_lang_String("type", /* Enum.name */ObjectProperty.Type[ObjectProperty.Type.CONTENT]);
+                writer.writeAttribute("type", /* Enum.name */ObjectProperty.Type[ObjectProperty.Type.CONTENT]);
             }
             writer.writeEndElement();
         }
@@ -488,43 +488,43 @@ namespace HomeXMLExporter {
         }
 
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture(writer: XMLWriter, piece: HomePieceOfFurniture) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", piece.getId());
+            writer.writeAttribute("id", piece.getId());
             if (piece.getLevel() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(piece.getLevel()));
+                writer.writeAttribute("level", this.__parent.getId(piece.getLevel()));
             }
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("catalogId", piece.getCatalogId(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String("name", piece.getName());
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("creator", piece.getCreator(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("model", this.__parent.getExportedContentName(piece, piece.getModel()), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("icon", this.__parent.getExportedContentName(piece, piece.getIcon()), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("planIcon", this.__parent.getExportedContentName(piece, piece.getPlanIcon()), null);
-            writer.writeFloatAttribute$java_lang_String$float("x", piece.getX());
-            writer.writeFloatAttribute$java_lang_String$float("y", piece.getY());
-            writer.writeFloatAttribute$java_lang_String$float$float("elevation", piece.getElevation(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("angle", piece.getAngle(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("pitch", piece.getPitch(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("roll", piece.getRoll(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float("width", piece.getWidth());
-            writer.writeFloatAttribute$java_lang_String$float$float("widthInPlan", piece.getWidthInPlan(), piece.getWidth());
-            writer.writeFloatAttribute$java_lang_String$float("depth", piece.getDepth());
-            writer.writeFloatAttribute$java_lang_String$float$float("depthInPlan", piece.getDepthInPlan(), piece.getDepth());
-            writer.writeFloatAttribute$java_lang_String$float("height", piece.getHeight());
-            writer.writeFloatAttribute$java_lang_String$float$float("heightInPlan", piece.getHeightInPlan(), piece.getHeight());
-            writer.writeIntegerAttribute$java_lang_String$int$int("modelFlags", piece.getModelFlags(), 0);
+            writer.writeAttribute("catalogId", piece.getCatalogId(), null);
+            writer.writeAttribute("name", piece.getName());
+            writer.writeAttribute("creator", piece.getCreator(), null);
+            writer.writeAttribute("model", this.__parent.getExportedContentName(piece, piece.getModel()), null);
+            writer.writeAttribute("icon", this.__parent.getExportedContentName(piece, piece.getIcon()), null);
+            writer.writeAttribute("planIcon", this.__parent.getExportedContentName(piece, piece.getPlanIcon()), null);
+            writer.writeFloatAttribute("x", piece.getX());
+            writer.writeFloatAttribute("y", piece.getY());
+            writer.writeFloatAttribute("elevation", piece.getElevation(), 0.0);
+            writer.writeFloatAttribute("angle", piece.getAngle(), 0.0);
+            writer.writeFloatAttribute("pitch", piece.getPitch(), 0.0);
+            writer.writeFloatAttribute("roll", piece.getRoll(), 0.0);
+            writer.writeFloatAttribute("width", piece.getWidth());
+            writer.writeFloatAttribute("widthInPlan", piece.getWidthInPlan(), piece.getWidth());
+            writer.writeFloatAttribute("depth", piece.getDepth());
+            writer.writeFloatAttribute("depthInPlan", piece.getDepthInPlan(), piece.getDepth());
+            writer.writeFloatAttribute("height", piece.getHeight());
+            writer.writeFloatAttribute("heightInPlan", piece.getHeightInPlan(), piece.getHeight());
+            writer.writeIntegerAttribute("modelFlags", piece.getModelFlags(), 0);
             writer.writeBooleanAttribute("modelMirrored", piece.isModelMirrored(), false);
             writer.writeBooleanAttribute("visible", piece.isVisible(), true);
             writer.writeColorAttribute("color", piece.getColor());
             if (piece.getShininess() != null){
-                writer.writeFloatAttribute$java_lang_String$java_lang_Float("shininess", piece.getShininess());
+                writer.writeFloatAttribute("shininess", piece.getShininess());
             }
             const modelRotation: number[][] = piece.getModelRotation();
             const modelRotationString: string = HomeXMLExporter.floatToString(modelRotation[0][0]) + " " + HomeXMLExporter.floatToString(modelRotation[0][1]) + " " + HomeXMLExporter.floatToString(modelRotation[0][2]) + " " + HomeXMLExporter.floatToString(modelRotation[1][0]) + " " + HomeXMLExporter.floatToString(modelRotation[1][1]) + " " + HomeXMLExporter.floatToString(modelRotation[1][2]) + " " + HomeXMLExporter.floatToString(modelRotation[2][0]) + " " + HomeXMLExporter.floatToString(modelRotation[2][1]) + " " + HomeXMLExporter.floatToString(modelRotation[2][2]);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("modelRotation", modelRotationString, "1 0 0 0 1 0 0 0 1");
+            writer.writeAttribute("modelRotation", modelRotationString, "1 0 0 0 1 0 0 0 1");
             writer.writeBooleanAttribute("modelCenteredAtOrigin", piece.isModelCenteredAtOrigin(), true);
-            writer.writeLongAttribute$java_lang_String$java_lang_Long("modelSize", piece.getModelSize());
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("description", piece.getDescription(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("information", piece.getInformation(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("license", piece.getLicense(), null);
+            writer.writeLongAttribute("modelSize", piece.getModelSize());
+            writer.writeAttribute("description", piece.getDescription(), null);
+            writer.writeAttribute("information", piece.getInformation(), null);
+            writer.writeAttribute("license", piece.getLicense(), null);
             writer.writeBooleanAttribute("movable", piece.isMovable(), true);
             if (!(piece != null && piece instanceof <any>HomeFurnitureGroup)){
                 if (!(piece != null && piece instanceof <any>HomeDoorOrWindow)){
@@ -553,28 +553,28 @@ namespace HomeXMLExporter {
             } else {
                 writer.writeBigDecimalAttribute("price", piece.getPrice());
                 writer.writeBigDecimalAttribute("valueAddedTaxPercentage", piece.getValueAddedTaxPercentage());
-                writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("currency", piece.getCurrency(), null);
+                writer.writeAttribute("currency", piece.getCurrency(), null);
             }
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("staircaseCutOutShape", piece.getStaircaseCutOutShape(), null);
-            writer.writeFloatAttribute$java_lang_String$float$float("dropOnTopElevation", piece.getDropOnTopElevation(), 1.0);
+            writer.writeAttribute("staircaseCutOutShape", piece.getStaircaseCutOutShape(), null);
+            writer.writeFloatAttribute("dropOnTopElevation", piece.getDropOnTopElevation(), 1.0);
             writer.writeBooleanAttribute("nameVisible", piece.isNameVisible(), false);
-            writer.writeFloatAttribute$java_lang_String$float$float("nameAngle", piece.getNameAngle(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("nameXOffset", piece.getNameXOffset(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("nameYOffset", piece.getNameYOffset(), 0.0);
+            writer.writeFloatAttribute("nameAngle", piece.getNameAngle(), 0.0);
+            writer.writeFloatAttribute("nameXOffset", piece.getNameXOffset(), 0.0);
+            writer.writeFloatAttribute("nameYOffset", piece.getNameYOffset(), 0.0);
             if (piece != null && piece instanceof <any>HomeDoorOrWindow){
                 const doorOrWindow: HomeDoorOrWindow = <HomeDoorOrWindow>piece;
-                writer.writeFloatAttribute$java_lang_String$float$float("wallThickness", doorOrWindow.getWallThickness(), 1.0);
-                writer.writeFloatAttribute$java_lang_String$float$float("wallDistance", doorOrWindow.getWallDistance(), 0.0);
-                writer.writeFloatAttribute$java_lang_String$float$float("wallWidth", doorOrWindow.getWallWidth(), 1.0);
-                writer.writeFloatAttribute$java_lang_String$float$float("wallLeft", doorOrWindow.getWallLeft(), 0.0);
-                writer.writeFloatAttribute$java_lang_String$float$float("wallHeight", doorOrWindow.getWallHeight(), 1.0);
-                writer.writeFloatAttribute$java_lang_String$float$float("wallTop", doorOrWindow.getWallTop(), 0.0);
-                writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("cutOutShape", doorOrWindow.getCutOutShape(), null);
+                writer.writeFloatAttribute("wallThickness", doorOrWindow.getWallThickness(), 1.0);
+                writer.writeFloatAttribute("wallDistance", doorOrWindow.getWallDistance(), 0.0);
+                writer.writeFloatAttribute("wallWidth", doorOrWindow.getWallWidth(), 1.0);
+                writer.writeFloatAttribute("wallLeft", doorOrWindow.getWallLeft(), 0.0);
+                writer.writeFloatAttribute("wallHeight", doorOrWindow.getWallHeight(), 1.0);
+                writer.writeFloatAttribute("wallTop", doorOrWindow.getWallTop(), 0.0);
+                writer.writeAttribute("cutOutShape", doorOrWindow.getCutOutShape(), null);
                 writer.writeBooleanAttribute("wallCutOutOnBothSides", doorOrWindow.isWallCutOutOnBothSides(), false);
                 writer.writeBooleanAttribute("widthDepthDeformable", doorOrWindow.isWidthDepthDeformable(), true);
                 writer.writeBooleanAttribute("boundToWall", doorOrWindow.isBoundToWall(), true);
             } else if (piece != null && piece instanceof <any>HomeLight){
-                writer.writeFloatAttribute$java_lang_String$float("power", (<HomeLight>piece).getPower());
+                writer.writeFloatAttribute("power", (<HomeLight>piece).getPower());
             }
         }
 
@@ -609,11 +609,11 @@ namespace HomeXMLExporter {
                         let lightSource = array[index];
                         {
                             writer.writeStartElement("lightSource");
-                            writer.writeFloatAttribute$java_lang_String$float("x", lightSource.getX());
-                            writer.writeFloatAttribute$java_lang_String$float("y", lightSource.getY());
-                            writer.writeFloatAttribute$java_lang_String$float("z", lightSource.getZ());
+                            writer.writeFloatAttribute("x", lightSource.getX());
+                            writer.writeFloatAttribute("y", lightSource.getY());
+                            writer.writeFloatAttribute("z", lightSource.getZ());
                             writer.writeColorAttribute("color", lightSource.getColor());
-                            writer.writeFloatAttribute$java_lang_String$java_lang_Float("diameter", lightSource.getDiameter());
+                            writer.writeFloatAttribute("diameter", lightSource.getDiameter());
                             writer.writeEndElement();
                         }
                     }
@@ -624,7 +624,7 @@ namespace HomeXMLExporter {
                         let lightSourceMaterialName = array[index];
                         {
                             writer.writeStartElement("lightSourceMaterial");
-                            writer.writeAttribute$java_lang_String$java_lang_String("name", lightSourceMaterialName);
+                            writer.writeAttribute("name", lightSourceMaterialName);
                             writer.writeEndElement();
                         }
                     }
@@ -636,11 +636,11 @@ namespace HomeXMLExporter {
                         let sash = array[index];
                         {
                             writer.writeStartElement("sash");
-                            writer.writeFloatAttribute$java_lang_String$float("xAxis", sash.getXAxis());
-                            writer.writeFloatAttribute$java_lang_String$float("yAxis", sash.getYAxis());
-                            writer.writeFloatAttribute$java_lang_String$float("width", sash.getWidth());
-                            writer.writeFloatAttribute$java_lang_String$float("startAngle", sash.getStartAngle());
-                            writer.writeFloatAttribute$java_lang_String$float("endAngle", sash.getEndAngle());
+                            writer.writeFloatAttribute("xAxis", sash.getXAxis());
+                            writer.writeFloatAttribute("yAxis", sash.getYAxis());
+                            writer.writeFloatAttribute("width", sash.getWidth());
+                            writer.writeFloatAttribute("startAngle", sash.getStartAngle());
+                            writer.writeFloatAttribute("endAngle", sash.getEndAngle());
                             writer.writeEndElement();
                         }
                     }
@@ -651,7 +651,7 @@ namespace HomeXMLExporter {
                 if (shelfElevations != null){
                     for(let i: number = 0; i < shelfElevations.length; i++) {{
                         writer.writeStartElement("shelf");
-                        writer.writeFloatAttribute$java_lang_String$float("elevation", shelfElevations[i]);
+                        writer.writeFloatAttribute("elevation", shelfElevations[i]);
                         writer.writeEndElement();
                     };}
                 }
@@ -659,12 +659,12 @@ namespace HomeXMLExporter {
                 if (shelfBoxes != null){
                     for(let i: number = 0; i < shelfBoxes.length; i++) {{
                         writer.writeStartElement("shelf");
-                        writer.writeFloatAttribute$java_lang_String$float("xLower", shelfBoxes[i].getXLower());
-                        writer.writeFloatAttribute$java_lang_String$float("yLower", shelfBoxes[i].getYLower());
-                        writer.writeFloatAttribute$java_lang_String$float("zLower", shelfBoxes[i].getZLower());
-                        writer.writeFloatAttribute$java_lang_String$float("xUpper", shelfBoxes[i].getXUpper());
-                        writer.writeFloatAttribute$java_lang_String$float("yUpper", shelfBoxes[i].getYUpper());
-                        writer.writeFloatAttribute$java_lang_String$float("zUpper", shelfBoxes[i].getZUpper());
+                        writer.writeFloatAttribute("xLower", shelfBoxes[i].getXLower());
+                        writer.writeFloatAttribute("yLower", shelfBoxes[i].getYLower());
+                        writer.writeFloatAttribute("zLower", shelfBoxes[i].getZLower());
+                        writer.writeFloatAttribute("xUpper", shelfBoxes[i].getXUpper());
+                        writer.writeFloatAttribute("yUpper", shelfBoxes[i].getYUpper());
+                        writer.writeFloatAttribute("zUpper", shelfBoxes[i].getZUpper());
                         writer.writeEndElement();
                     };}
                 }
@@ -690,10 +690,10 @@ namespace HomeXMLExporter {
                         let transformation = array[index];
                         {
                             writer.writeStartElement("transformation");
-                            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("name", transformation.getName(), null);
+                            writer.writeAttribute("name", transformation.getName(), null);
                             const matrix: number[][] = transformation.getMatrix();
                             const matrixString: string = HomeXMLExporter.floatToString(matrix[0][0]) + " " + HomeXMLExporter.floatToString(matrix[0][1]) + " " + HomeXMLExporter.floatToString(matrix[0][2]) + " " + HomeXMLExporter.floatToString(matrix[0][3]) + " " + HomeXMLExporter.floatToString(matrix[1][0]) + " " + HomeXMLExporter.floatToString(matrix[1][1]) + " " + HomeXMLExporter.floatToString(matrix[1][2]) + " " + HomeXMLExporter.floatToString(matrix[1][3]) + " " + HomeXMLExporter.floatToString(matrix[2][0]) + " " + HomeXMLExporter.floatToString(matrix[2][1]) + " " + HomeXMLExporter.floatToString(matrix[2][2]) + " " + HomeXMLExporter.floatToString(matrix[2][3]);
-                            writer.writeAttribute$java_lang_String$java_lang_String("matrix", matrixString);
+                            writer.writeAttribute("matrix", matrixString);
                             writer.writeEndElement();
                         }
                     }
@@ -724,21 +724,21 @@ namespace HomeXMLExporter {
             writer.writeBooleanAttribute("backgroundImageVisibleOnGround3D", environment.isBackgroundImageVisibleOnGround3D(), false);
             writer.writeColorAttribute("skyColor", environment.getSkyColor());
             writer.writeColorAttribute("lightColor", environment.getLightColor());
-            writer.writeFloatAttribute$java_lang_String$float$float("wallsAlpha", environment.getWallsAlpha(), 0);
+            writer.writeFloatAttribute("wallsAlpha", environment.getWallsAlpha(), 0);
             writer.writeBooleanAttribute("allLevelsVisible", environment.isAllLevelsVisible(), false);
             writer.writeBooleanAttribute("observerCameraElevationAdjusted", environment.isObserverCameraElevationAdjusted(), true);
             writer.writeColorAttribute("ceillingLightColor", environment.getCeillingLightColor());
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("drawingMode", /* Enum.name */HomeEnvironment.DrawingMode[environment.getDrawingMode()], /* Enum.name */HomeEnvironment.DrawingMode[HomeEnvironment.DrawingMode.FILL]);
-            writer.writeFloatAttribute$java_lang_String$float$float("subpartSizeUnderLight", environment.getSubpartSizeUnderLight(), 0);
-            writer.writeIntegerAttribute$java_lang_String$int("photoWidth", environment.getPhotoWidth());
-            writer.writeIntegerAttribute$java_lang_String$int("photoHeight", environment.getPhotoHeight());
-            writer.writeAttribute$java_lang_String$java_lang_String("photoAspectRatio", /* Enum.name */AspectRatio[environment.getPhotoAspectRatio()]);
-            writer.writeIntegerAttribute$java_lang_String$int("photoQuality", environment.getPhotoQuality());
-            writer.writeIntegerAttribute$java_lang_String$int("videoWidth", environment.getVideoWidth());
-            writer.writeAttribute$java_lang_String$java_lang_String("videoAspectRatio", /* Enum.name */AspectRatio[environment.getVideoAspectRatio()]);
-            writer.writeIntegerAttribute$java_lang_String$int("videoQuality", environment.getVideoQuality());
-            writer.writeFloatAttribute$java_lang_String$float$float("videoSpeed", environment.getVideoSpeed(), 2400.0 / 3600);
-            writer.writeIntegerAttribute$java_lang_String$int("videoFrameRate", environment.getVideoFrameRate());
+            writer.writeAttribute("drawingMode", /* Enum.name */HomeEnvironment.DrawingMode[environment.getDrawingMode()], /* Enum.name */HomeEnvironment.DrawingMode[HomeEnvironment.DrawingMode.FILL]);
+            writer.writeFloatAttribute("subpartSizeUnderLight", environment.getSubpartSizeUnderLight(), 0);
+            writer.writeIntegerAttribute("photoWidth", environment.getPhotoWidth());
+            writer.writeIntegerAttribute("photoHeight", environment.getPhotoHeight());
+            writer.writeAttribute("photoAspectRatio", /* Enum.name */AspectRatio[environment.getPhotoAspectRatio()]);
+            writer.writeIntegerAttribute("photoQuality", environment.getPhotoQuality());
+            writer.writeIntegerAttribute("videoWidth", environment.getVideoWidth());
+            writer.writeAttribute("videoAspectRatio", /* Enum.name */AspectRatio[environment.getVideoAspectRatio()]);
+            writer.writeIntegerAttribute("videoQuality", environment.getVideoQuality());
+            writer.writeFloatAttribute("videoSpeed", environment.getVideoSpeed(), 2400.0 / 3600);
+            writer.writeIntegerAttribute("videoFrameRate", environment.getVideoFrameRate());
         }
 
         /**
@@ -794,14 +794,14 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$1 extends ObjectXMLExporter<BackgroundImage> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_BackgroundImage(writer: XMLWriter, backgroundImage: BackgroundImage) {
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("image", this.__parent.getExportedContentName(backgroundImage, backgroundImage.getImage()), null);
-            writer.writeFloatAttribute$java_lang_String$float("scaleDistance", backgroundImage.getScaleDistance());
-            writer.writeFloatAttribute$java_lang_String$float("scaleDistanceXStart", backgroundImage.getScaleDistanceXStart());
-            writer.writeFloatAttribute$java_lang_String$float("scaleDistanceYStart", backgroundImage.getScaleDistanceYStart());
-            writer.writeFloatAttribute$java_lang_String$float("scaleDistanceXEnd", backgroundImage.getScaleDistanceXEnd());
-            writer.writeFloatAttribute$java_lang_String$float("scaleDistanceYEnd", backgroundImage.getScaleDistanceYEnd());
-            writer.writeFloatAttribute$java_lang_String$float$float("xOrigin", backgroundImage.getXOrigin(), 0);
-            writer.writeFloatAttribute$java_lang_String$float$float("yOrigin", backgroundImage.getYOrigin(), 0);
+            writer.writeAttribute("image", this.__parent.getExportedContentName(backgroundImage, backgroundImage.getImage()), null);
+            writer.writeFloatAttribute("scaleDistance", backgroundImage.getScaleDistance());
+            writer.writeFloatAttribute("scaleDistanceXStart", backgroundImage.getScaleDistanceXStart());
+            writer.writeFloatAttribute("scaleDistanceYStart", backgroundImage.getScaleDistanceYStart());
+            writer.writeFloatAttribute("scaleDistanceXEnd", backgroundImage.getScaleDistanceXEnd());
+            writer.writeFloatAttribute("scaleDistanceYEnd", backgroundImage.getScaleDistanceYEnd());
+            writer.writeFloatAttribute("xOrigin", backgroundImage.getXOrigin(), 0);
+            writer.writeFloatAttribute("yOrigin", backgroundImage.getYOrigin(), 0);
             writer.writeBooleanAttribute("visible", backgroundImage.isVisible(), true);
         }
 
@@ -828,19 +828,19 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$2 extends ObjectXMLExporter<HomePrint> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePrint(writer: XMLWriter, print: HomePrint) {
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("headerFormat", print.getHeaderFormat(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("footerFormat", print.getFooterFormat(), null);
+            writer.writeAttribute("headerFormat", print.getHeaderFormat(), null);
+            writer.writeAttribute("footerFormat", print.getFooterFormat(), null);
             writer.writeBooleanAttribute("furniturePrinted", print.isFurniturePrinted(), true);
             writer.writeBooleanAttribute("planPrinted", print.isPlanPrinted(), true);
             writer.writeBooleanAttribute("view3DPrinted", print.isView3DPrinted(), true);
-            writer.writeFloatAttribute$java_lang_String$java_lang_Float("planScale", print.getPlanScale());
-            writer.writeFloatAttribute$java_lang_String$float("paperWidth", print.getPaperWidth());
-            writer.writeFloatAttribute$java_lang_String$float("paperHeight", print.getPaperHeight());
-            writer.writeFloatAttribute$java_lang_String$float("paperTopMargin", print.getPaperTopMargin());
-            writer.writeFloatAttribute$java_lang_String$float("paperLeftMargin", print.getPaperLeftMargin());
-            writer.writeFloatAttribute$java_lang_String$float("paperBottomMargin", print.getPaperBottomMargin());
-            writer.writeFloatAttribute$java_lang_String$float("paperRightMargin", print.getPaperRightMargin());
-            writer.writeAttribute$java_lang_String$java_lang_String("paperOrientation", /* Enum.name */HomePrint.PaperOrientation[print.getPaperOrientation()]);
+            writer.writeFloatAttribute("planScale", print.getPlanScale());
+            writer.writeFloatAttribute("paperWidth", print.getPaperWidth());
+            writer.writeFloatAttribute("paperHeight", print.getPaperHeight());
+            writer.writeFloatAttribute("paperTopMargin", print.getPaperTopMargin());
+            writer.writeFloatAttribute("paperLeftMargin", print.getPaperLeftMargin());
+            writer.writeFloatAttribute("paperBottomMargin", print.getPaperBottomMargin());
+            writer.writeFloatAttribute("paperRightMargin", print.getPaperRightMargin());
+            writer.writeAttribute("paperOrientation", /* Enum.name */HomePrint.PaperOrientation[print.getPaperOrientation()]);
         }
 
         /**
@@ -863,7 +863,7 @@ namespace HomeXMLExporter {
                     let level = printedLevels[index];
                     {
                         writer.writeStartElement("printedLevel");
-                        writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(level));
+                        writer.writeAttribute("level", this.__parent.getId(level));
                         writer.writeEndElement();
                     }
                 }
@@ -893,13 +893,13 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$3 extends ObjectXMLExporter<Compass> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Compass(writer: XMLWriter, compass: Compass) {
-            writer.writeFloatAttribute$java_lang_String$float("x", compass.getX());
-            writer.writeFloatAttribute$java_lang_String$float("y", compass.getY());
-            writer.writeFloatAttribute$java_lang_String$float("diameter", compass.getDiameter());
-            writer.writeFloatAttribute$java_lang_String$float("northDirection", compass.getNorthDirection());
-            writer.writeFloatAttribute$java_lang_String$float("longitude", compass.getLongitude());
-            writer.writeFloatAttribute$java_lang_String$float("latitude", compass.getLatitude());
-            writer.writeAttribute$java_lang_String$java_lang_String("timeZone", compass.getTimeZone());
+            writer.writeFloatAttribute("x", compass.getX());
+            writer.writeFloatAttribute("y", compass.getY());
+            writer.writeFloatAttribute("diameter", compass.getDiameter());
+            writer.writeFloatAttribute("northDirection", compass.getNorthDirection());
+            writer.writeFloatAttribute("longitude", compass.getLongitude());
+            writer.writeFloatAttribute("latitude", compass.getLatitude());
+            writer.writeAttribute("timeZone", compass.getTimeZone());
             writer.writeBooleanAttribute("visible", compass.isVisible(), true);
         }
 
@@ -943,23 +943,23 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$4 extends ObjectXMLExporter<Camera> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Camera(writer: XMLWriter, camera: Camera) {
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("attribute", this.attributeName, null);
+            writer.writeAttribute("attribute", this.attributeName, null);
             if (!("observerCamera" === this.attributeName) && !("topCamera" === this.attributeName)){
-                writer.writeAttribute$java_lang_String$java_lang_String("id", camera.getId());
+                writer.writeAttribute("id", camera.getId());
             }
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("name", camera.getName(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String("lens", /* Enum.name */Camera.Lens[camera.getLens()]);
-            writer.writeFloatAttribute$java_lang_String$float("x", camera.getX());
-            writer.writeFloatAttribute$java_lang_String$float("y", camera.getY());
-            writer.writeFloatAttribute$java_lang_String$float("z", camera.getZ());
-            writer.writeFloatAttribute$java_lang_String$float("yaw", camera.getYaw());
-            writer.writeFloatAttribute$java_lang_String$float("pitch", camera.getPitch());
-            writer.writeFloatAttribute$java_lang_String$float("fieldOfView", camera.getFieldOfView());
-            writer.writeLongAttribute$java_lang_String$long("time", camera.getTime());
+            writer.writeAttribute("name", camera.getName(), null);
+            writer.writeAttribute("lens", /* Enum.name */Camera.Lens[camera.getLens()]);
+            writer.writeFloatAttribute("x", camera.getX());
+            writer.writeFloatAttribute("y", camera.getY());
+            writer.writeFloatAttribute("z", camera.getZ());
+            writer.writeFloatAttribute("yaw", camera.getYaw());
+            writer.writeFloatAttribute("pitch", camera.getPitch());
+            writer.writeFloatAttribute("fieldOfView", camera.getFieldOfView());
+            writer.writeLongAttribute("time", camera.getTime());
             if (camera != null && camera instanceof <any>ObserverCamera){
                 writer.writeBooleanAttribute("fixedSize", (<ObserverCamera>camera).isFixedSize(), false);
             }
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("renderer", camera.getRenderer(), null);
+            writer.writeAttribute("renderer", camera.getRenderer(), null);
         }
 
         /**
@@ -1002,12 +1002,12 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$5 extends ObjectXMLExporter<Level> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Level(writer: XMLWriter, level: Level) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", level.getId());
-            writer.writeAttribute$java_lang_String$java_lang_String("name", level.getName());
-            writer.writeFloatAttribute$java_lang_String$float("elevation", level.getElevation());
-            writer.writeFloatAttribute$java_lang_String$float("floorThickness", level.getFloorThickness());
-            writer.writeFloatAttribute$java_lang_String$float("height", level.getHeight());
-            writer.writeIntegerAttribute$java_lang_String$int("elevationIndex", level.getElevationIndex());
+            writer.writeAttribute("id", level.getId());
+            writer.writeAttribute("name", level.getName());
+            writer.writeFloatAttribute("elevation", level.getElevation());
+            writer.writeFloatAttribute("floorThickness", level.getFloorThickness());
+            writer.writeFloatAttribute("height", level.getHeight());
+            writer.writeIntegerAttribute("elevationIndex", level.getElevationIndex());
             writer.writeBooleanAttribute("visible", level.isVisible(), true);
             writer.writeBooleanAttribute("viewable", level.isViewable(), true);
         }
@@ -1053,11 +1053,11 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$6 extends ObjectXMLExporter<HomeMaterial> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomeMaterial(writer: XMLWriter, material: HomeMaterial) {
-            writer.writeAttribute$java_lang_String$java_lang_String("name", material.getName());
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("key", material.getKey(), null);
+            writer.writeAttribute("name", material.getName());
+            writer.writeAttribute("key", material.getKey(), null);
             writer.writeColorAttribute("color", material.getColor());
             if (material.getShininess() != null){
-                writer.writeFloatAttribute$java_lang_String$java_lang_Float("shininess", material.getShininess());
+                writer.writeFloatAttribute("shininess", material.getShininess());
             }
         }
 
@@ -1101,38 +1101,38 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$7 extends ObjectXMLExporter<Wall> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Wall(writer: XMLWriter, wall: Wall) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", wall.getId());
+            writer.writeAttribute("id", wall.getId());
             if (wall.getLevel() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(wall.getLevel()));
+                writer.writeAttribute("level", this.__parent.getId(wall.getLevel()));
             }
             if (wall.getWallAtStart() != null){
                 const id: string = this.__parent.getId(wall.getWallAtStart());
                 if (id != null){
-                    writer.writeAttribute$java_lang_String$java_lang_String("wallAtStart", id);
+                    writer.writeAttribute("wallAtStart", id);
                 }
             }
             if (wall.getWallAtEnd() != null){
                 const id: string = this.__parent.getId(wall.getWallAtEnd());
                 if (id != null){
-                    writer.writeAttribute$java_lang_String$java_lang_String("wallAtEnd", id);
+                    writer.writeAttribute("wallAtEnd", id);
                 }
             }
-            writer.writeFloatAttribute$java_lang_String$float("xStart", wall.getXStart());
-            writer.writeFloatAttribute$java_lang_String$float("yStart", wall.getYStart());
-            writer.writeFloatAttribute$java_lang_String$float("xEnd", wall.getXEnd());
-            writer.writeFloatAttribute$java_lang_String$float("yEnd", wall.getYEnd());
-            writer.writeFloatAttribute$java_lang_String$java_lang_Float("height", wall.getHeight());
-            writer.writeFloatAttribute$java_lang_String$java_lang_Float("heightAtEnd", wall.getHeightAtEnd());
-            writer.writeFloatAttribute$java_lang_String$float("thickness", wall.getThickness());
-            writer.writeFloatAttribute$java_lang_String$java_lang_Float("arcExtent", wall.getArcExtent());
+            writer.writeFloatAttribute("xStart", wall.getXStart());
+            writer.writeFloatAttribute("yStart", wall.getYStart());
+            writer.writeFloatAttribute("xEnd", wall.getXEnd());
+            writer.writeFloatAttribute("yEnd", wall.getYEnd());
+            writer.writeFloatAttribute("height", wall.getHeight());
+            writer.writeFloatAttribute("heightAtEnd", wall.getHeightAtEnd());
+            writer.writeFloatAttribute("thickness", wall.getThickness());
+            writer.writeFloatAttribute("arcExtent", wall.getArcExtent());
             if (wall.getPattern() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("pattern", wall.getPattern().getName());
+                writer.writeAttribute("pattern", wall.getPattern().getName());
             }
             writer.writeColorAttribute("topColor", wall.getTopColor());
             writer.writeColorAttribute("leftSideColor", wall.getLeftSideColor());
-            writer.writeFloatAttribute$java_lang_String$float$float("leftSideShininess", wall.getLeftSideShininess(), 0);
+            writer.writeFloatAttribute("leftSideShininess", wall.getLeftSideShininess(), 0);
             writer.writeColorAttribute("rightSideColor", wall.getRightSideColor());
-            writer.writeFloatAttribute$java_lang_String$float$float("rightSideShininess", wall.getRightSideShininess(), 0);
+            writer.writeFloatAttribute("rightSideShininess", wall.getRightSideShininess(), 0);
         }
 
         /**
@@ -1179,24 +1179,24 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$8 extends ObjectXMLExporter<Room> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Room(writer: XMLWriter, room: Room) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", room.getId());
+            writer.writeAttribute("id", room.getId());
             if (room.getLevel() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(room.getLevel()));
+                writer.writeAttribute("level", this.__parent.getId(room.getLevel()));
             }
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("name", room.getName(), null);
-            writer.writeFloatAttribute$java_lang_String$float$float("nameAngle", room.getNameAngle(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("nameXOffset", room.getNameXOffset(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("nameYOffset", room.getNameYOffset(), -40.0);
+            writer.writeAttribute("name", room.getName(), null);
+            writer.writeFloatAttribute("nameAngle", room.getNameAngle(), 0.0);
+            writer.writeFloatAttribute("nameXOffset", room.getNameXOffset(), 0.0);
+            writer.writeFloatAttribute("nameYOffset", room.getNameYOffset(), -40.0);
             writer.writeBooleanAttribute("areaVisible", room.isAreaVisible(), false);
-            writer.writeFloatAttribute$java_lang_String$float$float("areaAngle", room.getAreaAngle(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("areaXOffset", room.getAreaXOffset(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("areaYOffset", room.getAreaYOffset(), 0.0);
+            writer.writeFloatAttribute("areaAngle", room.getAreaAngle(), 0.0);
+            writer.writeFloatAttribute("areaXOffset", room.getAreaXOffset(), 0.0);
+            writer.writeFloatAttribute("areaYOffset", room.getAreaYOffset(), 0.0);
             writer.writeBooleanAttribute("floorVisible", room.isFloorVisible(), true);
             writer.writeColorAttribute("floorColor", room.getFloorColor());
-            writer.writeFloatAttribute$java_lang_String$float$float("floorShininess", room.getFloorShininess(), 0);
+            writer.writeFloatAttribute("floorShininess", room.getFloorShininess(), 0);
             writer.writeBooleanAttribute("ceilingVisible", room.isCeilingVisible(), true);
             writer.writeColorAttribute("ceilingColor", room.getCeilingColor());
-            writer.writeFloatAttribute$java_lang_String$float$float("ceilingShininess", room.getCeilingShininess(), 0);
+            writer.writeFloatAttribute("ceilingShininess", room.getCeilingShininess(), 0);
             writer.writeBooleanAttribute("ceilingFlat", room.isCeilingFlat(), false);
         }
 
@@ -1225,8 +1225,8 @@ namespace HomeXMLExporter {
                     let point = array[index];
                     {
                         writer.writeStartElement("point");
-                        writer.writeFloatAttribute$java_lang_String$float("x", point[0]);
-                        writer.writeFloatAttribute$java_lang_String$float("y", point[1]);
+                        writer.writeFloatAttribute("x", point[0]);
+                        writer.writeFloatAttribute("y", point[1]);
                         writer.writeEndElement();
                     }
                 }
@@ -1256,14 +1256,14 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$9 extends ObjectXMLExporter<Polyline> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Polyline(writer: XMLWriter, polyline: Polyline) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", polyline.getId());
+            writer.writeAttribute("id", polyline.getId());
             if (polyline.getLevel() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(polyline.getLevel()));
+                writer.writeAttribute("level", this.__parent.getId(polyline.getLevel()));
             }
-            writer.writeFloatAttribute$java_lang_String$float$float("thickness", polyline.getThickness(), 1.0);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("capStyle", /* Enum.name */Polyline.CapStyle[polyline.getCapStyle()], /* Enum.name */Polyline.CapStyle[Polyline.CapStyle.BUTT]);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("joinStyle", /* Enum.name */Polyline.JoinStyle[polyline.getJoinStyle()], /* Enum.name */Polyline.JoinStyle[Polyline.JoinStyle.MITER]);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("dashStyle", /* Enum.name */Polyline.DashStyle[polyline.getDashStyle()], /* Enum.name */Polyline.DashStyle[Polyline.DashStyle.SOLID]);
+            writer.writeFloatAttribute("thickness", polyline.getThickness(), 1.0);
+            writer.writeAttribute("capStyle", /* Enum.name */Polyline.CapStyle[polyline.getCapStyle()], /* Enum.name */Polyline.CapStyle[Polyline.CapStyle.BUTT]);
+            writer.writeAttribute("joinStyle", /* Enum.name */Polyline.JoinStyle[polyline.getJoinStyle()], /* Enum.name */Polyline.JoinStyle[Polyline.JoinStyle.MITER]);
+            writer.writeAttribute("dashStyle", /* Enum.name */Polyline.DashStyle[polyline.getDashStyle()], /* Enum.name */Polyline.DashStyle[Polyline.DashStyle.SOLID]);
             if (polyline.getDashStyle() === Polyline.DashStyle.CUSTOMIZED){
                 const dashPattern: { str: string, toString: Function } = { str: "", toString: function() { return this.str; } };
                 {
@@ -1277,13 +1277,13 @@ namespace HomeXMLExporter {
                     }
                 }
                 /* setLength */((sb, length) => sb.str = sb.str.substring(0, length))(dashPattern, /* length */dashPattern.str.length - 1);
-                writer.writeAttribute$java_lang_String$java_lang_String("dashPattern", /* toString */dashPattern.str);
+                writer.writeAttribute("dashPattern", /* toString */dashPattern.str);
             }
-            writer.writeFloatAttribute$java_lang_String$float$float("dashOffset", polyline.getDashOffset(), 0.0);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("startArrowStyle", /* Enum.name */Polyline.ArrowStyle[polyline.getStartArrowStyle()], /* Enum.name */Polyline.ArrowStyle[Polyline.ArrowStyle.NONE]);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("endArrowStyle", /* Enum.name */Polyline.ArrowStyle[polyline.getEndArrowStyle()], /* Enum.name */Polyline.ArrowStyle[Polyline.ArrowStyle.NONE]);
+            writer.writeFloatAttribute("dashOffset", polyline.getDashOffset(), 0.0);
+            writer.writeAttribute("startArrowStyle", /* Enum.name */Polyline.ArrowStyle[polyline.getStartArrowStyle()], /* Enum.name */Polyline.ArrowStyle[Polyline.ArrowStyle.NONE]);
+            writer.writeAttribute("endArrowStyle", /* Enum.name */Polyline.ArrowStyle[polyline.getEndArrowStyle()], /* Enum.name */Polyline.ArrowStyle[Polyline.ArrowStyle.NONE]);
             if (polyline.isVisibleIn3D()){
-                writer.writeFloatAttribute$java_lang_String$float("elevation", polyline.getElevation());
+                writer.writeFloatAttribute("elevation", polyline.getElevation());
             }
             writer.writeColorAttribute("color", polyline.getColor());
             writer.writeBooleanAttribute("closedPath", polyline.isClosedPath(), false);
@@ -1310,8 +1310,8 @@ namespace HomeXMLExporter {
                     let point = array[index];
                     {
                         writer.writeStartElement("point");
-                        writer.writeFloatAttribute$java_lang_String$float("x", point[0]);
-                        writer.writeFloatAttribute$java_lang_String$float("y", point[1]);
+                        writer.writeFloatAttribute("x", point[0]);
+                        writer.writeFloatAttribute("y", point[1]);
                         writer.writeEndElement();
                     }
                 }
@@ -1341,19 +1341,19 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$10 extends ObjectXMLExporter<DimensionLine> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_DimensionLine(writer: XMLWriter, dimensionLine: DimensionLine) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", dimensionLine.getId());
+            writer.writeAttribute("id", dimensionLine.getId());
             if (dimensionLine.getLevel() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(dimensionLine.getLevel()));
+                writer.writeAttribute("level", this.__parent.getId(dimensionLine.getLevel()));
             }
-            writer.writeFloatAttribute$java_lang_String$float("xStart", dimensionLine.getXStart());
-            writer.writeFloatAttribute$java_lang_String$float("yStart", dimensionLine.getYStart());
-            writer.writeFloatAttribute$java_lang_String$float$float("elevationStart", dimensionLine.getElevationStart(), 0);
-            writer.writeFloatAttribute$java_lang_String$float("xEnd", dimensionLine.getXEnd());
-            writer.writeFloatAttribute$java_lang_String$float("yEnd", dimensionLine.getYEnd());
-            writer.writeFloatAttribute$java_lang_String$float$float("elevationEnd", dimensionLine.getElevationEnd(), 0);
-            writer.writeFloatAttribute$java_lang_String$float("offset", dimensionLine.getOffset());
-            writer.writeFloatAttribute$java_lang_String$float$float("endMarkSize", dimensionLine.getEndMarkSize(), 10);
-            writer.writeFloatAttribute$java_lang_String$float$float("pitch", dimensionLine.getPitch(), 0);
+            writer.writeFloatAttribute("xStart", dimensionLine.getXStart());
+            writer.writeFloatAttribute("yStart", dimensionLine.getYStart());
+            writer.writeFloatAttribute("elevationStart", dimensionLine.getElevationStart(), 0);
+            writer.writeFloatAttribute("xEnd", dimensionLine.getXEnd());
+            writer.writeFloatAttribute("yEnd", dimensionLine.getYEnd());
+            writer.writeFloatAttribute("elevationEnd", dimensionLine.getElevationEnd(), 0);
+            writer.writeFloatAttribute("offset", dimensionLine.getOffset());
+            writer.writeFloatAttribute("endMarkSize", dimensionLine.getEndMarkSize(), 10);
+            writer.writeFloatAttribute("pitch", dimensionLine.getPitch(), 0);
             writer.writeColorAttribute("color", dimensionLine.getColor());
             writer.writeBooleanAttribute("visibleIn3D", dimensionLine.isVisibleIn3D(), false);
         }
@@ -1399,15 +1399,15 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$11 extends ObjectXMLExporter<Label> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Label(writer: XMLWriter, label: Label) {
-            writer.writeAttribute$java_lang_String$java_lang_String("id", label.getId());
+            writer.writeAttribute("id", label.getId());
             if (label.getLevel() != null){
-                writer.writeAttribute$java_lang_String$java_lang_String("level", this.__parent.getId(label.getLevel()));
+                writer.writeAttribute("level", this.__parent.getId(label.getLevel()));
             }
-            writer.writeFloatAttribute$java_lang_String$float("x", label.getX());
-            writer.writeFloatAttribute$java_lang_String$float("y", label.getY());
-            writer.writeFloatAttribute$java_lang_String$float$float("angle", label.getAngle(), 0);
-            writer.writeFloatAttribute$java_lang_String$float$float("elevation", label.getElevation(), 0);
-            writer.writeFloatAttribute$java_lang_String$java_lang_Float("pitch", label.getPitch());
+            writer.writeFloatAttribute("x", label.getX());
+            writer.writeFloatAttribute("y", label.getY());
+            writer.writeFloatAttribute("angle", label.getAngle(), 0);
+            writer.writeFloatAttribute("elevation", label.getElevation(), 0);
+            writer.writeFloatAttribute("pitch", label.getPitch());
             writer.writeColorAttribute("color", label.getColor());
             writer.writeColorAttribute("outlineColor", label.getOutlineColor());
         }
@@ -1456,12 +1456,12 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$12 extends ObjectXMLExporter<TextStyle> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_TextStyle(writer: XMLWriter, textStyle: TextStyle) {
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("attribute", this.attributeName, null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("fontName", textStyle.getFontName(), null);
-            writer.writeFloatAttribute$java_lang_String$float("fontSize", textStyle.getFontSize());
+            writer.writeAttribute("attribute", this.attributeName, null);
+            writer.writeAttribute("fontName", textStyle.getFontName(), null);
+            writer.writeFloatAttribute("fontSize", textStyle.getFontSize());
             writer.writeBooleanAttribute("bold", textStyle.isBold(), false);
             writer.writeBooleanAttribute("italic", textStyle.isItalic(), false);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("alignment", /* Enum.name */TextStyle.Alignment[textStyle.getAlignment()], /* Enum.name */TextStyle.Alignment[TextStyle.Alignment.CENTER]);
+            writer.writeAttribute("alignment", /* Enum.name */TextStyle.Alignment[textStyle.getAlignment()], /* Enum.name */TextStyle.Alignment[TextStyle.Alignment.CENTER]);
         }
 
         /**
@@ -1487,9 +1487,9 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$13 extends ObjectXMLExporter<Baseboard> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Baseboard(writer: XMLWriter, baseboard: Baseboard) {
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("attribute", this.attributeName, null);
-            writer.writeFloatAttribute$java_lang_String$float("thickness", baseboard.getThickness());
-            writer.writeFloatAttribute$java_lang_String$float("height", baseboard.getHeight());
+            writer.writeAttribute("attribute", this.attributeName, null);
+            writer.writeFloatAttribute("thickness", baseboard.getThickness());
+            writer.writeFloatAttribute("height", baseboard.getHeight());
             writer.writeColorAttribute("color", baseboard.getColor());
         }
 
@@ -1533,19 +1533,19 @@ namespace HomeXMLExporter {
     export class HomeXMLExporter$14 extends ObjectXMLExporter<HomeTexture> {
         public __parent: any;
         public writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomeTexture(writer: XMLWriter, texture: HomeTexture) {
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("attribute", this.attributeName, null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("name", texture.getName(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("creator", texture.getCreator(), null);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("catalogId", texture.getCatalogId(), null);
-            writer.writeFloatAttribute$java_lang_String$float("width", texture.getWidth());
-            writer.writeFloatAttribute$java_lang_String$float("height", texture.getHeight());
-            writer.writeFloatAttribute$java_lang_String$float$float("xOffset", texture.getXOffset(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("yOffset", texture.getYOffset(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("angle", texture.getAngle(), 0.0);
-            writer.writeFloatAttribute$java_lang_String$float$float("scale", texture.getScale(), 1.0);
+            writer.writeAttribute("attribute", this.attributeName, null);
+            writer.writeAttribute("name", texture.getName(), null);
+            writer.writeAttribute("creator", texture.getCreator(), null);
+            writer.writeAttribute("catalogId", texture.getCatalogId(), null);
+            writer.writeFloatAttribute("width", texture.getWidth());
+            writer.writeFloatAttribute("height", texture.getHeight());
+            writer.writeFloatAttribute("xOffset", texture.getXOffset(), 0.0);
+            writer.writeFloatAttribute("yOffset", texture.getYOffset(), 0.0);
+            writer.writeFloatAttribute("angle", texture.getAngle(), 0.0);
+            writer.writeFloatAttribute("scale", texture.getScale(), 1.0);
             writer.writeBooleanAttribute("fittingArea", texture.isFittingArea(), false);
             writer.writeBooleanAttribute("leftToRightOriented", texture.isLeftToRightOriented(), true);
-            writer.writeAttribute$java_lang_String$java_lang_String$java_lang_String("image", this.__parent.getExportedContentName(texture, texture.getImage()), null);
+            writer.writeAttribute("image", this.__parent.getExportedContentName(texture, texture.getImage()), null);
         }
 
         /**
