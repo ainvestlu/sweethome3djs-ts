@@ -499,6 +499,7 @@ the 15 counted are, in order:
 | 259 | io wave, Task 5: `Room.setAreaAngle`, the same | `git log --grep "(defects 251-261)"` |
 | 260 | io wave, Task 5: `Label.setAngle`, the same | `git log --grep "(defects 251-261)"` |
 | 261 | io wave, Task 5: `Label.setPitch`, the same | `git log --grep "(defects 251-261)"` |
+| 262 | io wave, Task 5: `HomeEnvironment`'s default video speed was the double `2400 / 3600` where Java stores the float `2400f / 3600` | `git log --grep "(defect 262)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -684,7 +685,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   `Collections.unmodifiableList(furniture)`, a view of the list the constructor is given (`HomeFurnitureGroup.java:106`), and
   `getFurniture` returns an unmodifiable view (`:332-334`, `UnsupportedOperationException` on a change); the core copies the given
   array and returns a copy, which a caller may change silently. No caller of the core or the page changes either list.
-- The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
+- *Fixed in the io wave, Task 5 (defect 262, after the exporter's float comparison, defect 251)*: The default video speed is held as a double (found in plan 3, Task 7; for plan 4, which takes `HomeXMLExporter`):
   `HomeEnvironment.java:147` stores the float `2400f / 3600` (`0.6666666865348816`), the JS the double `2400 / 3600`
   (`0.6666666666666666`, `HomeEnvironment.ts`, the constructor), as the core computes in doubles (P3-C). The exporter's default
   comparison (`HomeXMLExporter.java:203`, `HomeXMLExporter.ts:740`, `writeFloatAttribute("videoSpeed", value, 2400f / 3600)`) uses the
@@ -3970,6 +3971,17 @@ made.
 
 - Java: `setPitch(Float)` (`Label.java:262-273`), the cast at `:265`. Printed by OpenJDK 21: `setPitch(7.5f)` stores `1.2168146`.
 - Before / After / Reach / Proof: as defect 260 (the same helper).
+
+### HomeEnvironment's default video speed was a double (2026-12-01, io wave, Task 5; defect 262)
+
+- Java: the constructor stores `this.videoSpeed = 2400f / 3600` (`HomeEnvironment.java:147`), a float division. Printed by OpenJDK 21:
+  `new HomeEnvironment().getVideoSpeed()` is `0.6666667` (`0.6666666865348816`).
+- Before: the double `2400 / 3600` (`0.6666666666666666`), kept so that a default home still omitted `videoSpeed` while the exporter
+  compared doubles; defect 251 compares floats, so the default now changes alone.
+- After: `Math.fround(2400 / 3600)`.
+- Reach: `getVideoSpeed()` of a default environment (2E-8 apart); nothing saved changes (no golden file changed). Proof: the test
+  "HomeEnvironment() stores the float 2400f / 3600 as its default video speed (HE:147, defect 262)" and the two assertions of
+  `HomeEnvironment.test.mjs` that pinned the double, red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

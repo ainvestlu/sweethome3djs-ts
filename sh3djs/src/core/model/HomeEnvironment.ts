@@ -182,7 +182,7 @@ class HomeEnvironment extends HomeObject {
         this.videoAspectRatio = AspectRatio.RATIO_4_3;
         this.videoAspectRatioName = null;
         this.videoQuality = 0;
-        this.videoSpeed = 2400 / 3600; // 2.4 km/h, in m/s
+        this.videoSpeed = Math.fround(2400 / 3600); // 2.4 km/h, in m/s: the float 2400f / 3600 (HomeEnvironment.java:147, defect 262)
         this.videoFrameRate = 25;
         this.cameraPath = [];
     }

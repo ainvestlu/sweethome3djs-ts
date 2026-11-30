@@ -60,7 +60,7 @@ function assertConstructorDefaults(environment) {
   assert.equal(environment.getPhotoAspectRatio(), AspectRatio.VIEW_3D_RATIO); // HEJ:144
   assert.equal(environment.getVideoWidth(), 320); // HEJ:145
   assert.equal(environment.getVideoAspectRatio(), AspectRatio.RATIO_4_3); // HEJ:146
-  assert.equal(environment.getVideoSpeed(), 2400 / 3600); // HEJ:147
+  assert.equal(environment.getVideoSpeed(), Math.fround(2400 / 3600)); // HEJ:147, the float 2400f / 3600 (defect 262)
   assert.equal(environment.getVideoFrameRate(), 25); // HEJ:148
   assert.equal(environment.getVideoCameraPath().length, 0); // HEJ:149
 }
@@ -202,7 +202,7 @@ test('Each setter stores its value and fires its property once, with the old and
     ['setPhotoQuality', 'getPhotoQuality', 2, 'PHOTO_QUALITY', 0],
     ['setVideoWidth', 'getVideoWidth', 640, 'VIDEO_WIDTH', 320],
     ['setVideoQuality', 'getVideoQuality', 3, 'VIDEO_QUALITY', 0],
-    ['setVideoSpeed', 'getVideoSpeed', 1.25, 'VIDEO_SPEED', 2400 / 3600], // HE:147 2400f / 3600, a double here (P3-C)
+    ['setVideoSpeed', 'getVideoSpeed', 1.25, 'VIDEO_SPEED', Math.fround(2400 / 3600)], // HE:147 the float 2400f / 3600 (defect 262)
     ['setVideoFrameRate', 'getVideoFrameRate', 30, 'VIDEO_FRAME_RATE', 25],
   ];
   for (const [setter, getter, value, property, oldValue] of calls) {
@@ -422,4 +422,11 @@ test('HomeEnvironment.setVideoCameraPath fires no event for a path equal to the 
   }
   assert.deepEqual(counts, [0, 1, 1, 2, 3, 4, 5, 5]);
   assert.equal(environment.getVideoCameraPath().length, 1);
+});
+
+test('HomeEnvironment() stores the float 2400f / 3600 as its default video speed (HE:147, defect 262)', () => {
+  // HE:147: this.videoSpeed = 2400f / 3600, a float division. Printed by OpenJDK 21: new HomeEnvironment().getVideoSpeed() is
+  // 0.6666667 (HomeXMLExporter.java:203 skips that default when it saves a home)
+  assert.equal(new HomeEnvironment().getVideoSpeed(), Math.fround(0.6666667));
+  assert.equal(new HomeEnvironment().getVideoSpeed(), Math.fround(2400 / 3600));
 });
