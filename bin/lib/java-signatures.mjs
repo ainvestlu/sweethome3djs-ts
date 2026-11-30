@@ -117,6 +117,37 @@ function eraseTypeText(text) {
   return out.replace(/\s+/g, '').replace(/\bfinal\b/g, '');
 }
 
+/**
+ * The type arguments of a Java type text, erased (`ObjectXMLExporter<Home>` -> `['Home']`, `Map<K, List<V>>` -> `['K', 'List']`):
+ * those of its last group of top-level angle brackets, a wildcard as null; none when it has no type arguments.
+ */
+function typeArgumentTexts(text) {
+  const t = text.replace(/@[\w.]+(\([^)]*\))?/g, '');
+  const close = t.lastIndexOf('>');
+  if (close < 0) return [];
+  let depth = 0;
+  let open = close;
+  for (; open >= 0; open--) {
+    if (t[open] === '>') depth++;
+    else if (t[open] === '<' && --depth === 0) break;
+  }
+  const args = [];
+  let arg = '';
+  depth = 0;
+  for (const ch of t.slice(open + 1, close)) {
+    if (ch === '<') depth++;
+    else if (ch === '>') depth--;
+    if (ch === ',' && depth === 0) {
+      args.push(arg);
+      arg = '';
+    } else {
+      arg += ch;
+    }
+  }
+  args.push(arg);
+  return args.map((a) => (a.trim().startsWith('?') ? null : eraseTypeText(a)));
+}
+
 function modifiersOf(nodes) {
   const keywords = new Set();
   const annotations = [];
@@ -236,13 +267,17 @@ export function extractJava(src, path) {
       qname: outer ? `${outer.qname}.${simple}` : (pkg ? `${pkg}.${simple}` : simple), simple, kind,
       access: accessOf(modifiers.keywords, outerIsInterface ? 'public' : 'package'), file: path, line: nameToken.startLine,
       deprecated: deprecationOf(src, comments, startOffset, modifiers.annotations),
-      outer: outer ? outer.qname : null, typeParams: typeParamsOf(src, decl), superclass: null, interfaces: [], members: [], fields: [],
+      outer: outer ? outer.qname : null, typeParams: typeParamsOf(src, decl), superclass: null, superclassArgs: [], interfaces: [], members: [],
+      fields: [],
       abstract: modifiers.keywords.has('abstract') || kind === 'interface',
     };
     types.push(type);
     if (kind === 'class') {
       const ext = kid(decl, 'classExtends');
-      if (ext) type.superclass = eraseTypeText(textOf(src, kid(ext, 'classType')));
+      if (ext) {
+        type.superclass = eraseTypeText(textOf(src, kid(ext, 'classType')));
+        type.superclassArgs = typeArgumentTexts(textOf(src, kid(ext, 'classType')));
+      }
       const impl = kid(decl, 'classImplements');
       if (impl) type.interfaces = kids(kid(impl, 'interfaceTypeList'), 'interfaceType').map((i) => eraseTypeText(textOf(src, i)));
     } else if (kind === 'enum') {
@@ -425,6 +460,8 @@ function resolveTypes(parsed, extraTypes = []) {
       const tp = typeParamsChain(t);
       // a nested type may extend a type nested in its outer type's superclass (WizardControllerStepState)
       t.superclassResolved = t.superclass ? resolve(t.superclass, t.outer ? index.get(t.outer) : t, tp, !!t.outer) : null;
+      // its type arguments, for the methods it overrides through a bridge (auditTypeScript)
+      t.superclassArgsResolved = t.superclassArgs.map((a) => (a == null ? null : resolve(a, t.outer ? index.get(t.outer) : t, tp, !!t.outer)));
       t.interfacesResolved = t.interfaces.map((i) => resolve(i, t.outer ? index.get(t.outer) : t, tp, !!t.outer));
     }
     file.resolve = (t, m) => m.params.map((p) => resolve(p.raw, t, [...m.typeParams, ...(m.static ? [] : typeParamsChain(t))], true));
@@ -2103,6 +2140,27 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   // inherited shapes through a subclass that declares the name again: JSweet's subclass dispatcher must hand each inherited
   // shape to super (an override with a plain method, or a dispatcher without that branch, loses it for the subclass)
   const inheritedChecked = new Set();
+  // The parameter types of the inherited method `m` of `ancestor` as the class `sub` binds its superclasses' type parameters
+  // (`class Sub extends Base<String>`: Base's `bound(T)` is `bound(java.lang.String)` in Sub), or null when `ancestor` is not a
+  // superclass of `sub`. A method of `sub` with those types overrides `m`: javac adds a bridge method with `m`'s erased types,
+  // which casts its arguments to the bound types and calls the override (JLS 15.12.4.5), so `m`'s body never runs on a `sub`.
+  const boundTypesOf = (sub, ancestor, m) => {
+    let bindings = new Map();
+    for (let s = javaType(sub); s && s.superclassResolved; ) {
+      const next = javaType(s.superclassResolved);
+      if (!next) return null;
+      const nextBindings = new Map();
+      next.typeParams.forEach((p, i) => {
+        const raw = s.superclassArgs[i];
+        const type = raw != null && s.typeParams.some((q) => q.name === raw) ? bindings.get(raw) : s.superclassArgsResolved[i];
+        if (type != null) nextBindings.set(p.name, type);
+      });
+      if (next.qname === ancestor) return m.params.map((p, i) => (nextBindings.has(p.raw) ? nextBindings.get(p.raw) : m.types[i]));
+      bindings = nextBindings;
+      s = next;
+    }
+    return null;
+  };
   for (const c of out) {
     const tsClass = tsClasses.get(c.java);
     const t = javaType(c.java);
@@ -2115,8 +2173,10 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
         if (m.kind !== 'method' || m.access === 'private' || m.static || m.adapter.startsWith('erased')) continue;
         const entry = ac.members.find((x) => x.id === memberId(m));
         if (!entry || entry.scope !== 'wave1' || !tsClass.methods.has(m.name)) continue;
-        // the subclass's own shape with the same parameters overrides it
+        // the subclass's own shape with the same parameters overrides it, also with the types it binds them to (a bridge)
         if (t.members.some((o) => o.kind === 'method' && o.name === m.name && o.types.join(',') === m.types.join(','))) continue;
+        const bound = boundTypesOf(c.java, a, m);
+        if (bound && t.members.some((o) => o.kind === 'method' && o.name === m.name && o.types.join(',') === bound.join(','))) continue;
         const key = `${c.java}#${memberId(m)}`;
         if (inheritedChecked.has(key)) continue;
         inheritedChecked.add(key);

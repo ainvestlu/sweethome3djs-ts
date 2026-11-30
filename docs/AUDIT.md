@@ -95,7 +95,13 @@ From `SweetHome3DJSweetAdapter.java` (lines from the file at bb90e71):
 **Cross-check against the TypeScript.** Each non-erased shape is run through the TS with arguments of its Java types (an `int` is
 a number, a `String`, a `*Property` enum, a `URL` are strings, a `BigDecimal` a `Big`, a `List` an array, a JSweet enum a number, a
 core class an instance, a core interface an object carrying it in `__interfaces`), first through the dispatcher of its own class,
-then (for an inherited shape) through each subclass that declares the name again. Results:
+then (for an inherited shape) through each subclass that declares the name again. A subclass method whose parameters are the
+inherited ones with the superclasses' type parameters bound as the subclass binds them overrides it, as one of the same erased types
+does: `HomeXMLExporter extends ObjectXMLExporter<Home>`, so its `writeAttributes(XMLWriter, Home)` overrides
+`ObjectXMLExporter.writeAttributes(XMLWriter, T)`, whose erased shape `(XMLWriter, Object)` is javac's bridge method, which casts its
+argument to `Home` and calls the override (JLS 15.12.4.5): that shape never runs the superclass's body on the subclass, and is not
+checked through it (io wave, Task 3; the bindings follow the superclass chain, `class Mid<U> extends Base<U>` passing them on). An
+overload of another type, `other(Integer)` beside `other(T)` with `T` bound to `String`, is not one. Results:
 - adapter says kept, the TS has no branch: **none**;
 - a kept constructor's branch only reads its arguments and sets field defaults (`this(...)` chain into an erased constructor,
   which JSweet inlines and prints nothing for): 4 found, the body-lost defects 1-4 below, all fixed by Task 6 (the three

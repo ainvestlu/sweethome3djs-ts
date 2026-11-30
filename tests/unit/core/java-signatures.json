@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2543,
+    "callsMatched": 2542,
     "callsDefect": 1,
     "callsUnverified": 100,
     "callsByName": 148,
@@ -307,12 +307,12 @@
     "extends": "com.eteks.sweethome3d.io.ObjectXMLExporter",
     "adapter": "kept",
     "members": [
-      {"id":"HomeXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":65,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter() makes an exporter (HXE:65, implicit constructor of a class with field initializers)"}]},
+      {"id":"HomeXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":65,"adapter":"kept","scope":"wave1","ts":"implicit","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter() makes an exporter (HXE:65, implicit constructor of a class with field initializers)"}]},
       {"id":"setSavedContentNames(java.util.Map)","kind":"method","access":"package","line":73,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getId(java.lang.Object)","kind":"method","access":"protected","line":81,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"public","line":97,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeElement$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeElement(XMLWriter, Home) stores the level and wall ids, then writes the home element (HXE:97-107)"}]},
-      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":113,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeAttributes(XMLWriter, Home) writes the version, name, camera, selected level and wall height (HXE:113-125)"}]},
-      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":131,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_Home","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeChildren(XMLWriter, Home) writes properties, visible properties, environment, compass, cameras, then the items (HXE:131-176)"}]},
+      {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"public","line":97,"adapter":"kept","scope":"wave1","ts":"@java writeElement","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeElement(XMLWriter, Home) stores the level and wall ids, then writes the home element (HXE:97-107)"}]},
+      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":113,"adapter":"kept","scope":"wave1","ts":"@java writeAttributes","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeAttributes(XMLWriter, Home) writes the version, name, camera, selected level and wall height (HXE:113-125)"}]},
+      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.Home)","kind":"method","access":"protected","line":131,"adapter":"kept","scope":"wave1","ts":"@java writeChildren","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.writeChildren(XMLWriter, Home) writes properties, visible properties, environment, compass, cameras, then the items (HXE:131-176)"}]},
       {"id":"writeEnvironment(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomeEnvironment)","kind":"method","access":"protected","line":182,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeBackgroundImage(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.BackgroundImage)","kind":"method","access":"protected","line":224,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writePrint(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePrint)","kind":"method","access":"protected","line":246,"adapter":"kept","scope":"later","ts":"method","calls":0},
@@ -341,8 +341,8 @@
     "adapter": "kept",
     "members": [
       {"id":"PieceOfFurnitureExporter()","kind":"constructor","access":"public","line":377,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"HomeXMLExporter.PieceOfFurnitureExporter() makes the exporter of the pieces of its home exporter (HXE:377-379)"}]},
-      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":381,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeAttributes$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"PieceOfFurnitureExporter.writeAttributes(XMLWriter, HomePieceOfFurniture) writes the identity, size, position and non default flags (HXE:381-467)"}]},
-      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":471,"adapter":"kept","scope":"wave1","ts":"branch 1 -> writeChildren$com_eteks_sweethome3d_io_XMLWriter$com_eteks_sweethome3d_model_HomePieceOfFurniture","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"PieceOfFurnitureExporter.writeChildren(XMLWriter, HomePieceOfFurniture) writes the sub-elements of each kind and the properties (HXE:471-555)"}]}
+      {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":381,"adapter":"kept","scope":"wave1","ts":"@java writeAttributes","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"PieceOfFurnitureExporter.writeAttributes(XMLWriter, HomePieceOfFurniture) writes the identity, size, position and non default flags (HXE:381-467)"}]},
+      {"id":"writeChildren(com.eteks.sweethome3d.io.XMLWriter,com.eteks.sweethome3d.model.HomePieceOfFurniture)","kind":"method","access":"protected","line":471,"adapter":"kept","scope":"wave1","ts":"@java writeChildren","calls":0,"tests":[{"file":"tests/unit/core/io/HomeXMLExporter.test.mjs","test":"PieceOfFurnitureExporter.writeChildren(XMLWriter, HomePieceOfFurniture) writes the sub-elements of each kind and the properties (HXE:471-555)"}]}
     ]
   },
   {
@@ -398,7 +398,7 @@
     "line": 28,
     "adapter": "kept",
     "members": [
-      {"id":"ObjectXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":28,"adapter":"kept","scope":"wave1","ts":"implicit","calls":17,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter() makes an exporter whose attributes and children are empty"}]},
+      {"id":"ObjectXMLExporter()","kind":"constructor","access":"public","implicit":true,"line":28,"adapter":"kept","scope":"wave1","ts":"implicit","calls":16,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter() makes an exporter whose attributes and children are empty"}]},
       {"id":"writeElement(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"public","line":35,"adapter":"kept","scope":"wave1","ts":"method","calls":17,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter.writeElement(XMLWriter, Object) writes the tag, the attributes, the children, then the end (OXE:35-40)"}]},
       {"id":"getTag(java.lang.Object)","kind":"method","access":"protected","line":47,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"writeAttributes(com.eteks.sweethome3d.io.XMLWriter,java.lang.Object)","kind":"method","access":"protected","line":59,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/io/ObjectXMLExporter.test.mjs","test":"ObjectXMLExporter.writeAttributes(XMLWriter, Object) writes nothing by default (OXE:59-60)"}]},

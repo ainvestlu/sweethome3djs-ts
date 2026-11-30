@@ -833,6 +833,41 @@ test('auditTypeScript runs each inherited shape through a subclass that declares
   assert.deepEqual(whole.defects.filter((d) => d.kind === 'inherited-unreachable'), []);
 });
 
+test('auditTypeScript takes a subclass method of the types its superclass binds as the override of the inherited one (a bridge)', () => {
+  // Base<T>.bound(T) is overridden by Sub's bound(String), Sub extending Base<String>, and through Mid<U> extends Base<U> by Leaf's
+  // bound(String), Leaf extending Mid<String>: javac's bridge bound(Object) casts its argument and calls the override (JLS
+  // 15.12.4.5), so the inherited shape bound(java.lang.Object) never runs Base's body on them, and a plain method in the subclass loses
+  // nothing. Sub's other(Integer) only overloads Base<T>.other(T): other(java.lang.Object) stays a shape of its own, which Sub's plain
+  // method no longer runs
+  const base = BASE.replace('  public void shared(int a) {\n  }\n',
+    '  public void shared(int a) {\n  }\n\n  public void bound(T value) {\n  }\n\n  public void other(T value) {\n  }\n');
+  const sub = SUB.replace('  public void shared(String s) {\n  }\n',
+    '  public void shared(String s) {\n  }\n\n  public void bound(String value) {\n  }\n\n  public void other(Integer value) {\n  }\n');
+  assert.notEqual(base, BASE);
+  assert.notEqual(sub, SUB);
+  const mid = 'package com.eteks.sweethome3d.model;\n\npublic class Mid<U> extends Base<U> {\n  public Mid() {\n    super("mid");\n  }\n}\n';
+  const leaf = 'package com.eteks.sweethome3d.model;\n\npublic class Leaf extends Mid<String> {\n  public Leaf() {\n  }\n\n'
+    + '  public void bound(String value) {\n  }\n}\n';
+  const java = JAVA.map((f) => (f.path.endsWith('/Base.java') ? { ...f, text: base } : f.path.endsWith('/Sub.java') ? { ...f, text: sub } : f))
+    .concat([{ path: MODEL + 'Mid.java', text: mid }, { path: MODEL + 'Leaf.java', text: leaf }]);
+  const inventory = buildInventory({ java, adapters: ADAPTERS });
+  const tsBase = TS_BASE.replace('    public shared(a: number) {\n    }\n',
+    '    public shared(a: number) {\n    }\n\n    public bound(value: any) {\n    }\n\n    public other(value: any) {\n    }\n');
+  const tsSub = TS_SUB.replace('    public kind(kind: number, property: string) {\n    }\n',
+    '    public kind(kind: number, property: string) {\n    }\n\n    public bound(value: string) {\n    }\n\n    public other(value: number) {\n    }\n');
+  assert.notEqual(tsBase, TS_BASE);
+  assert.notEqual(tsSub, TS_SUB);
+  const ts = TS_FILES.map((f) => (f.path.endsWith('/Base.ts') ? { ...f, text: tsBase } : f.path.endsWith('/Sub.ts') ? { ...f, text: tsSub } : f))
+    .concat([
+      { path: 'sh3djs/src/core/model/Mid.ts', text: 'class Mid extends Base {\n    public constructor() {\n        super("mid");\n    }\n}\n' },
+      { path: 'sh3djs/src/core/model/Leaf.ts', text: 'class Leaf extends Mid {\n    public constructor() {\n        super();\n    }\n\n'
+        + '    public bound(value: string) {\n    }\n}\n' },
+    ]);
+  const audit = auditTypeScript({ inventory, ts, js: [] });
+  assert.deepEqual(audit.defects.filter((d) => d.kind === 'inherited-unreachable').map((d) => d.member),
+    ['com.eteks.sweethome3d.model.Sub#other(java.lang.Object) (inherited from model.Base)']);
+});
+
 // ---- review fixes: string-dispatched actions, stable call-site keys, union receivers, superclasses ----
 
 test('auditTypeScript checks the actions HomePane creates with a method name, as calls of that method on the controller', () => {

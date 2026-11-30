@@ -45,11 +45,15 @@ abstract class ObjectXMLExporter<T> {
      * @param {Object} object
      */
     getTag(object: T): string {
-        let tagName: string = /* getSimpleName */(c => typeof c === 'string' ? (<any>c).substring((<any>c).lastIndexOf('.')+1) : c["__class"] ? c["__class"].substring(c["__class"].lastIndexOf('.')+1) : c["name"].substring(c["name"].lastIndexOf('.')+1))((<any>object.constructor));
-        if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(tagName, "Home") && !(tagName === ("Home"))){
+        // object.getClass().getSimpleName(): the Java name of a class of the core, else the name of the constructor, after its last dot
+        const type = object.constructor as HomeObject.JavaClass;
+        const className: string = type.__class != null ? type.__class : type.name;
+        let tagName: string = className.substring(className.lastIndexOf('.') + 1);
+        if (tagName.indexOf("Home") === 0 && tagName !== "Home") {
+            // Remove "Home" prefix
             tagName = tagName.substring(4);
         }
-        return /* toLowerCase */tagName.charAt(0).toLowerCase() + tagName.substring(1);
+        return tagName.charAt(0).toLowerCase() + tagName.substring(1);
     }
 
     /**
