@@ -440,7 +440,8 @@ test('export', async () => {
   expect(xml).toContain(`<home version='7400' name='${HOME_NAME}.sh3x'`);
   expect(xml.match(/<wall /g)).toHaveLength(4);
   expect(xml.match(/<room /g)).toHaveLength(1);
-  expect(xml).toMatch(/<pieceOfFurniture [^>]* width='60' /);
+  // a float written as Java's Float.toString writes it (docs/FORK.md, defect 251)
+  expect(xml).toMatch(/<pieceOfFurniture [^>]* width='60.0' /);
   // includeAllContent: the floor texture travels inside the file
   const fixture = fs.readFileSync(TEXTURE_FIXTURE);
   expect([...entries.values()].some((data) => data.equals(fixture)), 'the texture inside the exported zip').toBe(true);

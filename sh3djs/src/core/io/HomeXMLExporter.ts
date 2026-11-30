@@ -428,12 +428,14 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
 
     /**
      * Returns the string value of the given float, except for -1.0, 1.0 or 0.0
-     * where -1, 1 and 0 is returned.
+     * where -1, 1 and 0 is returned. <code>f</code> is taken as the float nearest it, Java's <code>float</code> parameter, and
+     * written as <code>String.valueOf(float)</code> writes it, <code>Float.toString</code> (defect 252).
      * @param {number} f
      * @return {string}
      * @private
      */
     static floatToString(f: number): string {
+        f = Math.fround(f);
         if (Math.abs(f) < 1.0E-6){
             return "0";
         } else if (Math.abs(f - 1.0) < 1.0E-6){
@@ -441,7 +443,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
         } else if (Math.abs(f + 1.0) < 1.0E-6){
             return "-1";
         } else {
-            return /* valueOf */String(f).toString();
+            return Float.toString(f);
         }
     }
 
@@ -715,7 +717,7 @@ namespace HomeXMLExporter {
             writer.writeIntegerAttribute("videoWidth", environment.getVideoWidth());
             writer.writeAttribute("videoAspectRatio", /* Enum.name */AspectRatio[environment.getVideoAspectRatio()]);
             writer.writeIntegerAttribute("videoQuality", environment.getVideoQuality());
-            writer.writeFloatAttribute("videoSpeed", environment.getVideoSpeed(), 2400.0 / 3600);
+            writer.writeFloatAttribute("videoSpeed", environment.getVideoSpeed(), Math.fround(2400 / 3600)); // HXE:203, 2400f / 3600
             writer.writeIntegerAttribute("videoFrameRate", environment.getVideoFrameRate());
         }
 

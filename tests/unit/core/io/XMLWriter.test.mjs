@@ -5,9 +5,9 @@
 //
 // A JS number cannot say whether it stands for a Java int, long or float, so the overloaded names reach one branch per argument
 // count (the audit lists them: writeLongAttribute(String,long) reaches the Long variant, writeFloatAttribute(String,float) the
-// Float one); the values below are the ones both Java overloads write the same way. A float with a whole value is written "5" by
-// the JS edition and "5.0" by Java (Float.toString): the JS number has lost its type, upstream's edition does the same and the
-// XML is read back by parseFloat, so the tests use fractional values.
+// Float one); the values below are the ones both Java overloads write the same way. Both write Float.toString of the float, a whole
+// value "5.0": upstream's edition wrote the JS number's own text ("5", "0.30000000447034836"), which defect 251 replaced by the
+// Float.toString bridge of src/core.js (the io wave's Task 5, ruling P5-C).
 //
 // The values "printed by OpenJDK 21" come from XMLWriter.java at bb90e71 compiled with -g and run by a probe whose subclass of
 // XMLWriter swaps FilterWriter's protected `out` for a java.io.StringWriter, as the adapter's constructor writes to the page's
@@ -105,6 +105,36 @@ test('writeFloatAttribute(String, Float) writes the value and skips null (XW:166
   writer.writeFloatAttribute('none', null);
   writer.writeFloatAttribute('some', 7.75);
   assert.equal(out.toString(), `${HEADER}<e some='7.75'`);
+});
+
+test('writeFloatAttribute writes Float.toString of the float nearest the value, and compares floats to the default (XW:148-170, defect 251)', () => {
+  // Java's parameters are floats: a caller's double is rounded to the nearest float, then String.valueOf(float) (XW:149) or
+  // Float.toString (XW:168) writes it; XW:157 compares the two floats. Printed by OpenJDK 21: writeFloatAttribute("whole", 5f),
+  // ("tenth", (float)0.1), ("pi", (float)Math.PI), ("small", (float)1E-5), ("large", (float)1E7), ("negativeZero", -0f), ("nan",
+  // Float.NaN), ("infinity", Float.NEGATIVE_INFINITY), ("third", (float)(2400.0 / 3600)), ("speed", (float)(2400.0 / 3600),
+  // 2400f / 3600), ("zero", -0f, 0f), ("nanDefault", Float.NaN, Float.NaN), ("wholeDefault", 250f, 240f), ("boxed",
+  // Float.valueOf(5f)), ("boxedTenth", Float.valueOf((float)0.1)), then writeEndElement:
+  // <e whole='5.0' tenth='0.1' pi='3.1415927' small='1.0E-5' large='1.0E7' negativeZero='-0.0' nan='NaN' infinity='-Infinity'
+  // third='0.6666667' nanDefault='NaN' wholeDefault='250.0' boxed='5.0' boxedTenth='0.1'/>
+  const { out, writer } = open();
+  writer.writeFloatAttribute('whole', 5);
+  writer.writeFloatAttribute('tenth', 0.1);
+  writer.writeFloatAttribute('pi', Math.PI);
+  writer.writeFloatAttribute('small', 1E-5);
+  writer.writeFloatAttribute('large', 1E7);
+  writer.writeFloatAttribute('negativeZero', -0);
+  writer.writeFloatAttribute('nan', NaN);
+  writer.writeFloatAttribute('infinity', -Infinity);
+  writer.writeFloatAttribute('third', 2400 / 3600);
+  writer.writeFloatAttribute('speed', 2400 / 3600, Math.fround(2400 / 3600));
+  writer.writeFloatAttribute('zero', -0, 0);
+  writer.writeFloatAttribute('nanDefault', NaN, NaN);
+  writer.writeFloatAttribute('wholeDefault', 250, 240);
+  writer.writeFloatAttribute('boxed', 5);
+  writer.writeFloatAttribute('boxedTenth', Math.fround(0.1));
+  writer.writeEndElement();
+  assert.equal(out.toString(), `${HEADER}<e whole='5.0' tenth='0.1' pi='3.1415927' small='1.0E-5' large='1.0E7' negativeZero='-0.0'`
+    + " nan='NaN' infinity='-Infinity' third='0.6666667' nanDefault='NaN' wholeDefault='250.0' boxed='5.0' boxedTenth='0.1'/>");
 });
 
 test('write(int) writes the character as the text of the element, closing the start tag (XW:224-226, 205-212)', () => {

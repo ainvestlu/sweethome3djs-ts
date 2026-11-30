@@ -1,0 +1,24 @@
+<?xml version='1.0'?>
+<home version='7400' name='Casa &quot;uno&quot; y &quot;dos&quot;' camera='topCamera' wallHeight='250'>
+  <furnitureVisibleProperty name='NAME'/>
+  <furnitureVisibleProperty name='WIDTH'/>
+  <furnitureVisibleProperty name='DEPTH'/>
+  <furnitureVisibleProperty name='HEIGHT'/>
+  <furnitureVisibleProperty name='VISIBLE'/>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'/>
+  <compass x='-100' y='50' diameter='100' northDirection='0' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid'/>
+  <observerCamera attribute='observerCamera' name='Visitor' lens='PINHOLE' x='50' y='50' z='170' yaw='5.497787143782138' pitch='0.19634954084936207' fieldOfView='1.0995574287564276' time='1795348800000' renderer='golden-renderer'>
+    <property name='height' value='adult'/>
+  </observerCamera>
+  <camera attribute='topCamera' name='Aerial' lens='PINHOLE' x='50' y='1050' z='1010' yaw='3.141592653589793' pitch='0.7853981633974483' fieldOfView='1.0995574287564276' time='1795348800000' renderer='golden-renderer'>
+    <property name='view' value='aerial'/>
+  </camera>
+  <pieceOfFurniture id='pieceOfFurniture-door' catalogId='golden#door' name='Door' creator='AInvest' model='https://golden.test/models/door.obj' icon='https://golden.test/icons/door.png' x='45.25' y='5.25' width='90.5' depth='10.5' height='210.5' doorOrWindow='true' horizontallyRotatable='false'/>
+  <pieceOfFurniture id='pieceOfFurniture-rigid' catalogId='golden#rigid' name='Rigid' creator='AInvest' model='https://golden.test/models/rigid.obj' icon='https://golden.test/icons/rigid.png' planIcon='https://golden.test/plan-icons/rigid.png' x='25.25' y='25.25' width='50.5' depth='50.5' height='50.5' modelSize='2048' description='Rigid description' information='Rigid information' license='CC-BY' deformable='false'>
+    <transformation name='lid' matrix='1 0 0 0 0 1 0 0 0 0 1 12.5'/>
+  </pieceOfFurniture>
+  <furnitureGroup id='furnitureGroup-priced' name='Priced' x='60.25' y='40.25' width='120.5' depth='80.5' height='90.5' license='CC-BY' price='599.5'>
+    <pieceOfFurniture id='pieceOfFurniture-chair' catalogId='golden#chair' name='Chair' creator='AInvest' model='https://golden.test/models/chair.obj' icon='https://golden.test/icons/chair.png' planIcon='https://golden.test/plan-icons/chair.png' x='20.25' y='22.75' width='40.5' depth='45.5' height='90.5' modelSize='2048' description='Chair description' information='Chair information' license='CC-BY'/>
+    <pieceOfFurniture id='pieceOfFurniture-table' catalogId='golden#table' name='Table' creator='AInvest' model='https://golden.test/models/table.obj' icon='https://golden.test/icons/table.png' planIcon='https://golden.test/plan-icons/table.png' x='60.25' y='40.25' width='120.5' depth='80.5' height='75.5' modelSize='2048' description='Table description' information='Table information' license='CC-BY'/>
+  </furnitureGroup>
+</home>

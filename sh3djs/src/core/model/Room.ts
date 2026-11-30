@@ -194,8 +194,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Sets the angle in radians used to display the room name, kept between 0 and 2 PI, and fires a <code>NAME_ANGLE</code> change.
-     * The angle is a double where Java rounds it to a float (P3-C).
+     * Sets the angle in radians used to display the room name, kept between 0 and 2 PI as the float Java stores (Room.java:203,
+     * defect 258), and fires a <code>NAME_ANGLE</code> change.
      */
     public setNameAngle(nameAngle: number): void {
         nameAngle = Room.toPositiveAngle(nameAngle);
@@ -392,8 +392,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Sets the angle in radians used to display the room area, kept between 0 and 2 PI, and fires an <code>AREA_ANGLE</code> change.
-     * The angle is a double where Java rounds it to a float (P3-C).
+     * Sets the angle in radians used to display the room area, kept between 0 and 2 PI as the float Java stores (Room.java:448,
+     * defect 259), and fires an <code>AREA_ANGLE</code> change.
      */
     public setAreaAngle(areaAngle: number): void {
         areaAngle = Room.toPositiveAngle(areaAngle);
@@ -404,9 +404,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
         }
     }
 
-    /** Returns <code>angle</code> brought between 0 and 2 PI. */
+    /** Returns <code>angle</code> brought between 0 and 2 PI, <code>(float)</code> as Java casts it (Room.java:203, 448). */
     private static toPositiveAngle(angle: number): number {
-        return (angle % Room.TWICE_PI + Room.TWICE_PI) % Room.TWICE_PI;
+        return Math.fround((angle % Room.TWICE_PI + Room.TWICE_PI) % Room.TWICE_PI);
     }
 
     /**

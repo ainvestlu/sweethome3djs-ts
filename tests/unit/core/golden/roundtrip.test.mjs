@@ -138,14 +138,16 @@ for (const { name, xml } of cases) {
   });
 }
 
-test('golden: the folder holds only the golden files of the cases, their reread files and the fixture source', () => {
+test('golden: the folder holds only the golden files of the cases, their reread files, their pre-floats copies and the fixture source', () => {
   const expected = new Set([FIXTURE.source]);
   for (const { name } of cases) {
     expected.add(`${name}.xml`);
+    expected.add(`${name}.pre-floats.xml`);
     if (fs.existsSync(rereadFile(name))) {
       expected.add(`${name}.reread.xml`);
     }
   }
+  expected.add('read-differences.reread.pre-floats.xml');
   const found = fs.readdirSync(GOLDEN_DIR).filter((file) => file.endsWith('.xml'));
   assert.deepEqual(found.sort(), [...expected].sort());
 });
@@ -155,6 +157,42 @@ test('golden: casa-fixture.home.xml is the Home.xml entry of the e2e fixture, re
   const zip = new page.JSZip(vm.runInContext('Uint8Array', page).from(fs.readFileSync(FIXTURE_SH3X)));
   assert.equal(zip.file('Home.xml').asText(), fs.readFileSync(path.join(GOLDEN_DIR, FIXTURE.source), 'utf8'));
 });
+
+// The golden files as they stood before the io wave's Task 5 (ruling P5-C), kept as golden/<name>.pre-floats.xml: the core then held
+// doubles and wrote them as JavaScript prints a number (yaw='3.141592653589793', width='60'). Read back now, each gives the model Java's
+// float of its old value, Float.parseFloat's (defects 253-257), which the exporter writes as Float.toString (defects 251, 252):
+// written again, every attribute is the old text or, number for number (a matrix, a rotation and a dash pattern hold several), a text
+// of the same float. Java's Float.parseFloat and Math.fround of the double agree on every number of these files (printed by OpenJDK 21:
+// no old text there lies near the midpoint of two floats).
+/** The elements of an XML text in order: [name, [[attribute, value], ...]]. */
+const xmlElements = (text) => Array.from(text.matchAll(/<([A-Za-z]\w*)((?:\s+\w+='[^']*')*)\s*\/?>/g),
+  (m) => [m[1], Array.from(m[2].matchAll(/(\w+)='([^']*)'/g), (a) => [a[1], a[2]])]);
+const preFloatsFile = (name) => path.join(GOLDEN_DIR, `${name}.pre-floats.xml`);
+
+for (const { name } of cases) {
+  test(`golden ${name}: golden/${name}.pre-floats.xml read back holds Java's float of every old value (ruling P5-C)`, () => {
+    const old = fs.readFileSync(preFloatsFile(name), 'utf8');
+    // what the old file gave written back, its reread copy where the reader does not give back what is written (read-differences)
+    const oldAgain = fs.existsSync(path.join(GOLDEN_DIR, `${name}.reread.pre-floats.xml`))
+      ? fs.readFileSync(path.join(GOLDEN_DIR, `${name}.reread.pre-floats.xml`), 'utf8') : old;
+    const now = xmlElements(exportHomeXml(page, readHomeXml(page, old)));
+    const before = xmlElements(oldAgain);
+    assert.deepEqual(now.map(([element, attributes]) => [element, attributes.map(([attribute]) => attribute)]),
+      before.map(([element, attributes]) => [element, attributes.map(([attribute]) => attribute)]));
+    const differences = [];
+    now.forEach(([element, attributes], i) => attributes.forEach(([attribute, value], j) => {
+      const oldValue = before[i][1][j][1];
+      const numbers = value.split(' ');
+      const oldNumbers = oldValue.split(' ');
+      const sameFloats = numbers.length === oldNumbers.length && numbers.every((number, k) => /^-?(\d+\.?\d*(E-?\d+)?|NaN|Infinity)$/.test(number)
+        && Object.is(Math.fround(Number(number)), Math.fround(Number(oldNumbers[k]))));
+      if (value !== oldValue && !sameFloats) {
+        differences.push(`<${element} ${attribute}='${oldValue}'> written '${value}'`);
+      }
+    }));
+    assert.deepEqual(differences, []);
+  });
+}
 
 /** Each element of the golden files: { file, name, attributes: Map<name, value> }. */
 function goldenElements() {

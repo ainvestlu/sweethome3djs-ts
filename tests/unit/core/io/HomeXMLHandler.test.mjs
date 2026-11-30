@@ -223,13 +223,14 @@ test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &
 // tests/unit/fixtures/home-xml-handler/cases.txt holds Home.xml texts: every element with all its attributes and with only the
 // required ones, malformed and unexpected ones (an unknown element or attribute, a missing required attribute, a reference to an
 // unknown id, an element out of order, a duplicate id, a value that is not a number, a document whose root is not a home, two
-// documents read by one handler) and homes whose elements come in other orders. java-output.txt is what OpenJDK 21 printed reading
-// each with HomeXMLHandler.java of bb90e71 (the program is its "#" lines): the home's version and properties, then the home written
-// back by HomeXMLExporter (each content as its URL), or the exception thrown. Each test reads the same text with the page's SAX
-// parser, as HomeRecorder.js does, prints the same way and compares:
-// - the exporter writes a Java float "1.0" where the JS edition writes "1" (XMLWriter.test.mjs), and the defaults the core still holds
-//   in doubles (Home's cameras, the compass's latitude: docs/FORK.md, "Findings left unfixed", for the io wave's float task) differ
-//   from Java's floats past their seventh digit: a number is compared to six significant digits;
+// documents read by one handler, floats in Java's syntaxes and malformed ones) and homes whose elements come in other orders.
+// java-output.txt is what OpenJDK 21 printed reading each with HomeXMLHandler.java of bb90e71 (the program is its "#" lines): the home's
+// version and properties, the level each wall holds and the model rotation of each piece, then the home written back by
+// HomeXMLExporter (each content as its URL), or the exception thrown, every line in order. Each test reads the same text with the
+// page's SAX parser, as HomeRecorder.js does, prints the same way and compares every line, in order (a model value that is not a
+// float prints its double):
+// - the defaults the core still holds in doubles (Home's cameras: docs/FORK.md, "Findings left unfixed", for the io wave's float
+//   task) differ from Java's floats past their seventh digit: a number is compared to six significant digits;
 // - a camera time the text does not give is the clock's (Camera's default), in both;
 // - a NullPointerException is the page's TypeError, its message the runtime's (docs/TESTING.md, "Java exceptions in the core");
 //   any other exception has Java's class and message, and so has each cause.
@@ -293,6 +294,9 @@ function properties(owner, object) {
   }).join('');
 }
 
+/** A float as Java's Float.toString prints it, or "<double> (not a float)" for a number that is not a float. */
+const javaFloat = (value) => Math.fround(value) === value || value !== value ? javaPage.Float.toString(value) : `${value} (not a float)`;
+
 /** What the Java program prints for each document of a case, read by one handler. */
 function readWithHandler(name, text) {
   const handler = new javaPage.HomeXMLHandler(new PatternPreferences(!name.endsWith('|nopatterns')));
@@ -304,24 +308,30 @@ function readWithHandler(name, text) {
       let output = `@ version ${home.getVersion()}\n${properties('home', home)}`;
       for (const wall of home.getWalls()) {
         output += properties('wall ' + wall.getId(), wall);
+        output += `@ wall ${wall.getId()} level ${wall.getLevel() == null ? null : wall.getLevel().getName()}\n`;
+      }
+      for (const piece of home.getFurniture()) {
+        const rotation = Array.from(piece.getModelRotation(), (row) => `[${Array.from(row, javaFloat).join(', ')}]`).join(', ');
+        output += `@ piece ${piece.getName()} modelRotation [${rotation}]\n`;
       }
       try {
         const out = new javaPage.StringWriter();
         new javaPage.HomeXMLExporter().writeElement(new javaPage.XMLWriter(out), home);
-        return output + out.toString().replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'UUID');
+        output += out.toString();
       } catch (ex) {
-        return output + describe(ex);
+        output += describe(ex);
       }
+      return output.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'UUID');
     } catch (ex) {
       return describe(ex);
     }
   });
 }
 
-/** A line as compared: numbers to six significant digits, a time the text does not give, a NullPointerException's message. */
+/** A line as compared: numbers to six significant digits, a time the text does not give (in either quotes), a NullPointerException's message. */
 function normalized(line, text) {
   return line.replace(/ (\w+)='([^']*)'/g, (attribute, name, value) => {
-    if (name === 'time' && !text.includes(`time="${value}"`)) {
+    if (name === 'time' && !text.includes(`time="${value}"`) && !text.includes(`time='${value}'`)) {
       return ` time='(clock)'`;
     } else if (/^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(value)) {
       const number = Number(value);
@@ -330,10 +340,6 @@ function normalized(line, text) {
     return attribute;
   }).replace(/^! java\.lang\.NullPointerException: .*$/, '! java.lang.NullPointerException');
 }
-
-const [BASELINE_NAME, BASELINE_TEXT] = CASES.entries().next().value;
-const BASELINE = new Set(JAVA_OUTPUT.get(BASELINE_NAME).split('\n').filter((line) => line !== '---')
-  .map((line) => normalized(line, BASELINE_TEXT)));
 
 test('the cases of cases.txt are those OpenJDK 21 read (java-output.txt), in the same order', () => {
   assert.deepEqual([...JAVA_OUTPUT.keys()], [...CASES.keys()].map((name) => name.replace(/\|.*/, '')));
@@ -345,12 +351,77 @@ for (const [name, text] of CASES) {
     const expected = JAVA_OUTPUT.get(name.replace(/\|.*/, '')).split(/^---\n/m).slice(0, -1)
       .map((document) => document.split('\n').filter((line) => line !== '').map((line) => normalized(line, text)));
     const actual = readWithHandler(name, text).map((document) => document.split('\n').filter((line) => line !== '')
-      .map((line) => normalized(line, text)).filter((line) => name === BASELINE_NAME || !BASELINE.has(line)));
+      .map((line) => normalized(line, text)));
     assert.deepEqual(actual, expected);
   });
 }
 
 // ---- What the Java cases above cannot show -------------------------------------------------------------------------------------
+
+/** The home the page's handler reads from the text of a case of cases.txt. */
+function readCase(name) {
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+  handler.homeUrl = 'test://home.sh3d';
+  new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(CASES.get(name));
+  return handler.getHome();
+}
+
+// The floats the cases "... in Java's syntaxes" hold, as Float.parseFloat reads them (rounded once to the nearest float: the text
+// 1.0000000596046447753906250001 is just above the midpoint of the floats 1 and 1.0000001, and JavaScript's parseFloat gives the
+// double 1.0000000596046448, which Math.fround would round to 1), printed by OpenJDK 21 in java-output.txt: the wall of "float
+// attributes in Java's syntaxes" is written back <wall id='w' xStart='1.0000001' yStart='0.1' xEnd='8.0' yEnd='2.5' height='10.0'
+// heightAtEnd='-0.0' thickness='7.5' arcExtent='1.0000001'/> in a home of wallHeight='250.5'.
+const JAVA_MIDPOINT_ABOVE = Math.fround(1.0000001);
+
+test('parseFloat reads a float attribute as Float.parseFloat does (HXH:1913-1924, defect 253)', () => {
+  // HXH:1917: Float.parseFloat(value): the trimmed text, Java's suffixes and hexadecimal floats, rounded once to a float
+  const home = readCase("float attributes in Java's syntaxes");
+  assert.equal(home.getWallHeight(), Math.fround(250.5)); // wallHeight="250.5f" (HXH:904)
+  const wall = home.getWalls()[0];
+  assert.deepEqual([wall.getXStart(), wall.getYStart(), wall.getXEnd(), wall.getYEnd(), wall.getThickness()],
+    [JAVA_MIDPOINT_ABOVE, Math.fround(0.1), 8, 2.5, 7.5]);
+  // a text Float.parseFloat refuses: SAXException("Invalid value for float attribute xStart") caused by its NumberFormatException
+  // (HXH:1918-1919; java-output.txt, "float attribute not a number")
+  assert.throws(() => readCase('float attribute not a number'), (ex) => ex instanceof javaPage.SAXException
+    && ex.message === 'Invalid value for float attribute xStart' && ex.exception instanceof javaPage.NumberFormatException
+    && ex.exception.message === 'For input string: "abc"');
+});
+
+test('parseOptionalFloat reads an optional float attribute as Float.parseFloat does (HXH:1900-1911, defect 254)', () => {
+  const wall = readCase("float attributes in Java's syntaxes").getWalls()[0];
+  // height="1e1", heightAtEnd="-0.0", arcExtent="1.0000000596046447753906250001" (HXH:1490-1492)
+  assert.ok(Object.is(wall.getHeightAtEnd(), -0));
+  assert.deepEqual([wall.getHeight(), wall.getArcExtent()], [10, JAVA_MIDPOINT_ABOVE]);
+  // java-output.txt, "optional float not a number": SAXException("Invalid value for float attribute height") (HXH:1905-1906)
+  assert.throws(() => readCase('optional float not a number'), (ex) => ex instanceof javaPage.SAXException
+    && ex.message === 'Invalid value for float attribute height' && ex.exception instanceof javaPage.NumberFormatException);
+});
+
+test('a transformation matrix is read with Float.parseFloat (HXH:740-759, defect 255)', () => {
+  // matrix="1.0000000596046447753906250001 0 0 0x1p1 0 1f 0 0 0 0 1 2.5d", written back by OpenJDK 21 as '1 0 0 2.0 0 1 0 0 0 0 1 2.5'
+  // (floatToString writes 1 for a float within 1E-6 of 1, HXE:895)
+  const [transformation] = readCase("transformation matrix in Java's syntaxes").getFurniture()[0].getModelTransformations();
+  assert.deepEqual(Array.from(transformation.getMatrix(), (row) => Array.from(row)),
+    [[JAVA_MIDPOINT_ABOVE, 0, 0, 2], [0, 1, 0, 0], [0, 0, 1, 2.5]]);
+});
+
+test('a piece\'s modelRotation is read with Float.parseFloat, its NumberFormatException a SAXException (HXH:1214-1227, defect 256)', () => {
+  // java-output.txt, "piece modelRotation in Java's syntaxes": @ piece Box modelRotation [[1.0000001, 0.0, 0.0], [0.0, 1.0, 0.0],
+  // [0.0, 0.0, 1.0]] for "1.0000000596046447753906250001 0 0 0 1f 0 0 0 0x1p0"
+  const rotation = readCase("piece modelRotation in Java's syntaxes").getFurniture()[0].getModelRotation();
+  assert.deepEqual(Array.from(rotation, (row) => Array.from(row)), [[JAVA_MIDPOINT_ABOVE, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  // "piece modelRotation with a tenth value": split(" ", 9) leaves "1 5" in the ninth value, which Float.parseFloat refuses
+  assert.throws(() => readCase('piece modelRotation with a tenth value'), (ex) => ex instanceof javaPage.SAXException
+    && ex.message === 'Invalid value for attribute modelRotation' && ex.exception.message === 'For input string: "1 5"');
+});
+
+test('a polyline\'s dash pattern is read with Float.parseFloat (HXH:1629-1641, defect 257)', () => {
+  // dashPattern="1.0000000596046447753906250001 0x1p1 2.5f", written back by OpenJDK 21 as '1 2.0 2.5'
+  const polyline = readCase("polyline dash pattern in Java's syntaxes").getPolylines()[0];
+  assert.deepEqual(Array.from(polyline.getDashPattern()), [JAVA_MIDPOINT_ABOVE, 2, 2.5]);
+  assert.throws(() => readCase('polyline dash pattern not a number'), (ex) => ex instanceof javaPage.SAXException
+    && ex.message === 'Invalid value for dash pattern' && ex.exception.message === 'For input string: "a"');
+});
 
 test('setHomeAttributes stores the structure attribute as a content (the JS edition\'s @Replace of setHomeAttributes)', () => {
   // SweetHome3DJSweetAdapter.java:296-301 at bb90e71 appends to setHomeAttributes: if (attributes['structure']) home['structure'] =

@@ -74,7 +74,10 @@ function groupedHome() {
   piece.setY(30.25);
   piece.setAngle(0.5);
   piece.setModelTransformations(pageArray(page, [
-    new Transformation('left_door', pageArray(page, [[1, 0, 0, 5.5], [0, 0.5, -0.8660254037844386, 0], [0, 0.8660254037844386, 0.5, 2.25]])),
+    // a transformation's matrix is a Java float [][]: cos(pi / 6) as the float Java holds (HomeXMLHandler reads it back with
+    // Float.parseFloat, defect 255)
+    new Transformation('left_door', pageArray(page, [[1, 0, 0, 5.5], [0, 0.5, -Math.fround(0.8660254037844386), 0],
+      [0, Math.fround(0.8660254037844386), 0.5, 2.25]])),
     new Transformation('right_door', pageArray(page, [[1, 0, 0, -5.5], [0, 1, 0, 0], [0, 0, 1, 0]])),
   ]));
   // a door bound to its wall (HXE:464, written only when false), with its own cut-out shape (HXE:461) and not cut out on both sides

@@ -1,5 +1,5 @@
 <?xml version='1.0'?>
-<home version='7400' camera='topCamera' selectedLevel='level-first' wallHeight='250'>
+<home version='7400' camera='topCamera' selectedLevel='level-first' wallHeight='250.0'>
   <furnitureVisibleProperty name='NAME'/>
   <furnitureVisibleProperty name='WIDTH'/>
   <furnitureVisibleProperty name='DEPTH'/>
@@ -7,25 +7,25 @@
   <furnitureVisibleProperty name='VISIBLE'/>
   <environment groundColor='00336600' backgroundImageVisibleOnGround3D='true' skyColor='0099CCFF' lightColor='00EEEEEE' wallsAlpha='0.25' allLevelsVisible='true' observerCameraElevationAdjusted='false' ceillingLightColor='00707070' drawingMode='FILL_AND_OUTLINE' subpartSizeUnderLight='20.5' photoWidth='1920' photoHeight='1080' photoAspectRatio='RATIO_16_9' photoQuality='3' videoWidth='1280' videoAspectRatio='RATIO_16_9' videoQuality='2' videoSpeed='1.5' videoFrameRate='30'>
     <property name='season' value='summer'/>
-    <camera attribute='cameraPath' id='camera-path-1' lens='NORMAL' x='10.5' y='20.5' z='170.5' yaw='0.5' pitch='0.25' fieldOfView='1.0995574287564276' time='1795348800000'/>
-    <camera attribute='cameraPath' id='camera-path-2' lens='NORMAL' x='110.5' y='20.5' z='170.5' yaw='1.5' pitch='0.25' fieldOfView='1.0995574287564276' time='1795352400000'/>
+    <camera attribute='cameraPath' id='camera-path-1' lens='NORMAL' x='10.5' y='20.5' z='170.5' yaw='0.5' pitch='0.25' fieldOfView='1.0995574' time='1795348800000'/>
+    <camera attribute='cameraPath' id='camera-path-2' lens='NORMAL' x='110.5' y='20.5' z='170.5' yaw='1.5' pitch='0.25' fieldOfView='1.0995574' time='1795352400000'/>
     <texture attribute='groundTexture' name='Grass' creator='AInvest' catalogId='golden#grass' width='40.5' height='30.25' scale='0.5' image='https://golden.test/textures/grass.jpg'/>
     <texture attribute='skyTexture' name='Sky' creator='AInvest' catalogId='golden#sky' width='40.5' height='30.25' image='https://golden.test/textures/sky.jpg'/>
   </environment>
-  <backgroundImage image='https://golden.test/plans/ground.png' scaleDistance='400.5' scaleDistanceXStart='10' scaleDistanceYStart='10.5' scaleDistanceXEnd='410.5' scaleDistanceYEnd='10.5' xOrigin='5.25' yOrigin='6.75' visible='false'/>
-  <print headerFormat='Header $name' footerFormat='Page $pageNumber / $pageCount' furniturePrinted='false' planPrinted='false' view3DPrinted='false' planScale='0.02' paperWidth='842' paperHeight='595' paperTopMargin='54.5' paperLeftMargin='36.5' paperBottomMargin='72.5' paperRightMargin='18.5' paperOrientation='REVERSE_LANDSCAPE'>
+  <backgroundImage image='https://golden.test/plans/ground.png' scaleDistance='400.5' scaleDistanceXStart='10.0' scaleDistanceYStart='10.5' scaleDistanceXEnd='410.5' scaleDistanceYEnd='10.5' xOrigin='5.25' yOrigin='6.75' visible='false'/>
+  <print headerFormat='Header $name' footerFormat='Page $pageNumber / $pageCount' furniturePrinted='false' planPrinted='false' view3DPrinted='false' planScale='0.02' paperWidth='842.0' paperHeight='595.0' paperTopMargin='54.5' paperLeftMargin='36.5' paperBottomMargin='72.5' paperRightMargin='18.5' paperOrientation='REVERSE_LANDSCAPE'>
     <printedLevel level='level-ground'/>
     <printedLevel level='level-first'/>
   </print>
-  <compass x='-150.5' y='75.25' diameter='120.5' northDirection='0.5235987755982988' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid' visible='false'>
+  <compass x='-150.5' y='75.25' diameter='120.5' northDirection='0.5235988' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid' visible='false'>
     <property name='surveyed' value='yes'/>
   </compass>
-  <observerCamera attribute='observerCamera' lens='FISHEYE' x='50' y='50' z='170' yaw='5.497787143782138' pitch='0.19634954084936207' fieldOfView='1.0995574287564276' time='1795348800000' fixedSize='true'/>
-  <camera attribute='topCamera' lens='PINHOLE' x='50' y='1050' z='1010' yaw='3.141592653589793' pitch='0.7853981633974483' fieldOfView='1.0995574287564276' time='1795348800000'/>
-  <camera attribute='storedCamera' id='camera-stored' name='Vista casa' lens='SPHERICAL' x='300.5' y='400.5' z='500.5' yaw='3.141592653589793' pitch='0.7853981633974483' fieldOfView='1.0995574287564276' time='1795348800000' renderer='golden-renderer'>
+  <observerCamera attribute='observerCamera' lens='FISHEYE' x='50.0' y='50.0' z='170.0' yaw='5.497787' pitch='0.19634955' fieldOfView='1.0995574' time='1795348800000' fixedSize='true'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='50.0' y='1050.0' z='1010.0' yaw='3.1415927' pitch='0.7853982' fieldOfView='1.0995574' time='1795348800000'/>
+  <camera attribute='storedCamera' id='camera-stored' name='Vista casa' lens='SPHERICAL' x='300.5' y='400.5' z='500.5' yaw='3.1415927' pitch='0.7853982' fieldOfView='1.0995574' time='1795348800000' renderer='golden-renderer'>
     <property name='favourite' value='true'/>
   </camera>
-  <observerCamera attribute='storedCamera' id='observerCamera-stored' name='Entrada' lens='PINHOLE' x='50.5' y='60.5' z='170' yaw='1.5' pitch='0.125' fieldOfView='1.0995574287564276' time='1795348800000'/>
-  <level id='level-ground' name='Ground' elevation='0' floorThickness='12' height='250' elevationIndex='0'/>
-  <level id='level-first' name='First' elevation='262' floorThickness='12' height='250' elevationIndex='0'/>
+  <observerCamera attribute='storedCamera' id='observerCamera-stored' name='Entrada' lens='PINHOLE' x='50.5' y='60.5' z='170.0' yaw='1.5' pitch='0.125' fieldOfView='1.0995574' time='1795348800000'/>
+  <level id='level-ground' name='Ground' elevation='0.0' floorThickness='12.0' height='250.0' elevationIndex='0'/>
+  <level id='level-first' name='First' elevation='262.0' floorThickness='12.0' height='250.0' elevationIndex='0'/>
 </home>

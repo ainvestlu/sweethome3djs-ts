@@ -717,13 +717,13 @@ class HomeXMLHandler extends DefaultHandler {
                 if (values.length < 12) {
                     throw new SAXException("Missing values for attribute matrix");
                 }
-                // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (which the io wave's Task 5 brings:
-                // JavaScript's parseFloat never throws) or resolveObject's (defect 248)
+                // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (defect 255) or resolveObject's
+                // (defect 248)
                 HomeXMLHandler.wrapNumberFormat("Invalid value for attribute matrix", () => {
                     const matrix: number[][] = [
-                        [parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2]), parseFloat(values[3])],
-                        [parseFloat(values[4]), parseFloat(values[5]), parseFloat(values[6]), parseFloat(values[7])],
-                        [parseFloat(values[8]), parseFloat(values[9]), parseFloat(values[10]), parseFloat(values[11])]];
+                        [Float.parseFloat(values[0]), Float.parseFloat(values[1]), Float.parseFloat(values[2]), Float.parseFloat(values[3])],
+                        [Float.parseFloat(values[4]), Float.parseFloat(values[5]), Float.parseFloat(values[6]), Float.parseFloat(values[7])],
+                        [Float.parseFloat(values[8]), Float.parseFloat(values[9]), Float.parseFloat(values[10]), Float.parseFloat(values[11])]];
                     const transformation: Transformation = new Transformation(get("name"), matrix);
                     this.transformations.push(<Transformation>this.resolveObject(transformation, name, attributesMap));
                 });
@@ -1149,12 +1149,11 @@ class HomeXMLHandler extends DefaultHandler {
             if (values.length < 9) {
                 throw new SAXException("Missing values for attribute modelRotation");
             }
-            // Java catches the NumberFormatException of Float.parseFloat here ("Invalid value for attribute modelRotation"):
-            // JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing (its catch takes
-            // NumberFormatException only, around the nine parses)
-            modelRotation = [[parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2])],
-                [parseFloat(values[3]), parseFloat(values[4]), parseFloat(values[5])],
-                [parseFloat(values[6]), parseFloat(values[7]), parseFloat(values[8])]];
+            // HXH:1214-1227: the NumberFormatException of the nine parses becomes a SAXException (defect 256)
+            modelRotation = HomeXMLHandler.wrapNumberFormat("Invalid value for attribute modelRotation", () => [
+                [Float.parseFloat(values[0]), Float.parseFloat(values[1]), Float.parseFloat(values[2])],
+                [Float.parseFloat(values[3]), Float.parseFloat(values[4]), Float.parseFloat(values[5])],
+                [Float.parseFloat(values[6]), Float.parseFloat(values[7]), Float.parseFloat(values[8])]]);
         }
         const name: string = get("name");
         const description: string = get("description");
@@ -1536,13 +1535,13 @@ class HomeXMLHandler extends DefaultHandler {
         }
         const dashPattern: string = HomeXMLHandler.get(attributes, "dashPattern");
         if (dashPattern != null) {
-            // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (which the io wave's Task 5 brings:
-            // JavaScript's parseFloat never throws) or setDashPattern's (a listener's, defect 249)
+            // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (defect 257) or setDashPattern's (a
+            // listener's, defect 249)
             HomeXMLHandler.wrapNumberFormat("Invalid value for dash pattern", () => {
                 const values: string[] = JavaString.split(dashPattern, " ");
                 const pattern: number[] = [];
                 for (let i = 0; i < values.length; i++) {
-                    pattern.push(parseFloat(values[i]));
+                    pattern.push(Float.parseFloat(values[i]));
                 }
                 polyline.setDashPattern(pattern);
             });
@@ -1798,26 +1797,27 @@ class HomeXMLHandler extends DefaultHandler {
     }
 
     /**
-     * Java catches the NumberFormatException of <code>Float.parseFloat</code> here and throws <code>SAXException("Invalid value for float
-     * attribute " + name, ex)</code>: JavaScript's parseFloat never throws, and the io wave's Task 5 brings Java's float parsing, with
-     * wrapNumberFormat around the parse alone.
+     * Returns the float Java's <code>Float.parseFloat</code> reads from the attribute, or <code>null</code> without it; a value that is
+     * not a float throws <code>SAXException("Invalid value for float attribute " + name)</code> (HXH:1900-1911, defect 254).
      */
     private parseOptionalFloat(attributes: Map<string, string>, name: string): number {
         const value: string = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return parseFloat(value);
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for float attribute " + name, () => Float.parseFloat(value));
         } else {
             return null;
         }
     }
 
     /**
-     * Java catches the NumberFormatException of <code>Float.parseFloat</code> here, as parseOptionalFloat.
+     * Returns the float Java's <code>Float.parseFloat</code> reads from the attribute; a value that is not a float throws
+     * <code>SAXException("Invalid value for float attribute " + name)</code>, a missing one <code>SAXException("Missing float attribute
+     * " + name)</code> (HXH:1913-1924, defect 253).
      */
     private parseFloat(attributes: Map<string, string>, name: string): number {
         const value: string = HomeXMLHandler.get(attributes, name);
         if (value != null) {
-            return parseFloat(value);
+            return HomeXMLHandler.wrapNumberFormat("Invalid value for float attribute " + name, () => Float.parseFloat(value));
         } else {
             throw new SAXException("Missing float attribute " + name);
         }

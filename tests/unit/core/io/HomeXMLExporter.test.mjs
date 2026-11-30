@@ -1,7 +1,7 @@
 // Unit tests of the core's HomeXMLExporter (sh3djs/src/core/io/HomeXMLExporter.ts) against the Java it was converted from.
 // Expected values: HomeXMLExporter.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/io/HomeXMLExporter.java`),
-// cited HXE:<line>. A Java float with a whole value is written "250.0" there and "250" by the JS edition (see XMLWriter.test.mjs):
-// the homes below use fractional values where a float attribute is asserted.
+// cited HXE:<line>. A Java float is written as Float.toString writes it, a whole value "250.0" (see XMLWriter.test.mjs; before
+// defect 251 the JS edition wrote "250"): the homes below mostly use fractional values where a float attribute is asserted.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -163,8 +163,8 @@ test('PieceOfFurnitureExporter.writeAttributes(XMLWriter, HomePieceOfFurniture) 
   // HXE:382-385 id and level; 387 name; 389-391 content names; 392-393 x, y; 394 elevation (not 0); 398-402 width, depth, height;
   // 406 visible (not true); 449 nameVisible (not false). The other attributes are at their defaults and skipped (HXE:395-448, 450-452)
   assert.equal(out.toString().slice(HEADER.length),
-    `<p id='${piece.getId()}' level='${level.getId()}' name='Chair' model='test://m.obj' icon='test://icon.png' x='20.25' y='25'`
-    + " elevation='2.5' width='40.5' depth='50' height='90' visible='false' nameVisible='true'");
+    `<p id='${piece.getId()}' level='${level.getId()}' name='Chair' model='test://m.obj' icon='test://icon.png' x='20.25' y='25.0'`
+    + " elevation='2.5' width='40.5' depth='50.0' height='90.0' visible='false' nameVisible='true'");
 });
 
 test('PieceOfFurnitureExporter.writeAttributes writes the wall cut-out values of a door or window and the power of a light (HXE:454-466)', () => {
@@ -199,13 +199,14 @@ test('PieceOfFurnitureExporter.writeChildren(XMLWriter, HomePieceOfFurniture) wr
   plain.setProperty('a', '1');
   // HXE:528: the properties
   assert.deepEqual(childrenOf(plain), ["<property name='a' value='1'/>", "<property name='b' value='2'/>"]);
-  // HXE:493-502: the sashes of a door or window
-  assert.deepEqual(childrenOf(windowPiece()), ["<sash xAxis='0.25' yAxis='0.5' width='0.75' startAngle='0' endAngle='1.5707963267948966'/>"]);
+  // HXE:493-502: the sashes of a door or window, each float as Float.toString writes it (the end angle Math.PI / 2 given, its float
+  // 1.5707964: defect 251)
+  assert.deepEqual(childrenOf(windowPiece()), ["<sash xAxis='0.25' yAxis='0.5' width='0.75' startAngle='0.0' endAngle='1.5707964'/>"]);
   // HXE:478-491: the light sources
-  assert.deepEqual(childrenOf(lamp()), ["<lightSource x='0.25' y='0.5' z='0.75' color='00FFFFFF' diameter='10'/>"]);
+  assert.deepEqual(childrenOf(lamp()), ["<lightSource x='0.25' y='0.5' z='0.75' color='00FFFFFF' diameter='10.0'/>"]);
   // HXE:504-525: the shelf elevations (504-511), then the shelf boxes (512-525)
-  assert.deepEqual(childrenOf(shelf()), ["<shelf elevation='30'/>", "<shelf elevation='70'/>",
-    "<shelf xLower='0' yLower='0' zLower='0' xUpper='80' yUpper='30' zUpper='2'/>"]);
+  assert.deepEqual(childrenOf(shelf()), ["<shelf elevation='30.0'/>", "<shelf elevation='70.0'/>",
+    "<shelf xLower='0.0' yLower='0.0' zLower='0.0' xUpper='80.0' yUpper='30.0' zUpper='2.0'/>"]);
   // HXE:474-476: the pieces of a group, written through writePieceOfFurniture
   const group = childrenOf(new HomeFurnitureGroup(pageArray(page, [chair()]), 'Group'));
   assert.ok(group[0].startsWith("<pieceOfFurniture id='pieceOfFurniture-"));
@@ -215,8 +216,8 @@ test('PieceOfFurnitureExporter.writeChildren(XMLWriter, HomePieceOfFurniture) wr
 // printed by OpenJDK 21: the home below, built the same way in Java (HomeXMLExporter.java and the model of bb90e71 compiled with -g; a
 // probe in package com.eteks.sweethome3d.io, whose savedContentNames map holds each URLContent given a saved name below), written by
 // exporter.writeElement (which stores the level ids, HXE:99-105), then each piece by exporter.writePieceOfFurniture(new XMLWriter(out),
-// piece) (HXE:369-371), the XML declaration removed. Every float is a fraction, which Java's Float.toString and the JS edition write
-// alike (the JS edition writes a whole float without its ".0", Task 5 of the io wave). The JS edition's saved names are keyed by URL
+// piece) (HXE:369-371), the XML declaration removed. Every float is a fraction, which Java's Float.toString and the JS edition wrote
+// alike before defect 251 (the JS edition wrote a whole float without its ".0"). The JS edition's saved names are keyed by URL
 // (the adapter's getExportedContentName, SweetHome3DJSweetAdapter.java:315-325), Java's by content: the same name for each content.
 const JAVA_PIECES = {
   'pieceOfFurniture-chair': [
@@ -417,6 +418,17 @@ for (const [id, what] of [
     assert.deepEqual(writtenPiece(exporter, pieces.get(id)), JAVA_PIECES[id]);
   });
 }
+
+test('HomeXMLExporter.floatToString writes the float nearest the value as Float.toString does, but 0, 1 and -1 (HXE:892-902, defect 252)', () => {
+  // Private in Java, called by the model rotation (HXE:413-415), the transformation matrix (HXE:542-544) and the dash pattern
+  // (HXE:693) with float values: its parameter is the float nearest a caller's double, compared with 1E-6 (HXE:893-897), then
+  // String.valueOf(float) (HXE:899). Printed by OpenJDK 21 (the method called by reflection) for 5f, (float)0.1, (float)Math.PI,
+  // 1E-6f, 9.9E-7f, -1E-6f, 1.000001f, 0.999999f, -1.0000009f, (float)1E-5, (float)1E7, -0f, Float.NaN, 2.5f, (float)(2400.0 / 3600):
+  // 5.0 0.1 3.1415927 0 0 0 1 0.999999 -1 1.0E-5 1.0E7 0 NaN 2.5 0.6666667
+  const values = [5, 0.1, Math.PI, 1E-6, 9.9E-7, -1E-6, 1.000001, 0.999999, -1.0000009, 1E-5, 1E7, -0, NaN, 2.5, 2400 / 3600];
+  assert.deepEqual(values.map((value) => HomeXMLExporter.floatToString(value)),
+    ['5.0', '0.1', '3.1415927', '0', '0', '0', '1', '0.999999', '-1', '1.0E-5', '1.0E7', '0', 'NaN', '2.5', '0.6666667']);
+});
 
 test('HomeXMLExporter.getId throws IllegalArgumentException for an object that is neither a level nor a wall (HXE:81-91)', () => {
   // HXE:88-89; printed by OpenJDK 21: "No Id provided for object of class com.eteks.sweethome3d.model.Room", and "... Camera"

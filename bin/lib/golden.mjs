@@ -1,7 +1,8 @@
 // bin/lib/golden.mjs: writes the golden round-trip files of tests/unit/core/golden/ from the current tree (docs/TESTING.md,
 // "The golden round trip"). For each case of homes.mjs (the homes, then the e2e fixture read and written again) it writes
 // <name>.xml, the XML HomeXMLExporter writes, and <name>.reread.xml, that XML read back by HomeXMLHandler and written again, only
-// where it differs from <name>.xml (a reread file that no longer differs is removed).
+// where it differs from <name>.xml (a reread file that no longer differs is removed). The fixture source and the <name>.pre-floats.xml
+// copies (the files before ruling P5-C's float writing, read by roundtrip.test.mjs) are left as they are.
 //
 //   npm run golden:write                                  write the files that do not exist yet; refuses (exit 1, nothing written)
 //                                                         when a file would change or be removed
@@ -120,7 +121,9 @@ async function main(argv) {
   }
   const { FIXTURE, GOLDEN_DIR } = await import('../../tests/unit/core/golden/homes.mjs');
   const files = await goldenFiles();
-  const existing = new Map(fs.readdirSync(GOLDEN_DIR).filter((file) => file.endsWith('.xml') && file !== FIXTURE.source)
+  // the fixture source and the pre-floats copies (the golden files as they stood before the io wave's Task 5, ruling P5-C) are inputs
+  const existing = new Map(fs.readdirSync(GOLDEN_DIR)
+    .filter((file) => file.endsWith('.xml') && file !== FIXTURE.source && !file.endsWith('.pre-floats.xml'))
     .map((file) => [file, fs.readFileSync(path.join(GOLDEN_DIR, file), 'utf8')]));
   const changes = goldenChanges(existing, files);
   const committed = committedFork(ROOT);

@@ -93,8 +93,8 @@ from a seeded `java.util.Random`), so a fixture is regenerated, never edited by 
 
 `tests/unit/fixtures/home-xml-handler/java-output.txt` (the io wave, Task 4) is printed by a probe that needs the sources of bb90e71
 (`HomeXMLHandler.java` and what it reads, compiled with the probe in one step 2): what OpenJDK 21 gives reading each text of
-`cases.txt` beside it, read by `tests/unit/core/io/HomeXMLHandler.test.mjs`. Its `#` lines are the program and the commands that
-regenerate it.
+`cases.txt` beside it, read by `tests/unit/core/io/HomeXMLHandler.test.mjs`, which compares every line, in order. Its `#` lines are the
+program and the commands that regenerate it.
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
@@ -344,6 +344,15 @@ read back as a door or window also loses its `horizontallyRotatable='false'` (wr
 window) and is not bound to a wall. Its name repeats an escaped character (`"…"`): before defect 16 (`docs/FORK.md`) the reader
 decoded only the first occurrence of each entity of an attribute value, and the fix changed `read-differences.reread.xml` (the
 first replacement of a golden file, `--replace 16`); the name now reads back as written. `homes.mjs` cites each case.
+
+**Java's floats (the io wave's Task 5, ruling P5-C).** Before it, the core held a home's floats as doubles and wrote them as JavaScript
+prints a number (`yaw='3.141592653589793'`, `width='60'`); desktop Sweet Home 3D stores floats and writes `Float.toString`
+(`yaw='3.1415927'`, `width='60.0'`). Task 5's commits made the exporter write Java's text of the float (defects 251, 252), the reader
+read Java's float (`Float.parseFloat`, defects 253-257) and the model store Java's floats where Java computes them (its later defects),
+so every golden file changed in those commits, each listing the changed attributes in its message. The files as they stood before are
+kept as `golden/<name>.pre-floats.xml` (and `read-differences.reread.pre-floats.xml`): `roundtrip.test.mjs` reads each and checks that,
+written again, every attribute is its old text or a text of the same float, Java's float of the old value. `bin/lib/golden.mjs` leaves
+them as they are. The format itself (elements, attributes, their order) did not change.
 
     npm run golden:write                                   # writes the golden files that do not exist yet
     npm run golden:write -- --replace "<defect number>"    # also replaces or removes changed ones

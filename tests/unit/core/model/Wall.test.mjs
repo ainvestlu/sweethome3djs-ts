@@ -829,9 +829,10 @@ test('The wall attributes the golden homes leave at their defaults round trip th
     home.addWall(each);
   }
   const xml = exportHomeXml(golden, home);
-  assert.match(xml, /<wall id='wall-a' wallAtStart='wall-b' wallAtEnd='wall-b' xStart='0.5' yStart='-1.25' xEnd='100.75' yEnd='0' thickness='7.25' arcExtent='-1.5'\/>/);
-  assert.match(xml, /<wall id='wall-b' wallAtStart='wall-a' wallAtEnd='wall-a' xStart='100.75' yStart='0' xEnd='0.5' yEnd='-1.25' height='240' heightAtEnd='240' thickness='7.25' arcExtent='1.5'\/>/);
-  assert.match(xml, /<wall id='wall-self' wallAtStart='wall-self' xStart='0' yStart='0' xEnd='10' yEnd='10' height='100' thickness='5'\/>/);
+  // each float as Java's Float.toString writes it (docs/FORK.md, defect 251)
+  assert.match(xml, /<wall id='wall-a' wallAtStart='wall-b' wallAtEnd='wall-b' xStart='0.5' yStart='-1.25' xEnd='100.75' yEnd='0.0' thickness='7.25' arcExtent='-1.5'\/>/);
+  assert.match(xml, /<wall id='wall-b' wallAtStart='wall-a' wallAtEnd='wall-a' xStart='100.75' yStart='0.0' xEnd='0.5' yEnd='-1.25' height='240.0' heightAtEnd='240.0' thickness='7.25' arcExtent='1.5'\/>/);
+  assert.match(xml, /<wall id='wall-self' wallAtStart='wall-self' xStart='0.0' yStart='0.0' xEnd='10.0' yEnd='10.0' height='100.0' thickness='5.0'\/>/);
   const reread = Array.from(readHomeXml(golden, xml).getWalls());
   const ids = (each) => (each === null ? null : each.getId());
   const state = (each) => [each.getId(), each.getXStart(), each.getYStart(), each.getXEnd(), each.getYEnd(), each.getThickness(),

@@ -1,36 +1,36 @@
 <?xml version='1.0'?>
-<home version='7400' camera='topCamera' selectedLevel='level-notes' wallHeight='250'>
+<home version='7400' camera='topCamera' selectedLevel='level-notes' wallHeight='250.0'>
   <furnitureVisibleProperty name='NAME'/>
   <furnitureVisibleProperty name='WIDTH'/>
   <furnitureVisibleProperty name='DEPTH'/>
   <furnitureVisibleProperty name='HEIGHT'/>
   <furnitureVisibleProperty name='VISIBLE'/>
   <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'/>
-  <compass x='-100' y='50' diameter='100' northDirection='0' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid'/>
-  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50' y='50' z='170' yaw='5.497787143782138' pitch='0.19634954084936207' fieldOfView='1.0995574287564276' time='1795348800000'/>
-  <camera attribute='topCamera' lens='PINHOLE' x='50' y='1050' z='1010' yaw='3.141592653589793' pitch='0.7853981633974483' fieldOfView='1.0995574287564276' time='1795348800000'/>
-  <level id='level-notes' name='Notes' elevation='0' floorThickness='12' height='250' elevationIndex='0'/>
+  <compass x='-100.0' y='50.0' diameter='100.0' northDirection='0.0' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid'/>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50.0' y='50.0' z='170.0' yaw='5.497787' pitch='0.19634955' fieldOfView='1.0995574' time='1795348800000'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='50.0' y='1050.0' z='1010.0' yaw='3.1415927' pitch='0.7853982' fieldOfView='1.0995574' time='1795348800000'/>
+  <level id='level-notes' name='Notes' elevation='0.0' floorThickness='12.0' height='250.0' elevationIndex='0'/>
   <polyline id='polyline-dashed' level='level-notes' thickness='2.5' capStyle='ROUND' joinStyle='BEVEL' dashStyle='CUSTOMIZED' dashPattern='4.5 2.25 1 2.25' dashOffset='1.5' startArrowStyle='DELTA' endArrowStyle='OPEN' elevation='120.5' color='FF336699' closedPath='true'>
     <property name='kind' value='outline'/>
-    <point x='0' y='0'/>
+    <point x='0.0' y='0.0'/>
     <point x='100.5' y='50.25'/>
-    <point x='200' y='0'/>
+    <point x='200.0' y='0.0'/>
   </polyline>
   <polyline id='polyline-dotted' level='level-notes' capStyle='SQUARE' joinStyle='ROUND' dashStyle='DOT' startArrowStyle='DISC' color='FF000000'>
-    <point x='10' y='10'/>
-    <point x='20' y='20'/>
+    <point x='10.0' y='10.0'/>
+    <point x='20.0' y='20.0'/>
   </polyline>
-  <dimensionLine id='dimensionLine-width' level='level-notes' xStart='0' yStart='-20.5' elevationStart='15.5' xEnd='400.5' yEnd='-20.5' elevationEnd='30.25' offset='25.5' endMarkSize='12.5' pitch='0.7853981633974483' color='00FF8800' visibleIn3D='true'>
+  <dimensionLine id='dimensionLine-width' level='level-notes' xStart='0.0' yStart='-20.5' elevationStart='15.5' xEnd='400.5' yEnd='-20.5' elevationEnd='30.25' offset='25.5' endMarkSize='12.5' pitch='0.7853982' color='00FF8800' visibleIn3D='true'>
     <property name='measure' value='width'/>
     <textStyle attribute='lengthStyle' fontName='Monospace' fontSize='14.5' bold='true' italic='true' alignment='RIGHT'/>
   </dimensionLine>
-  <dimensionLine id='dimensionLine-plain' level='level-notes' xStart='0' yStart='0' xEnd='100' yEnd='0' offset='10'/>
-  <label id='label-note' level='level-notes' x='50.5' y='75.25' angle='0.25' elevation='90.5' pitch='1.5707963267948966' color='00123456' outlineColor='00654321'>
+  <dimensionLine id='dimensionLine-plain' level='level-notes' xStart='0.0' yStart='0.0' xEnd='100.0' yEnd='0.0' offset='10.0'/>
+  <label id='label-note' level='level-notes' x='50.5' y='75.25' angle='0.25' elevation='90.5' pitch='1.5707964' color='00123456' outlineColor='00654321'>
     <property name='author' value='Alice'/>
     <textStyle fontName='Serif' fontSize='20.5' bold='true' italic='true' alignment='LEFT'/>
     <text>Nota: ñ &amp; &lt;b> &quot;dos&quot; &apos;tres&apos;&#10;segunda línea</text>
   </label>
-  <label id='label-plain' level='level-notes' x='0' y='0'>
+  <label id='label-plain' level='level-notes' x='0.0' y='0.0'>
     <text>Plain</text>
   </label>
 </home>

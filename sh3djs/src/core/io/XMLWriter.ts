@@ -159,31 +159,35 @@ class XMLWriter {
 
     /**
      * Writes the attribute of the given <code>name</code> with its float <code>value</code>
-     * in the tag of the last started element.
+     * in the tag of the last started element, as Java's <code>String.valueOf(float)</code> writes the float nearest the value
+     * (<code>Float.toString</code>: <code>5.0</code>, <code>3.1415927</code>, <code>1.0E-5</code>; defect 251).
      * @java writeFloatAttribute(java.lang.String,float)
      */
     public writeFloatAttribute(name: string | null, value: number): void;
     /**
      * Writes the name and the float value of an attribute in the tag of the last started element,
-     * except if <code>value</code> equals <code>defaultValue</code>.
+     * except if <code>value</code> equals <code>defaultValue</code>, both compared as the floats nearest them, as Java's float
+     * parameters hold them (defect 251).
      * @java writeFloatAttribute(java.lang.String,float,float)
      */
     public writeFloatAttribute(name: string | null, value: number, defaultValue: number): void;
     /**
      * Writes the name and the float value of an attribute in the tag of the last started element,
      * except if <code>value</code> equals <code>null</code>. A JS number does not tell a float from a Float: both shapes write
-     * the same text for a value that is not null.
+     * the same text for a value that is not null, <code>Float.toString</code> of the float nearest it (defect 251).
      * @java writeFloatAttribute(java.lang.String,java.lang.Float)
      */
     public writeFloatAttribute(name: string | null, value: number | null): void;
     public writeFloatAttribute(name: string | null, value: number | null, defaultValue?: number): void {
         if (arguments.length === 3) {
-            if (value !== defaultValue) {
+            // XW:157, value != defaultValue on Java's float parameters (defect 251)
+            if (Math.fround(value as number) !== Math.fround(defaultValue as number)) {
                 this.writeFloatAttribute(name, value as number);
             }
         } else {
             if (value != null) {
-                this.writeAttribute(name, value.toString());
+                // XW:149 String.valueOf(value), XW:168 value.toString(): Float.toString of the float (defect 251)
+                this.writeAttribute(name, Float.toString(value));
             }
         }
     }

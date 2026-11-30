@@ -232,10 +232,11 @@ class Label extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns <code>angle</code> between 0 and 2 PI. Java rounds it to a float; the JS edition computes in doubles.
+     * Returns <code>angle</code> between 0 and 2 PI, <code>(float)</code> as Java casts it (LB:238 for the angle, defect 260; LB:265
+     * for the pitch, defect 261).
      */
     private static toPositiveAngle(angle: number): number {
-        return (angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI;
+        return Math.fround((angle % Label.TWICE_PI + Label.TWICE_PI) % Label.TWICE_PI);
     }
 
     /** Returns the level which this label belongs to. */

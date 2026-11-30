@@ -399,6 +399,22 @@ test('Room.setNameAngle and setAreaAngle keep the angle between 0 and 2 PI (Room
     ['NAME_ANGLE', 'NAME_ANGLE', 'NAME_ANGLE', 'AREA_ANGLE', 'AREA_ANGLE', 'AREA_ANGLE']);
 });
 
+test('Room.setNameAngle and setAreaAngle store the float Java casts the angle to (Room.java:203, 448, defects 258 and 259)', () => {
+  // Room.java:203, 448: (float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI). Printed by OpenJDK 21: setNameAngle(-1.5f) then
+  // setNameAngle(4.7831855f), setAreaAngle(7.5f) then setAreaAngle(1.2168146f): nameAngle 4.7831855, areaAngle 1.2168146, the events
+  // [NAME_ANGLE 0.0 -> 4.7831855, AREA_ANGLE 0.0 -> 1.2168146] (the same float again is silent)
+  const turned = room(RECTANGLE);
+  const heard = events(turned);
+  turned.setNameAngle(-1.5);
+  turned.setNameAngle(Math.fround(4.7831855));
+  turned.setAreaAngle(7.5);
+  turned.setAreaAngle(Math.fround(1.2168146));
+  assert.equal(turned.getNameAngle(), Math.fround(4.7831855));
+  assert.equal(turned.getAreaAngle(), Math.fround(1.2168146));
+  assert.deepEqual(heard.map(([property, oldValue, newValue]) => [property, oldValue, newValue]),
+    [['NAME_ANGLE', 0, Math.fround(4.7831855)], ['AREA_ANGLE', 0, Math.fround(1.2168146)]]);
+});
+
 test('Room.isAtLevel is true at its level, or at a level of the same elevation and a higher elevation index (Room.java:688-693)', () => {
   // Printed by OpenJDK 21: no level at null true, at a1 false; at a1: a1 true, null false, a2 (same elevation, index 1) true, a3 (other
   // elevation) false; at a2: a1 false
@@ -511,10 +527,9 @@ test('The room attributes the golden homes leave at their defaults round trip th
     home.addRoom(each);
   }
   const xml = exportHomeXml(golden, home);
-  // areaAngle is the shortest text of the core's double, not Java's: Java stores (float) of the normalised angle (Room.java:448) and
-  // writes '4.7831855' (HomeXMLExporter.java:646, printed by OpenJDK 21). The core keeps the double until plan 4 rounds the angle with
-  // the exporter (docs/FORK.md, "Findings left unfixed", the Room.setNameAngle / setAreaAngle item); this expectation changes then
-  assert.match(xml, /<room id='room-hidden-area' nameXOffset='-12.5' nameYOffset='0' areaAngle='4.78318530717958\d*' areaXOffset='-0.5' areaYOffset='-7.75'>/);
+  // areaAngle: Java stores (float) of the normalised angle (Room.java:448) and writes '4.7831855' (HomeXMLExporter.java:646, printed
+  // by OpenJDK 21), as the exporter now does (Float.toString, docs/FORK.md, defect 251); before, the shortest text of the core's double
+  assert.match(xml, /<room id='room-hidden-area' nameXOffset='-12.5' nameYOffset='0.0' areaAngle='4.7831855' areaXOffset='-0.5' areaYOffset='-7.75'>/);
   assert.match(xml, /<room id='room-colored' name='Salón &amp; &lt;comedor>' areaVisible='true' floorColor='00112233' floorShininess='0.5' ceilingColor='00445566' ceilingFlat='true'>/);
   const reread = Array.from(readHomeXml(golden, xml).getRooms());
   const state = (each) => [each.getId(), plain(each.getPoints()), each.getName(), each.getNameXOffset(), each.getNameYOffset(),

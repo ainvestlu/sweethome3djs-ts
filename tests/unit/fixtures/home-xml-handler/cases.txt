@@ -1,6 +1,6 @@
 # Home.xml texts read by HomeXMLHandler in OpenJDK 21 (java-output.txt) and in the page (tests/unit/core/io/HomeXMLHandler.test.mjs).
 # "=== <name>" starts a case, "=== <name>|nopatterns" one read with preferences without a patterns catalog; a line "---" splits two
-# documents read by the same handler. The first case, the empty home, is the baseline: the other outputs leave its lines out.
+# documents read by the same handler.
 === baseline
 <home version="7400"/>
 === home every attribute
@@ -381,3 +381,51 @@ Line &lt;2&gt; &amp; "3"</text></label></home>
 <home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" tags="a b " modelRotation="1 0 0 0 1 0 0 0 1 "/></home>
 === property content without name
 <home version="7400"><property type="CONTENT" value="http://ainvest.test/home.png"/><wall id="w" xStart="0.5" yStart="0.25" xEnd="100.5" yEnd="0.25" thickness="7.5"><property type="CONTENT" value="http://ainvest.test/wall.png"/></wall></home>
+=== float attributes in Java's syntaxes
+<home version="7400" wallHeight="250.5f"><wall id="w" xStart="1.0000000596046447753906250001" yStart=" 0.1 " xEnd="0x1p3" yEnd="+2.5d" thickness="7.5F" height="1e1" heightAtEnd="-0.0" arcExtent="1.0000000596046447753906250001"/></home>
+=== float attribute not a number
+<home version="7400"><wall id="w" xStart="abc" yStart="0" xEnd="1" yEnd="0" thickness="1"/></home>
+=== float attribute empty
+<home version="7400"><wall id="w" xStart="0" yStart="" xEnd="1" yEnd="0" thickness="1"/></home>
+=== float attribute with two points
+<home version="7400"><wall id="w" xStart="0" yStart="0" xEnd="1.2.3" yEnd="0" thickness="1"/></home>
+=== optional float not a number
+<home version="7400"><wall id="w" xStart="0" yStart="0" xEnd="1" yEnd="0" thickness="1" height="1,5"/></home>
+=== transformation matrix in Java's syntaxes
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><transformation name="t" matrix="1.0000000596046447753906250001 0 0 0x1p1 0 1f 0 0 0 0 1 2.5d"/></pieceOfFurniture></home>
+=== transformation matrix not a number
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5"><transformation name="t" matrix="1 0 0 0 0 1 0 0 0 0 1 x"/></pieceOfFurniture></home>
+=== piece modelRotation in Java's syntaxes
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelRotation="1.0000000596046447753906250001 0 0 0 1f 0 0 0 0x1p0"/></home>
+=== piece modelRotation with a tenth value
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelRotation="1 0 0 0 1 0 0 0 1 5"/></home>
+=== piece modelRotation not a number
+<home version="7400"><pieceOfFurniture name="Box" x="1.5" y="2.5" width="3.5" depth="4.5" height="5.5" modelRotation="1 0 0 0 one 0 0 0 1"/></home>
+=== polyline dash pattern in Java's syntaxes
+<home version="7400"><polyline id="p" dashStyle="CUSTOMIZED" dashPattern="1.0000000596046447753906250001 0x1p1 2.5f"><point x="0" y="0"/><point x="1" y="1"/></polyline></home>
+=== polyline dash pattern not a number
+<home version="7400"><polyline id="p" dashStyle="CUSTOMIZED" dashPattern="1 a"><point x="0" y="0"/><point x="1" y="1"/></polyline></home>
+=== desktop home
+<?xml version='1.0'?>
+<home version='7400' camera='topCamera' wallHeight='250.0'>
+  <furnitureVisibleProperty name='NAME'/>
+  <furnitureVisibleProperty name='WIDTH'/>
+  <furnitureVisibleProperty name='DEPTH'/>
+  <furnitureVisibleProperty name='HEIGHT'/>
+  <furnitureVisibleProperty name='VISIBLE'/>
+  <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoSpeed='1.0E-5' videoFrameRate='25'/>
+  <compass x='-100.0' y='50.0' diameter='100.0' northDirection='3.1415927' longitude='0.0' latitude='0.8982628' timeZone='UTC'/>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50.0' y='50.0' z='170.0' yaw='5.4977875' pitch='0.19634955' fieldOfView='1.0995575' time='1795348800000'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='50.0' y='1050.0' z='1010.0' yaw='3.1415927' pitch='0.7853982' fieldOfView='1.0995575' time='1795348800000'/>
+  <level id='l' name='Ground' elevation='0.0' floorThickness='12.0' height='250.0' elevationIndex='0'/>
+  <pieceOfFurniture id='piece' level='l' name='Box' x='3.1415927' y='0.6666667' angle='3.1415927' width='0.6666667' depth='1.0E-5' height='1.0E7' nameAngle='4.7831855' nameXOffset='NaN'/>
+  <wall id='w' level='l' xStart='1.0E-5' yStart='-0.0' xEnd='1.0E7' yEnd='0.6666667' height='250.0' thickness='7.5'/>
+  <room id='r' level='l' nameAngle='1.2168146' areaAngle='4.7831855'>
+    <point x='0.0' y='0.0'/>
+    <point x='3.1415927' y='0.0'/>
+    <point x='3.1415927' y='0.6666667'/>
+  </room>
+  <label id='t' level='l' x='0.6666667' y='1.0E-5' angle='4.7831855' pitch='1.2168146'>
+    <text>Java</text>
+  </label>
+</home>

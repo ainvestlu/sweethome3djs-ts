@@ -1,33 +1,33 @@
 <?xml version='1.0'?>
-<home version='7400' camera='topCamera' selectedLevel='level-main' wallHeight='250'>
+<home version='7400' camera='topCamera' selectedLevel='level-main' wallHeight='250.0'>
   <furnitureVisibleProperty name='NAME'/>
   <furnitureVisibleProperty name='WIDTH'/>
   <furnitureVisibleProperty name='DEPTH'/>
   <furnitureVisibleProperty name='HEIGHT'/>
   <furnitureVisibleProperty name='VISIBLE'/>
   <environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0' photoWidth='400' photoHeight='300' photoAspectRatio='VIEW_3D_RATIO' photoQuality='0' videoWidth='320' videoAspectRatio='RATIO_4_3' videoQuality='0' videoFrameRate='25'/>
-  <compass x='-100' y='50' diameter='100' northDirection='0' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid'/>
-  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50' y='50' z='170' yaw='5.497787143782138' pitch='0.19634954084936207' fieldOfView='1.0995574287564276' time='1795348800000'/>
-  <camera attribute='topCamera' lens='PINHOLE' x='50' y='1050' z='1010' yaw='3.141592653589793' pitch='0.7853981633974483' fieldOfView='1.0995574287564276' time='1795348800000'/>
-  <level id='level-main' name='Main' elevation='0' floorThickness='12' height='250' elevationIndex='0'/>
-  <pieceOfFurniture id='pieceOfFurniture-box' level='level-main' catalogId='golden#box' name='Box' creator='AInvest' model='jar:https://golden.test/models/box.zip!/box.obj' icon='https://golden.test/icons/box.png' planIcon='https://golden.test/plan-icons/box.png' x='120.5' y='30.25' elevation='10.5' angle='1.5707963267948966' width='60.5' widthInPlan='70.5' depth='58.25' depthInPlan='65.25' height='85.5' heightInPlan='90.5' modelFlags='1' visible='false' modelRotation='0 0 -1 0 1 0 1 0 0' modelCenteredAtOrigin='false' modelSize='2048' description='Box description' information='Box information' license='CC-BY' movable='false' horizontallyRotatable='false' resizable='false' deformable='false' texturable='false' price='349.99' valueAddedTaxPercentage='0.21' currency='EUR' staircaseCutOutShape='M0,0 v1 h1 v-1 z' dropOnTopElevation='0.75' nameVisible='true' nameAngle='0.5' nameXOffset='4.5' nameYOffset='-6.5'>
+  <compass x='-100.0' y='50.0' diameter='100.0' northDirection='0.0' longitude='-0.0656' latitude='0.7051' timeZone='Europe/Madrid'/>
+  <observerCamera attribute='observerCamera' lens='PINHOLE' x='50.0' y='50.0' z='170.0' yaw='5.497787' pitch='0.19634955' fieldOfView='1.0995574' time='1795348800000'/>
+  <camera attribute='topCamera' lens='PINHOLE' x='50.0' y='1050.0' z='1010.0' yaw='3.1415927' pitch='0.7853982' fieldOfView='1.0995574' time='1795348800000'/>
+  <level id='level-main' name='Main' elevation='0.0' floorThickness='12.0' height='250.0' elevationIndex='0'/>
+  <pieceOfFurniture id='pieceOfFurniture-box' level='level-main' catalogId='golden#box' name='Box' creator='AInvest' model='jar:https://golden.test/models/box.zip!/box.obj' icon='https://golden.test/icons/box.png' planIcon='https://golden.test/plan-icons/box.png' x='120.5' y='30.25' elevation='10.5' angle='1.5707964' width='60.5' widthInPlan='70.5' depth='58.25' depthInPlan='65.25' height='85.5' heightInPlan='90.5' modelFlags='1' visible='false' modelRotation='0 0 -1 0 1 0 1 0 0' modelCenteredAtOrigin='false' modelSize='2048' description='Box description' information='Box information' license='CC-BY' movable='false' horizontallyRotatable='false' resizable='false' deformable='false' texturable='false' price='349.99' valueAddedTaxPercentage='0.21' currency='EUR' staircaseCutOutShape='M0,0 v1 h1 v-1 z' dropOnTopElevation='0.75' nameVisible='true' nameAngle='0.5' nameXOffset='4.5' nameYOffset='-6.5'>
     <property name='manual' value='https://golden.test/docs/box.pdf' type='CONTENT'/>
     <property name='ref' value='BOX-60'/>
     <textStyle attribute='nameStyle' fontName='Sans' fontSize='12.5' italic='true' alignment='RIGHT'/>
   </pieceOfFurniture>
   <pieceOfFurniture id='pieceOfFurniture-stool' level='level-main' catalogId='golden#stool' name='Stool' creator='AInvest' model='https://golden.test/models/stool.obj' icon='https://golden.test/icons/stool.png' planIcon='https://golden.test/plan-icons/stool.png' x='150.5' y='120.25' pitch='0.125' roll='0.25' width='35.5' depth='35.5' height='65.5' modelMirrored='true' color='80FF8040' shininess='0.5' modelSize='2048' description='Stool description' information='Stool information' license='CC-BY'>
-    <texture name='Walnut' creator='AInvest' catalogId='golden#walnut' width='40.5' height='30.25' scale='2' image='https://golden.test/textures/walnut.jpg'/>
+    <texture name='Walnut' creator='AInvest' catalogId='golden#walnut' width='40.5' height='30.25' scale='2.0' image='https://golden.test/textures/walnut.jpg'/>
     <material name='door' key='door_key' color='FF102030' shininess='0.25'>
       <texture name='Oak' creator='AInvest' catalogId='golden#oak' width='40.5' height='30.25' image='https://golden.test/textures/oak.jpg'/>
     </material>
     <material name='handle'/>
-    <transformation name='hinge' matrix='1 0 0 5.5 0 0.5 -0.8660254037844386 0 0 0.8660254037844386 0.5 2.25'/>
+    <transformation name='hinge' matrix='1 0 0 5.5 0 0.5 -0.8660254 0 0 0.8660254 0.5 2.25'/>
   </pieceOfFurniture>
-  <doorOrWindow id='doorOrWindow-window' level='level-main' catalogId='golden#window' name='Window' creator='AInvest' model='https://golden.test/models/window.obj' icon='https://golden.test/icons/window.png' x='200.5' y='0' elevation='90' width='120.5' depth='15.25' height='100.5' description='Window description' resizable='false' deformable='false' texturable='false' wallThickness='0.75' wallDistance='0.125' wallWidth='0.875' wallLeft='0.0625' wallHeight='0.9375' wallTop='0.03125' cutOutShape='M0,0 v1 h1 v-1 z' wallCutOutOnBothSides='true' widthDepthDeformable='false' boundToWall='false'>
-    <sash xAxis='0.25' yAxis='0.5' width='0.75' startAngle='0' endAngle='1.5707963267948966'/>
-    <sash xAxis='0.75' yAxis='0.5' width='0.25' startAngle='3.141592653589793' endAngle='1.5707963267948966'/>
+  <doorOrWindow id='doorOrWindow-window' level='level-main' catalogId='golden#window' name='Window' creator='AInvest' model='https://golden.test/models/window.obj' icon='https://golden.test/icons/window.png' x='200.5' y='0.0' elevation='90.0' width='120.5' depth='15.25' height='100.5' description='Window description' resizable='false' deformable='false' texturable='false' wallThickness='0.75' wallDistance='0.125' wallWidth='0.875' wallLeft='0.0625' wallHeight='0.9375' wallTop='0.03125' cutOutShape='M0,0 v1 h1 v-1 z' wallCutOutOnBothSides='true' widthDepthDeformable='false' boundToWall='false'>
+    <sash xAxis='0.25' yAxis='0.5' width='0.75' startAngle='0.0' endAngle='1.5707964'/>
+    <sash xAxis='0.75' yAxis='0.5' width='0.25' startAngle='3.1415927' endAngle='1.5707964'/>
   </doorOrWindow>
-  <light id='light-lamp' level='level-main' catalogId='golden#lamp' name='Lamp' creator='AInvest' model='https://golden.test/models/lamp.obj' icon='https://golden.test/icons/lamp.png' x='10.25' y='10.75' elevation='150' width='20.5' depth='21.5' height='60.5' power='0.375'>
+  <light id='light-lamp' level='level-main' catalogId='golden#lamp' name='Lamp' creator='AInvest' model='https://golden.test/models/lamp.obj' icon='https://golden.test/icons/lamp.png' x='10.25' y='10.75' elevation='150.0' width='20.5' depth='21.5' height='60.5' power='0.375'>
     <lightSource x='0.25' y='0.5' z='0.75' color='00FFEEDD' diameter='10.5'/>
     <lightSource x='0.5' y='0.5' z='0.5' color='0000FF00'/>
     <lightSourceMaterial name='bulb'/>
@@ -36,9 +36,9 @@
   <shelfUnit id='shelfUnit-shelves' level='level-main' catalogId='golden#shelves' name='Shelves' creator='AInvest' model='https://golden.test/models/shelves.obj' icon='https://golden.test/icons/shelves.png' x='40.25' y='15.25' width='80.5' depth='30.5' height='180.5'>
     <shelf elevation='30.5'/>
     <shelf elevation='70.25'/>
-    <shelf xLower='0' yLower='0' zLower='0' xUpper='80.5' yUpper='30.5' zUpper='2.5'/>
+    <shelf xLower='0.0' yLower='0.0' zLower='0.0' xUpper='80.5' yUpper='30.5' zUpper='2.5'/>
   </shelfUnit>
-  <furnitureGroup id='furnitureGroup-dining' level='level-main' name='Dining' x='304.84365227226533' y='252.54899784823002' angle='0.5' width='144.34245456542828' depth='146.5364109701542' height='90.5' modelMirrored='true' license='CC-BY'>
+  <furnitureGroup id='furnitureGroup-dining' level='level-main' name='Dining' x='304.84366' y='252.549' angle='0.5' width='144.34245' depth='146.5364' height='90.5' modelMirrored='true' license='CC-BY'>
     <pieceOfFurniture id='pieceOfFurniture-chair' level='level-main' catalogId='golden#chair' name='Chair' creator='AInvest' model='https://golden.test/models/chair.obj' icon='https://golden.test/icons/chair.png' planIcon='https://golden.test/plan-icons/chair.png' x='300.5' y='200.5' width='40.5' depth='45.5' height='90.5' modelSize='2048' description='Chair description' information='Chair information' license='CC-BY'/>
     <pieceOfFurniture id='pieceOfFurniture-table' level='level-main' catalogId='golden#table' name='Table' creator='AInvest' model='https://golden.test/models/table.obj' icon='https://golden.test/icons/table.png' planIcon='https://golden.test/plan-icons/table.png' x='300.5' y='260.5' width='120.5' depth='80.5' height='75.5' modelSize='2048' description='Table description' information='Table information' license='CC-BY'/>
     <property name='set' value='dining'/>

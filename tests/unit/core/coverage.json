@@ -1,8 +1,8 @@
 {
   "sh3djs/src/core/io/HomeXMLExporter.ts": {
     "lines": {
-      "covered": 1327,
-      "total": 1327
+      "covered": 1329,
+      "total": 1329
     },
     "branches": {
       "covered": 220,
@@ -38,8 +38,8 @@
       "total": 1982
     },
     "branches": {
-      "covered": 477,
-      "total": 478
+      "covered": 484,
+      "total": 485
     },
     "functions": {
       "covered": 57,
@@ -100,8 +100,8 @@
   },
   "sh3djs/src/core/io/XMLWriter.ts": {
     "lines": {
-      "covered": 276,
-      "total": 276
+      "covered": 280,
+      "total": 280
     },
     "branches": {
       "covered": 50,
@@ -1028,8 +1028,8 @@
       "total": 1181
     },
     "branches": {
-      "covered": 223,
-      "total": 228
+      "covered": 224,
+      "total": 229
     },
     "functions": {
       "covered": 78,
@@ -1387,8 +1387,8 @@
   },
   "sh3djs/src/core/model/Label.ts": {
     "lines": {
-      "covered": 308,
-      "total": 308
+      "covered": 309,
+      "total": 309
     },
     "branches": {
       "covered": 57,
@@ -1721,8 +1721,8 @@
       "total": 852
     },
     "branches": {
-      "covered": 184,
-      "total": 185
+      "covered": 183,
+      "total": 184
     },
     "functions": {
       "covered": 52,

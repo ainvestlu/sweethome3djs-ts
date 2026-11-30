@@ -488,6 +488,17 @@ the 15 counted are, in order:
 | 248 | io wave, Task 4 fix round 1: `HomeXMLHandler`'s transformation block let a `NumberFormatException` of `resolveObject` go unwrapped where Java wraps it | `git log --grep "(defects 247-250)"` |
 | 249 | io wave, Task 4 fix round 1: `HomeXMLHandler`'s dash pattern block let a listener's `NumberFormatException` go unwrapped where Java wraps it | `git log --grep "(defects 247-250)"` |
 | 250 | io wave, Task 4 fix round 1: `HomeXMLHandler`'s `IllegalArgumentException` catches let a `NumberFormatException` (its subclass in Java) go | `git log --grep "(defects 247-250)"` |
+| 251 | io wave, Task 5: `XMLWriter.writeFloatAttribute` wrote the JS number's own text (`250`, `3.141592653589793`) and compared doubles to the default, where Java writes `Float.toString` of the float (`250.0`, `3.1415927`) and compares floats (ruling P5-C) | `git log --grep "(defects 251-261)"` |
+| 252 | io wave, Task 5: `HomeXMLExporter.floatToString` compared and wrote the double where Java's parameter is a float (`1.000001` written where Java writes `1`) | `git log --grep "(defects 251-261)"` |
+| 253 | io wave, Task 5: `HomeXMLHandler.parseFloat` read with JavaScript's `parseFloat` (a double, `0x1p3` read as 0, `abc` as `NaN`) where Java's `Float.parseFloat` reads a float or throws | `git log --grep "(defects 251-261)"` |
+| 254 | io wave, Task 5: `HomeXMLHandler.parseOptionalFloat`, the same | `git log --grep "(defects 251-261)"` |
+| 255 | io wave, Task 5: `HomeXMLHandler` read a transformation's matrix with JavaScript's `parseFloat` | `git log --grep "(defects 251-261)"` |
+| 256 | io wave, Task 5: `HomeXMLHandler` read a piece's `modelRotation` with JavaScript's `parseFloat`, without Java's `SAXException` for a value that is not a float (`1 5`) | `git log --grep "(defects 251-261)"` |
+| 257 | io wave, Task 5: `HomeXMLHandler` read a polyline's dash pattern with JavaScript's `parseFloat` | `git log --grep "(defects 251-261)"` |
+| 258 | io wave, Task 5: `Room.setNameAngle` stored the double of the angle brought into [0, 2π) where Java stores its float | `git log --grep "(defects 251-261)"` |
+| 259 | io wave, Task 5: `Room.setAreaAngle`, the same | `git log --grep "(defects 251-261)"` |
+| 260 | io wave, Task 5: `Label.setAngle`, the same | `git log --grep "(defects 251-261)"` |
+| 261 | io wave, Task 5: `Label.setPitch`, the same | `git log --grep "(defects 251-261)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -598,7 +609,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   `tests/unit/core/model/Polyline.test.mjs`, "Polyline keeps its shape until its points or its join style change"). Reach: plan
   picking (`PlanController` asks `containsPoint` and `intersectsRectangle`) after the polyline dialog changed the thickness or closed
   the path, until a point or the join style changes; the plan and 3D views draw from the current values, not these caches.
-- `Room.setNameAngle` and `Room.setAreaAngle` keep a double where Java casts the angle to a float (found in plan 3, Task 9; for plan 4
+- *Fixed in the io wave, Task 5 (defects 258-261, with the exporter's float writing, defect 251)*: `Room.setNameAngle` and `Room.setAreaAngle` keep a double where Java casts the angle to a float (found in plan 3, Task 9; for plan 4
   with the exporter's float rounding): `Room.java:203`, `:448` store `(float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI)`, so
   `setNameAngle(-1)` stores `5.2831855f` (`5.2831854820251465`) in Java and `5.283185307179586` in the core (P3-C), as
   `Label.toPositiveAngle` does (`docs/REFACTOR.md`, batch 3's carry list). Both are saved (`HomeXMLExporter.java:642`, `:646`); rounding
@@ -3857,6 +3868,108 @@ made.
 - Reach: as defect 234. No existing unit, golden or e2e test changed outcome.
 - Proof: the 11 tests "HomeXMLHandler ignores a NumberFormatException of a ... listener, an IllegalArgumentException (... defect
   250)", red before the fix.
+
+### XMLWriter.writeFloatAttribute wrote the JS number's text (2026-12-01, io wave, Task 5; defect 251)
+
+- Java: `writeFloatAttribute(String, float)` writes `String.valueOf(value)` (`XMLWriter.java:148-150`), `(String, Float)`
+  `value.toString()` (`:166-170`): `Float.toString` of a float, `250.0`, `3.1415927`, `1.0E-5`, `1.0E7`, `-0.0`, `NaN`; `(String, float,
+  float)` skips the value when the two floats are equal (`:156-160`). A caller's double is a float before the call (Java's parameter).
+  Printed by OpenJDK 21 (`tests/unit/core/io/XMLWriter.test.mjs` cites the probe's calls and output).
+- Before: the JS number's own text (`250`, `0.30000000447034836` for the float `0.3f` held as a double, `1e-5`), and the default compared
+  with the double, so `2400 / 3600` against `Math.fround(2400 / 3600)` was written.
+- After: `Float.toString` of the bridge of `sh3djs/src/core.js` (OpenJDK 21's shortest decimal, the io wave's Task 1), the default
+  compared with `Math.fround` of both values (ruling P5-C).
+- Reach: every float attribute of every saved home (`.sh3x`): a whole value now ends in `.0`, a double that is not a float is written as
+  the float Java would hold. The golden files changed in this commit (`--replace 251`, the attributes listed in the commit message); the
+  pre-floats copies `tests/unit/core/golden/*.pre-floats.xml` read back to Java's float of each old value (`roundtrip.test.mjs`).
+  `HomeXMLExporter.test.mjs` (the whole values of a piece, a sash, a light source and shelves) and `smoke.spec.ts` (`width='60.0'`) now
+  expect Java's texts.
+- Proof: the test "writeFloatAttribute writes Float.toString of the float nearest the value ... (... defect 251)", red before the fix.
+
+### HomeXMLExporter.floatToString compared and wrote a double (2026-12-01, io wave, Task 5; defect 252)
+
+- Java: `floatToString(float f)` (`HomeXMLExporter.java:892-902`), for the model rotation, the transformation matrices and the dash
+  pattern, returns `0`, `1` or `-1` within `1E-6` of them, else `String.valueOf(f)`; `f` is a float. Printed by OpenJDK 21 (the private
+  method called by reflection): `1E-6f` and `1.000001f` give `0` and `1`, `5f` gives `5.0`, `(float)Math.PI` `3.1415927`.
+- Before: the double compared (`1E-6` and `1.000001` are not within `1E-6`) and written with `String(f)` (`5`, `3.141592653589793`).
+- After: `Math.fround(f)` first, then `Float.toString`.
+- Reach: the `modelRotation`, `matrix` and `dashPattern` attributes of a saved home. Proof: the test "HomeXMLExporter.floatToString
+  writes the float nearest the value ... (... defect 252)", red before the fix.
+
+### HomeXMLHandler.parseFloat read with JavaScript's parseFloat (2026-12-01, io wave, Task 5; defect 253)
+
+- Java: `parseFloat` (`HomeXMLHandler.java:1913-1924`) returns `Float.parseFloat(value)` and turns its `NumberFormatException` into
+  `SAXException("Invalid value for float attribute " + name, ex)`. `Float.parseFloat` trims the text, reads Java's suffixes (`f`, `d`)
+  and hexadecimal floats and rounds the decimal once to the nearest float. Printed by OpenJDK 21 (`tests/unit/fixtures/home-xml-handler`,
+  the cases "float attributes in Java's syntaxes", "float attribute not a number", "float attribute empty", "float attribute with two
+  points"): `1.0000000596046447753906250001` reads `1.0000001` (just above the midpoint of 1 and the next float), `0x1p3` 8, `abc`, the
+  empty text and `1.2.3` throw.
+- Before: JavaScript's `parseFloat` gave the double (`1.0000000596046448`, which `Math.fround` would round to 1), 0 for `0x1p3`, and
+  `NaN` or a prefix where Java throws; the catch Java has there had been removed at stage 2 (3b3f611), as nothing could throw.
+- After: `Float.parseFloat` of the bridge, inside `wrapNumberFormat` with Java's message, the catch Java has.
+- Reach: every float a saved home holds, read as Java's float. Proof: the test "parseFloat reads a float attribute as Float.parseFloat
+  does (... defect 253)" and the cases above, red before the fix.
+
+### HomeXMLHandler.parseOptionalFloat read with JavaScript's parseFloat (2026-12-01, io wave, Task 5; defect 254)
+
+- Java: `parseOptionalFloat` (`HomeXMLHandler.java:1900-1911`), as `parseFloat` (defect 253), `null` without the attribute.
+- Before / After / Reach: as defect 253. Proof: the test "parseOptionalFloat reads an optional float attribute ... (... defect 254)"
+  and the case "optional float not a number", red before the fix.
+
+### HomeXMLHandler read a transformation's matrix with JavaScript's parseFloat (2026-12-01, io wave, Task 5; defect 255)
+
+- Java: the `transformation` branch of `endElement` (`HomeXMLHandler.java:740-759`) reads the twelve values with `Float.parseFloat`
+  inside the block whose `NumberFormatException` becomes `SAXException("Invalid value for attribute matrix", ex)` (defect 248).
+- Before: JavaScript's `parseFloat` (a double, `0x1p1` read as 0, `x` as `NaN`). After: `Float.parseFloat` in the same block.
+- Proof: the test "a transformation matrix is read with Float.parseFloat (... defect 255)" and the cases "transformation matrix in
+  Java's syntaxes" and "transformation matrix not a number", red before the fix.
+
+### HomeXMLHandler read a piece's modelRotation with JavaScript's parseFloat (2026-12-01, io wave, Task 5; defect 256)
+
+- Java: `createPieceOfFurniture` (`HomeXMLHandler.java:1209-1227`) splits `modelRotation` with `split(" ", 9)` and reads the nine values
+  with `Float.parseFloat` in `try { ... } catch (NumberFormatException ex) { throw new SAXException("Invalid value for attribute
+  modelRotation", ex); }`: a tenth value stays in the ninth (`1 5`), which throws. Printed by OpenJDK 21: the cases "piece
+  modelRotation in Java's syntaxes", "piece modelRotation with a tenth value" and "piece modelRotation not a number".
+- Before: JavaScript's `parseFloat` (`1 5` read as 1, `one` as `NaN`), and no catch (removed at stage 2 as nothing threw).
+- After: `Float.parseFloat` inside `wrapNumberFormat` with Java's message, around the nine parses Java's try encloses.
+- Proof: the test "a piece's modelRotation is read with Float.parseFloat ... (... defect 256)" and the cases above, red before the fix.
+
+### HomeXMLHandler read a polyline's dash pattern with JavaScript's parseFloat (2026-12-01, io wave, Task 5; defect 257)
+
+- Java: `setPolylineAttributes` (`HomeXMLHandler.java:1629-1641`) reads each part with `Float.parseFloat` inside the block of defect 249.
+- Before: JavaScript's `parseFloat` (`a` read as `NaN`). After: `Float.parseFloat` in the same block.
+- Proof: the test "a polyline's dash pattern is read with Float.parseFloat (... defect 257)" and the cases "polyline dash pattern in
+  Java's syntaxes" and "polyline dash pattern not a number", red before the fix.
+
+### Room.setNameAngle stored a double (2026-12-01, io wave, Task 5; defect 258)
+
+- Java: `setNameAngle(float)` (`Room.java:201-209`) stores `(float)((nameAngle % TWICE_PI + TWICE_PI) % TWICE_PI)` (`:203`) and fires
+  only when that float differs from the stored one. Printed by OpenJDK 21: `setNameAngle(-1.5f)` stores `4.7831855`, and
+  `setNameAngle(4.7831855f)` then fires nothing.
+- Before: the double `4.783185307179586`, and the second call fired (the double differs from the float). The exporter, writing the
+  shortest text of the double, wrote `4.78318530717958...`; with defect 251 it writes Java's `4.7831855`, which read back no longer
+  equalled the model's double (`Room.test.mjs`, the round trip of Review Focus 5), so the two change in one commit (ruling P5-C).
+- After: `Room.toPositiveAngle` returns `Math.fround` of the angle, Java's cast.
+- Reach: a room's name angle in the model and in a saved home. Proof: the test "Room.setNameAngle and setAreaAngle store the float
+  Java casts the angle to (... defects 258 and 259)", red before the fix.
+
+### Room.setAreaAngle stored a double (2026-12-01, io wave, Task 5; defect 259)
+
+- Java: `setAreaAngle(float)` (`Room.java:446-454`), the cast at `:448`. Printed by OpenJDK 21: `setAreaAngle(7.5f)` stores `1.2168146`.
+- Before / After / Reach / Proof: as defect 258 (the same helper).
+
+### Label.setAngle stored a double (2026-12-01, io wave, Task 5; defect 260)
+
+- Java: `setAngle(float)` (`Label.java:236-244`) stores `(float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI)` (`:238`). Printed by OpenJDK
+  21: `setAngle(-1.5f)` stores `4.7831855`, and `setAngle(4.7831855f)` then fires nothing.
+- Before: the double, and the second call fired. After: `Label.toPositiveAngle` returns `Math.fround` of the angle.
+- Reach: a label's angle in the model and in a saved home. Proof: the test "Label.setAngle and setPitch store the float Java casts the
+  angle to (... defects 260 and 261)", red before the fix.
+
+### Label.setPitch stored a double (2026-12-01, io wave, Task 5; defect 261)
+
+- Java: `setPitch(Float)` (`Label.java:262-273`), the cast at `:265`. Printed by OpenJDK 21: `setPitch(7.5f)` stores `1.2168146`.
+- Before / After / Reach / Proof: as defect 260 (the same helper).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

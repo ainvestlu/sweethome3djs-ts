@@ -171,6 +171,22 @@ test('Label.setPitch keeps a pitch between 0 and 2 PI, keeps null, and fires PIT
     ['PITCH', Math.fround(0.7168147), 0], ['PITCH', 0, null]]);
 });
 
+test('Label.setAngle and setPitch store the float Java casts the angle to (LB:238, 265, defects 260 and 261)', () => {
+  // LB:238, 265: (float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI). Printed by OpenJDK 21: setAngle(-1.5f) then setAngle(4.7831855f),
+  // setPitch(7.5f) then setPitch(1.2168146f): angle 4.7831855, pitch 1.2168146, the events [ANGLE 0.0 -> 4.7831855, PITCH null ->
+  // 1.2168146] (the same float again is silent)
+  const label = new Label('l-1', 'Kitchen', 1, 2);
+  const heard = events(label);
+  label.setAngle(-1.5);
+  label.setAngle(Math.fround(4.7831855));
+  label.setPitch(7.5);
+  label.setPitch(Math.fround(1.2168146));
+  assert.equal(label.getAngle(), Math.fround(4.7831855));
+  assert.equal(label.getPitch(), Math.fround(1.2168146));
+  assert.deepEqual(heard.map(([name, oldValue, newValue]) => [name, oldValue, newValue]),
+    [['ANGLE', 0, Math.fround(4.7831855)], ['PITCH', null, Math.fround(1.2168146)]]);
+});
+
 test('Label.getGroundElevation adds the elevation of its level to its own', () => {
   // LB:132-138; printed by OpenJDK 21
   const label = new Label('l-1', 'Kitchen', 10, 20);

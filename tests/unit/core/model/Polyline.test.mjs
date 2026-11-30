@@ -577,7 +577,8 @@ test('The styles the golden homes leave at their defaults round trip through Hom
     home.addPolyline(line);
   }
   const xml = exportHomeXml(golden, home);
-  assert.match(xml, /<polyline id='pl-curved' thickness='3' joinStyle='CURVED' dashStyle='DASH' dashOffset='-2.5' elevation='0' color='FF102030'>/);
+  // each float as Java's Float.toString writes it (docs/FORK.md, defect 251)
+  assert.match(xml, /<polyline id='pl-curved' thickness='3.0' joinStyle='CURVED' dashStyle='DASH' dashOffset='-2.5' elevation='0.0' color='FF102030'>/);
   assert.match(xml, /<polyline id='pl-dash-dot' dashStyle='DASH_DOT' color='FF000000'>/);
   assert.match(xml, /<polyline id='pl-dash-dot-dot' dashStyle='DASH_DOT_DOT' color='FF000000' closedPath='true'>/);
   assert.match(xml, /<polyline id='pl-default' color='FF000000'>/);
