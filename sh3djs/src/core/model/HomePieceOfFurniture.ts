@@ -853,13 +853,13 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     }
 
     /**
-     * Scales this piece of furniture with the given <code>scale</code>.
-     * Once this piece is updated, listeners added to this piece will receive a change notification.
+     * Scales this piece of furniture with the given <code>scale</code>: each size times the scale, a float product as Java's
+     * (HPF:901-903, defect 267). Once this piece is updated, listeners added to this piece will receive a change notification.
      */
     public scale(scale: number): void {
-        this.setWidth(this.getWidth() * scale);
-        this.setDepth(this.getDepth() * scale);
-        this.setHeight(this.getHeight() * scale);
+        this.setWidth(Math.fround(this.getWidth() * scale));
+        this.setDepth(Math.fround(this.getDepth() * scale));
+        this.setHeight(Math.fround(this.getHeight() * scale));
     }
 
     /**
@@ -1776,11 +1776,11 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     }
 
     /**
-     * Returns <code>angle</code> brought between 0 and 2 PI (HPF:661, 1374, 1399, 1427), kept in doubles where Java casts it to a float
-     * (docs/FORK.md, "Findings left unfixed": the io wave's).
+     * Returns <code>angle</code> brought between 0 and 2 PI, <code>(float)</code> as Java casts it (HPF:661 the name angle, defect 264;
+     * 1374 the angle, defect 263; 1399 the pitch, defect 265; 1427 the roll, defect 266).
      */
     private static toPositiveAngle(angle: number): number {
-        return (angle % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI;
+        return Math.fround((angle % HomePieceOfFurniture.TWICE_PI + HomePieceOfFurniture.TWICE_PI) % HomePieceOfFurniture.TWICE_PI);
     }
 
     /**

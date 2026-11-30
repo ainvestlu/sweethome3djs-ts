@@ -500,6 +500,11 @@ the 15 counted are, in order:
 | 260 | io wave, Task 5: `Label.setAngle`, the same | `git log --grep "(defects 251-261)"` |
 | 261 | io wave, Task 5: `Label.setPitch`, the same | `git log --grep "(defects 251-261)"` |
 | 262 | io wave, Task 5: `HomeEnvironment`'s default video speed was the double `2400 / 3600` where Java stores the float `2400f / 3600` | `git log --grep "(defect 262)"` |
+| 263 | io wave, Task 5: `HomePieceOfFurniture.setAngle` stored the double of the angle brought into [0, 2π) where Java stores its float | `git log --grep "(defects 263-267)"` |
+| 264 | io wave, Task 5: `HomePieceOfFurniture.setNameAngle`, the same | `git log --grep "(defects 263-267)"` |
+| 265 | io wave, Task 5: `HomePieceOfFurniture.setPitch`, the same | `git log --grep "(defects 263-267)"` |
+| 266 | io wave, Task 5: `HomePieceOfFurniture.setRoll`, the same | `git log --grep "(defects 263-267)"` |
+| 267 | io wave, Task 5: `HomePieceOfFurniture.scale` stored double products of the sizes where Java stores float products | `git log --grep "(defects 263-267)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -664,7 +669,7 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   Building the outline at the call site from the float sums and the float corners (as Java's iterator and path hold them) makes all
   300 000 queries agree with Java (measured with the harness); kept for the page wave with the compass's and the camera's. Reach:
   picking a piece in the plan within a float's rounding of its outline, and a group's size computed from its pieces' points.
-- `HomePieceOfFurniture`'s stored floats (found in plan 4, Task 5; for the io wave, ruling P4-B, with batch 4's item 3): `setAngle`,
+- *`HomePieceOfFurniture`'s part fixed in the io wave, Task 5 (defects 263-267)*: `HomePieceOfFurniture`'s stored floats (found in plan 4, Task 5; for the io wave, ruling P4-B, with batch 4's item 3): `setAngle`,
   `setNameAngle`, `setPitch` and `setRoll` store `(float)` of the angle brought into [0, 2π) (`HomePieceOfFurniture.java:661`, `:1374`,
   `:1399`, `:1427`), the core the double; `scale` stores the float products (`:901-903`); and `HomeFurnitureGroup`'s operations store
   float sums and products in its pieces (`HomeFurnitureGroup.java:156-258`, `:924-1129`: the group's size and center, each piece's
@@ -3982,6 +3987,41 @@ made.
 - Reach: `getVideoSpeed()` of a default environment (2E-8 apart); nothing saved changes (no golden file changed). Proof: the test
   "HomeEnvironment() stores the float 2400f / 3600 as its default video speed (HE:147, defect 262)" and the two assertions of
   `HomeEnvironment.test.mjs` that pinned the double, red before the fix.
+
+### HomePieceOfFurniture.setAngle stored a double (2026-12-01, io wave, Task 5; defect 263)
+
+- Java: `setAngle(float)` (`HomePieceOfFurniture.java:1372-1384`) stores `(float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI)` (`:1374`)
+  and fires only when that float differs from the stored one. Printed by OpenJDK 21: `setAngle(-1.5f)` stores `4.7831855`, and
+  `setAngle(4.7831855f)` then fires nothing.
+- Before: the double `4.783185307179586`, and the second call fired. After: `HomePieceOfFurniture.toPositiveAngle` returns `Math.fround`
+  of the angle, Java's cast (it serves the four setters of defects 263-266).
+- Reach: a piece's angle in the model (a group takes the angle of its leading piece, so `HomeFurnitureGroup.test.mjs`'s three
+  constructor tests now expect `Math.fround(Math.PI / 2)` and `Math.fround(Math.PI)`) and in a saved home (no golden file changed: the
+  writer already wrote the float's text). Proof: the test "HomePieceOfFurniture's angle setters store the float Java casts the angle to
+  (... defects 263-266)", red before the fix.
+
+### HomePieceOfFurniture.setNameAngle stored a double (2026-12-01, io wave, Task 5; defect 264)
+
+- Java: `setNameAngle(float)` (`HomePieceOfFurniture.java:659-667`), the cast at `:661`. Printed by OpenJDK 21: `setNameAngle(7.5f)`
+  stores `1.2168146`. Before / After / Reach / Proof: as defect 263.
+
+### HomePieceOfFurniture.setPitch stored a double (2026-12-01, io wave, Task 5; defect 265)
+
+- Java: `setPitch(float)` (`HomePieceOfFurniture.java:1396-1410`), the cast at `:1399`. Printed by OpenJDK 21: `setPitch(-0.3f)` stores
+  `5.9831853`. Before / After / Reach / Proof: as defect 263.
+
+### HomePieceOfFurniture.setRoll stored a double (2026-12-01, io wave, Task 5; defect 266)
+
+- Java: `setRoll(float)` (`HomePieceOfFurniture.java:1424-1438`), the cast at `:1427`. Printed by OpenJDK 21: `setRoll(6.9f)` stores
+  `0.6168148`. Before / After / Reach / Proof: as defect 263.
+
+### HomePieceOfFurniture.scale stored double products (2026-12-01, io wave, Task 5; defect 267)
+
+- Java: `scale(float)` (`HomePieceOfFurniture.java:900-904`) calls `setWidth(getWidth() * scale)`, `setDepth(...)` and `setHeight(...)`
+  with float products. Printed by OpenJDK 21: a piece of 30.7f x 40.9f x 50.3f scaled by 1.3f is 39.91 x 53.17 x 65.39.
+- Before: the double products (`39.90999952793118`, ...). After: `Math.fround` of each product.
+- Reach: a scaled piece's sizes in the model and in a saved home. Proof: the test "HomePieceOfFurniture.scale stores the float
+  products of its sizes (HPF:900-904, defect 267)", red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -62,7 +62,8 @@ test('HomeFurnitureGroup(List, String) takes the angle of the first piece, not m
   // the angle of the first piece (HG:67)
   const turned = twoPieces();
   turned[0].setAngle(Math.PI / 2);
-  assert.equal(new HomeFurnitureGroup(pageArray(page, turned), 'Turned').getAngle(), Math.PI / 2);
+  // the angle stored as Java's float (HomePieceOfFurniture.java:1374, defect 263)
+  assert.equal(new HomeFurnitureGroup(pageArray(page, turned), 'Turned').getAngle(), Math.fround(Math.PI / 2));
 });
 
 test('HomeFurnitureGroup(List, HomePieceOfFurniture, String) takes the angle of the leading piece', () => {
@@ -70,7 +71,7 @@ test('HomeFurnitureGroup(List, HomePieceOfFurniture, String) takes the angle of 
   const pieces = twoPieces();
   pieces[1].setAngle(Math.PI / 2);
   const group = new HomeFurnitureGroup(pageArray(page, pieces), pieces[1], 'Led by the chair');
-  assert.equal(group.getAngle(), Math.PI / 2);
+  assert.equal(group.getAngle(), Math.fround(Math.PI / 2)); // Java's float (HomePieceOfFurniture.java:1374, defect 263)
   assert.equal(group.isModelMirrored(), false);
   assert.equal(group.getName(), 'Led by the chair');
   assert.match(group.getId(), /^furnitureGroup-/);
@@ -91,7 +92,7 @@ test('HomeFurnitureGroup(List, float, boolean, String) keeps the angle and the m
   assert.match(group.getId(), /^furnitureGroup-/);
   assertBox(group);
   const turned = new HomeFurnitureGroup(pageArray(page, twoPieces()), Math.PI, false, 'Turned');
-  assert.equal(turned.getAngle(), Math.PI);
+  assert.equal(turned.getAngle(), Math.fround(Math.PI)); // Java's float (HomePieceOfFurniture.java:1374, defect 263)
   assert.equal(turned.isModelMirrored(), false);
 });
 

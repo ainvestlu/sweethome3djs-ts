@@ -342,8 +342,8 @@ test('HomePieceOfFurniture\'s angle setters keep the angle within [0, 2π) and f
   const piece = new HomePieceOfFurniture(catalogPiece());
   const events = allEventsOf(piece);
   // HPF:661, 1374, 1399, 1427: (float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI): -1 is stored as 2π - 1, 5.2831855 as a float
-  // (Java's float; the core keeps the double, a stored angle left for the exporter's float pass: docs/FORK.md, "Findings left
-  // unfixed"), and setting the angle it holds again fires nothing
+  // (Java's float, the core's too since defects 263-266, pinned exactly by the test after the scale's), and setting the angle it holds
+  // again fires nothing
   for (const [setter, getter, property] of [['setNameAngle', 'getNameAngle', 'NAME_ANGLE'], ['setAngle', 'getAngle', 'ANGLE'],
     ['setPitch', 'getPitch', 'PITCH'], ['setRoll', 'getRoll', 'ROLL']]) {
     events.length = 0;
@@ -387,6 +387,37 @@ test('HomePieceOfFurniture.scale multiplies the width, the depth and the height 
   piece.scale(2);
   assert.deepEqual(events, [['WIDTH', 45, 90], ['DEPTH', 50, 100], ['HEIGHT', 90, 180]]);
   assert.deepEqual([piece.getWidthInPlan(), piece.getDepthInPlan(), piece.getHeightInPlan()], [45, 50, 90]); // the sizes in plan stay
+});
+
+/** A piece of the catalogue constructor of 28 arguments (resizable, horizontally rotatable), sized w x d x h in floats. */
+const rotatablePiece = (w, d, h) => new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'r', null, null, null, null, null, null, null,
+  null, Math.fround(w), Math.fround(d), Math.fround(h), 0, 1, true, null, null, false, null, null, true, true, true, true, null, null,
+  null));
+
+test('HomePieceOfFurniture\'s angle setters store the float Java casts the angle to (HPF:661, 1374, 1399, 1427, defects 263-266)', () => {
+  // (float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI). Printed by OpenJDK 21 (a piece of the 28-argument catalogue constructor, horizontally
+  // rotatable): setAngle(-1.5f) 4.7831855, setNameAngle(7.5f) 1.2168146, setPitch(-0.3f) 5.9831853, setRoll(6.9f) 0.6168148
+  const piece = rotatablePiece(30.7, 40.9, 50.3);
+  piece.setAngle(-1.5);
+  piece.setNameAngle(7.5);
+  piece.setPitch(Math.fround(-0.3));
+  piece.setRoll(Math.fround(6.9));
+  assert.deepEqual([piece.getAngle(), piece.getNameAngle(), piece.getPitch(), piece.getRoll()],
+    [Math.fround(4.7831855), Math.fround(1.2168146), Math.fround(5.9831853), Math.fround(0.6168148)]);
+  // the float it holds, set again, fires nothing (the double of the old core fired)
+  const events = allEventsOf(piece);
+  piece.setAngle(Math.fround(4.7831855));
+  piece.setNameAngle(Math.fround(1.2168146));
+  assert.deepEqual(events, []);
+});
+
+test('HomePieceOfFurniture.scale stores the float products of its sizes (HPF:900-904, defect 267)', () => {
+  // HPF:901-903: setWidth(getWidth() * scale), ... in floats. Printed by OpenJDK 21: 30.7f x 40.9f x 50.3f scaled by 1.3f is
+  // 39.91 x 53.17 x 65.39
+  const piece = rotatablePiece(30.7, 40.9, 50.3);
+  piece.scale(Math.fround(1.3));
+  assert.deepEqual([piece.getWidth(), piece.getDepth(), piece.getHeight()],
+    [Math.fround(39.91), Math.fround(53.17), Math.fround(65.39)]);
 });
 
 test('HomePieceOfFurniture\'s content setters compare with equals and fire once per other content (HPF:988-1037)', () => {
