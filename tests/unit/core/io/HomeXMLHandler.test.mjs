@@ -422,6 +422,39 @@ test('a polyline\'s dash pattern is read with Float.parseFloat (HXH:1629-1641, d
     && ex.message === 'Invalid value for dash pattern' && ex.exception.message === 'For input string: "a"');
 });
 
+test('a home written by desktop Sweet Home 3D reads Java\'s floats and writes back the same texts (Review Focus 1 of the io wave)', () => {
+  // The case "desktop home" of cases.txt is a Home.xml as desktop Sweet Home 3D 7.5 writes it (single quotes, Float.toString texts:
+  // 3.1415927, 0.6666667, 1.0E-5, 1.0E7, -0.0, NaN for a name offset, which Java's setNameXOffset stores), and OpenJDK 21 writes it back
+  // unchanged (java-output.txt, "desktop home", the times aside, which its probe prints only when the text gives them in double quotes).
+  // The page writes back the same text, and the model holds Java's float of each value (Float.parseFloat, defects 253 and 254; the
+  // angles brought into [0, 2π) as floats, defects 258-261 and 263-266)
+  const text = CASES.get('desktop home');
+  const home = readCase('desktop home');
+  const out = new javaPage.StringWriter();
+  new javaPage.HomeXMLExporter().writeElement(new javaPage.XMLWriter(out), home);
+  assert.equal(out.toString(), text.trimEnd());
+  const f = Math.fround;
+  const [piece] = home.getFurniture();
+  const [wall] = home.getWalls();
+  const [room] = home.getRooms();
+  const [label] = home.getLabels();
+  const top = home.getTopCamera();
+  const observer = home.getObserverCamera();
+  assert.deepEqual([home.getEnvironment().getVideoSpeed(), home.getCompass().getNorthDirection(), home.getCompass().getLatitude()],
+    [f(1.0E-5), f(3.1415927), f(0.8982628)]);
+  assert.deepEqual([top.getYaw(), top.getPitch(), top.getFieldOfView(), observer.getYaw(), observer.getPitch(), observer.getFieldOfView()],
+    [f(3.1415927), f(0.7853982), f(1.0995575), f(5.4977875), f(0.19634955), f(1.0995575)]);
+  assert.deepEqual([wall.getXStart(), wall.getXEnd(), wall.getYEnd()], [f(1.0E-5), f(1.0E7), f(0.6666667)]);
+  assert.ok(Object.is(wall.getYStart(), -0));
+  assert.deepEqual([piece.getX(), piece.getY(), piece.getAngle(), piece.getWidth(), piece.getDepth(), piece.getHeight(),
+    piece.getNameAngle()], [f(3.1415927), f(0.6666667), f(3.1415927), f(0.6666667), f(1.0E-5), f(1.0E7), f(4.7831855)]);
+  assert.ok(Number.isNaN(piece.getNameXOffset()));
+  assert.deepEqual([room.getNameAngle(), room.getAreaAngle(), Array.from(room.getPoints(), (point) => Array.from(point))],
+    [f(1.2168146), f(4.7831855), [[0, 0], [f(3.1415927), 0], [f(3.1415927), f(0.6666667)]]]);
+  assert.deepEqual([label.getX(), label.getY(), label.getAngle(), label.getPitch()],
+    [f(0.6666667), f(1.0E-5), f(4.7831855), f(1.2168146)]);
+});
+
 test('setHomeAttributes stores the structure attribute as a content (the JS edition\'s @Replace of setHomeAttributes)', () => {
   // SweetHome3DJSweetAdapter.java:296-301 at bb90e71 appends to setHomeAttributes: if (attributes['structure']) home['structure'] =
   // this.parseContent(this.homeElementName, attributes, 'structure'); read by viewHome.js and HomeComponent3D.js (the home's 3D
