@@ -238,7 +238,7 @@ files unchanged but for the float texts of Task 5, each listed with its defect a
 ### Rulings of the io wave
 
 Those made writing the plan (P5-A to P5-D, from its "Rulings made writing this plan"), those made before it ran (PF5-1) and those of
-its controller while it ran (T3-1 to T6-7). Each line: what was decided; why; the cost if it was wrong. Each can be undone.
+its controller while it ran (T3-1 to T7-1). Each line: what was decided; why; the cost if it was wrong. Each can be undone.
 
 - **P5-A**, the io wave follows the Step 1d spec: its stages, gates and process apply to `io/`; `viewcontroller/` waits for the user's
   demo and this plan stops after `io/`. Why: the spec's "After this wave". Cost: none, the process is the same one.
@@ -318,6 +318,10 @@ its controller while it ran (T3-1 to T6-7). Each line: what was decided; why; th
 - **T6-7**, `Wall`, `Room`, `Label`, `Polyline`, `DimensionLine`, `Compass` and the cameras still store the doubles controllers hand
   them: seven model files outside the io wave. Carried as next-wave item 23. Cost: a plan-drawn shape can be one ulp off Java until
   then; saved files stay exact.
+- **T7-1**, the `XMLWriter.write(null, 0, 0)` test checks the page's `TypeError` and matches its message by `/null/`, not by its
+  full text (V8's wording differs between Node versions); Java's `NullPointerException` message is not reproduced, a runtime limit
+  as T3-3's. Cost: a null passed to `XMLWriter.write` raises V8's TypeError wording, not Java's message.
+
 
 ## Next wave (viewcontroller): carried from the io wave
 

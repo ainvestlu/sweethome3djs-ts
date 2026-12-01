@@ -349,9 +349,9 @@ test('write(char[], int, int) and write(String, int, int) of null throw NullPoin
   // printed by OpenJDK 21: write((char[])null, 0, 0) throws java.lang.NullPointerException: Cannot read the array length because
   // "value" is null, write((String)null, 0, 0) Cannot invoke "String.substring(int, int)" because "str" is null; written: <e for
   // both. A JS null has no type: both are this one call, which reads the length of the null in the JS runtime, so the page's
-  // TypeError carries V8's own message, not Java's (a runtime limit, like the message of getId's NullPointerException)
-  assert.throws(() => writer.write(null, 0, 0), (e) => e instanceof PageTypeError
-    && e.message === "Cannot read properties of null (reading 'length')");
+  // TypeError carries V8's own message, not Java's (a runtime limit, like the message of getId's NullPointerException). The
+  // message is matched by /null/, not by its full text, which differs between Node versions (ruling T7-1)
+  assert.throws(() => writer.write(null, 0, 0), (e) => e instanceof PageTypeError && /null/.test(e.message));
   assert.equal(out.toString(), `${HEADER}<e`);
 });
 
