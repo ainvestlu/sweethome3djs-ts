@@ -20,18 +20,17 @@
 /**
  * Base class used to write objects to XML.
  * @author Emmanuel Puybaret
- * @class
  */
-abstract class ObjectXMLExporter<T> {
+abstract class ObjectXMLExporter<T extends Object> {
+    public static readonly __class: string = "com.eteks.sweethome3d.io.ObjectXMLExporter";
+
     /**
      * Writes in XML the given <code>object</code> in the element returned by the
      * {@link #getTag(Object) getTag}, then writes its attributes and children
      * calling {@link #writeAttributes(XMLWriter, Object) writeAttributes}
      * and {@link #writeChildren(XMLWriter, Object) writeChildren} methods.
-     * @param {XMLWriter} writer
-     * @param {Object} object
      */
-    public writeElement(writer: XMLWriter, object: T) {
+    public writeElement(writer: XMLWriter, object: T): void {
         writer.writeStartElement(this.getTag(object));
         this.writeAttributes(writer, object);
         this.writeChildren(writer, object);
@@ -40,15 +39,14 @@ abstract class ObjectXMLExporter<T> {
 
     /**
      * Returns the element tag matching the object in parameter.
-     * @return {string} the simple class name of the exported object with its first letter at lower case,
-     * without <code>Home</code> prefix if it's the case.
-     * @param {Object} object
+     * @return the simple class name of the exported object with its first letter at lower case,
+     *    without <code>Home</code> prefix if it's the case.
      */
-    getTag(object: T): string {
-        // object.getClass().getSimpleName(): the Java name of a class of the core, else the name of the constructor, after its last dot
+    protected getTag(object: T): string {
+        // object.getClass().getSimpleName(): the Java name of a class of the core, after its last dot, else the name of the constructor
         const type = object.constructor as HomeObject.JavaClass;
-        const className: string = type.__class != null ? type.__class : type.name;
-        let tagName: string = className.substring(className.lastIndexOf('.') + 1);
+        const className = type.__class != null ? type.__class : type.name;
+        let tagName = className.substring(className.lastIndexOf('.') + 1);
         if (tagName.indexOf("Home") === 0 && tagName !== "Home") {
             // Remove "Home" prefix
             tagName = tagName.substring(4);
@@ -58,20 +56,13 @@ abstract class ObjectXMLExporter<T> {
 
     /**
      * Writes the attributes of the object in parameter.
-     * @param {XMLWriter} writer
-     * @param {Object} object
      */
-    writeAttributes(writer: XMLWriter, object: T) {
+    protected writeAttributes(writer: XMLWriter, object: T): void {
     }
 
     /**
      * Writes the children of the object in parameter.
-     * @param {XMLWriter} writer
-     * @param {Object} object
      */
-    writeChildren(writer: XMLWriter, object: T) {
+    protected writeChildren(writer: XMLWriter, object: T): void {
     }
 }
-ObjectXMLExporter["__class"] = "com.eteks.sweethome3d.io.ObjectXMLExporter";
-
-

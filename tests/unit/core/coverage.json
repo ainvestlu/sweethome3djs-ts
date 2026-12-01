@@ -1,8 +1,8 @@
 {
   "sh3djs/src/core/io/HomeXMLExporter.ts": {
     "lines": {
-      "covered": 1329,
-      "total": 1329
+      "covered": 1331,
+      "total": 1331
     },
     "branches": {
       "covered": 220,
@@ -67,8 +67,8 @@
   },
   "sh3djs/src/core/io/ObjectXMLExporter.ts": {
     "lines": {
-      "covered": 75,
-      "total": 75
+      "covered": 68,
+      "total": 68
     },
     "branches": {
       "covered": 11,

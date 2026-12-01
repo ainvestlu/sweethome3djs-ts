@@ -24,6 +24,8 @@
  * @extends ObjectXMLExporter
  */
 class HomeXMLExporter extends ObjectXMLExporter<Home> {
+    public static readonly __class: string = "com.eteks.sweethome3d.io.HomeXMLExporter";
+
     /*private*/ savedContentNames: any = null;
 
     /*private*/ levelIds: Map<Level, string> = new Map<Level, string>();
@@ -458,7 +460,6 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
     }
 
 }
-HomeXMLExporter["__class"] = "com.eteks.sweethome3d.io.HomeXMLExporter";
 
 
 namespace HomeXMLExporter {
@@ -469,6 +470,8 @@ namespace HomeXMLExporter {
      * @extends ObjectXMLExporter
      */
     export class PieceOfFurnitureExporter extends ObjectXMLExporter<HomePieceOfFurniture> {
+        public static readonly __class: string = "com.eteks.sweethome3d.io.HomeXMLExporter.PieceOfFurnitureExporter";
+
         public __parent: any;
         public constructor(__parent: any) {
             super();
@@ -689,7 +692,6 @@ namespace HomeXMLExporter {
             }
         }
     }
-    PieceOfFurnitureExporter["__class"] = "com.eteks.sweethome3d.io.HomeXMLExporter.PieceOfFurnitureExporter";
 
 
     export class HomeXMLExporter$0 extends ObjectXMLExporter<HomeEnvironment> {
