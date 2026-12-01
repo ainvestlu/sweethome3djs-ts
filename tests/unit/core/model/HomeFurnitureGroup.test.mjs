@@ -731,8 +731,11 @@ function groupState(group) {
       p.getAngle()].map(javaFloat).join(' ')).join('');
 }
 
-/** GroupProbe's group(title, resizable, levels): its lines. */
-function groupLines(title, resizable, levels) {
+/**
+ * GroupProbe's group(title, resizable, levels): its lines. <code>arg</code> makes the argument of each of the group's setters from
+ * GroupProbe's (the float of it by default; Java's float parameter takes the float of a double, defect 287).
+ */
+function groupLines(title, resizable, levels, arg = Math.fround) {
   const f = Math.fround;
   const floatPiece = (name, w, d, h, elevation, dropOnTop, pieceResizable) => new HomePieceOfFurniture(new CatalogPieceOfFurniture(null,
     name, null, null, null, null, null, null, null, null, f(w), f(d), f(h), f(elevation), f(dropOnTop), true, null, null, false, null,
@@ -755,16 +758,16 @@ function groupLines(title, resizable, levels) {
     call();
     lines.push(`${title} ${name}: ${groupState(group)}`);
   };
-  step('setAngle(1.1)', () => group.setAngle(f(1.1)));
-  step('setX(33.3)', () => group.setX(f(33.3)));
-  step('setY(-7.7)', () => group.setY(f(-7.7)));
+  step('setAngle(1.1)', () => group.setAngle(arg(1.1)));
+  step('setX(33.3)', () => group.setX(arg(33.3)));
+  step('setY(-7.7)', () => group.setY(arg(-7.7)));
   if (resizable) {
-    step('setWidth(55.5)', () => group.setWidth(f(55.5)));
-    step('setDepth(44.4)', () => group.setDepth(f(44.4)));
-    step('setHeight(66.6)', () => group.setHeight(f(66.6)));
+    step('setWidth(55.5)', () => group.setWidth(arg(55.5)));
+    step('setDepth(44.4)', () => group.setDepth(arg(44.4)));
+    step('setHeight(66.6)', () => group.setHeight(arg(66.6)));
     step('scale(1.3)', () => group.scale(f(1.3)));
   }
-  step('setElevation(4.4)', () => group.setElevation(f(4.4)));
+  step('setElevation(4.4)', () => group.setElevation(arg(4.4)));
   if (resizable) {
     step('setModelMirrored(true)', () => group.setModelMirrored(true));
   }
@@ -779,4 +782,54 @@ test('HomeFurnitureGroup computes its location and size and moves, turns, resize
   // changes of a piece, which the group's listener answers with updateLocationAndSize (268)
   assert.deepEqual([...groupLines('group', true, false), ...groupLines('fixed', false, false), ...groupLines('levels', true, true)],
     GROUP_FIXTURE);
+});
+
+test('HomeFurnitureGroup\'s setters given a double take its float, as Java\'s float parameter does: the same lines as Java\'s (HG:924-1102, defect 287)', () => {
+  // Java's setAngle, setX, setY, setWidth, setDepth, setHeight and setElevation take a float (HG:924, 946, 962, 979, 1011, 1043,
+  // 1092): a caller's double reaches them as its float, the value GroupProbe passes, so the fixture's lines hold for the doubles too.
+  // Before defect 287 they compared the double with the float they hold and moved the pieces by the double's difference (27 of these
+  // 31 lines differed). scale(1.3) keeps its float argument: its parameter is not compared, and stays a double (Task 5's ruling T5-1).
+  const double = (value) => value;
+  assert.deepEqual([...groupLines('group', true, false, double), ...groupLines('fixed', false, false, double),
+    ...groupLines('levels', true, true, double)], GROUP_FIXTURE);
+});
+
+test('HomeFurnitureGroup\'s setters given a double whose float the group holds change nothing and fire nothing, as Java\'s (HG:925, 947, 963, 980, 1012, 1044, 1093, defect 287)', () => {
+  // Printed by OpenJDK 21 (GroupProbe's resizable group, a listener on the group and on both pieces, each setter given the float the
+  // group holds, (float)0.4 for the angle): "setAngle((float)0.4) events 0 unchanged true", then "events 0 unchanged true" for setX,
+  // setY, setWidth, setDepth, setHeight and setElevation. Before defect 287 setAngle(0.4) turned the pieces and fired 2 events here.
+  const f = Math.fround;
+  const floatPiece = (name, w, d, h, elevation, dropOnTop) => new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, name, null,
+    null, null, null, null, null, null, null, f(w), f(d), f(h), f(elevation), f(dropOnTop), true, null, null, false, null, null, true,
+    true, true, false, null, null, null));
+  const p1 = floatPiece('p1', 30.7, 40.9, 50.3, 1.1, 0.7);
+  p1.setX(f(10.1));
+  p1.setY(f(20.3));
+  p1.setAngle(f(0.3));
+  const p2 = floatPiece('p2', 12.3, 8.1, 70.7, 2.3, 0.45);
+  p2.setX(f(-15.7));
+  p2.setY(f(5.9));
+  p2.setAngle(f(1.7));
+  const group = new HomeFurnitureGroup(pageArray(page, [p1, p2]), f(0.4), false, 'G');
+  let events = 0;
+  const counter = { propertyChange() { events++; } };
+  for (const object of [group, p1, p2]) {
+    object.addPropertyChangeListener(counter);
+  }
+  const before = groupState(group);
+  /** A double that is not a float, whose float is <code>value</code>. */
+  const near = (value) => {
+    const double = value * (1 + 2 ** -30);
+    assert.ok(double !== value && f(double) === value);
+    return double;
+  };
+  const calls = [['setAngle', 0.4], ['setX', near(group.getX())], ['setY', near(group.getY())], ['setWidth', near(group.getWidth())],
+    ['setDepth', near(group.getDepth())], ['setHeight', near(group.getHeight())], ['setElevation', near(group.getElevation())]];
+  for (const [setter, value] of calls) {
+    group[setter](value);
+    assert.equal(events, 0, setter);
+    assert.equal(groupState(group), before, setter);
+  }
+  assert.equal(before, '1.9929965 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 0.4 | 10.1 20.3 30.7 40.9 50.3 1.1 0.3'
+    + ' | -15.7 5.9 12.3 8.1 70.7 2.3 1.7'); // printed by OpenJDK 21 (the probe's last line)
 });

@@ -898,6 +898,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * (HG:924-940, defect 269).
      */
     public setAngle(angle: number): void {
+        angle = Math.fround(angle); // Java's float parameter (defect 287)
         if (angle !== this.getAngle()) {
             const angleDelta = Math.fround(angle - this.getAngle());
             const cosAngleDelta = Math.cos(angleDelta);
@@ -920,6 +921,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Sets the <code>abscissa</code> of this group and moves its furniture accordingly, in Java's floats (HG:946-956, defect 270).
      */
     public setX(x: number): void {
+        x = Math.fround(x); // Java's float parameter (defect 287)
         if (x !== this.getX()) {
             const dx = Math.fround(x - this.getX());
             for (let index = 0; index < this.furniture.length; index++) {
@@ -936,6 +938,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Sets the <code>ordinate</code> of this group and moves its furniture accordingly, in Java's floats (HG:962-972, defect 271).
      */
     public setY(y: number): void {
+        y = Math.fround(y); // Java's float parameter (defect 287)
         if (y !== this.getY()) {
             const dy = Math.fround(y - this.getY());
             for (let index = 0; index < this.furniture.length; index++) {
@@ -953,6 +956,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * defect 272). This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
      */
     public setWidth(width: number): void {
+        width = Math.fround(width); // Java's float parameter (defect 287)
         if (width !== this.getWidth()) {
             const widthFactor = Math.fround(width / this.getWidth());
             const angle = this.getAngle();
@@ -982,6 +986,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * defect 273). This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
      */
     public setDepth(depth: number): void {
+        depth = Math.fround(depth); // Java's float parameter (defect 287)
         if (depth !== this.getDepth()) {
             const depthFactor = Math.fround(depth / this.getDepth());
             const angle = this.getAngle();
@@ -1011,6 +1016,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * defect 274). This method shouldn't be called on a group that contain furniture rotated around an horizontal axis.
      */
     public setHeight(height: number): void {
+        height = Math.fround(height); // Java's float parameter (defect 287)
         if (height !== this.getHeight()) {
             const heightFactor = Math.fround(height / this.getHeight());
             for (let index = 0; index < this.furniture.length; index++) {
@@ -1055,6 +1061,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Sets the <code>elevation</code> of this group, then moves its furniture accordingly, in Java's floats (HG:1092-1102, defect 276).
      */
     public setElevation(elevation: number): void {
+        elevation = Math.fround(elevation); // Java's float parameter (defect 287)
         if (elevation !== this.getElevation()) {
             const elevationDelta = Math.fround(elevation - this.getElevation());
             for (let index = 0; index < this.furniture.length; index++) {

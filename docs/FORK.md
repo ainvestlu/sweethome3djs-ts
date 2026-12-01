@@ -524,6 +524,7 @@ the 15 counted are, in order:
 | 284 | io wave, Task 5: `HomePieceOfFurniture.move` added `dx` and `dy` to its location in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
 | 285 | io wave, Task 5: `Compass.move` added `dx` and `dy` to its center in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
 | 286 | io wave, Task 5: `ObserverCamera.move` added `dx` and `dy` to its location in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
+| 287 | io wave, Task 6: `HomeFurnitureGroup`'s `setAngle`, `setX`, `setY`, `setWidth`, `setDepth`, `setHeight` and `setElevation` compared a double argument with the float they hold, where Java's float parameter takes the float of it | `git log --grep "(defect 287)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4200,6 +4201,25 @@ made.
 - After: `Math.fround` of each sum.
 - Reach: a moved ObserverCamera's coordinates in the model and in a saved home. Proof: the test "ObserverCamera.move stores the float sums Java stores ..."
   (defect 286), red before the fix.
+
+### HomeFurnitureGroup's setters compared a double with the float they hold (2026-12-01, io wave, Task 6; defect 287)
+
+- Java: `setAngle(float)`, `setX(float)`, `setY(float)`, `setWidth(float)`, `setDepth(float)`, `setHeight(float)` and
+  `setElevation(float)` (`HomeFurnitureGroup.java:924`, `:946`, `:962`, `:979`, `:1011`, `:1043`, `:1092`) take a float: a caller's
+  double arrives as its float, which each compares with the value the group holds (`if (angle != getAngle())`) before it moves its
+  pieces by the float difference and stores it.
+- Before: the double compared and used as it came (defects 269-276 rounded what the methods compute, not their argument, Task 5's
+  ruling T5-1). On a group at the float angle `0.4f`, `setAngle(0.4)` turned its pieces by the tiny double difference and fired 2
+  events where Java does nothing; `setX(33.3)` and the others stored the double (`33.3 (not a float)`) and moved the pieces by the
+  double difference, so 27 of the 31 lines of `tests/unit/fixtures/home-furniture-group/java-output.txt` differed when the setters
+  were given the doubles of its float arguments. Found by the review of Task 5 (`setAngle`; reachable from
+  `HomeFurnitureController.ts:1186`, which passes the double `toRadians` of the angle in degrees); the six other setters compare the
+  same way.
+- After: each takes `Math.fround` of its argument first, as Java's parameter does. `scale(float)` does not compare its argument and
+  keeps it as it comes (ruling T5-1).
+- Proof: the tests "HomeFurnitureGroup's setters given a double take its float ... (defect 287)" (the fixture's lines for the doubles)
+  and "... given a double whose float the group holds change nothing and fire nothing ... (defect 287)" (printed by OpenJDK 21: no
+  event, no change), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
