@@ -1106,7 +1106,7 @@ declare class UserPreferences {
     FURNITURE_LIBRARY_TYPE: string;
 
     /** Returns the patterns catalog available to fill plan areas (UserPreferences.js), null when none was set. */
-    getPatternsCatalog(): PatternsCatalog;
+    getPatternsCatalog(): PatternsCatalog | null;
 
     TEXTURES_LIBRARY_TYPE: string;
 

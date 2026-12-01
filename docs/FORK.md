@@ -3716,7 +3716,9 @@ made.
   catalog throw `NullPointerException` (`Cannot invoke "com.eteks.sweethome3d.model.PatternsCatalog.getPattern(String)" because the
   return value of "com.eteks.sweethome3d.model.UserPreferences.getPatternsCatalog()" is null`, printed by OpenJDK 21), which goes on.
 - Before: the converted `catch (ex) {}` ignored it: the wall was read without its pattern.
-- After: `HomeXMLHandler.ignoreIllegalArgument` (defect 234).
+- After: `HomeXMLHandler.ignoreIllegalArgument` (defect 234). Since the io wave's final review (M4), which typed
+  `UserPreferences.getPatternsCatalog()` as nullable, the handler throws the `TypeError` with Java's message itself (ruling T6-5: a
+  message, unnumbered).
 - Reach: a handler given `UserPreferences` that have no patterns catalog (the page's `DefaultUserPreferences` has one). No existing unit,
   golden or e2e test changed outcome.
 - Proof: the case "wall pattern without catalog|nopatterns", red before the fix.

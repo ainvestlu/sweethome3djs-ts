@@ -1429,7 +1429,12 @@ class HomeXMLHandler extends DefaultHandler {
         const pattern: string | null = HomeXMLHandler.get(attributes, "pattern");
         if (pattern != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                wall.setPattern(this.preferences.getPatternsCatalog().getPattern(pattern));
+                const patternsCatalog = this.preferences.getPatternsCatalog();
+                if (patternsCatalog == null) {
+                    // HXH:1509 on preferences without a catalog (UserPreferences.js leaves it null until one is set)
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.PatternsCatalog.getPattern(String)" because the return value of "com.eteks.sweethome3d.model.UserPreferences.getPatternsCatalog()" is null');
+                }
+                wall.setPattern(patternsCatalog.getPattern(pattern));
             });
         }
     }

@@ -559,6 +559,17 @@ for (const [kind, property, body, lines] of LISTENED_SETTERS) {
   });
 }
 
+test('a wall pattern read with preferences without a patterns catalog throws Java\'s NullPointerException, its message too (HXH:1509)', () => {
+  // HXH:1509: this.preferences.getPatternsCatalog().getPattern(pattern) on a null catalog (UserPreferences.js leaves it null until one
+  // is set); the fixture compare above reads every NullPointerException's message as the runtime's, so this test checks the one the
+  // handler writes against Java's, printed by OpenJDK 21 in java-output.txt ("wall pattern without catalog")
+  const handler = new javaPage.HomeXMLHandler(new PatternPreferences(false));
+  handler.homeUrl = 'test://home.sh3d';
+  const text = CASES.get('wall pattern without catalog|nopatterns');
+  assert.throws(() => new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(text),
+    (ex) => describe(ex) === JAVA_OUTPUT.get('wall pattern without catalog').split(/^---\n/m)[0].trimEnd());
+});
+
 test('a <property> without a name gives a property named null, apart from one named "null" (HXH:818-823, next-wave item 3)', () => {
   // HXH:822: this.properties.peek().put(attributesMap.get("name"), attributesMap.get("value")): a HashMap keeps a null key apart
   // from "null"; HXH:926-930 and 1839-1841 set each entry on the home and on the wall (Home.setProperty, HomeObject.setProperty
