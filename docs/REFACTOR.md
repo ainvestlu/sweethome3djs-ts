@@ -300,7 +300,9 @@ its controller while it ran (T3-1 to T7-1). Each line: what was decided; why; th
 - **T5-7**, prices and VAT are compared numerically in the handler fixture: Big.js keeps no scale (the existing `getValueAddedTax`
   finding in `docs/FORK.md`). Cost: a scale difference is not seen there.
 - **T5-8**, the slowdown after Java's floats (saving about 5 times, opening about 1.35 times) is accepted for interactive saves.
-  Cost: slow autosave of large homes in Step 2; next-wave item 25.
+  Cost: the page's auto-recovery (`AutoRecoveryManager`, on in `dev/index.html`) already saves each modified home periodically through
+  the same exporter, so each of those saves pays it too: about 7 µs per float written, the golden `furniture.xml` exported in 1.3 ms
+  instead of 0.25 ms; next-wave item 25.
 - **T6-1**, making the files strict did not move the audit's inventory counts: the audit compiles without `strictNullChecks`, so a
   `number | null` argument still resolves to the primitive overload; no tool change, a note in `docs/AUDIT.md`. Cost: none at run time.
 - **T6-2**, `XMLWriter`'s two-argument `writeAttribute` and `writeText` take `string | null` (a type change only; `replaceByEntities`
@@ -432,12 +434,23 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
     given, where Java's float parameter takes its float: apply `Math.fround` at each Java float parameter a controller reaches, as
     defect 290 did for the furniture classes (`PlanController` and the wall, room, label, polyline, dimension, compass and camera
     controllers). Until then a plan-drawn shape can be one ulp off Java in memory; a saved file stays exact, because the writer rounds.
+    The catalog reaches the same flaw from page code (final review of the io wave, M2): `sh3djs/src/DefaultFurnitureCatalog.js` reads a
+    piece's width, depth and height (`:294-296`), its model rotation (`:450`) and its sashes (`:498`) with JavaScript's `parseFloat`,
+    and nothing rounds them, so `CatalogPieceOfFurniture` (and `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`, `Sash`) keep
+    the doubles and `HomePieceOfFurniture` copies them: a piece dropped from the catalog holds `94.4` where Java's float constructor
+    parameter gives `94.4f`, and `setWidth(piece.getWidth())` then rounds, stores and fires a change where Java does nothing (35 of the
+    300 sizes of the bundled `DefaultFurnitureCatalog.json` are not floats). Round at the catalog classes' Java float constructor
+    parameters, by T6-4's convention.
 24. The furniture classes' hit-test queries (`containsPoint`, the `is*PointAt` methods, `isNameCenterPointAt`, `intersectsRectangle`)
     take Java float parameters that `PlanController` passes as doubles, unrounded (defect 290 rounded the mutators only): round at
     entry as item 23, or in the controller's call, and settle which with the same witness search as defects 110-141.
 25. Speed of a saved home: after Java's floats, saving is about 5 times slower and opening about 1.35 times (about 7 µs per float
     written, 3 µs per float read; the golden `furniture.xml` exports in 1.3 ms instead of 0.25 ms and reads in 1.5 ms instead of
-    1.1 ms). Speed up `Float.toString` (`sh3djs/src/core.js`) if Step 2 autosaves large homes.
+    1.1 ms). The page already saves periodically (final review of the io wave, M3): `AutoRecoveryManager`
+    (`sh3djs/src/SweetHome3DJSApplication.js:853-889`) writes each modified home through the same exporter every
+    `getAutoSaveDelayForRecovery()` milliseconds, and `dev/index.html` turns it on (`autoRecovery: true`), so each of those saves pays the
+    same 7 µs per float written (about 1 ms more for a home the size of the golden `furniture.xml`). Speed up `Float.toString`
+    (`sh3djs/src/core.js`) if large homes make that save noticeable.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

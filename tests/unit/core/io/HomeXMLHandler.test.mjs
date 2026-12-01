@@ -228,7 +228,8 @@ test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &
 // version and properties, the level each wall holds and the model rotation of each piece, then the home written back by
 // HomeXMLExporter (each content as its URL), or the exception thrown, every line in order. Each test reads the same text with the
 // page's SAX parser, as HomeRecorder.js does, prints the same way and compares every line, in order, each number as the text Java
-// writes (Float.toString since the io wave's Task 5; a model value that is not a float prints its double), but:
+// writes (Float.toString since the io wave's Task 5, which rounds the written values to floats: only a modelRotation value that is not
+// a float prints its double, javaFloat below, so a model value that is not a float is seen there and nowhere else), but:
 // - a decimal (price, valueAddedTaxPercentage) as a number: Big.js keeps no scale, so the core writes 12.5 where Java writes 12.50
 //   (docs/FORK.md, "Findings left unfixed", the writeBigDecimalAttribute entry);
 // - a camera time the text does not give is the clock's (Camera's default), in both;
