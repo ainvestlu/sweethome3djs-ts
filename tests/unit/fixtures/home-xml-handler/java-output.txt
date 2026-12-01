@@ -1515,6 +1515,15 @@
 === root furniture visible property and printed level
 ! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getPrint()" because "this.home" is null
 ---
+=== root print
+! java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.setPrint(com.eteks.sweethome3d.model.HomePrint)" because "this.home" is null
+---
+=== root print without orientation
+! org.xml.sax.SAXException: Missing paperOrientation attribute
+---
+=== root print without width
+! org.xml.sax.SAXException: Missing float attribute paperWidth
+---
 === reordered canonical
 @ version 7400
 @ wall w1 level Ground

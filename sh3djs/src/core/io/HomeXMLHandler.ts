@@ -578,9 +578,9 @@ class HomeXMLHandler extends DefaultHandler {
      * @param {string} name
      */
     public endElement(uri: string, localName: string, name: string) {
-        this.elements.pop();
+        HomeXMLHandler.pop(this.elements);
         const parent: string = this.elements.length === 0 ? null : HomeXMLHandler.peek(this.elements);
-        const attributesMap: Map<string, string> = this.attributes.pop();
+        const attributesMap: Map<string, string> = HomeXMLHandler.pop(this.attributes);
         const get = (attribute: string): string => HomeXMLHandler.get(attributesMap, attribute);
         if (this.homeElementName != null && this.homeElementName === name) {
             this.setHomeAttributes(this.home, name, attributesMap);
@@ -594,7 +594,9 @@ class HomeXMLHandler extends DefaultHandler {
         } else if ("compass" === name) {
             this.setCompassAttributes(this.home.getCompass(), name, attributesMap);
         } else if ("print" === name) {
-            this.home.setPrint(this.createPrint(attributesMap));
+            // HXH:610: Java evaluates createPrint before it finds the home null (defect 288)
+            const print = this.createPrint(attributesMap);
+            this.home.setPrint(print);
         } else if (("printedLevel" === name) && ("print" === parent)) {
             if (get("level") == null) {
                 throw new SAXException("Missing level attribute");
@@ -634,7 +636,7 @@ class HomeXMLHandler extends DefaultHandler {
             }
         } else if (("pieceOfFurniture" === name) || ("doorOrWindow" === name) || ("light" === name) || ("shelfUnit" === name) || ("furnitureGroup" === name)) {
             const piece: HomePieceOfFurniture = "furnitureGroup" === name
-                ? this.createFurnitureGroup(name, attributesMap, this.groupsFurniture.pop())
+                ? this.createFurnitureGroup(name, attributesMap, HomeXMLHandler.pop(this.groupsFurniture))
                 : this.createPieceOfFurniture(name, attributesMap);
             this.setPieceOfFurnitureAttributes(piece, name, attributesMap);
             if (this.homeElementName != null && this.homeElementName === parent) {
@@ -774,8 +776,8 @@ class HomeXMLHandler extends DefaultHandler {
         }
         if (!("property" === name) && !("furnitureVisibleProperty" === name) && !("textStyle" === name)) {
             // Clear properties and text styles that may be cited in child elements
-            this.properties.pop();
-            this.textStyles.pop();
+            HomeXMLHandler.pop(this.properties);
+            HomeXMLHandler.pop(this.textStyles);
         }
     }
 
@@ -1861,6 +1863,20 @@ class HomeXMLHandler extends DefaultHandler {
             throw new EmptyStackException();
         }
         return stack[stack.length - 1];
+    }
+
+    /**
+     * Removes and returns the top of <code>stack</code>, or throws Java's EmptyStackException when it is empty, as <code>Stack.pop</code>
+     * (defect 289).
+     * @private
+     */
+    private static pop<T>(stack: T[]): T {
+        if (stack.length === 0) {
+            throw new EmptyStackException();
+        }
+        const top = stack[stack.length - 1];
+        stack.length--;
+        return top;
     }
 
     /**

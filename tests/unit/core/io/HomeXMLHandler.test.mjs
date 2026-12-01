@@ -633,3 +633,16 @@ for (const [kind, property, body, lines] of LISTENED_SETTERS) {
     assert.ok(home instanceof javaPage.Home);
   });
 }
+
+test('HomeXMLHandler.endElement with no element open throws Java\'s EmptyStackException (HXH:595, defect 289)', () => {
+  // HXH:595: this.elements.pop() of an empty java.util.Stack. Printed by OpenJDK 21 (EndProbe: new HomeXMLHandler(preferences)
+  // .endElement("", "", "home"), on a new handler and after startDocument()): "java.util.EmptyStackException: null" both times.
+  for (const started of [false, true]) {
+    const handler = new javaPage.HomeXMLHandler(new PatternPreferences(true));
+    if (started) {
+      handler.startDocument();
+    }
+    assert.throws(() => handler.endElement('', '', 'home'), (ex) => ex instanceof javaPage.EmptyStackException
+      && javaClassOf(ex) === 'java.util.EmptyStackException');
+  }
+});

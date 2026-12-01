@@ -525,6 +525,8 @@ the 15 counted are, in order:
 | 285 | io wave, Task 5: `Compass.move` added `dx` and `dy` to its center in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
 | 286 | io wave, Task 5: `ObserverCamera.move` added `dx` and `dy` to its location in doubles where Java stores float sums | `git log --grep "(defects 279-286)"` |
 | 287 | io wave, Task 6: `HomeFurnitureGroup`'s `setAngle`, `setX`, `setY`, `setWidth`, `setDepth`, `setHeight` and `setElevation` compared a double argument with the float they hold, where Java's float parameter takes the float of it | `git log --grep "(defect 287)"` |
+| 288 | io wave, Task 6: `HomeXMLHandler` threw a NullPointerException for a root `print` element before reading its attributes, where Java throws their SAXException | `git log --grep "(defects 288-289)"` |
+| 289 | io wave, Task 6: `HomeXMLHandler.endElement` with no element open returned where Java's stacks throw an EmptyStackException | `git log --grep "(defects 288-289)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4220,6 +4222,30 @@ made.
 - Proof: the tests "HomeFurnitureGroup's setters given a double take its float ... (defect 287)" (the fixture's lines for the doubles)
   and "... given a double whose float the group holds change nothing and fire nothing ... (defect 287)" (printed by OpenJDK 21: no
   event, no change), red before the fix.
+
+### HomeXMLHandler set a print on a missing home before reading it (2026-12-01, io wave, Task 6; defect 288)
+
+- Java: `endElement` (`HomeXMLHandler.java:609-610`, the `print` branch) runs `this.home.setPrint(createPrint(attributesMap))`: Java evaluates the
+  argument before it invokes `setPrint` on `this.home`, so a `print` element read while the handler has no home (a document whose root
+  is `print`) first reads the print's attributes. Printed by OpenJDK 21 (the handler fixture, cases "root print without orientation" and
+  "root print without width"): `SAXException: Missing paperOrientation attribute`, `SAXException: Missing float attribute paperWidth`;
+  with every attribute ("root print"), the NullPointerException of `setPrint`.
+- Before: JavaScript reads the member `this.home.setPrint` first, so the null home threw a `TypeError` before the attributes were read:
+  a NullPointerException where Java throws a SAXException.
+- After: the print is made first, then set on the home.
+- Reach: a malformed `Home.xml` (a document whose root element is `print`). Proof: the three fixture cases, the two without an attribute
+  red before the fix.
+
+### HomeXMLHandler.endElement with no element open did not throw (2026-12-01, io wave, Task 6; defect 289)
+
+- Java: `endElement` starts with `this.elements.pop()` and `this.attributes.pop()` (`HomeXMLHandler.java:595`, `:597`), and pops the
+  group furniture, property and text style stacks (`:654`, `:831-832`), each a `java.util.Stack` whose `pop` throws an
+  `EmptyStackException` when it is empty. Printed by OpenJDK 21 (`new HomeXMLHandler(preferences).endElement("", "", "home")`, on a new
+  handler and after `startDocument()`): `java.util.EmptyStackException: null` both times.
+- Before: JavaScript's `Array.prototype.pop` returns `undefined` on an empty array: the call returned without an exception.
+- After: the five pops go through `HomeXMLHandler.pop`, which throws the `EmptyStackException` bridge, as the existing `peek` does.
+- Reach: a SAX parser calls `endElement` only after the matching `startElement`; a direct call (a subclass, a test) reaches it. Proof:
+  the test "HomeXMLHandler.endElement with no element open throws Java's EmptyStackException (defect 289)", red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
