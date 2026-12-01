@@ -29,5 +29,5 @@ interface Light extends PieceOfFurniture {
     getLightSources(): LightSource[];
 
     /** Returns a copy of the material names of the light sources in the 3D model managed by this light. */
-    getLightSourceMaterialNames(): string[];
+    getLightSourceMaterialNames(): Array<string | null>;
 }

@@ -346,10 +346,6 @@ declare class StringBuilder {
 }
 
 /**
- * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
- * @private
- */
-/**
  * A bridge to the JavaScript implementation of java.lang.Integer.parseInt (src/core.js).
  * @private
  */
@@ -387,6 +383,10 @@ declare namespace BigDecimal {
     function parse(text: string): Big;
 }
 
+/**
+ * A bridge to the JavaScript implementation of java.lang.Float (src/core.js).
+ * @private
+ */
 declare namespace Float {
     /** Returns the IEEE 754 single-precision bits of <code>value</code> as a signed int, every NaN as 0x7fc00000. */
     function floatToIntBits(value: number): number;
@@ -1679,7 +1679,7 @@ declare class LengthUnit {
 }
 
 declare class DefaultUserPreferences extends UserPreferences {
-    public constructor(readCatalogs: boolean, localizedPreferences: UserPreferences);
+    public constructor(readCatalogs: boolean, localizedPreferences: UserPreferences | null);
 }
 
 

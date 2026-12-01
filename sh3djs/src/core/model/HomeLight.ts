@@ -33,7 +33,7 @@ class HomeLight extends HomePieceOfFurniture implements Light {
     // The fields, in the order the constructor sets them (the keys the page's recorder sends, tests/unit/core/recorder-keys.test.mjs)
     private lightSources: LightSource[];
 
-    private lightSourceMaterialNames: string[];
+    private lightSourceMaterialNames: Array<string | null>;
 
     private power: number;
 
@@ -129,7 +129,7 @@ class HomeLight extends HomePieceOfFurniture implements Light {
      * Returns the material names of the light sources in the 3D model managed by this light.
      * @return a copy of light source material names array.
      */
-    public getLightSourceMaterialNames(): string[] {
+    public getLightSourceMaterialNames(): Array<string | null> {
         if (this.lightSourceMaterialNames.length === 0) {
             return this.lightSourceMaterialNames;
         } else {
@@ -142,7 +142,7 @@ class HomeLight extends HomePieceOfFurniture implements Light {
      * Once this light is updated, listeners added to this light will receive a change notification.
      * @param lightSourceMaterialNames material names of the light sources
      */
-    public setLightSourceMaterialNames(lightSourceMaterialNames: string[]): void {
+    public setLightSourceMaterialNames(lightSourceMaterialNames: Array<string | null>): void {
         if (!Arrays.equals(lightSourceMaterialNames, this.lightSourceMaterialNames)) {
             const oldLightSourceMaterialNames = this.lightSourceMaterialNames.length === 0
                 ? this.lightSourceMaterialNames

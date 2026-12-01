@@ -646,3 +646,26 @@ test('HomeXMLHandler.endElement with no element open throws Java\'s EmptyStackEx
       && javaClassOf(ex) === 'java.util.EmptyStackException');
   }
 });
+
+test('the ClassCastException of a camera that is not an ObserverCamera names the constructor of a class without a Java name (HXH:642, carried item f)', () => {
+  // HXH:642 casts the camera of attribute observerCamera to ObserverCamera; Java's message names the camera's class
+  // (getClass().getName(), printed by OpenJDK 21 for a Camera in java-output.txt, case "camera as observer camera"). A
+  // resolveObject override may give an object of a class the core does not name: the message then names its constructor, as getId's
+  // does (a runtime limit, ruling T3-3 of the io wave), where it read "class undefined".
+  function BareCamera() {}
+  BareCamera.prototype = Object.create(javaPage.Camera.prototype);
+  BareCamera.prototype.constructor = BareCamera;
+  class BareCameraHandler extends javaPage.HomeXMLHandler {
+    resolveObject(elementObject, elementName, attributes) {
+      return elementObject instanceof javaPage.Camera && elementName === 'camera'
+        ? Object.assign(new BareCamera(), elementObject) : elementObject;
+    }
+  }
+  const handler = new BareCameraHandler(new PatternPreferences(true));
+  handler.homeUrl = 'test://home.sh3d';
+  const xml = '<home version="7400"><camera attribute="observerCamera" x="1.5" y="2.5" z="3.5" yaw="0.5" pitch="0.25" fieldOfView="1.25"/></home>';
+  assert.throws(() => new javaPage.SAXParser(handler, handler, handler, handler, handler).parseString(xml),
+    (ex) => javaClassOf(ex) === 'java.lang.ClassCastException' && ex.message === 'class BareCamera cannot be cast to class '
+      + 'com.eteks.sweethome3d.model.ObserverCamera (BareCamera and com.eteks.sweethome3d.model.ObserverCamera are in unnamed module of '
+      + 'loader \'app\')');
+});

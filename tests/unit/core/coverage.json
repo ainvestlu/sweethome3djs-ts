@@ -34,16 +34,16 @@
   },
   "sh3djs/src/core/io/HomeXMLHandler.ts": {
     "lines": {
-      "covered": 1998,
-      "total": 1998
+      "covered": 2022,
+      "total": 2022
     },
     "branches": {
-      "covered": 487,
-      "total": 488
+      "covered": 492,
+      "total": 493
     },
     "functions": {
-      "covered": 58,
-      "total": 58
+      "covered": 59,
+      "total": 59
     },
     "setAside": {
       "branches": {

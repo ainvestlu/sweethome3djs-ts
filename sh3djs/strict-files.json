@@ -1,5 +1,6 @@
 [
   "sh3djs/src/core/io/HomeXMLExporter.ts",
+  "sh3djs/src/core/io/HomeXMLHandler.ts",
   "sh3djs/src/core/io/ObjectXMLExporter.ts",
   "sh3djs/src/core/io/XMLWriter.ts",
   "sh3djs/src/core/model/AspectRatio.ts",
