@@ -114,7 +114,9 @@ overload of another type, `other(Integer)` beside `other(T)` with `T` bound to `
   (`XMLWriter.writeFloatAttribute(String, float)` and `writeLongAttribute(String, long)` reach their boxed twins `(String, Float)`
   and `(String, Long)`, which write the same text for a value that is not null: `shadowed-by-boxed-twin`; since the io wave's
   Task 2 each pair is a form-2 family, one overload signature per shape, both shapes on one branch, and the note names the boxed
-  shape, which reaches the primitive one's branch); 3 by design
+  shape, which reaches the primitive one's branch; making a file strict does not move these counts: the audit compiles without
+  `strictNullChecks`, so a `number | null` argument still resolves to the primitive overload, as Task 6 of the io wave found when the
+  inventory did not change); 3 by design
   (`FurnitureController.sortFurniture`, `toggleFurnitureSort` and `toggleFurnitureVisibleProperty` of a `SortableProperty`
   reach their `String` twins: a `*Property` enum is its name in the JS, `shadowed-by-property-twin`);
 - the Java superclass against the TS one (`hierarchy`, with JSweet's mappings: `Exception` to `Error`, `EventObject`,

@@ -14,8 +14,8 @@ after plan 3; plan 4 added `CatalogPieceOfFurniture`, `CatalogDoorOrWindow`, `Ca
 `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeFurnitureGroup`, `HomeLight`, `HomeShelfUnit` and `Home`), none set aside and no
 leftover in the source; the model holds 17641 lines and 0 `any` (21098 and 1084 after plan 3), the whole core 2244 `any` (3328
 after plan 3) and 5288 `tsc --strict` errors (7398 after plan 3; `docs/TYPING.md`). Plan 4 fixed defects 105-209, Step 1d
-defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next wave (io, then
-viewcontroller): carried from Step 1d". The fix round of plan 4's final review (2026-11-27, the commits after that one, up to
+defects 16-209 (`docs/FORK.md`). Its rulings are in "Rulings of plan 4" below; what it leaves, in "Next wave (viewcontroller): carried from the io wave"
+(first written as "Next wave (io, then viewcontroller)"). The fix round of plan 4's final review (2026-11-27, the commits after that one, up to
 `docs: final review fix round of plan 4`) fixed defects 210-219 (Step 1d: 16-219), closed next-wave item 22 and left every file at
 stage 3; the model then holds 17639 lines (`Label.ts` and `Polyline.ts` one more each, `HomeObject.ts` four fewer), the core still
 2244 `any` and 5288 `tsc --strict` errors. The table below is the state after that fix round.
@@ -107,7 +107,7 @@ committed: this section is their record). Each line: what was decided; why; the 
   non-goals and "After this wave": `io/` next): items 2, 3 (`videoSpeed`, the `Room` and `Label` angles, PR-8's `move` sums), 5, 6
   (except `HomePieceOfFurniture`'s 2), 9, 13, 17, 19 (`HomeFurnitureController`'s part), 20, 22, 23, 29 and 39 of the batch-4 list
   below; why: the model refactor changes no controller, io or page file beyond PF4-4; cost: these mismatches stay a wave longer, and
-  none has a live caller that shows it today. They are rewritten in "Next wave (io, then viewcontroller): carried from Step 1d" below.
+  none has a live caller that shows it today. They are rewritten in "Next wave (viewcontroller): carried from the io wave" below.
 - **P4-C**, the upstream caches (items 10 and 11) stay as Java has them: `Polyline`'s stale path and shape and `Wall`'s one shape for
   both outlines are upstream's own behaviour, pinned by tests; why: the fork's rule is Java fidelity; cost: a hit test after a
   thickness or cap change, or after a neighbour's move, uses the old shape until the points change; the fix is the one each item
@@ -212,45 +212,135 @@ same form:
 - *An alias of an alias* (next-wave item 21) stays carried; why: it fails safe and no core file writes one; cost: none until one is
   written.
 
-## Next wave (io, then viewcontroller): carried from Step 1d
+## The io wave
 
-Written at the end of Step 1d (2026-11-27, plan 4's Task 9), so the next wave starts from them; line numbers are those of the tree at
-that commit. The next wave takes `io/` first, then `viewcontroller/` (spec, "After this wave"); page code waits for Steps 2 and 3.
+The wave that followed Step 1d (2026-11-30 to 2026-12-01; plan `docs/superpowers/plans/2026-11-27-io-refactor.md`, process of the Step 1d
+spec): the four files of `sh3djs/src/core/io/` taken through the three stages, and the floats a home saves made Java's (item 1 of
+the old next-wave list). Seven tasks: 1, the tooling (`npm run refactor:status` lists the `io/` files beside the model files, the
+`Float.toString` and `Float.parseFloat` bridges, the `Path2DFloat` helper for a turned float path, the `NumberFormatException`
+bridge); 2, `XMLWriter`; 3, `ObjectXMLExporter` and `HomeXMLExporter` to stage 2; 4, `HomeXMLHandler` to stage 2; 5, Java's floats in
+the model and the io; 6, the strict rewrites of the exporter and the handler; 7, these documents. Every file is at stage 3 and on
+the strict list (`npm run refactor:status`: 62 model files and 4 io files, all 3; none set aside, no leftover in the source).
+
+| File | Lines 3f253bf | `any` 3f253bf | Lines now | `any` now | Stage |
+|---|---:|---:|---:|---:|---:|
+| `HomeXMLExporter.ts` | 1572 | 260 | 1207 | 0 | 3 |
+| `HomeXMLHandler.ts` | 1966 | 113 | 2023 | 0 | 3 |
+| `ObjectXMLExporter.ts` | 73 | 3 | 68 | 0 | 3 |
+| `XMLWriter.ts` | 284 | 28 | 283 | 0 | 3 |
+| **4 files** | 3895 | 404 | 3581 | 0 | |
+
+Final numbers (2026-12-01): defects 220-290 fixed (71; 16-290 with Step 1d; `docs/FORK.md`); the whole core 1840 `any` (2244 at the
+wave's start; 0 in the model and in `io/`) and 5113 `tsc --strict` errors (5288; `docs/TYPING.md`); 1814 unit tests; the golden
+files unchanged but for the float texts of Task 5, each listed with its defect and checked against Java's float of the old text
+(`golden/*.pre-floats.xml`). Task 5's cost, measured: saving about 5 times slower, opening about 1.35 times (next-wave item 25).
+
+### Rulings of the io wave
+
+Those made writing the plan (P5-A to P5-D, from its "Rulings made writing this plan"), those made before it ran (PF5-1) and those of
+its controller while it ran (T3-1 to T6-7). Each line: what was decided; why; the cost if it was wrong. Each can be undone.
+
+- **P5-A**, the io wave follows the Step 1d spec: its stages, gates and process apply to `io/`; `viewcontroller/` waits for the user's
+  demo and this plan stops after `io/`. Why: the spec's "After this wave". Cost: none, the process is the same one.
+- **P5-B**, the stage tooling covers `io/`: `npm run refactor:status` lists the io files beside the model files, so stage 3 is checked
+  the same way. Why: one measure for both folders. Cost: a small change to `bin/lib/refactor-status.mjs` and its test.
+- **P5-C**, a saved home writes Java's floats: the model setters and sums take `Math.fround` where Java stores a float,
+  `XMLWriter.writeFloatAttribute` and `HomeXMLExporter.floatToString` write `Float.toString` (`3.1415927`, `1.0E-5`), and
+  `HomeXMLHandler` reads float attributes as `Float.parseFloat` does. Why: a home saved by the desktop editor must read, and write
+  back, its own texts. It is a change of the written values, not of the format or the schema. Cost: saved homes differ in the last
+  digits from before; Task 5's commits are separate and revert as a block.
+- **P5-D**, the `Path2DFloat` helper for a turned float path (`createTransformedShape`, beside `rectangle`, `ellipse` and
+  `spanningRectangle`): `HomeFurnitureGroup` needs it. Why: the group's piece outlines are `Path2D.Float`s turned by Java and rounded
+  to floats at every point. Cost: none.
+- **PF5-1**, the existing `tests/unit/core/io/*.test.mjs` files are the stage-1 test homes, and the golden copies from before the
+  floats are named `golden/<name>.pre-floats.xml`. Cost: none.
+- **T3-1**, the audit change of Task 3 (`bin/lib/java-signatures.mjs` recognises the bridge methods javac makes for a generic
+  override, so the removed dispatchers do not flag a false `inherited-unreachable`) is in scope: the stage-2 removal needed it, and it
+  has a test written first. Cost: a real `inherited-unreachable` shape hidden; the task's review checked it masks none.
+- **T3-2**, Java's `ClassCastException` on a raw-typed call of an exporter's override is not reproduced (the wrong-class object goes
+  into the typed override); it stays in `docs/FORK.md`, "Findings left unfixed". Why: the TypeScript types guard typed callers. Cost:
+  a raw JavaScript caller gets another error.
+- **T3-3**, `HomeXMLExporter.getId`'s message names the JavaScript constructor (`String`) for a value outside the core, not
+  `java.lang.String`: a runtime limit with a test, not a numbered defect. Cost: one message text.
+- **T4-1**, in stage 2 the handler's float `catch (NumberFormatException)` blocks were removed (JavaScript's `parseFloat` never throws,
+  so they were unreachable); Task 5 restored each with Java's message when it switched to `Float.parseFloat` (each site carried a
+  comment). Cost: a site forgotten; the review of Task 5 checked each against the comments.
+- **T4-2**, Java's expected outputs for the handler live in fixture files (`tests/unit/fixtures/home-xml-handler/cases.txt` and
+  `java-output.txt`, the probe as `#` lines), as `docs/TESTING.md` describes. Cost: fixture upkeep only.
+- **T4-3**, new bridges in `sh3djs/src/core.js` outside the task's file list (`Integer.parseInt`, `Long.parseLong` and
+  `parseLongToInt`, `BigDecimal.parse`, `JavaString.split`, `ClassCastException`): the handler's Java calls them, and each is tested
+  against OpenJDK 21 fixtures (`tests/unit/fixtures/java-parse/`). Cost: a bridge bug reaches every later caller.
+- **T4-4**, defect 234 is one number for the catch-all against `catch (IllegalArgumentException)` pattern that recurs in four
+  methods (reachable only through a `resolveObject` override); defects 229 and 233 stay separate. Cost: one row covers four sites.
+- **T4-5**, the handler fixture compared numbers to 6 significant digits while the model still held doubles; Task 5 compared them
+  exactly once floats were Java's. Cost: a 7th-digit mismatch hidden until then.
+- **T4-6**, defect 250 (a `NumberFormatException` is no longer swallowed by the handler's `IllegalArgumentException` catches: in Java
+  it is a subclass, in the JS edition its bridge is not an instance of the other, so the helper checks `__classes`,
+  `docs/TESTING.md`) was numbered beyond the review's list because it is the same family and was confirmed against OpenJDK 21; the two `--allow-drop` records of `Polyline.ts`
+  (a V8 block merge, emitted branch only) were accepted with their reasons in the commit. Cost: a real `Polyline` coverage loss
+  hidden as a merge; Task 5's review looked again (T5-5).
+- **T5-1**, a setter's parameter is not rounded; `Math.fround` goes only where Java stores or casts a result (the earlier defects'
+  convention), and the writer and `floatToString` round their inputs, so saved homes are exact. Cost, as amended after its review:
+  a caller that passes a non-float double can leave a model one ulp off Java in memory, and a setter that compares its argument
+  before storing differs from Java (`HomeFurnitureGroup.setAngle(0.3)` on a group at the float `0.3` turned its pieces and fired three
+  events where Java does nothing, reachable from `HomeFurnitureController`); ruling T6-4 changed the convention for those.
+- **T5-2**, Task 5's first commit holds the io switch with the `Room` and `Label` angles, because the round-trip test needs both; the
+  seven commits revert as a block. Cost: none beyond that block.
+- **T5-3**, the moves of `HomePieceOfFurniture`, `Compass` and `ObserverCamera` were fixed beyond item 1's list (defects 284-286), by
+  the same idiom. Cost: none.
+- **T5-4**, a furniture group's bounds follow OpenJDK 21 (`Rectangle2D.Double`), not the `Rectangle2D.Float` the old item said (defect
+  268). Java wins. Cost: none.
+- **T5-5**, two more `--allow-drop` records of `Polyline.ts` (a V8 block merge, only an emitted branch left): accepted, and looked at
+  again by the final review because they recur. Cost: a real coverage loss hidden.
+- **T5-6**, the filter of `golden.mjs` that keeps `*.pre-floats.xml` has no unit test (a break fails `bin/check-build` anyway).
+  Cost: none known.
+- **T5-7**, prices and VAT are compared numerically in the handler fixture: Big.js keeps no scale (the existing `getValueAddedTax`
+  finding in `docs/FORK.md`). Cost: a scale difference is not seen there.
+- **T5-8**, the slowdown after Java's floats (saving about 5 times, opening about 1.35 times) is accepted for interactive saves.
+  Cost: slow autosave of large homes in Step 2; next-wave item 25.
+- **T6-1**, making the files strict did not move the audit's inventory counts: the audit compiles without `strictNullChecks`, so a
+  `number | null` argument still resolves to the primitive overload; no tool change, a note in `docs/AUDIT.md`. Cost: none at run time.
+- **T6-2**, `XMLWriter`'s two-argument `writeAttribute` and `writeText` take `string | null` (a type change only; `replaceByEntities`
+  throws Java's `NullPointerException`) rather than twelve explicit null checks. Cost: a null caller gets the runtime's TypeError.
+- **T6-3**, type-only changes outside the task's file list: the material names of `Light`, `CatalogLight` and `HomeLight` are
+  `Array<string | null>`, and the declaration of `DefaultUserPreferences` takes a nullable second parameter, because they type what the
+  handler stores. Cost: none.
+- **T6-4**, a Java `float` parameter that a reachable controller passes a double takes `Math.fround` at entry: defect 287 for the
+  group's setters, defect 290 for `scale`, the sizes, positions, angles, name offsets, shininess, wall values, power and `move` of
+  `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeLight` and `HomeFurnitureGroup` (`scale(1.3)` had differed from Java on 10 of 31
+  fixture lines, reachable from `HomeFurnitureController` and `PlanController`). This amends T5-1's convention. Cost: a method
+  rounded that no caller reaches.
+- **T6-5**, message-only changes stay unnumbered (the exporter's enum getters, the `CUSTOMIZED` polyline `NullPointerException`, the
+  handler's `NullPointerException`s on a null home, the naming of the `ClassCastException`), as in plan 4's Task 4. Cost: a message
+  that differs from Java's goes unrecorded in `docs/FORK.md`.
+- **T6-6**, the members of `HomeXMLExporter` that its inner exporter classes call have no TypeScript modifier, because a namespace
+  class cannot reach a `protected` or `private` one; a TSDoc note says so. Cost: wider visibility than Java's.
+- **T6-7**, `Wall`, `Room`, `Label`, `Polyline`, `DimensionLine`, `Compass` and the cameras still store the doubles controllers hand
+  them: seven model files outside the io wave. Carried as next-wave item 23. Cost: a plan-drawn shape can be one ulp off Java until
+  then; saved files stay exact.
+
+## Next wave (viewcontroller): carried from the io wave
+
+Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), and
+rewritten at the end of the io wave (2026-12-01): items 1-3 (`io/`) are closed and item 20 is half done; items 23-25 are new. Item
+numbers are kept, since the other documents cite them; line numbers are those of the tree at plan 4's close, so search for the
+text. The next wave takes `viewcontroller/` (spec, "After this wave"); page code waits for Steps 2 and 3.
 Items 1, 2, 4, 6, 10, 11, 14, 15, 17 and 18 are also under `docs/FORK.md`, "Findings left unfixed"; the others are recorded here and
 in the earlier carry lists below. The batch-4 list further down is kept as history: each of its items is marked done in plan 4, closed
 by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rulings: clones copy their fields and share nothing
 (P4-D); the `Collator` bridge is ICU at Java's strengths (P4-F, PF4-5); an outline Java builds in floats is built through
 `Path2DFloat` (PF4-6); a renamed field is a recorder-key change, listed for Step 2 (PF4-7).
 
-**`io/`**
-1. Floats saved in every home: each changes together with `HomeXMLExporter`'s float writing, so that a default home still omits its
-   defaults and a Java-saved value writes back as it reads (batch-4 items 3, PR-8; `docs/FORK.md`):
-   - the default `videoSpeed`, the double `2400 / 3600` (`HomeEnvironment.ts:185`) where `HomeEnvironment.java:147` stores the float;
-     the exporter's default, `HomeXMLExporter.ts:740`;
-   - `Room.setNameAngle` / `setAreaAngle` (`Room.ts:200`, `:398`, `toPositiveAngle` at `:408`; `Room.java:203`, `:448` cast to a float)
-     and `Label.toPositiveAngle` (`Label.ts:236`); `tests/unit/core/model/Room.test.mjs` pins the angle a round trip writes today, with
-     Java's `4.7831855` in its comment;
-   - `HomePieceOfFurniture.setAngle`, `setNameAngle`, `setPitch` and `setRoll` (`(float)` of the angle in [0, 2π),
-     `HomePieceOfFurniture.java:661`, `:1374`, `:1399`, `:1427`) and `scale`'s float products (`:901-903`);
-   - `HomeFurnitureGroup`: the float sums and products it stores in its pieces (`HomeFurnitureGroup.java:924-1129`), and the values
-     `updateLocationAndSize` (`HomeFurnitureGroup.java:156-258`, `HomeFurnitureGroup.ts:164-268`) stores for the group itself from
-     Java floats: the elevation (a float difference, `:178-204`), the `height` and `dropOnTopElevation` sums (`float` locals,
-     `:206-216`), the width, depth and height (`(float)` of the bounds, `:240-253`), `x` and `y` (the `Point2D.Float` centre turned in
-     place, `:236-238`, `:255-256`) and `dropOnTopElevation` (a float division, `:254`). Its piece outlines (`:218-234`) are
-     `GeneralPath`s (`Path2D.Float`) turned by `createTransformedShape`, which rounds every turned point to a float, and bounded by
-     `getBounds2D` and `Rectangle2D.add` into a `Rectangle2D.Float`; `HomeFurnitureGroup.ts:225-245` builds them in geom.js doubles.
-     `Path2DFloat` has no helper that turns an existing float path (only `rectangle`, `ellipse` and `spanningRectangle`): the next
-     wave needs one, beside them in `sh3djs/src/core.js` (final review of plan 4, M2);
-   - `Home`'s default cameras (`Home.java:412-416`: `(float)Math.PI`, ...), which every saved home writes (`golden/*.xml`:
-     `yaw='3.141592653589793'` where Java writes `3.1415927`);
-   - the `move` of `Polyline` (`Polyline.ts:735`), `Label` (`:295`), `DimensionLine` (`:603`), `Room` (`:757`) and `Wall` (`:1022`),
-     which add `dx` and `dy` in doubles where Java stores float sums.
-2. `HomeXMLExporter` writes a point of one coordinate as `y='undefined'` (`HomeXMLExporter.ts:1229` for a room, `:1314` for a
-   polyline) where Java reads `point [1]` and throws (`HomeXMLExporter.java:665-669`, `:712-716`; PR-7). No live caller makes such a
-   point (batch-4 item 9).
-3. A property named null: `HomeObject.getPropertyNames()` and `Home.getPropertyNames()` (defect 199) list it as null, and
-   `HomeXMLExporter.ts:123` and `:405` sort and write it where Java's sort throws a `NullPointerException`; `HomeXMLHandler` can make
-   one from a `<property>` element without a name (batch-4 item 22, its io part).
+**`io/`** (items 1-3 closed by the io wave, 2026-12-01; the text that was here is in git history, the record is "The io wave" above)
+1. *Closed (defects 251-286, 290; ruling P5-C).* Floats saved in every home: the writer and the reader use Java's floats
+   (`Float.toString`, `Float.parseFloat`), the model setters and sums take `Math.fround` where Java stores a float: `videoSpeed` (262),
+   the angles of `Room`, `Label` and the furniture (258-266), `scale` (267), the group's sums and `updateLocationAndSize` (268-277),
+   `Home`'s default cameras (278) and the `move` of every class (279-286). The group's piece outlines are `Rectangle2D.Double` in
+   OpenJDK 21, not the `Rectangle2D.Float` this item first said (defect 268): the float rounding is at the points the outlines are
+   built from, which `Path2DFloat.createTransformedShape` now turns. Setters that compare their argument first round it (287, 290).
+2. *Closed (defects 224, 225).* A point of one coordinate throws Java's `ArrayIndexOutOfBoundsException`.
+3. *Closed (defects 226, 227, 244, 245).* A property named null: the exporter's sort throws as Java's does, the handler keeps the null
+   name in a `Map` (and a property named `__proto__`).
 
 **`viewcontroller/`**
 4. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
@@ -319,15 +409,28 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
     on them; an `is_dir` test before `mkdir` and the harness's PHP flags would silence them (batch-4 item 41).
 
 **Tooling**
-20. `overload-shared` (`bin/lib/java-signatures.mjs`) needs a ruling on boxed and `*Property` twins (which `shadowing()` treats as one
-    shape) before `XMLWriter.writeFloatAttribute` / `writeLongAttribute` (io) or the `FurnitureController` `*Property` families
-    (viewcontroller) go form 2 (P2-E; batch-4 item 17).
+20. `overload-shared` (`bin/lib/java-signatures.mjs`) needed a ruling on boxed and `*Property` twins (which `shadowing()` treats as one
+    shape). *Its boxed-twin half is done in the io wave (Task 2)*: `XMLWriter.writeFloatAttribute` and `writeLongAttribute` are form-2
+    families, one overload signature per shape, the boxed shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half
+    stays carried*: the `FurnitureController` `*Property` families (viewcontroller) go form 2 only after it (P2-E; batch-4 item 17).
 21. The signature audit follows one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias
     (`type A = B`, `B` the tuple): it reports the diagnostic `tuple overload: ... not written as a tuple type or a plain alias of one`
     instead, which fails safe (deferred minor of plan 4, Task 4).
 22. *Closed in the final review's fix round* (c959c2f): `tests/unit/core/Path2DFloat.test.mjs` now has the zero-size ellipse (a path
     of coinciding points) and the `-0` width ellipse (a flat path), with OpenJDK 21's values; the bridge was right (deferred minor of
     plan 4, Task 5's second re-review).
+
+**Found by the io wave** (for the viewcontroller wave; the convention is ruling T6-4, "Rulings of the io wave")
+23. `Wall`, `Room`, `Label`, `Polyline`, `DimensionLine`, `Compass` and the cameras store a double argument from a controller as
+    given, where Java's float parameter takes its float: apply `Math.fround` at each Java float parameter a controller reaches, as
+    defect 290 did for the furniture classes (`PlanController` and the wall, room, label, polyline, dimension, compass and camera
+    controllers). Until then a plan-drawn shape can be one ulp off Java in memory; a saved file stays exact, because the writer rounds.
+24. The furniture classes' hit-test queries (`containsPoint`, the `is*PointAt` methods, `isNameCenterPointAt`, `intersectsRectangle`)
+    take Java float parameters that `PlanController` passes as doubles, unrounded (defect 290 rounded the mutators only): round at
+    entry as item 23, or in the controller's call, and settle which with the same witness search as defects 110-141.
+25. Speed of a saved home: after Java's floats, saving is about 5 times slower and opening about 1.35 times (about 7 µs per float
+    written, 3 µs per float read; the golden `furniture.xml` exports in 1.3 ms instead of 0.25 ms and reads in 1.5 ms instead of
+    1.1 ms). Speed up `Float.toString` (`sh3djs/src/core.js`) if Step 2 autosaves large homes.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
@@ -469,7 +572,7 @@ its final review's fix round (items 4, 12 and 36-39). Line numbers are those of 
 marked there, and the ones still open are carried here.
 
 Closed by plan 4 (2026-11-27, Step 1d done): each item is marked done in plan 4 (with its task and defects), closed by a ruling, or
-carried on in "Next wave (io, then viewcontroller): carried from Step 1d" above, under the item number given there. Kept as written,
+carried on in "Next wave (viewcontroller): carried from the io wave" above, under the item number given there. Kept as written,
 with those marks, because plan 4's files and `docs/FORK.md` cite it.
 
 **Scope**
@@ -479,7 +582,7 @@ with those marks, because plan 4's files and `docs/FORK.md` cite it.
    more than plan 3's 7,400 lines, so the next plan may split them (P2-B's rule holds: a subclass never goes ahead of its base).
    *Done in plan 4* (Tasks 3-8): the 10 files at stage 3, in one plan (ruling P4-A).
 2. The leads below that live in controllers, io and page code (P3-A), each with the class that takes it.
-   *Carried* (ruling P4-B): "Next wave (io, then viewcontroller): carried from Step 1d", items 1-17.
+   *Carried* (ruling P4-B): "Next wave (viewcontroller): carried from the io wave" (first written as "carried from Step 1d"), items 1-17.
 
 **Conventions** (the next plan states them once, for every task): batch 3's block below as amended by U-1 to U-3, with plan 3's
 rulings: caches a plain strong reference (PR-4); floats that change an integer, a boolean or a value beyond P3-C's tolerance are

@@ -457,7 +457,7 @@ the 15 counted are, in order:
 | 217 | Step 1d plan 4, final review: `ObserverCamera.intersectsRectangle` tested a rectangle stored in doubles where Java's `Rectangle2D.Float` stores floats (ruling PR-5) | `git log --grep "(defects 210-217)"` |
 | 218 | Step 1d plan 4, final review: `Label.getGroundElevation` added the level's elevation in doubles (defect 166's mismatch, an overflow) | `git log --grep "(defects 218, 219)"` |
 | 219 | Step 1d plan 4, final review: `Polyline.getGroundElevation` added the level's elevation in doubles (defect 166's mismatch, an overflow) | `git log --grep "(defects 218, 219)"` |
-| 220 | io wave, Task 2: `XMLWriter.writeEndElement` with no element open wrote `</undefined>` or `/>` where Java's `Stack.pop` throws `EmptyStackException` | `git log --grep "(defects 220-223)"` |
+| 220 | io wave, Task 2: `XMLWriter.writeEndElement` with no element open wrote `</undefined>` where Java's `Stack.pop` throws `EmptyStackException` | `git log --grep "(defects 220-223)"` |
 | 221 | io wave, Task 2: `XMLWriter.write(char[], int, int)` wrote what it found of a range outside the array where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 220-223)"` |
 | 222 | io wave, Task 2: `XMLWriter.write(String, int, int)` clamped or swapped a range outside the string where Java throws `StringIndexOutOfBoundsException` | `git log --grep "(defects 220-223)"` |
 | 223 | io wave, Task 2: `XMLWriter.writeBigDecimalAttribute` wrote Big.js's exponent (`1.5e-7`, `1.5e+21`) where Java's `BigDecimal.toString` writes `1.5E-7` and plain digits | `git log --grep "(defects 220-223)"` |
@@ -535,14 +535,17 @@ U-3); a row's commit is named by the `(defect <n>)` its message ends with, since
 rows, written at its close, which name the commit by its id (several of its commits fix a range of defects). Plan 4 numbers 105-219
 (210-219 in the fix round of its final review) and names its commits the same way; the rows whose search would find another commit or
 none (38-45, 155-166, 207-209) name the id, written at Step 1d's close. Step 1d fixed defects 16-219: plan 1 16-30, plan 2 31-45, plan
-3 46-104, plan 4 105-219. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
+3 46-104, plan 4 105-219. The io wave (2026-11-30 to 2026-12-01, `docs/REFACTOR.md`, "The io wave") numbers 220-290 on the same
+rules, with no cap: Task 2 (`XMLWriter`) 220-223, Task 3 (the exporters) 224-228, Task 4 (`HomeXMLHandler`) 229-250, Task 5 (Java's floats
+in the model and the io) 251-286, Task 6 (the strict rewrites) 287-290; each names its commit by the `(defect <n>)` or
+`(defects <a>-<b>)` its message ends with. Step 1d and the io wave fixed defects 16-290. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
 Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
 its own section and row besides.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
 or kept by a ruling, or carried: an entry still marked "for plan 4" that is not marked fixed was left to the next wave by ruling P4-B,
-and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 1d", lists each open one by file:
+and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", lists each open one by file:
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
@@ -741,6 +744,12 @@ and `docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 
   script as Java's `Character.digit` does, through the runtime's Unicode tables (`\p{Nd}`); OpenJDK 21 has Unicode 15.0. The 370
   decimal digits of the BMP agree today (Node 24; `tests/unit/core/Integer.test.mjs` checks every char against OpenJDK 21's); a later
   Unicode version of the browser could add digits Java's does not read.
+- A lone surrogate in a saved home (found in the io wave, Task 2; a limit of the language runtime): `XMLWriter` writes it as it is,
+  as Java's does (the `XMLWriter` tests pin the escaped text), and Java's UTF-8 `OutputStreamWriter` (`XMLWriter.java:42`) then writes
+  `?` for it (bytes printed by OpenJDK 21: `F0 9F 98 80 7C 3F 7C 3F` for `"\uD83D\uDE00|\uD800|\uDC00"`). In the JS edition the page
+  encodes the writer's text when it zips it (`HomeRecorder.js`), and JSZip writes U+FFFD (`EF BF BD`) for a lone surrogate. Reach: a
+  home whose name or description holds an unpaired surrogate reads back with U+FFFD where Java's file holds `?`; no bundled catalogue
+  or home has one.
 - The exporters' generic bridges (found in the io wave, Task 3; the JS edition's design, kept): `HomeXMLExporter` and each of its piece
   and element exporters override `writeElement`, `writeAttributes` and `writeChildren` of `ObjectXMLExporter<T>` for their own `T`, so
   javac adds a bridge method `(XMLWriter, Object)` that casts its argument to `T`: a raw call with an object of another class throws
@@ -4218,8 +4227,9 @@ made.
   were given the doubles of its float arguments. Found by the review of Task 5 (`setAngle`; reachable from
   `HomeFurnitureController.ts:1186`, which passes the double `toRadians` of the angle in degrees); the six other setters compare the
   same way.
-- After: each takes `Math.fround` of its argument first, as Java's parameter does. `scale(float)` does not compare its argument and
-  keeps it as it comes (ruling T5-1).
+- After: each takes `Math.fround` of its argument first, as Java's parameter does. `scale(float)` first did not (it does not compare
+  its argument, ruling T5-1); defect 290 then gave it and the other float-parameter methods the controllers reach the same
+  `Math.fround` at entry, so `scale(1.3)` takes the float `1.3f` as Java's parameter does.
 - Proof: the tests "HomeFurnitureGroup's setters given a double take its float ... (defect 287)" (the fixture's lines for the doubles)
   and "... given a double whose float the group holds change nothing and fire nothing ... (defect 287)" (printed by OpenJDK 21: no
   event, no change), red before the fix.
@@ -4274,7 +4284,7 @@ The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdenti
 properties under their JS names, less its class's `__transients`; Step 2's server will read these records (`docs/REFACTOR.md`, carry
 item 12). A rename of a field is a change of what it receives, listed here. Every change of the keys since the conversion
 (the renames below, the removed `Wall.symmetric`, plan 3's reorders and the fields of a property named null) is listed for Step 2 in
-`docs/REFACTOR.md`, "Next wave (io, then viewcontroller): carried from Step 1d", item 12.
+`docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", item 12.
 
 - `HomeFurnitureGroup` (model refactor plan 4, Task 7, ruling PF4-7): the six fields `HomeFurnitureGroup.java:45-53` shares by name with
   `HomePieceOfFurniture` were sent under JSweet's names, `__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, `..._deformable`,
