@@ -181,7 +181,8 @@ class XMLWriter {
     public writeFloatAttribute(name: string | null, value: number | null): void;
     public writeFloatAttribute(name: string | null, value: number | null, defaultValue?: number): void {
         if (arguments.length === 3) {
-            // XW:157, value != defaultValue on Java's float parameters (defect 251)
+            // XW:157, value != defaultValue on Java's float parameters (defect 251). The cast is safe: the three-argument
+            // shapes are the float one (a number, never null: its Java parameter is a primitive), and the boxed one has no default
             if (Math.fround(value as number) !== Math.fround(defaultValue as number)) {
                 this.writeFloatAttribute(name, value as number);
             }
