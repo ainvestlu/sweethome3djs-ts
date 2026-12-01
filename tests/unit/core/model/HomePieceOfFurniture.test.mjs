@@ -1233,3 +1233,96 @@ test('HomePieceOfFurniture.move stores the float sums Java stores (HPF:1828-1831
   piece.move(f(0.2), f(0.1));
   assert.deepEqual([piece.getX(), piece.getY()], [f(0.3), f(0.8)]);
 });
+
+test('the float-parameter methods the furniture controllers call take the float of a double, as Java\'s parameters do (defect 290, printed by OpenJDK 21)', () => {
+  // HomeFurnitureController and PlanController give these methods doubles (HomeFurnitureController.ts:2020-2024 and PlanController.ts:10313
+  // the scale, the others their sizes, positions and angles); Java's parameters are floats, which take the float of a caller's double.
+  // Printed by OpenJDK 21 (SetterProbe, of the classes of bb90e71): each method given (float) of the double, then what the object holds
+  // (Float.toString) and the property change events so far. The page gives the doubles; a stored value that is not a float prints as
+  // "<double> (not a float)", as every line but the scale's and the move's did before defect 290.
+  const { CatalogDoorOrWindow, HomeDoorOrWindow, CatalogLight, HomeLight } = page;
+  const javaFloat = (value) => value == null ? 'null'
+    : Math.fround(value) === value || value !== value ? page.Float.toString(value) : value + ' (not a float)';
+  let events = 0;
+  const counter = { propertyChange() { events++; } };
+  const lines = [];
+  const p = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'p', null, null, null, null, null, null, null, null,
+    30.5, 40.5, 50.5, 0, 1, true, null, null, false, null, null, true, true, true, true, null, null, null));
+  p.addPropertyChangeListener(counter);
+  const piece = () => [p.getX(), p.getY(), p.getElevation(), p.getWidth(), p.getDepth(), p.getHeight(), p.getWidthInPlan(),
+    p.getDepthInPlan(), p.getHeightInPlan(), p.getAngle(), p.getPitch(), p.getRoll(), p.getNameXOffset(), p.getNameYOffset(),
+    p.getNameAngle(), p.getShininess()].map(javaFloat).join(' ') + ' | events ' + events;
+  for (const [setter, value] of [['setX', 10.1], ['setY', 20.3], ['setElevation', 1.1], ['setWidth', 30.7], ['setDepth', 40.9],
+    ['setHeight', 50.3], ['setWidthInPlan', 31.7], ['setDepthInPlan', 41.9], ['setHeightInPlan', 51.3], ['setAngle', 0.3],
+    ['setPitch', 0.2], ['setRoll', 0.1], ['setNameXOffset', 2.3], ['setNameYOffset', 3.4], ['setNameAngle', 0.7], ['setShininess', 0.45]]) {
+    p[setter](value);
+    lines.push(`piece ${setter}(${value}): ${piece()}`);
+  }
+  p.scale(1.3);
+  lines.push(`piece scale(1.3): ${piece()}`);
+  p.move(0.1, 0.7);
+  lines.push(`piece move(0.1, 0.7): ${piece()}`);
+  p.setX(p.getX());
+  p.setAngle(0.3);
+  lines.push(`piece setX(same), setAngle(0.3): ${piece()}`);
+
+  events = 0;
+  const identity = pageArray(page, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  const d = new HomeDoorOrWindow(new CatalogDoorOrWindow('cat#window', 'Window', null, null, null, pageArray(page, []), null, null, null,
+    null, null, 120.5, 15.25, 100.5, 90.5, 1, true, 'M0,0 v1 h1 v-1 z', 0.75, 0.125, true, false, pageArray(page, []), identity, 0, null,
+    'AInvest', true, true, false, null, null, null, null, null));
+  d.setBoundToWall(true);
+  d.addPropertyChangeListener(counter);
+  const door = () => [d.getWallThickness(), d.getWallDistance(), d.getWallWidth(), d.getWallLeft(), d.getWallHeight(), d.getWallTop(),
+    d.getX(), d.getY(), d.getAngle(), d.getDepth()].map(javaFloat).join(' ') + ' ' + d.isBoundToWall() + ' | events ' + events;
+  d.setWallThickness(0.8);
+  d.setWallDistance(0.1);
+  d.setWallWidth(0.9);
+  d.setWallLeft(0.05);
+  d.setWallHeight(0.7);
+  d.setWallTop(0.15);
+  lines.push(`door walls(0.8, 0.1, 0.9, 0.05, 0.7, 0.15): ${door()}`);
+  d.setX(200.3);
+  d.setY(0.7);
+  d.setAngle(1.3);
+  d.setDepth(16.1);
+  lines.push(`door setX(200.3), setY(0.7), setAngle(1.3), setDepth(16.1): ${door()}`);
+  d.setBoundToWall(true);
+  d.setX(200.3);
+  lines.push(`door bound, setX(200.3) again: ${door()}`);
+
+  events = 0;
+  const l = new HomeLight(new CatalogLight('cat#lamp', 'Lamp', null, null, null, pageArray(page, []), null, null, null, null, null,
+    20.5, 21.5, 60.5, 150.5, 1, true, pageArray(page, []), pageArray(page, []), null, identity, 0, null, 'AInvest', true, true, true,
+    false, null, null, null, null, null));
+  l.addPropertyChangeListener(counter);
+  l.setPower(0.3);
+  l.setPower(0.3);
+  lines.push(`light setPower(0.3) twice: ${javaFloat(l.getPower())} | events ${events}`);
+
+  assert.deepEqual(lines, [
+    'piece setX(10.1): 10.1 20.25 0.0 30.5 40.5 50.5 30.5 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 1',
+    'piece setY(20.3): 10.1 20.3 0.0 30.5 40.5 50.5 30.5 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 2',
+    'piece setElevation(1.1): 10.1 20.3 1.1 30.5 40.5 50.5 30.5 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 3',
+    'piece setWidth(30.7): 10.1 20.3 1.1 30.7 40.5 50.5 30.5 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 4',
+    'piece setDepth(40.9): 10.1 20.3 1.1 30.7 40.9 50.5 30.5 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 5',
+    'piece setHeight(50.3): 10.1 20.3 1.1 30.7 40.9 50.3 30.5 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 6',
+    'piece setWidthInPlan(31.7): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 40.5 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 7',
+    'piece setDepthInPlan(41.9): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 50.5 0.0 0.0 0.0 0.0 0.0 0.0 null | events 8',
+    'piece setHeightInPlan(51.3): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.0 0.0 0.0 0.0 0.0 0.0 null | events 9',
+    'piece setAngle(0.3): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.0 0.0 0.0 0.0 0.0 null | events 10',
+    'piece setPitch(0.2): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.2 0.0 0.0 0.0 0.0 null | events 11',
+    'piece setRoll(0.1): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.2 0.1 0.0 0.0 0.0 null | events 12',
+    'piece setNameXOffset(2.3): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.2 0.1 2.3 0.0 0.0 null | events 13',
+    'piece setNameYOffset(3.4): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.2 0.1 2.3 3.4 0.0 null | events 14',
+    'piece setNameAngle(0.7): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.2 0.1 2.3 3.4 0.7 null | events 15',
+    'piece setShininess(0.45): 10.1 20.3 1.1 30.7 40.9 50.3 31.7 41.9 51.3 0.3 0.2 0.1 2.3 3.4 0.7 0.45 | events 16',
+    'piece scale(1.3): 10.1 20.3 1.1 39.91 53.17 65.39 31.7 41.9 51.3 0.3 0.2 0.1 2.3 3.4 0.7 0.45 | events 19',
+    'piece move(0.1, 0.7): 10.200001 21.0 1.1 39.91 53.17 65.39 31.7 41.9 51.3 0.3 0.2 0.1 2.3 3.4 0.7 0.45 | events 21',
+    'piece setX(same), setAngle(0.3): 10.200001 21.0 1.1 39.91 53.17 65.39 31.7 41.9 51.3 0.3 0.2 0.1 2.3 3.4 0.7 0.45 | events 21',
+    'door walls(0.8, 0.1, 0.9, 0.05, 0.7, 0.15): 0.8 0.1 0.9 0.05 0.7 0.15 60.25 7.625 0.0 15.25 true | events 6',
+    'door setX(200.3), setY(0.7), setAngle(1.3), setDepth(16.1): 0.8 0.1 0.9 0.05 0.7 0.15 200.3 0.7 1.3 16.1 false | events 10',
+    'door bound, setX(200.3) again: 0.8 0.1 0.9 0.05 0.7 0.15 200.3 0.7 1.3 16.1 true | events 11',
+    'light setPower(0.3) twice: 0.3 | events 1'
+  ]);
+});

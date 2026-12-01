@@ -576,6 +576,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Once this piece is updated, listeners added to this piece will receive a change notification.
      */
     public setNameXOffset(nameXOffset: number): void {
+        nameXOffset = Math.fround(nameXOffset); // Java's float parameter (defect 290)
         if (nameXOffset !== this.nameXOffset) {
             const oldNameXOffset = this.nameXOffset;
             this.nameXOffset = nameXOffset;
@@ -596,6 +597,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Once this piece is updated, listeners added to this piece will receive a change notification.
      */
     public setNameYOffset(nameYOffset: number): void {
+        nameYOffset = Math.fround(nameYOffset); // Java's float parameter (defect 290)
         if (nameYOffset !== this.nameYOffset) {
             const oldNameYOffset = this.nameYOffset;
             this.nameYOffset = nameYOffset;
@@ -634,6 +636,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setNameAngle(nameAngle: number): void {
+        nameAngle = Math.fround(nameAngle); // Java's float parameter (defect 290)
         nameAngle = HomePieceOfFurniture.toPositiveAngle(nameAngle);
         if (nameAngle !== this.nameAngle) {
             const oldNameAngle = this.nameAngle;
@@ -732,6 +735,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @throws IllegalStateException if this piece of furniture isn't resizable
      */
     public setDepth(depth: number): void {
+        depth = Math.fround(depth); // Java's float parameter (defect 290)
         if (this.isResizable()) {
             if (depth !== this.depth) {
                 const oldDepth = this.depth;
@@ -756,6 +760,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setDepthInPlan(depthInPlan: number): void {
+        depthInPlan = Math.fround(depthInPlan); // Java's float parameter (defect 290)
         if (depthInPlan !== this.depthInPlan) {
             const oldDepth = this.depthInPlan;
             this.depthInPlan = depthInPlan;
@@ -777,6 +782,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @throws IllegalStateException if this piece of furniture isn't resizable
      */
     public setHeight(height: number): void {
+        height = Math.fround(height); // Java's float parameter (defect 290)
         if (this.isResizable()) {
             if (height !== this.height) {
                 const oldHeight = this.height;
@@ -800,6 +806,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Once this piece is updated, listeners added to this piece will receive a change notification.
      */
     public setHeightInPlan(heightInPlan: number): void {
+        heightInPlan = Math.fround(heightInPlan); // Java's float parameter (defect 290)
         if (heightInPlan !== this.heightInPlan) {
             const oldHeight = this.heightInPlan;
             this.heightInPlan = heightInPlan;
@@ -820,6 +827,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @throws IllegalStateException if this piece of furniture isn't resizable
      */
     public setWidth(width: number): void {
+        width = Math.fround(width); // Java's float parameter (defect 290)
         if (this.isResizable()) {
             if (width !== this.width) {
                 const oldWidth = this.width;
@@ -844,6 +852,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Once this piece is updated, listeners added to this piece will receive a change notification.
      */
     public setWidthInPlan(widthInPlan: number): void {
+        widthInPlan = Math.fround(widthInPlan); // Java's float parameter (defect 290)
         if (widthInPlan !== this.widthInPlan) {
             const oldWidth = this.widthInPlan;
             this.widthInPlan = widthInPlan;
@@ -857,6 +866,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * (HPF:901-903, defect 267). Once this piece is updated, listeners added to this piece will receive a change notification.
      */
     public scale(scale: number): void {
+        scale = Math.fround(scale); // Java's float parameter (defect 290)
         this.setWidth(Math.fround(this.getWidth() * scale));
         this.setDepth(Math.fround(this.getDepth() * scale));
         this.setHeight(Math.fround(this.getHeight() * scale));
@@ -896,6 +906,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setElevation(elevation: number): void {
+        elevation = Math.fround(elevation); // Java's float parameter (defect 290)
         if (elevation !== this.elevation) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
@@ -1099,6 +1110,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * @throws IllegalStateException if this piece of furniture isn't texturable
      */
     public setShininess(shininess: number | null): void {
+        shininess = shininess != null ? Math.fround(shininess) : null; // Java's float parameter (defect 290)
         if (this.isTexturable()) {
             if (shininess !== this.shininess && (shininess == null || !(shininess === this.shininess))) {
                 const oldShininess = this.shininess;
@@ -1263,6 +1275,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setX(x: number): void {
+        x = Math.fround(x); // Java's float parameter (defect 290)
         if (x !== this.x) {
             const oldX = this.x;
             this.x = x;
@@ -1283,6 +1296,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setY(y: number): void {
+        y = Math.fround(y); // Java's float parameter (defect 290)
         if (y !== this.y) {
             const oldY = this.y;
             this.y = y;
@@ -1303,6 +1317,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * listeners added to this piece will receive a change notification.
      */
     public setAngle(angle: number): void {
+        angle = Math.fround(angle); // Java's float parameter (defect 290)
         angle = HomePieceOfFurniture.toPositiveAngle(angle);
         if (angle !== this.angle) {
             const oldAngle = this.angle;
@@ -1324,6 +1339,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Pitch axis is horizontal lateral (or transverse) axis.
      */
     public setPitch(pitch: number): void {
+        pitch = Math.fround(pitch); // Java's float parameter (defect 290)
         if (this.isHorizontallyRotatable()) {
             pitch = HomePieceOfFurniture.toPositiveAngle(pitch);
             if (pitch !== this.pitch) {
@@ -1349,6 +1365,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Roll axis is horizontal longitudinal axis.
      */
     public setRoll(roll: number): void {
+        roll = Math.fround(roll); // Java's float parameter (defect 290)
         if (this.isHorizontallyRotatable()) {
             roll = HomePieceOfFurniture.toPositiveAngle(roll);
             if (roll !== this.roll) {
@@ -1744,6 +1761,8 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
      * Moves this piece of (<code>dx</code>, <code>dy</code>) units, its location the float sums Java stores (HPF:1828-1831, defect 284).
      */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameter (defect 290)
+        dy = Math.fround(dy); // Java's float parameter (defect 290)
         this.setX(Math.fround(this.getX() + dx));
         this.setY(Math.fround(this.getY() + dy));
     }

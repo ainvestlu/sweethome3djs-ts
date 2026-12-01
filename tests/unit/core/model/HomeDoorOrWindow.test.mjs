@@ -123,10 +123,12 @@ test('HomeDoorOrWindow\'s wall setters fire their property once per new value (H
   door.setWallLeft(0.1);
   door.setWallHeight(0.9);
   door.setWallTop(0.05);
-  assert.deepEqual(events, [['WALL_THICKNESS', 0.75, 0.5], ['WALL_DISTANCE', 0.125, 0.25], ['WALL_WIDTH', 1, 0.8],
-    ['WALL_LEFT', 0, 0.1], ['WALL_HEIGHT', 1, 0.9], ['WALL_TOP', 0, 0.05]]);
+  // the setters take Java's float parameters: 0.8 is stored as the float 0.8f (defect 290; 0.5, 0.25, 1 and 0 are floats already)
+  const f = Math.fround;
+  assert.deepEqual(events, [['WALL_THICKNESS', 0.75, 0.5], ['WALL_DISTANCE', 0.125, 0.25], ['WALL_WIDTH', 1, f(0.8)],
+    ['WALL_LEFT', 0, f(0.1)], ['WALL_HEIGHT', 1, f(0.9)], ['WALL_TOP', 0, f(0.05)]]);
   assert.deepEqual([door.getWallThickness(), door.getWallDistance(), door.getWallWidth(), door.getWallLeft(), door.getWallHeight(),
-    door.getWallTop()], [0.5, 0.25, 0.8, 0.1, 0.9, 0.05]);
+    door.getWallTop()], [0.5, 0.25, f(0.8), f(0.1), f(0.9), f(0.05)]);
 });
 
 test('HomeDoorOrWindow.setSashes keeps a copy, an empty array as it is, and fires with the old copy (HDW:261-285)', () => {

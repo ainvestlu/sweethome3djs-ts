@@ -885,6 +885,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Sets the shininess of the furniture of this group.
      */
     public setShininess(shininess: number | null): void {
+        shininess = shininess != null ? Math.fround(shininess) : null; // Java's float parameter (defect 290)
         if (this.isTexturable()) {
             for (let index = 0; index < this.furniture.length; index++) {
                 const piece = this.furniture[index];
@@ -1034,6 +1035,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * Scales this group and its children with the given <code>ratio</code>, in Java's floats (HG:1062-1086, defect 275).
      */
     public scale(scale: number): void {
+        scale = Math.fround(scale); // Java's float parameter (defect 290)
         const angle = this.getAngle();
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];

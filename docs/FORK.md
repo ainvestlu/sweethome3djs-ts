@@ -527,6 +527,7 @@ the 15 counted are, in order:
 | 287 | io wave, Task 6: `HomeFurnitureGroup`'s `setAngle`, `setX`, `setY`, `setWidth`, `setDepth`, `setHeight` and `setElevation` compared a double argument with the float they hold, where Java's float parameter takes the float of it | `git log --grep "(defect 287)"` |
 | 288 | io wave, Task 6: `HomeXMLHandler` threw a NullPointerException for a root `print` element before reading its attributes, where Java throws their SAXException | `git log --grep "(defects 288-289)"` |
 | 289 | io wave, Task 6: `HomeXMLHandler.endElement` with no element open returned where Java's stacks throw an EmptyStackException | `git log --grep "(defects 288-289)"` |
+| 290 | io wave, Task 6: the float-parameter methods of `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeLight` and `HomeFurnitureGroup` the furniture controllers call (scale, sizes, positions, angles, name offsets, shininess, wall values, power, move) used a double argument as it came, where Java's float parameter takes its float | `git log --grep "(defect 290)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4246,6 +4247,26 @@ made.
 - After: the five pops go through `HomeXMLHandler.pop`, which throws the `EmptyStackException` bridge, as the existing `peek` does.
 - Reach: a SAX parser calls `endElement` only after the matching `startElement`; a direct call (a subclass, a test) reaches it. Proof:
   the test "HomeXMLHandler.endElement with no element open throws Java's EmptyStackException (defect 289)", red before the fix.
+
+### The furniture's float-parameter methods used a double argument as it came (2026-12-01, io wave, Task 6; defect 290)
+
+- Java: `HomePieceOfFurniture` takes floats in `setX`, `setY`, `setElevation`, `setWidth`, `setDepth`, `setHeight`, `setWidthInPlan`,
+  `setDepthInPlan`, `setHeightInPlan`, `setAngle`, `setPitch`, `setRoll`, `setNameXOffset`, `setNameYOffset`, `setNameAngle`,
+  `scale` and `move(float, float)`, and a `Float` in `setShininess`; `HomeDoorOrWindow` in `setWallThickness`, `setWallDistance`,
+  `setWallWidth`, `setWallLeft`, `setWallHeight`, `setWallTop` and its overrides of `setX`, `setY`, `setAngle`, `setDepth` (which
+  compare before they unbind the door from its wall); `HomeLight` in `setPower`; `HomeFurnitureGroup` in `scale` and `setShininess`. A
+  caller's double reaches each as its float, which it compares, stores or multiplies.
+- Before: the double used as it came (Task 5's ruling T5-1 rounded only what the methods compute): a double stored where Java stores
+  its float (`setX(10.1)` held `10.1` where Java holds `10.1f`, `10.100000381469727`), compared with the float held (an event where
+  Java fires none), or a scale product of the double (10 of the 31 lines of `tests/unit/fixtures/home-furniture-group/java-output.txt`
+  differed with `scale(1.3)` given as a double). Reach: `HomeFurnitureController.ts:2020-2024` and `PlanController.ts:10313` give
+  `scale` a double quotient, and both controllers give the other methods doubles (the furniture dialog's values, the plan's
+  moves, rotations and resizes; ruling T6-4 of the io wave's Task 6 review).
+- After: each takes `Math.fround` of its argument first (a null `Float` stays null), as defect 287 did for the group's other setters.
+- Proof: the tests "the float-parameter methods the furniture controllers call take the float of a double ... (defect 290 ...)"
+  (`HomePieceOfFurniture.test.mjs`, the lines printed by OpenJDK 21, SetterProbe) and "HomeFurnitureGroup.scale given a double takes
+  its float ... (defect 290)" (the group fixture), red before the fix. `HomeDoorOrWindow.test.mjs`'s wall setter test now expects the
+  floats Java stores (`Math.fround(0.8)` ...), where it expected the doubles given.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -136,6 +136,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param wallThickness a value in percentage of the depth of the door or the window.
      */
     public setWallThickness(wallThickness: number): void {
+        wallThickness = Math.fround(wallThickness); // Java's float parameter (defect 290)
         if (wallThickness !== this.wallThickness) {
             const oldWallThickness = this.wallThickness;
             this.wallThickness = wallThickness;
@@ -157,6 +158,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param wallDistance a distance in percentage of the depth of the door or the window.
      */
     public setWallDistance(wallDistance: number): void {
+        wallDistance = Math.fround(wallDistance); // Java's float parameter (defect 290)
         if (wallDistance !== this.wallDistance) {
             const oldWallDistance = this.wallDistance;
             this.wallDistance = wallDistance;
@@ -178,6 +180,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param wallWidth a value in percentage of the width of the door or the window.
      */
     public setWallWidth(wallWidth: number): void {
+        wallWidth = Math.fround(wallWidth); // Java's float parameter (defect 290)
         if (wallWidth !== this.wallWidth) {
             const oldWallWidth = this.wallWidth;
             this.wallWidth = wallWidth;
@@ -199,6 +202,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param wallLeft a distance in percentage of the width of the door or the window.
      */
     public setWallLeft(wallLeft: number): void {
+        wallLeft = Math.fround(wallLeft); // Java's float parameter (defect 290)
         if (wallLeft !== this.wallLeft) {
             const oldWallLeft = this.wallLeft;
             this.wallLeft = wallLeft;
@@ -221,6 +225,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param wallHeight a value in percentage of the height of the door or the window.
      */
     public setWallHeight(wallHeight: number): void {
+        wallHeight = Math.fround(wallHeight); // Java's float parameter (defect 290)
         if (wallHeight !== this.wallHeight) {
             const oldWallHeight = this.wallHeight;
             this.wallHeight = wallHeight;
@@ -242,6 +247,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * @param wallTop a distance in percentage of the height of the door or the window.
      */
     public setWallTop(wallTop: number): void {
+        wallTop = Math.fround(wallTop); // Java's float parameter (defect 290)
         if (wallTop !== this.wallTop) {
             const oldWallTop = this.wallTop;
             this.wallTop = wallTop;
@@ -361,6 +367,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * resets its {@link #isBoundToWall() boundToWall} flag if the abscissa changed.
      */
     public setX(x: number): void {
+        x = Math.fround(x); // Java's float parameter (defect 290)
         if (this.getX() !== x) {
             this.boundToWall = false;
         }
@@ -372,6 +379,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * resets its {@link #isBoundToWall() boundToWall} flag if the ordinate changed.
      */
     public setY(y: number): void {
+        y = Math.fround(y); // Java's float parameter (defect 290)
         if (this.getY() !== y) {
             this.boundToWall = false;
         }
@@ -383,6 +391,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * resets its {@link #isBoundToWall() boundToWall} flag if the angle changed.
      */
     public setAngle(angle: number): void {
+        angle = Math.fround(angle); // Java's float parameter (defect 290)
         if (this.getAngle() !== angle) {
             this.boundToWall = false;
         }
@@ -394,6 +403,7 @@ class HomeDoorOrWindow extends HomePieceOfFurniture implements DoorOrWindow {
      * resets its {@link #isBoundToWall() boundToWall} flag if the depth changed.
      */
     public setDepth(depth: number): void {
+        depth = Math.fround(depth); // Java's float parameter (defect 290)
         if (this.getDepth() !== depth) {
             this.boundToWall = false;
         }

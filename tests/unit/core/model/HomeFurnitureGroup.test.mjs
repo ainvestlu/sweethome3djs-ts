@@ -733,9 +733,10 @@ function groupState(group) {
 
 /**
  * GroupProbe's group(title, resizable, levels): its lines. <code>arg</code> makes the argument of each of the group's setters from
- * GroupProbe's (the float of it by default; Java's float parameter takes the float of a double, defect 287).
+ * GroupProbe's (the float of it by default; Java's float parameter takes the float of a double, defect 287), and <code>scaleArg</code>
+ * the argument of its scale (defect 290).
  */
-function groupLines(title, resizable, levels, arg = Math.fround) {
+function groupLines(title, resizable, levels, arg = Math.fround, scaleArg = Math.fround) {
   const f = Math.fround;
   const floatPiece = (name, w, d, h, elevation, dropOnTop, pieceResizable) => new HomePieceOfFurniture(new CatalogPieceOfFurniture(null,
     name, null, null, null, null, null, null, null, null, f(w), f(d), f(h), f(elevation), f(dropOnTop), true, null, null, false, null,
@@ -765,7 +766,7 @@ function groupLines(title, resizable, levels, arg = Math.fround) {
     step('setWidth(55.5)', () => group.setWidth(arg(55.5)));
     step('setDepth(44.4)', () => group.setDepth(arg(44.4)));
     step('setHeight(66.6)', () => group.setHeight(arg(66.6)));
-    step('scale(1.3)', () => group.scale(f(1.3)));
+    step('scale(1.3)', () => group.scale(scaleArg(1.3)));
   }
   step('setElevation(4.4)', () => group.setElevation(arg(4.4)));
   if (resizable) {
@@ -788,7 +789,7 @@ test('HomeFurnitureGroup\'s setters given a double take its float, as Java\'s fl
   // Java's setAngle, setX, setY, setWidth, setDepth, setHeight and setElevation take a float (HG:924, 946, 962, 979, 1011, 1043,
   // 1092): a caller's double reaches them as its float, the value GroupProbe passes, so the fixture's lines hold for the doubles too.
   // Before defect 287 they compared the double with the float they hold and moved the pieces by the double's difference (27 of these
-  // 31 lines differed). scale(1.3) keeps its float argument: its parameter is not compared, and stays a double (Task 5's ruling T5-1).
+  // 31 lines differed). scale(1.3) keeps its float argument here; its double is the test of defect 290 below.
   const double = (value) => value;
   assert.deepEqual([...groupLines('group', true, false, double), ...groupLines('fixed', false, false, double),
     ...groupLines('levels', true, true, double)], GROUP_FIXTURE);
@@ -832,4 +833,12 @@ test('HomeFurnitureGroup\'s setters given a double whose float the group holds c
   }
   assert.equal(before, '1.9929965 16.872414 52.233437 43.76056 71.9 52.233437 43.76056 71.9 1.1 0.48970792 0.4 | 10.1 20.3 30.7 40.9 50.3 1.1 0.3'
     + ' | -15.7 5.9 12.3 8.1 70.7 2.3 1.7'); // printed by OpenJDK 21 (the probe's last line)
+});
+
+test('HomeFurnitureGroup.scale given a double takes its float, as Java\'s float parameter does: the same lines as Java\'s (HG:1062-1086, defect 290)', () => {
+  // HomeFurnitureController.ts:2020-2024 and PlanController.ts:10313 give scale a double; Java's scale(float) takes its float, the
+  // value GroupProbe passes. Before defect 290 the scale products used the double: 10 of these 31 lines differed.
+  const double = (value) => value;
+  assert.deepEqual([...groupLines('group', true, false, double, double), ...groupLines('fixed', false, false, double, double),
+    ...groupLines('levels', true, true, double, double)], GROUP_FIXTURE);
 });

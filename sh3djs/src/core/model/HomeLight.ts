@@ -167,6 +167,7 @@ class HomeLight extends HomePieceOfFurniture implements Light {
      * @param power power of the light
      */
     public setPower(power: number): void {
+        power = Math.fround(power); // Java's float parameter (defect 290)
         if (power !== this.power) {
             const oldPower = this.power;
             this.power = power;

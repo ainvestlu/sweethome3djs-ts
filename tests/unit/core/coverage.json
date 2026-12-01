@@ -958,8 +958,8 @@
   },
   "sh3djs/src/core/model/HomeDoorOrWindow.ts": {
     "lines": {
-      "covered": 440,
-      "total": 440
+      "covered": 450,
+      "total": 450
     },
     "branches": {
       "covered": 63,
@@ -1024,12 +1024,12 @@
   },
   "sh3djs/src/core/model/HomeFurnitureGroup.ts": {
     "lines": {
-      "covered": 1240,
-      "total": 1240
+      "covered": 1242,
+      "total": 1242
     },
     "branches": {
-      "covered": 230,
-      "total": 235
+      "covered": 232,
+      "total": 237
     },
     "functions": {
       "covered": 84,
@@ -1057,8 +1057,8 @@
   },
   "sh3djs/src/core/model/HomeLight.ts": {
     "lines": {
-      "covered": 205,
-      "total": 205
+      "covered": 206,
+      "total": 206
     },
     "branches": {
       "covered": 34,
@@ -1156,8 +1156,8 @@
   },
   "sh3djs/src/core/model/HomePieceOfFurniture.ts": {
     "lines": {
-      "covered": 1819,
-      "total": 1819
+      "covered": 1838,
+      "total": 1838
     },
     "branches": {
       "covered": 387,
