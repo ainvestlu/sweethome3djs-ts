@@ -818,11 +818,20 @@ Float.compare = function(value1, value2) {
 }
 
 /**
- * The exact arithmetic of <code>Float.toString</code> and <code>Float.parseFloat</code>, on BigInts (called as functions, so the
- * script stays ES5 syntax): the powers of ten and of two, and the rounding of a positive fraction to the nearest float.
+ * Returns the exact arithmetic of <code>Float.toString</code> and <code>Float.parseFloat</code>, on BigInts (called as functions, so
+ * the script stays ES5 syntax): the powers of ten and of two, and the rounding of a positive fraction to the nearest float. Built at
+ * its first call, so that an engine without BigInt (before ES2020) still loads the core and fails only there (docs/TYPING.md).
  * @private
  */
-Float.exact = (function() {
+Float.exact = function() {
+  if (Float.exact.arithmetic === undefined) {
+    Float.exact.arithmetic = Float.exactArithmetic();
+  }
+  return Float.exact.arithmetic;
+}
+
+/** @private */
+Float.exactArithmetic = function() {
   var zero = BigInt(0);
   var one = BigInt(1);
   var two = BigInt(2);
@@ -866,7 +875,7 @@ Float.exact = (function() {
   };
   return { zero: zero, one: one, two: two, powerOfTen: powerOfTen, powerOfTwo: powerOfTwo, bitLength: bitLength,
            roundToFloat: roundToFloat };
-})();
+}
 
 /**
  * Returns the string Java's <code>Float.toString</code> gives for the float nearest <code>value</code>, as OpenJDK 19 and later print
@@ -888,7 +897,7 @@ Float.toString = function(value) {
   } else if (x === 0) {
     return 1 / x < 0 ? "-0.0" : "0.0";
   }
-  var exact = Float.exact;
+  var exact = Float.exact();
   var sign = x < 0 ? "-" : "";
   var bits = Float.floatToIntBits(Math.abs(x));
   var biasedExponent = bits >>> 23;
@@ -1004,7 +1013,7 @@ Float.parseFloat = function(text) {
   if (text == null) {
     throw new TypeError('Cannot invoke "String.trim()" because "in" is null');
   }
-  var exact = Float.exact;
+  var exact = Float.exact();
   var trimmed = text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
   if (trimmed.length === 0) {
     throw new NumberFormatException("empty String");
@@ -1106,17 +1115,31 @@ function characterDigit(c, radix) {
     digit = code - 0xFF21 + 10;
   } else if (code >= 0xFF41 && code <= 0xFF5A) {
     digit = code - 0xFF41 + 10;
-  } else if (characterDigit.DECIMAL.test(c)) {
+  } else if (characterDigit.isDecimal(c)) {
     // Unicode assigns the decimal digits of a script in runs of ten, from 0 to 9
     var first = code;
-    while (characterDigit.DECIMAL.test(String.fromCharCode(first - 1))) {
+    while (characterDigit.isDecimal(String.fromCharCode(first - 1))) {
       first--;
     }
     digit = (code - first) % 10;
   }
   return digit < radix ? digit : -1;
 }
-characterDigit.DECIMAL = /^\p{Nd}$/u;
+
+/**
+ * Returns <code>true</code> when the char <code>c</code> is a decimal digit of Unicode (the general category Nd), as Java's
+ * <code>Character.isDigit(char)</code>. Its RegExp, <code>\p{Nd}</code> with the <code>u</code> flag (ES2018), is built at the
+ * first call, so that an older engine still parses and loads the core and fails only there (docs/TYPING.md).
+ * @param {string} c
+ * @return {boolean}
+ * @ignore
+ */
+characterDigit.isDecimal = function(c) {
+  if (characterDigit.DECIMAL === undefined) {
+    characterDigit.DECIMAL = new RegExp("^\\p{Nd}$", "u");
+  }
+  return characterDigit.DECIMAL.test(c);
+}
 
 /**
  * Returns the BigInt Java's <code>Integer.parseInt(text, radix)</code> or <code>Long.parseLong(text, radix)</code> reads from
@@ -1247,7 +1270,7 @@ BigDecimal.parse = function(text) {
   var exponent = 0;
   for (; length > 0; offset++, length--) {
     var c = text.charAt(offset);
-    var digit = characterDigit.DECIMAL.test(c) ? characterDigit(c, 10) : -1;
+    var digit = characterDigit.isDecimal(c) ? characterDigit(c, 10) : -1;
     if (digit >= 0) {
       digits += digit;
       scale += point ? 1 : 0;

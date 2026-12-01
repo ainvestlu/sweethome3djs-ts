@@ -60,9 +60,14 @@ longer exists in the core. A shallow clone is refused (its cut history would let
   `Throwable` names what the core holds as a Java Throwable: an `Error` or one of them (`RecorderException`'s cause). Code that catches
   one must read `e.message`, never rely on `e.stack` or the string conversion; making the bridges real `Error`s is a change to
   `core.js` for its own task. `IndexOutOfBoundsException` is an `Error` (docs/TESTING.md, "Java exceptions in the core").
-- **The core needs an ES2018 browser, though it compiles to ES5.** `sh3djs/tsconfig.core.json` targets ES5 with the ES5 library, so
-  the core's syntax is ES5, but it calls built-ins of later editions that no bridge supplies; a browser without one fails at the first
-  call, not when the script loads (the one place that lists them; found by the final review of plan 4, M4):
+- **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.core.json` targets ES5 with the ES5 library, so
+  the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions
+  that no bridge supplies. Two ES2015 ones are reached when the script loads: `Map` (the model's static caches, such as
+  `CatalogPieceOfFurniture.recentFilters`) and `WeakMap` (`System.identityHashCode`). Every other one is reached at its first call,
+  not when the script loads, so a browser without it loads the core and fails there (the one place that lists them; found by the
+  final review of plan 4, M4; the final review of the io wave, I1, made `BigInt` and the `\p{Nd}` RegExp of `core.js` lazy again).
+  `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.js`, `core.min.js` and the compiled core, and loads the page's
+  scripts without `BigInt` and with a RegExp that refuses `\p{...}`:
   - declared in `sh3djs/src/core/types/sweethome3djs.d.ts` for the TypeScript (ES2015): `Math.fround` (every float of Java's,
     ruling PR-5), `Object.is` (Java's `Float.equals` and `Double.equals`), `Object.assign` (the clones, ruling P4-D) and `Map` (the
     caches and the property maps);
@@ -71,7 +76,13 @@ longer exists in the core. A shallow clone is refused (its cut history would let
     `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
     (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
     and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);
-  - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018,
-    `Home.decimalDigit`, Java's `Character.digit`), built at its first use so that an older browser still parses the script.
+  - ES2020's `BigInt` (`sh3djs/src/core.js`, called as a function, so the syntax stays ES5): `Float.toString` and `Float.parseFloat`,
+    through the exact arithmetic `Float.exact()` builds at its first call, and `Integer.parseInt`, `Long.parseLong` and
+    `Long.parseLongToInt` (Java's parses; the handler reads its float, integer, long and colour attributes with them and the exporter
+    writes every float with `Float.toString`, so without `BigInt` no home is saved or opened);
+  - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018, Java's
+    `Character.digit` and `Character.isDigit`: `characterDigit.isDecimal` of `core.js`, which the parses and `BigDecimal.parse` read
+    their digits with, and `Home.decimalDigit`), each built at its first use so that an older browser still parses and loads the
+    script.
 
   The page's own scripts (`sh3djs/src/*.js`) and libraries have their own floor, not listed here.

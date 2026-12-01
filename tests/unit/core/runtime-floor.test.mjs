@@ -1,0 +1,83 @@
+// Unit tests of the core's runtime floor, docs/TYPING.md, "Known limits of the declarations": the core's syntax is ES5, so every
+// browser parses it, and a built-in of a later edition that the core needs is reached at its first call, never when the script loads
+// (the final review of plan 4, M4; the final review of the io wave, I1: sh3djs/src/core.js had come to call BigInt and to hold a
+// \p{Nd} regular expression literal at load). Two checks:
+// - the shipped and the tested core hold no regular expression literal an ES5 engine cannot parse: every literal's flags are among
+//   g, i and m (ES5), and none holds a Unicode property escape (\p{...}, ES2018). A RegExp built with new RegExp(...) is reached only
+//   when the code runs; a literal is compiled with the script. The literals are found by the TypeScript parser (the dev dependency
+//   that compiles the core), so a "/" in a string or a comment is not taken for one;
+// - the page's scripts load in a global object without BigInt (ES2020), or whose RegExp refuses a property escape (an engine before
+//   ES2018; V8 cannot be made to refuse one in a literal, which the first check covers), and the first call that needs the missing
+//   built-in throws the engine's own error, ReferenceError or SyntaxError.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { COMPILED_CORE, loadCore } from '../support/core.mjs';
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+
+/** The regular expression literals of the script at <code>file</code> (relative to the repo root), each [line, its text]. */
+function regularExpressionLiterals(file) {
+  const path = file.startsWith('/') ? file : ROOT + file;
+  const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.ES5, true, ts.ScriptKind.JS);
+  assert.deepEqual(source.parseDiagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')), [],
+    `${file} parses`);
+  const literals = [];
+  const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.RegularExpressionLiteral) {
+      literals.push([source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1, node.text]);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return literals;
+}
+
+test('the core holds no regular expression literal an ES5 engine cannot parse: flags g, i, m only, no \\p{...} (TYPING.md)', () => {
+  for (const file of ['sh3djs/src/core.js', 'sh3djs/dist/lib/core.min.js', COMPILED_CORE]) {
+    const literals = regularExpressionLiterals(file);
+    assert.ok(literals.length > 10, `${file}: its literals are found`);
+    const beyondES5 = literals.filter(([, text]) => !/\/[gim]*$/.test(text) || /\\[pP]\{/.test(text));
+    assert.deepEqual(beyondES5, [], `${file}: literals beyond ES5`);
+  }
+  // the check itself sees what it must refuse
+  assert.ok(!/\/[gim]*$/.test('/^\\p{Nd}$/u') && /\\[pP]\{/.test('/^\\p{Nd}$/u'));
+});
+
+test('without BigInt (ES2020) the core loads, and Float.toString, Float.parseFloat and the Integer and Long parses fail at their first call', () => {
+  const page = loadCore({ prepare: (context) => vm.runInContext('delete globalThis.BigInt', context) });
+  assert.equal(vm.runInContext('typeof BigInt', page), 'undefined');
+  const { Float, Integer, Long } = page;
+  for (const call of [() => Float.toString(1.5), () => Float.parseFloat('1.5'), () => Integer.parseInt('12'),
+    () => Long.parseLong('12')]) {
+    assert.throws(call, (ex) => ex.name === 'ReferenceError' && ex.message === 'BigInt is not defined');
+  }
+  // what needs no BigInt works
+  assert.deepEqual([Float.compare(1, 2), Float.floatToIntBits(1)], [-1, 0x3f800000]);
+});
+
+test('with a RegExp that refuses \\p{...} (before ES2018) the core loads, and a digit of another script fails at its first read', () => {
+  const page = loadCore({
+    prepare: (context) => vm.runInContext(`(function () {
+      var NativeRegExp = RegExp;
+      var OlderRegExp = function RegExp(pattern, flags) {
+        if (/\\\\[pP]\\{/.test(String(pattern))) {
+          throw new SyntaxError('Invalid regular expression: /' + pattern + '/: Invalid escape');
+        }
+        return new NativeRegExp(pattern, flags);
+      };
+      OlderRegExp.prototype = NativeRegExp.prototype;
+      globalThis.RegExp = OlderRegExp;
+    })()`, context),
+  });
+  assert.throws(() => vm.runInContext('new RegExp("^\\\\p{Nd}$", "u")', page), { name: 'SyntaxError' });
+  const { Integer, BigDecimal } = page;
+  // ASCII digits are read before the Unicode test
+  assert.equal(Integer.parseInt('12'), 12);
+  for (const call of [() => Integer.parseInt('٣'), () => BigDecimal.parse('1')]) {
+    assert.throws(call, (ex) => ex.name === 'SyntaxError' && /Invalid escape/.test(ex.message));
+  }
+});

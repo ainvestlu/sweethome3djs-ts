@@ -234,6 +234,9 @@ Final numbers (2026-12-01): defects 220-290 fixed (71; 16-290 with Step 1d; `doc
 wave's start; 0 in the model and in `io/`) and 5113 `tsc --strict` errors (5288; `docs/TYPING.md`); 1814 unit tests; the golden
 files unchanged but for the float texts of Task 5, each listed with its defect and checked against Java's float of the old text
 (`golden/*.pre-floats.xml`). Task 5's cost, measured: saving about 5 times slower, opening about 1.35 times (next-wave item 25).
+The core's runtime floor rose from ES2018 to ES2020: `Float.toString`, `Float.parseFloat` and the `Integer` and `Long` parses call
+`BigInt`, at their first call, not when the script loads (`docs/TYPING.md`, "Known limits of the declarations"; the final review's I1
+made it lazy again, with the `\p{Nd}` RegExp of `core.js`).
 
 ### Rulings of the io wave
 

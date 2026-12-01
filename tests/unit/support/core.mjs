@@ -22,6 +22,8 @@
 //   loadCore({ application: [...] })     the same, then the named hand-written sources of sh3djs/src/ that follow the core in
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
 //                                        UserPreferences.js); not measured by c8, which reports the core only
+//   loadCore({ prepare })                the same, after prepare(context) has run on the new global object, before any script of the
+//                                        page (the test of the runtime floor removes a built-in there, as an older browser lacks it)
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
 //   pageObject(page, entries), pageError(page, message), pageErrorClass(page) an Object (a Java Map) and an Error made in the page's realm
 //
@@ -141,12 +143,13 @@ function run(context, code, filename) {
 /**
  * Returns a new global object of the page (a vm context) in which the page's libraries and the core have run, in the page's
  * order. Each call starts from scratch.
- * @param {{ application?: string[], stubs?: string[] }} [options] application: hand-written sources of sh3djs/src/ to run after the
- *   core, a subset of the ones sweethome3d.min.js appends to it, in that order (a test needing one names it); stubs: optional
- *   browser stubs of browser-stubs.mjs to install before the page's scripts run (a test needing one names it)
+ * @param {{ application?: string[], stubs?: string[], prepare?: (context: import('node:vm').Context) => void }} [options]
+ *   application: hand-written sources of sh3djs/src/ to run after the core, a subset of the ones sweethome3d.min.js appends to it, in
+ *   that order (a test needing one names it); stubs: optional browser stubs of browser-stubs.mjs to install before the page's scripts
+ *   run (a test needing one names it); prepare: run on the new global object after the stubs, before the page's scripts
  * @returns {import('node:vm').Context}
  */
-export function loadCore({ application = [], stubs = [] } = {}) {
+export function loadCore({ application = [], stubs = [], prepare = () => {} } = {}) {
   const order = applicationSources();
   let previous = -1;
   for (const file of application) {
@@ -167,6 +170,7 @@ export function loadCore({ application = [], stubs = [] } = {}) {
   }
   const context = vm.createContext({});
   installBrowserStubs(context, stubs);
+  prepare(context);
   for (const script of pageScripts()) {
     if (script === CORE_SCRIPT) {
       run(context, fs.readFileSync(COMPILED_CORE, 'utf8'), COMPILED_CORE);
