@@ -88,10 +88,11 @@ class XMLWriter {
 
     /**
      * Writes the attribute of the given <code>name</code> with its <code>value</code>
-     * in the tag of the last started element.
+     * in the tag of the last started element. A null value throws Java's NullPointerException (replaceByEntities), nothing
+     * written: its callers pass a String the model may hold null, as Java's do.
      * @java writeAttribute(java.lang.String,java.lang.String)
      */
-    public writeAttribute(name: string | null, value: string): void;
+    public writeAttribute(name: string | null, value: string | null): void;
     /**
      * Writes the name and the value of an attribute in the tag of the last started element,
      * except if <code>value</code> equals <code>defaultValue</code>.
@@ -225,9 +226,10 @@ class XMLWriter {
     }
 
     /**
-     * Writes the given <code>text</code> as the content of the current element.
+     * Writes the given <code>text</code> as the content of the current element. A null text throws Java's NullPointerException
+     * (replaceByEntities), after the start tag is closed.
      */
-    public writeText(text: string): void {
+    public writeText(text: string | null): void {
         if (this.emptyElement) {
             this.out.write(">");
             this.emptyElement = false;

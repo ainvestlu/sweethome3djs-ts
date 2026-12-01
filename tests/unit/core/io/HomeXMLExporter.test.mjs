@@ -419,6 +419,30 @@ for (const [id, what] of [
   });
 }
 
+test('HomeXMLExporter.writePieceOfFurniture writes doorOrWindow=\'true\' for a plain piece made of a catalogue door or window, as Java does (HXE:423-426, printed by OpenJDK 21)', () => {
+  // A HomePieceOfFurniture (not a HomeDoorOrWindow) copies isDoorOrWindow() of its catalogue piece (HomePieceOfFurniture.java:426): a
+  // CatalogDoorOrWindow's is true, so the piece writes doorOrWindow='true' with horizontallyRotatable (HXE:424-426), which
+  // HomeXMLHandler reads back as a HomeDoorOrWindow (HXH:1258-1259). Printed by OpenJDK 21 (the window of JAVA_PIECES, one sash, made into
+  // new HomePieceOfFurniture("pieceOfFurniture-door", windowModel), at x 200.5f, y 0.5f, its contents named 7/icon.png and 8/window.obj).
+  const { Big } = page;
+  const icon = new URLContent('file:/icons/window.png');
+  const model = new URLContent('file:/models/window.obj');
+  const windowModel = new CatalogDoorOrWindow('cat#window', 'Window', 'Window description', 'Window information', 'GPL',
+    pageArray(page, []), 1795348800000, null, icon, null, model, 120.5, 15.25, 100.5, 90.5, 1, true, 'M0,0 v1 h1 v-1 z', 0.75, 0.125,
+    true, false, pageArray(page, [new Sash(0.25, 0.5, 0.75, 0.5, 1.5)]), pageArray(page, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), 0, null,
+    'AInvest', false, true, false, new Big('120'), null, 'USD', null, null);
+  const piece = new HomePieceOfFurniture('pieceOfFurniture-door', windowModel);
+  piece.setX(200.5);
+  piece.setY(0.5);
+  assert.equal(piece instanceof HomeDoorOrWindow, false);
+  const exporter = new HomeXMLExporter();
+  exporter.setSavedContentNames({ 'file:/icons/window.png': '7/icon.png', 'file:/models/window.obj': '8/window.obj' });
+  assert.deepEqual(writtenPiece(exporter, piece), ["<pieceOfFurniture id='pieceOfFurniture-door' catalogId='cat#window' name='Window' "
+    + "creator='AInvest' model='8/window.obj' icon='7/icon.png' x='200.5' y='0.5' elevation='90.5' width='120.5' depth='15.25' "
+    + "height='100.5' description='Window description' information='Window information' license='GPL' doorOrWindow='true' "
+    + "horizontallyRotatable='false' resizable='false' texturable='false' price='120' currency='USD'/>"]);
+});
+
 test('HomeXMLExporter.floatToString writes the float nearest the value as Float.toString does, but 0, 1 and -1 (HXE:892-902, defect 252)', () => {
   // Private in Java, called by the model rotation (HXE:413-415), the transformation matrix (HXE:542-544) and the dash pattern
   // (HXE:693) with float values: its parameter is the float nearest a caller's double, compared with 1E-6 (HXE:893-897), then
@@ -919,6 +943,70 @@ test('HomeXMLExporter.writeChildren writes the properties of a home with a null 
   assert.throws(() => new HomeXMLExporter().writeChildren(writer, alone), (e) => e instanceof PageTypeError
     && e.message === 'Cannot invoke "String.replace(java.lang.CharSequence, java.lang.CharSequence)" because "s" is null');
   assert.equal(out.toString().slice(HEADER.length), '<home>\n  <property');
+});
+
+test('HomeXMLExporter.writePolyline of a CUSTOMIZED style without a pattern throws Java\'s NullPointerException message (HXE:692, printed by OpenJDK 21)', () => {
+  // DashProbe: the for-each of HXE:692 reads the length of a null array, held in a local javac does not name (compiled with -g):
+  // 'Cannot read the array length because "<local4>" is null', after <polyline id='polyline-1' dashStyle='CUSTOMIZED'
+  const { Polyline } = page;
+  const withoutPattern = new Polyline('polyline-1', pageArray(page, [[0.5, 0.5], [1.5, 1.5]]));
+  withoutPattern.setDashStyle(Polyline.DashStyle.CUSTOMIZED);
+  const { out, writer } = newWriter();
+  assert.throws(() => new HomeXMLExporter().writePolyline(writer, withoutPattern),
+    (e) => e instanceof PageTypeError && e.message === 'Cannot read the array length because "<local4>" is null');
+  assert.equal(out.toString().slice(HEADER.length), "<polyline id='polyline-1' dashStyle='CUSTOMIZED'");
+});
+
+test('the exporters throw Java\'s NullPointerException for an enum value the model holds null, after what Java writes (HXE:194, 198, 263, 319, 687-689, 700-701, 800, printed by OpenJDK 21)', () => {
+  // Each writes getX().name() of an enum value the model may hold null (each setter of a null stores it, then throws its own
+  // NullPointerException, as Java's does). Printed by OpenJDK 21 (HomeXMLExporter of bb90e71 compiled with -g, each object made the same
+  // way, its setter's exception caught): the message, then what was written before it.
+  const { Camera, HomeEnvironment, HomePrint, Polyline, TextStyle } = page;
+  const model = 'com.eteks.sweethome3d.model.';
+  const message = (enumClass, getter) => `Cannot invoke "${model}${enumClass}.name()" because the return value of "${model}${getter}()" is null`;
+  const environment = "<environment groundColor='00A8A8A8' skyColor='00CCE4FC' lightColor='00D0D0D0' ceillingLightColor='00D0D0D0'";
+  const polyline = (setter) => {
+    const line = new Polyline('polyline-1', pageArray(page, [[0.5, 0.5], [1.5, 1.5]]));
+    assert.throws(() => line[setter](null), PageTypeError);
+    return line;
+  };
+  const cases = [
+    [(exporter, writer) => {
+      const camera = new Camera('camera-1', 1, 2, 3, 0.5, 0.25, 1);
+      assert.throws(() => camera.setLens(null), PageTypeError);
+      exporter.writeCamera(writer, camera, 'storedCamera');
+    }, message('Camera$Lens', 'Camera.getLens'), "<camera attribute='storedCamera' id='camera-1'"],
+    [(exporter, writer) => {
+      const homeEnvironment = new HomeEnvironment();
+      homeEnvironment.setDrawingMode(null);
+      exporter.writeEnvironment(writer, homeEnvironment);
+    }, message('HomeEnvironment$DrawingMode', 'HomeEnvironment.getDrawingMode'), environment],
+    [(exporter, writer) => {
+      const homeEnvironment = new HomeEnvironment();
+      assert.throws(() => homeEnvironment.setPhotoAspectRatio(null), PageTypeError);
+      exporter.writeEnvironment(writer, homeEnvironment);
+    }, message('AspectRatio', 'HomeEnvironment.getPhotoAspectRatio'), environment + " photoWidth='400' photoHeight='300'"],
+    [(exporter, writer) => exporter.writePrint(writer, new HomePrint(null, 21, 29.7, 1, 1, 1, 1, true, true, null, true, null, null, null)),
+      message('HomePrint$PaperOrientation', 'HomePrint.getPaperOrientation'), "<print paperWidth='21.0' paperHeight='29.7' "
+        + "paperTopMargin='1.0' paperLeftMargin='1.0' paperBottomMargin='1.0' paperRightMargin='1.0'"],
+    [(exporter, writer) => exporter.writePolyline(writer, polyline('setCapStyle')), message('Polyline$CapStyle', 'Polyline.getCapStyle'),
+      "<polyline id='polyline-1'"],
+    [(exporter, writer) => exporter.writePolyline(writer, polyline('setJoinStyle')), message('Polyline$JoinStyle', 'Polyline.getJoinStyle'),
+      "<polyline id='polyline-1'"],
+    [(exporter, writer) => exporter.writePolyline(writer, polyline('setDashStyle')), message('Polyline$DashStyle', 'Polyline.getDashStyle'),
+      "<polyline id='polyline-1'"],
+    [(exporter, writer) => exporter.writePolyline(writer, polyline('setStartArrowStyle')),
+      message('Polyline$ArrowStyle', 'Polyline.getStartArrowStyle'), "<polyline id='polyline-1'"],
+    [(exporter, writer) => exporter.writePolyline(writer, polyline('setEndArrowStyle')),
+      message('Polyline$ArrowStyle', 'Polyline.getEndArrowStyle'), "<polyline id='polyline-1'"],
+    [(exporter, writer) => exporter.writeTextStyle(writer, new TextStyle('Sans', 12.5, false, false, null), 'nameStyle'),
+      message('TextStyle$Alignment', 'TextStyle.getAlignment'), "<textStyle attribute='nameStyle' fontName='Sans' fontSize='12.5'"],
+  ];
+  for (const [write, javaMessage, written] of cases) {
+    const { out, writer } = newWriter();
+    assert.throws(() => write(new HomeXMLExporter(), writer), (e) => e instanceof PageTypeError && e.message === javaMessage, javaMessage);
+    assert.equal(out.toString().slice(HEADER.length), written);
+  }
 });
 
 test('HomeXMLExporter.writePolyline throws StringIndexOutOfBoundsException for an empty custom dash pattern (HXE:690-698) (defect 228)', () => {
