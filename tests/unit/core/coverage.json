@@ -859,16 +859,16 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1960,
-      "total": 1960
+      "covered": 1914,
+      "total": 1914
     },
     "branches": {
-      "covered": 391,
-      "total": 391
+      "covered": 366,
+      "total": 366
     },
     "functions": {
-      "covered": 127,
-      "total": 127
+      "covered": 124,
+      "total": 124
     },
     "setAside": {
       "branches": {

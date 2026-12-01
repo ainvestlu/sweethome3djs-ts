@@ -79,10 +79,10 @@ longer exists in the core. A shallow clone is refused (its cut history would let
   - ES2020's `BigInt` (`sh3djs/src/core.js`, called as a function, so the syntax stays ES5): `Float.toString` and `Float.parseFloat`,
     through the exact arithmetic `Float.exact()` builds at its first call, and `Integer.parseInt`, `Long.parseLong` and
     `Long.parseLongToInt` (Java's parses; the handler reads its float, integer, long and colour attributes with them and the exporter
-    writes every float with `Float.toString`, so without `BigInt` no home is saved or opened);
+    writes every float with `Float.toString`, so without `BigInt` no home is saved or opened; `Home.getNumericProperty` parses with
+    `Long.parseLong`);
   - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018, Java's
     `Character.digit` and `Character.isDigit`: `characterDigit.isDecimal` of `core.js`, which the parses and `BigDecimal.parse` read
-    their digits with, and `Home.decimalDigit`), each built at its first use so that an older browser still parses and loads the
-    script.
+    their digits with), built at its first use so that an older browser still parses and loads the script.
 
   The page's own scripts (`sh3djs/src/*.js`) and libraries have their own floor, not listed here.

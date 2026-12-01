@@ -54,12 +54,6 @@ class Home {
         }
     };
 
-    /**
-     * The decimal digits of Unicode (category Nd), which Java's <code>Character.digit(char, 10)</code> reads: made at its first use,
-     * so that an engine without Unicode property escapes (before ES2018) still loads the core.
-     */
-    private static unicodeDecimalDigit: RegExp | null = null;
-
     private furniture: HomePieceOfFurniture[];
 
     private furnitureChangeSupport: CollectionChangeSupport<HomePieceOfFurniture>;
@@ -1427,8 +1421,16 @@ class Home {
     public getNumericProperty(name: string | null): number | null {
         const value = this.getProperty(name);
         if (value != null) {
-            const longValue = Home.parseLong(value);
-            return longValue != null ? longValue : Home.parseDouble(value);
+            // HJ:1855-1862: Long.parseLong (core.js, Java's: its digits read by Character.digit), else Double.parseDouble; only
+            // a NumberFormatException is caught
+            try {
+                return Long.parseLong(value);
+            } catch (ex) {
+                if (!(ex instanceof NumberFormatException)) {
+                    throw ex;
+                }
+                return Home.parseDouble(value);
+            }
         }
         return null;
     }
@@ -1835,54 +1837,6 @@ class Home {
         return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : undefined;
     }
 
-
-    /**
-     * Returns the value of the decimal digit <code>code</code> (a UTF-16 unit), or -1: Java's <code>Character.digit(char, 10)</code>,
-     * which reads the ASCII digits and every other Unicode decimal digit (the digits of a script run from 0 to 9 in ten code points).
-     */
-    private static decimalDigit(code: number): number {
-        if (Home.unicodeDecimalDigit == null) {
-            Home.unicodeDecimalDigit = new RegExp("^\\p{Nd}$", "u");
-        }
-        const unicodeDecimalDigit = Home.unicodeDecimalDigit;
-        const isDigit = (unit: number): boolean => unicodeDecimalDigit.test(String.fromCharCode(unit));
-        if (!isDigit(code)) {
-            return -1;
-        }
-        let zero = code;
-        while (code - zero < 9 && isDigit(zero - 1)) {
-            zero--;
-        }
-        return code - zero;
-    }
-
-    /**
-     * Returns the long <code>value</code> holds, or <code>null</code> where Java's <code>Long.parseLong</code> throws a
-     * NumberFormatException: an optional sign then at least one decimal digit, the value within a long. The result is the double
-     * nearest the long (a long beyond 2^53 loses its last digits: a limit of the language).
-     */
-    private static parseLong(value: string): number | null {
-        const negative = value.charAt(0) === "-";
-        const start = negative || value.charAt(0) === "+" ? 1 : 0;
-        if (value.length === start) {
-            return null;
-        }
-        let digits = "";
-        for (let i = start; i < value.length; i++) {
-            const digit = Home.decimalDigit(value.charCodeAt(i));
-            if (digit < 0) {
-                return null;
-            }
-            digits += digit;
-        }
-        digits = digits.replace(/^0+(?=.)/, "");
-        const limit = negative ? "9223372036854775808" : "9223372036854775807";
-        if (digits.length > limit.length || digits.length === limit.length && digits > limit) {
-            return null;
-        }
-        // 0 - n, not -n: Long.parseLong("-0") is 0
-        return negative ? 0 - Number(digits) : Number(digits);
-    }
 
     /**
      * Returns the double <code>value</code> holds, or <code>null</code> where Java's <code>Double.parseDouble</code> throws a

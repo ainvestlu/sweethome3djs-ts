@@ -3373,7 +3373,9 @@ made.
   read the plan viewport and the splitters from home properties; a non-numeric value gave `NaN` where Java gives null.
 - After: `Home.parseLong` and `Home.parseDouble`, Java's grammars, the decimal values by `Number` (correctly rounded, as Java's), the
   hexadecimal ones by `Home.hexadecimalValue` (round half to even to 53 bits, fewer for a subnormal). A long beyond 2^53 gives the
-  nearest double (Java's long 9223372036854775807 reads 2^63): JavaScript has one kind of number, a limit of the language.
+  nearest double (Java's long 9223372036854775807 reads 2^63): JavaScript has one kind of number, a limit of the language. Since the
+  io wave's final review (M1), the long is read by the `Long.parseLong` bridge of `sh3djs/src/core.js` (defects 235-240), the same
+  grammar, and `Home.parseLong` is gone; only its `NumberFormatException` is caught, as Java's.
 - Proof: the `(defect 201)` test, red before the fix.
 
 ### Home's copies took an item's level that is not one of the home's (2026-11-27, model refactor plan 4, Task 8; defect 205)
