@@ -83,7 +83,7 @@ interface ViewFactory {
      * @param {BackgroundImageWizardController} backgroundImageWizardController
      * @return {Object}
      */
-    createBackgroundImageWizardStepsView(backgroundImage: BackgroundImage, preferences: UserPreferences, backgroundImageWizardController: BackgroundImageWizardController): View;
+    createBackgroundImageWizardStepsView(backgroundImage: BackgroundImage | null, preferences: UserPreferences, backgroundImageWizardController: BackgroundImageWizardController): View;
 
     /**
      * Returns a new view that displays the different steps that helps the user to import furniture.

@@ -20,319 +20,254 @@
 /**
  * Wizard controller for background image in plan.
  * @author Emmanuel Puybaret
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
- * @extends WizardController
  */
-class BackgroundImageWizardController extends WizardController implements Controller {
-    /*private*/ home: Home;
+class BackgroundImageWizardController extends WizardController<BackgroundImageWizardController.Property,
+        BackgroundImageWizardController.BackgroundImageWizardStepState> {
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController";
 
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_viewFactory: ViewFactory;
+    private readonly home: Home;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ imageChoiceStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
+    private readonly imageChoiceStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
 
-    /*private*/ imageScaleStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
+    private readonly imageScaleStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
 
-    /*private*/ imageOriginStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
+    private readonly imageOriginStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
 
-    /*private*/ stepsView: View = null;
+    private stepsView: View | null = null;
 
-    /*private*/ step: BackgroundImageWizardController.Step = null;
+    private step: BackgroundImageWizardController.Step | null = null;
 
-    /*private*/ referenceBackgroundImage: BackgroundImage = null;
+    private referenceBackgroundImage: BackgroundImage | null = null;
 
-    /*private*/ image: Content = null;
+    private image: Content | null = null;
 
-    /*private*/ scaleDistance: number = null;
+    private scaleDistance: number | null = null;
 
-    /*private*/ scaleDistanceXStart: number = 0;
+    private scaleDistanceXStart = 0;
 
-    /*private*/ scaleDistanceYStart: number = 0;
+    private scaleDistanceYStart = 0;
 
-    /*private*/ scaleDistanceXEnd: number = 0;
+    private scaleDistanceXEnd = 0;
 
-    /*private*/ scaleDistanceYEnd: number = 0;
+    private scaleDistanceYEnd = 0;
 
-    /*private*/ xOrigin: number = 0;
+    private xOrigin = 0;
 
-    /*private*/ yOrigin: number = 0;
+    private yOrigin = 0;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
+                       undoSupport: javax.swing.undo.UndoableEditSupport) {
         super(preferences, viewFactory);
         this.home = home;
-        this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences = preferences;
-        this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_viewFactory = viewFactory;
         this.contentManager = contentManager;
         this.undoSupport = undoSupport;
-        /* Use propertyChangeSupport defined in super class */;
         this.setTitle(preferences.getLocalizedString(BackgroundImageWizardController, "wizard.title"));
         this.setResizable(true);
+        // Initialize states
         this.imageChoiceStepState = new BackgroundImageWizardController.ImageChoiceStepState(this);
         this.imageScaleStepState = new BackgroundImageWizardController.ImageScaleStepState(this);
         this.imageOriginStepState = new BackgroundImageWizardController.ImageOriginStepState(this);
         this.setStepState(this.imageChoiceStepState);
-        const selectedLevel: Level = this.home.getSelectedLevel();
-        if (selectedLevel != null){
-            const levels: Array<Level> = this.home.getLevels();
-            const levelIndex: number = levels.indexOf(selectedLevel);
-            for(let i: number = levelIndex - 1; i >= 0 && this.referenceBackgroundImage == null; i--) {{
-                this.referenceBackgroundImage = /* get */levels[i].getBackgroundImage();
-            };}
-            for(let i: number = levelIndex + 1; i < /* size */(<number>levels.length) && this.referenceBackgroundImage == null; i++) {{
-                this.referenceBackgroundImage = /* get */levels[i].getBackgroundImage();
-            };}
+        // Search the background image used as a reference to initialize the edited one
+        const selectedLevel = this.home.getSelectedLevel();
+        if (selectedLevel != null) {
+            const levels = this.home.getLevels();
+            const levelIndex = levels.indexOf(selectedLevel);
+            for (let i = levelIndex - 1; i >= 0 && this.referenceBackgroundImage == null; i--) {
+                this.referenceBackgroundImage = levels[i].getBackgroundImage();
+            }
+            // If no background image exists on previous level, search in upper levels
+            for (let i = levelIndex + 1; i < levels.length && this.referenceBackgroundImage == null; i++) {
+                this.referenceBackgroundImage = levels[i].getBackgroundImage();
+            }
         }
     }
 
-    /**
-     * Changes background image in model and posts an undoable operation.
-     */
-    public finish() {
-        const selectedLevel: Level = this.home.getSelectedLevel();
-        const oldImage: BackgroundImage = selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage();
-        const scaleDistancePoints: number[][] = this.getScaleDistancePoints();
-        const scaleDistance: number = this.getScaleDistance();
+    /** Changes background image in model and posts an undoable operation. */
+    public finish(): void {
+        const selectedLevel = this.home.getSelectedLevel();
+        const oldImage = selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage();
+        const scaleDistancePoints = this.getScaleDistancePoints();
+        // Java unboxes the Float scale distance (defect 305)
+        const scaleDistance = this.getScaleDistance();
         if (scaleDistance == null) {
             throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null');
         }
-        const image: BackgroundImage = new BackgroundImage(this.getImage(), scaleDistance, scaleDistancePoints[0][0], scaleDistancePoints[0][1], scaleDistancePoints[1][0], scaleDistancePoints[1][1], this.getXOrigin(), this.getYOrigin());
-        if (selectedLevel != null){
+        const image = new BackgroundImage(this.getImage(), scaleDistance, scaleDistancePoints[0][0], scaleDistancePoints[0][1],
+            scaleDistancePoints[1][0], scaleDistancePoints[1][1], this.getXOrigin(), this.getYOrigin());
+        if (selectedLevel != null) {
             selectedLevel.setBackgroundImage(image);
         } else {
             this.home.setBackgroundImage(image);
         }
-        const modification: boolean = oldImage == null;
-        this.undoSupport.postEdit(new BackgroundImageWizardController.BackgroundImageUndoableEdit(this.home, this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences, selectedLevel, oldImage, image, modification));
+        const modification = oldImage == null;
+        this.undoSupport.postEdit(new BackgroundImageWizardController.BackgroundImageUndoableEdit(this.home, this.preferences,
+            selectedLevel, oldImage, image, modification));
     }
 
-    /**
-     * Returns the content manager of this controller.
-     * @return {Object}
-     */
-    public getContentManager(): ContentManager {
+    /** Returns the content manager of this controller. */
+    public getContentManager(): ContentManager | null {
         return this.contentManager;
     }
 
-    /**
-     * Returns the current step state.
-     * @return {BackgroundImageWizardController.BackgroundImageWizardStepState}
-     */
-    getStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
-        return <BackgroundImageWizardController.BackgroundImageWizardStepState>super.getStepState();
-    }
-
-    /**
-     * Returns the image choice step state.
-     * @return {BackgroundImageWizardController.BackgroundImageWizardStepState}
-     */
-    getImageChoiceStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
+    /** Returns the image choice step state (<code>protected</code> in Java, as the two getters below). */
+    public getImageChoiceStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
         return this.imageChoiceStepState;
     }
 
-    /**
-     * Returns the image origin step state.
-     * @return {BackgroundImageWizardController.BackgroundImageWizardStepState}
-     */
-    getImageOriginStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
+    /** Returns the image origin step state. */
+    public getImageOriginStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
         return this.imageOriginStepState;
     }
 
-    /**
-     * Returns the image scale step state.
-     * @return {BackgroundImageWizardController.BackgroundImageWizardStepState}
-     */
-    getImageScaleStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
+    /** Returns the image scale step state. */
+    public getImageScaleStepState(): BackgroundImageWizardController.BackgroundImageWizardStepState {
         return this.imageScaleStepState;
     }
 
-    /**
-     * Returns the unique wizard view used for all steps.
-     * @return {Object}
-     */
-    getStepsView(): View {
-        if (this.stepsView == null){
-            const image: BackgroundImage = this.home.getSelectedLevel() != null ? this.home.getSelectedLevel().getBackgroundImage() : this.home.getBackgroundImage();
-            this.stepsView = this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_viewFactory.createBackgroundImageWizardStepsView(image, this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences, this);
+    /** Returns the unique wizard view used for all steps (<code>protected</code> in Java: the step states call it). */
+    public getStepsView(): View {
+        // Create view lazily only once it's needed
+        if (this.stepsView == null) {
+            const selectedLevel = this.home.getSelectedLevel();
+            const image = selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage();
+            this.stepsView = this.viewFactory.createBackgroundImageWizardStepsView(image, this.preferences, this);
         }
         return this.stepsView;
     }
 
-    /**
-     * Switch in the wizard view to the given <code>step</code>.
-     * @param {BackgroundImageWizardController.Step} step
-     */
-    setStep(step: BackgroundImageWizardController.Step) {
-        if (step !== this.step){
-            const oldStep: BackgroundImageWizardController.Step = this.step;
+    /** Switch in the wizard view to the given <code>step</code> (<code>protected</code> in Java: the step states call it). */
+    public setStep(step: BackgroundImageWizardController.Step): void {
+        if (step !== this.step) {
+            const oldStep = this.step;
             this.step = step;
-            this.propertyChangeSupport.firePropertyChange(/* name */"STEP", oldStep, step);
+            this.propertyChangeSupport.firePropertyChange("STEP", oldStep, step);
         }
     }
 
-    /**
-     * Returns the current step in wizard view.
-     * @return {BackgroundImageWizardController.Step}
-     */
-    public getStep(): BackgroundImageWizardController.Step {
+    /** Returns the current step in wizard view. */
+    public getStep(): BackgroundImageWizardController.Step | null {
         return this.step;
     }
 
-    /**
-     * Returns the background image of another level that can be used to initialize
-     * the scale values of the edited image.
-     * @return {BackgroundImage}
-     */
-    public getReferenceBackgroundImage(): BackgroundImage {
+    /** Returns the background image of another level that can be used to initialize the scale values of the edited image. */
+    public getReferenceBackgroundImage(): BackgroundImage | null {
         return this.referenceBackgroundImage;
     }
 
-    /**
-     * Sets the image content of the background image.
-     * @param {Object} image
-     */
-    public setImage(image: Content) {
-        if (image !== this.image){
-            const oldImage: Content = this.image;
+    /** Sets the image content of the background image. */
+    public setImage(image: Content | null): void {
+        if (image !== this.image) {
+            const oldImage = this.image;
             this.image = image;
-            this.propertyChangeSupport.firePropertyChange(/* name */"IMAGE", oldImage, image);
+            this.propertyChangeSupport.firePropertyChange("IMAGE", oldImage, image);
         }
     }
 
-    /**
-     * Returns the image content of the background image.
-     * @return {Object}
-     */
-    public getImage(): Content {
+    /** Returns the image content of the background image. */
+    public getImage(): Content | null {
         return this.image;
     }
 
-    /**
-     * Sets the scale distance of the background image.
-     * @param {number} scaleDistance
-     */
-    public setScaleDistance(scaleDistance: number) {
+    /** Sets the scale distance of the background image; a Java <code>Float</code> (defect 303). */
+    public setScaleDistance(scaleDistance: number | null): void {
         if (scaleDistance != null) {
             scaleDistance = Math.fround(scaleDistance);
         }
         // Java compares two Float objects by reference: Object.is tells 0 from -0 as Float.equals does (defect 304)
-        if (!Object.is(scaleDistance, this.scaleDistance)){
-            const oldScaleDistance: number = this.scaleDistance;
+        if (!Object.is(scaleDistance, this.scaleDistance)) {
+            const oldScaleDistance = this.scaleDistance;
             this.scaleDistance = scaleDistance;
-            this.propertyChangeSupport.firePropertyChange(/* name */"SCALE_DISTANCE", oldScaleDistance, scaleDistance);
+            this.propertyChangeSupport.firePropertyChange("SCALE_DISTANCE", oldScaleDistance, scaleDistance);
         }
     }
 
-    /**
-     * Returns the scale distance of the background image.
-     * @return {number}
-     */
-    public getScaleDistance(): number {
+    /** Returns the scale distance of the background image. */
+    public getScaleDistance(): number | null {
         return this.scaleDistance;
     }
 
-    /**
-     * Sets the coordinates of the scale distance points of the background image.
-     * @param {number} scaleDistanceXStart
-     * @param {number} scaleDistanceYStart
-     * @param {number} scaleDistanceXEnd
-     * @param {number} scaleDistanceYEnd
-     */
-    public setScaleDistancePoints(scaleDistanceXStart: number, scaleDistanceYStart: number, scaleDistanceXEnd: number, scaleDistanceYEnd: number) {
+    /** Sets the coordinates of the scale distance points of the background image; Java <code>float</code>s (defect 303). */
+    public setScaleDistancePoints(scaleDistanceXStart: number, scaleDistanceYStart: number, scaleDistanceXEnd: number,
+                                  scaleDistanceYEnd: number): void {
         scaleDistanceXStart = Math.fround(scaleDistanceXStart);
         scaleDistanceYStart = Math.fround(scaleDistanceYStart);
         scaleDistanceXEnd = Math.fround(scaleDistanceXEnd);
         scaleDistanceYEnd = Math.fround(scaleDistanceYEnd);
-        if (scaleDistanceXStart !== this.scaleDistanceXStart || scaleDistanceYStart !== this.scaleDistanceYStart || scaleDistanceXEnd !== this.scaleDistanceXEnd || scaleDistanceYEnd !== this.scaleDistanceYEnd){
-            const oldDistancePoints: number[][] = [[this.scaleDistanceXStart, this.scaleDistanceYStart], [this.scaleDistanceXEnd, this.scaleDistanceYEnd]];
+        if (scaleDistanceXStart !== this.scaleDistanceXStart || scaleDistanceYStart !== this.scaleDistanceYStart
+            || scaleDistanceXEnd !== this.scaleDistanceXEnd || scaleDistanceYEnd !== this.scaleDistanceYEnd) {
+            const oldDistancePoints = [[this.scaleDistanceXStart, this.scaleDistanceYStart], [this.scaleDistanceXEnd, this.scaleDistanceYEnd]];
             this.scaleDistanceXStart = scaleDistanceXStart;
             this.scaleDistanceYStart = scaleDistanceYStart;
             this.scaleDistanceXEnd = scaleDistanceXEnd;
             this.scaleDistanceYEnd = scaleDistanceYEnd;
-            this.propertyChangeSupport.firePropertyChange(/* name */"SCALE_DISTANCE_POINTS", oldDistancePoints, [[scaleDistanceXStart, scaleDistanceYStart], [scaleDistanceXEnd, scaleDistanceYEnd]]);
+            this.propertyChangeSupport.firePropertyChange("SCALE_DISTANCE_POINTS", oldDistancePoints,
+                [[scaleDistanceXStart, scaleDistanceYStart], [scaleDistanceXEnd, scaleDistanceYEnd]]);
         }
     }
 
-    /**
-     * Returns the coordinates of the scale distance points of the background image.
-     * @return {float[][]}
-     */
+    /** Returns the coordinates of the scale distance points of the background image. */
     public getScaleDistancePoints(): number[][] {
         return [[this.scaleDistanceXStart, this.scaleDistanceYStart], [this.scaleDistanceXEnd, this.scaleDistanceYEnd]];
     }
 
-    /**
-     * Sets the origin of the background image.
-     * @param {number} xOrigin
-     * @param {number} yOrigin
-     */
-    public setOrigin(xOrigin: number, yOrigin: number) {
+    /** Sets the origin of the background image; Java <code>float</code>s (defect 303). */
+    public setOrigin(xOrigin: number, yOrigin: number): void {
         xOrigin = Math.fround(xOrigin);
         yOrigin = Math.fround(yOrigin);
-        if (xOrigin !== this.xOrigin){
-            const oldXOrigin: number = this.xOrigin;
+        if (xOrigin !== this.xOrigin) {
+            const oldXOrigin = this.xOrigin;
             this.xOrigin = xOrigin;
-            this.propertyChangeSupport.firePropertyChange(/* name */"X_ORIGIN", oldXOrigin, xOrigin);
+            this.propertyChangeSupport.firePropertyChange("X_ORIGIN", oldXOrigin, xOrigin);
         }
-        if (yOrigin !== this.yOrigin){
-            const oldYOrigin: number = this.yOrigin;
+        if (yOrigin !== this.yOrigin) {
+            const oldYOrigin = this.yOrigin;
             this.yOrigin = yOrigin;
-            this.propertyChangeSupport.firePropertyChange(/* name */"Y_ORIGIN", oldYOrigin, yOrigin);
+            this.propertyChangeSupport.firePropertyChange("Y_ORIGIN", oldYOrigin, yOrigin);
         }
     }
 
-    /**
-     * Returns the abscissa of the origin of the background image.
-     * @return {number}
-     */
+    /** Returns the abscissa of the origin of the background image. */
     public getXOrigin(): number {
         return this.xOrigin;
     }
 
-    /**
-     * Returns the ordinate of the origin of the background image.
-     * @return {number}
-     */
+    /** Returns the ordinate of the origin of the background image. */
     public getYOrigin(): number {
         return this.yOrigin;
     }
 }
-BackgroundImageWizardController["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController";
-BackgroundImageWizardController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace BackgroundImageWizardController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = "STEP" | "IMAGE" | "SCALE_DISTANCE" | "SCALE_DISTANCE_POINTS" | "X_ORIGIN" | "Y_ORIGIN";
 
     export enum Step {
         CHOICE, SCALE, ORIGIN
     }
 
-    /**
-     * Undoable edit for background image. This class isn't anonymous to avoid
-     * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
-     */
+    /** Undoable edit for background image. This class isn't anonymous to avoid being bound to controller and its view. */
     export class BackgroundImageUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.BackgroundImageUndoableEdit";
 
-        level: Level;
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldImage: BackgroundImage;
+        private readonly home: Home;
 
-        image: BackgroundImage;
+        private readonly level: Level | null;
 
-        constructor(home: Home, preferences: any, level: Level, oldImage: BackgroundImage, image: BackgroundImage, modification: boolean) {
+        private readonly oldImage: BackgroundImage | null;
+
+        private readonly image: BackgroundImage;
+
+        public constructor(home: Home, preferences: UserPreferences, level: Level | null, oldImage: BackgroundImage | null,
+                           image: BackgroundImage, modification: boolean) {
             super(preferences, BackgroundImageWizardController, modification ? "undoImportBackgroundImageName" : "undoModifyBackgroundImageName");
             this.home = home;
             this.level = level;
@@ -340,209 +275,129 @@ namespace BackgroundImageWizardController {
             this.image = image;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             this.home.setSelectedLevel(this.level);
-            if (this.level != null){
+            if (this.level != null) {
                 this.level.setBackgroundImage(this.oldImage);
             } else {
                 this.home.setBackgroundImage(this.oldImage);
             }
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.setSelectedLevel(this.level);
-            if (this.level != null){
+            if (this.level != null) {
                 this.level.setBackgroundImage(this.image);
             } else {
                 this.home.setBackgroundImage(this.image);
             }
         }
     }
-    BackgroundImageUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.BackgroundImageUndoableEdit";
-    BackgroundImageUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
-
 
     /**
-     * Step state superclass. All step state share the same step view,
-     * that will display a different component depending on their class name.
-     * @extends WizardController.WizardControllerStepState
-     * @class
+     * Step state superclass. All step state share the same step view, that will display a different component depending on their
+     * class name. <code>__parent</code> is the enclosing controller, Java's <code>BackgroundImageWizardController.this</code>.
      */
     export abstract class BackgroundImageWizardStepState extends WizardController.WizardControllerStepState {
-        public __parent: any;
-        icon: string;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.BackgroundImageWizardStepState";
+
+        protected readonly __parent: BackgroundImageWizardController;
+
+        private readonly icon: string = "resources/backgroundImageWizard.png";
+
+        public constructor(__parent: BackgroundImageWizardController) {
+            super();
+            this.__parent = __parent;
+        }
 
         public abstract getStep(): BackgroundImageWizardController.Step;
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             this.__parent.setStep(this.getStep());
         }
 
-        /**
-         * 
-         * @return {Object}
-         */
         public getView(): View {
             return this.__parent.getStepsView();
         }
 
-        /**
-         * 
-         * @return {string}
-         */
         public getIcon(): string {
             return this.icon;
         }
-
-        constructor(__parent: any) {
-            super();
-            this.__parent = __parent;
-            this.icon = /* getResource */"resources/backgroundImageWizard.png";
-        }
     }
-    BackgroundImageWizardStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.BackgroundImageWizardStepState";
 
-
-    /**
-     * Image choice step state (first step).
-     * @class
-     * @extends BackgroundImageWizardController.BackgroundImageWizardStepState
-     */
+    /** Image choice step state (first step). */
     export class ImageChoiceStepState extends BackgroundImageWizardController.BackgroundImageWizardStepState {
-        public __parent: any;
-        public constructor(__parent: any) {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageChoiceStepState";
+
+        public constructor(__parent: BackgroundImageWizardController) {
             super(__parent);
-            this.__parent = __parent;
-            __parent.addPropertyChangeListener("IMAGE", (evt: PropertyChangeEvent) => {
+            __parent.addPropertyChangeListener("IMAGE", (ev: PropertyChangeEvent) => {
                 this.setNextStepEnabled(this.__parent.getImage() != null);
             });
         }
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             super.enter();
             this.setFirstStep(true);
             this.setNextStepEnabled(this.__parent.getImage() != null);
         }
 
-        /**
-         * 
-         * @return {BackgroundImageWizardController.Step}
-         */
         public getStep(): BackgroundImageWizardController.Step {
             return BackgroundImageWizardController.Step.CHOICE;
         }
 
-        /**
-         * 
-         */
-        public goToNextStep() {
+        public goToNextStep(): void {
             this.__parent.setStepState(this.__parent.getImageScaleStepState());
         }
     }
-    ImageChoiceStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageChoiceStepState";
 
-
-    /**
-     * Image scale step state (second step).
-     * @class
-     * @extends BackgroundImageWizardController.BackgroundImageWizardStepState
-     */
+    /** Image scale step state (second step). */
     export class ImageScaleStepState extends BackgroundImageWizardController.BackgroundImageWizardStepState {
-        public __parent: any;
-        public constructor(__parent: any) {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageScaleStepState";
+
+        public constructor(__parent: BackgroundImageWizardController) {
             super(__parent);
-            this.__parent = __parent;
-            __parent.addPropertyChangeListener("SCALE_DISTANCE", (evt: PropertyChangeEvent) => {
+            __parent.addPropertyChangeListener("SCALE_DISTANCE", (ev: PropertyChangeEvent) => {
                 this.setNextStepEnabled(this.__parent.getScaleDistance() != null);
             });
         }
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             super.enter();
             this.setNextStepEnabled(this.__parent.getScaleDistance() != null);
         }
 
-        /**
-         * 
-         * @return {BackgroundImageWizardController.Step}
-         */
         public getStep(): BackgroundImageWizardController.Step {
             return BackgroundImageWizardController.Step.SCALE;
         }
 
-        /**
-         * 
-         */
-        public goBackToPreviousStep() {
+        public goBackToPreviousStep(): void {
             this.__parent.setStepState(this.__parent.getImageChoiceStepState());
         }
 
-        /**
-         * 
-         */
-        public goToNextStep() {
+        public goToNextStep(): void {
             this.__parent.setStepState(this.__parent.getImageOriginStepState());
         }
     }
-    ImageScaleStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageScaleStepState";
 
-
-    /**
-     * Image origin step state (last step).
-     * @extends BackgroundImageWizardController.BackgroundImageWizardStepState
-     * @class
-     */
+    /** Image origin step state (last step). */
     export class ImageOriginStepState extends BackgroundImageWizardController.BackgroundImageWizardStepState {
-        public __parent: any;
-        /**
-         * 
-         */
-        public enter() {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageOriginStepState";
+
+        public enter(): void {
             super.enter();
             this.setLastStep(true);
             this.setNextStepEnabled(true);
         }
 
-        /**
-         * 
-         * @return {BackgroundImageWizardController.Step}
-         */
         public getStep(): BackgroundImageWizardController.Step {
             return BackgroundImageWizardController.Step.ORIGIN;
         }
 
-        /**
-         * 
-         */
-        public goBackToPreviousStep() {
+        public goBackToPreviousStep(): void {
             this.__parent.setStepState(this.__parent.getImageScaleStepState());
         }
-
-        constructor(__parent: any) {
-            super(__parent);
-            this.__parent = __parent;
-        }
     }
-    ImageOriginStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageOriginStepState";
-
 }
-
-
