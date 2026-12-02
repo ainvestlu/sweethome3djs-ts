@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { ratios } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
@@ -350,4 +351,16 @@ test('VideoController.setWidth(int) and setHeight(int) throw Java\'s NullPointer
   const nullRatio = 'Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null';
   assert.throws(() => controller.setWidth(600), (e) => e instanceof PageTypeError && e.message === nullRatio);
   assert.throws(() => controller.setHeight(20), (e) => e instanceof PageTypeError && e.message === nullRatio);
+});
+
+test('VideoController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (VC:127-140; defect 323)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum
+  const t = tracer(page);
+  const withRenderer = testPreferences(page);
+  withRenderer.getPhotoRenderer = () => 'sunflow'; // the page's UserPreferences has none (carry item 26)
+  const controller = new VideoController(new Home(), withRenderer, t.factory(), null);
+  const listener = () => {};
+  t.act('VideoController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('VideoController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'choice', (name) => name.startsWith('VideoController ')));
 });

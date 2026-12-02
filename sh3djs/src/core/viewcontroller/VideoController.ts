@@ -88,11 +88,17 @@ class VideoController implements Controller {
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: VideoController.Property, listener: Home.Listener): void {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.VideoController$Property.name()" because "property" is null');
+        }
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: VideoController.Property, listener: Home.Listener): void {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.VideoController$Property.name()" because "property" is null');
+        }
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
