@@ -587,6 +587,7 @@
 #     act("setRecentTextures [a]", () -> p5.setRecentTextures(Arrays.<TextureImage>asList(a)));
 #     act("addRecentTexture noImage over a recent texture with an image", () -> q.addRecentTexture(noImage));
 #     line("S recent " + textures(p5.getRecentTextures()));
+#     act("addRecentTexture null over a recent texture without image", () -> q.addRecentTexture(null));
 #     section("TCC nulls");
 #     final TextureChoiceController n1 = new TextureChoiceController("Floor", null, factory(), null);
 #     act("importTexture without preferences", () -> n1.importTexture());
@@ -1111,6 +1112,8 @@ S recent [noImage]
 A setRecentTextures [a]
 A addRecentTexture noImage over a recent texture with an image
 S recent [noImage, a]
+A addRecentTexture null over a recent texture without image
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.TextureImage.getImage()" because "texture" is null
 @ TCC nulls
 A importTexture without preferences
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null

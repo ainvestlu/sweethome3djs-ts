@@ -118,7 +118,11 @@ test('TextureChoiceController.addRecentTexture(TextureImage) puts a texture firs
   t.act('setRecentTextures [a]', () => p5.setRecentTextures([a]));
   t.act('addRecentTexture noImage over a recent texture with an image', () => q.addRecentTexture(noImage));
   t.line(`S recent ${showTextures(t, p5.getRecentTextures())}`);
+  t.act('addRecentTexture null over a recent texture without image', () => q.addRecentTexture(null));
   assert.deepEqual(t.lines.map(npe), javaSection('TCC recent textures', 'choice').map(npe));
+  // the two nulls compared with Java's own messages: the argument is read before the recent image is checked (JLS 15.12.4)
+  const messages = (lines) => lines.filter((line) => line.startsWith('X '));
+  assert.deepEqual(messages(t.lines).slice(-2), messages(javaSection('TCC recent textures', 'choice')).slice(-2));
 });
 
 test('TextureChoiceController keeps what its three constructors give it, makes its view once and fires TEXTURE for a texture that differs, an equal one being no change (TCC:53-81, 86-125)', () => {

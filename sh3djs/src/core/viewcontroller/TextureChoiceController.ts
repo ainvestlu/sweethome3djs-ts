@@ -176,15 +176,20 @@ class TextureChoiceController implements Controller {
      * Adds the given <code>texture</code> to the recent textures set.
      * @since 4.4
      */
-    public addRecentTexture(texture: TextureImage): void {
+    public addRecentTexture(texture: TextureImage | null): void {
         const recentTextures: TextureImage[] = this.preferences.getRecentTextures().slice(0);
         for (let i = 0; i < recentTextures.length; i++) {
+            // Java evaluates recentTexture.getImage(), then the argument texture.getImage(), and only then calls equals on the first
+            // (defect 317: the null checks follow that order)
             const recentImage = recentTextures[i].getImage();
+            if (texture == null) {
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.TextureImage.getImage()" because "texture" is null');
+            }
+            const image = texture.getImage();
             if (recentImage == null) {
-                // Java calls recentTexture.getImage().equals(...) (defect 317)
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of "com.eteks.sweethome3d.model.TextureImage.getImage()" is null');
             }
-            if (TextureChoiceController.sameContent(recentImage, texture.getImage())) {
+            if (TextureChoiceController.sameContent(recentImage, image)) {
                 if (i === 0) {
                     return;
                 } else {
@@ -193,7 +198,7 @@ class TextureChoiceController implements Controller {
                 }
             }
         }
-        recentTextures.splice(0, 0, texture);
+        recentTextures.splice(0, 0, texture as TextureImage);
         // Remove trailing recent textures
         while (recentTextures.length > TextureChoiceController.MAX_RECENT_TEXTURES) {
             recentTextures.splice(recentTextures.length - 1, 1);

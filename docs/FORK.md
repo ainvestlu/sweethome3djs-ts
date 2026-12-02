@@ -4714,6 +4714,9 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Before: JSweet's `equals` helper (`if (o1 && o1.equals) {...} else { return o1 === o2; }`) compared the two with `===`: the new
   texture went in front, nothing thrown.
 - After: the null image is checked where Java calls `equals` and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core").
+  Fix round 1: in Java's order (JLS 15.12.4): `recentTexture.getImage()` is read, then the argument `texture.getImage()` (a null `texture` throws
+  `Cannot invoke "com.eteks.sweethome3d.model.TextureImage.getImage()" because "texture" is null`, also over a recent texture without an
+  image), and only then is the recent image checked.
 - Reach: a recent-textures list holds textures the user chose, which have images; the list is stored by the preferences. Reached only
   through a texture built without an image.
 - Proof: "TextureChoiceController.addRecentTexture(TextureImage) puts a texture first ... (TCC:184-210)" (`TextureChoiceController.test.mjs`),
