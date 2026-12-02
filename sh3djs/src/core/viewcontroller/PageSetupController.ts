@@ -18,31 +18,30 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of page setup with undo support.
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for home page setup view.
  * @author Emmanuel Puybaret
- * @ignore
  */
 class PageSetupController implements Controller {
-    /*private*/ home: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PageSetupController";
 
-    /*private*/ preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly home: Home;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ pageSetupView: DialogView = null;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ print: HomePrint = null;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    private pageSetupView: DialogView | null = null;
+
+    private print: HomePrint | null = null;
+
+    /** Creates the controller of page setup with undo support. */
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -51,129 +50,93 @@ class PageSetupController implements Controller {
         this.setPrint(home.getPrint());
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.pageSetupView == null){
+        if (this.pageSetupView == null) {
             this.pageSetupView = this.viewFactory.createPageSetupView(this.preferences, this);
         }
         return this.pageSetupView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: PageSetupController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: PageSetupController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Sets the edited print attributes.
-     * @param {HomePrint} print
-     */
-    public setPrint(print: HomePrint) {
-        if (print !== this.print){
-            const oldPrint: HomePrint = this.print;
+    /** Sets the edited print attributes. */
+    public setPrint(print: HomePrint | null): void {
+        if (print !== this.print) {
+            const oldPrint = this.print;
             this.print = print;
-            this.propertyChangeSupport.firePropertyChange(/* name */"PRINT", oldPrint, print);
+            this.propertyChangeSupport.firePropertyChange("PRINT", oldPrint, print);
         }
     }
 
-    /**
-     * Returns the edited print attributes.
-     * @return {HomePrint}
-     */
-    public getPrint(): HomePrint {
+    /** Returns the edited print attributes. */
+    public getPrint(): HomePrint | null {
         return this.print;
     }
 
-    /**
-     * Returns home printable levels.
-     * @return {Level[]}
-     */
-    public getPrintableLevels(): Array<Level> {
+    /** Returns home printable levels. */
+    public getPrintableLevels(): Level[] {
         return this.home.getLevels();
     }
 
-    /**
-     * Controls the modification of home print attributes.
-     */
-    public modifyPageSetup() {
-        const oldHomePrint: HomePrint = this.home.getPrint();
-        const homePrint: HomePrint = this.getPrint();
+    /** Controls the modification of home print attributes. */
+    public modifyPageSetup(): void {
+        const oldHomePrint = this.home.getPrint();
+        const homePrint = this.getPrint();
         this.home.setPrint(homePrint);
-        const undoableEdit: javax.swing.undo.UndoableEdit = new PageSetupController.HomePrintModificationUndoableEdit(this.home, this.preferences, oldHomePrint, homePrint);
+        const undoableEdit = new PageSetupController.HomePrintModificationUndoableEdit(this.home, this.preferences, oldHomePrint, homePrint);
         this.undoSupport.postEdit(undoableEdit);
     }
 }
-PageSetupController["__class"] = "com.eteks.sweethome3d.viewcontroller.PageSetupController";
-PageSetupController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace PageSetupController {
+    /** The property that may be edited by the view associated to this controller. */
+    export type Property = "PRINT";
 
     /**
      * Undoable edit for home print modification. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
+     * @author Emmanuel Puybaret
      */
     export class HomePrintModificationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PageSetupController.HomePrintModificationUndoableEdit";
 
-        oldHomePrint: HomePrint;
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        homePrint: HomePrint;
+        private readonly home: Home;
 
-        constructor(home: Home, preferences: any, oldHomePrint: HomePrint, homePrint: HomePrint) {
+        private readonly oldHomePrint: HomePrint | null;
+
+        private readonly homePrint: HomePrint | null;
+
+        public constructor(home: Home, preferences: UserPreferences, oldHomePrint: HomePrint | null, homePrint: HomePrint | null) {
             super(preferences, PageSetupController, "undoPageSetupName");
-                        this.home = home;
+            this.home = home;
             this.oldHomePrint = oldHomePrint;
             this.homePrint = homePrint;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             this.home.setPrint(this.oldHomePrint);
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.setPrint(this.homePrint);
         }
     }
-    HomePrintModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PageSetupController.HomePrintModificationUndoableEdit";
-    HomePrintModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
-
 }
-
-

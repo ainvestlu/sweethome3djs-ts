@@ -3070,8 +3070,8 @@
   },
   "sh3djs/src/core/viewcontroller/PageSetupController.ts": {
     "lines": {
-      "covered": 177,
-      "total": 177
+      "covered": 142,
+      "total": 142
     },
     "branches": {
       "covered": 18,
