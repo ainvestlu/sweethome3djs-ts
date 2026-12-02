@@ -2179,8 +2179,8 @@
   },
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts": {
     "lines": {
-      "covered": 340,
-      "total": 340
+      "covered": 303,
+      "total": 303
     },
     "branches": {
       "covered": 67,

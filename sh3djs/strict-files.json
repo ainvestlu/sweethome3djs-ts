@@ -65,6 +65,7 @@
   "sh3djs/src/core/model/TexturesCategory.ts",
   "sh3djs/src/core/model/Transformation.ts",
   "sh3djs/src/core/model/Wall.ts",
+  "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts",
   "sh3djs/src/core/viewcontroller/ContentManager.ts",
   "sh3djs/src/core/viewcontroller/Controller.ts",
   "sh3djs/src/core/viewcontroller/DialogView.ts",

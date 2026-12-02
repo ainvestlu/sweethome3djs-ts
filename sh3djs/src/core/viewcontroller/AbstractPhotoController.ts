@@ -20,40 +20,39 @@
 /**
  * The base class for controllers of photo creation views.
  * @author Emmanuel Puybaret
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} view3D
- * @param {Object} contentManager
- * @class
- * @ignore
  */
 abstract class AbstractPhotoController implements Controller {
-    /*private*/ home: Home;
+    public static __class: string = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController";
 
-    /*private*/ view3D: View;
+    public static __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ contentManager: ContentManager;
+    private readonly home: Home;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly view3D: View | null;
 
-    /*private*/ aspectRatio: AspectRatio = null;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ width: number = 0;
+    /** The support of the properties of this controller and of its subclasses (Java gives each class its own, with distinct names). */
+    protected readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ height: number = 0;
+    private aspectRatio: AspectRatio | null = null;
 
-    /*private*/ quality: number = 0;
+    private width = 0;
 
-    /*private*/ view3DAspectRatio: number = 1;
+    private height = 0;
 
-    /*private*/ ceilingLightColor: number = 0;
+    private quality = 0;
 
-    public constructor(home: Home, preferences: any, view3D: View, contentManager: ContentManager) {
+    private view3DAspectRatio = 1;
+
+    private ceilingLightColor = 0;
+
+    public constructor(home: Home, preferences: UserPreferences, view3D: View | null, contentManager: ContentManager | null) {
         this.home = home;
         this.view3D = view3D;
         this.contentManager = contentManager;
         this.propertyChangeSupport = new PropertyChangeSupport(this);
-        const listener: AbstractPhotoController.EnvironmentChangeListener = new AbstractPhotoController.EnvironmentChangeListener(this);
+        const listener = new AbstractPhotoController.EnvironmentChangeListener(this);
         home.getEnvironment().addPropertyChangeListener("PHOTO_WIDTH", listener);
         home.getEnvironment().addPropertyChangeListener("PHOTO_HEIGHT", listener);
         home.getEnvironment().addPropertyChangeListener("PHOTO_ASPECT_RATIO", listener);
@@ -62,37 +61,30 @@ abstract class AbstractPhotoController implements Controller {
         this.updateProperties();
     }
 
-    /**
-     * Returns the content manager of this controller.
-     * @return {Object}
-     */
-    public getContentManager(): ContentManager {
+    /** Returns the view associated with this controller. */
+    public abstract getView(): DialogView;
+
+    /** Returns the content manager of this controller. */
+    public getContentManager(): ContentManager | null {
         return this.contentManager;
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: AbstractPhotoController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
+    }
+
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: AbstractPhotoController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
     /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
+     * Updates edited properties from the photo creation preferences. It is <code>protected</code> in Java, where the listeners
+     * nested in the subclasses call it.
      */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
-    }
-
-    /**
-     * Updates edited properties from the photo creation preferences.
-     */
-    updateProperties() {
-        const homeEnvironment: HomeEnvironment = this.home.getEnvironment();
+    public updateProperties(): void {
+        const homeEnvironment = this.home.getEnvironment();
         this.setAspectRatio(homeEnvironment.getPhotoAspectRatio());
         this.setWidth(homeEnvironment.getPhotoWidth(), false);
         this.setHeight(homeEnvironment.getPhotoHeight(), false);
@@ -101,175 +93,156 @@ abstract class AbstractPhotoController implements Controller {
     }
 
     /**
-     * Sets the aspect ratio of the photo.
-     * @param {AspectRatio} aspectRatio
+     * Returns the value of the aspect ratio of the photo, null for one without a value: Java's
+     * <code>this.aspectRatio.getValue()</code>, which throws a NullPointerException when no ratio is held (defect 299).
      */
-    public setAspectRatio(aspectRatio: AspectRatio) {
-        if (this.aspectRatio !== aspectRatio){
-            const oldAspectRatio: AspectRatio = this.aspectRatio;
+    private getAspectRatioValue(): number | null {
+        if (this.aspectRatio == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null');
+        }
+        return AspectRatio._$wrappers[this.aspectRatio].getValue();
+    }
+
+    /** Sets the aspect ratio of the photo. */
+    public setAspectRatio(aspectRatio: AspectRatio | null): void {
+        if (this.aspectRatio !== aspectRatio) {
+            const oldAspectRatio = this.aspectRatio;
             this.aspectRatio = aspectRatio;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ASPECT_RATIO", oldAspectRatio, aspectRatio);
+            this.propertyChangeSupport.firePropertyChange("ASPECT_RATIO", oldAspectRatio, aspectRatio);
             this.home.getEnvironment().setPhotoAspectRatio(this.aspectRatio);
-            if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO){
-                if (this.view3DAspectRatio !== Infinity){
+            if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO) {
+                if (this.view3DAspectRatio !== Infinity) {
                     this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
                 }
-            } else if (this.getAspectRatioValue() != null){
-                this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(this.getAspectRatioValue()))), false);
+            } else {
+                const ratio = this.getAspectRatioValue();
+                if (ratio != null) {
+                    this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(ratio))), false);
+                }
             }
         }
     }
 
-    /**
-     * Returns the value of the aspect ratio of the photo, null for one without a value: <code>this.aspectRatio.getValue()</code>.
-     * @private
-     */
-    getAspectRatioValue(): number {
-        if (this.aspectRatio == null){
-            throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.AspectRatio.getValue()\" because \"this.aspectRatio\" is null");
-        }
-        return AspectRatio["_$wrappers"][this.aspectRatio].getValue();
-    }
-
-    /**
-     * Returns the aspect ratio of the photo.
-     * @return {AspectRatio}
-     */
-    public getAspectRatio(): AspectRatio {
+    /** Returns the aspect ratio of the photo. */
+    public getAspectRatio(): AspectRatio | null {
         return this.aspectRatio;
     }
 
-    public setWidth(width: number, updateHeight: boolean = true) {
-        if (this.width !== width){
-            const oldWidth: number = this.width;
+    /**
+     * Sets the width of the photo; <code>updateHeight</code> is false for Java's private <code>setWidth(int, boolean)</code>, which
+     * the environment listener and <code>updateProperties</code> call.
+     */
+    public setWidth(width: number, updateHeight = true): void {
+        if (this.width !== width) {
+            const oldWidth = this.width;
             this.width = width;
-            this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, width);
-            if (updateHeight){
-                if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO){
-                    if (this.view3DAspectRatio !== Infinity){
+            this.propertyChangeSupport.firePropertyChange("WIDTH", oldWidth, width);
+            if (updateHeight) {
+                if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO) {
+                    if (this.view3DAspectRatio !== Infinity) {
                         this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / this.view3DAspectRatio)), false);
                     }
-                } else if (this.getAspectRatioValue() != null){
-                    this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(this.getAspectRatioValue()))), false);
+                } else {
+                    const ratio = this.getAspectRatioValue();
+                    if (ratio != null) {
+                        this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(ratio))), false);
+                    }
                 }
             }
             this.home.getEnvironment().setPhotoWidth(this.width);
         }
     }
 
-    /**
-     * Returns the width of the photo.
-     * @return {number}
-     */
+    /** Returns the width of the photo. */
     public getWidth(): number {
         return this.width;
     }
 
-    public setHeight(height: number, updateWidth: boolean = true) {
-        if (this.height !== height){
-            const oldHeight: number = this.height;
+    /**
+     * Sets the height of the photo; <code>updateWidth</code> is false for Java's private <code>setHeight(int, boolean)</code>, which
+     * the environment listener and <code>updateProperties</code> call.
+     */
+    public setHeight(height: number, updateWidth = true): void {
+        if (this.height !== height) {
+            const oldHeight = this.height;
             this.height = height;
-            this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
-            if (updateWidth){
-                if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO){
-                    if (this.view3DAspectRatio !== Infinity){
+            this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, height);
+            if (updateWidth) {
+                if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO) {
+                    if (this.view3DAspectRatio !== Infinity) {
                         this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * this.view3DAspectRatio)), false);
                     }
-                } else if (this.getAspectRatioValue() != null){
-                    this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(this.getAspectRatioValue()))), false);
+                } else {
+                    const ratio = this.getAspectRatioValue();
+                    if (ratio != null) {
+                        this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(ratio))), false);
+                    }
                 }
             }
             this.home.getEnvironment().setPhotoHeight(this.height);
         }
     }
 
-    /**
-     * Returns the height of the photo.
-     * @return {number}
-     */
+    /** Returns the height of the photo. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Sets the rendering quality of the photo.
-     * @param {number} quality
-     */
-    public setQuality(quality: number) {
-        if (this.quality !== quality){
-            const oldQuality: number = this.quality;
+    /** Sets the rendering quality of the photo. */
+    public setQuality(quality: number): void {
+        if (this.quality !== quality) {
+            const oldQuality = this.quality;
             this.quality = Math.min(quality, this.getQualityLevelCount() - 1);
-            this.propertyChangeSupport.firePropertyChange(/* name */"QUALITY", oldQuality, quality);
+            this.propertyChangeSupport.firePropertyChange("QUALITY", oldQuality, quality);
             this.home.getEnvironment().setPhotoQuality(this.quality);
         }
     }
 
-    /**
-     * Returns the rendering quality of the photo.
-     * @return {number}
-     */
+    /** Returns the rendering quality of the photo. */
     public getQuality(): number {
         return this.quality;
     }
 
-    /**
-     * Returns the maximum value for quality.
-     * @return {number}
-     */
+    /** Returns the maximum value for quality. */
     public getQualityLevelCount(): number {
         return 4;
     }
 
-    /**
-     * Sets the edited ceiling light color.
-     * @param {number} ceilingLightColor
-     */
-    public setCeilingLightColor(ceilingLightColor: number) {
-        if (this.ceilingLightColor !== ceilingLightColor){
-            const oldCeilingLightColor: number = this.ceilingLightColor;
+    /** Sets the edited ceiling light color. */
+    public setCeilingLightColor(ceilingLightColor: number): void {
+        if (this.ceilingLightColor !== ceilingLightColor) {
+            const oldCeilingLightColor = this.ceilingLightColor;
             this.ceilingLightColor = ceilingLightColor;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CEILING_LIGHT_COLOR", oldCeilingLightColor, ceilingLightColor);
+            this.propertyChangeSupport.firePropertyChange("CEILING_LIGHT_COLOR", oldCeilingLightColor, ceilingLightColor);
             this.home.getEnvironment().setCeillingLightColor(ceilingLightColor);
         }
     }
 
-    /**
-     * Returns the edited ceiling light color.
-     * @return {number}
-     */
+    /** Returns the edited ceiling light color. */
     public getCeilingLightColor(): number {
         return this.ceilingLightColor;
     }
 
-    /**
-     * Sets the aspect ratio of the 3D view.
-     * @param {number} view3DAspectRatio
-     */
-    public set3DViewAspectRatio(view3DAspectRatio: number) {
+    /** Sets the aspect ratio of the 3D view; a Java <code>float</code> (defect 293). */
+    public set3DViewAspectRatio(view3DAspectRatio: number): void {
         view3DAspectRatio = Math.fround(view3DAspectRatio);
-        if (this.view3DAspectRatio !== view3DAspectRatio){
-            const oldAspectRatio: number = this.view3DAspectRatio;
+        if (this.view3DAspectRatio !== view3DAspectRatio) {
+            const oldAspectRatio = this.view3DAspectRatio;
             this.view3DAspectRatio = view3DAspectRatio;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ASPECT_RATIO", oldAspectRatio, view3DAspectRatio);
-            if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO && this.view3DAspectRatio !== Infinity){
+            this.propertyChangeSupport.firePropertyChange("ASPECT_RATIO", oldAspectRatio, view3DAspectRatio);
+            if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO && this.view3DAspectRatio !== Infinity) {
                 this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
             }
         }
     }
 
-    /**
-     * Returns the aspect ratio of the 3D view.
-     * @return {number}
-     */
+    /** Returns the aspect ratio of the 3D view. */
     public get3DViewAspectRatio(): number {
         return this.view3DAspectRatio;
     }
 
-    /**
-     * Returns the 3D view used to compute aspect ratio bound to it.
-     * @return {Object}
-     */
-    public get3DView(): View {
+    /** Returns the 3D view used to compute aspect ratio bound to it. */
+    public get3DView(): View | null {
         return this.view3D;
     }
 
@@ -277,66 +250,54 @@ abstract class AbstractPhotoController implements Controller {
      * Controls the change of value of a visual property in home.
      * @deprecated {@link #setVisualProperty(String, Object) setVisualProperty} should be replaced by a call to
      * {@link #setHomeProperty(String, String)} to ensure the property can be easily saved and read.
-     * @param {string} propertyName
-     * @param {Object} propertyValue
      */
-    public setVisualProperty(propertyName: string, propertyValue: any) {
+    public setVisualProperty(propertyName: string, propertyValue: unknown): void {
         this.home.setVisualProperty(propertyName, propertyValue);
     }
 
-    /**
-     * Controls the change of value of a property in home.
-     * @param {string} propertyName
-     * @param {string} propertyValue
-     */
-    public setHomeProperty(propertyName: string, propertyValue: string) {
+    /** Controls the change of value of a property in home. */
+    public setHomeProperty(propertyName: string, propertyValue: string): void {
         this.home.setProperty(propertyName, propertyValue);
     }
-
-    public abstract getView(): any;}
-AbstractPhotoController["__class"] = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController";
-AbstractPhotoController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
+}
 
 namespace AbstractPhotoController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = "ASPECT_RATIO" | "WIDTH" | "HEIGHT" | "QUALITY" | "VIEW_3D_ASPECT_RATIO" | "CEILING_LIGHT_COLOR";
 
     /**
-     * Home environment listener that updates ceiling light color. This listener is bound to this controller
-     * with a weak reference to avoid strong link between home and this controller.
-     * @param {AbstractPhotoController} photoController
-     * @class
+     * Home environment listener that updates ceiling light color. Java binds it to the controller with a weak reference, to avoid a
+     * strong link between home and this controller: the field is null once the controller is gone.
      */
     export class EnvironmentChangeListener {
-        photoController: AbstractPhotoController;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController.EnvironmentChangeListener";
+
+        photoController: AbstractPhotoController | null;
 
         public constructor(photoController: AbstractPhotoController) {
-            this.photoController = <any>(photoController);
+            this.photoController = photoController;
         }
 
-        public propertyChange(ev: PropertyChangeEvent) {
-            const controller: AbstractPhotoController = /* get */this.photoController;
-            if (controller == null){
-                (<HomeEnvironment>ev.getSource()).removePropertyChangeListener("PHOTO_WIDTH", this);
-                (<HomeEnvironment>ev.getSource()).removePropertyChangeListener("PHOTO_HEIGHT", this);
-                (<HomeEnvironment>ev.getSource()).removePropertyChangeListener("PHOTO_ASPECT_RATIO", this);
-                (<HomeEnvironment>ev.getSource()).removePropertyChangeListener("PHOTO_QUALITY", this);
-                (<HomeEnvironment>ev.getSource()).removePropertyChangeListener("CEILING_LIGHT_COLOR", this);
-            } else if (/* name */"PHOTO_WIDTH" === ev.getPropertyName()){
-                controller.setWidth(<number>ev.getNewValue(), false);
-            } else if (/* name */"PHOTO_HEIGHT" === ev.getPropertyName()){
-                controller.setHeight(<number>ev.getNewValue(), false);
-            } else if (/* name */"PHOTO_ASPECT_RATIO" === ev.getPropertyName()){
-                controller.setAspectRatio(<AspectRatio>ev.getNewValue());
-            } else if (/* name */"PHOTO_QUALITY" === ev.getPropertyName()){
-                controller.setQuality(<number>ev.getNewValue());
-            } else if (/* name */"CEILING_LIGHT_COLOR" === ev.getPropertyName()){
-                controller.setCeilingLightColor(<number>ev.getNewValue());
+        public propertyChange(ev: PropertyChangeEvent): void {
+            const controller = this.photoController;
+            if (controller == null) {
+                const environment: HomeEnvironment = ev.getSource();
+                environment.removePropertyChangeListener("PHOTO_WIDTH", this);
+                environment.removePropertyChangeListener("PHOTO_HEIGHT", this);
+                environment.removePropertyChangeListener("PHOTO_ASPECT_RATIO", this);
+                environment.removePropertyChangeListener("PHOTO_QUALITY", this);
+                environment.removePropertyChangeListener("CEILING_LIGHT_COLOR", this);
+            } else if ("PHOTO_WIDTH" === ev.getPropertyName()) {
+                controller.setWidth(ev.getNewValue(), false);
+            } else if ("PHOTO_HEIGHT" === ev.getPropertyName()) {
+                controller.setHeight(ev.getNewValue(), false);
+            } else if ("PHOTO_ASPECT_RATIO" === ev.getPropertyName()) {
+                controller.setAspectRatio(ev.getNewValue());
+            } else if ("PHOTO_QUALITY" === ev.getPropertyName()) {
+                controller.setQuality(ev.getNewValue());
+            } else if ("CEILING_LIGHT_COLOR" === ev.getPropertyName()) {
+                controller.setCeilingLightColor(ev.getNewValue());
             }
         }
     }
-    EnvironmentChangeListener["__class"] = "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController.EnvironmentChangeListener";
-
 }
-
-
