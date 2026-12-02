@@ -535,6 +535,7 @@ the 15 counted are, in order:
 | 295 | viewcontroller wave, plan 1, Task 3: `VideoController.setSpeed` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 295)"` |
 | 296 | viewcontroller wave, plan 1, Task 3: `VideoController.setCameraPath` fired `CAMERA_PATH` for a path equal to the held one by `List.equals`, which `java.beans` does not fire | `git log --grep "(defect 296)"` |
 | 297 | viewcontroller wave, plan 1, Task 3: `PhotosController.setFileCompressionQuality` held and fired the double it was given where Java's `Float` is a float | `git log --grep "(defect 297)"` |
+| 298 | viewcontroller wave, plan 1, Task 3: `PhotosController.setSelectedCameras(null)` and `PhotoController`'s camera listener threw the runtime's `TypeError` message where Java's `NullPointerException` message names the call and the null | `git log --grep "(defect 298)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4412,6 +4413,20 @@ made.
 - Reach: none in the live page today (the photos dialog is an empty stub, defect 11's entry).
 - Proof: "PhotosController.setFileCompressionQuality(Float) takes the float of the quality it is given ... (defect 297)"
   (`PhotosController.test.mjs`), red before the fix (`0.8` for `0.800000011920929`).
+
+### The photo controllers' NullPointerException messages (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 298)
+
+- Java: `PhotosController.setSelectedCameras(null)` throws `NullPointerException: Cannot invoke "java.util.List.equals(Object)" because
+  "selectedCameras" is null` (`PhotosController.java:167`); the home's camera listener of `PhotoController` throws, for a null old
+  camera, `Cannot invoke "com.eteks.sweethome3d.model.Camera.removePropertyChangeListener(java.beans.PropertyChangeListener)" because
+  the return value of "java.beans.PropertyChangeEvent.getOldValue()" is null`, and, after `updateProperties()` has run, for a null new
+  camera `... Camera.addPropertyChangeListener(...) ... "java.beans.PropertyChangeEvent.getNewValue()" is null`
+  (`PhotoController.java:86-88`). Printed by OpenJDK 21 on bb90e71 (the names `-g` prints, `docs/TESTING.md`).
+- Before: a `TypeError` with the runtime's message (`Cannot read properties of null (reading 'slice')`, `... 'removePropertyChangeListener'`).
+- After: the checks are explicit, with Java's messages (`docs/TESTING.md`, "Java exceptions in the core"), at the places Java throws.
+- Reach: none in the live page today (the photos dialog is an empty stub, defect 11's entry; `Home.setCamera(null)` is not called).
+- Proof: "PhotosController.setSelectedCameras(List) throws Java's NullPointerException message for a null list (defect 298)" and
+  "PhotoController.HomeCameraChangeListener throws Java's NullPointerException message ... (defect 298)", red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

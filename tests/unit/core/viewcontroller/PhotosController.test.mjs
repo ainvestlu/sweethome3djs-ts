@@ -150,3 +150,10 @@ test('PhotosController.setFileCompressionQuality(Float) takes the float of the q
   controller.setFileCompressionQuality(null); // a null Float stays null (PSC:205)
   assert.equal(controller.getFileCompressionQuality(), null);
 });
+
+test('PhotosController.setSelectedCameras(List) throws Java\'s NullPointerException message for a null list (defect 298)', () => {
+  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
+  // PSC:167: selectedCameras.equals(...); printed by OpenJDK 21 on bb90e71 compiled with -g (docs/TESTING.md): the parameter's name
+  assert.throws(() => controller.setSelectedCameras(null),
+    (e) => e instanceof PageTypeError && e.message === 'Cannot invoke "java.util.List.equals(Object)" because "selectedCameras" is null');
+});

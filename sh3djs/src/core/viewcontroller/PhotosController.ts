@@ -130,6 +130,9 @@ class PhotosController extends AbstractPhotoController {
      * @param {Camera[]} selectedCameras
      */
     public setSelectedCameras(selectedCameras: Array<Camera>) {
+        if (selectedCameras == null){
+            throw new TypeError("Cannot invoke \"java.util.List.equals(Object)\" because \"selectedCameras\" is null");
+        }
         if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(selectedCameras, this.selectedCameras)){
             const oldSelectedCameras: Array<Camera> = this.selectedCameras;
             this.selectedCameras = <any>(selectedCameras.slice(0));

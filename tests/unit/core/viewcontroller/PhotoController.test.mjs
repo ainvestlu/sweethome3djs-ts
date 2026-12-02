@@ -4,12 +4,14 @@
 // How the photo size follows the aspect ratio is in AspectRatioControllers.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 import { recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PhotoController, Home, Camera, AspectRatio } = page;
 const { Lens } = Camera;
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 function setUp(renderer = null) {
   const preferences = testPreferences(page);
@@ -176,4 +178,21 @@ test('HomeCameraChangeListener and CameraChangeListener remove themselves when t
   cameraListener.photoController = null; // PHC:107
   cameraListener.propertyChange({ getSource: () => source });
   assert.deepEqual(removed, [[cameraListener]]); // PHC:108
+});
+
+test('PhotoController.HomeCameraChangeListener throws Java\'s NullPointerException message for a null old or new camera (defect 298)', () => {
+  const { home, controller } = setUp();
+  const listener = new PhotoController.HomeCameraChangeListener(controller);
+  const camera = home.getCamera();
+  const event = (oldCamera, newCamera) => ({ getSource: () => home, getOldValue: () => oldCamera, getNewValue: () => newCamera });
+  // PHC:86-88, printed by OpenJDK 21 on bb90e71 (the private listener run on a PropertyChangeEvent of the home)
+  assert.throws(() => listener.propertyChange(event(null, camera)), (e) => e instanceof PageTypeError && e.message
+    === 'Cannot invoke "com.eteks.sweethome3d.model.Camera.removePropertyChangeListener(java.beans.PropertyChangeListener)" because '
+    + 'the return value of "java.beans.PropertyChangeEvent.getOldValue()" is null');
+  camera.removePropertyChangeListener(controller.cameraChangeListener);
+  camera.setTime(2500); // the old camera is left, and the properties are updated before the new camera is read
+  assert.throws(() => listener.propertyChange(event(camera, null)), (e) => e instanceof PageTypeError && e.message
+    === 'Cannot invoke "com.eteks.sweethome3d.model.Camera.addPropertyChangeListener(java.beans.PropertyChangeListener)" because '
+    + 'the return value of "java.beans.PropertyChangeEvent.getNewValue()" is null');
+  assert.equal(controller.getTime(), 2500); // PHC:87: updateProperties ran
 });

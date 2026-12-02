@@ -198,9 +198,17 @@ namespace PhotoController {
             if (controller == null){
                 (<Home>ev.getSource()).removePropertyChangeListener("CAMERA", this);
             } else {
-                (<Camera>ev.getOldValue()).removePropertyChangeListener(controller.cameraChangeListener);
+                const oldCamera: Camera = ev.getOldValue();
+                if (oldCamera == null){
+                    throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.Camera.removePropertyChangeListener(java.beans.PropertyChangeListener)\" because the return value of \"java.beans.PropertyChangeEvent.getOldValue()\" is null");
+                }
+                oldCamera.removePropertyChangeListener(controller.cameraChangeListener);
                 controller.updateProperties();
-                (<Camera>ev.getNewValue()).addPropertyChangeListener(controller.cameraChangeListener);
+                const newCamera: Camera = ev.getNewValue();
+                if (newCamera == null){
+                    throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.Camera.addPropertyChangeListener(java.beans.PropertyChangeListener)\" because the return value of \"java.beans.PropertyChangeEvent.getNewValue()\" is null");
+                }
+                newCamera.addPropertyChangeListener(controller.cameraChangeListener);
             }
         }
     }
