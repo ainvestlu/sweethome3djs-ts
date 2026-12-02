@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
+import { ratios } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
@@ -226,4 +227,34 @@ test('VideoController.HomeEnvironmentChangeListener removes itself from the envi
   const removed = [];
   listener.propertyChange({ getSource: () => ({ removePropertyChangeListener: (...args) => removed.push(args) }) });
   assert.deepEqual(removed, [['CEILING_LIGHT_COLOR', listener]]); // VC:92
+});
+
+test('VideoController divides and multiplies by the ratio in floats, as Java does, for every aspect ratio and size 1 to 5000 (defect 291)', () => {
+  // VC:172, 212 and 243: Math.round(int / Float) and Math.round(int * Float) are float operations (JLS 5.6.2); the Java values are
+  // printed by OpenJDK 21 over every AspectRatio with a value (tests/unit/fixtures/photo-aspect-ratio/java-output.txt: width 18 at
+  // RATIO_24_10 gives a height of 7, not the 8 of the double 7.5)
+  for (const [name, java] of ratios) {
+    const { controller } = setUp();
+    controller.setAspectRatio(AspectRatio[name]);
+    controller.setWidth(5001);
+    const heights = [];
+    for (let width = 1; width <= 5000; width++) {
+      controller.setWidth(width); // VC:215: the height follows the width
+      heights.push(controller.getHeight());
+    }
+    assert.deepEqual(heights.map((height, index) => [index + 1, height]).filter(([, height], index) => height !== java.width[index]), [],
+      `${name}: heights for the widths 1 to 5000`);
+    controller.setHeight(5001);
+    const widths = [];
+    for (let height = 1; height <= 5000; height++) {
+      controller.setHeight(height); // VC:240: the width follows the height
+      widths.push(controller.getWidth());
+    }
+    assert.deepEqual(widths.map((width, index) => [index + 1, width]).filter(([, width], index) => width !== java.height[index]), [],
+      `${name}: widths for the heights 1 to 5000`);
+  }
+  const { controller } = setUp();
+  controller.setWidth(18);
+  controller.setAspectRatio(AspectRatio.RATIO_24_10);
+  assert.equal(controller.getHeight(), 7); // VC:172, the ratio itself: round(18 / 2.4f) = round(7.4999995f)
 });

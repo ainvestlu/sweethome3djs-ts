@@ -528,6 +528,8 @@ the 15 counted are, in order:
 | 288 | io wave, Task 6: `HomeXMLHandler` threw a NullPointerException for a root `print` element before reading its attributes, where Java throws their SAXException | `git log --grep "(defects 288-289)"` |
 | 289 | io wave, Task 6: `HomeXMLHandler.endElement` with no element open returned where Java's stacks throw an EmptyStackException | `git log --grep "(defects 288-289)"` |
 | 290 | io wave, Task 6: the float-parameter methods of `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeLight` and `HomeFurnitureGroup` the furniture controllers call (scale, sizes, positions, angles, name offsets, shininess, wall values, power, move) used a double argument as it came, where Java's float parameter takes its float | `git log --grep "(defect 290)"` |
+| 291 | viewcontroller wave, plan 1, Task 3: `VideoController` divided and multiplied by the aspect ratio in doubles where Java divides and multiplies in floats (width 18 at 24:10: height 8, Java 7) | `git log --grep "(defects 291-292)"` |
+| 292 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController` (`PhotoController`, `PhotosController`) divided and multiplied by the aspect ratio, and by the ratio of the 3D view, in doubles where Java divides and multiplies in floats | `git log --grep "(defects 291-292)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -617,7 +619,7 @@ and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", 
   `toRadians(10)` (`HomePieceOfFurniture.java:46-47`), for which the arrow and the bridge give the same doubles (`0.017453292519943295`,
   `0.17453292519943295`), so no answer changed and no defect is numbered. The other 41, in the 6 controller files, wait for the
   controllers' wave (ruling P4-B).
-- The photo and video controllers divide in doubles where Java divides in floats (found in plan 3, Task 7; for plan 4, which takes the
+- *Fixed in the viewcontroller wave, plan 1, Task 3 (defects 291 and 292)*: the photo and video controllers divide in doubles where Java divides in floats (found in plan 3, Task 7; for plan 4, which takes the
   controllers): the same mismatch as defect 63 in `VideoController.ts:166`, `:205`, `:225` and `AbstractPhotoController.ts:129`,
   `:153`, `:179` (`Math.round(width / ratio.getValue())` and `Math.round(height * ratio.getValue())`, an `int` and a `Float` in
   `VideoController.java` and `AbstractPhotoController.java`): with `RATIO_24_10` a width of 18 gives a height of 8 where Java gives 7.
@@ -4281,6 +4283,44 @@ made.
   (`HomePieceOfFurniture.test.mjs`, the lines printed by OpenJDK 21, SetterProbe) and "HomeFurnitureGroup.scale given a double takes
   its float ... (defect 290)" (the group fixture), red before the fix. `HomeDoorOrWindow.test.mjs`'s wall setter test now expects the
   floats Java stores (`Math.fround(0.8)` ...), where it expected the doubles given.
+
+### VideoController divided and multiplied by the ratio in doubles (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 291)
+
+- Java: `VideoController.setAspectRatio` and `setWidth` compute `Math.round(width / this.aspectRatio.getValue())` and `setHeight`
+  `Math.round(height * this.aspectRatio.getValue())` (`VideoController.java:172`, `:212`, `:243`): an `int` and a `Float`, so a float
+  division or product (JLS 5.6.2), then `Math.round(float)`. The ratio values are floats (`AspectRatio.java:29-34`: `RATIO_24_10` is
+  `2.4f`, 2.4000000953674316). Printed by OpenJDK 21 over every `AspectRatio` with a value and the sizes 1 to 5000
+  (`tests/unit/fixtures/photo-aspect-ratio/java-output.txt`): with `RATIO_24_10` 205 of the widths 1 to 5000 give another height than
+  the double quotient `width / 2.4` (the first is a width of 18: `18 / 2.4f` is `7.4999995f`, a height of 7, where the double `7.5`
+  rounds to 8; defect 63 counted 410 of the widths 1 to 10000); every other ratio and every product give the same sizes in floats and
+  in doubles over the sizes tried (4:3, 3:2, 16:9, 2:1 and 1:1).
+- Before: `Math.round(width / value)` and `Math.round(height * value)` in doubles (carried since plan 3's Task 7 as defect 63's mismatch
+  in the controllers, "Findings left unfixed", and as item 4 of "Next wave (viewcontroller)").
+- After: `Math.round(Math.fround(Math.fround(width) / Math.fround(value)))` and the same for the product, as defect 63 did for
+  `HomeEnvironment.getVideoHeight` (the ratio's value as the float Java holds; a double quotient of two floats rounded once to a float
+  is the float quotient).
+- Reach: none in the live page today: the video dialog is an empty stub in the JS edition (defect 11's entry), so no view calls these
+  setters. A later view would, with every size the user types.
+- Proof: "VideoController divides and multiplies by the ratio in floats, as Java does, for every aspect ratio and size 1 to 5000
+  (defect 291)" (`VideoController.test.mjs`, every value read from the fixture), red before the fix (`[18, 8]` where Java gives 7, and 204 more widths).
+
+### AbstractPhotoController divided and multiplied by the ratios in doubles (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 292)
+
+- Java: `AbstractPhotoController.setAspectRatio`, `setWidth`, `setHeight` and `set3DViewAspectRatio` compute `Math.round(width /
+  this.aspectRatio.getValue())` and `Math.round(height * this.aspectRatio.getValue())` (`AbstractPhotoController.java:155`, `:185`,
+  `:217`, the ratio a `Float`), and the same with the `float` field `view3DAspectRatio` (`:152`, `:182`, `:214`, `:286`): float
+  operations, then `Math.round(float)`. The sweep of defect 291 (same fixture) shows the same sizes: a width of 18 at `RATIO_24_10`
+  gives a height of 7. With the ratio of a 3D view the double quotient differs too: a view of ratio `4f / 3` (1.3333333730697632)
+  gives a height of 2 for a width of 2 in floats (`2 / 1.3333334f` rounds to `1.5f`) where the double quotient `1.4999999...` gives 1.
+- Before: all seven sites in doubles (the three of the ratio's value were the "findings left unfixed" of plan 3's Task 7; the four of the
+  3D view's float were found by the differential run of this task).
+- After: `Math.round(Math.fround(Math.fround(width) / Math.fround(value)))` and the same for the product, at the seven sites (the
+  held `view3DAspectRatio` is already a float: defect 293).
+- Reach: none in the live page today (the photo dialogs are empty stubs, defect 11's entry); `PhotoController` and `PhotosController`
+  inherit the sites.
+- Proof: "AbstractPhotoController divides and multiplies by the ratio in floats, as Java does, for every aspect ratio and size 1 to
+  5000 (defect 292)" and "... by the ratio of the 3D view in floats ... (defect 292)" (`AbstractPhotoController.test.mjs`, every value
+  read from the fixture, printed by OpenJDK 21), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

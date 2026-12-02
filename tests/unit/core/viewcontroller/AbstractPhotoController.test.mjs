@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
+import { floatOfBits, ratios, views } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, plainView, recorder, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
@@ -232,4 +233,70 @@ test('EnvironmentChangeListener removes itself from the environment when its con
   listener.propertyChange({ getSource: () => environment, getPropertyName: () => 'PHOTO_WIDTH' });
   assert.deepEqual(removed, ['PHOTO_WIDTH', 'PHOTO_HEIGHT', 'PHOTO_ASPECT_RATIO', 'PHOTO_QUALITY', 'CEILING_LIGHT_COLOR']
     .map((name) => [name, listener])); // APC:89-93
+});
+
+/** The mismatches of a loop as [size, got, Java's], none when every value is Java's. */
+const mismatches = (got, java) => got.map((value, index) => [index + 1, value, java[index]]).filter(([, value, expected]) => !Object.is(value, expected));
+
+test('AbstractPhotoController divides and multiplies by the ratio in floats, as Java does, for every aspect ratio and size 1 to 5000 (defect 292)', () => {
+  // APC:155, 185 and 217: Math.round(int / Float) and Math.round(int * Float) are float operations (JLS 5.6.2); the Java values are
+  // printed by OpenJDK 21 over every AspectRatio with a value (tests/unit/fixtures/photo-aspect-ratio/java-output.txt: width 18 at
+  // RATIO_24_10 gives a height of 7, not the 8 of the double 7.5)
+  for (const [name, java] of ratios) {
+    const controller = newController();
+    controller.setAspectRatio(AspectRatio[name]);
+    controller.setWidth(5001);
+    const heights = [];
+    for (let width = 1; width <= 5000; width++) {
+      controller.setWidth(width); // APC:185: the height follows the width
+      heights.push(controller.getHeight());
+    }
+    assert.deepEqual(mismatches(heights, java.width), [], `${name}: heights for the widths 1 to 5000`);
+    controller.setHeight(5001);
+    const widths = [];
+    for (let height = 1; height <= 5000; height++) {
+      controller.setHeight(height); // APC:217: the width follows the height
+      widths.push(controller.getWidth());
+    }
+    assert.deepEqual(mismatches(widths, java.height), [], `${name}: widths for the heights 1 to 5000`);
+  }
+  const controller = newController();
+  controller.setWidth(18);
+  controller.setAspectRatio(AspectRatio.RATIO_24_10);
+  assert.equal(controller.getHeight(), 7); // APC:155, the ratio itself: round(18 / 2.4f) = round(7.4999995f)
+});
+
+test('AbstractPhotoController divides and multiplies by the ratio of the 3D view in floats, as Java does (defect 292)', () => {
+  // APC:152, 182, 214 and 286, the same idiom with the float view3DAspectRatio; the ratios are the floats of the fixture
+  for (const [bits, java] of views) {
+    const view = floatOfBits(bits);
+    if (!(view > 1e-6 && view < 1e6) || view === 1) {
+      continue; // the ratios Java's Math.round(float) saturates or turns to 0 are defect 294's
+    }
+    const controller = newController(); // VIEW_3D_RATIO
+    controller.set3DViewAspectRatio(view);
+    controller.setWidth(301);
+    const heights = [];
+    for (let width = 1; width <= 300; width++) {
+      controller.setWidth(width); // APC:182
+      heights.push(controller.getHeight());
+    }
+    assert.deepEqual(mismatches(heights, java.width), [], `${view}: heights for the widths 1 to 300`);
+    controller.setHeight(301);
+    const widths = [];
+    for (let height = 1; height <= 300; height++) {
+      controller.setHeight(height); // APC:214
+      widths.push(controller.getWidth());
+    }
+    assert.deepEqual(mismatches(widths, java.height), [], `${view}: widths for the heights 1 to 300`);
+    // APC:152 (the ratio of the photo becomes the 3D view's) and APC:286 (the ratio of the 3D view changes), at the width 300
+    controller.setWidth(300);
+    controller.setAspectRatio(AspectRatio.FREE_RATIO);
+    controller.setHeight(1);
+    controller.setAspectRatio(AspectRatio.VIEW_3D_RATIO);
+    assert.equal(controller.getHeight(), java.width[299], `${view}: setAspectRatio(VIEW_3D_RATIO)`);
+    controller.set3DViewAspectRatio(1);
+    controller.set3DViewAspectRatio(view);
+    assert.equal(controller.getHeight(), java.width[299], `${view}: set3DViewAspectRatio`);
+  }
 });
