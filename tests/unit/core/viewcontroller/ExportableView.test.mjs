@@ -19,7 +19,7 @@ test('ExportableView.FormatType(String) keeps the name it is given, as name() an
 });
 
 test('ExportableView.FormatType.SVG and CSV are the two predefined types (EV:37-38)', () => {
-  assert.equal(FormatType.SVG_$LI$().name(), 'SVG');
-  assert.equal(FormatType.CSV_$LI$().name(), 'CSV');
-  assert.equal(FormatType.SVG_$LI$(), FormatType.SVG_$LI$());
+  assert.equal(FormatType.SVG.name(), 'SVG');
+  assert.equal(FormatType.CSV.name(), 'CSV');
+  assert.equal(FormatType.SVG, FormatType.SVG);
 });

@@ -23,7 +23,7 @@ test('TransferableView.DataType(String) is a protected constructor, called by a 
 });
 
 test('TransferableView.DataType.PLAN_IMAGE and FURNITURE_LIST are the two predefined types (TV:33-34)', () => {
-  assert.equal(DataType.PLAN_IMAGE_$LI$().name(), 'PLAN_IMAGE');
-  assert.equal(DataType.FURNITURE_LIST_$LI$().name(), 'FURNITURE_LIST');
-  assert.equal(DataType.PLAN_IMAGE_$LI$(), DataType.PLAN_IMAGE_$LI$());
+  assert.equal(DataType.PLAN_IMAGE.name(), 'PLAN_IMAGE');
+  assert.equal(DataType.FURNITURE_LIST.name(), 'FURNITURE_LIST');
+  assert.equal(DataType.PLAN_IMAGE, DataType.PLAN_IMAGE);
 });

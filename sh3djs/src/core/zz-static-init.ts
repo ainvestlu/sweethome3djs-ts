@@ -32,11 +32,3 @@ PlanController.Mode.PANNING_$LI$();
 PlanController.Mode.SELECTION_$LI$();
 
 HomeController.UserPreferencesChangeListener.writingPreferences_$LI$();
-
-TransferableView.DataType.FURNITURE_LIST_$LI$();
-
-TransferableView.DataType.PLAN_IMAGE_$LI$();
-
-ExportableView.FormatType.CSV_$LI$();
-
-ExportableView.FormatType.SVG_$LI$();

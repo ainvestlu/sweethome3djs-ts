@@ -39,14 +39,13 @@ namespace TransferableView {
      * @class
      */
     export class DataType {
-        public static PLAN_IMAGE: TransferableView.DataType; public static PLAN_IMAGE_$LI$(): TransferableView.DataType { if (DataType.PLAN_IMAGE == null) { DataType.PLAN_IMAGE = new TransferableView.DataType("PLAN_IMAGE"); }  return DataType.PLAN_IMAGE; }
+        public static readonly PLAN_IMAGE: DataType = new DataType("PLAN_IMAGE");
 
-        public static FURNITURE_LIST: TransferableView.DataType; public static FURNITURE_LIST_$LI$(): TransferableView.DataType { if (DataType.FURNITURE_LIST == null) { DataType.FURNITURE_LIST = new TransferableView.DataType("FURNITURE_LIST"); }  return DataType.FURNITURE_LIST; }
+        public static readonly FURNITURE_LIST: DataType = new DataType("FURNITURE_LIST");
 
-        __name: string;
+        private readonly __name: string;
 
-        constructor(name: string) {
-            if (this.__name === undefined) { this.__name = null; }
+        protected constructor(name: string) {
             this.__name = name;
         }
 

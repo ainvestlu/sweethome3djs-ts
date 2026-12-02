@@ -2443,16 +2443,16 @@
   },
   "sh3djs/src/core/viewcontroller/ExportableView.ts": {
     "lines": {
-      "covered": 66,
-      "total": 66
+      "covered": 65,
+      "total": 65
     },
     "branches": {
-      "covered": 9,
-      "total": 9
-    },
-    "functions": {
       "covered": 5,
       "total": 5
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
     },
     "setAside": {
       "branches": {
@@ -2470,8 +2470,8 @@
     },
     "leftovers": {
       "dispatchChain": 0,
-      "lazyStatic": 2,
-      "fieldDefault": 1
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
@@ -2938,8 +2938,8 @@
   },
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts": {
     "lines": {
-      "covered": 56,
-      "total": 56
+      "covered": 53,
+      "total": 53
     },
     "branches": {
       "covered": 3,
@@ -2966,7 +2966,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 3
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts": {
@@ -3400,16 +3400,16 @@
   },
   "sh3djs/src/core/viewcontroller/TransferableView.ts": {
     "lines": {
-      "covered": 75,
-      "total": 75
+      "covered": 74,
+      "total": 74
     },
     "branches": {
-      "covered": 9,
-      "total": 9
-    },
-    "functions": {
       "covered": 5,
       "total": 5
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
     },
     "setAside": {
       "branches": {
@@ -3427,8 +3427,8 @@
     },
     "leftovers": {
       "dispatchChain": 0,
-      "lazyStatic": 2,
-      "fieldDefault": 1
+      "lazyStatic": 0,
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
@@ -3664,8 +3664,8 @@
   },
   "sh3djs/src/core/zz-static-init.ts": {
     "lines": {
-      "covered": 42,
-      "total": 42
+      "covered": 34,
+      "total": 34
     },
     "branches": {
       "covered": 0,

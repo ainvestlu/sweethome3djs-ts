@@ -36,9 +36,6 @@ class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
 
     public constructor(preferences: any, controllerClass: any, presentationNameKey: string) {
         super();
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.controllerClass === undefined) { this.controllerClass = null; }
-        if (this.presentationNameKey === undefined) { this.presentationNameKey = null; }
         this.preferences = preferences;
         this.controllerClass = controllerClass;
         this.presentationNameKey = presentationNameKey;

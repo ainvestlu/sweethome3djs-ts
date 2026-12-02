@@ -38,14 +38,13 @@ namespace ExportableView {
      * @class
      */
     export class FormatType {
-        public static SVG: ExportableView.FormatType; public static SVG_$LI$(): ExportableView.FormatType { if (FormatType.SVG == null) { FormatType.SVG = new ExportableView.FormatType("SVG"); }  return FormatType.SVG; }
+        public static readonly SVG: FormatType = new FormatType("SVG");
 
-        public static CSV: ExportableView.FormatType; public static CSV_$LI$(): ExportableView.FormatType { if (FormatType.CSV == null) { FormatType.CSV = new ExportableView.FormatType("CSV"); }  return FormatType.CSV; }
+        public static readonly CSV: FormatType = new FormatType("CSV");
 
-        __name: string;
+        private readonly __name: string;
 
-        constructor(name: string) {
-            if (this.__name === undefined) { this.__name = null; }
+        protected constructor(name: string) {
             this.__name = name;
         }
 
