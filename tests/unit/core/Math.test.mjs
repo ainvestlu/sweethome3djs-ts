@@ -56,3 +56,16 @@ test('Math.toDegrees multiplies by Java\'s RADIANS_TO_DEGREES (java.lang.Math.to
     assert.equal(toDegrees(radians), degrees, String(radians));
   }
 });
+
+test('Math.roundToInt rounds ties up, saturates at the int range and gives 0 for NaN (java.lang.Math.round(float), defect 294)', () => {
+  const { roundToInt } = PageMath;
+  // printed by OpenJDK 21: Math.round(float) of 0.5f, -0.5f, 1.5f, 2.5f, -1.5f, -2.5f, 0.49999997f, -0.49999997f, 8388609f, 16777216f,
+  // 2147483520f, 2147483648f, -2147483648f, -2147483904f, 3e9f, -3e9f, Float.MAX_VALUE, -Float.MAX_VALUE, NaN, the infinities, -0f, 1e-30f
+  const cases = [[0.5, 1], [-0.5, 0], [1.5, 2], [2.5, 3], [-1.5, -1], [-2.5, -2], [Math.fround(0.49999997), 0], [Math.fround(-0.49999997), 0],
+    [8388609, 8388609], [16777216, 16777216], [2147483520, 2147483520], [2147483648, 2147483647], [-2147483648, -2147483648],
+    [-2147483904, -2147483648], [3e9, 2147483647], [-3e9, -2147483648], [3.4028234663852886e38, 2147483647],
+    [-3.4028234663852886e38, -2147483648], [NaN, 0], [Infinity, 2147483647], [-Infinity, -2147483648], [-0, 0], [1e-30, 0]];
+  for (const [value, expected] of cases) {
+    assert.ok(Object.is(roundToInt(value), expected), `${value}: ${roundToInt(value)}, Java ${expected}`);
+  }
+});

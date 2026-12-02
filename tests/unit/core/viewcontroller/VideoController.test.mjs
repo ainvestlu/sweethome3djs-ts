@@ -258,3 +258,15 @@ test('VideoController divides and multiplies by the ratio in floats, as Java doe
   controller.setAspectRatio(AspectRatio.RATIO_24_10);
   assert.equal(controller.getHeight(), 7); // VC:172, the ratio itself: round(18 / 2.4f) = round(7.4999995f)
 });
+
+test('VideoController gives Java\'s int for a size beyond the int range: Math.round(float) saturates (defect 294)', () => {
+  const { home, controller } = setUp();
+  controller.setAspectRatio(AspectRatio.SQUARE_RATIO);
+  // VC:212 and 243: a width of 2147483647 as a float is 2^31, which Math.round(float) turns to Integer.MAX_VALUE (printed by OpenJDK 21)
+  controller.setWidth(2147483647);
+  assert.equal(controller.getHeight(), 2147483647);
+  controller.setHeight(2147483646);
+  controller.setHeight(2147483647);
+  assert.equal(controller.getWidth(), 2147483647);
+  assert.equal(home.getEnvironment().getVideoWidth(), 2147483647);
+});

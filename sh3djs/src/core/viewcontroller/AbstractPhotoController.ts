@@ -123,10 +123,10 @@ abstract class AbstractPhotoController implements Controller {
             this.home.getEnvironment().setPhotoAspectRatio(this.aspectRatio);
             if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO){
                 if (this.view3DAspectRatio !== Infinity){
-                    this.setHeight(Math.round(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
+                    this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
                 }
             } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
-                this.setHeight(Math.round(Math.fround(Math.fround(this.width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
             }
         }
     }
@@ -147,10 +147,10 @@ abstract class AbstractPhotoController implements Controller {
             if (updateHeight){
                 if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO){
                     if (this.view3DAspectRatio !== Infinity){
-                        this.setHeight(Math.round(Math.fround(Math.fround(width) / this.view3DAspectRatio)), false);
+                        this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / this.view3DAspectRatio)), false);
                     }
                 } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
-                    this.setHeight(Math.round(Math.fround(Math.fround(width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                    this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
                 }
             }
             this.home.getEnvironment().setPhotoWidth(this.width);
@@ -173,10 +173,10 @@ abstract class AbstractPhotoController implements Controller {
             if (updateWidth){
                 if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO){
                     if (this.view3DAspectRatio !== Infinity){
-                        this.setWidth(Math.round(Math.fround(Math.fround(height) * this.view3DAspectRatio)), false);
+                        this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * this.view3DAspectRatio)), false);
                     }
                 } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
-                    this.setWidth(Math.round(Math.fround(Math.fround(height) * Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                    this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
                 }
             }
             this.home.getEnvironment().setPhotoHeight(this.height);
@@ -252,7 +252,7 @@ abstract class AbstractPhotoController implements Controller {
             this.view3DAspectRatio = view3DAspectRatio;
             this.propertyChangeSupport.firePropertyChange(/* name */"ASPECT_RATIO", oldAspectRatio, view3DAspectRatio);
             if (this.aspectRatio === AspectRatio.VIEW_3D_RATIO && this.view3DAspectRatio !== Infinity){
-                this.setHeight(Math.round(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
+                this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
             }
         }
     }

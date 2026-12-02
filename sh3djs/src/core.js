@@ -2791,6 +2791,28 @@ Math.toRadians = function (angdeg) {
 }
 
 /**
+ * Returns the int closest to the float <code>value</code>, ties rounded up, as <code>java.lang.Math.round(float)</code> does: NaN gives
+ * 0, a value of 2^31 or more gives Integer.MAX_VALUE, one of -2^31 or less Integer.MIN_VALUE, and the result is never -0 (an int).
+ * Adapted from java.lang.Math.round(float) (OpenJDK 21)
+ * @param {number} value
+ * @return {number}
+ * @ignore
+ */
+Math.roundToInt = function (value) {
+  if (value !== value) {
+    return 0;
+  }
+  var rounded = Math.round(value);
+  if (rounded >= 2147483647) {
+    return 2147483647;
+  }
+  if (rounded <= -2147483648) {
+    return -2147483648;
+  }
+  return rounded + 0;
+}
+
+/**
  * Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN.
  * Adapted from java.lang.Math.signum(float) and signum(double)
  * @param {number} value

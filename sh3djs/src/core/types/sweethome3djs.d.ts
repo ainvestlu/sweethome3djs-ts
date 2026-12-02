@@ -435,6 +435,11 @@ declare namespace Path2DFloat {
  * @private
  */
 interface Math {
+    /**
+     * Returns the int closest to the float <code>value</code>, ties rounded up: Java's <code>Math.round(float)</code>, which gives 0 for
+     * NaN and saturates at <code>Integer.MAX_VALUE</code> and <code>Integer.MIN_VALUE</code>.
+     */
+    roundToInt(value: number): number;
     /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: Java's <code>Math.signum</code>. */
     signum(value: number): number;
     /** Returns <code>angdeg</code> in degrees in radians: Java's <code>Math.toRadians</code> (one multiplication by PI / 180). */

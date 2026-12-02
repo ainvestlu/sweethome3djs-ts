@@ -266,39 +266,65 @@ test('AbstractPhotoController divides and multiplies by the ratio in floats, as 
   assert.equal(controller.getHeight(), 7); // APC:155, the ratio itself: round(18 / 2.4f) = round(7.4999995f)
 });
 
+/** Asserts every size of the fixture's 3D view ratio <code>bits</code> against Java's: APC:152, 182, 214 and 286. */
+function assert3DViewRatio(bits, java) {
+  const view = floatOfBits(bits);
+  const controller = newController(); // VIEW_3D_RATIO
+  controller.set3DViewAspectRatio(view);
+  controller.setWidth(301);
+  const heights = [];
+  for (let width = 1; width <= 300; width++) {
+    controller.setWidth(width); // APC:182
+    heights.push(controller.getHeight());
+  }
+  assert.deepEqual(mismatches(heights, java.width), [], `${view}: heights for the widths 1 to 300`);
+  controller.setHeight(301);
+  const widths = [];
+  for (let height = 1; height <= 300; height++) {
+    controller.setHeight(height); // APC:214
+    widths.push(controller.getWidth());
+  }
+  assert.deepEqual(mismatches(widths, java.height), [], `${view}: widths for the heights 1 to 300`);
+  // APC:152 (the ratio of the photo becomes the 3D view's) and APC:286 (the ratio of the 3D view changes), at the width 300
+  controller.setWidth(300);
+  controller.setAspectRatio(AspectRatio.FREE_RATIO);
+  controller.setHeight(1);
+  controller.setAspectRatio(AspectRatio.VIEW_3D_RATIO);
+  assert.ok(Object.is(controller.getHeight(), java.width[299]), `${view}: setAspectRatio(VIEW_3D_RATIO)`);
+  controller.set3DViewAspectRatio(1);
+  controller.set3DViewAspectRatio(view);
+  assert.ok(Object.is(controller.getHeight(), java.width[299]), `${view}: set3DViewAspectRatio`);
+}
+
+/** The ratios of the fixture a controller accepts: Java keeps the height when the ratio of the 3D view is +Infinity, and 1 is the first. */
+const viewRatios = () => [...views].filter(([bits]) => floatOfBits(bits) !== Infinity && floatOfBits(bits) !== 1);
+const isUsual = (bits) => floatOfBits(bits) > 1e-6 && floatOfBits(bits) < 1e6;
+
 test('AbstractPhotoController divides and multiplies by the ratio of the 3D view in floats, as Java does (defect 292)', () => {
   // APC:152, 182, 214 and 286, the same idiom with the float view3DAspectRatio; the ratios are the floats of the fixture
-  for (const [bits, java] of views) {
-    const view = floatOfBits(bits);
-    if (!(view > 1e-6 && view < 1e6) || view === 1) {
-      continue; // the ratios Java's Math.round(float) saturates or turns to 0 are defect 294's
-    }
-    const controller = newController(); // VIEW_3D_RATIO
-    controller.set3DViewAspectRatio(view);
-    controller.setWidth(301);
-    const heights = [];
-    for (let width = 1; width <= 300; width++) {
-      controller.setWidth(width); // APC:182
-      heights.push(controller.getHeight());
-    }
-    assert.deepEqual(mismatches(heights, java.width), [], `${view}: heights for the widths 1 to 300`);
-    controller.setHeight(301);
-    const widths = [];
-    for (let height = 1; height <= 300; height++) {
-      controller.setHeight(height); // APC:214
-      widths.push(controller.getWidth());
-    }
-    assert.deepEqual(mismatches(widths, java.height), [], `${view}: widths for the heights 1 to 300`);
-    // APC:152 (the ratio of the photo becomes the 3D view's) and APC:286 (the ratio of the 3D view changes), at the width 300
-    controller.setWidth(300);
-    controller.setAspectRatio(AspectRatio.FREE_RATIO);
-    controller.setHeight(1);
-    controller.setAspectRatio(AspectRatio.VIEW_3D_RATIO);
-    assert.equal(controller.getHeight(), java.width[299], `${view}: setAspectRatio(VIEW_3D_RATIO)`);
-    controller.set3DViewAspectRatio(1);
-    controller.set3DViewAspectRatio(view);
-    assert.equal(controller.getHeight(), java.width[299], `${view}: set3DViewAspectRatio`);
+  for (const [bits, java] of viewRatios().filter(([bits]) => isUsual(bits))) {
+    assert3DViewRatio(bits, java);
   }
+});
+
+test('AbstractPhotoController gives Java\'s int for a size that is infinite, NaN, huge or negative: Math.round(float) saturates (defect 294)', () => {
+  // APC:152, 182, 214 and 286 with the 3D view ratios 0f, -0f, NaN, -Infinity, 1e-30f, 3e38f and -2f of the fixture (printed by
+  // OpenJDK 21): Math.round(float) gives Integer.MAX_VALUE for 400 / 0f, 0 for NaN and for -0.5f, Integer.MIN_VALUE for 400 / -0f
+  for (const [bits, java] of viewRatios().filter(([bits]) => !isUsual(bits))) {
+    assert3DViewRatio(bits, java);
+  }
+  const controller = newController();
+  const listener = recorder();
+  controller.addPropertyChangeListener('HEIGHT', listener);
+  controller.set3DViewAspectRatio(0);
+  assert.deepEqual(listener.events, [['HEIGHT', 300, 2147483647]]); // APC:286: round(400 / 0f)
+  assert.equal(controller.get3DViewAspectRatio(), 0);
+  // the ratio of an aspect ratio with a value gives the int range too: a width of 2147483647 as a float is 2^31
+  controller.setAspectRatio(AspectRatio.SQUARE_RATIO);
+  controller.setWidth(2147483647);
+  assert.equal(controller.getHeight(), 2147483647); // APC:185: round(2.14748365E9f / 1f), printed by OpenJDK 21: 2147483647
+  controller.setHeight(2147483647);
+  assert.equal(controller.getWidth(), 2147483647); // APC:217
 });
 
 test('set3DViewAspectRatio(float) takes the float of the ratio it is given, which it compares, holds and fires (defect 293)', () => {
