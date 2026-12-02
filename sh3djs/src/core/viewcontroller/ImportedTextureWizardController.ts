@@ -79,21 +79,21 @@ class ImportedTextureWizardController extends WizardController implements Contro
         // super(...) in each branch (docs/AUDIT.md, form 2): each public constructor calls the private one with the other argument
         // null (ImportedTextureWizardController.java:65-90), which the fields set after the chain stand for
         if (arguments.length === 3) {
-            super(textureOrNameOrPreferences, preferencesOrViewFactory as ViewFactory);
+            super(textureOrNameOrPreferences as UserPreferences, preferencesOrViewFactory as ViewFactory);
             this.texture = null;
             this.textureName = null;
             this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = textureOrNameOrPreferences;
             this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = preferencesOrViewFactory as ViewFactory;
             this.contentManager = viewFactoryOrContentManager as ContentManager;
         } else if (textureOrNameOrPreferences instanceof CatalogTexture) {
-            super(preferencesOrViewFactory, viewFactoryOrContentManager as ViewFactory);
+            super(preferencesOrViewFactory as UserPreferences, viewFactoryOrContentManager as ViewFactory);
             this.texture = textureOrNameOrPreferences;
             this.textureName = null;
             this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferencesOrViewFactory;
             this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactoryOrContentManager as ViewFactory;
             this.contentManager = contentManager;
         } else {
-            super(preferencesOrViewFactory, viewFactoryOrContentManager as ViewFactory);
+            super(preferencesOrViewFactory as UserPreferences, viewFactoryOrContentManager as ViewFactory);
             this.texture = null;
             this.textureName = textureOrNameOrPreferences as string;
             this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferencesOrViewFactory;

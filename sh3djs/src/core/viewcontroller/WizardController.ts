@@ -23,229 +23,191 @@
  * and choose the first step with a call to <code>setStepState</code>.
  * The {@link #finish() finish} method will be called if user completes the wizard
  * steps correctly.
+ * <br>The type parameter <code>P</code> names the properties a subclass adds to <code>Property</code>: each Java subclass has its own
+ * <code>Property</code> enum and its own listener methods, which upstream's adapter erases (their calls reach these ones).
+ * <code>S</code> is the class of the subclass's step states, which Java's subclasses give by overriding <code>getStepState()</code>
+ * with a cast.
  * @author Emmanuel Puybaret
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @class
  */
-abstract class WizardController implements Controller {
-    /*private*/ preferences: any;
+abstract class WizardController<P extends string = never,
+        S extends WizardController.WizardControllerStepState = WizardController.WizardControllerStepState> implements Controller {
+    public static __class: string = "com.eteks.sweethome3d.viewcontroller.WizardController";
 
-    /*private*/ viewFactory: ViewFactory;
+    public static __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    /** The preferences of this wizard, which the subclasses read too (Java gives each class its own field, of the same value). */
+    protected readonly preferences: UserPreferences;
 
-    /*private*/ stepStatePropertyChangeListener: PropertyChangeListener;
+    /** The view factory of this wizard, which the subclasses read too (Java gives each class its own field, of the same value). */
+    protected readonly viewFactory: ViewFactory;
 
-    /*private*/ wizardView: DialogView = null;
+    /** The support of the properties of this controller and of its subclasses (Java gives each class its own, with distinct names). */
+    protected readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ stepState: WizardController.WizardControllerStepState = null;
+    private readonly stepStatePropertyChangeListener: (ev: PropertyChangeEvent) => void;
 
-    /*private*/ backStepEnabled: boolean = false;
+    private wizardView: DialogView | null = null;
 
-    /*private*/ nextStepEnabled: boolean = false;
+    private stepState: S | null = null;
 
-    /*private*/ lastStep: boolean = false;
+    private backStepEnabled = false;
 
-    /*private*/ stepView: View = null;
+    private nextStepEnabled = false;
 
-    /*private*/ stepIcon: string = null;
+    private lastStep = false;
 
-    /*private*/ title: string = null;
+    private stepView: View | null = null;
 
-    /*private*/ resizable: boolean = false;
+    private stepIcon: string | null = null;
 
-    public constructor(preferences: any, viewFactory: ViewFactory) {
+    private title: string | null = null;
+
+    private resizable = false;
+
+    public constructor(preferences: UserPreferences, viewFactory: ViewFactory) {
         this.preferences = preferences;
         this.viewFactory = viewFactory;
-        this.stepStatePropertyChangeListener = new WizardController.WizardController$0(this);
+        // Create a listener used to track changes in current step state
+        this.stepStatePropertyChangeListener = (ev: PropertyChangeEvent) => {
+            switch (ev.getPropertyName()) {
+                case "FIRST_STEP":
+                    this.setBackStepEnabled(!this.getStepStateOrThrow("isFirstStep", "this.this$0.stepState").isFirstStep());
+                    break;
+                case "LAST_STEP":
+                    this.setLastStep(this.getStepStateOrThrow("isLastStep", "this.this$0.stepState").isLastStep());
+                    break;
+                case "NEXT_STEP_ENABLED":
+                    this.setNextStepEnabled(this.getStepStateOrThrow("isNextStepEnabled", "this.this$0.stepState").isNextStepEnabled());
+                    break;
+            }
+        };
         this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.wizardView == null){
+        // Create view lazily only once it's needed
+        if (this.wizardView == null) {
             this.wizardView = this.viewFactory.createWizardView(this.preferences, this);
         }
         return this.wizardView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: WizardController.Property | P, listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void {
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: WizardController.Property | P, listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void {
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Sets whether back step is enabled or not.
-     * @param {boolean} backStepEnabled
-     * @private
-     */
-    setBackStepEnabled(backStepEnabled: boolean) {
-        if (backStepEnabled !== this.backStepEnabled){
+    /** Sets whether back step is enabled or not. */
+    private setBackStepEnabled(backStepEnabled: boolean): void {
+        if (backStepEnabled !== this.backStepEnabled) {
             this.backStepEnabled = backStepEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"BACK_STEP_ENABLED", !backStepEnabled, backStepEnabled);
+            this.propertyChangeSupport.firePropertyChange("BACK_STEP_ENABLED", !backStepEnabled, backStepEnabled);
         }
     }
 
-    /**
-     * Returns whether back step is enabled or not.
-     * @return {boolean}
-     */
+    /** Returns whether back step is enabled or not. */
     public isBackStepEnabled(): boolean {
         return this.backStepEnabled;
     }
 
-    /**
-     * Sets whether next step is enabled or not.
-     * @param {boolean} nextStepEnabled
-     * @private
-     */
-    setNextStepEnabled(nextStepEnabled: boolean) {
-        if (nextStepEnabled !== this.nextStepEnabled){
+    /** Sets whether next step is enabled or not. */
+    private setNextStepEnabled(nextStepEnabled: boolean): void {
+        if (nextStepEnabled !== this.nextStepEnabled) {
             this.nextStepEnabled = nextStepEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NEXT_STEP_ENABLED", !nextStepEnabled, nextStepEnabled);
+            this.propertyChangeSupport.firePropertyChange("NEXT_STEP_ENABLED", !nextStepEnabled, nextStepEnabled);
         }
     }
 
-    /**
-     * Returns whether next step is enabled or not.
-     * @return {boolean}
-     */
+    /** Returns whether next step is enabled or not. */
     public isNextStepEnabled(): boolean {
         return this.nextStepEnabled;
     }
 
-    /**
-     * Sets whether this is the last step or not.
-     * @param {boolean} lastStep
-     * @private
-     */
-    setLastStep(lastStep: boolean) {
-        if (lastStep !== this.lastStep){
+    /** Sets whether this is the last step or not. */
+    private setLastStep(lastStep: boolean): void {
+        if (lastStep !== this.lastStep) {
             this.lastStep = lastStep;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LAST_STEP", !lastStep, lastStep);
+            this.propertyChangeSupport.firePropertyChange("LAST_STEP", !lastStep, lastStep);
         }
     }
 
-    /**
-     * Returns whether this is the last step or not.
-     * @return {boolean}
-     */
+    /** Returns whether this is the last step or not. */
     public isLastStep(): boolean {
         return this.lastStep;
     }
 
-    /**
-     * Sets the step view.
-     * @param {Object} stepView
-     * @private
-     */
-    setStepView(stepView: View) {
-        if (stepView !== this.stepView){
-            const oldStepView: View = this.stepView;
+    /** Sets the step view. */
+    private setStepView(stepView: View | null): void {
+        if (stepView !== this.stepView) {
+            const oldStepView = this.stepView;
             this.stepView = stepView;
-            this.propertyChangeSupport.firePropertyChange(/* name */"STEP_VIEW", oldStepView, stepView);
+            this.propertyChangeSupport.firePropertyChange("STEP_VIEW", oldStepView, stepView);
         }
     }
 
-    /**
-     * Returns the current step view.
-     * @return {Object}
-     */
-    public getStepView(): View {
+    /** Returns the current step view. */
+    public getStepView(): View | null {
         return this.stepView;
     }
 
-    /**
-     * Sets the step icon.
-     * @param {string} stepIcon
-     * @private
-     */
-    setStepIcon(stepIcon: string) {
-        if (stepIcon !== this.stepIcon){
-            const oldStepIcon: string = this.stepIcon;
+    /** Sets the step icon. */
+    private setStepIcon(stepIcon: string | null): void {
+        if (stepIcon !== this.stepIcon) {
+            const oldStepIcon = this.stepIcon;
             this.stepIcon = stepIcon;
-            this.propertyChangeSupport.firePropertyChange(/* name */"STEP_ICON", oldStepIcon, stepIcon);
+            this.propertyChangeSupport.firePropertyChange("STEP_ICON", oldStepIcon, stepIcon);
         }
     }
 
-    /**
-     * Returns the current step icon.
-     * @return {string}
-     */
-    public getStepIcon(): string {
+    /** Returns the current step icon. */
+    public getStepIcon(): string | null {
         return this.stepIcon;
     }
 
-    /**
-     * Sets the wizard title.
-     * @param {string} title
-     */
-    public setTitle(title: string) {
-        if (title !== this.title){
-            const oldTitle: string = this.title;
+    /** Sets the wizard title. */
+    public setTitle(title: string | null): void {
+        if (title !== this.title) {
+            const oldTitle = this.title;
             this.title = title;
-            this.propertyChangeSupport.firePropertyChange(/* name */"TITLE", oldTitle, title);
+            this.propertyChangeSupport.firePropertyChange("TITLE", oldTitle, title);
         }
     }
 
-    /**
-     * Returns the wizard title.
-     * @return {string}
-     */
-    public getTitle(): string {
+    /** Returns the wizard title. */
+    public getTitle(): string | null {
         return this.title;
     }
 
-    /**
-     * Sets whether the wizard is resizable or not.
-     * @param {boolean} resizable
-     */
-    public setResizable(resizable: boolean) {
-        if (resizable !== this.resizable){
+    /** Sets whether the wizard is resizable or not. */
+    public setResizable(resizable: boolean): void {
+        if (resizable !== this.resizable) {
             this.resizable = resizable;
-            this.propertyChangeSupport.firePropertyChange(/* name */"RESIZABLE", !resizable, resizable);
+            this.propertyChangeSupport.firePropertyChange("RESIZABLE", !resizable, resizable);
         }
     }
 
-    /**
-     * Returns whether the wizard is resizable or not.
-     * @return {boolean}
-     */
+    /** Returns whether the wizard is resizable or not. */
     public isResizable(): boolean {
         return this.resizable;
     }
 
     /**
-     * Changes current state of controller.
-     * @param {WizardController.WizardControllerStepState} stepState
+     * Changes current state of controller. It is <code>protected</code> in Java, where the step states nested in the subclasses call
+     * it.
      */
-    setStepState(stepState: WizardController.WizardControllerStepState) {
-        if (this.stepState != null){
+    public setStepState(stepState: S): void {
+        if (this.stepState != null) {
             this.stepState.exit();
             this.stepState.removePropertyChangeListener(this.stepStatePropertyChangeListener);
         }
@@ -255,107 +217,97 @@ abstract class WizardController implements Controller {
         this.setStepView(stepState.getView());
         this.setStepIcon(stepState.getIcon());
         this.setLastStep(stepState.isLastStep());
-        this.stepState.addPropertyChangeListener(this.stepStatePropertyChangeListener);
-        this.stepState.enter();
+        stepState.addPropertyChangeListener(this.stepStatePropertyChangeListener);
+        stepState.enter();
     }
 
-    getStepState(): WizardController.WizardControllerStepState {
+    /** Returns the current step state, null before the first one is set (<code>protected</code> in Java). */
+    public getStepState(): S | null {
         return this.stepState;
     }
 
     /**
-     * Requires to the current step to jump to next step.
+     * Returns the current step state, for Java's <code>stepState.&lt;method&gt;()</code>: with none, Java's NullPointerException, whose
+     * message names the method invoked and the field read (<code>this.this$0.stepState</code> from the nested listener; defect 312).
      */
-    public goToNextStep() {
-        if (this.stepState == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goToNextStep()" because "this.stepState" is null');
+    private getStepStateOrThrow(method: string, field: string): S {
+        const stepState = this.stepState;
+        if (stepState == null) {
+            throw new TypeError(`Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.${method}()" because "${field}" is null`);
         }
-        this.stepState.goToNextStep();
+        return stepState;
     }
 
-    /**
-     * Requires to the current step to go back to previous step.
-     */
-    public goBackToPreviousStep() {
-        if (this.stepState == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goBackToPreviousStep()" because "this.stepState" is null');
-        }
-        this.stepState.goBackToPreviousStep();
+    /** Requires to the current step to jump to next step. */
+    public goToNextStep(): void {
+        this.getStepStateOrThrow("goToNextStep", "this.stepState").goToNextStep();
     }
 
-    /**
-     * Requires the wizard to finish.
-     */
-    public abstract finish();
+    /** Requires to the current step to go back to previous step. */
+    public goBackToPreviousStep(): void {
+        this.getStepStateOrThrow("goBackToPreviousStep", "this.stepState").goBackToPreviousStep();
+    }
+
+    /** Requires the wizard to finish. */
+    public abstract finish(): void;
 }
-WizardController["__class"] = "com.eteks.sweethome3d.viewcontroller.WizardController";
-WizardController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace WizardController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = "BACK_STEP_ENABLED" | "NEXT_STEP_ENABLED" | "LAST_STEP" | "STEP_VIEW" | "STEP_ICON" | "TITLE" | "RESIZABLE";
 
-    /**
-     * State of a step in wizard.
-     * @class
-     */
+    /** State of a step in wizard (<code>protected static abstract</code> in Java). */
     export abstract class WizardControllerStepState {
-        propertyChangeSupport: PropertyChangeSupport;
+        public static __class: string = "com.eteks.sweethome3d.viewcontroller.WizardController.WizardControllerStepState";
 
-        firstStep: boolean = false;
+        private readonly propertyChangeSupport: PropertyChangeSupport;
 
-        lastStep: boolean = false;
+        private firstStep = false;
 
-        nextStepEnabled: boolean = false;
+        private lastStep = false;
+
+        private nextStepEnabled = false;
 
         public constructor() {
             this.propertyChangeSupport = new PropertyChangeSupport(this);
         }
 
-        /**
-         * Adds the property change <code>listener</code> in parameter to this home.
-         * @param {PropertyChangeListener} listener
-         * @private
-         */
-        addPropertyChangeListener(listener: PropertyChangeListener) {
+        /** Adds the property change <code>listener</code> in parameter to this step (private in Java: the controller's own use). */
+        public addPropertyChangeListener(listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void {
             this.propertyChangeSupport.addPropertyChangeListener(listener);
         }
 
-        /**
-         * Removes the property change <code>listener</code> in parameter from this home.
-         * @param {PropertyChangeListener} listener
-         * @private
-         */
-        removePropertyChangeListener(listener: PropertyChangeListener) {
+        /** Removes the property change <code>listener</code> in parameter from this step (private in Java: the controller's own use). */
+        public removePropertyChangeListener(listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void {
             this.propertyChangeSupport.removePropertyChangeListener(listener);
         }
 
-        public enter() {
+        public enter(): void {
         }
 
-        public exit() {
+        public exit(): void {
         }
 
         public abstract getView(): View;
 
-        public getIcon(): string {
+        public getIcon(): string | null {
             return null;
         }
 
-        public goBackToPreviousStep() {
+        public goBackToPreviousStep(): void {
         }
 
-        public goToNextStep() {
+        public goToNextStep(): void {
         }
 
         public isFirstStep(): boolean {
             return this.firstStep;
         }
 
-        public setFirstStep(firstStep: boolean) {
-            if (firstStep !== this.firstStep){
+        public setFirstStep(firstStep: boolean): void {
+            if (firstStep !== this.firstStep) {
                 this.firstStep = firstStep;
-                this.propertyChangeSupport.firePropertyChange(/* name */"FIRST_STEP", !firstStep, firstStep);
+                this.propertyChangeSupport.firePropertyChange("FIRST_STEP", !firstStep, firstStep);
             }
         }
 
@@ -363,10 +315,10 @@ namespace WizardController {
             return this.lastStep;
         }
 
-        public setLastStep(lastStep: boolean) {
-            if (lastStep !== this.lastStep){
+        public setLastStep(lastStep: boolean): void {
+            if (lastStep !== this.lastStep) {
                 this.lastStep = lastStep;
-                this.propertyChangeSupport.firePropertyChange(/* name */"LAST_STEP", !lastStep, lastStep);
+                this.propertyChangeSupport.firePropertyChange("LAST_STEP", !lastStep, lastStep);
             }
         }
 
@@ -374,37 +326,11 @@ namespace WizardController {
             return this.nextStepEnabled;
         }
 
-        public setNextStepEnabled(nextStepEnabled: boolean) {
-            if (nextStepEnabled !== this.nextStepEnabled){
+        public setNextStepEnabled(nextStepEnabled: boolean): void {
+            if (nextStepEnabled !== this.nextStepEnabled) {
                 this.nextStepEnabled = nextStepEnabled;
-                this.propertyChangeSupport.firePropertyChange(/* name */"NEXT_STEP_ENABLED", !nextStepEnabled, nextStepEnabled);
+                this.propertyChangeSupport.firePropertyChange("NEXT_STEP_ENABLED", !nextStepEnabled, nextStepEnabled);
             }
         }
     }
-    WizardControllerStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.WizardController.WizardControllerStepState";
-
-
-    export class WizardController$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            switch((/* valueOf */ev.getPropertyName())) {
-            case "FIRST_STEP":
-                this.__parent.setBackStepEnabled(!this.__parent.stepState.isFirstStep());
-                break;
-            case "LAST_STEP":
-                this.__parent.setLastStep(this.__parent.stepState.isLastStep());
-                break;
-            case "NEXT_STEP_ENABLED":
-                this.__parent.setNextStepEnabled(this.__parent.stepState.isNextStepEnabled());
-                break;
-            }
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
 }
-
-

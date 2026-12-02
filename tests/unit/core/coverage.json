@@ -3631,12 +3631,12 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 408,
-      "total": 408
+      "covered": 336,
+      "total": 336
     },
     "branches": {
-      "covered": 62,
-      "total": 63
+      "covered": 59,
+      "total": 60
     },
     "functions": {
       "covered": 39,
