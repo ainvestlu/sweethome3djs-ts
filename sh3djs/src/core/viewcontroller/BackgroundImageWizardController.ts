@@ -120,7 +120,11 @@ class BackgroundImageWizardController extends WizardController implements Contro
         const selectedLevel: Level = this.home.getSelectedLevel();
         const oldImage: BackgroundImage = selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage();
         const scaleDistancePoints: number[][] = this.getScaleDistancePoints();
-        const image: BackgroundImage = new BackgroundImage(this.getImage(), this.getScaleDistance(), scaleDistancePoints[0][0], scaleDistancePoints[0][1], scaleDistancePoints[1][0], scaleDistancePoints[1][1], this.getXOrigin(), this.getYOrigin());
+        const scaleDistance: number = this.getScaleDistance();
+        if (scaleDistance == null) {
+            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null');
+        }
+        const image: BackgroundImage = new BackgroundImage(this.getImage(), scaleDistance, scaleDistancePoints[0][0], scaleDistancePoints[0][1], scaleDistancePoints[1][0], scaleDistancePoints[1][1], this.getXOrigin(), this.getYOrigin());
         if (selectedLevel != null){
             selectedLevel.setBackgroundImage(image);
         } else {
@@ -236,7 +240,11 @@ class BackgroundImageWizardController extends WizardController implements Contro
      * @param {number} scaleDistance
      */
     public setScaleDistance(scaleDistance: number) {
-        if (scaleDistance !== this.scaleDistance){
+        if (scaleDistance != null) {
+            scaleDistance = Math.fround(scaleDistance);
+        }
+        // Java compares two Float objects by reference: Object.is tells 0 from -0 as Float.equals does (defect 304)
+        if (!Object.is(scaleDistance, this.scaleDistance)){
             const oldScaleDistance: number = this.scaleDistance;
             this.scaleDistance = scaleDistance;
             this.propertyChangeSupport.firePropertyChange(/* name */"SCALE_DISTANCE", oldScaleDistance, scaleDistance);
@@ -259,6 +267,10 @@ class BackgroundImageWizardController extends WizardController implements Contro
      * @param {number} scaleDistanceYEnd
      */
     public setScaleDistancePoints(scaleDistanceXStart: number, scaleDistanceYStart: number, scaleDistanceXEnd: number, scaleDistanceYEnd: number) {
+        scaleDistanceXStart = Math.fround(scaleDistanceXStart);
+        scaleDistanceYStart = Math.fround(scaleDistanceYStart);
+        scaleDistanceXEnd = Math.fround(scaleDistanceXEnd);
+        scaleDistanceYEnd = Math.fround(scaleDistanceYEnd);
         if (scaleDistanceXStart !== this.scaleDistanceXStart || scaleDistanceYStart !== this.scaleDistanceYStart || scaleDistanceXEnd !== this.scaleDistanceXEnd || scaleDistanceYEnd !== this.scaleDistanceYEnd){
             const oldDistancePoints: number[][] = [[this.scaleDistanceXStart, this.scaleDistanceYStart], [this.scaleDistanceXEnd, this.scaleDistanceYEnd]];
             this.scaleDistanceXStart = scaleDistanceXStart;
@@ -283,6 +295,8 @@ class BackgroundImageWizardController extends WizardController implements Contro
      * @param {number} yOrigin
      */
     public setOrigin(xOrigin: number, yOrigin: number) {
+        xOrigin = Math.fround(xOrigin);
+        yOrigin = Math.fround(yOrigin);
         if (xOrigin !== this.xOrigin){
             const oldXOrigin: number = this.xOrigin;
             this.xOrigin = xOrigin;

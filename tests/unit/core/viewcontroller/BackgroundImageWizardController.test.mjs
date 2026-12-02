@@ -4,13 +4,15 @@
 // The view factory is a recording double (tests/unit/support/controller-doubles.mjs): the steps view it makes is a view double.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../../support/core.mjs';
-import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import vm from 'node:vm';
+import { loadCore, plain } from '../../support/core.mjs';
+import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { BackgroundImageWizardController, Home, Level, BackgroundImage, URLContent } = page;
 const preferences = testPreferences(page);
 const { Step } = BackgroundImageWizardController;
+const pageTypeError = vm.runInContext('TypeError', page);
 
 const image = (name) => new BackgroundImage(new URLContent(`test://${name}.png`), 100, 0, 0, 100, 0, 0, 0);
 
@@ -100,4 +102,63 @@ test('BackgroundImageWizardController.ImageScaleStepState(controller) enables th
   assert.equal(controller.getStep(), Step.ORIGIN);
   state.goBackToPreviousStep(); // BIWC:450-452: the choice step
   assert.equal(controller.getStep(), Step.CHOICE);
+});
+
+test('BackgroundImageWizardController.setScaleDistance(Float), setScaleDistancePoints(float, float, float, float) and setOrigin(float, float) take the float of the numbers they are given (BIWC:291-353; defect 303)', () => {
+  const { controller, home } = newController();
+  const events = recorder();
+  for (const name of ['SCALE_DISTANCE', 'SCALE_DISTANCE_POINTS', 'X_ORIGIN', 'Y_ORIGIN']) {
+    controller.addPropertyChangeListener(name, events);
+  }
+  // Printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/wizard/java-output.txt, "@ BIWC drive CENTIMETER"): Java holds and fires the
+  // floats 123.4, 1.1, 2.2, 3.3, 4.4, 0.1 and -2.54, read back here with Math.fround
+  controller.setScaleDistance(123.4);
+  controller.setScaleDistancePoints(1.1, 2.2, 3.3, 4.4);
+  controller.setOrigin(0.1, -2.54);
+  const f = Math.fround;
+  assert.equal(controller.getScaleDistance(), f(123.4));
+  assert.deepEqual(plain(controller.getScaleDistancePoints()), [[f(1.1), f(2.2)], [f(3.3), f(4.4)]]);
+  assert.deepEqual([controller.getXOrigin(), controller.getYOrigin()], [f(0.1), f(-2.54)]);
+  assert.deepEqual(plain(events.events), [['SCALE_DISTANCE', null, f(123.4)],
+    ['SCALE_DISTANCE_POINTS', [[0, 0], [0, 0]], [[f(1.1), f(2.2)], [f(3.3), f(4.4)]]],
+    ['X_ORIGIN', 0, f(0.1)], ['Y_ORIGIN', 0, f(-2.54)]]);
+  // an equal float fires nothing (BIWC:312-315, 341, 347: the float of 0.1 is the held one)
+  controller.setScaleDistancePoints(1.1, 2.2, 3.3, 4.4);
+  controller.setOrigin(0.1, -2.54);
+  assert.equal(events.events.length, 4);
+  // the image is made of those floats (BIWC:114-118)
+  controller.setImage(new URLContent('test://plan.png'));
+  controller.finish();
+  const made = home.getBackgroundImage();
+  assert.deepEqual([made.getScaleDistance(), made.getScaleDistanceXStart(), made.getScaleDistanceYEnd(), made.getXOrigin(), made.getYOrigin()],
+    [f(123.4), f(1.1), f(4.4), f(0.1), f(-2.54)]);
+});
+
+test('BackgroundImageWizardController.setScaleDistance(Float) compares its Float objects by reference, so 0 and -0 replace each other and fire (BIWC:291-298; defect 304)', () => {
+  const { controller } = newController();
+  const events = recorder();
+  controller.addPropertyChangeListener('SCALE_DISTANCE', events);
+  // Printed by OpenJDK 21 on bb90e71 ("@ BIWC floats"): `scaleDistance != this.scaleDistance` compares two Float objects, and
+  // java.beans fires for Float 0.0 and -0.0, which Float.equals tells apart; it fires nothing for a second NaN (Float.equals)
+  controller.setScaleDistance(0);
+  controller.setScaleDistance(-0);
+  assert.ok(Object.is(controller.getScaleDistance(), -0));
+  controller.setScaleDistance(0);
+  controller.setScaleDistance(NaN);
+  controller.setScaleDistance(NaN);
+  assert.equal(events.events.length, 4);
+  assert.deepEqual(events.events.map(([name, from, to]) => [name, Object.is(from, -0) ? '-0' : from, Object.is(to, -0) ? '-0' : to]),
+    [['SCALE_DISTANCE', null, 0], ['SCALE_DISTANCE', 0, '-0'], ['SCALE_DISTANCE', '-0', 0], ['SCALE_DISTANCE', 0, NaN]]);
+});
+
+test('BackgroundImageWizardController.finish() without a scale distance throws Java\'s NullPointerException, changes nothing and posts no edit (BIWC:115-116; defect 305)', () => {
+  const home = new Home();
+  const support = undoRecorder(page);
+  const controller = new BackgroundImageWizardController(home, preferences, recordingViewFactory(), null, support);
+  controller.setImage(new URLContent('test://plan.png'));
+  // Printed by OpenJDK 21 on bb90e71 ("@ BIWC levels", "modify finish"): the null Float is unboxed for the BackgroundImage constructor
+  assert.throws(() => controller.finish(), (ex) => ex instanceof pageTypeError && ex.message === 'Cannot invoke "java.lang.Float.floatValue()" '
+    + 'because the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null');
+  assert.equal(home.getBackgroundImage(), null);
+  assert.equal(support.edits.length, 0);
 });

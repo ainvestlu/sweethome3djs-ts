@@ -540,6 +540,9 @@ the 15 counted are, in order:
 | 300 | viewcontroller wave, plan 1, Task 3 fix round 1: `VideoController` rounded to a JavaScript number where Java's `Math.round(float)` gives an int (the second class of defect 294's idiom) | commit 516cb9a (`git log --grep "(defect 294)"`) |
 | 301 | viewcontroller wave, plan 1, Task 3 fix round 1: `VideoController` computed with a ratio that is null or has no value where Java throws a `NullPointerException` (the second class of defect 299's idiom) | commit 5d6738e (`git log --grep "(defect 299)"`) |
 | 302 | viewcontroller wave, plan 1, Task 3 fix round 1: `PhotoController`'s home camera listener threw the runtime's `TypeError` message for a null old or new camera where Java's `NullPointerException` names the call and the null (the second mismatch of defect 298's commit) | commit 2590ece (`git log --grep "(defect 298)"`) |
+| 303 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.setScaleDistance`, `setScaleDistancePoints` and `setOrigin` compared, held and fired the doubles they were given where Java's `Float` and `float` parameters take their floats (the background image made of them too) | `git log --grep "(defects 303-305)"` |
+| 304 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.setScaleDistance` compared the scale distances by value, so 0 and -0 did not replace each other, where Java compares its two `Float` objects by reference and fires them | `git log --grep "(defects 303-305)"` |
+| 305 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.finish()` without a scale distance made an image of scale 0 and posted its edit where Java's unboxing throws a `NullPointerException` | `git log --grep "(defects 303-305)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -645,6 +648,10 @@ and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", 
   (the name `-g` prints, as `docs/TESTING.md` says; `setPhotoAspectRatio(null)` already carries Java's message, defect 61); and (4) the wrapper values of `AspectRatio`
   (`4.0 / 3`, `2.4`) are doubles where Java's `Float`s are floats (`AspectRatio.java:29-34`): the controllers take `Math.fround` of the
   value at each use (defects 291 and 292).
+- Found by the viewcontroller wave's Task 4 in `BackgroundImage.ts` (a model file at stage 3; carried, not fixed there,
+  `docs/REFACTOR.md` item 31): its constructor holds the doubles it is given where Java's `float` parameters take their floats
+  (`new BackgroundImage(c, 123.4, ...)`: `getScaleDistance()` reads `123.4`, Java `123.4000015258789`). The wizard gives it floats since
+  defect 303.
 - *Fixed in the io wave, Task 3 (defects 224 and 225)*: `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
   exporter): `HomeXMLExporter.java:712-716` reads `point [0]` and `point [1]` of each point, so a point of one coordinate throws an
   `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. A room's
@@ -4485,6 +4492,45 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
     `VideoController.ts:64-79`, `:413`, stage-1 numbering): JSweet's field initialisers, which run only when the field is undefined, always
     true at a constructor's start; replaced by initialisers at the declaration.
   - The cleared-`WeakReference` branch of each listener (`controller == null`) is not dead: stage 1 tests it by clearing the field (carry item 30).
+
+### BackgroundImageWizardController used the doubles it was given (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 303)
+
+- Java: `setScaleDistance(Float)`, `setScaleDistancePoints(float, float, float, float)` and `setOrigin(float, float)`
+  (`BackgroundImageWizardController.java:291-353`) compare, hold and fire floats, and `finish()` (`:114-118`) makes the
+  `BackgroundImage` of them. Printed by OpenJDK 21 on bb90e71 (`tests/unit/fixtures/wizard/java-output.txt`, "@ BIWC drive ..."):
+  `setScaleDistance(123.4f)` fires `SCALE_DISTANCE null -> 123.4` (the float), the points and the origin likewise, under the
+  centimetre, inch and millimetre units alike (the controller takes centimetres; the unit is the view's).
+- Before: the doubles as they came (`123.4` held, fired and given to the image; the image's own constructor takes them as they are,
+  carry item 31 of `docs/REFACTOR.md`).
+- After: `Math.fround` of each argument at entry (a null scale distance stays null).
+- Reach: the background image wizard of the page (`JSViewFactory.createBackgroundImageWizardStepsView`) passes its spinners' numbers.
+- Proof: "BackgroundImageWizardController.setScaleDistance(Float), setScaleDistancePoints(float, float, float, float) and setOrigin(float,
+  float) take the float of the numbers they are given ... (defect 303)", red before the fix (`123.4` for `123.4000015258789`).
+
+### BackgroundImageWizardController.setScaleDistance compared by value (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 304)
+
+- Java: `scaleDistance != this.scaleDistance` (`BackgroundImageWizardController.java:292`) compares two `Float` objects by reference,
+  so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds. Printed by OpenJDK 21 ("@ BIWC
+  floats"): `0f` then `-0f` then `0f` fire `0.0 -> -0.0` and `-0.0 -> 0.0` and hold `-0.0`; a second `NaN` fires nothing.
+- Before: `!==` on the numbers: `-0 !== 0` is false, so `-0` was refused and nothing fired.
+- After: `!Object.is(...)`, which tells 0 from -0 and takes NaN as equal, as `Float.equals` does (an equal `Float` replacing the held
+  one is not visible).
+- Reach: the scale step's spinner can give -0 (a typed `-0`).
+- Proof: "BackgroundImageWizardController.setScaleDistance(Float) compares its Float objects by reference ... (defect 304)", red before
+  the fix (`-0` refused).
+
+### BackgroundImageWizardController.finish() without a scale distance (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 305)
+
+- Java: `new BackgroundImage(getImage(), getScaleDistance(), ...)` (`BackgroundImageWizardController.java:115-118`) unboxes the
+  `Float`: with none held it throws `NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of
+  "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null`, before the level or the home is
+  changed and before any edit is posted (printed by OpenJDK 21, "@ BIWC levels", "modify finish").
+- Before: the image was made with the null scale distance (held as 0 by the model), set, and its edit posted.
+- After: the null is checked where Java unboxes it and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core").
+- Reach: none through the wizard's buttons (the scale step keeps Next disabled without a scale distance); a call of `finish()` from
+  the first step does.
+- Proof: "BackgroundImageWizardController.finish() without a scale distance throws Java's NullPointerException ... (defect 305)", red
+  before the fix (nothing thrown).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

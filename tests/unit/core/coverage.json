@@ -2212,15 +2212,15 @@
   },
   "sh3djs/src/core/viewcontroller/BackgroundImageWizardController.ts": {
     "lines": {
-      "covered": 513,
-      "total": 583
+      "covered": 574,
+      "total": 597
     },
     "branches": {
-      "covered": 52,
-      "total": 58
+      "covered": 69,
+      "total": 79
     },
     "functions": {
-      "covered": 32,
+      "covered": 39,
       "total": 44
     },
     "setAside": {
@@ -2234,7 +2234,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 3,
+      "superReturn": 4,
       "namespaceMerge": 1
     },
     "leftovers": {
