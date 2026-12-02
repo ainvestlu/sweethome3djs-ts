@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture, Transformation } = page;
@@ -162,4 +162,14 @@ test('ModelMaterialsController makes its texture controller from the preferences
   t.act('getView without view factory', () => noFactory.getView());
   t.act('getTextureController without view factory', () => t.line(`S title ${noFactory.getTextureController().getDialogTitle()}`));
   assert.deepEqual(t.lines.map(npe), javaSection('MMC texture controller and nulls', 'choice').map(npe));
+});
+
+test('ModelMaterialsController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (MMC:84-93; defect 321)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum
+  const t = tracer(page);
+  const controller = new ModelMaterialsController('T', preferences, t.factory(), null);
+  const listener = () => {};
+  t.act('ModelMaterialsController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('ModelMaterialsController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'choice', (name) => name.startsWith('ModelMaterialsController ')));
 });
