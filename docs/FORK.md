@@ -545,6 +545,9 @@ the 15 counted are, in order:
 | 305 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.finish()` without a scale distance made an image of scale 0 and posted its edit where Java's unboxing throws a `NullPointerException` | `git log --grep "(defects 303-305)"` |
 | 306 | viewcontroller wave, plan 1, Task 4: `ImportedTextureWizardController.setWidth` and `setHeight` compared, held and fired the doubles they were given where Java's `float` parameters take their floats | `git log --grep "(defects 306-307)"` |
 | 307 | viewcontroller wave, plan 1, Task 4: `ImportedTextureWizardController`'s attributes step kept the width and height ratio with a double quotient and a double product where Java divides and multiplies in floats | `git log --grep "(defects 306-307)"` |
+| 308 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController.setWidth`, `setDepth`, `setHeight`, `setElevation`, `setIconYaw`, `setIconPitch` and `setIconScale` compared, held and fired the doubles they were given where Java's `float` parameters take their floats | `git log --grep "(defects 308-310)"` |
+| 309 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s sizes were at least the double `0.001` where Java's floor is the float `0.001f` | `git log --grep "(defects 308-310)"` |
+| 310 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s attributes step kept the proportions with a double quotient where Java divides and multiplies in floats | `git log --grep "(defects 308-310)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4557,6 +4560,44 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: the same wizard, whenever the width or the height is changed on its attributes step.
 - Proof: "ImportedTextureWizardController's attributes step keeps the ratio with a float quotient and a float product (defect 307)", red
   before the fix and still red with defect 306's fix alone (`-0.04285714402794838` for `-0.04285714775323868`).
+
+### ImportedFurnitureWizardController's float setters used the doubles they were given (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 308)
+
+- Java: `setWidth(float)`, `setDepth(float)`, `setHeight(float)` (and their private two-parameter forms), `setElevation(float)`,
+  `setIconYaw(float)`, `setIconPitch(float)` and `setIconScale(float)` (`ImportedFurnitureWizardController.java:530-786`) compare,
+  hold and fire floats, and `finish()` (`:196-208`) makes the catalogue piece of them. Printed by OpenJDK 21 on bb90e71
+  (`tests/unit/fixtures/wizard/java-output.txt`, "@ IFWC drive", "@ IFWC floats"): `setWidth(50.3f)` fires `WIDTH 0.0 -> 50.3` (the
+  float), `setIconYaw(3.14159265f)` holds `3.1415927`.
+- Before: the doubles as they came (`50.3` held, fired and given to the piece, whose constructor takes them as they are: item 23 of
+  `docs/REFACTOR.md`, Task 7).
+- After: `Math.fround` of the argument at entry.
+- Reach: none in the page today (`JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no
+  view, carry item 34); the controller is the one `FurnitureController` and `FurnitureCatalogController` open.
+- Proof: "ImportedFurnitureWizardController's float setters take the float of the numbers they are given (defect 308)", red before the
+  fix (`50.3` for `50.29999923706055`).
+
+### ImportedFurnitureWizardController's floor was the double 0.001 (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 309)
+
+- Java: `float adjustedWidth = Math.max(width, 0.001f)` (`ImportedFurnitureWizardController.java:538`, `:567`, `:596`): a size
+  below it is held as the float 0.001 (printed by OpenJDK 21, "@ IFWC floats": `setWidth(0.0005f)` fires `WIDTH 0.0 -> 0.001`).
+- Before: `Math.max(width, 0.001)`, the double, held and fired (and, in the proportions, divided by: defect 310's first witness, `3960.0`
+  for Java's `3959.9998`, came from it).
+- After: `Math.max(width, Math.fround(0.001))`.
+- Reach: as defect 308.
+- Proof: "ImportedFurnitureWizardController's sizes are at least Java's float 0.001 (defect 309)", red after defect 308's fix alone
+  (`0.001` for `0.0010000000474974513`).
+
+### ImportedFurnitureWizardController kept the proportions in doubles (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 310)
+
+- Java: the attributes step's width, depth and height listeners (`ImportedFurnitureWizardController.java:904-951`) compute
+  `float ratio = (Float)ev.getNewValue() / (Float)ev.getOldValue()` and `setDepth(proportionalDepth * ratio, true)` (and the others)
+  in floats. Printed by OpenJDK 21 ("@ IFWC ratio"): width 7, depth 3, height 11, proportional, `setWidth(0.13f)` gives the depth
+  0.05571428 and the height 0.2042857.
+- Before: the quotient as a double (0.055714283 and 0.20428571, after defects 308 and 309).
+- After: `Math.fround` of the quotient and of each product.
+- Reach: as defect 308.
+- Proof: "ImportedFurnitureWizardController's attributes step keeps the proportions with a float quotient and float products (defect
+  310)", red after the fixes of 308 and 309.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

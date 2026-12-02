@@ -414,7 +414,8 @@
 #     final ViewFactory factory = factory(icon);
 #     line("@ IFWC constructors");
 #     final UserPreferences preferences = preferences();
-#     final CatalogPieceOfFurniture chair = label(new CatalogPieceOfFurniture("Chair", icon, m, 40, 45, 90, true, false), "chair");
+#     final CatalogPieceOfFurniture chair = label(new CatalogPieceOfFurniture("Chair", icon, m, 40, 45, 90, 0, true, null, null,
+#         new float [][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, false, null, null, 0, true), "chair");
 #     final Home home = new Home();
 #     final FurnitureController furnitureController = new FurnitureController(home, preferences, factory);
 #     final UndoableEditSupport support = undoSupport();
@@ -540,6 +541,17 @@
 #     act("setWidth 5", () -> f.setWidth(5f)); line(fuState(f));
 #     act("goToNextStep", () -> f.goToNextStep());
 #     act("setWidth 10", () -> f.setWidth(10f)); line(fuState(f));
+#
+#     line("@ IFWC ratio");
+#     final ImportedFurnitureWizardController r = listenFurniture(new ImportedFurnitureWizardController(preferences, factory, null));
+#     act("setModel m", () -> r.setModel(m));
+#     act("goToNextStep", () -> r.goToNextStep());
+#     act("goToNextStep", () -> r.goToNextStep());
+#     act("setWidth 7", () -> r.setWidth(7f));
+#     act("setDepth 3", () -> r.setDepth(3f));
+#     act("setHeight 11", () -> r.setHeight(11f));
+#     act("setProportional true", () -> r.setProportional(true));
+#     act("setWidth 0.13", () -> r.setWidth(0.13f)); line(fuState(r));
 #   }
 # }
 @ BIWC drive CENTIMETER
@@ -1307,3 +1319,29 @@ E NEXT_STEP_ENABLED false true
 A setWidth 10
 E WIDTH 5.0 10.0
 S step=ICON back=true next=true last=true view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=10.0,NaN,NaN elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
+@ IFWC ratio
+F createImportedFurnitureWizardStepsView null null false preferences controller
+A setModel m
+E NEXT_STEP_ENABLED false true
+E MODEL null m.obj
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP MODEL ROTATION
+E NEXT_STEP_ENABLED false true
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ROTATION ATTRIBUTES
+A setWidth 7
+E WIDTH 0.0 7.0
+A setDepth 3
+E DEPTH 0.0 3.0
+A setHeight 11
+E HEIGHT 0.0 11.0
+A setProportional true
+E PROPORTIONAL false true
+A setWidth 0.13
+E WIDTH 7.0 0.13
+E DEPTH 3.0 0.05571428
+E HEIGHT 11.0 0.2042857
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=0.13,0.05571428,0.2042857 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=true valid=false

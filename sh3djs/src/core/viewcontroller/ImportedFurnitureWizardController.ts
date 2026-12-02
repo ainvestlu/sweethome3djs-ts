@@ -959,7 +959,8 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
     }
 
     public setWidth$float$boolean(width: number, keepProportionalWidthUnchanged: boolean) {
-        const adjustedWidth: number = Math.max(width, 0.001);
+        width = Math.fround(width);
+        const adjustedWidth: number = Math.max(width, Math.fround(0.001));
         if (adjustedWidth === width || !keepProportionalWidthUnchanged){
             this.proportionalWidth = width;
         }
@@ -997,7 +998,8 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
     }
 
     public setDepth$float$boolean(depth: number, keepProportionalDepthUnchanged: boolean) {
-        const adjustedDepth: number = Math.max(depth, 0.001);
+        depth = Math.fround(depth);
+        const adjustedDepth: number = Math.max(depth, Math.fround(0.001));
         if (adjustedDepth === depth || !keepProportionalDepthUnchanged){
             this.proportionalDepth = depth;
         }
@@ -1035,7 +1037,8 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
     }
 
     public setHeight$float$boolean(height: number, keepProportionalHeightUnchanged: boolean) {
-        const adjustedHeight: number = Math.max(height, 0.001);
+        height = Math.fround(height);
+        const adjustedHeight: number = Math.max(height, Math.fround(0.001));
         if (adjustedHeight === height || !keepProportionalHeightUnchanged){
             this.proportionalHeight = height;
         }
@@ -1073,6 +1076,7 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
      * @param {number} elevation
      */
     public setElevation(elevation: number) {
+        elevation = Math.fround(elevation);
         if (elevation !== this.elevation){
             const oldElevation: number = this.elevation;
             this.elevation = elevation;
@@ -1210,6 +1214,7 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
      * @param {number} iconYaw
      */
     public setIconYaw(iconYaw: number) {
+        iconYaw = Math.fround(iconYaw);
         if (iconYaw !== this.iconYaw){
             const oldIconYaw: number = this.iconYaw;
             this.iconYaw = iconYaw;
@@ -1230,6 +1235,7 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
      * @param {number} iconPitch
      */
     public setIconPitch(iconPitch: number) {
+        iconPitch = Math.fround(iconPitch);
         if (iconPitch !== this.iconPitch){
             const oldIconPitch: number = this.iconPitch;
             this.iconPitch = iconPitch;
@@ -1250,6 +1256,7 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
      * @param {number} iconScale
      */
     public setIconScale(iconScale: number) {
+        iconScale = Math.fround(iconScale);
         if (iconScale !== this.iconScale){
             const oldIconScale: number = this.iconScale;
             this.iconScale = iconScale;
@@ -1599,9 +1606,9 @@ namespace ImportedFurnitureWizardController {
                 if (this.__parent.__parent.isProportional()){
                     this.__parent.__parent.removePropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
                     this.__parent.__parent.removePropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                    const ratio: number = <number>ev.getNewValue() / <number>ev.getOldValue();
-                    this.__parent.__parent.setDepth(this.__parent.__parent.proportionalDepth * ratio, true);
-                    this.__parent.__parent.setHeight(this.__parent.__parent.proportionalHeight * ratio, true);
+                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    this.__parent.__parent.setDepth(Math.fround(this.__parent.__parent.proportionalDepth * ratio), true);
+                    this.__parent.__parent.setHeight(Math.fround(this.__parent.__parent.proportionalHeight * ratio), true);
                     this.__parent.__parent.addPropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
                     this.__parent.__parent.addPropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
                 }
@@ -1619,9 +1626,9 @@ namespace ImportedFurnitureWizardController {
                 if (this.__parent.__parent.isProportional()){
                     this.__parent.__parent.removePropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
                     this.__parent.__parent.removePropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                    const ratio: number = <number>ev.getNewValue() / <number>ev.getOldValue();
-                    this.__parent.__parent.setWidth(this.__parent.__parent.proportionalWidth * ratio, true);
-                    this.__parent.__parent.setHeight(this.__parent.__parent.proportionalHeight * ratio, true);
+                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    this.__parent.__parent.setWidth(Math.fround(this.__parent.__parent.proportionalWidth * ratio), true);
+                    this.__parent.__parent.setHeight(Math.fround(this.__parent.__parent.proportionalHeight * ratio), true);
                     this.__parent.__parent.addPropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
                     this.__parent.__parent.addPropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
                 }
@@ -1639,9 +1646,9 @@ namespace ImportedFurnitureWizardController {
                 if (this.__parent.__parent.isProportional()){
                     this.__parent.__parent.removePropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
                     this.__parent.__parent.removePropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
-                    const ratio: number = <number>ev.getNewValue() / <number>ev.getOldValue();
-                    this.__parent.__parent.setWidth(this.__parent.__parent.proportionalWidth * ratio, true);
-                    this.__parent.__parent.setDepth(this.__parent.__parent.proportionalDepth * ratio, true);
+                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    this.__parent.__parent.setWidth(Math.fround(this.__parent.__parent.proportionalWidth * ratio), true);
+                    this.__parent.__parent.setDepth(Math.fround(this.__parent.__parent.proportionalDepth * ratio), true);
                     this.__parent.__parent.addPropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
                     this.__parent.__parent.addPropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
                 }

@@ -242,3 +242,59 @@ test('ImportedFurnitureWizardController.ImportedFurnitureWizardStepState() enter
   assert.equal(state.getView(), controller.getStepsView()); // IFWC:828-830
   assert.equal(state.getIcon(), 'resources/importedFurnitureWizard.png'); // IFWC:818, 833-835
 });
+
+/** A controller of the catalogue (no home) on its attributes step, its model set, for the defect tests below. */
+function attributesStep() {
+  const preferences = testPreferences(page);
+  preferences.setFurnitureCatalog(new FurnitureCatalog());
+  const controller = new ImportedFurnitureWizardController(preferences, new TestViewFactory(), null);
+  controller.setModel(model);
+  controller.goToNextStep();
+  controller.goToNextStep();
+  return controller;
+}
+
+test('ImportedFurnitureWizardController\'s float setters take the float of the numbers they are given (IFWC:530-786; defect 308)', () => {
+  const controller = attributesStep();
+  const events = [];
+  for (const name of ['WIDTH', 'DEPTH', 'HEIGHT', 'ELEVATION', 'ICON_YAW', 'ICON_PITCH', 'ICON_SCALE']) {
+    controller.addPropertyChangeListener(name, (ev) => events.push([ev.getPropertyName(), ev.getNewValue()]));
+  }
+  // Printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/wizard/java-output.txt, "@ IFWC drive" and "@ IFWC floats"): each setter holds
+  // and fires the float, 50.3, 40.1, 90.7, 0.1, 3.1415927, -0.2 and 2.2, read back here with Math.fround
+  controller.setWidth(50.3);
+  controller.setDepth(40.1);
+  controller.setHeight(90.7);
+  controller.setElevation(0.1);
+  controller.setIconYaw(3.14159265);
+  controller.setIconPitch(-0.2);
+  controller.setIconScale(2.2);
+  const f = Math.fround;
+  assert.deepEqual([controller.getWidth(), controller.getDepth(), controller.getHeight(), controller.getElevation(), controller.getIconYaw(),
+    controller.getIconPitch(), controller.getIconScale()], [f(50.3), f(40.1), f(90.7), f(0.1), f(3.14159265), f(-0.2), f(2.2)]);
+  assert.deepEqual(events, [['WIDTH', f(50.3)], ['DEPTH', f(40.1)], ['HEIGHT', f(90.7)], ['ELEVATION', f(0.1)], ['ICON_YAW', f(3.14159265)],
+    ['ICON_PITCH', f(-0.2)], ['ICON_SCALE', f(2.2)]]);
+  assert.equal(page.Float.toString(controller.getIconYaw()), '3.1415927');
+});
+
+test('ImportedFurnitureWizardController\'s sizes are at least Java\'s float 0.001 (IFWC:538, 567, 596; defect 309)', () => {
+  const controller = attributesStep();
+  // Printed by OpenJDK 21 on bb90e71 ("@ IFWC floats"): setWidth(0.0005f) holds Math.max(0.0005f, 0.001f), the float 0.001
+  controller.setWidth(0.0005);
+  controller.setDepth(0);
+  controller.setHeight(-3);
+  assert.deepEqual([controller.getWidth(), controller.getDepth(), controller.getHeight()], [Math.fround(0.001), Math.fround(0.001), Math.fround(0.001)]);
+});
+
+test('ImportedFurnitureWizardController\'s attributes step keeps the proportions with a float quotient and float products (IFWC:904-951; defect 310)', () => {
+  const controller = attributesStep();
+  controller.setWidth(7);
+  controller.setDepth(3);
+  controller.setHeight(11);
+  controller.setProportional(true);
+  // Printed by OpenJDK 21 on bb90e71 ("@ IFWC ratio"): the ratio 0.13f / 7f is a float, and so are the products 3f and 11f times it:
+  // DEPTH 3.0 -> 0.05571428 and HEIGHT 11.0 -> 0.2042857 (a double quotient gives 0.055714283 and 0.20428571)
+  controller.setWidth(0.13);
+  assert.deepEqual([controller.getDepth(), controller.getHeight()].map(page.Float.toString), ['0.05571428', '0.2042857']);
+  assert.deepEqual([controller.getDepth(), controller.getHeight()], [Math.fround(0.05571428), Math.fround(0.2042857)]);
+});
