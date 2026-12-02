@@ -3466,8 +3466,8 @@
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {
     "lines": {
-      "covered": 447,
-      "total": 447
+      "covered": 430,
+      "total": 430
     },
     "branches": {
       "covered": 65,
@@ -3494,7 +3494,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 17
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/View.ts": {

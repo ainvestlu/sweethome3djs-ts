@@ -38,45 +38,29 @@ class VideoController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ videoView: DialogView;
+    /*private*/ videoView: DialogView = null;
 
-    /*private*/ aspectRatio: AspectRatio;
+    /*private*/ aspectRatio: AspectRatio = null;
 
-    /*private*/ frameRate: number;
+    /*private*/ frameRate: number = 0;
 
-    /*private*/ width: number;
+    /*private*/ width: number = 0;
 
-    /*private*/ height: number;
+    /*private*/ height: number = 0;
 
-    /*private*/ quality: number;
+    /*private*/ quality: number = 0;
 
-    /*private*/ speed: number;
+    /*private*/ speed: number = 0;
 
-    /*private*/ cameraPath: Array<Camera>;
+    /*private*/ cameraPath: Array<Camera> = null;
 
-    /*private*/ time: number;
+    /*private*/ time: number = 0;
 
-    /*private*/ renderer: string;
+    /*private*/ renderer: string = null;
 
-    /*private*/ ceilingLightColor: number;
+    /*private*/ ceilingLightColor: number = 0;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.videoView === undefined) { this.videoView = null; }
-        if (this.aspectRatio === undefined) { this.aspectRatio = null; }
-        if (this.frameRate === undefined) { this.frameRate = 0; }
-        if (this.width === undefined) { this.width = 0; }
-        if (this.height === undefined) { this.height = 0; }
-        if (this.quality === undefined) { this.quality = 0; }
-        if (this.speed === undefined) { this.speed = 0; }
-        if (this.cameraPath === undefined) { this.cameraPath = null; }
-        if (this.time === undefined) { this.time = 0; }
-        if (this.renderer === undefined) { this.renderer = null; }
-        if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -429,7 +413,6 @@ namespace VideoController {
         videoController: VideoController;
 
         public constructor(videoController: VideoController) {
-            if (this.videoController === undefined) { this.videoController = null; }
             this.videoController = <any>(videoController);
         }
 
