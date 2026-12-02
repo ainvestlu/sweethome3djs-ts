@@ -2179,8 +2179,8 @@
   },
   "sh3djs/src/core/viewcontroller/AbstractPhotoController.ts": {
     "lines": {
-      "covered": 352,
-      "total": 352
+      "covered": 340,
+      "total": 340
     },
     "branches": {
       "covered": 67,
@@ -2207,7 +2207,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 11
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/BackgroundImageWizardController.ts": {
@@ -3103,8 +3103,8 @@
   },
   "sh3djs/src/core/viewcontroller/PhotoController.ts": {
     "lines": {
-      "covered": 243,
-      "total": 243
+      "covered": 232,
+      "total": 232
     },
     "branches": {
       "covered": 37,
@@ -3131,17 +3131,17 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 10
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PhotosController.ts": {
     "lines": {
-      "covered": 218,
-      "total": 218
+      "covered": 208,
+      "total": 208
     },
     "branches": {
-      "covered": 40,
-      "total": 47
+      "covered": 28,
+      "total": 29
     },
     "functions": {
       "covered": 14,
@@ -3164,7 +3164,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 9
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {

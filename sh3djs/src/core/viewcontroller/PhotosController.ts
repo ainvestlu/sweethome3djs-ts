@@ -36,30 +36,21 @@ class PhotosController extends AbstractPhotoController {
 
     /*private*/ viewFactory: ViewFactory;
 
-    /*private*/ photoView: DialogView;
+    /*private*/ photoView: DialogView = null;
 
     /*private*/ cameras: Array<Camera>;
 
     /*private*/ selectedCameras: Array<Camera>;
 
-    /*private*/ fileFormat: string;
+    /*private*/ fileFormat: string = null;
 
-    /*private*/ fileCompressionQuality: number;
+    /*private*/ fileCompressionQuality: number = null;
 
     public constructor(home: Home, preferences: any, view3D: View, viewFactory: ViewFactory, contentManager: ContentManager) {
         super(home, preferences, view3D, contentManager);
-        if (this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.photoView === undefined) { this.photoView = null; }
-        if (this.cameras === undefined) { this.cameras = null; }
-        if (this.selectedCameras === undefined) { this.selectedCameras = null; }
-        if (this.fileFormat === undefined) { this.fileFormat = null; }
-        if (this.fileCompressionQuality === undefined) { this.fileCompressionQuality = null; }
         this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
-        /* Use propertyChangeSupport defined in super class */;
         this.cameras = /* emptyList */[];
         this.selectedCameras = /* emptyList */[];
         home.addPropertyChangeListener("STORED_CAMERAS", new PhotosController.HomeStoredCamerasChangeListener(this));
@@ -110,7 +101,7 @@ class PhotosController extends AbstractPhotoController {
      * @private
      */
     setCameras(cameras: Array<Camera>) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(cameras, this.cameras)){
+        if (!Arrays.equals(cameras, this.cameras)){
             const oldCameras: Array<Camera> = this.cameras;
             this.cameras = <any>(cameras.slice(0));
             this.propertyChangeSupport.firePropertyChange(/* name */"CAMERAS", /* unmodifiableList */oldCameras.slice(0), /* unmodifiableList */cameras.slice(0));
@@ -133,7 +124,7 @@ class PhotosController extends AbstractPhotoController {
         if (selectedCameras == null){
             throw new TypeError("Cannot invoke \"java.util.List.equals(Object)\" because \"selectedCameras\" is null");
         }
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(selectedCameras, this.selectedCameras)){
+        if (!Arrays.equals(selectedCameras, this.selectedCameras)){
             const oldSelectedCameras: Array<Camera> = this.selectedCameras;
             this.selectedCameras = <any>(selectedCameras.slice(0));
             this.propertyChangeSupport.firePropertyChange(/* name */"SELECTED_CAMERAS", /* unmodifiableList */oldSelectedCameras.slice(0), /* unmodifiableList */selectedCameras.slice(0));
@@ -200,7 +191,6 @@ namespace PhotosController {
         photosController: PhotosController;
 
         public constructor(photoController: PhotosController) {
-            if (this.photosController === undefined) { this.photosController = null; }
             this.photosController = <any>(photoController);
         }
 

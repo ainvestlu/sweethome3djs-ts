@@ -36,34 +36,23 @@ abstract class AbstractPhotoController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ aspectRatio: AspectRatio;
+    /*private*/ aspectRatio: AspectRatio = null;
 
-    /*private*/ width: number;
+    /*private*/ width: number = 0;
 
-    /*private*/ height: number;
+    /*private*/ height: number = 0;
 
-    /*private*/ quality: number;
+    /*private*/ quality: number = 0;
 
-    /*private*/ view3DAspectRatio: number;
+    /*private*/ view3DAspectRatio: number = 1;
 
-    /*private*/ ceilingLightColor: number;
+    /*private*/ ceilingLightColor: number = 0;
 
     public constructor(home: Home, preferences: any, view3D: View, contentManager: ContentManager) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.view3D === undefined) { this.view3D = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.aspectRatio === undefined) { this.aspectRatio = null; }
-        if (this.width === undefined) { this.width = 0; }
-        if (this.height === undefined) { this.height = 0; }
-        if (this.quality === undefined) { this.quality = 0; }
-        if (this.view3DAspectRatio === undefined) { this.view3DAspectRatio = 0; }
-        if (this.ceilingLightColor === undefined) { this.ceilingLightColor = 0; }
         this.home = home;
         this.view3D = view3D;
         this.contentManager = contentManager;
         this.propertyChangeSupport = new PropertyChangeSupport(this);
-        this.view3DAspectRatio = 1;
         const listener: AbstractPhotoController.EnvironmentChangeListener = new AbstractPhotoController.EnvironmentChangeListener(this);
         home.getEnvironment().addPropertyChangeListener("PHOTO_WIDTH", listener);
         home.getEnvironment().addPropertyChangeListener("PHOTO_HEIGHT", listener);
@@ -322,7 +311,6 @@ namespace AbstractPhotoController {
         photoController: AbstractPhotoController;
 
         public constructor(photoController: AbstractPhotoController) {
-            if (this.photoController === undefined) { this.photoController = null; }
             this.photoController = <any>(photoController);
         }
 

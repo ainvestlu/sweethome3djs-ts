@@ -38,28 +38,19 @@ class PhotoController extends AbstractPhotoController {
 
     /*private*/ cameraChangeListener: PhotoController.CameraChangeListener;
 
-    /*private*/ photoView: DialogView;
+    /*private*/ photoView: DialogView = null;
 
-    /*private*/ time: number;
+    /*private*/ time: number = 0;
 
-    /*private*/ lens: Camera.Lens;
+    /*private*/ lens: Camera.Lens = null;
 
-    /*private*/ renderer: string;
+    /*private*/ renderer: string = null;
 
     public constructor(home: Home, preferences: any, view3D: View, viewFactory: ViewFactory, contentManager: ContentManager) {
         super(home, preferences, view3D, contentManager);
-        if (this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home === undefined) { this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.cameraChangeListener === undefined) { this.cameraChangeListener = null; }
-        if (this.photoView === undefined) { this.photoView = null; }
-        if (this.time === undefined) { this.time = 0; }
-        if (this.lens === undefined) { this.lens = null; }
-        if (this.renderer === undefined) { this.renderer = null; }
         this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
-        /* Use propertyChangeSupport defined in super class */;
         this.cameraChangeListener = new PhotoController.CameraChangeListener(this);
         home.getCamera().addPropertyChangeListener(this.cameraChangeListener);
         home.addPropertyChangeListener("CAMERA", new PhotoController.HomeCameraChangeListener(this));
@@ -189,7 +180,6 @@ namespace PhotoController {
         photoController: PhotoController;
 
         public constructor(photoController: PhotoController) {
-            if (this.photoController === undefined) { this.photoController = null; }
             this.photoController = <any>(photoController);
         }
 
@@ -225,7 +215,6 @@ namespace PhotoController {
         photoController: AbstractPhotoController;
 
         public constructor(photoController: AbstractPhotoController) {
-            if (this.photoController === undefined) { this.photoController = null; }
             this.photoController = <any>(photoController);
         }
 
