@@ -2971,12 +2971,12 @@
   },
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts": {
     "lines": {
-      "covered": 297,
-      "total": 297
+      "covered": 281,
+      "total": 281
     },
     "branches": {
-      "covered": 49,
-      "total": 49
+      "covered": 32,
+      "total": 32
     },
     "functions": {
       "covered": 24,
@@ -2999,7 +2999,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 16
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts": {

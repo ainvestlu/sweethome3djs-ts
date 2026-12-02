@@ -37,45 +37,29 @@ class ModelMaterialsController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ materialsChoiceView: View;
+    /*private*/ materialsChoiceView: View = null;
 
-    /*private*/ textureController: TextureChoiceController;
+    /*private*/ textureController: TextureChoiceController = null;
 
-    /*private*/ model: Content;
+    /*private*/ model: Content = null;
 
-    /*private*/ modelCreator: string;
+    /*private*/ modelCreator: string = null;
 
-    /*private*/ modelWidth: number;
+    /*private*/ modelWidth: number = 0;
 
-    /*private*/ modelDepth: number;
+    /*private*/ modelDepth: number = 0;
 
-    /*private*/ modelHeight: number;
+    /*private*/ modelHeight: number = 0;
 
-    /*private*/ modelRotation: number[][];
+    /*private*/ modelRotation: number[][] = null;
 
-    /*private*/ modelTransformations: Transformation[];
+    /*private*/ modelTransformations: Transformation[] = null;
 
-    /*private*/ modelFlags: number;
+    /*private*/ modelFlags: number = 0;
 
-    /*private*/ materials: HomeMaterial[];
+    /*private*/ materials: HomeMaterial[] = null;
 
     public constructor(title: string, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager) {
-        if (this.title === undefined) { this.title = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.materialsChoiceView === undefined) { this.materialsChoiceView = null; }
-        if (this.textureController === undefined) { this.textureController = null; }
-        if (this.model === undefined) { this.model = null; }
-        if (this.modelCreator === undefined) { this.modelCreator = null; }
-        if (this.modelWidth === undefined) { this.modelWidth = 0; }
-        if (this.modelDepth === undefined) { this.modelDepth = 0; }
-        if (this.modelHeight === undefined) { this.modelHeight = 0; }
-        if (this.modelRotation === undefined) { this.modelRotation = null; }
-        if (this.modelTransformations === undefined) { this.modelTransformations = null; }
-        if (this.modelFlags === undefined) { this.modelFlags = 0; }
-        if (this.materials === undefined) { this.materials = null; }
         this.title = title;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -259,7 +243,7 @@ class ModelMaterialsController implements Controller {
      * @param {com.eteks.sweethome3d.model.HomeMaterial[]} materials
      */
     public setMaterials(materials: HomeMaterial[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(!(a1[i] == a2[i] || (a1[i] != null && a1[i].equals(a2[i])))) return false; } return true; })(this.materials, materials)){
+        if (!Arrays.equals(this.materials, materials)){
             const oldMaterials: HomeMaterial[] = this.materials;
             this.materials = materials;
             this.propertyChangeSupport.firePropertyChange(/* name */"MATERIALS", oldMaterials, materials);
