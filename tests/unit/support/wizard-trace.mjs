@@ -12,10 +12,15 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const text = fs.readFileSync(new URL('../fixtures/wizard/java-output.txt', import.meta.url), 'utf8');
+const texts = new Map();
 
-/** The lines Java printed for the scenario <code>name</code> (the lines after "@ <name>", up to the next "@" line). */
-export function javaSection(name) {
+/** The lines Java printed for the scenario <code>name</code> (the lines after "@ <name>", up to the next "@" line) in the fixture
+ *  directory <code>fixture</code> (tests/unit/fixtures/<fixture>/java-output.txt: the wizard family's, or the choice controllers'). */
+export function javaSection(name, fixture = 'wizard') {
+  if (!texts.has(fixture)) {
+    texts.set(fixture, fs.readFileSync(new URL(`../fixtures/${fixture}/java-output.txt`, import.meta.url), 'utf8'));
+  }
+  const text = texts.get(fixture);
   const lines = [];
   let inside = false;
   for (const line of text.split('\n')) {
@@ -28,7 +33,7 @@ export function javaSection(name) {
     }
   }
   if (lines.length === 0) {
-    throw new Error(`no section "@ ${name}" in the wizard fixture`);
+    throw new Error(`no section "@ ${name}" in the ${fixture} fixture`);
   }
   return lines;
 }
@@ -106,7 +111,7 @@ export function tracer(page) {
             return object[name];
           }
           return (...args) => {
-            lines.push(`F ${[name, ...args.map((a) => (a instanceof page.WizardController ? 'controller'
+            lines.push(`F ${[name, ...args.map((a) => (a != null && typeof a.getView === 'function' ? 'controller'
               : a instanceof page.UserPreferences ? 'preferences' : t.value(a)))].join(' ')}`);
             const view = { displayView() {}, getIcon: () => icon };
             return t.label(view, `${name.replace('create', '').replace('View', '')}-view`);

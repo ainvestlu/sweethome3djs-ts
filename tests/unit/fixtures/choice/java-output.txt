@@ -1,0 +1,221 @@
+# // Prints the data of tests/unit/fixtures/choice/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 1, Task 6:
+# // the choice and catalogue controllers, defects 315 on). It drives the bb90e71 controllers (PageSetupController,
+# // ModelMaterialsController, BaseboardChoiceController, FurnitureCatalogController, TextureChoiceController) through scenarios: each
+# // "@ <name>" line starts one, which tests/unit/core/viewcontroller/<Controller>.test.mjs plays on the core with
+# // tests/unit/support/wizard-trace.mjs and compares line by line (that file says what each kind of line holds).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java),
+# // with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/{PageSetup,ModelMaterials,BaseboardChoice,FurnitureCatalog,TextureChoice}Controller.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > ChoiceProbe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out ChoiceProbe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; java -cp out:probe:src/sh3d/src ChoiceProbe) > java-output.new && mv java-output.new $F/java-output.txt
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class ChoiceProbe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof String) return "'" + v + "'";
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder() {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line("E " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   static UserPreferences preferences() {
+#     UserPreferences p = new UserPreferences() {
+#         { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#         public String getLocalizedString(Class<?> c, String key, Object... args) {
+#           StringBuilder b = new StringBuilder(key);
+#           for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#           return b.toString();
+#         }
+#         public void write() {}
+#         public void addLanguageLibrary(String l) {}
+#         public boolean languageLibraryExists(String l) { return false; }
+#         public void addFurnitureLibrary(String l) {}
+#         public boolean furnitureLibraryExists(String l) { return false; }
+#         public void addTexturesLibrary(String l) {}
+#         public boolean texturesLibraryExists(String l) { return false; }
+#         public List<Library> getLibraries() { return Collections.emptyList(); }
+#       };
+#     return p;
+#   }
+#
+#   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   static ViewFactory factory() {
+#     return (ViewFactory) Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         (proxy, method, args) -> {
+#           StringBuilder b = new StringBuilder("F " + method.getName());
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           line(b.toString());
+#           return label(Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#               (p, m, a) -> m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null),
+#               method.getName().replace("create", "").replace("View", "") + "-view");
+#         });
+#   }
+#
+#   /** An UndoableEditSupport whose posted edits print a U line and are kept in edits. */
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static void section(String name) { line("@ " + name); }
+#
+#   static HomePrint print(HomePrint.PaperOrientation o) {
+#     return new HomePrint(o, 595, 842, 10, 10, 10, 10, true, true, true, null, null, null);
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     pageSetup();
+#
+#   }
+#
+#   // ---- PageSetupController (PSC)
+#   static void pageSetup() throws Exception {
+#     section("PSC history");
+#     final Home home = new Home();
+#     final HomePrint p1 = label(print(HomePrint.PaperOrientation.PORTRAIT), "p1");
+#     final HomePrint p2 = label(print(HomePrint.PaperOrientation.LANDSCAPE), "p2");
+#     home.setPrint(p1);
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final PageSetupController c = new PageSetupController(home, preferences(), factory(), undoSupport(edits));
+#     home.addPropertyChangeListener(Home.Property.PRINT, new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) { line("H " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue())); }
+#       });
+#     c.addPropertyChangeListener(PageSetupController.Property.PRINT, recorder());
+#     line("S print " + fmt(c.getPrint()));
+#     act("modify with the home's own print", () -> c.modifyPageSetup());
+#     act("set p2", () -> c.setPrint(p2));
+#     act("set p2 again", () -> c.setPrint(p2));
+#     act("modify", () -> c.modifyPageSetup());
+#     line("S home " + fmt(home.getPrint()) + " controller " + fmt(c.getPrint()));
+#     act("undo", () -> edits.get(1).undo());
+#     line("S home " + fmt(home.getPrint()) + " controller " + fmt(c.getPrint()));
+#     act("undo again", () -> edits.get(1).undo());
+#     act("redo", () -> edits.get(1).redo());
+#     line("S home " + fmt(home.getPrint()) + " controller " + fmt(c.getPrint()));
+#     act("redo again", () -> edits.get(1).redo());
+#     act("set null", () -> c.setPrint(null));
+#     act("modify to null", () -> c.modifyPageSetup());
+#     act("undo to p2", () -> edits.get(2).undo());
+#     act("redo to null", () -> edits.get(2).redo());
+#     line("S home " + fmt(home.getPrint()) + " controller " + fmt(c.getPrint()));
+#     section("PSC view and levels");
+#     final Home h = new Home();
+#     final PageSetupController v = new PageSetupController(h, preferences(), factory(), null);
+#     act("getView twice", () -> { v.getView(); v.getView(); });
+#     act("displayView", () -> v.displayView(null));
+#     act("levels none", () -> line("S levels " + v.getPrintableLevels().size()));
+#     section("PSC nulls");
+#     act("null home", () -> new PageSetupController(null, preferences(), factory(), null));
+#     final Home h2 = new Home();
+#     h2.setPrint(p1);
+#     final PageSetupController n1 = new PageSetupController(h2, preferences(), factory(), null);
+#     n1.setPrint(p2);
+#     act("modify with no undo support", () -> n1.modifyPageSetup());
+#     line("S home " + fmt(h2.getPrint()));
+#     final List<UndoableEdit> e3 = new ArrayList<UndoableEdit>();
+#     final PageSetupController n2 = new PageSetupController(h2, null, factory(), undoSupport(e3));
+#     act("modify with no preferences", () -> n2.modifyPageSetup());
+#     act("edit name without preferences", () -> e3.get(0).getPresentationName());
+#     final PageSetupController n3 = new PageSetupController(h2, preferences(), null, null);
+#     act("getView with no factory", () -> n3.getView());
+#     act("displayView with no factory", () -> n3.displayView(null));
+#   }
+# }
+@ PSC history
+S print p1
+A modify with the home's own print
+U posted undoPageSetupName undo=Undo undoPageSetupName redo=Redo undoPageSetupName significant=true
+A set p2
+E PRINT p1 p2
+A set p2 again
+A modify
+H PRINT p1 p2
+U posted undoPageSetupName undo=Undo undoPageSetupName redo=Redo undoPageSetupName significant=true
+S home p2 controller p2
+A undo
+H PRINT p2 p1
+S home p1 controller p2
+A undo again
+X javax.swing.undo.CannotUndoException: null
+A redo
+H PRINT p1 p2
+S home p2 controller p2
+A redo again
+X javax.swing.undo.CannotRedoException: null
+A set null
+E PRINT p2 null
+A modify to null
+H PRINT p2 null
+U posted undoPageSetupName undo=Undo undoPageSetupName redo=Redo undoPageSetupName significant=true
+A undo to p2
+H PRINT null p2
+A redo to null
+H PRINT p2 null
+S home null controller null
+@ PSC view and levels
+A getView twice
+F createPageSetupView preferences controller
+A displayView
+A levels none
+S levels 0
+@ PSC nulls
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getPrint()" because "home" is null
+A modify with no undo support
+X java.lang.NullPointerException: Cannot invoke "javax.swing.undo.UndoableEditSupport.postEdit(javax.swing.undo.UndoableEdit)" because "this.undoSupport" is null
+S home p2
+A modify with no preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A edit name without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A getView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createPageSetupView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.PageSetupController)" because "this.viewFactory" is null
+A displayView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createPageSetupView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.PageSetupController)" because "this.viewFactory" is null
