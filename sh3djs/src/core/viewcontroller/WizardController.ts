@@ -37,38 +37,25 @@ abstract class WizardController implements Controller {
 
     /*private*/ stepStatePropertyChangeListener: PropertyChangeListener;
 
-    /*private*/ wizardView: DialogView;
+    /*private*/ wizardView: DialogView = null;
 
-    /*private*/ stepState: WizardController.WizardControllerStepState;
+    /*private*/ stepState: WizardController.WizardControllerStepState = null;
 
-    /*private*/ backStepEnabled: boolean;
+    /*private*/ backStepEnabled: boolean = false;
 
-    /*private*/ nextStepEnabled: boolean;
+    /*private*/ nextStepEnabled: boolean = false;
 
-    /*private*/ lastStep: boolean;
+    /*private*/ lastStep: boolean = false;
 
-    /*private*/ stepView: View;
+    /*private*/ stepView: View = null;
 
-    /*private*/ stepIcon: string;
+    /*private*/ stepIcon: string = null;
 
-    /*private*/ title: string;
+    /*private*/ title: string = null;
 
-    /*private*/ resizable: boolean;
+    /*private*/ resizable: boolean = false;
 
     public constructor(preferences: any, viewFactory: ViewFactory) {
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.stepStatePropertyChangeListener === undefined) { this.stepStatePropertyChangeListener = null; }
-        if (this.wizardView === undefined) { this.wizardView = null; }
-        if (this.stepState === undefined) { this.stepState = null; }
-        if (this.backStepEnabled === undefined) { this.backStepEnabled = false; }
-        if (this.nextStepEnabled === undefined) { this.nextStepEnabled = false; }
-        if (this.lastStep === undefined) { this.lastStep = false; }
-        if (this.stepView === undefined) { this.stepView = null; }
-        if (this.stepIcon === undefined) { this.stepIcon = null; }
-        if (this.title === undefined) { this.title = null; }
-        if (this.resizable === undefined) { this.resizable = false; }
         this.preferences = preferences;
         this.viewFactory = viewFactory;
         this.stepStatePropertyChangeListener = new WizardController.WizardController$0(this);
@@ -309,17 +296,13 @@ namespace WizardController {
     export abstract class WizardControllerStepState {
         propertyChangeSupport: PropertyChangeSupport;
 
-        firstStep: boolean;
+        firstStep: boolean = false;
 
-        lastStep: boolean;
+        lastStep: boolean = false;
 
-        nextStepEnabled: boolean;
+        nextStepEnabled: boolean = false;
 
         public constructor() {
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-            if (this.firstStep === undefined) { this.firstStep = false; }
-            if (this.lastStep === undefined) { this.lastStep = false; }
-            if (this.nextStepEnabled === undefined) { this.nextStepEnabled = false; }
             this.propertyChangeSupport = new PropertyChangeSupport(this);
         }
 

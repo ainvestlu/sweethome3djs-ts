@@ -3631,8 +3631,8 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 419,
-      "total": 419
+      "covered": 402,
+      "total": 402
     },
     "branches": {
       "covered": 58,
@@ -3659,7 +3659,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 17
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/zz-static-init.ts": {
