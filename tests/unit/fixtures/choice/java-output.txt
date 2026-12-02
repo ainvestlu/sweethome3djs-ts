@@ -127,7 +127,7 @@
 #   }
 #
 #   public static void main(String[] args) throws Exception {
-# pageSetup(); modelMaterials(); baseboard(); furnitureCatalog(); textureChoice(); 
+# pageSetup(); modelMaterials(); baseboard(); furnitureCatalog(); textureChoice(); nullProperty(); 
 #   }
 #
 #   // ---- PageSetupController (PSC)
@@ -600,6 +600,48 @@
 #   }
 #
 #   static CatalogTexture held() throws Exception { return catalogTexture("h"); }
+#
+#   // ---- add/removePropertyChangeListener(null property) of the controllers of plan 1 (defects 318-324)
+#   static void nullProperty() throws Exception {
+#     section("NPL controllers");
+#     final PropertyChangeListener l = recorder();
+#     final UserPreferences prefs = preferences();
+#     final Home home = new Home();
+#     final ContentManager manager = label((ContentManager) Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {ContentManager.class}, (proxy, method, args) -> null), "manager");
+#     final BaseboardChoiceController bcc = new BaseboardChoiceController(prefs, factory(), null);
+#     act("BaseboardChoiceController add", () -> bcc.addPropertyChangeListener(null, l));
+#     act("BaseboardChoiceController remove", () -> bcc.removePropertyChangeListener(null, l));
+#     final PageSetupController psc = new PageSetupController(home, prefs, factory(), null);
+#     act("PageSetupController add", () -> psc.addPropertyChangeListener(null, l));
+#     act("PageSetupController remove", () -> psc.removePropertyChangeListener(null, l));
+#     final TextureChoiceController tcc = new TextureChoiceController("T", prefs, factory(), null);
+#     act("TextureChoiceController add", () -> tcc.addPropertyChangeListener(null, l));
+#     act("TextureChoiceController remove", () -> tcc.removePropertyChangeListener(null, l));
+#     final ModelMaterialsController mmc = new ModelMaterialsController("T", prefs, factory(), null);
+#     act("ModelMaterialsController add", () -> mmc.addPropertyChangeListener(null, l));
+#     act("ModelMaterialsController remove", () -> mmc.removePropertyChangeListener(null, l));
+#     final PhotoController pc = new PhotoController(home, prefs, null, factory(), null);
+#     act("PhotoController add", () -> pc.addPropertyChangeListener((PhotoController.Property) null, l));
+#     act("PhotoController remove", () -> pc.removePropertyChangeListener((PhotoController.Property) null, l));
+#     act("PhotoController add (AbstractPhotoController's Property)", () -> pc.addPropertyChangeListener((AbstractPhotoController.Property) null, l));
+#     final PhotosController ps = new PhotosController(home, prefs, null, factory(), null);
+#     act("PhotosController add", () -> ps.addPropertyChangeListener((PhotosController.Property) null, l));
+#     act("PhotosController remove", () -> ps.removePropertyChangeListener((PhotosController.Property) null, l));
+#     act("PhotosController add (AbstractPhotoController's Property)", () -> ps.addPropertyChangeListener((AbstractPhotoController.Property) null, l));
+#     final VideoController vc = new VideoController(home, prefs, factory(), null);
+#     act("VideoController add", () -> vc.addPropertyChangeListener(null, l));
+#     act("VideoController remove", () -> vc.removePropertyChangeListener(null, l));
+#     final BackgroundImageWizardController bw = new BackgroundImageWizardController(home, prefs, factory(), null, new UndoableEditSupport());
+#     act("BackgroundImageWizardController add", () -> bw.addPropertyChangeListener((BackgroundImageWizardController.Property) null, l));
+#     act("BackgroundImageWizardController remove", () -> bw.removePropertyChangeListener((BackgroundImageWizardController.Property) null, l));
+#     act("BackgroundImageWizardController add (WizardController's Property)", () -> bw.addPropertyChangeListener((WizardController.Property) null, l));
+#     final ImportedTextureWizardController tw = new ImportedTextureWizardController(prefs, factory(), null);
+#     act("ImportedTextureWizardController add", () -> tw.addPropertyChangeListener((ImportedTextureWizardController.Property) null, l));
+#     act("ImportedTextureWizardController remove", () -> tw.removePropertyChangeListener((ImportedTextureWizardController.Property) null, l));
+#     final ImportedFurnitureWizardController fw = new ImportedFurnitureWizardController(prefs, factory(), null);
+#     act("ImportedFurnitureWizardController add", () -> fw.addPropertyChangeListener((ImportedFurnitureWizardController.Property) null, l));
+#     act("ImportedFurnitureWizardController remove", () -> fw.removePropertyChangeListener((ImportedFurnitureWizardController.Property) null, l));
+#   }
 # }
 @ PSC history
 S print p1
@@ -1085,3 +1127,53 @@ A deleteTexture without view factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createTextureChoiceView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.TextureChoiceController)" because "this.viewFactory" is null
 A null title
 S title null
+@ NPL controllers
+A BaseboardChoiceController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.BaseboardChoiceController$Property.name()" because "property" is null
+A BaseboardChoiceController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.BaseboardChoiceController$Property.name()" because "property" is null
+A PageSetupController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()" because "property" is null
+A PageSetupController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()" because "property" is null
+A TextureChoiceController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.TextureChoiceController$Property.name()" because "property" is null
+A TextureChoiceController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.TextureChoiceController$Property.name()" because "property" is null
+A ModelMaterialsController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ModelMaterialsController$Property.name()" because "property" is null
+A ModelMaterialsController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ModelMaterialsController$Property.name()" because "property" is null
+A PhotoController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PhotoController$Property.name()" because "property" is null
+A PhotoController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PhotoController$Property.name()" because "property" is null
+A PhotoController add (AbstractPhotoController's Property)
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController$Property.name()" because "property" is null
+A PhotosController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PhotosController$Property.name()" because "property" is null
+A PhotosController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PhotosController$Property.name()" because "property" is null
+A PhotosController add (AbstractPhotoController's Property)
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.AbstractPhotoController$Property.name()" because "property" is null
+A VideoController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.VideoController$Property.name()" because "property" is null
+A VideoController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.VideoController$Property.name()" because "property" is null
+F createBackgroundImageWizardStepsView null preferences controller
+A BackgroundImageWizardController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController$Property.name()" because "property" is null
+A BackgroundImageWizardController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController$Property.name()" because "property" is null
+A BackgroundImageWizardController add (WizardController's Property)
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$Property.name()" because "property" is null
+F createImportedTextureWizardStepsView null null preferences controller
+A ImportedTextureWizardController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController$Property.name()" because "property" is null
+A ImportedTextureWizardController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController$Property.name()" because "property" is null
+F createImportedFurnitureWizardStepsView null null false preferences controller
+A ImportedFurnitureWizardController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController$Property.name()" because "property" is null
+A ImportedFurnitureWizardController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController$Property.name()" because "property" is null

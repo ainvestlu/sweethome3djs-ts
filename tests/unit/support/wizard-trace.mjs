@@ -38,6 +38,22 @@ export function javaSection(name, fixture = 'wizard') {
   return lines;
 }
 
+/** The lines of the scenario <code>name</code> that belong to the actions whose name <code>matches</code>: each "A ..." line and the
+ *  lines after it up to the next "A" line (F lines are left out: those printed while a controller is made come before the "A" line of the next action). */
+export function javaActLines(name, fixture, matches) {
+  const out = [];
+  let keep = false;
+  for (const line of javaSection(name, fixture)) {
+    if (line.startsWith('A ')) {
+      keep = matches(line.slice(2));
+    }
+    if (keep && !line.startsWith('F ')) {
+      out.push(line);
+    }
+  }
+  return out;
+}
+
 /** A trace recorder for the page <code>page</code>: <code>lines</code>, and the helpers that add to them. */
 export function tracer(page) {
   const labels = new Map();

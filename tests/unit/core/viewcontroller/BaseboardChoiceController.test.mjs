@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { BaseboardChoiceController, HomeTexture, CatalogTexture, URLContent } = page;
@@ -152,4 +152,14 @@ test('BaseboardChoiceController.removePropertyChangeListener(Property, PropertyC
   controller.removePropertyChangeListener('VISIBLE', listener);
   controller.setVisible(false);
   assert.deepEqual(events, ['VISIBLE']);
+});
+
+test('BaseboardChoiceController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (BCC:105-118; defect 318)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum
+  const t = tracer(page);
+  const controller = new BaseboardChoiceController(preferences, t.factory(), null);
+  const listener = () => {};
+  t.act('BaseboardChoiceController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('BaseboardChoiceController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'choice', (name) => name.startsWith('BaseboardChoiceController ')));
 });

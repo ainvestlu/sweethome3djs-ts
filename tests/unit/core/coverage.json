@@ -2245,12 +2245,12 @@
   },
   "sh3djs/src/core/viewcontroller/BaseboardChoiceController.ts": {
     "lines": {
-      "covered": 225,
-      "total": 225
+      "covered": 231,
+      "total": 231
     },
     "branches": {
-      "covered": 42,
-      "total": 43
+      "covered": 45,
+      "total": 46
     },
     "functions": {
       "covered": 18,
