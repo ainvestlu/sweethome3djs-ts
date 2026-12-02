@@ -5,10 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, tracer } from '../../support/wizard-trace.mjs';
+import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
-const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture } = page;
+const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture, Transformation } = page;
 const preferences = testPreferences(page);
 const manager = contentManager();
 
@@ -78,4 +78,88 @@ test('ModelMaterialsController.setModelSize(float, float, float) holds the float
   const java = javaSection('MMC flags, size, rotation and transformations', 'choice');
   const from = java.indexOf('A setModelSize 94.4f 0.1f+0.2f 1e-3f');
   assert.deepEqual(t.lines, java.slice(from, from + 4));
+});
+
+const showMaterials = (t, materials) => (materials == null ? 'null' : `[${materials.map((m) => t.value(m)).join(', ')}]`);
+
+test('ModelMaterialsController\'s MODEL and MATERIALS events carry Java\'s old and new values, for equal arrays, null elements and empty arrays (MMC:84-105, 221-227)', () => {
+  const t = tracer(page);
+  const controller = new ModelMaterialsController('Materials', preferences, recordingViewFactory(), manager);
+  t.line(`S ${controller.getDialogTitle()} ${t.value(controller.getModel())} ${showMaterials(t, controller.getMaterials())} ${t.value(controller.getModelCreator())}`
+    + ` ${controller.getModelRotation()} ${controller.getModelTransformations()} ${t.float(controller.getModelWidth())} ${t.float(controller.getModelDepth())}`
+    + ` ${t.float(controller.getModelHeight())} ${controller.getModelFlags()} ${controller.isBackFaceShown()}`);
+  t.listenAll(controller, { MODEL: 'value', MATERIALS: 'value' });
+  const m1 = t.label(new URLContent('test://m1.obj'), 'm1');
+  t.act('setModel m1', () => controller.setModel(m1));
+  t.act('setModel m1 again', () => controller.setModel(m1));
+  t.act('setModel null', () => controller.setModel(null));
+  t.act('setModel null again', () => controller.setModel(null));
+  const wood = new HomeMaterial('Wood', 0xFF8800, null, null);
+  const wood2 = new HomeMaterial('Wood', 0xFF8800, null, null);
+  const steel = new HomeMaterial('Steel', 0x888888, null, 0.5);
+  const arrays = { a1: [wood], a2: [wood2], a3: [wood, steel], a4: [null], a5: [null], a6: [steel], empty: [], empty2: [], null: null };
+  for (const [name, array] of Object.entries(arrays)) {
+    arrays[name] = array === null ? null : t.label(pageArray(page, array), name);
+  }
+  const set = (note, name) => t.act(`setMaterials ${name}${note}`, () => controller.setMaterials(arrays[name]));
+  set(' (still null)', 'null');
+  set('', 'a1');
+  set(' again', 'a1');
+  set(' (equal elements)', 'a2');
+  set('', 'a3');
+  set('', 'a6');
+  set(' (a null element)', 'a4');
+  set(' (another null element)', 'a5');
+  set('', 'a1');
+  set('', 'a4');
+  set('', 'empty');
+  set('', 'empty2');
+  set('', 'null');
+  set('', 'empty');
+  t.line(`S materials ${showMaterials(t, controller.getMaterials())}`);
+  const java = javaSection('MMC defaults and events', 'choice');
+  assert.deepEqual(t.lines, java);
+});
+
+test('ModelMaterialsController\'s flags, rotation, transformations and creator are held as given, and the back face is the SHOW_BACK_FACE bit (MMC:116-216)', () => {
+  const t = tracer(page);
+  const controller = new ModelMaterialsController('Materials', preferences, recordingViewFactory(), manager);
+  const flags = () => t.line(`S flags ${controller.getModelFlags()} ${controller.isBackFaceShown()}`);
+  t.act('setModelFlags 4', () => controller.setModelFlags(4));
+  t.act('setBackFaceShown true', () => controller.setBackFaceShown(true));
+  flags();
+  t.act('setModelFlags -1', () => controller.setModelFlags(-1));
+  t.act('setBackFaceShown false', () => controller.setBackFaceShown(false));
+  flags();
+  const rotation = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]];
+  const transformations = pageArray(page, [new Transformation('t', [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])]);
+  t.act('setModelRotation', () => controller.setModelRotation(rotation));
+  t.act('setModelTransformations', () => controller.setModelTransformations(transformations));
+  t.line(`S same rotation ${controller.getModelRotation() === rotation} same transformations ${controller.getModelTransformations() === transformations}`);
+  t.act('setModelRotation null', () => controller.setModelRotation(null));
+  t.act('setModelTransformations null', () => controller.setModelTransformations(null));
+  t.line(`S rotation ${controller.getModelRotation()} transformations ${controller.getModelTransformations()}`);
+  t.act('setModelCreator', () => controller.setModelCreator('Ana'));
+  t.line(`S creator ${t.value(controller.getModelCreator())}`);
+  const java = javaSection('MMC flags, size, rotation and transformations', 'choice');
+  // the size lines are the defect-315 test's: they are left out here
+  const sizeLines = (line) => /^(A setModelSize|S size)/.test(line);
+  assert.deepEqual(t.lines, java.filter((line, i) => !sizeLines(line)));
+});
+
+test('ModelMaterialsController makes its texture controller from the preferences and reads its preferences, view factory and property where Java does (MMC:73-79, 246-254)', () => {
+  const t = tracer(page);
+  const manager = t.label(contentManager(), 'manager');
+  const controller = new ModelMaterialsController('T', preferences, recordingViewFactory(), manager);
+  t.act('getTextureController twice', () => {
+    const textures = controller.getTextureController();
+    t.line(`S title ${t.value(textures.getDialogTitle())} same ${textures === controller.getTextureController()}`);
+  });
+  const noPreferences = new ModelMaterialsController('T', null, t.factory(), null);
+  t.act('getTextureController without preferences', () => noPreferences.getTextureController());
+  t.act('getView without preferences', () => noPreferences.getView());
+  const noFactory = new ModelMaterialsController('T', preferences, null, null);
+  t.act('getView without view factory', () => noFactory.getView());
+  t.act('getTextureController without view factory', () => t.line(`S title ${noFactory.getTextureController().getDialogTitle()}`));
+  assert.deepEqual(t.lines.map(npe), javaSection('MMC texture controller and nulls', 'choice').map(npe));
 });
