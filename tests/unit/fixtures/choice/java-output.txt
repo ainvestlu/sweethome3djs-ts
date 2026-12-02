@@ -111,8 +111,7 @@
 #   }
 #
 #   public static void main(String[] args) throws Exception {
-#     pageSetup();
-#
+# pageSetup(); modelMaterials(); 
 #   }
 #
 #   // ---- PageSetupController (PSC)
@@ -167,6 +166,96 @@
 #     act("getView with no factory", () -> n3.getView());
 #     act("displayView with no factory", () -> n3.displayView(null));
 #   }
+#
+#   // ---- ModelMaterialsController (MMC)
+#   static void invoke(Object target, String name, Class<?>[] types, Object... args) throws Exception {
+#     Method m = target.getClass().getDeclaredMethod(name, types);
+#     m.setAccessible(true);
+#     try { m.invoke(target, args); } catch (InvocationTargetException e) { throw (Exception) e.getCause(); }
+#   }
+#
+#   static String materials(HomeMaterial[] m) {
+#     if (m == null) return "null";
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < m.length; i++) b.append(i > 0 ? ", " : "").append(fmt(m[i]));
+#     return b.append("]").toString();
+#   }
+#
+#   static void modelMaterials() throws Exception {
+#     section("MMC defaults and events");
+#     final ModelMaterialsController c = new ModelMaterialsController("Materials", preferences(), factory(), null);
+#     line("S " + c.getDialogTitle() + " " + fmt(c.getModel()) + " " + materials(c.getMaterials()) + " " + fmt(c.getModelCreator()) + " "
+#         + c.getModelRotation() + " " + c.getModelTransformations() + " " + c.getModelWidth() + " " + c.getModelDepth() + " "
+#         + c.getModelHeight() + " " + c.getModelFlags() + " " + c.isBackFaceShown());
+#     PropertyChangeListener l = recorder();
+#     c.addPropertyChangeListener(ModelMaterialsController.Property.MODEL, l);
+#     c.addPropertyChangeListener(ModelMaterialsController.Property.MATERIALS, l);
+#     final Content m1 = label(new URLContent(new URL("file:/m1.obj")), "m1");
+#     act("setModel m1", () -> c.setModel(m1));
+#     act("setModel m1 again", () -> c.setModel(m1));
+#     act("setModel null", () -> c.setModel(null));
+#     act("setModel null again", () -> c.setModel(null));
+#     final HomeMaterial wood = label(new HomeMaterial("Wood", 0xFF8800, null, null), "wood");
+#     final HomeMaterial wood2 = label(new HomeMaterial("Wood", 0xFF8800, null, null), "wood2");
+#     final HomeMaterial steel = label(new HomeMaterial("Steel", 0x888888, null, 0.5f), "steel");
+#     final HomeMaterial[] a1 = {wood}; LABELS.put(a1, "a1");
+#     final HomeMaterial[] a2 = {wood2}; LABELS.put(a2, "a2");
+#     final HomeMaterial[] a3 = {wood, steel}; LABELS.put(a3, "a3");
+#     final HomeMaterial[] a4 = {null}; LABELS.put(a4, "a4");
+#     final HomeMaterial[] a5 = {null}; LABELS.put(a5, "a5");
+#     final HomeMaterial[] a6 = {steel}; LABELS.put(a6, "a6");
+#     final HomeMaterial[] empty = {}; LABELS.put(empty, "empty");
+#     final HomeMaterial[] empty2 = {}; LABELS.put(empty2, "empty2");
+#     act("setMaterials null (still null)", () -> c.setMaterials(null));
+#     act("setMaterials a1", () -> c.setMaterials(a1));
+#     act("setMaterials a1 again", () -> c.setMaterials(a1));
+#     act("setMaterials a2 (equal elements)", () -> c.setMaterials(a2));
+#     act("setMaterials a3", () -> c.setMaterials(a3));
+#     act("setMaterials a6", () -> c.setMaterials(a6));
+#     act("setMaterials a4 (a null element)", () -> c.setMaterials(a4));
+#     act("setMaterials a5 (another null element)", () -> c.setMaterials(a5));
+#     act("setMaterials a1", () -> c.setMaterials(a1));
+#     act("setMaterials a4", () -> c.setMaterials(a4));
+#     act("setMaterials empty", () -> c.setMaterials(empty));
+#     act("setMaterials empty2", () -> c.setMaterials(empty2));
+#     act("setMaterials null", () -> c.setMaterials(null));
+#     act("setMaterials empty", () -> c.setMaterials(empty));
+#     line("S materials " + materials(c.getMaterials()));
+#     section("MMC flags, size, rotation and transformations");
+#     final ModelMaterialsController d = new ModelMaterialsController("Materials", preferences(), factory(), null);
+#     act("setModelFlags 4", () -> d.setModelFlags(4));
+#     act("setBackFaceShown true", () -> invoke(d, "setBackFaceShown", new Class<?>[] {boolean.class}, true));
+#     line("S flags " + d.getModelFlags() + " " + d.isBackFaceShown());
+#     act("setModelFlags -1", () -> d.setModelFlags(-1));
+#     act("setBackFaceShown false", () -> invoke(d, "setBackFaceShown", new Class<?>[] {boolean.class}, false));
+#     line("S flags " + d.getModelFlags() + " " + d.isBackFaceShown());
+#     act("setModelSize 94.4f 0.1f+0.2f 1e-3f", () -> invoke(d, "setModelSize", new Class<?>[] {float.class, float.class, float.class}, 94.4f, 0.1f + 0.2f, 0.001f));
+#     line("S size " + fmt(d.getModelWidth()) + " " + fmt(d.getModelDepth()) + " " + fmt(d.getModelHeight()));
+#     act("setModelSize -0f NaN Infinity", () -> invoke(d, "setModelSize", new Class<?>[] {float.class, float.class, float.class}, -0f, Float.NaN, Float.POSITIVE_INFINITY));
+#     line("S size " + fmt(d.getModelWidth()) + " " + fmt(d.getModelDepth()) + " " + fmt(d.getModelHeight()));
+#     final float[][] rotation = {{0, 1, 0}, {-1, 0, 0}, {0, 0, 1}};
+#     final Transformation[] transformations = {new Transformation("t", new float[][] {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}})};
+#     act("setModelRotation", () -> invoke(d, "setModelRotation", new Class<?>[] {float[][].class}, (Object) rotation));
+#     act("setModelTransformations", () -> invoke(d, "setModelTransformations", new Class<?>[] {Transformation[].class}, (Object) transformations));
+#     line("S same rotation " + (d.getModelRotation() == rotation) + " same transformations " + (d.getModelTransformations() == transformations));
+#     act("setModelRotation null", () -> invoke(d, "setModelRotation", new Class<?>[] {float[][].class}, (Object) null));
+#     act("setModelTransformations null", () -> invoke(d, "setModelTransformations", new Class<?>[] {Transformation[].class}, (Object) null));
+#     line("S rotation " + d.getModelRotation() + " transformations " + d.getModelTransformations());
+#     act("setModelCreator", () -> d.setModelCreator("Ana"));
+#     line("S creator " + fmt(d.getModelCreator()));
+#     section("MMC texture controller and nulls");
+#     final UserPreferences prefs = preferences();
+#     final ViewFactory vf = factory();
+#     final ContentManager manager = label((ContentManager) Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {ContentManager.class}, (proxy, method, args) -> null), "manager");
+#     final ModelMaterialsController e = new ModelMaterialsController("T", prefs, vf, manager);
+#     act("getTextureController twice", () -> { TextureChoiceController t = e.getTextureController(); line("S title " + fmt(t.getDialogTitle()) + " same " + (t == e.getTextureController())); });
+#     final ModelMaterialsController n1 = new ModelMaterialsController("T", null, vf, null);
+#     act("getTextureController without preferences", () -> n1.getTextureController());
+#     act("getView without preferences", () -> n1.getView());
+#     final ModelMaterialsController n2 = new ModelMaterialsController("T", prefs, null, null);
+#     act("getView without view factory", () -> n2.getView());
+#     act("getTextureController without view factory", () -> line("S title " + n2.getTextureController().getDialogTitle()));
+#   }
 # }
 @ PSC history
 S print p1
@@ -219,3 +308,65 @@ A getView with no factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createPageSetupView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.PageSetupController)" because "this.viewFactory" is null
 A displayView with no factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createPageSetupView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.PageSetupController)" because "this.viewFactory" is null
+@ MMC defaults and events
+S Materials null null null null null 0.0 0.0 0.0 0 false
+A setModel m1
+E MODEL null m1
+A setModel m1 again
+A setModel null
+E MODEL m1 null
+A setModel null again
+A setMaterials null (still null)
+A setMaterials a1
+E MATERIALS null a1
+A setMaterials a1 again
+A setMaterials a2 (equal elements)
+A setMaterials a3
+E MATERIALS a1 a3
+A setMaterials a6
+E MATERIALS a3 a6
+A setMaterials a4 (a null element)
+E MATERIALS a6 a4
+A setMaterials a5 (another null element)
+A setMaterials a1
+E MATERIALS a4 a1
+A setMaterials a4
+E MATERIALS a1 a4
+A setMaterials empty
+E MATERIALS a4 empty
+A setMaterials empty2
+A setMaterials null
+E MATERIALS empty null
+A setMaterials empty
+E MATERIALS null empty
+S materials []
+@ MMC flags, size, rotation and transformations
+A setModelFlags 4
+A setBackFaceShown true
+S flags 5 true
+A setModelFlags -1
+A setBackFaceShown false
+S flags -2 false
+A setModelSize 94.4f 0.1f+0.2f 1e-3f
+S size 94.4 0.3 0.001
+A setModelSize -0f NaN Infinity
+S size -0.0 NaN Infinity
+A setModelRotation
+A setModelTransformations
+S same rotation true same transformations true
+A setModelRotation null
+A setModelTransformations null
+S rotation null transformations null
+A setModelCreator
+S creator 'Ana'
+@ MMC texture controller and nulls
+A getTextureController twice
+S title 'textureTitle' same true
+A getTextureController without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A getView without preferences
+F createModelMaterialsView null controller
+A getView without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createModelMaterialsView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ModelMaterialsController)" because "this.viewFactory" is null
+A getTextureController without view factory
+S title textureTitle

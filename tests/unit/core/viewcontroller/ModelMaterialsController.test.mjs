@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { javaSection, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture } = page;
@@ -61,4 +62,20 @@ test('ModelMaterialsController.setMaterials(HomeMaterial[]) fires MATERIALS once
   controller.setMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)]));
   controller.setMaterials(pageArray(page, [new HomeMaterial('Wood', 0xFF8800, null, null)])); // MMC:222: Arrays.equals -> HomeMaterial.equals
   assert.equal(listener.events.length, 1);
+});
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/choice/java-output.txt, '@ MMC ...'):
+// E = a property event, A = an action, X = an exception, S = a snapshot.
+test('ModelMaterialsController.setModelSize(float, float, float) holds the floats of the numbers it is given (MMC:156-160; defect 315)', () => {
+  const t = tracer(page);
+  const controller = new ModelMaterialsController('Materials', preferences, recordingViewFactory(), manager);
+  const size = () => t.line(`S size ${t.float(controller.getModelWidth())} ${t.float(controller.getModelDepth())} ${t.float(controller.getModelHeight())}`);
+  // the bb90e71 section passes 94.4f, 0.1f + 0.2f and 0.001f: the JS page passes the doubles, which Java's parameters round
+  t.act('setModelSize 94.4f 0.1f+0.2f 1e-3f', () => controller.setModelSize(94.4, 0.1 + 0.2, 0.001));
+  size();
+  t.act('setModelSize -0f NaN Infinity', () => controller.setModelSize(-0, NaN, Infinity));
+  size();
+  const java = javaSection('MMC flags, size, rotation and transformations', 'choice');
+  const from = java.indexOf('A setModelSize 94.4f 0.1f+0.2f 1e-3f');
+  assert.deepEqual(t.lines, java.slice(from, from + 4));
 });

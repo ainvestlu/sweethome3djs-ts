@@ -552,6 +552,7 @@ the 15 counted are, in order:
 | 312 | viewcontroller wave, plan 1, Task 5: `WizardController.goToNextStep()` and `goBackToPreviousStep()` with no step state threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 312)"` |
 | 313 | viewcontroller wave, plan 1, Task 5: `ImportedTextureWizardController.finish()` without a category threw the runtime's `TypeError` from `TexturesCatalog.add` where Java throws a `NullPointerException` with OpenJDK's message, which depends on the catalogue | `git log --grep "(defect 313)"` |
 | 314 | viewcontroller wave, plan 1, Task 5: `ImportedFurnitureWizardController.finish()` with a home and no furniture controller, and `addPieceOfFurniture` with no home, threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 314)"` |
+| 315 | viewcontroller wave, plan 1, Task 6: `ModelMaterialsController.setModelSize(float, float, float)` held the doubles it was given where Java's parameters and fields are floats | `git log --grep "(defect 315)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4664,6 +4665,18 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Proof: "ImportedFurnitureWizardController.finish() with a home and no furniture controller, and addPieceOfFurniture(HomePieceOfFurniture)
   with no home, throw Java's NullPointerException (... defect 314)" (`ImportedFurnitureWizardController.test.mjs`), red before the fix
   (`Cannot read properties of null (reading 'createHomePieceOfFurniture')`; with the first check only, `(reading 'isBasePlanLocked')`).
+
+### ModelMaterialsController.setModelSize used the doubles it was given (2026-12-02, viewcontroller wave, plan 1, Task 6; defect 315)
+
+- Java: `setModelSize(float width, float depth, float height)` (`ModelMaterialsController.java:156-160`) stores floats in its three
+  `float` fields. Printed by OpenJDK 21 on bb90e71 (`tests/unit/fixtures/choice/java-output.txt`, "@ MMC flags, size, rotation and
+  transformations"): `94.4f`, `0.1f + 0.2f` and `0.001f` read back as `94.4`, `0.3` and `0.001`, and `-0f`, `NaN`, `Infinity` unchanged.
+- Before: the doubles as they came (`94.4` held as the double, `0.30000000000000004` for `0.1 + 0.2`).
+- After: `Math.fround` of each argument at entry (T6-4, item 23's rule for a Java `float` parameter).
+- Reach: `HomeFurnitureController` passes it the piece's width, depth and height (already floats, so the page sees no change), and a
+  page or a later controller passing a measured size would have held the double.
+- Proof: "ModelMaterialsController.setModelSize(float, float, float) holds the floats of the numbers it is given (... defect 315)"
+  (`ModelMaterialsController.test.mjs`), red before the fix (`double(94.4) double(0.30000000000000004) double(0.001)`).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 

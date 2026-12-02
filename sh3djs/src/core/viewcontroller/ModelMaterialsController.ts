@@ -191,9 +191,9 @@ class ModelMaterialsController implements Controller {
      * @private
      */
     setModelSize(width: number, depth: number, height: number) {
-        this.modelWidth = width;
-        this.modelDepth = depth;
-        this.modelHeight = height;
+        this.modelWidth = Math.fround(width);
+        this.modelDepth = Math.fround(depth);
+        this.modelHeight = Math.fround(height);
     }
 
     /**
