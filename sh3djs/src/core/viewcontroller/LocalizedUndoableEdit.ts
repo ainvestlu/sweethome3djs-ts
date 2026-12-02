@@ -28,13 +28,17 @@
  * @private
  */
 class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
-    /*private*/ preferences: any;
+    public static __class: string = "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit";
 
-    /*private*/ controllerClass: any;
+    public static __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    /*private*/ presentationNameKey: string;
+    private readonly preferences: UserPreferences;
 
-    public constructor(preferences: any, controllerClass: any, presentationNameKey: string) {
+    private readonly controllerClass: ClassOf<Controller>;
+
+    private readonly presentationNameKey: string;
+
+    public constructor(preferences: UserPreferences, controllerClass: ClassOf<Controller>, presentationNameKey: string) {
         super();
         this.preferences = preferences;
         this.controllerClass = controllerClass;
@@ -49,8 +53,6 @@ class LocalizedUndoableEdit extends javax.swing.undo.AbstractUndoableEdit {
         return this.preferences.getLocalizedString(this.controllerClass, this.presentationNameKey);
     }
 }
-LocalizedUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.LocalizedUndoableEdit";
-LocalizedUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
 
 

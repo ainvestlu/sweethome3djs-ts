@@ -38,6 +38,8 @@ namespace ExportableView {
      * @class
      */
     export class FormatType {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ExportableView.FormatType";
+
         public static readonly SVG: FormatType = new FormatType("SVG");
 
         public static readonly CSV: FormatType = new FormatType("CSV");
@@ -60,7 +62,6 @@ namespace ExportableView {
             return this.__name;
         }
     }
-    FormatType["__class"] = "com.eteks.sweethome3d.viewcontroller.ExportableView.FormatType";
 
 }
 

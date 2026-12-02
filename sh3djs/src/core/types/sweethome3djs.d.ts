@@ -1190,7 +1190,7 @@ declare class UserPreferences {
      * @param {java.lang.Object[]} resourceParameters
      * @return {string}
      */
-    public getLocalizedString(resourceFamily: string, resourceKey: string, ...resourceParameters: any[]): string;
+    public getLocalizedString(resourceFamily: string | ClassOf<Controller>, resourceKey: string, ...resourceParameters: any[]): string;
 
     /**
      * Returns the currency in use, noted with ISO 4217 code, or <code>null</code>
@@ -1683,3 +1683,15 @@ declare class DefaultUserPreferences extends UserPreferences {
 }
 
 
+
+/**
+ * The Java <code>Class&lt;? extends T&gt;</code> of the viewcontroller: the constructor of <code>T</code> or of a subclass.
+ * <code>UserPreferences.getLocalizedString</code> reads its static <code>__class</code>.
+ */
+type ClassOf<T> = abstract new (...args: never[]) => T;
+
+/** The controller of a threaded task (<code>ThreadedTaskController</code> of Java), which the fork does not port: only its name is typed. */
+interface ThreadedTaskController {}
+
+/** The controller of the print preview (<code>PrintPreviewController</code> of Java), which the fork does not port: only its name is typed. */
+interface PrintPreviewController {}

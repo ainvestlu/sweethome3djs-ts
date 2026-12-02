@@ -29,7 +29,7 @@ interface TransferableView extends View {
      * @param {TransferableView.DataType} dataType
      * @return {Object}
      */
-    createTransferData(dataType: TransferableView.DataType): any;
+    createTransferData(dataType: TransferableView.DataType): unknown;
 }
 
 namespace TransferableView {
@@ -39,6 +39,8 @@ namespace TransferableView {
      * @class
      */
     export class DataType {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.TransferableView.DataType";
+
         public static readonly PLAN_IMAGE: DataType = new DataType("PLAN_IMAGE");
 
         public static readonly FURNITURE_LIST: DataType = new DataType("FURNITURE_LIST");
@@ -61,7 +63,6 @@ namespace TransferableView {
             return this.__name;
         }
     }
-    DataType["__class"] = "com.eteks.sweethome3d.viewcontroller.TransferableView.DataType";
 
 
     /**
@@ -69,7 +70,7 @@ namespace TransferableView {
      * @class
      */
     export interface TransferObserver {
-        dataReady(data: any[]);
+        dataReady(data: unknown[]): void;
     }
 }
 

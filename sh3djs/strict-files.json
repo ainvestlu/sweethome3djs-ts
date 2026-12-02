@@ -64,5 +64,22 @@
   "sh3djs/src/core/model/TexturesCatalog.ts",
   "sh3djs/src/core/model/TexturesCategory.ts",
   "sh3djs/src/core/model/Transformation.ts",
-  "sh3djs/src/core/model/Wall.ts"
+  "sh3djs/src/core/model/Wall.ts",
+  "sh3djs/src/core/viewcontroller/ContentManager.ts",
+  "sh3djs/src/core/viewcontroller/Controller.ts",
+  "sh3djs/src/core/viewcontroller/DialogView.ts",
+  "sh3djs/src/core/viewcontroller/ExportableView.ts",
+  "sh3djs/src/core/viewcontroller/FurnitureView.ts",
+  "sh3djs/src/core/viewcontroller/HelpView.ts",
+  "sh3djs/src/core/viewcontroller/HomeView.ts",
+  "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts",
+  "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts",
+  "sh3djs/src/core/viewcontroller/Object3DFactory.ts",
+  "sh3djs/src/core/viewcontroller/PlanView.ts",
+  "sh3djs/src/core/viewcontroller/TextureChoiceView.ts",
+  "sh3djs/src/core/viewcontroller/ThreadedTaskView.ts",
+  "sh3djs/src/core/viewcontroller/TransferableView.ts",
+  "sh3djs/src/core/viewcontroller/View.ts",
+  "sh3djs/src/core/viewcontroller/View3D.ts",
+  "sh3djs/src/core/viewcontroller/ViewFactory.ts"
 ]

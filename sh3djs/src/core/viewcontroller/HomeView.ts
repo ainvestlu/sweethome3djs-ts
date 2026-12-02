@@ -28,14 +28,14 @@ interface HomeView extends View {
      * @param {HomeView.ActionType} actionType
      * @param {boolean} enabled
      */
-    setEnabled(actionType: HomeView.ActionType, enabled: boolean);
+    setEnabled(actionType: HomeView.ActionType, enabled: boolean): void;
 
     /**
      * Enables or disables the action matching <code>actionKey</code>.
      * @param {string} actionKey
      * @param {boolean} enabled
      */
-    setActionEnabled(actionKey: string, enabled: boolean);
+    setActionEnabled(actionKey: string, enabled: boolean): void;
 
     /**
      * Sets the name and tool tip of undo and redo actions. If a parameter is <code>null</code>,
@@ -43,25 +43,25 @@ interface HomeView extends View {
      * @param {string} undoText
      * @param {string} redoText
      */
-    setUndoRedoName(undoText: string, redoText: string);
+    setUndoRedoName(undoText: string | null, redoText: string | null): void;
 
     /**
      * Enables or disables transfer between components.
      * @param {boolean} enabled
      */
-    setTransferEnabled(enabled: boolean);
+    setTransferEnabled(enabled: boolean): void;
 
     /**
      * Detaches the given <code>view</code> from home view.
      * @param {Object} view
      */
-    detachView(view: View);
+    detachView(view: View): void;
 
     /**
      * Attaches the given <code>view</code> to home view.
      * @param {Object} view
      */
-    attachView(view: View);
+    attachView(view: View): void;
 
     /**
      * Displays a content chooser open dialog to choose the name of a home.
@@ -178,13 +178,13 @@ interface HomeView extends View {
      * Displays <code>message</code> in an error message box.
      * @param {string} message
      */
-    showError(message: string);
+    showError(message: string): void;
 
     /**
      * Displays <code>message</code> in a message box.
      * @param {string} message
      */
-    showMessage(message: string);
+    showMessage(message: string): void;
 
     /**
      * Displays the tip matching <code>actionTipKey</code> and
@@ -197,17 +197,17 @@ interface HomeView extends View {
     /**
      * Displays an about dialog.
      */
-    showAboutDialog();
+    showAboutDialog(): void;
 
     /**
      * Shows a print dialog to print the home displayed by this pane.
-     * @return {() => any} a print task to execute or <code>null</code> if the user canceled print.
+     * @return {() => void} a print task to execute or <code>null</code> if the user canceled print.
      * The <code>call</code> method of the returned task may throw a
      * {@link RecorderException} exception if print failed
      * or an {@link InterruptedRecorderException}
      * exception if it was interrupted.
      */
-    showPrintDialog(): () => any;
+    showPrintDialog(): (() => void) | null;
 
     /**
      * Shows a content chooser save dialog to print a home in a PDF file.
@@ -222,7 +222,7 @@ interface HomeView extends View {
      * Caution !!! This method may be called from a threaded task.
      * @param {string} pdfFile
      */
-    printToPDF(pdfFile: string);
+    printToPDF(pdfFile: string): void;
 
     /**
      * Shows a content chooser save dialog to export furniture list in a CSV file.
@@ -236,7 +236,7 @@ interface HomeView extends View {
      * Caution !!! This method may be called from a threaded task.
      * @param {string} csvName
      */
-    exportToCSV(csvName: string);
+    exportToCSV(csvName: string): void;
 
     /**
      * Shows a content chooser save dialog to export a home plan in a SVG file.
@@ -250,7 +250,7 @@ interface HomeView extends View {
      * Caution !!! This method may be called from a threaded task.
      * @param {string} svgName
      */
-    exportToSVG(svgName: string);
+    exportToSVG(svgName: string): void;
 
     /**
      * Shows a content chooser save dialog to export a 3D home in a OBJ file.
@@ -264,7 +264,7 @@ interface HomeView extends View {
      * Caution !!! This method may be called from a threaded task.
      * @param {string} objFile
      */
-    exportToOBJ(objFile: string);
+    exportToOBJ(objFile: string): void;
 
     /**
      * Displays a dialog that lets the user choose a name for the current camera.
@@ -292,7 +292,7 @@ interface HomeView extends View {
      * or <code>null</code> if clipboard doesn't contain any selectable item.
      * @return {*[]}
      */
-    getClipboardItems(): Array<Selectable>;
+    getClipboardItems(): Array<Selectable> | null;
 
     /**
      * Displays the given message and returns <code>false</code> if the user
@@ -308,7 +308,7 @@ interface HomeView extends View {
      * that manages toolkit events.
      * @param {() => void} runnable
      */
-    invokeLater(runnable: () => void);
+    invokeLater(runnable: () => void): void;
 }
 
 namespace HomeView {

@@ -30,13 +30,13 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} x1
      * @param {number} y1
      */
-    setRectangleFeedback(x0: number, y0: number, x1: number, y1: number);
+    setRectangleFeedback(x0: number, y0: number, x1: number, y1: number): void;
 
     /**
      * Ensures selected items are visible at screen and moves
      * scroll bars if needed.
      */
-    makeSelectionVisible();
+    makeSelectionVisible(): void;
 
     /**
      * Ensures the point at (<code>x</code>, <code>y</code>) is visible,
@@ -44,7 +44,7 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} x
      * @param {number} y
      */
-    makePointVisible(x: number, y: number);
+    makePointVisible(x: number, y: number): void;
 
     /**
      * Returns the scale used to display the plan.
@@ -56,7 +56,7 @@ interface PlanView extends TransferableView, ExportableView {
      * Sets the scale used to display the plan.
      * @param {number} scale
      */
-    setScale(scale: number);
+    setScale(scale: number): void;
 
     /**
      * Returns the preferred scale to ensure it can be fully printed on the given print zone.
@@ -71,7 +71,7 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} dx
      * @param {number} dy
      */
-    moveView(dx: number, dy: number);
+    moveView(dx: number, dy: number): void;
 
     /**
      * Returns <code>x</code> converted in model coordinates space.
@@ -123,7 +123,7 @@ interface PlanView extends TransferableView, ExportableView {
      * Sets the cursor of this component as rotation cursor.
      * @param {PlanView.CursorType} cursorType
      */
-    setCursor(cursorType: PlanView.CursorType);
+    setCursor(cursorType: PlanView.CursorType): void;
 
     /**
      * Sets tool tip text displayed as feedback.
@@ -132,7 +132,7 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} x
      * @param {number} y
      */
-    setToolTipFeedback(toolTipFeedback: string, x: number, y: number);
+    setToolTipFeedback(toolTipFeedback: string | null, x: number, y: number): void;
 
     /**
      * Sets properties edited in tool tip.
@@ -141,26 +141,26 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} x
      * @param {number} y
      */
-    setToolTipEditedProperties(toolTipEditedProperties: any[], toolTipPropertyValues: any[], x: number, y: number);
+    setToolTipEditedProperties(toolTipEditedProperties: string[], toolTipPropertyValues: unknown[], x: number, y: number): void;
 
     /**
      * Sets the value of a property edited in tool tip.
      * @param {string} toolTipEditedProperty
      * @param {Object} toolTipPropertyValue
      */
-    setToolTipEditedPropertyValue(toolTipEditedProperty: any, toolTipPropertyValue: any);
+    setToolTipEditedPropertyValue(toolTipEditedProperty: string, toolTipPropertyValue: unknown): void;
 
     /**
      * Deletes tool tip text from screen.
      */
-    deleteToolTipFeedback();
+    deleteToolTipFeedback(): void;
 
     /**
      * Sets whether the resize indicator of selected wall or piece of furniture
      * should be visible or not.
      * @param {boolean} resizeIndicatorVisible
      */
-    setResizeIndicatorVisible(resizeIndicatorVisible: boolean);
+    setResizeIndicatorVisible(resizeIndicatorVisible: boolean): void;
 
     /**
      * Sets the location point for alignment feedback.
@@ -170,7 +170,7 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} y
      * @param {boolean} showPoint
      */
-    setAlignmentFeedback(alignedObjectClass: any, alignedObject: Selectable, x: number, y: number, showPoint: boolean);
+    setAlignmentFeedback(alignedObjectClass: ClassOf<Selectable>, alignedObject: Selectable | null, x: number, y: number, showPoint: boolean): void;
 
     /**
      * Sets the points used to draw an angle in plan view.
@@ -181,25 +181,25 @@ interface PlanView extends TransferableView, ExportableView {
      * @param {number} x2
      * @param {number} y2
      */
-    setAngleFeedback(xCenter: number, yCenter: number, x1: number, y1: number, x2: number, y2: number);
+    setAngleFeedback(xCenter: number, yCenter: number, x1: number, y1: number, x2: number, y2: number): void;
 
     /**
      * Sets the feedback of dragged items drawn during a drag and drop operation,
      * initiated from outside of plan view.
      * @param {*[]} draggedItems
      */
-    setDraggedItemsFeedback(draggedItems: Array<Selectable>);
+    setDraggedItemsFeedback(draggedItems: Array<Selectable>): void;
 
     /**
      * Sets the given dimension lines to be drawn as feedback.
      * @param {DimensionLine[]} dimensionLines
      */
-    setDimensionLinesFeedback(dimensionLines: Array<DimensionLine>);
+    setDimensionLinesFeedback(dimensionLines: Array<DimensionLine>): void;
 
     /**
      * Deletes all elements shown as feedback.
      */
-    deleteFeedback();
+    deleteFeedback(): void;
 
     /**
      * Returns the component used as an horizontal ruler for this plan.

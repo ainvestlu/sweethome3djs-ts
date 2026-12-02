@@ -26,6 +26,6 @@ interface HelpView extends View {
     /**
      * Displays this pane in a frame.
      */
-    displayView();
+    displayView(): void;
 }
 

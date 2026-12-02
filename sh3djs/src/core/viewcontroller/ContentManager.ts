@@ -54,7 +54,7 @@ interface ContentManager {
      * @param {string} dialogTitle
      * @param {ContentManager.ContentType} contentType
      */
-    showOpenDialog(parentView: View, dialogTitle: string, contentType: ContentManager.ContentType): string;
+    showOpenDialog(parentView: View, dialogTitle: string, contentType: ContentManager.ContentType): string | null;
 
     /**
      * Returns the content location chosen by user with a save content dialog.
@@ -66,7 +66,7 @@ interface ContentManager {
      * @param {ContentManager.ContentType} contentType
      * @param {string} location
      */
-    showSaveDialog(parentView: View, dialogTitle: string, contentType: ContentManager.ContentType, location: string): string;
+    showSaveDialog(parentView: View, dialogTitle: string, contentType: ContentManager.ContentType, location: string): string | null;
 }
 
 namespace ContentManager {

@@ -30,7 +30,7 @@ interface View3D extends View {
      * @param {number} y
      * @return {Object}
      */
-    getClosestSelectableItemAt(x: number, y: number): Selectable;
+    getClosestSelectableItemAt(x: number, y: number): Selectable | null;
 
     /**
      * Returns the coordinates of the 3D point matching the point (x, y) in component coordinates space.

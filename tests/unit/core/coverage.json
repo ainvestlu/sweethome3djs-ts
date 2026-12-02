@@ -2443,8 +2443,8 @@
   },
   "sh3djs/src/core/viewcontroller/ExportableView.ts": {
     "lines": {
-      "covered": 65,
-      "total": 65
+      "covered": 66,
+      "total": 66
     },
     "branches": {
       "covered": 5,
@@ -2938,8 +2938,8 @@
   },
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts": {
     "lines": {
-      "covered": 53,
-      "total": 53
+      "covered": 55,
+      "total": 55
     },
     "branches": {
       "covered": 3,
@@ -3004,8 +3004,8 @@
   },
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts": {
     "lines": {
-      "covered": 36,
-      "total": 36
+      "covered": 45,
+      "total": 45
     },
     "branches": {
       "covered": 0,
@@ -3400,8 +3400,8 @@
   },
   "sh3djs/src/core/viewcontroller/TransferableView.ts": {
     "lines": {
-      "covered": 74,
-      "total": 74
+      "covered": 75,
+      "total": 75
     },
     "branches": {
       "covered": 5,

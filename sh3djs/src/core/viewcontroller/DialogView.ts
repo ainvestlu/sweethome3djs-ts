@@ -27,6 +27,6 @@ interface DialogView extends View {
      * Displays this wizard view in a modal dialog.
      * @param {Object} parentView
      */
-    displayView(parentView: View);
+    displayView(parentView: View): void;
 }
 

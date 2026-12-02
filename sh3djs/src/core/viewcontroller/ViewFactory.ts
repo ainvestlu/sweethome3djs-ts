@@ -30,7 +30,7 @@ interface ViewFactory {
      * @param {FurnitureCatalogController} furnitureCatalogController
      * @return {Object}
      */
-    createFurnitureCatalogView(catalog: FurnitureCatalog, preferences: any, furnitureCatalogController: FurnitureCatalogController): View;
+    createFurnitureCatalogView(catalog: FurnitureCatalog, preferences: UserPreferences, furnitureCatalogController: FurnitureCatalogController): View;
 
     /**
      * Returns a new view that displays <code>home</code> furniture list.
@@ -39,7 +39,7 @@ interface ViewFactory {
      * @param {FurnitureController} furnitureController
      * @return {Object}
      */
-    createFurnitureView(home: Home, preferences: any, furnitureController: FurnitureController): View;
+    createFurnitureView(home: Home, preferences: UserPreferences, furnitureController: FurnitureController): View;
 
     /**
      * Returns a new view that displays <code>home</code> on a plan.
@@ -48,7 +48,7 @@ interface ViewFactory {
      * @param {PlanController} planController
      * @return {Object}
      */
-    createPlanView(home: Home, preferences: any, planController: PlanController): PlanView;
+    createPlanView(home: Home, preferences: UserPreferences, planController: PlanController): PlanView;
 
     /**
      * Returns a new view that displays <code>home</code> in 3D.
@@ -57,7 +57,7 @@ interface ViewFactory {
      * @param {HomeController3D} homeController3D
      * @return {Object}
      */
-    createView3D(home: Home, preferences: any, homeController3D: HomeController3D): View;
+    createView3D(home: Home, preferences: UserPreferences, homeController3D: HomeController3D): View;
 
     /**
      * Returns a new view that displays <code>home</code> and its sub views.
@@ -66,7 +66,7 @@ interface ViewFactory {
      * @param {HomeController} homeController
      * @return {Object}
      */
-    createHomeView(home: Home, preferences: any, homeController: HomeController): HomeView;
+    createHomeView(home: Home, preferences: UserPreferences, homeController: HomeController): HomeView;
 
     /**
      * Returns a new view that displays a wizard.
@@ -74,7 +74,7 @@ interface ViewFactory {
      * @param {WizardController} wizardController
      * @return {Object}
      */
-    createWizardView(preferences: any, wizardController: WizardController): DialogView;
+    createWizardView(preferences: UserPreferences, wizardController: WizardController): DialogView;
 
     /**
      * Returns a new view that displays the different steps that helps the user to choose a background image.
@@ -83,7 +83,7 @@ interface ViewFactory {
      * @param {BackgroundImageWizardController} backgroundImageWizardController
      * @return {Object}
      */
-    createBackgroundImageWizardStepsView(backgroundImage: BackgroundImage, preferences: any, backgroundImageWizardController: BackgroundImageWizardController): View;
+    createBackgroundImageWizardStepsView(backgroundImage: BackgroundImage, preferences: UserPreferences, backgroundImageWizardController: BackgroundImageWizardController): View;
 
     /**
      * Returns a new view that displays the different steps that helps the user to import furniture.
@@ -94,7 +94,7 @@ interface ViewFactory {
      * @param {ImportedFurnitureWizardController} importedFurnitureWizardController
      * @return {Object}
      */
-    createImportedFurnitureWizardStepsView(piece: CatalogPieceOfFurniture, modelName: string, importHomePiece: boolean, preferences: any, importedFurnitureWizardController: ImportedFurnitureWizardController): ImportedFurnitureWizardStepsView;
+    createImportedFurnitureWizardStepsView(piece: CatalogPieceOfFurniture, modelName: string, importHomePiece: boolean, preferences: UserPreferences, importedFurnitureWizardController: ImportedFurnitureWizardController): ImportedFurnitureWizardStepsView;
 
     /**
      * Returns a new view that displays the different steps that helps the user to import a texture.
@@ -104,7 +104,7 @@ interface ViewFactory {
      * @param {ImportedTextureWizardController} importedTextureWizardController
      * @return {Object}
      */
-    createImportedTextureWizardStepsView(texture: CatalogTexture, textureName: string, preferences: any, importedTextureWizardController: ImportedTextureWizardController): View;
+    createImportedTextureWizardStepsView(texture: CatalogTexture, textureName: string, preferences: UserPreferences, importedTextureWizardController: ImportedTextureWizardController): View;
 
     /**
      * Returns a new view that displays message for a threaded task.
@@ -113,7 +113,7 @@ interface ViewFactory {
      * @param {ThreadedTaskController} threadedTaskController
      * @return {Object}
      */
-    createThreadedTaskView(taskMessage: string, userPreferences: any, threadedTaskController: any): ThreadedTaskView;
+    createThreadedTaskView(taskMessage: string, userPreferences: UserPreferences, threadedTaskController: ThreadedTaskController): ThreadedTaskView;
 
     /**
      * Returns a new view that edits user preferences.
@@ -121,7 +121,7 @@ interface ViewFactory {
      * @param {UserPreferencesController} userPreferencesController
      * @return {Object}
      */
-    createUserPreferencesView(preferences: any, userPreferencesController: UserPreferencesController): DialogView;
+    createUserPreferencesView(preferences: UserPreferences, userPreferencesController: UserPreferencesController): DialogView;
 
     /**
      * Returns a new view that edits level values.
@@ -129,7 +129,7 @@ interface ViewFactory {
      * @param {LevelController} levelController
      * @return {Object}
      */
-    createLevelView(preferences: any, levelController: LevelController): DialogView;
+    createLevelView(preferences: UserPreferences, levelController: LevelController): DialogView;
 
     /**
      * Returns a new view that edits furniture values.
@@ -137,7 +137,7 @@ interface ViewFactory {
      * @param {HomeFurnitureController} homeFurnitureController
      * @return {Object}
      */
-    createHomeFurnitureView(preferences: any, homeFurnitureController: HomeFurnitureController): DialogView;
+    createHomeFurnitureView(preferences: UserPreferences, homeFurnitureController: HomeFurnitureController): DialogView;
 
     /**
      * Returns a new view that edits wall values.
@@ -145,7 +145,7 @@ interface ViewFactory {
      * @param {WallController} wallController
      * @return {Object}
      */
-    createWallView(preferences: any, wallController: WallController): DialogView;
+    createWallView(preferences: UserPreferences, wallController: WallController): DialogView;
 
     /**
      * Returns a new view that edits room values.
@@ -153,7 +153,7 @@ interface ViewFactory {
      * @param {RoomController} roomController
      * @return {Object}
      */
-    createRoomView(preferences: any, roomController: RoomController): DialogView;
+    createRoomView(preferences: UserPreferences, roomController: RoomController): DialogView;
 
     /**
      * Returns a new view that edits polyline values.
@@ -161,7 +161,7 @@ interface ViewFactory {
      * @param {PolylineController} polylineController
      * @return {Object}
      */
-    createPolylineView(preferences: any, polylineController: PolylineController): DialogView;
+    createPolylineView(preferences: UserPreferences, polylineController: PolylineController): DialogView;
 
     /**
      * Returns a new view that edits dimension line values.
@@ -170,7 +170,7 @@ interface ViewFactory {
      * @param {DimensionLineController} dimensionLineController
      * @return {Object}
      */
-    createDimensionLineView(modification: boolean, preferences: any, dimensionLineController: DimensionLineController): DialogView;
+    createDimensionLineView(modification: boolean, preferences: UserPreferences, dimensionLineController: DimensionLineController): DialogView;
 
     /**
      * Returns a new view that edits label values.
@@ -179,7 +179,7 @@ interface ViewFactory {
      * @param {LabelController} labelController
      * @return {Object}
      */
-    createLabelView(modification: boolean, preferences: any, labelController: LabelController): DialogView;
+    createLabelView(modification: boolean, preferences: UserPreferences, labelController: LabelController): DialogView;
 
     /**
      * Returns a new view that edits compass values.
@@ -187,7 +187,7 @@ interface ViewFactory {
      * @param {CompassController} compassController
      * @return {Object}
      */
-    createCompassView(preferences: any, compassController: CompassController): DialogView;
+    createCompassView(preferences: UserPreferences, compassController: CompassController): DialogView;
 
     /**
      * Returns a new view that edits observer camera values.
@@ -195,7 +195,7 @@ interface ViewFactory {
      * @param {ObserverCameraController} home3DAttributesController
      * @return {Object}
      */
-    createObserverCameraView(preferences: any, home3DAttributesController: ObserverCameraController): DialogView;
+    createObserverCameraView(preferences: UserPreferences, home3DAttributesController: ObserverCameraController): DialogView;
 
     /**
      * Returns a new view that edits 3D attributes.
@@ -203,7 +203,7 @@ interface ViewFactory {
      * @param {Home3DAttributesController} home3DAttributesController
      * @return {Object}
      */
-    createHome3DAttributesView(preferences: any, home3DAttributesController: Home3DAttributesController): DialogView;
+    createHome3DAttributesView(preferences: UserPreferences, home3DAttributesController: Home3DAttributesController): DialogView;
 
     /**
      * Returns a new view that edits the texture of its controller.
@@ -211,7 +211,7 @@ interface ViewFactory {
      * @param {TextureChoiceController} textureChoiceController
      * @return {Object}
      */
-    createTextureChoiceView(preferences: any, textureChoiceController: TextureChoiceController): TextureChoiceView;
+    createTextureChoiceView(preferences: UserPreferences, textureChoiceController: TextureChoiceController): TextureChoiceView;
 
     /**
      * Returns a new view that edits the baseboard of its controller.
@@ -219,7 +219,7 @@ interface ViewFactory {
      * @param {BaseboardChoiceController} baseboardChoiceController
      * @return {Object}
      */
-    createBaseboardChoiceView(preferences: any, baseboardChoiceController: BaseboardChoiceController): View;
+    createBaseboardChoiceView(preferences: UserPreferences, baseboardChoiceController: BaseboardChoiceController): View;
 
     /**
      * Returns a new view that edits the materials of its controller.
@@ -227,7 +227,7 @@ interface ViewFactory {
      * @param {ModelMaterialsController} modelMaterialsController
      * @return {Object}
      */
-    createModelMaterialsView(preferences: any, modelMaterialsController: ModelMaterialsController): View;
+    createModelMaterialsView(preferences: UserPreferences, modelMaterialsController: ModelMaterialsController): View;
 
     /**
      * Creates a new view that edits page setup.
@@ -235,7 +235,7 @@ interface ViewFactory {
      * @param {PageSetupController} pageSetupController
      * @return {Object}
      */
-    createPageSetupView(preferences: any, pageSetupController: PageSetupController): DialogView;
+    createPageSetupView(preferences: UserPreferences, pageSetupController: PageSetupController): DialogView;
 
     /**
      * Returns a new view that displays home print preview.
@@ -245,7 +245,7 @@ interface ViewFactory {
      * @param {PrintPreviewController} printPreviewController
      * @return {Object}
      */
-    createPrintPreviewView(home: Home, preferences: any, homeController: HomeController, printPreviewController: any): DialogView;
+    createPrintPreviewView(home: Home, preferences: UserPreferences, homeController: HomeController, printPreviewController: PrintPreviewController): DialogView;
 
     /**
      * Returns a new view able to compute a photo realistic image of a home.
@@ -254,7 +254,7 @@ interface ViewFactory {
      * @param {PhotoController} photoController
      * @return {Object}
      */
-    createPhotoView(home: Home, preferences: any, photoController: PhotoController): DialogView;
+    createPhotoView(home: Home, preferences: UserPreferences, photoController: PhotoController): DialogView;
 
     /**
      * Returns a new view able to compute a photos of a home from its stored points of view.
@@ -263,7 +263,7 @@ interface ViewFactory {
      * @param {PhotosController} photosController
      * @return {Object}
      */
-    createPhotosView(home: Home, preferences: any, photosController: PhotosController): DialogView;
+    createPhotosView(home: Home, preferences: UserPreferences, photosController: PhotosController): DialogView;
 
     /**
      * Returns a new view able to compute a 3D video of a home.
@@ -272,6 +272,6 @@ interface ViewFactory {
      * @param {VideoController} videoController
      * @return {Object}
      */
-    createVideoView(home: Home, preferences: any, videoController: VideoController): DialogView;
+    createVideoView(home: Home, preferences: UserPreferences, videoController: VideoController): DialogView;
 }
 

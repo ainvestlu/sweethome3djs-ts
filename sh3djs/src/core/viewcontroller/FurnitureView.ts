@@ -27,7 +27,7 @@ interface FurnitureView extends TransferableView, ExportableView {
      * Sets the filter applied to the furniture.
      * @param {Object} furnitureFilter
      */
-    setFurnitureFilter(furnitureFilter: FurnitureView.FurnitureFilter);
+    setFurnitureFilter(furnitureFilter: FurnitureView.FurnitureFilter): void;
 
     /**
      * Returns the filter applied to the furniture.
