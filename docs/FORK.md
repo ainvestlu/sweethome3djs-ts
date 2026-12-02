@@ -554,6 +554,7 @@ the 15 counted are, in order:
 | 314 | viewcontroller wave, plan 1, Task 5: `ImportedFurnitureWizardController.finish()` with a home and no furniture controller, and `addPieceOfFurniture` with no home, threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 314)"` |
 | 315 | viewcontroller wave, plan 1, Task 6: `ModelMaterialsController.setModelSize(float, float, float)` held the doubles it was given where Java's parameters and fields are floats | `git log --grep "(defect 315)"` |
 | 316 | viewcontroller wave, plan 1, Task 6: `BaseboardChoiceController.setThickness`, `setHeight` and `setMaxHeight` held the doubles they were given and refused a `-0` after a `0`, where Java's `Float` parameters hold floats and compare by reference | `git log --grep "(defect 316)"` |
+| 317 | viewcontroller wave, plan 1, Task 6: `TextureChoiceController.addRecentTexture` compared a recent texture's null image with `===` where Java calls `getImage().equals(...)` and throws a `NullPointerException` | `git log --grep "(defect 317)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4695,6 +4696,21 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: the page's baseboard component (`JSViewFactory`) passes its spinners' numbers, and `setBaseboard` the baseboard's floats.
 - Proof: "BaseboardChoiceController.setVisible, setThickness, setHeight, setMaxHeight, setColor and setPaint fire Java's events (...)"
   (`BaseboardChoiceController.test.mjs`), red before the fix (`double(7.62)`, and the `-0.0` events missing).
+
+### TextureChoiceController.addRecentTexture compared a null image (2026-12-02, viewcontroller wave, plan 1, Task 6; defect 317)
+
+- Java: `recentTexture.getImage().equals(texture.getImage())` (`TextureChoiceController.java:191`) with a recent texture whose image is
+  null throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of
+  "com.eteks.sweethome3d.model.TextureImage.getImage()" is null`, and the recent list is unchanged (printed by OpenJDK 21 on bb90e71,
+  `tests/unit/fixtures/choice/java-output.txt`, "@ TCC recent textures"). A new texture whose own image is null, over recent textures
+  with images, is added (`equals(null)` is false).
+- Before: JSweet's `equals` helper (`if (o1 && o1.equals) {...} else { return o1 === o2; }`) compared the two with `===`: the new
+  texture went in front, nothing thrown.
+- After: the null image is checked where Java calls `equals` and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core").
+- Reach: a recent-textures list holds textures the user chose, which have images; the list is stored by the preferences. Reached only
+  through a texture built without an image.
+- Proof: "TextureChoiceController.addRecentTexture(TextureImage) puts a texture first ... (TCC:184-210)" (`TextureChoiceController.test.mjs`),
+  red before the fix (`S recent [b, noImage]` where Java throws and keeps `[noImage]`).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 

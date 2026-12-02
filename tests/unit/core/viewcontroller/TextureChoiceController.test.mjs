@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { TextureChoiceController, HomeTexture, CatalogTexture, TexturesCatalog, TexturesCategory, URLContent } = page;
@@ -68,4 +69,54 @@ test('TextureChoiceController.setTexture(HomeTexture) fires TEXTURE only when th
   controller.removePropertyChangeListener('TEXTURE', listener); // TCC:104-106
   controller.setTexture(oak);
   assert.equal(listener.events.length, 2);
+});
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/choice/java-output.txt, '@ TCC ...'):
+// E = a TEXTURE event, F = a view factory call, V = the texture view asked to confirm a deletion (hooks.confirm answers), W = the wizard
+// view displayed, C = a textures catalog event, P = the preferences' RECENT_TEXTURES event, S = a snapshot, X = an exception.
+const { CollectionEvent, TexturesCatalog: Catalog } = page;
+const homeTexture = (t, name, url, label) => t.label(new HomeTexture(new CatalogTexture(name, name, new URLContent(`test://${url}.png`), 10, 10, null)), label);
+const catalogTexture = (t, name) => t.label(new CatalogTexture(name, name, new URLContent(`test://${name}.png`), 10, 10, null), name);
+const showTextures = (t, list) => `[${list.map((x) => t.value(x)).join(', ')}]`;
+
+test('TextureChoiceController.addRecentTexture(TextureImage) puts a texture first, moves one of the same image, keeps 15 and tells the preferences (TCC:184-210)', () => {
+  const t = tracer(page);
+  const manager = t.label(contentManager(), 'manager');
+  const hooks = { confirm: false };
+  const prefs = testPreferences(page);
+  prefs.addPropertyChangeListener('RECENT_TEXTURES', (ev) => t.line(`P ${ev.getPropertyName()} ${showTextures(t, ev.getOldValue())} -> ${showTextures(t, ev.getNewValue())}`));
+  const controller = new TextureChoiceController('Floor', prefs, t.factory(null, hooks), manager);
+  const a = homeTexture(t, 'a', 'a', 'a');
+  const a2 = homeTexture(t, 'a', 'a', 'a2');
+  const b = homeTexture(t, 'b', 'b', 'b');
+  const c = homeTexture(t, 'c', 'c', 'c');
+  t.act('addRecentTexture null with no recent texture', () => controller.addRecentTexture(null));
+  t.line(`S recent ${showTextures(t, prefs.getRecentTextures())}`);
+  prefs.setRecentTextures([]);
+  t.act('addRecentTexture a', () => controller.addRecentTexture(a));
+  t.act('addRecentTexture a2 (same image, first)', () => controller.addRecentTexture(a2));
+  t.act('addRecentTexture b', () => controller.addRecentTexture(b));
+  t.act('addRecentTexture c', () => controller.addRecentTexture(c));
+  t.act('addRecentTexture a2 (same image, last)', () => controller.addRecentTexture(a2));
+  t.act('addRecentTexture b (middle)', () => controller.addRecentTexture(b));
+  t.line(`S recent ${showTextures(t, prefs.getRecentTextures())}`);
+  t.act('addRecentTexture null with recent textures', () => controller.addRecentTexture(null));
+  const p4 = testPreferences(page);
+  const many = new TextureChoiceController('Floor', p4, t.factory(null, hooks), manager);
+  const all = Array.from({ length: 17 }, (_, i) => homeTexture(t, `t${i}`, `t${i}`, `t${i}`));
+  t.act('addRecentTexture 17 textures', () => all.forEach((x) => many.addRecentTexture(x)));
+  const recent = () => t.line(`S recent ${p4.getRecentTextures().length} ${t.value(p4.getRecentTextures()[0])} ${t.value(p4.getRecentTextures()[14])}`);
+  recent();
+  t.act('addRecentTexture t3 (old, kept)', () => many.addRecentTexture(all[3]));
+  recent();
+  const p5 = testPreferences(page);
+  const noImage = t.label(new HomeTexture(new CatalogTexture('n', 'n', null, 10, 10, null)), 'noImage');
+  const q = new TextureChoiceController('Floor', p5, t.factory(null, hooks), manager);
+  t.act('setRecentTextures [noImage]', () => p5.setRecentTextures([noImage]));
+  t.act('addRecentTexture b over a recent texture without image', () => q.addRecentTexture(b));
+  t.line(`S recent ${showTextures(t, p5.getRecentTextures())}`);
+  t.act('setRecentTextures [a]', () => p5.setRecentTextures([a]));
+  t.act('addRecentTexture noImage over a recent texture with an image', () => q.addRecentTexture(noImage));
+  t.line(`S recent ${showTextures(t, p5.getRecentTextures())}`);
+  assert.deepEqual(t.lines.map(npe), javaSection('TCC recent textures', 'choice').map(npe));
 });

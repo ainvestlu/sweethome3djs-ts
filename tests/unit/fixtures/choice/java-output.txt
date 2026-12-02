@@ -80,6 +80,8 @@
 #   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
 #   /** What the wizard view does when it is displayed (the user finishing the wizard), null for nothing. */
 #   static Runnable WIZARD = null;
+#   /** What the texture view answers to confirmDeleteSelectedCatalogTexture. */
+#   static boolean CONFIRM = false;
 #
 #   static ViewFactory factory() {
 #     return (ViewFactory) Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
@@ -96,7 +98,10 @@
 #                 }), "Wizard-view");
 #           }
 #           return label(Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
-#               (p, m, a) -> m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null),
+#               (p, m, a) -> {
+#                 if (m.getName().equals("confirmDeleteSelectedCatalogTexture")) { line("V confirmDeleteSelectedCatalogTexture " + CONFIRM); return CONFIRM; }
+#                 return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#               }),
 #               method.getName().replace("create", "").replace("View", "") + "-view");
 #         });
 #   }
@@ -122,7 +127,7 @@
 #   }
 #
 #   public static void main(String[] args) throws Exception {
-# pageSetup(); modelMaterials(); baseboard(); furnitureCatalog(); 
+# pageSetup(); modelMaterials(); baseboard(); furnitureCatalog(); textureChoice(); 
 #   }
 #
 #   // ---- PageSetupController (PSC)
@@ -472,6 +477,129 @@
 #     act("getView without view factory", () -> noFactory.getView());
 #     act("importFurniture without view factory", () -> noFactory.importFurniture());
 #   }
+#
+#   // ---- TextureChoiceController (TCC)
+#   static HomeTexture homeTexture(String name, String url, String label) throws Exception {
+#     return label(new HomeTexture(new CatalogTexture(name, name, new URLContent(new URL("file:/" + url + ".png")), 10, 10, null)), label);
+#   }
+#
+#   static CatalogTexture catalogTexture(String name) throws Exception {
+#     return label(new CatalogTexture(name, name, new URLContent(new URL("file:/" + name + ".png")), 10, 10, null), name);
+#   }
+#
+#   static String textures(List<TextureImage> list) {
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < list.size(); i++) b.append(i > 0 ? ", " : "").append(fmt(list.get(i)));
+#     return b.append("]").toString();
+#   }
+#
+#   static void textureChoice() throws Exception {
+#     section("TCC constructors, view and texture");
+#     final UserPreferences prefs = preferences();
+#     final ContentManager manager = label((ContentManager) Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {ContentManager.class}, (proxy, method, args) -> null), "manager");
+#     final TextureChoiceController[] made = new TextureChoiceController[3];
+#     made[0] = new TextureChoiceController("Floor", prefs, factory(), manager);
+#     made[1] = new TextureChoiceController("Floor", false, prefs, factory(), manager);
+#     made[2] = new TextureChoiceController("Floor", "Fit to the area", false, prefs, factory(), manager);
+#     for (TextureChoiceController c : made) line("S " + fmt(c.getDialogTitle()) + " " + fmt(c.getFitAreaText()) + " " + c.isRotationSupported() + " " + fmt(c.getTexture()));
+#     final TextureChoiceController c = made[0];
+#     act("getView twice", () -> { c.getView(); c.getView(); });
+#     c.addPropertyChangeListener(TextureChoiceController.Property.TEXTURE, recorder());
+#     final HomeTexture oak = homeTexture("oak", "oak", "oak");
+#     final HomeTexture oak2 = homeTexture("oak", "oak", "oak2");
+#     final HomeTexture pine = homeTexture("pine", "pine", "pine");
+#     act("setTexture null", () -> c.setTexture(null));
+#     act("setTexture oak", () -> c.setTexture(oak));
+#     act("setTexture oak again", () -> c.setTexture(oak));
+#     act("setTexture oak2 (equal)", () -> c.setTexture(oak2));
+#     act("setTexture pine", () -> c.setTexture(pine));
+#     act("setTexture null", () -> c.setTexture(null));
+#     act("setTexture null again", () -> c.setTexture(null));
+#     line("S texture " + fmt(c.getTexture()));
+#     final TextureChoiceController removable = new TextureChoiceController("Floor", prefs, factory(), manager);
+#     final PropertyChangeListener once = recorder();
+#     removable.addPropertyChangeListener(TextureChoiceController.Property.TEXTURE, once);
+#     act("setTexture oak", () -> removable.setTexture(oak));
+#     removable.removePropertyChangeListener(TextureChoiceController.Property.TEXTURE, once);
+#     act("setTexture pine after removing the listener", () -> removable.setTexture(pine));
+#     act("five arguments with nulls", () -> { TextureChoiceController n = new TextureChoiceController("T", true, null, null, null); line("S " + fmt(n.getDialogTitle()) + " " + n.isRotationSupported()); });
+#     act("six arguments with nulls", () -> { TextureChoiceController n = new TextureChoiceController(null, null, true, null, null, null); line("S " + fmt(n.getDialogTitle()) + " " + fmt(n.getFitAreaText()) + " " + n.isRotationSupported()); });
+#     section("TCC import, modify and delete");
+#     final UserPreferences p2 = preferences();
+#     final TextureChoiceController d = new TextureChoiceController("Floor", p2, factory(), manager);
+#     final CatalogTexture held = catalogTexture("held");
+#     final CatalogTexture gone = catalogTexture("gone");
+#     p2.getTexturesCatalog().add(new TexturesCategory("Wood"), held);
+#     final List<String> catalogEvents = new ArrayList<String>();
+#     p2.getTexturesCatalog().addTexturesListener(new CollectionListener<CatalogTexture>() {
+#         public void collectionChanged(CollectionEvent<CatalogTexture> ev) { line("C " + ev.getType() + " " + fmt(ev.getItem())); }
+#       });
+#     act("importTexture", () -> d.importTexture());
+#     act("importTexture wood", () -> d.importTexture("wood"));
+#     act("importTexture null name", () -> d.importTexture((String) null));
+#     act("modifyTexture held", () -> d.modifyTexture(held));
+#     act("modifyTexture null", () -> d.modifyTexture(null));
+#     CONFIRM = false;
+#     act("deleteTexture refused", () -> d.deleteTexture(held));
+#     line("S categories " + p2.getTexturesCatalog().getCategoriesCount());
+#     CONFIRM = true;
+#     act("deleteTexture a texture the catalog does not hold", () -> d.deleteTexture(gone));
+#     act("deleteTexture held", () -> d.deleteTexture(held));
+#     act("deleteTexture held again", () -> d.deleteTexture(held));
+#     line("S categories " + p2.getTexturesCatalog().getCategoriesCount());
+#     act("deleteTexture null", () -> d.deleteTexture(null));
+#     CONFIRM = false;
+#     section("TCC recent textures");
+#     final UserPreferences p3 = preferences();
+#     p3.addPropertyChangeListener(UserPreferences.Property.RECENT_TEXTURES, new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) { line("P " + ev.getPropertyName() + " " + textures((List<TextureImage>) ev.getOldValue()) + " -> " + textures((List<TextureImage>) ev.getNewValue())); }
+#       });
+#     final TextureChoiceController r = new TextureChoiceController("Floor", p3, factory(), manager);
+#     final HomeTexture a = homeTexture("a", "a", "a");
+#     final HomeTexture a2 = homeTexture("a", "a", "a2");
+#     final HomeTexture b = homeTexture("b", "b", "b");
+#     final HomeTexture c1 = homeTexture("c", "c", "c");
+#     act("addRecentTexture null with no recent texture", () -> r.addRecentTexture(null));
+#     line("S recent " + textures(p3.getRecentTextures()));
+#     p3.setRecentTextures(new ArrayList<TextureImage>());
+#     act("addRecentTexture a", () -> r.addRecentTexture(a));
+#     act("addRecentTexture a2 (same image, first)", () -> r.addRecentTexture(a2));
+#     act("addRecentTexture b", () -> r.addRecentTexture(b));
+#     act("addRecentTexture c", () -> r.addRecentTexture(c1));
+#     act("addRecentTexture a2 (same image, last)", () -> r.addRecentTexture(a2));
+#     act("addRecentTexture b (middle)", () -> r.addRecentTexture(b));
+#     line("S recent " + textures(p3.getRecentTextures()));
+#     act("addRecentTexture null with recent textures", () -> r.addRecentTexture(null));
+#     final UserPreferences p4 = preferences();
+#     final TextureChoiceController many = new TextureChoiceController("Floor", p4, factory(), manager);
+#     final List<HomeTexture> all = new ArrayList<HomeTexture>();
+#     for (int i = 0; i < 17; i++) all.add(homeTexture("t" + i, "t" + i, "t" + i));
+#     act("addRecentTexture 17 textures", () -> { for (HomeTexture t : all) many.addRecentTexture(t); });
+#     line("S recent " + p4.getRecentTextures().size() + " " + fmt(p4.getRecentTextures().get(0)) + " " + fmt(p4.getRecentTextures().get(14)));
+#     act("addRecentTexture t3 (old, kept)", () -> many.addRecentTexture(all.get(3)));
+#     line("S recent " + p4.getRecentTextures().size() + " " + fmt(p4.getRecentTextures().get(0)) + " " + fmt(p4.getRecentTextures().get(14)));
+#     final UserPreferences p5 = preferences();
+#     final HomeTexture noImage = label(new HomeTexture(new CatalogTexture("n", "n", null, 10, 10, null)), "noImage");
+#     final TextureChoiceController q = new TextureChoiceController("Floor", p5, factory(), manager);
+#     act("setRecentTextures [noImage]", () -> p5.setRecentTextures(Arrays.<TextureImage>asList(noImage)));
+#     act("addRecentTexture b over a recent texture without image", () -> q.addRecentTexture(b));
+#     line("S recent " + textures(p5.getRecentTextures()));
+#     act("setRecentTextures [a]", () -> p5.setRecentTextures(Arrays.<TextureImage>asList(a)));
+#     act("addRecentTexture noImage over a recent texture with an image", () -> q.addRecentTexture(noImage));
+#     line("S recent " + textures(p5.getRecentTextures()));
+#     section("TCC nulls");
+#     final TextureChoiceController n1 = new TextureChoiceController("Floor", null, factory(), null);
+#     act("importTexture without preferences", () -> n1.importTexture());
+#     act("deleteTexture without preferences", () -> n1.deleteTexture(held()));
+#     act("addRecentTexture without preferences", () -> n1.addRecentTexture(homeTexture("q", "q", "q")));
+#     final TextureChoiceController n2 = new TextureChoiceController("Floor", preferences(), null, null);
+#     act("getView without view factory", () -> n2.getView());
+#     act("importTexture without view factory", () -> n2.importTexture());
+#     act("deleteTexture without view factory", () -> n2.deleteTexture(held()));
+#     act("null title", () -> line("S title " + fmt(new TextureChoiceController(null, preferences(), factory(), null).getDialogTitle())));
+#   }
+#
+#   static CatalogTexture held() throws Exception { return catalogTexture("h"); }
 # }
 @ PSC history
 S print p1
@@ -849,3 +977,111 @@ A getView without view factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createFurnitureCatalogView(com.eteks.sweethome3d.model.FurnitureCatalog, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController)" because "this.viewFactory" is null
 A importFurniture without view factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null
+@ TCC constructors, view and texture
+S 'Floor' null true null
+S 'Floor' null false null
+S 'Floor' 'Fit to the area' false null
+A getView twice
+F createTextureChoiceView preferences controller
+A setTexture null
+A setTexture oak
+E TEXTURE null oak
+A setTexture oak again
+A setTexture oak2 (equal)
+A setTexture pine
+E TEXTURE oak pine
+A setTexture null
+E TEXTURE pine null
+A setTexture null again
+S texture null
+A setTexture oak
+E TEXTURE null oak
+A setTexture pine after removing the listener
+A five arguments with nulls
+S 'T' true
+A six arguments with nulls
+S null null true
+@ TCC import, modify and delete
+A importTexture
+F createImportedTextureWizardStepsView null null preferences controller
+F createTextureChoiceView preferences controller
+F createWizardView preferences controller
+W displayView TextureChoice-view
+A importTexture wood
+F createImportedTextureWizardStepsView null 'wood' preferences controller
+F createWizardView preferences controller
+W displayView TextureChoice-view
+A importTexture null name
+F createImportedTextureWizardStepsView null null preferences controller
+F createWizardView preferences controller
+W displayView TextureChoice-view
+A modifyTexture held
+F createImportedTextureWizardStepsView held null preferences controller
+F createWizardView preferences controller
+W displayView TextureChoice-view
+A modifyTexture null
+F createImportedTextureWizardStepsView null null preferences controller
+F createWizardView preferences controller
+W displayView TextureChoice-view
+A deleteTexture refused
+V confirmDeleteSelectedCatalogTexture false
+S categories 1
+A deleteTexture a texture the catalog does not hold
+V confirmDeleteSelectedCatalogTexture true
+X java.lang.IllegalArgumentException: catalog doesn't contain texture gone
+A deleteTexture held
+V confirmDeleteSelectedCatalogTexture true
+C DELETE held
+A deleteTexture held again
+V confirmDeleteSelectedCatalogTexture true
+X java.lang.IllegalArgumentException: catalog doesn't contain texture held
+S categories 0
+A deleteTexture null
+V confirmDeleteSelectedCatalogTexture true
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.CatalogTexture.getCategory()" because "texture" is null
+@ TCC recent textures
+A addRecentTexture null with no recent texture
+P RECENT_TEXTURES [] -> [null]
+S recent [null]
+P RECENT_TEXTURES [null] -> []
+A addRecentTexture a
+P RECENT_TEXTURES [] -> [a]
+A addRecentTexture a2 (same image, first)
+A addRecentTexture b
+P RECENT_TEXTURES [a] -> [b, a]
+A addRecentTexture c
+P RECENT_TEXTURES [b, a] -> [c, b, a]
+A addRecentTexture a2 (same image, last)
+P RECENT_TEXTURES [c, b, a] -> [a2, c, b]
+A addRecentTexture b (middle)
+P RECENT_TEXTURES [a2, c, b] -> [b, a2, c]
+S recent [b, a2, c]
+A addRecentTexture null with recent textures
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.TextureImage.getImage()" because "texture" is null
+A addRecentTexture 17 textures
+S recent 15 t16 t2
+A addRecentTexture t3 (old, kept)
+S recent 15 t3 t2
+A setRecentTextures [noImage]
+A addRecentTexture b over a recent texture without image
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of "com.eteks.sweethome3d.model.TextureImage.getImage()" is null
+S recent [noImage]
+A setRecentTextures [a]
+A addRecentTexture noImage over a recent texture with an image
+S recent [noImage, a]
+@ TCC nulls
+A importTexture without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A deleteTexture without preferences
+F createTextureChoiceView null controller
+V confirmDeleteSelectedCatalogTexture false
+A addRecentTexture without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getRecentTextures()" because "this.preferences" is null
+A getView without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createTextureChoiceView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.TextureChoiceController)" because "this.viewFactory" is null
+A importTexture without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedTextureWizardStepsView(com.eteks.sweethome3d.model.CatalogTexture, String, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController)" because "this.viewFactory" is null
+A deleteTexture without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createTextureChoiceView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.TextureChoiceController)" because "this.viewFactory" is null
+A null title
+S title null

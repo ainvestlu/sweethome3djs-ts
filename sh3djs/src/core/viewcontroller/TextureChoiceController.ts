@@ -272,7 +272,12 @@ class TextureChoiceController implements Controller {
         const recentTextures: Array<TextureImage> = <any>(this.preferences.getRecentTextures().slice(0));
         for(let i: number = 0; i < /* size */(<number>recentTextures.length); i++) {{
             const recentTexture: TextureImage = /* get */recentTextures[i];
-            if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(recentTexture.getImage(),texture.getImage()))){
+            const recentImage: Content = recentTexture.getImage();
+            if (recentImage == null) {
+                // Java calls recentTexture.getImage().equals(...) (defect 317)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of "com.eteks.sweethome3d.model.TextureImage.getImage()" is null');
+            }
+            if ((<any>recentImage).equals(texture.getImage())){
                 if (i === 0){
                     return;
                 } else {

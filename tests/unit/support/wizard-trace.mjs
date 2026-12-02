@@ -115,6 +115,12 @@ export function tracer(page) {
             lines.push(`F ${[name, ...args.map((a) => (a != null && typeof a.getView === 'function' ? 'controller'
               : a instanceof page.UserPreferences ? 'preferences' : a instanceof page.FurnitureCatalog ? 'catalog' : t.value(a)))].join(' ')}`);
             const view = { displayView() {}, getIcon: () => icon };
+            if (hooks != null && 'confirm' in hooks) {
+              view.confirmDeleteSelectedCatalogTexture = () => {
+                lines.push(`V confirmDeleteSelectedCatalogTexture ${hooks.confirm}`);
+                return hooks.confirm;
+              };
+            }
             if (name === 'createWizardView' && hooks != null) {
               view.displayView = (parent) => {
                 lines.push(`W displayView ${t.value(parent)}`);
