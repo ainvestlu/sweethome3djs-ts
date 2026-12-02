@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore, plain } from '../../support/core.mjs';
-import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { contentManager, recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { javaSection, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { BackgroundImageWizardController, Home, Level, BackgroundImage, URLContent } = page;
@@ -161,4 +162,133 @@ test('BackgroundImageWizardController.finish() without a scale distance throws J
     + 'because the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null');
   assert.equal(home.getBackgroundImage(), null);
   assert.equal(support.edits.length, 0);
+});
+
+// The scenarios of the Java program of tests/unit/fixtures/wizard/java-output.txt ("@ BIWC ..." sections), played on the core: the
+// same calls, the same trace (tests/unit/support/wizard-trace.mjs), compared line by line with what OpenJDK 21 printed on bb90e71.
+const BI_KINDS = {
+  BACK_STEP_ENABLED: 'value', NEXT_STEP_ENABLED: 'value', LAST_STEP: 'value', STEP_VIEW: 'value', STEP_ICON: 'value', TITLE: 'value',
+  RESIZABLE: 'value', STEP: Step, IMAGE: 'value', SCALE_DISTANCE: 'float', SCALE_DISTANCE_POINTS: 'floats', X_ORIGIN: 'float',
+  Y_ORIGIN: 'float',
+};
+
+function biState(t, c) {
+  return `S step=${Step[c.getStep()]} ${t.buttons(c)} image=${t.value(c.getImage())} scale=${t.float(c.getScaleDistance())}`
+    + ` points=${t.floats(c.getScaleDistancePoints())} origin=${t.float(c.getXOrigin())},${t.float(c.getYOrigin())}`
+    + ` ref=${t.value(c.getReferenceBackgroundImage())}`;
+}
+
+function biHome(t, home) {
+  return [`H home=${t.value(home.getBackgroundImage())} selected=${t.value(home.getSelectedLevel())}`,
+    ...home.getLevels().map((level) => `${t.value(level)}=${t.value(level.getBackgroundImage())}`)].join(' ');
+}
+
+function newWizard(t, home, support, unitPreferences = preferences) {
+  const c = new BackgroundImageWizardController(home, unitPreferences, t.factory(), null, support);
+  t.listenAll(c, BI_KINDS);
+  return c;
+}
+
+for (const unit of ['CENTIMETER', 'INCH', 'MILLIMETER']) {
+  test(`BackgroundImageWizardController driven back and forth under ${unit} keeps Java's steps, buttons, floats and edits, and its undoable edits restore the home (BIWC:71-482, WC:245-260; printed by OpenJDK 21)`, () => {
+    const t = tracer(page);
+    const a = t.label(new URLContent('file:/a.png'), 'a.png');
+    const b = t.label(new URLContent('file:/b.png'), 'b.png');
+    const unitPreferences = testPreferences(page);
+    unitPreferences.setUnit(page.LengthUnit[unit]);
+    const home = new Home();
+    const support = t.undoSupport();
+    const c = newWizard(t, home, support, unitPreferences);
+    t.line(biState(t, c));
+    t.act('setImage a', () => c.setImage(a)); t.line(biState(t, c));
+    t.act('setImage a again', () => c.setImage(a)); t.line(biState(t, c));
+    t.act('goToNextStep', () => c.goToNextStep()); t.line(biState(t, c));
+    t.act('setScaleDistance 123.4', () => c.setScaleDistance(123.4)); t.line(biState(t, c));
+    t.act('setScaleDistancePoints 1.1 2.2 3.3 4.4', () => c.setScaleDistancePoints(1.1, 2.2, 3.3, 4.4)); t.line(biState(t, c));
+    t.act('goToNextStep', () => c.goToNextStep()); t.line(biState(t, c));
+    t.act('setOrigin 0.1 -2.54', () => c.setOrigin(0.1, -2.54)); t.line(biState(t, c));
+    t.act('goBackToPreviousStep', () => c.goBackToPreviousStep()); t.line(biState(t, c));
+    t.act('setScaleDistance null', () => c.setScaleDistance(null)); t.line(biState(t, c));
+    t.act('goBackToPreviousStep', () => c.goBackToPreviousStep()); t.line(biState(t, c));
+    t.act('setImage null', () => c.setImage(null)); t.line(biState(t, c));
+    t.act('setImage b', () => c.setImage(b)); t.line(biState(t, c));
+    t.act('goToNextStep', () => c.goToNextStep()); t.line(biState(t, c));
+    t.act('setScaleDistance 2.54', () => c.setScaleDistance(2.54)); t.line(biState(t, c));
+    t.act('goToNextStep', () => c.goToNextStep()); t.line(biState(t, c));
+    t.act('finish', () => c.finish()); t.line(biState(t, c)); t.line(biHome(t, home));
+    const edits = support.edits;
+    t.act('undo', () => edits[0].undo()); t.line(biHome(t, home));
+    t.act('redo', () => edits[0].redo()); t.line(biHome(t, home));
+    const c2 = new BackgroundImageWizardController(home, unitPreferences, t.factory(), null, support);
+    t.listenAll(c2, BI_KINDS);
+    t.line(biState(t, c2));
+    t.act('setImage a', () => c2.setImage(a));
+    t.act('setScaleDistance 1000', () => c2.setScaleDistance(1000));
+    t.act('finish', () => c2.finish()); t.line(biHome(t, home));
+    t.act('undo', () => edits[1].undo()); t.line(biHome(t, home));
+    t.act('undo first', () => edits[0].undo()); t.line(biHome(t, home));
+    t.act('redo first', () => edits[0].redo()); t.line(biHome(t, home));
+    t.act('redo', () => edits[1].redo()); t.line(biHome(t, home));
+    assert.deepEqual(t.lines, javaSection(`BIWC drive ${unit}`));
+  });
+}
+
+test('BackgroundImageWizardController on a level takes the reference image of another level, and its edit reselects the level it changed (BIWC:91-102, 109-176; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const a = t.label(new URLContent('file:/a.png'), 'a.png');
+  const b = t.label(new URLContent('file:/b.png'), 'b.png');
+  const home = new Home();
+  const [l0, l1, l2] = ['l0', 'l1', 'l2'].map((name, i) => t.label(new Level(name, i * 250, 12, 250), name));
+  home.addLevel(l0); home.addLevel(l1); home.addLevel(l2);
+  l2.setBackgroundImage(new BackgroundImage(a, 50.5, 1, 2, 3, 4, 5, 6));
+  home.setSelectedLevel(l1);
+  const support = t.undoSupport();
+  const c = newWizard(t, home, support);
+  const edits = support.edits;
+  t.line(biState(t, c));
+  t.act('setImage b', () => c.setImage(b));
+  t.act('setScaleDistance 10', () => c.setScaleDistance(10));
+  t.act('finish', () => c.finish()); t.line(biHome(t, home));
+  t.act('select l0', () => home.setSelectedLevel(l0)); t.line(biHome(t, home));
+  t.act('undo', () => edits[0].undo()); t.line(biHome(t, home));
+  t.act('select l2', () => home.setSelectedLevel(l2));
+  t.act('redo', () => edits[0].redo()); t.line(biHome(t, home));
+  const modify = new BackgroundImageWizardController(home, preferences, t.factory(), null, t.undoSupport());
+  t.line(biState(t, modify));
+  // BIWC:115-116: the Float scale distance is unboxed for the BackgroundImage constructor
+  t.act('modify finish', () => modify.finish()); t.line(biHome(t, home));
+  assert.deepEqual(t.lines, javaSection('BIWC levels'));
+});
+
+test('BackgroundImageWizardController holds its scale distance, points and origin as Java\'s floats, -0, NaN and infinities included (BIWC:291-353; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const f = newWizard(t, new Home(), t.undoSupport());
+  t.act('setScaleDistance 0', () => f.setScaleDistance(0));
+  t.act('setScaleDistance -0', () => f.setScaleDistance(-0));
+  t.act('setScaleDistance 0 again', () => f.setScaleDistance(0));
+  t.act('setScaleDistance NaN', () => f.setScaleDistance(NaN));
+  t.act('setScaleDistance NaN again', () => f.setScaleDistance(NaN));
+  t.act('setScaleDistance 1e-40', () => f.setScaleDistance(1e-40));
+  t.act('setOrigin -0 NaN', () => f.setOrigin(-0, NaN));
+  t.act('setOrigin -0 NaN again', () => f.setOrigin(-0, NaN));
+  t.act('setOrigin Infinity 0.3', () => f.setOrigin(Infinity, 0.3));
+  t.act('setScaleDistancePoints 0 0 0 0', () => f.setScaleDistancePoints(0, 0, 0, 0));
+  t.act('setScaleDistancePoints -0 0 0 0', () => f.setScaleDistancePoints(-0, 0, 0, 0));
+  t.act('setScaleDistancePoints NaN 0 0 0', () => f.setScaleDistancePoints(NaN, 0, 0, 0));
+  t.act('setScaleDistancePoints NaN 0 0 0 again', () => f.setScaleDistancePoints(NaN, 0, 0, 0));
+  t.line(biState(t, f));
+  assert.deepEqual(t.lines, javaSection('BIWC floats'));
+});
+
+test('BackgroundImageWizardController.getContentManager() answers its content manager, and getStepState() the current step state, one of its three (BIWC:181-212)', () => {
+  const manager = contentManager();
+  const controller = new BackgroundImageWizardController(new Home(), preferences, recordingViewFactory(), manager, undoRecorder(page));
+  assert.equal(controller.getContentManager(), manager); // BIWC:181-183
+  // BIWC:188-212: the current state is the choice step, then the scale step and the origin step it goes to
+  assert.equal(controller.getStepState(), controller.getImageChoiceStepState());
+  controller.goToNextStep();
+  assert.equal(controller.getStepState(), controller.getImageScaleStepState());
+  controller.goToNextStep();
+  assert.equal(controller.getStepState(), controller.getImageOriginStepState());
+  assert.deepEqual(new Set([controller.getImageChoiceStepState(), controller.getImageScaleStepState(), controller.getImageOriginStepState()]).size, 3);
 });

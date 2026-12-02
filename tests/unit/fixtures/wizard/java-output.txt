@@ -1,0 +1,1280 @@
+# // Prints the data of tests/unit/fixtures/wizard/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 1, Task 4:
+# // the wizard family, defects 303 on). It drives the bb90e71 wizard controllers (BackgroundImageWizardController,
+# // ImportedTextureWizardController, ImportedFurnitureWizardController) through scenarios: each "@ <name>" line starts one, which
+# // tests/unit/core/viewcontroller/<Controller>.test.mjs plays on the core with tests/unit/support/wizard-trace.mjs and compares line
+# // by line (that file says what each kind of line holds). Preferences answer their keys (as the tests' doubles do), views are proxies.
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java, and
+# // the sources' resources on the class path for the wizard icons), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/{BackgroundImage,ImportedTexture,ImportedFurniture}WizardController.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > WizardProbe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out WizardProbe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; java -cp out:probe:src/sh3d/src WizardProbe) > java-output.new && mv java-output.new $F/java-output.txt
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class WizardProbe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#   static final StringBuilder OUT = new StringBuilder();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { OUT.append(text).append('\n'); }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof float[][]) {
+#       StringBuilder b = new StringBuilder("[");
+#       for (float[] row : (float[][]) v) {
+#         b.append(b.length() > 1 ? ", " : "").append("[");
+#         for (int i = 0; i < row.length; i++) b.append(i > 0 ? ", " : "").append(Float.toString(row[i]));
+#         b.append("]");
+#       }
+#       return b.append("]").toString();
+#     }
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof URL) { String s = v.toString(); return s.substring(s.indexOf("viewcontroller/") + "viewcontroller/".length()); }
+#     if (v instanceof String) return "'" + v + "'";
+#     if (v instanceof BackgroundImage) {
+#       BackgroundImage i = (BackgroundImage) v;
+#       return "BI(" + fmt(i.getImage()) + " " + fmt(i.getScaleDistance()) + " " + fmt(i.getScaleDistanceXStart()) + " " + fmt(i.getScaleDistanceYStart())
+#           + " " + fmt(i.getScaleDistanceXEnd()) + " " + fmt(i.getScaleDistanceYEnd()) + " " + fmt(i.getXOrigin()) + " " + fmt(i.getYOrigin()) + ")";
+#     }
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder() {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line("E " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   static void listenAll(WizardController c, Enum<?>[] own) throws Exception {
+#     PropertyChangeListener l = recorder();
+#     for (WizardController.Property p : WizardController.Property.values()) c.addPropertyChangeListener(p, l);
+#     for (Enum<?> p : own) c.getClass().getMethod("addPropertyChangeListener", p.getClass(), PropertyChangeListener.class).invoke(c, p, l);
+#   }
+#
+#   static String buttons(WizardController c) {
+#     return "back=" + c.isBackStepEnabled() + " next=" + c.isNextStepEnabled() + " last=" + c.isLastStep()
+#         + " view=" + fmt(c.getStepView()) + " icon=" + fmt(c.getStepIcon()) + " title=" + fmt(c.getTitle()) + " resizable=" + c.isResizable();
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   static UserPreferences preferences() {
+#     UserPreferences p = new UserPreferences() {
+#         { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#         public String getLocalizedString(Class<?> c, String key, Object... args) {
+#           StringBuilder b = new StringBuilder(key);
+#           for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#           return b.toString();
+#         }
+#         public void write() {}
+#         public void addLanguageLibrary(String l) {}
+#         public boolean languageLibraryExists(String l) { return false; }
+#         public void addFurnitureLibrary(String l) {}
+#         public boolean furnitureLibraryExists(String l) { return false; }
+#         public void addTexturesLibrary(String l) {}
+#         public boolean texturesLibraryExists(String l) { return false; }
+#         public List<Library> getLibraries() { return Collections.emptyList(); }
+#       };
+#     return p;
+#   }
+#
+#   static final List<String> FACTORY_CALLS = new ArrayList<String>();
+#   static ViewFactory factory(final Content icon) {
+#     return (ViewFactory) Proxy.newProxyInstance(WizardProbe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         new InvocationHandler() {
+#           public Object invoke(Object proxy, Method method, Object[] args) {
+#             if (method.getName().equals("toString")) return "factory";
+#             StringBuilder b = new StringBuilder("F " + method.getName());
+#             for (Object a : args) b.append(" ").append(a instanceof WizardController ? "controller" : a instanceof UserPreferences ? "preferences" : fmt(a));
+#             line(b.toString());
+#             Class<?> type = method.getReturnType();
+#             Object view = Proxy.newProxyInstance(WizardProbe.class.getClassLoader(), new Class<?>[] {type},
+#                 new InvocationHandler() {
+#                   public Object invoke(Object p, Method m, Object[] a) {
+#                     if (m.getName().equals("getIcon")) return icon;
+#                     if (m.getName().equals("hashCode")) return 1;
+#                     if (m.getName().equals("equals")) return p == a[0];
+#                     return null;
+#                   }
+#                 });
+#             return label(view, method.getName().replace("create", "").replace("View", "") + "-view");
+#           }
+#         });
+#   }
+#
+#   static List<UndoableEdit> EDITS = new ArrayList<UndoableEdit>();
+#   static UndoableEditSupport undoSupport() {
+#     UndoableEditSupport s = new UndoableEditSupport();
+#     s.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           EDITS.add(ev.getEdit());
+#           line("U posted " + ev.getEdit().getPresentationName() + " undo=" + ev.getEdit().getUndoPresentationName()
+#               + " redo=" + ev.getEdit().getRedoPresentationName() + " significant=" + ev.getEdit().isSignificant());
+#         }
+#       });
+#     return s;
+#   }
+#
+#   static Content content(String name) throws Exception {
+#     return label(new URLContent(new URL("file:/" + name)), name);
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     Locale.setDefault(Locale.ENGLISH);
+#     backgroundImage();
+#     texture();
+#     furniture();
+#     System.out.print(OUT);
+#   }
+#
+#   // ---------------------------------------------------------------- BackgroundImageWizardController
+#   static String biState(BackgroundImageWizardController c) {
+#     return "S step=" + fmt(c.getStep()) + " " + buttons(c) + " image=" + fmt(c.getImage()) + " scale=" + fmt(c.getScaleDistance())
+#         + " points=" + fmt(c.getScaleDistancePoints()) + " origin=" + fmt(c.getXOrigin()) + "," + fmt(c.getYOrigin())
+#         + " ref=" + fmt(c.getReferenceBackgroundImage());
+#   }
+#
+#   static String biHome(Home home) {
+#     StringBuilder b = new StringBuilder("H home=" + fmt(home.getBackgroundImage()) + " selected=" + fmt(home.getSelectedLevel()));
+#     for (Level level : home.getLevels()) b.append(" ").append(fmt(level)).append("=").append(fmt(level.getBackgroundImage()));
+#     return b.toString();
+#   }
+#
+#   static void backgroundImage() throws Exception {
+#     final Content a = content("a.png");
+#     final Content b = content("b.png");
+#     for (final LengthUnit unit : new LengthUnit [] {LengthUnit.CENTIMETER, LengthUnit.INCH, LengthUnit.MILLIMETER}) {
+#       line("@ BIWC drive " + unit);
+#       EDITS.clear();
+#       final UserPreferences preferences = preferences();
+#       preferences.setUnit(unit);
+#       final Home home = new Home();
+#       final BackgroundImageWizardController c = new BackgroundImageWizardController(home, preferences, factory(null), null, undoSupport());
+#       listenAll(c, BackgroundImageWizardController.Property.values());
+#       line(biState(c));
+#       act("setImage a", () -> c.setImage(a)); line(biState(c));
+#       act("setImage a again", () -> c.setImage(a)); line(biState(c));
+#       act("goToNextStep", () -> c.goToNextStep()); line(biState(c));
+#       act("setScaleDistance 123.4", () -> c.setScaleDistance(123.4f)); line(biState(c));
+#       act("setScaleDistancePoints 1.1 2.2 3.3 4.4", () -> c.setScaleDistancePoints(1.1f, 2.2f, 3.3f, 4.4f)); line(biState(c));
+#       act("goToNextStep", () -> c.goToNextStep()); line(biState(c));
+#       act("setOrigin 0.1 -2.54", () -> c.setOrigin(0.1f, -2.54f)); line(biState(c));
+#       act("goBackToPreviousStep", () -> c.goBackToPreviousStep()); line(biState(c));
+#       act("setScaleDistance null", () -> c.setScaleDistance(null)); line(biState(c));
+#       act("goBackToPreviousStep", () -> c.goBackToPreviousStep()); line(biState(c));
+#       act("setImage null", () -> c.setImage(null)); line(biState(c));
+#       act("setImage b", () -> c.setImage(b)); line(biState(c));
+#       act("goToNextStep", () -> c.goToNextStep()); line(biState(c));
+#       act("setScaleDistance 2.54", () -> c.setScaleDistance(2.54f)); line(biState(c));
+#       act("goToNextStep", () -> c.goToNextStep()); line(biState(c));
+#       act("finish", () -> c.finish()); line(biState(c)); line(biHome(home));
+#       act("undo", () -> EDITS.get(0).undo()); line(biHome(home));
+#       act("redo", () -> EDITS.get(0).redo()); line(biHome(home));
+#       final BackgroundImageWizardController c2 = new BackgroundImageWizardController(home, preferences, factory(null), null, undoSupport());
+#       listenAll(c2, BackgroundImageWizardController.Property.values());
+#       line(biState(c2));
+#       act("setImage a", () -> c2.setImage(a));
+#       act("setScaleDistance 1000", () -> c2.setScaleDistance(1000f));
+#       act("finish", () -> c2.finish()); line(biHome(home));
+#       act("undo", () -> EDITS.get(1).undo()); line(biHome(home));
+#       act("undo first", () -> EDITS.get(0).undo()); line(biHome(home));
+#       act("redo first", () -> EDITS.get(0).redo()); line(biHome(home));
+#       act("redo", () -> EDITS.get(1).redo()); line(biHome(home));
+#     }
+#
+#     line("@ BIWC levels");
+#     EDITS.clear();
+#     final UserPreferences preferences = preferences();
+#     final Home home = new Home();
+#     final Level l0 = label(new Level("l0", 0, 12, 250), "l0");
+#     final Level l1 = label(new Level("l1", 250, 12, 250), "l1");
+#     final Level l2 = label(new Level("l2", 500, 12, 250), "l2");
+#     home.addLevel(l0); home.addLevel(l1); home.addLevel(l2);
+#     BackgroundImage ref = new BackgroundImage(a, 50.5f, 1, 2, 3, 4, 5, 6);
+#     l2.setBackgroundImage(ref);
+#     home.setSelectedLevel(l1);
+#     final BackgroundImageWizardController c = new BackgroundImageWizardController(home, preferences, factory(null), null, undoSupport());
+#     listenAll(c, BackgroundImageWizardController.Property.values());
+#     line(biState(c));
+#     act("setImage b", () -> c.setImage(b));
+#     act("setScaleDistance 10", () -> c.setScaleDistance(10f));
+#     act("finish", () -> c.finish()); line(biHome(home));
+#     act("select l0", () -> home.setSelectedLevel(l0)); line(biHome(home));
+#     act("undo", () -> EDITS.get(0).undo()); line(biHome(home));
+#     act("select l2", () -> home.setSelectedLevel(l2));
+#     act("redo", () -> EDITS.get(0).redo()); line(biHome(home));
+#     final BackgroundImageWizardController modify = new BackgroundImageWizardController(home, preferences, factory(null), null, undoSupport());
+#     line(biState(modify));
+#     act("modify finish", () -> modify.finish()); line(biHome(home));
+#
+#     line("@ BIWC floats");
+#     final BackgroundImageWizardController f = new BackgroundImageWizardController(new Home(), preferences(), factory(null), null, undoSupport());
+#     listenAll(f, BackgroundImageWizardController.Property.values());
+#     act("setScaleDistance 0", () -> f.setScaleDistance(0f));
+#     act("setScaleDistance -0", () -> f.setScaleDistance(-0f));
+#     act("setScaleDistance 0 again", () -> f.setScaleDistance(0f));
+#     act("setScaleDistance NaN", () -> f.setScaleDistance(Float.NaN));
+#     act("setScaleDistance NaN again", () -> f.setScaleDistance(Float.NaN));
+#     act("setScaleDistance 1e-40", () -> f.setScaleDistance(1e-40f));
+#     act("setOrigin -0 NaN", () -> f.setOrigin(-0f, Float.NaN));
+#     act("setOrigin -0 NaN again", () -> f.setOrigin(-0f, Float.NaN));
+#     act("setOrigin Infinity 0.3", () -> f.setOrigin(Float.POSITIVE_INFINITY, 0.3f));
+#     act("setScaleDistancePoints 0 0 0 0", () -> f.setScaleDistancePoints(0f, 0f, 0f, 0f));
+#     act("setScaleDistancePoints -0 0 0 0", () -> f.setScaleDistancePoints(-0f, 0f, 0f, 0f));
+#     act("setScaleDistancePoints NaN 0 0 0", () -> f.setScaleDistancePoints(Float.NaN, 0f, 0f, 0f));
+#     act("setScaleDistancePoints NaN 0 0 0 again", () -> f.setScaleDistancePoints(Float.NaN, 0f, 0f, 0f));
+#     line(biState(f));
+#   }
+#
+#   // ---------------------------------------------------------------- ImportedTextureWizardController
+#   static String txState(ImportedTextureWizardController c) {
+#     return "S step=" + fmt(c.getStep()) + " " + buttons(c) + " image=" + fmt(c.getImage()) + " name=" + fmt(c.getName())
+#         + " category=" + fmt(c.getCategory()) + " creator=" + fmt(c.getCreator()) + " width=" + fmt(c.getWidth()) + " height=" + fmt(c.getHeight())
+#         + " valid=" + c.isTextureNameValid();
+#   }
+#
+#   static String txCatalog(TexturesCatalog catalog) {
+#     StringBuilder b = new StringBuilder("C");
+#     for (TexturesCategory category : catalog.getCategories()) {
+#       b.append(" ").append(category.getName()).append(":");
+#       for (CatalogTexture t : category.getTextures()) {
+#         b.append(" [").append(fmt(t.getId())).append(" ").append(fmt(t.getName())).append(" ").append(fmt(t.getImage())).append(" ")
+#             .append(fmt(t.getWidth())).append(" ").append(fmt(t.getHeight())).append(" ").append(fmt(t.getCreator())).append(" ")
+#             .append(t.isModifiable()).append("]");
+#       }
+#     }
+#     return b.toString();
+#   }
+#
+#   static ImportedTextureWizardController listenTexture(ImportedTextureWizardController c) throws Exception {
+#     listenAll(c, ImportedTextureWizardController.Property.values());
+#     return c;
+#   }
+#
+#   static void texture() throws Exception {
+#     final Content a = content("a.png");
+#     final Content b = content("b.png");
+#     final ViewFactory factory = factory(null);
+#     line("@ ITWC constructors");
+#     final UserPreferences preferences = preferences();
+#     final CatalogTexture oak = label(new CatalogTexture("Oak", a, 10, 20), "oak");
+#     line(txState(new ImportedTextureWizardController(preferences, factory, null)));
+#     line(txState(new ImportedTextureWizardController("wood", preferences, factory, null)));
+#     line(txState(new ImportedTextureWizardController(oak, preferences, factory, null)));
+#     line(txState(new ImportedTextureWizardController((String) null, preferences, factory, null)));
+#     line(txState(new ImportedTextureWizardController((CatalogTexture) null, preferences, factory, null)));
+#
+#     line("@ ITWC drive");
+#     final TexturesCategory wood = label(new TexturesCategory("Wood"), "wood");
+#     final TexturesCatalog catalog = preferences.getTexturesCatalog();
+#     final ImportedTextureWizardController c = listenTexture(new ImportedTextureWizardController(preferences, factory, null));
+#     line(txState(c));
+#     act("setWidth 10.1", () -> c.setWidth(10.1f));
+#     act("setHeight 20.3", () -> c.setHeight(20.3f)); line(txState(c));
+#     act("goToNextStep", () -> c.goToNextStep()); line(txState(c));
+#     act("setImage a", () -> c.setImage(a)); line(txState(c));
+#     act("goToNextStep", () -> c.goToNextStep()); line(txState(c));
+#     act("setName Oak", () -> c.setName("Oak")); line(txState(c));
+#     act("setCategory wood", () -> c.setCategory(wood)); line(txState(c));
+#     act("setWidth 15.7", () -> c.setWidth(15.7f)); line(txState(c));
+#     act("setHeight 7.3", () -> c.setHeight(7.3f)); line(txState(c));
+#     act("setCreator me", () -> c.setCreator("me")); line(txState(c));
+#     act("goBackToPreviousStep", () -> c.goBackToPreviousStep()); line(txState(c));
+#     act("setWidth 3", () -> c.setWidth(3f)); line(txState(c));
+#     act("setName empty", () -> c.setName("")); line(txState(c));
+#     act("goToNextStep", () -> c.goToNextStep()); line(txState(c));
+#     act("setName Pine", () -> c.setName("Pine")); line(txState(c));
+#     act("setCategory null", () -> c.setCategory(null)); line(txState(c));
+#     act("setCategory wood", () -> c.setCategory(wood)); line(txState(c));
+#     act("finish", () -> c.finish()); line(txState(c)); line(txCatalog(catalog));
+#
+#     line("@ ITWC modify");
+#     final CatalogTexture pine = catalog.getCategories().get(0).getTextures().get(0);
+#     label(pine, "pine");
+#     final ImportedTextureWizardController m = listenTexture(new ImportedTextureWizardController(pine, preferences, factory, null));
+#     line(txState(m));
+#     act("setImage b", () -> m.setImage(b));
+#     act("setName Pine 2", () -> m.setName("Pine 2"));
+#     act("setCategory other", () -> m.setCategory(label(new TexturesCategory("Other"), "other")));
+#     act("setWidth 1e-3", () -> m.setWidth(1e-3f));
+#     act("finish", () -> m.finish()); line(txState(m)); line(txCatalog(catalog));
+#     final ImportedTextureWizardController none = listenTexture(new ImportedTextureWizardController(preferences, factory, null));
+#     act("finish without category", () -> none.finish()); line(txCatalog(catalog));
+#
+#     line("@ ITWC ratios");
+#     final ImportedTextureWizardController r = listenTexture(new ImportedTextureWizardController(preferences, factory, null));
+#     act("setImage a", () -> r.setImage(a));
+#     act("goToNextStep", () -> r.goToNextStep());
+#     act("setWidth 5", () -> r.setWidth(5f)); line(txState(r));
+#     act("setHeight 2", () -> r.setHeight(2f)); line(txState(r));
+#     act("setWidth -0", () -> r.setWidth(-0f)); line(txState(r));
+#     act("goBackToPreviousStep", () -> r.goBackToPreviousStep());
+#     act("setWidth 3", () -> r.setWidth(3f));
+#     act("setHeight 7", () -> r.setHeight(7f));
+#     act("goToNextStep", () -> r.goToNextStep());
+#     act("setWidth 11.3", () -> r.setWidth(11.3f)); line(txState(r));
+#     act("setHeight 0.7", () -> r.setHeight(0.7f)); line(txState(r));
+#     act("setWidth 1234.567", () -> r.setWidth(1234.567f)); line(txState(r));
+#     act("setHeight -0.1", () -> r.setHeight(-0.1f)); line(txState(r));
+#     act("setWidth 0", () -> r.setWidth(0f)); line(txState(r));
+#   }
+#   // ---------------------------------------------------------------- ImportedFurnitureWizardController
+#   static String fuState(ImportedFurnitureWizardController c) {
+#     return "S step=" + fmt(c.getStep()) + " " + buttons(c) + " model=" + fmt(c.getModel()) + " name=" + fmt(c.getName())
+#         + " creator=" + fmt(c.getCreator()) + " size=" + fmt(c.getWidth()) + "," + fmt(c.getDepth()) + "," + fmt(c.getHeight())
+#         + " elevation=" + fmt(c.getElevation()) + " movable=" + c.isMovable() + " door=" + c.isDoorOrWindow()
+#         + " staircase=" + fmt(c.getStaircaseCutOutShape()) + " color=" + fmt(c.getColor()) + " category=" + fmt(c.getCategory())
+#         + " modelSize=" + c.getModelSize() + " rotation=" + fmt(c.getModelRotation()) + " edgeHidden=" + c.isEdgeColorMaterialHidden()
+#         + " backFace=" + c.isBackFaceShown() + " icon=" + fmt(c.getIconYaw()) + "," + fmt(c.getIconPitch()) + "," + fmt(c.getIconScale())
+#         + " proportional=" + c.isProportional() + " valid=" + c.isPieceOfFurnitureNameValid();
+#   }
+#
+#   static String piece(PieceOfFurniture p) {
+#     String s = p.getClass().getSimpleName() + "(" + fmt(p.getName()) + " icon=" + fmt(p.getIcon()) + " model=" + fmt(p.getModel())
+#         + " size=" + fmt(p.getWidth()) + "," + fmt(p.getDepth()) + "," + fmt(p.getHeight()) + " elevation=" + fmt(p.getElevation())
+#         + " movable=" + p.isMovable() + " door=" + p.isDoorOrWindow() + " staircase=" + fmt(p.getStaircaseCutOutShape())
+#         + " color=" + fmt(p.getColor()) + " rotation=" + fmt(p.getModelRotation()) + " flags=" + p.getModelFlags()
+#         + " modelSize=" + fmt(p.getModelSize()) + " creator=" + fmt(p.getCreator());
+#     if (p instanceof CatalogPieceOfFurniture) {
+#       CatalogPieceOfFurniture c = (CatalogPieceOfFurniture) p;
+#       s += " iconAngles=" + fmt(c.getIconYaw()) + "," + fmt(c.getIconPitch()) + "," + fmt(c.getIconScale()) + " proportional=" + c.isProportional()
+#           + " modifiable=" + c.isModifiable();
+#     }
+#     if (p instanceof DoorOrWindow) {
+#       DoorOrWindow d = (DoorOrWindow) p;
+#       s += " wallThickness=" + fmt(d.getWallThickness()) + " wallDistance=" + fmt(d.getWallDistance()) + " sashes=" + d.getSashes().length;
+#     }
+#     return s + ")";
+#   }
+#
+#   static String fuHome(Home home) {
+#     StringBuilder b = new StringBuilder("H locked=" + home.isBasePlanLocked() + " allLevels=" + home.isAllLevelsSelection() + " selected=[");
+#     for (Selectable item : home.getSelectedItems()) b.append(item instanceof PieceOfFurniture ? fmt(((PieceOfFurniture) item).getName()) : fmt(item)).append(";");
+#     b.append("] furniture=");
+#     for (HomePieceOfFurniture p : home.getFurniture()) b.append(" ").append(piece(p));
+#     return b.toString();
+#   }
+#
+#   static String fuCatalog(FurnitureCatalog catalog) {
+#     StringBuilder b = new StringBuilder("C");
+#     for (FurnitureCategory category : catalog.getCategories()) {
+#       b.append(" ").append(category.getName()).append(":");
+#       for (CatalogPieceOfFurniture p : category.getFurniture()) b.append(" ").append(piece(p));
+#     }
+#     return b.toString();
+#   }
+#
+#   static ImportedFurnitureWizardController listenFurniture(ImportedFurnitureWizardController c) throws Exception {
+#     listenAll(c, ImportedFurnitureWizardController.Property.values());
+#     return c;
+#   }
+#
+#   static void furniture() throws Exception {
+#     final Content m = content("m.obj");
+#     final Content m2 = content("m2.obj");
+#     final Content icon = content("icon.png");
+#     final ViewFactory factory = factory(icon);
+#     line("@ IFWC constructors");
+#     final UserPreferences preferences = preferences();
+#     final CatalogPieceOfFurniture chair = label(new CatalogPieceOfFurniture("Chair", icon, m, 40, 45, 90, true, false), "chair");
+#     final Home home = new Home();
+#     final FurnitureController furnitureController = new FurnitureController(home, preferences, factory);
+#     final UndoableEditSupport support = undoSupport();
+#     line(fuState(new ImportedFurnitureWizardController(preferences, factory, null)));
+#     line(fuState(new ImportedFurnitureWizardController("chair.obj", preferences, factory, null)));
+#     line(fuState(new ImportedFurnitureWizardController(chair, preferences, factory, null)));
+#     line(fuState(new ImportedFurnitureWizardController((String) null, preferences, factory, null)));
+#     line(fuState(new ImportedFurnitureWizardController((CatalogPieceOfFurniture) null, preferences, factory, null)));
+#     line(fuState(new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, support)));
+#     line(fuState(new ImportedFurnitureWizardController(home, "table.obj", preferences, furnitureController, factory, null, support)));
+#     line(fuState(new ImportedFurnitureWizardController((Home) null, preferences, furnitureController, factory, null, support)));
+#     line(fuState(new ImportedFurnitureWizardController(home, null, preferences, null, factory, null, null)));
+#
+#     line("@ IFWC drive");
+#     EDITS.clear();
+#     final HomePieceOfFurniture existing = new HomePieceOfFurniture(chair);
+#     home.addPieceOfFurniture(existing);
+#     home.setSelectedItems(Arrays.<Selectable>asList(existing));
+#     home.setBasePlanLocked(true);
+#     home.setAllLevelsSelection(true);
+#     final FurnitureCategory seats = label(new FurnitureCategory("Seats"), "seats");
+#     final FurnitureCatalog catalog = preferences.getFurnitureCatalog();
+#     final ImportedFurnitureWizardController c = listenFurniture(new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, support));
+#     line(fuState(c));
+#     act("setModel m", () -> c.setModel(m)); line(fuState(c));
+#     act("setModel null", () -> c.setModel(null)); line(fuState(c));
+#     act("setModel m", () -> c.setModel(m));
+#     act("goToNextStep", () -> c.goToNextStep()); line(fuState(c));
+#     act("setModel null", () -> c.setModel(null)); line(fuState(c));
+#     act("goBackToPreviousStep", () -> c.goBackToPreviousStep()); line(fuState(c));
+#     act("setModel m2", () -> c.setModel(m2)); line(fuState(c));
+#     act("goToNextStep", () -> c.goToNextStep());
+#     act("goToNextStep", () -> c.goToNextStep()); line(fuState(c));
+#     act("setName Chair", () -> c.setName("Chair")); line(fuState(c));
+#     act("setWidth 50.3", () -> c.setWidth(50.3f));
+#     act("setDepth 40.1", () -> c.setDepth(40.1f));
+#     act("setHeight 90.7", () -> c.setHeight(90.7f)); line(fuState(c));
+#     act("setProportional true", () -> c.setProportional(true));
+#     act("setWidth 100.6", () -> c.setWidth(100.6f)); line(fuState(c));
+#     act("setDepth 0", () -> c.setDepth(0f)); line(fuState(c));
+#     act("setHeight -3", () -> c.setHeight(-3f)); line(fuState(c));
+#     act("setWidth 33.3", () -> c.setWidth(33.3f)); line(fuState(c));
+#     act("setDepth 12.345", () -> c.setDepth(12.345f)); line(fuState(c));
+#     act("setProportional false", () -> c.setProportional(false));
+#     act("setWidth 60", () -> c.setWidth(60f)); line(fuState(c));
+#     act("setElevation 10.5", () -> c.setElevation(10.5f));
+#     act("setMovable true", () -> c.setMovable(true));
+#     act("setDoorOrWindow true", () -> c.setDoorOrWindow(true)); line(fuState(c));
+#     act("setStaircaseCutOutShape M0,0 L1,1", () -> c.setStaircaseCutOutShape("M0,0 L1,1")); line(fuState(c));
+#     act("setStaircaseCutOutShape null", () -> c.setStaircaseCutOutShape(null));
+#     act("setMovable true", () -> c.setMovable(true));
+#     act("setColor 16711680", () -> c.setColor(16711680));
+#     act("setColor 16711680 again", () -> c.setColor(16711680));
+#     act("setCategory seats", () -> c.setCategory(seats));
+#     act("setCreator me", () -> c.setCreator("me"));
+#     act("setModelSize 123456789012", () -> c.setModelSize(123456789012L));
+#     act("setModelRotation", () -> c.setModelRotation(new float [][] {{1, 0, 0}, {0, 0, 1}, {0, -1, 0}}));
+#     act("setEdgeColorMaterialHidden true", () -> c.setEdgeColorMaterialHidden(true));
+#     act("setBackFaceShown true", () -> c.setBackFaceShown(true)); line(fuState(c));
+#     act("goToNextStep", () -> c.goToNextStep()); line(fuState(c));
+#     act("setIconYaw 0.3", () -> c.setIconYaw(0.3f));
+#     act("setIconPitch -0.2", () -> c.setIconPitch(-0.2f));
+#     act("setIconScale 1.1", () -> c.setIconScale(1.1f));
+#     act("goBackToPreviousStep", () -> c.goBackToPreviousStep()); line(fuState(c));
+#     act("setName empty", () -> c.setName("")); line(fuState(c));
+#     act("setName Chair", () -> c.setName("Chair"));
+#     act("goToNextStep", () -> c.goToNextStep()); line(fuState(c));
+#     line(fuHome(home));
+#     act("finish", () -> c.finish()); line(fuHome(home)); line(fuCatalog(catalog));
+#     act("undo", () -> EDITS.get(0).undo()); line(fuHome(home));
+#     act("redo", () -> EDITS.get(0).redo()); line(fuHome(home));
+#     act("undo again", () -> EDITS.get(0).undo()); line(fuHome(home));
+#
+#     line("@ IFWC catalog");
+#     final ImportedFurnitureWizardController d = listenFurniture(new ImportedFurnitureWizardController(preferences, factory, null));
+#     act("setModel m", () -> d.setModel(m));
+#     act("setName Door", () -> d.setName("Door"));
+#     act("setDoorOrWindow true", () -> d.setDoorOrWindow(true));
+#     act("setWidth 91.5", () -> d.setWidth(91.5f));
+#     act("finish without category", () -> d.finish()); line(fuCatalog(catalog));
+#     final FurnitureCategory doors = label(new FurnitureCategory("Doors"), "doors");
+#     act("setCategory doors", () -> d.setCategory(doors));
+#     act("finish", () -> d.finish()); line(fuCatalog(catalog));
+#     CatalogPieceOfFurniture found = null;
+#     for (FurnitureCategory category : catalog.getCategories()) if (category.getName().equals("Doors")) found = category.getFurniture().get(0);
+#     final CatalogPieceOfFurniture door = label(found, "door");
+#     final ImportedFurnitureWizardController e = listenFurniture(new ImportedFurnitureWizardController(door, preferences, factory, null));
+#     line(fuState(e));
+#     act("setName Door 2", () -> e.setName("Door 2"));
+#     act("setModel m2", () -> e.setModel(m2));
+#     act("setCategory seats", () -> e.setCategory(seats));
+#     act("finish", () -> e.finish()); line(fuCatalog(catalog));
+#     final ImportedFurnitureWizardController g = listenFurniture(new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, null));
+#     act("setName Lamp", () -> g.setName("Lamp"));
+#     act("finish without undo support", () -> g.finish()); line(fuHome(home));
+#
+#     line("@ IFWC floats");
+#     final ImportedFurnitureWizardController f = listenFurniture(new ImportedFurnitureWizardController(preferences, factory, null));
+#     act("setWidth 0", () -> f.setWidth(0f));
+#     act("setWidth -0", () -> f.setWidth(-0f));
+#     act("setWidth 0.0005", () -> f.setWidth(0.0005f));
+#     act("setWidth NaN", () -> f.setWidth(Float.NaN));
+#     act("setWidth NaN again", () -> f.setWidth(Float.NaN));
+#     act("setDepth 1e-40", () -> f.setDepth(1e-40f));
+#     act("setHeight Infinity", () -> f.setHeight(Float.POSITIVE_INFINITY));
+#     act("setElevation -0", () -> f.setElevation(-0f));
+#     act("setElevation 0.1", () -> f.setElevation(0.1f));
+#     act("setIconYaw 3.14159265", () -> f.setIconYaw(3.14159265f));
+#     act("setIconPitch NaN", () -> f.setIconPitch(Float.NaN));
+#     act("setIconScale 2.2", () -> f.setIconScale(2.2f));
+#     line(fuState(f));
+#     act("setModel m", () -> f.setModel(m));
+#     act("goToNextStep", () -> f.goToNextStep());
+#     act("goToNextStep", () -> f.goToNextStep());
+#     act("setWidth 7", () -> f.setWidth(7f));
+#     act("setDepth 3", () -> f.setDepth(3f));
+#     act("setHeight 11", () -> f.setHeight(11f));
+#     act("setProportional true", () -> f.setProportional(true));
+#     act("setWidth 9.9", () -> f.setWidth(9.9f)); line(fuState(f));
+#     act("setHeight 0.0001", () -> f.setHeight(0.0001f)); line(fuState(f));
+#     act("setDepth 0.4", () -> f.setDepth(0.4f)); line(fuState(f));
+#     act("setWidth NaN", () -> f.setWidth(Float.NaN)); line(fuState(f));
+#     act("setWidth 5", () -> f.setWidth(5f)); line(fuState(f));
+#     act("goToNextStep", () -> f.goToNextStep());
+#     act("setWidth 10", () -> f.setWidth(10f)); line(fuState(f));
+#   }
+# }
+@ BIWC drive CENTIMETER
+F createBackgroundImageWizardStepsView null preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a again
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP CHOICE SCALE
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setScaleDistance 123.4
+E NEXT_STEP_ENABLED false true
+E SCALE_DISTANCE null 123.4
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setScaleDistancePoints 1.1 2.2 3.3 4.4
+E SCALE_DISTANCE_POINTS [[0.0, 0.0], [0.0, 0.0]] [[1.1, 2.2], [3.3, 4.4]]
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.0,0.0 ref=null
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP SCALE ORIGIN
+E LAST_STEP false true
+E NEXT_STEP_ENABLED false true
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.0,0.0 ref=null
+A setOrigin 0.1 -2.54
+E X_ORIGIN 0.0 0.1
+E Y_ORIGIN 0.0 -2.54
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goBackToPreviousStep
+E LAST_STEP true false
+E STEP ORIGIN SCALE
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setScaleDistance null
+E NEXT_STEP_ENABLED true false
+E SCALE_DISTANCE 123.4 null
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goBackToPreviousStep
+E BACK_STEP_ENABLED true false
+E NEXT_STEP_ENABLED false true
+E STEP SCALE CHOICE
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setImage null
+E NEXT_STEP_ENABLED true false
+E IMAGE a.png null
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setImage b
+E NEXT_STEP_ENABLED false true
+E IMAGE null b.png
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP CHOICE SCALE
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setScaleDistance 2.54
+E NEXT_STEP_ENABLED false true
+E SCALE_DISTANCE null 2.54
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goToNextStep
+E LAST_STEP false true
+E STEP SCALE ORIGIN
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A finish
+U posted undoImportBackgroundImageName undo=Undo undoImportBackgroundImageName redo=Redo undoImportBackgroundImageName significant=true
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A undo
+H home=null selected=null
+A redo
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+F createBackgroundImageWizardStepsView BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+A setScaleDistance 1000
+E SCALE_DISTANCE null 1000.0
+A finish
+U posted undoModifyBackgroundImageName undo=Undo undoModifyBackgroundImageName redo=Redo undoModifyBackgroundImageName significant=true
+H home=BI(a.png 1000.0 0.0 0.0 0.0 0.0 0.0 0.0) selected=null
+A undo
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A undo first
+H home=null selected=null
+A redo first
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A redo
+H home=BI(a.png 1000.0 0.0 0.0 0.0 0.0 0.0 0.0) selected=null
+@ BIWC drive INCH
+F createBackgroundImageWizardStepsView null preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a again
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP CHOICE SCALE
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setScaleDistance 123.4
+E NEXT_STEP_ENABLED false true
+E SCALE_DISTANCE null 123.4
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setScaleDistancePoints 1.1 2.2 3.3 4.4
+E SCALE_DISTANCE_POINTS [[0.0, 0.0], [0.0, 0.0]] [[1.1, 2.2], [3.3, 4.4]]
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.0,0.0 ref=null
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP SCALE ORIGIN
+E LAST_STEP false true
+E NEXT_STEP_ENABLED false true
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.0,0.0 ref=null
+A setOrigin 0.1 -2.54
+E X_ORIGIN 0.0 0.1
+E Y_ORIGIN 0.0 -2.54
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goBackToPreviousStep
+E LAST_STEP true false
+E STEP ORIGIN SCALE
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setScaleDistance null
+E NEXT_STEP_ENABLED true false
+E SCALE_DISTANCE 123.4 null
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goBackToPreviousStep
+E BACK_STEP_ENABLED true false
+E NEXT_STEP_ENABLED false true
+E STEP SCALE CHOICE
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setImage null
+E NEXT_STEP_ENABLED true false
+E IMAGE a.png null
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setImage b
+E NEXT_STEP_ENABLED false true
+E IMAGE null b.png
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP CHOICE SCALE
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setScaleDistance 2.54
+E NEXT_STEP_ENABLED false true
+E SCALE_DISTANCE null 2.54
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goToNextStep
+E LAST_STEP false true
+E STEP SCALE ORIGIN
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A finish
+U posted undoImportBackgroundImageName undo=Undo undoImportBackgroundImageName redo=Redo undoImportBackgroundImageName significant=true
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A undo
+H home=null selected=null
+A redo
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+F createBackgroundImageWizardStepsView BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+A setScaleDistance 1000
+E SCALE_DISTANCE null 1000.0
+A finish
+U posted undoModifyBackgroundImageName undo=Undo undoModifyBackgroundImageName redo=Redo undoModifyBackgroundImageName significant=true
+H home=BI(a.png 1000.0 0.0 0.0 0.0 0.0 0.0 0.0) selected=null
+A undo
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A undo first
+H home=null selected=null
+A redo first
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A redo
+H home=BI(a.png 1000.0 0.0 0.0 0.0 0.0 0.0 0.0) selected=null
+@ BIWC drive MILLIMETER
+F createBackgroundImageWizardStepsView null preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a again
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP CHOICE SCALE
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setScaleDistance 123.4
+E NEXT_STEP_ENABLED false true
+E SCALE_DISTANCE null 123.4
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setScaleDistancePoints 1.1 2.2 3.3 4.4
+E SCALE_DISTANCE_POINTS [[0.0, 0.0], [0.0, 0.0]] [[1.1, 2.2], [3.3, 4.4]]
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.0,0.0 ref=null
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP SCALE ORIGIN
+E LAST_STEP false true
+E NEXT_STEP_ENABLED false true
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.0,0.0 ref=null
+A setOrigin 0.1 -2.54
+E X_ORIGIN 0.0 0.1
+E Y_ORIGIN 0.0 -2.54
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goBackToPreviousStep
+E LAST_STEP true false
+E STEP ORIGIN SCALE
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=123.4 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setScaleDistance null
+E NEXT_STEP_ENABLED true false
+E SCALE_DISTANCE 123.4 null
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goBackToPreviousStep
+E BACK_STEP_ENABLED true false
+E NEXT_STEP_ENABLED false true
+E STEP SCALE CHOICE
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=a.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setImage null
+E NEXT_STEP_ENABLED true false
+E IMAGE a.png null
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setImage b
+E NEXT_STEP_ENABLED false true
+E IMAGE null b.png
+S step=CHOICE back=false next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP CHOICE SCALE
+S step=SCALE back=true next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=null points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A setScaleDistance 2.54
+E NEXT_STEP_ENABLED false true
+E SCALE_DISTANCE null 2.54
+S step=SCALE back=true next=true last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A goToNextStep
+E LAST_STEP false true
+E STEP SCALE ORIGIN
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+A finish
+U posted undoImportBackgroundImageName undo=Undo undoImportBackgroundImageName redo=Redo undoImportBackgroundImageName significant=true
+S step=ORIGIN back=true next=true last=true view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=b.png scale=2.54 points=[[1.1, 2.2], [3.3, 4.4]] origin=0.1,-2.54 ref=null
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A undo
+H home=null selected=null
+A redo
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+F createBackgroundImageWizardStepsView BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=null
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+A setScaleDistance 1000
+E SCALE_DISTANCE null 1000.0
+A finish
+U posted undoModifyBackgroundImageName undo=Undo undoModifyBackgroundImageName redo=Redo undoModifyBackgroundImageName significant=true
+H home=BI(a.png 1000.0 0.0 0.0 0.0 0.0 0.0 0.0) selected=null
+A undo
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A undo first
+H home=null selected=null
+A redo first
+H home=BI(b.png 2.54 1.1 2.2 3.3 4.4 0.1 -2.54) selected=null
+A redo
+H home=BI(a.png 1000.0 0.0 0.0 0.0 0.0 0.0 0.0) selected=null
+@ BIWC levels
+F createBackgroundImageWizardStepsView null preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+A setImage b
+E NEXT_STEP_ENABLED false true
+E IMAGE null b.png
+A setScaleDistance 10
+E SCALE_DISTANCE null 10.0
+A finish
+U posted undoImportBackgroundImageName undo=Undo undoImportBackgroundImageName redo=Redo undoImportBackgroundImageName significant=true
+H home=null selected=l1 l0=null l1=BI(b.png 10.0 0.0 0.0 0.0 0.0 0.0 0.0) l2=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+A select l0
+H home=null selected=l0 l0=null l1=BI(b.png 10.0 0.0 0.0 0.0 0.0 0.0 0.0) l2=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+A undo
+H home=null selected=l1 l0=null l1=null l2=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+A select l2
+A redo
+H home=null selected=l1 l0=null l1=BI(b.png 10.0 0.0 0.0 0.0 0.0 0.0 0.0) l2=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+F createBackgroundImageWizardStepsView BI(b.png 10.0 0.0 0.0 0.0 0.0 0.0 0.0) preferences controller
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=null points=[[0.0, 0.0], [0.0, 0.0]] origin=0.0,0.0 ref=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+A modify finish
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null
+H home=null selected=l1 l0=null l1=BI(b.png 10.0 0.0 0.0 0.0 0.0 0.0 0.0) l2=BI(a.png 50.5 1.0 2.0 3.0 4.0 5.0 6.0)
+@ BIWC floats
+F createBackgroundImageWizardStepsView null preferences controller
+A setScaleDistance 0
+E SCALE_DISTANCE null 0.0
+A setScaleDistance -0
+E SCALE_DISTANCE 0.0 -0.0
+A setScaleDistance 0 again
+E SCALE_DISTANCE -0.0 0.0
+A setScaleDistance NaN
+E SCALE_DISTANCE 0.0 NaN
+A setScaleDistance NaN again
+A setScaleDistance 1e-40
+E SCALE_DISTANCE NaN 1.0E-40
+A setOrigin -0 NaN
+E Y_ORIGIN 0.0 NaN
+A setOrigin -0 NaN again
+A setOrigin Infinity 0.3
+E X_ORIGIN 0.0 Infinity
+E Y_ORIGIN NaN 0.3
+A setScaleDistancePoints 0 0 0 0
+A setScaleDistancePoints -0 0 0 0
+A setScaleDistancePoints NaN 0 0 0
+E SCALE_DISTANCE_POINTS [[0.0, 0.0], [0.0, 0.0]] [[NaN, 0.0], [0.0, 0.0]]
+A setScaleDistancePoints NaN 0 0 0 again
+E SCALE_DISTANCE_POINTS [[NaN, 0.0], [0.0, 0.0]] [[NaN, 0.0], [0.0, 0.0]]
+S step=CHOICE back=false next=false last=false view=BackgroundImageWizardSteps-view icon=resources/backgroundImageWizard.png title='wizard.title' resizable=true image=null scale=1.0E-40 points=[[NaN, 0.0], [0.0, 0.0]] origin=Infinity,0.3 ref=null
+@ ITWC constructors
+F createImportedTextureWizardStepsView null null preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+F createImportedTextureWizardStepsView null 'wood' preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+F createImportedTextureWizardStepsView oak null preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='modifyTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+F createImportedTextureWizardStepsView null null preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+F createImportedTextureWizardStepsView null null preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+@ ITWC drive
+F createImportedTextureWizardStepsView null null preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+A setWidth 10.1
+E WIDTH 0.0 10.1
+A setHeight 20.3
+E HEIGHT 0.0 20.3
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=10.1 height=20.3 valid=false
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E STEP IMAGE ATTRIBUTES
+E LAST_STEP false true
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=10.1 height=20.3 valid=false
+A setImage a
+E IMAGE null a.png
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=10.1 height=20.3 valid=false
+A goToNextStep
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=10.1 height=20.3 valid=false
+A setName Oak
+E NAME null 'Oak'
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=null creator=null width=10.1 height=20.3 valid=false
+A setCategory wood
+E CATEGORY null wood
+E NEXT_STEP_ENABLED false true
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=wood creator=null width=10.1 height=20.3 valid=true
+A setWidth 15.7
+E WIDTH 10.1 15.7
+E HEIGHT 20.3 31.555443
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=wood creator=null width=15.7 height=31.555443 valid=true
+A setHeight 7.3
+E HEIGHT 31.555443 7.3
+E WIDTH 15.7 3.63202
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=wood creator=null width=3.63202 height=7.3 valid=true
+A setCreator me
+E CREATOR null 'me'
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=wood creator='me' width=3.63202 height=7.3 valid=true
+A goBackToPreviousStep
+E BACK_STEP_ENABLED true false
+E LAST_STEP true false
+E STEP ATTRIBUTES IMAGE
+S step=IMAGE back=false next=true last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=wood creator='me' width=3.63202 height=7.3 valid=true
+A setWidth 3
+E WIDTH 3.63202 3.0
+S step=IMAGE back=false next=true last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Oak' category=wood creator='me' width=3.0 height=7.3 valid=true
+A setName empty
+E NAME 'Oak' ''
+S step=IMAGE back=false next=true last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='' category=wood creator='me' width=3.0 height=7.3 valid=false
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E LAST_STEP false true
+E STEP IMAGE ATTRIBUTES
+E NEXT_STEP_ENABLED true false
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='' category=wood creator='me' width=3.0 height=7.3 valid=false
+A setName Pine
+E NAME '' 'Pine'
+E NEXT_STEP_ENABLED false true
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Pine' category=wood creator='me' width=3.0 height=7.3 valid=true
+A setCategory null
+E CATEGORY wood null
+E NEXT_STEP_ENABLED true false
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Pine' category=null creator='me' width=3.0 height=7.3 valid=false
+A setCategory wood
+E CATEGORY null wood
+E NEXT_STEP_ENABLED false true
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Pine' category=wood creator='me' width=3.0 height=7.3 valid=true
+A finish
+S step=ATTRIBUTES back=true next=true last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name='Pine' category=wood creator='me' width=3.0 height=7.3 valid=true
+C Wood: [null 'Pine' a.png 3.0 7.3 'me' true]
+@ ITWC modify
+F createImportedTextureWizardStepsView pine null preferences controller
+S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='modifyTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+A setImage b
+E NEXT_STEP_ENABLED false true
+E IMAGE null b.png
+A setName Pine 2
+E NAME null 'Pine 2'
+A setCategory other
+E CATEGORY null other
+A setWidth 1e-3
+E WIDTH 0.0 0.001
+A finish
+S step=IMAGE back=false next=true last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='modifyTextureWizard.title' resizable=false image=b.png name='Pine 2' category=other creator=null width=0.001 height=0.0 valid=true
+C Other: [null 'Pine 2' b.png 0.001 0.0 null true]
+F createImportedTextureWizardStepsView null null preferences controller
+A finish without category
+X java.lang.NullPointerException: Cannot read field "name" because "category" is null
+C Other: [null 'Pine 2' b.png 0.001 0.0 null true]
+@ ITWC ratios
+F createImportedTextureWizardStepsView null null preferences controller
+A setImage a
+E NEXT_STEP_ENABLED false true
+E IMAGE null a.png
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP IMAGE ATTRIBUTES
+E LAST_STEP false true
+A setWidth 5
+E WIDTH 0.0 5.0
+E HEIGHT 0.0 NaN
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=5.0 height=NaN valid=false
+A setHeight 2
+E HEIGHT NaN 2.0
+E WIDTH 5.0 NaN
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=NaN height=2.0 valid=false
+A setWidth -0
+E WIDTH NaN -0.0
+E HEIGHT 2.0 NaN
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=-0.0 height=NaN valid=false
+A goBackToPreviousStep
+E BACK_STEP_ENABLED true false
+E NEXT_STEP_ENABLED false true
+E LAST_STEP true false
+E STEP ATTRIBUTES IMAGE
+A setWidth 3
+E WIDTH -0.0 3.0
+A setHeight 7
+E HEIGHT NaN 7.0
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E LAST_STEP false true
+E STEP IMAGE ATTRIBUTES
+A setWidth 11.3
+E WIDTH 3.0 11.3
+E HEIGHT 7.0 26.366667
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=11.3 height=26.366667 valid=false
+A setHeight 0.7
+E HEIGHT 26.366667 0.7
+E WIDTH 11.3 0.3
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=0.3 height=0.7 valid=false
+A setWidth 1234.567
+E WIDTH 0.3 1234.567
+E HEIGHT 0.7 2880.6562
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=1234.567 height=2880.6562 valid=false
+A setHeight -0.1
+E HEIGHT 2880.6562 -0.1
+E WIDTH 1234.567 -0.042857148
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=-0.042857148 height=-0.1 valid=false
+A setWidth 0
+E WIDTH -0.042857148 0.0
+E HEIGHT -0.1 0.0
+S step=ATTRIBUTES back=true next=false last=true view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=a.png name=null category=null creator=null width=0.0 height=0.0 valid=false
+@ IFWC constructors
+F createImportedFurnitureWizardStepsView null null false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null 'chair.obj' false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView chair null false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='modifyFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null null false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null null false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null null true preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null 'table.obj' true preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null null false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+F createImportedFurnitureWizardStepsView null null true preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+@ IFWC drive
+F createImportedFurnitureWizardStepsView null null true preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setModel m
+E NEXT_STEP_ENABLED false true
+E MODEL null m.obj
+S step=MODEL back=false next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setModel null
+E NEXT_STEP_ENABLED true false
+E MODEL m.obj null
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setModel m
+E NEXT_STEP_ENABLED false true
+E MODEL null m.obj
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP MODEL ROTATION
+E NEXT_STEP_ENABLED false true
+S step=ROTATION back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setModel null
+E MODEL m.obj null
+S step=ROTATION back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A goBackToPreviousStep
+E BACK_STEP_ENABLED true false
+E STEP ROTATION MODEL
+E NEXT_STEP_ENABLED true false
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setModel m2
+E MODEL null m2.obj
+E NEXT_STEP_ENABLED false true
+S step=MODEL back=false next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E STEP MODEL ROTATION
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ROTATION ATTRIBUTES
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setName Chair
+E NAME null 'Chair'
+E NEXT_STEP_ENABLED false true
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=true
+A setWidth 50.3
+E WIDTH 0.0 50.3
+A setDepth 40.1
+E DEPTH 0.0 40.1
+A setHeight 90.7
+E HEIGHT 0.0 90.7
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=50.3,40.1,90.7 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=true
+A setProportional true
+E PROPORTIONAL false true
+A setWidth 100.6
+E WIDTH 50.3 100.6
+E DEPTH 40.1 80.2
+E HEIGHT 90.7 181.4
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=100.6,80.2,181.4 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=true valid=true
+A setDepth 0
+E DEPTH 80.2 0.001
+E WIDTH 100.6 0.0012543641
+E HEIGHT 181.4 0.0022618454
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=0.0012543641,0.001,0.0022618454 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=true valid=true
+A setHeight -3
+E HEIGHT 0.0022618454 0.001
+E WIDTH 0.0012543641 0.001
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=0.001,0.001,0.001 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=true valid=true
+A setWidth 33.3
+E WIDTH 0.001 33.3
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=33.3,0.001,0.001 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=true valid=true
+A setDepth 12.345
+E DEPTH 0.001 12.345
+E WIDTH 33.3 411088.5
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=411088.5,12.345,0.001 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=true valid=true
+A setProportional false
+E PROPORTIONAL true false
+A setWidth 60
+E WIDTH 411088.5 60.0
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=60.0,12.345,0.001 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=true
+A setElevation 10.5
+E ELEVATION 0.0 10.5
+A setMovable true
+E MOVABLE false true
+A setDoorOrWindow true
+E DOOR_OR_WINDOW false true
+E MOVABLE true false
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=60.0,12.345,0.001 elevation=10.5 movable=false door=true staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=true
+A setStaircaseCutOutShape M0,0 L1,1
+E STAIRCASE_CUT_OUT_SHAPE null 'M0,0 L1,1'
+E DOOR_OR_WINDOW true false
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator=null size=60.0,12.345,0.001 elevation=10.5 movable=false door=false staircase='M0,0 L1,1' color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=true
+A setStaircaseCutOutShape null
+E STAIRCASE_CUT_OUT_SHAPE 'M0,0 L1,1' null
+A setMovable true
+E MOVABLE false true
+A setColor 16711680
+E COLOR null 16711680
+A setColor 16711680 again
+A setCategory seats
+E CATEGORY null seats
+A setCreator me
+E CREATOR null 'me'
+A setModelSize 123456789012
+E MODEL_SIZE 0 123456789012
+A setModelRotation
+E MODEL_ROTATION null [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]]
+A setEdgeColorMaterialHidden true
+E EDGE_COLOR_MATERIAL_HIDDEN false true
+A setBackFaceShown true
+E BACK_FACE_SHOWN false true
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator='me' size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 category=seats modelSize=123456789012 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] edgeHidden=true backFace=true icon=0.0,0.0,0.0 proportional=false valid=true
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ATTRIBUTES ICON
+E LAST_STEP false true
+E NEXT_STEP_ENABLED false true
+S step=ICON back=true next=true last=true view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator='me' size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 category=seats modelSize=123456789012 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] edgeHidden=true backFace=true icon=0.0,0.0,0.0 proportional=false valid=true
+A setIconYaw 0.3
+E ICON_YAW 0.0 0.3
+A setIconPitch -0.2
+E ICON_PITCH 0.0 -0.2
+A setIconScale 1.1
+E ICON_SCALE 0.0 1.1
+A goBackToPreviousStep
+E LAST_STEP true false
+E STEP ICON ATTRIBUTES
+S step=ATTRIBUTES back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator='me' size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 category=seats modelSize=123456789012 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] edgeHidden=true backFace=true icon=0.3,-0.2,1.1 proportional=false valid=true
+A setName empty
+E NAME 'Chair' ''
+E NEXT_STEP_ENABLED true false
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='' creator='me' size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 category=seats modelSize=123456789012 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] edgeHidden=true backFace=true icon=0.3,-0.2,1.1 proportional=false valid=false
+A setName Chair
+E NAME '' 'Chair'
+E NEXT_STEP_ENABLED false true
+A goToNextStep
+E LAST_STEP false true
+E STEP ATTRIBUTES ICON
+S step=ICON back=true next=true last=true view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m2.obj name='Chair' creator='me' size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 category=seats modelSize=123456789012 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] edgeHidden=true backFace=true icon=0.3,-0.2,1.1 proportional=false valid=true
+H locked=true allLevels=true selected=['Chair';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null)
+A finish
+U posted undoImportFurnitureName undo=Undo undoImportFurnitureName redo=Redo undoImportFurnitureName significant=true
+H locked=true allLevels=false selected=['Chair';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null) HomePieceOfFurniture('Chair' icon=icon.png model=m2.obj size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] flags=3 modelSize=123456789012 creator='me')
+C Seats: CatalogPieceOfFurniture('Chair' icon=icon.png model=m2.obj size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] flags=3 modelSize=123456789012 creator='me' iconAngles=0.3,-0.2,1.1 proportional=false modifiable=true)
+A undo
+H locked=true allLevels=true selected=['Chair';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null)
+A redo
+H locked=true allLevels=false selected=['Chair';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null) HomePieceOfFurniture('Chair' icon=icon.png model=m2.obj size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] flags=3 modelSize=123456789012 creator='me')
+A undo again
+H locked=true allLevels=true selected=['Chair';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null)
+@ IFWC catalog
+F createImportedFurnitureWizardStepsView null null false preferences controller
+A setModel m
+E NEXT_STEP_ENABLED false true
+E MODEL null m.obj
+A setName Door
+E NAME null 'Door'
+A setDoorOrWindow true
+E DOOR_OR_WINDOW false true
+A setWidth 91.5
+E WIDTH 0.0 91.5
+A finish without category
+C Seats: CatalogPieceOfFurniture('Chair' icon=icon.png model=m2.obj size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] flags=3 modelSize=123456789012 creator='me' iconAngles=0.3,-0.2,1.1 proportional=false modifiable=true)
+A setCategory doors
+E CATEGORY null doors
+A finish
+C Doors: CatalogDoorOrWindow('Door' icon=icon.png model=m.obj size=91.5,0.0,0.0 elevation=0.0 movable=false door=true staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=0 creator=null iconAngles=0.0,0.0,0.0 proportional=false modifiable=true wallThickness=1.0 wallDistance=0.0 sashes=0) Seats: CatalogPieceOfFurniture('Chair' icon=icon.png model=m2.obj size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] flags=3 modelSize=123456789012 creator='me' iconAngles=0.3,-0.2,1.1 proportional=false modifiable=true)
+F createImportedFurnitureWizardStepsView door null false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='modifyFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A setName Door 2
+E NAME null 'Door 2'
+A setModel m2
+E NEXT_STEP_ENABLED false true
+E MODEL null m2.obj
+A setCategory seats
+E CATEGORY null seats
+A finish
+C Seats: CatalogPieceOfFurniture('Chair' icon=icon.png model=m2.obj size=60.0,12.345,0.001 elevation=10.5 movable=true door=false staircase=null color=16711680 rotation=[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]] flags=3 modelSize=123456789012 creator='me' iconAngles=0.3,-0.2,1.1 proportional=false modifiable=true) CatalogPieceOfFurniture('Door 2' icon=icon.png model=m2.obj size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=0 creator=null iconAngles=0.0,0.0,0.0 proportional=false modifiable=true)
+F createImportedFurnitureWizardStepsView null null true preferences controller
+A setName Lamp
+E NAME null 'Lamp'
+A finish without undo support
+H locked=false allLevels=false selected=['Lamp';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null) HomePieceOfFurniture('Lamp' icon=icon.png model=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=0 creator=null)
+@ IFWC floats
+F createImportedFurnitureWizardStepsView null null false preferences controller
+A setWidth 0
+E WIDTH 0.0 0.001
+A setWidth -0
+A setWidth 0.0005
+A setWidth NaN
+E WIDTH 0.001 NaN
+A setWidth NaN again
+A setDepth 1e-40
+E DEPTH 0.0 0.001
+A setHeight Infinity
+E HEIGHT 0.0 Infinity
+A setElevation -0
+A setElevation 0.1
+E ELEVATION 0.0 0.1
+A setIconYaw 3.14159265
+E ICON_YAW 0.0 3.1415927
+A setIconPitch NaN
+E ICON_PITCH 0.0 NaN
+A setIconScale 2.2
+E ICON_SCALE 0.0 2.2
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=NaN,0.001,Infinity elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=false valid=false
+A setModel m
+E NEXT_STEP_ENABLED false true
+E MODEL null m.obj
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP MODEL ROTATION
+E NEXT_STEP_ENABLED false true
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ROTATION ATTRIBUTES
+A setWidth 7
+E WIDTH NaN 7.0
+A setDepth 3
+E DEPTH 0.001 3.0
+A setHeight 11
+E HEIGHT Infinity 11.0
+A setProportional true
+E PROPORTIONAL false true
+A setWidth 9.9
+E WIDTH 7.0 9.9
+E DEPTH 3.0 4.242857
+E HEIGHT 11.0 15.557142
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=9.9,4.242857,15.557142 elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
+A setHeight 0.0001
+E HEIGHT 15.557142 0.001
+E WIDTH 9.9 0.001
+E DEPTH 4.242857 0.001
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=0.001,0.001,0.001 elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
+A setDepth 0.4
+E DEPTH 0.001 0.4
+E WIDTH 0.001 3959.9998
+E HEIGHT 0.001 0.04
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=3959.9998,0.4,0.04 elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
+A setWidth NaN
+E WIDTH 3959.9998 NaN
+E DEPTH 0.4 NaN
+E HEIGHT 0.04 NaN
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=NaN,NaN,NaN elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
+A setWidth 5
+E WIDTH NaN 5.0
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=5.0,NaN,NaN elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
+A goToNextStep
+E STEP ATTRIBUTES ICON
+E LAST_STEP false true
+E NEXT_STEP_ENABLED false true
+A setWidth 10
+E WIDTH 5.0 10.0
+S step=ICON back=true next=true last=true view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=10.0,NaN,NaN elevation=0.1 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=3.1415927,NaN,2.2 proportional=true valid=false
