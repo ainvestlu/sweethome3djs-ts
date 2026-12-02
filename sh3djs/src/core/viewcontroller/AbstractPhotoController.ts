@@ -125,10 +125,21 @@ abstract class AbstractPhotoController implements Controller {
                 if (this.view3DAspectRatio !== Infinity){
                     this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / this.view3DAspectRatio)), false);
                 }
-            } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
-                this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+            } else if (this.getAspectRatioValue() != null){
+                this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(this.getAspectRatioValue()))), false);
             }
         }
+    }
+
+    /**
+     * Returns the value of the aspect ratio of the photo, null for one without a value: <code>this.aspectRatio.getValue()</code>.
+     * @private
+     */
+    getAspectRatioValue(): number {
+        if (this.aspectRatio == null){
+            throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.AspectRatio.getValue()\" because \"this.aspectRatio\" is null");
+        }
+        return AspectRatio["_$wrappers"][this.aspectRatio].getValue();
     }
 
     /**
@@ -149,8 +160,8 @@ abstract class AbstractPhotoController implements Controller {
                     if (this.view3DAspectRatio !== Infinity){
                         this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / this.view3DAspectRatio)), false);
                     }
-                } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
-                    this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                } else if (this.getAspectRatioValue() != null){
+                    this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(this.getAspectRatioValue()))), false);
                 }
             }
             this.home.getEnvironment().setPhotoWidth(this.width);
@@ -175,8 +186,8 @@ abstract class AbstractPhotoController implements Controller {
                     if (this.view3DAspectRatio !== Infinity){
                         this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * this.view3DAspectRatio)), false);
                     }
-                } else if (AspectRatio["_$wrappers"][this.aspectRatio].getValue() != null){
-                    this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                } else if (this.getAspectRatioValue() != null){
+                    this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(this.getAspectRatioValue()))), false);
                 }
             }
             this.home.getEnvironment().setPhotoHeight(this.height);

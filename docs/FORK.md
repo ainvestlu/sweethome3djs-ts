@@ -536,6 +536,7 @@ the 15 counted are, in order:
 | 296 | viewcontroller wave, plan 1, Task 3: `VideoController.setCameraPath` fired `CAMERA_PATH` for a path equal to the held one by `List.equals`, which `java.beans` does not fire | `git log --grep "(defect 296)"` |
 | 297 | viewcontroller wave, plan 1, Task 3: `PhotosController.setFileCompressionQuality` held and fired the double it was given where Java's `Float` is a float | `git log --grep "(defect 297)"` |
 | 298 | viewcontroller wave, plan 1, Task 3: `PhotosController.setSelectedCameras(null)` and `PhotoController`'s camera listener threw the runtime's `TypeError` message where Java's `NullPointerException` message names the call and the null | `git log --grep "(defect 298)"` |
+| 299 | viewcontroller wave, plan 1, Task 3: with a null aspect ratio held, or one without a value in `VideoController`, the controllers computed with `undefined` or `null` where Java throws a `NullPointerException` | `git log --grep "(defect 299)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4427,6 +4428,25 @@ made.
 - Reach: none in the live page today (the photos dialog is an empty stub, defect 11's entry; `Home.setCamera(null)` is not called).
 - Proof: "PhotosController.setSelectedCameras(List) throws Java's NullPointerException message for a null list (defect 298)" and
   "PhotoController.HomeCameraChangeListener throws Java's NullPointerException message ... (defect 298)", red before the fix.
+
+### The photo and video controllers computed with a ratio that is null or has no value (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 299)
+
+- Java: `AbstractPhotoController.setWidth`, `setHeight` (`AbstractPhotoController.java:185`, `:217`) and `VideoController.setWidth`,
+  `setHeight` (`VideoController.java:212`, `:243`) read `this.aspectRatio.getValue()`. A ratio held as `null` (the controller holds
+  it before the environment refuses it, defect 61's order) throws `NullPointerException: Cannot invoke
+  "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null`, after `WIDTH` or `HEIGHT` fired and before
+  the environment is set. `VideoController` unboxes the `Float`: with `FREE_RATIO` held (`HomeEnvironment.setVideoAspectRatio` throws its
+  `IllegalArgumentException` after the controller holds it) the same call throws `NullPointerException: Cannot invoke
+  "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.AspectRatio.getValue()" is null`. Printed by
+  OpenJDK 21 on bb90e71 compiled with `-g` (`docs/TESTING.md`).
+- Before: a `TypeError` of the runtime (`Cannot read properties of undefined (reading 'getValue')`) for the null ratio; for `FREE_RATIO`
+  in `VideoController` no exception: the division by `null` (0) gave an infinite size, set as the height (`HEIGHT 240 -> Infinity`, and
+  with defect 294 `2147483647`) and a width of 0.
+- After: one private reader of the ratio's value in each class throws Java's two messages.
+- Reach: none in the live page today (the photo and video dialogs are empty stubs, defect 11's entry); the state needs a refused ratio.
+- Proof: "setWidth(int) and setHeight(int) throw Java's NullPointerException when no aspect ratio is held ... (defect 299)"
+  (`AbstractPhotoController.test.mjs`) and "VideoController.setWidth(int) and setHeight(int) throw Java's NullPointerException for a
+  ratio that is null or has no value (defect 299)" (`VideoController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

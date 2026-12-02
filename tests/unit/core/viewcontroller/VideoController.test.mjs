@@ -6,12 +6,14 @@
 // boolean defaulting to true, which these tests call with one argument.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { ratios } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { VideoController, Home, AspectRatio } = page;
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 function setUp() {
   const preferences = testPreferences(page);
@@ -323,4 +325,29 @@ test('VideoController.setCameraPath(List) fires CAMERA_PATH only for a path that
   assert.equal(listener.events[4][1], null);
   controller.setCameraPath(pageArray(page, []));
   assert.equal(listener.events.length, 5);
+});
+
+test('VideoController.setWidth(int) and setHeight(int) throw Java\'s NullPointerException for a ratio that is null or has no value (defect 299)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('WIDTH', listener);
+  controller.addPropertyChangeListener('HEIGHT', listener);
+  // VC:165-172: the environment refuses FREE_RATIO (IllegalArgumentException) after the controller holds it; VC:208-221 and 234-246
+  // unbox the ratio's null Float. Printed by OpenJDK 21 on bb90e71 compiled with -g: WIDTH 320 -> 500, then the
+  // NullPointerException before the environment's width is set; HEIGHT 240 -> 100, then the same
+  assert.throws(() => controller.setAspectRatio(AspectRatio.FREE_RATIO), (e) => /Unsupported aspect ratio FREE_RATIO/.test(e.message));
+  const unboxing = 'Cannot invoke "java.lang.Float.floatValue()" because the return value of '
+    + '"com.eteks.sweethome3d.model.AspectRatio.getValue()" is null';
+  assert.throws(() => controller.setWidth(500), (e) => e instanceof PageTypeError && e.message === unboxing);
+  assert.deepEqual(listener.events, [['WIDTH', 320, 500]]);
+  assert.equal(home.getEnvironment().getVideoWidth(), 320);
+  assert.throws(() => controller.setHeight(100), (e) => e instanceof PageTypeError && e.message === unboxing);
+  assert.deepEqual(listener.events.slice(1), [['HEIGHT', 240, 100]]);
+  controller.setAspectRatio(AspectRatio.RATIO_2_1); // a ratio with a value: the height follows the width (VC:172)
+  assert.equal(controller.getHeight(), 250);
+  // a null ratio: the environment's TypeError (its own message), then the controller's, which Java's names this.aspectRatio
+  assert.throws(() => controller.setAspectRatio(null), (e) => e instanceof PageTypeError);
+  const nullRatio = 'Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null';
+  assert.throws(() => controller.setWidth(600), (e) => e instanceof PageTypeError && e.message === nullRatio);
+  assert.throws(() => controller.setHeight(20), (e) => e instanceof PageTypeError && e.message === nullRatio);
 });

@@ -163,8 +163,24 @@ class VideoController implements Controller {
             this.aspectRatio = aspectRatio;
             this.propertyChangeSupport.firePropertyChange(/* name */"ASPECT_RATIO", oldAspectRatio, aspectRatio);
             this.home.getEnvironment().setVideoAspectRatio(this.aspectRatio);
-            this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+            this.setHeight(Math.roundToInt(Math.fround(Math.fround(this.width) / Math.fround(this.getAspectRatioValue()))), false);
         }
+    }
+
+    /**
+     * Returns the value of the aspect ratio of the video, which a Java <code>float</code> division unboxes:
+     * <code>this.aspectRatio.getValue()</code>.
+     * @private
+     */
+    getAspectRatioValue(): number {
+        if (this.aspectRatio == null){
+            throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.AspectRatio.getValue()\" because \"this.aspectRatio\" is null");
+        }
+        const value: number = AspectRatio["_$wrappers"][this.aspectRatio].getValue();
+        if (value == null){
+            throw new TypeError("Cannot invoke \"java.lang.Float.floatValue()\" because the return value of \"com.eteks.sweethome3d.model.AspectRatio.getValue()\" is null");
+        }
+        return value;
     }
 
     /**
@@ -202,7 +218,7 @@ class VideoController implements Controller {
             this.width = width;
             this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, width);
             if (updateHeight){
-                this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                this.setHeight(Math.roundToInt(Math.fround(Math.fround(width) / Math.fround(this.getAspectRatioValue()))), false);
             }
             this.home.getEnvironment().setVideoWidth(this.width);
         }
@@ -222,7 +238,7 @@ class VideoController implements Controller {
             this.height = height;
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
             if (updateWidth){
-                this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(AspectRatio["_$wrappers"][this.aspectRatio].getValue()))), false);
+                this.setWidth(Math.roundToInt(Math.fround(Math.fround(height) * Math.fround(this.getAspectRatioValue()))), false);
             }
         }
     }

@@ -5,6 +5,7 @@
 // ratios are AspectRatio.java's floats; the sizes below avoid a .5 boundary, so Math.round gives the same integer in both languages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 import { floatOfBits, ratios, views } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, plainView, recorder, testPreferences } from '../../support/controller-doubles.mjs';
@@ -12,6 +13,7 @@ import { contentManager, plainView, recorder, testPreferences } from '../../supp
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { AbstractPhotoController, Home, AspectRatio, HomeEnvironment, PropertyChangeEvent } = page;
 const preferences = testPreferences(page);
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 /** The abstract controller: nothing is abstract in the converted class but its Java declaration. */
 class TestPhotoController extends AbstractPhotoController {}
@@ -345,4 +347,26 @@ test('set3DViewAspectRatio(float) takes the float of the ratio it is given, whic
   assert.equal(controller.get3DViewAspectRatio(), 0.3333333432674408);
   assert.deepEqual(listener.events.slice(2).map((event) => event[0]), ['ASPECT_RATIO', 'HEIGHT']);
   assert.deepEqual(listener.events[2], ['ASPECT_RATIO', Math.fround(1.1), 0.3333333432674408]);
+});
+
+test('setWidth(int) and setHeight(int) throw Java\'s NullPointerException when no aspect ratio is held, after firing their property (defect 299)', () => {
+  const home = new Home();
+  const controller = newController(home);
+  const listener = recorder();
+  controller.addPropertyChangeListener('WIDTH', listener);
+  controller.addPropertyChangeListener('HEIGHT', listener);
+  // the environment refuses a null ratio (defect 61), after the controller holds it
+  assert.throws(() => controller.setAspectRatio(null), (e) => e instanceof PageTypeError);
+  assert.equal(controller.getAspectRatio(), null);
+  const message = 'Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null';
+  // APC:174-186 and 206-218, printed by OpenJDK 21 on bb90e71 compiled with -g: WIDTH 400 -> 500, then the NullPointerException
+  // before the environment's width is set; the same for the height
+  assert.throws(() => controller.setWidth(500), (e) => e instanceof PageTypeError && e.message === message);
+  assert.deepEqual(listener.events, [['WIDTH', 400, 500]]);
+  assert.equal(home.getEnvironment().getPhotoWidth(), 400); // APC:188 is not reached
+  assert.throws(() => controller.setHeight(100), (e) => e instanceof PageTypeError && e.message === message);
+  assert.deepEqual(listener.events.slice(1), [['HEIGHT', 300, 100]]);
+  assert.equal(home.getEnvironment().getPhotoHeight(), 300);
+  controller.setAspectRatio(AspectRatio.RATIO_4_3); // a ratio again: the height follows the width (APC:155)
+  assert.equal(controller.getHeight(), 375);
 });
