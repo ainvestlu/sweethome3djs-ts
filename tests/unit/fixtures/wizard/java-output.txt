@@ -104,6 +104,8 @@
 #     return p;
 #   }
 #
+#   static final ContentManager MANAGER = label((ContentManager) Proxy.newProxyInstance(WizardProbe.class.getClassLoader(),
+#       new Class<?>[] {ContentManager.class}, (proxy, method, args) -> null), "manager");
 #   static final List<String> FACTORY_CALLS = new ArrayList<String>();
 #   static ViewFactory factory(final Content icon) {
 #     return (ViewFactory) Proxy.newProxyInstance(WizardProbe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
@@ -296,6 +298,7 @@
 #     act("CatalogTexture, null preferences", () -> new ImportedTextureWizardController(oak, null, factory, null));
 #     act("CatalogTexture, null view factory", () -> new ImportedTextureWizardController(oak, preferences, null, null));
 #     act("CatalogTexture, all null", () -> new ImportedTextureWizardController(oak, null, null, null));
+#     act("CatalogTexture, a content manager only", () -> new ImportedTextureWizardController(oak, null, null, MANAGER));
 #     act("null preferences", () -> new ImportedTextureWizardController(null, factory, null));
 #     act("null view factory", () -> new ImportedTextureWizardController(preferences, null, null));
 #
@@ -882,6 +885,8 @@ X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Use
 A CatalogTexture, null view factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedTextureWizardStepsView(com.eteks.sweethome3d.model.CatalogTexture, String, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController)" because "this.viewFactory" is null
 A CatalogTexture, all null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A CatalogTexture, a content manager only
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
 A null preferences
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null

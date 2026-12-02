@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedTextureWizardController, CatalogTexture, URLContent, TexturesCatalog, TexturesCategory } = page;
@@ -134,4 +135,135 @@ test('ImportedTextureWizardController\'s attributes step keeps the ratio with a 
   controller.setHeight(-0.1);
   assert.equal(controller.getWidth(), Math.fround(-0.042857148));
   assert.equal(page.Float.toString(controller.getWidth()), '-0.042857148');
+});
+
+// The scenarios of the Java program of tests/unit/fixtures/wizard/java-output.txt ("@ ITWC ..." sections), played on the core: the
+// same calls, the same trace (tests/unit/support/wizard-trace.mjs), compared line by line with what OpenJDK 21 printed on bb90e71.
+const TX_KINDS = {
+  BACK_STEP_ENABLED: 'value', NEXT_STEP_ENABLED: 'value', LAST_STEP: 'value', STEP_VIEW: 'value', STEP_ICON: 'value', TITLE: 'value',
+  RESIZABLE: 'value', STEP: Step, IMAGE: 'value', NAME: 'value', CATEGORY: 'value', CREATOR: 'value', WIDTH: 'float', HEIGHT: 'float',
+};
+
+function txState(t, c) {
+  return `S step=${Step[c.getStep()]} ${t.buttons(c)} image=${t.value(c.getImage())} name=${t.value(c.getName())}`
+    + ` category=${t.value(c.getCategory())} creator=${t.value(c.getCreator())} width=${t.float(c.getWidth())} height=${t.float(c.getHeight())}`
+    + ` valid=${c.isTextureNameValid()}`;
+}
+
+function txCatalog(t, catalog) {
+  return ['C', ...catalog.getCategories().map((category) => [`${category.getName()}:`, ...category.getTextures().map((texture) =>
+    `[${t.value(texture.getId())} ${t.value(texture.getName())} ${t.value(texture.getImage())} ${t.float(texture.getWidth())}`
+    + ` ${t.float(texture.getHeight())} ${t.value(texture.getCreator())} ${texture.isModifiable()}]`)].join(' '))].join(' ');
+}
+
+function listenTexture(t, c) {
+  t.listenAll(c, TX_KINDS);
+  return c;
+}
+
+test('ImportedTextureWizardController\'s three constructors, given a texture, a name or null, title the wizard and make the steps view as Java does (ITWC:62-112; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const a = t.label(new URLContent('file:/a.png'), 'a.png');
+  const c = setUp();
+  const factory = t.factory();
+  const oak = t.label(new CatalogTexture('Oak', a, 10, 20), 'oak');
+  t.line(txState(t, new ImportedTextureWizardController(c.preferences, factory, null)));
+  t.line(txState(t, new ImportedTextureWizardController('wood', c.preferences, factory, null)));
+  t.line(txState(t, new ImportedTextureWizardController(oak, c.preferences, factory, null)));
+  // a null String and a null CatalogTexture: both give the private constructor two nulls (ITWC:79, 89)
+  t.line(txState(t, new ImportedTextureWizardController(null, c.preferences, factory, null)));
+  t.line(txState(t, new ImportedTextureWizardController(null, c.preferences, factory, null)));
+  assert.deepEqual(t.lines, javaSection('ITWC constructors'));
+});
+
+test('ImportedTextureWizardController driven back and forth keeps Java\'s steps, buttons, floats and ratios, and finish() adds the texture to the catalogue (ITWC:92-445, WC:245-260; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const a = t.label(new URLContent('file:/a.png'), 'a.png');
+  const b = t.label(new URLContent('file:/b.png'), 'b.png');
+  const { preferences, catalog } = setUp();
+  const factory = t.factory();
+  const wood = t.label(new TexturesCategory('Wood'), 'wood');
+  const c = listenTexture(t, new ImportedTextureWizardController(preferences, factory, null));
+  t.line(txState(t, c));
+  t.act('setWidth 10.1', () => c.setWidth(10.1));
+  t.act('setHeight 20.3', () => c.setHeight(20.3)); t.line(txState(t, c));
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(txState(t, c));
+  t.act('setImage a', () => c.setImage(a)); t.line(txState(t, c));
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(txState(t, c));
+  t.act('setName Oak', () => c.setName('Oak')); t.line(txState(t, c));
+  t.act('setCategory wood', () => c.setCategory(wood)); t.line(txState(t, c));
+  t.act('setWidth 15.7', () => c.setWidth(15.7)); t.line(txState(t, c));
+  t.act('setHeight 7.3', () => c.setHeight(7.3)); t.line(txState(t, c));
+  t.act('setCreator me', () => c.setCreator('me')); t.line(txState(t, c));
+  t.act('goBackToPreviousStep', () => c.goBackToPreviousStep()); t.line(txState(t, c));
+  t.act('setWidth 3', () => c.setWidth(3)); t.line(txState(t, c));
+  t.act('setName empty', () => c.setName('')); t.line(txState(t, c));
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(txState(t, c));
+  t.act('setName Pine', () => c.setName('Pine')); t.line(txState(t, c));
+  t.act('setCategory null', () => c.setCategory(null)); t.line(txState(t, c));
+  t.act('setCategory wood', () => c.setCategory(wood)); t.line(txState(t, c));
+  t.act('finish', () => c.finish()); t.line(txState(t, c)); t.line(txCatalog(t, catalog));
+  assert.deepEqual(t.lines, javaSection('ITWC drive'));
+
+  // "@ ITWC modify": the edited texture leaves the catalogue for the new one; without a category, finish() throws in the catalogue
+  t.lines.length = 0;
+  const pine = t.label(catalog.getCategories()[0].getTextures()[0], 'pine');
+  const m = listenTexture(t, new ImportedTextureWizardController(pine, preferences, factory, null));
+  t.line(txState(t, m));
+  t.act('setImage b', () => m.setImage(b));
+  t.act('setName Pine 2', () => m.setName('Pine 2'));
+  t.act('setCategory other', () => m.setCategory(t.label(new TexturesCategory('Other'), 'other')));
+  t.act('setWidth 1e-3', () => m.setWidth(1e-3));
+  t.act('finish', () => m.finish()); t.line(txState(t, m)); t.line(txCatalog(t, catalog));
+  const none = listenTexture(t, new ImportedTextureWizardController(preferences, factory, null));
+  t.act('finish without category', () => none.finish()); t.line(txCatalog(t, catalog));
+  assert.deepEqual(t.lines.map(npe), javaSection('ITWC modify').map(npe));
+});
+
+test('ImportedTextureWizardController keeps the width and height ratio in floats, through zero, NaN and negative sizes (ITWC:389-411; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const a = t.label(new URLContent('file:/a.png'), 'a.png');
+  const { preferences } = setUp();
+  const r = listenTexture(t, new ImportedTextureWizardController(preferences, t.factory(), null));
+  t.act('setImage a', () => r.setImage(a));
+  t.act('goToNextStep', () => r.goToNextStep());
+  t.act('setWidth 5', () => r.setWidth(5)); t.line(txState(t, r));
+  t.act('setHeight 2', () => r.setHeight(2)); t.line(txState(t, r));
+  t.act('setWidth -0', () => r.setWidth(-0)); t.line(txState(t, r));
+  t.act('goBackToPreviousStep', () => r.goBackToPreviousStep());
+  t.act('setWidth 3', () => r.setWidth(3));
+  t.act('setHeight 7', () => r.setHeight(7));
+  t.act('goToNextStep', () => r.goToNextStep());
+  t.act('setWidth 11.3', () => r.setWidth(11.3)); t.line(txState(t, r));
+  t.act('setHeight 0.7', () => r.setHeight(0.7)); t.line(txState(t, r));
+  t.act('setWidth 1234.567', () => r.setWidth(1234.567)); t.line(txState(t, r));
+  t.act('setHeight -0.1', () => r.setHeight(-0.1)); t.line(txState(t, r));
+  t.act('setWidth 0', () => r.setWidth(0)); t.line(txState(t, r));
+  assert.deepEqual(t.lines, javaSection('ITWC ratios'));
+});
+
+test('ImportedTextureWizardController\'s constructors given a null preferences or view factory throw a NullPointerException, as Java does (ITWC:65-112; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { preferences } = setUp();
+  const factory = t.factory();
+  const oak = new CatalogTexture('Oak', image, 10, 20);
+  t.act('String, null preferences', () => new ImportedTextureWizardController('x', null, factory, null));
+  t.act('String, null view factory', () => new ImportedTextureWizardController('x', preferences, null, null));
+  t.act('CatalogTexture, null preferences', () => new ImportedTextureWizardController(oak, null, factory, null));
+  t.act('CatalogTexture, null view factory', () => new ImportedTextureWizardController(oak, preferences, null, null));
+  t.act('CatalogTexture, all null', () => new ImportedTextureWizardController(oak, null, null, null));
+  t.act('CatalogTexture, a content manager only', () => new ImportedTextureWizardController(oak, null, null, contentManager()));
+  t.act('null preferences', () => new ImportedTextureWizardController(null, factory, null));
+  t.act('null view factory', () => new ImportedTextureWizardController(preferences, null, null));
+  // the parameters are typed non-null: the runtime's TypeError stands for Java's NullPointerException (docs/TESTING.md)
+  assert.deepEqual(t.lines.map(npe), javaSection('ITWC nulls').map(npe));
+});
+
+test('ImportedTextureWizardController.getStepState() answers the current step state, the image step then the attributes step (ITWC:139-156)', () => {
+  const c = setUp();
+  const controller = new ImportedTextureWizardController(c.preferences, c.factory, c.manager);
+  assert.equal(controller.getStepState(), controller.getTextureImageStepState());
+  controller.goToNextStep();
+  assert.equal(controller.getStepState(), controller.getTextureAttributesStepState());
+  assert.notEqual(controller.getTextureImageStepState(), controller.getTextureAttributesStepState());
 });
