@@ -1,8 +1,8 @@
-// bin/lib/refactor-status.mjs: the refactoring stage of each model file and each io file (ruling P5-B of the io wave), from the
+// bin/lib/refactor-status.mjs: the refactoring stage of each model, io (ruling P5-B) and viewcontroller (V1-C) file, from the
 // coverage record (docs/TESTING.md, "Refactoring a class: the three stages").
 //
 // Usage (npm run refactor:status [-- --file <path>]):
-//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts, then each sh3djs/src/core/io/*.ts, of
+//   node bin/lib/refactor-status.mjs                 for each sh3djs/src/core/model/*.ts, then each io/*.ts, then each viewcontroller/*.ts, of
 //                                                    tests/unit/core/coverage.json, its stage (stageOf) and, per metric,
 //                                                    covered/total and the set-aside count, then the emitted branches (tsc's ES5
 //                                                    output no call runs, recorded apart) and the leftovers still in the source
@@ -28,8 +28,9 @@ function fail(message) {
   process.exit(2);
 }
 
-/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model). */
-export const STAGED_DIRECTORIES = [['sh3djs/src/core/model/', 'model'], ['sh3djs/src/core/io/', 'io']];
+/** The directories whose files the three stages take, each with the name its summary line gives (ruling P5-B: io beside model; V1-C: viewcontroller). */
+export const STAGED_DIRECTORIES = [['sh3djs/src/core/model/', 'model'], ['sh3djs/src/core/io/', 'io'],
+  ['sh3djs/src/core/viewcontroller/', 'viewcontroller']];
 
 /**
  * The lines the stage table prints for <record> (the coverage record) and <strictPaths> (the paths of sh3djs/strict-files.json):
