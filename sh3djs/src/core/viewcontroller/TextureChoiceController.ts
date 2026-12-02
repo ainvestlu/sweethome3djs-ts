@@ -20,34 +20,31 @@
 /**
  * A MVC controller for texture choice.
  * @author Emmanuel Puybaret
- * @param {string} title
- * @param {string} fitAreaText
- * @param {boolean} rotationSupported
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @class
  */
 class TextureChoiceController implements Controller {
-    static MAX_RECENT_TEXTURES: number = 15;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.TextureChoiceController";
 
-    /*private*/ title: string;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ fitAreaText: string;
+    private static readonly MAX_RECENT_TEXTURES = 15;
 
-    /*private*/ rotationSupported: boolean;
+    private readonly title: string | null;
 
-    /*private*/ preferences: any;
+    private readonly fitAreaText: string | null;
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly rotationSupported: boolean;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ textureChoiceView: TextureChoiceView = null;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ texture: HomeTexture = null;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
+
+    private textureChoiceView: TextureChoiceView | null = null;
+
+    private texture: HomeTexture | null = null;
 
     /** @java TextureChoiceController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager) */
     public constructor(...args: TextureChoiceController.TitleArguments);
@@ -85,74 +82,54 @@ class TextureChoiceController implements Controller {
         this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): TextureChoiceView {
-        if (this.textureChoiceView == null){
+        if (this.textureChoiceView == null) {
             this.textureChoiceView = this.viewFactory.createTextureChoiceView(this.preferences, this);
         }
         return this.textureChoiceView;
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: Home.Listener) {
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: TextureChoiceController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: TextureChoiceController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Sets the texture displayed by view and fires a <code>PropertyChangeEvent</code>.
-     * @param {HomeTexture} texture
-     */
-    public setTexture(texture: HomeTexture | null) {
-        if (this.texture !== texture && (texture == null || !texture.equals(this.texture))){
-            const oldTexture: HomeTexture = this.texture;
+    /** Sets the texture displayed by view and fires a <code>PropertyChangeEvent</code>. */
+    public setTexture(texture: HomeTexture | null): void {
+        if (this.texture !== texture && (texture == null || !texture.equals(this.texture))) {
+            const oldTexture = this.texture;
             this.texture = texture;
-            this.propertyChangeSupport.firePropertyChange(/* name */"TEXTURE", oldTexture, texture);
+            this.propertyChangeSupport.firePropertyChange("TEXTURE", oldTexture, texture);
         }
     }
 
-    /**
-     * Returns the texture displayed by view.
-     * @return {HomeTexture}
-     */
-    public getTexture(): HomeTexture {
+    /** Returns the texture displayed by view. */
+    public getTexture(): HomeTexture | null {
         return this.texture;
     }
 
-    /**
-     * Returns the text that should be displayed as texture choice dialog title.
-     * @return {string}
-     */
-    public getDialogTitle(): string {
+    /** Returns the text that should be displayed as texture choice dialog title. */
+    public getDialogTitle(): string | null {
         return this.title;
     }
 
     /**
      * Returns the text that should be displayed if fit area option is supported.
-     * @return {string}
+     * @since 7.0
      */
-    public getFitAreaText(): string {
+    public getFitAreaText(): string | null {
         return this.fitAreaText;
     }
 
     /**
      * Returns <code>true</code> if the rotation of the edited texture is supported.
-     * @return {boolean}
+     * @since 4.4
      */
     public isRotationSupported(): boolean {
         return this.rotationSupported;
@@ -177,59 +154,58 @@ class TextureChoiceController implements Controller {
         }
     }
 
-    /**
-     * Controls the modification of a texture.
-     * @param {CatalogTexture} texture
-     */
-    public modifyTexture(texture: CatalogTexture) {
+    /** Controls the modification of a texture. */
+    public modifyTexture(texture: CatalogTexture): void {
         new ImportedTextureWizardController(texture, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
     }
 
-    /**
-     * Controls the deletion of a texture.
-     * @param {CatalogTexture} texture
-     */
-    public deleteTexture(texture: CatalogTexture) {
-        if (this.getView().confirmDeleteSelectedCatalogTexture()){
+    /** Controls the deletion of a texture. */
+    public deleteTexture(texture: CatalogTexture): void {
+        if (this.getView().confirmDeleteSelectedCatalogTexture()) {
             this.preferences.getTexturesCatalog().delete(texture);
         }
     }
 
     /**
      * Adds the given <code>texture</code> to the recent textures set.
-     * @param {Object} texture
+     * @since 4.4
      */
-    public addRecentTexture(texture: TextureImage) {
-        const recentTextures: Array<TextureImage> = <any>(this.preferences.getRecentTextures().slice(0));
-        for(let i: number = 0; i < /* size */(<number>recentTextures.length); i++) {{
-            const recentTexture: TextureImage = /* get */recentTextures[i];
-            const recentImage: Content = recentTexture.getImage();
+    public addRecentTexture(texture: TextureImage): void {
+        const recentTextures: TextureImage[] = this.preferences.getRecentTextures().slice(0);
+        for (let i = 0; i < recentTextures.length; i++) {
+            const recentImage = recentTextures[i].getImage();
             if (recentImage == null) {
                 // Java calls recentTexture.getImage().equals(...) (defect 317)
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Content.equals(Object)" because the return value of "com.eteks.sweethome3d.model.TextureImage.getImage()" is null');
             }
-            if ((<any>recentImage).equals(texture.getImage())){
-                if (i === 0){
+            if (TextureChoiceController.sameContent(recentImage, texture.getImage())) {
+                if (i === 0) {
                     return;
                 } else {
-                    /* remove */recentTextures.splice(i, 1)[0];
+                    recentTextures.splice(i, 1);
                     break;
                 }
             }
-        };}
-        /* add */recentTextures.splice(0, 0, texture);
-        while((/* size */(<number>recentTextures.length) > TextureChoiceController.MAX_RECENT_TEXTURES)) {{
-            /* remove */recentTextures.splice(/* size */(<number>recentTextures.length) - 1, 1)[0];
-        }};
+        }
+        recentTextures.splice(0, 0, texture);
+        // Remove trailing recent textures
+        while (recentTextures.length > TextureChoiceController.MAX_RECENT_TEXTURES) {
+            recentTextures.splice(recentTextures.length - 1, 1);
+        }
         this.preferences.setRecentTextures(recentTextures);
     }
+
+    /** Java's <code>content.equals(other)</code>: the content's own <code>equals</code>, else Object's (the same reference). */
+    private static sameContent(content: Content, other: Content | null): boolean {
+        const equatable = content as { equals?: (other: unknown) => boolean };
+        return typeof equatable.equals === "function" ? equatable.equals(other) : content === other;
+    }
 }
-TextureChoiceController["__class"] = "com.eteks.sweethome3d.viewcontroller.TextureChoiceController";
-TextureChoiceController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace TextureChoiceController {
+    /** The property that may be edited by the view associated to this controller. */
+    export type Property = "TEXTURE";
+
     /** TCC:53. */
     export type TitleArguments = [title: string | null, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null];
 
@@ -244,7 +220,3 @@ namespace TextureChoiceController {
     /** The arguments of any of the constructors. */
     export type Arguments = TitleArguments | RotationArguments | FitAreaArguments;
 }
-
-
-
-

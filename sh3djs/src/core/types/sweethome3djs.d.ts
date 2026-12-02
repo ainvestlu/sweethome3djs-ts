@@ -1634,15 +1634,15 @@ declare class UserPreferences {
 
     /**
      * Returns a list of the recent textures.
-     * @return {URLContent[]}
+     * @return {TextureImage[]}
      */
-    public getRecentTextures(): Array<URLContent>;
+    public getRecentTextures(): Array<TextureImage>;
 
     /**
      * Sets the recent colors list and notifies listeners of this change.
-     * @param {URLContent[]} recentTextures
+     * @param {TextureImage[]} recentTextures
      */
-    public setRecentTextures(recentTextures: Array<URLContent>);
+    public setRecentTextures(recentTextures: Array<TextureImage>);
 }
 
 declare class URLContent {

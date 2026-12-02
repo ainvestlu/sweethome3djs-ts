@@ -3301,16 +3301,16 @@
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
     "lines": {
-      "covered": 246,
-      "total": 246
+      "covered": 222,
+      "total": 222
     },
     "branches": {
-      "covered": 36,
-      "total": 36
+      "covered": 39,
+      "total": 39
     },
     "functions": {
-      "covered": 13,
-      "total": 13
+      "covered": 14,
+      "total": 14
     },
     "setAside": {
       "branches": {

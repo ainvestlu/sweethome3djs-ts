@@ -211,3 +211,21 @@ test('TextureChoiceController reads its preferences, view factory and catalog wh
   t.act('null title', () => t.line(`S title ${t.value(new TextureChoiceController(null, testPreferences(page), t.factory(null, hooks), null).getDialogTitle())}`));
   assert.deepEqual(t.lines.map(npe), javaSection('TCC nulls', 'choice').map(npe));
 });
+
+test('TextureChoiceController.addRecentTexture(TextureImage) compares the images of a Content that does not override equals by reference, as Object.equals does (TCC:191)', () => {
+  // a Java Content implementation without equals compares by identity; the page's URLContent has its own equals (the trace above)
+  const prefs = testPreferences(page);
+  const controller = new TextureChoiceController('Floor', prefs, recordingViewFactory(), contentManager());
+  const names = (p) => Array.from(p.getRecentTextures(), (texture) => texture.getName());
+  const image = {};
+  const first = new HomeTexture(new CatalogTexture('first', 'first', image, 10, 10, null));
+  const sameImage = new HomeTexture(new CatalogTexture('same', 'same', image, 10, 10, null));
+  const otherImage = new HomeTexture(new CatalogTexture('other', 'other', {}, 10, 10, null));
+  controller.addRecentTexture(first);
+  controller.addRecentTexture(sameImage); // the same object first in the list: nothing changes
+  assert.deepEqual(names(prefs), ['first']);
+  controller.addRecentTexture(otherImage); // another object: put in front
+  assert.deepEqual(names(prefs), ['other', 'first']);
+  controller.addRecentTexture(sameImage); // the same object further down: moved to the front
+  assert.deepEqual(names(prefs), ['same', 'other']);
+});
