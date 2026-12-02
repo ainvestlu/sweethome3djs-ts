@@ -104,7 +104,7 @@ interface ViewFactory {
      * @param {ImportedTextureWizardController} importedTextureWizardController
      * @return {Object}
      */
-    createImportedTextureWizardStepsView(texture: CatalogTexture, textureName: string, preferences: UserPreferences, importedTextureWizardController: ImportedTextureWizardController): View;
+    createImportedTextureWizardStepsView(texture: CatalogTexture | null, textureName: string | null, preferences: UserPreferences, importedTextureWizardController: ImportedTextureWizardController): View;
 
     /**
      * Returns a new view that displays message for a threaded task.

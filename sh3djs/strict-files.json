@@ -75,6 +75,7 @@
   "sh3djs/src/core/viewcontroller/HelpView.ts",
   "sh3djs/src/core/viewcontroller/HomeView.ts",
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts",
+  "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts",
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts",
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts",
   "sh3djs/src/core/viewcontroller/PhotoController.ts",

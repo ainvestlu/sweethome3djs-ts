@@ -1114,6 +1114,12 @@ declare class UserPreferences {
     getPatternsCatalog(): PatternsCatalog | null;
 
     /**
+     * Returns the textures catalog (<code>UserPreferences.getTexturesCatalog</code>, UserPreferences.js), which the preferences of the
+     * application always set (Java's <code>UserPreferences</code> subclasses do so in their constructors).
+     */
+    getTexturesCatalog(): TexturesCatalog;
+
+    /**
      * Returns the renderer used to create photos, <code>null</code> when none was chosen (<code>UserPreferences.getPhotoRenderer</code>).
      * The hand-written <code>UserPreferences.js</code> does not implement it yet: the photo and video controllers call it
      * (<code>docs/REFACTOR.md</code>, "Next wave (viewcontroller)", item 15).

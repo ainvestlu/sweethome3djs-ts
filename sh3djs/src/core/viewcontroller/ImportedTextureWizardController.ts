@@ -18,88 +18,81 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a controller that edits a new catalog texture with a given
- * <code>textureName</code>.
- * @param {string} textureName
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @class
- * @extends WizardController
+ * Wizard controller to manage the import of textures in the catalog.
  * @author Emmanuel Puybaret
  */
-class ImportedTextureWizardController extends WizardController implements Controller {
-    /*private*/ texture: CatalogTexture;
+class ImportedTextureWizardController extends WizardController<ImportedTextureWizardController.Property,
+        ImportedTextureWizardController.ImportedTextureWizardStepState> {
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController";
 
-    /*private*/ textureName: string;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences: any;
+    private readonly texture: CatalogTexture | null;
 
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory: ViewFactory;
+    private readonly textureName: string | null;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ textureImageStepState: ImportedTextureWizardController.ImportedTextureWizardStepState;
+    private readonly textureImageStepState: ImportedTextureWizardController.ImportedTextureWizardStepState;
 
-    /*private*/ textureAttributesStepState: ImportedTextureWizardController.ImportedTextureWizardStepState;
+    private readonly textureAttributesStepState: ImportedTextureWizardController.ImportedTextureWizardStepState;
 
-    /*private*/ stepsView: View;
+    private stepsView: View | null;
 
-    /*private*/ step: ImportedTextureWizardController.Step;
+    private step: ImportedTextureWizardController.Step | null;
 
-    /*private*/ image: Content;
+    private image: Content | null;
 
-    /*private*/ name: string;
+    private name: string | null;
 
-    /*private*/ category: TexturesCategory;
+    private category: TexturesCategory | null;
 
-    /*private*/ creator: string;
+    private creator: string | null;
 
-    /*private*/ width: number;
+    private width: number;
 
-    /*private*/ height: number;
+    private height: number;
 
     /**
      * Creates a controller that edits a new catalog texture.
      * @java ImportedTextureWizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
      */
-    public constructor(preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(...args: ImportedTextureWizardController.PreferencesArguments);
     /**
      * Creates a controller that edits a new catalog texture with a given <code>textureName</code>.
      * @java ImportedTextureWizardController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
      */
-    public constructor(textureName: string, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(...args: ImportedTextureWizardController.TextureNameArguments);
     /**
      * Creates a controller that edits <code>texture</code> values.
      * @java ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
      */
-    public constructor(texture: CatalogTexture, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
-    public constructor(textureOrNameOrPreferences: CatalogTexture | string | UserPreferences, preferencesOrViewFactory: UserPreferences | ViewFactory,
-                       viewFactoryOrContentManager: ViewFactory | ContentManager, contentManager?: ContentManager) {
+    public constructor(...args: ImportedTextureWizardController.TextureArguments);
+    public constructor(...args: ImportedTextureWizardController.Arguments) {
         // super(...) in each branch (docs/AUDIT.md, form 2): each public constructor calls the private one with the other argument
-        // null (ImportedTextureWizardController.java:65-90), which the fields set after the chain stand for
-        if (arguments.length === 3) {
-            super(textureOrNameOrPreferences as UserPreferences, preferencesOrViewFactory as ViewFactory);
+        // null (ImportedTextureWizardController.java:65-90, 92-112), which the fields set in the branches stand for; TypeScript narrows
+        // the union of the shapes by the number of arguments and the guard. A null texture takes the name's branch, with the same
+        // fields (ITWC:79, 89).
+        if (args.length === 3) {
+            const [preferences, viewFactory, contentManager] = args;
+            super(preferences, viewFactory);
             this.texture = null;
             this.textureName = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = textureOrNameOrPreferences;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = preferencesOrViewFactory as ViewFactory;
-            this.contentManager = viewFactoryOrContentManager as ContentManager;
-        } else if (textureOrNameOrPreferences instanceof CatalogTexture) {
-            super(preferencesOrViewFactory as UserPreferences, viewFactoryOrContentManager as ViewFactory);
-            this.texture = textureOrNameOrPreferences;
+            this.contentManager = contentManager;
+        } else if (ImportedTextureWizardController.isTextureArguments(args)) {
+            const [texture, preferences, viewFactory, contentManager] = args;
+            super(preferences, viewFactory);
+            this.texture = texture;
             this.textureName = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferencesOrViewFactory;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactoryOrContentManager as ViewFactory;
             this.contentManager = contentManager;
         } else {
-            super(preferencesOrViewFactory as UserPreferences, viewFactoryOrContentManager as ViewFactory);
+            const [textureName, preferences, viewFactory, contentManager] = args;
+            super(preferences, viewFactory);
             this.texture = null;
-            this.textureName = textureOrNameOrPreferences as string;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferencesOrViewFactory;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactoryOrContentManager as ViewFactory;
+            this.textureName = textureName;
             this.contentManager = contentManager;
         }
+        // Java's default values (TypeScript refuses initialisers beside a super(...) in branches, TS2401)
         this.stepsView = null;
         this.step = null;
         this.image = null;
@@ -108,349 +101,280 @@ class ImportedTextureWizardController extends WizardController implements Contro
         this.creator = null;
         this.width = 0;
         this.height = 0;
-        this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getLocalizedString(ImportedTextureWizardController, this.texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
+        this.setTitle(this.preferences.getLocalizedString(ImportedTextureWizardController,
+            this.texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
+        // Initialize states
         this.textureImageStepState = new ImportedTextureWizardController.TextureImageStepState(this);
         this.textureAttributesStepState = new ImportedTextureWizardController.TextureAttributesStepState(this);
         this.setStepState(this.textureImageStepState);
     }
 
-    /**
-     * Changes background image in model and posts an undoable operation.
-     */
-    public finish() {
-        const newTexture: CatalogTexture = new CatalogTexture(null, this.getName(), this.getImage(), this.getWidth(), this.getHeight(), this.getCreator(), true);
-        const catalog: TexturesCatalog = this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getTexturesCatalog();
-        if (this.texture != null){
+    /** Returns <code>true</code> for the arguments of the texture's shape: a texture first, where the name's shape has a string. */
+    private static isTextureArguments(args: ImportedTextureWizardController.TextureNameArguments | ImportedTextureWizardController.TextureArguments):
+            args is ImportedTextureWizardController.TextureArguments {
+        return args[0] instanceof CatalogTexture;
+    }
+
+    /** Changes background image in model and posts an undoable operation. */
+    public finish(): void {
+        const newTexture = new CatalogTexture(null, this.getName(), this.getImage(), this.getWidth(), this.getHeight(), this.getCreator(), true);
+        // Remove the edited texture from catalog
+        const catalog = this.preferences.getTexturesCatalog();
+        if (this.texture != null) {
             catalog.delete(this.texture);
         }
-        if (this.category == null) {
+        const category = this.category;
+        if (category == null) {
             // Java hands the null category to TexturesCatalog.add, which throws where it first reads it: its binary search compares
             // it with a category of the catalogue (TexturesCategory.compareTo reads category.name), or, in a catalogue without any,
             // it reads its name to make a new one (TexturesCatalog.java:79-82; defect 313)
             throw new TypeError(catalog.getCategoriesCount() > 0 ? 'Cannot read field "name" because "category" is null'
                 : 'Cannot invoke "com.eteks.sweethome3d.model.TexturesCategory.getName()" because "category" is null');
         }
-        catalog.add(this.category, newTexture);
+        catalog.add(category, newTexture);
     }
 
-    /**
-     * Returns the content manager of this controller.
-     * @return {Object}
-     */
-    public getContentManager(): ContentManager {
+    /** Returns the content manager of this controller. */
+    public getContentManager(): ContentManager | null {
         return this.contentManager;
     }
 
-    /**
-     * Returns the current step state.
-     * @return {ImportedTextureWizardController.ImportedTextureWizardStepState}
-     */
-    getStepState(): ImportedTextureWizardController.ImportedTextureWizardStepState {
-        return <ImportedTextureWizardController.ImportedTextureWizardStepState>super.getStepState();
-    }
-
-    /**
-     * Returns the texture image step state.
-     * @return {ImportedTextureWizardController.ImportedTextureWizardStepState}
-     */
-    getTextureImageStepState(): ImportedTextureWizardController.ImportedTextureWizardStepState {
+    /** Returns the texture image step state (<code>protected</code> in Java, as the getter below). */
+    public getTextureImageStepState(): ImportedTextureWizardController.ImportedTextureWizardStepState {
         return this.textureImageStepState;
     }
 
-    /**
-     * Returns the texture attributes step state.
-     * @return {ImportedTextureWizardController.ImportedTextureWizardStepState}
-     */
-    getTextureAttributesStepState(): ImportedTextureWizardController.ImportedTextureWizardStepState {
+    /** Returns the texture attributes step state. */
+    public getTextureAttributesStepState(): ImportedTextureWizardController.ImportedTextureWizardStepState {
         return this.textureAttributesStepState;
     }
 
-    /**
-     * Returns the unique wizard view used for all steps.
-     * @return {Object}
-     */
-    getStepsView(): View {
-        if (this.stepsView == null){
-            this.stepsView = this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory.createImportedTextureWizardStepsView(this.texture, this.textureName, this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences, this);
+    /** Returns the unique wizard view used for all steps (<code>protected</code> in Java: the step states call it). */
+    public getStepsView(): View {
+        // Create view lazily only once it's needed
+        if (this.stepsView == null) {
+            this.stepsView = this.viewFactory.createImportedTextureWizardStepsView(this.texture, this.textureName, this.preferences, this);
         }
         return this.stepsView;
     }
 
-    /**
-     * Switch in the wizard view to the given <code>step</code>.
-     * @param {ImportedTextureWizardController.Step} step
-     */
-    setStep(step: ImportedTextureWizardController.Step) {
-        if (step !== this.step){
-            const oldStep: ImportedTextureWizardController.Step = this.step;
+    /** Switch in the wizard view to the given <code>step</code> (<code>protected</code> in Java: the step states call it). */
+    public setStep(step: ImportedTextureWizardController.Step): void {
+        if (step !== this.step) {
+            const oldStep = this.step;
             this.step = step;
-            this.propertyChangeSupport.firePropertyChange(/* name */"STEP", oldStep, step);
+            this.propertyChangeSupport.firePropertyChange("STEP", oldStep, step);
         }
     }
 
-    /**
-     * Returns the current step in wizard view.
-     * @return {ImportedTextureWizardController.Step}
-     */
-    public getStep(): ImportedTextureWizardController.Step {
+    /** Returns the current step in wizard view. */
+    public getStep(): ImportedTextureWizardController.Step | null {
         return this.step;
     }
 
-    /**
-     * Sets the image content of the imported texture.
-     * @param {Object} image
-     */
-    public setImage(image: Content) {
-        if (image !== this.image){
-            const oldImage: Content = this.image;
+    /** Sets the image content of the imported texture. */
+    public setImage(image: Content | null): void {
+        if (image !== this.image) {
+            const oldImage = this.image;
             this.image = image;
-            this.propertyChangeSupport.firePropertyChange(/* name */"IMAGE", oldImage, image);
+            this.propertyChangeSupport.firePropertyChange("IMAGE", oldImage, image);
         }
     }
 
-    /**
-     * Returns the image content of the imported texture.
-     * @return {Object}
-     */
-    public getImage(): Content {
+    /** Returns the image content of the imported texture. */
+    public getImage(): Content | null {
         return this.image;
     }
 
-    /**
-     * Returns the name of the imported texture.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of the imported texture. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Sets the name of the imported texture.
-     * @param {string} name
-     */
-    public setName(name: string) {
-        if (name !== this.name){
-            const oldName: string = this.name;
+    /** Sets the name of the imported texture. */
+    public setName(name: string | null): void {
+        if (name !== this.name) {
+            const oldName = this.name;
             this.name = name;
-            if (this.propertyChangeSupport != null){
-                this.propertyChangeSupport.firePropertyChange(/* name */"NAME", oldName, name);
+            // Java's own test (ITWC:233): the support is never null here
+            if (this.propertyChangeSupport != null) {
+                this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
             }
         }
     }
 
-    /**
-     * Returns the category of the imported texture.
-     * @return {TexturesCategory}
-     */
-    public getCategory(): TexturesCategory {
+    /** Returns the category of the imported texture. */
+    public getCategory(): TexturesCategory | null {
         return this.category;
     }
 
-    /**
-     * Sets the category of the imported texture.
-     * @param {TexturesCategory} category
-     */
-    public setCategory(category: TexturesCategory) {
-        if (category !== this.category){
-            const oldCategory: TexturesCategory = this.category;
+    /** Sets the category of the imported texture. */
+    public setCategory(category: TexturesCategory | null): void {
+        if (category !== this.category) {
+            const oldCategory = this.category;
             this.category = category;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CATEGORY", oldCategory, category);
+            this.propertyChangeSupport.firePropertyChange("CATEGORY", oldCategory, category);
         }
     }
 
-    /**
-     * Returns the creator of the imported piece.
-     * @return {string}
-     */
-    public getCreator(): string {
+    /** Returns the creator of the imported piece. */
+    public getCreator(): string | null {
         return this.creator;
     }
 
-    /**
-     * Sets the creator of the imported piece.
-     * @param {string} creator
-     */
-    public setCreator(creator: string) {
-        if (creator !== this.creator){
-            const oldCreator: string = this.creator;
+    /** Sets the creator of the imported piece. */
+    public setCreator(creator: string | null): void {
+        if (creator !== this.creator) {
+            const oldCreator = this.creator;
             this.creator = creator;
-            if (this.propertyChangeSupport != null){
-                this.propertyChangeSupport.firePropertyChange(/* name */"CREATOR", oldCreator, creator);
+            // Java's own test (ITWC:273): the support is never null here
+            if (this.propertyChangeSupport != null) {
+                this.propertyChangeSupport.firePropertyChange("CREATOR", oldCreator, creator);
             }
         }
     }
 
-    /**
-     * Returns the width.
-     * @return {number}
-     */
+    /** Returns the width. */
     public getWidth(): number {
         return this.width;
     }
 
-    /**
-     * Sets the width of the imported texture.
-     * @param {number} width
-     */
-    public setWidth(width: number) {
+    /** Sets the width of the imported texture; a Java <code>float</code> (defect 306). */
+    public setWidth(width: number): void {
         width = Math.fround(width);
-        if (width !== this.width){
-            const oldWidth: number = this.width;
+        if (width !== this.width) {
+            const oldWidth = this.width;
             this.width = width;
-            this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, width);
+            this.propertyChangeSupport.firePropertyChange("WIDTH", oldWidth, width);
         }
     }
 
-    /**
-     * Returns the height.
-     * @return {number}
-     */
+    /** Returns the height. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Sets the size of the imported texture.
-     * @param {number} height
-     */
-    public setHeight(height: number) {
+    /** Sets the size of the imported texture; a Java <code>float</code> (defect 306). */
+    public setHeight(height: number): void {
         height = Math.fround(height);
-        if (height !== this.height){
-            const oldHeight: number = this.height;
+        if (height !== this.height) {
+            const oldHeight = this.height;
             this.height = height;
-            this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
+            this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, height);
         }
     }
 
-    /**
-     * Returns <code>true</code> if texture name is valid.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if texture name is valid. */
     public isTextureNameValid(): boolean {
         return this.name != null && this.name.length > 0 && this.category != null;
     }
 }
-ImportedTextureWizardController["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController";
-ImportedTextureWizardController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
 
 namespace ImportedTextureWizardController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = "STEP" | "IMAGE" | "NAME" | "CATEGORY" | "CREATOR" | "WIDTH" | "HEIGHT";
 
     export enum Step {
         IMAGE, ATTRIBUTES
     }
 
+    /** ITWC:65. */
+    export type PreferencesArguments = [preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null];
+
+    /** ITWC:75. */
+    export type TextureNameArguments = [textureName: string | null, preferences: UserPreferences, viewFactory: ViewFactory,
+        contentManager: ContentManager | null];
+
+    /** ITWC:85. */
+    export type TextureArguments = [texture: CatalogTexture, preferences: UserPreferences, viewFactory: ViewFactory,
+        contentManager: ContentManager | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = PreferencesArguments | TextureNameArguments | TextureArguments;
+
     /**
-     * Step state superclass. All step state share the same step view,
-     * that will display a different component depending on their class name.
-     * @extends WizardController.WizardControllerStepState
-     * @class
+     * Step state superclass. All step state share the same step view, that will display a different component depending on their
+     * class name. <code>__parent</code> is the enclosing controller, Java's <code>ImportedTextureWizardController.this</code>.
      */
     export abstract class ImportedTextureWizardStepState extends WizardController.WizardControllerStepState {
-        public __parent: any;
-        icon: string;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.ImportedTextureWizardStepState";
+
+        protected readonly __parent: ImportedTextureWizardController;
+
+        private readonly icon: string = "resources/importedTextureWizard.png";
+
+        public constructor(__parent: ImportedTextureWizardController) {
+            super();
+            this.__parent = __parent;
+        }
 
         public abstract getStep(): ImportedTextureWizardController.Step;
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             this.__parent.setStep(this.getStep());
         }
 
-        /**
-         * 
-         * @return {Object}
-         */
         public getView(): View {
             return this.__parent.getStepsView();
         }
 
-        /**
-         * 
-         * @return {string}
-         */
         public getIcon(): string {
             return this.icon;
         }
-
-        constructor(__parent: any) {
-            super();
-            this.__parent = __parent;
-            this.icon = /* getResource */"resources/importedTextureWizard.png";
-        }
     }
-    ImportedTextureWizardStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.ImportedTextureWizardStepState";
 
-
-    /**
-     * Texture image choice step state (first step).
-     * @class
-     * @extends ImportedTextureWizardController.ImportedTextureWizardStepState
-     */
+    /** Texture image choice step state (first step). */
     export class TextureImageStepState extends ImportedTextureWizardController.ImportedTextureWizardStepState {
-        public __parent: any;
-        public constructor(__parent: any) {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.TextureImageStepState";
+
+        public constructor(__parent: ImportedTextureWizardController) {
             super(__parent);
-            this.__parent = __parent;
-            __parent.addPropertyChangeListener("IMAGE", (evt: PropertyChangeEvent) => {
+            __parent.addPropertyChangeListener("IMAGE", (ev: PropertyChangeEvent) => {
                 this.setNextStepEnabled(this.__parent.getImage() != null);
             });
         }
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             super.enter();
             this.setFirstStep(true);
             this.setNextStepEnabled(this.__parent.getImage() != null);
         }
 
-        /**
-         * 
-         * @return {ImportedTextureWizardController.Step}
-         */
         public getStep(): ImportedTextureWizardController.Step {
             return ImportedTextureWizardController.Step.IMAGE;
         }
 
-        /**
-         * 
-         */
-        public goToNextStep() {
+        public goToNextStep(): void {
             this.__parent.setStepState(this.__parent.getTextureAttributesStepState());
         }
     }
-    TextureImageStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.TextureImageStepState";
 
-
-    /**
-     * Texture image attributes step state (last step).
-     * @class
-     * @extends ImportedTextureWizardController.ImportedTextureWizardStepState
-     */
+    /** Texture image attributes step state (last step). */
     export class TextureAttributesStepState extends ImportedTextureWizardController.ImportedTextureWizardStepState {
-        public __parent: any;
-        widthChangeListener: (ev: PropertyChangeEvent) => void;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.TextureAttributesStepState";
 
-        heightChangeListener: (ev: PropertyChangeEvent) => void;
+        private readonly widthChangeListener: (ev: PropertyChangeEvent) => void;
 
-        nameAndCategoryChangeListener: (ev: PropertyChangeEvent) => void;
+        private readonly heightChangeListener: (ev: PropertyChangeEvent) => void;
 
-        public constructor(__parent: any) {
+        private readonly nameAndCategoryChangeListener: (ev: PropertyChangeEvent) => void;
+
+        public constructor(__parent: ImportedTextureWizardController) {
             super(__parent);
-            this.__parent = __parent;
+            // The ratio of the new size to the old one, a float quotient of two Floats, and the product a float (defect 307)
             this.widthChangeListener = (ev: PropertyChangeEvent) => {
                 this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
-                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                const newWidth: number = ev.getNewValue();
+                const oldWidth: number = ev.getOldValue();
+                const ratio = Math.fround(newWidth / oldWidth);
                 this.__parent.setHeight(Math.fround(this.__parent.getHeight() * ratio));
                 this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
             };
             this.heightChangeListener = (ev: PropertyChangeEvent) => {
                 this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
-                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                const newHeight: number = ev.getNewValue();
+                const oldHeight: number = ev.getOldValue();
+                const ratio = Math.fround(newHeight / oldHeight);
                 this.__parent.setWidth(Math.fround(this.__parent.getWidth() * ratio));
                 this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
             };
@@ -459,47 +383,30 @@ namespace ImportedTextureWizardController {
             };
         }
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             super.enter();
             this.setLastStep(true);
             this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
             this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
             this.__parent.addPropertyChangeListener("NAME", this.nameAndCategoryChangeListener);
             this.__parent.addPropertyChangeListener("CATEGORY", this.nameAndCategoryChangeListener);
+            // Last step is always valid by default
             this.setNextStepEnabled(this.__parent.isTextureNameValid());
         }
 
-        /**
-         * 
-         * @return {ImportedTextureWizardController.Step}
-         */
         public getStep(): ImportedTextureWizardController.Step {
             return ImportedTextureWizardController.Step.ATTRIBUTES;
         }
 
-        /**
-         * 
-         */
-        public goBackToPreviousStep() {
+        public goBackToPreviousStep(): void {
             this.__parent.setStepState(this.__parent.getTextureImageStepState());
         }
 
-        /**
-         * 
-         */
-        public exit() {
+        public exit(): void {
             this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
             this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
             this.__parent.removePropertyChangeListener("NAME", this.nameAndCategoryChangeListener);
             this.__parent.removePropertyChangeListener("CATEGORY", this.nameAndCategoryChangeListener);
         }
     }
-    TextureAttributesStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.TextureAttributesStepState";
-
-
 }
-
-

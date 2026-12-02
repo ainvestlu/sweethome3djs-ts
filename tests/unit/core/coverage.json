@@ -2839,8 +2839,8 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts": {
     "lines": {
-      "covered": 503,
-      "total": 503
+      "covered": 412,
+      "total": 412
     },
     "branches": {
       "covered": 62,
