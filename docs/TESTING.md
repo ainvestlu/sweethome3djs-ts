@@ -95,6 +95,13 @@ from a seeded `java.util.Random`), so a fixture is regenerated, never edited by 
 (`HomeXMLHandler.java` and what it reads, compiled with the probe in one step 2): what OpenJDK 21 gives reading each text of
 `cases.txt` beside it, read by `tests/unit/core/io/HomeXMLHandler.test.mjs`, which compares every line, in order. Its `#` lines are the
 program and the commands that regenerate it.
+`tests/unit/fixtures/photo-aspect-ratio/java-output.txt` (the viewcontroller wave, plan 1, Task 3: defects 291, 292 and 294) is printed by a
+probe that needs only `AspectRatio.java` of bb90e71 (it reads nothing else; its `#` lines are the program and the commands that
+regenerate it): `Math.round(float)` of the quotient and the product the photo and video controllers compute, for every `AspectRatio`
+with a value and the sizes 1 to 5000, and for the float ratios of a 3D view, the saturating ones included. It is read by
+`tests/unit/support/photo-ratio-fixture.mjs` (`ratios`, `views`, `floatOfBits`) for `AbstractPhotoController.test.mjs` and
+`VideoController.test.mjs`. The differential run that found most of the task's defects (a scenario file played on the bb90e71
+controllers through reflection and on the core, the traces compared line by line) was a scratch tool and is not kept.
 `tests/unit/fixtures/home-furniture-group/java-output.txt` (the io wave, Task 5) is printed the same way by a probe of the package
 `com.eteks.sweethome3d.model` run against the classes of bb90e71 (steps 1-2): the floats `HomeFurnitureGroup` stores, read by
 `tests/unit/core/model/HomeFurnitureGroup.test.mjs`.

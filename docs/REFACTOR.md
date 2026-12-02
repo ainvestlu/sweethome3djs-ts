@@ -352,11 +352,15 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
    name in a `Map` (and a property named `__proto__`).
 
 **`viewcontroller/`**
-4. The photo and video controllers divide in doubles where Java divides in floats, defect 63's mismatch: `VideoController.ts:166`,
-   `:205`, `:225`, `AbstractPhotoController.ts:129`, `:153`, `:179` (with `RATIO_24_10` a width of 18 gives 8 where Java gives 7).
-   Reach: none today (the photo and video dialogs are empty stubs, defect 11). With item 5 (batch-4 item 5).
-5. `AspectRatio.getValue(): number | null` (`AspectRatio.ts:43`): narrow it at the division sites of item 4 when those files go
-   strict; `HomeEnvironment.getVideoHeight`'s cast (`HomeEnvironment.ts:456`, PR-6) goes with it (batch-4 item 13).
+4. *Closed (viewcontroller wave, plan 1, Task 3; defects 291-292).* The photo and video controllers divide and multiply in floats, as
+   Java does, at all ten sites (the six of this item and the four of the 3D view's float, found by the differential run): values
+   printed by OpenJDK 21 over every `AspectRatio` and the sizes 1 to 5000 (`tests/unit/fixtures/photo-aspect-ratio`). Found beside it,
+   each fixed and numbered: the 3D view's ratio and the video speed take their float (293, 295), `Math.round(float)` is an int that
+   saturates (294, the bridge `Math.roundToInt`), the camera path fires only for an unequal list (296), `PhotosController`'s `Float`
+   (297), the NullPointerException messages (298) and the ratio that is null or has no value (299).
+5. *Closed (Task 3).* `AspectRatio.getValue()` is narrowed at the division sites by one reader of the ratio's value in each class
+   (`AbstractPhotoController` and `VideoController` at stage 3), and `HomeEnvironment.getVideoHeight` narrows it instead of casting
+   it (PR-6): the model files stay at stage 3, 100 / 100 / 100.
 6. JSweet's inline `toRadians` / `toDegrees` arrows, one ulp off Java's (defects 59 and 60): 41 arrows in 6 files,
    `CompassController.ts` 6, `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2, `ObserverCameraController.ts` 6,
    `PlanController.ts` 22, `WallController.ts` 4 (`git grep -c -E 'x \* Math.PI / 180|x \* 180 / Math.PI' -- sh3djs/src/core`); each
@@ -451,6 +455,27 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
     `getAutoSaveDelayForRecovery()` milliseconds, and `dev/index.html` turns it on (`autoRecovery: true`), so each of those saves pays the
     same 7 µs per float written (about 1 ms more for a home the size of the golden `furniture.xml`). Speed up `Float.toString`
     (`sh3djs/src/core.js`) if large homes make that save noticeable.
+
+**Found by the photo and video family** (viewcontroller wave, plan 1, Task 3; none is reached by the page today, whose photo and video
+dialogs are stubs: item 15)
+26. `UserPreferences.js` has no `getPhotoRenderer` and `setPhotoRenderer`, which `PhotoController` and `VideoController` call
+    (`UserPreferences.java:1307-1322`): the d.ts of the core declares them (`types/sweethome3djs.d.ts`) for the controllers; the page's
+    class needs them (and the `PHOTO_RENDERER` property) before the photo and video dialogs exist.
+27. `HomeEnvironment` (a model file at stage 3, so carried, `docs/FORK.md`, "Findings left unfixed"): `getVideoHeight` rounds with
+    `Math.round`, where Java's `Math.round(float)` saturates (`Math.roundToInt` is the fix: a width of 2147483647 at 1:1 gives
+    2147483648, Java 2147483647); `setVideoSpeed(float)` keeps a double as it came (`1.3`, Java `1.2999999523162842`), as the other
+    float setters of the environment may (`wallsAlpha`, the photo and video sizes are ints), item 23's class; `setVideoAspectRatio(null)`
+    throws the runtime's `TypeError` message, not Java's.
+28. The wrapper values of `AspectRatio` (`4.0 / 3`, `2.4`, ...) are doubles where Java's `Float`s are floats: the controllers take
+    `Math.fround` of the value at each use. Holding the floats in the enum (`Math.fround(4 / 3)`) would let them go; it changes what
+    `getValue()` returns, so it goes with item 23's model work.
+29. A Java comparison of two `String` or `Float` objects by `!=` (`PhotoController.setRenderer`, `PhotosController.setFileFormat`,
+    `setFileCompressionQuality`) compares references: Java goes on to fire for equal values held in two objects, and
+    `java.beans.PropertyChangeSupport` then stops it, as it does for the JS edition's value comparison, so no event differs. Nothing to
+    fix; listed so the next reading of those setters does not look again.
+30. The weak reference of each listener nested in a controller (`WeakReference`, ruling PR-4) is a plain field in the JS edition: the
+    branch for a cleared reference is kept (the listener removes itself) and its tests clear the field by hand, as the stage-1 test of
+    `TextStyle` did; the later controllers' listeners follow the same way, or PR-4 drops the branch for all of them in one ruling.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

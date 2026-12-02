@@ -11,7 +11,7 @@ Step 1d, all 62 model files rewritten strict, no `any` left in the model; 2026-1
 
 | What | Recorded | Rule |
 |---|---|---|
-| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave) | 1840 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave, 1765 after Task 3 of the viewcontroller wave's plan 1) | 1765 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-expect-error` comments (the 12 of `model/CatalogDoorOrWindow.ts`, `docs/FORK.md` "TypeScript 5.9.3", went with the fix of its constructors, "Defects fixed after the conversion") | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
 | `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-12-01, measured at the end of the io wave; 5288 at the end of Step 1d plan 4; 7398 at the end of plan 3; 8432 at the end of plan 2; 8885 on 2026-11-25, at the end of plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 5113 | recorded, not ratcheted (the core is compiled non-strict) |
@@ -22,7 +22,7 @@ only when they are written in a comment.
 
 ## Measuring
 
-    node bin/lib/count-any.mjs            # {"any":1840,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
+    node bin/lib/count-any.mjs            # {"any":1765,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
     node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
     npx tsc --strict --noEmit -p sh3djs/tsconfig.core.json | grep -c 'error TS'     # the strict count
 
