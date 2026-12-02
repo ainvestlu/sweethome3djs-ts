@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
+import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { floatOfBits, ratios, views } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, plainView, recorder, testPreferences } from '../../support/controller-doubles.mjs';
 
@@ -374,4 +375,22 @@ test('setWidth(int) and setHeight(int) throw Java\'s NullPointerException when n
   assert.equal(home.getEnvironment().getPhotoHeight(), 300);
   controller.setAspectRatio(AspectRatio.RATIO_4_3); // a ratio again: the height follows the width (APC:155)
   assert.equal(controller.getHeight(), 375);
+});
+
+test('PhotoController and PhotosController (AbstractPhotoController\'s methods) throw Java\'s NullPointerException for a null property in add and removePropertyChangeListener (APC:118-130; defect 322)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum, in the
+  // overload of the controller's own class (PhotoController$Property, PhotosController$Property). A Java call of the base overload names
+  // AbstractPhotoController$Property; the JS edition has one method and names the instance's class (ruling V1-T6-R1b).
+  const t = tracer(page);
+  const withRenderer = testPreferences(page);
+  withRenderer.getPhotoRenderer = () => 'sunflow'; // the page's UserPreferences has none (carry item 26)
+  const photo = new page.PhotoController(new Home(), withRenderer, null, t.factory(), null);
+  const photos = new page.PhotosController(new Home(), preferences, null, t.factory(), null);
+  const listener = () => {};
+  t.act('PhotoController add', () => photo.addPropertyChangeListener(null, listener));
+  t.act('PhotoController remove', () => photo.removePropertyChangeListener(null, listener));
+  t.act('PhotosController add', () => photos.addPropertyChangeListener(null, listener));
+  t.act('PhotosController remove', () => photos.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines.filter((line) => !line.startsWith('F ')),
+    javaActLines('NPL controllers', 'choice', (name) => /^Photos?Controller (add|remove)$/.test(name)));
 });
