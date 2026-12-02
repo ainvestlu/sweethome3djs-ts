@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, tracer } from '../../support/wizard-trace.mjs';
+import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { BaseboardChoiceController, HomeTexture, CatalogTexture, URLContent } = page;
@@ -75,4 +75,81 @@ test('BaseboardChoiceController.setVisible, setThickness, setHeight, setMaxHeigh
   t.act('setPaint DEFAULT', () => controller.setPaint(BaseboardPaint.DEFAULT));
   t.act('setPaint null', () => controller.setPaint(null));
   assert.deepEqual(t.lines, javaSection('BCC visible, floats and color', 'choice'));
+});
+
+test('BaseboardChoiceController\'s texture controller and view are made once, and a texture chosen or cleared sets the TEXTURED paint (BCC:72-96)', () => {
+  const t = tracer(page);
+  const controller = new BaseboardChoiceController(preferences, t.factory(), null);
+  const show = (v) => t.value(v);
+  t.line(`S ${['getVisible', 'getThickness', 'getHeight', 'getMaxHeight', 'getColor', 'getPaint'].map((g) => show(controller[g]())).join(' ')}`);
+  t.listenAll(controller, { PAINT: BaseboardPaint });
+  t.act('getView twice', () => {
+    controller.getView();
+    controller.getView();
+  });
+  let textures;
+  t.act('getTextureController', () => {
+    textures = controller.getTextureController();
+    t.line(`S title ${show(textures.getDialogTitle())} same ${textures === controller.getTextureController()}`);
+  });
+  t.act('setTexture oak', () => textures.setTexture(texture(t, 'oak')));
+  t.act('setTexture oak again', () => textures.setTexture(textures.getTexture()));
+  t.act('setPaint COLORED', () => controller.setPaint(BaseboardPaint.COLORED));
+  t.act('setTexture null', () => textures.setTexture(null));
+  t.line(`S paint ${BaseboardPaint[controller.getPaint()]}`);
+  assert.deepEqual(t.lines, javaSection('BCC defaults and the texture controller', 'choice'));
+});
+
+test('BaseboardChoiceController.setBaseboard(Baseboard) sets the visibility, the sizes, then the colour or the texture, and its events follow in Java\'s order (BCC:221-248)', () => {
+  const t = tracer(page);
+  const controller = new BaseboardChoiceController(preferences, recordingViewFactory(), null);
+  t.listenAll(controller, kinds);
+  controller.getTextureController().addPropertyChangeListener('TEXTURE', (ev) => t.line(`T ${ev.getPropertyName()} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`));
+  const oak = texture(t, 'oak');
+  const pine = texture(t, 'pine');
+  const plain = new Baseboard(7.5, 10, null, null);
+  const colored = new Baseboard(5, 8, 0xFF8800, null);
+  const textured = new Baseboard(6, 9, null, oak);
+  const both = new Baseboard(4, 7, 0x123456, pine);
+  t.act('setBaseboard null', () => controller.setBaseboard(null));
+  t.act('setBaseboard plain', () => controller.setBaseboard(plain));
+  t.act('setBaseboard colored', () => controller.setBaseboard(colored));
+  t.act('setBaseboard textured', () => controller.setBaseboard(textured));
+  t.act('setBaseboard colored after a texture', () => controller.setBaseboard(colored));
+  t.act('setBaseboard textured', () => controller.setBaseboard(textured));
+  t.act('setBaseboard plain after a texture', () => controller.setBaseboard(plain));
+  t.act('setBaseboard both', () => controller.setBaseboard(both));
+  t.act('setBaseboard both again', () => controller.setBaseboard(both));
+  t.act('setBaseboard null after a texture', () => controller.setBaseboard(null));
+  t.act('setBaseboard null again', () => controller.setBaseboard(null));
+  t.line(`S ${t.value(controller.getVisible())} ${t.float(controller.getThickness())} ${t.float(controller.getHeight())} ${t.value(controller.getColor())}`
+    + ` ${controller.getPaint() == null ? 'null' : BaseboardPaint[controller.getPaint()]} ${t.value(controller.getTextureController().getTexture())}`);
+  assert.deepEqual(t.lines, javaSection('BCC setBaseboard', 'choice'));
+});
+
+test('BaseboardChoiceController reads its preferences and view factory where Java does: a null of each ends in a NullPointerException (BCC:72-96, 221-248)', () => {
+  const t = tracer(page);
+  const plain = new Baseboard(7.5, 10, null, null);
+  const noPreferences = new BaseboardChoiceController(null, t.factory(), null);
+  t.act('getTextureController without preferences', () => noPreferences.getTextureController());
+  t.act('setBaseboard null without preferences', () => noPreferences.setBaseboard(null));
+  const state = () => t.line(`S visible ${t.value(noPreferences.getVisible())} thickness ${t.float(noPreferences.getThickness())} height ${t.float(noPreferences.getHeight())}`);
+  state();
+  t.act('setBaseboard plain without preferences', () => noPreferences.setBaseboard(plain));
+  state();
+  const noFactory = new BaseboardChoiceController(preferences, null, null);
+  t.act('getView without view factory', () => noFactory.getView());
+  t.act('getTextureController without view factory', () => t.line(`S title ${noFactory.getTextureController().getDialogTitle()}`));
+  assert.deepEqual(t.lines.map(npe), javaSection('BCC nulls', 'choice').map(npe));
+});
+
+test('BaseboardChoiceController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (BCC:101-110)', () => {
+  const controller = new BaseboardChoiceController(preferences, recordingViewFactory(), null);
+  const events = [];
+  const listener = (ev) => events.push(ev.getPropertyName());
+  controller.addPropertyChangeListener('VISIBLE', listener);
+  controller.setVisible(true);
+  controller.removePropertyChangeListener('VISIBLE', listener);
+  controller.setVisible(false);
+  assert.deepEqual(events, ['VISIBLE']);
 });
