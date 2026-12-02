@@ -302,7 +302,9 @@ class VideoController implements Controller {
         if (this.cameraPath !== cameraPath){
             const oldCameraPath: Array<Camera> = this.cameraPath;
             this.cameraPath = cameraPath;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CAMERA_PATH", oldCameraPath, cameraPath);
+            if (oldCameraPath == null || cameraPath == null || !Arrays.equals(oldCameraPath, cameraPath)){
+                this.propertyChangeSupport.firePropertyChange(/* name */"CAMERA_PATH", oldCameraPath, cameraPath);
+            }
             this.home.getEnvironment().setVideoCameraPath(this.cameraPath);
         }
     }

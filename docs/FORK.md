@@ -533,6 +533,7 @@ the 15 counted are, in order:
 | 293 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController.set3DViewAspectRatio` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 293)"` |
 | 294 | viewcontroller wave, plan 1, Task 3: the photo and video controllers rounded to a JavaScript number where Java's `Math.round(float)` gives an int (infinite, NaN, huge or negative-zero sizes) | `git log --grep "(defect 294)"` |
 | 295 | viewcontroller wave, plan 1, Task 3: `VideoController.setSpeed` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 295)"` |
+| 296 | viewcontroller wave, plan 1, Task 3: `VideoController.setCameraPath` fired `CAMERA_PATH` for a path equal to the held one by `List.equals`, which `java.beans` does not fire | `git log --grep "(defect 296)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4379,6 +4380,24 @@ made.
 - Reach: none in the live page today (the video dialog is an empty stub, defect 11's entry).
 - Proof: "VideoController.setSpeed(float) takes the float of the speed it is given ... (defect 295)" (`VideoController.test.mjs`), red before
   the fix (`1.1` for `1.100000023841858`).
+
+### VideoController.setCameraPath fired for an equal path (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 296)
+
+- Java: `setCameraPath(List<Camera>)` (`VideoController.java:309-318`) stores its list when it is not the one held (`!=`, identity)
+  and calls `firePropertyChange(CAMERA_PATH, old, new)`; `java.beans.PropertyChangeSupport` then fires only when the lists are not
+  equal, `List.equals` (the same size, and the same cameras, since `Camera` does not override `equals`). The environment's
+  `getVideoCameraPath()` returns a new `Collections.unmodifiableList` at each call, so `updateProperties()` (at the construction, at
+  each `CEILING_LIGHT_COLOR` of the environment) and `setRenderer` with a path (it sets a copy of it) always give an equal list.
+  Printed by OpenJDK 21 on bb90e71: no `CAMERA_PATH` event for a ceiling light change of the environment, for `setRenderer` with a
+  path, for an equal path set again or for two empty lists; one for a path of another length or other cameras, for `null`, and for
+  a list after `null`.
+- Before: the `PropertyChangeSupport` bridge compares arrays by identity (defect 35's entry), and each of those calls gave a new
+  array, so `CAMERA_PATH` fired each time: the video view, once it exists, would refresh the path at every environment change.
+  Defect 64 fixed the same mismatch in `HomeEnvironment.setVideoCameraPath`.
+- After: the event is fired unless both paths are not null and `Arrays.equals` says they are equal (the bridge defect 64 used).
+- Reach: none in the live page today (the video dialog is an empty stub, defect 11's entry).
+- Proof: "VideoController.setCameraPath(List) fires CAMERA_PATH only for a path that is not equal to the held one ... (defect 296)"
+  (`VideoController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

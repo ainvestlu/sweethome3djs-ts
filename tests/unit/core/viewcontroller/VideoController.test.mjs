@@ -286,3 +286,41 @@ test('VideoController.setSpeed(float) takes the float of the speed it is given, 
   controller.setSpeed(1.1);
   assert.equal(listener.events.length, 1);
 });
+
+test('VideoController.setCameraPath(List) fires CAMERA_PATH only for a path that is not equal to the held one, as java.beans does (defect 296)', () => {
+  const first = new page.Camera(0, 0, 100, 0, 0, 1);
+  const second = new page.Camera(0, 0, 100, 0, 0, 1);
+  const preferences = testPreferences(page);
+  preferences.getPhotoRenderer = () => 'sunflow';
+  preferences.setPhotoRenderer = () => {};
+  const home = new Home();
+  home.getEnvironment().setVideoCameraPath(pageArray(page, [first, second]));
+  const controller = new VideoController(home, preferences, recordingViewFactory(), null);
+  const listener = recorder();
+  controller.addPropertyChangeListener('CAMERA_PATH', listener);
+  controller.addPropertyChangeListener('RENDERER', listener);
+  // VC:141-160, 309-318: updateProperties sets the path the environment gives, a new list each time in Java
+  // (Collections.unmodifiableList), equal to the held one; PropertyChangeSupport fires nothing for equal lists. Printed by OpenJDK 21:
+  // no CAMERA_PATH event for a ceiling light change of the environment, for setRenderer with a path (its copy of the path), nor for
+  // an equal path given again with the same cameras
+  home.getEnvironment().setCeillingLightColor(0x123456);
+  controller.setRenderer('rr'); // VC:349-354: the first camera gets the renderer, the path is set again
+  assert.deepEqual(listener.events, [['RENDERER', 'sunflow', 'rr']]);
+  assert.equal(first.getRenderer(), 'rr');
+  controller.setCameraPath(pageArray(page, [first, second])); // VC:310: another list: it is stored
+  assert.equal(listener.events.length, 1); // VC:315: equal to the held list: nothing fired
+  assert.deepEqual(plain(home.getEnvironment().getVideoCameraPath()), [first, second]); // VC:317
+  controller.setCameraPath(pageArray(page, [second])); // another length
+  assert.deepEqual(listener.events.slice(1).map((event) => [event[0], plain(event[1]), plain(event[2])]),
+    [['CAMERA_PATH', [first, second], [second]]]);
+  controller.setCameraPath(pageArray(page, [first])); // the same length, another camera
+  assert.equal(listener.events.length, 3);
+  // a null path is not equal to a list (printed by OpenJDK 21: CAMERA_PATH [..] -> null, then null -> []), and two empty ones are
+  controller.setCameraPath(null);
+  assert.deepEqual([listener.events[3][0], listener.events[3][2]], ['CAMERA_PATH', null]);
+  controller.setCameraPath(pageArray(page, []));
+  assert.equal(listener.events.length, 5);
+  assert.equal(listener.events[4][1], null);
+  controller.setCameraPath(pageArray(page, []));
+  assert.equal(listener.events.length, 5);
+});
