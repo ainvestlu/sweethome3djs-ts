@@ -549,6 +549,7 @@ the 15 counted are, in order:
 | 309 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s sizes were at least the double `0.001` where Java's floor is the float `0.001f` | `git log --grep "(defects 308-310)"` |
 | 310 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s attributes step kept the proportions with a double quotient where Java divides and multiplies in floats | `git log --grep "(defects 308-310)"` |
 | 311 | viewcontroller wave, plan 1, Task 4 fix round 1: `PhotosController.setFileCompressionQuality` compared the qualities by value, so 0 and -0 did not replace each other, where Java compares its two `Float` objects by reference and fires them (defect 304's mismatch in the photo family) | `git log --grep "(defect 311)"` |
+| 312 | viewcontroller wave, plan 1, Task 5: `WizardController.goToNextStep()` and `goBackToPreviousStep()` with no step state threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 312)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4616,6 +4617,18 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: none in the live page today (the photos dialog is an empty stub, defect 11's entry).
 - Proof: "PhotosController.setFileCompressionQuality(Float) compares its Float objects by reference, so 0 and -0 replace each other and
   fire (defect 311)" (`PhotosController.test.mjs`), red before the fix (`-0` refused: held `0`).
+
+### WizardController's actions with no step state (2026-12-02, viewcontroller wave, plan 1, Task 5; defect 312)
+
+- Java: `this.stepState.goToNextStep()` and `this.stepState.goBackToPreviousStep()` (`WizardController.java:269-278`) throw a
+  `NullPointerException` before any step state is set. Printed by OpenJDK 21 on bb90e71 (a subclass that never calls `setStepState`):
+  `Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goToNextStep()" because "this.stepState"
+  is null`, and the same with `goBackToPreviousStep()`.
+- Before: the runtime's `TypeError` (`Cannot read properties of null (reading 'goToNextStep')`).
+- After: the null is checked and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core").
+- Reach: none in the page (each wizard sets its first step in its constructor); a subclass that sets none does.
+- Proof: "WizardController.goToNextStep() and goBackToPreviousStep() with no step state throw Java's NullPointerException (WC:269-278;
+  defect 312)" (`WizardController.test.mjs`), red before the fix (`Cannot read properties of null (reading 'goToNextStep')`).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 

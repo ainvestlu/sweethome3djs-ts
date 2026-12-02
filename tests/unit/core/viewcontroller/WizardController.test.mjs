@@ -3,12 +3,14 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/WizardController.java`), cited WC:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { WizardController } = page;
 const preferences = testPreferences(page);
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 class TestWizard extends WizardController {
   finish() {}
@@ -158,4 +160,13 @@ test('WizardController fires each of its properties with Java\'s old and new val
   assert.deepEqual(events.events, [['BACK_STEP_ENABLED', false, true], ['NEXT_STEP_ENABLED', true, false], ['STEP_ICON', null, 'icon.png'],
     ['LAST_STEP', true, false]]);
   assert.deepEqual(step.log, ['enter', 'exit']);
+});
+
+test('WizardController.goToNextStep() and goBackToPreviousStep() with no step state throw Java\'s NullPointerException (WC:269-278; defect 312)', () => {
+  const controller = new TestWizard(preferences, recordingViewFactory());
+  // printed by OpenJDK 21 on the bb90e71 WizardController, a subclass that never calls setStepState
+  assert.throws(() => controller.goToNextStep(), (e) => e instanceof PageTypeError && e.message
+    === 'Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goToNextStep()" because "this.stepState" is null');
+  assert.throws(() => controller.goBackToPreviousStep(), (e) => e instanceof PageTypeError && e.message
+    === 'Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goBackToPreviousStep()" because "this.stepState" is null');
 });

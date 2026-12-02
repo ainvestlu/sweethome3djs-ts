@@ -267,6 +267,9 @@ abstract class WizardController implements Controller {
      * Requires to the current step to jump to next step.
      */
     public goToNextStep() {
+        if (this.stepState == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goToNextStep()" because "this.stepState" is null');
+        }
         this.stepState.goToNextStep();
     }
 
@@ -274,6 +277,9 @@ abstract class WizardController implements Controller {
      * Requires to the current step to go back to previous step.
      */
     public goBackToPreviousStep() {
+        if (this.stepState == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goBackToPreviousStep()" because "this.stepState" is null');
+        }
         this.stepState.goBackToPreviousStep();
     }
 
