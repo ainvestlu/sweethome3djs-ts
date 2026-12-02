@@ -69,13 +69,16 @@ abstract class AbstractPhotoController implements Controller {
         return this.contentManager;
     }
 
-    /** Adds the property change <code>listener</code> in parameter to this controller. */
-    public addPropertyChangeListener(property: AbstractPhotoController.Property, listener: Home.Listener): void {
+    /**
+     * Adds the property change <code>listener</code> in parameter to this controller. In Java each class has its own
+     * <code>Property</code> overload; the one support of the JS edition serves them all.
+     */
+    public addPropertyChangeListener(property: AbstractPhotoController.AnyProperty, listener: Home.Listener): void {
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /** Removes the property change <code>listener</code> in parameter from this controller. */
-    public removePropertyChangeListener(property: AbstractPhotoController.Property, listener: Home.Listener): void {
+    /** Removes the property change <code>listener</code> in parameter from this controller (see {@link #addPropertyChangeListener}). */
+    public removePropertyChangeListener(property: AbstractPhotoController.AnyProperty, listener: Home.Listener): void {
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
@@ -264,6 +267,9 @@ abstract class AbstractPhotoController implements Controller {
 namespace AbstractPhotoController {
     /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
     export type Property = "ASPECT_RATIO" | "WIDTH" | "HEIGHT" | "QUALITY" | "VIEW_3D_ASPECT_RATIO" | "CEILING_LIGHT_COLOR";
+
+    /** The names of the properties of a photo controller: those of this class and of its two subclasses. */
+    export type AnyProperty = Property | "TIME" | "LENS" | "RENDERER" | "CAMERAS" | "SELECTED_CAMERAS" | "FILE_FORMAT" | "FILE_COMPRESSION_QUALITY";
 
     /**
      * Home environment listener that updates ceiling light color. Java binds it to the controller with a weak reference, to avoid a

@@ -1113,6 +1113,16 @@ declare class UserPreferences {
     /** Returns the patterns catalog available to fill plan areas (UserPreferences.js), null when none was set. */
     getPatternsCatalog(): PatternsCatalog | null;
 
+    /**
+     * Returns the renderer used to create photos, <code>null</code> when none was chosen (<code>UserPreferences.getPhotoRenderer</code>).
+     * The hand-written <code>UserPreferences.js</code> does not implement it yet: the photo and video controllers call it
+     * (<code>docs/REFACTOR.md</code>, "Next wave (viewcontroller)", item 15).
+     */
+    getPhotoRenderer(): string | null;
+
+    /** Sets the renderer used to create photos (<code>UserPreferences.setPhotoRenderer</code>; see {@link #getPhotoRenderer()}). */
+    setPhotoRenderer(photoRenderer: string | null): void;
+
     TEXTURES_LIBRARY_TYPE: string;
 
     LANGUAGE_LIBRARY_TYPE: string;

@@ -20,35 +20,37 @@
 /**
  * The controller of the photo creation view.
  * @author Emmanuel Puybaret
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} view3D
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @class
- * @extends AbstractPhotoController
- * @ignore
  */
 class PhotoController extends AbstractPhotoController {
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_PhotoController_home: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotoController";
 
-    /*private*/ preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    /**
+     * The home of this class (Java's own private <code>home</code>, apart from the superclass's): not set while the superclass
+     * constructor runs, which <code>updateProperties</code> tests.
+     */
+    private readonly ownHome: Home;
 
-    /*private*/ cameraChangeListener: PhotoController.CameraChangeListener;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ photoView: DialogView = null;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ time: number = 0;
+    /** Read by the listener nested in this class, as Java's private field is. */
+    public readonly cameraChangeListener: PhotoController.CameraChangeListener;
 
-    /*private*/ lens: Camera.Lens = null;
+    private photoView: DialogView | null = null;
 
-    /*private*/ renderer: string = null;
+    private time = 0;
 
-    public constructor(home: Home, preferences: any, view3D: View, viewFactory: ViewFactory, contentManager: ContentManager) {
+    private lens: Camera.Lens | null = null;
+
+    private renderer: string | null = null;
+
+    public constructor(home: Home, preferences: UserPreferences, view3D: View | null, viewFactory: ViewFactory,
+                       contentManager: ContentManager | null) {
         super(home, preferences, view3D, contentManager);
-        this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home = home;
+        this.ownHome = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
         this.cameraChangeListener = new PhotoController.CameraChangeListener(this);
@@ -57,178 +59,156 @@ class PhotoController extends AbstractPhotoController {
         this.updateProperties();
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.photoView == null){
-            this.photoView = this.viewFactory.createPhotoView(this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home, this.preferences, this);
+        if (this.photoView == null) {
+            this.photoView = this.viewFactory.createPhotoView(this.ownHome, this.preferences, this);
         }
         return this.photoView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Updates edited properties from the photo creation preferences.
-     */
-    updateProperties() {
-        if (this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home != null){
+    /** Updates edited properties from the photo creation preferences. */
+    public updateProperties(): void {
+        // Update properties only once this object is initialized: ownHome is not set while the superclass constructor runs
+        if (this.ownHome != null) {
             super.updateProperties();
-            this.setTime(this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getCamera().getTime());
-            this.setLens(this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getCamera().getLens());
-            let renderer: string = this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getCamera().getRenderer();
-            if (renderer == null){
+            this.setTime(this.ownHome.getCamera().getTime());
+            this.setLens(this.ownHome.getCamera().getLens());
+            let renderer = this.ownHome.getCamera().getRenderer();
+            if (renderer == null) {
                 renderer = this.preferences.getPhotoRenderer();
             }
             this.setRenderer(renderer, false);
         }
     }
 
-    /**
-     * Sets the edited time in UTC time zone.
-     * @param {number} time
-     */
-    public setTime(time: number) {
-        if (this.time !== time){
-            const oldTime: number = this.time;
+    /** Sets the edited time in UTC time zone. */
+    public setTime(time: number): void {
+        if (this.time !== time) {
+            const oldTime = this.time;
             this.time = time;
-            this.propertyChangeSupport.firePropertyChange(/* name */"TIME", oldTime, time);
-            const homeCamera: Camera = this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getCamera();
+            this.propertyChangeSupport.firePropertyChange("TIME", oldTime, time);
+            const homeCamera = this.ownHome.getCamera();
             homeCamera.removePropertyChangeListener(this.cameraChangeListener);
             homeCamera.setTime(time);
             homeCamera.addPropertyChangeListener(this.cameraChangeListener);
         }
     }
 
-    /**
-     * Returns the edited time in UTC time zone.
-     * @return {number}
-     */
+    /** Returns the edited time in UTC time zone. */
     public getTime(): number {
         return this.time;
     }
 
-    /**
-     * Sets the edited camera lens.
-     * @param {Camera.Lens} lens
-     */
-    public setLens(lens: Camera.Lens) {
-        if (this.lens !== lens){
-            const oldLens: Camera.Lens = this.lens;
+    /** Sets the edited camera lens. */
+    public setLens(lens: Camera.Lens | null): void {
+        if (this.lens !== lens) {
+            const oldLens = this.lens;
             this.lens = lens;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LENS", oldLens, lens);
-            if (lens === Camera.Lens.SPHERICAL){
+            this.propertyChangeSupport.firePropertyChange("LENS", oldLens, lens);
+            if (lens === Camera.Lens.SPHERICAL) {
                 this.setAspectRatio(AspectRatio.RATIO_2_1);
-            } else if (lens === Camera.Lens.FISHEYE){
+            } else if (lens === Camera.Lens.FISHEYE) {
                 this.setAspectRatio(AspectRatio.SQUARE_RATIO);
             }
-            this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getCamera().setLens(this.lens);
+            this.ownHome.getCamera().setLens(this.lens);
         }
     }
 
-    /**
-     * Returns the edited camera lens.
-     * @return {Camera.Lens}
-     */
-    public getLens(): Camera.Lens {
+    /** Returns the edited camera lens. */
+    public getLens(): Camera.Lens | null {
         return this.lens;
     }
 
-    public setRenderer(renderer: string, updatePreferences: boolean = true) {
-        if (this.renderer !== renderer){
-            const oldRenderer: string = this.renderer;
+    /**
+     * Sets the edited camera rendering engine; <code>updatePreferences</code> is false for Java's private
+     * <code>setRenderer(String, boolean)</code>, which <code>updateProperties</code> calls.
+     */
+    public setRenderer(renderer: string | null, updatePreferences = true): void {
+        if (this.renderer !== renderer) {
+            const oldRenderer = this.renderer;
             this.renderer = renderer;
-            this.propertyChangeSupport.firePropertyChange(/* name */"RENDERER", oldRenderer, renderer);
-            this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getTopCamera().setRenderer(this.renderer);
-            this.__com_eteks_sweethome3d_viewcontroller_PhotoController_home.getObserverCamera().setRenderer(this.renderer);
-            if (updatePreferences){
+            this.propertyChangeSupport.firePropertyChange("RENDERER", oldRenderer, renderer);
+            this.ownHome.getTopCamera().setRenderer(this.renderer);
+            this.ownHome.getObserverCamera().setRenderer(this.renderer);
+            if (updatePreferences) {
                 this.preferences.setPhotoRenderer(renderer);
             }
         }
     }
 
-    /**
-     * Returns the edited camera rendering engine.
-     * @return {string}
-     */
-    public getRenderer(): string {
+    /** Returns the edited camera rendering engine. */
+    public getRenderer(): string | null {
         return this.renderer;
     }
 }
-PhotoController["__class"] = "com.eteks.sweethome3d.viewcontroller.PhotoController";
-PhotoController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace PhotoController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = Extract<AbstractPhotoController.AnyProperty, "TIME" | "LENS" | "RENDERER">;
 
     /**
-     * Home camera listener that updates properties when home camera changes. This listener is bound to this controller
-     * with a weak reference to avoid strong link between home and this controller.
-     * @param {PhotoController} photoController
-     * @class
+     * Home camera listener that updates properties when home camera changes. Java binds it to the controller with a weak reference,
+     * to avoid a strong link between home and this controller: the field is null once the controller is gone.
      */
     export class HomeCameraChangeListener {
-        photoController: PhotoController;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotoController.HomeCameraChangeListener";
+
+        photoController: PhotoController | null;
 
         public constructor(photoController: PhotoController) {
-            this.photoController = <any>(photoController);
+            this.photoController = photoController;
         }
 
-        public propertyChange(ev: PropertyChangeEvent) {
-            const controller: PhotoController = /* get */this.photoController;
-            if (controller == null){
-                (<Home>ev.getSource()).removePropertyChangeListener("CAMERA", this);
+        public propertyChange(ev: PropertyChangeEvent): void {
+            const controller = this.photoController;
+            if (controller == null) {
+                const home: Home = ev.getSource();
+                home.removePropertyChangeListener("CAMERA", this);
             } else {
-                const oldCamera: Camera = ev.getOldValue();
-                if (oldCamera == null){
-                    throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.Camera.removePropertyChangeListener(java.beans.PropertyChangeListener)\" because the return value of \"java.beans.PropertyChangeEvent.getOldValue()\" is null");
+                const oldCamera: Camera | null = ev.getOldValue();
+                if (oldCamera == null) {
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.removePropertyChangeListener('
+                        + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getOldValue()" is null');
                 }
                 oldCamera.removePropertyChangeListener(controller.cameraChangeListener);
                 controller.updateProperties();
-                const newCamera: Camera = ev.getNewValue();
-                if (newCamera == null){
-                    throw new TypeError("Cannot invoke \"com.eteks.sweethome3d.model.Camera.addPropertyChangeListener(java.beans.PropertyChangeListener)\" because the return value of \"java.beans.PropertyChangeEvent.getNewValue()\" is null");
+                const newCamera: Camera | null = ev.getNewValue();
+                if (newCamera == null) {
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Camera.addPropertyChangeListener('
+                        + 'java.beans.PropertyChangeListener)" because the return value of "java.beans.PropertyChangeEvent.getNewValue()" is null');
                 }
                 newCamera.addPropertyChangeListener(controller.cameraChangeListener);
             }
         }
     }
-    HomeCameraChangeListener["__class"] = "com.eteks.sweethome3d.viewcontroller.PhotoController.HomeCameraChangeListener";
-
 
     /**
-     * Camera listener that updates properties when camera changes. This listener is bound to this controller
-     * with a weak reference to avoid strong link between home and this controller.
-     * @param {AbstractPhotoController} photoController
-     * @class
+     * Camera listener that updates properties when camera changes. Java binds it to the controller with a weak reference, to avoid a
+     * strong link between home and this controller: the field is null once the controller is gone.
      */
     export class CameraChangeListener {
-        photoController: AbstractPhotoController;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotoController.CameraChangeListener";
+
+        photoController: AbstractPhotoController | null;
 
         public constructor(photoController: AbstractPhotoController) {
-            this.photoController = <any>(photoController);
+            this.photoController = photoController;
         }
 
-        public propertyChange(ev: PropertyChangeEvent) {
-            const controller: AbstractPhotoController = /* get */this.photoController;
-            if (controller == null){
-                (<Camera>ev.getSource()).removePropertyChangeListener(this);
+        public propertyChange(ev: PropertyChangeEvent): void {
+            const controller = this.photoController;
+            if (controller == null) {
+                const camera: Camera = ev.getSource();
+                camera.removePropertyChangeListener(this);
             } else {
                 controller.updateProperties();
             }
         }
     }
-    CameraChangeListener["__class"] = "com.eteks.sweethome3d.viewcontroller.PhotoController.CameraChangeListener";
-
 }
-
-
