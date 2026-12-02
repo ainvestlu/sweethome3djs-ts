@@ -18,187 +18,180 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates a controller that edits a new imported home piece of furniture
- * with a given <code>modelName</code>.
- * @param {Home} home
- * @param {string} modelName
- * @param {UserPreferences} preferences
- * @param {FurnitureController} furnitureController
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
- * @extends WizardController
+ * Wizard controller to manage the import of furniture in the catalog or in a home.
  * @author Emmanuel Puybaret
- * @ignore
  */
-class ImportedFurnitureWizardController extends WizardController implements Controller {
-    /*private*/ home: Home;
+class ImportedFurnitureWizardController extends WizardController<ImportedFurnitureWizardController.Property,
+        ImportedFurnitureWizardController.ImportedFurnitureWizardStepState> {
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController";
 
-    /*private*/ piece: CatalogPieceOfFurniture;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ modelName: string;
+    private readonly home: Home | null;
 
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences: any;
+    private readonly piece: CatalogPieceOfFurniture | null;
 
-    /*private*/ furnitureController: FurnitureController;
+    private readonly modelName: string | null;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly furnitureController: FurnitureController | null;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ furnitureModelStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
-    /*private*/ furnitureOrientationStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
+    private readonly furnitureModelStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
 
-    /*private*/ furnitureAttributesStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
+    private readonly furnitureOrientationStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
 
-    /*private*/ furnitureIconStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
+    private readonly furnitureAttributesStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
 
-    /*private*/ stepsView: ImportedFurnitureWizardStepsView;
+    private readonly furnitureIconStepState: ImportedFurnitureWizardController.ImportedFurnitureWizardStepState;
 
-    /*private*/ step: ImportedFurnitureWizardController.Step;
+    private stepsView: ImportedFurnitureWizardStepsView | null;
 
-    /*private*/ name: string;
+    private step: ImportedFurnitureWizardController.Step | null;
 
-    /*private*/ creator: string;
+    private name: string | null;
 
-    /*private*/ model: Content;
+    private creator: string | null;
 
-    /*private*/ width: number;
+    private model: Content | null;
 
-    /*private*/ proportionalWidth: number;
+    private width: number;
 
-    /*private*/ depth: number;
+    /** The width the proportions start from, read by the attributes step nested in this class, as Java's private field is. */
+    public proportionalWidth: number;
 
-    /*private*/ proportionalDepth: number;
+    private depth: number;
 
-    /*private*/ height: number;
+    /** The depth the proportions start from, read by the attributes step nested in this class, as Java's private field is. */
+    public proportionalDepth: number;
 
-    /*private*/ proportionalHeight: number;
+    private height: number;
 
-    /*private*/ elevation: number;
+    /** The height the proportions start from, read by the attributes step nested in this class, as Java's private field is. */
+    public proportionalHeight: number;
 
-    /*private*/ movable: boolean;
+    private elevation: number;
 
-    /*private*/ doorOrWindow: boolean;
+    private movable: boolean;
 
-    /*private*/ staircaseCutOutShape: string;
+    private doorOrWindow: boolean;
 
-    /*private*/ color: number;
+    private staircaseCutOutShape: string | null;
 
-    /*private*/ category: FurnitureCategory;
+    private color: number | null;
 
-    /*private*/ modelSize: number;
+    private category: FurnitureCategory | null;
 
-    /*private*/ modelRotation: number[][];
+    private modelSize: number;
 
-    /*private*/ edgeColorMaterialHidden: boolean;
+    private modelRotation: number[][] | null;
 
-    /*private*/ backFaceShown: boolean;
+    private edgeColorMaterialHidden: boolean;
 
-    /*private*/ iconYaw: number;
+    private backFaceShown: boolean;
 
-    /*private*/ iconPitch: number;
+    private iconYaw: number;
 
-    /*private*/ iconScale: number;
+    private iconPitch: number;
 
-    /*private*/ proportional: boolean;
+    private iconScale: number;
 
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory: ViewFactory;
+    private proportional: boolean;
 
     /**
      * Creates a controller that edits a new catalog piece of furniture.
      * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
      */
-    public constructor(preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(...args: ImportedFurnitureWizardController.PreferencesArguments);
     /**
      * Creates a controller that edits a new catalog piece of furniture with a given <code>modelName</code>.
      * @java ImportedFurnitureWizardController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
      */
-    public constructor(modelName: string, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(...args: ImportedFurnitureWizardController.ModelNameArguments);
     /**
      * Creates a controller that edits <code>piece</code> values.
      * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.CatalogPieceOfFurniture,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
      */
-    public constructor(piece: CatalogPieceOfFurniture, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(...args: ImportedFurnitureWizardController.PieceArguments);
     /**
      * Creates a controller that edits a new imported home piece of furniture.
      * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.FurnitureController,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
      */
-    public constructor(home: Home, preferences: UserPreferences, furnitureController: FurnitureController, viewFactory: ViewFactory,
-                       contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport);
+    public constructor(...args: ImportedFurnitureWizardController.HomeArguments);
     /**
      * Creates a controller that edits a new imported home piece of furniture with a given <code>modelName</code>.
      * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.Home,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.FurnitureController,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
      */
-    public constructor(home: Home, modelName: string, preferences: UserPreferences, furnitureController: FurnitureController,
-                       viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport);
-    public constructor(a0: any, a1: any, a2: any, a3?: any, a4?: any, a5?: any, a6?: any, a7?: any) {
+    public constructor(...args: ImportedFurnitureWizardController.HomeModelNameArguments);
+    /**
+     * Creates a controller that edits <code>piece</code> values, the constructor the others call: private in Java, kept callable
+     * (ruling T4-3).
+     * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.CatalogPieceOfFurniture,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.FurnitureController,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
+     */
+    public constructor(...args: ImportedFurnitureWizardController.AllArguments);
+    public constructor(...args: ImportedFurnitureWizardController.Arguments) {
         // super(...) in each branch (docs/AUDIT.md, form 2): each public constructor calls the private one, the arguments it lacks
-        // null (ImportedFurnitureWizardController.java:102-153); the last branch is the private constructor itself (IFWC:158-165),
-        // which the stage-1 tests call with its eight arguments
-        if (arguments.length === 3) {
-            super(a0, a1);
+        // null (ImportedFurnitureWizardController.java:102-153), which the fields set in the branches stand for; the last branch is the
+        // private constructor itself (IFWC:158-185). TypeScript narrows the union of the shapes by the number of arguments and the
+        // guard. A null piece takes the model name's branch, with the same fields (IFWC:116, 126).
+        if (args.length === 3) {
+            const [preferences, viewFactory, contentManager] = args;
+            super(preferences, viewFactory);
             this.home = null;
             this.piece = null;
             this.modelName = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a0;
             this.furnitureController = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a1;
-            this.contentManager = a2;
+            this.contentManager = contentManager;
             this.undoSupport = null;
-        } else if (a0 instanceof CatalogPieceOfFurniture) {
-            super(a1, a2);
+        } else if (args.length === 4 && ImportedFurnitureWizardController.isPieceArguments(args)) {
+            const [piece, preferences, viewFactory, contentManager] = args;
+            super(preferences, viewFactory);
             this.home = null;
-            this.piece = a0;
+            this.piece = piece;
             this.modelName = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a1;
             this.furnitureController = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a2;
-            this.contentManager = a3;
+            this.contentManager = contentManager;
             this.undoSupport = null;
-        } else if (arguments.length === 4) {
-            super(a1, a2);
+        } else if (args.length === 4) {
+            const [modelName, preferences, viewFactory, contentManager] = args;
+            super(preferences, viewFactory);
             this.home = null;
             this.piece = null;
-            this.modelName = a0;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a1;
+            this.modelName = modelName;
             this.furnitureController = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a2;
-            this.contentManager = a3;
+            this.contentManager = contentManager;
             this.undoSupport = null;
-        } else if (arguments.length === 6) {
-            super(a1, a3);
-            this.home = a0;
+        } else if (args.length === 6) {
+            const [home, preferences, furnitureController, viewFactory, contentManager, undoSupport] = args;
+            super(preferences, viewFactory);
+            this.home = home;
             this.piece = null;
             this.modelName = null;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a1;
-            this.furnitureController = a2;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a3;
-            this.contentManager = a4;
-            this.undoSupport = a5;
-        } else if (arguments.length === 7) {
-            super(a2, a4);
-            this.home = a0;
+            this.furnitureController = furnitureController;
+            this.contentManager = contentManager;
+            this.undoSupport = undoSupport;
+        } else if (args.length === 7) {
+            const [home, modelName, preferences, furnitureController, viewFactory, contentManager, undoSupport] = args;
+            super(preferences, viewFactory);
+            this.home = home;
             this.piece = null;
-            this.modelName = a1;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a2;
-            this.furnitureController = a3;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a4;
-            this.contentManager = a5;
-            this.undoSupport = a6;
+            this.modelName = modelName;
+            this.furnitureController = furnitureController;
+            this.contentManager = contentManager;
+            this.undoSupport = undoSupport;
         } else {
-            super(a3, a5);
-            this.home = a0;
-            this.piece = a1;
-            this.modelName = a2;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a3;
-            this.furnitureController = a4;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a5;
-            this.contentManager = a6;
-            this.undoSupport = a7;
+            const [home, piece, modelName, preferences, furnitureController, viewFactory, contentManager, undoSupport] = args;
+            super(preferences, viewFactory);
+            this.home = home;
+            this.piece = piece;
+            this.modelName = modelName;
+            this.furnitureController = furnitureController;
+            this.contentManager = contentManager;
+            this.undoSupport = undoSupport;
         }
+        // Java's default values (TypeScript refuses initialisers beside a super(...) in branches, TS2401)
         this.stepsView = null;
         this.step = null;
         this.name = null;
@@ -224,7 +217,9 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         this.iconPitch = 0;
         this.iconScale = 0;
         this.proportional = false;
-        this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, this.piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
+        this.setTitle(this.preferences.getLocalizedString(ImportedFurnitureWizardController,
+            this.piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
+        // Initialize states
         this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
         this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
         this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
@@ -232,618 +227,508 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         this.setStepState(this.furnitureModelStepState);
     }
 
-    /**
-     * Imports piece in catalog and/or home and posts an undoable operation.
-     */
-    public finish() {
+    /** Returns <code>true</code> for the arguments of the piece's shape: a piece first, where the model name's shape has a string. */
+    private static isPieceArguments(args: ImportedFurnitureWizardController.ModelNameArguments | ImportedFurnitureWizardController.PieceArguments):
+            args is ImportedFurnitureWizardController.PieceArguments {
+        return args[0] instanceof CatalogPieceOfFurniture;
+    }
+
+    /** Imports piece in catalog and/or home and posts an undoable operation. */
+    public finish(): void {
         let newPiece: CatalogPieceOfFurniture;
-        const modelFlags: number = (this.isBackFaceShown() ? PieceOfFurniture.SHOW_BACK_FACE : 0) | (this.isEdgeColorMaterialHidden() ? PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL : 0);
-        if (this.isDoorOrWindow()){
-            newPiece = new CatalogDoorOrWindow(this.getName(), this.getIcon(), this.getModel(), this.getWidth(), this.getDepth(), this.getHeight(), this.getElevation(), this.isMovable(), 1, 0, [], this.getColor(), this.getModelRotation(), modelFlags, this.getModelSize(), this.getCreator(), this.getIconYaw(), this.getIconPitch(), this.getIconScale(), this.isProportional());
+        const modelFlags = (this.isBackFaceShown() ? PieceOfFurniture.SHOW_BACK_FACE : 0)
+            | (this.isEdgeColorMaterialHidden() ? PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL : 0);
+        if (this.isDoorOrWindow()) {
+            newPiece = new CatalogDoorOrWindow(this.getName(), this.getIcon(), this.getModel(), this.getWidth(), this.getDepth(),
+                this.getHeight(), this.getElevation(), this.isMovable(), 1, 0, [], this.getColor(), this.getModelRotation(), modelFlags,
+                this.getModelSize(), this.getCreator(), this.getIconYaw(), this.getIconPitch(), this.getIconScale(), this.isProportional());
         } else {
-            newPiece = new CatalogPieceOfFurniture(this.getName(), this.getIcon(), this.getModel(), this.getWidth(), this.getDepth(), this.getHeight(), this.getElevation(), this.isMovable(), this.getStaircaseCutOutShape(), this.getColor(), this.getModelRotation(), modelFlags, this.getModelSize(), this.getCreator(), this.getIconYaw(), this.getIconPitch(), this.getIconScale(), this.isProportional());
+            newPiece = new CatalogPieceOfFurniture(this.getName(), this.getIcon(), this.getModel(), this.getWidth(), this.getDepth(),
+                this.getHeight(), this.getElevation(), this.isMovable(), this.getStaircaseCutOutShape(), this.getColor(),
+                this.getModelRotation(), modelFlags, this.getModelSize(), this.getCreator(), this.getIconYaw(), this.getIconPitch(),
+                this.getIconScale(), this.isProportional());
         }
-        if (this.home != null){
+        if (this.home != null) {
+            // Add new piece to home
             if (this.furnitureController == null) {
                 throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.FurnitureController.createHomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)" because "this.furnitureController" is null');
             }
             this.addPieceOfFurniture(this.furnitureController.createHomePieceOfFurniture(newPiece));
         }
-        const catalog: FurnitureCatalog = this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getFurnitureCatalog();
-        if (this.piece != null){
+        // Remove the edited piece from catalog
+        const catalog = this.preferences.getFurnitureCatalog();
+        if (this.piece != null) {
             catalog.delete(this.piece);
         }
-        if (this.category != null){
+        // If a category exists, add new piece to catalog
+        if (this.category != null) {
             catalog.add(this.category, newPiece);
         }
     }
 
     /**
-     * Controls new piece added to home.
-     * Once added the furniture will be selected in view
-     * and undo support will receive a new undoable edit.
-     * @param {HomePieceOfFurniture} piece the piece of furniture to add.
+     * Controls new piece added to home. Once added the furniture will be selected in view and undo support will receive a new
+     * undoable edit.
+     * @param piece the piece of furniture to add.
      */
-    public addPieceOfFurniture(piece: HomePieceOfFurniture) {
-        if (this.home == null) {
+    public addPieceOfFurniture(piece: HomePieceOfFurniture): void {
+        // Java reads this.home first (defect 314)
+        const home = this.home;
+        if (home == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Home.isBasePlanLocked()" because "this.home" is null');
         }
-        const basePlanLocked: boolean = this.home.isBasePlanLocked();
-        const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        const pieceIndex: number = /* size */(<number>this.home.getFurniture().length);
-        this.home.addPieceOfFurniture(piece, pieceIndex);
-        this.home.setSelectedItems(/* asList */[piece]);
-        if (!piece.isMovable() && basePlanLocked){
-            this.home.setBasePlanLocked(false);
+        const basePlanLocked = home.isBasePlanLocked();
+        const allLevelsSelection = home.isAllLevelsSelection();
+        const oldSelection = home.getSelectedItems();
+        // Get index of the piece added to home
+        const pieceIndex = home.getFurniture().length;
+        home.addPieceOfFurniture(piece, pieceIndex);
+        home.setSelectedItems([piece]);
+        if (!piece.isMovable() && basePlanLocked) {
+            home.setBasePlanLocked(false);
         }
-        this.home.setAllLevelsSelection(false);
-        if (this.undoSupport != null){
-            const undoableEdit: javax.swing.undo.UndoableEdit = new ImportedFurnitureWizardController.PieceOfFurnitureImportationUndoableEdit(this.home, this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, piece, pieceIndex);
+        home.setAllLevelsSelection(false);
+        if (this.undoSupport != null) {
+            const undoableEdit = new ImportedFurnitureWizardController.PieceOfFurnitureImportationUndoableEdit(home, this.preferences,
+                oldSelection.slice(0), basePlanLocked, allLevelsSelection, piece, pieceIndex);
             this.undoSupport.postEdit(undoableEdit);
         }
     }
 
-    /**
-     * Returns the content manager of this controller.
-     * @return {Object}
-     */
-    public getContentManager(): ContentManager {
+    /** Returns the content manager of this controller. */
+    public getContentManager(): ContentManager | null {
         return this.contentManager;
     }
 
-    /**
-     * Returns the current step state.
-     * @return {ImportedFurnitureWizardController.ImportedFurnitureWizardStepState}
-     */
-    getStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
-        return <ImportedFurnitureWizardController.ImportedFurnitureWizardStepState>super.getStepState();
-    }
-
-    /**
-     * Returns the furniture choice step state.
-     * @return {ImportedFurnitureWizardController.ImportedFurnitureWizardStepState}
-     */
-    getFurnitureModelStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
+    /** Returns the furniture choice step state (<code>protected</code> in Java, as the three getters below). */
+    public getFurnitureModelStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
         return this.furnitureModelStepState;
     }
 
-    /**
-     * Returns the furniture orientation step state.
-     * @return {ImportedFurnitureWizardController.ImportedFurnitureWizardStepState}
-     */
-    getFurnitureOrientationStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
+    /** Returns the furniture orientation step state. */
+    public getFurnitureOrientationStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
         return this.furnitureOrientationStepState;
     }
 
-    /**
-     * Returns the furniture attributes step state.
-     * @return {ImportedFurnitureWizardController.ImportedFurnitureWizardStepState}
-     */
-    getFurnitureAttributesStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
+    /** Returns the furniture attributes step state. */
+    public getFurnitureAttributesStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
         return this.furnitureAttributesStepState;
     }
 
-    /**
-     * Returns the furniture icon step state.
-     * @return {ImportedFurnitureWizardController.ImportedFurnitureWizardStepState}
-     */
-    getFurnitureIconStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
+    /** Returns the furniture icon step state. */
+    public getFurnitureIconStepState(): ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
         return this.furnitureIconStepState;
     }
 
-    /**
-     * Returns the unique wizard view used for all steps.
-     * @return {Object}
-     */
-    getStepsView(): ImportedFurnitureWizardStepsView {
-        if (this.stepsView == null){
-            this.stepsView = this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory.createImportedFurnitureWizardStepsView(this.piece, this.modelName, this.home != null, this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences, this);
+    /** Returns the unique wizard view used for all steps (<code>protected</code> in Java: the step states call it). */
+    public getStepsView(): ImportedFurnitureWizardStepsView {
+        // Create view lazily only once it's needed
+        if (this.stepsView == null) {
+            this.stepsView = this.viewFactory.createImportedFurnitureWizardStepsView(this.piece, this.modelName, this.home != null,
+                this.preferences, this);
         }
         return this.stepsView;
     }
 
-    /**
-     * Switch in the wizard view to the given <code>step</code>.
-     * @param {ImportedFurnitureWizardController.Step} step
-     */
-    setStep(step: ImportedFurnitureWizardController.Step) {
-        if (step !== this.step){
-            const oldStep: ImportedFurnitureWizardController.Step = this.step;
+    /** Switch in the wizard view to the given <code>step</code> (<code>protected</code> in Java: the step states call it). */
+    public setStep(step: ImportedFurnitureWizardController.Step): void {
+        if (step !== this.step) {
+            const oldStep = this.step;
             this.step = step;
-            this.propertyChangeSupport.firePropertyChange(/* name */"STEP", oldStep, step);
+            this.propertyChangeSupport.firePropertyChange("STEP", oldStep, step);
         }
     }
 
-    /**
-     * Returns the current step in wizard view.
-     * @return {ImportedFurnitureWizardController.Step}
-     */
-    public getStep(): ImportedFurnitureWizardController.Step {
+    /** Returns the current step in wizard view. */
+    public getStep(): ImportedFurnitureWizardController.Step | null {
         return this.step;
     }
 
-    /**
-     * Returns the model content of the imported piece.
-     * @return {Object}
-     */
-    public getModel(): Content {
+    /** Returns the model content of the imported piece. */
+    public getModel(): Content | null {
         return this.model;
     }
 
-    /**
-     * Sets the model content of the imported piece.
-     * @param {Object} model
-     */
-    public setModel(model: Content) {
-        if (model !== this.model){
-            const oldModel: Content = this.model;
+    /** Sets the model content of the imported piece. */
+    public setModel(model: Content | null): void {
+        if (model !== this.model) {
+            const oldModel = this.model;
             this.model = model;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MODEL", oldModel, model);
+            this.propertyChangeSupport.firePropertyChange("MODEL", oldModel, model);
         }
     }
 
-    /**
-     * Returns <code>true</code> if imported piece back face should be shown.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if imported piece back face should be shown. */
     public isBackFaceShown(): boolean {
         return this.backFaceShown;
     }
 
-    /**
-     * Sets whether imported piece back face should be shown.
-     * @param {boolean} backFaceShown
-     */
-    public setBackFaceShown(backFaceShown: boolean) {
-        if (backFaceShown !== this.backFaceShown){
+    /** Sets whether imported piece back face should be shown. */
+    public setBackFaceShown(backFaceShown: boolean): void {
+        if (backFaceShown !== this.backFaceShown) {
             this.backFaceShown = backFaceShown;
-            this.propertyChangeSupport.firePropertyChange(/* name */"BACK_FACE_SHOWN", !backFaceShown, backFaceShown);
+            this.propertyChangeSupport.firePropertyChange("BACK_FACE_SHOWN", !backFaceShown, backFaceShown);
         }
     }
 
-    /**
-     * Returns the model size of the imported piece.
-     * @return {number}
-     */
+    /** Returns the model size of the imported piece. */
     public getModelSize(): number {
         return this.modelSize;
     }
 
-    /**
-     * Sets the model size of the content of the imported piece.
-     * @param {number} modelSize
-     */
-    public setModelSize(modelSize: number) {
-        if (modelSize !== this.modelSize){
-            const oldModelSize: number = this.modelSize;
+    /** Sets the model size of the content of the imported piece. */
+    public setModelSize(modelSize: number): void {
+        if (modelSize !== this.modelSize) {
+            const oldModelSize = this.modelSize;
             this.modelSize = modelSize;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MODEL_SIZE", oldModelSize, modelSize);
+            this.propertyChangeSupport.firePropertyChange("MODEL_SIZE", oldModelSize, modelSize);
         }
     }
 
-    /**
-     * Returns the pitch angle of the imported piece model.
-     * @return {float[][]}
-     */
-    public getModelRotation(): number[][] {
+    /** Returns the pitch angle of the imported piece model. */
+    public getModelRotation(): number[][] | null {
         return this.modelRotation;
     }
 
-    /**
-     * Sets the orientation pitch angle of the imported piece model.
-     * @param {float[][]} modelRotation
-     */
-    public setModelRotation(modelRotation: number[][]) {
-        if (modelRotation !== this.modelRotation){
-            const oldModelRotation: number[][] = this.modelRotation;
+    /** Sets the orientation pitch angle of the imported piece model. */
+    public setModelRotation(modelRotation: number[][] | null): void {
+        if (modelRotation !== this.modelRotation) {
+            const oldModelRotation = this.modelRotation;
             this.modelRotation = modelRotation;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MODEL_ROTATION", oldModelRotation, modelRotation);
+            this.propertyChangeSupport.firePropertyChange("MODEL_ROTATION", oldModelRotation, modelRotation);
         }
     }
 
-    /**
-     * Returns <code>true</code> if edge color materials should be hidden.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if edge color materials should be hidden. */
     public isEdgeColorMaterialHidden(): boolean {
         return this.edgeColorMaterialHidden;
     }
 
-    /**
-     * Sets whether edge color materials should be hidden or not.
-     * @param {boolean} edgeColorMaterialHidden
-     */
-    public setEdgeColorMaterialHidden(edgeColorMaterialHidden: boolean) {
-        if (edgeColorMaterialHidden !== this.edgeColorMaterialHidden){
+    /** Sets whether edge color materials should be hidden or not. */
+    public setEdgeColorMaterialHidden(edgeColorMaterialHidden: boolean): void {
+        if (edgeColorMaterialHidden !== this.edgeColorMaterialHidden) {
             this.edgeColorMaterialHidden = edgeColorMaterialHidden;
-            this.propertyChangeSupport.firePropertyChange(/* name */"EDGE_COLOR_MATERIAL_HIDDEN", !edgeColorMaterialHidden, edgeColorMaterialHidden);
+            this.propertyChangeSupport.firePropertyChange("EDGE_COLOR_MATERIAL_HIDDEN", !edgeColorMaterialHidden, edgeColorMaterialHidden);
         }
     }
 
-    /**
-     * Returns the name of the imported piece.
-     * @return {string}
-     */
-    public getName(): string {
+    /** Returns the name of the imported piece. */
+    public getName(): string | null {
         return this.name;
     }
 
-    /**
-     * Sets the name of the imported piece.
-     * @param {string} name
-     */
-    public setName(name: string) {
-        if (name !== this.name){
-            const oldName: string = this.name;
+    /** Sets the name of the imported piece. */
+    public setName(name: string | null): void {
+        if (name !== this.name) {
+            const oldName = this.name;
             this.name = name;
-            if (this.propertyChangeSupport != null){
-                this.propertyChangeSupport.firePropertyChange(/* name */"NAME", oldName, name);
+            // Java's own test (IFWC:492): the support is never null here
+            if (this.propertyChangeSupport != null) {
+                this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
             }
         }
     }
 
-    /**
-     * Returns the creator of the imported piece.
-     * @return {string}
-     */
-    public getCreator(): string {
+    /** Returns the creator of the imported piece. */
+    public getCreator(): string | null {
         return this.creator;
     }
 
-    /**
-     * Sets the creator of the imported piece.
-     * @param {string} creator
-     */
-    public setCreator(creator: string) {
-        if (creator !== this.creator){
-            const oldCreator: string = this.creator;
+    /** Sets the creator of the imported piece. */
+    public setCreator(creator: string | null): void {
+        if (creator !== this.creator) {
+            const oldCreator = this.creator;
             this.creator = creator;
-            if (this.propertyChangeSupport != null){
-                this.propertyChangeSupport.firePropertyChange(/* name */"CREATOR", oldCreator, creator);
+            // Java's own test (IFWC:513): the support is never null here
+            if (this.propertyChangeSupport != null) {
+                this.propertyChangeSupport.firePropertyChange("CREATOR", oldCreator, creator);
             }
         }
     }
 
-    /**
-     * Returns the width.
-     * @return {number}
-     */
+    /** Returns the width. */
     public getWidth(): number {
         return this.width;
     }
 
-
     /**
-     * Sets the width of the imported piece; the second parameter is the private method's (ImportedFurnitureWizardController.java:537,
-     * 566, 595), which the proportions of the attributes step use.
+     * Sets the width of the imported piece, a Java <code>float</code> at least <code>0.001f</code> (defects 308-309); the second
+     * parameter is the private method's (ImportedFurnitureWizardController.java:537, 566, 595), which the proportions of the
+     * attributes step use.
      */
-    public setWidth(width: number, keepProportionalWidthUnchanged: boolean = false) {
+    public setWidth(width: number, keepProportionalWidthUnchanged = false): void {
         width = Math.fround(width);
-        const adjustedWidth: number = Math.max(width, Math.fround(0.001));
-        if (adjustedWidth === width || !keepProportionalWidthUnchanged){
+        const adjustedWidth = Math.max(width, Math.fround(0.001));
+        if (adjustedWidth === width || !keepProportionalWidthUnchanged) {
             this.proportionalWidth = width;
         }
-        if (adjustedWidth !== this.width){
-            const oldWidth: number = this.width;
+        if (adjustedWidth !== this.width) {
+            const oldWidth = this.width;
             this.width = adjustedWidth;
-            this.propertyChangeSupport.firePropertyChange(/* name */"WIDTH", oldWidth, adjustedWidth);
+            this.propertyChangeSupport.firePropertyChange("WIDTH", oldWidth, adjustedWidth);
         }
     }
 
-
-    /**
-     * Returns the depth of the imported piece.
-     * @return {number}
-     */
+    /** Returns the depth of the imported piece. */
     public getDepth(): number {
         return this.depth;
     }
 
-
-    /**
-     * Sets the depth of the imported piece; the second parameter is the private method's (ImportedFurnitureWizardController.java:537,
-     * 566, 595), which the proportions of the attributes step use.
-     */
-    public setDepth(depth: number, keepProportionalDepthUnchanged: boolean = false) {
+    /** Sets the depth of the imported piece (see {@link #setWidth}). */
+    public setDepth(depth: number, keepProportionalDepthUnchanged = false): void {
         depth = Math.fround(depth);
-        const adjustedDepth: number = Math.max(depth, Math.fround(0.001));
-        if (adjustedDepth === depth || !keepProportionalDepthUnchanged){
+        const adjustedDepth = Math.max(depth, Math.fround(0.001));
+        if (adjustedDepth === depth || !keepProportionalDepthUnchanged) {
             this.proportionalDepth = depth;
         }
-        if (adjustedDepth !== this.depth){
-            const oldDepth: number = this.depth;
+        if (adjustedDepth !== this.depth) {
+            const oldDepth = this.depth;
             this.depth = adjustedDepth;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DEPTH", oldDepth, adjustedDepth);
+            this.propertyChangeSupport.firePropertyChange("DEPTH", oldDepth, adjustedDepth);
         }
     }
 
-
-    /**
-     * Returns the height.
-     * @return {number}
-     */
+    /** Returns the height. */
     public getHeight(): number {
         return this.height;
     }
 
-
-    /**
-     * Sets the height of the imported piece; the second parameter is the private method's (ImportedFurnitureWizardController.java:537,
-     * 566, 595), which the proportions of the attributes step use.
-     */
-    public setHeight(height: number, keepProportionalHeightUnchanged: boolean = false) {
+    /** Sets the height of the imported piece (see {@link #setWidth}). */
+    public setHeight(height: number, keepProportionalHeightUnchanged = false): void {
         height = Math.fround(height);
-        const adjustedHeight: number = Math.max(height, Math.fround(0.001));
-        if (adjustedHeight === height || !keepProportionalHeightUnchanged){
+        const adjustedHeight = Math.max(height, Math.fround(0.001));
+        if (adjustedHeight === height || !keepProportionalHeightUnchanged) {
             this.proportionalHeight = height;
         }
-        if (adjustedHeight !== this.height){
-            const oldHeight: number = this.height;
+        if (adjustedHeight !== this.height) {
+            const oldHeight = this.height;
             this.height = adjustedHeight;
-            this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, adjustedHeight);
+            this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, adjustedHeight);
         }
     }
 
-
-    /**
-     * Returns the elevation of the imported piece.
-     * @return {number}
-     */
+    /** Returns the elevation of the imported piece. */
     public getElevation(): number {
         return this.elevation;
     }
 
-    /**
-     * Sets the elevation of the imported piece.
-     * @param {number} elevation
-     */
-    public setElevation(elevation: number) {
+    /** Sets the elevation of the imported piece; a Java <code>float</code> (defect 308). */
+    public setElevation(elevation: number): void {
         elevation = Math.fround(elevation);
-        if (elevation !== this.elevation){
-            const oldElevation: number = this.elevation;
+        if (elevation !== this.elevation) {
+            const oldElevation = this.elevation;
             this.elevation = elevation;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
+            this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
         }
     }
 
-    /**
-     * Returns <code>true</code> if imported piece is movable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if imported piece is movable. */
     public isMovable(): boolean {
         return this.movable;
     }
 
-    /**
-     * Sets whether imported piece is movable.
-     * @param {boolean} movable
-     */
-    public setMovable(movable: boolean) {
-        if (movable !== this.movable){
+    /** Sets whether imported piece is movable. */
+    public setMovable(movable: boolean): void {
+        if (movable !== this.movable) {
             this.movable = movable;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MOVABLE", !movable, movable);
+            this.propertyChangeSupport.firePropertyChange("MOVABLE", !movable, movable);
         }
     }
 
-    /**
-     * Returns <code>true</code> if imported piece is a door or a window.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if imported piece is a door or a window. */
     public isDoorOrWindow(): boolean {
         return this.doorOrWindow;
     }
 
-    /**
-     * Sets whether imported piece is a door or a window.
-     * @param {boolean} doorOrWindow
-     */
-    public setDoorOrWindow(doorOrWindow: boolean) {
-        if (doorOrWindow !== this.doorOrWindow){
+    /** Sets whether imported piece is a door or a window. */
+    public setDoorOrWindow(doorOrWindow: boolean): void {
+        if (doorOrWindow !== this.doorOrWindow) {
             this.doorOrWindow = doorOrWindow;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DOOR_OR_WINDOW", !doorOrWindow, doorOrWindow);
-            if (doorOrWindow){
+            this.propertyChangeSupport.firePropertyChange("DOOR_OR_WINDOW", !doorOrWindow, doorOrWindow);
+            if (doorOrWindow) {
                 this.setStaircaseCutOutShape(null);
                 this.setMovable(false);
             }
         }
     }
 
-    /**
-     * Returns the shape used to cut out upper levels at its intersection with a staircase.
-     * @return {string}
-     */
-    public getStaircaseCutOutShape(): string {
+    /** Returns the shape used to cut out upper levels at its intersection with a staircase. */
+    public getStaircaseCutOutShape(): string | null {
         return this.staircaseCutOutShape;
     }
 
-    /**
-     * Sets the shape used to cut out upper levels at its intersection with a staircase.
-     * @param {string} staircaseCutOutShape
-     */
-    public setStaircaseCutOutShape(staircaseCutOutShape: string) {
-        if (staircaseCutOutShape !== this.staircaseCutOutShape){
-            const oldStaircaseCutOutShape: string = this.staircaseCutOutShape;
+    /** Sets the shape used to cut out upper levels at its intersection with a staircase. */
+    public setStaircaseCutOutShape(staircaseCutOutShape: string | null): void {
+        if (staircaseCutOutShape !== this.staircaseCutOutShape) {
+            const oldStaircaseCutOutShape = this.staircaseCutOutShape;
             this.staircaseCutOutShape = staircaseCutOutShape;
-            if (this.propertyChangeSupport != null){
-                this.propertyChangeSupport.firePropertyChange(/* name */"STAIRCASE_CUT_OUT_SHAPE", oldStaircaseCutOutShape, staircaseCutOutShape);
+            // Java's own test (IFWC:661): the support is never null here
+            if (this.propertyChangeSupport != null) {
+                this.propertyChangeSupport.firePropertyChange("STAIRCASE_CUT_OUT_SHAPE", oldStaircaseCutOutShape, staircaseCutOutShape);
             }
-            if (this.staircaseCutOutShape != null){
+            if (this.staircaseCutOutShape != null) {
                 this.setDoorOrWindow(false);
                 this.setMovable(false);
             }
         }
     }
 
-    /**
-     * Returns the color of the imported piece.
-     * @return {number}
-     */
-    public getColor(): number {
+    /** Returns the color of the imported piece. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Sets the color of the imported piece.
-     * @param {number} color
-     */
-    public setColor(color: number) {
-        if (color !== this.color){
-            const oldColor: number = this.color;
+    /** Sets the color of the imported piece. */
+    public setColor(color: number | null): void {
+        if (color !== this.color) {
+            const oldColor = this.color;
             this.color = color;
-            this.propertyChangeSupport.firePropertyChange(/* name */"COLOR", oldColor, color);
+            this.propertyChangeSupport.firePropertyChange("COLOR", oldColor, color);
         }
     }
 
-    /**
-     * Returns the category of the imported piece.
-     * @return {FurnitureCategory}
-     */
-    public getCategory(): FurnitureCategory {
+    /** Returns the category of the imported piece. */
+    public getCategory(): FurnitureCategory | null {
         return this.category;
     }
 
-    /**
-     * Sets the category of the imported piece.
-     * @param {FurnitureCategory} category
-     */
-    public setCategory(category: FurnitureCategory) {
-        if (category !== this.category){
-            const oldCategory: FurnitureCategory = this.category;
+    /** Sets the category of the imported piece. */
+    public setCategory(category: FurnitureCategory | null): void {
+        if (category !== this.category) {
+            const oldCategory = this.category;
             this.category = category;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CATEGORY", oldCategory, category);
+            this.propertyChangeSupport.firePropertyChange("CATEGORY", oldCategory, category);
         }
     }
 
-    /**
-     * Returns the icon of the imported piece.
-     * @return {Object}
-     * @private
-     */
-    getIcon(): Content {
+    /** Returns the icon of the imported piece. */
+    private getIcon(): Content {
         return this.getStepsView().getIcon();
     }
 
-    /**
-     * Returns the yaw angle of the piece icon.
-     * @return {number}
-     */
+    /** Returns the yaw angle of the piece icon. */
     public getIconYaw(): number {
         return this.iconYaw;
     }
 
-    /**
-     * Sets the yaw angle of the piece icon.
-     * @param {number} iconYaw
-     */
-    public setIconYaw(iconYaw: number) {
+    /** Sets the yaw angle of the piece icon; a Java <code>float</code> (defect 308). */
+    public setIconYaw(iconYaw: number): void {
         iconYaw = Math.fround(iconYaw);
-        if (iconYaw !== this.iconYaw){
-            const oldIconYaw: number = this.iconYaw;
+        if (iconYaw !== this.iconYaw) {
+            const oldIconYaw = this.iconYaw;
             this.iconYaw = iconYaw;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ICON_YAW", oldIconYaw, iconYaw);
+            this.propertyChangeSupport.firePropertyChange("ICON_YAW", oldIconYaw, iconYaw);
         }
     }
 
-    /**
-     * Returns the pitch angle of the piece icon.
-     * @return {number}
-     */
+    /** Returns the pitch angle of the piece icon. */
     public getIconPitch(): number {
         return this.iconPitch;
     }
 
-    /**
-     * Sets the pitch angle of the piece icon.
-     * @param {number} iconPitch
-     */
-    public setIconPitch(iconPitch: number) {
+    /** Sets the pitch angle of the piece icon; a Java <code>float</code> (defect 308). */
+    public setIconPitch(iconPitch: number): void {
         iconPitch = Math.fround(iconPitch);
-        if (iconPitch !== this.iconPitch){
-            const oldIconPitch: number = this.iconPitch;
+        if (iconPitch !== this.iconPitch) {
+            const oldIconPitch = this.iconPitch;
             this.iconPitch = iconPitch;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ICON_PITCH", oldIconPitch, iconPitch);
+            this.propertyChangeSupport.firePropertyChange("ICON_PITCH", oldIconPitch, iconPitch);
         }
     }
 
-    /**
-     * Returns the scale of the piece icon.
-     * @return {number}
-     */
+    /** Returns the scale of the piece icon. */
     public getIconScale(): number {
         return this.iconScale;
     }
 
-    /**
-     * Sets the scale of the piece icon.
-     * @param {number} iconScale
-     */
-    public setIconScale(iconScale: number) {
+    /** Sets the scale of the piece icon; a Java <code>float</code> (defect 308). */
+    public setIconScale(iconScale: number): void {
         iconScale = Math.fround(iconScale);
-        if (iconScale !== this.iconScale){
-            const oldIconScale: number = this.iconScale;
+        if (iconScale !== this.iconScale) {
+            const oldIconScale = this.iconScale;
             this.iconScale = iconScale;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ICON_SCALE", oldIconScale, iconScale);
+            this.propertyChangeSupport.firePropertyChange("ICON_SCALE", oldIconScale, iconScale);
         }
     }
 
-    /**
-     * Returns <code>true</code> if piece proportions should be kept.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if piece proportions should be kept. */
     public isProportional(): boolean {
         return this.proportional;
     }
 
-    /**
-     * Sets whether piece proportions should be kept or not.
-     * @param {boolean} proportional
-     */
-    public setProportional(proportional: boolean) {
-        if (proportional !== this.proportional){
+    /** Sets whether piece proportions should be kept or not. */
+    public setProportional(proportional: boolean): void {
+        if (proportional !== this.proportional) {
             this.proportional = proportional;
-            this.propertyChangeSupport.firePropertyChange(/* name */"PROPORTIONAL", !proportional, proportional);
+            this.propertyChangeSupport.firePropertyChange("PROPORTIONAL", !proportional, proportional);
         }
     }
 
-    /**
-     * Returns <code>true</code> if piece name is valid.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if piece name is valid. */
     public isPieceOfFurnitureNameValid(): boolean {
         return this.name != null && this.name.length > 0;
     }
 }
-ImportedFurnitureWizardController["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController";
-ImportedFurnitureWizardController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
 
 namespace ImportedFurnitureWizardController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = "STEP" | "NAME" | "CREATOR" | "MODEL" | "WIDTH" | "DEPTH" | "HEIGHT" | "ELEVATION" | "MOVABLE"
+        | "DOOR_OR_WINDOW" | "COLOR" | "CATEGORY" | "BACK_FACE_SHOWN" | "EDGE_COLOR_MATERIAL_HIDDEN" | "MODEL_SIZE" | "MODEL_ROTATION"
+        | "STAIRCASE_CUT_OUT_SHAPE" | "ICON_YAW" | "ICON_PITCH" | "ICON_SCALE" | "PROPORTIONAL";
 
     export enum Step {
         MODEL, ROTATION, ATTRIBUTES, ICON
     }
 
-    /**
-     * Undoable edit for piece importation. This class isn't anonymous to avoid
-     * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
-     */
+    /** IFWC:102. */
+    export type PreferencesArguments = [preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null];
+
+    /** IFWC:112. */
+    export type ModelNameArguments = [modelName: string | null, preferences: UserPreferences, viewFactory: ViewFactory,
+        contentManager: ContentManager | null];
+
+    /** IFWC:122. */
+    export type PieceArguments = [piece: CatalogPieceOfFurniture, preferences: UserPreferences, viewFactory: ViewFactory,
+        contentManager: ContentManager | null];
+
+    /** IFWC:132. */
+    export type HomeArguments = [home: Home | null, preferences: UserPreferences, furnitureController: FurnitureController | null,
+        viewFactory: ViewFactory, contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** IFWC:145. */
+    export type HomeModelNameArguments = [home: Home | null, modelName: string | null, preferences: UserPreferences,
+        furnitureController: FurnitureController | null, viewFactory: ViewFactory, contentManager: ContentManager | null,
+        undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** IFWC:158, the private constructor every other one calls. */
+    export type AllArguments = [home: Home | null, piece: CatalogPieceOfFurniture | null, modelName: string | null,
+        preferences: UserPreferences, furnitureController: FurnitureController | null, viewFactory: ViewFactory,
+        contentManager: ContentManager | null, undoSupport: javax.swing.undo.UndoableEditSupport | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = PreferencesArguments | ModelNameArguments | PieceArguments | HomeArguments | HomeModelNameArguments
+        | AllArguments;
+
+    /** Undoable edit for piece importation. This class isn't anonymous to avoid being bound to controller and its view. */
     export class PieceOfFurnitureImportationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.PieceOfFurnitureImportationUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldBasePlanLocked: boolean;
+        private readonly home: Home;
 
-        oldAllLevelsSelection: boolean;
+        private readonly oldSelection: Selectable[];
 
-        piece: HomePieceOfFurniture;
+        private readonly oldBasePlanLocked: boolean;
 
-        pieceIndex: number;
+        private readonly oldAllLevelsSelection: boolean;
 
-        constructor(home: Home, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, piece: HomePieceOfFurniture, pieceIndex: number) {
+        private readonly piece: HomePieceOfFurniture;
+
+        private readonly pieceIndex: number;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean,
+                           oldAllLevelsSelection: boolean, piece: HomePieceOfFurniture, pieceIndex: number) {
             super(preferences, ImportedFurnitureWizardController, "undoImportFurnitureName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -853,248 +738,133 @@ namespace ImportedFurnitureWizardController {
             this.pieceIndex = pieceIndex;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             this.home.deletePieceOfFurniture(this.piece);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
             this.home.setAllLevelsSelection(this.oldAllLevelsSelection);
             this.home.setBasePlanLocked(this.oldBasePlanLocked);
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.addPieceOfFurniture(this.piece, this.pieceIndex);
-            this.home.setSelectedItems(/* asList */[this.piece]);
-            if (!this.piece.isMovable() && this.oldBasePlanLocked){
+            this.home.setSelectedItems([this.piece]);
+            if (!this.piece.isMovable() && this.oldBasePlanLocked) {
                 this.home.setBasePlanLocked(false);
             }
             this.home.setAllLevelsSelection(false);
         }
     }
-    PieceOfFurnitureImportationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.PieceOfFurnitureImportationUndoableEdit";
-    PieceOfFurnitureImportationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
 
     /**
-     * Step state superclass. All step state share the same step view,
-     * that will display a different component depending on their class name.
-     * @extends WizardController.WizardControllerStepState
-     * @class
+     * Step state superclass. All step state share the same step view, that will display a different component depending on their
+     * class name. <code>__parent</code> is the enclosing controller, Java's <code>ImportedFurnitureWizardController.this</code>.
      */
     export abstract class ImportedFurnitureWizardStepState extends WizardController.WizardControllerStepState {
-        public __parent: any;
-        icon: string;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.ImportedFurnitureWizardStepState";
+
+        protected readonly __parent: ImportedFurnitureWizardController;
+
+        private readonly icon: string = "resources/importedFurnitureWizard.png";
+
+        public constructor(__parent: ImportedFurnitureWizardController) {
+            super();
+            this.__parent = __parent;
+        }
 
         public abstract getStep(): ImportedFurnitureWizardController.Step;
 
-        /**
-         * 
-         */
-        public enter() {
+        public enter(): void {
             this.__parent.setStep(this.getStep());
         }
 
-        /**
-         * 
-         * @return {Object}
-         */
         public getView(): View {
             return this.__parent.getStepsView();
         }
 
-        /**
-         * 
-         * @return {string}
-         */
         public getIcon(): string {
             return this.icon;
         }
-
-        constructor(__parent: any) {
-            super();
-            this.__parent = __parent;
-            this.icon = /* getResource */"resources/importedFurnitureWizard.png";
-        }
     }
-    ImportedFurnitureWizardStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.ImportedFurnitureWizardStepState";
 
-
-    /**
-     * Furniture model step state (first step).
-     * @extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState
-     * @class
-     */
+    /** Furniture model step state (first step). */
     export class FurnitureModelStepState extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
-        public __parent: any;
-        modelChangeListener: (ev: PropertyChangeEvent) => void;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureModelStepState";
 
-        /**
-         * 
-         */
-        public enter() {
+        private readonly modelChangeListener: (ev: PropertyChangeEvent) => void;
+
+        public constructor(__parent: ImportedFurnitureWizardController) {
+            super(__parent);
+            this.modelChangeListener = (ev: PropertyChangeEvent) => {
+                this.setNextStepEnabled(this.__parent.getModel() != null);
+            };
+        }
+
+        public enter(): void {
             super.enter();
             this.setFirstStep(true);
             this.setNextStepEnabled(this.__parent.getModel() != null);
             this.__parent.addPropertyChangeListener("MODEL", this.modelChangeListener);
         }
 
-        /**
-         * 
-         * @return {ImportedFurnitureWizardController.Step}
-         */
         public getStep(): ImportedFurnitureWizardController.Step {
             return ImportedFurnitureWizardController.Step.MODEL;
         }
 
-        /**
-         * 
-         */
-        public goToNextStep() {
+        public goToNextStep(): void {
             this.__parent.setStepState(this.__parent.getFurnitureOrientationStepState());
         }
 
-        /**
-         * 
-         */
-        public exit() {
+        public exit(): void {
             this.__parent.removePropertyChangeListener("MODEL", this.modelChangeListener);
         }
-
-        constructor(__parent: any) {
-            super(__parent);
-            this.__parent = __parent;
-            this.modelChangeListener = (ev: PropertyChangeEvent) => {
-                this.setNextStepEnabled(this.__parent.getModel() != null);
-            };
-        }
     }
-    FurnitureModelStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureModelStepState";
 
-
-    /**
-     * Furniture orientation step state (second step).
-     * @extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState
-     * @class
-     */
+    /** Furniture orientation step state (second step). */
     export class FurnitureOrientationStepState extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
-        public __parent: any;
-        /**
-         * 
-         */
-        public enter() {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureOrientationStepState";
+
+        public enter(): void {
             super.enter();
+            // Step always valid by default
             this.setNextStepEnabled(true);
         }
 
-        /**
-         * 
-         * @return {ImportedFurnitureWizardController.Step}
-         */
         public getStep(): ImportedFurnitureWizardController.Step {
             return ImportedFurnitureWizardController.Step.ROTATION;
         }
 
-        /**
-         * 
-         */
-        public goBackToPreviousStep() {
+        public goBackToPreviousStep(): void {
             this.__parent.setStepState(this.__parent.getFurnitureModelStepState());
         }
 
-        /**
-         * 
-         */
-        public goToNextStep() {
+        public goToNextStep(): void {
             this.__parent.setStepState(this.__parent.getFurnitureAttributesStepState());
         }
-
-        constructor(__parent: any) {
-            super(__parent);
-            this.__parent = __parent;
-        }
     }
-    FurnitureOrientationStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureOrientationStepState";
 
-
-    /**
-     * Furniture attributes step state (third step).
-     * @extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState
-     * @class
-     */
+    /** Furniture attributes step state (third step). */
     export class FurnitureAttributesStepState extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
-        public __parent: any;
-        widthChangeListener: (ev: PropertyChangeEvent) => void;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureAttributesStepState";
 
-        depthChangeListener: (ev: PropertyChangeEvent) => void;
+        private readonly widthChangeListener: (ev: PropertyChangeEvent) => void;
 
-        heightChangeListener: (ev: PropertyChangeEvent) => void;
+        private readonly depthChangeListener: (ev: PropertyChangeEvent) => void;
 
-        nameAndCategoryChangeListener: (ev: PropertyChangeEvent) => void;
+        private readonly heightChangeListener: (ev: PropertyChangeEvent) => void;
 
-        /**
-         * 
-         */
-        public enter() {
-            super.enter();
-            this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
-            this.__parent.addPropertyChangeListener("DEPTH", this.depthChangeListener);
-            this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
-            this.__parent.addPropertyChangeListener("NAME", this.nameAndCategoryChangeListener);
-            this.__parent.addPropertyChangeListener("CATEGORY", this.nameAndCategoryChangeListener);
-            this.checkPieceOfFurnitureNameInCategory();
-        }
+        private readonly nameAndCategoryChangeListener: (ev: PropertyChangeEvent) => void;
 
-        checkPieceOfFurnitureNameInCategory() {
-            this.setNextStepEnabled(this.__parent.isPieceOfFurnitureNameValid());
-        }
-
-        /**
-         * 
-         * @return {ImportedFurnitureWizardController.Step}
-         */
-        public getStep(): ImportedFurnitureWizardController.Step {
-            return ImportedFurnitureWizardController.Step.ATTRIBUTES;
-        }
-
-        /**
-         * 
-         */
-        public goBackToPreviousStep() {
-            this.__parent.setStepState(this.__parent.getFurnitureOrientationStepState());
-        }
-
-        /**
-         * 
-         */
-        public goToNextStep() {
-            this.__parent.setStepState(this.__parent.getFurnitureIconStepState());
-        }
-
-        /**
-         * 
-         */
-        public exit() {
-            this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
-            this.__parent.removePropertyChangeListener("DEPTH", this.depthChangeListener);
-            this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
-            this.__parent.removePropertyChangeListener("NAME", this.nameAndCategoryChangeListener);
-            this.__parent.removePropertyChangeListener("CATEGORY", this.nameAndCategoryChangeListener);
-        }
-
-        constructor(__parent: any) {
+        public constructor(__parent: ImportedFurnitureWizardController) {
             super(__parent);
-            this.__parent = __parent;
+            // If proportions should be kept, the two other sizes follow: the ratio a float quotient of two Floats, each product a
+            // float (defect 310)
             this.widthChangeListener = (ev: PropertyChangeEvent) => {
                 if (this.__parent.isProportional()) {
                     this.__parent.removePropertyChangeListener("DEPTH", this.depthChangeListener);
                     this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
-                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    const ratio = this.ratio(ev);
                     this.__parent.setDepth(Math.fround(this.__parent.proportionalDepth * ratio), true);
                     this.__parent.setHeight(Math.fround(this.__parent.proportionalHeight * ratio), true);
                     this.__parent.addPropertyChangeListener("DEPTH", this.depthChangeListener);
@@ -1105,7 +875,7 @@ namespace ImportedFurnitureWizardController {
                 if (this.__parent.isProportional()) {
                     this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
                     this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
-                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    const ratio = this.ratio(ev);
                     this.__parent.setWidth(Math.fround(this.__parent.proportionalWidth * ratio), true);
                     this.__parent.setHeight(Math.fround(this.__parent.proportionalHeight * ratio), true);
                     this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
@@ -1116,7 +886,7 @@ namespace ImportedFurnitureWizardController {
                 if (this.__parent.isProportional()) {
                     this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
                     this.__parent.removePropertyChangeListener("DEPTH", this.depthChangeListener);
-                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    const ratio = this.ratio(ev);
                     this.__parent.setWidth(Math.fround(this.__parent.proportionalWidth * ratio), true);
                     this.__parent.setDepth(Math.fround(this.__parent.proportionalDepth * ratio), true);
                     this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
@@ -1127,48 +897,66 @@ namespace ImportedFurnitureWizardController {
                 this.checkPieceOfFurnitureNameInCategory();
             };
         }
+
+        /** Java's <code>(Float)ev.getNewValue() / (Float)ev.getOldValue()</code>: the float quotient of the new size and the old one. */
+        private ratio(ev: PropertyChangeEvent): number {
+            const newSize: number = ev.getNewValue();
+            const oldSize: number = ev.getOldValue();
+            return Math.fround(newSize / oldSize);
+        }
+
+        public enter(): void {
+            super.enter();
+            this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
+            this.__parent.addPropertyChangeListener("DEPTH", this.depthChangeListener);
+            this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
+            this.__parent.addPropertyChangeListener("NAME", this.nameAndCategoryChangeListener);
+            this.__parent.addPropertyChangeListener("CATEGORY", this.nameAndCategoryChangeListener);
+            this.checkPieceOfFurnitureNameInCategory();
+        }
+
+        private checkPieceOfFurnitureNameInCategory(): void {
+            this.setNextStepEnabled(this.__parent.isPieceOfFurnitureNameValid());
+        }
+
+        public getStep(): ImportedFurnitureWizardController.Step {
+            return ImportedFurnitureWizardController.Step.ATTRIBUTES;
+        }
+
+        public goBackToPreviousStep(): void {
+            this.__parent.setStepState(this.__parent.getFurnitureOrientationStepState());
+        }
+
+        public goToNextStep(): void {
+            this.__parent.setStepState(this.__parent.getFurnitureIconStepState());
+        }
+
+        public exit(): void {
+            this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
+            this.__parent.removePropertyChangeListener("DEPTH", this.depthChangeListener);
+            this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
+            this.__parent.removePropertyChangeListener("NAME", this.nameAndCategoryChangeListener);
+            this.__parent.removePropertyChangeListener("CATEGORY", this.nameAndCategoryChangeListener);
+        }
     }
-    FurnitureAttributesStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureAttributesStepState";
 
-
-    /**
-     * Furniture icon step state (last step).
-     * @extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState
-     * @class
-     */
+    /** Furniture icon step state (last step). */
     export class FurnitureIconStepState extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
-        public __parent: any;
-        /**
-         * 
-         */
-        public enter() {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureIconStepState";
+
+        public enter(): void {
             super.enter();
             this.setLastStep(true);
+            // Step always valid by default
             this.setNextStepEnabled(true);
         }
 
-        /**
-         * 
-         * @return {ImportedFurnitureWizardController.Step}
-         */
         public getStep(): ImportedFurnitureWizardController.Step {
             return ImportedFurnitureWizardController.Step.ICON;
         }
 
-        /**
-         * 
-         */
-        public goBackToPreviousStep() {
+        public goBackToPreviousStep(): void {
             this.__parent.setStepState(this.__parent.getFurnitureAttributesStepState());
         }
-
-        constructor(__parent: any) {
-            super(__parent);
-            this.__parent = __parent;
-        }
     }
-    FurnitureIconStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureIconStepState";
-
 }
-
-

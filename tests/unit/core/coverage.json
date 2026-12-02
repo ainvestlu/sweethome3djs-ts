@@ -2773,16 +2773,16 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
     "lines": {
-      "covered": 1172,
-      "total": 1172
+      "covered": 962,
+      "total": 962
     },
     "branches": {
-      "covered": 156,
+      "covered": 158,
       "total": 162
     },
     "functions": {
-      "covered": 87,
-      "total": 87
+      "covered": 88,
+      "total": 88
     },
     "setAside": {
       "branches": {
@@ -2795,7 +2795,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 5,
+      "superReturn": 3,
       "namespaceMerge": 1
     },
     "leftovers": {

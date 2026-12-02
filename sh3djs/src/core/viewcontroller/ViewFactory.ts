@@ -94,7 +94,7 @@ interface ViewFactory {
      * @param {ImportedFurnitureWizardController} importedFurnitureWizardController
      * @return {Object}
      */
-    createImportedFurnitureWizardStepsView(piece: CatalogPieceOfFurniture, modelName: string, importHomePiece: boolean, preferences: UserPreferences, importedFurnitureWizardController: ImportedFurnitureWizardController): ImportedFurnitureWizardStepsView;
+    createImportedFurnitureWizardStepsView(piece: CatalogPieceOfFurniture | null, modelName: string | null, importHomePiece: boolean, preferences: UserPreferences, importedFurnitureWizardController: ImportedFurnitureWizardController): ImportedFurnitureWizardStepsView;
 
     /**
      * Returns a new view that displays the different steps that helps the user to import a texture.

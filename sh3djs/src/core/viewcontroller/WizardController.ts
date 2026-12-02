@@ -31,9 +31,9 @@
  */
 abstract class WizardController<P extends string = never,
         S extends WizardController.WizardControllerStepState = WizardController.WizardControllerStepState> implements Controller {
-    public static __class: string = "com.eteks.sweethome3d.viewcontroller.WizardController";
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.WizardController";
 
-    public static __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
     /** The preferences of this wizard, which the subclasses read too (Java gives each class its own field, of the same value). */
     protected readonly preferences: UserPreferences;
@@ -258,7 +258,7 @@ namespace WizardController {
 
     /** State of a step in wizard (<code>protected static abstract</code> in Java). */
     export abstract class WizardControllerStepState {
-        public static __class: string = "com.eteks.sweethome3d.viewcontroller.WizardController.WizardControllerStepState";
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.WizardController.WizardControllerStepState";
 
         private readonly propertyChangeSupport: PropertyChangeSupport;
 
