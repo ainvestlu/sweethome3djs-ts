@@ -261,7 +261,7 @@ test('VideoController divides and multiplies by the ratio in floats, as Java doe
   assert.equal(controller.getHeight(), 7); // VC:172, the ratio itself: round(18 / 2.4f) = round(7.4999995f)
 });
 
-test('VideoController gives Java\'s int for a size beyond the int range: Math.round(float) saturates (defect 294)', () => {
+test('VideoController gives Java\'s int for a size beyond the int range: Math.round(float) saturates (defect 300)', () => {
   const { home, controller } = setUp();
   controller.setAspectRatio(AspectRatio.SQUARE_RATIO);
   // VC:212 and 243: a width of 2147483647 as a float is 2^31, which Math.round(float) turns to Integer.MAX_VALUE (printed by OpenJDK 21)
@@ -327,7 +327,7 @@ test('VideoController.setCameraPath(List) fires CAMERA_PATH only for a path that
   assert.equal(listener.events.length, 5);
 });
 
-test('VideoController.setWidth(int) and setHeight(int) throw Java\'s NullPointerException for a ratio that is null or has no value (defect 299)', () => {
+test('VideoController.setWidth(int) and setHeight(int) throw Java\'s NullPointerException for a ratio that is null or has no value (defect 301)', () => {
   const { home, controller } = setUp();
   const listener = recorder();
   controller.addPropertyChangeListener('WIDTH', listener);

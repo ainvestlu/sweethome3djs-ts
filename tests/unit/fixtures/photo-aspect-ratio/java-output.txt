@@ -1,5 +1,5 @@
 # // Prints the data of tests/unit/fixtures/photo-aspect-ratio/java-output.txt, whose "#" lines are this program (viewcontroller wave,
-# // plan 1, Task 3: defects 291, 292 and 294). Math.round(float) of the quotient or product the photo and video controllers compute from an
+# // plan 1, Task 3: defects 291, 292, 294 and 300). Math.round(float) of the quotient or product the photo and video controllers compute from an
 # // int and a float, where the controllers' JavaScript computed in doubles:
 # //   AspectRatio line "AW <name>": the height round(width / value) for the widths 1 to 5000, the ratio's own Float
 # //   (AbstractPhotoController.java:155, :185, VideoController.java:172, :212); "AH <name>": the width round(height * value) for the

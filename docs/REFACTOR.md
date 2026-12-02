@@ -356,8 +356,8 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
    Java does, at all ten sites (the six of this item and the four of the 3D view's float, found by the differential run): values
    printed by OpenJDK 21 over every `AspectRatio` and the sizes 1 to 5000 (`tests/unit/fixtures/photo-aspect-ratio`). Found beside it,
    each fixed and numbered: the 3D view's ratio and the video speed take their float (293, 295), `Math.round(float)` is an int that
-   saturates (294, the bridge `Math.roundToInt`), the camera path fires only for an unequal list (296), `PhotosController`'s `Float`
-   (297), the NullPointerException messages (298) and the ratio that is null or has no value (299).
+   saturates (294 and 300, the bridge `Math.roundToInt`), the camera path fires only for an unequal list (296), `PhotosController`'s `Float`
+   (297), the NullPointerException messages (298, 302) and the ratio that is null or has no value (299, 301).
 5. *Closed (Task 3).* `AspectRatio.getValue()` is narrowed at the division sites by one reader of the ratio's value in each class
    (`AbstractPhotoController` and `VideoController` at stage 3), and `HomeEnvironment.getVideoHeight` narrows it instead of casting
    it (PR-6): the model files stay at stage 3, 100 / 100 / 100.

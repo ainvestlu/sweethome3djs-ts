@@ -322,11 +322,16 @@ test('AbstractPhotoController gives Java\'s int for a size that is infinite, NaN
   assert.deepEqual(listener.events, [['HEIGHT', 300, 2147483647]]); // APC:286: round(400 / 0f)
   assert.equal(controller.get3DViewAspectRatio(), 0);
   // the ratio of an aspect ratio with a value gives the int range too: a width of 2147483647 as a float is 2^31
-  controller.setAspectRatio(AspectRatio.SQUARE_RATIO);
+  controller.setAspectRatio(AspectRatio.FREE_RATIO);
   controller.setWidth(2147483647);
-  assert.equal(controller.getHeight(), 2147483647); // APC:185: round(2.14748365E9f / 1f), printed by OpenJDK 21: 2147483647
-  controller.setHeight(2147483647);
-  assert.equal(controller.getWidth(), 2147483647); // APC:217
+  controller.setAspectRatio(AspectRatio.SQUARE_RATIO); // APC:155: round(2.14748365E9f / 1f), printed by OpenJDK 21: 2147483647
+  assert.equal(controller.getHeight(), 2147483647);
+  controller.setWidth(5);
+  controller.setWidth(2147483647); // APC:185, the same
+  assert.equal(controller.getHeight(), 2147483647);
+  controller.setHeight(2147483646);
+  controller.setHeight(2147483647); // APC:217: round(2.14748365E9f * 1f): 2147483647, not 2^31
+  assert.equal(controller.getWidth(), 2147483647);
 });
 
 test('set3DViewAspectRatio(float) takes the float of the ratio it is given, which it compares, holds and fires (defect 293)', () => {

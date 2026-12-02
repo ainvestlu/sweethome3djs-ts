@@ -531,12 +531,15 @@ the 15 counted are, in order:
 | 291 | viewcontroller wave, plan 1, Task 3: `VideoController` divided and multiplied by the aspect ratio in doubles where Java divides and multiplies in floats (width 18 at 24:10: height 8, Java 7) | `git log --grep "(defects 291-292)"` |
 | 292 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController` (`PhotoController`, `PhotosController`) divided and multiplied by the aspect ratio, and by the ratio of the 3D view, in doubles where Java divides and multiplies in floats | `git log --grep "(defects 291-292)"` |
 | 293 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController.set3DViewAspectRatio` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 293)"` |
-| 294 | viewcontroller wave, plan 1, Task 3: the photo and video controllers rounded to a JavaScript number where Java's `Math.round(float)` gives an int (infinite, NaN, huge or negative-zero sizes) | `git log --grep "(defect 294)"` |
+| 294 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController` rounded to a JavaScript number where Java's `Math.round(float)` gives an int (infinite, NaN, huge or negative-zero sizes) | `git log --grep \"(defect 294)\"` |
 | 295 | viewcontroller wave, plan 1, Task 3: `VideoController.setSpeed` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 295)"` |
 | 296 | viewcontroller wave, plan 1, Task 3: `VideoController.setCameraPath` fired `CAMERA_PATH` for a path equal to the held one by `List.equals`, which `java.beans` does not fire | `git log --grep "(defect 296)"` |
 | 297 | viewcontroller wave, plan 1, Task 3: `PhotosController.setFileCompressionQuality` held and fired the double it was given where Java's `Float` is a float | `git log --grep "(defect 297)"` |
-| 298 | viewcontroller wave, plan 1, Task 3: `PhotosController.setSelectedCameras(null)` and `PhotoController`'s camera listener threw the runtime's `TypeError` message where Java's `NullPointerException` message names the call and the null | `git log --grep "(defect 298)"` |
-| 299 | viewcontroller wave, plan 1, Task 3: with a null aspect ratio held, or one without a value in `VideoController`, the controllers computed with `undefined` or `null` where Java throws a `NullPointerException` | `git log --grep "(defect 299)"` |
+| 298 | viewcontroller wave, plan 1, Task 3: `PhotosController.setSelectedCameras(null)` threw the runtime's `TypeError` message where Java's `NullPointerException` names the call and the null | `git log --grep \"(defect 298)\"` |
+| 299 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController` computed with a null ratio held where Java throws a `NullPointerException` | `git log --grep \"(defect 299)\"` |
+| 300 | viewcontroller wave, plan 1, Task 3 fix round 1: `VideoController` rounded to a JavaScript number where Java's `Math.round(float)` gives an int (the second class of defect 294's idiom) | commit 516cb9a (`git log --grep "(defect 294)"`) |
+| 301 | viewcontroller wave, plan 1, Task 3 fix round 1: `VideoController` computed with a ratio that is null or has no value where Java throws a `NullPointerException` (the second class of defect 299's idiom) | commit 5d6738e (`git log --grep "(defect 299)"`) |
+| 302 | viewcontroller wave, plan 1, Task 3 fix round 1: `PhotoController`'s home camera listener threw the runtime's `TypeError` message for a null old or new camera where Java's `NullPointerException` names the call and the null (the second mismatch of defect 298's commit) | commit 2590ece (`git log --grep "(defect 298)"`) |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4354,7 +4357,7 @@ made.
 - Proof: "set3DViewAspectRatio(float) takes the float of the ratio it is given ... (defect 293)" (`AbstractPhotoController.test.mjs`),
   red before the fix (`1.1` for `1.100000023841858`).
 
-### The photo and video controllers rounded to a number where Java rounds to an int (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 294)
+### AbstractPhotoController rounded to a number where Java rounds to an int (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 294, with 300 for VideoController)
 
 - Java: `Math.round(float)` returns an `int`: NaN gives 0, a value of 2^31 or more `Integer.MAX_VALUE`, one of -2^31 or less
   `Integer.MIN_VALUE`, and there is no negative zero. The sizes the controllers set from a ratio are such ints
@@ -4415,7 +4418,7 @@ made.
 - Proof: "PhotosController.setFileCompressionQuality(Float) takes the float of the quality it is given ... (defect 297)"
   (`PhotosController.test.mjs`), red before the fix (`0.8` for `0.800000011920929`).
 
-### The photo controllers' NullPointerException messages (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 298)
+### PhotosController.setSelectedCameras(null) message (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 298, with 302 for PhotoController's listener)
 
 - Java: `PhotosController.setSelectedCameras(null)` throws `NullPointerException: Cannot invoke "java.util.List.equals(Object)" because
   "selectedCameras" is null` (`PhotosController.java:167`); the home's camera listener of `PhotoController` throws, for a null old
@@ -4429,7 +4432,7 @@ made.
 - Proof: "PhotosController.setSelectedCameras(List) throws Java's NullPointerException message for a null list (defect 298)" and
   "PhotoController.HomeCameraChangeListener throws Java's NullPointerException message ... (defect 298)", red before the fix.
 
-### The photo and video controllers computed with a ratio that is null or has no value (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 299)
+### AbstractPhotoController computed with a null ratio (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 299, with 301 for VideoController)
 
 - Java: `AbstractPhotoController.setWidth`, `setHeight` (`AbstractPhotoController.java:185`, `:217`) and `VideoController.setWidth`,
   `setHeight` (`VideoController.java:212`, `:243`) read `this.aspectRatio.getValue()`. A ratio held as `null` (the controller holds
@@ -4447,6 +4450,41 @@ made.
 - Proof: "setWidth(int) and setHeight(int) throw Java's NullPointerException when no aspect ratio is held ... (defect 299)"
   (`AbstractPhotoController.test.mjs`) and "VideoController.setWidth(int) and setHeight(int) throw Java's NullPointerException for a
   ratio that is null or has no value (defect 299)" (`VideoController.test.mjs`), red before the fix.
+
+### The same mismatches in the second class (2026-12-02, Task 3 fix round 1; defects 300, 301 and 302)
+
+The review of Task 3 asked that a number be shared only within one class, so the second class of each of three earlier numbers has its
+own. The fixes are the commits named in the index rows; the sections of 294, 298 and 299 describe both classes.
+
+- **300** (the second class of 294): `VideoController.setAspectRatio`, `setWidth` and `setHeight` (`VideoController.java:172`, `:212`,
+  `:243`) round with `Math.round(float)`, an int that saturates, where the JavaScript rounded a double (a width of 2147483647 at 1:1 gave
+  2147483648). Fixed with `Math.roundToInt` in 516cb9a; proof: "VideoController gives Java's int for a size beyond the int range ...
+  (defect 300)".
+- **301** (the second class of 299): `VideoController.setWidth` and `setHeight` unbox `this.aspectRatio.getValue()` (`VideoController.java:212`,
+  `:243`): a null ratio and the null `Float` of `FREE_RATIO` throw a `NullPointerException`. Fixed in 5d6738e; proof: "VideoController.setWidth(int)
+  and setHeight(int) throw Java's NullPointerException ... (defect 301)".
+- **302** (the second mismatch of 298's commit): `PhotoController.HomeCameraChangeListener` (`PhotoController.java:86-88`) throws a
+  `NullPointerException` naming `Camera.removePropertyChangeListener` or `addPropertyChangeListener` and `PropertyChangeEvent.getOldValue()` or
+  `getNewValue()`. Fixed in 2590ece; proof: "PhotoController.HomeCameraChangeListener throws ... (defect 302)".
+
+### The stage-2 line drops and the dead idioms of the photo family (2026-12-02, Task 3 fix round 1)
+
+- **Commit 7cd3ee2** (stage 2 of `AbstractPhotoController`, `PhotoController` and `PhotosController`, `--allow-drop`) also lowered the line
+  counts, which its message does not say: `AbstractPhotoController` 352 to 340 lines, `PhotoController` 243 to 232, `PhotosController` 212 to 208 (the
+  JSweet field-default guard lines, 11, 10 and 9, covered or not, went; `PhotosController`'s lambda sat in lines kept). `VideoController`'s 17 guard
+  lines went in 8b63c36, whose message says so.
+- **Dead idioms** (ruling U-1: not covered, not set aside, rewritten at stage 2 to what Java does; the stage-1 commit e62fa0b only said
+  "the dead list-equals helper"):
+  - `PhotosController.ts` (stage 1) lines 113 and 133, the helper `(a1, a2) => ...` in `setCameras` and `setSelectedCameras`: its branches
+    `a1 == null && a2 == null` and `a1 == null || a2 == null` need `a2 == null`, `a2` being `this.cameras` or `this.selectedCameras`, both set
+    to `[]` in the constructor before `updateProperties` runs and afterwards only `slice(0)` of a non-null list: no Java-legal call makes
+    them null (the Java `List.equals` has no such branch). The `a1 == null` side was reachable by the Java-legal `setSelectedCameras(null)` until
+    defect 298's check threw first; `setCameras` takes `home.getStoredCameras()`, never null. Replaced by `Arrays.equals`.
+  - The 47 field-default guards `if (this.x === undefined) { this.x = ...; }` in the four constructors and six nested listeners
+    (`AbstractPhotoController.ts:52-61` and `:313`, `PhotoController.ts:51-58`, `:192`, `:220`, `PhotosController.ts:51-58`, `:197`,
+    `VideoController.ts:64-79`, `:413`, stage-1 numbering): JSweet's field initialisers, which run only when the field is undefined, always
+    true at a constructor's start; replaced by initialisers at the declaration.
+  - The cleared-`WeakReference` branch of each listener (`controller == null`) is not dead: stage 1 tests it by clearing the field (carry item 30).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

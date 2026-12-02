@@ -180,7 +180,7 @@ test('HomeCameraChangeListener and CameraChangeListener remove themselves when t
   assert.deepEqual(removed, [[cameraListener]]); // PHC:108
 });
 
-test('PhotoController.HomeCameraChangeListener throws Java\'s NullPointerException message for a null old or new camera (defect 298)', () => {
+test('PhotoController.HomeCameraChangeListener throws Java\'s NullPointerException message for a null old or new camera (defect 302)', () => {
   const { home, controller } = setUp();
   const listener = new PhotoController.HomeCameraChangeListener(controller);
   const camera = home.getCamera();

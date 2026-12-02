@@ -121,7 +121,7 @@ class VideoController implements Controller {
 
     /**
      * Returns the value of the aspect ratio of the video, which Java's float division unboxes: <code>this.aspectRatio.getValue()</code>
-     * throws a NullPointerException for no ratio and for a ratio without a value (defect 299).
+     * throws a NullPointerException for no ratio and for a ratio without a value (defect 301).
      */
     private getAspectRatioValue(): number {
         if (this.aspectRatio == null) {
