@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
-import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PhotoController, Home, Camera, AspectRatio } = page;
@@ -97,4 +97,83 @@ test('PhotoController.setLens(Lens) sets the aspect ratio of a spherical or fish
   assert.equal(home.getCamera().getLens(), Lens.SPHERICAL); // PHC:199
   controller.setLens(Lens.FISHEYE);
   assert.equal(controller.getAspectRatio(), AspectRatio.SQUARE_RATIO); // PHC:196-197
+});
+
+/** Every property change of the controller and of the home environment, in the order they fire: [name, old, new]. */
+function trace(controller, environment, names) {
+  const log = [];
+  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
+    event.getOldValue(), event.getNewValue()]);
+  for (const name of names) {
+    controller.addPropertyChangeListener(name, listener);
+  }
+  environment.addPropertyChangeListener(listener);
+  return log;
+}
+
+test('PhotoController.displayView(View) displays the view the factory made (PHC:118-131)', () => {
+  const view = recordingView();
+  const factory = recordingViewFactory({ createPhotoView: () => view });
+  const preferences = testPreferences(page);
+  preferences.getPhotoRenderer = () => 'sunflow';
+  const controller = new PhotoController(new Home(), preferences, null, factory, null);
+  const parent = {};
+  controller.displayView(parent);
+  assert.deepEqual(view.calls, [['displayView', parent]]); // PHC:130
+  assert.equal(controller.getView(), view); // PHC:120-123: made once
+  assert.equal(factory.calls.length, 1);
+});
+
+test('PhotoController.setLens(Lens) fires LENS, then the aspect ratio it forces, with the environment events in Java order (PHC:189-201)', () => {
+  const home = new Home();
+  const preferences = testPreferences(page);
+  preferences.getPhotoRenderer = () => 'sunflow';
+  const controller = new PhotoController(home, preferences, null, recordingViewFactory(), null);
+  const log = trace(controller, home.getEnvironment(), ['LENS', 'ASPECT_RATIO', 'HEIGHT']);
+  controller.setLens(Lens.SPHERICAL);
+  // printed by OpenJDK 21 (the bb90e71 PhotoController on a new Home, width 400): PHC:192-199, APC:146-159
+  assert.deepEqual(log, [['LENS', Lens.PINHOLE, Lens.SPHERICAL], ['ASPECT_RATIO', AspectRatio.VIEW_3D_RATIO, AspectRatio.RATIO_2_1],
+    ['ENV PHOTO_ASPECT_RATIO', AspectRatio.VIEW_3D_RATIO, AspectRatio.RATIO_2_1], ['HEIGHT', 300, 200], ['ENV PHOTO_HEIGHT', 300, 200]]);
+  log.length = 0;
+  controller.setLens(Lens.PINHOLE); // PHC:196-197: neither of the two lenses: the ratio stays
+  assert.deepEqual(log, [['LENS', Lens.SPHERICAL, Lens.PINHOLE]]);
+  assert.equal(home.getCamera().getLens(), Lens.PINHOLE); // PHC:199
+});
+
+test('PhotoController.setTime(long) sets the time of the camera without being told back by it (PHC:167-178)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('TIME', listener);
+  controller.setTime(12345);
+  controller.setTime(12345); // PHC:168: unchanged
+  assert.deepEqual(listener.events, [['TIME', 1000, 12345]]); // PHC:171
+  assert.equal(home.getCamera().getTime(), 12345); // PHC:174: the camera listener is off while it is set (PHC:173, 175)
+  home.getCamera().setTime(999); // and on again afterwards
+  assert.deepEqual(listener.events, [['TIME', 1000, 12345], ['TIME', 12345, 999]]);
+});
+
+test('PhotoController follows the lens and the renderer of the home camera (PHC:150-162)', () => {
+  const { home, controller } = setUp();
+  home.getCamera().setLens(Lens.SPHERICAL);
+  assert.equal(controller.getLens(), Lens.SPHERICAL); // PHC:155
+  assert.equal(controller.getAspectRatio(), AspectRatio.RATIO_2_1); // PHC:194-195
+  home.getCamera().setRenderer('yafaray'); // PHC:156-160
+  assert.equal(controller.getRenderer(), 'yafaray');
+  assert.equal(home.getTopCamera().getRenderer(), 'yafaray'); // PHC:222-223: the renderer goes to both cameras
+  assert.equal(home.getObserverCamera().getRenderer(), 'yafaray');
+});
+
+test('HomeCameraChangeListener and CameraChangeListener remove themselves when their controller is gone (PHC:80-90, 104-111)', () => {
+  const { controller } = setUp();
+  const removed = [];
+  const source = { removePropertyChangeListener: (...args) => removed.push(args) };
+  const homeListener = new PhotoController.HomeCameraChangeListener(controller);
+  homeListener.photoController = null; // Java's WeakReference cleared by the garbage collector: PHC:83
+  homeListener.propertyChange({ getSource: () => source });
+  assert.deepEqual(removed, [['CAMERA', homeListener]]); // PHC:85
+  removed.length = 0;
+  const cameraListener = new PhotoController.CameraChangeListener(controller);
+  cameraListener.photoController = null; // PHC:107
+  cameraListener.propertyChange({ getSource: () => source });
+  assert.deepEqual(removed, [[cameraListener]]); // PHC:108
 });

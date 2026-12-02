@@ -3,12 +3,14 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/PhotosController.java`), cited PSC:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
-import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PhotosController, Home, ObserverCamera, Camera } = page;
 const preferences = testPreferences(page);
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 const camera = (name) => new Camera(`id-${name}`, 0, 0, 100, 0, 0, 1);
 const named = (name) => {
   const c = camera(name);
@@ -72,4 +74,62 @@ test('PhotosController.setSelectedCameras(List), setFileFormat(String) and setFi
   controller.removePropertyChangeListener('FILE_FORMAT', listener); // PSC:121-123
   controller.setFileFormat('JPEG');
   assert.equal(listener.events.length, 3);
+});
+
+test('PhotosController.displayView(View) displays the view the factory made (PSC:96-109)', () => {
+  const view = recordingView();
+  const factory = recordingViewFactory({ createPhotosView: () => view });
+  const controller = new PhotosController(new Home(), preferences, null, factory, null);
+  const parent = {};
+  controller.displayView(parent);
+  assert.deepEqual(view.calls, [['displayView', parent]]); // PSC:108
+});
+
+test('PhotosController fires CAMERAS and SELECTED_CAMERAS only for a list that is not equal to the one held (PSC:147-173)', () => {
+  const home = new Home();
+  const a = named('A');
+  const b = named('B');
+  const c = named('C');
+  const controller = new PhotosController(home, preferences, null, recordingViewFactory(), null);
+  const listener = recorder();
+  controller.addPropertyChangeListener('CAMERAS', listener);
+  controller.addPropertyChangeListener('SELECTED_CAMERAS', listener);
+  home.setStoredCameras(pageArray(page, [a, b])); // PSC:130-133: the home's cameras, all selected
+  assert.deepEqual(listener.events.map((event) => [event[0], plain(event[1]), plain(event[2])]),
+    [['CAMERAS', [], [a, b]], ['SELECTED_CAMERAS', [], [a, b]]]); // PSC:150-152, 169-171
+  home.setStoredCameras(pageArray(page, [a, b])); // an equal list: nothing (PSC:148, 167)
+  assert.equal(listener.events.length, 2);
+  home.setStoredCameras(pageArray(page, [a, c])); // same length, another camera
+  assert.equal(listener.events.length, 4);
+  home.setStoredCameras(pageArray(page, [a])); // another length
+  assert.deepEqual(listener.events.slice(4).map((event) => [event[0], plain(event[1]), plain(event[2])]),
+    [['CAMERAS', [a, c], [a]], ['SELECTED_CAMERAS', [a, c], [a]]]);
+  assert.deepEqual(plain(controller.getCameras()), [a]);
+  assert.notEqual(controller.getSelectedCameras(), home.getStoredCameras()); // PSC:169: a copy (new ArrayList)
+});
+
+test('PhotosController.setSelectedCameras(List) refuses a null list as Java throws a NullPointerException (PSC:166-168)', () => {
+  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
+  assert.throws(() => controller.setSelectedCameras(null), (e) => e instanceof PageTypeError); // PSC:167: null.equals(...)
+  assert.deepEqual(plain(controller.getSelectedCameras()), []);
+});
+
+test('PhotosController starts without a file format or a compression quality (PSC:53-54, 178-206)', () => {
+  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
+  assert.equal(controller.getFileFormat(), null);
+  assert.equal(controller.getFileCompressionQuality(), null);
+  const listener = recorder();
+  controller.addPropertyChangeListener('FILE_COMPRESSION_QUALITY', listener);
+  controller.setFileCompressionQuality(0.5);
+  controller.setFileCompressionQuality(null);
+  assert.deepEqual(listener.events, [['FILE_COMPRESSION_QUALITY', null, 0.5], ['FILE_COMPRESSION_QUALITY', 0.5, null]]);
+});
+
+test('PhotosController.HomeStoredCamerasChangeListener removes itself from the home when its controller is gone (PSC:84-91)', () => {
+  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
+  const listener = new PhotosController.HomeStoredCamerasChangeListener(controller);
+  listener.photosController = null; // Java's WeakReference cleared by the garbage collector: PSC:83
+  const removed = [];
+  listener.propertyChange({ getSource: () => ({ removePropertyChangeListener: (...args) => removed.push(args) }) });
+  assert.deepEqual(removed, [['STORED_CAMERAS', listener]]); // PSC:86
 });

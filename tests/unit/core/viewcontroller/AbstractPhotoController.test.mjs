@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
-import { recorder, testPreferences } from '../../support/controller-doubles.mjs';
+import { contentManager, plainView, recorder, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { AbstractPhotoController, Home, AspectRatio, HomeEnvironment, PropertyChangeEvent } = page;
@@ -98,4 +98,138 @@ test('setHeight(int) sets the height, the environment and the width that follows
   controller.setHeight(500);
   assert.equal(controller.getWidth(), 889); // APC:216-218: round(500 * (16f/9)) = 888.9
   assert.deepEqual([home.getEnvironment().getPhotoWidth(), home.getEnvironment().getPhotoHeight()], [889, 500]);
+});
+
+/** Every property change of the controller and of the home environment, in the order they fire: [name, old, new]. */
+function trace(controller, environment) {
+  const log = [];
+  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
+    event.getOldValue(), event.getNewValue()]);
+  for (const name of ['ASPECT_RATIO', 'WIDTH', 'HEIGHT', 'QUALITY', 'CEILING_LIGHT_COLOR']) {
+    controller.addPropertyChangeListener(name, listener);
+  }
+  environment.addPropertyChangeListener(listener);
+  return log;
+}
+
+test('getContentManager(), get3DView() and get3DViewAspectRatio() give what the constructor was given and 1 (APC:55-63, 111-113, 294-303)', () => {
+  const manager = contentManager();
+  const view = plainView('3D');
+  const controller = new TestPhotoController(new Home(), preferences, view, manager);
+  assert.equal(controller.getContentManager(), manager); // APC:111-113
+  assert.equal(controller.get3DView(), view); // APC:301-303
+  assert.equal(controller.get3DViewAspectRatio(), 1); // APC:62
+  assert.equal(controller.getQualityLevelCount(), 4); // APC:253-255
+});
+
+test('setAspectRatio(AspectRatio), setWidth(int) and setHeight(int) fire the controller property then the environment one, in Java order (APC:144-221)', () => {
+  const home = new Home();
+  const environment = home.getEnvironment();
+  const controller = newController(home);
+  const log = trace(controller, environment);
+  controller.setAspectRatio(AspectRatio.RATIO_16_9);
+  // printed by OpenJDK 21 (the bb90e71 AbstractPhotoController on a new Home): APC:146-148 then 155, 188 and 220
+  assert.deepEqual(log, [['ASPECT_RATIO', AspectRatio.VIEW_3D_RATIO, AspectRatio.RATIO_16_9],
+    ['ENV PHOTO_ASPECT_RATIO', AspectRatio.VIEW_3D_RATIO, AspectRatio.RATIO_16_9], ['HEIGHT', 300, 225], ['ENV PHOTO_HEIGHT', 300, 225]]);
+  log.length = 0;
+  controller.setWidth(1601);
+  // APC:176-189: WIDTH, the height that follows (HEIGHT, then the environment's), and the environment's width last
+  assert.deepEqual(log, [['WIDTH', 400, 1601], ['HEIGHT', 225, 901], ['ENV PHOTO_HEIGHT', 225, 901], ['ENV PHOTO_WIDTH', 400, 1601]]);
+  log.length = 0;
+  controller.setHeight(333); // APC:208-221: HEIGHT, the width that follows, then the environment's height last
+  assert.deepEqual(log, [['HEIGHT', 901, 333], ['WIDTH', 1601, 592], ['ENV PHOTO_WIDTH', 1601, 592], ['ENV PHOTO_HEIGHT', 901, 333]]);
+});
+
+test('setAspectRatio(AspectRatio) with VIEW_3D_RATIO sets the height from the ratio of the 3D view, unless it is infinite (APC:148-153)', () => {
+  const home = new Home();
+  const controller = newController(home);
+  controller.setAspectRatio(AspectRatio.FREE_RATIO);
+  controller.set3DViewAspectRatio(2);
+  controller.setWidth(1000);
+  assert.equal(controller.getHeight(), 300); // APC:154: FREE_RATIO has no value
+  controller.setAspectRatio(AspectRatio.VIEW_3D_RATIO);
+  assert.equal(controller.getHeight(), 500); // APC:150-152: round(1000 / 2)
+  controller.setAspectRatio(AspectRatio.FREE_RATIO);
+  controller.set3DViewAspectRatio(Infinity);
+  controller.setAspectRatio(AspectRatio.VIEW_3D_RATIO);
+  assert.equal(controller.getHeight(), 500); // APC:151: an infinite ratio leaves the height
+});
+
+test('setWidth(int) and setHeight(int) follow the ratio of the 3D view with VIEW_3D_RATIO, unless it is infinite (APC:180-186, 212-218)', () => {
+  const controller = newController();
+  controller.set3DViewAspectRatio(2);
+  controller.setWidth(1000);
+  assert.equal(controller.getHeight(), 500); // APC:182: round(1000 / 2)
+  controller.setHeight(300);
+  assert.equal(controller.getWidth(), 600); // APC:214: round(300 * 2)
+  controller.set3DViewAspectRatio(Infinity);
+  controller.setWidth(1200);
+  assert.equal(controller.getHeight(), 300); // APC:181: nothing follows an infinite ratio
+  controller.setHeight(400);
+  assert.equal(controller.getWidth(), 1200); // APC:213
+});
+
+test('set3DViewAspectRatio(float) fires ASPECT_RATIO and sets the height only with VIEW_3D_RATIO and a finite ratio (APC:279-290)', () => {
+  const home = new Home();
+  const controller = newController(home);
+  const listener = recorder();
+  controller.addPropertyChangeListener('ASPECT_RATIO', listener);
+  controller.addPropertyChangeListener('HEIGHT', listener);
+  controller.set3DViewAspectRatio(2); // APC:280-286
+  assert.deepEqual(listener.events, [['ASPECT_RATIO', 1, 2], ['HEIGHT', 300, 200]]); // round(400 / 2)
+  controller.set3DViewAspectRatio(2); // APC:280: unchanged
+  assert.equal(listener.events.length, 2);
+  controller.set3DViewAspectRatio(Infinity); // APC:285: the height stays
+  assert.deepEqual(listener.events.slice(2), [['ASPECT_RATIO', 2, Infinity]]);
+  controller.setAspectRatio(AspectRatio.RATIO_4_3);
+  listener.events.length = 0;
+  controller.set3DViewAspectRatio(4); // APC:284: not VIEW_3D_RATIO
+  assert.deepEqual(listener.events, [['ASPECT_RATIO', Infinity, 4]]);
+  assert.equal(controller.get3DViewAspectRatio(), 4);
+});
+
+test('setQuality(int) keeps the level below getQualityLevelCount() and fires the value it was given (APC:234-243)', () => {
+  const home = new Home();
+  const controller = newController(home);
+  const listener = recorder();
+  controller.addPropertyChangeListener('QUALITY', listener);
+  controller.setQuality(9);
+  assert.equal(controller.getQuality(), 3); // APC:237: min(9, 4 - 1)
+  assert.equal(home.getEnvironment().getPhotoQuality(), 3); // APC:239
+  assert.deepEqual(listener.events, [['QUALITY', 0, 9]]); // APC:238: the old and the given value
+  controller.setQuality(2);
+  controller.setQuality(2); // APC:235: unchanged
+  assert.deepEqual(listener.events, [['QUALITY', 0, 9], ['QUALITY', 3, 2]]);
+});
+
+test('setCeilingLightColor(int) fires the property and sets the environment (APC:260-268)', () => {
+  const home = new Home();
+  const controller = newController(home);
+  const listener = recorder();
+  controller.addPropertyChangeListener('CEILING_LIGHT_COLOR', listener);
+  const old = controller.getCeilingLightColor();
+  controller.setCeilingLightColor(255);
+  controller.setCeilingLightColor(255); // APC:261: unchanged
+  assert.deepEqual(listener.events, [['CEILING_LIGHT_COLOR', old, 255]]);
+  assert.equal(home.getEnvironment().getCeillingLightColor(), 255); // APC:265
+});
+
+test('setVisualProperty(String, Object) and setHomeProperty(String, String) set the property of the home (APC:310-322)', () => {
+  const home = new Home();
+  const controller = newController(home);
+  controller.setHomeProperty('photo.note', 'north');
+  assert.equal(home.getProperty('photo.note'), 'north'); // APC:321
+  controller.setVisualProperty('photo.visual', 'blue');
+  assert.equal(home.getVisualProperty('photo.visual'), 'blue'); // APC:312
+});
+
+test('EnvironmentChangeListener removes itself from the environment when its controller is gone (APC:87-93)', () => {
+  const controller = newController();
+  const listener = new AbstractPhotoController.EnvironmentChangeListener(controller);
+  listener.photoController = null; // Java's WeakReference cleared by the garbage collector: APC:87
+  const removed = [];
+  const environment = { removePropertyChangeListener: (name, removedListener) => removed.push([name, removedListener]) };
+  listener.propertyChange({ getSource: () => environment, getPropertyName: () => 'PHOTO_WIDTH' });
+  assert.deepEqual(removed, ['PHOTO_WIDTH', 'PHOTO_HEIGHT', 'PHOTO_ASPECT_RATIO', 'PHOTO_QUALITY', 'CEILING_LIGHT_COLOR']
+    .map((name) => [name, listener])); // APC:89-93
 });

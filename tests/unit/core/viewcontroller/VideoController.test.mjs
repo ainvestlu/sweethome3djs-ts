@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
-import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { contentManager, recorder, recordingView, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { VideoController, Home, AspectRatio } = page;
@@ -83,4 +83,147 @@ test('VideoController.setRenderer(String) sets the renderer of the first camera 
   assert.equal(listener.events.length, 2);
   assert.equal(first.getRenderer(), 'sunflow');
   assert.deepEqual(plain(controller.getCameraPath()), [first]); // VC:351-353: setCameraPath of the copy
+});
+
+/** Every property change of the controller and of the home environment, in the order they fire: [name, old, new]. */
+function trace(controller, environment, names) {
+  const log = [];
+  const listener = (event) => log.push([`${event.getSource() === environment ? 'ENV ' : ''}${event.getPropertyName()}`,
+    event.getOldValue(), event.getNewValue()]);
+  for (const name of names) {
+    controller.addPropertyChangeListener(name, listener);
+  }
+  environment.addPropertyChangeListener(listener);
+  return log;
+}
+
+test('VideoController.displayView(View) displays the view the factory made (VC:102-115)', () => {
+  const view = recordingView();
+  const preferences = testPreferences(page);
+  preferences.getPhotoRenderer = () => 'sunflow';
+  const controller = new VideoController(new Home(), preferences, recordingViewFactory({ createVideoView: () => view }), null);
+  const parent = {};
+  controller.displayView(parent);
+  assert.deepEqual(view.calls, [['displayView', parent]]); // VC:114
+});
+
+test('VideoController takes its time from the first camera of the video path, else from the home camera (VC:149-153)', () => {
+  const { home } = setUp();
+  const first = new page.Camera(0, 0, 100, 0, 0, 1);
+  first.setTime(5000);
+  home.getEnvironment().setVideoCameraPath(pageArray(page, [first]));
+  const preferences = testPreferences(page);
+  preferences.getPhotoRenderer = () => 'sunflow';
+  const controller = new VideoController(home, preferences, recordingViewFactory(), null);
+  assert.equal(controller.getTime(), 5000); // VC:151-152
+  assert.deepEqual(plain(controller.getCameraPath()), [first]); // VC:149-150
+});
+
+test('VideoController.setAspectRatio(AspectRatio), setWidth(int) and setHeight(int) fire in Java order (VC:165-246)', () => {
+  const { home, controller } = setUp();
+  const log = trace(controller, home.getEnvironment(), ['ASPECT_RATIO', 'WIDTH', 'HEIGHT']);
+  controller.setAspectRatio(AspectRatio.RATIO_16_9);
+  // printed by OpenJDK 21 (the bb90e71 VideoController on a new Home): VC:167-171
+  assert.deepEqual(log, [['ASPECT_RATIO', AspectRatio.RATIO_4_3, AspectRatio.RATIO_16_9],
+    ['ENV VIDEO_ASPECT_RATIO', AspectRatio.RATIO_4_3, AspectRatio.RATIO_16_9], ['HEIGHT', 240, 180]]);
+  log.length = 0;
+  controller.setWidth(641); // VC:208-221: WIDTH, the height that follows, then the environment's width
+  assert.deepEqual(log, [['WIDTH', 320, 641], ['HEIGHT', 180, 361], ['ENV VIDEO_WIDTH', 320, 641]]);
+  log.length = 0;
+  controller.setHeight(333); // VC:234-246: HEIGHT, the width that follows, then the environment's width (never its height)
+  assert.deepEqual(log, [['HEIGHT', 361, 333], ['WIDTH', 641, 592], ['ENV VIDEO_WIDTH', 641, 592]]);
+});
+
+test('VideoController.setAspectRatio(AspectRatio) fires before the environment refuses a ratio without a value (VC:165-172)', () => {
+  const { controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('ASPECT_RATIO', listener);
+  assert.throws(() => controller.setAspectRatio(AspectRatio.FREE_RATIO), (e) => /Unsupported aspect ratio FREE_RATIO/.test(e.message));
+  // printed by OpenJDK 21: java.lang.IllegalArgumentException "Unsupported aspect ratio FREE_RATIO" from HomeEnvironment, after ASPECT_RATIO
+  assert.deepEqual(listener.events, [['ASPECT_RATIO', AspectRatio.RATIO_4_3, AspectRatio.FREE_RATIO]]);
+  assert.equal(controller.getAspectRatio(), AspectRatio.FREE_RATIO);
+});
+
+test('VideoController.setFrameRate(int) fires the property named QUALITY, as upstream does, and sets the environment (VC:185-194)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('QUALITY', listener);
+  controller.addPropertyChangeListener('FRAME_RATE', listener);
+  controller.setFrameRate(30);
+  controller.setFrameRate(30); // VC:186: unchanged
+  assert.deepEqual(listener.events, [['QUALITY', 25, 30]]); // VC:189: Property.QUALITY, not FRAME_RATE
+  assert.equal(controller.getFrameRate(), 30);
+  assert.equal(home.getEnvironment().getVideoFrameRate(), 30); // VC:191
+});
+
+test('VideoController.setQuality(int) keeps the level below getQualityLevelCount() and fires the value it was given (VC:255-264, 295-297)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('QUALITY', listener);
+  controller.setQuality(9);
+  controller.setQuality(3); // VC:256: unchanged: the held level is 3
+  assert.equal(controller.getQuality(), 3); // VC:258: min(9, 4 - 1)
+  assert.equal(home.getEnvironment().getVideoQuality(), 3); // VC:260
+  assert.deepEqual(listener.events, [['QUALITY', 0, 9]]); // VC:259
+  assert.equal(controller.getQualityLevelCount(), 4);
+});
+
+test('VideoController.setSpeed(float) fires SPEED and sets the environment (VC:275-284)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('SPEED', listener);
+  const old = controller.getSpeed();
+  controller.setSpeed(2.5);
+  controller.setSpeed(2.5); // VC:276: unchanged
+  assert.deepEqual(listener.events, [['SPEED', old, 2.5]]); // VC:279
+  assert.equal(home.getEnvironment().getVideoSpeed(), 2.5); // VC:280
+});
+
+test('VideoController.setCameraPath(List) and setTime(long) fire their property and set the environment and the camera (VC:309-330)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('CAMERA_PATH', listener);
+  controller.addPropertyChangeListener('TIME', listener);
+  const first = new page.Camera(0, 0, 100, 0, 0, 1);
+  const path = pageArray(page, [first]);
+  controller.setCameraPath(path);
+  controller.setCameraPath(path); // VC:310: the same list
+  assert.equal(listener.events.length, 1);
+  assert.deepEqual(listener.events[0].slice(0, 1), ['CAMERA_PATH']);
+  assert.deepEqual(plain(home.getEnvironment().getVideoCameraPath()), [first]); // VC:314
+  listener.events.length = 0;
+  controller.setTime(12345);
+  controller.setTime(12345); // VC:322: unchanged
+  assert.equal(listener.events.length, 1);
+  assert.equal(listener.events[0][2], 12345); // VC:325
+  assert.equal(home.getCamera().getTime(), 12345); // VC:326
+  assert.equal(controller.getTime(), 12345);
+});
+
+test('VideoController.setCeilingLightColor(int) fires the property and sets the environment (VC:371-379)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('CEILING_LIGHT_COLOR', listener);
+  const old = controller.getCeilingLightColor();
+  controller.setCeilingLightColor(255);
+  controller.setCeilingLightColor(255); // VC:372: unchanged
+  assert.deepEqual(listener.events, [['CEILING_LIGHT_COLOR', old, 255]]);
+  assert.equal(home.getEnvironment().getCeillingLightColor(), 255); // VC:376
+});
+
+test('VideoController.setVisualProperty(String, Object) and setHomeProperty(String, String) set the property of the home (VC:392-404)', () => {
+  const { home, controller } = setUp();
+  controller.setHomeProperty('video.note', 'north');
+  assert.equal(home.getProperty('video.note'), 'north'); // VC:403
+  controller.setVisualProperty('video.visual', 'blue');
+  assert.equal(home.getVisualProperty('video.visual'), 'blue'); // VC:394
+});
+
+test('VideoController.HomeEnvironmentChangeListener removes itself from the environment when its controller is gone (VC:88-96)', () => {
+  const { controller } = setUp();
+  const listener = new VideoController.HomeEnvironmentChangeListener(controller);
+  listener.videoController = null; // Java's WeakReference cleared by the garbage collector: VC:90
+  const removed = [];
+  listener.propertyChange({ getSource: () => ({ removePropertyChangeListener: (...args) => removed.push(args) }) });
+  assert.deepEqual(removed, [['CEILING_LIGHT_COLOR', listener]]); // VC:92
 });
