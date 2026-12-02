@@ -2245,8 +2245,8 @@
   },
   "sh3djs/src/core/viewcontroller/BaseboardChoiceController.ts": {
     "lines": {
-      "covered": 306,
-      "total": 306
+      "covered": 294,
+      "total": 294
     },
     "branches": {
       "covered": 44,
@@ -2273,7 +2273,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 12
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/CompassController.ts": {

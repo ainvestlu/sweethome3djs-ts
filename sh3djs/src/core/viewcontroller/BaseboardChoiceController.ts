@@ -32,37 +32,25 @@ class BaseboardChoiceController implements Controller {
 
     /*private*/ contentManager: ContentManager;
 
-    /*private*/ textureController: TextureChoiceController;
+    /*private*/ textureController: TextureChoiceController = null;
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ view: View;
+    /*private*/ view: View = null;
 
-    /*private*/ visible: boolean;
+    /*private*/ visible: boolean = null;
 
-    /*private*/ thickness: number;
+    /*private*/ thickness: number = null;
 
-    /*private*/ height: number;
+    /*private*/ height: number = null;
 
-    /*private*/ maxHeight: number;
+    /*private*/ maxHeight: number = null;
 
-    /*private*/ color: number;
+    /*private*/ color: number = null;
 
-    /*private*/ paint: BaseboardChoiceController.BaseboardPaint;
+    /*private*/ paint: BaseboardChoiceController.BaseboardPaint = null;
 
     public constructor(preferences: any, viewFactory: ViewFactory, contentManager: ContentManager) {
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.textureController === undefined) { this.textureController = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.view === undefined) { this.view = null; }
-        if (this.visible === undefined) { this.visible = null; }
-        if (this.thickness === undefined) { this.thickness = null; }
-        if (this.height === undefined) { this.height = null; }
-        if (this.maxHeight === undefined) { this.maxHeight = null; }
-        if (this.color === undefined) { this.color = null; }
-        if (this.paint === undefined) { this.paint = null; }
         this.preferences = preferences;
         this.viewFactory = viewFactory;
         this.contentManager = contentManager;
