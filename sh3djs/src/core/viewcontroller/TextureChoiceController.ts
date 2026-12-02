@@ -169,7 +169,7 @@ class TextureChoiceController implements Controller {
      * @param {string} property
      * @param {PropertyChangeListener} listener
      */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    public addPropertyChangeListener(property: any, listener: Home.Listener) {
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -186,7 +186,7 @@ class TextureChoiceController implements Controller {
      * Sets the texture displayed by view and fires a <code>PropertyChangeEvent</code>.
      * @param {HomeTexture} texture
      */
-    public setTexture(texture: HomeTexture) {
+    public setTexture(texture: HomeTexture | null) {
         if (this.texture !== texture && (texture == null || !texture.equals(this.texture))){
             const oldTexture: HomeTexture = this.texture;
             this.texture = texture;

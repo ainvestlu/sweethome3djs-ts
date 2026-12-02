@@ -18,224 +18,176 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of room view with undo support.
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @class
+ * A MVC controller for baseboard choice view.
  * @author Emmanuel Puybaret
+ * @since 5.0
  */
 class BaseboardChoiceController implements Controller {
-    /*private*/ preferences: any;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.BaseboardChoiceController";
 
-    /*private*/ viewFactory: ViewFactory;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ contentManager: ContentManager;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ textureController: TextureChoiceController = null;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ view: View = null;
+    private textureController: TextureChoiceController | null = null;
 
-    /*private*/ visible: boolean = null;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ thickness: number = null;
+    private view: View | null = null;
 
-    /*private*/ height: number = null;
+    private visible: boolean | null = null;
 
-    /*private*/ maxHeight: number = null;
+    private thickness: number | null = null;
 
-    /*private*/ color: number = null;
+    private height: number | null = null;
 
-    /*private*/ paint: BaseboardChoiceController.BaseboardPaint = null;
+    private maxHeight: number | null = null;
 
-    public constructor(preferences: any, viewFactory: ViewFactory, contentManager: ContentManager) {
+    private color: number | null = null;
+
+    private paint: BaseboardChoiceController.BaseboardPaint | null = null;
+
+    /** Creates the controller of room view with undo support. */
+    public constructor(preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null) {
         this.preferences = preferences;
         this.viewFactory = viewFactory;
         this.contentManager = contentManager;
         this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
-    /**
-     * Returns the texture controller of the baseboard.
-     * @return {TextureChoiceController}
-     */
+    /** Returns the texture controller of the baseboard. */
     public getTextureController(): TextureChoiceController {
-        if (this.textureController == null){
-            this.textureController = new TextureChoiceController(this.preferences.getLocalizedString(BaseboardChoiceController, "baseboardTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.textureController.addPropertyChangeListener("TEXTURE", new BaseboardChoiceController.BaseboardChoiceController$0(this));
+        if (this.textureController == null) {
+            this.textureController = new TextureChoiceController(this.preferences.getLocalizedString(BaseboardChoiceController, "baseboardTextureTitle"),
+                this.preferences, this.viewFactory, this.contentManager);
+            this.textureController.addPropertyChangeListener("TEXTURE", () => this.setPaint(BaseboardChoiceController.BaseboardPaint.TEXTURED));
         }
         return this.textureController;
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): View {
-        if (this.view == null){
+        if (this.view == null) {
             this.view = this.viewFactory.createBaseboardChoiceView(this.preferences, this);
         }
         return this.view;
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: BaseboardChoiceController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: BaseboardChoiceController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Returns <code>true</code> if the baseboard should be visible.
-     * @return {boolean}
-     */
-    public getVisible(): boolean {
+    /** Returns <code>true</code> if the baseboard should be visible. */
+    public getVisible(): boolean | null {
         return this.visible;
     }
 
-    /**
-     * Sets whether the baseboard should be visible.
-     * @param {boolean} baseboardVisible
-     */
-    public setVisible(baseboardVisible: boolean) {
-        if (baseboardVisible !== this.visible){
-            const oldVisible: boolean = this.visible;
+    /** Sets whether the baseboard should be visible. */
+    public setVisible(baseboardVisible: boolean | null): void {
+        if (baseboardVisible !== this.visible) {
+            const oldVisible = this.visible;
             this.visible = baseboardVisible;
-            this.propertyChangeSupport.firePropertyChange(/* name */"VISIBLE", oldVisible, baseboardVisible);
+            this.propertyChangeSupport.firePropertyChange("VISIBLE", oldVisible, baseboardVisible);
         }
     }
 
-    /**
-     * Sets the edited thickness of the baseboard.
-     * @param {number} baseboardThickness
-     */
-    public setThickness(baseboardThickness: number) {
-        // a Java Float: its float, compared by reference (a new Float always replaces the held one, java.beans then fires unless Float.equals holds: defect 316)
+    /** Sets the edited thickness of the baseboard, a Java <code>Float</code> (defect 316). */
+    public setThickness(baseboardThickness: number | null): void {
         if (baseboardThickness != null) {
             baseboardThickness = Math.fround(baseboardThickness);
         }
-        if (!Object.is(baseboardThickness, this.thickness)){
-            const oldThickness: number = this.thickness;
+        // Java compares two Float objects by reference: a new one replaces the held one and java.beans fires unless Float.equals holds
+        if (!Object.is(baseboardThickness, this.thickness)) {
+            const oldThickness = this.thickness;
             this.thickness = baseboardThickness;
-            this.propertyChangeSupport.firePropertyChange(/* name */"THICKNESS", oldThickness, baseboardThickness);
+            this.propertyChangeSupport.firePropertyChange("THICKNESS", oldThickness, baseboardThickness);
         }
     }
 
-    /**
-     * Returns the edited thickness of the baseboard.
-     * @return {number}
-     */
-    public getThickness(): number {
+    /** Returns the edited thickness of the baseboard. */
+    public getThickness(): number | null {
         return this.thickness;
     }
 
-    /**
-     * Sets the edited height of the baseboard.
-     * @param {number} baseboardHeight
-     */
-    public setHeight(baseboardHeight: number) {
-        // a Java Float: its float, compared by reference (a new Float always replaces the held one, java.beans then fires unless Float.equals holds: defect 316)
+    /** Sets the edited height of the baseboard, a Java <code>Float</code> (defect 316). */
+    public setHeight(baseboardHeight: number | null): void {
         if (baseboardHeight != null) {
             baseboardHeight = Math.fround(baseboardHeight);
         }
-        if (!Object.is(baseboardHeight, this.height)){
-            const oldHeight: number = this.height;
+        if (!Object.is(baseboardHeight, this.height)) {
+            const oldHeight = this.height;
             this.height = baseboardHeight;
-            this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, baseboardHeight);
+            this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, baseboardHeight);
         }
     }
 
-    /**
-     * Returns the edited height of the baseboard.
-     * @return {number}
-     */
-    public getHeight(): number {
+    /** Returns the edited height of the baseboard. */
+    public getHeight(): number | null {
         return this.height;
     }
 
-    /**
-     * Sets the maximum height allowed for the edited baseboard.
-     * @param {number} maxHeight
-     */
-    public setMaxHeight(maxHeight: number) {
+    /** Sets the maximum height allowed for the edited baseboard, a Java <code>Float</code> (defect 316). */
+    public setMaxHeight(maxHeight: number | null): void {
         if (maxHeight != null) {
             maxHeight = Math.fround(maxHeight);
         }
-        if (this.maxHeight == null || !Object.is(maxHeight, this.maxHeight)){
-            const oldMaxHeight: number = this.maxHeight;
+        if (this.maxHeight == null || !Object.is(maxHeight, this.maxHeight)) {
+            const oldMaxHeight = this.maxHeight;
             this.maxHeight = maxHeight;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MAX_HEIGHT", oldMaxHeight, maxHeight);
+            this.propertyChangeSupport.firePropertyChange("MAX_HEIGHT", oldMaxHeight, maxHeight);
         }
     }
 
-    /**
-     * Returns the maximum height allowed for the edited baseboard.
-     * @return {number}
-     */
-    public getMaxHeight(): number {
+    /** Returns the maximum height allowed for the edited baseboard. */
+    public getMaxHeight(): number | null {
         return this.maxHeight;
     }
 
-    /**
-     * Sets the edited color of the baseboard.
-     * @param {number} baseboardColor
-     */
-    public setColor(baseboardColor: number) {
-        if (baseboardColor !== this.color){
-            const oldColor: number = this.color;
+    /** Sets the edited color of the baseboard. */
+    public setColor(baseboardColor: number | null): void {
+        if (baseboardColor !== this.color) {
+            const oldColor = this.color;
             this.color = baseboardColor;
-            this.propertyChangeSupport.firePropertyChange(/* name */"COLOR", oldColor, baseboardColor);
+            this.propertyChangeSupport.firePropertyChange("COLOR", oldColor, baseboardColor);
             this.setPaint(BaseboardChoiceController.BaseboardPaint.COLORED);
         }
     }
 
-    /**
-     * Returns the edited color of the baseboard.
-     * @return {number}
-     */
-    public getColor(): number {
+    /** Returns the edited color of the baseboard. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Sets whether the baseboard is as its wall, colored, textured or unknown painted.
-     * @param {BaseboardChoiceController.BaseboardPaint} baseboardPaint
-     */
-    public setPaint(baseboardPaint: BaseboardChoiceController.BaseboardPaint) {
-        if (baseboardPaint !== this.paint){
-            const oldPaint: BaseboardChoiceController.BaseboardPaint = this.paint;
+    /** Sets whether the baseboard is as its wall, colored, textured or unknown painted. */
+    public setPaint(baseboardPaint: BaseboardChoiceController.BaseboardPaint | null): void {
+        if (baseboardPaint !== this.paint) {
+            const oldPaint = this.paint;
             this.paint = baseboardPaint;
-            this.propertyChangeSupport.firePropertyChange(/* name */"PAINT", oldPaint, baseboardPaint);
+            this.propertyChangeSupport.firePropertyChange("PAINT", oldPaint, baseboardPaint);
         }
     }
 
     /**
      * Returns whether the baseboard side is colored, textured or unknown painted.
-     * @return {BaseboardChoiceController.BaseboardPaint} {@link BaseboardPaint#DEFAULT}, {@link BaseboardPaint#COLORED}, {@link BaseboardPaint#TEXTURED} or <code>null</code>
+     * @return {@link BaseboardPaint#DEFAULT}, {@link BaseboardPaint#COLORED}, {@link BaseboardPaint#TEXTURED} or <code>null</code>
      */
-    public getPaint(): BaseboardChoiceController.BaseboardPaint {
+    public getPaint(): BaseboardChoiceController.BaseboardPaint | null {
         return this.paint;
     }
 
-    /**
-     * Set controller properties from the given <code>baseboard</code>.
-     * @param {Baseboard} baseboard
-     */
-    public setBaseboard(baseboard: Baseboard) {
-        if (baseboard == null){
+    /** Set controller properties from the given <code>baseboard</code>. */
+    public setBaseboard(baseboard: Baseboard | null): void {
+        if (baseboard == null) {
             this.setVisible(false);
             this.setThickness(null);
             this.setHeight(null);
@@ -246,11 +198,11 @@ class BaseboardChoiceController implements Controller {
             this.setVisible(true);
             this.setThickness(baseboard.getThickness());
             this.setHeight(baseboard.getHeight());
-            if (baseboard.getTexture() != null){
+            if (baseboard.getTexture() != null) {
                 this.setColor(null);
                 this.getTextureController().setTexture(baseboard.getTexture());
                 this.setPaint(BaseboardChoiceController.BaseboardPaint.TEXTURED);
-            } else if (baseboard.getColor() != null){
+            } else if (baseboard.getColor() != null) {
                 this.getTextureController().setTexture(null);
                 this.setColor(baseboard.getColor());
             } else {
@@ -261,36 +213,13 @@ class BaseboardChoiceController implements Controller {
         }
     }
 }
-BaseboardChoiceController["__class"] = "com.eteks.sweethome3d.viewcontroller.BaseboardChoiceController";
-BaseboardChoiceController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace BaseboardChoiceController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "VISIBLE" | "COLOR" | "PAINT" | "HEIGHT" | "MAX_HEIGHT" | "THICKNESS";
 
-    /**
-     * The possible values for {@linkplain #getPaint() paint type}.
-     * @enum
-     * @property {BaseboardChoiceController.BaseboardPaint} DEFAULT
-     * @property {BaseboardChoiceController.BaseboardPaint} COLORED
-     * @property {BaseboardChoiceController.BaseboardPaint} TEXTURED
-     * @class
-     */
+    /** The possible values for {@linkplain #getPaint() paint type}. */
     export enum BaseboardPaint {
         DEFAULT, COLORED, TEXTURED
     }
-
-    export class BaseboardChoiceController$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setPaint(BaseboardChoiceController.BaseboardPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
 }
-
-
