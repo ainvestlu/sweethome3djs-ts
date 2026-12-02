@@ -429,6 +429,26 @@
 #     line(fuState(new ImportedFurnitureWizardController((Home) null, preferences, furnitureController, factory, null, support)));
 #     line(fuState(new ImportedFurnitureWizardController(home, null, preferences, null, factory, null, null)));
 #
+#     line("@ IFWC nulls");
+#     act("3: null preferences", () -> new ImportedFurnitureWizardController((UserPreferences) null, factory, MANAGER));
+#     act("3: null view factory", () -> new ImportedFurnitureWizardController(preferences, null, MANAGER));
+#     act("4 String: null preferences", () -> new ImportedFurnitureWizardController("x", null, factory, MANAGER));
+#     act("4 String: null view factory", () -> new ImportedFurnitureWizardController("x", preferences, null, MANAGER));
+#     act("4 String: null content manager", () -> line(fuState(new ImportedFurnitureWizardController("x", preferences, factory, null))));
+#     act("4 piece: null preferences", () -> new ImportedFurnitureWizardController(chair, null, factory, MANAGER));
+#     act("4 piece: null view factory", () -> new ImportedFurnitureWizardController(chair, preferences, null, MANAGER));
+#     act("4 piece: all null", () -> new ImportedFurnitureWizardController(chair, null, null, null));
+#     act("4 piece: a content manager only", () -> new ImportedFurnitureWizardController(chair, null, null, MANAGER));
+#     act("6: null preferences", () -> new ImportedFurnitureWizardController(home, null, furnitureController, factory, MANAGER, support));
+#     act("6: null furniture controller", () -> line(fuState(new ImportedFurnitureWizardController(home, preferences, null, factory, MANAGER, support))));
+#     act("6: null view factory", () -> new ImportedFurnitureWizardController(home, preferences, furnitureController, null, MANAGER, support));
+#     act("6: all null", () -> new ImportedFurnitureWizardController((Home) null, null, null, null, null, null));
+#     act("6: a support only", () -> new ImportedFurnitureWizardController((Home) null, null, null, null, null, support));
+#     act("7: null name and preferences", () -> new ImportedFurnitureWizardController(home, null, null, furnitureController, factory, MANAGER, support));
+#     act("7: null view factory", () -> new ImportedFurnitureWizardController(home, "x", preferences, furnitureController, null, MANAGER, support));
+#     act("7: all null", () -> new ImportedFurnitureWizardController((Home) null, null, null, null, null, null, null));
+#     act("7: a support only", () -> new ImportedFurnitureWizardController((Home) null, null, null, null, null, null, support));
+#
 #     line("@ IFWC drive");
 #     EDITS.clear();
 #     final HomePieceOfFurniture existing = new HomePieceOfFurniture(chair);
@@ -511,6 +531,24 @@
 #     final ImportedFurnitureWizardController g = listenFurniture(new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, null));
 #     act("setName Lamp", () -> g.setName("Lamp"));
 #     act("finish without undo support", () -> g.finish()); line(fuHome(home));
+#
+#     line("@ IFWC unlock");
+#     EDITS.clear();
+#     final Home lockedHome = new Home();
+#     lockedHome.setBasePlanLocked(true);
+#     final FurnitureController lockedController = new FurnitureController(lockedHome, preferences, factory);
+#     final ImportedFurnitureWizardController u = listenFurniture(new ImportedFurnitureWizardController(lockedHome, "lamp.obj", preferences,
+#         lockedController, factory, MANAGER, support));
+#     act("setModel m", () -> u.setModel(m));
+#     act("goToNextStep", () -> u.goToNextStep());
+#     act("goToNextStep", () -> u.goToNextStep()); line(fuState(u));
+#     act("goBackToPreviousStep", () -> u.goBackToPreviousStep()); line(fuState(u));
+#     act("goToNextStep", () -> u.goToNextStep());
+#     act("setName Lamp", () -> u.setName("Lamp"));
+#     act("goToNextStep", () -> u.goToNextStep()); line(fuState(u));
+#     act("finish", () -> u.finish()); line(fuHome(lockedHome));
+#     act("undo", () -> EDITS.get(0).undo()); line(fuHome(lockedHome));
+#     act("redo", () -> EDITS.get(0).redo()); line(fuHome(lockedHome));
 #
 #     line("@ IFWC floats");
 #     final ImportedFurnitureWizardController f = listenFurniture(new ImportedFurnitureWizardController(preferences, factory, null));
@@ -1066,6 +1104,45 @@ F createImportedFurnitureWizardStepsView null null false preferences controller
 S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
 F createImportedFurnitureWizardStepsView null null true preferences controller
 S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+@ IFWC nulls
+A 3: null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 3: null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null
+A 4 String: null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 4 String: null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null
+A 4 String: null content manager
+F createImportedFurnitureWizardStepsView null 'x' false preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A 4 piece: null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 4 piece: null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null
+A 4 piece: all null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 4 piece: a content manager only
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 6: null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 6: null furniture controller
+F createImportedFurnitureWizardStepsView null null true preferences controller
+S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A 6: null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null
+A 6: all null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 6: a support only
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 7: null name and preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 7: null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null
+A 7: all null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A 7: a support only
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
 @ IFWC drive
 F createImportedFurnitureWizardStepsView null null true preferences controller
 S step=MODEL back=false next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=null name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
@@ -1247,6 +1324,43 @@ A setName Lamp
 E NAME null 'Lamp'
 A finish without undo support
 H locked=false allLevels=false selected=['Lamp';] furniture= HomePieceOfFurniture('Chair' icon=icon.png model=m.obj size=40.0,45.0,90.0 elevation=0.0 movable=true door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=null creator=null) HomePieceOfFurniture('Lamp' icon=icon.png model=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=0 creator=null)
+@ IFWC unlock
+F createImportedFurnitureWizardStepsView null 'lamp.obj' true preferences controller
+A setModel m
+E NEXT_STEP_ENABLED false true
+E MODEL null m.obj
+A goToNextStep
+E BACK_STEP_ENABLED false true
+E NEXT_STEP_ENABLED true false
+E STEP MODEL ROTATION
+E NEXT_STEP_ENABLED false true
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ROTATION ATTRIBUTES
+S step=ATTRIBUTES back=true next=false last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A goBackToPreviousStep
+E NEXT_STEP_ENABLED false true
+E STEP ATTRIBUTES ROTATION
+S step=ROTATION back=true next=true last=false view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name=null creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=false
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ROTATION ATTRIBUTES
+A setName Lamp
+E NAME null 'Lamp'
+E NEXT_STEP_ENABLED false true
+A goToNextStep
+E NEXT_STEP_ENABLED true false
+E STEP ATTRIBUTES ICON
+E LAST_STEP false true
+E NEXT_STEP_ENABLED false true
+S step=ICON back=true next=true last=true view=ImportedFurnitureWizardSteps-view icon=resources/importedFurnitureWizard.png title='importFurnitureWizard.title' resizable=false model=m.obj name='Lamp' creator=null size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null category=null modelSize=0 rotation=null edgeHidden=false backFace=false icon=0.0,0.0,0.0 proportional=false valid=true
+A finish
+U posted undoImportFurnitureName undo=Undo undoImportFurnitureName redo=Redo undoImportFurnitureName significant=true
+H locked=false allLevels=false selected=['Lamp';] furniture= HomePieceOfFurniture('Lamp' icon=icon.png model=m.obj size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=0 creator=null)
+A undo
+H locked=true allLevels=false selected=[] furniture=
+A redo
+H locked=false allLevels=false selected=['Lamp';] furniture= HomePieceOfFurniture('Lamp' icon=icon.png model=m.obj size=0.0,0.0,0.0 elevation=0.0 movable=false door=false staircase=null color=null rotation=[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]] flags=0 modelSize=0 creator=null)
 @ IFWC floats
 F createImportedFurnitureWizardStepsView null null false preferences controller
 A setWidth 0

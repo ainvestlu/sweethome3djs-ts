@@ -1160,8 +1160,8 @@
       "total": 1838
     },
     "branches": {
-      "covered": 387,
-      "total": 387
+      "covered": 389,
+      "total": 389
     },
     "functions": {
       "covered": 126,
@@ -2773,15 +2773,15 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
     "lines": {
-      "covered": 1653,
+      "covered": 1715,
       "total": 1715
     },
     "branches": {
-      "covered": 185,
-      "total": 422
+      "covered": 461,
+      "total": 669
     },
     "functions": {
-      "covered": 89,
+      "covered": 98,
       "total": 98
     },
     "setAside": {

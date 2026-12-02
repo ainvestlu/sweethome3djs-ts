@@ -17,9 +17,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
+const { CatalogPieceOfFurniture, FurnitureController, Home, HomePieceOfFurniture } = page;
 page.Locale.setDefault('en');
 
 class TestPreferences extends page.UserPreferences {
@@ -297,4 +299,292 @@ test('ImportedFurnitureWizardController\'s attributes step keeps the proportions
   controller.setWidth(0.13);
   assert.deepEqual([controller.getDepth(), controller.getHeight()].map(page.Float.toString), ['0.05571428', '0.2042857']);
   assert.deepEqual([controller.getDepth(), controller.getHeight()], [Math.fround(0.05571428), Math.fround(0.2042857)]);
+});
+
+// The scenarios of the Java program of tests/unit/fixtures/wizard/java-output.txt ("@ IFWC ..." sections), played on the core: the
+// same calls, the same trace (tests/unit/support/wizard-trace.mjs), compared line by line with what OpenJDK 21 printed on bb90e71.
+const { Step } = ImportedFurnitureWizardController;
+const FU_KINDS = {
+  BACK_STEP_ENABLED: 'value', NEXT_STEP_ENABLED: 'value', LAST_STEP: 'value', STEP_VIEW: 'value', STEP_ICON: 'value', TITLE: 'value',
+  RESIZABLE: 'value', STEP: Step, NAME: 'value', CREATOR: 'value', MODEL: 'value', WIDTH: 'float', DEPTH: 'float', HEIGHT: 'float',
+  ELEVATION: 'float', MOVABLE: 'value', DOOR_OR_WINDOW: 'value', COLOR: 'value', CATEGORY: 'value', BACK_FACE_SHOWN: 'value',
+  EDGE_COLOR_MATERIAL_HIDDEN: 'value', MODEL_SIZE: 'value', MODEL_ROTATION: 'floats', STAIRCASE_CUT_OUT_SHAPE: 'value',
+  ICON_YAW: 'float', ICON_PITCH: 'float', ICON_SCALE: 'float', PROPORTIONAL: 'value',
+};
+
+function fuState(t, c) {
+  return `S step=${Step[c.getStep()]} ${t.buttons(c)} model=${t.value(c.getModel())} name=${t.value(c.getName())}`
+    + ` creator=${t.value(c.getCreator())} size=${[c.getWidth(), c.getDepth(), c.getHeight()].map(t.float).join(',')}`
+    + ` elevation=${t.float(c.getElevation())} movable=${c.isMovable()} door=${c.isDoorOrWindow()}`
+    + ` staircase=${t.value(c.getStaircaseCutOutShape())} color=${t.value(c.getColor())} category=${t.value(c.getCategory())}`
+    + ` modelSize=${c.getModelSize()} rotation=${t.floats(c.getModelRotation())} edgeHidden=${c.isEdgeColorMaterialHidden()}`
+    + ` backFace=${c.isBackFaceShown()} icon=${[c.getIconYaw(), c.getIconPitch(), c.getIconScale()].map(t.float).join(',')}`
+    + ` proportional=${c.isProportional()} valid=${c.isPieceOfFurnitureNameValid()}`;
+}
+
+function piece(t, p) {
+  let s = `${p.constructor.name}(${t.value(p.getName())} icon=${t.value(p.getIcon())} model=${t.value(p.getModel())}`
+    + ` size=${[p.getWidth(), p.getDepth(), p.getHeight()].map(t.float).join(',')} elevation=${t.float(p.getElevation())}`
+    + ` movable=${p.isMovable()} door=${p.isDoorOrWindow()} staircase=${t.value(p.getStaircaseCutOutShape())}`
+    + ` color=${t.value(p.getColor())} rotation=${t.floats(p.getModelRotation())} flags=${p.getModelFlags()}`
+    + ` modelSize=${t.value(p.getModelSize())} creator=${t.value(p.getCreator())}`;
+  if (p instanceof CatalogPieceOfFurniture) {
+    s += ` iconAngles=${[p.getIconYaw(), p.getIconPitch(), p.getIconScale()].map(t.float).join(',')} proportional=${p.isProportional()}`
+      + ` modifiable=${p.isModifiable()}`;
+  }
+  if (typeof p.getWallThickness === 'function') {
+    s += ` wallThickness=${t.float(p.getWallThickness())} wallDistance=${t.float(p.getWallDistance())} sashes=${p.getSashes().length}`;
+  }
+  return `${s})`;
+}
+
+function fuHome(t, home) {
+  return `H locked=${home.isBasePlanLocked()} allLevels=${home.isAllLevelsSelection()} selected=[`
+    + `${home.getSelectedItems().map((item) => `${typeof item.getName === 'function' ? t.value(item.getName()) : t.value(item)};`).join('')}]`
+    + ` furniture=${home.getFurniture().map((p) => ` ${piece(t, p)}`).join('')}`;
+}
+
+function fuCatalog(t, catalog) {
+  return ['C', ...catalog.getCategories().map((category) => [`${category.getName()}:`,
+    ...category.getFurniture().map((p) => piece(t, p))].join(' '))].join(' ');
+}
+
+function listenFurniture(t, c) {
+  t.listenAll(c, FU_KINDS);
+  return c;
+}
+
+/** The objects of the Java program's furniture scenarios: its contents, factory, preferences, home and controllers. */
+function furnitureSetUp(t) {
+  const m = t.label(new URLContent('file:/m.obj'), 'm.obj');
+  const m2 = t.label(new URLContent('file:/m2.obj'), 'm2.obj');
+  const icon = t.label(new URLContent('file:/icon.png'), 'icon.png');
+  const factory = t.factory(icon);
+  const preferences = testPreferences(page);
+  preferences.setFurnitureCatalog(new FurnitureCatalog());
+  const chair = t.label(new CatalogPieceOfFurniture('Chair', icon, m, 40, 45, 90, 0, true, null, null,
+    pageArray(page, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), false, null, null, 0, true), 'chair');
+  const home = new Home();
+  const furnitureController = new FurnitureController(home, preferences, factory);
+  const support = t.undoSupport();
+  return { m, m2, icon, factory, preferences, chair, home, furnitureController, support };
+}
+
+test('ImportedFurnitureWizardController\'s five constructors, given a home, a piece, a name or null, title the wizard and make the steps view as Java does (IFWC:99-186; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { factory, preferences, chair, home, furnitureController, support } = furnitureSetUp(t);
+  t.line(fuState(t, new ImportedFurnitureWizardController(preferences, factory, null)));
+  t.line(fuState(t, new ImportedFurnitureWizardController('chair.obj', preferences, factory, null)));
+  t.line(fuState(t, new ImportedFurnitureWizardController(chair, preferences, factory, null)));
+  // a null String and a null CatalogPieceOfFurniture: both give the private constructor nulls (IFWC:116, 126)
+  t.line(fuState(t, new ImportedFurnitureWizardController(null, preferences, factory, null)));
+  t.line(fuState(t, new ImportedFurnitureWizardController(null, preferences, factory, null)));
+  t.line(fuState(t, new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, support)));
+  t.line(fuState(t, new ImportedFurnitureWizardController(home, 'table.obj', preferences, furnitureController, factory, null, support)));
+  t.line(fuState(t, new ImportedFurnitureWizardController(null, preferences, furnitureController, factory, null, support)));
+  t.line(fuState(t, new ImportedFurnitureWizardController(home, null, preferences, null, factory, null, null)));
+  assert.deepEqual(t.lines, javaSection('IFWC constructors'));
+});
+
+test('ImportedFurnitureWizardController driven back and forth keeps Java\'s steps, buttons and floats, and finish() adds one piece to the home and the catalogue with one undoable edit (IFWC:158-1020, WC:245-260; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { m, m2, factory, preferences, chair, home, furnitureController, support } = furnitureSetUp(t);
+  const existing = new HomePieceOfFurniture(chair);
+  home.addPieceOfFurniture(existing);
+  home.setSelectedItems([existing]);
+  home.setBasePlanLocked(true);
+  home.setAllLevelsSelection(true);
+  const seats = t.label(new FurnitureCategory('Seats'), 'seats');
+  const catalog = preferences.getFurnitureCatalog();
+  const c = listenFurniture(t, new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, support));
+  t.line(fuState(t, c));
+  t.act('setModel m', () => c.setModel(m)); t.line(fuState(t, c));
+  t.act('setModel null', () => c.setModel(null)); t.line(fuState(t, c));
+  t.act('setModel m', () => c.setModel(m));
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(fuState(t, c));
+  t.act('setModel null', () => c.setModel(null)); t.line(fuState(t, c));
+  t.act('goBackToPreviousStep', () => c.goBackToPreviousStep()); t.line(fuState(t, c));
+  t.act('setModel m2', () => c.setModel(m2)); t.line(fuState(t, c));
+  t.act('goToNextStep', () => c.goToNextStep());
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(fuState(t, c));
+  t.act('setName Chair', () => c.setName('Chair')); t.line(fuState(t, c));
+  t.act('setWidth 50.3', () => c.setWidth(50.3));
+  t.act('setDepth 40.1', () => c.setDepth(40.1));
+  t.act('setHeight 90.7', () => c.setHeight(90.7)); t.line(fuState(t, c));
+  t.act('setProportional true', () => c.setProportional(true));
+  t.act('setWidth 100.6', () => c.setWidth(100.6)); t.line(fuState(t, c));
+  t.act('setDepth 0', () => c.setDepth(0)); t.line(fuState(t, c));
+  t.act('setHeight -3', () => c.setHeight(-3)); t.line(fuState(t, c));
+  t.act('setWidth 33.3', () => c.setWidth(33.3)); t.line(fuState(t, c));
+  t.act('setDepth 12.345', () => c.setDepth(12.345)); t.line(fuState(t, c));
+  t.act('setProportional false', () => c.setProportional(false));
+  t.act('setWidth 60', () => c.setWidth(60)); t.line(fuState(t, c));
+  t.act('setElevation 10.5', () => c.setElevation(10.5));
+  t.act('setMovable true', () => c.setMovable(true));
+  t.act('setDoorOrWindow true', () => c.setDoorOrWindow(true)); t.line(fuState(t, c));
+  t.act('setStaircaseCutOutShape M0,0 L1,1', () => c.setStaircaseCutOutShape('M0,0 L1,1')); t.line(fuState(t, c));
+  t.act('setStaircaseCutOutShape null', () => c.setStaircaseCutOutShape(null));
+  t.act('setMovable true', () => c.setMovable(true));
+  t.act('setColor 16711680', () => c.setColor(16711680));
+  t.act('setColor 16711680 again', () => c.setColor(16711680));
+  t.act('setCategory seats', () => c.setCategory(seats));
+  t.act('setCreator me', () => c.setCreator('me'));
+  t.act('setModelSize 123456789012', () => c.setModelSize(123456789012));
+  t.act('setModelRotation', () => c.setModelRotation(pageArray(page, [[1, 0, 0], [0, 0, 1], [0, -1, 0]])));
+  t.act('setEdgeColorMaterialHidden true', () => c.setEdgeColorMaterialHidden(true));
+  t.act('setBackFaceShown true', () => c.setBackFaceShown(true)); t.line(fuState(t, c));
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(fuState(t, c));
+  t.act('setIconYaw 0.3', () => c.setIconYaw(0.3));
+  t.act('setIconPitch -0.2', () => c.setIconPitch(-0.2));
+  t.act('setIconScale 1.1', () => c.setIconScale(1.1));
+  t.act('goBackToPreviousStep', () => c.goBackToPreviousStep()); t.line(fuState(t, c));
+  t.act('setName empty', () => c.setName('')); t.line(fuState(t, c));
+  t.act('setName Chair', () => c.setName('Chair'));
+  t.act('goToNextStep', () => c.goToNextStep()); t.line(fuState(t, c));
+  t.line(fuHome(t, home));
+  t.act('finish', () => c.finish()); t.line(fuHome(t, home)); t.line(fuCatalog(t, catalog));
+  t.act('undo', () => support.edits[0].undo()); t.line(fuHome(t, home));
+  t.act('redo', () => support.edits[0].redo()); t.line(fuHome(t, home));
+  t.act('undo again', () => support.edits[0].undo()); t.line(fuHome(t, home));
+  assert.deepEqual(t.lines, javaSection('IFWC drive'));
+
+  // "@ IFWC catalog": a door or window, without then with a category, then modified; a home piece without undo support
+  t.lines.length = 0;
+  const d = listenFurniture(t, new ImportedFurnitureWizardController(preferences, factory, null));
+  t.act('setModel m', () => d.setModel(m));
+  t.act('setName Door', () => d.setName('Door'));
+  t.act('setDoorOrWindow true', () => d.setDoorOrWindow(true));
+  t.act('setWidth 91.5', () => d.setWidth(91.5));
+  t.act('finish without category', () => d.finish()); t.line(fuCatalog(t, catalog));
+  const doors = t.label(new FurnitureCategory('Doors'), 'doors');
+  t.act('setCategory doors', () => d.setCategory(doors));
+  t.act('finish', () => d.finish()); t.line(fuCatalog(t, catalog));
+  const door = t.label(catalog.getCategories().find((category) => category.getName() === 'Doors').getFurniture()[0], 'door');
+  const e = listenFurniture(t, new ImportedFurnitureWizardController(door, preferences, factory, null));
+  t.line(fuState(t, e));
+  t.act('setName Door 2', () => e.setName('Door 2'));
+  t.act('setModel m2', () => e.setModel(m2));
+  t.act('setCategory seats', () => e.setCategory(seats));
+  t.act('finish', () => e.finish()); t.line(fuCatalog(t, catalog));
+  const g = listenFurniture(t, new ImportedFurnitureWizardController(home, preferences, furnitureController, factory, null, null));
+  t.act('setName Lamp', () => g.setName('Lamp'));
+  t.act('finish without undo support', () => g.finish()); t.line(fuHome(t, home));
+  assert.deepEqual(t.lines, javaSection('IFWC catalog'));
+});
+
+test('ImportedFurnitureWizardController holds its sizes, elevation and icon angles as Java\'s floats, at least 0.001 and in proportion in floats (IFWC:520-803, 903-951; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { m, factory, preferences } = furnitureSetUp(t);
+  const f = listenFurniture(t, new ImportedFurnitureWizardController(preferences, factory, null));
+  t.act('setWidth 0', () => f.setWidth(0));
+  t.act('setWidth -0', () => f.setWidth(-0));
+  t.act('setWidth 0.0005', () => f.setWidth(0.0005));
+  t.act('setWidth NaN', () => f.setWidth(NaN));
+  t.act('setWidth NaN again', () => f.setWidth(NaN));
+  t.act('setDepth 1e-40', () => f.setDepth(1e-40));
+  t.act('setHeight Infinity', () => f.setHeight(Infinity));
+  t.act('setElevation -0', () => f.setElevation(-0));
+  t.act('setElevation 0.1', () => f.setElevation(0.1));
+  t.act('setIconYaw 3.14159265', () => f.setIconYaw(3.14159265));
+  t.act('setIconPitch NaN', () => f.setIconPitch(NaN));
+  t.act('setIconScale 2.2', () => f.setIconScale(2.2));
+  t.line(fuState(t, f));
+  t.act('setModel m', () => f.setModel(m));
+  t.act('goToNextStep', () => f.goToNextStep());
+  t.act('goToNextStep', () => f.goToNextStep());
+  t.act('setWidth 7', () => f.setWidth(7));
+  t.act('setDepth 3', () => f.setDepth(3));
+  t.act('setHeight 11', () => f.setHeight(11));
+  t.act('setProportional true', () => f.setProportional(true));
+  t.act('setWidth 9.9', () => f.setWidth(9.9)); t.line(fuState(t, f));
+  t.act('setHeight 0.0001', () => f.setHeight(0.0001)); t.line(fuState(t, f));
+  t.act('setDepth 0.4', () => f.setDepth(0.4)); t.line(fuState(t, f));
+  t.act('setWidth NaN', () => f.setWidth(NaN)); t.line(fuState(t, f));
+  t.act('setWidth 5', () => f.setWidth(5)); t.line(fuState(t, f));
+  t.act('goToNextStep', () => f.goToNextStep());
+  t.act('setWidth 10', () => f.setWidth(10)); t.line(fuState(t, f));
+  assert.deepEqual(t.lines, javaSection('IFWC floats'));
+});
+
+test('ImportedFurnitureWizardController\'s constructors given null arguments: Java\'s NullPointerException for a null preferences or view factory, a wizard for the others (IFWC:99-186; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { factory, preferences, chair, home, furnitureController, support } = furnitureSetUp(t);
+  const manager = t.label(contentManager(), 'manager');
+  t.act('3: null preferences', () => new ImportedFurnitureWizardController(null, factory, manager));
+  t.act('3: null view factory', () => new ImportedFurnitureWizardController(preferences, null, manager));
+  t.act('4 String: null preferences', () => new ImportedFurnitureWizardController('x', null, factory, manager));
+  t.act('4 String: null view factory', () => new ImportedFurnitureWizardController('x', preferences, null, manager));
+  t.act('4 String: null content manager', () => t.line(fuState(t, new ImportedFurnitureWizardController('x', preferences, factory, null))));
+  t.act('4 piece: null preferences', () => new ImportedFurnitureWizardController(chair, null, factory, manager));
+  t.act('4 piece: null view factory', () => new ImportedFurnitureWizardController(chair, preferences, null, manager));
+  t.act('4 piece: all null', () => new ImportedFurnitureWizardController(chair, null, null, null));
+  t.act('4 piece: a content manager only', () => new ImportedFurnitureWizardController(chair, null, null, manager));
+  t.act('6: null preferences', () => new ImportedFurnitureWizardController(home, null, furnitureController, factory, manager, support));
+  t.act('6: null furniture controller', () => t.line(fuState(t, new ImportedFurnitureWizardController(home, preferences, null, factory, manager, support))));
+  t.act('6: null view factory', () => new ImportedFurnitureWizardController(home, preferences, furnitureController, null, manager, support));
+  t.act('6: all null', () => new ImportedFurnitureWizardController(null, null, null, null, null, null));
+  t.act('6: a support only', () => new ImportedFurnitureWizardController(null, null, null, null, null, support));
+  t.act('7: null name and preferences', () => new ImportedFurnitureWizardController(home, null, null, furnitureController, factory, manager, support));
+  t.act('7: null view factory', () => new ImportedFurnitureWizardController(home, 'x', preferences, furnitureController, null, manager, support));
+  t.act('7: all null', () => new ImportedFurnitureWizardController(null, null, null, null, null, null, null));
+  t.act('7: a support only', () => new ImportedFurnitureWizardController(null, null, null, null, null, null, support));
+  // the parameters are typed non-null: the runtime's TypeError stands for Java's NullPointerException (docs/TESTING.md)
+  assert.deepEqual(t.lines.map(npe), javaSection('IFWC nulls').map(npe));
+});
+
+test('ImportedFurnitureWizardController\'s edit of a piece that cannot move unlocks the base plan, and undo and redo lock and unlock it again (IFWC:231-299; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const { m, factory, preferences, support } = furnitureSetUp(t);
+  const manager = t.label(contentManager(), 'manager');
+  const lockedHome = new Home();
+  lockedHome.setBasePlanLocked(true);
+  const lockedController = new FurnitureController(lockedHome, preferences, factory);
+  const u = listenFurniture(t, new ImportedFurnitureWizardController(lockedHome, 'lamp.obj', preferences, lockedController, factory, manager, support));
+  t.act('setModel m', () => u.setModel(m));
+  t.act('goToNextStep', () => u.goToNextStep());
+  t.act('goToNextStep', () => u.goToNextStep()); t.line(fuState(t, u));
+  t.act('goBackToPreviousStep', () => u.goBackToPreviousStep()); t.line(fuState(t, u));
+  t.act('goToNextStep', () => u.goToNextStep());
+  t.act('setName Lamp', () => u.setName('Lamp'));
+  t.act('goToNextStep', () => u.goToNextStep()); t.line(fuState(t, u));
+  t.act('finish', () => u.finish()); t.line(fuHome(t, lockedHome));
+  t.act('undo', () => support.edits[0].undo()); t.line(fuHome(t, lockedHome));
+  t.act('redo', () => support.edits[0].redo()); t.line(fuHome(t, lockedHome));
+  assert.deepEqual(t.lines, javaSection('IFWC unlock'));
+});
+
+test('ImportedFurnitureWizardController.getContentManager() answers its content manager, and getStepState() the current one of its four step states (IFWC:301-342)', () => {
+  const manager = contentManager();
+  const preferences = testPreferences(page);
+  const controller = new ImportedFurnitureWizardController(preferences, new TestViewFactory(), manager);
+  assert.equal(controller.getContentManager(), manager);
+  const states = [controller.getFurnitureModelStepState(), controller.getFurnitureOrientationStepState(),
+    controller.getFurnitureAttributesStepState(), controller.getFurnitureIconStepState()];
+  assert.equal(new Set(states).size, 4);
+  for (const state of states) {
+    assert.equal(controller.getStepState(), state);
+    controller.goToNextStep();
+  }
+});
+
+test('ImportedFurnitureWizardController\'s private constructor, which the public ones call (JSweet inlines them), keeps the furniture controller, content manager and undo support it is given (IFWC:158-186)', () => {
+  const preferences = testPreferences(page);
+  preferences.setFurnitureCatalog(new FurnitureCatalog());
+  const home = new Home();
+  const factory = new TestViewFactory();
+  const manager = contentManager();
+  const support = undoRecorder(page);
+  const furnitureController = new FurnitureController(home, preferences, factory);
+  const controller = new ImportedFurnitureWizardController(home, null, 'lamp.obj', preferences, furnitureController, factory, manager, support);
+  assert.equal(controller.getContentManager(), manager);
+  assert.equal(factory.stepsViewArguments.modelName, 'lamp.obj');
+  assert.equal(factory.stepsViewArguments.importHomePiece, true);
+  controller.setName('Lamp');
+  controller.finish(); // IFWC:210-213, 244-249: through the furniture controller, into the home, one edit posted
+  assert.equal(home.getFurniture().length, 1);
+  assert.equal(support.edits.length, 1);
+  // with a piece to modify, the title is the modification's (IFWC:176-179)
+  const piece = new CatalogPieceOfFurniture('Lamp', null, null, 40, 40, 90, 0, true, null, null, null, 0, null, null, 0, 0, 1, false);
+  const modify = new ImportedFurnitureWizardController(null, piece, null, preferences, null, new TestViewFactory(), null, null);
+  assert.equal(modify.getTitle(), 'modifyFurnitureWizard.title');
 });
