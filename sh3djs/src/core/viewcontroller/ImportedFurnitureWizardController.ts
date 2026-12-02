@@ -107,576 +107,129 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
 
     /*private*/ __com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory: ViewFactory;
 
-    public constructor(home?: any, piece?: any, modelName?: any, preferences?: any, furnitureController?: any, viewFactory?: any, contentManager?: any, undoSupport?: any) {
-        if (((home != null && home instanceof <any>Home) || home === null) && ((piece != null && piece instanceof <any>CatalogPieceOfFurniture) || piece === null) && ((typeof modelName === 'string') || modelName === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((furnitureController != null && furnitureController instanceof <any>FurnitureController) || furnitureController === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null) && ((undoSupport != null && undoSupport instanceof <any>javax.swing.undo.UndoableEditSupport) || undoSupport === null)) {
-            let __args = arguments;
-            super(preferences, viewFactory);
-            if (this.home === undefined) { this.home = null; } 
-            if (this.piece === undefined) { this.piece = null; } 
-            if (this.modelName === undefined) { this.modelName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-            if (this.furnitureController === undefined) { this.furnitureController = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-            if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-            if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-            if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.modelSize === undefined) { this.modelSize = 0; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-            this.home = home;
-            this.piece = piece;
-            this.modelName = modelName;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = preferences;
-            this.furnitureController = furnitureController;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = viewFactory;
-            this.undoSupport = undoSupport;
-            this.contentManager = contentManager;
-            /* Use propertyChangeSupport defined in super class */;
-            this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
-            this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
-            this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
-            this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
-            this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
-            this.setStepState(this.furnitureModelStepState);
-        } else if (((home != null && home instanceof <any>Home) || home === null) && ((typeof piece === 'string') || piece === null) && ((modelName != null && modelName instanceof <any>UserPreferences) || modelName === null) && ((preferences != null && preferences instanceof <any>FurnitureController) || preferences === null) && ((furnitureController != null && (furnitureController.constructor != null && furnitureController.constructor["__interfaces"] != null && furnitureController.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || furnitureController === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || viewFactory === null) && ((contentManager != null && contentManager instanceof <any>javax.swing.undo.UndoableEditSupport) || contentManager === null) && undoSupport === undefined) {
-            let __args = arguments;
-            let modelName: any = __args[1];
-            let preferences: any = __args[2];
-            let furnitureController: any = __args[3];
-            let viewFactory: any = __args[4];
-            let contentManager: any = __args[5];
-            let undoSupport: any = __args[6];
-            {
-                let __args = arguments;
-                let piece: any = null;
-                super(preferences, viewFactory);
-                if (this.home === undefined) { this.home = null; } 
-                if (this.piece === undefined) { this.piece = null; } 
-                if (this.modelName === undefined) { this.modelName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-                if (this.furnitureController === undefined) { this.furnitureController = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-                if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-                if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-                if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.modelSize === undefined) { this.modelSize = 0; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-                this.home = home;
-                this.piece = piece;
-                this.modelName = modelName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = preferences;
-                this.furnitureController = furnitureController;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = viewFactory;
-                this.undoSupport = undoSupport;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
-                this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
-                this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
-                this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
-                this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
-                this.setStepState(this.furnitureModelStepState);
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.piece === undefined) { this.piece = null; } 
-            if (this.modelName === undefined) { this.modelName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-            if (this.furnitureController === undefined) { this.furnitureController = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-            if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-            if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-            if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.modelSize === undefined) { this.modelSize = 0; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-        } else if (((home != null && home instanceof <any>Home) || home === null) && ((piece != null && piece instanceof <any>UserPreferences) || piece === null) && ((modelName != null && modelName instanceof <any>FurnitureController) || modelName === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || preferences === null) && ((furnitureController != null && (furnitureController.constructor != null && furnitureController.constructor["__interfaces"] != null && furnitureController.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || furnitureController === null) && ((viewFactory != null && viewFactory instanceof <any>javax.swing.undo.UndoableEditSupport) || viewFactory === null) && contentManager === undefined && undoSupport === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[1];
-            let furnitureController: any = __args[2];
-            let viewFactory: any = __args[3];
-            let contentManager: any = __args[4];
-            let undoSupport: any = __args[5];
-            {
-                let __args = arguments;
-                let piece: any = null;
-                let modelName: any = null;
-                super(preferences, viewFactory);
-                if (this.home === undefined) { this.home = null; } 
-                if (this.piece === undefined) { this.piece = null; } 
-                if (this.modelName === undefined) { this.modelName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-                if (this.furnitureController === undefined) { this.furnitureController = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-                if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-                if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-                if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.modelSize === undefined) { this.modelSize = 0; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-                this.home = home;
-                this.piece = piece;
-                this.modelName = modelName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = preferences;
-                this.furnitureController = furnitureController;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = viewFactory;
-                this.undoSupport = undoSupport;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
-                this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
-                this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
-                this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
-                this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
-                this.setStepState(this.furnitureModelStepState);
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.piece === undefined) { this.piece = null; } 
-            if (this.modelName === undefined) { this.modelName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-            if (this.furnitureController === undefined) { this.furnitureController = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-            if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-            if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-            if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.modelSize === undefined) { this.modelSize = 0; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-        } else if (((typeof home === 'string') || home === null) && ((piece != null && piece instanceof <any>UserPreferences) || piece === null) && ((modelName != null && (modelName.constructor != null && modelName.constructor["__interfaces"] != null && modelName.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || modelName === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || preferences === null) && furnitureController === undefined && viewFactory === undefined && contentManager === undefined && undoSupport === undefined) {
-            let __args = arguments;
-            let modelName: any = __args[0];
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let contentManager: any = __args[3];
-            {
-                let __args = arguments;
-                let home: any = null;
-                let piece: any = null;
-                let furnitureController: any = null;
-                let undoSupport: any = null;
-                super(preferences, viewFactory);
-                if (this.home === undefined) { this.home = null; } 
-                if (this.piece === undefined) { this.piece = null; } 
-                if (this.modelName === undefined) { this.modelName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-                if (this.furnitureController === undefined) { this.furnitureController = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-                if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-                if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-                if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.modelSize === undefined) { this.modelSize = 0; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-                this.home = home;
-                this.piece = piece;
-                this.modelName = modelName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = preferences;
-                this.furnitureController = furnitureController;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = viewFactory;
-                this.undoSupport = undoSupport;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
-                this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
-                this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
-                this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
-                this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
-                this.setStepState(this.furnitureModelStepState);
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.piece === undefined) { this.piece = null; } 
-            if (this.modelName === undefined) { this.modelName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-            if (this.furnitureController === undefined) { this.furnitureController = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-            if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-            if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-            if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.modelSize === undefined) { this.modelSize = 0; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-        } else if (((home != null && home instanceof <any>CatalogPieceOfFurniture) || home === null) && ((piece != null && piece instanceof <any>UserPreferences) || piece === null) && ((modelName != null && (modelName.constructor != null && modelName.constructor["__interfaces"] != null && modelName.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || modelName === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || preferences === null) && furnitureController === undefined && viewFactory === undefined && contentManager === undefined && undoSupport === undefined) {
-            let __args = arguments;
-            let piece: any = __args[0];
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let contentManager: any = __args[3];
-            {
-                let __args = arguments;
-                let home: any = null;
-                let modelName: any = null;
-                let furnitureController: any = null;
-                let undoSupport: any = null;
-                super(preferences, viewFactory);
-                if (this.home === undefined) { this.home = null; } 
-                if (this.piece === undefined) { this.piece = null; } 
-                if (this.modelName === undefined) { this.modelName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-                if (this.furnitureController === undefined) { this.furnitureController = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-                if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-                if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-                if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.modelSize === undefined) { this.modelSize = 0; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-                this.home = home;
-                this.piece = piece;
-                this.modelName = modelName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = preferences;
-                this.furnitureController = furnitureController;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = viewFactory;
-                this.undoSupport = undoSupport;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
-                this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
-                this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
-                this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
-                this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
-                this.setStepState(this.furnitureModelStepState);
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.piece === undefined) { this.piece = null; } 
-            if (this.modelName === undefined) { this.modelName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-            if (this.furnitureController === undefined) { this.furnitureController = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-            if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-            if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-            if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.modelSize === undefined) { this.modelSize = 0; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-        } else if (((home != null && home instanceof <any>UserPreferences) || home === null) && ((piece != null && (piece.constructor != null && piece.constructor["__interfaces"] != null && piece.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || piece === null) && ((modelName != null && (modelName.constructor != null && modelName.constructor["__interfaces"] != null && modelName.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || modelName === null) && preferences === undefined && furnitureController === undefined && viewFactory === undefined && contentManager === undefined && undoSupport === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[0];
-            let viewFactory: any = __args[1];
-            let contentManager: any = __args[2];
-            {
-                let __args = arguments;
-                let home: any = null;
-                let piece: any = null;
-                let modelName: any = null;
-                let furnitureController: any = null;
-                let undoSupport: any = null;
-                super(preferences, viewFactory);
-                if (this.home === undefined) { this.home = null; } 
-                if (this.piece === undefined) { this.piece = null; } 
-                if (this.modelName === undefined) { this.modelName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-                if (this.furnitureController === undefined) { this.furnitureController = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-                if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-                if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-                if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.model === undefined) { this.model = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-                if (this.depth === undefined) { this.depth = 0; } 
-                if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-                if (this.elevation === undefined) { this.elevation = 0; } 
-                if (this.movable === undefined) { this.movable = false; } 
-                if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-                if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-                if (this.color === undefined) { this.color = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.modelSize === undefined) { this.modelSize = 0; } 
-                if (this.modelRotation === undefined) { this.modelRotation = null; } 
-                if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-                if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-                if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-                if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-                if (this.iconScale === undefined) { this.iconScale = 0; } 
-                if (this.proportional === undefined) { this.proportional = false; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-                this.home = home;
-                this.piece = piece;
-                this.modelName = modelName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = preferences;
-                this.furnitureController = furnitureController;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = viewFactory;
-                this.undoSupport = undoSupport;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
-                this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
-                this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
-                this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
-                this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
-                this.setStepState(this.furnitureModelStepState);
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.piece === undefined) { this.piece = null; } 
-            if (this.modelName === undefined) { this.modelName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = null; } 
-            if (this.furnitureController === undefined) { this.furnitureController = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureModelStepState === undefined) { this.furnitureModelStepState = null; } 
-            if (this.furnitureOrientationStepState === undefined) { this.furnitureOrientationStepState = null; } 
-            if (this.furnitureAttributesStepState === undefined) { this.furnitureAttributesStepState = null; } 
-            if (this.furnitureIconStepState === undefined) { this.furnitureIconStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.model === undefined) { this.model = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.proportionalWidth === undefined) { this.proportionalWidth = 0; } 
-            if (this.depth === undefined) { this.depth = 0; } 
-            if (this.proportionalDepth === undefined) { this.proportionalDepth = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            if (this.proportionalHeight === undefined) { this.proportionalHeight = 0; } 
-            if (this.elevation === undefined) { this.elevation = 0; } 
-            if (this.movable === undefined) { this.movable = false; } 
-            if (this.doorOrWindow === undefined) { this.doorOrWindow = false; } 
-            if (this.staircaseCutOutShape === undefined) { this.staircaseCutOutShape = null; } 
-            if (this.color === undefined) { this.color = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.modelSize === undefined) { this.modelSize = 0; } 
-            if (this.modelRotation === undefined) { this.modelRotation = null; } 
-            if (this.edgeColorMaterialHidden === undefined) { this.edgeColorMaterialHidden = false; } 
-            if (this.backFaceShown === undefined) { this.backFaceShown = false; } 
-            if (this.iconYaw === undefined) { this.iconYaw = 0; } 
-            if (this.iconPitch === undefined) { this.iconPitch = 0; } 
-            if (this.iconScale === undefined) { this.iconScale = 0; } 
-            if (this.proportional === undefined) { this.proportional = false; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = null; } 
-        } else throw new Error('invalid overload');
+    /**
+     * Creates a controller that edits a new catalog piece of furniture.
+     * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    /**
+     * Creates a controller that edits a new catalog piece of furniture with a given <code>modelName</code>.
+     * @java ImportedFurnitureWizardController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(modelName: string, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    /**
+     * Creates a controller that edits <code>piece</code> values.
+     * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.CatalogPieceOfFurniture,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(piece: CatalogPieceOfFurniture, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    /**
+     * Creates a controller that edits a new imported home piece of furniture.
+     * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.FurnitureController,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
+     */
+    public constructor(home: Home, preferences: UserPreferences, furnitureController: FurnitureController, viewFactory: ViewFactory,
+                       contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport);
+    /**
+     * Creates a controller that edits a new imported home piece of furniture with a given <code>modelName</code>.
+     * @java ImportedFurnitureWizardController(com.eteks.sweethome3d.model.Home,java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.FurnitureController,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
+     */
+    public constructor(home: Home, modelName: string, preferences: UserPreferences, furnitureController: FurnitureController,
+                       viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport);
+    public constructor(a0: any, a1: any, a2: any, a3?: any, a4?: any, a5?: any, a6?: any, a7?: any) {
+        // super(...) in each branch (docs/AUDIT.md, form 2): each public constructor calls the private one, the arguments it lacks
+        // null (ImportedFurnitureWizardController.java:102-153); the last branch is the private constructor itself (IFWC:158-165),
+        // which the stage-1 tests call with its eight arguments
+        if (arguments.length === 3) {
+            super(a0, a1);
+            this.home = null;
+            this.piece = null;
+            this.modelName = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a0;
+            this.furnitureController = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a1;
+            this.contentManager = a2;
+            this.undoSupport = null;
+        } else if (a0 instanceof CatalogPieceOfFurniture) {
+            super(a1, a2);
+            this.home = null;
+            this.piece = a0;
+            this.modelName = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a1;
+            this.furnitureController = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a2;
+            this.contentManager = a3;
+            this.undoSupport = null;
+        } else if (arguments.length === 4) {
+            super(a1, a2);
+            this.home = null;
+            this.piece = null;
+            this.modelName = a0;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a1;
+            this.furnitureController = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a2;
+            this.contentManager = a3;
+            this.undoSupport = null;
+        } else if (arguments.length === 6) {
+            super(a1, a3);
+            this.home = a0;
+            this.piece = null;
+            this.modelName = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a1;
+            this.furnitureController = a2;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a3;
+            this.contentManager = a4;
+            this.undoSupport = a5;
+        } else if (arguments.length === 7) {
+            super(a2, a4);
+            this.home = a0;
+            this.piece = null;
+            this.modelName = a1;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a2;
+            this.furnitureController = a3;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a4;
+            this.contentManager = a5;
+            this.undoSupport = a6;
+        } else {
+            super(a3, a5);
+            this.home = a0;
+            this.piece = a1;
+            this.modelName = a2;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences = a3;
+            this.furnitureController = a4;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_viewFactory = a5;
+            this.contentManager = a6;
+            this.undoSupport = a7;
+        }
+        this.stepsView = null;
+        this.step = null;
+        this.name = null;
+        this.creator = null;
+        this.model = null;
+        this.width = 0;
+        this.proportionalWidth = 0;
+        this.depth = 0;
+        this.proportionalDepth = 0;
+        this.height = 0;
+        this.proportionalHeight = 0;
+        this.elevation = 0;
+        this.movable = false;
+        this.doorOrWindow = false;
+        this.staircaseCutOutShape = null;
+        this.color = null;
+        this.category = null;
+        this.modelSize = 0;
+        this.modelRotation = null;
+        this.edgeColorMaterialHidden = false;
+        this.backFaceShown = false;
+        this.iconYaw = 0;
+        this.iconPitch = 0;
+        this.iconScale = 0;
+        this.proportional = false;
+        this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getLocalizedString(ImportedFurnitureWizardController, this.piece == null ? "importFurnitureWizard.title" : "modifyFurnitureWizard.title"));
+        this.furnitureModelStepState = new ImportedFurnitureWizardController.FurnitureModelStepState(this);
+        this.furnitureOrientationStepState = new ImportedFurnitureWizardController.FurnitureOrientationStepState(this);
+        this.furnitureAttributesStepState = new ImportedFurnitureWizardController.FurnitureAttributesStepState(this);
+        this.furnitureIconStepState = new ImportedFurnitureWizardController.FurnitureIconStepState(this);
+        this.setStepState(this.furnitureModelStepState);
     }
 
     /**
@@ -954,11 +507,12 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         return this.width;
     }
 
-    public setWidth$float(width: number) {
-        this.setWidth$float$boolean(width, false);
-    }
 
-    public setWidth$float$boolean(width: number, keepProportionalWidthUnchanged: boolean) {
+    /**
+     * Sets the width of the imported piece; the second parameter is the private method's (ImportedFurnitureWizardController.java:537,
+     * 566, 595), which the proportions of the attributes step use.
+     */
+    public setWidth(width: number, keepProportionalWidthUnchanged: boolean = false) {
         width = Math.fround(width);
         const adjustedWidth: number = Math.max(width, Math.fround(0.001));
         if (adjustedWidth === width || !keepProportionalWidthUnchanged){
@@ -971,19 +525,6 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         }
     }
 
-    /**
-     * Sets the width of the imported piece.
-     * @param {number} width
-     * @param {boolean} keepProportionalWidthUnchanged
-     * @private
-     */
-    public setWidth(width?: any, keepProportionalWidthUnchanged?: any) {
-        if (((typeof width === 'number') || width === null) && ((typeof keepProportionalWidthUnchanged === 'boolean') || keepProportionalWidthUnchanged === null)) {
-            return <any>this.setWidth$float$boolean(width, keepProportionalWidthUnchanged);
-        } else if (((typeof width === 'number') || width === null) && keepProportionalWidthUnchanged === undefined) {
-            return <any>this.setWidth$float(width);
-        } else throw new Error('invalid overload');
-    }
 
     /**
      * Returns the depth of the imported piece.
@@ -993,11 +534,12 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         return this.depth;
     }
 
-    public setDepth$float(depth: number) {
-        this.setDepth$float$boolean(depth, false);
-    }
 
-    public setDepth$float$boolean(depth: number, keepProportionalDepthUnchanged: boolean) {
+    /**
+     * Sets the depth of the imported piece; the second parameter is the private method's (ImportedFurnitureWizardController.java:537,
+     * 566, 595), which the proportions of the attributes step use.
+     */
+    public setDepth(depth: number, keepProportionalDepthUnchanged: boolean = false) {
         depth = Math.fround(depth);
         const adjustedDepth: number = Math.max(depth, Math.fround(0.001));
         if (adjustedDepth === depth || !keepProportionalDepthUnchanged){
@@ -1010,19 +552,6 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         }
     }
 
-    /**
-     * Sets the depth of the imported piece.
-     * @param {number} depth
-     * @param {boolean} keepProportionalDepthUnchanged
-     * @private
-     */
-    public setDepth(depth?: any, keepProportionalDepthUnchanged?: any) {
-        if (((typeof depth === 'number') || depth === null) && ((typeof keepProportionalDepthUnchanged === 'boolean') || keepProportionalDepthUnchanged === null)) {
-            return <any>this.setDepth$float$boolean(depth, keepProportionalDepthUnchanged);
-        } else if (((typeof depth === 'number') || depth === null) && keepProportionalDepthUnchanged === undefined) {
-            return <any>this.setDepth$float(depth);
-        } else throw new Error('invalid overload');
-    }
 
     /**
      * Returns the height.
@@ -1032,11 +561,12 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         return this.height;
     }
 
-    public setHeight$float(height: number) {
-        this.setHeight$float$boolean(height, false);
-    }
 
-    public setHeight$float$boolean(height: number, keepProportionalHeightUnchanged: boolean) {
+    /**
+     * Sets the height of the imported piece; the second parameter is the private method's (ImportedFurnitureWizardController.java:537,
+     * 566, 595), which the proportions of the attributes step use.
+     */
+    public setHeight(height: number, keepProportionalHeightUnchanged: boolean = false) {
         height = Math.fround(height);
         const adjustedHeight: number = Math.max(height, Math.fround(0.001));
         if (adjustedHeight === height || !keepProportionalHeightUnchanged){
@@ -1049,19 +579,6 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
         }
     }
 
-    /**
-     * Sets the size of the imported piece.
-     * @param {number} height
-     * @param {boolean} keepProportionalHeightUnchanged
-     * @private
-     */
-    public setHeight(height?: any, keepProportionalHeightUnchanged?: any) {
-        if (((typeof height === 'number') || height === null) && ((typeof keepProportionalHeightUnchanged === 'boolean') || keepProportionalHeightUnchanged === null)) {
-            return <any>this.setHeight$float$boolean(height, keepProportionalHeightUnchanged);
-        } else if (((typeof height === 'number') || height === null) && keepProportionalHeightUnchanged === undefined) {
-            return <any>this.setHeight$float(height);
-        } else throw new Error('invalid overload');
-    }
 
     /**
      * Returns the elevation of the imported piece.
@@ -1295,7 +812,6 @@ ImportedFurnitureWizardController["__class"] = "com.eteks.sweethome3d.viewcontro
 ImportedFurnitureWizardController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
 
-
 namespace ImportedFurnitureWizardController {
 
     export enum Step {
@@ -1323,12 +839,6 @@ namespace ImportedFurnitureWizardController {
 
         constructor(home: Home, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, piece: HomePieceOfFurniture, pieceIndex: number) {
             super(preferences, ImportedFurnitureWizardController, "undoImportFurnitureName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldAllLevelsSelection === undefined) { this.oldAllLevelsSelection = false; }
-            if (this.piece === undefined) { this.piece = null; }
-            if (this.pieceIndex === undefined) { this.pieceIndex = 0; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -1363,7 +873,6 @@ namespace ImportedFurnitureWizardController {
     }
     PieceOfFurnitureImportationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.PieceOfFurnitureImportationUndoableEdit";
     PieceOfFurnitureImportationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
 
 
     /**
@@ -1417,7 +926,7 @@ namespace ImportedFurnitureWizardController {
      */
     export class FurnitureModelStepState extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
         public __parent: any;
-        modelChangeListener: PropertyChangeListener;
+        modelChangeListener: (ev: PropertyChangeEvent) => void;
 
         /**
          * 
@@ -1454,26 +963,12 @@ namespace ImportedFurnitureWizardController {
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            this.modelChangeListener = new FurnitureModelStepState.FurnitureModelStepState$0(this);
+            this.modelChangeListener = (ev: PropertyChangeEvent) => {
+                this.setNextStepEnabled(this.__parent.getModel() != null);
+            };
         }
     }
     FurnitureModelStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureModelStepState";
-
-
-    export namespace FurnitureModelStepState {
-
-        export class FurnitureModelStepState$0 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                this.__parent.setNextStepEnabled(this.__parent.__parent.getModel() != null);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
 
 
     /**
@@ -1528,13 +1023,13 @@ namespace ImportedFurnitureWizardController {
      */
     export class FurnitureAttributesStepState extends ImportedFurnitureWizardController.ImportedFurnitureWizardStepState {
         public __parent: any;
-        widthChangeListener: PropertyChangeListener;
+        widthChangeListener: (ev: PropertyChangeEvent) => void;
 
-        depthChangeListener: PropertyChangeListener;
+        depthChangeListener: (ev: PropertyChangeEvent) => void;
 
-        heightChangeListener: PropertyChangeListener;
+        heightChangeListener: (ev: PropertyChangeEvent) => void;
 
-        nameAndCategoryChangeListener: PropertyChangeListener;
+        nameAndCategoryChangeListener: (ev: PropertyChangeEvent) => void;
 
         /**
          * 
@@ -1589,89 +1084,45 @@ namespace ImportedFurnitureWizardController {
         constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            this.widthChangeListener = new FurnitureAttributesStepState.FurnitureAttributesStepState$0(this);
-            this.depthChangeListener = new FurnitureAttributesStepState.FurnitureAttributesStepState$1(this);
-            this.heightChangeListener = new FurnitureAttributesStepState.FurnitureAttributesStepState$2(this);
-            this.nameAndCategoryChangeListener = new FurnitureAttributesStepState.FurnitureAttributesStepState$3(this);
+            this.widthChangeListener = (ev: PropertyChangeEvent) => {
+                if (this.__parent.isProportional()) {
+                    this.__parent.removePropertyChangeListener("DEPTH", this.depthChangeListener);
+                    this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
+                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    this.__parent.setDepth(Math.fround(this.__parent.proportionalDepth * ratio), true);
+                    this.__parent.setHeight(Math.fround(this.__parent.proportionalHeight * ratio), true);
+                    this.__parent.addPropertyChangeListener("DEPTH", this.depthChangeListener);
+                    this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
+                }
+            };
+            this.depthChangeListener = (ev: PropertyChangeEvent) => {
+                if (this.__parent.isProportional()) {
+                    this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
+                    this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
+                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    this.__parent.setWidth(Math.fround(this.__parent.proportionalWidth * ratio), true);
+                    this.__parent.setHeight(Math.fround(this.__parent.proportionalHeight * ratio), true);
+                    this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
+                    this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
+                }
+            };
+            this.heightChangeListener = (ev: PropertyChangeEvent) => {
+                if (this.__parent.isProportional()) {
+                    this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
+                    this.__parent.removePropertyChangeListener("DEPTH", this.depthChangeListener);
+                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                    this.__parent.setWidth(Math.fround(this.__parent.proportionalWidth * ratio), true);
+                    this.__parent.setDepth(Math.fround(this.__parent.proportionalDepth * ratio), true);
+                    this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
+                    this.__parent.addPropertyChangeListener("DEPTH", this.depthChangeListener);
+                }
+            };
+            this.nameAndCategoryChangeListener = (ev: PropertyChangeEvent) => {
+                this.checkPieceOfFurnitureNameInCategory();
+            };
         }
     }
     FurnitureAttributesStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController.FurnitureAttributesStepState";
-
-
-    export namespace FurnitureAttributesStepState {
-
-        export class FurnitureAttributesStepState$0 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                if (this.__parent.__parent.isProportional()){
-                    this.__parent.__parent.removePropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
-                    this.__parent.__parent.removePropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
-                    this.__parent.__parent.setDepth(Math.fround(this.__parent.__parent.proportionalDepth * ratio), true);
-                    this.__parent.__parent.setHeight(Math.fround(this.__parent.__parent.proportionalHeight * ratio), true);
-                    this.__parent.__parent.addPropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
-                    this.__parent.__parent.addPropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                }
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-
-        export class FurnitureAttributesStepState$1 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                if (this.__parent.__parent.isProportional()){
-                    this.__parent.__parent.removePropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-                    this.__parent.__parent.removePropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
-                    this.__parent.__parent.setWidth(Math.fround(this.__parent.__parent.proportionalWidth * ratio), true);
-                    this.__parent.__parent.setHeight(Math.fround(this.__parent.__parent.proportionalHeight * ratio), true);
-                    this.__parent.__parent.addPropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-                    this.__parent.__parent.addPropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                }
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-
-        export class FurnitureAttributesStepState$2 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                if (this.__parent.__parent.isProportional()){
-                    this.__parent.__parent.removePropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-                    this.__parent.__parent.removePropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
-                    const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
-                    this.__parent.__parent.setWidth(Math.fround(this.__parent.__parent.proportionalWidth * ratio), true);
-                    this.__parent.__parent.setDepth(Math.fround(this.__parent.__parent.proportionalDepth * ratio), true);
-                    this.__parent.__parent.addPropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-                    this.__parent.__parent.addPropertyChangeListener("DEPTH", this.__parent.depthChangeListener);
-                }
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-
-        export class FurnitureAttributesStepState$3 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                this.__parent.checkPieceOfFurnitureNameInCategory();
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
 
 
     /**

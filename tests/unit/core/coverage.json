@@ -2773,23 +2773,23 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts": {
     "lines": {
-      "covered": 1715,
-      "total": 1715
+      "covered": 1166,
+      "total": 1166
     },
     "branches": {
-      "covered": 461,
-      "total": 669
+      "covered": 149,
+      "total": 155
     },
     "functions": {
-      "covered": 98,
-      "total": 98
+      "covered": 87,
+      "total": 87
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 185,
-        "dispatch": 6,
+        "fieldDefault": 0,
+        "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 4
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2799,9 +2799,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 4,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 413
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts": {
