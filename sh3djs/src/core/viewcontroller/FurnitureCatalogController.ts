@@ -35,65 +35,44 @@ class FurnitureCatalogController implements Controller {
 
     /*private*/ contentManager: ContentManager;
 
-    /*private*/ selectionListeners: Array<SelectionListener>;
+    /*private*/ selectionListeners: Array<SelectionListener> = [];
 
-    /*private*/ selectedFurniture: Array<CatalogPieceOfFurniture>;
+    /*private*/ selectedFurniture: Array<CatalogPieceOfFurniture> = [];
 
-    /*private*/ catalogView: View;
+    /*private*/ catalogView: View = null;
 
-    public constructor(catalog?: any, preferences?: any, viewFactory?: any, contentManager?: any) {
-        if (((catalog != null && catalog instanceof <any>FurnitureCatalog) || catalog === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null)) {
-            let __args = arguments;
-            if (this.catalog === undefined) { this.catalog = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.selectedFurniture === undefined) { this.selectedFurniture = null; } 
-            if (this.catalogView === undefined) { this.catalogView = null; } 
-            this.catalog = catalog;
-            this.preferences = preferences;
+    /**
+     * Creates a controller of the furniture catalog view.
+     * @param {FurnitureCatalog} catalog the furniture catalog of the application
+     * @param {Object} viewFactory a factory able to create the furniture view managed by this controller
+     * @java FurnitureCatalogController(com.eteks.sweethome3d.model.FurnitureCatalog,com.eteks.sweethome3d.viewcontroller.ViewFactory)
+     */
+    public constructor(catalog: FurnitureCatalog, viewFactory: ViewFactory);
+    /**
+     * Creates a controller of the furniture catalog view.
+     * @param {FurnitureCatalog} catalog the furniture catalog of the application
+     * @param {UserPreferences} preferences application user preferences
+     * @param {Object} viewFactory a factory able to create the furniture view managed by this controller
+     * @param {Object} contentManager content manager for furniture import
+     * @java FurnitureCatalogController(com.eteks.sweethome3d.model.FurnitureCatalog,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(catalog: FurnitureCatalog, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(catalog: FurnitureCatalog, preferencesOrViewFactory: any, viewFactory?: ViewFactory, contentManager?: ContentManager) {
+        // form 2 (docs/AUDIT.md): the two-argument shape is this(catalog, null, viewFactory, null) (FCC:56-58)
+        if (arguments.length === 2) {
+            this.preferences = null;
+            this.viewFactory = preferencesOrViewFactory;
+            this.contentManager = null;
+        } else {
+            this.preferences = preferencesOrViewFactory;
             this.viewFactory = viewFactory;
             this.contentManager = contentManager;
-            this.selectionListeners = <any>([]);
-            this.selectedFurniture = /* emptyList */[];
-            this.catalog.addFurnitureListener(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(new FurnitureCatalogController.FurnitureCatalogChangeListener(this)));
-            if (preferences != null){
-                preferences.addPropertyChangeListener("FURNITURE_CATALOG_VIEWED_IN_TREE", new FurnitureCatalogController.FurnitureCatalogViewChangeListener(this));
-            }
-        } else if (((catalog != null && catalog instanceof <any>FurnitureCatalog) || catalog === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || preferences === null) && viewFactory === undefined && contentManager === undefined) {
-            let __args = arguments;
-            let viewFactory: any = __args[1];
-            {
-                let __args = arguments;
-                let preferences: any = null;
-                let contentManager: any = null;
-                if (this.catalog === undefined) { this.catalog = null; } 
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-                if (this.selectedFurniture === undefined) { this.selectedFurniture = null; } 
-                if (this.catalogView === undefined) { this.catalogView = null; } 
-                this.catalog = catalog;
-                this.preferences = preferences;
-                this.viewFactory = viewFactory;
-                this.contentManager = contentManager;
-                this.selectionListeners = <any>([]);
-                this.selectedFurniture = /* emptyList */[];
-                this.catalog.addFurnitureListener(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(new FurnitureCatalogController.FurnitureCatalogChangeListener(this)));
-                if (preferences != null){
-                    preferences.addPropertyChangeListener("FURNITURE_CATALOG_VIEWED_IN_TREE", new FurnitureCatalogController.FurnitureCatalogViewChangeListener(this));
-                }
-            }
-            if (this.catalog === undefined) { this.catalog = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.selectionListeners === undefined) { this.selectionListeners = null; } 
-            if (this.selectedFurniture === undefined) { this.selectedFurniture = null; } 
-            if (this.catalogView === undefined) { this.catalogView = null; } 
-        } else throw new Error('invalid overload');
+        }
+        this.catalog = catalog;
+        this.catalog.addFurnitureListener(new FurnitureCatalogController.FurnitureCatalogChangeListener(this));
+        if (this.preferences != null) {
+            this.preferences.addPropertyChangeListener("FURNITURE_CATALOG_VIEWED_IN_TREE", new FurnitureCatalogController.FurnitureCatalogViewChangeListener(this));
+        }
     }
 
     /**
@@ -120,7 +99,10 @@ class FurnitureCatalogController implements Controller {
      * @param {Object} listener
      */
     public removeSelectionListener(listener: SelectionListener) {
-        /* remove */(a => { let index = a.indexOf(listener); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(this.selectionListeners);
+        const index = this.selectionListeners.indexOf(listener);
+        if (index >= 0) {
+            this.selectionListeners.splice(index, 1);
+        }
     }
 
     /**
@@ -172,46 +154,37 @@ class FurnitureCatalogController implements Controller {
                 const piece: CatalogPieceOfFurniture = /* get */this.selectedFurniture[0];
                 if (piece.isModifiable()){
                     const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-                    // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
-                    const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
-                    this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
+                    this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
                     new ImportedFurnitureWizardController(piece, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
                     addedFurnitureListener.selectAddedFurniture();
-                    this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener$listener);
+                    this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener);
                 }
             }
         }
     }
 
-    public importFurniture$() {
+    /**
+     * Displays the wizard that helps to import furniture to catalog.
+     */
+    public importFurniture() {
         if (this.preferences != null){
             const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-            // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
-            const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
-            this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
+            this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
             new ImportedFurnitureWizardController(this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
             addedFurnitureListener.selectAddedFurniture();
-            this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener$listener);
-        }
-    }
-
-    public importFurniture$java_lang_String(modelName: string) {
-        if (this.preferences != null){
-            new ImportedFurnitureWizardController(modelName, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
+            this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener);
         }
     }
 
     /**
-     * Displays the wizard that helps to import furniture to catalog.
+     * Displays the wizard that helps to import furniture to catalog (private in Java: reached by <code>dropFiles</code>).
      * @param {string} modelName
      * @private
      */
-    public importFurniture(modelName?: any) {
-        if (((typeof modelName === 'string') || modelName === null)) {
-            return <any>this.importFurniture$java_lang_String(modelName);
-        } else if (modelName === undefined) {
-            return <any>this.importFurniture$();
-        } else throw new Error('invalid overload');
+    private importFurnitureModel(modelName: string) {
+        if (this.preferences != null){
+            new ImportedFurnitureWizardController(modelName, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
+        }
     }
 
     /**
@@ -234,17 +207,15 @@ class FurnitureCatalogController implements Controller {
      */
     public dropFiles(importableModels: Array<string>) {
         const addedFurnitureListener: FurnitureCatalogController.AddedFurnitureSelector = new FurnitureCatalogController.AddedFurnitureSelector(this);
-        // one function for add and remove: an object listener is wrapped in a new closure at each call, which remove would never match
-        const addedFurnitureListener$listener = (ev: CollectionEvent<CatalogPieceOfFurniture>) => addedFurnitureListener.collectionChanged(ev);
-        this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener$listener);
+        this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
         for(let index = 0; index < importableModels.length; index++) {
             let model = importableModels[index];
             {
-                this.importFurniture$java_lang_String(model);
+                this.importFurnitureModel(model);
             }
         }
         addedFurnitureListener.selectAddedFurniture();
-        this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener$listener);
+        this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener);
     }
 }
 FurnitureCatalogController["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController";
@@ -263,16 +234,12 @@ namespace FurnitureCatalogController {
         furnitureCatalogController: FurnitureCatalogController;
 
         public constructor(furnitureCatalogController: FurnitureCatalogController) {
-            if (this.furnitureCatalogController === undefined) { this.furnitureCatalogController = null; }
-            this.furnitureCatalogController = <any>(furnitureCatalogController);
+            this.furnitureCatalogController = furnitureCatalogController;
         }
 
         public collectionChanged(ev: CollectionEvent<CatalogPieceOfFurniture>) {
-            const controller: FurnitureCatalogController = /* get */this.furnitureCatalogController;
-            if (controller == null){
-                (<FurnitureCatalog>ev.getSource()).removeFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(this)));
-            } else if (ev.getType() === CollectionEvent.Type.DELETE){
-                controller.deselectPieceOfFurniture(ev.getItem());
+            if (ev.getType() === CollectionEvent.Type.DELETE){
+                this.furnitureCatalogController.deselectPieceOfFurniture(ev.getItem());
             }
         }
     }
@@ -290,17 +257,12 @@ namespace FurnitureCatalogController {
         controller: FurnitureCatalogController;
 
         public constructor(controller: FurnitureCatalogController) {
-            if (this.controller === undefined) { this.controller = null; }
-            this.controller = <any>(controller);
+            this.controller = controller;
         }
 
         public propertyChange(ev: PropertyChangeEvent) {
-            const controller: FurnitureCatalogController = /* get */this.controller;
-            if (controller == null){
-                (ev.getSource()).removePropertyChangeListener("FURNITURE_CATALOG_VIEWED_IN_TREE", this);
-            } else {
-                controller.catalogView = null;
-            }
+            // Forgot current view and create a new one at next getView call
+            this.controller.catalogView = null;
         }
     }
     FurnitureCatalogViewChangeListener["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController.FurnitureCatalogViewChangeListener";

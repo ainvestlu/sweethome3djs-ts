@@ -2476,23 +2476,23 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
     "lines": {
-      "covered": 333,
-      "total": 338
+      "covered": 300,
+      "total": 300
     },
     "branches": {
-      "covered": 72,
-      "total": 91
+      "covered": 41,
+      "total": 42
     },
     "functions": {
-      "covered": 23,
-      "total": 23
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 7,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -2502,9 +2502,9 @@
       "namespaceMerge": 1
     },
     "leftovers": {
-      "dispatchChain": 2,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 23
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {

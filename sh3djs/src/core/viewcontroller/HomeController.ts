@@ -1128,7 +1128,7 @@ class HomeController implements Controller {
     public importFurniture() {
         this.getPlanController().setMode(PlanController.Mode.SELECTION_$LI$());
         if (this.focusedView === this.getFurnitureCatalogController().getView()){
-            this.getFurnitureCatalogController().importFurniture$();
+            this.getFurnitureCatalogController().importFurniture();
         } else {
             this.getFurnitureController().importFurniture$();
         }
