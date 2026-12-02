@@ -4741,6 +4741,45 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
   functions 43 to 38, branches 152 of 208 to 60 of 63 (9b1298a); `ImportedFurnitureWizardController` lines 1715 to 1166, functions 98 to 87,
   branches 461 of 669 to 149 of 155 (4b2af20). The branches left uncovered are the emitted ones.
 
+### The dead idioms, the rulings and the coverage drops of the choice and catalogue controllers (2026-12-03, viewcontroller wave, plan 1, Task 6)
+
+Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceController`, `FurnitureCatalogController`,
+`TextureChoiceController` (stages 1, 2 and 3 each; defects 315-317). Expected values: `tests/unit/fixtures/choice/java-output.txt`
+(its `#` lines are the Java program, printed by OpenJDK 21 on bb90e71; `docs/TESTING.md`, "The OpenJDK 21 harness").
+
+- **Dead idioms** (ruling U-1: not covered, not set aside, rewritten at stage 2 to what Java does; each stage-1 commit lists them):
+  - `FurnitureCatalogController.ts` (stage 1, 0605901) `:60:123`, `:60:222`, `:84:127`, `:84:226`: the `funcInst` wrapper of the catalog
+    listener (`funcInst == null || typeof funcInst == 'function'`, `funcInst['collectionChanged'] ? ... : funcInst`); the argument is
+    always a listener object with `collectionChanged`. `CollectionChangeSupport` takes the object and removes the same object.
+  - `:85:40`, `:86-87`: `if (preferences != null)` of the two-argument shape's inlined body, where `preferences` is the constant null of
+    `this(catalog, null, viewFactory, null)` (`FurnitureCatalogController.java:56-58`).
+  - `:210:69`, `:211`: the public `importFurniture(modelName)` dispatch: `importFurniture(String)` is private in Java (`:225-232`,
+    `dropFiles`'s), so no Java-legal call from outside reaches the dispatcher. It is the private method `importFurnitureModel` now.
+  - `:272:35`, `:273` and `:299:35`, `:300`: the `controller == null` arms of the two listeners (`:96-100`, `:118-122`), Java's
+    `WeakReference` cleared by the collector. **Ruling V1-T6-2:** PR-4's rule (a weak reference is a strong one in the JS edition,
+    with its branch for a cleared entry removed) extends to these two listeners; `AbstractPhotoController` and its siblings kept the
+    arm and a test that writes null into the field (carry item 30), which this task does not follow: nothing in the JS edition clears
+    a reference, and the arm could only be reached by a test that writes a private field. Cost if wrong: a listener that never removes
+    itself if the core ever holds the controller weakly (no behaviour today); item 30 then closes for these two.
+  - `TextureChoiceController.ts` (stage 1, 90bc79f): none of another shape; its `equals` helper of `addRecentTexture` was replaced by
+    defect 317's fix. The JSweet field-default guards (23 in `FurnitureCatalogController`, 54 in `TextureChoiceController`, 12 in
+    `BaseboardChoiceController`, 16 in `ModelMaterialsController`, 10 in `PageSetupController`) became initialisers at the
+    declaration, or assignments in the form-2 chains.
+- **Ruling V1-T6-1** (`BaseboardChoiceController.setColor(Integer)`, defect 316's section): compared by value.
+- **Ruling V1-T6-3:** `getSelectedFurniture()` returns a copy where Java returns `Collections.unmodifiableList` (the JS edition's design,
+  "Kept by a ruling" of `docs/REFACTOR.md`): a caller that adds to it gets no exception, the selection is unchanged either way.
+- **Stage-2 and stage-3 coverage drops** (each commit says so, `--allow-drop`): `PageSetupController` lines 187 to 177 (stage 2), 142 (stage 3);
+  `ModelMaterialsController` lines 297 to 281 and branches 49 to 32 (stage 2), lines 211 (stage 3: its commit message, 4f81739, says 242); `BaseboardChoiceController` lines 306 to 294
+  (stage 2), 225, branches 44 of 45 to 42 of 43, functions 20 to 18 (stage 3); `FurnitureCatalogController` lines 333 of 338 to 300,
+  branches 72 of 91 to 41 of 42, functions 23 to 19 (stage 2), lines 265 (stage 3); `TextureChoiceController` lines 297 to 246, branches
+  70 of 99 to 36 of 36, functions 15 to 13 (stage 2), lines 222 (stage 3: its commit message, 51f2d30, says branches and functions unchanged; the record has branches 36 to 39 and functions 13 to 14, gains of the typed helper and the added test). The stage-3 commit message of `BaseboardChoiceController`
+  (4a25044) gives lines "294 to 253" and no branch drop: the record says lines 294 to 225 and branches 44 of 45 to 42 of 43.
+  `ImportedFurnitureWizardController` branches 158 of 162 to 157 of 161 (0605901) and `ImportedTextureWizardController` 62 of 65 to 61 of 64
+  (90bc79f): v8 stopped reporting one range apart, no test lost.
+- **Stage 3 and a test:** the `TextureChoiceController` stage-3 commit adds one test (a `Content` without `equals`, compared by reference
+  as `Object.equals` does), because the typed `addRecentTexture` keeps Java's reference fallback as a visible branch that the page's
+  `URLContent` never takes; no other stage-3 commit of the task touches a test.
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own

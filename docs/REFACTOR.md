@@ -473,7 +473,7 @@ dialogs are stubs: item 15)
     `setFileCompressionQuality`) compares references: Java goes on to fire for equal values held in two objects, and
     `java.beans.PropertyChangeSupport` then stops it, as it does for the JS edition's value comparison, so no event differs. Nothing to
     fix; listed so the next reading of those setters does not look again.
-30. The weak reference of each listener nested in a controller (`WeakReference`, ruling PR-4) is a plain field in the JS edition: the
+30. (Task 6's `FurnitureCatalogController` follows PR-4 and drops the branch, ruling V1-T6-2 in `docs/FORK.md`.) The weak reference of each listener nested in a controller (`WeakReference`, ruling PR-4) is a plain field in the JS edition: the
     branch for a cleared reference is kept (the listener removes itself) and its tests clear the field by hand, as the stage-1 test of
     `TextStyle` did; the later controllers' listeners follow the same way, or PR-4 drops the branch for all of them in one ruling.
 
@@ -498,6 +498,23 @@ dialogs are stubs: item 15)
 34. `JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no view in the page, so
     `FurnitureController.importFurniture` and `FurnitureCatalogController`'s import and modify actions cannot open it (its
     `getStepsView().getIcon()` would throw at `finish()`). The controller is tested on its own (Task 4); the view waits for Steps 2 and 3.
+
+**Found by the choice and catalogue controllers** (viewcontroller wave, plan 1, Task 6)
+35. The vendored `sh3djs/lib/vendor/swingundo.js` throws a bare `Error` for a second `undo()` or `redo()` (`AbstractUndoableEdit`:
+    `CannotUndoException`'s constructor returns `_super.call(this) || this`, which is a new `Error`): the exception is no instance of
+    its class, has no `__classes` and an empty message where Java's is `null`. `PageSetupController.test.mjs` tells the two apart by
+    their place in the trace. Fix in the vendored class (or its bridge in `core.js`) when a controller must catch it.
+36. `ModelMaterialsController.setModelRotation(float[][])` (and the other controllers' float arrays, `modelRotation` of the furniture
+    controllers) holds the caller's array by reference: Java's `float[][]` cannot hold a double, so a JS caller passing doubles (the
+    page's catalog reader, `DefaultFurnitureCatalog.js:450`) leaves them in the model; item 23's class, for arrays.
+37. `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
+    (`new Baseboard(7.62, 10.1, null, null)` holds `7.62` and `10.1`, Java's float parameters the floats `7.619999885559082` and
+    `10.100000381469727`), and swaps thickness and height as Java's public constructor does (`this(height, thickness, ...)`,
+    `Baseboard.java:47-49`, kept on purpose, the test pins it). `BaseboardChoiceController` takes the floats of what it is given
+    (defect 316), so a baseboard of the room or wall controllers reaches it as stored.
+38. `add/removePropertyChangeListener(null, listener)` on a controller: Java throws a `NullPointerException` at `property.name()`; the
+    controllers' typed `Property` parameter forbids it for TypeScript callers and the page never passes null: not tested, not
+    fixed.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
