@@ -78,12 +78,23 @@
 #   }
 #
 #   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   /** What the wizard view does when it is displayed (the user finishing the wizard), null for nothing. */
+#   static Runnable WIZARD = null;
+#
 #   static ViewFactory factory() {
 #     return (ViewFactory) Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
 #         (proxy, method, args) -> {
 #           StringBuilder b = new StringBuilder("F " + method.getName());
-#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences"
+#               : o instanceof FurnitureCatalog ? "catalog" : fmt(o));
 #           line(b.toString());
+#           if (method.getName().equals("createWizardView")) {
+#             return label(Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#                 (p, m, a) -> {
+#                   if (m.getName().equals("displayView")) { line("W displayView " + fmt(a[0])); if (WIZARD != null) WIZARD.run(); }
+#                   return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#                 }), "Wizard-view");
+#           }
 #           return label(Proxy.newProxyInstance(ChoiceProbe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
 #               (p, m, a) -> m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null),
 #               method.getName().replace("create", "").replace("View", "") + "-view");
@@ -111,7 +122,7 @@
 #   }
 #
 #   public static void main(String[] args) throws Exception {
-# pageSetup(); modelMaterials(); 
+# pageSetup(); modelMaterials(); baseboard(); furnitureCatalog(); 
 #   }
 #
 #   // ---- PageSetupController (PSC)
@@ -256,6 +267,203 @@
 #     act("getView without view factory", () -> n2.getView());
 #     act("getTextureController without view factory", () -> line("S title " + n2.getTextureController().getDialogTitle()));
 #   }
+#
+#   // ---- BaseboardChoiceController (BCC)
+#   static HomeTexture texture(String name) throws Exception {
+#     return label(new HomeTexture(new CatalogTexture(name, name, new URLContent(new URL("file:/" + name + ".png")), 10, 10, null)), name);
+#   }
+#
+#   static void baseboard() throws Exception {
+#     section("BCC defaults and the texture controller");
+#     final BaseboardChoiceController c = new BaseboardChoiceController(preferences(), factory(), null);
+#     line("S " + fmt(c.getVisible()) + " " + fmt(c.getThickness()) + " " + fmt(c.getHeight()) + " " + fmt(c.getMaxHeight()) + " "
+#         + fmt(c.getColor()) + " " + fmt(c.getPaint()));
+#     c.addPropertyChangeListener(BaseboardChoiceController.Property.PAINT, recorder());
+#     act("getView twice", () -> { c.getView(); c.getView(); });
+#     final TextureChoiceController[] textures = new TextureChoiceController[1];
+#     act("getTextureController", () -> { textures[0] = c.getTextureController(); line("S title " + fmt(textures[0].getDialogTitle()) + " same " + (textures[0] == c.getTextureController())); });
+#     act("setTexture oak", () -> textures[0].setTexture(texture("oak")));
+#     act("setTexture oak again", () -> textures[0].setTexture(textures[0].getTexture()));
+#     act("setPaint COLORED", () -> c.setPaint(BaseboardChoiceController.BaseboardPaint.COLORED));
+#     act("setTexture null", () -> textures[0].setTexture(null));
+#     line("S paint " + fmt(c.getPaint()));
+#     section("BCC visible, floats and color");
+#     final BaseboardChoiceController d = new BaseboardChoiceController(preferences(), factory(), null);
+#     for (BaseboardChoiceController.Property p : BaseboardChoiceController.Property.values()) d.addPropertyChangeListener(p, recorder());
+#     act("setVisible true", () -> d.setVisible(true));
+#     act("setVisible true again", () -> d.setVisible(true));
+#     act("setVisible false", () -> d.setVisible(false));
+#     act("setVisible null", () -> d.setVisible(null));
+#     act("setVisible null again", () -> d.setVisible(null));
+#     final Float[] thickness = {7.62f, 7.62f, 0f, -0f, 0f, Float.NaN, Float.NaN, null, null};
+#     for (final Float f : thickness) {
+#       act("setThickness " + fmt(f), () -> d.setThickness(f));
+#       act("setHeight " + fmt(f), () -> d.setHeight(f));
+#     }
+#     line("S thickness " + fmt(d.getThickness()) + " height " + fmt(d.getHeight()));
+#     final Float[] max = {null, null, 5f, 5f, -0f, 0f, Float.NaN, Float.NaN, null, null, 2.54f};
+#     for (final Float f : max) act("setMaxHeight " + fmt(f), () -> d.setMaxHeight(f));
+#     line("S maxHeight " + fmt(d.getMaxHeight()));
+#     act("setColor 0xFF8800", () -> d.setColor(0xFF8800));
+#     act("setColor 0xFF8800 again", () -> d.setColor(0xFF8800));
+#     act("setColor 7", () -> d.setColor(7));
+#     act("setColor 7 again", () -> d.setColor(7));
+#     act("setColor null", () -> d.setColor(null));
+#     act("setColor null again", () -> d.setColor(null));
+#     act("setColor 0", () -> d.setColor(0));
+#     line("S color " + fmt(d.getColor()) + " paint " + fmt(d.getPaint()));
+#     act("setPaint DEFAULT", () -> d.setPaint(BaseboardChoiceController.BaseboardPaint.DEFAULT));
+#     act("setPaint null", () -> d.setPaint(null));
+#     section("BCC setBaseboard");
+#     final BaseboardChoiceController e = new BaseboardChoiceController(preferences(), factory(), null);
+#     for (BaseboardChoiceController.Property p : BaseboardChoiceController.Property.values()) e.addPropertyChangeListener(p, recorder());
+#     e.getTextureController().addPropertyChangeListener(TextureChoiceController.Property.TEXTURE, new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) { line("T " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue())); }
+#       });
+#     final HomeTexture oak = texture("oak");
+#     final HomeTexture pine = texture("pine");
+#     final Baseboard plain = new Baseboard(7.5f, 10f, null, null);
+#     final Baseboard colored = new Baseboard(5f, 8f, 0xFF8800, null);
+#     final Baseboard textured = new Baseboard(6f, 9f, null, oak);
+#     final Baseboard both = new Baseboard(4f, 7f, 0x123456, pine);
+#     act("setBaseboard null", () -> e.setBaseboard(null));
+#     act("setBaseboard plain", () -> e.setBaseboard(plain));
+#     act("setBaseboard colored", () -> e.setBaseboard(colored));
+#     act("setBaseboard textured", () -> e.setBaseboard(textured));
+#     act("setBaseboard colored after a texture", () -> e.setBaseboard(colored));
+#     act("setBaseboard textured", () -> e.setBaseboard(textured));
+#     act("setBaseboard plain after a texture", () -> e.setBaseboard(plain));
+#     act("setBaseboard both", () -> e.setBaseboard(both));
+#     act("setBaseboard both again", () -> e.setBaseboard(both));
+#     act("setBaseboard null after a texture", () -> e.setBaseboard(null));
+#     act("setBaseboard null again", () -> e.setBaseboard(null));
+#     line("S " + fmt(e.getVisible()) + " " + fmt(e.getThickness()) + " " + fmt(e.getHeight()) + " " + fmt(e.getColor()) + " " + fmt(e.getPaint())
+#         + " " + fmt(e.getTextureController().getTexture()));
+#     section("BCC nulls");
+#     final BaseboardChoiceController n1 = new BaseboardChoiceController(null, factory(), null);
+#     act("getTextureController without preferences", () -> n1.getTextureController());
+#     act("setBaseboard null without preferences", () -> n1.setBaseboard(null));
+#     line("S visible " + fmt(n1.getVisible()) + " thickness " + fmt(n1.getThickness()) + " height " + fmt(n1.getHeight()));
+#     act("setBaseboard plain without preferences", () -> n1.setBaseboard(plain));
+#     line("S visible " + fmt(n1.getVisible()) + " thickness " + fmt(n1.getThickness()) + " height " + fmt(n1.getHeight()));
+#     final BaseboardChoiceController n2 = new BaseboardChoiceController(preferences(), null, null);
+#     act("getView without view factory", () -> n2.getView());
+#     act("getTextureController without view factory", () -> line("S title " + n2.getTextureController().getDialogTitle()));
+#   }
+#
+#   // ---- FurnitureCatalogController (FCC)
+#   static CatalogPieceOfFurniture piece(String name, final boolean modifiable) {
+#     return label(new CatalogPieceOfFurniture(name, null, null, 40, 40, 90, true, false) {
+#         public boolean isModifiable() { return modifiable; }
+#       }, name);
+#   }
+#
+#   static String pieces(List<CatalogPieceOfFurniture> list) {
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < list.size(); i++) b.append(i > 0 ? ", " : "").append(fmt(list.get(i)));
+#     return b.append("]").toString();
+#   }
+#
+#   static SelectionListener selectionRecorder(final String name, final FurnitureCatalogController[] owner) {
+#     return new SelectionListener() {
+#         public void selectionChanged(SelectionEvent ev) {
+#           line("L " + name + " " + pieces((List<CatalogPieceOfFurniture>) ev.getSelectedItems()) + " source " + (ev.getSource() == owner[0]));
+#         }
+#       };
+#   }
+#
+#   static void furnitureCatalog() throws Exception {
+#     section("FCC selection, deselection and view");
+#     final UserPreferences prefs = preferences();
+#     final FurnitureCatalog catalog = prefs.getFurnitureCatalog();
+#     final CatalogPieceOfFurniture a = piece("A", true);
+#     final CatalogPieceOfFurniture b = piece("B", true);
+#     final CatalogPieceOfFurniture c = piece("C", false);
+#     catalog.add(new FurnitureCategory("Seats"), a);
+#     catalog.add(new FurnitureCategory("Seats"), b);
+#     catalog.add(new FurnitureCategory("Seats"), c);
+#     final FurnitureCatalogController[] owner = new FurnitureCatalogController[1];
+#     final FurnitureCatalogController ctl = new FurnitureCatalogController(catalog, factory());
+#     owner[0] = ctl;
+#     line("S selected " + pieces(ctl.getSelectedFurniture()));
+#     act("getView twice (no preferences)", () -> { ctl.getView(); ctl.getView(); });
+#     final FurnitureCatalogController withPrefs = new FurnitureCatalogController(catalog, prefs, factory(), null);
+#     owner[0] = withPrefs;
+#     final SelectionListener l1 = selectionRecorder("one", owner);
+#     final SelectionListener l2 = selectionRecorder("two", owner);
+#     act("addSelectionListener one, two", () -> { withPrefs.addSelectionListener(l1); withPrefs.addSelectionListener(l2); });
+#     act("setSelectedFurniture [A, B, C]", () -> withPrefs.setSelectedFurniture(Arrays.asList(a, b, c)));
+#     act("setSelectedFurniture [A, B, C] again", () -> withPrefs.setSelectedFurniture(Arrays.asList(a, b, c)));
+#     act("setSelectedFurniture []", () -> withPrefs.setSelectedFurniture(new ArrayList<CatalogPieceOfFurniture>()));
+#     act("setSelectedFurniture [A, B, C]", () -> withPrefs.setSelectedFurniture(Arrays.asList(a, b, c)));
+#     act("removeSelectionListener one", () -> withPrefs.removeSelectionListener(l1));
+#     act("removeSelectionListener one again", () -> withPrefs.removeSelectionListener(l1));
+#     act("delete B from the catalog", () -> catalog.delete(b));
+#     line("S selected " + pieces(withPrefs.getSelectedFurniture()));
+#     act("delete a piece the controller never selected", () -> { CatalogPieceOfFurniture z = piece("Z", true); catalog.add(new FurnitureCategory("Seats"), z); catalog.delete(z); });
+#     final SelectionListener remover = new SelectionListener() {
+#         public void selectionChanged(SelectionEvent ev) { line("L remover"); withPrefs.removeSelectionListener(this); withPrefs.addSelectionListener(l1); }
+#       };
+#     act("a listener changing the listeners while it is notified", () -> { withPrefs.addSelectionListener(remover); withPrefs.setSelectedFurniture(Arrays.asList(a)); });
+#     act("setSelectedFurniture again after it", () -> withPrefs.setSelectedFurniture(Arrays.asList(a, c)));
+#     act("getSelectedFurniture is a copy", () -> { List<CatalogPieceOfFurniture> got = withPrefs.getSelectedFurniture(); line("S same list " + (got == withPrefs.getSelectedFurniture())); });
+#     act("getView twice (preferences)", () -> { withPrefs.getView(); withPrefs.getView(); });
+#     act("viewed in tree changes", () -> prefs.setFurnitureCatalogViewedInTree(!prefs.isFurnitureCatalogViewedInTree()));
+#     act("getView after the change", () -> { withPrefs.getView(); withPrefs.getView(); });
+#     act("setSelectedFurniture null", () -> withPrefs.setSelectedFurniture(null));
+#     section("FCC deleteSelection");
+#     final UserPreferences p2 = preferences();
+#     final FurnitureCatalog cat2 = p2.getFurnitureCatalog();
+#     final CatalogPieceOfFurniture d = piece("D", true);
+#     final CatalogPieceOfFurniture e = piece("E", false);
+#     final CatalogPieceOfFurniture f = piece("F", true);
+#     for (CatalogPieceOfFurniture x : new CatalogPieceOfFurniture[] {d, e, f}) cat2.add(new FurnitureCategory("Tables"), x);
+#     final FurnitureCatalogController ctl2 = new FurnitureCatalogController(cat2, p2, factory(), null);
+#     owner[0] = ctl2;
+#     ctl2.addSelectionListener(selectionRecorder("only", owner));
+#     act("deleteSelection with nothing selected", () -> ctl2.deleteSelection());
+#     act("select D, E, F", () -> ctl2.setSelectedFurniture(Arrays.asList(d, e, f)));
+#     act("deleteSelection", () -> ctl2.deleteSelection());
+#     line("S selected " + pieces(ctl2.getSelectedFurniture()) + " catalog " + cat2.getCategoriesCount() + " " + cat2.getCategory(0).getFurnitureCount());
+#     section("FCC import, modify and drop");
+#     final UserPreferences p3 = preferences();
+#     final FurnitureCatalog cat3 = p3.getFurnitureCatalog();
+#     final CatalogPieceOfFurniture g = piece("G", true);
+#     final CatalogPieceOfFurniture h = piece("H", false);
+#     cat3.add(new FurnitureCategory("Lamps"), g);
+#     cat3.add(new FurnitureCategory("Lamps"), h);
+#     final CatalogPieceOfFurniture n1 = piece("N1", true);
+#     final CatalogPieceOfFurniture n2 = piece("N2", true);
+#     WIZARD = () -> { cat3.add(new FurnitureCategory("Lamps"), n1); cat3.add(new FurnitureCategory("Lamps"), n2); };
+#     final FurnitureCatalogController ctl3 = new FurnitureCatalogController(cat3, p3, factory(), null);
+#     owner[0] = ctl3;
+#     ctl3.addSelectionListener(selectionRecorder("only", owner));
+#     act("importFurniture", () -> ctl3.importFurniture());
+#     line("S selected " + pieces(ctl3.getSelectedFurniture()));
+#     WIZARD = null;
+#     act("modifySelectedFurniture with a modifiable piece first", () -> ctl3.modifySelectedFurniture());
+#     act("select H (not modifiable)", () -> ctl3.setSelectedFurniture(Arrays.asList(h)));
+#     act("modifySelectedFurniture with a fixed piece", () -> ctl3.modifySelectedFurniture());
+#     act("select nothing", () -> ctl3.setSelectedFurniture(new ArrayList<CatalogPieceOfFurniture>()));
+#     act("modifySelectedFurniture with nothing", () -> ctl3.modifySelectedFurniture());
+#     final CatalogPieceOfFurniture m = piece("M", true);
+#     WIZARD = () -> { cat3.add(new FurnitureCategory("Lamps"), m); };
+#     act("select G", () -> ctl3.setSelectedFurniture(Arrays.asList(g)));
+#     act("modifySelectedFurniture", () -> ctl3.modifySelectedFurniture());
+#     line("S selected " + pieces(ctl3.getSelectedFurniture()));
+#     WIZARD = null;
+#     act("dropFiles none", () -> ctl3.dropFiles(new ArrayList<String>()));
+#     act("dropFiles one, two", () -> ctl3.dropFiles(Arrays.asList("one.obj", "two.obj")));
+#     line("S selected " + pieces(ctl3.getSelectedFurniture()));
+#     final FurnitureCatalogController none = new FurnitureCatalogController(cat3, factory());
+#     act("importFurniture without preferences", () -> none.importFurniture());
+#     act("modifySelectedFurniture without preferences", () -> none.modifySelectedFurniture());
+#     act("dropFiles without preferences", () -> none.dropFiles(Arrays.asList("one.obj")));
+#     act("null catalog", () -> new FurnitureCatalogController(null, factory()));
+#     final FurnitureCatalogController noFactory = new FurnitureCatalogController(cat3, p3, null, null);
+#     act("getView without view factory", () -> noFactory.getView());
+#     act("importFurniture without view factory", () -> noFactory.importFurniture());
+#   }
 # }
 @ PSC history
 S print p1
@@ -370,3 +578,249 @@ A getView without view factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createModelMaterialsView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ModelMaterialsController)" because "this.viewFactory" is null
 A getTextureController without view factory
 S title textureTitle
+@ BCC defaults and the texture controller
+S null null null null null null
+A getView twice
+F createBaseboardChoiceView preferences controller
+A getTextureController
+S title 'baseboardTextureTitle' same true
+A setTexture oak
+E PAINT null TEXTURED
+A setTexture oak again
+A setPaint COLORED
+E PAINT TEXTURED COLORED
+A setTexture null
+E PAINT COLORED TEXTURED
+S paint TEXTURED
+@ BCC visible, floats and color
+A setVisible true
+E VISIBLE null true
+A setVisible true again
+A setVisible false
+E VISIBLE true false
+A setVisible null
+E VISIBLE false null
+A setVisible null again
+A setThickness 7.62
+E THICKNESS null 7.62
+A setHeight 7.62
+E HEIGHT null 7.62
+A setThickness 7.62
+A setHeight 7.62
+A setThickness 0.0
+E THICKNESS 7.62 0.0
+A setHeight 0.0
+E HEIGHT 7.62 0.0
+A setThickness -0.0
+E THICKNESS 0.0 -0.0
+A setHeight -0.0
+E HEIGHT 0.0 -0.0
+A setThickness 0.0
+E THICKNESS -0.0 0.0
+A setHeight 0.0
+E HEIGHT -0.0 0.0
+A setThickness NaN
+E THICKNESS 0.0 NaN
+A setHeight NaN
+E HEIGHT 0.0 NaN
+A setThickness NaN
+A setHeight NaN
+A setThickness null
+E THICKNESS NaN null
+A setHeight null
+E HEIGHT NaN null
+A setThickness null
+A setHeight null
+S thickness null height null
+A setMaxHeight null
+E MAX_HEIGHT null null
+A setMaxHeight null
+E MAX_HEIGHT null null
+A setMaxHeight 5.0
+E MAX_HEIGHT null 5.0
+A setMaxHeight 5.0
+A setMaxHeight -0.0
+E MAX_HEIGHT 5.0 -0.0
+A setMaxHeight 0.0
+E MAX_HEIGHT -0.0 0.0
+A setMaxHeight NaN
+E MAX_HEIGHT 0.0 NaN
+A setMaxHeight NaN
+A setMaxHeight null
+E MAX_HEIGHT NaN null
+A setMaxHeight null
+E MAX_HEIGHT null null
+A setMaxHeight 2.54
+E MAX_HEIGHT null 2.54
+S maxHeight 2.54
+A setColor 0xFF8800
+E COLOR null 16746496
+E PAINT null COLORED
+A setColor 0xFF8800 again
+A setColor 7
+E COLOR 16746496 7
+A setColor 7 again
+A setColor null
+E COLOR 7 null
+A setColor null again
+A setColor 0
+E COLOR null 0
+S color 0 paint COLORED
+A setPaint DEFAULT
+E PAINT COLORED DEFAULT
+A setPaint null
+E PAINT DEFAULT null
+@ BCC setBaseboard
+A setBaseboard null
+E VISIBLE null false
+A setBaseboard plain
+E VISIBLE false true
+E THICKNESS null 10.0
+E HEIGHT null 7.5
+E PAINT null DEFAULT
+A setBaseboard colored
+E THICKNESS 10.0 8.0
+E HEIGHT 7.5 5.0
+E COLOR null 16746496
+E PAINT DEFAULT COLORED
+A setBaseboard textured
+E THICKNESS 8.0 9.0
+E HEIGHT 5.0 6.0
+E COLOR 16746496 null
+E PAINT COLORED TEXTURED
+T TEXTURE null oak
+A setBaseboard colored after a texture
+E THICKNESS 9.0 8.0
+E HEIGHT 6.0 5.0
+T TEXTURE oak null
+E COLOR null 16746496
+E PAINT TEXTURED COLORED
+A setBaseboard textured
+E THICKNESS 8.0 9.0
+E HEIGHT 5.0 6.0
+E COLOR 16746496 null
+E PAINT COLORED TEXTURED
+T TEXTURE null oak
+A setBaseboard plain after a texture
+E THICKNESS 9.0 10.0
+E HEIGHT 6.0 7.5
+T TEXTURE oak null
+E PAINT TEXTURED DEFAULT
+A setBaseboard both
+E THICKNESS 10.0 7.0
+E HEIGHT 7.5 4.0
+E PAINT DEFAULT TEXTURED
+T TEXTURE null pine
+A setBaseboard both again
+A setBaseboard null after a texture
+E VISIBLE true false
+E THICKNESS 7.0 null
+E HEIGHT 4.0 null
+T TEXTURE pine null
+E PAINT TEXTURED null
+A setBaseboard null again
+S false null null null null null
+@ BCC nulls
+A getTextureController without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A setBaseboard null without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+S visible false thickness null height null
+A setBaseboard plain without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+S visible true thickness 10.0 height 7.5
+A getView without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createBaseboardChoiceView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.BaseboardChoiceController)" because "this.viewFactory" is null
+A getTextureController without view factory
+S title baseboardTextureTitle
+@ FCC selection, deselection and view
+S selected []
+A getView twice (no preferences)
+F createFurnitureCatalogView catalog null controller
+A addSelectionListener one, two
+A setSelectedFurniture [A, B, C]
+L one [A, B, C] source true
+L two [A, B, C] source true
+A setSelectedFurniture [A, B, C] again
+L one [A, B, C] source true
+L two [A, B, C] source true
+A setSelectedFurniture []
+L one [] source true
+L two [] source true
+A setSelectedFurniture [A, B, C]
+L one [A, B, C] source true
+L two [A, B, C] source true
+A removeSelectionListener one
+A removeSelectionListener one again
+A delete B from the catalog
+L two [A, C] source true
+S selected [A, C]
+A delete a piece the controller never selected
+A a listener changing the listeners while it is notified
+L two [A] source true
+L remover
+A setSelectedFurniture again after it
+L two [A, C] source true
+L one [A, C] source true
+A getSelectedFurniture is a copy
+S same list false
+A getView twice (preferences)
+F createFurnitureCatalogView catalog preferences controller
+A viewed in tree changes
+A getView after the change
+F createFurnitureCatalogView catalog preferences controller
+A setSelectedFurniture null
+X java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null
+@ FCC deleteSelection
+A deleteSelection with nothing selected
+A select D, E, F
+L only [D, E, F] source true
+A deleteSelection
+L only [E, F] source true
+L only [E] source true
+S selected [E] catalog 1 1
+@ FCC import, modify and drop
+A importFurniture
+F createImportedFurnitureWizardStepsView null null false preferences controller
+F createFurnitureCatalogView catalog preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+L only [N1, N2] source true
+S selected [N1, N2]
+A modifySelectedFurniture with a modifiable piece first
+F createImportedFurnitureWizardStepsView N1 null false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+A select H (not modifiable)
+L only [H] source true
+A modifySelectedFurniture with a fixed piece
+A select nothing
+L only [] source true
+A modifySelectedFurniture with nothing
+A select G
+L only [G] source true
+A modifySelectedFurniture
+F createImportedFurnitureWizardStepsView G null false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+L only [M] source true
+S selected [M]
+A dropFiles none
+A dropFiles one, two
+F createImportedFurnitureWizardStepsView null 'one.obj' false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+F createImportedFurnitureWizardStepsView null 'two.obj' false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+S selected [M]
+A importFurniture without preferences
+A modifySelectedFurniture without preferences
+A dropFiles without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getFurnitureCatalog()" because "this.preferences" is null
+A null catalog
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.FurnitureCatalog.addFurnitureListener(com.eteks.sweethome3d.model.CollectionListener)" because "this.catalog" is null
+A getView without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createFurnitureCatalogView(com.eteks.sweethome3d.model.FurnitureCatalog, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController)" because "this.viewFactory" is null
+A importFurniture without view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedFurnitureWizardStepsView(com.eteks.sweethome3d.model.CatalogPieceOfFurniture, String, boolean, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedFurnitureWizardController)" because "this.viewFactory" is null

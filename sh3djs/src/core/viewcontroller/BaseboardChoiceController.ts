@@ -135,7 +135,11 @@ class BaseboardChoiceController implements Controller {
      * @param {number} baseboardThickness
      */
     public setThickness(baseboardThickness: number) {
-        if (baseboardThickness !== this.thickness){
+        // a Java Float: its float, compared by reference (a new Float always replaces the held one, java.beans then fires unless Float.equals holds: defect 316)
+        if (baseboardThickness != null) {
+            baseboardThickness = Math.fround(baseboardThickness);
+        }
+        if (!Object.is(baseboardThickness, this.thickness)){
             const oldThickness: number = this.thickness;
             this.thickness = baseboardThickness;
             this.propertyChangeSupport.firePropertyChange(/* name */"THICKNESS", oldThickness, baseboardThickness);
@@ -155,7 +159,11 @@ class BaseboardChoiceController implements Controller {
      * @param {number} baseboardHeight
      */
     public setHeight(baseboardHeight: number) {
-        if (baseboardHeight !== this.height){
+        // a Java Float: its float, compared by reference (a new Float always replaces the held one, java.beans then fires unless Float.equals holds: defect 316)
+        if (baseboardHeight != null) {
+            baseboardHeight = Math.fround(baseboardHeight);
+        }
+        if (!Object.is(baseboardHeight, this.height)){
             const oldHeight: number = this.height;
             this.height = baseboardHeight;
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, baseboardHeight);
@@ -175,7 +183,10 @@ class BaseboardChoiceController implements Controller {
      * @param {number} maxHeight
      */
     public setMaxHeight(maxHeight: number) {
-        if (this.maxHeight == null || maxHeight !== this.maxHeight){
+        if (maxHeight != null) {
+            maxHeight = Math.fround(maxHeight);
+        }
+        if (this.maxHeight == null || !Object.is(maxHeight, this.maxHeight)){
             const oldMaxHeight: number = this.maxHeight;
             this.maxHeight = maxHeight;
             this.propertyChangeSupport.firePropertyChange(/* name */"MAX_HEIGHT", oldMaxHeight, maxHeight);

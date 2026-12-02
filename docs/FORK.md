@@ -553,6 +553,7 @@ the 15 counted are, in order:
 | 313 | viewcontroller wave, plan 1, Task 5: `ImportedTextureWizardController.finish()` without a category threw the runtime's `TypeError` from `TexturesCatalog.add` where Java throws a `NullPointerException` with OpenJDK's message, which depends on the catalogue | `git log --grep "(defect 313)"` |
 | 314 | viewcontroller wave, plan 1, Task 5: `ImportedFurnitureWizardController.finish()` with a home and no furniture controller, and `addPieceOfFurniture` with no home, threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 314)"` |
 | 315 | viewcontroller wave, plan 1, Task 6: `ModelMaterialsController.setModelSize(float, float, float)` held the doubles it was given where Java's parameters and fields are floats | `git log --grep "(defect 315)"` |
+| 316 | viewcontroller wave, plan 1, Task 6: `BaseboardChoiceController.setThickness`, `setHeight` and `setMaxHeight` held the doubles they were given and refused a `-0` after a `0`, where Java's `Float` parameters hold floats and compare by reference | `git log --grep "(defect 316)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4677,6 +4678,23 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
   page or a later controller passing a measured size would have held the double.
 - Proof: "ModelMaterialsController.setModelSize(float, float, float) holds the floats of the numbers it is given (... defect 315)"
   (`ModelMaterialsController.test.mjs`), red before the fix (`double(94.4) double(0.30000000000000004) double(0.001)`).
+
+### BaseboardChoiceController's Float setters used doubles and compared by value (2026-12-02, viewcontroller wave, plan 1, Task 6; defect 316)
+
+- Java: `setThickness(Float)`, `setHeight(Float)` and `setMaxHeight(Float)` (`BaseboardChoiceController.java:120-165`) hold `Float` objects and
+  compare them with `!=`, so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds (as for
+  defects 304 and 311). Printed by OpenJDK 21 on bb90e71 (`tests/unit/fixtures/choice/java-output.txt`, "@ BCC visible, floats and
+  color"): `7.62f` is held and fired as `7.62`; `0f`, `-0f`, `0f` fire `7.62 -> 0.0`, `0.0 -> -0.0` and `-0.0 -> 0.0`; a second `NaN`
+  fires nothing; `setMaxHeight` fires for every value while none is held (`null -> null` included).
+- Before: the doubles as they came (`7.62` held as `double`), and `!==`, so `-0` after `0` was refused and nothing fired.
+- After: `Math.fround` of a non-null argument at entry, and `!Object.is(...)` (which tells 0 from -0 and takes NaN as equal, as
+  `Float.equals` does; an equal `Float` replacing the held one is not visible). `setMaxHeight` keeps its `null` rule.
+- Not changed, ruling V1-T6-1: `setColor(Integer)` compares by value. Java compares two `Integer` objects by reference, and a color
+  from a fresh box (outside -128..127) after another paint would set `COLORED` again where the same object would not; a JS number
+  carries no identity, so neither answer is Java's for every caller, and the value reading is the one already in place.
+- Reach: the page's baseboard component (`JSViewFactory`) passes its spinners' numbers, and `setBaseboard` the baseboard's floats.
+- Proof: "BaseboardChoiceController.setVisible, setThickness, setHeight, setMaxHeight, setColor and setPaint fire Java's events (...)"
+  (`BaseboardChoiceController.test.mjs`), red before the fix (`double(7.62)`, and the `-0.0` events missing).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 
