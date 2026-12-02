@@ -300,3 +300,23 @@ test('AbstractPhotoController divides and multiplies by the ratio of the 3D view
     assert.equal(controller.getHeight(), java.width[299], `${view}: set3DViewAspectRatio`);
   }
 });
+
+test('set3DViewAspectRatio(float) takes the float of the ratio it is given, which it compares, holds and fires (defect 293)', () => {
+  const controller = newController();
+  const listener = recorder();
+  controller.addPropertyChangeListener('ASPECT_RATIO', listener);
+  controller.addPropertyChangeListener('HEIGHT', listener);
+  // APC:279-286: a float parameter. Printed by OpenJDK 21 (the bb90e71 controller, set3DViewAspectRatio(1.1f) after a width of 400
+  // and the ratio VIEW_3D_RATIO): ASPECT_RATIO 1.0 -> 1.100000023841858, the ratio held 1.100000023841858, the height 364
+  controller.set3DViewAspectRatio(1.1);
+  assert.equal(controller.get3DViewAspectRatio(), Math.fround(1.1)); // APC:281, 295
+  assert.deepEqual(listener.events, [['ASPECT_RATIO', 1, Math.fround(1.1)], ['HEIGHT', 300, 364]]); // APC:282, 286: round(400 / 1.1f)
+  controller.set3DViewAspectRatio(Math.fround(1.1)); // APC:280: the float held, given as it is: unchanged
+  controller.set3DViewAspectRatio(1.1);
+  assert.equal(listener.events.length, 2);
+  // 0.3333333333333333 is not a float: Java's caller passes 0.33333334f (0.3333333432674408)
+  controller.set3DViewAspectRatio(1 / 3);
+  assert.equal(controller.get3DViewAspectRatio(), 0.3333333432674408);
+  assert.deepEqual(listener.events.slice(2).map((event) => event[0]), ['ASPECT_RATIO', 'HEIGHT']);
+  assert.deepEqual(listener.events[2], ['ASPECT_RATIO', Math.fround(1.1), 0.3333333432674408]);
+});

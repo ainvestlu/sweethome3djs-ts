@@ -246,6 +246,7 @@ abstract class AbstractPhotoController implements Controller {
      * @param {number} view3DAspectRatio
      */
     public set3DViewAspectRatio(view3DAspectRatio: number) {
+        view3DAspectRatio = Math.fround(view3DAspectRatio);
         if (this.view3DAspectRatio !== view3DAspectRatio){
             const oldAspectRatio: number = this.view3DAspectRatio;
             this.view3DAspectRatio = view3DAspectRatio;

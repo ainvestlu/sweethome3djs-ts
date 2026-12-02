@@ -530,6 +530,7 @@ the 15 counted are, in order:
 | 290 | io wave, Task 6: the float-parameter methods of `HomePieceOfFurniture`, `HomeDoorOrWindow`, `HomeLight` and `HomeFurnitureGroup` the furniture controllers call (scale, sizes, positions, angles, name offsets, shininess, wall values, power, move) used a double argument as it came, where Java's float parameter takes its float | `git log --grep "(defect 290)"` |
 | 291 | viewcontroller wave, plan 1, Task 3: `VideoController` divided and multiplied by the aspect ratio in doubles where Java divides and multiplies in floats (width 18 at 24:10: height 8, Java 7) | `git log --grep "(defects 291-292)"` |
 | 292 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController` (`PhotoController`, `PhotosController`) divided and multiplied by the aspect ratio, and by the ratio of the 3D view, in doubles where Java divides and multiplies in floats | `git log --grep "(defects 291-292)"` |
+| 293 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController.set3DViewAspectRatio` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 293)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4321,6 +4322,20 @@ made.
 - Proof: "AbstractPhotoController divides and multiplies by the ratio in floats, as Java does, for every aspect ratio and size 1 to
   5000 (defect 292)" and "... by the ratio of the 3D view in floats ... (defect 292)" (`AbstractPhotoController.test.mjs`, every value
   read from the fixture, printed by OpenJDK 21), red before the fix.
+
+### AbstractPhotoController.set3DViewAspectRatio used a double as it came (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 293)
+
+- Java: `set3DViewAspectRatio(float view3DAspectRatio)` (`AbstractPhotoController.java:279-290`) compares its argument with the `float`
+  field, stores it, fires `ASPECT_RATIO` with the two floats and sets the height from it. A caller's double reaches it as its float.
+  Printed by OpenJDK 21 (the bb90e71 controller, `set3DViewAspectRatio(1.1f)`): the event `ASPECT_RATIO 1.0 -> 1.100000023841858`,
+  `get3DViewAspectRatio()` `1.100000023841858`, and `1 / 3` given as `0.33333334f` held as `0.3333333432674408`.
+- Before: the double used as it came (`1.1` held and fired as `1.1`), as defects 287 and 290 found in the model and the furniture
+  setters (ruling T6-4: `Math.fround` at the entry of each Java `float` parameter).
+- After: `Math.fround` of the argument first, so the comparison, the held ratio, the event and the height see the float.
+- Reach: none in the live page today (the photo dialogs are empty stubs, defect 11's entry); the photo view would pass the quotient of
+  its 3D component's size, a double.
+- Proof: "set3DViewAspectRatio(float) takes the float of the ratio it is given ... (defect 293)" (`AbstractPhotoController.test.mjs`),
+  red before the fix (`1.1` for `1.100000023841858`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
