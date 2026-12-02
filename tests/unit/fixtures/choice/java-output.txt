@@ -455,11 +455,19 @@
 #     act("dropFiles none", () -> ctl3.dropFiles(new ArrayList<String>()));
 #     act("dropFiles one, two", () -> ctl3.dropFiles(Arrays.asList("one.obj", "two.obj")));
 #     line("S selected " + pieces(ctl3.getSelectedFurniture()));
+#     final int[] count = {0};
+#     WIZARD = () -> { cat3.add(new FurnitureCategory("Lamps"), piece("P" + (++count[0]), true)); };
+#     act("dropFiles with a wizard adding a piece each", () -> ctl3.dropFiles(Arrays.asList("one.obj", "two.obj")));
+#     line("S selected " + pieces(ctl3.getSelectedFurniture()));
+#     WIZARD = null;
 #     final FurnitureCatalogController none = new FurnitureCatalogController(cat3, factory());
 #     act("importFurniture without preferences", () -> none.importFurniture());
 #     act("modifySelectedFurniture without preferences", () -> none.modifySelectedFurniture());
 #     act("dropFiles without preferences", () -> none.dropFiles(Arrays.asList("one.obj")));
 #     act("null catalog", () -> new FurnitureCatalogController(null, factory()));
+#     act("null catalog with preferences", () -> new FurnitureCatalogController(null, p3, factory(), null));
+#     act("two arguments with a null view factory", () -> new FurnitureCatalogController(cat3, null).getView());
+#     act("dropFiles with a null model name", () -> ctl3.dropFiles(Arrays.asList((String) null)));
 #     final FurnitureCatalogController noFactory = new FurnitureCatalogController(cat3, p3, null, null);
 #     act("getView without view factory", () -> noFactory.getView());
 #     act("importFurniture without view factory", () -> noFactory.importFurniture());
@@ -814,12 +822,29 @@ F createImportedFurnitureWizardStepsView null 'two.obj' false preferences contro
 F createWizardView preferences controller
 W displayView FurnitureCatalog-view
 S selected [M]
+A dropFiles with a wizard adding a piece each
+F createImportedFurnitureWizardStepsView null 'one.obj' false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+F createImportedFurnitureWizardStepsView null 'two.obj' false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
+L only [P1, P2] source true
+S selected [P1, P2]
 A importFurniture without preferences
 A modifySelectedFurniture without preferences
 A dropFiles without preferences
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getFurnitureCatalog()" because "this.preferences" is null
 A null catalog
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.FurnitureCatalog.addFurnitureListener(com.eteks.sweethome3d.model.CollectionListener)" because "this.catalog" is null
+A null catalog with preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.FurnitureCatalog.addFurnitureListener(com.eteks.sweethome3d.model.CollectionListener)" because "this.catalog" is null
+A two arguments with a null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createFurnitureCatalogView(com.eteks.sweethome3d.model.FurnitureCatalog, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController)" because "this.viewFactory" is null
+A dropFiles with a null model name
+F createImportedFurnitureWizardStepsView null null false preferences controller
+F createWizardView preferences controller
+W displayView FurnitureCatalog-view
 A getView without view factory
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createFurnitureCatalogView(com.eteks.sweethome3d.model.FurnitureCatalog, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.FurnitureCatalogController)" because "this.viewFactory" is null
 A importFurniture without view factory

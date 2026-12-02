@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { FurnitureCatalogController, FurnitureCatalog, FurnitureCategory, CatalogPieceOfFurniture, CollectionEvent } = page;
@@ -120,4 +121,164 @@ test('importFurniture(), modifySelectedFurniture() and dropFiles(String[]) remov
   assert.equal(listeners(), initial);
   controller.dropFiles(['one.obj', 'two.obj']);
   assert.equal(listeners(), initial);
+});
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/choice/java-output.txt, '@ FCC ...'):
+// L = a selection listener told, F = a view factory call, W = the wizard view displayed (the user finishing the wizard adds the pieces
+// of the scenario's `wizard` hook to the catalog), S = a snapshot, X = an exception.
+function catalogOf(page_) {
+  const preferences = testPreferences(page_);
+  const catalog = new FurnitureCatalog();
+  preferences.setFurnitureCatalog(catalog);
+  return { preferences, catalog };
+}
+
+function namedPiece(t, name, modifiable) {
+  const piece = chair(name);
+  piece.isModifiable = () => modifiable;
+  return t.label(piece, name);
+}
+
+const piecesOf = (t, list) => `[${list.map((p) => t.value(p)).join(', ')}]`;
+
+function selectionRecorder(t, name, owner) {
+  return { selectionChanged: (ev) => t.line(`L ${name} ${piecesOf(t, ev.getSelectedItems())} source ${ev.getSource() === owner.controller}`) };
+}
+
+test('FurnitureCatalogController tells its selection listeners in the order they were added, keeps a copy of the selection, and drops a deleted piece from it (FCC:68-85, 89-108, 133-193)', () => {
+  const t = tracer(page);
+  const { preferences, catalog } = catalogOf(page);
+  const hooks = { wizard: null };
+  const a = namedPiece(t, 'A', true);
+  const b = namedPiece(t, 'B', true);
+  const c = namedPiece(t, 'C', false);
+  const seats = new FurnitureCategory('Seats');
+  for (const piece of [a, b, c]) {
+    catalog.add(seats, piece);
+  }
+  const owner = { controller: null };
+  const alone = new FurnitureCatalogController(catalog, t.factory(null, hooks));
+  owner.controller = alone;
+  t.line(`S selected ${piecesOf(t, alone.getSelectedFurniture())}`);
+  t.act('getView twice (no preferences)', () => {
+    alone.getView();
+    alone.getView();
+  });
+  const controller = new FurnitureCatalogController(catalog, preferences, t.factory(null, hooks), null);
+  owner.controller = controller;
+  const one = selectionRecorder(t, 'one', owner);
+  const two = selectionRecorder(t, 'two', owner);
+  t.act('addSelectionListener one, two', () => {
+    controller.addSelectionListener(one);
+    controller.addSelectionListener(two);
+  });
+  t.act('setSelectedFurniture [A, B, C]', () => controller.setSelectedFurniture(pageArray(page, [a, b, c])));
+  t.act('setSelectedFurniture [A, B, C] again', () => controller.setSelectedFurniture(pageArray(page, [a, b, c])));
+  t.act('setSelectedFurniture []', () => controller.setSelectedFurniture(pageArray(page, [])));
+  t.act('setSelectedFurniture [A, B, C]', () => controller.setSelectedFurniture(pageArray(page, [a, b, c])));
+  t.act('removeSelectionListener one', () => controller.removeSelectionListener(one));
+  t.act('removeSelectionListener one again', () => controller.removeSelectionListener(one));
+  t.act('delete B from the catalog', () => catalog.delete(b));
+  t.line(`S selected ${piecesOf(t, controller.getSelectedFurniture())}`);
+  t.act('delete a piece the controller never selected', () => {
+    const z = namedPiece(t, 'Z', true);
+    catalog.add(new FurnitureCategory('Seats'), z);
+    catalog.delete(z);
+  });
+  const remover = {
+    selectionChanged() {
+      t.line('L remover');
+      controller.removeSelectionListener(remover);
+      controller.addSelectionListener(one);
+    },
+  };
+  t.act('a listener changing the listeners while it is notified', () => {
+    controller.addSelectionListener(remover);
+    controller.setSelectedFurniture(pageArray(page, [a]));
+  });
+  t.act('setSelectedFurniture again after it', () => controller.setSelectedFurniture(pageArray(page, [a, c])));
+  t.act('getSelectedFurniture is a copy', () => t.line(`S same list ${controller.getSelectedFurniture() === controller.getSelectedFurniture()}`));
+  t.act('getView twice (preferences)', () => {
+    controller.getView();
+    controller.getView();
+  });
+  t.act('viewed in tree changes', () => preferences.setFurnitureCatalogViewedInTree(!preferences.isFurnitureCatalogViewedInTree()));
+  t.act('getView after the change', () => {
+    controller.getView();
+    controller.getView();
+  });
+  t.act('setSelectedFurniture null', () => controller.setSelectedFurniture(null));
+  assert.deepEqual(t.lines.map(npe), javaSection('FCC selection, deselection and view', 'choice').map(npe));
+});
+
+test('FurnitureCatalogController.deleteSelection() deletes the modifiable selected pieces and the selection shrinks as the catalog tells it (FCC:249-257)', () => {
+  const t = tracer(page);
+  const { preferences, catalog } = catalogOf(page);
+  const d = namedPiece(t, 'D', true);
+  const e = namedPiece(t, 'E', false);
+  const f = namedPiece(t, 'F', true);
+  for (const piece of [d, e, f]) {
+    catalog.add(new FurnitureCategory('Tables'), piece);
+  }
+  const controller = new FurnitureCatalogController(catalog, preferences, t.factory(), null);
+  controller.addSelectionListener(selectionRecorder(t, 'only', { controller }));
+  t.act('deleteSelection with nothing selected', () => controller.deleteSelection());
+  t.act('select D, E, F', () => controller.setSelectedFurniture(pageArray(page, [d, e, f])));
+  t.act('deleteSelection', () => controller.deleteSelection());
+  t.line(`S selected ${piecesOf(t, controller.getSelectedFurniture())} catalog ${catalog.getCategoriesCount()} ${catalog.getCategory(0).getFurnitureCount()}`);
+  assert.deepEqual(t.lines, javaSection('FCC deleteSelection', 'choice'));
+});
+
+test('FurnitureCatalogController.importFurniture(), modifySelectedFurniture() and dropFiles(List) show the wizard over the catalog view and select what it added, and read their preferences, catalog and view factory where Java does (FCC:68-85, 196-283)', () => {
+  const t = tracer(page);
+  const { preferences, catalog } = catalogOf(page);
+  const hooks = { wizard: null };
+  const g = namedPiece(t, 'G', true);
+  const h = namedPiece(t, 'H', false);
+  const lamps = new FurnitureCategory('Lamps');
+  catalog.add(lamps, g);
+  catalog.add(lamps, h);
+  const n1 = namedPiece(t, 'N1', true);
+  const n2 = namedPiece(t, 'N2', true);
+  hooks.wizard = () => {
+    catalog.add(new FurnitureCategory('Lamps'), n1);
+    catalog.add(new FurnitureCategory('Lamps'), n2);
+  };
+  const controller = new FurnitureCatalogController(catalog, preferences, t.factory(null, hooks), null);
+  controller.addSelectionListener(selectionRecorder(t, 'only', { controller }));
+  const selected = () => t.line(`S selected ${piecesOf(t, controller.getSelectedFurniture())}`);
+  t.act('importFurniture', () => controller.importFurniture());
+  selected();
+  hooks.wizard = null;
+  t.act('modifySelectedFurniture with a modifiable piece first', () => controller.modifySelectedFurniture());
+  t.act('select H (not modifiable)', () => controller.setSelectedFurniture(pageArray(page, [h])));
+  t.act('modifySelectedFurniture with a fixed piece', () => controller.modifySelectedFurniture());
+  t.act('select nothing', () => controller.setSelectedFurniture(pageArray(page, [])));
+  t.act('modifySelectedFurniture with nothing', () => controller.modifySelectedFurniture());
+  const m = namedPiece(t, 'M', true);
+  hooks.wizard = () => catalog.add(new FurnitureCategory('Lamps'), m);
+  t.act('select G', () => controller.setSelectedFurniture(pageArray(page, [g])));
+  t.act('modifySelectedFurniture', () => controller.modifySelectedFurniture());
+  selected();
+  hooks.wizard = null;
+  t.act('dropFiles none', () => controller.dropFiles([]));
+  t.act('dropFiles one, two', () => controller.dropFiles(['one.obj', 'two.obj']));
+  selected();
+  let count = 0;
+  hooks.wizard = () => catalog.add(new FurnitureCategory('Lamps'), namedPiece(t, `P${++count}`, true));
+  t.act('dropFiles with a wizard adding a piece each', () => controller.dropFiles(['one.obj', 'two.obj']));
+  selected();
+  hooks.wizard = null;
+  const none = new FurnitureCatalogController(catalog, t.factory());
+  t.act('importFurniture without preferences', () => none.importFurniture());
+  t.act('modifySelectedFurniture without preferences', () => none.modifySelectedFurniture());
+  t.act('dropFiles without preferences', () => none.dropFiles(['one.obj']));
+  t.act('null catalog', () => new FurnitureCatalogController(null, t.factory()));
+  t.act('null catalog with preferences', () => new FurnitureCatalogController(null, preferences, t.factory(), null));
+  t.act('two arguments with a null view factory', () => new FurnitureCatalogController(catalog, null).getView());
+  t.act('dropFiles with a null model name', () => controller.dropFiles([null]));
+  const noFactory = new FurnitureCatalogController(catalog, preferences, null, null);
+  t.act('getView without view factory', () => noFactory.getView());
+  t.act('importFurniture without view factory', () => noFactory.importFurniture());
+  assert.deepEqual(t.lines.map(npe), javaSection('FCC import, modify and drop', 'choice').map(npe));
 });

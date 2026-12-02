@@ -102,8 +102,9 @@ export function tracer(page) {
       return `back=${c.isBackStepEnabled()} next=${c.isNextStepEnabled()} last=${c.isLastStep()} view=${t.value(c.getStepView())}`
         + ` icon=${t.value(c.getStepIcon()).replace(/^'|'$/g, '')} title=${t.value(c.getTitle())} resizable=${c.isResizable()}`;
     },
-    /** A view factory whose create methods print an F line and answer a view labelled after the method, whose getIcon answers icon. */
-    factory(icon = null) {
+    /** A view factory whose create methods print an F line and answer a view labelled after the method, whose getIcon answers icon;
+     *  <code>hooks.wizard</code>, when set, is run when the wizard view is displayed (the user finishing the wizard), after its W line. */
+    factory(icon = null, hooks = null) {
       const target = {};
       const factory = new Proxy(target, {
         get(object, name) {
@@ -112,8 +113,16 @@ export function tracer(page) {
           }
           return (...args) => {
             lines.push(`F ${[name, ...args.map((a) => (a != null && typeof a.getView === 'function' ? 'controller'
-              : a instanceof page.UserPreferences ? 'preferences' : t.value(a)))].join(' ')}`);
+              : a instanceof page.UserPreferences ? 'preferences' : a instanceof page.FurnitureCatalog ? 'catalog' : t.value(a)))].join(' ')}`);
             const view = { displayView() {}, getIcon: () => icon };
+            if (name === 'createWizardView' && hooks != null) {
+              view.displayView = (parent) => {
+                lines.push(`W displayView ${t.value(parent)}`);
+                if (hooks.wizard != null) {
+                  hooks.wizard();
+                }
+              };
+            }
             return t.label(view, `${name.replace('create', '').replace('View', '')}-view`);
           };
         },

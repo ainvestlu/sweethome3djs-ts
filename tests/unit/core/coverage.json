@@ -2476,15 +2476,15 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
     "lines": {
-      "covered": 322,
+      "covered": 333,
       "total": 338
     },
     "branches": {
-      "covered": 42,
-      "total": 65
+      "covered": 72,
+      "total": 91
     },
     "functions": {
-      "covered": 19,
+      "covered": 23,
       "total": 23
     },
     "setAside": {
@@ -2777,8 +2777,8 @@
       "total": 962
     },
     "branches": {
-      "covered": 158,
-      "total": 162
+      "covered": 157,
+      "total": 161
     },
     "functions": {
       "covered": 88,
