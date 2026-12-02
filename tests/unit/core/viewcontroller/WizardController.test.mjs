@@ -123,3 +123,39 @@ test('WizardController.displayView(View) displays the dialog view over the paren
   controller.displayView(parent);
   assert.deepEqual(shown, [parent]);
 });
+
+test('WizardController fires each of its properties with Java\'s old and new values, and the step state\'s three properties move the controller\'s (WC:121-233, 67-81)', () => {
+  const controller = new TestWizard(preferences, recordingViewFactory());
+  const events = recorder();
+  for (const name of ['BACK_STEP_ENABLED', 'NEXT_STEP_ENABLED', 'LAST_STEP', 'STEP_VIEW', 'STEP_ICON', 'TITLE', 'RESIZABLE']) {
+    controller.addPropertyChangeListener(name, events);
+  }
+  const view = { name: 'view' };
+  const step = new TestStep(view, null);
+  // WC:252-256: a step that is not the first one enables back; its view is new; its null icon equals the held null (WC:193)
+  controller.setStepState(step);
+  assert.deepEqual(events.events, [['BACK_STEP_ENABLED', false, true], ['STEP_VIEW', null, view]]);
+  events.events.length = 0;
+  // WC:67-81: each step property moves the controller's own, which fires !value, value (WC:124-125, 142-143, 160)
+  step.setFirstStep(true);
+  step.setNextStepEnabled(true);
+  step.setLastStep(true);
+  step.setLastStep(true); // unchanged in the step: nothing fired (WC:349)
+  assert.deepEqual(events.events, [['BACK_STEP_ENABLED', true, false], ['NEXT_STEP_ENABLED', false, true], ['LAST_STEP', false, true]]);
+  events.events.length = 0;
+  // WC:210-216, 228-233: the title fires its old and new strings, the resizable flag !value, value; an equal value fires nothing
+  controller.setTitle('T');
+  controller.setTitle('T');
+  controller.setResizable(true);
+  controller.setResizable(true);
+  controller.setResizable(false);
+  controller.setTitle(null);
+  assert.deepEqual(events.events, [['TITLE', null, 'T'], ['RESIZABLE', false, true], ['RESIZABLE', true, false], ['TITLE', 'T', null]]);
+  // WC:192-198: a new icon fires its old and new values
+  events.events.length = 0;
+  const iconStep = new TestStep(view, 'icon.png');
+  controller.setStepState(iconStep);
+  assert.deepEqual(events.events, [['BACK_STEP_ENABLED', false, true], ['NEXT_STEP_ENABLED', true, false], ['STEP_ICON', null, 'icon.png'],
+    ['LAST_STEP', true, false]]);
+  assert.deepEqual(step.log, ['enter', 'exit']);
+});
