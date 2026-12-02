@@ -59,188 +59,59 @@ class ImportedTextureWizardController extends WizardController implements Contro
 
     /*private*/ height: number;
 
-    public constructor(texture?: any, textureName?: any, preferences?: any, viewFactory?: any, contentManager?: any) {
-        if (((texture != null && texture instanceof <any>CatalogTexture) || texture === null) && ((typeof textureName === 'string') || textureName === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null)) {
-            let __args = arguments;
-            super(preferences, viewFactory);
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.textureName === undefined) { this.textureName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-            if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-            this.texture = texture;
-            this.textureName = textureName;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferences;
-            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactory;
+    /**
+     * Creates a controller that edits a new catalog texture.
+     * @java ImportedTextureWizardController(com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    /**
+     * Creates a controller that edits a new catalog texture with a given <code>textureName</code>.
+     * @java ImportedTextureWizardController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(textureName: string, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    /**
+     * Creates a controller that edits <code>texture</code> values.
+     * @java ImportedTextureWizardController(com.eteks.sweethome3d.model.CatalogTexture,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager)
+     */
+    public constructor(texture: CatalogTexture, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager);
+    public constructor(textureOrNameOrPreferences: CatalogTexture | string | UserPreferences, preferencesOrViewFactory: UserPreferences | ViewFactory,
+                       viewFactoryOrContentManager: ViewFactory | ContentManager, contentManager?: ContentManager) {
+        // super(...) in each branch (docs/AUDIT.md, form 2): each public constructor calls the private one with the other argument
+        // null (ImportedTextureWizardController.java:65-90), which the fields set after the chain stand for
+        if (arguments.length === 3) {
+            super(textureOrNameOrPreferences, preferencesOrViewFactory as ViewFactory);
+            this.texture = null;
+            this.textureName = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = textureOrNameOrPreferences;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = preferencesOrViewFactory as ViewFactory;
+            this.contentManager = viewFactoryOrContentManager as ContentManager;
+        } else if (textureOrNameOrPreferences instanceof CatalogTexture) {
+            super(preferencesOrViewFactory, viewFactoryOrContentManager as ViewFactory);
+            this.texture = textureOrNameOrPreferences;
+            this.textureName = null;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferencesOrViewFactory;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactoryOrContentManager as ViewFactory;
             this.contentManager = contentManager;
-            /* Use propertyChangeSupport defined in super class */;
-            this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getLocalizedString(ImportedTextureWizardController, texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
-            this.textureImageStepState = new ImportedTextureWizardController.TextureImageStepState(this);
-            this.textureAttributesStepState = new ImportedTextureWizardController.TextureAttributesStepState(this);
-            this.setStepState(this.textureImageStepState);
-        } else if (((typeof texture === 'string') || texture === null) && ((textureName != null && textureName instanceof <any>UserPreferences) || textureName === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || viewFactory === null) && contentManager === undefined) {
-            let __args = arguments;
-            let textureName: any = __args[0];
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let contentManager: any = __args[3];
-            {
-                let __args = arguments;
-                let texture: any = null;
-                super(preferences, viewFactory);
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.textureName === undefined) { this.textureName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-                if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                this.texture = texture;
-                this.textureName = textureName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferences;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactory;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getLocalizedString(ImportedTextureWizardController, texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
-                this.textureImageStepState = new ImportedTextureWizardController.TextureImageStepState(this);
-                this.textureAttributesStepState = new ImportedTextureWizardController.TextureAttributesStepState(this);
-                this.setStepState(this.textureImageStepState);
-            }
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.textureName === undefined) { this.textureName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-            if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-        } else if (((texture != null && texture instanceof <any>CatalogTexture) || texture === null) && ((textureName != null && textureName instanceof <any>UserPreferences) || textureName === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || viewFactory === null) && contentManager === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let contentManager: any = __args[3];
-            {
-                let __args = arguments;
-                let textureName: any = null;
-                super(preferences, viewFactory);
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.textureName === undefined) { this.textureName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-                if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                this.texture = texture;
-                this.textureName = textureName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferences;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactory;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getLocalizedString(ImportedTextureWizardController, texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
-                this.textureImageStepState = new ImportedTextureWizardController.TextureImageStepState(this);
-                this.textureAttributesStepState = new ImportedTextureWizardController.TextureAttributesStepState(this);
-                this.setStepState(this.textureImageStepState);
-            }
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.textureName === undefined) { this.textureName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-            if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-        } else if (((texture != null && texture instanceof <any>UserPreferences) || texture === null) && ((textureName != null && (textureName.constructor != null && textureName.constructor["__interfaces"] != null && textureName.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || textureName === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || preferences === null) && viewFactory === undefined && contentManager === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[0];
-            let viewFactory: any = __args[1];
-            let contentManager: any = __args[2];
-            {
-                let __args = arguments;
-                let texture: any = null;
-                let textureName: any = null;
-                super(preferences, viewFactory);
-                if (this.texture === undefined) { this.texture = null; } 
-                if (this.textureName === undefined) { this.textureName = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-                if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-                if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-                if (this.stepsView === undefined) { this.stepsView = null; } 
-                if (this.step === undefined) { this.step = null; } 
-                if (this.image === undefined) { this.image = null; } 
-                if (this.name === undefined) { this.name = null; } 
-                if (this.category === undefined) { this.category = null; } 
-                if (this.creator === undefined) { this.creator = null; } 
-                if (this.width === undefined) { this.width = 0; } 
-                if (this.height === undefined) { this.height = 0; } 
-                this.texture = texture;
-                this.textureName = textureName;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferences;
-                this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactory;
-                this.contentManager = contentManager;
-                /* Use propertyChangeSupport defined in super class */;
-                this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getLocalizedString(ImportedTextureWizardController, texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
-                this.textureImageStepState = new ImportedTextureWizardController.TextureImageStepState(this);
-                this.textureAttributesStepState = new ImportedTextureWizardController.TextureAttributesStepState(this);
-                this.setStepState(this.textureImageStepState);
-            }
-            if (this.texture === undefined) { this.texture = null; } 
-            if (this.textureName === undefined) { this.textureName = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = null; } 
-            if (this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.textureImageStepState === undefined) { this.textureImageStepState = null; } 
-            if (this.textureAttributesStepState === undefined) { this.textureAttributesStepState = null; } 
-            if (this.stepsView === undefined) { this.stepsView = null; } 
-            if (this.step === undefined) { this.step = null; } 
-            if (this.image === undefined) { this.image = null; } 
-            if (this.name === undefined) { this.name = null; } 
-            if (this.category === undefined) { this.category = null; } 
-            if (this.creator === undefined) { this.creator = null; } 
-            if (this.width === undefined) { this.width = 0; } 
-            if (this.height === undefined) { this.height = 0; } 
-        } else throw new Error('invalid overload');
+        } else {
+            super(preferencesOrViewFactory, viewFactoryOrContentManager as ViewFactory);
+            this.texture = null;
+            this.textureName = textureOrNameOrPreferences as string;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences = preferencesOrViewFactory;
+            this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_viewFactory = viewFactoryOrContentManager as ViewFactory;
+            this.contentManager = contentManager;
+        }
+        this.stepsView = null;
+        this.step = null;
+        this.image = null;
+        this.name = null;
+        this.category = null;
+        this.creator = null;
+        this.width = 0;
+        this.height = 0;
+        this.setTitle(this.__com_eteks_sweethome3d_viewcontroller_ImportedTextureWizardController_preferences.getLocalizedString(ImportedTextureWizardController, this.texture == null ? "importTextureWizard.title" : "modifyTextureWizard.title"));
+        this.textureImageStepState = new ImportedTextureWizardController.TextureImageStepState(this);
+        this.textureAttributesStepState = new ImportedTextureWizardController.TextureAttributesStepState(this);
+        this.setStepState(this.textureImageStepState);
     }
 
     /**
@@ -456,7 +327,6 @@ ImportedTextureWizardController["__class"] = "com.eteks.sweethome3d.viewcontroll
 ImportedTextureWizardController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
 
-
 namespace ImportedTextureWizardController {
 
     export enum Step {
@@ -517,7 +387,9 @@ namespace ImportedTextureWizardController {
         public constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            __parent.addPropertyChangeListener("IMAGE", new TextureImageStepState.TextureImageStepState$0(this));
+            __parent.addPropertyChangeListener("IMAGE", (evt: PropertyChangeEvent) => {
+                this.setNextStepEnabled(this.__parent.getImage() != null);
+            });
         }
 
         /**
@@ -547,22 +419,6 @@ namespace ImportedTextureWizardController {
     TextureImageStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.TextureImageStepState";
 
 
-    export namespace TextureImageStepState {
-
-        export class TextureImageStepState$0 {
-            public __parent: any;
-            public propertyChange(evt: PropertyChangeEvent) {
-                this.__parent.setNextStepEnabled(this.__parent.__parent.getImage() != null);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
-
-
     /**
      * Texture image attributes step state (last step).
      * @class
@@ -570,21 +426,30 @@ namespace ImportedTextureWizardController {
      */
     export class TextureAttributesStepState extends ImportedTextureWizardController.ImportedTextureWizardStepState {
         public __parent: any;
-        widthChangeListener: PropertyChangeListener;
+        widthChangeListener: (ev: PropertyChangeEvent) => void;
 
-        heightChangeListener: PropertyChangeListener;
+        heightChangeListener: (ev: PropertyChangeEvent) => void;
 
-        nameAndCategoryChangeListener: PropertyChangeListener;
+        nameAndCategoryChangeListener: (ev: PropertyChangeEvent) => void;
 
         public constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            if (this.widthChangeListener === undefined) { this.widthChangeListener = null; }
-            if (this.heightChangeListener === undefined) { this.heightChangeListener = null; }
-            if (this.nameAndCategoryChangeListener === undefined) { this.nameAndCategoryChangeListener = null; }
-            this.widthChangeListener = new TextureAttributesStepState.TextureAttributesStepState$0(this);
-            this.heightChangeListener = new TextureAttributesStepState.TextureAttributesStepState$1(this);
-            this.nameAndCategoryChangeListener = new TextureAttributesStepState.TextureAttributesStepState$2(this);
+            this.widthChangeListener = (ev: PropertyChangeEvent) => {
+                this.__parent.removePropertyChangeListener("HEIGHT", this.heightChangeListener);
+                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                this.__parent.setHeight(Math.fround(this.__parent.getHeight() * ratio));
+                this.__parent.addPropertyChangeListener("HEIGHT", this.heightChangeListener);
+            };
+            this.heightChangeListener = (ev: PropertyChangeEvent) => {
+                this.__parent.removePropertyChangeListener("WIDTH", this.widthChangeListener);
+                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                this.__parent.setWidth(Math.fround(this.__parent.getWidth() * ratio));
+                this.__parent.addPropertyChangeListener("WIDTH", this.widthChangeListener);
+            };
+            this.nameAndCategoryChangeListener = (ev: PropertyChangeEvent) => {
+                this.setNextStepEnabled(this.__parent.isTextureNameValid());
+            };
         }
 
         /**
@@ -627,51 +492,6 @@ namespace ImportedTextureWizardController {
     }
     TextureAttributesStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController.TextureAttributesStepState";
 
-
-    export namespace TextureAttributesStepState {
-
-        export class TextureAttributesStepState$0 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                this.__parent.__parent.removePropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
-                this.__parent.__parent.setHeight(Math.fround(this.__parent.__parent.getHeight() * ratio));
-                this.__parent.__parent.addPropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-
-        export class TextureAttributesStepState$1 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                this.__parent.__parent.removePropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
-                this.__parent.__parent.setWidth(Math.fround(this.__parent.__parent.getWidth() * ratio));
-                this.__parent.__parent.addPropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-
-        export class TextureAttributesStepState$2 {
-            public __parent: any;
-            public propertyChange(ev: PropertyChangeEvent) {
-                this.__parent.setNextStepEnabled(this.__parent.__parent.isTextureNameValid());
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
 
 }
 
