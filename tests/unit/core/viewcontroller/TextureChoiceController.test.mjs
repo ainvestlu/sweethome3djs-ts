@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { TextureChoiceController, HomeTexture, CatalogTexture, TexturesCatalog, TexturesCategory, URLContent } = page;
@@ -228,4 +228,14 @@ test('TextureChoiceController.addRecentTexture(TextureImage) compares the images
   assert.deepEqual(names(prefs), ['other', 'first']);
   controller.addRecentTexture(sameImage); // the same object further down: moved to the front
   assert.deepEqual(names(prefs), ['same', 'other']);
+});
+
+test('TextureChoiceController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (TCC:97-106; defect 320)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum
+  const t = tracer(page);
+  const controller = new TextureChoiceController('T', preferences, t.factory(), null);
+  const listener = () => {};
+  t.act('TextureChoiceController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('TextureChoiceController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'choice', (name) => name.startsWith('TextureChoiceController ')));
 });
