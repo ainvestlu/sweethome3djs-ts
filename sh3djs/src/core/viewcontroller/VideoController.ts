@@ -261,6 +261,7 @@ class VideoController implements Controller {
      * @param {number} speed
      */
     public setSpeed(speed: number) {
+        speed = Math.fround(speed);
         if (this.speed !== speed){
             const oldSpeed: number = this.speed;
             this.speed = speed;

@@ -270,3 +270,19 @@ test('VideoController gives Java\'s int for a size beyond the int range: Math.ro
   assert.equal(controller.getWidth(), 2147483647);
   assert.equal(home.getEnvironment().getVideoWidth(), 2147483647);
 });
+
+test('VideoController.setSpeed(float) takes the float of the speed it is given, which it compares, holds and fires (defect 295)', () => {
+  const { home, controller } = setUp();
+  const listener = recorder();
+  controller.addPropertyChangeListener('SPEED', listener);
+  const old = controller.getSpeed();
+  controller.setSpeed(1.1);
+  // VC:275-284, a float parameter. Printed by OpenJDK 21 (the bb90e71 controller, setSpeed(1.1f)): SPEED 0.6666666865348816 ->
+  // 1.100000023841858, VIDEO_SPEED of the environment 1.100000023841858, getSpeed() 1.100000023841858
+  assert.equal(controller.getSpeed(), Math.fround(1.1)); // VC:277, 288
+  assert.deepEqual(listener.events, [['SPEED', old, Math.fround(1.1)]]); // VC:279
+  assert.equal(home.getEnvironment().getVideoSpeed(), Math.fround(1.1)); // VC:280
+  controller.setSpeed(Math.fround(1.1)); // VC:276: the float held, given as it is: unchanged
+  controller.setSpeed(1.1);
+  assert.equal(listener.events.length, 1);
+});

@@ -532,6 +532,7 @@ the 15 counted are, in order:
 | 292 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController` (`PhotoController`, `PhotosController`) divided and multiplied by the aspect ratio, and by the ratio of the 3D view, in doubles where Java divides and multiplies in floats | `git log --grep "(defects 291-292)"` |
 | 293 | viewcontroller wave, plan 1, Task 3: `AbstractPhotoController.set3DViewAspectRatio` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 293)"` |
 | 294 | viewcontroller wave, plan 1, Task 3: the photo and video controllers rounded to a JavaScript number where Java's `Math.round(float)` gives an int (infinite, NaN, huge or negative-zero sizes) | `git log --grep "(defect 294)"` |
+| 295 | viewcontroller wave, plan 1, Task 3: `VideoController.setSpeed` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 295)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -633,8 +634,8 @@ and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", 
   `setVideoSpeed(1.3)` reads back `1.3` where Java reads `1.2999999523162842` (the default is a float since defect 262; the rest of the
   environment's float setters, `wallsAlpha` for one, are the same class of mismatch, "item 23"); (3) `setVideoAspectRatio(null)`
   throws a `TypeError` whose message reads `Cannot read properties of undefined (reading 'getValue')` where Java's
-  `NullPointerException` message is `Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "<parameter1>" is null`
-  (`setPhotoAspectRatio(null)` already carries Java's message, defect 61); and (4) the wrapper values of `AspectRatio`
+  `NullPointerException` message is `Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "videoAspectRatio" is null`
+  (the name `-g` prints, as `docs/TESTING.md` says; `setPhotoAspectRatio(null)` already carries Java's message, defect 61); and (4) the wrapper values of `AspectRatio`
   (`4.0 / 3`, `2.4`) are doubles where Java's `Float`s are floats (`AspectRatio.java:29-34`): the controllers take `Math.fround` of the
   value at each use (defects 291 and 292).
 - *Fixed in the io wave, Task 3 (defects 224 and 225)*: `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
@@ -4367,6 +4368,17 @@ made.
 - Reach: none in the live page today (the photo and video dialogs are empty stubs, defect 11's entry).
 - Proof: "gives Java's int for a size that is infinite, NaN, huge or negative ... (defect 294)" (`AbstractPhotoController.test.mjs`, the
   fixture's 3D view ratios) and the `VideoController.test.mjs` twin, red before the fix.
+
+### VideoController.setSpeed used a double as it came (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 295)
+
+- Java: `setSpeed(float speed)` (`VideoController.java:275-284`) compares its argument with the `float` field, stores it, fires `SPEED`
+  and gives it to the environment. Printed by OpenJDK 21 (the bb90e71 controller, `setSpeed(1.1f)`): `SPEED 0.6666666865348816 ->
+  1.100000023841858`, and `getSpeed()` and the environment's `VIDEO_SPEED` `1.100000023841858`.
+- Before: the double used as it came (`1.1` held, fired and stored as `1.1`; ruling T6-4's idiom, defects 287, 290 and 293).
+- After: `Math.fround` of the argument first.
+- Reach: none in the live page today (the video dialog is an empty stub, defect 11's entry).
+- Proof: "VideoController.setSpeed(float) takes the float of the speed it is given ... (defect 295)" (`VideoController.test.mjs`), red before
+  the fix (`1.1` for `1.100000023841858`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
