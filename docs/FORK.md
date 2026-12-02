@@ -657,6 +657,11 @@ and `docs/REFACTOR.md`, "Next wave (viewcontroller): carried from the io wave", 
   `docs/REFACTOR.md` item 31): its constructor holds the doubles it is given where Java's `float` parameters take their floats
   (`new BackgroundImage(c, 123.4, ...)`: `getScaleDistance()` reads `123.4`, Java `123.4000015258789`). The wizard gives it floats since
   defect 303.
+- Found by the viewcontroller wave's Task 4 in page code (`sh3djs/src/JSViewFactory.js`; carried, `docs/REFACTOR.md` items 33 and 34): the
+  background image and texture wizard views clear the held image and alert `imageChoiceErrorLabel.text` for any image that cannot be read,
+  where Java's panels keep the held image for a file that cannot be read (`imageChoiceError`) and clear it only for content that is not an
+  image (`imageChoiceFormatError`); they take an image of zero size, which Java's `ImageIO` cannot read; and the furniture import wizard has
+  no view (`createImportedFurnitureWizardStepsView` returns null).
 - *Fixed in the io wave, Task 3 (defects 224 and 225)*: `HomeXMLExporter` writes a polyline point of one coordinate (found in plan 3, Task 8, ruling PR-7; for plan 4, which takes the
   exporter): `HomeXMLExporter.java:712-716` reads `point [0]` and `point [1]` of each point, so a point of one coordinate throws an
   `ArrayIndexOutOfBoundsException` (`Index 1 out of bounds for length 1`); the JS writes `<point x='1' y='undefined'/>`. A room's
@@ -4598,6 +4603,35 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: as defect 308.
 - Proof: "ImportedFurnitureWizardController's attributes step keeps the proportions with a float quotient and float products (defect
   310)", red after the fixes of 308 and 309.
+
+### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
+
+- **Dead idioms** (ruling U-1: not covered, not set aside, rewritten at stage 2 to what Java does; each stage-1 commit lists them):
+  - `BackgroundImageWizardController.ts` (stage 1, 754477e) `:481:41` and `:543:40`; `ImportedTextureWizardController.ts` (d2a1269)
+    `:550:42` and `:631:47`; `ImportedFurnitureWizardController.ts` (f2d3d65) `:1463:44` and `:1601:49`: the `|| (X = {})` tsc emits for a
+    namespace nested under a step state class (`ImageChoiceStepState`, `ImageScaleStepState`, `TextureImageStepState`,
+    `TextureAttributesStepState`, `FurnitureModelStepState`, `FurnitureAttributesStepState`) holding JSweet's classes of its anonymous
+    listeners: the class of the same name exists when the namespace runs, so no call takes it (the checker's `namespaceMerge` kind sees
+    only a closing brace). The listeners became arrow functions at stage 2 (3f0bae1, 9b1298a, 4b2af20).
+  - `ImportedTextureWizardController.ts` (d2a1269) `:63:529`, `:63:768` and lines 64-90: the dispatcher's first branch, the private
+    five-argument constructor (`ImportedTextureWizardController.java:92-112`). JSweet inlines the public constructors' `this(...)` into
+    their own branches, so only a call with five arguments reaches it, and Java's private constructor has no caller outside the class.
+    Dropped at stage 2. (The furniture's private eight-argument constructor is kept: the tests written before this wave call it.)
+  - `ImportedTextureWizardController.ts` (d2a1269) `:122:216`, `:172:186`, `:223:216`, and `ImportedFurnitureWizardController.ts` (f2d3d65)
+    `:224:220`, `:326:220`, `:429:220`, `:532:188`, `:635:220`: the `texture == null ?` / `piece == null ? "import..." : "modify..."`
+    ternaries JSweet inlined into each public constructor's branch, where the texture or piece is a constant of the branch (null, or the
+    shape's own non-null argument: a null texture or piece goes to the String branch first, with the same result, ITWC:79, :89,
+    IFWC:116, :126). Stage 2 keeps one ternary, after the chain, on the field.
+  - The JSweet field-default guards (17 in `WizardController.ts`, 23 in `BackgroundImageWizardController.ts`, 108 in
+    `ImportedTextureWizardController.ts` (105 in the constructor's seven guard blocks, 3 in `TextureAttributesStepState`; 9b1298a's message says
+    75), 413 in `ImportedFurnitureWizardController.ts`, stage-1 numbering), always taken at a constructor's
+    start, or never taken when repeated after an inlined `this(...)` (set aside): replaced by initialisers at the declaration
+    (`WizardController`, `BackgroundImageWizardController`) or by assignments after the form-2 chain (the texture and furniture controllers,
+    where TypeScript refuses initialisers, TS2401).
+- **Stage-2 coverage drops** (each commit says so, `--allow-drop`): `WizardController` lines 419 to 402 (9396a2e); `BackgroundImageWizardController`
+  lines 597 to 546, functions 44 to 40, branches 86 of 93 to 80 of 85 (3f0bae1); `ImportedTextureWizardController` lines 649 of 676 to 496,
+  functions 43 to 38, branches 152 of 208 to 60 of 63 (9b1298a); `ImportedFurnitureWizardController` lines 1715 to 1166, functions 98 to 87,
+  branches 461 of 669 to 149 of 155 (4b2af20). The branches left uncovered are the emitted ones.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

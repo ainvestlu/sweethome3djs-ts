@@ -105,6 +105,11 @@ controllers through reflection and on the core, the traces compared line by line
 `tests/unit/fixtures/home-furniture-group/java-output.txt` (the io wave, Task 5) is printed the same way by a probe of the package
 `com.eteks.sweethome3d.model` run against the classes of bb90e71 (steps 1-2): the floats `HomeFurnitureGroup` stores, read by
 `tests/unit/core/model/HomeFurnitureGroup.test.mjs`.
+`tests/unit/fixtures/wizard/java-output.txt` (the viewcontroller wave, plan 1, Task 4: defects 303-310) is printed by a probe that needs the
+sources of bb90e71 (the three wizard controllers and what they read, compiled with `-g` and a stub `com.apple.eio.FileManager`): the traces
+of scenarios played on `BackgroundImageWizardController`, `ImportedTextureWizardController` and `ImportedFurnitureWizardController`, one per
+`@ <name>` section, which their tests play on the core through `tests/unit/support/wizard-trace.mjs` and compare line by line. Its `#` lines
+are the program and the commands that regenerate it.
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core

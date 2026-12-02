@@ -485,6 +485,19 @@ dialogs are stubs: item 15)
     fires where a value comparison does not. `BackgroundImageWizardController.setScaleDistance` is fixed (defect 304);
     `PhotosController.setFileCompressionQuality(Float)` (Task 3, stage 3) has the same mismatch (`0f` then `-0f`: Java fires `0.0 ->
     -0.0`), left to the controller of this plan (not in Task 4's files).
+33. The page's background image and texture wizard views (`sh3djs/src/JSViewFactory.js`, `createBackgroundImageWizardStepsView` and
+    `createImportedTextureWizardStepsView`, page code) handle an image that cannot be read otherwise than Java's Swing panels
+    (`BackgroundImageWizardStepsPanel.java:480-561`, `ImportedTextureWizardStepsPanel.java:620-697`): Java keeps the image held when
+    the file cannot be read (dialog `imageChoiceError`, with the file's name) and sets a null image only when the read content is not
+    an image (dialog `imageChoiceFormatError`); the page sets a null image in both cases and alerts `imageChoiceErrorLabel.text` (the
+    label Java shows beside the chooser when a dropped or chosen file failed). The page reads the image asynchronously (`FileReader`,
+    then `Image`), Java on its image loader thread, both calling the controller once the read ends, so the controller sees the same
+    calls in the same order. An image of zero size: Java's `ImageIO` cannot read one (the format error); the page's `Image` takes it
+    with a width of 0 and sets it. The controllers do not read contents: their part is pinned by the wizard tests (a null image keeps
+    Next disabled at the first step, no edit). Steps 2 and 3 take the views.
+34. `JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no view in the page, so
+    `FurnitureController.importFurniture` and `FurnitureCatalogController`'s import and modify actions cannot open it (its
+    `getStepsView().getIcon()` would throw at `finish()`). The controller is tested on its own (Task 4); the view waits for Steps 2 and 3.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
