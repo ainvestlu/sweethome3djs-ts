@@ -45,112 +45,44 @@ class TextureChoiceController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ textureChoiceView: TextureChoiceView;
+    /*private*/ textureChoiceView: TextureChoiceView = null;
 
-    /*private*/ texture: HomeTexture;
+    /*private*/ texture: HomeTexture = null;
 
-    public constructor(title?: any, fitAreaText?: any, rotationSupported?: any, preferences?: any, viewFactory?: any, contentManager?: any) {
-        if (((typeof title === 'string') || title === null) && ((typeof fitAreaText === 'string') || fitAreaText === null) && ((typeof rotationSupported === 'boolean') || rotationSupported === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null)) {
-            let __args = arguments;
-            if (this.title === undefined) { this.title = null; } 
-            if (this.fitAreaText === undefined) { this.fitAreaText = null; } 
-            if (this.rotationSupported === undefined) { this.rotationSupported = false; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.textureChoiceView === undefined) { this.textureChoiceView = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
+    /** @java TextureChoiceController(java.lang.String,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager) */
+    public constructor(...args: TextureChoiceController.TitleArguments);
+    /** @java TextureChoiceController(java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager) */
+    public constructor(...args: TextureChoiceController.RotationArguments);
+    /** @java TextureChoiceController(java.lang.String,java.lang.String,boolean,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager) */
+    public constructor(...args: TextureChoiceController.FitAreaArguments);
+    public constructor(...args: TextureChoiceController.Arguments) {
+        // form 2 (docs/AUDIT.md): the shorter shapes are this(...) calls with true for the rotation and null for the fit area text (TCC:53-66)
+        if (args.length === 4) {
+            const [title, preferences, viewFactory, contentManager] = args;
+            this.title = title;
+            this.fitAreaText = null;
+            this.rotationSupported = true;
+            this.preferences = preferences;
+            this.viewFactory = viewFactory;
+            this.contentManager = contentManager;
+        } else if (args.length === 5) {
+            const [title, rotationSupported, preferences, viewFactory, contentManager] = args;
+            this.title = title;
+            this.fitAreaText = null;
+            this.rotationSupported = rotationSupported;
+            this.preferences = preferences;
+            this.viewFactory = viewFactory;
+            this.contentManager = contentManager;
+        } else {
+            const [title, fitAreaText, rotationSupported, preferences, viewFactory, contentManager] = args;
             this.title = title;
             this.fitAreaText = fitAreaText;
             this.rotationSupported = rotationSupported;
             this.preferences = preferences;
             this.viewFactory = viewFactory;
             this.contentManager = contentManager;
-            this.propertyChangeSupport = new PropertyChangeSupport(this);
-        } else if (((typeof title === 'string') || title === null) && ((typeof fitAreaText === 'boolean') || fitAreaText === null) && ((rotationSupported != null && rotationSupported instanceof <any>UserPreferences) || rotationSupported === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || viewFactory === null) && contentManager === undefined) {
-            let __args = arguments;
-            let rotationSupported: any = __args[1];
-            let preferences: any = __args[2];
-            let viewFactory: any = __args[3];
-            let contentManager: any = __args[4];
-            {
-                let __args = arguments;
-                let fitAreaText: any = null;
-                if (this.title === undefined) { this.title = null; } 
-                if (this.fitAreaText === undefined) { this.fitAreaText = null; } 
-                if (this.rotationSupported === undefined) { this.rotationSupported = false; } 
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (this.textureChoiceView === undefined) { this.textureChoiceView = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-                this.title = title;
-                this.fitAreaText = fitAreaText;
-                this.rotationSupported = rotationSupported;
-                this.preferences = preferences;
-                this.viewFactory = viewFactory;
-                this.contentManager = contentManager;
-                this.propertyChangeSupport = new PropertyChangeSupport(this);
-            }
-            if (this.title === undefined) { this.title = null; } 
-            if (this.fitAreaText === undefined) { this.fitAreaText = null; } 
-            if (this.rotationSupported === undefined) { this.rotationSupported = false; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.textureChoiceView === undefined) { this.textureChoiceView = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-        } else if (((typeof title === 'string') || title === null) && ((fitAreaText != null && fitAreaText instanceof <any>UserPreferences) || fitAreaText === null) && ((rotationSupported != null && (rotationSupported.constructor != null && rotationSupported.constructor["__interfaces"] != null && rotationSupported.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || rotationSupported === null) && ((preferences != null && (preferences.constructor != null && preferences.constructor["__interfaces"] != null && preferences.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || preferences === null) && viewFactory === undefined && contentManager === undefined) {
-            let __args = arguments;
-            let preferences: any = __args[1];
-            let viewFactory: any = __args[2];
-            let contentManager: any = __args[3];
-            {
-                let __args = arguments;
-                let rotationSupported: any = true;
-                {
-                    let __args = arguments;
-                    let fitAreaText: any = null;
-                    if (this.title === undefined) { this.title = null; } 
-                    if (this.fitAreaText === undefined) { this.fitAreaText = null; } 
-                    if (this.rotationSupported === undefined) { this.rotationSupported = false; } 
-                    if (this.preferences === undefined) { this.preferences = null; } 
-                    if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                    if (this.contentManager === undefined) { this.contentManager = null; } 
-                    if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                    if (this.textureChoiceView === undefined) { this.textureChoiceView = null; } 
-                    if (this.texture === undefined) { this.texture = null; } 
-                    this.title = title;
-                    this.fitAreaText = fitAreaText;
-                    this.rotationSupported = rotationSupported;
-                    this.preferences = preferences;
-                    this.viewFactory = viewFactory;
-                    this.contentManager = contentManager;
-                    this.propertyChangeSupport = new PropertyChangeSupport(this);
-                }
-                if (this.title === undefined) { this.title = null; } 
-                if (this.fitAreaText === undefined) { this.fitAreaText = null; } 
-                if (this.rotationSupported === undefined) { this.rotationSupported = false; } 
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (this.textureChoiceView === undefined) { this.textureChoiceView = null; } 
-                if (this.texture === undefined) { this.texture = null; } 
-            }
-            if (this.title === undefined) { this.title = null; } 
-            if (this.fitAreaText === undefined) { this.fitAreaText = null; } 
-            if (this.rotationSupported === undefined) { this.rotationSupported = false; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.textureChoiceView === undefined) { this.textureChoiceView = null; } 
-            if (this.texture === undefined) { this.texture = null; } 
-        } else throw new Error('invalid overload');
+        }
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
     /**
@@ -226,24 +158,23 @@ class TextureChoiceController implements Controller {
         return this.rotationSupported;
     }
 
-    public importTexture$() {
-        new ImportedTextureWizardController(this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
-    }
-
-    public importTexture$java_lang_String(textureName: string) {
-        new ImportedTextureWizardController(textureName, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
-    }
-
+    /**
+     * Controls texture import.
+     * @java importTexture()
+     */
+    public importTexture(): void;
     /**
      * Controls the import of a texture with a given name.
-     * @param {string} textureName
+     * @java importTexture(java.lang.String)
      */
-    public importTexture(textureName?: any) {
-        if (((typeof textureName === 'string') || textureName === null)) {
-            return <any>this.importTexture$java_lang_String(textureName);
-        } else if (textureName === undefined) {
-            return <any>this.importTexture$();
-        } else throw new Error('invalid overload');
+    public importTexture(textureName: string | null): void;
+    public importTexture(...args: [] | [textureName: string | null]): void {
+        if (args.length === 0) {
+            new ImportedTextureWizardController(this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
+        } else {
+            const [textureName] = args;
+            new ImportedTextureWizardController(textureName, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
+        }
     }
 
     /**
@@ -295,6 +226,25 @@ class TextureChoiceController implements Controller {
 }
 TextureChoiceController["__class"] = "com.eteks.sweethome3d.viewcontroller.TextureChoiceController";
 TextureChoiceController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
+
+
+
+namespace TextureChoiceController {
+    /** TCC:53. */
+    export type TitleArguments = [title: string | null, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null];
+
+    /** TCC:60. */
+    export type RotationArguments = [title: string | null, rotationSupported: boolean, preferences: UserPreferences, viewFactory: ViewFactory,
+        contentManager: ContentManager | null];
+
+    /** TCC:68. */
+    export type FitAreaArguments = [title: string | null, fitAreaText: string | null, rotationSupported: boolean, preferences: UserPreferences,
+        viewFactory: ViewFactory, contentManager: ContentManager | null];
+
+    /** The arguments of any of the constructors. */
+    export type Arguments = TitleArguments | RotationArguments | FitAreaArguments;
+}
+
 
 
 

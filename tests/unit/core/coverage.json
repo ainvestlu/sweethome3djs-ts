@@ -3301,23 +3301,23 @@
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
     "lines": {
-      "covered": 297,
-      "total": 297
+      "covered": 246,
+      "total": 246
     },
     "branches": {
-      "covered": 70,
-      "total": 99
+      "covered": 36,
+      "total": 36
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
-        "fieldDefault": 27,
+        "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 2
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -3327,9 +3327,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 2,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 54
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceView.ts": {
