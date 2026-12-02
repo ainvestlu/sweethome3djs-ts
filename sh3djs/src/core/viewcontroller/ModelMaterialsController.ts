@@ -20,46 +20,45 @@
 /**
  * A MVC controller for model materials choice.
  * @author Emmanuel Puybaret
- * @param {string} title
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @class
  */
 class ModelMaterialsController implements Controller {
-    /*private*/ title: string;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.ModelMaterialsController";
 
-    /*private*/ preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly title: string;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ materialsChoiceView: View = null;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ textureController: TextureChoiceController = null;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ model: Content = null;
+    private materialsChoiceView: View | null = null;
 
-    /*private*/ modelCreator: string = null;
+    private textureController: TextureChoiceController | null = null;
 
-    /*private*/ modelWidth: number = 0;
+    private model: Content | null = null;
 
-    /*private*/ modelDepth: number = 0;
+    private modelCreator: string | null = null;
 
-    /*private*/ modelHeight: number = 0;
+    private modelWidth = 0;
 
-    /*private*/ modelRotation: number[][] = null;
+    private modelDepth = 0;
 
-    /*private*/ modelTransformations: Transformation[] = null;
+    private modelHeight = 0;
 
-    /*private*/ modelFlags: number = 0;
+    private modelRotation: number[][] | null = null;
 
-    /*private*/ materials: HomeMaterial[] = null;
+    private modelTransformations: Transformation[] | null = null;
 
-    public constructor(title: string, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager) {
+    private modelFlags = 0;
+
+    private materials: HomeMaterial[] | null = null;
+
+    public constructor(title: string, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null) {
         this.title = title;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -67,218 +66,146 @@ class ModelMaterialsController implements Controller {
         this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): View {
-        if (this.materialsChoiceView == null){
+        if (this.materialsChoiceView == null) {
             this.materialsChoiceView = this.viewFactory.createModelMaterialsView(this.preferences, this);
         }
         return this.materialsChoiceView;
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: ModelMaterialsController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: ModelMaterialsController.Property, listener: Home.Listener): void {
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
     /**
      * Sets the 3D model which materials are displayed by the view
      * and fires a <code>PropertyChangeEvent</code>.
-     * @param {Object} model
      */
-    public setModel(model: Content) {
-        if (this.model !== model){
-            const oldModel: Content = this.model;
+    public setModel(model: Content | null): void {
+        if (this.model !== model) {
+            const oldModel = this.model;
             this.model = model;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MODEL", oldModel, model);
+            this.propertyChangeSupport.firePropertyChange("MODEL", oldModel, model);
         }
     }
 
-    /**
-     * Returns the 3D model which materials are displayed by the view.
-     * @return {Object}
-     */
-    public getModel(): Content {
+    /** Returns the 3D model which materials are displayed by the view. */
+    public getModel(): Content | null {
         return this.model;
     }
 
-    /**
-     * Sets the creator of the 3D model displayed by the view.
-     * @param {string} modelCreator
-     */
-    public setModelCreator(modelCreator: string) {
+    /** Sets the creator of the 3D model displayed by the view. */
+    public setModelCreator(modelCreator: string | null): void {
         this.modelCreator = modelCreator;
     }
 
-    /**
-     * Returns the creator of the 3D model displayed by the view.
-     * @return {string}
-     */
-    public getModelCreator(): string {
+    /** Returns the creator of the 3D model displayed by the view. */
+    public getModelCreator(): string | null {
         return this.modelCreator;
     }
 
-    /**
-     * Sets the rotation of the 3D model used to preview materials change.
-     * @param {float[][]} modelRotation
-     * @private
-     */
-    setModelRotation(modelRotation: number[][]) {
+    /** Sets the rotation of the 3D model used to preview materials change (package-private in Java). */
+    public setModelRotation(modelRotation: number[][] | null): void {
         this.modelRotation = modelRotation;
     }
 
-    /**
-     * Returns the rotation of the 3D model used to preview materials change.
-     * @return {float[][]}
-     */
-    public getModelRotation(): number[][] {
+    /** Returns the rotation of the 3D model used to preview materials change. */
+    public getModelRotation(): number[][] | null {
         return this.modelRotation;
     }
 
-    /**
-     * Sets the transformations of the 3D model used to preview materials change.
-     * @param {com.eteks.sweethome3d.model.Transformation[]} modelTransformations
-     * @private
-     */
-    setModelTransformations(modelTransformations: Transformation[]) {
+    /** Sets the transformations of the 3D model used to preview materials change (package-private in Java). */
+    public setModelTransformations(modelTransformations: Transformation[] | null): void {
         this.modelTransformations = modelTransformations;
     }
 
-    /**
-     * Returns the transformations of the 3D model used to preview materials change.
-     * @return {com.eteks.sweethome3d.model.Transformation[]}
-     */
-    public getModelTransformations(): Transformation[] {
+    /** Returns the transformations of the 3D model used to preview materials change. */
+    public getModelTransformations(): Transformation[] | null {
         return this.modelTransformations;
     }
 
-    /**
-     * Sets the size of the 3D model used to preview materials change.
-     * @param {number} width
-     * @param {number} depth
-     * @param {number} height
-     * @private
-     */
-    setModelSize(width: number, depth: number, height: number) {
+    /** Sets the size of the 3D model used to preview materials change, three Java floats (defect 315; package-private in Java). */
+    public setModelSize(width: number, depth: number, height: number): void {
         this.modelWidth = Math.fround(width);
         this.modelDepth = Math.fround(depth);
         this.modelHeight = Math.fround(height);
     }
 
-    /**
-     * Returns the width of the 3D model used to preview materials change.
-     * @return {number}
-     */
+    /** Returns the width of the 3D model used to preview materials change. */
     public getModelWidth(): number {
         return this.modelWidth;
     }
 
-    /**
-     * Returns the depth of the 3D model used to preview materials change.
-     * @return {number}
-     */
+    /** Returns the depth of the 3D model used to preview materials change. */
     public getModelDepth(): number {
         return this.modelDepth;
     }
 
-    /**
-     * Returns the height of the 3D model used to preview materials change.
-     * @return {number}
-     */
+    /** Returns the height of the 3D model used to preview materials change. */
     public getModelHeight(): number {
         return this.modelHeight;
     }
 
     /**
-     * Sets whether the 3D model used to preview materials change should show back face.
+     * Sets whether the 3D model used to preview materials change should show back face (package-private in Java).
      * @deprecated Prefer use {@link #setModelFlags} with {@link PieceOfFurniture#SHOW_BACK_FACE} flag.
-     * @param {boolean} backFaceShown
-     * @private
      */
-    setBackFaceShown(backFaceShown: boolean) {
+    public setBackFaceShown(backFaceShown: boolean): void {
         this.setModelFlags((this.getModelFlags() & ~PieceOfFurniture.SHOW_BACK_FACE) | (backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0));
     }
 
-    /**
-     * Returns <code>true</code> if the 3D model used to preview materials change should show back face.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the 3D model used to preview materials change should show back face. */
     public isBackFaceShown(): boolean {
         return (this.modelFlags & PieceOfFurniture.SHOW_BACK_FACE) === PieceOfFurniture.SHOW_BACK_FACE;
     }
 
-    /**
-     * Sets the flags applied to the 3D model used to preview materials change.
-     * @param {number} modelFlags
-     */
-    public setModelFlags(modelFlags: number) {
+    /** Sets the flags applied to the 3D model used to preview materials change. */
+    public setModelFlags(modelFlags: number): void {
         this.modelFlags = modelFlags;
     }
 
-    /**
-     * Returns the flags applied to the 3D model used to preview materials change.
-     * @return {number}
-     */
+    /** Returns the flags applied to the 3D model used to preview materials change. */
     public getModelFlags(): number {
         return this.modelFlags;
     }
 
-    /**
-     * Sets the materials displayed by view and fires a <code>PropertyChangeEvent</code>.
-     * @param {com.eteks.sweethome3d.model.HomeMaterial[]} materials
-     */
-    public setMaterials(materials: HomeMaterial[]) {
-        if (!Arrays.equals(this.materials, materials)){
-            const oldMaterials: HomeMaterial[] = this.materials;
+    /** Sets the materials displayed by view and fires a <code>PropertyChangeEvent</code>. */
+    public setMaterials(materials: HomeMaterial[] | null): void {
+        if (!Arrays.equals(this.materials, materials)) {
+            const oldMaterials = this.materials;
             this.materials = materials;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MATERIALS", oldMaterials, materials);
+            this.propertyChangeSupport.firePropertyChange("MATERIALS", oldMaterials, materials);
         }
     }
 
-    /**
-     * Returns the materials displayed by view.
-     * @return {com.eteks.sweethome3d.model.HomeMaterial[]}
-     */
-    public getMaterials(): HomeMaterial[] {
+    /** Returns the materials displayed by view. */
+    public getMaterials(): HomeMaterial[] | null {
         return this.materials;
     }
 
-    /**
-     * Returns the text that should be displayed as materials choice dialog title.
-     * @return {string}
-     */
+    /** Returns the text that should be displayed as materials choice dialog title. */
     public getDialogTitle(): string {
         return this.title;
     }
 
-    /**
-     * Returns the texture controller of the model materials.
-     * @return {TextureChoiceController}
-     */
+    /** Returns the texture controller of the model materials. */
     public getTextureController(): TextureChoiceController {
-        if (this.textureController == null){
-            this.textureController = new TextureChoiceController(this.preferences.getLocalizedString(ModelMaterialsController, "textureTitle"), this.preferences, this.viewFactory, this.contentManager);
+        if (this.textureController == null) {
+            this.textureController = new TextureChoiceController(this.preferences.getLocalizedString(ModelMaterialsController, "textureTitle"),
+                this.preferences, this.viewFactory, this.contentManager);
         }
         return this.textureController;
     }
 }
-ModelMaterialsController["__class"] = "com.eteks.sweethome3d.viewcontroller.ModelMaterialsController";
-ModelMaterialsController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-
-
+namespace ModelMaterialsController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "MODEL" | "MATERIALS";
+}
