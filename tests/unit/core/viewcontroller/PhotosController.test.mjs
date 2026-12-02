@@ -151,6 +151,25 @@ test('PhotosController.setFileCompressionQuality(Float) takes the float of the q
   assert.equal(controller.getFileCompressionQuality(), null);
 });
 
+test('PhotosController.setFileCompressionQuality(Float) compares its Float objects by reference, so 0 and -0 replace each other and fire (defect 311)', () => {
+  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
+  const listener = recorder();
+  controller.addPropertyChangeListener('FILE_COMPRESSION_QUALITY', listener);
+  // PSC:205: `fileCompressionQuality != this.fileCompressionQuality` compares two Float objects, and java.beans fires unless
+  // Float.equals holds, which tells 0.0 from -0.0 and takes NaN as equal. Printed by OpenJDK 21 (the bb90e71 controller, 0f, -0f, 0f,
+  // NaN, NaN): E null -> 0.0, E 0.0 -> -0.0 (held -0.0), E -0.0 -> 0.0, E 0.0 -> NaN, and nothing for the second NaN
+  const show = (v) => (Object.is(v, -0) ? '-0' : v);
+  controller.setFileCompressionQuality(0);
+  controller.setFileCompressionQuality(-0);
+  assert.equal(show(controller.getFileCompressionQuality()), '-0');
+  controller.setFileCompressionQuality(0);
+  controller.setFileCompressionQuality(NaN);
+  controller.setFileCompressionQuality(NaN);
+  assert.deepEqual(listener.events.map(([name, from, to]) => [name, show(from), show(to)]),
+    [['FILE_COMPRESSION_QUALITY', null, 0], ['FILE_COMPRESSION_QUALITY', 0, '-0'], ['FILE_COMPRESSION_QUALITY', '-0', 0],
+      ['FILE_COMPRESSION_QUALITY', 0, NaN]]);
+});
+
 test('PhotosController.setSelectedCameras(List) throws Java\'s NullPointerException message for a null list (defect 298)', () => {
   const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
   // PSC:167: selectedCameras.equals(...); printed by OpenJDK 21 on bb90e71 compiled with -g (docs/TESTING.md): the parameter's name

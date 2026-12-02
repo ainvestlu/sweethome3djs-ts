@@ -548,6 +548,7 @@ the 15 counted are, in order:
 | 308 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController.setWidth`, `setDepth`, `setHeight`, `setElevation`, `setIconYaw`, `setIconPitch` and `setIconScale` compared, held and fired the doubles they were given where Java's `float` parameters take their floats | `git log --grep "(defects 308-310)"` |
 | 309 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s sizes were at least the double `0.001` where Java's floor is the float `0.001f` | `git log --grep "(defects 308-310)"` |
 | 310 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s attributes step kept the proportions with a double quotient where Java divides and multiplies in floats | `git log --grep "(defects 308-310)"` |
+| 311 | viewcontroller wave, plan 1, Task 4 fix round 1: `PhotosController.setFileCompressionQuality` compared the qualities by value, so 0 and -0 did not replace each other, where Java compares its two `Float` objects by reference and fires them (defect 304's mismatch in the photo family) | `git log --grep "(defect 311)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4603,6 +4604,18 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: as defect 308.
 - Proof: "ImportedFurnitureWizardController's attributes step keeps the proportions with a float quotient and float products (defect
   310)", red after the fixes of 308 and 309.
+
+### PhotosController.setFileCompressionQuality compared by value (2026-12-02, viewcontroller wave, plan 1, Task 4 fix round 1; defect 311)
+
+- Java: `fileCompressionQuality != this.fileCompressionQuality` (`PhotosController.java:205`) compares two `Float` objects by reference,
+  so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds. Printed by OpenJDK 21 on bb90e71
+  (`0f`, `-0f`, `0f`, `NaN`, `NaN`): `null -> 0.0`, `0.0 -> -0.0` (held `-0.0`), `-0.0 -> 0.0`, `0.0 -> NaN`, nothing for the second
+  `NaN`. The same mismatch as defect 304 in another class (`docs/REFACTOR.md`, item 32, which item 29 had missed).
+- Before: `!==` on the numbers: `-0 !== 0` is false, so `-0` was refused and nothing fired.
+- After: `!Object.is(...)`, as defect 304.
+- Reach: none in the live page today (the photos dialog is an empty stub, defect 11's entry).
+- Proof: "PhotosController.setFileCompressionQuality(Float) compares its Float objects by reference, so 0 and -0 replace each other and
+  fire (defect 311)" (`PhotosController.test.mjs`), red before the fix (`-0` refused: held `0`).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 

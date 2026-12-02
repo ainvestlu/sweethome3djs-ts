@@ -481,10 +481,10 @@ dialogs are stubs: item 15)
 31. `BackgroundImage` (a model file at stage 3, not in item 23's list, so carried, `docs/FORK.md`, "Findings left unfixed"): its
     constructor holds the doubles it is given (`new BackgroundImage(c, 123.4, ...)` holds `123.4`, Java's `float` parameters the float
     `123.4000015258789`). The wizard gives it floats since defect 303; the page's other callers (`HomeXMLHandler` reads floats) do too.
-32. Item 29 misses one case: `Float` objects compared by `!=` replace each other for 0 and -0, which `Float.equals` tells apart, so Java
-    fires where a value comparison does not. `BackgroundImageWizardController.setScaleDistance` is fixed (defect 304);
-    `PhotosController.setFileCompressionQuality(Float)` (Task 3, stage 3) has the same mismatch (`0f` then `-0f`: Java fires `0.0 ->
-    -0.0`), left to the controller of this plan (not in Task 4's files).
+32. *Closed (viewcontroller wave, plan 1, Task 4, fix round 1; defects 304 and 311).* Item 29 missed one case: `Float` objects compared
+    by `!=` replace each other for 0 and -0, which `Float.equals` tells apart, so Java fires where a value comparison does not.
+    `BackgroundImageWizardController.setScaleDistance` (defect 304) and `PhotosController.setFileCompressionQuality(Float)` (defect 311:
+    `0f` then `-0f` fires `0.0 -> -0.0` in Java) compare with `Object.is`.
 33. The page's background image and texture wizard views (`sh3djs/src/JSViewFactory.js`, `createBackgroundImageWizardStepsView` and
     `createImportedTextureWizardStepsView`, page code) handle an image that cannot be read otherwise than Java's Swing panels
     (`BackgroundImageWizardStepsPanel.java:480-561`, `ImportedTextureWizardStepsPanel.java:620-697`): Java keeps the image held when
