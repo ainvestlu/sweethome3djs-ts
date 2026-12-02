@@ -38,18 +38,11 @@ class PageSetupController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ pageSetupView: DialogView;
+    /*private*/ pageSetupView: DialogView = null;
 
-    /*private*/ print: HomePrint;
+    /*private*/ print: HomePrint = null;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.pageSetupView === undefined) { this.pageSetupView = null; }
-        if (this.print === undefined) { this.print = null; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -156,10 +149,7 @@ namespace PageSetupController {
 
         constructor(home: Home, preferences: any, oldHomePrint: HomePrint, homePrint: HomePrint) {
             super(preferences, PageSetupController, "undoPageSetupName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldHomePrint === undefined) { this.oldHomePrint = null; }
-            if (this.homePrint === undefined) { this.homePrint = null; }
-            this.home = home;
+                        this.home = home;
             this.oldHomePrint = oldHomePrint;
             this.homePrint = homePrint;
         }

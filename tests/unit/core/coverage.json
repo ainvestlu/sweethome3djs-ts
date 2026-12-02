@@ -3070,8 +3070,8 @@
   },
   "sh3djs/src/core/viewcontroller/PageSetupController.ts": {
     "lines": {
-      "covered": 187,
-      "total": 187
+      "covered": 177,
+      "total": 177
     },
     "branches": {
       "covered": 18,
@@ -3098,7 +3098,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 10
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/PhotoController.ts": {
