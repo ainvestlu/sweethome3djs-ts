@@ -20,191 +20,155 @@
 /**
  * The controller of multiple photos creation view.
  * @author Emmanuel Puybaret
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} view3D
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @class
- * @extends AbstractPhotoController
- * @ignore
  */
 class PhotosController extends AbstractPhotoController {
-    /*private*/ __com_eteks_sweethome3d_viewcontroller_PhotosController_home: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotosController";
 
-    /*private*/ preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    /**
+     * The home of this class (Java's own private <code>home</code>, apart from the superclass's): not set while the superclass
+     * constructor runs, which <code>updateProperties</code> tests.
+     */
+    private readonly ownHome: Home;
 
-    /*private*/ photoView: DialogView = null;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ cameras: Array<Camera>;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ selectedCameras: Array<Camera>;
+    private photoView: DialogView | null = null;
 
-    /*private*/ fileFormat: string = null;
+    private cameras: Camera[];
 
-    /*private*/ fileCompressionQuality: number = null;
+    private selectedCameras: Camera[];
 
-    public constructor(home: Home, preferences: any, view3D: View, viewFactory: ViewFactory, contentManager: ContentManager) {
+    private fileFormat: string | null = null;
+
+    private fileCompressionQuality: number | null = null;
+
+    public constructor(home: Home, preferences: UserPreferences, view3D: View | null, viewFactory: ViewFactory,
+                       contentManager: ContentManager | null) {
         super(home, preferences, view3D, contentManager);
-        this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home = home;
+        this.ownHome = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
-        this.cameras = /* emptyList */[];
-        this.selectedCameras = /* emptyList */[];
+        this.cameras = [];
+        this.selectedCameras = [];
         home.addPropertyChangeListener("STORED_CAMERAS", new PhotosController.HomeStoredCamerasChangeListener(this));
         this.updateProperties();
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.photoView == null){
-            this.photoView = this.viewFactory.createPhotosView(this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home, this.preferences, this);
+        if (this.photoView == null) {
+            this.photoView = this.viewFactory.createPhotosView(this.ownHome, this.preferences, this);
         }
         return this.photoView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Updates edited properties from the photo creation preferences.
-     */
-    updateProperties() {
-        if (this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home != null){
+    /** Updates edited properties from the photo creation preferences. */
+    public updateProperties(): void {
+        // Update properties only once this object is initialized: ownHome is not set while the superclass constructor runs
+        if (this.ownHome != null) {
             super.updateProperties();
-            this.setCameras(this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home.getStoredCameras());
-            this.setSelectedCameras(this.__com_eteks_sweethome3d_viewcontroller_PhotosController_home.getStoredCameras());
+            this.setCameras(this.ownHome.getStoredCameras());
+            this.setSelectedCameras(this.ownHome.getStoredCameras());
         }
     }
 
-    /**
-     * Returns the cameras available to create photos.
-     * @return {Camera[]}
-     */
-    public getCameras(): Array<Camera> {
+    /** Returns the cameras available to create photos. */
+    public getCameras(): Camera[] {
         return this.cameras;
     }
 
-    /**
-     * Sets the cameras available to create photos.
-     * @param {Camera[]} cameras
-     * @private
-     */
-    setCameras(cameras: Array<Camera>) {
-        if (!Arrays.equals(cameras, this.cameras)){
-            const oldCameras: Array<Camera> = this.cameras;
-            this.cameras = <any>(cameras.slice(0));
-            this.propertyChangeSupport.firePropertyChange(/* name */"CAMERAS", /* unmodifiableList */oldCameras.slice(0), /* unmodifiableList */cameras.slice(0));
+    /** Sets the cameras available to create photos. */
+    private setCameras(cameras: Camera[]): void {
+        if (!Arrays.equals(cameras, this.cameras)) {
+            const oldCameras = this.cameras;
+            this.cameras = cameras.slice(0);
+            this.propertyChangeSupport.firePropertyChange("CAMERAS", oldCameras.slice(0), cameras.slice(0));
         }
     }
 
-    /**
-     * Returns the selected cameras to create photos.
-     * @return {Camera[]}
-     */
-    public getSelectedCameras(): Array<Camera> {
+    /** Returns the selected cameras to create photos. */
+    public getSelectedCameras(): Camera[] {
         return this.selectedCameras;
     }
 
-    /**
-     * Sets the selected cameras to create photos.
-     * @param {Camera[]} selectedCameras
-     */
-    public setSelectedCameras(selectedCameras: Array<Camera>) {
-        if (selectedCameras == null){
-            throw new TypeError("Cannot invoke \"java.util.List.equals(Object)\" because \"selectedCameras\" is null");
+    /** Sets the selected cameras to create photos. */
+    public setSelectedCameras(selectedCameras: Camera[]): void {
+        if (selectedCameras == null) {
+            throw new TypeError('Cannot invoke "java.util.List.equals(Object)" because "selectedCameras" is null');
         }
-        if (!Arrays.equals(selectedCameras, this.selectedCameras)){
-            const oldSelectedCameras: Array<Camera> = this.selectedCameras;
-            this.selectedCameras = <any>(selectedCameras.slice(0));
-            this.propertyChangeSupport.firePropertyChange(/* name */"SELECTED_CAMERAS", /* unmodifiableList */oldSelectedCameras.slice(0), /* unmodifiableList */selectedCameras.slice(0));
+        if (!Arrays.equals(selectedCameras, this.selectedCameras)) {
+            const oldSelectedCameras = this.selectedCameras;
+            this.selectedCameras = selectedCameras.slice(0);
+            this.propertyChangeSupport.firePropertyChange("SELECTED_CAMERAS", oldSelectedCameras.slice(0), selectedCameras.slice(0));
         }
     }
 
-    /**
-     * Returns the format used to save image files.
-     * @return {string}
-     */
-    public getFileFormat(): string {
+    /** Returns the format used to save image files. */
+    public getFileFormat(): string | null {
         return this.fileFormat;
     }
 
-    /**
-     * Sets the format used to save image files.
-     * @param {string} fileFormat
-     */
-    public setFileFormat(fileFormat: string) {
-        if (fileFormat !== this.fileFormat){
-            const oldFileFormat: string = this.fileFormat;
+    /** Sets the format used to save image files. */
+    public setFileFormat(fileFormat: string | null): void {
+        if (fileFormat !== this.fileFormat) {
+            const oldFileFormat = this.fileFormat;
             this.fileFormat = fileFormat;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FILE_FORMAT", oldFileFormat, fileFormat);
+            this.propertyChangeSupport.firePropertyChange("FILE_FORMAT", oldFileFormat, fileFormat);
         }
     }
 
-    /**
-     * Returns the compression quality used to save image files.
-     * @return {number}
-     */
-    public getFileCompressionQuality(): number {
+    /** Returns the compression quality used to save image files. */
+    public getFileCompressionQuality(): number | null {
         return this.fileCompressionQuality;
     }
 
-    /**
-     * Sets the compression quality used to save image files.
-     * @param {number} fileCompressionQuality
-     */
-    public setFileCompressionQuality(fileCompressionQuality: number) {
-        if (fileCompressionQuality != null){
+    /** Sets the compression quality used to save image files, a Java <code>Float</code> (defect 297). */
+    public setFileCompressionQuality(fileCompressionQuality: number | null): void {
+        if (fileCompressionQuality != null) {
             fileCompressionQuality = Math.fround(fileCompressionQuality);
         }
-        if (fileCompressionQuality !== this.fileCompressionQuality){
-            const oldFileCompressionQuality: number = this.fileCompressionQuality;
+        if (fileCompressionQuality !== this.fileCompressionQuality) {
+            const oldFileCompressionQuality = this.fileCompressionQuality;
             this.fileCompressionQuality = fileCompressionQuality;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FILE_COMPRESSION_QUALITY", oldFileCompressionQuality, fileCompressionQuality);
+            this.propertyChangeSupport.firePropertyChange("FILE_COMPRESSION_QUALITY", oldFileCompressionQuality, fileCompressionQuality);
         }
     }
 }
-PhotosController["__class"] = "com.eteks.sweethome3d.viewcontroller.PhotosController";
-PhotosController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace PhotosController {
+    /** The properties that may be edited by the view associated to this controller (Java's <code>Property</code> enum). */
+    export type Property = Extract<AbstractPhotoController.AnyProperty, "CAMERAS" | "SELECTED_CAMERAS" | "FILE_FORMAT" | "FILE_COMPRESSION_QUALITY">;
 
     /**
-     * Home cameras listener that updates properties when home cameras change. This listener is bound to this controller
-     * with a weak reference to avoid strong link between home and this controller.
-     * @param {PhotosController} photoController
-     * @class
+     * Home cameras listener that updates properties when home cameras change. Java binds it to the controller with a weak reference,
+     * to avoid a strong link between home and this controller: the field is null once the controller is gone.
      */
     export class HomeStoredCamerasChangeListener {
-        photosController: PhotosController;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PhotosController.HomeStoredCamerasChangeListener";
+
+        photosController: PhotosController | null;
 
         public constructor(photoController: PhotosController) {
-            this.photosController = <any>(photoController);
+            this.photosController = photoController;
         }
 
-        public propertyChange(ev: PropertyChangeEvent) {
-            const controller: AbstractPhotoController = /* get */this.photosController;
-            if (controller == null){
-                (<Home>ev.getSource()).removePropertyChangeListener("STORED_CAMERAS", this);
+        public propertyChange(ev: PropertyChangeEvent): void {
+            const controller = this.photosController;
+            if (controller == null) {
+                const home: Home = ev.getSource();
+                home.removePropertyChangeListener("STORED_CAMERAS", this);
             } else {
                 controller.updateProperties();
             }
         }
     }
-    HomeStoredCamerasChangeListener["__class"] = "com.eteks.sweethome3d.viewcontroller.PhotosController.HomeStoredCamerasChangeListener";
-
 }
-
-

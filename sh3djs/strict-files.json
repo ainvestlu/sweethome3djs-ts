@@ -77,6 +77,7 @@
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts",
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts",
   "sh3djs/src/core/viewcontroller/PhotoController.ts",
+  "sh3djs/src/core/viewcontroller/PhotosController.ts",
   "sh3djs/src/core/viewcontroller/PlanView.ts",
   "sh3djs/src/core/viewcontroller/TextureChoiceView.ts",
   "sh3djs/src/core/viewcontroller/ThreadedTaskView.ts",
