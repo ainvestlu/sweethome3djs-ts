@@ -534,6 +534,7 @@ the 15 counted are, in order:
 | 294 | viewcontroller wave, plan 1, Task 3: the photo and video controllers rounded to a JavaScript number where Java's `Math.round(float)` gives an int (infinite, NaN, huge or negative-zero sizes) | `git log --grep "(defect 294)"` |
 | 295 | viewcontroller wave, plan 1, Task 3: `VideoController.setSpeed` compared, held and fired the double it was given where Java's float parameter takes its float | `git log --grep "(defect 295)"` |
 | 296 | viewcontroller wave, plan 1, Task 3: `VideoController.setCameraPath` fired `CAMERA_PATH` for a path equal to the held one by `List.equals`, which `java.beans` does not fire | `git log --grep "(defect 296)"` |
+| 297 | viewcontroller wave, plan 1, Task 3: `PhotosController.setFileCompressionQuality` held and fired the double it was given where Java's `Float` is a float | `git log --grep "(defect 297)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4398,6 +4399,19 @@ made.
 - Reach: none in the live page today (the video dialog is an empty stub, defect 11's entry).
 - Proof: "VideoController.setCameraPath(List) fires CAMERA_PATH only for a path that is not equal to the held one ... (defect 296)"
   (`VideoController.test.mjs`), red before the fix.
+
+### PhotosController.setFileCompressionQuality used a double as it came (2026-12-02, viewcontroller wave, plan 1, Task 3; defect 297)
+
+- Java: `setFileCompressionQuality(Float fileCompressionQuality)` (`PhotosController.java:204-210`) holds and fires a `Float`. Printed by
+  OpenJDK 21 (the bb90e71 controller, `setFileCompressionQuality(0.8f)` after `0.5f`): the event `FILE_COMPRESSION_QUALITY 0.5 ->
+  0.800000011920929`, and `getFileCompressionQuality()` `0.800000011920929`. (`fileCompressionQuality != this.fileCompressionQuality`
+  compares two `Float` objects by reference, so Java always goes on to fire; `java.beans` then fires nothing for equal values, so
+  the events are those of a value comparison, which a number has.)
+- Before: the double used as it came (`0.8` held and fired as `0.8`).
+- After: `Math.fround` of a non-null argument (null stays null).
+- Reach: none in the live page today (the photos dialog is an empty stub, defect 11's entry).
+- Proof: "PhotosController.setFileCompressionQuality(Float) takes the float of the quality it is given ... (defect 297)"
+  (`PhotosController.test.mjs`), red before the fix (`0.8` for `0.800000011920929`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -133,3 +133,20 @@ test('PhotosController.HomeStoredCamerasChangeListener removes itself from the h
   listener.propertyChange({ getSource: () => ({ removePropertyChangeListener: (...args) => removed.push(args) }) });
   assert.deepEqual(removed, [['STORED_CAMERAS', listener]]); // PSC:86
 });
+
+test('PhotosController.setFileCompressionQuality(Float) takes the float of the quality it is given, which it holds and fires (defect 297)', () => {
+  const controller = new PhotosController(new Home(), preferences, null, recordingViewFactory(), null);
+  const listener = recorder();
+  controller.addPropertyChangeListener('FILE_COMPRESSION_QUALITY', listener);
+  controller.setFileCompressionQuality(0.5);
+  controller.setFileCompressionQuality(0.8);
+  // PSC:204-210, a Float parameter. Printed by OpenJDK 21 (the bb90e71 controller, setFileCompressionQuality(0.8f)): the event
+  // FILE_COMPRESSION_QUALITY 0.5 -> 0.800000011920929, and getFileCompressionQuality() 0.800000011920929
+  assert.equal(controller.getFileCompressionQuality(), Math.fround(0.8)); // PSC:206, 198
+  assert.deepEqual(listener.events, [['FILE_COMPRESSION_QUALITY', null, 0.5], ['FILE_COMPRESSION_QUALITY', 0.5, Math.fround(0.8)]]); // PSC:208
+  controller.setFileCompressionQuality(Math.fround(0.8)); // the float held, given as it is: java.beans fires nothing for an equal Float
+  controller.setFileCompressionQuality(0.8);
+  assert.equal(listener.events.length, 2);
+  controller.setFileCompressionQuality(null); // a null Float stays null (PSC:205)
+  assert.equal(controller.getFileCompressionQuality(), null);
+});

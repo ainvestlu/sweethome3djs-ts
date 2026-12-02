@@ -170,6 +170,9 @@ class PhotosController extends AbstractPhotoController {
      * @param {number} fileCompressionQuality
      */
     public setFileCompressionQuality(fileCompressionQuality: number) {
+        if (fileCompressionQuality != null){
+            fileCompressionQuality = Math.fround(fileCompressionQuality);
+        }
         if (fileCompressionQuality !== this.fileCompressionQuality){
             const oldFileCompressionQuality: number = this.fileCompressionQuality;
             this.fileCompressionQuality = fileCompressionQuality;
