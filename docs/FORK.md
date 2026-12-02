@@ -556,6 +556,7 @@ the 15 counted are, in order:
 | 316 | viewcontroller wave, plan 1, Task 6: `BaseboardChoiceController.setThickness`, `setHeight` and `setMaxHeight` held the doubles they were given and refused a `-0` after a `0`, where Java's `Float` parameters hold floats and compare by reference | `git log --grep "(defect 316)"` |
 | 317 | viewcontroller wave, plan 1, Task 6: `TextureChoiceController.addRecentTexture` compared a recent texture's null image with `===` where Java calls `getImage().equals(...)` and throws a `NullPointerException` | `git log --grep "(defect 317)"` |
 | 318 | viewcontroller wave, plan 1, Task 6 fix round 1: `BaseboardChoiceController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 318)"` |
+| 319 | viewcontroller wave, plan 1, Task 6 fix round 1: `PageSetupController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 319)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4752,6 +4753,18 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - After: a null property is checked where Java calls `name()` and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core"), in both methods.
 - Reach: none in the page (the views pass their property constants); a JS caller with a misspelt constant gets the exception Java gives.
 - Proof: "BaseboardChoiceController.addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 318)",
+  red before the fix (the two `X` lines missing).
+
+### PageSetupController ignored a null property (2026-12-03, viewcontroller wave, plan 1, Task 6 fix round 1; defect 319)
+
+- Java: `addPropertyChangeListener(Property property, PropertyChangeListener listener)` and `removePropertyChangeListener` call
+  `property.name()`: a null property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PageSetupController$Property.name()"
+  because "property" is null` (printed by OpenJDK 21 on bb90e71, `tests/unit/fixtures/choice/java-output.txt`, "@ NPL controllers").
+- Before: the null went to `PropertyChangeSupport`, which ignores a null name (`core.js`, `propertyName != null && listener != null`): nothing
+  thrown, nothing registered.
+- After: a null property is checked where Java calls `name()` and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core"), in both methods.
+- Reach: none in the page (the views pass their property constants); a JS caller with a misspelt constant gets the exception Java gives.
+- Proof: "PageSetupController.addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 319)",
   red before the fix (the two `X` lines missing).
 
 ### The dead idioms, the rulings and the coverage drops of the choice and catalogue controllers (2026-12-03, viewcontroller wave, plan 1, Task 6)

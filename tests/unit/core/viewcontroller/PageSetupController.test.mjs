@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PageSetupController, Home, HomePrint, Level } = page;
@@ -128,4 +128,14 @@ test('PageSetupController reads its home, undo support, preferences and view fac
   t.act('displayView with no factory', () => noFactory.displayView(null));
   // the edit made without preferences fails in its listener, on its name, before a U line is printed (in Java too)
   assert.deepEqual(t.lines.map(npe), javaSection('PSC nulls', 'choice').map(npe));
+});
+
+test('PageSetupController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (PSC:92-101; defect 319)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum
+  const t = tracer(page);
+  const controller = new PageSetupController(new Home(), preferences, t.factory(), null);
+  const listener = () => {};
+  t.act('PageSetupController add', () => controller.addPropertyChangeListener(null, listener));
+  t.act('PageSetupController remove', () => controller.removePropertyChangeListener(null, listener));
+  assert.deepEqual(t.lines, javaActLines('NPL controllers', 'choice', (name) => name.startsWith('PageSetupController ')));
 });
