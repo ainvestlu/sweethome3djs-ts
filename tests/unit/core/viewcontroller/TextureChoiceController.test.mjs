@@ -120,3 +120,94 @@ test('TextureChoiceController.addRecentTexture(TextureImage) puts a texture firs
   t.line(`S recent ${showTextures(t, p5.getRecentTextures())}`);
   assert.deepEqual(t.lines.map(npe), javaSection('TCC recent textures', 'choice').map(npe));
 });
+
+test('TextureChoiceController keeps what its three constructors give it, makes its view once and fires TEXTURE for a texture that differs, an equal one being no change (TCC:53-81, 86-125)', () => {
+  const t = tracer(page);
+  const manager = t.label(contentManager(), 'manager');
+  const hooks = { confirm: false };
+  const made = [new TextureChoiceController('Floor', preferences, t.factory(null, hooks), manager),
+    new TextureChoiceController('Floor', false, preferences, t.factory(null, hooks), manager),
+    new TextureChoiceController('Floor', 'Fit to the area', false, preferences, t.factory(null, hooks), manager)];
+  for (const c of made) {
+    t.line(`S ${t.value(c.getDialogTitle())} ${t.value(c.getFitAreaText())} ${c.isRotationSupported()} ${t.value(c.getTexture())}`);
+  }
+  const controller = made[0];
+  t.act('getView twice', () => {
+    controller.getView();
+    controller.getView();
+  });
+  t.listenAll(controller, { TEXTURE: 'value' });
+  const oak = homeTexture(t, 'oak', 'oak', 'oak');
+  const oak2 = homeTexture(t, 'oak', 'oak', 'oak2');
+  const pine = homeTexture(t, 'pine', 'pine', 'pine');
+  t.act('setTexture null', () => controller.setTexture(null));
+  t.act('setTexture oak', () => controller.setTexture(oak));
+  t.act('setTexture oak again', () => controller.setTexture(oak));
+  t.act('setTexture oak2 (equal)', () => controller.setTexture(oak2));
+  t.act('setTexture pine', () => controller.setTexture(pine));
+  t.act('setTexture null', () => controller.setTexture(null));
+  t.act('setTexture null again', () => controller.setTexture(null));
+  t.line(`S texture ${t.value(controller.getTexture())}`);
+  const removable = new TextureChoiceController('Floor', preferences, t.factory(null, hooks), manager);
+  const once = (ev) => t.line(`E ${ev.getPropertyName()} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`);
+  removable.addPropertyChangeListener('TEXTURE', once);
+  t.act('setTexture oak', () => removable.setTexture(oak));
+  removable.removePropertyChangeListener('TEXTURE', once);
+  t.act('setTexture pine after removing the listener', () => removable.setTexture(pine));
+  t.act('five arguments with nulls', () => {
+    const n = new TextureChoiceController('T', true, null, null, null);
+    t.line(`S ${t.value(n.getDialogTitle())} ${n.isRotationSupported()}`);
+  });
+  t.act('six arguments with nulls', () => {
+    const n = new TextureChoiceController(null, null, true, null, null, null);
+    t.line(`S ${t.value(n.getDialogTitle())} ${t.value(n.getFitAreaText())} ${n.isRotationSupported()}`);
+  });
+  assert.deepEqual(t.lines, javaSection('TCC constructors, view and texture', 'choice'));
+});
+
+test('TextureChoiceController.importTexture(), importTexture(String) and modifyTexture(CatalogTexture) show the import wizard over the texture view, and deleteTexture asks the view first, then the catalog, which refuses a texture it does not hold (TCC:153-179)', () => {
+  const t = tracer(page);
+  const manager = t.label(contentManager(), 'manager');
+  const hooks = { confirm: false };
+  const prefs = testPreferences(page);
+  const catalog = new Catalog();
+  prefs.setTexturesCatalog(catalog);
+  const controller = new TextureChoiceController('Floor', prefs, t.factory(null, hooks), manager);
+  const held = catalogTexture(t, 'held');
+  const gone = catalogTexture(t, 'gone');
+  catalog.add(new TexturesCategory('Wood'), held);
+  catalog.addTexturesListener({ collectionChanged: (ev) => t.line(`C ${CollectionEvent.Type[ev.getType()]} ${t.value(ev.getItem())}`) });
+  t.act('importTexture', () => controller.importTexture());
+  t.act('importTexture wood', () => controller.importTexture('wood'));
+  t.act('importTexture null name', () => controller.importTexture(null));
+  t.act('modifyTexture held', () => controller.modifyTexture(held));
+  t.act('modifyTexture null', () => controller.modifyTexture(null));
+  hooks.confirm = false;
+  t.act('deleteTexture refused', () => controller.deleteTexture(held));
+  t.line(`S categories ${catalog.getCategoriesCount()}`);
+  hooks.confirm = true;
+  t.act('deleteTexture a texture the catalog does not hold', () => controller.deleteTexture(gone));
+  t.act('deleteTexture held', () => controller.deleteTexture(held));
+  t.act('deleteTexture held again', () => controller.deleteTexture(held));
+  t.line(`S categories ${catalog.getCategoriesCount()}`);
+  t.act('deleteTexture null', () => controller.deleteTexture(null));
+  // the page's IllegalArgumentException bridge lists its class as 'IllegalArgumentException' where Java's getName() has its package
+  const named = (line) => line.replace(/^X IllegalArgumentException:/, 'X java.lang.IllegalArgumentException:');
+  assert.deepEqual(t.lines.map(named).map(npe), javaSection('TCC import, modify and delete', 'choice').map(npe));
+});
+
+test('TextureChoiceController reads its preferences, view factory and catalog where Java does: a null of each ends in a NullPointerException (TCC:86-92, 153-210)', () => {
+  const t = tracer(page);
+  const hooks = { confirm: false };
+  const noPreferences = new TextureChoiceController('Floor', null, t.factory(null, hooks), null);
+  const held = catalogTexture(t, 'h');
+  t.act('importTexture without preferences', () => noPreferences.importTexture());
+  t.act('deleteTexture without preferences', () => noPreferences.deleteTexture(held));
+  t.act('addRecentTexture without preferences', () => noPreferences.addRecentTexture(homeTexture(t, 'q', 'q', 'q')));
+  const noFactory = new TextureChoiceController('Floor', testPreferences(page), null, null);
+  t.act('getView without view factory', () => noFactory.getView());
+  t.act('importTexture without view factory', () => noFactory.importTexture());
+  t.act('deleteTexture without view factory', () => noFactory.deleteTexture(held));
+  t.act('null title', () => t.line(`S title ${t.value(new TextureChoiceController(null, testPreferences(page), t.factory(null, hooks), null).getDialogTitle())}`));
+  assert.deepEqual(t.lines.map(npe), javaSection('TCC nulls', 'choice').map(npe));
+});

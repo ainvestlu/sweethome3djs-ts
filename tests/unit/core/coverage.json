@@ -2843,8 +2843,8 @@
       "total": 412
     },
     "branches": {
-      "covered": 62,
-      "total": 65
+      "covered": 61,
+      "total": 64
     },
     "functions": {
       "covered": 38,
@@ -3301,21 +3301,21 @@
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {
     "lines": {
-      "covered": 293,
+      "covered": 297,
       "total": 297
     },
     "branches": {
-      "covered": 50,
-      "total": 89
+      "covered": 70,
+      "total": 99
     },
     "functions": {
-      "covered": 14,
+      "covered": 15,
       "total": 15
     },
     "setAside": {
       "branches": {
         "fieldDefault": 27,
-        "dispatch": 1,
+        "dispatch": 0,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
