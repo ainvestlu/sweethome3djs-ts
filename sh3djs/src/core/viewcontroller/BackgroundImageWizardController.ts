@@ -45,49 +45,30 @@ class BackgroundImageWizardController extends WizardController implements Contro
 
     /*private*/ imageOriginStepState: BackgroundImageWizardController.BackgroundImageWizardStepState;
 
-    /*private*/ stepsView: View;
+    /*private*/ stepsView: View = null;
 
-    /*private*/ step: BackgroundImageWizardController.Step;
+    /*private*/ step: BackgroundImageWizardController.Step = null;
 
-    /*private*/ referenceBackgroundImage: BackgroundImage;
+    /*private*/ referenceBackgroundImage: BackgroundImage = null;
 
-    /*private*/ image: Content;
+    /*private*/ image: Content = null;
 
-    /*private*/ scaleDistance: number;
+    /*private*/ scaleDistance: number = null;
 
-    /*private*/ scaleDistanceXStart: number;
+    /*private*/ scaleDistanceXStart: number = 0;
 
-    /*private*/ scaleDistanceYStart: number;
+    /*private*/ scaleDistanceYStart: number = 0;
 
-    /*private*/ scaleDistanceXEnd: number;
+    /*private*/ scaleDistanceXEnd: number = 0;
 
-    /*private*/ scaleDistanceYEnd: number;
+    /*private*/ scaleDistanceYEnd: number = 0;
 
-    /*private*/ xOrigin: number;
+    /*private*/ xOrigin: number = 0;
 
-    /*private*/ yOrigin: number;
+    /*private*/ yOrigin: number = 0;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
         super(preferences, viewFactory);
-        if (this.home === undefined) { this.home = null; }
-        if (this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences === undefined) { this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences = null; }
-        if (this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_viewFactory === undefined) { this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.imageChoiceStepState === undefined) { this.imageChoiceStepState = null; }
-        if (this.imageScaleStepState === undefined) { this.imageScaleStepState = null; }
-        if (this.imageOriginStepState === undefined) { this.imageOriginStepState = null; }
-        if (this.stepsView === undefined) { this.stepsView = null; }
-        if (this.step === undefined) { this.step = null; }
-        if (this.referenceBackgroundImage === undefined) { this.referenceBackgroundImage = null; }
-        if (this.image === undefined) { this.image = null; }
-        if (this.scaleDistance === undefined) { this.scaleDistance = null; }
-        if (this.scaleDistanceXStart === undefined) { this.scaleDistanceXStart = 0; }
-        if (this.scaleDistanceYStart === undefined) { this.scaleDistanceYStart = 0; }
-        if (this.scaleDistanceXEnd === undefined) { this.scaleDistanceXEnd = 0; }
-        if (this.scaleDistanceYEnd === undefined) { this.scaleDistanceYEnd = 0; }
-        if (this.xOrigin === undefined) { this.xOrigin = 0; }
-        if (this.yOrigin === undefined) { this.yOrigin = 0; }
         this.home = home;
         this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_preferences = preferences;
         this.__com_eteks_sweethome3d_viewcontroller_BackgroundImageWizardController_viewFactory = viewFactory;
@@ -353,10 +334,6 @@ namespace BackgroundImageWizardController {
 
         constructor(home: Home, preferences: any, level: Level, oldImage: BackgroundImage, image: BackgroundImage, modification: boolean) {
             super(preferences, BackgroundImageWizardController, modification ? "undoImportBackgroundImageName" : "undoModifyBackgroundImageName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.level === undefined) { this.level = null; }
-            if (this.oldImage === undefined) { this.oldImage = null; }
-            if (this.image === undefined) { this.image = null; }
             this.home = home;
             this.level = level;
             this.oldImage = oldImage;
@@ -448,7 +425,9 @@ namespace BackgroundImageWizardController {
         public constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            __parent.addPropertyChangeListener("IMAGE", new ImageChoiceStepState.ImageChoiceStepState$0(this));
+            __parent.addPropertyChangeListener("IMAGE", (evt: PropertyChangeEvent) => {
+                this.setNextStepEnabled(this.__parent.getImage() != null);
+            });
         }
 
         /**
@@ -478,22 +457,6 @@ namespace BackgroundImageWizardController {
     ImageChoiceStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageChoiceStepState";
 
 
-    export namespace ImageChoiceStepState {
-
-        export class ImageChoiceStepState$0 {
-            public __parent: any;
-            public propertyChange(evt: PropertyChangeEvent) {
-                this.__parent.setNextStepEnabled(this.__parent.__parent.getImage() != null);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
-
-
     /**
      * Image scale step state (second step).
      * @class
@@ -504,7 +467,9 @@ namespace BackgroundImageWizardController {
         public constructor(__parent: any) {
             super(__parent);
             this.__parent = __parent;
-            __parent.addPropertyChangeListener("SCALE_DISTANCE", new ImageScaleStepState.ImageScaleStepState$0(this));
+            __parent.addPropertyChangeListener("SCALE_DISTANCE", (evt: PropertyChangeEvent) => {
+                this.setNextStepEnabled(this.__parent.getScaleDistance() != null);
+            });
         }
 
         /**
@@ -538,22 +503,6 @@ namespace BackgroundImageWizardController {
         }
     }
     ImageScaleStepState["__class"] = "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.ImageScaleStepState";
-
-
-    export namespace ImageScaleStepState {
-
-        export class ImageScaleStepState$0 {
-            public __parent: any;
-            public propertyChange(evt: PropertyChangeEvent) {
-                this.__parent.setNextStepEnabled(this.__parent.__parent.getScaleDistance() != null);
-            }
-
-            constructor(__parent: any) {
-                this.__parent = __parent;
-            }
-        }
-
-    }
 
 
     /**
