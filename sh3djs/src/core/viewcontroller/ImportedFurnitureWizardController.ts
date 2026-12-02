@@ -244,6 +244,9 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
             newPiece = new CatalogPieceOfFurniture(this.getName(), this.getIcon(), this.getModel(), this.getWidth(), this.getDepth(), this.getHeight(), this.getElevation(), this.isMovable(), this.getStaircaseCutOutShape(), this.getColor(), this.getModelRotation(), modelFlags, this.getModelSize(), this.getCreator(), this.getIconYaw(), this.getIconPitch(), this.getIconScale(), this.isProportional());
         }
         if (this.home != null){
+            if (this.furnitureController == null) {
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.FurnitureController.createHomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)" because "this.furnitureController" is null');
+            }
             this.addPieceOfFurniture(this.furnitureController.createHomePieceOfFurniture(newPiece));
         }
         const catalog: FurnitureCatalog = this.__com_eteks_sweethome3d_viewcontroller_ImportedFurnitureWizardController_preferences.getFurnitureCatalog();
@@ -262,6 +265,9 @@ class ImportedFurnitureWizardController extends WizardController implements Cont
      * @param {HomePieceOfFurniture} piece the piece of furniture to add.
      */
     public addPieceOfFurniture(piece: HomePieceOfFurniture) {
+        if (this.home == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Home.isBasePlanLocked()" because "this.home" is null');
+        }
         const basePlanLocked: boolean = this.home.isBasePlanLocked();
         const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
         const oldSelection: Array<Selectable> = this.home.getSelectedItems();

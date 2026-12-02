@@ -551,6 +551,7 @@ the 15 counted are, in order:
 | 311 | viewcontroller wave, plan 1, Task 4 fix round 1: `PhotosController.setFileCompressionQuality` compared the qualities by value, so 0 and -0 did not replace each other, where Java compares its two `Float` objects by reference and fires them (defect 304's mismatch in the photo family) | `git log --grep "(defect 311)"` |
 | 312 | viewcontroller wave, plan 1, Task 5: `WizardController.goToNextStep()` and `goBackToPreviousStep()` with no step state threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 312)"` |
 | 313 | viewcontroller wave, plan 1, Task 5: `ImportedTextureWizardController.finish()` without a category threw the runtime's `TypeError` from `TexturesCatalog.add` where Java throws a `NullPointerException` with OpenJDK's message, which depends on the catalogue | `git log --grep "(defect 313)"` |
+| 314 | viewcontroller wave, plan 1, Task 5: `ImportedFurnitureWizardController.finish()` with a home and no furniture controller, and `addPieceOfFurniture` with no home, threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 314)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4647,6 +4648,22 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Proof: "ImportedTextureWizardController.finish() without a category throws Java's NullPointerException of TexturesCatalog.add, after
   the edited texture left the catalogue (... defect 313)" (`ImportedTextureWizardController.test.mjs`), red before the fix (`Cannot read
   properties of null (reading 'getName')`).
+
+### ImportedFurnitureWizardController read a null furniture controller or home (2026-12-02, viewcontroller wave, plan 1, Task 5; defect 314)
+
+- Java: the public constructors with a home take a null furniture controller, which `finish()` calls once the piece is made
+  (`ImportedFurnitureWizardController.java:210-213`), and a wizard of the catalogue has no home, which `addPieceOfFurniture` reads first
+  (`:225-226`). Printed by OpenJDK 21 on bb90e71 (compiled with `-g`): `Cannot invoke
+  "com.eteks.sweethome3d.viewcontroller.FurnitureController.createHomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)"
+  because "this.furnitureController" is null` (nothing added to the home or the catalogue), and `Cannot invoke
+  "com.eteks.sweethome3d.model.Home.isBasePlanLocked()" because "this.home" is null`. One idiom of one class (a null field read).
+- Before: the runtime's `TypeError` (`Cannot read properties of null (reading 'createHomePieceOfFurniture')`, `(reading 'isBasePlanLocked')`).
+- After: each null is checked where Java reads it and Java's message thrown (`docs/TESTING.md`, "Java exceptions in the core").
+- Reach: none in the page (`FurnitureController` hands itself to the wizard; no page code calls `addPieceOfFurniture` on a catalogue
+  wizard, and the furniture import has no page view, item 34).
+- Proof: "ImportedFurnitureWizardController.finish() with a home and no furniture controller, and addPieceOfFurniture(HomePieceOfFurniture)
+  with no home, throw Java's NullPointerException (... defect 314)" (`ImportedFurnitureWizardController.test.mjs`), red before the fix
+  (`Cannot read properties of null (reading 'createHomePieceOfFurniture')`; with the first check only, `(reading 'isBasePlanLocked')`).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 

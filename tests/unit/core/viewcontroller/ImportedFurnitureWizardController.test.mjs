@@ -15,6 +15,7 @@
 // The view factory and the steps view are test doubles: finish() takes the icon from the steps view (IFWC:726-728).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
 import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
@@ -23,6 +24,7 @@ const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
 const { CatalogPieceOfFurniture, FurnitureController, Home, HomePieceOfFurniture } = page;
 page.Locale.setDefault('en');
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 class TestPreferences extends page.UserPreferences {
   getLocalizedString(_resourceClass, resourceKey) {
@@ -587,4 +589,28 @@ test('ImportedFurnitureWizardController\'s private constructor, which the public
   const piece = new CatalogPieceOfFurniture('Lamp', null, null, 40, 40, 90, 0, true, null, null, null, 0, null, null, 0, 0, 1, false);
   const modify = new ImportedFurnitureWizardController(null, piece, null, preferences, null, new TestViewFactory(), null, null);
   assert.equal(modify.getTitle(), 'modifyFurnitureWizard.title');
+});
+
+test('ImportedFurnitureWizardController.finish() with a home and no furniture controller, and addPieceOfFurniture(HomePieceOfFurniture) with no home, throw Java\'s NullPointerException (IFWC:210-213, 225-226; defect 314)', () => {
+  // printed by OpenJDK 21 on bb90e71 (compiled with -g): the public constructors with a home take a null furniture controller, and
+  // finish() calls it once the piece is made, before anything changes (IFWC:210-213); a wizard of the catalogue has no home, which
+  // addPieceOfFurniture reads first (IFWC:225-226)
+  const message = 'Cannot invoke "com.eteks.sweethome3d.viewcontroller.FurnitureController.createHomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)" because "this.furnitureController" is null';
+  const preferences = new TestPreferences();
+  const catalog = new FurnitureCatalog();
+  preferences.setFurnitureCatalog(catalog);
+  const home = new Home();
+  for (const make of [() => new ImportedFurnitureWizardController(home, preferences, null, new TestViewFactory(), null, null),
+    () => new ImportedFurnitureWizardController(home, 'lamp.obj', preferences, null, new TestViewFactory(), null, null)]) {
+    const controller = make();
+    controller.setName('Lamp');
+    controller.setCategory(new FurnitureCategory('Lights'));
+    assert.throws(() => controller.finish(), (e) => e instanceof PageTypeError && e.message === message);
+    assert.equal(home.getFurniture().length, 0);
+    assert.equal(catalog.getCategoriesCount(), 0);
+  }
+  const catalogWizard = new ImportedFurnitureWizardController(preferences, new TestViewFactory(), null);
+  const piece = new HomePieceOfFurniture(new CatalogPieceOfFurniture('Lamp', null, null, 40, 40, 90, 0, true, null, null, null, 0, null, null, 0, 0, 1, false));
+  assert.throws(() => catalogWizard.addPieceOfFurniture(piece), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.Home.isBasePlanLocked()" because "this.home" is null');
 });
