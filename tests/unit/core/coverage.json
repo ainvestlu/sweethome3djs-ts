@@ -2843,8 +2843,8 @@
       "total": 412
     },
     "branches": {
-      "covered": 61,
-      "total": 64
+      "covered": 60,
+      "total": 63
     },
     "functions": {
       "covered": 38,
@@ -3631,16 +3631,16 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 336,
-      "total": 336
+      "covered": 349,
+      "total": 349
     },
     "branches": {
-      "covered": 59,
-      "total": 60
+      "covered": 61,
+      "total": 62
     },
     "functions": {
-      "covered": 39,
-      "total": 39
+      "covered": 40,
+      "total": 40
     },
     "setAside": {
       "branches": {

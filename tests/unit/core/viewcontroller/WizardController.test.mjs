@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
+import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
@@ -169,4 +170,24 @@ test('WizardController.goToNextStep() and goBackToPreviousStep() with no step st
     === 'Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goToNextStep()" because "this.stepState" is null');
   assert.throws(() => controller.goBackToPreviousStep(), (e) => e instanceof PageTypeError && e.message
     === 'Cannot invoke "com.eteks.sweethome3d.viewcontroller.WizardController$WizardControllerStepState.goBackToPreviousStep()" because "this.stepState" is null');
+});
+
+test('The wizard controllers (WizardController\'s methods) throw Java\'s NullPointerException for a null property in add and removePropertyChangeListener (WC:107-120; defect 324)', () => {
+  // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/choice/java-output.txt, '@ NPL controllers'): `property.name()` of a null enum, in the
+  // overload of the wizard's own class. A Java call of WizardController's overload names WizardController$Property; the JS edition has one
+  // method and names the instance's class (ruling V1-T6-R1b).
+  const t = tracer(page);
+  const { BackgroundImageWizardController, ImportedTextureWizardController, ImportedFurnitureWizardController, Home } = page;
+  const wizards = {
+    BackgroundImageWizardController: new BackgroundImageWizardController(new Home(), preferences, t.factory(), null, new page.javax.swing.undo.UndoableEditSupport()),
+    ImportedTextureWizardController: new ImportedTextureWizardController(preferences, t.factory(), null),
+    ImportedFurnitureWizardController: new ImportedFurnitureWizardController(preferences, t.factory(), null),
+  };
+  const listener = () => {};
+  for (const [name, wizard] of Object.entries(wizards)) {
+    t.act(`${name} add`, () => wizard.addPropertyChangeListener(null, listener));
+    t.act(`${name} remove`, () => wizard.removePropertyChangeListener(null, listener));
+  }
+  assert.deepEqual(t.lines.filter((line) => !line.startsWith('F ')),
+    javaActLines('NPL controllers', 'choice', (name) => /^(BackgroundImage|ImportedTexture|ImportedFurniture)WizardController (add|remove)$/.test(name)));
 });

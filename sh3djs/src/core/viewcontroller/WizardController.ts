@@ -100,12 +100,25 @@ abstract class WizardController<P extends string = never,
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
     public addPropertyChangeListener(property: WizardController.Property | P, listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void {
+        this.requireProperty(property);
         this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
     public removePropertyChangeListener(property: WizardController.Property | P, listener: PropertyChangeListener | ((ev: PropertyChangeEvent) => void)): void {
+        this.requireProperty(property);
         this.propertyChangeSupport.removePropertyChangeListener(property, listener);
+    }
+
+    /**
+     * Java's <code>property.name()</code> of the add and remove methods: a null property throws a NullPointerException naming the
+     * <code>Property</code> enum of this wizard's own class (each Java class has its own overload, defect 324).
+     */
+    private requireProperty(property: WizardController.Property | P | null): void {
+        if (property == null) {
+            const javaClass = (this.constructor as { __class?: string }).__class;
+            throw new TypeError(`Cannot invoke "${javaClass}$Property.name()" because "property" is null`);
+        }
     }
 
     /** Sets whether back step is enabled or not. */
