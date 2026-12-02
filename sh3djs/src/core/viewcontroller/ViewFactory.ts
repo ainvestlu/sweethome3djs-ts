@@ -30,7 +30,7 @@ interface ViewFactory {
      * @param {FurnitureCatalogController} furnitureCatalogController
      * @return {Object}
      */
-    createFurnitureCatalogView(catalog: FurnitureCatalog, preferences: UserPreferences, furnitureCatalogController: FurnitureCatalogController): View;
+    createFurnitureCatalogView(catalog: FurnitureCatalog, preferences: UserPreferences | null, furnitureCatalogController: FurnitureCatalogController): View;
 
     /**
      * Returns a new view that displays <code>home</code> furniture list.
