@@ -3466,8 +3466,8 @@
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {
     "lines": {
-      "covered": 430,
-      "total": 430
+      "covered": 366,
+      "total": 366
     },
     "branches": {
       "covered": 65,
