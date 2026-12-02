@@ -407,6 +407,17 @@ test('HomeEnvironment.getVideoHeight divides in floats, as Java does (defect 63)
   }
 });
 
+test('HomeEnvironment.getVideoHeight throws Java\'s NullPointerException when the held ratio has no value (item 5)', () => {
+  // HE:537-539: unboxing the null Float of FREE_RATIO. setVideoAspectRatio refuses such a ratio, so the field is written, as Java's
+  // reflection does in the OpenJDK 21 probe that printed: NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because
+  // the return value of "com.eteks.sweethome3d.model.AspectRatio.getValue()" is null
+  const environment = new HomeEnvironment('env-no-value');
+  environment.videoAspectRatio = AspectRatio.FREE_RATIO;
+  assert.throws(() => environment.getVideoHeight(), (e) => e instanceof vm.runInContext('TypeError', page)
+    && e.message === 'Cannot invoke "java.lang.Float.floatValue()" because the return value of '
+      + '"com.eteks.sweethome3d.model.AspectRatio.getValue()" is null');
+});
+
 test('HomeEnvironment.setVideoCameraPath fires no event for a path equal to the current one (defect 64)', () => {
   // HE:642-649: the copy stored is never the list given, so each call stores it and calls firePropertyChange(old list, new list),
   // which java.beans.PropertyChangeSupport skips when oldList.equals(newList): java.util.List.equals, the same size and each pair
