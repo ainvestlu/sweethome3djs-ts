@@ -415,6 +415,7 @@ class ImportedTextureWizardController extends WizardController implements Contro
      * @param {number} width
      */
     public setWidth(width: number) {
+        width = Math.fround(width);
         if (width !== this.width){
             const oldWidth: number = this.width;
             this.width = width;
@@ -435,6 +436,7 @@ class ImportedTextureWizardController extends WizardController implements Contro
      * @param {number} height
      */
     public setHeight(height: number) {
+        height = Math.fround(height);
         if (height !== this.height){
             const oldHeight: number = this.height;
             this.height = height;
@@ -632,8 +634,8 @@ namespace ImportedTextureWizardController {
             public __parent: any;
             public propertyChange(ev: PropertyChangeEvent) {
                 this.__parent.__parent.removePropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
-                const ratio: number = <number>ev.getNewValue() / <number>ev.getOldValue();
-                this.__parent.__parent.setHeight(this.__parent.__parent.getHeight() * ratio);
+                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                this.__parent.__parent.setHeight(Math.fround(this.__parent.__parent.getHeight() * ratio));
                 this.__parent.__parent.addPropertyChangeListener("HEIGHT", this.__parent.heightChangeListener);
             }
 
@@ -647,8 +649,8 @@ namespace ImportedTextureWizardController {
             public __parent: any;
             public propertyChange(ev: PropertyChangeEvent) {
                 this.__parent.__parent.removePropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
-                const ratio: number = <number>ev.getNewValue() / <number>ev.getOldValue();
-                this.__parent.__parent.setWidth(this.__parent.__parent.getWidth() * ratio);
+                const ratio: number = Math.fround(<number>ev.getNewValue() / <number>ev.getOldValue());
+                this.__parent.__parent.setWidth(Math.fround(this.__parent.__parent.getWidth() * ratio));
                 this.__parent.__parent.addPropertyChangeListener("WIDTH", this.__parent.widthChangeListener);
             }
 

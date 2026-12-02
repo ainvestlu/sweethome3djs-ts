@@ -290,6 +290,15 @@
 #     line(txState(new ImportedTextureWizardController((String) null, preferences, factory, null)));
 #     line(txState(new ImportedTextureWizardController((CatalogTexture) null, preferences, factory, null)));
 #
+#     line("@ ITWC nulls");
+#     act("String, null preferences", () -> new ImportedTextureWizardController("x", null, factory, null));
+#     act("String, null view factory", () -> new ImportedTextureWizardController("x", preferences, null, null));
+#     act("CatalogTexture, null preferences", () -> new ImportedTextureWizardController(oak, null, factory, null));
+#     act("CatalogTexture, null view factory", () -> new ImportedTextureWizardController(oak, preferences, null, null));
+#     act("CatalogTexture, all null", () -> new ImportedTextureWizardController(oak, null, null, null));
+#     act("null preferences", () -> new ImportedTextureWizardController(null, factory, null));
+#     act("null view factory", () -> new ImportedTextureWizardController(preferences, null, null));
+#
 #     line("@ ITWC drive");
 #     final TexturesCategory wood = label(new TexturesCategory("Wood"), "wood");
 #     final TexturesCatalog catalog = preferences.getTexturesCatalog();
@@ -863,6 +872,21 @@ F createImportedTextureWizardStepsView null null preferences controller
 S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
 F createImportedTextureWizardStepsView null null preferences controller
 S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false
+@ ITWC nulls
+A String, null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A String, null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedTextureWizardStepsView(com.eteks.sweethome3d.model.CatalogTexture, String, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController)" because "this.viewFactory" is null
+A CatalogTexture, null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A CatalogTexture, null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedTextureWizardStepsView(com.eteks.sweethome3d.model.CatalogTexture, String, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController)" because "this.viewFactory" is null
+A CatalogTexture, all null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A null view factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createImportedTextureWizardStepsView(com.eteks.sweethome3d.model.CatalogTexture, String, com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ImportedTextureWizardController)" because "this.viewFactory" is null
 @ ITWC drive
 F createImportedTextureWizardStepsView null null preferences controller
 S step=IMAGE back=false next=false last=false view=ImportedTextureWizardSteps-view icon=resources/importedTextureWizard.png title='importTextureWizard.title' resizable=false image=null name=null category=null creator=null width=0.0 height=0.0 valid=false

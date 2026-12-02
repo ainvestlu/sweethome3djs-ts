@@ -106,3 +106,32 @@ test('ImportedTextureWizardController.TextureAttributesStepState() follows the n
   const state = new TextureAttributesStepState(controller);
   assert.equal(state.getStep(), Step.ATTRIBUTES); // ITWC:427-430
 });
+
+test('ImportedTextureWizardController.setWidth(float) and setHeight(float) take the float of the numbers they are given (ITWC:290-314; defect 306)', () => {
+  const c = setUp();
+  const controller = new ImportedTextureWizardController(c.preferences, c.factory, c.manager);
+  const events = recorder();
+  controller.addPropertyChangeListener('WIDTH', events);
+  controller.addPropertyChangeListener('HEIGHT', events);
+  // Printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/wizard/java-output.txt, "@ ITWC drive"): WIDTH 0.0 -> 10.1 and HEIGHT 0.0 ->
+  // 20.3, the floats, read back here with Math.fround
+  controller.setWidth(10.1);
+  controller.setHeight(20.3);
+  controller.setWidth(10.1); // the same float: nothing fired (ITWC:291)
+  assert.deepEqual([controller.getWidth(), controller.getHeight()], [Math.fround(10.1), Math.fround(20.3)]);
+  assert.deepEqual(events.events, [['WIDTH', 0, Math.fround(10.1)], ['HEIGHT', 0, Math.fround(20.3)]]);
+});
+
+test('ImportedTextureWizardController\'s attributes step keeps the ratio with a float quotient and a float product (ITWC:390-405; defect 307)', () => {
+  const c = setUp();
+  const controller = new ImportedTextureWizardController(c.preferences, c.factory, c.manager);
+  controller.setImage(image);
+  controller.setWidth(1234.567);
+  controller.setHeight(2880.6562);
+  controller.goToNextStep();
+  // Printed by OpenJDK 21 on bb90e71 ("@ ITWC ratios", setHeight -0.1): the width becomes 1234.567f * (-0.1f / 2880.6562f) computed in
+  // floats, -0.042857148; the quotient taken as a double gives -0.042857144
+  controller.setHeight(-0.1);
+  assert.equal(controller.getWidth(), Math.fround(-0.042857148));
+  assert.equal(page.Float.toString(controller.getWidth()), '-0.042857148');
+});

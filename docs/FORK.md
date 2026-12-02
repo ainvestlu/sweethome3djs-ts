@@ -543,6 +543,8 @@ the 15 counted are, in order:
 | 303 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.setScaleDistance`, `setScaleDistancePoints` and `setOrigin` compared, held and fired the doubles they were given where Java's `Float` and `float` parameters take their floats (the background image made of them too) | `git log --grep "(defects 303-305)"` |
 | 304 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.setScaleDistance` compared the scale distances by value, so 0 and -0 did not replace each other, where Java compares its two `Float` objects by reference and fires them | `git log --grep "(defects 303-305)"` |
 | 305 | viewcontroller wave, plan 1, Task 4: `BackgroundImageWizardController.finish()` without a scale distance made an image of scale 0 and posted its edit where Java's unboxing throws a `NullPointerException` | `git log --grep "(defects 303-305)"` |
+| 306 | viewcontroller wave, plan 1, Task 4: `ImportedTextureWizardController.setWidth` and `setHeight` compared, held and fired the doubles they were given where Java's `float` parameters take their floats | `git log --grep "(defects 306-307)"` |
+| 307 | viewcontroller wave, plan 1, Task 4: `ImportedTextureWizardController`'s attributes step kept the width and height ratio with a double quotient and a double product where Java divides and multiplies in floats | `git log --grep "(defects 306-307)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4531,6 +4533,30 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
   the first step does.
 - Proof: "BackgroundImageWizardController.finish() without a scale distance throws Java's NullPointerException ... (defect 305)", red
   before the fix (nothing thrown).
+
+### ImportedTextureWizardController.setWidth and setHeight used the doubles they were given (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 306)
+
+- Java: `setWidth(float)` and `setHeight(float)` (`ImportedTextureWizardController.java:290-314`) compare, hold and fire floats, and
+  `finish()` (`:119-120`) makes the `CatalogTexture` of them. Printed by OpenJDK 21 on bb90e71 (`tests/unit/fixtures/wizard/java-output.txt`,
+  "@ ITWC drive"): `setWidth(10.1f)` fires `WIDTH 0.0 -> 10.1` (the float).
+- Before: the doubles as they came (`10.1` held, fired and given to the texture).
+- After: `Math.fround` of the argument at entry.
+- Reach: the texture import wizard of the page (`JSViewFactory.createImportedTextureWizardStepsView`) passes its spinners' numbers.
+- Proof: "ImportedTextureWizardController.setWidth(float) and setHeight(float) take the float of the numbers they are given (defect
+  306)", red before the fix (`10.1` for `10.100000381469727`).
+
+### ImportedTextureWizardController kept the ratio in doubles (2026-12-02, viewcontroller wave, plan 1, Task 4; defect 307)
+
+- Java: the attributes step's width and height listeners (`ImportedTextureWizardController.java:390-405`) compute
+  `float ratio = (Float)ev.getNewValue() / (Float)ev.getOldValue()` and `setHeight(getHeight() * ratio)` (or the width) in floats.
+  Printed by OpenJDK 21 ("@ ITWC ratios"): width 1234.567 and height 2880.6562, `setHeight(-0.1f)` gives the width -0.042857148.
+- Before: the quotient and the product in doubles (-0.042857144 after defect 306's rounding at entry, which rounds the product but not
+  the quotient).
+- After: `Math.fround` of the quotient and of the product (each a correctly rounded float operation: the double result of two floats
+  rounded to a float).
+- Reach: the same wizard, whenever the width or the height is changed on its attributes step.
+- Proof: "ImportedTextureWizardController's attributes step keeps the ratio with a float quotient and a float product (defect 307)", red
+  before the fix and still red with defect 306's fix alone (`-0.04285714402794838` for `-0.04285714775323868`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
