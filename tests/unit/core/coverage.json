@@ -2839,12 +2839,12 @@
   },
   "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts": {
     "lines": {
-      "covered": 496,
-      "total": 496
+      "covered": 503,
+      "total": 503
     },
     "branches": {
-      "covered": 60,
-      "total": 63
+      "covered": 62,
+      "total": 65
     },
     "functions": {
       "covered": 38,

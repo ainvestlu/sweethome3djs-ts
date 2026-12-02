@@ -123,6 +123,13 @@ class ImportedTextureWizardController extends WizardController implements Contro
         if (this.texture != null){
             catalog.delete(this.texture);
         }
+        if (this.category == null) {
+            // Java hands the null category to TexturesCatalog.add, which throws where it first reads it: its binary search compares
+            // it with a category of the catalogue (TexturesCategory.compareTo reads category.name), or, in a catalogue without any,
+            // it reads its name to make a new one (TexturesCatalog.java:79-82; defect 313)
+            throw new TypeError(catalog.getCategoriesCount() > 0 ? 'Cannot read field "name" because "category" is null'
+                : 'Cannot invoke "com.eteks.sweethome3d.model.TexturesCategory.getName()" because "category" is null');
+        }
         catalog.add(this.category, newTexture);
     }
 

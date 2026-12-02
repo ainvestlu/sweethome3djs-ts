@@ -550,6 +550,7 @@ the 15 counted are, in order:
 | 310 | viewcontroller wave, plan 1, Task 4: `ImportedFurnitureWizardController`'s attributes step kept the proportions with a double quotient where Java divides and multiplies in floats | `git log --grep "(defects 308-310)"` |
 | 311 | viewcontroller wave, plan 1, Task 4 fix round 1: `PhotosController.setFileCompressionQuality` compared the qualities by value, so 0 and -0 did not replace each other, where Java compares its two `Float` objects by reference and fires them (defect 304's mismatch in the photo family) | `git log --grep "(defect 311)"` |
 | 312 | viewcontroller wave, plan 1, Task 5: `WizardController.goToNextStep()` and `goBackToPreviousStep()` with no step state threw the runtime's `TypeError` where Java throws a `NullPointerException` with OpenJDK's message | `git log --grep "(defect 312)"` |
+| 313 | viewcontroller wave, plan 1, Task 5: `ImportedTextureWizardController.finish()` without a category threw the runtime's `TypeError` from `TexturesCatalog.add` where Java throws a `NullPointerException` with OpenJDK's message, which depends on the catalogue | `git log --grep "(defect 313)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4629,6 +4630,23 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: none in the page (each wizard sets its first step in its constructor); a subclass that sets none does.
 - Proof: "WizardController.goToNextStep() and goBackToPreviousStep() with no step state throw Java's NullPointerException (WC:269-278;
   defect 312)" (`WizardController.test.mjs`), red before the fix (`Cannot read properties of null (reading 'goToNextStep')`).
+
+### ImportedTextureWizardController.finish() without a category (2026-12-02, viewcontroller wave, plan 1, Task 5; defect 313)
+
+- Java: `catalog.add(this.category, newTexture)` (`ImportedTextureWizardController.java:125`), after the edited texture left the
+  catalogue, hands the null category to `TexturesCatalog.add` (`TexturesCatalog.java:78-82`), which throws where it first reads it.
+  Printed by OpenJDK 21 on bb90e71 (compiled with `-g`): in a catalogue with a category, its binary search compares the category
+  (`TexturesCategory.compareTo`, `TexturesCategory.java:130`): `Cannot read field "name" because "category" is null` (the fixture's
+  "@ ITWC modify" prints it too); in a catalogue without any, including one whose only category left with the edited texture, it reads
+  the name to make a new category: `Cannot invoke "com.eteks.sweethome3d.model.TexturesCategory.getName()" because "category" is null`.
+- Before: the runtime's `TypeError` from the core's `TexturesCatalog.add`, whose parameter is typed non-null (`Cannot read properties of
+  null (reading 'getName')`, or `(reading 'name')`).
+- After: the controller, whose category the TypeScript types as nullable, checks it where Java hands it over and throws Java's message
+  for the catalogue it would reach (`docs/TESTING.md`, "Java exceptions in the core"); the edited texture is deleted first, as in Java.
+- Reach: none through the wizard (the attributes step keeps Finish disabled without a category); a call of `finish()` does.
+- Proof: "ImportedTextureWizardController.finish() without a category throws Java's NullPointerException of TexturesCatalog.add, after
+  the edited texture left the catalogue (... defect 313)" (`ImportedTextureWizardController.test.mjs`), red before the fix (`Cannot read
+  properties of null (reading 'getName')`).
 
 ### The dead idioms and the stage-2 line drops of the wizard family (2026-12-02, viewcontroller wave, plan 1, Task 4)
 

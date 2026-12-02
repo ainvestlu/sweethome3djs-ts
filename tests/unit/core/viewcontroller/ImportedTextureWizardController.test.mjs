@@ -3,6 +3,7 @@
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/ImportedTextureWizardController.java`), cited ITWC:<line>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
@@ -11,6 +12,7 @@ const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedTextureWizardController, CatalogTexture, URLContent, TexturesCatalog, TexturesCategory } = page;
 const { Step, TextureImageStepState, TextureAttributesStepState, ImportedTextureWizardStepState } = ImportedTextureWizardController;
 const image = new URLContent('test://texture.png');
+const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 function setUp() {
   const preferences = testPreferences(page);
@@ -266,4 +268,29 @@ test('ImportedTextureWizardController.getStepState() answers the current step st
   controller.goToNextStep();
   assert.equal(controller.getStepState(), controller.getTextureAttributesStepState());
   assert.notEqual(controller.getTextureImageStepState(), controller.getTextureAttributesStepState());
+});
+
+test('ImportedTextureWizardController.finish() without a category throws Java\'s NullPointerException of TexturesCatalog.add, after the edited texture left the catalogue (ITWC:118-127, TexturesCatalog.java:78-82; defect 313)', () => {
+  // printed by OpenJDK 21 on bb90e71 (the controller and TexturesCatalog compiled with -g): add(null, texture) reads the category's
+  // name to make a new category in a catalogue without any (TexturesCatalog.java:82), or compares it with a category first
+  // (TexturesCategory.compareTo, TexturesCategory.java:130; the "@ ITWC modify" section of the fixture prints the same)
+  const empty = setUp();
+  const first = new ImportedTextureWizardController(empty.preferences, empty.factory, null);
+  first.setName('wood');
+  assert.throws(() => first.finish(), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.TexturesCategory.getName()" because "category" is null');
+  assert.equal(empty.catalog.getCategoriesCount(), 0);
+  const one = setUp();
+  one.catalog.add(new TexturesCategory('Floor'), new CatalogTexture('oak', null, 10, 10));
+  const second = new ImportedTextureWizardController(one.preferences, one.factory, null);
+  second.setName('wood');
+  assert.throws(() => second.finish(), (e) => e instanceof PageTypeError && e.message === 'Cannot read field "name" because "category" is null');
+  // the edited texture is deleted first (ITWC:123-125): its category, the only one, goes with it
+  const own = setUp();
+  const oak = new CatalogTexture('oak', null, 10, 10);
+  own.catalog.add(new TexturesCategory('Floor'), oak);
+  const modify = new ImportedTextureWizardController(oak, own.preferences, own.factory, null);
+  assert.throws(() => modify.finish(), (e) => e instanceof PageTypeError
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.TexturesCategory.getName()" because "category" is null');
+  assert.equal(own.catalog.getCategoriesCount(), 0);
 });
