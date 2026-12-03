@@ -89,6 +89,10 @@ class Compass extends HomeObject implements Selectable {
             this.y = yOrDiameter;
             this.diameter = diameter as number;
         }
+        // Java's float parameters of the constructors (Compass.java:71-88, defect 330)
+        this.x = Math.fround(this.x);
+        this.y = Math.fround(this.y);
+        this.diameter = Math.fround(this.diameter);
         this.visible = true;
         this.northDirection = 0;
         this.timeZone = Compass.DEFAULT_TIME_ZONE;
@@ -110,6 +114,7 @@ class Compass extends HomeObject implements Selectable {
      * change notification.
      */
     public setX(x: number): void {
+        x = Math.fround(x); // Java's float parameter (defect 330)
         if (x !== this.x) {
             const oldX = this.x;
             this.x = x;
@@ -128,6 +133,7 @@ class Compass extends HomeObject implements Selectable {
      * change notification.
      */
     public setY(y: number): void {
+        y = Math.fround(y); // Java's float parameter (defect 330)
         if (y !== this.y) {
             const oldY = this.y;
             this.y = y;
@@ -146,6 +152,7 @@ class Compass extends HomeObject implements Selectable {
      * notification.
      */
     public setDiameter(diameter: number): void {
+        diameter = Math.fround(diameter); // Java's float parameter (defect 330)
         if (diameter !== this.diameter) {
             const oldDiameter = this.diameter;
             this.diameter = diameter;
@@ -180,6 +187,7 @@ class Compass extends HomeObject implements Selectable {
      * change notification.
      */
     public setNorthDirection(northDirection: number): void {
+        northDirection = Math.fround(northDirection); // Java's float parameter (defect 330)
         if (northDirection !== this.northDirection) {
             const oldNorthDirection = this.northDirection;
             this.northDirection = northDirection;
@@ -198,6 +206,7 @@ class Compass extends HomeObject implements Selectable {
      * notification.
      */
     public setLatitude(latitude: number): void {
+        latitude = Math.fround(latitude); // Java's float parameter (defect 330)
         if (latitude !== this.latitude) {
             const oldLatitude = this.latitude;
             this.latitude = latitude;
@@ -215,6 +224,7 @@ class Compass extends HomeObject implements Selectable {
      * change notification.
      */
     public setLongitude(longitude: number): void {
+        longitude = Math.fround(longitude); // Java's float parameter (defect 330)
         if (longitude !== this.longitude) {
             const oldLongitude = this.longitude;
             this.longitude = longitude;
@@ -307,6 +317,8 @@ class Compass extends HomeObject implements Selectable {
 
     /** Moves this compass of (<code>dx</code>, <code>dy</code>) units, its center the float sums Java stores (Compass.java:308-311, defect 285). */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameters (Compass.java:308, defect 330)
+        dy = Math.fround(dy);
         this.setX(Math.fround(this.x + dx));
         this.setY(Math.fround(this.y + dy));
     }

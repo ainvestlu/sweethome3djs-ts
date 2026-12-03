@@ -567,6 +567,7 @@ the 15 counted are, in order:
 | 327 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, `setX`, `setY`, `setElevation`, `setAngle`, `setPitch` and `move` of `Label` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 327)"` |
 | 328 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the points methods, `setThickness`, `setDashOffset`, `setElevation`, `setDashPattern` and `move` of `Polyline` used a double argument as it came, where Java's float parameters (and `float []`, `float [][]`) take their floats | `git log --grep "(defect 328)"` |
 | 329 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the nine float setters and `move` of `DimensionLine` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 329)"` |
+| 330 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the six float setters and `move` of `Compass` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 330)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4964,6 +4965,17 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Reach: the dimension line dialog and the plan's drawing (`DimensionLineController`, `PlanController`; later plans) pass doubles.
 - Proof: "the float parameters of the constructors, the setters and move take the float of a double (DimensionLine.java:65-103, defect 329)"
   (`DimensionLine.test.mjs`), red before the fix.
+
+### Compass took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 330)
+
+- Java: the constructors take `float x, y, diameter` (`Compass.java:71`, `:82`), `setX`, `setY`, `setDiameter`, `setNorthDirection`,
+  `setLatitude`, `setLongitude` a `float` (`:103`, `:123`, `:143`, `:181`, `:201`, `:221`) and `move` two floats (`:308`). (The private
+  class `GeographicPoint`'s constructor is not a public one: left.)
+- Before: the double used as it came (`setLatitude(0.7)` held `0.7`, Java holds `0.699999988079071`).
+- After: `Math.fround` at entry of each, the constructors at the stored fields.
+- Reach: the compass dialog and the plan's compass drawing (`CompassController`, `PlanController`; later plans) pass doubles.
+- Proof: "the float parameters of the constructors, the setters and move take the float of a double (Compass.java:71-88, defect 330)"
+  (`Compass.test.mjs`), red before the fix; the setters test's latitude and longitude now expect the floats Java stores.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

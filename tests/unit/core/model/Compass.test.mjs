@@ -102,13 +102,14 @@ test('Compass setters store the value and tell the listeners once; an equal valu
   compass.setLongitude(-0.06);
   compass.setLongitude(-0.06);
   assert.deepEqual([compass.getX(), compass.getY(), compass.getDiameter(), compass.getNorthDirection()], [10, 20, 40, 1.5]);
-  assert.deepEqual([compass.getLatitude(), compass.getLongitude()], [0.7, -0.06]);
+  // the float parameters of CO:201 and CO:221 hold the floats of 0.7 and -0.06 (defect 330)
+  assert.deepEqual([compass.getLatitude(), compass.getLongitude()], [Math.fround(0.7), Math.fround(-0.06)]);
   assert.equal(heard.length, 6);
   assert.deepEqual(heard.slice(0, 4), [['X', 100, 10], ['Y', 200, 20], ['DIAMETER', 50, 40], ['NORTH_DIRECTION', 0, 1.5]]);
   assert.equal(heard[4][0], 'LATITUDE');
   closeTo(heard[4][1], 0.8982628, 'old latitude'); // Greenwich, a Java float
-  assert.equal(heard[4][2], 0.7);
-  assert.deepEqual(heard[5], ['LONGITUDE', 0, -0.06]);
+  assert.equal(heard[4][2], Math.fround(0.7));
+  assert.deepEqual(heard[5], ['LONGITUDE', 0, Math.fround(-0.06)]);
 });
 
 test('Compass.setVisible stores the flag and tells the listeners the opposite as old value', () => {
@@ -338,4 +339,31 @@ test('Compass.move stores the float sums Java stores (CO:308-311, defect 285)', 
   const compass = new Compass(f(0.1), f(0.7), 100);
   compass.move(f(0.2), f(0.1));
   assert.deepEqual([compass.getX(), compass.getY()], [f(0.3), f(0.8)]);
+});
+
+test('the float parameters of the constructors, the setters and move take the float of a double (Compass.java:71-88, defect 330)', () => {
+  // Compass.java:71 :82 float x, y, diameter of the constructors, :103 :123 :143 :181 :201 :221 setX, setY, setDiameter, setNorthDirection,
+  // setLatitude, setLongitude (float), :308 move(float, float). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  for (const compass of [new Compass(94.4, 0.3, 1 / 3), new Compass('c', 94.4, 0.3, 1 / 3)]) {
+    assert.deepEqual([compass.getX(), compass.getY(), compass.getDiameter()], [f(94.4), f(0.3), f(1 / 3)]);
+  }
+  const compass = new Compass(1, 2, 3);
+  const heard = [];
+  compass.addPropertyChangeListener((event) => heard.push(event.getPropertyName()));
+  for (const [setter, getter, value, name] of [['setX', 'getX', 94.4, 'X'], ['setY', 'getY', 0.3, 'Y'],
+    ['setDiameter', 'getDiameter', 1 / 3, 'DIAMETER'], ['setNorthDirection', 'getNorthDirection', 0.9, 'NORTH_DIRECTION'],
+    ['setLatitude', 'getLatitude', 0.3, 'LATITUDE'], ['setLongitude', 'getLongitude', 1e-7, 'LONGITUDE']]) {
+    heard.length = 0;
+    compass[setter](value);
+    assert.equal(compass[getter](), f(value), setter);
+    assert.deepEqual(heard, [name], setter);
+    compass[setter](value); // the double rounds to the float held: no change
+    compass[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+  const moved = new Compass(f(0.1), f(0.2), 3);
+  moved.move(0.2, 0.7);
+  assert.deepEqual([moved.getX(), moved.getY()], [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))]);
 });

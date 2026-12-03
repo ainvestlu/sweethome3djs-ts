@@ -595,8 +595,8 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 989,
-      "total": 989
+      "covered": 1001,
+      "total": 1001
     },
     "branches": {
       "covered": 58,
