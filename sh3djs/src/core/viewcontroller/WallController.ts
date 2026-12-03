@@ -176,8 +176,8 @@ class WallController implements Controller {
     }
 
     /**
-     * Returns <code>pattern.equals(other)</code>: the pattern's own <code>equals</code> (a <code>HomeTexture</code> compares its fields), else
-     * <code>Object.equals</code>, the identity (a <code>CatalogTexture</code> or the application's default patterns); the caller has checked that
+     * Returns <code>pattern.equals(other)</code>: the pattern's own <code>equals</code> (<code>HomeTexture</code>, <code>CatalogTexture</code>,
+     * <code>DefaultPatternTexture</code>), else <code>Object.equals</code>, the identity, for a <code>TextureImage</code> that has none; the caller has checked that
      * <code>pattern</code> is not null.
      */
     private static patternEquals(pattern: TextureImage, other: TextureImage | null): boolean {

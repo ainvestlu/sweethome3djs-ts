@@ -939,11 +939,10 @@ dialogs are stubs: item 15)
 - **V2-T6-3:** the test is a scenario file read by two interpreters, not hand-written pairs of Java and JavaScript: `tests/unit/fixtures/wall-controller/scenarios.txt` (commands, `tests/unit/support/wall-scenarios.mjs`
   describes them) is played by reflection on the bb90e71 controllers by the program of `java-output.txt`'s `#` lines and on the core by the test, which compares each section line by line. A boxed argument equal to the
   value its getter holds is passed as the held box by the Java side (V1-T6-1); `d:<n>` is a double the JS caller passes where Java passes the float it casts to; `in:<n>` is n inches in centimetres (only values whose
-  float and double results agree: 10.5, 0.5, 1.25, 96, 4, 0.0625, 0.03125; item 43 for the others); `pat:<name>` is a texture with no `equals`, as the application's default patterns are. Cost: the interpreter is test code
+  float and double results agree: 10.5, 0.5, 1.25, 96, 4, 0.0625, 0.03125; item 43 for the others); `pat:<name>` is a texture with no `equals` of its own (so `Object.equals`, the identity): a synthetic case, since `HomeTexture`, `CatalogTexture` and `DefaultPatternTexture` (`UserPreferences.js:1282`, equal by name; `io/DefaultPatternTexture.java`) all have one. Cost: the interpreter is test code
   that a Java change would not follow; the scenarios are the specification.
-- **V2-T6-4:** `WallController.patternEquals` is a private typed `Object.equals` (the pattern's own `equals`, else the identity: `DefaultPatternTexture`, the application's default wall pattern, has none), after Java's
-  `NullPointerException` for a null pattern (defect 387). The older constructor test's preferences gained a wall pattern, as the application's always have. Cost: a second place that knows `TextureImage` has no `equals`
-  (`HomeTexture` casts the same way).
+- **V2-T6-4:** `WallController.patternEquals` is a private typed `Object.equals` (the pattern's own `equals`, else the identity for a `TextureImage` that has none: the interface has no `equals` in TypeScript, and Java's `Object.equals` is the fallback), after Java's
+  `NullPointerException` for a null pattern (defect 387). The older constructor test's preferences gained a wall pattern, as the application's always have. Cost: none beyond the cast (`HomeTexture` casts the same way); the identity branch is reached only by a `TextureImage` that is none of the three classes, which the `pat:` scenario stands for.
 - **V2-T6-5:** Java's private statics `doModifyWalls`, `undoModifyWalls` and `moveWallPoints` are public in the core (the nested undoable edit calls them, as `DimensionLineController`'s); `updateProperties` is
   protected as Java's; the public `setLength`, `setDistanceToEndPoint`, `setXEnd` and `setYEnd` take Java's private boolean and the `fresh` flag as optional trailing parameters (one method for the two Java shapes). Cost: a
   wider API.

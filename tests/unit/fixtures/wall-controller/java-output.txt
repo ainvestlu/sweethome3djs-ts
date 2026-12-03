@@ -221,7 +221,7 @@
 #     return t;
 #   }
 #
-#   /** A TextureImage with no equals of its own, as the application's default patterns are: Object.equals, the identity. */
+#   /** A TextureImage with no equals of its own (HomeTexture, CatalogTexture and DefaultPatternTexture all have one): Object.equals, the identity. */
 #   static final Map<String, TextureImage> PLAIN = new HashMap<String, TextureImage>();
 #   static TextureImage plain(final String name) {
 #     TextureImage t = PLAIN.get(name);

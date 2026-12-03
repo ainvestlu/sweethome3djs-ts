@@ -14,7 +14,7 @@
 //                                       controllers), lbt or rbt (the textures of the baseboard controllers)
 //   state | walls | modify | undo <i> | redo <i> | view
 // A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), in:<n> (n inches in centimetres), c:<hex> (an Integer colour), true or false, e:<NAME> (a
-// constant of the enum the method takes), tex:<name> (a texture), pat:<name> (a pattern with no equals of its own), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
+// constant of the enum the method takes), tex:<name> (a texture), pat:<name> (a pattern with no equals of its own: Object.equals, the identity), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
 // A boxed argument equal to the value the getter of the setter holds is passed as the held box by the Java program, as a JS caller has no
 // boxes (V1-T6-1): the core compares by value. An "A" line is printed for each command, an "X" line when it throws.
 import { pageArray } from './core.mjs';
@@ -48,7 +48,7 @@ export function playScenario(page, commands, makePreferences) {
     }
     return textures.get(name);
   };
-  // a TextureImage with no equals of its own, as the application's default patterns are: Object.equals, the identity
+  // a TextureImage with no equals of its own (HomeTexture, CatalogTexture and DefaultPatternTexture all have one): Object.equals, the identity
   const plains = new Map();
   const plain = (name) => {
     if (!plains.has(name)) {
