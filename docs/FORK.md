@@ -605,6 +605,7 @@ the 15 counted are, in order:
 | 365 | viewcontroller wave, plan 2, Task 5: `PolylineController` compared dash patterns with JavaScript's `!=` (two `NaN` never equal, `0` equal to `-0`) where Java calls `Arrays.equals`, and held the doubles of the pattern it was given | `git log --grep "(V2-T5, defect 365)"` |
 | 366 | viewcontroller wave, plan 2, Task 5: `PolylineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 366)"` |
 | 367 | viewcontroller wave, plan 2, Task 5: `LabelController.setFontSize`, `setPitch` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 367)"` |
+| 368 | viewcontroller wave, plan 2, Task 5: `LabelController.updateProperties` compared the labels' font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 368)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5555,6 +5556,20 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the label dialog's spinners (`JSViewFactory`) hand their numbers to the three setters; `createLabel` and `modifyLabels` copy them to the labels.
 - Proof: "setFontSize, setPitch and setElevation hold the floats they are given ... (LC:309-395 ...)" (`LabelController.test.mjs`), red before the fix
   (`E FONT_SIZE null double(7.62)`, the `-0.0` events missing); each of the three roundings and the `Object.is` put back to their old form turns it red.
+
+### LabelController compared font sizes and pitches with `===` where Java calls `Float.equals` (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 368)
+
+- Java: `updateProperties` keeps the first label's font size while `fontSize.equals(...)` (`LabelController.java:165-178`) and its pitch while
+  `pitch.equals(label.getPitch())` (`:191-200`); both are `Float.equals`, which compares `Float.floatToIntBits`: two `NaN` are equal, `0.0` and `-0.0` are
+  not. The elevation is compared as primitives (`elevation.floatValue() != ...`, `:213`), where `NaN` differs from everything and `-0.0` equals `0.0`.
+  Printed by OpenJDK 21 (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ LBC equals`): two labels whose style font size is `NaN` give
+  `size=NaN`, two with `NaN` pitches give `pitch=NaN`, a font size of `-0.0` against `0.0` gives `size=null`, and two `NaN` elevations still give
+  `elev=null`.
+- Before: `===`, which never holds for `NaN` (`size=null`, `pitch=null`) and holds for `-0` against `0` (`size=-0.0`).
+- After: `Object.is` for the two `Float.equals` (the values are floats, the model's `TextStyle` and `Label` round them), the elevation compare unchanged.
+  The colour (`Integer.equals`) and the text (`String.equals`) compare by value in both.
+- Proof: "LabelController(Home, ...) compares font sizes and pitches as Float.equals does ... (LC:165-218 ...)" (`LabelController.test.mjs`), red before the fix
+  (the three `S` lines), each of the two `Object.is` put back to `===` turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

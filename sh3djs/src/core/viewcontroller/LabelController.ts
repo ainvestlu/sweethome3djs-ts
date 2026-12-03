@@ -180,7 +180,7 @@ class LabelController implements Controller {
             let fontSize: number = firstLabel.getStyle() != null ? firstLabel.getStyle().getFontSize() : labelDefaultFontSize;
             for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
                 const label: Label = /* get */selectedLabels[i];
-                if (!(fontSize === (label.getStyle() != null ? label.getStyle().getFontSize() : labelDefaultFontSize))){
+                if (!Object.is(fontSize, label.getStyle() != null ? label.getStyle().getFontSize() : labelDefaultFontSize)){ // Float.equals (defect 368)
                     fontSize = null;
                     break;
                 }
@@ -199,7 +199,7 @@ class LabelController implements Controller {
             let pitch: number = firstLabel.getPitch();
             for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
                 const label: Label = /* get */selectedLabels[i];
-                if (!(pitch == null && label.getPitch() == null || pitch != null && (pitch === label.getPitch()))){
+                if (!(pitch == null && label.getPitch() == null || pitch != null && Object.is(pitch, label.getPitch()))){ // Float.equals (defect 368)
                     pitch = null;
                     break;
                 }

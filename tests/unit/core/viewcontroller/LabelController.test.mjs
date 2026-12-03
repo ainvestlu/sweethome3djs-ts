@@ -229,6 +229,38 @@ test('LabelController(Home, ...) takes the properties the selected labels share,
   compare(t, 'LBC construct');
 });
 
+test('LabelController(Home, ...) compares font sizes and pitches as Float.equals does and elevations as floats (LC:165-218; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new LabelController(home, tracePreferences(page, t), t.viewFactory(), null);
+  const h1 = new Home();
+  const [n1, n2, n3] = [t.label(new Label('n', 0, 0), 'n1'), t.label(new Label('n', 0, 0), 'n2'), t.label(new Label(null, 0, 0), 'n3')];
+  n1.setPitch(NaN);
+  n2.setPitch(NaN);
+  n1.setStyle(new TextStyle(NaN));
+  n2.setStyle(new TextStyle(NaN));
+  n1.setElevation(NaN);
+  n2.setElevation(NaN);
+  for (const l of [n1, n2, n3]) {
+    h1.addLabel(l);
+  }
+  h1.setSelectedItems([n1, n2]);
+  t.line(`S NaN pitch, font size and elevation ${P.state(make(h1))}`);
+  n2.setPitch(0);
+  n1.setPitch(-0);
+  t.line(`S zero pitches ${P.state(make(h1))}`);
+  n1.setStyle(new TextStyle(-0));
+  n2.setStyle(new TextStyle(0));
+  n1.setElevation(-0);
+  n2.setElevation(0);
+  t.line(`S zero signs of the font size and the elevation ${P.state(make(h1))}`);
+  h1.setSelectedItems([n1, n3]);
+  t.line(`S a null text ${P.state(make(h1))}`);
+  h1.setSelectedItems([n3, n1]);
+  t.line(`S a null text first ${P.state(make(h1))}`);
+  compare(t, 'LBC equals');
+});
+
 test('LabelController setText, setAlignment, setFontName and setColor fire Java\'s events (LC:254-350; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
