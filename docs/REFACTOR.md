@@ -977,7 +977,7 @@ dialogs are stubs: item 15)
   not follow; the scenarios are the specification.
 - **V2-T7-2:** item 6 does not apply: `RoomController.java` has no degree and no radian (checked with `grep` on the Java at bb90e71 and on the core), so V2-D asks nothing of it and Review Focus 4 does not reach it. Item 38
   closes for the class (defect 388, V2-E). Cost if wrong: none.
-- **V2-T7-3 (the fresh boxes, the call list of the brief):** `RoomController`'s setters hold only a value and fire it (the three paints, the colours and the shininesses add a call to `setXPaint`), and `PropertyChangeSupport`
+- **V2-T7-3 (the fresh boxes, the call list of the brief):** `RoomController`'s setters hold only a value and fire it (the three colour setters add a call to `setXPaint(COLORED)`, `RoomController.java:840-847, 914-921, 1020-1027`; the shininess setters store and fire only, `:878-884, :952-958, :1062-1068`; the paint setters call nothing; the texture controllers' listeners call the paint setters with an enum constant), and `PropertyChangeSupport`
   drops an event whose old and new values are `equals`, so a fresh box can only show where a setter's body has a side effect other than the assignment and the event. Every setter-to-setter call of `RoomController.java`:
   `getFloorTextureController` / `getCeilingTextureController` / `getWallSidesTextureController`'s listeners call `setFloorPaint` / `setCeilingPaint` / `setWallSidesPaint(RoomPaint.TEXTURED)` (an enum constant, identity
   is value); `setFloorColor` / `setCeilingColor` / `setWallSidesColor` call their paint setter with `RoomPaint.COLORED` (idem); `updateProperties` calls `setName` (a `String` held by the room), `setAreaVisible`,

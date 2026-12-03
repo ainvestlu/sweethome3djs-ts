@@ -5993,6 +5993,9 @@ the hit-test queries, item 24, are out of scope).
   `List.remove` helpers, 9 of the three listener classes (6 and their `export class` lines), 2 of the array lambda and the loop's, and 8 new: where the message says "the Map's 14, the arraycopy's 5, the remove helpers'
   4, the classes' 6" only the arraycopy's is right. The totals (lines 2 008 -> 1 884, branches 470 of 484 -> 447 of 449, functions 80 of 82 -> 74 of 74) were read from the record and are right. The coverage
   report counts the lines of the file, so the stage-3 drop (1 884 -> 1 809) is the shorter file, with 5 more functions (the four `WallSide` getters and `maxHeightOf`).
+- Wrong on one point: the stage-3 commit message 9a0acc4 (and the comment it describes, and the first report) say the one non-null assertion is Java's `HashMap.get` of a key that is in the map. It is not: `existingWalls` is
+  filled once, from the wall sides at the first split, so a half made by an earlier split and split again is no key and `existingWalls.get(wall)` is null (`RoomController.java:1229`); only a wall of the home (`:1276`) was a key
+  from the start. The fix round types the value `ModifiedWall | undefined` and asserts it where it is used, inside the `contains(splitWall)` branch.
 - Dead JSweet idioms removed at stage 2 (U-1), each with why no Java-legal call reached it: the `HashMap` helper arrows (`containsKey`, `put` and `get` over an `entries` list: a wall is never a null key and `Wall`
   has no `equals`, `getKey` and `getValue` are never called) and the `System.arraycopy` helper's overlapping-copy side (a copy of one array onto itself) and `List.remove`'s not-found side (the split wall side is always in its
   list); each is what Java does in `Map`, `slice` and `indexOf` / `splice`.

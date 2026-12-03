@@ -1014,7 +1014,7 @@ class RoomController implements Controller {
                        changes: { deletedWalls: RoomController.ModifiedWall[], addedWalls: RoomController.ModifiedWall[], selectedItems: Selectable[] } | null): boolean {
         let existingWalls: Map<Wall, RoomController.ModifiedWall> | null = null;
         const newWalls: Wall[] = [];
-        let split: { wallSide: RoomController.WallSide, firstWall: Wall, secondWall: Wall, deletedWall: RoomController.ModifiedWall,
+        let split: { wallSide: RoomController.WallSide, firstWall: Wall, secondWall: Wall, deletedWall: RoomController.ModifiedWall | undefined,
             changes: { deletedWalls: RoomController.ModifiedWall[], addedWalls: RoomController.ModifiedWall[], selectedItems: Selectable[] } } | null;
         do {
             split = null;
@@ -1064,8 +1064,8 @@ class RoomController implements Controller {
                                             }
                                         }
 
-                                        // the wall is one of the keys: Java's HashMap.get
-                                        const deletedWall: RoomController.ModifiedWall = existingWalls.get(wall)!;
+                                        // Java's HashMap.get: null (undefined here) for a half made by an earlier split, which is no key
+                                        const deletedWall: RoomController.ModifiedWall | undefined = existingWalls.get(wall);
                                         const wallAtStart: Wall | null = wall.getWallAtStart();
                                         if (wallAtStart != null) {
                                             firstWall.setWallAtStart(wallAtStart);
@@ -1116,7 +1116,8 @@ class RoomController implements Controller {
                 newWalls.push(secondWall);
                 const splitWall: Wall = splitWallSide.getWall();
                 if (this.home.getWalls().indexOf(splitWall) >= 0) {
-                    splitChanges.deletedWalls.push(deletedWall);
+                    // the wall is one of the home's, so it was one of the keys from the start (the assertion is that)
+                    splitChanges.deletedWalls.push(deletedWall!);
                 } else {
                     // Remove from newWalls in case it was a wall split twice
                     for (let i = newWalls.length - 1; i >= 0; i--) {
