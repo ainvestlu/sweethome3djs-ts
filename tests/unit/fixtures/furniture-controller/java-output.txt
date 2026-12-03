@@ -2516,3 +2516,125 @@ P p1 286.6 111.55 0.0 1.79 vis=true lvl=null mov=true
 P p2 -279.62927 -80.0 0.0 4.42 vis=true lvl=null mov=true
 P p3 -53.706886 -151.129 0.0 1.7 vis=true lvl=null mov=true
 P p4 146.6425 359.1 0.0 1.1 vis=true lvl=null mov=true
+@ the highest surrounding piece is chosen by float elevations that tie (witness 1)
+A piece s0 plain 150 100 267.09 0 0 115.11 0 drop=0.44999998807907104
+A piece s1 plain 150 100 383.28 0 0 188.15707 0 drop=0.12300000339746475
+A piece t plain 10 10 20 0 0 5 0
+A new
+A select t
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s0 0.0 0.0 115.11 0.0 vis=true lvl=null mov=true
+P s1 0.0 0.0 188.15707 0.0 vis=true lvl=null mov=true
+P t 0.0 0.0 235.3005 0.0 vis=true lvl=null mov=true
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R s0
+@ resetFurnitureElevation adds the float elevations of the pieces and of their levels (witness 2)
+A level l1 Ground 0.1 12 250
+A level l2 First 100.6 12 250
+A piece s0 plain 150 100 30.3 0 0 37.7 0 drop=0.123 level=l2
+A piece s1 plain 150 100 20 0 0 100 0 drop=0.07 level=l2
+A piece s2 plain 150 100 30.3 0 0 100.000008 0 drop=0.3 level=l1
+A piece t plain 10 10 20 -2.2 -1.6 0 0 level=l2
+A new
+A call home.setSelectedLevel i:l2
+A select t
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s0 0.0 0.0 37.7 0.0 vis=true lvl=l2 mov=true
+P s1 0.0 0.0 100.0 0.0 vis=true lvl=l2 mov=true
+P s2 0.0 0.0 100.00001 0.0 vis=true lvl=l1 mov=true
+P t -2.2 -1.6 8.590012 0.0 vis=true lvl=l2 mov=true
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R s2
+@ resetFurnitureElevation adds the float elevations of the pieces and of their levels (witness 3)
+A level l1 Ground 12.345 12 250
+A level l2 First 262 12 250
+A piece s0 plain 150 100 30.3 0 0 100.000001 0 drop=0.123 level=l2 pitch=1.5707964
+A piece s1 plain 150 100 30.3 0 0 100.000008 0 drop=1 level=l1
+A piece s2 plain 150 100 40.7 0 0 37.7 0 drop=0.25 level=l1
+A piece t plain 10 10 20 -0.5 -1.5 40.2 0 level=l1
+A new
+A call home.setSelectedLevel i:l2
+A select t
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s0 0.0 0.0 100.0 0.0 vis=true lvl=l2 mov=true
+P s1 0.0 0.0 100.00001 0.0 vis=true lvl=l1 mov=true
+P s2 0.0 0.0 37.7 0.0 vis=true lvl=l1 mov=true
+P t -0.5 -1.5 379.95502 0.0 vis=true lvl=l1 mov=true
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R s0
+@ the margin of a surrounding piece is a float of the smallest side (witness 4)
+A piece s plain 44.99671936035156 60 80 0 0 5 0
+A piece t plain 34.39408874511719 34.39408874511719 20 12.180131912231445 0 0 0
+A new
+A call c.getSurroundingFurniture i:t
+R [s]
+@ the margin of a surrounding piece is a float of the smallest side (witness 5)
+A piece s plain 124.30000305175781 100.63999938964844 80 0 0 5 0
+A piece t plain 4.94140625 4.94140625 20 -60.66757583618164 0 0 0
+A new
+A call c.getSurroundingFurniture i:t list: 0.2 false
+R [s]
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R null
+A select t
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s 0.0 0.0 5.0 0.0 vis=true lvl=null mov=true
+P t -60.667576 0.0 0.0 0.0 vis=true lvl=null mov=true
+@ resetFurnitureElevation adds the float elevations of the pieces and of their levels (witness 6)
+A level l1 Ground 3.3 12 250
+A level l2 First 100.6 12 250
+A piece s0 plain 150 100 333.3 0 0 100.000001 0 drop=0.123 level=l1 pitch=1.5707964
+A piece s1 plain 150 100 40.7 0 0 100.000001 0 drop=0.07 level=l1
+A piece s2 plain 150 100 333.3 0 0 100.000008 0 drop=0.07 level=l1 pitch=1.5707964
+A piece t plain 10 10 20 -2.8 4.0 40.2 0 level=l1
+A new
+A call home.setSelectedLevel i:l2
+A select t
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s0 0.0 0.0 100.0 0.0 vis=true lvl=l1 mov=true
+P s1 0.0 0.0 100.0 0.0 vis=true lvl=l1 mov=true
+P s2 0.0 0.0 100.00001 0.0 vis=true lvl=l1 mov=true
+P t -2.8 4.0 433.3 0.0 vis=true lvl=l1 mov=true
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R s0
+@ a surrounding piece at Float.MIN_VALUE elevation is not higher than it (witness 7)
+A piece s plain 150 100 50 0 0 1.4E-45 0 drop=0
+A piece t plain 10 10 20 0 0 5 0
+A new
+A select t
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s 0.0 0.0 1.4E-45 0.0 vis=true lvl=null mov=true
+P t 0.0 0.0 0.0 0.0 vis=true lvl=null mov=true
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R null
+@ getSurroundingFurniture and getHighestSurroundingPieceOfFurniture of pieces on two levels with float elevations
+A level l1 Ground 12.345 12 250
+A level l2 First 262.7 12 250
+A piece s plain 150 100 300.3 0 0 3.3 0 drop=0.123 level=l1
+A piece u plain 150 100 33.3 0 0 100.000004 0 drop=0.07 level=l2
+A piece t plain 10 10 20 0 0 5 0 level=l2
+A new
+A call home.setSelectedLevel i:l2
+A select t
+A call c.getSurroundingFurniture i:t
+R [s,u]
+A call c.getHighestSurroundingPieceOfFurniture i:t
+R u
+A call c.resetFurnitureElevation
+U posted undoResetElevation undo=Undo undoResetElevation redo=Redo undoResetElevation significant=true
+A pieces
+P s 0.0 0.0 3.3 0.0 vis=true lvl=l1 mov=true
+P u 0.0 0.0 100.00001 0.0 vis=true lvl=l2 mov=true
+P t 0.0 0.0 102.33101 0.0 vis=true lvl=l2 mov=true

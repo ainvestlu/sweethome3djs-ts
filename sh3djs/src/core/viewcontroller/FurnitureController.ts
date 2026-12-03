@@ -1368,12 +1368,12 @@ class FurnitureController implements Controller {
                 if (highestSurroundingPiece != null){
                     let elevation: number = highestSurroundingPiece.getElevation();
                     if (highestSurroundingPiece.isHorizontallyRotated()){
-                        elevation += highestSurroundingPiece.getHeightInPlan();
+                        elevation = Math.fround(elevation + highestSurroundingPiece.getHeightInPlan()); // defect 423 (FC:1805)
                     } else {
-                        elevation += highestSurroundingPiece.getHeight() * highestSurroundingPiece.getDropOnTopElevation();
+                        elevation = Math.fround(elevation + Math.fround(highestSurroundingPiece.getHeight() * highestSurroundingPiece.getDropOnTopElevation())); // defect 423 (FC:1807)
                     }
                     if (highestSurroundingPiece.getLevel() != null){
-                        elevation += highestSurroundingPiece.getLevel().getElevation() - piece.getLevel().getElevation();
+                        elevation += Math.fround(highestSurroundingPiece.getLevel().getElevation() - piece.getLevel().getElevation()); // defect 423 (FC:1810; the sum is rounded by setElevation)
                     }
                     furnitureNewElevation[i] = Math.max(0, elevation);
                 } else {
@@ -1401,7 +1401,7 @@ class FurnitureController implements Controller {
 
     public getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List(piece: HomePieceOfFurniture, ignoredFurniture: Array<HomePieceOfFurniture>): HomePieceOfFurniture {
         let highestSurroundingPiece: HomePieceOfFurniture = null;
-        let highestElevation: number = 1.4E-45;
+        let highestElevation: number = Math.fround(1.4E-45); // defect 423 (FC:1881: Float.MIN_VALUE)
         {
             let array = this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List$float$boolean(piece, ignoredFurniture, 0.05, false);
             for(let index = 0; index < array.length; index++) {
@@ -1409,9 +1409,9 @@ class FurnitureController implements Controller {
                 {
                     let elevation: number = surroundingPiece.getElevation();
                     if (surroundingPiece.isHorizontallyRotated()){
-                        elevation += surroundingPiece.getHeightInPlan();
+                        elevation = Math.fround(elevation + surroundingPiece.getHeightInPlan()); // defect 423 (FC:1885)
                     } else {
-                        elevation += surroundingPiece.getHeight() * surroundingPiece.getDropOnTopElevation();
+                        elevation = Math.fround(elevation + Math.fround(surroundingPiece.getHeight() * surroundingPiece.getDropOnTopElevation())); // defect 423 (FC:1887)
                     }
                     if (elevation > highestElevation){
                         highestElevation = elevation;
@@ -1438,7 +1438,7 @@ class FurnitureController implements Controller {
 
     public getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List$float$boolean(piece: HomePieceOfFurniture, ignoredFurniture: Array<HomePieceOfFurniture>, marginError: number, includeShelfUnits: boolean): Array<HomePieceOfFurniture> {
         const piecePoints: number[][] = piece.getPoints();
-        const margin: number = Math.min(piece.getWidthInPlan(), piece.getDepthInPlan()) * marginError;
+        const margin: number = Math.fround(Math.min(piece.getWidthInPlan(), piece.getDepthInPlan()) * Math.fround(marginError)); // defect 423 (FC:1912)
         const surroundingFurniture: Array<HomePieceOfFurniture> = <any>([]);
         {
             let array = this.getFurnitureInSameGroup(piece);
