@@ -603,6 +603,7 @@ the 15 counted are, in order:
 | 363 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`, where Java takes `isRulersVisible()` | `git log --grep "(V2-T4, defect 363)"` |
 | 364 | viewcontroller wave, plan 2, Task 5: `PolylineController.setThickness`, `setDashOffset` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 364)"` |
 | 365 | viewcontroller wave, plan 2, Task 5: `PolylineController` compared dash patterns with JavaScript's `!=` (two `NaN` never equal, `0` equal to `-0`) where Java calls `Arrays.equals`, and held the doubles of the pattern it was given | `git log --grep "(V2-T5, defect 365)"` |
+| 366 | viewcontroller wave, plan 2, Task 5: `PolylineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 366)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5529,6 +5530,16 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the dash pattern field of the polyline dialog (`JSViewFactory`) and the polylines already in a home (a pattern read from a file holds floats).
 - Proof: "PolylineController(...) and setDashPattern compare dash patterns as Arrays.equals does ... (defect 365 ...)" (`PolylineController.test.mjs`), red before
   the fix (`S equal customized patterns ... dash=null pat=null`, `E DASH_PATTERN ... [double(0.1), NaN]`, the `[-0.0] -> [0.0]` event missing).
+
+### PolylineController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 366)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`PolylineController.java:108-117`) call `property.name()`; a null
+  property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null`
+  (OpenJDK 21, `-g`; `tests/unit/fixtures/shape-controllers/java-output.txt`, `@ PC null property`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354, 358 and 360).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... PolylineController.java:108-117 ...)"
+  (`PolylineController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

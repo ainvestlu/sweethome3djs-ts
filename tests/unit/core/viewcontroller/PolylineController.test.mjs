@@ -245,6 +245,15 @@ test('PolylineController setColor and the style setters fire Java\'s events, and
   compare(t, 'PC setters');
 });
 
+test('PolylineController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (PLC:108-117; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const controller = new PolylineController(new Home(), tracePreferences(page, t), t.viewFactory(), null, null);
+  const listener = () => {};
+  t.act('add null property', () => controller.addPropertyChangeListener(null, listener));
+  t.act('remove null property', () => controller.removePropertyChangeListener(null, listener));
+  compare(t, 'PC null property');
+});
+
 test('PolylineController keeps as floats the lengths typed in inches, converted by the preferences\' unit (PLC:299-305, 404-410, 483-490, 616-659; printed by OpenJDK 21)', () => {
   // OpenJDK 21 on bb90e71 prints LengthUnit.INCH.unitToCentimeter of 0.5f, 1.25f, 3.5f, 10.5f and 96f; the page's unit answers doubles
   // (LengthUnit.js, docs/REFACTOR.md item 43): the controller rounds what it is given, so the values that agree reach the polyline as Java's.
