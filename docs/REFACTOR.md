@@ -506,15 +506,23 @@ dialogs are stubs: item 15)
     their place in the trace. Fix in the vendored class (or its bridge in `core.js`) when a controller must catch it.
 36. `ModelMaterialsController.setModelRotation(float[][])` (and the other controllers' float arrays, `modelRotation` of the furniture
     controllers) holds the caller's array by reference: Java's `float[][]` cannot hold a double, so a JS caller passing doubles (the
-    page's catalog reader, `DefaultFurnitureCatalog.js:450`) leaves them in the model; item 23's class, for arrays.
+    page's catalog reader, `DefaultFurnitureCatalog.js:450`) leaves them in the model. This is item 23's class, for arrays:
+    `CatalogPieceOfFurniture`'s `float[][] modelRotation` constructor parameter is in plan 1, Task 7's file list, and **Task 7 decides
+    whether item 23's "every Java float parameter" covers float arrays** (rounding each cell at entry, or at the page's reader) so
+    the mismatch is not lost between plans.
 37. `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
     (`new Baseboard(7.62, 10.1, null, null)` holds `7.62` and `10.1`, Java's float parameters the floats `7.619999885559082` and
     `10.100000381469727`), and swaps thickness and height as Java's public constructor does (`this(height, thickness, ...)`,
     `Baseboard.java:47-49`, kept on purpose, the test pins it). `BaseboardChoiceController` takes the floats of what it is given
     (defect 316), so a baseboard of the room or wall controllers reaches it as stored.
-38. `add/removePropertyChangeListener(null, listener)` on a controller: Java throws a `NullPointerException` at `property.name()`; the
-    controllers' typed `Property` parameter forbids it for TypeScript callers and the page never passes null: not tested, not
-    fixed.
+38. `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
+    core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
+    `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
+    `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). Still carried, one number per class when its plan reaches it (checked with
+    `grep "public addPropertyChangeListener(property"`): `Home3DAttributesController`, `CompassController`, `ObserverCameraController`
+    (plan 2); `DimensionLineController`, `LabelController`, `PolylineController`, `LevelController`, `RoomController`, `WallController`
+    (plan 2); `UserPreferencesController` (plan 2); `HomeFurnitureController` (plan 3); `PlanController` (plan 4). `Home` and
+    `HomeObject` take a property name string, not an enum: they are not the idiom.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

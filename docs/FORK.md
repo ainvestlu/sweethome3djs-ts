@@ -4841,7 +4841,7 @@ own. The fixes are the commits named in the index rows; the sections of 294, 298
 - Reach: none in the page (the views pass their property constants); a JS caller with a misspelt constant gets the exception Java gives.
 - Proof: "The wizard controllers (WizardController's methods) throw Java's NullPointerException for a null property ... (defect 324)" (`WizardController.test.mjs`), red before the fix (the `X` lines missing).
 
-### The dead idioms, the rulings and the coverage drops of the choice and catalogue controllers (2026-12-03, viewcontroller wave, plan 1, Task 6)
+### The dead idioms, rulings V1-T6-1 to V1-T6-5 and V1-T6-R1, and the coverage drops of the choice and catalogue controllers (2026-12-03, viewcontroller wave, plan 1, Task 6)
 
 Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceController`, `FurnitureCatalogController`,
 `TextureChoiceController` (stages 1, 2 and 3 each; defects 315-317). Expected values: `tests/unit/fixtures/choice/java-output.txt`
@@ -4868,6 +4868,18 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - **Ruling V1-T6-1** (`BaseboardChoiceController.setColor(Integer)`, defect 316's section): compared by value.
 - **Ruling V1-T6-3:** `getSelectedFurniture()` returns a copy where Java returns `Collections.unmodifiableList` (the JS edition's design,
   "Kept by a ruling" of `docs/REFACTOR.md`): a caller that adds to it gets no exception, the selection is unchanged either way.
+- **Ruling V1-T6-4:** a Java package-private member that another class of the core calls is a public (or package-visible) TypeScript member:
+  `ModelMaterialsController.setModelSize`, `setModelRotation`, `setModelTransformations`, `setBackFaceShown` (called by `HomeFurnitureController`
+  and the page), `FurnitureCatalogController.deselectPieceOfFurniture` and `catalogView` (called by the nested listeners, which the stage-1 tests
+  build directly). Cost if wrong: a wider surface than Java's; no behaviour.
+- **Ruling V1-T6-5:** a Java `null` whose only effect is a `NullPointerException` is tested by its class (`npe()` of `wizard-trace.mjs`) where the
+  TypeScript parameter is typed non-null, as `docs/TESTING.md`, "Java exceptions in the core", allows because the runtime still throws a
+  `TypeError`; where nothing would throw (a null property, defects 318-324; a null image, defect 317) the null is checked and Java's message is
+  thrown and compared exactly. Cost if wrong: a message that differs in a corner case.
+- **Ruling V1-T6-R1** (the controller's, fix round 1): `add/removePropertyChangeListener(property, listener)` with a null property is a defect in
+  each class of this plan that has the method, one number per class (318 `BaseboardChoiceController`, 319 `PageSetupController`, 320
+  `TextureChoiceController`, 321 `ModelMaterialsController`, 322 `AbstractPhotoController`, 323 `VideoController`, 324 `WizardController`);
+  **V1-T6-R1b:** the shared methods of the photo and wizard families name the `Property` of the instance's own class.
 - **Stage-2 and stage-3 coverage drops** (each commit says so, `--allow-drop`): `PageSetupController` lines 187 to 177 (stage 2), 142 (stage 3);
   `ModelMaterialsController` lines 297 to 281 and branches 49 to 32 (stage 2), lines 211 (stage 3: its commit message, 4f81739, says 242); `BaseboardChoiceController` lines 306 to 294
   (stage 2), 225, branches 44 of 45 to 42 of 43, functions 20 to 18 (stage 3); `FurnitureCatalogController` lines 333 of 338 to 300,
