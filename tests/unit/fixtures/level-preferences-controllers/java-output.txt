@@ -1,0 +1,1577 @@
+# // Prints the data of tests/unit/fixtures/level-preferences-controllers/java-output.txt, whose "#" lines are this program (viewcontroller wave,
+# // plan 2, Task 4: LevelController and UserPreferencesController, defects 355 on). It drives the bb90e71 controllers through scenarios: each
+# // "@ <name>" line starts one, which tests/unit/core/viewcontroller/<Controller>.test.mjs plays on the core with
+# // tests/unit/support/wizard-trace.mjs and compares line by line (that file says what each kind of line holds; "P" lines are the calls the
+# // controller makes on a preferences double, "H" lines the state of a home's levels and selection).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java),
+# // with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/{Level,UserPreferences}Controller.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String lv(Level l) { return l.getName() + "@" + l.getElevation() + "/" + l.getElevationIndex(); }
+#   static String lvs(Level[] levels) {
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < levels.length; i++) b.append(i == 0 ? "" : ",").append(lv(levels[i]));
+#     return b.append("]").toString();
+#   }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof LengthUnit) return ((LengthUnit) v).name();
+#     if (v instanceof Level[]) return lvs((Level[]) v);
+#     if (v instanceof String) return "'" + v + "'";
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder(final String prefix) {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line(prefix + " " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** A preferences double: every value the controllers read is a field, every setter prints a P line. */
+#   static class Prefs extends UserPreferences {
+#     String language = "en"; LengthUnit unit = LengthUnit.CENTIMETER; String currency = null; boolean vat = false, tree = true, navigation = true,
+#         editing3D = false, aerial = false, observer = true, magnetism = true, rulers = true, grid = true, fromTop = true, floorColored = true,
+#         updates = false, languageEditable = true;
+#     String font = null; int iconSize = 128; TextureImage wallPattern = null, newWallPattern = null; float thickness = 7.5f, height = 250f, floor = 12f;
+#     int autoSave = 0;
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public String getLanguage() { return language; }
+#     public LengthUnit getLengthUnit() { return unit; }
+#     public String getCurrency() { return currency; }
+#     public boolean isValueAddedTaxEnabled() { return vat; }
+#     public boolean isFurnitureCatalogViewedInTree() { return tree; }
+#     public boolean isNavigationPanelVisible() { return navigation; }
+#     public boolean isEditingIn3DViewEnabled() { return editing3D; }
+#     public boolean isAerialViewCenteredOnSelectionEnabled() { return aerial; }
+#     public boolean isObserverCameraSelectedAtChange() { return observer; }
+#     public boolean isMagnetismEnabled() { return magnetism; }
+#     public boolean isRulersVisible() { return rulers; }
+#     public boolean isGridVisible() { return grid; }
+#     public String getDefaultFontName() { return font; }
+#     public boolean isFurnitureViewedFromTop() { return fromTop; }
+#     public int getFurnitureModelIconSize() { return iconSize; }
+#     public boolean isRoomFloorColoredOrTextured() { return floorColored; }
+#     public TextureImage getWallPattern() { return wallPattern; }
+#     public TextureImage getNewWallPattern() { return newWallPattern; }
+#     public float getNewWallThickness() { return thickness; }
+#     public float getNewWallHeight() { return height; }
+#     public float getNewFloorThickness() { return floor; }
+#     public boolean isCheckUpdatesEnabled() { return updates; }
+#     public int getAutoSaveDelayForRecovery() { return autoSave; }
+#     public boolean isLanguageEditable() { return languageEditable; }
+#     public void setLanguage(String v) { line("P setLanguage " + fmt(v)); }
+#     public void setUnit(LengthUnit v) { line("P setUnit " + fmt(v)); }
+#     public void setCurrency(String v) { line("P setCurrency " + fmt(v)); }
+#     public void setValueAddedTaxEnabled(boolean v) { line("P setValueAddedTaxEnabled " + v); }
+#     public void setFurnitureCatalogViewedInTree(boolean v) { line("P setFurnitureCatalogViewedInTree " + v); }
+#     public void setNavigationPanelVisible(boolean v) { line("P setNavigationPanelVisible " + v); }
+#     public void setEditingIn3DViewEnabled(boolean v) { line("P setEditingIn3DViewEnabled " + v); }
+#     public void setAerialViewCenteredOnSelectionEnabled(boolean v) { line("P setAerialViewCenteredOnSelectionEnabled " + v); }
+#     public void setObserverCameraSelectedAtChange(boolean v) { line("P setObserverCameraSelectedAtChange " + v); }
+#     public void setMagnetismEnabled(boolean v) { line("P setMagnetismEnabled " + v); }
+#     public void setRulersVisible(boolean v) { line("P setRulersVisible " + v); }
+#     public void setGridVisible(boolean v) { line("P setGridVisible " + v); }
+#     public void setDefaultFontName(String v) { line("P setDefaultFontName " + fmt(v)); }
+#     public void setFurnitureViewedFromTop(boolean v) { line("P setFurnitureViewedFromTop " + v); }
+#     public void setFurnitureModelIconSize(int v) { line("P setFurnitureModelIconSize " + v); }
+#     public void setFloorColoredOrTextured(boolean v) { line("P setFloorColoredOrTextured " + v); }
+#     public void setWallPattern(TextureImage v) { line("P setWallPattern " + fmt(v)); }
+#     public void setNewWallPattern(TextureImage v) { line("P setNewWallPattern " + fmt(v)); }
+#     public void setNewWallThickness(float v) { line("P setNewWallThickness " + v); }
+#     public void setNewWallHeight(float v) { line("P setNewWallHeight " + v); }
+#     public void setNewFloorThickness(float v) { line("P setNewFloorThickness " + v); }
+#     public void setCheckUpdatesEnabled(boolean v) { line("P setCheckUpdatesEnabled " + v); }
+#     public void setAutoSaveDelayForRecovery(int v) { line("P setAutoSaveDelayForRecovery " + v); }
+#     public void resetIgnoredActionTips() { line("P resetIgnoredActionTips"); }
+#     public void addAutoCompletionString(String property, String s) { line("P addAutoCompletionString " + fmt(property) + " " + fmt(s)); }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   static ViewFactory factory() {
+#     return (ViewFactory) Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         (proxy, method, args) -> {
+#           StringBuilder b = new StringBuilder("F " + method.getName());
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           line(b.toString());
+#           return label(Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#               (p, m, a) -> {
+#                 if (m.getName().equals("displayView")) line("V displayView " + fmt(a[0]));
+#                 return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#               }),
+#               method.getName().replace("create", "").replace("View", "") + "-view");
+#         });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static void section(String name) { line("@ " + name); }
+#
+#   // Float objects whose identity matters: Java compares a Float setter's argument with the held Float by reference ("!="), so a repeated
+#   // value is passed as the same object (a fresh box of an equal value runs the setter's body again; the core compares by value, ruling V2-T4-1).
+#   static final Float F_A = 7.62f, F_ZERO = 0f, F_NEG_ZERO = -0f, F_NAN = Float.NaN, F_TINY = 1e-45f, F_MAX = 3.4028235e38f, F_NEG = -1.5f,
+#       F_ODD = 16777217f;
+#   static final Float[] FLOATS = {F_A, F_A, F_ZERO, F_NEG_ZERO, F_ZERO, F_NAN, F_NAN, F_TINY, F_MAX, F_NEG, F_ODD, F_A};
+#
+#   // ---- LevelController (LC)
+#   static String lcState(LevelController c) {
+#     return "name=" + fmt(c.getName()) + " viewable=" + c.getViewable() + " elevation=" + c.getElevation() + " idx=" + c.getElevationIndex()
+#         + " ft=" + c.getFloorThickness() + " h=" + c.getHeight() + " sel=" + c.getSelectedLevelIndex() + " levels=" + lvs(c.getLevels());
+#   }
+#   static String lvFull(Level l) {
+#     return lv(l) + " v=" + l.isViewable() + " vis=" + l.isVisible() + " ft=" + l.getFloorThickness() + " h=" + l.getHeight();
+#   }
+#   static String hs(Home h) {
+#     StringBuilder b = new StringBuilder("levels=");
+#     for (Level l : h.getLevels()) b.append(lvFull(l)).append(";");
+#     Level s = h.getSelectedLevel();
+#     b.append(" sel=").append(s == null ? "null" : s.getName()).append(" items=");
+#     for (Selectable i : h.getSelectedItems()) b.append(fmt(i)).append(",");
+#     return b.toString();
+#   }
+#
+#   static Level[] threeLevels(Home h) {
+#     Level a = new Level("A", 0f, 12f, 250f), b = new Level("B", 0f, 12f, 250f), c = new Level("C", 250f, 12f, 250f);
+#     a.setElevationIndex(0);
+#     b.setElevationIndex(1);
+#     c.setElevationIndex(0);
+#     for (Level l : new Level[] {a, b, c}) h.addLevel(l);
+#     return new Level[] {a, b, c};
+#   }
+#
+#   static void levels() throws Exception {
+#     section("LC construct");
+#     Home home = new Home();
+#     Level[] ls = threeLevels(home);
+#     home.setSelectedLevel(ls[1]);
+#     LevelController c = new LevelController(home, new Prefs(), factory(), null);
+#     line("S " + lcState(c));
+#     c.getLevels()[1].setName("changed");
+#     line("S " + lcState(c) + " home=" + lvs(home.getLevels().toArray(new Level[0])));
+#     home.setSelectedLevel(null);
+#     line("S " + lcState(new LevelController(home, new Prefs(), factory(), null)));
+#     act("null home", () -> new LevelController(null, new Prefs(), factory(), null));
+#     final Prefs editable = new Prefs();
+#     final LevelController pe = new LevelController(new Home(), editable, factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) line("S editable " + p + " " + pe.isPropertyEditable(p));
+#
+#     section("LC foreign level");
+#     act("selected level the home does not hold", () -> {
+#       Home h = new Home();
+#       threeLevels(h);
+#       h.setSelectedLevel(new Level("X", 0f, 12f, 250f));
+#       new LevelController(h, new Prefs(), factory(), null);
+#     });
+#     section("LC setters");
+#     final Home h1 = new Home();
+#     final Level[] l1 = threeLevels(h1);
+#     h1.setSelectedLevel(l1[1]);
+#     final LevelController s = new LevelController(h1, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) s.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + lcState(s));
+#     for (final String n : new String[] {"B2", "B2", null, null, "", "C"}) act("setName " + fmt(n), () -> s.setName(n));
+#     for (final Boolean b : new Boolean[] {false, false, true, null, null, true}) act("setViewable " + b, () -> s.setViewable(b));
+#     line("S " + lcState(s) + " home=" + lvs(h1.getLevels().toArray(new Level[0])));
+#     section("LC float setters");
+#     final Home hf = new Home();
+#     final Level[] lf = threeLevels(hf);
+#     hf.setSelectedLevel(lf[1]);
+#     final LevelController sf = new LevelController(hf, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) sf.addPropertyChangeListener(p, recorder("E"));
+#     for (final Float f : FLOATS) act("setFloorThickness " + f, () -> sf.setFloorThickness(f));
+#     act("setFloorThickness null", () -> sf.setFloorThickness(null));
+#     for (final Float f : FLOATS) act("setHeight " + f, () -> sf.setHeight(f));
+#     act("setHeight null", () -> sf.setHeight(null));
+#     line("S " + lcState(sf));
+#     final Home hg = new Home();
+#     final Level[] lg = threeLevels(hg);
+#     hg.setSelectedLevel(lg[2]);
+#     final LevelController sg = new LevelController(hg, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) sg.addPropertyChangeListener(p, recorder("E"));
+#     for (final Float f : new Float[] {F_A, F_A, F_ZERO, F_NEG_ZERO, F_ZERO, F_TINY, F_NEG, F_ODD, F_A}) act("setElevation " + f, () -> sg.setElevation(f));
+#     line("S " + lcState(sg));
+#     final List<UndoableEdit> eg = new ArrayList<UndoableEdit>();
+#     final LevelController sh = new LevelController(hg, new Prefs(), factory(), undoSupport(eg));
+#     act("modify with floats the level cannot hold exactly", () -> { sh.setElevation(100.1f); sh.setFloorThickness(15.55f); sh.setHeight(300.3f); sh.modifyLevels(); });
+#     line("H " + hs(hg));
+#     act("undo", () -> eg.get(0).undo());
+#     line("H " + hs(hg));
+#     act("redo", () -> eg.get(0).redo());
+#     line("H " + hs(hg));
+#     section("LC elevations");
+#     final Home h2 = new Home();
+#     final Level[] l2 = threeLevels(h2);
+#     h2.setSelectedLevel(l2[0]);
+#     final LevelController e = new LevelController(h2, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) e.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + lcState(e));
+#     final Float f250 = 250f, f100 = 100.5f, fNeg = -50f, fBig = 16777216f, fZero = 0f;
+#     for (final Float f : new Float[] {f250, f250, f100, fNeg, fBig, fZero, fZero, null, f250}) act("setElevation " + f, () -> e.setElevation(f));
+#     line("S " + lcState(e));
+#     act("setElevation 250 on a lone selected level", () -> e.setElevation(f250));
+#     final Integer i300 = 300;
+#     for (final Integer i : new Integer[] {0, 0, 1, 2, -3, null, 7, i300, i300, 127, 127, 128}) act("setElevationIndex " + i, () -> e.setElevationIndex(i));
+#     line("S " + lcState(e));
+#     section("LC elevation limits");
+#     final Home h3 = new Home();
+#     final Level[] l3 = threeLevels(h3);
+#     h3.setSelectedLevel(l3[1]);
+#     final LevelController m = new LevelController(h3, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) m.addPropertyChangeListener(p, recorder("E"));
+#     for (final Integer i : new Integer[] {Integer.MAX_VALUE, Integer.MIN_VALUE, 0, Integer.MAX_VALUE}) act("setElevationIndex " + i, () -> m.setElevationIndex(i));
+#     line("S " + lcState(m));
+#     final Home h5 = new Home();
+#     final Level lp = new Level("P", 0f, 12f, 250f), lq = new Level("Q", 50f, 12f, 250f);
+#     lp.setElevationIndex(Integer.MAX_VALUE);
+#     lq.setElevationIndex(0);
+#     h5.addLevel(lp);
+#     h5.addLevel(lq);
+#     h5.setSelectedLevel(lq);
+#     final LevelController q = new LevelController(h5, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) q.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + lcState(q));
+#     act("setElevation 0 (after the level with the maximum index)", () -> q.setElevation(F_ZERO));
+#     line("S " + lcState(q));
+#     section("LC equal indexes");
+#     final Home h6 = new Home();
+#     final Level d = new Level("D", 0f, 12f, 250f), e2 = new Level("E", 0f, 12f, 250f), g = new Level("G", 0f, 12f, 250f);
+#     d.setElevationIndex(0);
+#     e2.setElevationIndex(0);
+#     g.setElevationIndex(2);
+#     h6.addLevel(d);
+#     h6.addLevel(e2);
+#     h6.addLevel(g);
+#     h6.setSelectedLevel(d);
+#     final LevelController eq = new LevelController(h6, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) eq.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + lcState(eq));
+#     for (final Integer i : new Integer[] {3, 0, 1}) act("setElevationIndex " + i, () -> eq.setElevationIndex(i));
+#     line("S " + lcState(eq));
+#     section("LC no selected level");
+#     final Home h4 = new Home();
+#     threeLevels(h4);
+#     final LevelController n = new LevelController(h4, new Prefs(), factory(), null);
+#     for (LevelController.Property p : LevelController.Property.values()) n.addPropertyChangeListener(p, recorder("E"));
+#     act("setName 'x'", () -> n.setName("x"));
+#     act("setViewable false", () -> n.setViewable(false));
+#     act("setElevation 5", () -> n.setElevation(5f));
+#     act("setElevationIndex 5", () -> n.setElevationIndex(5));
+#     act("setFloorThickness 5", () -> n.setFloorThickness(5f));
+#     act("setHeight 5", () -> n.setHeight(5f));
+#     line("S " + lcState(n));
+#     act("modifyLevels", () -> n.modifyLevels());
+#     line("H " + hs(h4));
+#   }
+#
+#
+#   static Home homeWithItems(Level[][] out, Object[] items) throws Exception {
+#     Home h = new Home();
+#     Level[] ls = threeLevels(h);
+#     out[0] = ls;
+#     h.setSelectedLevel(ls[0]);
+#     Wall wall = label(new Wall(0f, 0f, 100f, 0f, 7.5f, 250f), "wall-A");
+#     h.addWall(wall);
+#     h.setSelectedLevel(ls[1]);
+#     Room room = label(new Room(new float[][] {{0f, 0f}, {100f, 0f}, {100f, 100f}}), "room-B");
+#     h.addRoom(room);
+#     Label text = label(new Label("t", 5f, 5f), "label-B");
+#     h.addLabel(text);
+#     Polyline polyline = label(new Polyline(new float[][] {{0f, 0f}, {50f, 50f}}), "polyline-B");
+#     h.addPolyline(polyline);
+#     DimensionLine dimension = label(new DimensionLine(0f, 0f, 100f, 0f, 20f), "dimension-B");
+#     h.addDimensionLine(dimension);
+#     HomePieceOfFurniture piece = label(new HomePieceOfFurniture(new CatalogPieceOfFurniture("box", new URLContent(new URL("file:/icon.png")),
+#         new URLContent(new URL("file:/model.obj")), 10f, 10f, 10f, true, false)), "piece-B");
+#     h.addPieceOfFurniture(piece);
+#     h.setSelectedLevel(ls[2]);
+#     Room roomC = label(new Room(new float[][] {{0f, 0f}, {10f, 0f}, {10f, 10f}}), "room-C");
+#     h.addRoom(roomC);
+#     h.setSelectedLevel(ls[1]);
+#     label(h.getCompass(), "compass");
+#     items[0] = Arrays.<Selectable>asList(wall, room, text, polyline, dimension, piece, roomC, h.getCompass());
+#     return h;
+#   }
+#
+#   @SuppressWarnings("unchecked")
+#   static void modify() throws Exception {
+#     section("LC modify");
+#     Level[][] out = new Level[1][];
+#     Object[] items = new Object[1];
+#     final Home h = homeWithItems(out, items);
+#     final Level[] ls = out[0];
+#     label(ls[0], "A");
+#     label(ls[1], "B");
+#     label(ls[2], "C");
+#     h.setSelectedItems((List<Selectable>) items[0]);
+#     final Prefs prefs = new Prefs();
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final LevelController c = new LevelController(h, prefs, factory(), undoSupport(edits));
+#     line("H " + hs(h));
+#     act("modify unchanged", () -> c.modifyLevels());
+#     line("H " + hs(h));
+#     act("undo the unchanged edit", () -> edits.get(0).undo());
+#     line("H " + hs(h));
+#     act("redo the unchanged edit", () -> edits.get(0).redo());
+#     line("H " + hs(h));
+#     act("set values", () -> { c.setName("Second"); c.setViewable(true); c.setElevation(250f); c.setFloorThickness(15.5f); c.setHeight(300.25f); });
+#     line("S " + lcState(c));
+#     act("modify (moves B after C)", () -> c.modifyLevels());
+#     line("H " + hs(h));
+#     act("undo", () -> edits.get(1).undo());
+#     line("H " + hs(h));
+#     act("undo again", () -> edits.get(1).undo());
+#     act("redo", () -> edits.get(1).redo());
+#     line("H " + hs(h));
+#     act("redo again", () -> edits.get(1).redo());
+#     act("undo", () -> edits.get(1).undo());
+#     line("H " + hs(h));
+#
+#     section("LC modify elevation index");
+#     final Home hi = new Home();
+#     final Level[] li = threeLevels(hi);
+#     label(li[0], "A");
+#     label(li[1], "B");
+#     label(li[2], "C");
+#     hi.setSelectedLevel(li[0]);
+#     final List<UndoableEdit> ei = new ArrayList<UndoableEdit>();
+#     final LevelController ci = new LevelController(hi, new Prefs(), factory(), undoSupport(ei));
+#     act("setElevationIndex 1", () -> ci.setElevationIndex(1));
+#     line("S " + lcState(ci));
+#     act("modify", () -> ci.modifyLevels());
+#     line("H " + hs(hi));
+#     act("undo", () -> ei.get(0).undo());
+#     line("H " + hs(hi));
+#     act("redo", () -> ei.get(0).redo());
+#     line("H " + hs(hi));
+#     hi.setSelectedLevel(li[2]);
+#     final LevelController cj = new LevelController(hi, new Prefs(), factory(), undoSupport(ei));
+#     act("setElevation 0 then modify", () -> { cj.setElevation(0f); cj.modifyLevels(); });
+#     line("H " + hs(hi));
+#     act("undo", () -> ei.get(1).undo());
+#     line("H " + hs(hi));
+#     act("redo", () -> ei.get(1).redo());
+#     line("H " + hs(hi));
+#
+#     section("LC modify viewable");
+#     Level[][] out2 = new Level[1][];
+#     Object[] items2 = new Object[1];
+#     final Home hv = homeWithItems(out2, items2);
+#     label(out2[0][0], "A");
+#     label(out2[0][1], "B");
+#     label(out2[0][2], "C");
+#     hv.setSelectedItems((List<Selectable>) items2[0]);
+#     final List<UndoableEdit> ev = new ArrayList<UndoableEdit>();
+#     final LevelController cv = new LevelController(hv, new Prefs(), factory(), undoSupport(ev));
+#     act("setViewable false", () -> cv.setViewable(false));
+#     act("modify", () -> cv.modifyLevels());
+#     line("H " + hs(hv));
+#     act("undo", () -> ev.get(0).undo());
+#     line("H " + hs(hv));
+#     act("redo", () -> ev.get(0).redo());
+#     line("H " + hs(hv));
+#     act("undo", () -> ev.get(0).undo());
+#     hv.setSelectedItems(Arrays.<Selectable>asList(hv.getWalls().iterator().next()));
+#     act("redo with another selection", () -> ev.get(0).redo());
+#     line("H " + hs(hv));
+#
+#     section("LC modify all levels visible");
+#     final Home ha = new Home();
+#     final Level[] la = threeLevels(ha);
+#     label(la[0], "A");
+#     label(la[1], "B");
+#     label(la[2], "C");
+#     ha.setSelectedLevel(la[1]);
+#     line("H " + hs(ha));
+#     ha.getEnvironment().setAllLevelsVisible(false);
+#     final List<UndoableEdit> ex = new ArrayList<UndoableEdit>();
+#     final LevelController ca = new LevelController(ha, new Prefs(), factory(), undoSupport(ex));
+#     act("setElevation 300", () -> ca.setElevation(300f));
+#     act("modify", () -> ca.modifyLevels());
+#     line("H " + hs(ha));
+#     act("undo", () -> ex.get(0).undo());
+#     line("H " + hs(ha));
+#     act("redo", () -> ex.get(0).redo());
+#     line("H " + hs(ha));
+#     ha.getEnvironment().setAllLevelsVisible(true);
+#     ca.setHeight(100f);
+#     act("modify with all levels visible", () -> ca.modifyLevels());
+#     line("H " + hs(ha));
+#
+#     section("LC modify without level, undo support or preferences");
+#     final Home hn = new Home();
+#     final LevelController cn = new LevelController(hn, new Prefs(), factory(), null);
+#     act("modify without selected level", () -> cn.modifyLevels());
+#     final Home hm = new Home();
+#     final Level[] lm = threeLevels(hm);
+#     hm.setSelectedLevel(lm[1]);
+#     final LevelController cm = new LevelController(hm, new Prefs(), factory(), null);
+#     act("setName 'No undo' then modify", () -> { cm.setName("No undo"); cm.modifyLevels(); });
+#     line("H " + hs(hm));
+#     act("setName null then modify (no autocompletion string)", () -> { cm.setName(null); cm.modifyLevels(); });
+#     line("H " + hs(hm));
+#     final LevelController cp = new LevelController(hm, null, factory(), null);
+#     act("modify with no preferences and a name", () -> { cp.setName("X"); cp.modifyLevels(); });
+#     final List<UndoableEdit> eq = new ArrayList<UndoableEdit>();
+#     final LevelController cq = new LevelController(hm, null, factory(), undoSupport(eq));
+#     act("modify with no preferences, an undo support", () -> cq.modifyLevels());
+#     final Home hw = new Home();
+#     final Level[] lw = threeLevels(hw);
+#     final Wall noLevel = label(new Wall(0f, 0f, 10f, 0f, 7.5f, 250f), "wall-no-level");
+#     hw.addWall(noLevel);
+#     hw.setSelectedLevel(lw[1]);
+#     hw.setSelectedItems(Arrays.<Selectable>asList(noLevel));
+#     final List<UndoableEdit> ew = new ArrayList<UndoableEdit>();
+#     final LevelController cw = new LevelController(hw, new Prefs(), factory(), undoSupport(ew));
+#     act("setName 'W' and setViewable false then modify with a selected wall that has no level", () -> { cw.setName("W"); cw.setViewable(false); cw.modifyLevels(); });
+#     line("H " + hs(hw));
+#
+#     section("LC view and nulls");
+#     final Home hz = new Home();
+#     final LevelController cz = new LevelController(hz, new Prefs(), factory(), null);
+#     act("getView twice", () -> { cz.getView(); cz.getView(); });
+#     act("displayView", () -> cz.displayView(null));
+#     final LevelController cnf = new LevelController(hz, new Prefs(), null, null);
+#     act("getView with no factory", () -> cnf.getView());
+#     act("displayView with no factory", () -> cnf.displayView(null));
+#     final PropertyChangeListener l = recorder("E");
+#     section("LC null property");
+#     act("LevelController add null", () -> cz.addPropertyChangeListener(null, l));
+#     act("LevelController remove null", () -> cz.removePropertyChangeListener(null, l));
+#     section("LC listeners");
+#     act("add, set, remove, set", () -> {
+#       cz.addPropertyChangeListener(LevelController.Property.NAME, l);
+#       cz.setName("one");
+#       cz.removePropertyChangeListener(LevelController.Property.NAME, l);
+#       cz.setName("two");
+#     });
+#   }
+#
+#
+#   // ---- UserPreferencesController (UPC)
+#   static String upcState(UserPreferencesController c) {
+#     return "language=" + fmt(c.getLanguage()) + " unit=" + fmt(c.getUnit()) + " currency=" + fmt(c.getCurrency()) + " vat=" + c.isValueAddedTaxEnabled()
+#         + " tree=" + c.isFurnitureCatalogViewedInTree() + " navigation=" + c.isNavigationPanelVisible() + " editing3D=" + c.isEditingIn3DViewEnabled()
+#         + " aerial=" + c.isAerialViewCenteredOnSelectionEnabled() + " observer=" + c.isObserverCameraSelectedAtChange() + " magnetism=" + c.isMagnetismEnabled()
+#         + " rulers=" + c.isRulersVisible() + " grid=" + c.isGridVisible() + " font=" + fmt(c.getDefaultFontName()) + " fromTop=" + c.isFurnitureViewedFromTop()
+#         + " iconSize=" + c.getFurnitureModelIconSize() + " floorColored=" + c.isRoomFloorColoredOrTextured() + " wallPattern=" + fmt(c.getWallPattern())
+#         + " newWallPattern=" + fmt(c.getNewWallPattern()) + " thickness=" + c.getNewWallThickness() + " height=" + c.getNewWallHeight()
+#         + " floor=" + c.getNewFloorThickness() + " updates=" + c.isCheckUpdatesEnabled() + " autoSave=" + c.getAutoSaveDelayForRecovery()
+#         + " autoSaveEnabled=" + c.isAutoSaveForRecoveryEnabled();
+#   }
+#
+#   static TextureImage pattern(final String name) {
+#     return label(new TextureImage() {
+#         public String getName() { return name; }
+#         public String getCreator() { return null; }
+#         public com.eteks.sweethome3d.model.Content getImage() { return null; }
+#         public float getWidth() { return 1f; }
+#         public float getHeight() { return 1f; }
+#       }, name);
+#   }
+#
+#   static final LengthUnit[] UNITS = {LengthUnit.CENTIMETER, LengthUnit.MILLIMETER, LengthUnit.METER, LengthUnit.INCH, LengthUnit.INCH_FRACTION,
+#       LengthUnit.INCH_DECIMALS, LengthUnit.FOOT_DECIMALS};
+#   static final float[] LENGTHS = {0.01f, 0.1f, 7.62f, 0.3f, 99974.4f, 9997.44f, 250f, 100000f, 1e9f, -4f, Float.NaN};
+#
+#   static void preferences() throws Exception {
+#     section("UPC clamps");
+#     for (LengthUnit unit : UNITS) {
+#       line("S unit " + unit.name() + " min=" + unit.getMinimumLength() + " max=" + unit.getMaximumLength());
+#       for (float value : LENGTHS) {
+#         Prefs p = new Prefs();
+#         p.unit = unit;
+#         p.thickness = value;
+#         p.height = value;
+#         p.floor = value;
+#         UserPreferencesController c = new UserPreferencesController(p, factory(), null);
+#         line("S " + unit.name() + " " + value + " thickness=" + c.getNewWallThickness() + " height=" + c.getNewWallHeight() + " floor=" + c.getNewFloorThickness());
+#       }
+#     }
+#     section("UPC construct");
+#     Prefs p = new Prefs();
+#     p.language = "fr"; p.unit = LengthUnit.INCH; p.currency = "EUR"; p.vat = true; p.tree = false; p.navigation = false; p.editing3D = true; p.aerial = true;
+#     p.observer = false; p.magnetism = false; p.rulers = false; p.grid = false; p.font = "Arial"; p.fromTop = false; p.iconSize = 64; p.floorColored = false;
+#     p.wallPattern = pattern("hatch"); p.newWallPattern = pattern("cross"); p.thickness = 10f; p.height = 300f; p.floor = 15f; p.updates = true; p.autoSave = 600;
+#     final UserPreferencesController c = new UserPreferencesController(p, factory(), null);
+#     line("S " + upcState(c));
+#     Prefs q = new Prefs();
+#     line("S " + upcState(new UserPreferencesController(q, factory(), null)));
+#     q.autoSave = 0;
+#     q.language = null; q.unit = LengthUnit.MILLIMETER;
+#     line("S " + upcState(new UserPreferencesController(q, factory(), null)));
+#     act("null preferences", () -> new UserPreferencesController(null, factory(), null));
+#     act("null unit", () -> { Prefs n = new Prefs(); n.unit = null; new UserPreferencesController(n, factory(), null); });
+#     for (UserPreferencesController.Property property : UserPreferencesController.Property.values()) {
+#       line("S editable " + property + " " + c.isPropertyEditable(property));
+#     }
+#     p.languageEditable = false;
+#     line("S editable LANGUAGE " + c.isPropertyEditable(UserPreferencesController.Property.LANGUAGE) + " UNIT " + c.isPropertyEditable(UserPreferencesController.Property.UNIT));
+#
+#     section("UPC setters");
+#     final UserPreferencesController s = new UserPreferencesController(new Prefs(), factory(), null);
+#     for (UserPreferencesController.Property property : UserPreferencesController.Property.values()) s.addPropertyChangeListener(property, recorder("E"));
+#     line("S " + upcState(s));
+#     for (final String v : new String[] {"fr", "fr", new String("fr"), "es", null, null, "en"}) act("setLanguage " + fmt(v), () -> s.setLanguage(v));
+#     for (final LengthUnit v : new LengthUnit[] {LengthUnit.CENTIMETER, LengthUnit.INCH, LengthUnit.INCH, null, LengthUnit.MILLIMETER}) act("setUnit " + fmt(v), () -> s.setUnit(v));
+#     act("setValueAddedTaxEnabled true", () -> s.setValueAddedTaxEnabled(true));
+#     for (final String v : new String[] {"EUR", "EUR", new String("EUR"), null, null, "USD"}) act("setCurrency " + fmt(v), () -> s.setCurrency(v));
+#     act("setValueAddedTaxEnabled true again", () -> s.setValueAddedTaxEnabled(true));
+#     act("setCurrency null with the tax off", () -> { s.setValueAddedTaxEnabled(false); s.setCurrency(null); });
+#     for (final boolean v : new boolean[] {false, false, true, true, false}) {
+#       act("setValueAddedTaxEnabled " + v, () -> s.setValueAddedTaxEnabled(v));
+#       act("setFurnitureCatalogViewedInTree " + v, () -> s.setFurnitureCatalogViewedInTree(v));
+#       act("setNavigationPanelVisible " + v, () -> s.setNavigationPanelVisible(v));
+#       act("setEditingIn3DViewEnabled " + v, () -> s.setEditingIn3DViewEnabled(v));
+#       act("setAerialViewCenteredOnSelectionEnabled " + v, () -> s.setAerialViewCenteredOnSelectionEnabled(v));
+#       act("setObserverCameraSelectedAtChange " + v, () -> s.setObserverCameraSelectedAtChange(v));
+#       act("setMagnetismEnabled " + v, () -> s.setMagnetismEnabled(v));
+#       act("setRulersVisible " + v, () -> s.setRulersVisible(v));
+#       act("setGridVisible " + v, () -> s.setGridVisible(v));
+#       act("setFurnitureViewedFromTop " + v, () -> s.setFurnitureViewedFromTop(v));
+#       act("setRoomFloorColoredOrTextured " + v, () -> s.setRoomFloorColoredOrTextured(v));
+#       act("setCheckUpdatesEnabled " + v, () -> s.setCheckUpdatesEnabled(v));
+#       act("setAutoSaveForRecoveryEnabled " + v, () -> s.setAutoSaveForRecoveryEnabled(v));
+#     }
+#     for (final String v : new String[] {"Arial", "Arial", new String("Arial"), "Courier", null, null, "Arial"}) act("setDefaultFontName " + fmt(v), () -> s.setDefaultFontName(v));
+#     for (final int v : new int[] {128, 128, 0, -5, Integer.MAX_VALUE, Integer.MIN_VALUE, 64}) act("setFurnitureModelIconSize " + v, () -> s.setFurnitureModelIconSize(v));
+#     for (final int v : new int[] {0, 0, 300, 300, -1, Integer.MAX_VALUE, 0}) act("setAutoSaveDelayForRecovery " + v, () -> s.setAutoSaveDelayForRecovery(v));
+#     final TextureImage w1 = pattern("w1"), w2 = pattern("w2");
+#     for (final TextureImage v : new TextureImage[] {w1, w1, w2, null, null, w1}) {
+#       act("setWallPattern " + fmt(v), () -> s.setWallPattern(v));
+#       act("setNewWallPattern " + fmt(v), () -> s.setNewWallPattern(v));
+#     }
+#     for (final float v : new float[] {7.62f, 7.62f, 0f, -0f, 0f, Float.NaN, Float.NaN, 1e-45f, 3.4028235e38f, -1.5f, 16777217f}) {
+#       act("setNewWallThickness " + v, () -> s.setNewWallThickness(v));
+#       act("setNewWallHeight " + v, () -> s.setNewWallHeight(v));
+#       act("setNewFloorThickness " + v, () -> s.setNewFloorThickness(v));
+#     }
+#     line("S " + upcState(s));
+#
+#     section("UPC modify");
+#     final Prefs mp = new Prefs();
+#     final UserPreferencesController m = new UserPreferencesController(mp, factory(), null);
+#     act("modify unchanged", () -> m.modifyUserPreferences());
+#     act("set values", () -> {
+#       m.setLanguage("de"); m.setUnit(LengthUnit.INCH); m.setCurrency("EUR"); m.setValueAddedTaxEnabled(true); m.setFurnitureCatalogViewedInTree(false);
+#       m.setNavigationPanelVisible(false); m.setEditingIn3DViewEnabled(true); m.setAerialViewCenteredOnSelectionEnabled(true);
+#       m.setObserverCameraSelectedAtChange(false); m.setMagnetismEnabled(false); m.setRulersVisible(false); m.setGridVisible(false);
+#       m.setDefaultFontName("Arial"); m.setFurnitureViewedFromTop(false); m.setFurnitureModelIconSize(64); m.setRoomFloorColoredOrTextured(false);
+#       m.setWallPattern(pattern("hatch")); m.setNewWallPattern(pattern("cross")); m.setNewWallThickness(10.5f); m.setNewWallHeight(304.75f);
+#       m.setNewFloorThickness(15.25f); m.setCheckUpdatesEnabled(true); m.setAutoSaveDelayForRecovery(900); m.setAutoSaveForRecoveryEnabled(true);
+#     });
+#     act("modify", () -> m.modifyUserPreferences());
+#     act("modify with the auto save off", () -> { m.setAutoSaveForRecoveryEnabled(false); m.modifyUserPreferences(); });
+#     act("modify with the auto save on and no delay", () -> { m.setAutoSaveForRecoveryEnabled(true); m.setAutoSaveDelayForRecovery(0); m.modifyUserPreferences(); });
+#     act("modify with null values", () -> { m.setLanguage(null); m.setUnit(null); m.setCurrency(null); m.setDefaultFontName(null); m.setWallPattern(null);
+#         m.setNewWallPattern(null); m.modifyUserPreferences(); });
+#
+#     section("UPC float setters");
+#     final Prefs fp = new Prefs();
+#     final UserPreferencesController f = new UserPreferencesController(fp, factory(), null);
+#     for (UserPreferencesController.Property property : UserPreferencesController.Property.values()) f.addPropertyChangeListener(property, recorder("E"));
+#     act("set the lengths of 4 inches, 120 inches and 6 inches", () -> { f.setNewWallThickness(10.16f); f.setNewWallHeight(304.8f); f.setNewFloorThickness(15.24f); });
+#     line("S " + upcState(f));
+#     act("modify", () -> f.modifyUserPreferences());
+#     final Prefs lowPrefs = new Prefs();
+#     lowPrefs.thickness = 0.01f; lowPrefs.height = 0.01f; lowPrefs.floor = 0.01f;
+#     line("S " + upcState(new UserPreferencesController(lowPrefs, factory(), null)));
+#
+#     section("UPC view and actions");
+#     final UserPreferencesController v = new UserPreferencesController(new Prefs(), factory(), null);
+#     act("getView twice", () -> { v.getView(); v.getView(); });
+#     act("displayView", () -> v.displayView(null));
+#     act("resetDisplayedActionTips", () -> v.resetDisplayedActionTips());
+#     final UserPreferencesController nf = new UserPreferencesController(new Prefs(), null, null);
+#     act("getView with no factory", () -> nf.getView());
+#     act("displayView with no factory", () -> nf.displayView(null));
+#     final PropertyChangeListener l = recorder("E");
+#     section("UPC null property");
+#     act("UserPreferencesController add null", () -> v.addPropertyChangeListener(null, l));
+#     act("UserPreferencesController remove null", () -> v.removePropertyChangeListener(null, l));
+#     section("UPC listeners");
+#     act("add, set, remove, set", () -> {
+#       v.addPropertyChangeListener(UserPreferencesController.Property.GRID_VISIBLE, l);
+#       v.setGridVisible(false);
+#       v.removePropertyChangeListener(UserPreferencesController.Property.GRID_VISIBLE, l);
+#       v.setGridVisible(true);
+#     });
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     levels(); modify(); preferences();
+#   }
+# }
+@ LC construct
+S name='B' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,B@0.0/1,C@250.0/0]
+S name='B' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,changed@0.0/1,C@250.0/0] home=[A@0.0/0,B@0.0/1,C@250.0/0]
+S name=null viewable=true elevation=null idx=null ft=null h=null sel=null levels=[A@0.0/0,B@0.0/1,C@250.0/0]
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getSelectedLevel()" because "this.home" is null
+S editable VIEWABLE true
+S editable NAME true
+S editable ELEVATION true
+S editable ELEVATION_INDEX true
+S editable FLOOR_THICKNESS true
+S editable HEIGHT true
+S editable LEVELS true
+S editable SELECT_LEVEL_INDEX true
+@ LC foreign level
+A selected level the home does not hold
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 3
+@ LC setters
+S name='B' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,B@0.0/1,C@250.0/0]
+A setName 'B2'
+E NAME 'B' 'B2'
+E LEVELS null [A@0.0/0,B2@0.0/1,C@250.0/0]
+A setName 'B2'
+A setName null
+E NAME 'B2' null
+E LEVELS null [A@0.0/0,null@0.0/1,C@250.0/0]
+A setName null
+A setName ''
+E NAME null ''
+E LEVELS null [A@0.0/0,@0.0/1,C@250.0/0]
+A setName 'C'
+E NAME '' 'C'
+E LEVELS null [A@0.0/0,C@0.0/1,C@250.0/0]
+A setViewable false
+E LEVELS null [A@0.0/0,C@0.0/1,C@250.0/0]
+A setViewable false
+A setViewable true
+E LEVELS null [A@0.0/0,C@0.0/1,C@250.0/0]
+A setViewable null
+E VIEWABLE null null
+A setViewable null
+A setViewable true
+E LEVELS null [A@0.0/0,C@0.0/1,C@250.0/0]
+S name='C' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,C@0.0/1,C@250.0/0] home=[A@0.0/0,B@0.0/1,C@250.0/0]
+@ LC float setters
+A setFloorThickness 7.62
+E FLOOR_THICKNESS 12.0 7.62
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness 7.62
+A setFloorThickness 0.0
+E FLOOR_THICKNESS 7.62 0.0
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness -0.0
+E FLOOR_THICKNESS 0.0 -0.0
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness 0.0
+E FLOOR_THICKNESS -0.0 0.0
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness NaN
+E FLOOR_THICKNESS 0.0 NaN
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness NaN
+A setFloorThickness 1.4E-45
+E FLOOR_THICKNESS NaN 1.4E-45
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness 3.4028235E38
+E FLOOR_THICKNESS 1.4E-45 3.4028235E38
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness -1.5
+E FLOOR_THICKNESS 3.4028235E38 -1.5
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness 1.6777216E7
+E FLOOR_THICKNESS -1.5 1.6777216E7
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness 7.62
+E FLOOR_THICKNESS 1.6777216E7 7.62
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setFloorThickness null
+E FLOOR_THICKNESS 7.62 null
+A setHeight 7.62
+E HEIGHT 250.0 7.62
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight 7.62
+A setHeight 0.0
+E HEIGHT 7.62 0.0
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight -0.0
+E HEIGHT 0.0 -0.0
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight 0.0
+E HEIGHT -0.0 0.0
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight NaN
+E HEIGHT 0.0 NaN
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight NaN
+A setHeight 1.4E-45
+E HEIGHT NaN 1.4E-45
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight 3.4028235E38
+E HEIGHT 1.4E-45 3.4028235E38
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight -1.5
+E HEIGHT 3.4028235E38 -1.5
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight 1.6777216E7
+E HEIGHT -1.5 1.6777216E7
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight 7.62
+E HEIGHT 1.6777216E7 7.62
+E LEVELS null [A@0.0/0,B@0.0/1,C@250.0/0]
+A setHeight null
+E HEIGHT 7.62 null
+S name='B' viewable=true elevation=0.0 idx=1 ft=null h=null sel=1 levels=[A@0.0/0,B@0.0/1,C@250.0/0]
+A setElevation 7.62
+E ELEVATION 250.0 7.62
+E LEVELS [A@0.0/0,B@0.0/1,C@7.62/0] [A@0.0/0,B@0.0/1,C@7.62/0]
+A setElevation 7.62
+A setElevation 0.0
+E ELEVATION 7.62 0.0
+E ELEVATION_INDEX 0 2
+E LEVELS [A@0.0/0,B@0.0/1,C@0.0/2] [A@0.0/0,B@0.0/1,C@0.0/2]
+A setElevation -0.0
+E ELEVATION 0.0 -0.0
+E LEVELS [A@0.0/0,B@0.0/1,C@0.0/2] [A@0.0/0,B@0.0/1,C@0.0/2]
+A setElevation 0.0
+E ELEVATION -0.0 0.0
+E LEVELS [A@0.0/0,B@0.0/1,C@0.0/2] [A@0.0/0,B@0.0/1,C@0.0/2]
+A setElevation 1.4E-45
+E ELEVATION 0.0 1.4E-45
+E ELEVATION_INDEX 2 0
+E LEVELS [A@0.0/0,B@0.0/1,C@1.4E-45/0] [A@0.0/0,B@0.0/1,C@1.4E-45/0]
+A setElevation -1.5
+E ELEVATION 1.4E-45 -1.5
+E LEVELS [A@0.0/0,B@0.0/1,C@-1.5/0] [C@-1.5/0,A@0.0/0,B@0.0/1]
+E SELECT_LEVEL_INDEX 2 0
+A setElevation 1.6777216E7
+E ELEVATION -1.5 1.6777216E7
+E LEVELS [C@1.6777216E7/0,A@0.0/0,B@0.0/1] [A@0.0/0,B@0.0/1,C@1.6777216E7/0]
+E SELECT_LEVEL_INDEX 0 2
+A setElevation 7.62
+E ELEVATION 1.6777216E7 7.62
+E LEVELS [A@0.0/0,B@0.0/1,C@7.62/0] [A@0.0/0,B@0.0/1,C@7.62/0]
+S name='C' viewable=true elevation=7.62 idx=0 ft=12.0 h=250.0 sel=2 levels=[A@0.0/0,B@0.0/1,C@7.62/0]
+A modify with floats the level cannot hold exactly
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'C'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@100.1/0 v=true vis=true ft=15.55 h=300.3; sel=C items=
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=C items=
+A redo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@100.1/0 v=true vis=true ft=15.55 h=300.3; sel=C items=
+@ LC elevations
+S name='A' viewable=true elevation=0.0 idx=0 ft=12.0 h=250.0 sel=0 levels=[A@0.0/0,B@0.0/1,C@250.0/0]
+A setElevation 250.0
+E ELEVATION 0.0 250.0
+E ELEVATION_INDEX 0 1
+E LEVELS [A@250.0/1,B@0.0/0,C@250.0/0] [B@0.0/0,C@250.0/0,A@250.0/1]
+E SELECT_LEVEL_INDEX 0 2
+A setElevation 250.0
+A setElevation 100.5
+E ELEVATION 250.0 100.5
+E ELEVATION_INDEX 1 0
+E LEVELS [B@0.0/0,C@250.0/0,A@100.5/0] [B@0.0/0,A@100.5/0,C@250.0/0]
+E SELECT_LEVEL_INDEX 2 1
+A setElevation -50.0
+E ELEVATION 100.5 -50.0
+E LEVELS [B@0.0/0,A@-50.0/0,C@250.0/0] [A@-50.0/0,B@0.0/0,C@250.0/0]
+E SELECT_LEVEL_INDEX 1 0
+A setElevation 1.6777216E7
+E ELEVATION -50.0 1.6777216E7
+E LEVELS [A@1.6777216E7/0,B@0.0/0,C@250.0/0] [B@0.0/0,C@250.0/0,A@1.6777216E7/0]
+E SELECT_LEVEL_INDEX 0 2
+A setElevation 0.0
+E ELEVATION 1.6777216E7 0.0
+E ELEVATION_INDEX 0 1
+E LEVELS [B@0.0/0,C@250.0/0,A@0.0/1] [B@0.0/0,A@0.0/1,C@250.0/0]
+E SELECT_LEVEL_INDEX 2 1
+A setElevation 0.0
+A setElevation null
+E ELEVATION 0.0 null
+A setElevation 250.0
+E ELEVATION null 250.0
+E LEVELS [B@0.0/0,A@250.0/1,C@250.0/0] [B@0.0/0,C@250.0/0,A@250.0/1]
+E SELECT_LEVEL_INDEX 1 2
+S name='A' viewable=true elevation=250.0 idx=1 ft=12.0 h=250.0 sel=2 levels=[B@0.0/0,C@250.0/0,A@250.0/1]
+A setElevation 250 on a lone selected level
+A setElevationIndex 0
+E ELEVATION_INDEX 1 0
+E LEVELS [B@0.0/0,C@250.0/1,A@250.0/0] [B@0.0/0,A@250.0/0,C@250.0/1]
+E SELECT_LEVEL_INDEX 2 1
+A setElevationIndex 0
+A setElevationIndex 1
+E ELEVATION_INDEX 0 1
+E LEVELS [B@0.0/0,A@250.0/1,C@250.0/0] [B@0.0/0,C@250.0/0,A@250.0/1]
+E SELECT_LEVEL_INDEX 1 2
+A setElevationIndex 2
+E ELEVATION_INDEX 1 2
+E LEVELS [B@0.0/0,C@250.0/0,A@250.0/2] [B@0.0/0,C@250.0/0,A@250.0/2]
+A setElevationIndex -3
+E ELEVATION_INDEX 2 -3
+E LEVELS [B@0.0/0,C@250.0/1,A@250.0/2] [B@0.0/0,C@250.0/1,A@250.0/2]
+A setElevationIndex null
+E ELEVATION_INDEX -3 null
+A setElevationIndex 7
+E ELEVATION_INDEX null 7
+E LEVELS [B@0.0/0,C@250.0/1,A@250.0/7] [B@0.0/0,C@250.0/1,A@250.0/7]
+A setElevationIndex 300
+E ELEVATION_INDEX 7 300
+E LEVELS [B@0.0/0,C@250.0/1,A@250.0/300] [B@0.0/0,C@250.0/1,A@250.0/300]
+A setElevationIndex 300
+A setElevationIndex 127
+E ELEVATION_INDEX 300 127
+E LEVELS [B@0.0/0,C@250.0/1,A@250.0/127] [B@0.0/0,C@250.0/1,A@250.0/127]
+A setElevationIndex 127
+A setElevationIndex 128
+E ELEVATION_INDEX 127 128
+E LEVELS [B@0.0/0,C@250.0/1,A@250.0/128] [B@0.0/0,C@250.0/1,A@250.0/128]
+S name='A' viewable=true elevation=250.0 idx=128 ft=12.0 h=250.0 sel=2 levels=[B@0.0/0,C@250.0/1,A@250.0/128]
+@ LC elevation limits
+A setElevationIndex 2147483647
+E ELEVATION_INDEX 1 2147483647
+E LEVELS [A@0.0/0,B@0.0/2147483647,C@250.0/0] [A@0.0/0,B@0.0/2147483647,C@250.0/0]
+A setElevationIndex -2147483648
+E ELEVATION_INDEX 2147483647 -2147483648
+E LEVELS [A@0.0/0,B@0.0/1,C@250.0/0] [A@0.0/0,B@0.0/1,C@250.0/0]
+A setElevationIndex 0
+E ELEVATION_INDEX -2147483648 0
+E LEVELS [A@0.0/1,B@0.0/0,C@250.0/0] [B@0.0/0,A@0.0/1,C@250.0/0]
+E SELECT_LEVEL_INDEX 1 0
+A setElevationIndex 2147483647
+E ELEVATION_INDEX 0 2147483647
+E LEVELS [B@0.0/2147483647,A@0.0/0,C@250.0/0] [A@0.0/0,B@0.0/2147483647,C@250.0/0]
+E SELECT_LEVEL_INDEX 0 1
+S name='B' viewable=true elevation=0.0 idx=2147483647 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,B@0.0/2147483647,C@250.0/0]
+S name='Q' viewable=true elevation=50.0 idx=0 ft=12.0 h=250.0 sel=1 levels=[P@0.0/2147483647,Q@50.0/0]
+A setElevation 0 (after the level with the maximum index)
+E ELEVATION 50.0 0.0
+E ELEVATION_INDEX 0 -2147483648
+E LEVELS [P@0.0/2147483647,Q@0.0/-2147483648] [P@0.0/2147483647,Q@0.0/-2147483648]
+S name='Q' viewable=true elevation=0.0 idx=-2147483648 ft=12.0 h=250.0 sel=1 levels=[P@0.0/2147483647,Q@0.0/-2147483648]
+@ LC equal indexes
+S name='D' viewable=true elevation=0.0 idx=0 ft=12.0 h=250.0 sel=1 levels=[E@0.0/0,D@0.0/0,G@0.0/2]
+A setElevationIndex 3
+E ELEVATION_INDEX 0 3
+E LEVELS [E@0.0/0,D@0.0/3,G@0.0/1] [E@0.0/0,G@0.0/1,D@0.0/3]
+E SELECT_LEVEL_INDEX 1 2
+A setElevationIndex 0
+E ELEVATION_INDEX 3 0
+E LEVELS [E@0.0/1,G@0.0/2,D@0.0/0] [D@0.0/0,E@0.0/1,G@0.0/2]
+E SELECT_LEVEL_INDEX 2 0
+A setElevationIndex 1
+E ELEVATION_INDEX 0 1
+E LEVELS [D@0.0/1,E@0.0/0,G@0.0/2] [E@0.0/0,D@0.0/1,G@0.0/2]
+E SELECT_LEVEL_INDEX 0 1
+S name='D' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[E@0.0/0,D@0.0/1,G@0.0/2]
+@ LC no selected level
+A setName 'x'
+E NAME null 'x'
+A setViewable false
+A setElevation 5
+E ELEVATION null 5.0
+A setElevationIndex 5
+E ELEVATION_INDEX null 5
+A setFloorThickness 5
+E FLOOR_THICKNESS null 5.0
+A setHeight 5
+E HEIGHT null 5.0
+S name='x' viewable=false elevation=5.0 idx=5 ft=5.0 h=5.0 sel=null levels=[A@0.0/0,B@0.0/1,C@250.0/0]
+A modifyLevels
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=null items=
+@ LC modify
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A modify unchanged
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'B'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A undo the unchanged edit
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A redo the unchanged edit
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A set values
+S name='Second' viewable=true elevation=250.0 idx=1 ft=15.5 h=300.25 sel=2 levels=[A@0.0/0,C@250.0/0,Second@250.0/1]
+A modify (moves B after C)
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'Second'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;Second@250.0/1 v=true vis=true ft=15.5 h=300.25; sel=Second items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A undo again
+X javax.swing.undo.CannotUndoException: null
+A redo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;Second@250.0/1 v=true vis=true ft=15.5 h=300.25; sel=Second items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A redo again
+X javax.swing.undo.CannotRedoException: null
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+@ LC modify elevation index
+A setElevationIndex 1
+S name='A' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[B@0.0/0,A@0.0/1,C@250.0/0]
+A modify
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'A'
+H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=A items=
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=A items=
+A redo
+H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=A items=
+A setElevation 0 then modify
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'C'
+H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@0.0/2 v=true vis=true ft=12.0 h=250.0; sel=C items=
+A undo
+H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=C items=
+A redo
+H levels=B@0.0/0 v=true vis=true ft=12.0 h=250.0;A@0.0/1 v=true vis=true ft=12.0 h=250.0;C@0.0/2 v=true vis=true ft=12.0 h=250.0; sel=C items=
+@ LC modify viewable
+A setViewable false
+A modify
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'B'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-C,compass,
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-B,label-B,polyline-B,dimension-B,piece-B,room-C,compass,
+A redo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,room-C,compass,
+A undo
+A redo with another selection
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=B items=wall-A,
+@ LC modify all levels visible
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
+A setElevation 300
+A modify
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'B'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;B@300.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
+A undo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;B@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
+A redo
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;B@300.0/0 v=true vis=true ft=12.0 h=250.0; sel=B items=
+A modify with all levels visible
+U posted undoModifyLevelName undo=Undo undoModifyLevelName redo=Redo undoModifyLevelName significant=true
+P addAutoCompletionString 'LevelName' 'B'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0;B@300.0/0 v=true vis=true ft=12.0 h=100.0; sel=B items=
+@ LC modify without level, undo support or preferences
+A modify without selected level
+A setName 'No undo' then modify
+P addAutoCompletionString 'LevelName' 'No undo'
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;No undo@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=No undo items=
+A setName null then modify (no autocompletion string)
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;No undo@0.0/1 v=true vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=false ft=12.0 h=250.0; sel=No undo items=
+A modify with no preferences and a name
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.addAutoCompletionString(String, String)" because "this.preferences" is null
+A modify with no preferences, an undo support
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A setName 'W' and setViewable false then modify with a selected wall that has no level
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Level.isViewable()" because the return value of "com.eteks.sweethome3d.model.Elevatable.getLevel()" is null
+H levels=A@0.0/0 v=true vis=true ft=12.0 h=250.0;W@0.0/1 v=false vis=true ft=12.0 h=250.0;C@250.0/0 v=true vis=true ft=12.0 h=250.0; sel=W items=wall-no-level,
+@ LC view and nulls
+A getView twice
+F createLevelView preferences controller
+A displayView
+V displayView null
+A getView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createLevelView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.LevelController)" because "this.viewFactory" is null
+A displayView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createLevelView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.LevelController)" because "this.viewFactory" is null
+@ LC null property
+A LevelController add null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null
+A LevelController remove null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null
+@ LC listeners
+A add, set, remove, set
+E NAME null 'one'
+@ UPC clamps
+S unit CENTIMETER min=0.1 max=100000.0
+S CENTIMETER 0.01 thickness=0.1 height=0.1 floor=0.1
+S CENTIMETER 0.1 thickness=0.1 height=0.1 floor=0.1
+S CENTIMETER 7.62 thickness=7.62 height=7.62 floor=7.62
+S CENTIMETER 0.3 thickness=0.3 height=0.3 floor=0.3
+S CENTIMETER 99974.4 thickness=10000.0 height=99974.4 floor=10000.0
+S CENTIMETER 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S CENTIMETER 250.0 thickness=250.0 height=250.0 floor=250.0
+S CENTIMETER 100000.0 thickness=10000.0 height=100000.0 floor=10000.0
+S CENTIMETER 1.0E9 thickness=10000.0 height=100000.0 floor=10000.0
+S CENTIMETER -4.0 thickness=0.1 height=0.1 floor=0.1
+S CENTIMETER NaN thickness=NaN height=NaN floor=NaN
+S unit MILLIMETER min=0.1 max=100000.0
+S MILLIMETER 0.01 thickness=0.1 height=0.1 floor=0.1
+S MILLIMETER 0.1 thickness=0.1 height=0.1 floor=0.1
+S MILLIMETER 7.62 thickness=7.62 height=7.62 floor=7.62
+S MILLIMETER 0.3 thickness=0.3 height=0.3 floor=0.3
+S MILLIMETER 99974.4 thickness=10000.0 height=99974.4 floor=10000.0
+S MILLIMETER 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S MILLIMETER 250.0 thickness=250.0 height=250.0 floor=250.0
+S MILLIMETER 100000.0 thickness=10000.0 height=100000.0 floor=10000.0
+S MILLIMETER 1.0E9 thickness=10000.0 height=100000.0 floor=10000.0
+S MILLIMETER -4.0 thickness=0.1 height=0.1 floor=0.1
+S MILLIMETER NaN thickness=NaN height=NaN floor=NaN
+S unit METER min=0.1 max=100000.0
+S METER 0.01 thickness=0.1 height=0.1 floor=0.1
+S METER 0.1 thickness=0.1 height=0.1 floor=0.1
+S METER 7.62 thickness=7.62 height=7.62 floor=7.62
+S METER 0.3 thickness=0.3 height=0.3 floor=0.3
+S METER 99974.4 thickness=10000.0 height=99974.4 floor=10000.0
+S METER 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S METER 250.0 thickness=250.0 height=250.0 floor=250.0
+S METER 100000.0 thickness=10000.0 height=100000.0 floor=10000.0
+S METER 1.0E9 thickness=10000.0 height=100000.0 floor=10000.0
+S METER -4.0 thickness=0.1 height=0.1 floor=0.1
+S METER NaN thickness=NaN height=NaN floor=NaN
+S unit INCH min=0.3175 max=99974.41
+S INCH 0.01 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH 0.1 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH 7.62 thickness=7.62 height=7.62 floor=7.62
+S INCH 0.3 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH 99974.4 thickness=9997.44 height=99974.4 floor=9997.44
+S INCH 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S INCH 250.0 thickness=250.0 height=250.0 floor=250.0
+S INCH 100000.0 thickness=9997.44 height=99974.41 floor=9997.44
+S INCH 1.0E9 thickness=9997.44 height=99974.41 floor=9997.44
+S INCH -4.0 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH NaN thickness=NaN height=NaN floor=NaN
+S unit INCH_FRACTION min=0.3175 max=99974.41
+S INCH_FRACTION 0.01 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_FRACTION 0.1 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_FRACTION 7.62 thickness=7.62 height=7.62 floor=7.62
+S INCH_FRACTION 0.3 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_FRACTION 99974.4 thickness=9997.44 height=99974.4 floor=9997.44
+S INCH_FRACTION 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S INCH_FRACTION 250.0 thickness=250.0 height=250.0 floor=250.0
+S INCH_FRACTION 100000.0 thickness=9997.44 height=99974.41 floor=9997.44
+S INCH_FRACTION 1.0E9 thickness=9997.44 height=99974.41 floor=9997.44
+S INCH_FRACTION -4.0 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_FRACTION NaN thickness=NaN height=NaN floor=NaN
+S unit INCH_DECIMALS min=0.3175 max=99974.41
+S INCH_DECIMALS 0.01 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_DECIMALS 0.1 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_DECIMALS 7.62 thickness=7.62 height=7.62 floor=7.62
+S INCH_DECIMALS 0.3 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_DECIMALS 99974.4 thickness=9997.44 height=99974.4 floor=9997.44
+S INCH_DECIMALS 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S INCH_DECIMALS 250.0 thickness=250.0 height=250.0 floor=250.0
+S INCH_DECIMALS 100000.0 thickness=9997.44 height=99974.41 floor=9997.44
+S INCH_DECIMALS 1.0E9 thickness=9997.44 height=99974.41 floor=9997.44
+S INCH_DECIMALS -4.0 thickness=0.3175 height=0.3175 floor=0.3175
+S INCH_DECIMALS NaN thickness=NaN height=NaN floor=NaN
+S unit FOOT_DECIMALS min=0.3175 max=99974.41
+S FOOT_DECIMALS 0.01 thickness=0.3175 height=0.3175 floor=0.3175
+S FOOT_DECIMALS 0.1 thickness=0.3175 height=0.3175 floor=0.3175
+S FOOT_DECIMALS 7.62 thickness=7.62 height=7.62 floor=7.62
+S FOOT_DECIMALS 0.3 thickness=0.3175 height=0.3175 floor=0.3175
+S FOOT_DECIMALS 99974.4 thickness=9997.44 height=99974.4 floor=9997.44
+S FOOT_DECIMALS 9997.44 thickness=9997.44 height=9997.44 floor=9997.44
+S FOOT_DECIMALS 250.0 thickness=250.0 height=250.0 floor=250.0
+S FOOT_DECIMALS 100000.0 thickness=9997.44 height=99974.41 floor=9997.44
+S FOOT_DECIMALS 1.0E9 thickness=9997.44 height=99974.41 floor=9997.44
+S FOOT_DECIMALS -4.0 thickness=0.3175 height=0.3175 floor=0.3175
+S FOOT_DECIMALS NaN thickness=NaN height=NaN floor=NaN
+@ UPC construct
+S language='fr' unit=INCH currency='EUR' vat=true tree=false navigation=false editing3D=true aerial=true observer=false magnetism=false rulers=false grid=false font='Arial' fromTop=false iconSize=64 floorColored=false wallPattern=hatch newWallPattern=cross thickness=10.0 height=300.0 floor=15.0 updates=true autoSave=600 autoSaveEnabled=true
+S language='en' unit=CENTIMETER currency=null vat=false tree=true navigation=true editing3D=false aerial=false observer=true magnetism=true rulers=true grid=true font=null fromTop=true iconSize=128 floorColored=true wallPattern=null newWallPattern=null thickness=7.5 height=250.0 floor=12.0 updates=false autoSave=0 autoSaveEnabled=false
+S language=null unit=MILLIMETER currency=null vat=false tree=true navigation=true editing3D=false aerial=false observer=true magnetism=true rulers=true grid=true font=null fromTop=true iconSize=128 floorColored=true wallPattern=null newWallPattern=null thickness=7.5 height=250.0 floor=12.0 updates=false autoSave=0 autoSaveEnabled=false
+A null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLanguage()" because "this.preferences" is null
+A null unit
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.LengthUnit.getMinimumLength()" because the return value of "com.eteks.sweethome3d.viewcontroller.UserPreferencesController.getUnit()" is null
+S editable LANGUAGE true
+S editable UNIT true
+S editable CURRENCY true
+S editable VALUE_ADDED_TAX_ENABLED true
+S editable MAGNETISM_ENABLED true
+S editable RULERS_VISIBLE true
+S editable GRID_VISIBLE true
+S editable DEFAULT_FONT_NAME true
+S editable FURNITURE_VIEWED_FROM_TOP true
+S editable FURNITURE_MODEL_ICON_SIZE true
+S editable ROOM_FLOOR_COLORED_OR_TEXTURED true
+S editable WALL_PATTERN true
+S editable NEW_WALL_PATTERN true
+S editable NEW_WALL_THICKNESS true
+S editable NEW_WALL_HEIGHT true
+S editable NEW_FLOOR_THICKNESS true
+S editable FURNITURE_CATALOG_VIEWED_IN_TREE true
+S editable NAVIGATION_PANEL_VISIBLE true
+S editable EDITING_IN_3D_VIEW_ENABLED true
+S editable AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED true
+S editable OBSERVER_CAMERA_SELECTED_AT_CHANGE true
+S editable CHECK_UPDATES_ENABLED true
+S editable AUTO_SAVE_DELAY_FOR_RECOVERY true
+S editable AUTO_SAVE_FOR_RECOVERY_ENABLED true
+S editable LANGUAGE false UNIT true
+@ UPC setters
+S language='en' unit=CENTIMETER currency=null vat=false tree=true navigation=true editing3D=false aerial=false observer=true magnetism=true rulers=true grid=true font=null fromTop=true iconSize=128 floorColored=true wallPattern=null newWallPattern=null thickness=7.5 height=250.0 floor=12.0 updates=false autoSave=0 autoSaveEnabled=false
+A setLanguage 'fr'
+E LANGUAGE 'en' 'fr'
+A setLanguage 'fr'
+A setLanguage 'fr'
+A setLanguage 'es'
+E LANGUAGE 'fr' 'es'
+A setLanguage null
+E LANGUAGE 'es' null
+A setLanguage null
+A setLanguage 'en'
+E LANGUAGE null 'en'
+A setUnit CENTIMETER
+A setUnit INCH
+E UNIT CENTIMETER INCH
+A setUnit INCH
+A setUnit null
+E UNIT INCH null
+A setUnit MILLIMETER
+E UNIT null MILLIMETER
+A setValueAddedTaxEnabled true
+E VALUE_ADDED_TAX_ENABLED false true
+A setCurrency 'EUR'
+E CURRENCY null 'EUR'
+A setCurrency 'EUR'
+A setCurrency 'EUR'
+A setCurrency null
+E CURRENCY 'EUR' null
+E VALUE_ADDED_TAX_ENABLED true false
+A setCurrency null
+A setCurrency 'USD'
+E CURRENCY null 'USD'
+A setValueAddedTaxEnabled true again
+E VALUE_ADDED_TAX_ENABLED false true
+A setCurrency null with the tax off
+E VALUE_ADDED_TAX_ENABLED true false
+E CURRENCY 'USD' null
+A setValueAddedTaxEnabled false
+A setFurnitureCatalogViewedInTree false
+E FURNITURE_CATALOG_VIEWED_IN_TREE true false
+A setNavigationPanelVisible false
+E NAVIGATION_PANEL_VISIBLE true false
+A setEditingIn3DViewEnabled false
+A setAerialViewCenteredOnSelectionEnabled false
+A setObserverCameraSelectedAtChange false
+E OBSERVER_CAMERA_SELECTED_AT_CHANGE true false
+A setMagnetismEnabled false
+E MAGNETISM_ENABLED true false
+A setRulersVisible false
+E RULERS_VISIBLE true false
+A setGridVisible false
+E GRID_VISIBLE true false
+A setFurnitureViewedFromTop false
+E FURNITURE_VIEWED_FROM_TOP true false
+A setRoomFloorColoredOrTextured false
+E ROOM_FLOOR_COLORED_OR_TEXTURED true false
+A setCheckUpdatesEnabled false
+A setAutoSaveForRecoveryEnabled false
+A setValueAddedTaxEnabled false
+A setFurnitureCatalogViewedInTree false
+A setNavigationPanelVisible false
+A setEditingIn3DViewEnabled false
+A setAerialViewCenteredOnSelectionEnabled false
+A setObserverCameraSelectedAtChange false
+A setMagnetismEnabled false
+A setRulersVisible false
+A setGridVisible false
+A setFurnitureViewedFromTop false
+A setRoomFloorColoredOrTextured false
+A setCheckUpdatesEnabled false
+A setAutoSaveForRecoveryEnabled false
+A setValueAddedTaxEnabled true
+E VALUE_ADDED_TAX_ENABLED false true
+A setFurnitureCatalogViewedInTree true
+E FURNITURE_CATALOG_VIEWED_IN_TREE false true
+A setNavigationPanelVisible true
+E NAVIGATION_PANEL_VISIBLE false true
+A setEditingIn3DViewEnabled true
+E EDITING_IN_3D_VIEW_ENABLED false true
+A setAerialViewCenteredOnSelectionEnabled true
+E AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED false true
+A setObserverCameraSelectedAtChange true
+E OBSERVER_CAMERA_SELECTED_AT_CHANGE false true
+A setMagnetismEnabled true
+E MAGNETISM_ENABLED false true
+A setRulersVisible true
+E RULERS_VISIBLE false true
+A setGridVisible true
+E GRID_VISIBLE false true
+A setFurnitureViewedFromTop true
+E FURNITURE_VIEWED_FROM_TOP false true
+A setRoomFloorColoredOrTextured true
+E ROOM_FLOOR_COLORED_OR_TEXTURED false true
+A setCheckUpdatesEnabled true
+E CHECK_UPDATES_ENABLED false true
+A setAutoSaveForRecoveryEnabled true
+E AUTO_SAVE_FOR_RECOVERY_ENABLED false true
+A setValueAddedTaxEnabled true
+A setFurnitureCatalogViewedInTree true
+A setNavigationPanelVisible true
+A setEditingIn3DViewEnabled true
+A setAerialViewCenteredOnSelectionEnabled true
+A setObserverCameraSelectedAtChange true
+A setMagnetismEnabled true
+A setRulersVisible true
+A setGridVisible true
+A setFurnitureViewedFromTop true
+A setRoomFloorColoredOrTextured true
+A setCheckUpdatesEnabled true
+A setAutoSaveForRecoveryEnabled true
+A setValueAddedTaxEnabled false
+E VALUE_ADDED_TAX_ENABLED true false
+A setFurnitureCatalogViewedInTree false
+E FURNITURE_CATALOG_VIEWED_IN_TREE true false
+A setNavigationPanelVisible false
+E NAVIGATION_PANEL_VISIBLE true false
+A setEditingIn3DViewEnabled false
+E EDITING_IN_3D_VIEW_ENABLED true false
+A setAerialViewCenteredOnSelectionEnabled false
+E AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED true false
+A setObserverCameraSelectedAtChange false
+E OBSERVER_CAMERA_SELECTED_AT_CHANGE true false
+A setMagnetismEnabled false
+E MAGNETISM_ENABLED true false
+A setRulersVisible false
+E RULERS_VISIBLE true false
+A setGridVisible false
+E GRID_VISIBLE true false
+A setFurnitureViewedFromTop false
+E FURNITURE_VIEWED_FROM_TOP true false
+A setRoomFloorColoredOrTextured false
+E ROOM_FLOOR_COLORED_OR_TEXTURED true false
+A setCheckUpdatesEnabled false
+E CHECK_UPDATES_ENABLED true false
+A setAutoSaveForRecoveryEnabled false
+E AUTO_SAVE_FOR_RECOVERY_ENABLED true false
+A setDefaultFontName 'Arial'
+E DEFAULT_FONT_NAME null 'Arial'
+A setDefaultFontName 'Arial'
+A setDefaultFontName 'Arial'
+A setDefaultFontName 'Courier'
+E DEFAULT_FONT_NAME 'Arial' 'Courier'
+A setDefaultFontName null
+E DEFAULT_FONT_NAME 'Courier' null
+A setDefaultFontName null
+A setDefaultFontName 'Arial'
+E DEFAULT_FONT_NAME null 'Arial'
+A setFurnitureModelIconSize 128
+A setFurnitureModelIconSize 128
+A setFurnitureModelIconSize 0
+E FURNITURE_MODEL_ICON_SIZE 128 0
+A setFurnitureModelIconSize -5
+E FURNITURE_MODEL_ICON_SIZE 0 -5
+A setFurnitureModelIconSize 2147483647
+E FURNITURE_MODEL_ICON_SIZE -5 2147483647
+A setFurnitureModelIconSize -2147483648
+E FURNITURE_MODEL_ICON_SIZE 2147483647 -2147483648
+A setFurnitureModelIconSize 64
+E FURNITURE_MODEL_ICON_SIZE -2147483648 64
+A setAutoSaveDelayForRecovery 0
+A setAutoSaveDelayForRecovery 0
+A setAutoSaveDelayForRecovery 300
+E AUTO_SAVE_DELAY_FOR_RECOVERY 0.0 300
+A setAutoSaveDelayForRecovery 300
+A setAutoSaveDelayForRecovery -1
+E AUTO_SAVE_DELAY_FOR_RECOVERY 300.0 -1
+A setAutoSaveDelayForRecovery 2147483647
+E AUTO_SAVE_DELAY_FOR_RECOVERY -1.0 2147483647
+A setAutoSaveDelayForRecovery 0
+E AUTO_SAVE_DELAY_FOR_RECOVERY 2.1474836E9 0
+A setWallPattern w1
+E WALL_PATTERN null w1
+A setNewWallPattern w1
+E NEW_WALL_PATTERN null w1
+A setWallPattern w1
+A setNewWallPattern w1
+A setWallPattern w2
+E WALL_PATTERN w1 w2
+A setNewWallPattern w2
+E NEW_WALL_PATTERN w1 w2
+A setWallPattern null
+E WALL_PATTERN w2 null
+A setNewWallPattern null
+E NEW_WALL_PATTERN w2 null
+A setWallPattern null
+A setNewWallPattern null
+A setWallPattern w1
+E WALL_PATTERN null w1
+A setNewWallPattern w1
+E NEW_WALL_PATTERN null w1
+A setNewWallThickness 7.62
+E NEW_WALL_THICKNESS 7.5 7.62
+A setNewWallHeight 7.62
+E NEW_WALL_HEIGHT 250.0 7.62
+A setNewFloorThickness 7.62
+E NEW_FLOOR_THICKNESS 12.0 7.62
+A setNewWallThickness 7.62
+A setNewWallHeight 7.62
+A setNewFloorThickness 7.62
+A setNewWallThickness 0.0
+E NEW_WALL_THICKNESS 7.62 0.0
+A setNewWallHeight 0.0
+E NEW_WALL_HEIGHT 7.62 0.0
+A setNewFloorThickness 0.0
+E NEW_FLOOR_THICKNESS 7.62 0.0
+A setNewWallThickness -0.0
+A setNewWallHeight -0.0
+A setNewFloorThickness -0.0
+A setNewWallThickness 0.0
+A setNewWallHeight 0.0
+A setNewFloorThickness 0.0
+A setNewWallThickness NaN
+E NEW_WALL_THICKNESS 0.0 NaN
+A setNewWallHeight NaN
+E NEW_WALL_HEIGHT 0.0 NaN
+A setNewFloorThickness NaN
+E NEW_FLOOR_THICKNESS 0.0 NaN
+A setNewWallThickness NaN
+A setNewWallHeight NaN
+A setNewFloorThickness NaN
+A setNewWallThickness 1.4E-45
+E NEW_WALL_THICKNESS NaN 1.4E-45
+A setNewWallHeight 1.4E-45
+E NEW_WALL_HEIGHT NaN 1.4E-45
+A setNewFloorThickness 1.4E-45
+E NEW_FLOOR_THICKNESS NaN 1.4E-45
+A setNewWallThickness 3.4028235E38
+E NEW_WALL_THICKNESS 1.4E-45 3.4028235E38
+A setNewWallHeight 3.4028235E38
+E NEW_WALL_HEIGHT 1.4E-45 3.4028235E38
+A setNewFloorThickness 3.4028235E38
+E NEW_FLOOR_THICKNESS 1.4E-45 3.4028235E38
+A setNewWallThickness -1.5
+E NEW_WALL_THICKNESS 3.4028235E38 -1.5
+A setNewWallHeight -1.5
+E NEW_WALL_HEIGHT 3.4028235E38 -1.5
+A setNewFloorThickness -1.5
+E NEW_FLOOR_THICKNESS 3.4028235E38 -1.5
+A setNewWallThickness 1.6777216E7
+E NEW_WALL_THICKNESS -1.5 1.6777216E7
+A setNewWallHeight 1.6777216E7
+E NEW_WALL_HEIGHT -1.5 1.6777216E7
+A setNewFloorThickness 1.6777216E7
+E NEW_FLOOR_THICKNESS -1.5 1.6777216E7
+S language='en' unit=MILLIMETER currency=null vat=false tree=false navigation=false editing3D=false aerial=false observer=false magnetism=false rulers=false grid=false font='Arial' fromTop=false iconSize=64 floorColored=false wallPattern=w1 newWallPattern=w1 thickness=1.6777216E7 height=1.6777216E7 floor=1.6777216E7 updates=false autoSave=0 autoSaveEnabled=false
+@ UPC modify
+A modify unchanged
+P setLanguage 'en'
+P setUnit CENTIMETER
+P setCurrency null
+P setValueAddedTaxEnabled false
+P setFurnitureCatalogViewedInTree true
+P setNavigationPanelVisible true
+P setEditingIn3DViewEnabled false
+P setAerialViewCenteredOnSelectionEnabled false
+P setObserverCameraSelectedAtChange true
+P setMagnetismEnabled true
+P setRulersVisible true
+P setGridVisible true
+P setDefaultFontName null
+P setFurnitureViewedFromTop true
+P setFurnitureModelIconSize 128
+P setFloorColoredOrTextured true
+P setWallPattern null
+P setNewWallPattern null
+P setNewWallThickness 7.5
+P setNewWallHeight 250.0
+P setNewFloorThickness 12.0
+P setCheckUpdatesEnabled false
+P setAutoSaveDelayForRecovery 0
+A set values
+A modify
+P setLanguage 'de'
+P setUnit INCH
+P setCurrency 'EUR'
+P setValueAddedTaxEnabled true
+P setFurnitureCatalogViewedInTree false
+P setNavigationPanelVisible false
+P setEditingIn3DViewEnabled true
+P setAerialViewCenteredOnSelectionEnabled true
+P setObserverCameraSelectedAtChange false
+P setMagnetismEnabled false
+P setRulersVisible false
+P setGridVisible false
+P setDefaultFontName 'Arial'
+P setFurnitureViewedFromTop false
+P setFurnitureModelIconSize 64
+P setFloorColoredOrTextured false
+P setWallPattern hatch
+P setNewWallPattern cross
+P setNewWallThickness 10.5
+P setNewWallHeight 304.75
+P setNewFloorThickness 15.25
+P setCheckUpdatesEnabled true
+P setAutoSaveDelayForRecovery 900
+A modify with the auto save off
+P setLanguage 'de'
+P setUnit INCH
+P setCurrency 'EUR'
+P setValueAddedTaxEnabled true
+P setFurnitureCatalogViewedInTree false
+P setNavigationPanelVisible false
+P setEditingIn3DViewEnabled true
+P setAerialViewCenteredOnSelectionEnabled true
+P setObserverCameraSelectedAtChange false
+P setMagnetismEnabled false
+P setRulersVisible false
+P setGridVisible false
+P setDefaultFontName 'Arial'
+P setFurnitureViewedFromTop false
+P setFurnitureModelIconSize 64
+P setFloorColoredOrTextured false
+P setWallPattern hatch
+P setNewWallPattern cross
+P setNewWallThickness 10.5
+P setNewWallHeight 304.75
+P setNewFloorThickness 15.25
+P setCheckUpdatesEnabled true
+P setAutoSaveDelayForRecovery 0
+A modify with the auto save on and no delay
+P setLanguage 'de'
+P setUnit INCH
+P setCurrency 'EUR'
+P setValueAddedTaxEnabled true
+P setFurnitureCatalogViewedInTree false
+P setNavigationPanelVisible false
+P setEditingIn3DViewEnabled true
+P setAerialViewCenteredOnSelectionEnabled true
+P setObserverCameraSelectedAtChange false
+P setMagnetismEnabled false
+P setRulersVisible false
+P setGridVisible false
+P setDefaultFontName 'Arial'
+P setFurnitureViewedFromTop false
+P setFurnitureModelIconSize 64
+P setFloorColoredOrTextured false
+P setWallPattern hatch
+P setNewWallPattern cross
+P setNewWallThickness 10.5
+P setNewWallHeight 304.75
+P setNewFloorThickness 15.25
+P setCheckUpdatesEnabled true
+P setAutoSaveDelayForRecovery 0
+A modify with null values
+P setLanguage null
+P setUnit null
+P setCurrency null
+P setValueAddedTaxEnabled false
+P setFurnitureCatalogViewedInTree false
+P setNavigationPanelVisible false
+P setEditingIn3DViewEnabled true
+P setAerialViewCenteredOnSelectionEnabled true
+P setObserverCameraSelectedAtChange false
+P setMagnetismEnabled false
+P setRulersVisible false
+P setGridVisible false
+P setDefaultFontName null
+P setFurnitureViewedFromTop false
+P setFurnitureModelIconSize 64
+P setFloorColoredOrTextured false
+P setWallPattern null
+P setNewWallPattern null
+P setNewWallThickness 10.5
+P setNewWallHeight 304.75
+P setNewFloorThickness 15.25
+P setCheckUpdatesEnabled true
+P setAutoSaveDelayForRecovery 0
+@ UPC float setters
+A set the lengths of 4 inches, 120 inches and 6 inches
+E NEW_WALL_THICKNESS 7.5 10.16
+E NEW_WALL_HEIGHT 250.0 304.8
+E NEW_FLOOR_THICKNESS 12.0 15.24
+S language='en' unit=CENTIMETER currency=null vat=false tree=true navigation=true editing3D=false aerial=false observer=true magnetism=true rulers=true grid=true font=null fromTop=true iconSize=128 floorColored=true wallPattern=null newWallPattern=null thickness=10.16 height=304.8 floor=15.24 updates=false autoSave=0 autoSaveEnabled=false
+A modify
+P setLanguage 'en'
+P setUnit CENTIMETER
+P setCurrency null
+P setValueAddedTaxEnabled false
+P setFurnitureCatalogViewedInTree true
+P setNavigationPanelVisible true
+P setEditingIn3DViewEnabled false
+P setAerialViewCenteredOnSelectionEnabled false
+P setObserverCameraSelectedAtChange true
+P setMagnetismEnabled true
+P setRulersVisible true
+P setGridVisible true
+P setDefaultFontName null
+P setFurnitureViewedFromTop true
+P setFurnitureModelIconSize 128
+P setFloorColoredOrTextured true
+P setWallPattern null
+P setNewWallPattern null
+P setNewWallThickness 10.16
+P setNewWallHeight 304.8
+P setNewFloorThickness 15.24
+P setCheckUpdatesEnabled false
+P setAutoSaveDelayForRecovery 0
+S language='en' unit=CENTIMETER currency=null vat=false tree=true navigation=true editing3D=false aerial=false observer=true magnetism=true rulers=true grid=true font=null fromTop=true iconSize=128 floorColored=true wallPattern=null newWallPattern=null thickness=0.1 height=0.1 floor=0.1 updates=false autoSave=0 autoSaveEnabled=false
+@ UPC view and actions
+A getView twice
+F createUserPreferencesView preferences controller
+A displayView
+V displayView null
+A resetDisplayedActionTips
+P resetIgnoredActionTips
+A getView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createUserPreferencesView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.UserPreferencesController)" because "this.viewFactory" is null
+A displayView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createUserPreferencesView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.UserPreferencesController)" because "this.viewFactory" is null
+@ UPC null property
+A UserPreferencesController add null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null
+A UserPreferencesController remove null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null
+@ UPC listeners
+A add, set, remove, set
+E GRID_VISIBLE true false

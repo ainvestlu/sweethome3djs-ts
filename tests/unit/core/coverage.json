@@ -863,8 +863,8 @@
       "total": 1914
     },
     "branches": {
-      "covered": 366,
-      "total": 366
+      "covered": 367,
+      "total": 367
     },
     "functions": {
       "covered": 124,
@@ -2905,15 +2905,15 @@
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {
     "lines": {
-      "covered": 538,
+      "covered": 656,
       "total": 656
     },
     "branches": {
-      "covered": 67,
-      "total": 74
+      "covered": 119,
+      "total": 122
     },
     "functions": {
-      "covered": 28,
+      "covered": 39,
       "total": 39
     },
     "setAside": {
@@ -2927,7 +2927,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 0,
+      "superReturn": 1,
       "namespaceMerge": 1
     },
     "leftovers": {
@@ -3433,15 +3433,15 @@
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
     "lines": {
-      "covered": 670,
+      "covered": 765,
       "total": 765
     },
     "branches": {
-      "covered": 61,
-      "total": 79
+      "covered": 107,
+      "total": 108
     },
     "functions": {
-      "covered": 42,
+      "covered": 57,
       "total": 57
     },
     "setAside": {
