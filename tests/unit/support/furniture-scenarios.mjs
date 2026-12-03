@@ -265,7 +265,10 @@ export function playScenario(page, commands, makePreferences) {
         const name = tk[1].slice(0, dot);
         const method = tk[1].slice(dot + 1);
         const target = name === 'c' ? c : items.get(name);
-        const result = target[method](...tk.slice(2).map(parse));
+        // the private shapes of Java's overloads have a name of their own in the JS edition (docs/AUDIT.md, form 3: <name>With<Param>)
+        const jsMethod = { 'getSurroundingFurniture/4': 'getSurroundingFurnitureWithIgnoredFurniture',
+          'getHighestSurroundingPieceOfFurniture/2': 'getHighestSurroundingPieceOfFurnitureWithIgnoredFurniture' }[`${method}/${tk.length - 2}`] ?? method;
+        const result = target[jsMethod](...tk.slice(2).map(parse));
         if (result !== undefined) {
           t.line(`R ${v(result)}`);
         }

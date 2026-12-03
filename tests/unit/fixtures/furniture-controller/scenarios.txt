@@ -1466,3 +1466,11 @@ call c.deleteFurniture list:g1,a,g1,g2
 pieces
 undo 0
 pieces
+
+@ deleteFurniture of two pieces that are not in the home keeps one entry for their shared index
+piece a plain 40 50 90 100 100 0 0
+piece out1 plain 40 50 90 100 100 0 0 home=no
+piece out2 plain 40 50 90 100 100 0 0 home=no
+new
+call c.deleteFurniture list:out1,out2
+pieces

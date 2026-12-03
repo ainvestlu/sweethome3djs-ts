@@ -296,6 +296,15 @@ test('getFurnitureInSameGroup(HomePieceOfFurniture) returns the home furniture, 
   assert.deepEqual(plain(controller.getFurnitureInSameGroup(group)), plain(home.getFurniture()));
 });
 
+test('createHomePieceOfFurniture throws a NullPointerException for a piece with a property named null (FC:589-598)', () => {
+  const { controller } = setUp();
+  // printed by OpenJDK 21 for a CatalogPieceOfFurniture whose properties map holds a null key:
+  // java.lang.NullPointerException: Cannot invoke "String.startsWith(String)" because "property" is null
+  const piece = { getPropertyNames: () => pageArray(page, [null, 'k']) };
+  assert.throws(() => controller.createHomePieceOfFurniture(piece), (error) => error.name === 'TypeError' // the page's own realm
+    && error.message === 'Cannot invoke "String.startsWith(String)" because "property" is null');
+});
+
 // The scenarios of tests/unit/fixtures/furniture-controller/scenarios.txt, played on the core and compared line by line with what the bb90e71
 // FurnitureController prints under OpenJDK 21 (java-output.txt; tests/unit/support/furniture-scenarios.mjs describes the commands).
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));

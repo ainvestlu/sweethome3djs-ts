@@ -1073,7 +1073,7 @@ class HomeController implements Controller {
             if (group != null){
                 this.getFurnitureController().addFurnitureToGroup(addedFurniture, group);
             } else {
-                this.getFurnitureController().addFurniture$java_util_List(addedFurniture);
+                this.getFurnitureController().addFurniture(addedFurniture);
             }
             this.adjustFurnitureSizeAndElevation(addedFurniture, false);
         }
@@ -1130,7 +1130,7 @@ class HomeController implements Controller {
         if (this.focusedView === this.getFurnitureCatalogController().getView()){
             this.getFurnitureCatalogController().importFurniture();
         } else {
-            this.getFurnitureController().importFurniture$();
+            this.getFurnitureController().importFurniture();
         }
     }
 
@@ -1365,7 +1365,7 @@ class HomeController implements Controller {
             const undoSupport: javax.swing.undo.UndoableEditSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (destinationView != null && destinationView === this.getFurnitureController().getView()){
-                this.getFurnitureController().addFurniture$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(Home.getFurnitureSubList(items), <HomePieceOfFurniture><any>beforeItem);
+                this.getFurnitureController().addFurniture(Home.getFurnitureSubList(items), <HomePieceOfFurniture><any>beforeItem);
             } else {
                 this.getPlanController().addItems(items);
             }
@@ -1427,7 +1427,7 @@ class HomeController implements Controller {
         for(let index = 0; index < importableModels.length; index++) {
             let model = importableModels[index];
             {
-                this.getFurnitureController().importFurniture$java_lang_String(model);
+                this.getFurnitureController().importFurniture(model);
             }
         }
         this.home.removeFurnitureListener(<any>(((funcInst: any) => { if (funcInst == null || typeof funcInst == 'function') { return funcInst } return (ev) =>  (funcInst['collectionChanged'] ? funcInst['collectionChanged'] : funcInst) .call(funcInst, ev)})(addedFurnitureListener)));

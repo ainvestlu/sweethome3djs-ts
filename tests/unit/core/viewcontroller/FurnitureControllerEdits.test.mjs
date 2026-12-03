@@ -185,7 +185,7 @@ test('FurnitureController.FurnitureAlignmentUndoableEdit(Home, UserPreferences, 
   const calls = [];
   // the alignment itself is the subclass's (FC:1618-1619); this one moves each piece by (1, 2) and records what it was given
   class MoveEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-    alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(aligned, leadPiece) {
+    alignFurnitureWithAlignedFurniture(aligned, leadPiece) {
       calls.push([plain(aligned), leadPiece]);
       for (const p of aligned) {
         p.move(1, 2);
@@ -199,7 +199,7 @@ test('FurnitureController.FurnitureAlignmentUndoableEdit(Home, UserPreferences, 
   edit.alignFurniture(); // FC:1600-1602: the no-argument shape aligns the recorded pieces on the lead piece
   assert.deepEqual(calls.map(([aligned, leadPiece]) => [aligned, leadPiece]), [[[a, b], lead]]);
   assert.deepEqual([a.getX(), a.getY(), b.getX(), b.getY()], [51, 102, 91, 132]);
-  edit.alignFurniture(pageArray(page, [b]), lead); // FC:1604-1605: the shape (HomePieceOfFurniture[], HomePieceOfFurniture)
+  edit.alignFurnitureWithAlignedFurniture(pageArray(page, [b]), lead); // FC:1604-1605: the shape (HomePieceOfFurniture[], HomePieceOfFurniture), named by form 3 (docs/AUDIT.md)
   assert.deepEqual([b.getX(), b.getY()], [92, 134]);
   edit.undo();
   assert.deepEqual([a.getX(), a.getY(), b.getX(), b.getY()], [50, 100, 90, 130]);

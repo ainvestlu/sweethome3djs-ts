@@ -18,256 +18,200 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * The <code>HashMap&lt;HomeFurnitureGroup, TreeMap&lt;Integer, ...&gt;&gt;</code> the group, ungroup and delete edits build (FC:367-368, 836-837, 1055-1056):
- * keys compared by identity (HomePieceOfFurniture has no <code>equals</code>), null being a key like another. A <code>HashMap</code> iterates the
- * null key first (its bucket 0), the groups after it in the order of their identity hashes, which a JS edition cannot reproduce: they come in the
- * order they were met (docs/FORK.md, defect 418).
- */
-class GroupHashMap {
-    private readonly pairs: Array<{ key: any, value: any, getKey: () => any, getValue: () => any }> = [];
-
-    private pairOf(key: any) {
-        const found = this.pairs.filter((p) => p.key === key);
-        return found.length === 0 ? null : found[0];
-    }
-
-    public get(key: any): any {
-        const pair = this.pairOf(key);
-        return pair === null ? null : pair.value;
-    }
-
-    public put(key: any, value: any) {
-        const pair = this.pairOf(key);
-        if (pair !== null) {
-            pair.value = value;
-        } else {
-            this.pairs.push({ key, value, getKey() { return this.key; }, getValue() { return this.value; } });
-        }
-    }
-
-    public entrySet(): Array<{ getKey: () => any, getValue: () => any }> {
-        return this.pairs.filter((p) => p.key == null).concat(this.pairs.filter((p) => p.key != null));
-    }
-}
-
-/**
- * Creates the controller of home furniture view with undo support.
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for the home furniture table.
  * @author Emmanuel Puybaret
  */
 class FurnitureController implements Controller {
-    /*private*/ home: Home;
+    /** Not readonly: PlanController, a subclass, assigns its own (JSweet's way). */
+    public static __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController";
 
-    /*private*/ preferences: any;
+    public static __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly home: Home;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ furnitureView: View;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ leadSelectedPieceOfFurniture: HomePieceOfFurniture;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
-    public constructor(home?: any, preferences?: any, viewFactory?: any, contentManager?: any, undoSupport?: any) {
-        if (((home != null && home instanceof <any>Home) || home === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null) && ((undoSupport != null && undoSupport instanceof <any>javax.swing.undo.UndoableEditSupport) || undoSupport === null)) {
-            let __args = arguments;
-            if (this.home === undefined) { this.home = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureView === undefined) { this.furnitureView = null; } 
-            if (this.leadSelectedPieceOfFurniture === undefined) { this.leadSelectedPieceOfFurniture = null; } 
-            this.home = home;
-            this.preferences = preferences;
-            this.viewFactory = viewFactory;
-            this.undoSupport = undoSupport;
-            this.contentManager = contentManager;
-            this.addModelListeners();
-        } else if (((home != null && home instanceof <any>Home) || home === null) && ((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && contentManager === undefined && undoSupport === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let contentManager: any = null;
-                let undoSupport: any = null;
-                if (this.home === undefined) { this.home = null; } 
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                if (this.contentManager === undefined) { this.contentManager = null; } 
-                if (this.undoSupport === undefined) { this.undoSupport = null; } 
-                if (this.furnitureView === undefined) { this.furnitureView = null; } 
-                if (this.leadSelectedPieceOfFurniture === undefined) { this.leadSelectedPieceOfFurniture = null; } 
-                this.home = home;
-                this.preferences = preferences;
-                this.viewFactory = viewFactory;
-                this.undoSupport = undoSupport;
-                this.contentManager = contentManager;
-                this.addModelListeners();
-            }
-            if (this.home === undefined) { this.home = null; } 
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.contentManager === undefined) { this.contentManager = null; } 
-            if (this.undoSupport === undefined) { this.undoSupport = null; } 
-            if (this.furnitureView === undefined) { this.furnitureView = null; } 
-            if (this.leadSelectedPieceOfFurniture === undefined) { this.leadSelectedPieceOfFurniture = null; } 
-        } else throw new Error('invalid overload');
-    }
+    private furnitureView: View | null = null;
+
+    private leadSelectedPieceOfFurniture: HomePieceOfFurniture | null = null;
 
     /**
-     * Returns the view associated with this controller.
-     * @return {Object}
+     * Creates the controller of home furniture view, with undo support when <code>undoSupport</code> is given.
+     * @param home the home edited by this controller and its view
+     * @param preferences the preferences of the application
+     * @param viewFactory a factory able to create the furniture view managed by this controller
+     * @java FurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory)
+     * @java FurnitureController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,com.eteks.sweethome3d.viewcontroller.ContentManager,javax.swing.undo.UndoableEditSupport)
      */
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null = null,
+                       undoSupport: javax.swing.undo.UndoableEditSupport | null = null) {
+        this.home = home;
+        this.preferences = preferences;
+        this.viewFactory = viewFactory;
+        this.undoSupport = undoSupport;
+        this.contentManager = contentManager;
+        this.addModelListeners();
+    }
+
+    /** Returns the view associated with this controller. */
     public getView(): View {
-        if (this.furnitureView == null){
+        // Create view lazily only once it's needed
+        if (this.furnitureView == null) {
             this.furnitureView = this.viewFactory.createFurnitureView(this.home, this.preferences, this);
         }
         return this.furnitureView;
     }
 
-    addModelListeners() {
-        this.home.addSelectionListener(new FurnitureController.FurnitureController$0(this));
-        const furnitureChangeListener: PropertyChangeListener = new FurnitureController.FurnitureController$1(this);
-        {
-            let array = this.home.getFurniture();
-            for(let index = 0; index < array.length; index++) {
-                let piece = array[index];
-                {
-                    piece.addPropertyChangeListener(furnitureChangeListener);
-                    if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                        {
-                            let array1 = (<HomeFurnitureGroup>piece).getAllFurniture();
-                            for(let index1 = 0; index1 < array1.length; index1++) {
-                                let childPiece = array1[index1];
-                                {
-                                    childPiece.addPropertyChangeListener(furnitureChangeListener);
-                                }
-                            }
-                        }
+    private addModelListeners(): void {
+        // Add a selection listener that gets the lead selected piece in home
+        this.home.addSelectionListener({
+            selectionChanged: () => {
+                const selectedFurniture = Home.getFurnitureSubList(this.home.getSelectedItems());
+                if (selectedFurniture.length === 0) {
+                    this.leadSelectedPieceOfFurniture = null;
+                } else if (this.leadSelectedPieceOfFurniture == null || selectedFurniture.length === 1
+                           || selectedFurniture.indexOf(this.leadSelectedPieceOfFurniture) === -1) {
+                    this.leadSelectedPieceOfFurniture = selectedFurniture[0];
+                }
+            }
+        });
+
+        // Add listener to update base plan lock when furniture movability changes
+        const furnitureChangeListener = (ev: PropertyChangeEvent): void => {
+            if ("MOVABLE" === ev.getPropertyName()) {
+                // Remove non movable pieces from selection when base plan is locked
+                const piece = ev.getSource() as HomePieceOfFurniture;
+                if (this.home.isBasePlanLocked() && this.isPieceOfFurniturePartOfBasePlan(piece)) {
+                    let selectedItems: Selectable[] = this.home.getSelectedItems();
+                    if (selectedItems.indexOf(piece) >= 0) {
+                        selectedItems = selectedItems.slice(0);
+                        selectedItems.splice(selectedItems.indexOf(piece), 1);
+                        this.home.setSelectedItems(selectedItems);
                     }
                 }
             }
+        };
+        for (const piece of this.home.getFurniture()) {
+            piece.addPropertyChangeListener(furnitureChangeListener);
+            if (piece instanceof HomeFurnitureGroup) {
+                for (const childPiece of piece.getAllFurniture()) {
+                    childPiece.addPropertyChangeListener(furnitureChangeListener);
+                }
+            }
         }
-        this.home.addFurnitureListener((ev: CollectionEvent<HomePieceOfFurniture>) => {
-            const piece: HomePieceOfFurniture = ev.getItem();
-            if (ev.getType() === CollectionEvent.Type.ADD){
+        this.home.addFurnitureListener((ev: CollectionEvent<HomePieceOfFurniture>): void => {
+            const piece = ev.getItem();
+            if (ev.getType() === CollectionEvent.Type.ADD) {
                 piece.addPropertyChangeListener(furnitureChangeListener);
-                if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                    {
-                        let array = (<HomeFurnitureGroup>piece).getAllFurniture();
-                        for(let index = 0; index < array.length; index++) {
-                            let childPiece = array[index];
-                            {
-                                childPiece.addPropertyChangeListener(furnitureChangeListener);
-                            }
-                        }
+                if (piece instanceof HomeFurnitureGroup) {
+                    for (const childPiece of piece.getAllFurniture()) {
+                        childPiece.addPropertyChangeListener(furnitureChangeListener);
                     }
                 }
-            } else if (ev.getType() === CollectionEvent.Type.DELETE){
+            } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                 piece.removePropertyChangeListener(furnitureChangeListener);
-                if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                    {
-                        let array = (<HomeFurnitureGroup>piece).getAllFurniture();
-                        for(let index = 0; index < array.length; index++) {
-                            let childPiece = array[index];
-                            {
-                                childPiece.removePropertyChangeListener(furnitureChangeListener);
-                            }
-                        }
+                if (piece instanceof HomeFurnitureGroup) {
+                    for (const childPiece of piece.getAllFurniture()) {
+                        childPiece.removePropertyChangeListener(furnitureChangeListener);
                     }
                 }
             }
         });
     }
 
-    public addFurniture$java_util_List(furniture: Array<HomePieceOfFurniture>) {
-        this.addFurniture$java_util_List$com_eteks_sweethome3d_model_Level_A$com_eteks_sweethome3d_model_HomeFurnitureGroup$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, null, null, null);
-    }
-
-    public addFurniture$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture: Array<HomePieceOfFurniture>, beforePiece: HomePieceOfFurniture) {
-        this.addFurniture$java_util_List$com_eteks_sweethome3d_model_Level_A$com_eteks_sweethome3d_model_HomeFurnitureGroup$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, null, null, beforePiece);
+    /**
+     * Controls new furniture added to home, before <code>beforePiece</code> when it is given.
+     * Once added the furniture will be selected in view
+     * and undo support will receive a new undoable edit.
+     * @param furniture the furniture to add.
+     * @param beforePiece the piece before which the furniture will be added
+     * @java addFurniture(java.util.List)
+     * @java addFurniture(java.util.List,com.eteks.sweethome3d.model.HomePieceOfFurniture)
+     */
+    public addFurniture(furniture: HomePieceOfFurniture[], beforePiece: HomePieceOfFurniture | null = null): void {
+        this.addFurnitureWithFurnitureLevels(furniture, null, null, beforePiece);
     }
 
     /**
      * Controls new furniture added to the given group.
      * Once added the furniture will be selected in view
      * and undo support will receive a new undoable edit.
-     * @param {HomePieceOfFurniture[]} furniture the furniture to add.
-     * @param {HomeFurnitureGroup} group     the group to which furniture will be added.
+     * @param furniture the furniture to add.
+     * @param group     the group to which furniture will be added.
      */
-    public addFurnitureToGroup(furniture: Array<HomePieceOfFurniture>, group: HomeFurnitureGroup) {
-        if (group == null){
-            throw new IllegalArgumentException("Group shouldn\'t be null");
+    public addFurnitureToGroup(furniture: HomePieceOfFurniture[], group: HomeFurnitureGroup): void {
+        if (group == null) {
+            throw new IllegalArgumentException("Group shouldn't be null");
         }
-        this.addFurniture$java_util_List$com_eteks_sweethome3d_model_Level_A$com_eteks_sweethome3d_model_HomeFurnitureGroup$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, null, group, null);
+        this.addFurnitureWithFurnitureLevels(furniture, null, group, null);
     }
 
-    public addFurniture$java_util_List$com_eteks_sweethome3d_model_Level_A$com_eteks_sweethome3d_model_HomeFurnitureGroup$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture: Array<HomePieceOfFurniture>, furnitureLevels: Level[], group: HomeFurnitureGroup, beforePiece: HomePieceOfFurniture) {
-        const oldBasePlanLocked: boolean = this.home.isBasePlanLocked();
-        const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        const newFurniture: HomePieceOfFurniture[] = /* toArray */furniture.slice(0);
-        const newFurnitureIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(/* size */(<number>furniture.length));
-        let insertIndex: number = group == null ? /* size */(<number>this.home.getFurniture().length) : /* size */(<number>group.getFurniture().length);
-        if (beforePiece != null){
-            let parentFurniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
+    /** @java addFurniture(java.util.List,com.eteks.sweethome3d.model.Level[],com.eteks.sweethome3d.model.HomeFurnitureGroup,com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+    private addFurnitureWithFurnitureLevels(furniture: HomePieceOfFurniture[], furnitureLevels: Array<Level | null> | null,
+                                            group: HomeFurnitureGroup | null, beforePiece: HomePieceOfFurniture | null): void {
+        const oldBasePlanLocked = this.home.isBasePlanLocked();
+        const allLevelsSelection = this.home.isAllLevelsSelection();
+        const oldSelection = this.home.getSelectedItems();
+        const newFurniture = furniture.slice(0);
+        // Get indices of added furniture
+        const newFurnitureIndex = new Array<number>(furniture.length);
+        let insertIndex = group == null ? this.home.getFurniture().length : group.getFurniture().length;
+        if (beforePiece != null) {
+            let parentFurniture = this.home.getFurniture();
             group = FurnitureController.getPieceOfFurnitureGroup(beforePiece, null, parentFurniture);
-            if (group != null){
+            if (group != null) {
                 parentFurniture = group.getFurniture();
             }
             insertIndex = parentFurniture.indexOf(beforePiece);
         }
-        const newFurnitureGroups: HomeFurnitureGroup[] = group != null ? (s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */(<number>furniture.length)) : null;
-        let basePlanLocked: boolean = oldBasePlanLocked;
-        let levelUpdated: boolean = group != null || furnitureLevels == null;
-        for(let i: number = 0; i < newFurnitureIndex.length; i++) {{
+        const newFurnitureGroups = group != null ? new Array<HomeFurnitureGroup | null>(furniture.length) : null;
+        let basePlanLocked = oldBasePlanLocked;
+        let levelUpdated = group != null || furnitureLevels == null;
+        for (let i = 0; i < newFurnitureIndex.length; i++) {
             newFurnitureIndex[i] = insertIndex++;
+            // Unlock base plan if the piece is a part of it
             basePlanLocked = !this.isPieceOfFurniturePartOfBasePlan(newFurniture[i]) && basePlanLocked;
-            if (furnitureLevels != null){
+            if (furnitureLevels != null) {
                 levelUpdated = furnitureLevels[i] == null || levelUpdated;
             }
-            if (newFurnitureGroups != null){
+            if (newFurnitureGroups != null) {
                 newFurnitureGroups[i] = group;
             }
-        };}
-        const newFurnitureLevels: Level[] = levelUpdated ? null : furnitureLevels;
-        const newBasePlanLocked: boolean = basePlanLocked;
-        const furnitureLevel: Level = group != null ? group.getLevel() : this.home.getSelectedLevel();
+        }
+        const newFurnitureLevels = levelUpdated ? null : furnitureLevels;
+        const newBasePlanLocked = basePlanLocked;
+        const furnitureLevel = group != null ? group.getLevel() : this.home.getSelectedLevel();
+
         FurnitureController.doAddFurniture(this.home, newFurniture, newFurnitureGroups, newFurnitureIndex, furnitureLevel, newFurnitureLevels, newBasePlanLocked, false);
-        if (this.undoSupport != null){
-            this.undoSupport.postEdit(new FurnitureController.FurnitureAdditionUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), oldBasePlanLocked, allLevelsSelection, newFurniture, newFurnitureIndex, newFurnitureGroups, newFurnitureLevels, furnitureLevel, newBasePlanLocked));
+        if (this.undoSupport != null) {
+            this.undoSupport.postEdit(new FurnitureController.FurnitureAdditionUndoableEdit(this.home, this.preferences,
+                oldSelection.slice(0), oldBasePlanLocked, allLevelsSelection, newFurniture,
+                newFurnitureIndex, newFurnitureGroups, newFurnitureLevels, furnitureLevel, newBasePlanLocked));
         }
     }
 
-    public addFurniture(furniture?: any, furnitureLevels?: any, group?: any, beforePiece?: any) {
-        if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((furnitureLevels != null && furnitureLevels instanceof <any>Array && (furnitureLevels.length == 0 || furnitureLevels[0] == null ||(furnitureLevels[0] != null && furnitureLevels[0] instanceof <any>Level))) || furnitureLevels === null) && ((group != null && group instanceof <any>HomeFurnitureGroup) || group === null) && ((beforePiece != null && beforePiece instanceof <any>HomePieceOfFurniture) || beforePiece === null)) {
-            return <any>this.addFurniture$java_util_List$com_eteks_sweethome3d_model_Level_A$com_eteks_sweethome3d_model_HomeFurnitureGroup$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, furnitureLevels, group, beforePiece);
-        } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((furnitureLevels != null && furnitureLevels instanceof <any>HomePieceOfFurniture) || furnitureLevels === null) && group === undefined && beforePiece === undefined) {
-            return <any>this.addFurniture$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, furnitureLevels);
-        } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && furnitureLevels === undefined && group === undefined && beforePiece === undefined) {
-            return <any>this.addFurniture$java_util_List(furniture);
-        } else throw new Error('invalid overload');
-    }
-
-    static doAddFurniture(home: Home, furniture: HomePieceOfFurniture[], furnitureGroups: HomeFurnitureGroup[], furnitureIndex: number[], furnitureLevel: Level, furnitureLevels: Level[], basePlanLocked: boolean, allLevelsSelection: boolean) {
-        for(let i: number = 0; i < furnitureIndex.length; i++) {{
-            if (furnitureGroups != null && furnitureGroups[i] != null){
-                home.addPieceOfFurnitureToGroup(furniture[i], furnitureGroups[i], furnitureIndex[i]);
-                furniture[i].setVisible(furnitureGroups[i].isVisible());
+    /** Adds the furniture to home; public (Java's private static) because the undoable edits call it. */
+    public static doAddFurniture(home: Home, furniture: HomePieceOfFurniture[], furnitureGroups: Array<HomeFurnitureGroup | null> | null,
+                                 furnitureIndex: number[], furnitureLevel: Level | null, furnitureLevels: Array<Level | null> | null,
+                                 basePlanLocked: boolean, allLevelsSelection: boolean): void {
+        for (let i = 0; i < furnitureIndex.length; i++) {
+            const furnitureGroup = furnitureGroups != null ? furnitureGroups[i] : null;
+            if (furnitureGroup != null) {
+                home.addPieceOfFurnitureToGroup(furniture[i], furnitureGroup, furnitureIndex[i]);
+                furniture[i].setVisible(furnitureGroup.isVisible());
             } else {
                 home.addPieceOfFurniture(furniture[i], furnitureIndex[i]);
             }
             furniture[i].setLevel(furnitureLevels != null ? furnitureLevels[i] : furnitureLevel);
-        };}
+        }
         home.setBasePlanLocked(basePlanLocked);
-        home.setSelectedItems(/* asList */furniture.slice(0));
+        home.setSelectedItems(furniture.slice(0));
         home.setAllLevelsSelection(allLevelsSelection);
     }
 
@@ -275,96 +219,66 @@ class FurnitureController implements Controller {
      * Controls the deletion of the current selected furniture in home.
      * Once the selected furniture is deleted, undo support will receive a new undoable edit.
      */
-    public deleteSelection() {
+    public deleteSelection(): void {
         this.deleteFurniture(Home.getFurnitureSubList(this.home.getSelectedItems()));
     }
 
     /**
      * Deletes the furniture of <code>deletedFurniture</code> from home.
      * Once the selected furniture is deleted, undo support will receive a new undoable edit.
-     * @param {HomePieceOfFurniture[]} deletedFurniture
      */
-    public deleteFurniture(deletedFurniture: Array<HomePieceOfFurniture>) {
-        const basePlanLocked: boolean = this.home.isBasePlanLocked();
-        const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        const homeFurniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
-        deletedFurniture = <any>(deletedFurniture.slice(0));
-        const homeGroups: Array<HomeFurnitureGroup> = <any>([]);
+    public deleteFurniture(deletedFurniture: HomePieceOfFurniture[]): void {
+        const basePlanLocked = this.home.isBasePlanLocked();
+        const allLevelsSelection = this.home.isAllLevelsSelection();
+        const oldSelection = this.home.getSelectedItems();
+        const homeFurniture = this.home.getFurniture();
+
+        // Replace pieces by their group when they have to be all deleted
+        deletedFurniture = deletedFurniture.slice(0);
+        const homeGroups: HomeFurnitureGroup[] = [];
         FurnitureController.searchGroups(homeFurniture, homeGroups);
         let updated: boolean;
-        do {{
+        do {
             updated = false;
-            for(let index = 0; index < homeGroups.length; index++) {
-                let group = homeGroups[index];
-                {
-                    const groupFurniture: Array<HomePieceOfFurniture> = group.getFurniture();
-                    if (/* containsAll */((a, r) => { for(let i=0;i<r.length;i++) { if(a.indexOf(<any>r[i])<0) return false; } return true; } )(deletedFurniture,groupFurniture)){
-                        deletedFurniture = deletedFurniture.filter((deleted) => groupFurniture.indexOf(deleted) < 0); // removeAll removes every occurrence (defect 424, FC:359)
-                        /* add */(deletedFurniture.push(group)>0);
-                        updated = true;
-                    }
+            for (const group of homeGroups) {
+                const groupFurniture = group.getFurniture();
+                if (groupFurniture.every((groupPiece) => deletedFurniture.indexOf(groupPiece) >= 0)) {
+                    // removeAll removes every occurrence (defect 424, FC:359)
+                    deletedFurniture = deletedFurniture.filter((deleted) => groupFurniture.indexOf(deleted) < 0);
+                    deletedFurniture.push(group);
+                    updated = true;
                 }
             }
-        }} while((updated));
-        const deletedFurnitureMap: any = new GroupHashMap();
-        let deletedFurnitureCount: number = 0;
-        for(let index = 0; index < deletedFurniture.length; index++) {
-            let piece = deletedFurniture[index];
-            {
-                if (this.isPieceOfFurnitureDeletable(piece)){
-                    const group: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
-                    let sortedMap: any = deletedFurnitureMap.get(group);
-                    if (sortedMap == null){
-                        sortedMap = <any>({});
-                        deletedFurnitureMap.put(group, sortedMap);
-                    }
-                    if (group == null){
-                        /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeFurniture.indexOf(piece), piece);
-                    } else {
-                        /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,group.getFurniture().indexOf(piece), piece);
-                    }
-                    deletedFurnitureCount++;
-                }
-            }
-        }
-        const furniture: HomePieceOfFurniture[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(deletedFurnitureCount);
-        const furnitureIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(furniture.length);
-        const furnitureLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(furniture.length);
-        const furnitureGroups: HomeFurnitureGroup[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(furniture.length);
-        let i: number = 0;
-        {
-            let array = deletedFurnitureMap.entrySet();
-            for(let index = 0; index < array.length; index++) {
-                let sortedMapEntry = array[index];
-                {
-                    {
-                        let array1 = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>sortedMapEntry.getValue());
-                        for(let index1 = 0; index1 < array1.length; index1++) {
-                            let pieceEntry = array1[index1];
-                            {
-                                furniture[i] = pieceEntry.getValue();
-                                furnitureIndex[i] = pieceEntry.getKey();
-                                furnitureLevels[i] = furniture[i].getLevel();
-                                furnitureGroups[i++] = sortedMapEntry.getKey();
-                            }
-                        }
-                    }
-                }
+        } while (updated);
+
+        // Sort the deletable furniture in the ascending order of their index in home or their group
+        const deletablePieces = deletedFurniture.filter((piece) => this.isPieceOfFurnitureDeletable(piece));
+        // Java sizes the arrays by the pieces counted, the entries of a piece that shares its index with another leave a slot empty
+        const furniture = new Array<HomePieceOfFurniture>(deletablePieces.length);
+        const furnitureIndex = new Array<number>(deletablePieces.length);
+        const furnitureLevels = new Array<Level | null>(deletablePieces.length);
+        const furnitureGroups = new Array<HomeFurnitureGroup | null>(deletablePieces.length);
+        let i = 0;
+        for (const { group, entries } of FurnitureController.sortedByIndexInGroup(deletablePieces, homeFurniture)) {
+            for (const { index, piece } of entries) {
+                furniture[i] = piece;
+                furnitureIndex[i] = index;
+                furnitureLevels[i] = piece.getLevel();
+                furnitureGroups[i++] = group;
             }
         }
         FurnitureController.doDeleteFurniture(this.home, furniture, basePlanLocked, false);
-        if (this.undoSupport != null){
-            this.undoSupport.postEdit(new FurnitureController.FurnitureDeletionUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, furniture, furnitureIndex, furnitureGroups, furnitureLevels));
+        if (this.undoSupport != null) {
+            this.undoSupport.postEdit(new FurnitureController.FurnitureDeletionUndoableEdit(this.home, this.preferences,
+                oldSelection.slice(0), basePlanLocked, allLevelsSelection,
+                furniture, furnitureIndex, furnitureGroups, furnitureLevels));
         }
     }
 
-    static doDeleteFurniture(home: Home, furniture: HomePieceOfFurniture[], basePlanLocked: boolean, allLevelsSelection: boolean) {
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                home.deletePieceOfFurniture(piece);
-            }
+    /** Deletes the furniture from home; public (Java's private static) because the undoable edits call it. */
+    public static doDeleteFurniture(home: Home, furniture: HomePieceOfFurniture[], basePlanLocked: boolean, allLevelsSelection: boolean): void {
+        for (const piece of furniture) {
+            home.deletePieceOfFurniture(piece);
         }
         home.setBasePlanLocked(basePlanLocked);
         home.setAllLevelsSelection(allLevelsSelection);
@@ -372,245 +286,198 @@ class FurnitureController implements Controller {
 
     /**
      * Searches all the groups among furniture and its children.
-     * @param {HomePieceOfFurniture[]} furniture
-     * @param {HomeFurnitureGroup[]} groups
-     * @private
+     * @java searchGroups(java.util.List,java.util.List)
      */
-    static searchGroups(furniture: Array<HomePieceOfFurniture>, groups: Array<HomeFurnitureGroup>) {
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                    /* add */(groups.push(<HomeFurnitureGroup>piece)>0);
-                    FurnitureController.searchGroups((<HomeFurnitureGroup>piece).getFurniture(), groups);
-                }
+    private static searchGroups(furniture: HomePieceOfFurniture[], groups: HomeFurnitureGroup[]): void {
+        for (const piece of furniture) {
+            if (piece instanceof HomeFurnitureGroup) {
+                groups.push(piece);
+                FurnitureController.searchGroups(piece.getFurniture(), groups);
             }
         }
     }
 
     /**
-     * Returns the furniture group that contains the given <code>piece</code> or <code>null</code> if it can't be found.
-     * @param {HomePieceOfFurniture} piece
-     * @param {HomeFurnitureGroup} furnitureGroup
-     * @param {HomePieceOfFurniture[]} furniture
-     * @return {HomeFurnitureGroup}
-     * @private
+     * The pieces grouped by the group that contains them (null for home), the pieces of each sorted in the ascending order of their index in it:
+     * what the group, ungroup and delete edits build in Java as a <code>HashMap&lt;HomeFurnitureGroup, TreeMap&lt;Integer, ...&gt;&gt;</code> (FC:367-368,
+     * 836-837, 1055-1056). A <code>TreeMap</code> keeps one piece per index (the last put), and a <code>HashMap</code> iterates its null key first (its
+     * bucket 0) and the groups after it in the order of their identity hashes, which a JS edition cannot reproduce: they come in the order they were
+     * met (defect 418).
      */
-    static getPieceOfFurnitureGroup(piece: HomePieceOfFurniture, furnitureGroup: HomeFurnitureGroup, furniture: Array<HomePieceOfFurniture>): HomeFurnitureGroup {
-        for(let index = 0; index < furniture.length; index++) {
-            let homePiece = furniture[index];
-            {
-                if (/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(homePiece,piece))){
-                    return furnitureGroup;
-                } else if (homePiece != null && homePiece instanceof <any>HomeFurnitureGroup){
-                    const group: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, <HomeFurnitureGroup>homePiece, (<HomeFurnitureGroup>homePiece).getFurniture());
-                    if (group != null){
-                        return group;
-                    }
+    private static sortedByIndexInGroup<T extends HomePieceOfFurniture>(pieces: T[], homeFurniture: HomePieceOfFurniture[]): Array<FurnitureController.PiecesOfGroup<T>> {
+        const groups: Array<FurnitureController.PiecesOfGroup<T>> = [];
+        for (const piece of pieces) {
+            const group = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
+            let piecesOfGroup = groups.filter((candidate) => candidate.group === group)[0];
+            if (piecesOfGroup === undefined) {
+                piecesOfGroup = { group, entries: [] };
+                groups.push(piecesOfGroup);
+            }
+            const index = group == null ? homeFurniture.indexOf(piece) : group.getFurniture().indexOf(piece);
+            const sameIndex = piecesOfGroup.entries.filter((entry) => entry.index === index)[0];
+            if (sameIndex === undefined) {
+                piecesOfGroup.entries.push({ index, piece });
+            } else {
+                sameIndex.piece = piece;
+            }
+        }
+        for (const { entries } of groups) {
+            entries.sort((entry1, entry2) => entry1.index - entry2.index);
+        }
+        return groups.filter((piecesOfGroup) => piecesOfGroup.group == null).concat(groups.filter((piecesOfGroup) => piecesOfGroup.group != null));
+    }
+
+    /**
+     * Returns the furniture group that contains the given <code>piece</code> or <code>null</code> if it can't be found.
+     * @java getPieceOfFurnitureGroup(com.eteks.sweethome3d.model.HomePieceOfFurniture,com.eteks.sweethome3d.model.HomeFurnitureGroup,java.util.List)
+     */
+    private static getPieceOfFurnitureGroup(piece: HomePieceOfFurniture, furnitureGroup: HomeFurnitureGroup | null,
+                                            furniture: HomePieceOfFurniture[]): HomeFurnitureGroup | null {
+        for (const homePiece of furniture) {
+            if (homePiece === piece) {
+                return furnitureGroup;
+            } else if (homePiece instanceof HomeFurnitureGroup) {
+                const group = FurnitureController.getPieceOfFurnitureGroup(piece, homePiece, homePiece.getFurniture());
+                if (group != null) {
+                    return group;
                 }
             }
         }
         return null;
     }
 
-    /**
-     * Reorders the selected furniture in home to place it before the given piece.
-     * @param {HomePieceOfFurniture} beforePiece
-     */
-    public moveSelectedFurnitureBefore(beforePiece: HomePieceOfFurniture) {
-        const movedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(this.home.getSelectedItems());
-        if (!/* isEmpty */(movedFurniture.length == 0)){
-            const furnitureLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */(<number>movedFurniture.length));
-            for(let i: number = 0; i < furnitureLevels.length; i++) {{
-                furnitureLevels[i] = /* get */movedFurniture[i].getLevel();
-            };}
-            this.undoSupport.beginUpdate();
+    /** Reorders the selected furniture in home to place it before the given piece. */
+    public moveSelectedFurnitureBefore(beforePiece: HomePieceOfFurniture | null): void {
+        const movedFurniture = Home.getFurnitureSubList(this.home.getSelectedItems());
+        if (movedFurniture.length !== 0) {
+            // Store current level of the furniture
+            const furnitureLevels = movedFurniture.map((piece) => piece.getLevel());
+            const undoSupport = this.undoSupport as javax.swing.undo.UndoableEditSupport; // Java's NullPointerException for no undo support: beginUpdate of null
+            undoSupport.beginUpdate();
             this.deleteFurniture(movedFurniture);
-            this.addFurniture$java_util_List$com_eteks_sweethome3d_model_Level_A$com_eteks_sweethome3d_model_HomeFurnitureGroup$com_eteks_sweethome3d_model_HomePieceOfFurniture(movedFurniture, furnitureLevels, null, beforePiece);
-            this.undoSupport.postEdit(new LocalizedUndoableEdit(this.preferences, FurnitureController, "undoReorderName"));
-            this.undoSupport.endUpdate();
-        }
-    }
-
-    public setSelectedFurniture$java_util_List(selectedFurniture: Array<HomePieceOfFurniture>) {
-        this.setSelectedFurniture$java_util_List$boolean(selectedFurniture, true);
-    }
-
-    public setSelectedFurniture$java_util_List$boolean(selectedFurniture: Array<HomePieceOfFurniture>, resetSelection: boolean) {
-        if (this.home.isBasePlanLocked()){
-            selectedFurniture = this.getFurnitureNotPartOfBasePlan(selectedFurniture);
-        }
-        if (resetSelection){
-            this.home.setSelectedItems(selectedFurniture);
-            this.home.setAllLevelsSelection(false);
-        } else {
-            const selectedItems: Array<Selectable> = <any>(this.home.getSelectedItems().slice(0));
-            selectedFurniture = <any>(selectedFurniture.slice(0));
-            for(let i: number = /* size */(<number>selectedItems.length) - 1; i >= 0; i--) {{
-                const item: Selectable = /* get */selectedItems[i];
-                if (item != null && item instanceof <any>HomePieceOfFurniture){
-                    const index: number = selectedFurniture.indexOf(<HomePieceOfFurniture><any>item);
-                    if (index >= 0){
-                        /* remove */selectedFurniture.splice(index, 1)[0];
-                    } else {
-                        /* remove */selectedItems.splice(i, 1)[0];
-                    }
-                }
-            };}
-            /* addAll */((l1, l2) => l1.push.apply(l1, l2))(selectedItems, selectedFurniture);
-            this.home.setSelectedItems(selectedItems);
+            this.addFurnitureWithFurnitureLevels(movedFurniture, furnitureLevels, null, beforePiece);
+            undoSupport.postEdit(new LocalizedUndoableEdit(this.preferences, FurnitureController, "undoReorderName"));
+            // End compound edit
+            undoSupport.endUpdate();
         }
     }
 
     /**
      * Updates the selected furniture in home, unselecting all other kinds of selected objects
      * when <code>resetSelection</code> is <code>true</code>.
-     * @param {HomePieceOfFurniture[]} selectedFurniture
-     * @param {boolean} resetSelection
+     * @java setSelectedFurniture(java.util.List)
+     * @java setSelectedFurniture(java.util.List,boolean)
      */
-    public setSelectedFurniture(selectedFurniture?: any, resetSelection?: any) {
-        if (((selectedFurniture != null && (selectedFurniture instanceof Array)) || selectedFurniture === null) && ((typeof resetSelection === 'boolean') || resetSelection === null)) {
-            return <any>this.setSelectedFurniture$java_util_List$boolean(selectedFurniture, resetSelection);
-        } else if (((selectedFurniture != null && (selectedFurniture instanceof Array)) || selectedFurniture === null) && resetSelection === undefined) {
-            return <any>this.setSelectedFurniture$java_util_List(selectedFurniture);
-        } else throw new Error('invalid overload');
+    public setSelectedFurniture(selectedFurniture: HomePieceOfFurniture[], resetSelection: boolean = true): void {
+        if (this.home.isBasePlanLocked()) {
+            selectedFurniture = this.getFurnitureNotPartOfBasePlan(selectedFurniture);
+        }
+        if (resetSelection) {
+            this.home.setSelectedItems(selectedFurniture);
+            this.home.setAllLevelsSelection(false);
+        } else {
+            const selectedItems = this.home.getSelectedItems().slice(0);
+            selectedFurniture = selectedFurniture.slice(0);
+            for (let i = selectedItems.length - 1; i >= 0; i--) {
+                const item = selectedItems[i];
+                if (item instanceof HomePieceOfFurniture) {
+                    const index = selectedFurniture.indexOf(item);
+                    if (index >= 0) {
+                        selectedFurniture.splice(index, 1);
+                    } else {
+                        selectedItems.splice(i, 1);
+                    }
+                }
+            }
+            this.home.setSelectedItems(selectedItems.concat(selectedFurniture));
+        }
     }
 
-    /**
-     * Selects all furniture in home.
-     */
-    public selectAll() {
-        this.setSelectedFurniture$java_util_List(this.home.getFurniture());
+    /** Selects all furniture in home. */
+    public selectAll(): void {
+        this.setSelectedFurniture(this.home.getFurniture());
     }
 
-    /**
-     * Returns <code>true</code> if the given <code>piece</code> isn't movable.
-     * @param {HomePieceOfFurniture} piece
-     * @return {boolean}
-     */
-    isPieceOfFurniturePartOfBasePlan(piece: HomePieceOfFurniture): boolean {
+    /** Returns <code>true</code> if the given <code>piece</code> isn't movable. */
+    protected isPieceOfFurniturePartOfBasePlan(piece: HomePieceOfFurniture): boolean {
         return !piece.isMovable() || piece.isDoorOrWindow();
     }
 
     /**
      * Returns <code>true</code> if the given <code>piece</code> may be moved.
      * Default implementation always returns <code>true</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @return {boolean}
+     * Protected in Java, public here: HomeController, of the same package, calls it.
      */
-    isPieceOfFurnitureMovable(piece: HomePieceOfFurniture): boolean {
+    public isPieceOfFurnitureMovable(piece: HomePieceOfFurniture): boolean {
         return true;
     }
 
     /**
      * Returns <code>true</code> if the given <code>piece</code> may be deleted.
      * Default implementation always returns <code>true</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @return {boolean}
+     * Protected in Java, public here: HomeController, of the same package, calls it.
      */
-    isPieceOfFurnitureDeletable(piece: HomePieceOfFurniture): boolean {
+    public isPieceOfFurnitureDeletable(piece: HomePieceOfFurniture): boolean {
         return true;
     }
 
-    /**
-     * Returns a new home piece of furniture created from an other given <code>piece</code> of furniture.
-     * @param {Object} piece
-     * @return {HomePieceOfFurniture}
-     */
+    /** Returns a new home piece of furniture created from an other given <code>piece</code> of furniture. */
     public createHomePieceOfFurniture(piece: PieceOfFurniture): HomePieceOfFurniture {
-        const properties: Array<string> = <any>(piece.getPropertyNames().slice(0));
-        for(let i: number = /* size */(<number>properties.length) - 1; i >= 0; i--) {{
-            const property: string = /* get */properties[i];
-            if (/* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(property, "modelPresetTransformationsName_") || /* startsWith */((str, searchString, position = 0) => str.substr(position, searchString.length) === searchString)(property, "modelPresetTransformations_")){
-                /* remove */properties.splice(i, 1)[0];
+        // Don't copy the model preset deformations properties
+        const copiedProperties: string[] = [];
+        for (const property of piece.getPropertyNames()) {
+            if (property == null) {
+                throw new TypeError('Cannot invoke "String.startsWith(String)" because "property" is null');
             }
-        };}
-        const copiedProperties: string[] = /* toArray */properties.slice(0);
-        if (piece != null && (piece.constructor != null && piece.constructor["__interfaces"] != null && piece.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.DoorOrWindow") >= 0)){
-            return new HomeDoorOrWindow(<DoorOrWindow><any>piece, copiedProperties);
-        } else if (piece != null && (piece.constructor != null && piece.constructor["__interfaces"] != null && piece.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Light") >= 0)){
-            return new HomeLight(<Light><any>piece, copiedProperties);
-        } else if (piece != null && (piece.constructor != null && piece.constructor["__interfaces"] != null && piece.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.ShelfUnit") >= 0)){
-            return new HomeShelfUnit(<ShelfUnit><any>piece, copiedProperties);
+            if (property.indexOf("modelPresetTransformationsName_") !== 0 && property.indexOf("modelPresetTransformations_") !== 0) {
+                copiedProperties.push(property);
+            }
+        }
+
+        if (FurnitureController.implementsInterface(piece, "com.eteks.sweethome3d.model.DoorOrWindow")) {
+            return new HomeDoorOrWindow(piece as DoorOrWindow, copiedProperties);
+        } else if (FurnitureController.implementsInterface(piece, "com.eteks.sweethome3d.model.Light")) {
+            return new HomeLight(piece as Light, copiedProperties);
+        } else if (FurnitureController.implementsInterface(piece, "com.eteks.sweethome3d.model.ShelfUnit")) {
+            return new HomeShelfUnit(piece as ShelfUnit, copiedProperties);
         } else {
             return new HomePieceOfFurniture(piece, copiedProperties);
         }
     }
 
-    /**
-     * Returns the furniture among the given list that are not part of the base plan.
-     * @param {HomePieceOfFurniture[]} furniture
-     * @return {HomePieceOfFurniture[]}
-     * @private
-     */
-    getFurnitureNotPartOfBasePlan(furniture: Array<HomePieceOfFurniture>): Array<HomePieceOfFurniture> {
-        const furnitureNotPartOfBasePlan: Array<HomePieceOfFurniture> = <any>([]);
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                if (!this.isPieceOfFurniturePartOfBasePlan(piece)){
-                    /* add */(furnitureNotPartOfBasePlan.push(piece)>0);
-                }
-            }
-        }
-        return furnitureNotPartOfBasePlan;
+    /** Whether <code>piece</code> is an instance of the Java interface named <code>name</code>, as JSweet marks the classes that implement it. */
+    private static implementsInterface(piece: PieceOfFurniture, name: string): boolean {
+        const interfaces = (piece.constructor as { __interfaces?: string[] }).__interfaces;
+        return interfaces != null && interfaces.indexOf(name) >= 0;
     }
 
-    public toggleFurnitureSort$java_lang_String(furniturePropertyName: string) {
-        if (furniturePropertyName == null){
+    /** Returns the furniture among the given list that are not part of the base plan. */
+    private getFurnitureNotPartOfBasePlan(furniture: HomePieceOfFurniture[]): HomePieceOfFurniture[] {
+        return furniture.filter((piece) => !this.isPieceOfFurniturePartOfBasePlan(piece));
+    }
+
+    /**
+     * Uses <code>furniturePropertyName</code> to sort home furniture
+     * or cancels home furniture sort if home is already sorted on <code>furnitureProperty</code>
+     * (a <code>HomePieceOfFurniture.SortableProperty</code> is its name, a string, in the JS edition). A null name throws the
+     * NullPointerException of Java's String shape (defect 417: the two shapes cannot be told apart, both throw).
+     * @java toggleFurnitureSort(java.lang.String)
+     * @java toggleFurnitureSort(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
+     */
+    public toggleFurnitureSort(furniturePropertyName: string): void {
+        if (furniturePropertyName == null) {
             throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:632)
         }
-        if (furniturePropertyName === this.home.getFurnitureSortedPropertyName()){
+        if (furniturePropertyName === this.home.getFurnitureSortedPropertyName()) {
             this.home.setFurnitureSortedPropertyName(null);
         } else {
             this.home.setFurnitureSortedPropertyName(furniturePropertyName);
         }
     }
 
-    /**
-     * Uses <code>furniturePropertyName</code> to sort home furniture
-     * or cancels home furniture sort if home is already sorted on <code>furnitureProperty</code>
-     * @param {string} furniturePropertyName a property of {@link HomePieceOfFurniture} class.
-     */
-    public toggleFurnitureSort(furniturePropertyName?: any) {
-        if (((typeof furniturePropertyName === 'string') || furniturePropertyName === null)) {
-            return <any>this.toggleFurnitureSort$java_lang_String(furniturePropertyName);
-        } else if (((typeof furniturePropertyName === 'number') || furniturePropertyName === null)) {
-            return <any>this.toggleFurnitureSort$com_eteks_sweethome3d_model_HomePieceOfFurniture_SortableProperty(furniturePropertyName);
-        } else throw new Error('invalid overload');
-    }
-
-    public toggleFurnitureSort$com_eteks_sweethome3d_model_HomePieceOfFurniture_SortableProperty(furnitureProperty: any) {
-        if (/* equals */(furnitureProperty == this.home.getFurnitureSortedProperty())){
-            this.home.setFurnitureSortedProperty(null);
-        } else {
-            this.home.setFurnitureSortedProperty(furnitureProperty);
-        }
-    }
-
-    /**
-     * Toggles home furniture sort order.
-     */
-    public toggleFurnitureSortOrder() {
+    /** Toggles home furniture sort order. */
+    public toggleFurnitureSortOrder(): void {
         this.home.setFurnitureDescendingSorted(!this.home.isFurnitureDescendingSorted());
-    }
-
-    public sortFurniture$java_lang_String(furniturePropertyName: string) {
-        const oldPropertyName: string = this.home.getFurnitureSortedPropertyName();
-        const oldDescending: boolean = this.home.isFurnitureDescendingSorted();
-        let descending: boolean = false;
-        if (furniturePropertyName == null){
-            throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:678)
-        }
-        if (furniturePropertyName === oldPropertyName){
-            if (oldDescending){
-                furniturePropertyName = null;
-            } else {
-                descending = true;
-            }
-        }
-        this.home.setFurnitureSortedPropertyName(furniturePropertyName);
-        this.home.setFurnitureDescendingSorted(descending);
     }
 
     /**
@@ -620,891 +487,699 @@ class FurnitureController implements Controller {
      * sorted on the given <code>furnitureProperty</code>, it will be sorted in descending
      * order, if the sort is in ascending order, otherwise it won't be sorted at all
      * and home furniture will be listed in insertion order.
-     * @param {string} furniturePropertyName  the furniture property on which the view wants
-     * to sort the furniture it displays.
+     * @param furniturePropertyName  the furniture property on which the view wants
+     *          to sort the furniture it displays.
+     * @java sortFurniture(java.lang.String)
+     * @java sortFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
      */
-    public sortFurniture(furniturePropertyName?: any) {
-        if (((typeof furniturePropertyName === 'string') || furniturePropertyName === null)) {
-            return <any>this.sortFurniture$java_lang_String(furniturePropertyName);
-        } else if (((typeof furniturePropertyName === 'number') || furniturePropertyName === null)) {
-            return <any>this.sortFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_SortableProperty(furniturePropertyName);
-        } else throw new Error('invalid overload');
-    }
-
-    public sortFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_SortableProperty(furnitureProperty: any) {
-        const oldProperty: any = this.home.getFurnitureSortedProperty();
-        const oldDescending: boolean = this.home.isFurnitureDescendingSorted();
-        let descending: boolean = false;
-        if (/* equals */(furnitureProperty == oldProperty)){
-            if (oldDescending){
-                furnitureProperty = null;
+    public sortFurniture(furniturePropertyName: string | null): void {
+        // Compute sort algorithm described in javadoc
+        const oldPropertyName = this.home.getFurnitureSortedPropertyName();
+        const oldDescending = this.home.isFurnitureDescendingSorted();
+        let descending = false;
+        if (furniturePropertyName == null) {
+            throw new TypeError('Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null'); // defect 417 (FC:678)
+        }
+        if (furniturePropertyName === oldPropertyName) {
+            if (oldDescending) {
+                furniturePropertyName = null;
             } else {
                 descending = true;
             }
         }
-        this.home.setFurnitureSortedProperty(furnitureProperty);
+        this.home.setFurnitureSortedPropertyName(furniturePropertyName);
         this.home.setFurnitureDescendingSorted(descending);
     }
 
-    /**
-     * Updates the furniture visible properties in home.
-     * @param {string[]} furnitureVisiblePropertyNames
-     */
-    public setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames: Array<string>) {
+    /** Updates the furniture visible properties in home. */
+    public setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames: string[]): void {
         this.home.setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames);
     }
 
     /**
      * Updates the furniture visible properties in home.
      * @deprecated {@link #setFurnitureVisibleProperties(List<HomePieceOfFurniture.SortableProperty>)}
-     * should be replaced by calls to {@link #setFurnitureVisiblePropertyNames(List<String>)}
-     * to allow displaying additional properties.
-     * @param {string[]} furnitureVisibleProperties
+     *     should be replaced by calls to {@link #setFurnitureVisiblePropertyNames(List<String>)}
+     *     to allow displaying additional properties.
      */
-    public setFurnitureVisibleProperties(furnitureVisibleProperties: Array<any>) {
+    public setFurnitureVisibleProperties(furnitureVisibleProperties: string[]): void {
         this.home.setFurnitureVisibleProperties(furnitureVisibleProperties);
     }
 
-    public toggleFurnitureVisibleProperty$java_lang_String(furniturePropertyName: string) {
-        if (furniturePropertyName == null){
-            // a null cannot tell its Java shape: it is the SortableProperty one's, which throws (FC:800), where the String one's would insert a null name (FC:733)
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "furnitureProperty" is null'); // defect 417
+    /**
+     * Toggles furniture property visibility in home. A null name throws the NullPointerException of Java's SortableProperty shape,
+     * which reads <code>furnitureProperty.name()</code> (defect 417, FC:800: the two shapes cannot be told apart, and the String one
+     * (FC:733) would store a column named null).
+     * @java toggleFurnitureVisibleProperty(java.lang.String)
+     * @java toggleFurnitureVisibleProperty(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)
+     */
+    public toggleFurnitureVisibleProperty(furniturePropertyName: string): void {
+        if (furniturePropertyName == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.HomePieceOfFurniture$SortableProperty.name()" because "furnitureProperty" is null');
         }
-        const furnitureVisiblePropertyNames: Array<string> = <any>(this.home.getFurnitureVisiblePropertyNames().slice(0));
-        if (/* contains */(furnitureVisiblePropertyNames.indexOf(<any>(furniturePropertyName)) >= 0)){
-            /* remove */(a => { let index = a.indexOf(furniturePropertyName); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(furnitureVisiblePropertyNames);
-            if (/* isEmpty */(furnitureVisiblePropertyNames.length == 0)){
-                /* add */(furnitureVisiblePropertyNames.push(/* name */"NAME")>0);
+        const furnitureVisiblePropertyNames = this.home.getFurnitureVisiblePropertyNames().slice(0);
+        if (furnitureVisiblePropertyNames.indexOf(furniturePropertyName) >= 0) {
+            furnitureVisiblePropertyNames.splice(furnitureVisiblePropertyNames.indexOf(furniturePropertyName), 1);
+            // Ensure at least one column is visible
+            if (furnitureVisiblePropertyNames.length === 0) {
+                furnitureVisiblePropertyNames.push("NAME");
             }
         } else {
-            const propertiesOrder: Array<string> = <any>(/* asList */[/* name */"CATALOG_ID", /* name */"NAME", /* name */"DESCRIPTION", /* name */"CREATOR", /* name */"LICENSE", /* name */"WIDTH", /* name */"DEPTH", /* name */"HEIGHT", /* name */"X", /* name */"Y", /* name */"ELEVATION", /* name */"ANGLE", /* name */"LEVEL", /* name */"MODEL_SIZE", /* name */"COLOR", /* name */"TEXTURE", /* name */"MOVABLE", /* name */"DOOR_OR_WINDOW", /* name */"VISIBLE", /* name */"PRICE", /* name */"VALUE_ADDED_TAX_PERCENTAGE", /* name */"VALUE_ADDED_TAX", /* name */"PRICE_VALUE_ADDED_TAX_INCLUDED"].slice(0).slice(0));
-            {
-                let array = this.home.getFurnitureAdditionalProperties();
-                for(let index = 0; index < array.length; index++) {
-                    let property = array[index];
-                    {
-                        /* add */(propertiesOrder.push(property.getName())>0);
-                    }
-                }
+            // Add furniture property after the visible property that has the previous index in
+            // the following list
+            const propertiesOrder: Array<string | null> = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "WIDTH", "DEPTH", "HEIGHT", "X", "Y", "ELEVATION",
+                "ANGLE", "LEVEL", "MODEL_SIZE", "COLOR", "TEXTURE", "MOVABLE", "DOOR_OR_WINDOW", "VISIBLE", "PRICE", "VALUE_ADDED_TAX_PERCENTAGE",
+                "VALUE_ADDED_TAX", "PRICE_VALUE_ADDED_TAX_INCLUDED"];
+            for (const property of this.home.getFurnitureAdditionalProperties()) {
+                propertiesOrder.push(property.getName());
             }
-            let propertyIndex: number = propertiesOrder.indexOf(furniturePropertyName) - 1;
-            if (propertyIndex > 0){
-                while((propertyIndex > 0)) {{
-                    const visiblePropertyIndex: number = furnitureVisiblePropertyNames.indexOf(/* get */propertiesOrder[propertyIndex]);
-                    if (visiblePropertyIndex >= 0){
+            let propertyIndex = propertiesOrder.indexOf(furniturePropertyName) - 1;
+            if (propertyIndex > 0) {
+                while (propertyIndex > 0) {
+                    const visiblePropertyIndex = furnitureVisiblePropertyNames.indexOf(propertiesOrder[propertyIndex]);
+                    if (visiblePropertyIndex >= 0) {
                         propertyIndex = visiblePropertyIndex + 1;
                         break;
                     } else {
                         propertyIndex--;
                     }
-                }};
+                }
             }
-            if (propertyIndex < 0){
+            if (propertyIndex < 0) {
                 propertyIndex = 0;
             }
-            /* add */furnitureVisiblePropertyNames.splice(propertyIndex, 0, furniturePropertyName);
+            furnitureVisiblePropertyNames.splice(propertyIndex, 0, furniturePropertyName);
         }
         this.home.setFurnitureVisiblePropertyNames(furnitureVisiblePropertyNames);
     }
 
-    /**
-     * Toggles furniture property visibility in home.
-     * @param {string} furniturePropertyName
-     */
-    public toggleFurnitureVisibleProperty(furniturePropertyName?: any) {
-        if (((typeof furniturePropertyName === 'string') || furniturePropertyName === null)) {
-            return <any>this.toggleFurnitureVisibleProperty$java_lang_String(furniturePropertyName);
-        } else if (((typeof furniturePropertyName === 'number') || furniturePropertyName === null)) {
-            return <any>this.toggleFurnitureVisibleProperty$com_eteks_sweethome3d_model_HomePieceOfFurniture_SortableProperty(furniturePropertyName);
-        } else throw new Error('invalid overload');
-    }
-
-    public toggleFurnitureVisibleProperty$com_eteks_sweethome3d_model_HomePieceOfFurniture_SortableProperty(furnitureProperty: any) {
-        this.toggleFurnitureVisibleProperty$java_lang_String(/* name */furnitureProperty);
-    }
-
-    /**
-     * Controls the modification of selected furniture.
-     */
-    public modifySelectedFurniture() {
-        if (!/* isEmpty */(Home.getFurnitureSubList(this.home.getSelectedItems()).length == 0)){
+    /** Controls the modification of selected furniture. */
+    public modifySelectedFurniture(): void {
+        if (Home.getFurnitureSubList(this.home.getSelectedItems()).length !== 0) {
             new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, this.undoSupport).displayView(this.getView());
         }
     }
 
-    /**
-     * Controls the modification of the visibility of the selected piece of furniture.
-     */
-    public toggleSelectedFurnitureVisibility() {
-        if (/* size */(<number>Home.getFurnitureSubList(this.home.getSelectedItems()).length) === 1){
-            const controller: HomeFurnitureController = new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, this.undoSupport);
+    /** Controls the modification of the visibility of the selected piece of furniture. */
+    public toggleSelectedFurnitureVisibility(): void {
+        if (Home.getFurnitureSubList(this.home.getSelectedItems()).length === 1) {
+            const controller = new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, this.undoSupport);
             controller.setVisible(!controller.getVisible());
             controller.modifyFurniture();
         }
     }
 
-    /**
-     * Groups the selected furniture as one piece of furniture.
-     */
-    public groupSelectedFurniture() {
-        const selectedFurniture: HomePieceOfFurniture[] = this.getMovableSelectedFurniture();
-        if (selectedFurniture.length > 0){
-            const basePlanLocked: boolean = this.home.isBasePlanLocked();
-            const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-            const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const homeFurniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
-            const groupedFurnitureMap: any = new GroupHashMap();
-            let groupedFurnitureCount: number = 0;
-            for(let index = 0; index < selectedFurniture.length; index++) {
-                let piece = selectedFurniture[index];
-                {
-                    const group: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
-                    let sortedMap: any = groupedFurnitureMap.get(group);
-                    if (sortedMap == null){
-                        sortedMap = <any>({});
-                        groupedFurnitureMap.put(group, sortedMap);
-                    }
-                    if (group == null){
-                        /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeFurniture.indexOf(piece), piece);
-                    } else {
-                        /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,group.getFurniture().indexOf(piece), piece);
-                    }
-                    groupedFurnitureCount++;
-                }
-            }
-            const groupedPieces: HomePieceOfFurniture[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(groupedFurnitureCount);
-            const groupedPiecesIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(groupedPieces.length);
-            const groupedPiecesLevel: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(groupedPieces.length);
-            const groupedPiecesElevation: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(groupedPieces.length);
-            const groupedPiecesVisible: boolean[] = (s => { let a=[]; while(s-->0) a.push(false); return a; })(groupedPieces.length);
-            const groupedPiecesGroups: HomeFurnitureGroup[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(groupedPieces.length);
-            let minLevel: Level = this.home.getSelectedLevel();
-            let i: number = 0;
-            {
-                let array = groupedFurnitureMap.entrySet();
-                for(let index = 0; index < array.length; index++) {
-                    let sortedMapEntry = array[index];
-                    {
-                        {
-                            let array1 = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>sortedMapEntry.getValue());
-                            for(let index1 = 0; index1 < array1.length; index1++) {
-                                let pieceEntry = array1[index1];
-                                {
-                                    const piece: HomePieceOfFurniture = pieceEntry.getValue();
-                                    groupedPieces[i] = piece;
-                                    groupedPiecesIndex[i] = pieceEntry.getKey();
-                                    groupedPiecesLevel[i] = piece.getLevel();
-                                    groupedPiecesElevation[i] = piece.getElevation();
-                                    groupedPiecesVisible[i] = piece.isVisible();
-                                    groupedPiecesGroups[i] = sortedMapEntry.getKey();
-                                    if (groupedPiecesLevel[i] != null){
-                                        if (minLevel == null || groupedPiecesLevel[i].getElevation() < minLevel.getElevation()){
-                                            minLevel = groupedPiecesLevel[i];
-                                        }
-                                    }
-                                    i++;
-                                }
-                            }
+    /** Groups the selected furniture as one piece of furniture. */
+    public groupSelectedFurniture(): void {
+        const selectedFurniture = this.getMovableSelectedFurniture();
+        if (selectedFurniture.length > 0) {
+            const basePlanLocked = this.home.isBasePlanLocked();
+            const allLevelsSelection = this.home.isAllLevelsSelection();
+            const oldSelection = this.home.getSelectedItems();
+            const homeFurniture = this.home.getFurniture();
+            // Sort the grouped furniture in the ascending order of their index in home or their group
+            const groupedFurnitureByGroup = FurnitureController.sortedByIndexInGroup(selectedFurniture, homeFurniture);
+            // Java sizes the arrays by the pieces counted, the entries of a piece that shares its index with another leave a slot empty
+            const groupedPieces = new Array<HomePieceOfFurniture>(selectedFurniture.length);
+            const groupedPiecesIndex = new Array<number>(selectedFurniture.length);
+            const groupedPiecesLevel = new Array<Level | null>(selectedFurniture.length);
+            const groupedPiecesElevation = new Array<number>(selectedFurniture.length);
+            const groupedPiecesVisible = new Array<boolean>(selectedFurniture.length);
+            const groupedPiecesGroups = new Array<HomeFurnitureGroup | null>(selectedFurniture.length);
+            let minLevel = this.home.getSelectedLevel();
+            let i = 0;
+            for (const { group, entries } of groupedFurnitureByGroup) {
+                for (const { index, piece } of entries) {
+                    groupedPieces[i] = piece;
+                    groupedPiecesIndex[i] = index;
+                    groupedPiecesLevel[i] = piece.getLevel();
+                    groupedPiecesElevation[i] = piece.getElevation();
+                    groupedPiecesVisible[i] = piece.isVisible();
+                    groupedPiecesGroups[i] = group;
+                    const pieceLevel = groupedPiecesLevel[i];
+                    if (pieceLevel != null) {
+                        if (minLevel == null || pieceLevel.getElevation() < minLevel.getElevation()) {
+                            minLevel = pieceLevel;
                         }
                     }
+                    i++;
                 }
             }
-            let newGroup: HomeFurnitureGroup;
-            const groupedFurniture: Array<HomePieceOfFurniture> = /* asList */groupedPieces.slice(0);
-            if (groupedFurniture.indexOf(this.leadSelectedPieceOfFurniture) > 0){
-                newGroup = this.createHomeFurnitureGroup$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(groupedFurniture, this.leadSelectedPieceOfFurniture);
-            } else {
-                newGroup = this.createHomeFurnitureGroup$java_util_List(groupedFurniture);
-            }
-            const groupPiecesNewElevation: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(groupedPieces.length);
-            i = 0;
-            for(let index = 0; index < groupedPieces.length; index++) {
-                let piece = groupedPieces[index];
-                {
-                    groupPiecesNewElevation[i++] = piece.getElevation();
-                }
-            }
-            const homeSortedMap: any = groupedFurnitureMap.get(null);
-            const groupIndex: number = homeSortedMap != null ? /* lastKey */(function(map) {  return map.entries[map.entries.length - 1].key;})(homeSortedMap) + 1 - groupedPieces.length : /* size */(<number>homeFurniture.length);
-            const movable: boolean = newGroup.isMovable();
-            const groupLevel: Level = minLevel;
+            const groupedFurniture = groupedPieces.slice(0);
+            const leadPiece = this.leadSelectedPieceOfFurniture;
+            const newGroup = leadPiece != null && groupedFurniture.indexOf(leadPiece) > 0
+                ? this.createHomeFurnitureGroup(groupedFurniture, leadPiece)
+                : this.createHomeFurnitureGroup(groupedFurniture);
+            // Store piece elevation that could have been updated during grouping
+            const groupPiecesNewElevation = groupedPieces.map((piece) => piece.getElevation());
+            const homeEntries = groupedFurnitureByGroup.filter((piecesOfGroup) => piecesOfGroup.group == null)[0];
+            const groupIndex = homeEntries !== undefined
+                ? homeEntries.entries[homeEntries.entries.length - 1].index + 1 - groupedPieces.length
+                : homeFurniture.length;
+            const movable = newGroup.isMovable();
+            const groupLevel = minLevel;
+
             FurnitureController.doGroupFurniture(this.home, groupedPieces, [newGroup], null, [groupIndex], [groupLevel], basePlanLocked, false);
-            if (this.undoSupport != null){
-                this.undoSupport.postEdit(new FurnitureController.FurnitureGroupingUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, groupedPieces, groupedPiecesIndex, groupedPiecesGroups, groupedPiecesLevel, groupedPiecesElevation, groupedPiecesVisible, newGroup, groupIndex, groupLevel, groupPiecesNewElevation, movable));
+            if (this.undoSupport != null) {
+                this.undoSupport.postEdit(new FurnitureController.FurnitureGroupingUndoableEdit(this.home, this.preferences,
+                    oldSelection.slice(0), basePlanLocked, allLevelsSelection,
+                    groupedPieces, groupedPiecesIndex, groupedPiecesGroups, groupedPiecesLevel, groupedPiecesElevation, groupedPiecesVisible,
+                    newGroup, groupIndex, groupLevel, groupPiecesNewElevation, movable));
             }
         }
     }
 
-    createHomeFurnitureGroup$java_util_List(furniture: Array<HomePieceOfFurniture>): HomeFurnitureGroup {
-        return this.createHomeFurnitureGroup$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, /* get */furniture[0]);
-    }
-
-    public createHomeFurnitureGroup$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture: Array<HomePieceOfFurniture>, leadingPiece: HomePieceOfFurniture): HomeFurnitureGroup {
-        const furnitureGroupName: string = this.preferences.getLocalizedString(FurnitureController, "groupName", FurnitureController.getFurnitureGroupCount(this.home.getFurniture()) + 1);
-        const furnitureGroup: HomeFurnitureGroup = new HomeFurnitureGroup(furniture, leadingPiece, furnitureGroupName);
-        return furnitureGroup;
-    }
-
+    /**
+     * Returns a new furniture group for the given furniture list, led by its first piece.
+     * @java createHomeFurnitureGroup(java.util.List)
+     */
+    protected createHomeFurnitureGroup(furniture: HomePieceOfFurniture[]): HomeFurnitureGroup;
     /**
      * Returns a new furniture group for the given furniture list.
-     * @param {HomePieceOfFurniture[]} furniture
-     * @param {HomePieceOfFurniture} leadingPiece
-     * @return {HomeFurnitureGroup}
+     * @since 4.5
+     * @java createHomeFurnitureGroup(java.util.List,com.eteks.sweethome3d.model.HomePieceOfFurniture)
      */
-    public createHomeFurnitureGroup(furniture?: any, leadingPiece?: any): HomeFurnitureGroup {
-        if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((leadingPiece != null && leadingPiece instanceof <any>HomePieceOfFurniture) || leadingPiece === null)) {
-            return <any>this.createHomeFurnitureGroup$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, leadingPiece);
-        } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && leadingPiece === undefined) {
-            return <any>this.createHomeFurnitureGroup$java_util_List(furniture);
-        } else throw new Error('invalid overload');
+    protected createHomeFurnitureGroup(furniture: HomePieceOfFurniture[], leadingPiece: HomePieceOfFurniture | null): HomeFurnitureGroup;
+    protected createHomeFurnitureGroup(furniture: HomePieceOfFurniture[], ...rest: [] | [leadingPiece: HomePieceOfFurniture | null]): HomeFurnitureGroup {
+        if (rest.length === 0) {
+            return this.createHomeFurnitureGroup(furniture, furniture[0]);
+        } else {
+            const furnitureGroupName = this.preferences.getLocalizedString(FurnitureController, "groupName", FurnitureController.getFurnitureGroupCount(this.home.getFurniture()) + 1);
+            return new HomeFurnitureGroup(furniture, rest[0] as HomePieceOfFurniture, furnitureGroupName);
+        }
     }
 
-    /**
-     * Returns the count of furniture groups among the given list.
-     * @param {HomePieceOfFurniture[]} furniture
-     * @return {number}
-     * @private
-     */
-    static getFurnitureGroupCount(furniture: Array<HomePieceOfFurniture>): number {
-        let i: number = 0;
-        for(let index = 0; index < furniture.length; index++) {
-            let piece = furniture[index];
-            {
-                if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                    i += 1 + FurnitureController.getFurnitureGroupCount((<HomeFurnitureGroup>piece).getFurniture());
-                }
+    /** Returns the count of furniture groups among the given list. */
+    private static getFurnitureGroupCount(furniture: HomePieceOfFurniture[]): number {
+        let i = 0;
+        for (const piece of furniture) {
+            if (piece instanceof HomeFurnitureGroup) {
+                i += 1 + FurnitureController.getFurnitureGroupCount(piece.getFurniture());
             }
         }
         return i;
     }
 
-    static doGroupFurniture(home: Home, groupedPieces: HomePieceOfFurniture[], groups: HomeFurnitureGroup[], groupsGroups: HomeFurnitureGroup[], groupsIndex: number[], groupsLevels: Level[], basePlanLocked: boolean, allLevelsSelection: boolean) {
+    /** Groups the pieces; public (Java's private static) because the undoable edits call it. */
+    public static doGroupFurniture(home: Home, groupedPieces: HomePieceOfFurniture[], groups: HomeFurnitureGroup[],
+                                   groupsGroups: Array<HomeFurnitureGroup | null> | null, groupsIndex: number[], groupsLevels: Array<Level | null>,
+                                   basePlanLocked: boolean, allLevelsSelection: boolean): void {
         FurnitureController.doDeleteFurniture(home, groupedPieces, basePlanLocked, allLevelsSelection);
         FurnitureController.doAddFurniture(home, groups, groupsGroups, groupsIndex, null, groupsLevels, basePlanLocked, allLevelsSelection);
     }
 
-    static doUngroupFurniture(home: Home, groups: HomeFurnitureGroup[], ungroupedPieces: HomePieceOfFurniture[], ungroupedPiecesGroups: HomeFurnitureGroup[], ungroupedPiecesIndex: number[], ungroupedPiecesLevels: Level[], basePlanLocked: boolean, allLevelsSelection: boolean) {
+    /** Ungroups the pieces; public (Java's private static) because the undoable edits call it. */
+    public static doUngroupFurniture(home: Home, groups: HomeFurnitureGroup[], ungroupedPieces: HomePieceOfFurniture[],
+                                     ungroupedPiecesGroups: Array<HomeFurnitureGroup | null>, ungroupedPiecesIndex: number[],
+                                     ungroupedPiecesLevels: Array<Level | null>, basePlanLocked: boolean, allLevelsSelection: boolean): void {
         FurnitureController.doDeleteFurniture(home, groups, basePlanLocked, allLevelsSelection);
         FurnitureController.doAddFurniture(home, ungroupedPieces, ungroupedPiecesGroups, ungroupedPiecesIndex, null, ungroupedPiecesLevels, basePlanLocked, allLevelsSelection);
     }
 
-    /**
-     * Ungroups the selected groups of furniture.
-     */
-    public ungroupSelectedFurniture() {
-        const movableSelectedFurnitureGroups: Array<HomeFurnitureGroup> = <any>([]);
-        {
-            let array = this.home.getSelectedItems();
-            for(let index = 0; index < array.length; index++) {
-                let item = array[index];
-                {
-                    if (item != null && item instanceof <any>HomeFurnitureGroup){
-                        const group: HomeFurnitureGroup = <HomeFurnitureGroup><any>item;
-                        if (this.isPieceOfFurnitureMovable(group)){
-                            /* add */(movableSelectedFurnitureGroups.push(group)>0);
-                        }
-                    }
+    /** Ungroups the selected groups of furniture. */
+    public ungroupSelectedFurniture(): void {
+        const movableSelectedFurnitureGroups: HomeFurnitureGroup[] = [];
+        for (const item of this.home.getSelectedItems()) {
+            if (item instanceof HomeFurnitureGroup) {
+                if (this.isPieceOfFurnitureMovable(item)) {
+                    movableSelectedFurnitureGroups.push(item);
                 }
             }
         }
-        if (!/* isEmpty */(movableSelectedFurnitureGroups.length == 0)){
-            const homeFurniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
-            const oldBasePlanLocked: boolean = this.home.isBasePlanLocked();
-            const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-            const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const groupsMap: any = new GroupHashMap();
-            let groupsCount: number = 0;
-            for(let index = 0; index < movableSelectedFurnitureGroups.length; index++) {
-                let piece = movableSelectedFurnitureGroups[index];
-                {
-                    const groupGroup: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
-                    let sortedMap: any = groupsMap.get(groupGroup);
-                    if (sortedMap == null){
-                        sortedMap = <any>({});
-                        groupsMap.put(groupGroup, sortedMap);
-                    }
-                    if (groupGroup == null){
-                        /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeFurniture.indexOf(piece), piece);
-                    } else {
-                        /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,groupGroup.getFurniture().indexOf(piece), piece);
-                    }
-                    groupsCount++;
-                }
-            }
-            const groups: HomeFurnitureGroup[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(groupsCount);
-            const groupsGroups: HomeFurnitureGroup[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(groups.length);
-            const groupsIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(groups.length);
-            const groupsLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(groups.length);
-            let i: number = 0;
-            const ungroupedPiecesList: Array<HomePieceOfFurniture> = <any>([]);
-            const ungroupedPiecesIndexList: Array<number> = <any>([]);
-            const ungroupedPiecesGroupsList: Array<HomeFurnitureGroup> = <any>([]);
-            {
-                let array = groupsMap.entrySet();
-                for(let index = 0; index < array.length; index++) {
-                    let sortedMapEntry = array[index];
-                    {
-                        const sortedMap: any = sortedMapEntry.getValue();
-                        let endIndex: number = /* lastKey */(function(map) {  return map.entries[map.entries.length - 1].key;})(sortedMap) + 1 - /* size */((m) => { if(m.entries==null) m.entries=[]; return m.entries.length; })(<any>sortedMap);
-                        {
-                            let array1 = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>sortedMap);
-                            for(let index1 = 0; index1 < array1.length; index1++) {
-                                let groupEntry = array1[index1];
-                                {
-                                    const group: HomeFurnitureGroup = groupEntry.getValue();
-                                    groups[i] = group;
-                                    groupsGroups[i] = sortedMapEntry.getKey();
-                                    groupsIndex[i] = groupEntry.getKey();
-                                    groupsLevels[i++] = group.getLevel();
-                                    {
-                                        let array2 = group.getFurniture();
-                                        for(let index2 = 0; index2 < array2.length; index2++) {
-                                            let groupPiece = array2[index2];
-                                            {
-                                                /* add */(ungroupedPiecesList.push(groupPiece)>0);
-                                                /* add */(ungroupedPiecesGroupsList.push(sortedMapEntry.getKey())>0);
-                                                /* add */(ungroupedPiecesIndexList.push(endIndex++)>0);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+        if (movableSelectedFurnitureGroups.length !== 0) {
+            const homeFurniture = this.home.getFurniture();
+            const oldBasePlanLocked = this.home.isBasePlanLocked();
+            const allLevelsSelection = this.home.isAllLevelsSelection();
+            const oldSelection = this.home.getSelectedItems();
+            // Sort the groups in the ascending order of their index in home or their group
+            const groupsByGroup = FurnitureController.sortedByIndexInGroup(movableSelectedFurnitureGroups, homeFurniture);
+            // Java sizes the arrays by the groups counted, the entries of a group that shares its index with another leave a slot empty
+            const groups = new Array<HomeFurnitureGroup>(movableSelectedFurnitureGroups.length);
+            const groupsGroups = new Array<HomeFurnitureGroup | null>(groups.length);
+            const groupsIndex = new Array<number>(groups.length);
+            const groupsLevels = new Array<Level | null>(groups.length);
+            let i = 0;
+            const ungroupedPiecesList: HomePieceOfFurniture[] = [];
+            const ungroupedPiecesIndexList: number[] = [];
+            const ungroupedPiecesGroupsList: Array<HomeFurnitureGroup | null> = [];
+            for (const { group: groupGroup, entries } of groupsByGroup) {
+                let endIndex = entries[entries.length - 1].index + 1 - entries.length;
+                for (const { index, piece: group } of entries) {
+                    groups[i] = group;
+                    groupsGroups[i] = groupGroup;
+                    groupsIndex[i] = index;
+                    groupsLevels[i++] = group.getLevel();
+                    for (const groupPiece of group.getFurniture()) {
+                        ungroupedPiecesList.push(groupPiece);
+                        ungroupedPiecesGroupsList.push(groupGroup);
+                        ungroupedPiecesIndexList.push(endIndex++);
                     }
                 }
             }
-            const ungroupedPieces: HomePieceOfFurniture[] = /* toArray */ungroupedPiecesList.slice(0);
-            const ungroupedPiecesGroups: HomeFurnitureGroup[] = /* toArray */ungroupedPiecesGroupsList.slice(0);
-            const ungroupedPiecesIndex: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(ungroupedPieces.length);
-            const ungroupedPiecesLevels: Level[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(ungroupedPieces.length);
-            let basePlanLocked: boolean = oldBasePlanLocked;
-            for(i = 0; i < ungroupedPieces.length; i++) {{
-                ungroupedPiecesIndex[i] = /* get */ungroupedPiecesIndexList[i];
+            const ungroupedPieces = ungroupedPiecesList.slice(0);
+            const ungroupedPiecesGroups = ungroupedPiecesGroupsList.slice(0);
+            const ungroupedPiecesIndex = new Array<number>(ungroupedPieces.length);
+            const ungroupedPiecesLevels = new Array<Level | null>(ungroupedPieces.length);
+            let basePlanLocked = oldBasePlanLocked;
+            for (i = 0; i < ungroupedPieces.length; i++) {
+                ungroupedPiecesIndex[i] = ungroupedPiecesIndexList[i];
                 ungroupedPiecesLevels[i] = ungroupedPieces[i].getLevel();
+                // Unlock base plan if the piece is a part of it
                 basePlanLocked = !this.isPieceOfFurniturePartOfBasePlan(ungroupedPieces[i]) && basePlanLocked;
-            };}
-            const newBasePlanLocked: boolean = basePlanLocked;
-            FurnitureController.doUngroupFurniture(this.home, groups, ungroupedPieces, ungroupedPiecesGroups, ungroupedPiecesIndex, ungroupedPiecesLevels, newBasePlanLocked, false);
-            if (this.undoSupport != null){
-                this.undoSupport.postEdit(new FurnitureController.FurnitureUngroupingUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), oldBasePlanLocked, allLevelsSelection, groups, groupsIndex, groupsGroups, groupsLevels, ungroupedPieces, ungroupedPiecesIndex, ungroupedPiecesGroups, ungroupedPiecesLevels, newBasePlanLocked));
+            }
+            const newBasePlanLocked = basePlanLocked;
+
+            FurnitureController.doUngroupFurniture(this.home, groups, ungroupedPieces, ungroupedPiecesGroups,
+                ungroupedPiecesIndex, ungroupedPiecesLevels, newBasePlanLocked, false);
+            if (this.undoSupport != null) {
+                this.undoSupport.postEdit(new FurnitureController.FurnitureUngroupingUndoableEdit(this.home, this.preferences,
+                    oldSelection.slice(0), oldBasePlanLocked, allLevelsSelection,
+                    groups, groupsIndex, groupsGroups, groupsLevels, ungroupedPieces, ungroupedPiecesIndex,
+                    ungroupedPiecesGroups, ungroupedPiecesLevels, newBasePlanLocked));
             }
         }
     }
 
-    public importFurniture$() {
-        new ImportedFurnitureWizardController(this.home, this.preferences, this, this.viewFactory, this.contentManager, this.undoSupport).displayView(this.getView());
-    }
-
-    public importFurniture$java_lang_String(modelName: string) {
-        new ImportedFurnitureWizardController(this.home, modelName, this.preferences, this, this.viewFactory, this.contentManager, this.undoSupport).displayView(this.getView());
-    }
-
     /**
-     * Displays the wizard that helps to import furniture to home with a
-     * given model name.
-     * @param {string} modelName
+     * Displays the wizard that helps to import furniture to home.
+     * @java importFurniture()
      */
-    public importFurniture(modelName?: any) {
-        if (((typeof modelName === 'string') || modelName === null)) {
-            return <any>this.importFurniture$java_lang_String(modelName);
-        } else if (modelName === undefined) {
-            return <any>this.importFurniture$();
-        } else throw new Error('invalid overload');
+    public importFurniture(): void;
+    /**
+     * Displays the wizard that helps to import furniture to home with a given model name (null included: Java's second shape takes it).
+     * @java importFurniture(java.lang.String)
+     */
+    public importFurniture(modelName: string | null): void;
+    public importFurniture(...args: [] | [modelName: string | null]): void {
+        if (args.length === 0) {
+            new ImportedFurnitureWizardController(this.home, this.preferences, this, this.viewFactory, this.contentManager, this.undoSupport).displayView(this.getView());
+        } else {
+            new ImportedFurnitureWizardController(this.home, args[0], this.preferences, this, this.viewFactory, this.contentManager, this.undoSupport).displayView(this.getView());
+        }
     }
 
-    /**
-     * Controls the alignment of selected furniture on top of the first selected piece.
-     */
-    public alignSelectedFurnitureOnTop() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureTopAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on top of the first selected piece. */
+    public alignSelectedFurnitureOnTop(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureTopAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on bottom of the first selected piece.
-     */
-    public alignSelectedFurnitureOnBottom() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureBottomAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on bottom of the first selected piece. */
+    public alignSelectedFurnitureOnBottom(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureBottomAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on left of the first selected piece.
-     */
-    public alignSelectedFurnitureOnLeft() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureLeftAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on left of the first selected piece. */
+    public alignSelectedFurnitureOnLeft(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureLeftAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on right of the first selected piece.
-     */
-    public alignSelectedFurnitureOnRight() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureRightAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on right of the first selected piece. */
+    public alignSelectedFurnitureOnRight(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureRightAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on the front side of the first selected piece.
-     */
-    public alignSelectedFurnitureOnFrontSide() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureFrontSideAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on the front side of the first selected piece. */
+    public alignSelectedFurnitureOnFrontSide(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureFrontSideAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on the back side of the first selected piece.
-     */
-    public alignSelectedFurnitureOnBackSide() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureBackSideAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on the back side of the first selected piece. */
+    public alignSelectedFurnitureOnBackSide(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureBackSideAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on the left side of the first selected piece.
-     */
-    public alignSelectedFurnitureOnLeftSide() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureLeftSideAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on the left side of the first selected piece. */
+    public alignSelectedFurnitureOnLeftSide(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureLeftSideAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on the right side of the first selected piece.
-     */
-    public alignSelectedFurnitureOnRightSide() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureRightSideAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on the right side of the first selected piece. */
+    public alignSelectedFurnitureOnRightSide(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureRightSideAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
-    /**
-     * Controls the alignment of selected furniture on the sides of the first selected piece.
-     */
-    public alignSelectedFurnitureSideBySide() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        this.alignSelectedFurniture(new FurnitureController.FurnitureSideBySideAlignmentUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
+    /** Controls the alignment of selected furniture on the sides of the first selected piece. */
+    public alignSelectedFurnitureSideBySide(): void {
+        this.alignSelectedFurniture(new FurnitureController.FurnitureSideBySideAlignmentUndoableEdit(this.home, this.preferences,
+            this.home.getSelectedItems().slice(0), this.getMovableSelectedFurniture(), this.leadSelectedPieceOfFurniture));
     }
 
     /**
      * Returns a list containing aligned furniture and lead piece sorted in the order of their distribution along
-     * a line orthogonal to the given axis.
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} furniture
-     * @param {HomePieceOfFurniture} leadPiece
-     * @param {java.awt.geom.Line2D} orthogonalAxis
-     * @return {HomePieceOfFurniture[]}
-     * @private
+     * a line orthogonal to the given axis. Public (Java's private static) because the side by side alignment calls it.
+     * @java sortFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture,java.awt.geom.Line2D)
      */
-    static sortFurniture(furniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture, orthogonalAxis: java.awt.geom.Line2D): Array<HomePieceOfFurniture> {
-        const sortedFurniture: Array<HomePieceOfFurniture> = <any>([]);
-        if (leadPiece != null){
-            /* add */(sortedFurniture.push(leadPiece)>0);
+    public static sortFurnitureWithFurniture(furniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null,
+                                             orthogonalAxis: java.awt.geom.Line2D): HomePieceOfFurniture[] {
+        const sortedFurniture: HomePieceOfFurniture[] = [];
+        if (leadPiece != null) {
+            sortedFurniture.push(leadPiece);
         }
-        /* addAll */((l1, l2) => l1.push.apply(l1, l2))(sortedFurniture, /* asList */furniture.slice(0));
-        /* sort */((l,c) => { if((<any>c).compare) l.sort((e1,e2)=>(<any>c).compare(e1,e2)); else l.sort(<any>c); })(sortedFurniture,new FurnitureController.FurnitureController$2(orthogonalAxis));
+        sortedFurniture.push(...furniture);
+        // Double.compare orders a signed zero (defect 419, FC:1465-1466)
+        sortedFurniture.sort((p1, p2) => Double.compare(orthogonalAxis.ptLineDistSq(p2.getX(), p2.getY()) * orthogonalAxis.relativeCCW(p2.getX(), p2.getY()),
+            orthogonalAxis.ptLineDistSq(p1.getX(), p1.getY()) * orthogonalAxis.relativeCCW(p1.getX(), p1.getY())));
         return sortedFurniture;
     }
 
     /**
      * Aligns the given <code>piece</code> along the front or back side of the lead piece and its left or right side
      * at a distance equal to <code>sideDistance</code>, and returns the width of the bounding box of
-     * the <code>piece</code> along the back side axis.
-     * @param {HomePieceOfFurniture} piece
-     * @param {HomePieceOfFurniture} leadPiece
-     * @param {java.awt.geom.Line2D} frontOrBackLine
-     * @param {boolean} frontLine
-     * @param {java.awt.geom.Line2D} centerLine
-     * @param {number} sideDistance
-     * @return {number}
-     * @private
+     * the <code>piece</code> along the back side axis. Public (Java's private static) because the side by side alignment calls it.
      */
-    static alignPieceOfFurnitureAlongSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture, frontOrBackLine: java.awt.geom.Line2D, frontLine: boolean, centerLine: java.awt.geom.Line2D, sideDistance: number): number {
-        let distance: number = frontOrBackLine.relativeCCW(piece.getX(), piece.getY()) * frontOrBackLine.ptLineDist(piece.getX(), piece.getY()) + FurnitureController.getPieceBoundingRectangleHeight(piece, -leadPiece.getAngle()) / 2;
-        if (frontLine){
+    public static alignPieceOfFurnitureAlongSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture, frontOrBackLine: java.awt.geom.Line2D,
+                                                  frontLine: boolean, centerLine: java.awt.geom.Line2D | null, sideDistance: number): number {
+        // Search the distance required to align piece on the front or back side
+        let distance = frontOrBackLine.relativeCCW(piece.getX(), piece.getY()) * frontOrBackLine.ptLineDist(piece.getX(), piece.getY())
+            + FurnitureController.getPieceBoundingRectangleHeight(piece, -leadPiece.getAngle()) / 2;
+        if (frontLine) {
             distance = -distance;
         }
-        const sinLeadPieceAngle: number = Math.sin(leadPiece.getAngle());
-        const cosLeadPieceAngle: number = Math.cos(leadPiece.getAngle());
-        let deltaX: number = Math.fround(-distance * sinLeadPieceAngle); // defect 421 (FC:1488)
-        let deltaY: number = Math.fround(distance * cosLeadPieceAngle); // defect 421 (FC:1489)
-        const rotatedBoundingBoxWidth: number = FurnitureController.getPieceBoundingRectangleWidth(piece, -leadPiece.getAngle());
-        if (centerLine != null){
-            let location: number = centerLine.relativeCCW(piece.getX(), piece.getY());
-            if (location === 0){
+        const sinLeadPieceAngle = Math.sin(leadPiece.getAngle());
+        const cosLeadPieceAngle = Math.cos(leadPiece.getAngle());
+        // the deltas are float sums of float casts (defect 421, FC:1488-1489, 1500-1501; move rounds their sum)
+        let deltaX = Math.fround(-distance * sinLeadPieceAngle);
+        let deltaY = Math.fround(distance * cosLeadPieceAngle);
+
+        const rotatedBoundingBoxWidth = FurnitureController.getPieceBoundingRectangleWidth(piece, -leadPiece.getAngle());
+        if (centerLine != null) {
+            // Search the distance required to align piece on the side of the previous piece
+            let location = centerLine.relativeCCW(piece.getX(), piece.getY());
+            if (location === 0) {
                 location = frontLine ? 1 : -1;
             }
             distance = sideDistance + location * (centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxWidth / 2);
-            deltaX += Math.fround(distance * cosLeadPieceAngle); // defect 421 (FC:1500; the sum is rounded by move)
-            deltaY += Math.fround(distance * sinLeadPieceAngle); // defect 421 (FC:1501; the sum is rounded by move)
+            deltaX += Math.fround(distance * cosLeadPieceAngle);
+            deltaY += Math.fround(distance * sinLeadPieceAngle);
         }
+
         piece.move(deltaX, deltaY);
         return rotatedBoundingBoxWidth;
     }
 
-    /**
-     * Aligns the given <code>piece</code> along the left or right side of the lead piece.
-     * @param {HomePieceOfFurniture} piece
-     * @param {HomePieceOfFurniture} leadPiece
-     * @param {java.awt.geom.Line2D} leftOrRightLine
-     * @param {boolean} rightLine
-     * @private
-     */
-    static alignPieceOfFurnitureAlongLeftOrRightSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture, leftOrRightLine: java.awt.geom.Line2D, rightLine: boolean) {
-        let distance: number = leftOrRightLine.relativeCCW(piece.getX(), piece.getY()) * leftOrRightLine.ptLineDist(piece.getX(), piece.getY()) + FurnitureController.getPieceBoundingRectangleWidth(piece, -leadPiece.getAngle()) / 2;
-        if (rightLine){
+    /** Aligns the given <code>piece</code> along the left or right side of the lead piece; public (Java's private static) because the side alignment edits call it. */
+    public static alignPieceOfFurnitureAlongLeftOrRightSides(piece: HomePieceOfFurniture, leadPiece: HomePieceOfFurniture,
+                                                              leftOrRightLine: java.awt.geom.Line2D, rightLine: boolean): void {
+        // Search the distance required to align piece on the side of the lead piece
+        let distance = leftOrRightLine.relativeCCW(piece.getX(), piece.getY()) * leftOrRightLine.ptLineDist(piece.getX(), piece.getY())
+            + FurnitureController.getPieceBoundingRectangleWidth(piece, -leadPiece.getAngle()) / 2;
+        if (rightLine) {
             distance = -distance;
         }
-        piece.move(<number>(distance * Math.cos(leadPiece.getAngle())), <number>(distance * Math.sin(leadPiece.getAngle())));
+        piece.move(distance * Math.cos(leadPiece.getAngle()), distance * Math.sin(leadPiece.getAngle()));
     }
 
-    /**
-     * Returns the bounding box width of the given piece when it's rotated of an additional angle.
-     * @param {HomePieceOfFurniture} piece
-     * @param {number} additionalAngle
-     * @return {number}
-     * @private
-     */
-    static getPieceBoundingRectangleWidth(piece: HomePieceOfFurniture, additionalAngle: number): number {
-        return Math.abs(piece.getWidthInPlan() * Math.cos(Math.fround(additionalAngle + piece.getAngle()))) + Math.abs(piece.getDepthInPlan() * Math.sin(Math.fround(additionalAngle + piece.getAngle()))) // defect 421 (FC:1526-1527);
+    /** Returns the bounding box width of the given piece when it's rotated of an additional angle (a float, as the sum with the piece's angle: defect 421, FC:1526-1527). */
+    private static getPieceBoundingRectangleWidth(piece: HomePieceOfFurniture, additionalAngle: number): number {
+        return Math.abs(piece.getWidthInPlan() * Math.cos(Math.fround(additionalAngle + piece.getAngle())))
+            + Math.abs(piece.getDepthInPlan() * Math.sin(Math.fround(additionalAngle + piece.getAngle())));
     }
 
-    /**
-     * Returns the bounding box height of the given piece when it's rotated of an additional angle.
-     * @param {HomePieceOfFurniture} piece
-     * @param {number} additionalAngle
-     * @return {number}
-     * @private
-     */
-    static getPieceBoundingRectangleHeight(piece: HomePieceOfFurniture, additionalAngle: number): number {
-        return Math.abs(piece.getWidthInPlan() * Math.sin(Math.fround(additionalAngle + piece.getAngle()))) + Math.abs(piece.getDepthInPlan() * Math.cos(Math.fround(additionalAngle + piece.getAngle()))) // defect 421 (FC:1534-1535);
+    /** Returns the bounding box height of the given piece when it's rotated of an additional angle (defect 421, FC:1534-1535). */
+    private static getPieceBoundingRectangleHeight(piece: HomePieceOfFurniture, additionalAngle: number): number {
+        return Math.abs(piece.getWidthInPlan() * Math.sin(Math.fround(additionalAngle + piece.getAngle())))
+            + Math.abs(piece.getDepthInPlan() * Math.cos(Math.fround(additionalAngle + piece.getAngle())));
     }
 
-    /**
-     * Controls the alignment of selected furniture.
-     * @param {FurnitureController.FurnitureAlignmentUndoableEdit} alignmentEdit
-     * @private
-     */
-    alignSelectedFurniture(alignmentEdit: FurnitureController.FurnitureAlignmentUndoableEdit) {
-        const selectedFurniture: HomePieceOfFurniture[] = this.getMovableSelectedFurniture();
-        if (selectedFurniture.length >= 2){
-            this.home.setSelectedItems(/* asList */selectedFurniture.slice(0));
-            alignmentEdit.alignFurniture$();
-            if (this.undoSupport != null){
+    /** Controls the alignment of selected furniture. */
+    private alignSelectedFurniture(alignmentEdit: FurnitureController.FurnitureAlignmentUndoableEdit): void {
+        const selectedFurniture = this.getMovableSelectedFurniture();
+        if (selectedFurniture.length >= 2) {
+            this.home.setSelectedItems(selectedFurniture.slice(0));
+            alignmentEdit.alignFurniture();
+            if (this.undoSupport != null) {
                 this.undoSupport.postEdit(alignmentEdit);
             }
         }
     }
 
-    getMovableSelectedFurniture(): HomePieceOfFurniture[] {
-        const movableSelectedFurniture: Array<HomePieceOfFurniture> = <any>([]);
-        {
-            let array = this.home.getSelectedItems();
-            for(let index = 0; index < array.length; index++) {
-                let item = array[index];
-                {
-                    if (item != null && item instanceof <any>HomePieceOfFurniture){
-                        const piece: HomePieceOfFurniture = <HomePieceOfFurniture><any>item;
-                        if (this.isPieceOfFurnitureMovable(piece)){
-                            /* add */(movableSelectedFurniture.push(piece)>0);
-                        }
-                    }
+    private getMovableSelectedFurniture(): HomePieceOfFurniture[] {
+        const movableSelectedFurniture: HomePieceOfFurniture[] = [];
+        for (const item of this.home.getSelectedItems()) {
+            if (item instanceof HomePieceOfFurniture) {
+                if (this.isPieceOfFurnitureMovable(item)) {
+                    movableSelectedFurniture.push(item);
                 }
             }
         }
-        return /* toArray */movableSelectedFurniture.slice(0);
+        return movableSelectedFurniture;
     }
 
-    static undoAlignFurniture(alignedFurniture: HomePieceOfFurniture[], x: number[], y: number[]) {
-        for(let i: number = 0; i < alignedFurniture.length; i++) {{
-            const piece: HomePieceOfFurniture = alignedFurniture[i];
+    /** Restores the positions; public (Java's private static) because the undoable edits call it. */
+    public static undoAlignFurniture(alignedFurniture: HomePieceOfFurniture[], x: number[], y: number[]): void {
+        for (let i = 0; i < alignedFurniture.length; i++) {
+            const piece = alignedFurniture[i];
             piece.setX(x[i]);
             piece.setY(y[i]);
-        };}
+        }
     }
 
-    /**
-     * Returns the minimum abscissa of the vertices of <code>piece</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @return {number}
-     * @private
-     */
-    static getMinX(piece: HomePieceOfFurniture): number {
-        const points: number[][] = piece.getPoints();
-        let minX: number = Infinity;
-        for(let index = 0; index < points.length; index++) {
-            let point = points[index];
-            {
-                minX = Math.min(minX, point[0]);
-            }
+    /** Returns the minimum abscissa of the vertices of <code>piece</code>; public (Java's private static) because the alignment edits call it. */
+    public static getMinX(piece: HomePieceOfFurniture): number {
+        const points = piece.getPoints();
+        let minX = Number.POSITIVE_INFINITY;
+        for (const point of points) {
+            minX = Math.min(minX, point[0]);
         }
         return minX;
     }
 
-    /**
-     * Returns the maximum abscissa of the vertices of <code>piece</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @return {number}
-     * @private
-     */
-    static getMaxX(piece: HomePieceOfFurniture): number {
-        const points: number[][] = piece.getPoints();
-        let maxX: number = -Infinity;
-        for(let index = 0; index < points.length; index++) {
-            let point = points[index];
-            {
-                maxX = Math.max(maxX, point[0]);
-            }
+    /** Returns the maximum abscissa of the vertices of <code>piece</code>; public (Java's private static) because the alignment edits call it. */
+    public static getMaxX(piece: HomePieceOfFurniture): number {
+        const points = piece.getPoints();
+        let maxX = Number.NEGATIVE_INFINITY;
+        for (const point of points) {
+            maxX = Math.max(maxX, point[0]);
         }
         return maxX;
     }
 
-    /**
-     * Returns the minimum ordinate of the vertices of <code>piece</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @return {number}
-     * @private
-     */
-    static getMinY(piece: HomePieceOfFurniture): number {
-        const points: number[][] = piece.getPoints();
-        let minY: number = Infinity;
-        for(let index = 0; index < points.length; index++) {
-            let point = points[index];
-            {
-                minY = Math.min(minY, point[1]);
-            }
+    /** Returns the minimum ordinate of the vertices of <code>piece</code>; public (Java's private static) because the alignment edits call it. */
+    public static getMinY(piece: HomePieceOfFurniture): number {
+        const points = piece.getPoints();
+        let minY = Number.POSITIVE_INFINITY;
+        for (const point of points) {
+            minY = Math.min(minY, point[1]);
         }
         return minY;
     }
 
-    /**
-     * Returns the maximum ordinate of the vertices of <code>piece</code>.
-     * @param {HomePieceOfFurniture} piece
-     * @return {number}
-     * @private
-     */
-    static getMaxY(piece: HomePieceOfFurniture): number {
-        const points: number[][] = piece.getPoints();
-        let maxY: number = -Infinity;
-        for(let index = 0; index < points.length; index++) {
-            let point = points[index];
-            {
-                maxY = Math.max(maxY, point[1]);
-            }
+    /** Returns the maximum ordinate of the vertices of <code>piece</code>; public (Java's private static) because the alignment edits call it. */
+    public static getMaxY(piece: HomePieceOfFurniture): number {
+        const points = piece.getPoints();
+        let maxY = Number.NEGATIVE_INFINITY;
+        for (const point of points) {
+            maxY = Math.max(maxY, point[1]);
         }
         return maxY;
     }
 
-    /**
-     * Controls the distribution of the selected furniture along horizontal axis.
-     */
-    public distributeSelectedFurnitureHorizontally() {
+    /** Controls the distribution of the selected furniture along horizontal axis. */
+    public distributeSelectedFurnitureHorizontally(): void {
         this.distributeSelectedFurniture(true);
     }
 
-    /**
-     * Controls the distribution of the selected furniture along vertical axis.
-     */
-    public distributeSelectedFurnitureVertically() {
+    /** Controls the distribution of the selected furniture along vertical axis. */
+    public distributeSelectedFurnitureVertically(): void {
         this.distributeSelectedFurniture(false);
     }
 
-    /**
-     * Controls the distribution of the selected furniture along the axis orthogonal to the given one.
-     * @param {boolean} horizontal
-     */
-    public distributeSelectedFurniture(horizontal: boolean) {
-        const alignedFurniture: HomePieceOfFurniture[] = this.getMovableSelectedFurniture();
-        if (alignedFurniture.length >= 3){
-            const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const oldX: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(alignedFurniture.length);
-            const oldY: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(alignedFurniture.length);
-            for(let i: number = 0; i < alignedFurniture.length; i++) {{
-                oldX[i] = alignedFurniture[i].getX();
-                oldY[i] = alignedFurniture[i].getY();
-            };}
-            this.home.setSelectedItems(/* asList */alignedFurniture.slice(0));
+    /** Controls the distribution of the selected furniture along the axis orthogonal to the given one. */
+    public distributeSelectedFurniture(horizontal: boolean): void {
+        const alignedFurniture = this.getMovableSelectedFurniture();
+        if (alignedFurniture.length >= 3) {
+            const oldSelection = this.home.getSelectedItems();
+            const oldX = alignedFurniture.map((piece) => piece.getX());
+            const oldY = alignedFurniture.map((piece) => piece.getY());
+            this.home.setSelectedItems(alignedFurniture.slice(0));
             FurnitureController.doDistributeFurnitureAlongAxis(alignedFurniture, horizontal);
-            if (this.undoSupport != null){
-                this.undoSupport.postEdit(new FurnitureController.FurnitureDistributionUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), oldX, oldY, alignedFurniture, horizontal));
+            if (this.undoSupport != null) {
+                this.undoSupport.postEdit(new FurnitureController.FurnitureDistributionUndoableEdit(this.home, this.preferences,
+                    oldSelection.slice(0), oldX, oldY, alignedFurniture, horizontal));
             }
         }
     }
 
-    static doDistributeFurnitureAlongAxis(alignedFurniture: HomePieceOfFurniture[], horizontal: boolean) {
-        const orthogonalAxis: java.awt.geom.Line2D = horizontal ? new java.awt.geom.Line2D.Float(0, 0, 0, -1) : new java.awt.geom.Line2D.Float(0, 0, 1, 0);
-        const furnitureHorizontallySorted: Array<HomePieceOfFurniture> = FurnitureController.sortFurniture(alignedFurniture, null, orthogonalAxis);
-        const axisAngle: number = Math.fround(horizontal ? 0 : Math.PI / 2); // defect 422 (FC:1756)
-        const firstPiece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[0];
-        const firstPieceBoundingRectangleHalfWidth: number = FurnitureController.getPieceBoundingRectangleWidth(firstPiece, axisAngle) / 2;
-        const lastPiece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[/* size */(<number>furnitureHorizontallySorted.length) - 1];
-        const lastPieceBoundingRectangleHalfWidth: number = FurnitureController.getPieceBoundingRectangleWidth(lastPiece, axisAngle) / 2;
-        let gap: number = Math.abs(orthogonalAxis.ptLineDist(lastPiece.getX(), lastPiece.getY()) * orthogonalAxis.relativeCCW(lastPiece.getX(), lastPiece.getY()) - orthogonalAxis.ptLineDist(firstPiece.getX(), firstPiece.getY()) * orthogonalAxis.relativeCCW(firstPiece.getX(), firstPiece.getY())) - lastPieceBoundingRectangleHalfWidth - firstPieceBoundingRectangleHalfWidth;
-        const furnitureWidthsAlongAxis: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(/* size */(<number>furnitureHorizontallySorted.length) - 2);
-        for(let i: number = 1; i < /* size */(<number>furnitureHorizontallySorted.length) - 1; i++) {{
-            const piece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[i];
+    /** Distributes the pieces; public (Java's private static) because the undoable edit calls it. */
+    public static doDistributeFurnitureAlongAxis(alignedFurniture: HomePieceOfFurniture[], horizontal: boolean): void {
+        const orthogonalAxis = horizontal ? new java.awt.geom.Line2D.Float(0, 0, 0, -1) : new java.awt.geom.Line2D.Float(0, 0, 1, 0);
+        const furnitureHorizontallySorted = FurnitureController.sortFurnitureWithFurniture(alignedFurniture, null, orthogonalAxis);
+        const axisAngle = Math.fround(horizontal ? 0 : Math.PI / 2); // a float (defect 422, FC:1756)
+        const firstPiece = furnitureHorizontallySorted[0];
+        const firstPieceBoundingRectangleHalfWidth = FurnitureController.getPieceBoundingRectangleWidth(firstPiece, axisAngle) / 2;
+        const lastPiece = furnitureHorizontallySorted[furnitureHorizontallySorted.length - 1];
+        const lastPieceBoundingRectangleHalfWidth = FurnitureController.getPieceBoundingRectangleWidth(lastPiece, axisAngle) / 2;
+        let gap = Math.abs(
+              orthogonalAxis.ptLineDist(lastPiece.getX(), lastPiece.getY())
+              * orthogonalAxis.relativeCCW(lastPiece.getX(), lastPiece.getY())
+            - orthogonalAxis.ptLineDist(firstPiece.getX(), firstPiece.getY())
+              * orthogonalAxis.relativeCCW(firstPiece.getX(), firstPiece.getY()))
+            - lastPieceBoundingRectangleHalfWidth
+            - firstPieceBoundingRectangleHalfWidth;
+        const furnitureWidthsAlongAxis = new Array<number>(furnitureHorizontallySorted.length - 2);
+        for (let i = 1; i < furnitureHorizontallySorted.length - 1; i++) {
+            const piece = furnitureHorizontallySorted[i];
             furnitureWidthsAlongAxis[i - 1] = FurnitureController.getPieceBoundingRectangleWidth(piece, axisAngle);
             gap -= furnitureWidthsAlongAxis[i - 1];
-        };}
-        gap /= /* size */(<number>furnitureHorizontallySorted.length) - 1;
-        let xOrY: number = Math.fround((horizontal ? firstPiece.getX() : firstPiece.getY()) + Math.fround(firstPieceBoundingRectangleHalfWidth + gap)); // defect 422 (FC:1775-1776)
-        for(let i: number = 1; i < /* size */(<number>furnitureHorizontallySorted.length) - 1; i++) {{
-            const piece: HomePieceOfFurniture = /* get */furnitureHorizontallySorted[i];
-            if (horizontal){
-                piece.setX(<number>(xOrY + furnitureWidthsAlongAxis[i - 1] / 2));
+        }
+        gap /= furnitureHorizontallySorted.length - 1;
+        // a float that starts from a float sum and grows by the double gap plus a width (defect 422, FC:1775-1776, 1784)
+        let xOrY = Math.fround((horizontal ? firstPiece.getX() : firstPiece.getY()) + Math.fround(firstPieceBoundingRectangleHalfWidth + gap));
+        for (let i = 1; i < furnitureHorizontallySorted.length - 1; i++) {
+            const piece = furnitureHorizontallySorted[i];
+            if (horizontal) {
+                piece.setX(xOrY + furnitureWidthsAlongAxis[i - 1] / 2);
             } else {
-                piece.setY(<number>(xOrY + furnitureWidthsAlongAxis[i - 1] / 2));
+                piece.setY(xOrY + furnitureWidthsAlongAxis[i - 1] / 2);
             }
-            xOrY = Math.fround(xOrY + (gap + furnitureWidthsAlongAxis[i - 1])); // defect 422 (FC:1784)
-        };}
+            xOrY = Math.fround(xOrY + (gap + furnitureWidthsAlongAxis[i - 1]));
+        }
     }
 
     /**
      * Resets the elevation of the selected furniture to its default elevation.
+     * @since 4.4
      */
-    public resetFurnitureElevation() {
-        const selectedFurniture: HomePieceOfFurniture[] = this.getMovableSelectedFurniture();
-        if (selectedFurniture.length >= 1){
-            const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const furnitureOldElevation: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(selectedFurniture.length);
-            const furnitureNewElevation: number[] = (s => { let a=[]; while(s-->0) a.push(0); return a; })(selectedFurniture.length);
-            for(let i: number = 0; i < selectedFurniture.length; i++) {{
-                const piece: HomePieceOfFurniture = selectedFurniture[i];
+    public resetFurnitureElevation(): void {
+        const selectedFurniture = this.getMovableSelectedFurniture();
+        if (selectedFurniture.length >= 1) {
+            const oldSelection = this.home.getSelectedItems();
+            const furnitureOldElevation = new Array<number>(selectedFurniture.length);
+            const furnitureNewElevation = new Array<number>(selectedFurniture.length);
+            for (let i = 0; i < selectedFurniture.length; i++) {
+                const piece = selectedFurniture[i];
                 furnitureOldElevation[i] = piece.getElevation();
-                const highestSurroundingPiece: HomePieceOfFurniture = this.getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List(piece, /* asList */selectedFurniture.slice(0));
-                if (highestSurroundingPiece != null){
-                    let elevation: number = highestSurroundingPiece.getElevation();
-                    if (highestSurroundingPiece.isHorizontallyRotated()){
-                        elevation = Math.fround(elevation + highestSurroundingPiece.getHeightInPlan()); // defect 423 (FC:1805)
+                const highestSurroundingPiece = this.getHighestSurroundingPieceOfFurnitureWithIgnoredFurniture(piece, selectedFurniture.slice(0));
+                if (highestSurroundingPiece != null) {
+                    // float sums and a float product (defect 423, FC:1805-1810; setElevation rounds the last sum)
+                    let elevation = highestSurroundingPiece.getElevation();
+                    if (highestSurroundingPiece.isHorizontallyRotated()) {
+                        elevation = Math.fround(elevation + highestSurroundingPiece.getHeightInPlan());
                     } else {
-                        elevation = Math.fround(elevation + Math.fround(highestSurroundingPiece.getHeight() * highestSurroundingPiece.getDropOnTopElevation())); // defect 423 (FC:1807)
+                        elevation = Math.fround(elevation + Math.fround(highestSurroundingPiece.getHeight() * highestSurroundingPiece.getDropOnTopElevation()));
                     }
-                    if (highestSurroundingPiece.getLevel() != null){
-                        elevation += Math.fround(highestSurroundingPiece.getLevel().getElevation() - piece.getLevel().getElevation()); // defect 423 (FC:1810; the sum is rounded by setElevation)
+                    const highestSurroundingPieceLevel = highestSurroundingPiece.getLevel();
+                    if (highestSurroundingPieceLevel != null) {
+                        elevation += Math.fround(highestSurroundingPieceLevel.getElevation() - (piece.getLevel() as Level).getElevation());
                     }
                     furnitureNewElevation[i] = Math.max(0, elevation);
                 } else {
                     furnitureNewElevation[i] = 0;
                 }
-            };}
-            this.home.setSelectedItems(/* asList */selectedFurniture.slice(0));
+            }
+            this.home.setSelectedItems(selectedFurniture.slice(0));
             FurnitureController.doSetFurnitureElevation(selectedFurniture, furnitureNewElevation);
-            if (this.undoSupport != null){
-                this.undoSupport.postEdit(new FurnitureController.FurnitureElevationResetUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), furnitureOldElevation, selectedFurniture, furnitureNewElevation));
+            if (this.undoSupport != null) {
+                this.undoSupport.postEdit(new FurnitureController.FurnitureElevationResetUndoableEdit(this.home, this.preferences,
+                    oldSelection.slice(0), furnitureOldElevation, selectedFurniture, furnitureNewElevation));
             }
         }
     }
 
-    static doSetFurnitureElevation(selectedFurniture: HomePieceOfFurniture[], furnitureNewElevation: number[]) {
-        for(let i: number = 0; i < selectedFurniture.length; i++) {{
+    /** Sets the elevations; public (Java's private static) because the undoable edit calls it. */
+    public static doSetFurnitureElevation(selectedFurniture: HomePieceOfFurniture[], furnitureNewElevation: number[]): void {
+        for (let i = 0; i < selectedFurniture.length; i++) {
             selectedFurniture[i].setElevation(furnitureNewElevation[i]);
-        };}
+        }
     }
 
-    getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece: HomePieceOfFurniture): HomePieceOfFurniture {
-        const ignoredFurniture: Array<HomePieceOfFurniture> = /* emptyList */[];
-        return this.getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List(piece, ignoredFurniture);
+    /**
+     * Returns the highest piece of furniture that includes the given <code>piece</code>
+     * with a margin error of 5% of the smallest side length.
+     * @since 4.4
+     */
+    protected getHighestSurroundingPieceOfFurniture(piece: HomePieceOfFurniture): HomePieceOfFurniture | null {
+        return this.getHighestSurroundingPieceOfFurnitureWithIgnoredFurniture(piece, []);
     }
 
-    public getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List(piece: HomePieceOfFurniture, ignoredFurniture: Array<HomePieceOfFurniture>): HomePieceOfFurniture {
-        let highestSurroundingPiece: HomePieceOfFurniture = null;
-        let highestElevation: number = Math.fround(1.4E-45); // defect 423 (FC:1881: Float.MIN_VALUE)
-        {
-            let array = this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List$float$boolean(piece, ignoredFurniture, 0.05, false);
-            for(let index = 0; index < array.length; index++) {
-                let surroundingPiece = array[index];
-                {
-                    let elevation: number = surroundingPiece.getElevation();
-                    if (surroundingPiece.isHorizontallyRotated()){
-                        elevation = Math.fround(elevation + surroundingPiece.getHeightInPlan()); // defect 423 (FC:1885)
-                    } else {
-                        elevation = Math.fround(elevation + Math.fround(surroundingPiece.getHeight() * surroundingPiece.getDropOnTopElevation())); // defect 423 (FC:1887)
-                    }
-                    if (elevation > highestElevation){
-                        highestElevation = elevation;
-                        highestSurroundingPiece = surroundingPiece;
-                    }
-                }
+    /** @java getHighestSurroundingPieceOfFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,java.util.List) */
+    private getHighestSurroundingPieceOfFurnitureWithIgnoredFurniture(piece: HomePieceOfFurniture, ignoredFurniture: HomePieceOfFurniture[]): HomePieceOfFurniture | null {
+        let highestSurroundingPiece: HomePieceOfFurniture | null = null;
+        let highestElevation = Math.fround(1.4E-45); // Float.MIN_VALUE, 1.4E-45 as a float (defect 423, FC:1881)
+        for (const surroundingPiece of this.getSurroundingFurnitureWithIgnoredFurniture(piece, ignoredFurniture, 0.05, false)) {
+            let elevation = surroundingPiece.getElevation();
+            if (surroundingPiece.isHorizontallyRotated()) {
+                elevation = Math.fround(elevation + surroundingPiece.getHeightInPlan());
+            } else {
+                elevation = Math.fround(elevation + Math.fround(surroundingPiece.getHeight() * surroundingPiece.getDropOnTopElevation()));
+            }
+            if (elevation > highestElevation) {
+                highestElevation = elevation;
+                highestSurroundingPiece = surroundingPiece;
             }
         }
         return highestSurroundingPiece;
     }
 
-    public getHighestSurroundingPieceOfFurniture(piece?: any, ignoredFurniture?: any): HomePieceOfFurniture {
-        if (((piece != null && piece instanceof <any>HomePieceOfFurniture) || piece === null) && ((ignoredFurniture != null && (ignoredFurniture instanceof Array)) || ignoredFurniture === null)) {
-            return <any>this.getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List(piece, ignoredFurniture);
-        } else if (((piece != null && piece instanceof <any>HomePieceOfFurniture) || piece === null) && ignoredFurniture === undefined) {
-            return <any>this.getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
-        } else throw new Error('invalid overload');
+    /**
+     * Returns the shelf units which include the given <code>piece</code>
+     * with a margin error of 20% of the smallest side length.
+     * @since 7.2
+     */
+    protected getSurroundingFurniture(piece: HomePieceOfFurniture): HomePieceOfFurniture[] {
+        return this.getSurroundingFurnitureWithIgnoredFurniture(piece, [], 0.2, true);
     }
 
-    getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece: HomePieceOfFurniture): Array<HomePieceOfFurniture> {
-        const ignoredFurniture: Array<HomePieceOfFurniture> = /* emptyList */[];
-        return this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List$float$boolean(piece, ignoredFurniture, 0.2, true);
-    }
-
-    public getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List$float$boolean(piece: HomePieceOfFurniture, ignoredFurniture: Array<HomePieceOfFurniture>, marginError: number, includeShelfUnits: boolean): Array<HomePieceOfFurniture> {
-        const piecePoints: number[][] = piece.getPoints();
-        const margin: number = Math.fround(Math.min(piece.getWidthInPlan(), piece.getDepthInPlan()) * Math.fround(marginError)); // defect 423 (FC:1912)
-        const surroundingFurniture: Array<HomePieceOfFurniture> = <any>([]);
-        {
-            let array = this.getFurnitureInSameGroup(piece);
-            for(let index = 0; index < array.length; index++) {
-                let homePiece = array[index];
-                {
-                    if (homePiece !== piece && !/* contains */(ignoredFurniture.indexOf(<any>(homePiece)) >= 0) && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && (homePiece.getDropOnTopElevation() >= 0 || (includeShelfUnits && (homePiece != null && homePiece instanceof <any>HomeShelfUnit)))){
-                        let surroundingPieceContainsPiece: boolean = true;
-                        for(let index1 = 0; index1 < piecePoints.length; index1++) {
-                            let point = piecePoints[index1];
-                            {
-                                if (!homePiece.containsPoint(point[0], point[1], margin)){
-                                    surroundingPieceContainsPiece = false;
-                                    break;
-                                }
-                            }
-                        }
-                        if (surroundingPieceContainsPiece){
-                            /* add */(surroundingFurniture.push(homePiece)>0);
-                        }
+    /** @java getSurroundingFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture,java.util.List,float,boolean) */
+    private getSurroundingFurnitureWithIgnoredFurniture(piece: HomePieceOfFurniture, ignoredFurniture: HomePieceOfFurniture[], marginError: number,
+                                                        includeShelfUnits: boolean): HomePieceOfFurniture[] {
+        const piecePoints = piece.getPoints();
+        // a float product of the smallest side and the float marginError (defect 423, FC:1912)
+        const margin = Math.fround(Math.min(piece.getWidthInPlan(), piece.getDepthInPlan()) * Math.fround(marginError));
+        const surroundingFurniture: HomePieceOfFurniture[] = [];
+        for (const homePiece of this.getFurnitureInSameGroup(piece)) {
+            if (homePiece !== piece
+                && ignoredFurniture.indexOf(homePiece) < 0
+                && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece)
+                && (homePiece.getDropOnTopElevation() >= 0
+                    || (includeShelfUnits && homePiece instanceof HomeShelfUnit))) {
+                let surroundingPieceContainsPiece = true;
+                for (const point of piecePoints) {
+                    if (!homePiece.containsPoint(point[0], point[1], margin)) {
+                        surroundingPieceContainsPiece = false;
+                        break;
                     }
+                }
+                if (surroundingPieceContainsPiece) {
+                    surroundingFurniture.push(homePiece);
                 }
             }
         }
         return surroundingFurniture;
     }
 
-    public getSurroundingFurniture(piece?: any, ignoredFurniture?: any, marginError?: any, includeShelfUnits?: any): Array<HomePieceOfFurniture> {
-        if (((piece != null && piece instanceof <any>HomePieceOfFurniture) || piece === null) && ((ignoredFurniture != null && (ignoredFurniture instanceof Array)) || ignoredFurniture === null) && ((typeof marginError === 'number') || marginError === null) && ((typeof includeShelfUnits === 'boolean') || includeShelfUnits === null)) {
-            return <any>this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture$java_util_List$float$boolean(piece, ignoredFurniture, marginError, includeShelfUnits);
-        } else if (((piece != null && piece instanceof <any>HomePieceOfFurniture) || piece === null) && ignoredFurniture === undefined && marginError === undefined && includeShelfUnits === undefined) {
-            return <any>this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
-        } else throw new Error('invalid overload');
-    }
-
     /**
      * Returns the furniture list of the given <code>piece</code> which belongs to same group
      * or home furniture if it doesn't belong to home furniture.
-     * @param {HomePieceOfFurniture} piece
-     * @return {HomePieceOfFurniture[]}
+     * @since 5.0
      */
-    getFurnitureInSameGroup(piece: HomePieceOfFurniture): Array<HomePieceOfFurniture> {
-        const homeFurniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
-        const furnitureInSameGroup: Array<HomePieceOfFurniture> = FurnitureController.getFurnitureInSameGroup(piece, homeFurniture);
-        if (furnitureInSameGroup != null){
+    protected getFurnitureInSameGroup(piece: HomePieceOfFurniture): HomePieceOfFurniture[] {
+        const homeFurniture = this.home.getFurniture();
+        const furnitureInSameGroup = FurnitureController.getFurnitureInSameGroupWithFurniture(piece, homeFurniture);
+        if (furnitureInSameGroup != null) {
             return furnitureInSameGroup;
         } else {
             return homeFurniture;
         }
     }
 
-    static getFurnitureInSameGroup(piece: HomePieceOfFurniture, furniture: Array<HomePieceOfFurniture>): Array<HomePieceOfFurniture> {
-        for(let index = 0; index < furniture.length; index++) {
-            let piece2 = furniture[index];
-            {
-                if (piece2 === piece){
-                    return furniture;
-                } else if (piece2 != null && piece2 instanceof <any>HomeFurnitureGroup){
-                    const siblingFurniture: Array<HomePieceOfFurniture> = FurnitureController.getFurnitureInSameGroup(piece, (<HomeFurnitureGroup>piece2).getFurniture());
-                    if (siblingFurniture != null){
-                        return siblingFurniture;
-                    }
+    /** @java getFurnitureInSameGroup(com.eteks.sweethome3d.model.HomePieceOfFurniture,java.util.List) */
+    private static getFurnitureInSameGroupWithFurniture(piece: HomePieceOfFurniture, furniture: HomePieceOfFurniture[]): HomePieceOfFurniture[] | null {
+        for (const piece2 of furniture) {
+            if (piece2 === piece) {
+                return furniture;
+            } else if (piece2 instanceof HomeFurnitureGroup) {
+                const siblingFurniture = FurnitureController.getFurnitureInSameGroupWithFurniture(piece, piece2.getFurniture());
+                if (siblingFurniture != null) {
+                    return siblingFurniture;
                 }
             }
         }
@@ -1514,90 +1189,72 @@ class FurnitureController implements Controller {
     /**
      * Returns <code>true</code> if the given piece is viewable and
      * its height and elevation make it viewable at the selected level in home.
-     * @param {HomePieceOfFurniture} piece
-     * @return {boolean}
+     * @since 4.4
      */
-    isPieceOfFurnitureVisibleAtSelectedLevel(piece: HomePieceOfFurniture): boolean {
-        const selectedLevel: Level = this.home.getSelectedLevel();
-        return piece.isVisible() && (piece.getLevel() == null || piece.getLevel().isViewable()) && (piece.getLevel() === selectedLevel || piece.isAtLevel(selectedLevel));
+    protected isPieceOfFurnitureVisibleAtSelectedLevel(piece: HomePieceOfFurniture): boolean {
+        const selectedLevel = this.home.getSelectedLevel();
+        const pieceLevel = piece.getLevel();
+        return piece.isVisible()
+            && (pieceLevel == null || pieceLevel.isViewable())
+            && (pieceLevel === selectedLevel || piece.isAtLevel(selectedLevel));
     }
 
     /**
      * Controls the change of value of a visual property in home.
      * @deprecated {@link #setVisualProperty(String, Object) setVisualProperty} should be replaced by a call to
      * {@link #setHomeProperty(String, String)} to ensure the property can be easily saved and read.
-     * @param {string} propertyName
-     * @param {Object} propertyValue
+     * @since 5.0
      */
-    public setVisualProperty(propertyName: string, propertyValue: any) {
+    public setVisualProperty(propertyName: string, propertyValue: unknown): void {
         this.home.setVisualProperty(propertyName, propertyValue);
     }
 
     /**
      * Controls the change of value of a property in home.
-     * @param {string} propertyName
-     * @param {string} propertyValue
+     * @since 5.2
      */
-    public setHomeProperty(propertyName: string, propertyValue: string) {
+    public setHomeProperty(propertyName: string, propertyValue: string): void {
         this.home.setProperty(propertyName, propertyValue);
     }
 }
-FurnitureController["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController";
-FurnitureController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace FurnitureController {
+    /** The pieces of one group (null for home), each with its index in it, sorted in the ascending order of their index. */
+    export interface PiecesOfGroup<T extends HomePieceOfFurniture> {
+        group: HomeFurnitureGroup | null;
+        entries: Array<{ index: number, piece: T }>;
+    }
 
-    /**
-     * Undoable edit for furniture added to home.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {boolean} oldBasePlanLocked
-     * @param {boolean} allLevelsSelection
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} newFurniture
-     * @param {int[]} newFurnitureIndex
-     * @param {com.eteks.sweethome3d.model.HomeFurnitureGroup[]} newFurnitureGroups
-     * @param {com.eteks.sweethome3d.model.Level[]} newFurnitureLevels
-     * @param {Level} furnitureLevel
-     * @param {boolean} newBasePlanLocked
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture added to home. */
     export class FurnitureAdditionUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureAdditionUndoableEdit";
 
-        allLevelsSelection: boolean;
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldSelection: Selectable[];
+        private readonly home: Home;
 
-        oldBasePlanLocked: boolean;
+        private readonly allLevelsSelection: boolean;
 
-        newFurniture: HomePieceOfFurniture[];
+        private readonly oldSelection: Selectable[];
 
-        newFurnitureIndex: number[];
+        private readonly oldBasePlanLocked: boolean;
 
-        newFurnitureGroups: HomeFurnitureGroup[];
+        private readonly newFurniture: HomePieceOfFurniture[];
 
-        newFurnitureLevels: Level[];
+        private readonly newFurnitureIndex: number[];
 
-        furnitureLevel: Level;
+        private readonly newFurnitureGroups: Array<HomeFurnitureGroup | null> | null;
 
-        newBasePlanLocked: boolean;
+        private readonly newFurnitureLevels: Array<Level | null> | null;
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, allLevelsSelection: boolean, newFurniture: HomePieceOfFurniture[], newFurnitureIndex: number[], newFurnitureGroups: HomeFurnitureGroup[], newFurnitureLevels: Level[], furnitureLevel: Level, newBasePlanLocked: boolean) {
+        private readonly furnitureLevel: Level | null;
+
+        private readonly newBasePlanLocked: boolean;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, allLevelsSelection: boolean,
+                           newFurniture: HomePieceOfFurniture[], newFurnitureIndex: number[], newFurnitureGroups: Array<HomeFurnitureGroup | null> | null,
+                           newFurnitureLevels: Array<Level | null> | null, furnitureLevel: Level | null, newBasePlanLocked: boolean) {
             super(preferences, FurnitureController, "undoAddFurnitureName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.newFurniture === undefined) { this.newFurniture = null; }
-            if (this.newFurnitureIndex === undefined) { this.newFurnitureIndex = null; }
-            if (this.newFurnitureGroups === undefined) { this.newFurnitureGroups = null; }
-            if (this.newFurnitureLevels === undefined) { this.newFurnitureLevels = null; }
-            if (this.furnitureLevel === undefined) { this.furnitureLevel = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -1610,69 +1267,45 @@ namespace FurnitureController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             FurnitureController.doDeleteFurniture(this.home, this.newFurniture, this.oldBasePlanLocked, this.allLevelsSelection);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            FurnitureController.doAddFurniture(this.home, this.newFurniture, this.newFurnitureGroups, this.newFurnitureIndex, this.furnitureLevel, this.newFurnitureLevels, this.newBasePlanLocked, false);
+            FurnitureController.doAddFurniture(this.home, this.newFurniture, this.newFurnitureGroups, this.newFurnitureIndex, this.furnitureLevel,
+                this.newFurnitureLevels, this.newBasePlanLocked, false);
         }
     }
-    FurnitureAdditionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureAdditionUndoableEdit";
-    FurnitureAdditionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Undoable edit for furniture deleted from home.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {boolean} basePlanLocked
-     * @param {boolean} allLevelsSelection
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} furniture
-     * @param {int[]} furnitureIndex
-     * @param {com.eteks.sweethome3d.model.HomeFurnitureGroup[]} furnitureGroups
-     * @param {com.eteks.sweethome3d.model.Level[]} furnitureLevels
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture deleted from home. */
     export class FurnitureDeletionUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureDeletionUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        basePlanLocked: boolean;
+        private readonly home: Home;
 
-        allLevelsSelection: boolean;
+        private readonly oldSelection: Selectable[];
 
-        furniture: HomePieceOfFurniture[];
+        private readonly basePlanLocked: boolean;
 
-        furnitureIndex: number[];
+        private readonly allLevelsSelection: boolean;
 
-        furnitureGroups: HomeFurnitureGroup[];
+        private readonly furniture: HomePieceOfFurniture[];
 
-        furnitureLevels: Level[];
+        private readonly furnitureIndex: number[];
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean, furniture: HomePieceOfFurniture[], furnitureIndex: number[], furnitureGroups: HomeFurnitureGroup[], furnitureLevels: Level[]) {
+        private readonly furnitureGroups: Array<HomeFurnitureGroup | null>;
+
+        private readonly furnitureLevels: Array<Level | null>;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean,
+                           furniture: HomePieceOfFurniture[], furnitureIndex: number[], furnitureGroups: Array<HomeFurnitureGroup | null>,
+                           furnitureLevels: Array<Level | null>) {
             super(preferences, FurnitureController, "undoDeleteSelectionName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.furniture === undefined) { this.furniture = null; }
-            if (this.furnitureIndex === undefined) { this.furnitureIndex = null; }
-            if (this.furnitureGroups === undefined) { this.furnitureGroups = null; }
-            if (this.furnitureLevels === undefined) { this.furnitureLevels = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.basePlanLocked = basePlanLocked;
@@ -1683,98 +1316,61 @@ namespace FurnitureController {
             this.furnitureLevels = furnitureLevels;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
-            FurnitureController.doAddFurniture(this.home, this.furniture, this.furnitureGroups, this.furnitureIndex, null, this.furnitureLevels, this.basePlanLocked, this.allLevelsSelection);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            FurnitureController.doAddFurniture(this.home, this.furniture, this.furnitureGroups, this.furnitureIndex, null,
+                this.furnitureLevels, this.basePlanLocked, this.allLevelsSelection);
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            this.home.setSelectedItems(/* asList */this.furniture.slice(0));
+            this.home.setSelectedItems(this.furniture.slice(0));
             FurnitureController.doDeleteFurniture(this.home, this.furniture, this.basePlanLocked, false);
         }
     }
-    FurnitureDeletionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureDeletionUndoableEdit";
-    FurnitureDeletionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Undoable edit for furniture grouping.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {boolean} basePlanLocked
-     * @param {boolean} allLevelsSelection
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} groupedPieces
-     * @param {int[]} groupedPiecesIndex
-     * @param {com.eteks.sweethome3d.model.HomeFurnitureGroup[]} groupedPiecesGroups
-     * @param {com.eteks.sweethome3d.model.Level[]} groupedPiecesLevel
-     * @param {float[]} groupedPiecesElevation
-     * @param {boolean[]} groupedPiecesVisible
-     * @param {HomeFurnitureGroup} newGroup
-     * @param {number} groupIndex
-     * @param {Level} groupLevel
-     * @param {float[]} groupPiecesNewElevation
-     * @param {boolean} movable
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture grouping. */
     export class FurnitureGroupingUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureGroupingUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        basePlanLocked: boolean;
+        private readonly home: Home;
 
-        allLevelsSelection: boolean;
+        private readonly oldSelection: Selectable[];
 
-        groupedPieces: HomePieceOfFurniture[];
+        private readonly basePlanLocked: boolean;
 
-        groupedPiecesIndex: number[];
+        private readonly allLevelsSelection: boolean;
 
-        groupedPiecesGroups: HomeFurnitureGroup[];
+        private readonly groupedPieces: HomePieceOfFurniture[];
 
-        groupedPiecesLevel: Level[];
+        private readonly groupedPiecesIndex: number[];
 
-        groupedPiecesElevation: number[];
+        private readonly groupedPiecesGroups: Array<HomeFurnitureGroup | null>;
 
-        groupedPiecesVisible: boolean[];
+        private readonly groupedPiecesLevel: Array<Level | null>;
 
-        newGroup: HomeFurnitureGroup;
+        private readonly groupedPiecesElevation: number[];
 
-        groupIndex: number;
+        private readonly groupedPiecesVisible: boolean[];
 
-        groupLevel: Level;
+        private readonly newGroup: HomeFurnitureGroup;
 
-        groupPiecesNewElevation: number[];
+        private readonly groupIndex: number;
 
-        movable: boolean;
+        private readonly groupLevel: Level | null;
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean, groupedPieces: HomePieceOfFurniture[], groupedPiecesIndex: number[], groupedPiecesGroups: HomeFurnitureGroup[], groupedPiecesLevel: Level[], groupedPiecesElevation: number[], groupedPiecesVisible: boolean[], newGroup: HomeFurnitureGroup, groupIndex: number, groupLevel: Level, groupPiecesNewElevation: number[], movable: boolean) {
+        private readonly groupPiecesNewElevation: number[];
+
+        private readonly movable: boolean;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], basePlanLocked: boolean, allLevelsSelection: boolean,
+                           groupedPieces: HomePieceOfFurniture[], groupedPiecesIndex: number[], groupedPiecesGroups: Array<HomeFurnitureGroup | null>,
+                           groupedPiecesLevel: Array<Level | null>, groupedPiecesElevation: number[], groupedPiecesVisible: boolean[],
+                           newGroup: HomeFurnitureGroup, groupIndex: number, groupLevel: Level | null, groupPiecesNewElevation: number[], movable: boolean) {
             super(preferences, FurnitureController, "undoGroupName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.basePlanLocked === undefined) { this.basePlanLocked = false; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.groupedPieces === undefined) { this.groupedPieces = null; }
-            if (this.groupedPiecesIndex === undefined) { this.groupedPiecesIndex = null; }
-            if (this.groupedPiecesGroups === undefined) { this.groupedPiecesGroups = null; }
-            if (this.groupedPiecesLevel === undefined) { this.groupedPiecesLevel = null; }
-            if (this.groupedPiecesElevation === undefined) { this.groupedPiecesElevation = null; }
-            if (this.groupedPiecesVisible === undefined) { this.groupedPiecesVisible = null; }
-            if (this.newGroup === undefined) { this.newGroup = null; }
-            if (this.groupIndex === undefined) { this.groupIndex = 0; }
-            if (this.groupLevel === undefined) { this.groupLevel = null; }
-            if (this.groupPiecesNewElevation === undefined) { this.groupPiecesNewElevation = null; }
-            if (this.movable === undefined) { this.movable = false; }
             this.home = home;
             this.basePlanLocked = basePlanLocked;
             this.oldSelection = oldSelection;
@@ -1792,99 +1388,67 @@ namespace FurnitureController {
             this.movable = movable;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
-            FurnitureController.doUngroupFurniture(this.home, [this.newGroup], this.groupedPieces, this.groupedPiecesGroups, this.groupedPiecesIndex, this.groupedPiecesLevel, this.basePlanLocked, this.allLevelsSelection);
-            for(let i: number = 0; i < this.groupedPieces.length; i++) {{
+            FurnitureController.doUngroupFurniture(this.home, [this.newGroup], this.groupedPieces,
+                this.groupedPiecesGroups, this.groupedPiecesIndex, this.groupedPiecesLevel, this.basePlanLocked, this.allLevelsSelection);
+            for (let i = 0; i < this.groupedPieces.length; i++) {
                 this.groupedPieces[i].setElevation(this.groupedPiecesElevation[i]);
                 this.groupedPieces[i].setVisible(this.groupedPiecesVisible[i]);
-            };}
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            }
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            for(let i: number = 0; i < this.groupedPieces.length; i++) {{
+            for (let i = 0; i < this.groupedPieces.length; i++) {
                 this.groupedPieces[i].setElevation(this.groupPiecesNewElevation[i]);
                 this.groupedPieces[i].setLevel(null);
-            };}
+            }
             this.newGroup.setMovable(this.movable);
             this.newGroup.setVisible(true);
-            FurnitureController.doGroupFurniture(this.home, this.groupedPieces, [this.newGroup], null, [this.groupIndex], [this.groupLevel], this.basePlanLocked, false);
+            FurnitureController.doGroupFurniture(this.home, this.groupedPieces, [this.newGroup], null, [this.groupIndex], [this.groupLevel],
+                this.basePlanLocked, false);
         }
     }
-    FurnitureGroupingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureGroupingUndoableEdit";
-    FurnitureGroupingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Undoable edit for furniture ungrouping.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {boolean} oldBasePlanLocked
-     * @param {boolean} allLevelsSelection
-     * @param {com.eteks.sweethome3d.model.HomeFurnitureGroup[]} groups
-     * @param {int[]} groupsIndex
-     * @param {com.eteks.sweethome3d.model.HomeFurnitureGroup[]} groupsGroups
-     * @param {com.eteks.sweethome3d.model.Level[]} groupsLevels
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} ungroupedPieces
-     * @param {int[]} ungroupedPiecesIndex
-     * @param {com.eteks.sweethome3d.model.HomeFurnitureGroup[]} ungroupedPiecesGroups
-     * @param {com.eteks.sweethome3d.model.Level[]} ungroupedPiecesLevels
-     * @param {boolean} newBasePlanLocked
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture ungrouping. */
     export class FurnitureUngroupingUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureUngroupingUndoableEdit";
 
-        oldBasePlanLocked: boolean;
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldSelection: Selectable[];
+        private readonly home: Home;
 
-        allLevelsSelection: boolean;
+        private readonly oldBasePlanLocked: boolean;
 
-        groups: HomeFurnitureGroup[];
+        private readonly oldSelection: Selectable[];
 
-        groupsIndex: number[];
+        private readonly allLevelsSelection: boolean;
 
-        groupsGroups: HomeFurnitureGroup[];
+        private readonly groups: HomeFurnitureGroup[];
 
-        groupsLevels: Level[];
+        private readonly groupsIndex: number[];
 
-        ungroupedPieces: HomePieceOfFurniture[];
+        private readonly groupsGroups: Array<HomeFurnitureGroup | null>;
 
-        ungroupedPiecesIndex: number[];
+        private readonly groupsLevels: Array<Level | null>;
 
-        ungroupedPiecesGroups: HomeFurnitureGroup[];
+        private readonly ungroupedPieces: HomePieceOfFurniture[];
 
-        ungroupedPiecesLevels: Level[];
+        private readonly ungroupedPiecesIndex: number[];
 
-        newBasePlanLocked: boolean;
+        private readonly ungroupedPiecesGroups: Array<HomeFurnitureGroup | null>;
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, allLevelsSelection: boolean, groups: HomeFurnitureGroup[], groupsIndex: number[], groupsGroups: HomeFurnitureGroup[], groupsLevels: Level[], ungroupedPieces: HomePieceOfFurniture[], ungroupedPiecesIndex: number[], ungroupedPiecesGroups: HomeFurnitureGroup[], ungroupedPiecesLevels: Level[], newBasePlanLocked: boolean) {
+        private readonly ungroupedPiecesLevels: Array<Level | null>;
+
+        private readonly newBasePlanLocked: boolean;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean, allLevelsSelection: boolean,
+                           groups: HomeFurnitureGroup[], groupsIndex: number[], groupsGroups: Array<HomeFurnitureGroup | null>,
+                           groupsLevels: Array<Level | null>, ungroupedPieces: HomePieceOfFurniture[], ungroupedPiecesIndex: number[],
+                           ungroupedPiecesGroups: Array<HomeFurnitureGroup | null>, ungroupedPiecesLevels: Array<Level | null>, newBasePlanLocked: boolean) {
             super(preferences, FurnitureController, "undoUngroupName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldBasePlanLocked === undefined) { this.oldBasePlanLocked = false; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.allLevelsSelection === undefined) { this.allLevelsSelection = false; }
-            if (this.groups === undefined) { this.groups = null; }
-            if (this.groupsIndex === undefined) { this.groupsIndex = null; }
-            if (this.groupsGroups === undefined) { this.groupsGroups = null; }
-            if (this.groupsLevels === undefined) { this.groupsLevels = null; }
-            if (this.ungroupedPieces === undefined) { this.ungroupedPieces = null; }
-            if (this.ungroupedPiecesIndex === undefined) { this.ungroupedPiecesIndex = null; }
-            if (this.ungroupedPiecesGroups === undefined) { this.ungroupedPiecesGroups = null; }
-            if (this.ungroupedPiecesLevels === undefined) { this.ungroupedPiecesLevels = null; }
-            if (this.newBasePlanLocked === undefined) { this.newBasePlanLocked = false; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.oldBasePlanLocked = oldBasePlanLocked;
@@ -1900,153 +1464,107 @@ namespace FurnitureController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
-            FurnitureController.doGroupFurniture(this.home, this.ungroupedPieces, this.groups, this.groupsGroups, this.groupsIndex, this.groupsLevels, this.oldBasePlanLocked, this.allLevelsSelection);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            FurnitureController.doGroupFurniture(this.home, this.ungroupedPieces, this.groups, this.groupsGroups, this.groupsIndex, this.groupsLevels,
+                this.oldBasePlanLocked, this.allLevelsSelection);
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            FurnitureController.doUngroupFurniture(this.home, this.groups, this.ungroupedPieces, this.ungroupedPiecesGroups, this.ungroupedPiecesIndex, this.ungroupedPiecesLevels, this.newBasePlanLocked, false);
+            FurnitureController.doUngroupFurniture(this.home, this.groups, this.ungroupedPieces, this.ungroupedPiecesGroups, this.ungroupedPiecesIndex,
+                this.ungroupedPiecesLevels, this.newBasePlanLocked, false);
         }
     }
-    FurnitureUngroupingUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureUngroupingUndoableEdit";
-    FurnitureUngroupingUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Undoable edit for furniture alignment.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} selectedFurniture
-     * @param {HomePieceOfFurniture} leadPiece
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture alignment. */
     export abstract class FurnitureAlignmentUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureAlignmentUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        selectedFurniture: HomePieceOfFurniture[];
+        private readonly home: Home;
 
-        leadPiece: HomePieceOfFurniture;
+        private readonly oldSelection: Selectable[];
 
-        alignedFurniture: HomePieceOfFurniture[];
+        private readonly selectedFurniture: HomePieceOfFurniture[];
 
-        oldX: number[];
+        private readonly leadPiece: HomePieceOfFurniture | null;
 
-        oldY: number[];
+        private readonly alignedFurniture: HomePieceOfFurniture[];
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        private readonly oldX: number[];
+
+        private readonly oldY: number[];
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(preferences, FurnitureController, "undoAlignName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.selectedFurniture === undefined) { this.selectedFurniture = null; }
-            if (this.leadPiece === undefined) { this.leadPiece = null; }
-            if (this.alignedFurniture === undefined) { this.alignedFurniture = null; }
-            if (this.oldX === undefined) { this.oldX = null; }
-            if (this.oldY === undefined) { this.oldY = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.selectedFurniture = selectedFurniture;
             this.leadPiece = leadPiece;
-            this.alignedFurniture = (s => { let a=[]; while(s-->0) a.push(null); return a; })(leadPiece == null ? selectedFurniture.length : selectedFurniture.length - 1);
-            this.oldX = (s => { let a=[]; while(s-->0) a.push(0); return a; })(this.alignedFurniture.length);
-            this.oldY = (s => { let a=[]; while(s-->0) a.push(0); return a; })(this.alignedFurniture.length);
-            let i: number = 0;
-            for(let index = 0; index < selectedFurniture.length; index++) {
-                let piece = selectedFurniture[index];
-                {
-                    if (piece !== leadPiece){
-                        this.alignedFurniture[i] = piece;
-                        this.oldX[i] = piece.getX();
-                        this.oldY[i] = piece.getY();
-                        i++;
-                    }
+            this.alignedFurniture = new Array<HomePieceOfFurniture>(leadPiece == null ? selectedFurniture.length : selectedFurniture.length - 1);
+            this.oldX = new Array<number>(this.alignedFurniture.length);
+            this.oldY = new Array<number>(this.alignedFurniture.length);
+            let i = 0;
+            for (const piece of selectedFurniture) {
+                if (piece !== leadPiece) {
+                    this.alignedFurniture[i] = piece;
+                    this.oldX[i] = piece.getX();
+                    this.oldY[i] = piece.getY();
+                    i++;
                 }
             }
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             FurnitureController.undoAlignFurniture(this.alignedFurniture, this.oldX, this.oldY);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
+        }
+
+        public redo(): void {
+            super.redo();
+            this.home.setSelectedItems(this.selectedFurniture.slice(0));
+            this.alignFurniture();
+        }
+
+        /** @java alignFurniture() */
+        public alignFurniture(): void {
+            this.alignFurnitureWithAlignedFurniture(this.alignedFurniture, this.leadPiece);
         }
 
         /**
-         * 
+         * Aligns the pieces on the lead piece, null when the controller did not see the selection (Java then throws a NullPointerException
+         * reading the lead piece).
+         * @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture)
          */
-        public redo() {
-            super.redo();
-            this.home.setSelectedItems(/* asList */this.selectedFurniture.slice(0));
-            this.alignFurniture$();
-        }
-
-        public alignFurniture$() {
-            this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(this.alignedFurniture, this.leadPiece);
-        }
-
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) { throw new Error('cannot invoke abstract overloaded method... check your argument(s) type(s)'); }
-
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
+        public abstract alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void;
     }
-    FurnitureAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureAlignmentUndoableEdit";
-    FurnitureAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Undoable edit for furniture distribution.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {float[]} oldX
-     * @param {float[]} oldY
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-     * @param {boolean} horizontal
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture distribution. */
     export class FurnitureDistributionUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureDistributionUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldX: number[];
+        private readonly home: Home;
 
-        oldY: number[];
+        private readonly oldSelection: Selectable[];
 
-        alignedFurniture: HomePieceOfFurniture[];
+        private readonly oldX: number[];
 
-        horizontal: boolean;
+        private readonly oldY: number[];
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], oldX: number[], oldY: number[], alignedFurniture: HomePieceOfFurniture[], horizontal: boolean) {
+        private readonly alignedFurniture: HomePieceOfFurniture[];
+
+        private readonly horizontal: boolean;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldX: number[], oldY: number[],
+                           alignedFurniture: HomePieceOfFurniture[], horizontal: boolean) {
             super(preferences, FurnitureController, "undoDistributeName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.oldX === undefined) { this.oldX = null; }
-            if (this.oldY === undefined) { this.oldY = null; }
-            if (this.alignedFurniture === undefined) { this.alignedFurniture = null; }
-            if (this.horizontal === undefined) { this.horizontal = false; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.oldX = oldX;
@@ -2055,58 +1573,38 @@ namespace FurnitureController {
             this.horizontal = horizontal;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             FurnitureController.undoAlignFurniture(this.alignedFurniture, this.oldX, this.oldY);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            this.home.setSelectedItems(/* asList */this.alignedFurniture.slice(0));
+            this.home.setSelectedItems(this.alignedFurniture.slice(0));
             FurnitureController.doDistributeFurnitureAlongAxis(this.alignedFurniture, this.horizontal);
         }
     }
-    FurnitureDistributionUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureDistributionUndoableEdit";
-    FurnitureDistributionUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Undoable edit for furniture elevation reset.
-     * @param {Home} home
-     * @param {UserPreferences} preferences
-     * @param {com.eteks.sweethome3d.model.Selectable[]} oldSelection
-     * @param {float[]} furnitureOldElevation
-     * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} selectedFurniture
-     * @param {float[]} furnitureNewElevation
-     * @class
-     * @extends LocalizedUndoableEdit
-     */
+    /** Undoable edit for furniture elevation reset. */
     export class FurnitureElevationResetUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureElevationResetUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        furnitureOldElevation: number[];
+        private readonly home: Home;
 
-        selectedFurniture: HomePieceOfFurniture[];
+        private readonly oldSelection: Selectable[];
 
-        furnitureNewElevation: number[];
+        private readonly furnitureOldElevation: number[];
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], furnitureOldElevation: number[], selectedFurniture: HomePieceOfFurniture[], furnitureNewElevation: number[]) {
+        private readonly selectedFurniture: HomePieceOfFurniture[];
+
+        private readonly furnitureNewElevation: number[];
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], furnitureOldElevation: number[],
+                           selectedFurniture: HomePieceOfFurniture[], furnitureNewElevation: number[]) {
             super(preferences, FurnitureController, "undoResetElevation");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.furnitureOldElevation === undefined) { this.furnitureOldElevation = null; }
-            if (this.selectedFurniture === undefined) { this.selectedFurniture = null; }
-            if (this.furnitureNewElevation === undefined) { this.furnitureNewElevation = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.furnitureOldElevation = furnitureOldElevation;
@@ -2114,399 +1612,212 @@ namespace FurnitureController {
             this.furnitureNewElevation = furnitureNewElevation;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             FurnitureController.doSetFurnitureElevation(this.selectedFurniture, this.furnitureOldElevation);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            this.home.setSelectedItems(/* asList */this.selectedFurniture.slice(0));
+            this.home.setSelectedItems(this.selectedFurniture.slice(0));
             FurnitureController.doSetFurnitureElevation(this.selectedFurniture, this.furnitureNewElevation);
         }
     }
-    FurnitureElevationResetUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureElevationResetUndoableEdit";
-    FurnitureElevationResetUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureTopAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureTopAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureTopAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const minYLeadPiece: number = FurnitureController.getMinY(leadPiece);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    const minY: number = FurnitureController.getMinY(piece);
-                    piece.setY(Math.fround(piece.getY() + minYLeadPiece) - minY); // defect 420 (FC:1218)
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const minYLeadPiece = FurnitureController.getMinY(leadPiece as HomePieceOfFurniture);
+            for (const piece of alignedFurniture) {
+                const minY = FurnitureController.getMinY(piece);
+                // a float sum, rounded before the difference (defect 420, FC:1218)
+                piece.setY(Math.fround(piece.getY() + minYLeadPiece) - minY);
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureTopAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureTopAlignmentUndoableEdit";
-    FurnitureTopAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureBottomAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureBottomAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureBottomAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const maxYLeadPiece: number = FurnitureController.getMaxY(leadPiece);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    const maxY: number = FurnitureController.getMaxY(piece);
-                    piece.setY(Math.fround(piece.getY() + maxYLeadPiece) - maxY); // defect 420 (FC:1245)
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const maxYLeadPiece = FurnitureController.getMaxY(leadPiece as HomePieceOfFurniture);
+            for (const piece of alignedFurniture) {
+                const maxY = FurnitureController.getMaxY(piece);
+                piece.setY(Math.fround(piece.getY() + maxYLeadPiece) - maxY); // defect 420 (FC:1245)
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureBottomAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureBottomAlignmentUndoableEdit";
-    FurnitureBottomAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureLeftAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureLeftAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureLeftAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const minXLeadPiece: number = FurnitureController.getMinX(leadPiece);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    const minX: number = FurnitureController.getMinX(piece);
-                    piece.setX(Math.fround(piece.getX() + minXLeadPiece) - minX); // defect 420 (FC:1272)
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const minXLeadPiece = FurnitureController.getMinX(leadPiece as HomePieceOfFurniture);
+            for (const piece of alignedFurniture) {
+                const minX = FurnitureController.getMinX(piece);
+                piece.setX(Math.fround(piece.getX() + minXLeadPiece) - minX); // defect 420 (FC:1272)
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureLeftAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureLeftAlignmentUndoableEdit";
-    FurnitureLeftAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureRightAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureRightAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureRightAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const maxXLeadPiece: number = FurnitureController.getMaxX(leadPiece);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    const maxX: number = FurnitureController.getMaxX(piece);
-                    piece.setX(Math.fround(piece.getX() + maxXLeadPiece) - maxX); // defect 420 (FC:1299)
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const maxXLeadPiece = FurnitureController.getMaxX(leadPiece as HomePieceOfFurniture);
+            for (const piece of alignedFurniture) {
+                const maxX = FurnitureController.getMaxX(piece);
+                piece.setX(Math.fround(piece.getX() + maxXLeadPiece) - maxX); // defect 420 (FC:1299)
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureRightAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureRightAlignmentUndoableEdit";
-    FurnitureRightAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureFrontSideAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureFrontSideAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureFrontSideAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const points: number[][] = leadPiece.getPoints();
-            const frontLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    FurnitureController.alignPieceOfFurnitureAlongSides(piece, leadPiece, frontLine, true, null, 0);
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const frontLine = new java.awt.geom.Line2D.Float(points[2][0], points[2][1], points[3][0], points[3][1]);
+            for (const piece of alignedFurniture) {
+                FurnitureController.alignPieceOfFurnitureAlongSides(piece, leadPiece as HomePieceOfFurniture, frontLine, true, null, 0);
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureFrontSideAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureFrontSideAlignmentUndoableEdit";
-    FurnitureFrontSideAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureBackSideAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureBackSideAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureBackSideAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const points: number[][] = leadPiece.getPoints();
-            const backLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    FurnitureController.alignPieceOfFurnitureAlongSides(piece, leadPiece, backLine, false, null, 0);
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const backLine = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
+            for (const piece of alignedFurniture) {
+                FurnitureController.alignPieceOfFurnitureAlongSides(piece, leadPiece as HomePieceOfFurniture, backLine, false, null, 0);
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureBackSideAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureBackSideAlignmentUndoableEdit";
-    FurnitureBackSideAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureLeftSideAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureLeftSideAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureLeftSideAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const points: number[][] = leadPiece.getPoints();
-            const leftLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(points[3][0], points[3][1], points[0][0], points[0][1]);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let piece = alignedFurniture[index];
-                {
-                    FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(piece, leadPiece, leftLine, false);
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const leftLine = new java.awt.geom.Line2D.Float(points[3][0], points[3][1], points[0][0], points[0][1]);
+            for (const piece of alignedFurniture) {
+                FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(piece, leadPiece as HomePieceOfFurniture, leftLine, false);
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureLeftSideAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureLeftSideAlignmentUndoableEdit";
-    FurnitureLeftSideAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureRightSideAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureRightSideAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureRightSideAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const points: number[][] = leadPiece.getPoints();
-            const rightLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(points[1][0], points[1][1], points[2][0], points[2][1]);
-            for(let index = 0; index < alignedFurniture.length; index++) {
-                let alignedPiece = alignedFurniture[index];
-                {
-                    FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(alignedPiece, leadPiece, rightLine, true);
-                }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const points = (leadPiece as HomePieceOfFurniture).getPoints();
+            const rightLine = new java.awt.geom.Line2D.Float(points[1][0], points[1][1], points[2][0], points[2][1]);
+            for (const alignedPiece of alignedFurniture) {
+                FurnitureController.alignPieceOfFurnitureAlongLeftOrRightSides(alignedPiece, leadPiece as HomePieceOfFurniture, rightLine, true);
             }
         }
-
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
     }
-    FurnitureRightSideAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureRightSideAlignmentUndoableEdit";
-    FurnitureRightSideAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
+    export class FurnitureSideBySideAlignmentUndoableEdit extends FurnitureAlignmentUndoableEdit {
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureSideBySideAlignmentUndoableEdit";
 
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-    export class FurnitureSideBySideAlignmentUndoableEdit extends FurnitureController.FurnitureAlignmentUndoableEdit {
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], selectedFurniture: HomePieceOfFurniture[],
+                           leadPiece: HomePieceOfFurniture | null) {
             super(home, preferences, oldSelection, selectedFurniture, leadPiece);
         }
 
-        public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
-            const points: number[][] = leadPiece.getPoints();
-            const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(leadPiece.getX(), leadPiece.getY(), Math.fround(points[0][0] + points[1][0]) / 2, Math.fround(points[0][1] + points[1][1]) / 2); // defect 421 (FC:1433)
-            const furnitureSortedAlongBackLine: Array<HomePieceOfFurniture> = FurnitureController.sortFurniture(alignedFurniture, leadPiece, centerLine);
-            const leadPieceIndex: number = furnitureSortedAlongBackLine.indexOf(leadPiece);
-            const backLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
-            let sideDistance: number = leadPiece.getWidthInPlan() / 2;
-            for(let i: number = leadPieceIndex + 1; i < /* size */(<number>furnitureSortedAlongBackLine.length); i++) {{
-                sideDistance = Math.fround(sideDistance + FurnitureController.alignPieceOfFurnitureAlongSides(/* get */furnitureSortedAlongBackLine[i], leadPiece, backLine, false, centerLine, sideDistance)); // defect 421 (FC:1440)
-            };}
-            sideDistance = -leadPiece.getWidthInPlan() / 2;
-            for(let i: number = leadPieceIndex - 1; i >= 0; i--) {{
-                sideDistance = Math.fround(sideDistance - FurnitureController.alignPieceOfFurnitureAlongSides(/* get */furnitureSortedAlongBackLine[i], leadPiece, backLine, false, centerLine, sideDistance)); // defect 421 (FC:1445)
-            };}
-        }
+        /** @java alignFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture[],com.eteks.sweethome3d.model.HomePieceOfFurniture) */
+        public alignFurnitureWithAlignedFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture | null): void {
+            const lead = leadPiece as HomePieceOfFurniture;
+            const points = lead.getPoints();
+            // the midpoint of the back line: a float sum, then halved (defect 421, FC:1433)
+            const centerLine = new java.awt.geom.Line2D.Float(lead.getX(), lead.getY(),
+                Math.fround(points[0][0] + points[1][0]) / 2, Math.fround(points[0][1] + points[1][1]) / 2);
+            const furnitureSortedAlongBackLine = FurnitureController.sortFurnitureWithFurniture(alignedFurniture, lead, centerLine);
 
-        /**
-         * 
-         * @param {com.eteks.sweethome3d.model.HomePieceOfFurniture[]} alignedFurniture
-         * @param {HomePieceOfFurniture} leadPiece
-         * @private
-         */
-        public alignFurniture(alignedFurniture?: any, leadPiece?: any) {
-            if (((alignedFurniture != null && alignedFurniture instanceof <any>Array && (alignedFurniture.length == 0 || alignedFurniture[0] == null ||(alignedFurniture[0] != null && alignedFurniture[0] instanceof <any>HomePieceOfFurniture))) || alignedFurniture === null) && ((leadPiece != null && leadPiece instanceof <any>HomePieceOfFurniture) || leadPiece === null)) {
-                return <any>this.alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture, leadPiece);
-            } else if (alignedFurniture === undefined && leadPiece === undefined) {
-                return <any>this.alignFurniture$();
-            } else throw new Error('invalid overload');
-        }
-    }
-    FurnitureSideBySideAlignmentUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.FurnitureController.FurnitureSideBySideAlignmentUndoableEdit";
-    FurnitureSideBySideAlignmentUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
-
-
-    export class FurnitureController$0 implements SelectionListener {
-        public __parent: any;
-        public selectionChanged(ev: SelectionEvent) {
-            const selectedFurniture: Array<HomePieceOfFurniture> = Home.getFurnitureSubList(this.__parent.home.getSelectedItems());
-            if (/* isEmpty */(selectedFurniture.length == 0)){
-                this.__parent.leadSelectedPieceOfFurniture = null;
-            } else if (this.__parent.leadSelectedPieceOfFurniture == null || /* size */(<number>selectedFurniture.length) === 1 || selectedFurniture.indexOf(this.__parent.leadSelectedPieceOfFurniture) === -1){
-                this.__parent.leadSelectedPieceOfFurniture = /* get */selectedFurniture[0];
+            const leadPieceIndex = furnitureSortedAlongBackLine.indexOf(lead);
+            const backLine = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
+            // a float that grows by each piece's double width, rounded at each step (defect 421, FC:1440, 1445)
+            let sideDistance = lead.getWidthInPlan() / 2;
+            for (let i = leadPieceIndex + 1; i < furnitureSortedAlongBackLine.length; i++) {
+                sideDistance = Math.fround(sideDistance + FurnitureController.alignPieceOfFurnitureAlongSides(furnitureSortedAlongBackLine[i],
+                    lead, backLine, false, centerLine, sideDistance));
+            }
+            sideDistance = -lead.getWidthInPlan() / 2;
+            for (let i = leadPieceIndex - 1; i >= 0; i--) {
+                sideDistance = Math.fround(sideDistance - FurnitureController.alignPieceOfFurnitureAlongSides(furnitureSortedAlongBackLine[i],
+                    lead, backLine, false, centerLine, sideDistance));
             }
         }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
     }
-    FurnitureController$0["__interfaces"] = ["com.eteks.sweethome3d.model.SelectionListener"];
-
-
-
-    export class FurnitureController$1 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            if (/* name */"MOVABLE" === ev.getPropertyName()){
-                const piece: HomePieceOfFurniture = <HomePieceOfFurniture>ev.getSource();
-                if (this.__parent.home.isBasePlanLocked() && this.__parent.isPieceOfFurniturePartOfBasePlan(piece)){
-                    let selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
-                    if (/* contains */(selectedItems.indexOf(<any>(piece)) >= 0)){
-                        selectedItems = <any>(selectedItems.slice(0));
-                        /* remove */(a => { let index = a.indexOf(piece); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems);
-                        this.__parent.home.setSelectedItems(selectedItems);
-                    }
-                }
-            }
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class FurnitureController$2 {
-        public compare(p1: HomePieceOfFurniture, p2: HomePieceOfFurniture): number {
-            return Double.compare(this.orthogonalAxis.ptLineDistSq(p2.getX(), p2.getY()) * this.orthogonalAxis.relativeCCW(p2.getX(), p2.getY()), this.orthogonalAxis.ptLineDistSq(p1.getX(), p1.getY()) * this.orthogonalAxis.relativeCCW(p1.getX(), p1.getY())); // defect 419 (FC:1465-1466)
-        }
-
-        constructor(private orthogonalAxis: any) {
-        }
-    }
-
 }
-
-

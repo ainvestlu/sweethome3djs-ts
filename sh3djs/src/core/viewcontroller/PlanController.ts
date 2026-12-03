@@ -2846,14 +2846,14 @@ class PlanController extends FurnitureController implements Controller {
             let closestShelfElevation: number = pieceElevation;
             let surroundingFurniture: Array<HomePieceOfFurniture>;
             if (adjustOnlyNullElevation || piece.getElevation() === 0){
-                const highestSurroundingPiece: HomePieceOfFurniture = this.getHighestSurroundingPieceOfFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
+                const highestSurroundingPiece: HomePieceOfFurniture = this.getHighestSurroundingPieceOfFurniture(piece);
                 if (highestSurroundingPiece != null){
                     surroundingFurniture = /* asList */[highestSurroundingPiece];
                 } else {
                     return null;
                 }
             } else {
-                surroundingFurniture = this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
+                surroundingFurniture = this.getSurroundingFurniture(piece);
                 let containsShelfUnits: boolean = false;
                 for(let index = 0; index < surroundingFurniture.length; index++) {
                     let surroundingPiece = surroundingFurniture[index];
@@ -3078,7 +3078,7 @@ class PlanController extends FurnitureController implements Controller {
         let largestIntersectionSurface: number = 0;
         let intersectedShelfUnit: HomeShelfUnit = null;
         let largestShelfPoints: java.awt.geom.Point2D[] = null;
-        const surroundingFurniture: Array<HomePieceOfFurniture> = this.getSurroundingFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture(piece);
+        const surroundingFurniture: Array<HomePieceOfFurniture> = this.getSurroundingFurniture(piece);
         let pieceSurface: number = 0;
         for(let index = 0; index < surroundingFurniture.length; index++) {
             let surroundingPiece = surroundingFurniture[index];
@@ -5582,17 +5582,15 @@ class PlanController extends FurnitureController implements Controller {
     }
 
     public addFurniture(furniture?: any, furnitureLevels?: any, group?: any, beforePiece?: any) {
-        if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((furnitureLevels != null && furnitureLevels instanceof <any>Array && (furnitureLevels.length == 0 || furnitureLevels[0] == null ||(furnitureLevels[0] != null && furnitureLevels[0] instanceof <any>Level))) || furnitureLevels === null) && ((group != null && group instanceof <any>HomeFurnitureGroup) || group === null) && ((beforePiece != null && beforePiece instanceof <any>HomePieceOfFurniture) || beforePiece === null)) {
-            super.addFurniture(furniture, furnitureLevels, group, beforePiece);
-        } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((furnitureLevels != null && furnitureLevels instanceof <any>HomePieceOfFurniture) || furnitureLevels === null) && group === undefined && beforePiece === undefined) {
-            return <any>this.addFurniture$java_util_List$com_eteks_sweethome3d_model_HomePieceOfFurniture(furniture, furnitureLevels);
+        if (((furniture != null && (furniture instanceof Array)) || furniture === null) && ((furnitureLevels != null && furnitureLevels instanceof <any>HomePieceOfFurniture) || furnitureLevels === null) && group === undefined && beforePiece === undefined) {
+            return <any>super.addFurniture(furniture, furnitureLevels);
         } else if (((furniture != null && (furniture instanceof Array)) || furniture === null) && furnitureLevels === undefined && group === undefined && beforePiece === undefined) {
             return <any>this.addFurniture$java_util_List(furniture);
         } else throw new Error('invalid overload');
     }
 
     public addFurniture$java_util_List(furniture: Array<HomePieceOfFurniture>) {
-        super.addFurniture$java_util_List(furniture);
+        super.addFurniture(furniture);
         if (this.__com_eteks_sweethome3d_viewcontroller_PlanController_preferences.isMagnetismEnabled()){
             const wallsArea: java.awt.geom.Area = this.getWallsArea(false);
             for(let index = 0; index < furniture.length; index++) {
