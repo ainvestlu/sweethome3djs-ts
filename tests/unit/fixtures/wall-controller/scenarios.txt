@@ -627,3 +627,176 @@ modify
 walls
 undo 0
 walls
+@ WallController's Float setters hold the float of the value given and compare floats as Float.equals does (WLC:721-1255; defect 381)
+new
+call c.setLeftSideShininess d:7.62
+call c.setLeftSideShininess d:7.62
+call c.setLeftSideShininess -0
+call c.setLeftSideShininess 0
+call c.setLeftSideShininess d:0.1
+call c.setLeftSideShininess NaN
+call c.setLeftSideShininess NaN
+call c.setLeftSideShininess d:16777217
+call c.setLeftSideShininess d:3.4028235e38
+call c.setLeftSideShininess d:1e-45
+call c.setLeftSideShininess null
+call c.setLeftSideShininess null
+call c.setRightSideShininess d:7.62
+call c.setRightSideShininess d:7.62
+call c.setRightSideShininess -0
+call c.setRightSideShininess 0
+call c.setRightSideShininess d:0.1
+call c.setRightSideShininess NaN
+call c.setRightSideShininess NaN
+call c.setRightSideShininess d:16777217
+call c.setRightSideShininess d:3.4028235e38
+call c.setRightSideShininess d:1e-45
+call c.setRightSideShininess null
+call c.setRightSideShininess null
+call c.setRectangularWallHeight d:7.62
+call c.setRectangularWallHeight d:7.62
+call c.setRectangularWallHeight -0
+call c.setRectangularWallHeight 0
+call c.setRectangularWallHeight d:0.1
+call c.setRectangularWallHeight NaN
+call c.setRectangularWallHeight NaN
+call c.setRectangularWallHeight d:16777217
+call c.setRectangularWallHeight d:3.4028235e38
+call c.setRectangularWallHeight d:1e-45
+call c.setRectangularWallHeight null
+call c.setRectangularWallHeight null
+call c.setSlopingWallHeightAtStart d:7.62
+call c.setSlopingWallHeightAtStart d:7.62
+call c.setSlopingWallHeightAtStart -0
+call c.setSlopingWallHeightAtStart 0
+call c.setSlopingWallHeightAtStart d:0.1
+call c.setSlopingWallHeightAtStart NaN
+call c.setSlopingWallHeightAtStart NaN
+call c.setSlopingWallHeightAtStart d:16777217
+call c.setSlopingWallHeightAtStart d:3.4028235e38
+call c.setSlopingWallHeightAtStart d:1e-45
+call c.setSlopingWallHeightAtStart null
+call c.setSlopingWallHeightAtStart null
+call c.setSlopingWallHeightAtEnd d:7.62
+call c.setSlopingWallHeightAtEnd d:7.62
+call c.setSlopingWallHeightAtEnd -0
+call c.setSlopingWallHeightAtEnd 0
+call c.setSlopingWallHeightAtEnd d:0.1
+call c.setSlopingWallHeightAtEnd NaN
+call c.setSlopingWallHeightAtEnd NaN
+call c.setSlopingWallHeightAtEnd d:16777217
+call c.setSlopingWallHeightAtEnd d:3.4028235e38
+call c.setSlopingWallHeightAtEnd d:1e-45
+call c.setSlopingWallHeightAtEnd null
+call c.setSlopingWallHeightAtEnd null
+call c.setThickness d:7.62
+call c.setThickness d:7.62
+call c.setThickness -0
+call c.setThickness 0
+call c.setThickness d:0.1
+call c.setThickness NaN
+call c.setThickness NaN
+call c.setThickness d:16777217
+call c.setThickness d:3.4028235e38
+call c.setThickness d:1e-45
+call c.setThickness null
+call c.setThickness null
+call c.setArcExtentInDegrees d:7.62
+call c.setArcExtentInDegrees d:7.62
+call c.setArcExtentInDegrees -0
+call c.setArcExtentInDegrees 0
+call c.setArcExtentInDegrees d:0.1
+call c.setArcExtentInDegrees NaN
+call c.setArcExtentInDegrees NaN
+call c.setArcExtentInDegrees d:16777217
+call c.setArcExtentInDegrees d:3.4028235e38
+call c.setArcExtentInDegrees d:1e-45
+call c.setArcExtentInDegrees null
+call c.setArcExtentInDegrees null
+state
+@ WallController's coordinate setters hold floats too (WLC:721-799; defect 381)
+new
+call c.setArcExtentInDegrees 0
+call c.setXStart d:7.62
+call c.setYStart d:0.1
+call c.setXEnd d:16777217
+call c.setYEnd d:3.4028235e38
+state
+call c.setXStart -0
+call c.setXStart 0
+call c.setYStart 0
+call c.setYStart -0
+call c.setYStart 0
+call c.setXEnd 0
+call c.setXEnd -0
+call c.setXEnd 0
+call c.setYEnd 0
+call c.setYEnd -0
+call c.setYEnd 0
+call c.setYStart NaN
+call c.setYStart NaN
+call c.setXEnd d:1e-45
+call c.setYEnd null
+call c.setYEnd d:0.3
+call c.setYStart d:0.1
+call c.setXStart d:7.62
+call c.setXEnd d:100.4
+state
+@ WallController.setLength(Float) and setDistanceToEndPoint(Float) hold floats too (WLC:821-911; defect 381)
+wall a 0 0 300 0 7.5 250
+select a
+new
+call c.setLength d:7.62
+call c.setLength d:7.62
+call c.setLength null
+call c.setXEnd 300
+call c.setYEnd 0
+call c.setDistanceToEndPoint d:0.1
+call c.setDistanceToEndPoint d:0.1
+call c.setDistanceToEndPoint null
+state
+@ WallController(...) takes what two selected walls share (WLC:254-716, 700-713)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a LeftSideColor c:FF112233
+wset b LeftSideColor c:FF112233
+wset a LeftSideShininess 0.25
+wset b LeftSideShininess 0.25
+wset a LeftSideBaseboard bb:2,10,FF778899,-
+wset b LeftSideBaseboard bb:2,10,FF778899,-
+wset a RightSideTexture tex:oak
+wset b RightSideTexture tex:oak
+wset a RightSideBaseboard bb:3,12,-,pine
+wset b RightSideBaseboard bb:3,12,-,pine
+wset a TopColor c:FF445566
+wset b TopColor c:FF445566
+wset a HeightAtEnd 300
+wset b HeightAtEnd 300
+wset a ArcExtent 0.5
+wset b ArcExtent 0.5
+select a b
+new
+state
+select a
+new
+state
+@ lengths typed in inches reach the controller as centimetres (WLC:821-911; Review Focus 3)
+prefs unit INCH
+wall a 0 0 300 0 7.5 250
+select a
+new undo
+call c.setXStart in:10.5
+call c.setYStart in:0.5
+call c.setThickness in:1.25
+call c.setRectangularWallHeight in:96
+call c.setSlopingWallHeightAtStart in:0.0625
+call c.setSlopingWallHeightAtEnd in:0.03125
+call left.setThickness in:0.5
+call left.setHeight in:4
+modify
+walls
+state
+undo 0
+walls
+redo 0
+walls

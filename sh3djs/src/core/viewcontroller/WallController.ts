@@ -630,7 +630,10 @@ class WallController implements Controller {
      * @param {number} xStart
      */
     public setXStart(xStart: number) {
-        if (xStart !== this.xStart){
+        if (xStart != null){
+            xStart = Math.fround(xStart); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(xStart, this.xStart)){
             const oldXStart: number = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange(/* name */"X_START", oldXStart, xStart);
@@ -652,7 +655,10 @@ class WallController implements Controller {
      * @param {number} yStart
      */
     public setYStart(yStart: number) {
-        if (yStart !== this.yStart){
+        if (yStart != null){
+            yStart = Math.fround(yStart); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(yStart, this.yStart)){
             const oldYStart: number = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange(/* name */"Y_START", oldYStart, yStart);
@@ -674,7 +680,10 @@ class WallController implements Controller {
      * @param {number} xEnd
      */
     public setXEnd(xEnd: number) {
-        if (xEnd !== this.xEnd){
+        if (xEnd != null){
+            xEnd = Math.fround(xEnd); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(xEnd, this.xEnd)){
             const oldXEnd: number = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"X_END", oldXEnd, xEnd);
@@ -696,7 +705,10 @@ class WallController implements Controller {
      * @param {number} yEnd
      */
     public setYEnd(yEnd: number) {
-        if (yEnd !== this.yEnd){
+        if (yEnd != null){
+            yEnd = Math.fround(yEnd); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(yEnd, this.yEnd)){
             const oldYEnd: number = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"Y_END", oldYEnd, yEnd);
@@ -743,7 +755,10 @@ class WallController implements Controller {
     }
 
     public setLength(length: number, updateEndPoint: boolean = true) {
-        if (length !== this.length){
+        if (length != null){
+            length = Math.fround(length); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(length, this.length)){
             const oldLength: number = this.length;
             this.length = length;
             this.propertyChangeSupport.firePropertyChange(/* name */"LENGTH", oldLength, length);
@@ -785,7 +800,10 @@ class WallController implements Controller {
     }
 
     public setDistanceToEndPoint(distanceToEndPoint: number, updateEndPoint: boolean = true) {
-        if (distanceToEndPoint !== this.distanceToEndPoint){
+        if (distanceToEndPoint != null){
+            distanceToEndPoint = Math.fround(distanceToEndPoint); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(distanceToEndPoint, this.distanceToEndPoint)){
             const oldDistance: number = this.distanceToEndPoint;
             this.distanceToEndPoint = distanceToEndPoint;
             this.propertyChangeSupport.firePropertyChange(/* name */"DISTANCE_TO_END_POINT", oldDistance, distanceToEndPoint);
@@ -879,7 +897,10 @@ class WallController implements Controller {
      * @param {number} leftSideShininess
      */
     public setLeftSideShininess(leftSideShininess: number) {
-        if (leftSideShininess !== this.leftSideShininess){
+        if (leftSideShininess != null){
+            leftSideShininess = Math.fround(leftSideShininess); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(leftSideShininess, this.leftSideShininess)){
             const oldLeftSideShininess: number = this.leftSideShininess;
             this.leftSideShininess = leftSideShininess;
             this.propertyChangeSupport.firePropertyChange(/* name */"LEFT_SIDE_SHININESS", oldLeftSideShininess, leftSideShininess);
@@ -940,7 +961,10 @@ class WallController implements Controller {
      * @param {number} rightSideShininess
      */
     public setRightSideShininess(rightSideShininess: number) {
-        if (rightSideShininess !== this.rightSideShininess){
+        if (rightSideShininess != null){
+            rightSideShininess = Math.fround(rightSideShininess); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(rightSideShininess, this.rightSideShininess)){
             const oldRightSideShininess: number = this.rightSideShininess;
             this.rightSideShininess = rightSideShininess;
             this.propertyChangeSupport.firePropertyChange(/* name */"RIGHT_SIDE_SHININESS", oldRightSideShininess, rightSideShininess);
@@ -1059,7 +1083,10 @@ class WallController implements Controller {
      * @param {number} rectangularWallHeight
      */
     public setRectangularWallHeight(rectangularWallHeight: number) {
-        if (rectangularWallHeight !== this.rectangularWallHeight){
+        if (rectangularWallHeight != null){
+            rectangularWallHeight = Math.fround(rectangularWallHeight); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(rectangularWallHeight, this.rectangularWallHeight)){
             const oldRectangularWallHeight: number = this.rectangularWallHeight;
             this.rectangularWallHeight = rectangularWallHeight;
             this.propertyChangeSupport.firePropertyChange(/* name */"RECTANGULAR_WALL_HEIGHT", oldRectangularWallHeight, rectangularWallHeight);
@@ -1084,7 +1111,10 @@ class WallController implements Controller {
      * @param {number} slopingWallHeightAtStart
      */
     public setSlopingWallHeightAtStart(slopingWallHeightAtStart: number) {
-        if (slopingWallHeightAtStart !== this.slopingWallHeightAtStart){
+        if (slopingWallHeightAtStart != null){
+            slopingWallHeightAtStart = Math.fround(slopingWallHeightAtStart); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(slopingWallHeightAtStart, this.slopingWallHeightAtStart)){
             const oldSlopingHeightHeightAtStart: number = this.slopingWallHeightAtStart;
             this.slopingWallHeightAtStart = slopingWallHeightAtStart;
             this.propertyChangeSupport.firePropertyChange(/* name */"SLOPING_WALL_HEIGHT_AT_START", oldSlopingHeightHeightAtStart, slopingWallHeightAtStart);
@@ -1111,7 +1141,10 @@ class WallController implements Controller {
      * @param {number} sloppingWallHeightAtEnd
      */
     public setSlopingWallHeightAtEnd(sloppingWallHeightAtEnd: number) {
-        if (sloppingWallHeightAtEnd !== this.sloppingWallHeightAtEnd){
+        if (sloppingWallHeightAtEnd != null){
+            sloppingWallHeightAtEnd = Math.fround(sloppingWallHeightAtEnd); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(sloppingWallHeightAtEnd, this.sloppingWallHeightAtEnd)){
             const oldSlopingWallHeightAtEnd: number = this.sloppingWallHeightAtEnd;
             this.sloppingWallHeightAtEnd = sloppingWallHeightAtEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"SLOPING_WALL_HEIGHT_AT_END", oldSlopingWallHeightAtEnd, sloppingWallHeightAtEnd);
@@ -1138,7 +1171,10 @@ class WallController implements Controller {
      * @param {number} thickness
      */
     public setThickness(thickness: number) {
-        if (thickness !== this.thickness){
+        if (thickness != null){
+            thickness = Math.fround(thickness); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(thickness, this.thickness)){
             const oldThickness: number = this.thickness;
             this.thickness = thickness;
             this.propertyChangeSupport.firePropertyChange(/* name */"THICKNESS", oldThickness, thickness);
@@ -1158,7 +1194,10 @@ class WallController implements Controller {
      * @param {number} arcExtentInDegrees
      */
     public setArcExtentInDegrees(arcExtentInDegrees: number) {
-        if (arcExtentInDegrees !== this.arcExtentInDegrees){
+        if (arcExtentInDegrees != null){
+            arcExtentInDegrees = Math.fround(arcExtentInDegrees); // a Java Float holds a float (defect 381)
+        }
+        if (!Object.is(arcExtentInDegrees, this.arcExtentInDegrees)){
             const oldArcExtent: number = this.arcExtentInDegrees;
             this.arcExtentInDegrees = arcExtentInDegrees;
             this.propertyChangeSupport.firePropertyChange(/* name */"ARC_EXTENT_IN_DEGREES", oldArcExtent, arcExtentInDegrees);

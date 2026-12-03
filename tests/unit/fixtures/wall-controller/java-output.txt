@@ -258,7 +258,9 @@
 #       return null;
 #     }
 #     if (type == Float.class || type == float.class) {
-#       return Float.valueOf(tk.startsWith("in:") ? LengthUnit.INCH.unitToCentimeter(Float.parseFloat(tk.substring(3))) : Float.parseFloat(tk));
+#       // d:<n> is a double a JS caller passes where Java passes the float it casts to
+#       return Float.valueOf(tk.startsWith("in:") ? LengthUnit.INCH.unitToCentimeter(Float.parseFloat(tk.substring(3)))
+#           : tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
 #     } else if (type == Integer.class || type == int.class) {
 #       return Integer.valueOf(tk.startsWith("c:") ? (int) Long.parseLong(tk.substring(2), 16) : Integer.parseInt(tk));
 #     } else if (type == Boolean.class || type == boolean.class) {
@@ -1635,3 +1637,368 @@ M b PATTERN tex:pat null
 A walls
 W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=-12298906 ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(2.0/10.0/null/null) lt=null rt=null pat=null ws=null we=null
 W b 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=BB(3.0/11.0/null/null) lt=null rt=null pat=null ws=null we=null
+@ WallController's Float setters hold the float of the value given and compare floats as Float.equals does (WLC:721-1255; defect 381)
+A new
+A call c.setLeftSideShininess d:7.62
+E LEFT_SIDE_SHININESS null 7.62
+A call c.setLeftSideShininess d:7.62
+A call c.setLeftSideShininess -0
+E LEFT_SIDE_SHININESS 7.62 -0.0
+A call c.setLeftSideShininess 0
+E LEFT_SIDE_SHININESS -0.0 0.0
+A call c.setLeftSideShininess d:0.1
+E LEFT_SIDE_SHININESS 0.0 0.1
+A call c.setLeftSideShininess NaN
+E LEFT_SIDE_SHININESS 0.1 NaN
+A call c.setLeftSideShininess NaN
+A call c.setLeftSideShininess d:16777217
+E LEFT_SIDE_SHININESS NaN 1.6777216E7
+A call c.setLeftSideShininess d:3.4028235e38
+E LEFT_SIDE_SHININESS 1.6777216E7 3.4028235E38
+A call c.setLeftSideShininess d:1e-45
+E LEFT_SIDE_SHININESS 3.4028235E38 1.4E-45
+A call c.setLeftSideShininess null
+E LEFT_SIDE_SHININESS 1.4E-45 null
+A call c.setLeftSideShininess null
+A call c.setRightSideShininess d:7.62
+E RIGHT_SIDE_SHININESS null 7.62
+A call c.setRightSideShininess d:7.62
+A call c.setRightSideShininess -0
+E RIGHT_SIDE_SHININESS 7.62 -0.0
+A call c.setRightSideShininess 0
+E RIGHT_SIDE_SHININESS -0.0 0.0
+A call c.setRightSideShininess d:0.1
+E RIGHT_SIDE_SHININESS 0.0 0.1
+A call c.setRightSideShininess NaN
+E RIGHT_SIDE_SHININESS 0.1 NaN
+A call c.setRightSideShininess NaN
+A call c.setRightSideShininess d:16777217
+E RIGHT_SIDE_SHININESS NaN 1.6777216E7
+A call c.setRightSideShininess d:3.4028235e38
+E RIGHT_SIDE_SHININESS 1.6777216E7 3.4028235E38
+A call c.setRightSideShininess d:1e-45
+E RIGHT_SIDE_SHININESS 3.4028235E38 1.4E-45
+A call c.setRightSideShininess null
+E RIGHT_SIDE_SHININESS 1.4E-45 null
+A call c.setRightSideShininess null
+A call c.setRectangularWallHeight d:7.62
+E RECTANGULAR_WALL_HEIGHT null 7.62
+E SHAPE null RECTANGULAR_WALL
+EL MAX_HEIGHT null 7.62
+ER MAX_HEIGHT null 7.62
+A call c.setRectangularWallHeight d:7.62
+A call c.setRectangularWallHeight -0
+E RECTANGULAR_WALL_HEIGHT 7.62 -0.0
+EL MAX_HEIGHT 7.62 -0.0
+ER MAX_HEIGHT 7.62 -0.0
+A call c.setRectangularWallHeight 0
+E RECTANGULAR_WALL_HEIGHT -0.0 0.0
+EL MAX_HEIGHT -0.0 0.0
+ER MAX_HEIGHT -0.0 0.0
+A call c.setRectangularWallHeight d:0.1
+E RECTANGULAR_WALL_HEIGHT 0.0 0.1
+EL MAX_HEIGHT 0.0 0.1
+ER MAX_HEIGHT 0.0 0.1
+A call c.setRectangularWallHeight NaN
+E RECTANGULAR_WALL_HEIGHT 0.1 NaN
+EL MAX_HEIGHT 0.1 NaN
+ER MAX_HEIGHT 0.1 NaN
+A call c.setRectangularWallHeight NaN
+A call c.setRectangularWallHeight d:16777217
+E RECTANGULAR_WALL_HEIGHT NaN 1.6777216E7
+EL MAX_HEIGHT NaN 1.6777216E7
+ER MAX_HEIGHT NaN 1.6777216E7
+A call c.setRectangularWallHeight d:3.4028235e38
+E RECTANGULAR_WALL_HEIGHT 1.6777216E7 3.4028235E38
+EL MAX_HEIGHT 1.6777216E7 3.4028235E38
+ER MAX_HEIGHT 1.6777216E7 3.4028235E38
+A call c.setRectangularWallHeight d:1e-45
+E RECTANGULAR_WALL_HEIGHT 3.4028235E38 1.4E-45
+EL MAX_HEIGHT 3.4028235E38 1.4E-45
+ER MAX_HEIGHT 3.4028235E38 1.4E-45
+A call c.setRectangularWallHeight null
+E RECTANGULAR_WALL_HEIGHT 1.4E-45 null
+A call c.setRectangularWallHeight null
+A call c.setSlopingWallHeightAtStart d:7.62
+E SLOPING_WALL_HEIGHT_AT_START null 7.62
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+EL MAX_HEIGHT 1.4E-45 7.62
+ER MAX_HEIGHT 1.4E-45 7.62
+A call c.setSlopingWallHeightAtStart d:7.62
+A call c.setSlopingWallHeightAtStart -0
+E SLOPING_WALL_HEIGHT_AT_START 7.62 -0.0
+EL MAX_HEIGHT 7.62 0.1
+ER MAX_HEIGHT 7.62 0.1
+A call c.setSlopingWallHeightAtStart 0
+E SLOPING_WALL_HEIGHT_AT_START -0.0 0.0
+A call c.setSlopingWallHeightAtStart d:0.1
+E SLOPING_WALL_HEIGHT_AT_START 0.0 0.1
+A call c.setSlopingWallHeightAtStart NaN
+E SLOPING_WALL_HEIGHT_AT_START 0.1 NaN
+EL MAX_HEIGHT 0.1 NaN
+ER MAX_HEIGHT 0.1 NaN
+A call c.setSlopingWallHeightAtStart NaN
+A call c.setSlopingWallHeightAtStart d:16777217
+E SLOPING_WALL_HEIGHT_AT_START NaN 1.6777216E7
+EL MAX_HEIGHT NaN 1.6777216E7
+ER MAX_HEIGHT NaN 1.6777216E7
+A call c.setSlopingWallHeightAtStart d:3.4028235e38
+E SLOPING_WALL_HEIGHT_AT_START 1.6777216E7 3.4028235E38
+EL MAX_HEIGHT 1.6777216E7 3.4028235E38
+ER MAX_HEIGHT 1.6777216E7 3.4028235E38
+A call c.setSlopingWallHeightAtStart d:1e-45
+E SLOPING_WALL_HEIGHT_AT_START 3.4028235E38 1.4E-45
+EL MAX_HEIGHT 3.4028235E38 0.1
+ER MAX_HEIGHT 3.4028235E38 0.1
+A call c.setSlopingWallHeightAtStart null
+E SLOPING_WALL_HEIGHT_AT_START 1.4E-45 null
+A call c.setSlopingWallHeightAtStart null
+A call c.setSlopingWallHeightAtEnd d:7.62
+E SLOPING_WALL_HEIGHT_AT_END null 7.62
+EL MAX_HEIGHT 0.1 7.62
+ER MAX_HEIGHT 0.1 7.62
+A call c.setSlopingWallHeightAtEnd d:7.62
+A call c.setSlopingWallHeightAtEnd -0
+E SLOPING_WALL_HEIGHT_AT_END 7.62 -0.0
+EL MAX_HEIGHT 7.62 0.1
+ER MAX_HEIGHT 7.62 0.1
+A call c.setSlopingWallHeightAtEnd 0
+E SLOPING_WALL_HEIGHT_AT_END -0.0 0.0
+A call c.setSlopingWallHeightAtEnd d:0.1
+E SLOPING_WALL_HEIGHT_AT_END 0.0 0.1
+A call c.setSlopingWallHeightAtEnd NaN
+E SLOPING_WALL_HEIGHT_AT_END 0.1 NaN
+EL MAX_HEIGHT 0.1 NaN
+ER MAX_HEIGHT 0.1 NaN
+A call c.setSlopingWallHeightAtEnd NaN
+A call c.setSlopingWallHeightAtEnd d:16777217
+E SLOPING_WALL_HEIGHT_AT_END NaN 1.6777216E7
+EL MAX_HEIGHT NaN 1.6777216E7
+ER MAX_HEIGHT NaN 1.6777216E7
+A call c.setSlopingWallHeightAtEnd d:3.4028235e38
+E SLOPING_WALL_HEIGHT_AT_END 1.6777216E7 3.4028235E38
+EL MAX_HEIGHT 1.6777216E7 3.4028235E38
+ER MAX_HEIGHT 1.6777216E7 3.4028235E38
+A call c.setSlopingWallHeightAtEnd d:1e-45
+E SLOPING_WALL_HEIGHT_AT_END 3.4028235E38 1.4E-45
+EL MAX_HEIGHT 3.4028235E38 0.1
+ER MAX_HEIGHT 3.4028235E38 0.1
+A call c.setSlopingWallHeightAtEnd null
+E SLOPING_WALL_HEIGHT_AT_END 1.4E-45 null
+A call c.setSlopingWallHeightAtEnd null
+A call c.setThickness d:7.62
+E THICKNESS null 7.62
+A call c.setThickness d:7.62
+A call c.setThickness -0
+E THICKNESS 7.62 -0.0
+A call c.setThickness 0
+E THICKNESS -0.0 0.0
+A call c.setThickness d:0.1
+E THICKNESS 0.0 0.1
+A call c.setThickness NaN
+E THICKNESS 0.1 NaN
+A call c.setThickness NaN
+A call c.setThickness d:16777217
+E THICKNESS NaN 1.6777216E7
+A call c.setThickness d:3.4028235e38
+E THICKNESS 1.6777216E7 3.4028235E38
+A call c.setThickness d:1e-45
+E THICKNESS 3.4028235E38 1.4E-45
+A call c.setThickness null
+E THICKNESS 1.4E-45 null
+A call c.setThickness null
+A call c.setArcExtentInDegrees d:7.62
+E ARC_EXTENT_IN_DEGREES null 7.62
+A call c.setArcExtentInDegrees d:7.62
+A call c.setArcExtentInDegrees -0
+E ARC_EXTENT_IN_DEGREES 7.62 -0.0
+A call c.setArcExtentInDegrees 0
+E ARC_EXTENT_IN_DEGREES -0.0 0.0
+A call c.setArcExtentInDegrees d:0.1
+E ARC_EXTENT_IN_DEGREES 0.0 0.1
+A call c.setArcExtentInDegrees NaN
+E ARC_EXTENT_IN_DEGREES 0.1 NaN
+A call c.setArcExtentInDegrees NaN
+A call c.setArcExtentInDegrees d:16777217
+E ARC_EXTENT_IN_DEGREES NaN 1.6777216E7
+A call c.setArcExtentInDegrees d:3.4028235e38
+E ARC_EXTENT_IN_DEGREES 1.6777216E7 3.4028235E38
+A call c.setArcExtentInDegrees d:1e-45
+E ARC_EXTENT_IN_DEGREES 3.4028235E38 1.4E-45
+A call c.setArcExtentInDegrees null
+E ARC_EXTENT_IN_DEGREES 1.4E-45 null
+A call c.setArcExtentInDegrees null
+A state
+S xS=null yS=null xE=null yE=null len=null dist=null edit=false lc=null lp=null ls=null rc=null rp=null rs=null pat=null tc=null tp=null shape=SLOPING_WALL rh=null sh=null eh=null th=null arc=null arcLen=null lt=null rt=null | L vis=null th=null h=null max=0.1 color=null paint=null tex=null | R vis=null th=null h=null max=0.1 color=null paint=null tex=null
+@ WallController's coordinate setters hold floats too (WLC:721-799; defect 381)
+A new
+A call c.setArcExtentInDegrees 0
+E ARC_EXTENT_IN_DEGREES null 0.0
+A call c.setXStart d:7.62
+E X_START null 7.62
+A call c.setYStart d:0.1
+E Y_START null 0.1
+A call c.setXEnd d:16777217
+E X_END null 1.6777216E7
+A call c.setYEnd d:3.4028235e38
+E Y_END null 3.4028235E38
+E LENGTH null 3.4028235E38
+E DISTANCE_TO_END_POINT null 3.4028235E38
+A state
+S xS=7.62 yS=0.1 xE=1.6777216E7 yE=3.4028235E38 len=3.4028235E38 dist=3.4028235E38 edit=false lc=null lp=null ls=null rc=null rp=null rs=null pat=null tc=null tp=null shape=null rh=null sh=null eh=null th=null arc=0.0 arcLen=3.4028235E38 lt=null rt=null | L vis=null th=null h=null max=null color=null paint=null tex=null | R vis=null th=null h=null max=null color=null paint=null tex=null
+A call c.setXStart -0
+E X_START 7.62 -0.0
+A call c.setXStart 0
+E X_START -0.0 0.0
+A call c.setYStart 0
+E Y_START 0.1 0.0
+A call c.setYStart -0
+E Y_START 0.0 -0.0
+A call c.setYStart 0
+E Y_START -0.0 0.0
+A call c.setXEnd 0
+E X_END 1.6777216E7 0.0
+A call c.setXEnd -0
+E X_END 0.0 -0.0
+A call c.setXEnd 0
+E X_END -0.0 0.0
+A call c.setYEnd 0
+E Y_END 3.4028235E38 0.0
+E LENGTH 3.4028235E38 0.0
+E DISTANCE_TO_END_POINT 3.4028235E38 0.0
+A call c.setYEnd -0
+E Y_END 0.0 -0.0
+A call c.setYEnd 0
+E Y_END -0.0 0.0
+A call c.setYStart NaN
+E Y_START 0.0 NaN
+E LENGTH 0.0 NaN
+E DISTANCE_TO_END_POINT 0.0 NaN
+A call c.setYStart NaN
+A call c.setXEnd d:1e-45
+E X_END 0.0 1.4E-45
+A call c.setYEnd null
+E Y_END 0.0 null
+E LENGTH NaN null
+E DISTANCE_TO_END_POINT NaN null
+A call c.setYEnd d:0.3
+E Y_END null 0.3
+E LENGTH null NaN
+E DISTANCE_TO_END_POINT null NaN
+A call c.setYStart d:0.1
+E Y_START NaN 0.1
+E LENGTH NaN 0.20000002
+E DISTANCE_TO_END_POINT NaN 0.20000002
+A call c.setXStart d:7.62
+E X_START 0.0 7.62
+E LENGTH 0.20000002 7.622624
+E DISTANCE_TO_END_POINT 0.20000002 7.622624
+A call c.setXEnd d:100.4
+E X_END 1.4E-45 100.4
+E LENGTH 7.622624 92.78022
+E DISTANCE_TO_END_POINT 7.622624 92.78022
+A state
+S xS=7.62 yS=0.1 xE=100.4 yE=0.3 len=92.78022 dist=92.78022 edit=false lc=null lp=null ls=null rc=null rp=null rs=null pat=null tc=null tp=null shape=null rh=null sh=null eh=null th=null arc=0.0 arcLen=92.78022 lt=null rt=null | L vis=null th=null h=null max=null color=null paint=null tex=null | R vis=null th=null h=null max=null color=null paint=null tex=null
+@ WallController.setLength(Float) and setDistanceToEndPoint(Float) hold floats too (WLC:821-911; defect 381)
+A wall a 0 0 300 0 7.5 250
+A select a
+A new
+A call c.setLength d:7.62
+E LENGTH 300.0 7.62
+E X_END 300.0 7.62
+E DISTANCE_TO_END_POINT 300.0 7.62
+A call c.setLength d:7.62
+A call c.setLength null
+E LENGTH 7.62 null
+E X_END 7.62 null
+E DISTANCE_TO_END_POINT 7.62 null
+E Y_END 0.0 null
+A call c.setXEnd 300
+E X_END null 300.0
+A call c.setYEnd 0
+E Y_END null 0.0
+E LENGTH null 300.0
+E DISTANCE_TO_END_POINT null 300.0
+A call c.setDistanceToEndPoint d:0.1
+E DISTANCE_TO_END_POINT 300.0 0.1
+E X_END 300.0 0.1
+E LENGTH 300.0 0.1
+A call c.setDistanceToEndPoint d:0.1
+A call c.setDistanceToEndPoint null
+E DISTANCE_TO_END_POINT 0.1 null
+E X_END 0.1 null
+E LENGTH 0.1 null
+E Y_END 0.0 null
+A state
+S xS=0.0 yS=0.0 xE=null yE=null len=null dist=null edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController(...) takes what two selected walls share (WLC:254-716, 700-713)
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A wset a LeftSideColor c:FF112233
+A wset b LeftSideColor c:FF112233
+A wset a LeftSideShininess 0.25
+A wset b LeftSideShininess 0.25
+A wset a LeftSideBaseboard bb:2,10,FF778899,-
+A wset b LeftSideBaseboard bb:2,10,FF778899,-
+A wset a RightSideTexture tex:oak
+A wset b RightSideTexture tex:oak
+A wset a RightSideBaseboard bb:3,12,-,pine
+A wset b RightSideBaseboard bb:3,12,-,pine
+A wset a TopColor c:FF445566
+A wset b TopColor c:FF445566
+A wset a HeightAtEnd 300
+A wset b HeightAtEnd 300
+A wset a ArcExtent 0.5
+A wset b ArcExtent 0.5
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=-15654349 lp=COLORED ls=0.25 rc=null rp=TEXTURED rs=0.0 pat=tex:pat tc=-12298906 tp=COLORED shape=SLOPING_WALL rh=250.0 sh=250.0 eh=300.0 th=7.5 arc=28.64789 arcLen=505.24658 lt=null rt=tex:oak | L vis=true th=2.0 h=10.0 max=300.0 color=-8943463 paint=COLORED tex=null | R vis=true th=3.0 h=12.0 max=300.0 color=null paint=TEXTURED tex=tex:pine
+A select a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=-15654349 lp=COLORED ls=0.25 rc=null rp=TEXTURED rs=0.0 pat=tex:pat tc=-12298906 tp=COLORED shape=SLOPING_WALL rh=250.0 sh=250.0 eh=300.0 th=7.5 arc=28.64789 arcLen=505.24658 lt=null rt=tex:oak | L vis=true th=2.0 h=10.0 max=300.0 color=-8943463 paint=COLORED tex=null | R vis=true th=3.0 h=12.0 max=300.0 color=null paint=TEXTURED tex=tex:pine
+@ lengths typed in inches reach the controller as centimetres (WLC:821-911; Review Focus 3)
+A prefs unit INCH
+A wall a 0 0 300 0 7.5 250
+A select a
+A new undo
+A call c.setXStart in:10.5
+E X_START 0.0 26.67
+E LENGTH 300.0 273.33
+E DISTANCE_TO_END_POINT 300.0 273.33
+A call c.setYStart in:0.5
+E Y_START 0.0 1.27
+E LENGTH 273.33 273.33295
+E DISTANCE_TO_END_POINT 273.33 273.33295
+A call c.setThickness in:1.25
+E THICKNESS 7.5 3.175
+A call c.setRectangularWallHeight in:96
+E RECTANGULAR_WALL_HEIGHT 250.0 243.84
+EL MAX_HEIGHT 250.0 243.84
+ER MAX_HEIGHT 250.0 243.84
+A call c.setSlopingWallHeightAtStart in:0.0625
+E SLOPING_WALL_HEIGHT_AT_START 250.0 0.15875
+E SHAPE RECTANGULAR_WALL SLOPING_WALL
+EL MAX_HEIGHT 243.84 250.0
+ER MAX_HEIGHT 243.84 250.0
+A call c.setSlopingWallHeightAtEnd in:0.03125
+E SLOPING_WALL_HEIGHT_AT_END 250.0 0.079375
+EL MAX_HEIGHT 250.0 0.3175
+ER MAX_HEIGHT 250.0 0.3175
+A call left.setThickness in:0.5
+EL THICKNESS 1.0 1.27
+A call left.setHeight in:4
+EL HEIGHT 7.0 10.16
+A modify
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 26.67 1.27 300.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=0.15875 he=0.079375 th=3.175 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A state
+S xS=26.67 yS=1.27 xE=300.0 yE=0.0 len=273.33295 dist=273.33295 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=SLOPING_WALL rh=243.84 sh=0.15875 eh=0.079375 th=3.175 arc=0.0 arcLen=273.33295 lt=null rt=null | L vis=false th=1.27 h=10.16 max=0.3175 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=0.3175 color=null paint=DEFAULT tex=null
+A undo 0
+A walls
+W a 0.0 0.0 300.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=null ws=null we=null
+A redo 0
+A walls
+W a 26.67 1.27 300.0 0.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=0.15875 he=0.079375 th=3.175 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null

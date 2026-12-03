@@ -1,7 +1,7 @@
 // Unit tests of the core's WallController (sh3djs/src/core/viewcontroller/WallController.ts).
 // Expected values: WallController.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/WallController.java`), cited WLC:<line>.
-// Java's computed end points are (float) casts; the core keeps doubles: they are compared within 1e-3. Java's public setLength(Float) and
+// Java's computed end points are (float) casts, which the Float setters apply (defect 381); these older tests compare within 1e-3 all the same. Java's public setLength(Float) and
 // setDistanceToEndPoint(Float) call the private two-argument shapes with true (WLC:821-823, 882-884): the core has one method with
 // the boolean defaulting to true, called here with one argument.
 import test from 'node:test';

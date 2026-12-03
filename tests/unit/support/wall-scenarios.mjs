@@ -13,7 +13,7 @@
 //   call <target>.<method> <args>       a call on c (the controller), left or right (the baseboard controllers), lt or rt (the side texture
 //                                       controllers), lbt or rbt (the textures of the baseboard controllers)
 //   state | walls | modify | undo <i> | redo <i> | view
-// A value is null, NaN, a decimal (a Float or float), in:<n> (n inches in centimetres), c:<hex> (an Integer colour), true or false, e:<NAME> (a
+// A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), in:<n> (n inches in centimetres), c:<hex> (an Integer colour), true or false, e:<NAME> (a
 // constant of the enum the method takes), tex:<name> (a texture), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
 // A boxed argument equal to the value the getter of the setter holds is passed as the held box by the Java program, as a JS caller has no
 // boxes (V1-T6-1): the core compares by value. An "A" line is printed for each command, an "X" line when it throws.
@@ -110,6 +110,8 @@ export function playScenario(page, commands, makePreferences) {
       return null;
     } else if (tk.startsWith('in:')) {
       return page.LengthUnit.INCH.unitToCentimeter(page.Float.parseFloat(tk.slice(3)));
+    } else if (tk.startsWith('d:')) {
+      return Number(tk.slice(2));
     } else if (tk.startsWith('c:')) {
       return parseInt(tk.slice(2), 16) | 0;
     } else if (tk === 'true' || tk === 'false') {

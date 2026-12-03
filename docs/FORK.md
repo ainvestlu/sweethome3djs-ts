@@ -618,6 +618,7 @@ the 15 counted are, in order:
 | 378 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did not unbox its null Floats where Java does: the pitch of `setOrientation(PLAN)`, the start of `setOrientation`, and the nine values of `createDimensionLine()` | `git log --grep "(V2-T5, defect 378)"` |
 | 379 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.createDimensionLine(float x7)` did not unbox the seven values it makes its line of, where Java unboxes each `Float` getter | `git log --grep "(V2-T5, defect 379)"` |
 | 380 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s end point setters compared values where Java hands them fresh boxes (`(float)(...)` casts, the two sums of `setOrientation`) and so always runs their body and derives the distance from the coordinates again | `git log --grep "(V2-T5, defect 380)"` |
+| 381 | viewcontroller wave, plan 2, Task 6: `WallController`'s thirteen Float setters (the four coordinates, the length, the distance, the two shininesses, the three heights, the thickness and the arc extent in degrees) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T6, defect 381)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5763,6 +5764,25 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "runs the body of the end point setters Java hands (float)(...) values to ... (DLC:520-547, 583-591 ...)" (`DimensionLineController.test.mjs`), red before the fix (the two events missing, `dist=100.4`
   for 100.0, `1.0E-30` for 0.0), also red with the `fresh` test removed from all six setters, or the argument removed from the three casts together. It gives `Object.is` in `setDistanceToEndPoint` its witness through the
   `-0` case, and replaces the "no witness" remark of defect 374.
+
+### WallController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 381)
+
+- Java: `setXStart`, `setYStart`, `setXEnd`, `setYEnd` (`WallController.java:721-729`, `741-749`, `761-769`, `781-789`), `setLength` (`:836-862`), `setDistanceToEndPoint` (`:890-911`),
+  `setLeftSideShininess` (`:979-985`), `setRightSideShininess` (`:1036-1042`), `setRectangularWallHeight` (`:1148-1161`), `setSlopingWallHeightAtStart` (`:1173-1190`),
+  `setSlopingWallHeightAtEnd` (`:1202-1219`), `setThickness` (`:1231-1237`) and `setArcExtentInDegrees` (`:1249-1255`) take a `Float`, hold the `Float` and compare it with `!=`, so a new
+  `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds (defects 304, 311, 316, 355, 364, 367 and 374): `0f` then `-0f` then `0f` fire `0.0 -> -0.0` and `-0.0 -> 0.0`, a second
+  `NaN` fires nothing (the same object). The value is a float: a view that hands the setter the double 7.62 (a spinner in the user's unit, `LengthUnit` converting in doubles, item 43) sets `7.62`, the float
+  Java's view would hand it. Printed by OpenJDK 21 (`tests/unit/fixtures/wall-controller/java-output.txt`, the sections named defect 381 and "lengths typed in inches").
+- Before: the doubles as they came (`double(7.62)` held and fired; the shape and the baseboards' maximum height of a height; the end point and the distance of a coordinate; a round wall's arc extent read in
+  degrees as `double(28.64788975654116)`), and `!==`, so `-0` after `0` was refused and nothing fired.
+- After: `Math.fround` of a non-null argument at entry of each of the thirteen (the private two-argument forms of `setLength` and `setDistanceToEndPoint` are the same methods with their boolean defaulting to
+  true, as they were), and `!Object.is(...)`. Ruling V2-T6-2: an equal `Float` from a fresh box replaces the held one in Java; a JS number has no identity, so the value reading stays for the calls of a JS
+  caller (V1-T6-1, V2-T5-1); the controller's own calls that hand fresh boxes are defect 384.
+- Reach: the wall dialog's spinners (`JSViewFactory`) hand their numbers to the setters; `modifyWalls` copies them to the walls.
+- Proof: "WallController's Float setters hold the float of the value given ..." and "... coordinate setters hold floats too ..." (`WallController.test.mjs`, scenarios of `scenarios.txt`), "takes what two selected walls
+  share" (one round wall's arc extent) and "lengths typed in inches reach the controller as centimetres" (10.5, 0.5, 1.25, 96 and 0.0625 inches, then modify, undo and redo), all red before the fix; each of the
+  thirteen roundings and each `Object.is` but two put back to its old form turns its section red. The `Object.is` of `setLength` and of `setDistanceToEndPoint` has no witness yet: a `-0` after a `0` is
+  hidden by the end point's recomputation of the length and the distance, which defect 384 restores (the same remark as defect 374's).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
