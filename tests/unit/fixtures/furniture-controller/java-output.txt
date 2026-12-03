@@ -1847,3 +1847,156 @@ X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because 
 A new
 A call c.sortFurniture null
 X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null
+@ deleteFurniture of a child of a group and a piece outside it
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group grp g1 g2
+A new
+A furniturelisten
+A selectionlisten
+A call c.deleteFurniture list:g1,a
+M furniture DELETE a 0
+M furniture DELETE g1 -1
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A pieces
+P grp 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+M furniture ADD a 0
+M furniture ADD g1 -1
+M selection a g1
+M selection
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A redo 0
+M selection a g1
+M selection g1
+M furniture DELETE a 0
+M selection
+M furniture DELETE g1 -1
+@ groupSelectedFurniture of pieces of a group and outside it, with levels
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A piece a plain 40 50 90 100 100 0 0 level=l2
+A piece g1 plain 40 50 90 300 100 0 0 level=l1
+A piece g2 plain 40 50 90 400 100 0 0
+A group grp g1 g2
+A piece b plain 40 50 90 500 100 0 0
+A new
+A call home.setSelectedLevel i:l2
+A select a g1 b
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P n1 300.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P  b 500.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P grp 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=l2 SEL n1
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P grp 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ groupSelectedFurniture of a piece of a group, a piece outside it and a second group fails where Java's group index is out of bounds
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece h1 plain 40 50 90 500 100 0 0
+A piece h2 plain 40 50 90 600 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group grp g1 g2
+A group other h1 h2
+A new
+A select g2 h1 a
+A furniturelisten
+A call c.groupSelectedFurniture
+M furniture DELETE a 0
+M furniture DELETE g2 -1
+M furniture DELETE h1 -1
+X java.lang.IndexOutOfBoundsException: Index: -2, Size: 2
+A pieces
+P grp 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P other 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ ungroupSelectedFurniture of a group inside a group and a group outside it
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A group inner g1 g2
+A group outer inner a
+A group alone b
+A new
+A select inner alone
+A furniturelisten
+A call c.ungroupSelectedFurniture
+M furniture DELETE alone 1
+M furniture DELETE inner -1
+M furniture ADD b 1
+M furniture ADD g1 -1
+M furniture ADD g2 -1
+U posted undoUngroupName undo=Undo undoUngroupName redo=Redo undoUngroupName significant=true
+A pieces
+P outer 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A undo 0
+M furniture DELETE b 1
+M furniture DELETE g1 -1
+M furniture DELETE g2 -1
+M furniture ADD alone 1
+M furniture ADD inner -1
+A pieces
+P outer 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  inner 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P   g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P alone 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A redo 0
+M furniture DELETE alone 1
+M furniture DELETE inner -1
+M furniture ADD b 1
+M furniture ADD g1 -1
+M furniture ADD g2 -1
+A pieces
+P outer 250.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ deleteFurniture of a piece of a group before a piece outside it, undo restores the selection in the same order
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A group grp g1 g2
+A new
+A select g1 a b
+A selectionlisten
+A call c.deleteSelection
+M selection g1 b
+M selection g1
+M selection
+U posted undoDeleteSelectionName undo=Undo undoDeleteSelectionName redo=Redo undoDeleteSelectionName significant=true
+A undo 0
+M selection a b g1
+M selection g1 a b
+A redo 0
+M selection a b g1
+M selection b g1
+M selection g1
+M selection

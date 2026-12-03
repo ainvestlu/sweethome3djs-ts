@@ -18,6 +18,39 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
+ * The <code>HashMap&lt;HomeFurnitureGroup, TreeMap&lt;Integer, ...&gt;&gt;</code> the group, ungroup and delete edits build (FC:367-368, 836-837, 1055-1056):
+ * keys compared by identity (HomePieceOfFurniture has no <code>equals</code>), null being a key like another. A <code>HashMap</code> iterates the
+ * null key first (its bucket 0), the groups after it in the order of their identity hashes, which a JS edition cannot reproduce: they come in the
+ * order they were met (docs/FORK.md, defect 418).
+ */
+class GroupHashMap {
+    private readonly pairs: Array<{ key: any, value: any, getKey: () => any, getValue: () => any }> = [];
+
+    private pairOf(key: any) {
+        const found = this.pairs.filter((p) => p.key === key);
+        return found.length === 0 ? null : found[0];
+    }
+
+    public get(key: any): any {
+        const pair = this.pairOf(key);
+        return pair === null ? null : pair.value;
+    }
+
+    public put(key: any, value: any) {
+        const pair = this.pairOf(key);
+        if (pair !== null) {
+            pair.value = value;
+        } else {
+            this.pairs.push({ key, value, getKey() { return this.key; }, getValue() { return this.value; } });
+        }
+    }
+
+    public entrySet(): Array<{ getKey: () => any, getValue: () => any }> {
+        return this.pairs.filter((p) => p.key == null).concat(this.pairs.filter((p) => p.key != null));
+    }
+}
+
+/**
  * Creates the controller of home furniture view with undo support.
  * @param {Home} home
  * @param {UserPreferences} preferences
@@ -274,17 +307,17 @@ class FurnitureController implements Controller {
                 }
             }
         }} while((updated));
-        const deletedFurnitureMap: any = <any>({});
+        const deletedFurnitureMap: any = new GroupHashMap();
         let deletedFurnitureCount: number = 0;
         for(let index = 0; index < deletedFurniture.length; index++) {
             let piece = deletedFurniture[index];
             {
                 if (this.isPieceOfFurnitureDeletable(piece)){
                     const group: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
-                    let sortedMap: any = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>deletedFurnitureMap, group);
+                    let sortedMap: any = deletedFurnitureMap.get(group);
                     if (sortedMap == null){
                         sortedMap = <any>({});
-                        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>deletedFurnitureMap, group, sortedMap);
+                        deletedFurnitureMap.put(group, sortedMap);
                     }
                     if (group == null){
                         /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeFurniture.indexOf(piece), piece);
@@ -301,7 +334,7 @@ class FurnitureController implements Controller {
         const furnitureGroups: HomeFurnitureGroup[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(furniture.length);
         let i: number = 0;
         {
-            let array = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>deletedFurnitureMap);
+            let array = deletedFurnitureMap.entrySet();
             for(let index = 0; index < array.length; index++) {
                 let sortedMapEntry = array[index];
                 {
@@ -716,16 +749,16 @@ class FurnitureController implements Controller {
             const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
             const oldSelection: Array<Selectable> = this.home.getSelectedItems();
             const homeFurniture: Array<HomePieceOfFurniture> = this.home.getFurniture();
-            const groupedFurnitureMap: any = <any>({});
+            const groupedFurnitureMap: any = new GroupHashMap();
             let groupedFurnitureCount: number = 0;
             for(let index = 0; index < selectedFurniture.length; index++) {
                 let piece = selectedFurniture[index];
                 {
                     const group: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
-                    let sortedMap: any = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>groupedFurnitureMap, group);
+                    let sortedMap: any = groupedFurnitureMap.get(group);
                     if (sortedMap == null){
                         sortedMap = <any>({});
-                        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>groupedFurnitureMap, group, sortedMap);
+                        groupedFurnitureMap.put(group, sortedMap);
                     }
                     if (group == null){
                         /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeFurniture.indexOf(piece), piece);
@@ -744,7 +777,7 @@ class FurnitureController implements Controller {
             let minLevel: Level = this.home.getSelectedLevel();
             let i: number = 0;
             {
-                let array = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>groupedFurnitureMap);
+                let array = groupedFurnitureMap.entrySet();
                 for(let index = 0; index < array.length; index++) {
                     let sortedMapEntry = array[index];
                     {
@@ -787,7 +820,7 @@ class FurnitureController implements Controller {
                     groupPiecesNewElevation[i++] = piece.getElevation();
                 }
             }
-            const homeSortedMap: any = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>groupedFurnitureMap, null);
+            const homeSortedMap: any = groupedFurnitureMap.get(null);
             const groupIndex: number = homeSortedMap != null ? /* lastKey */(function(map) {  return map.entries[map.entries.length - 1].key;})(homeSortedMap) + 1 - groupedPieces.length : /* size */(<number>homeFurniture.length);
             const movable: boolean = newGroup.isMovable();
             const groupLevel: Level = minLevel;
@@ -875,16 +908,16 @@ class FurnitureController implements Controller {
             const oldBasePlanLocked: boolean = this.home.isBasePlanLocked();
             const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
             const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const groupsMap: any = <any>({});
+            const groupsMap: any = new GroupHashMap();
             let groupsCount: number = 0;
             for(let index = 0; index < movableSelectedFurnitureGroups.length; index++) {
                 let piece = movableSelectedFurnitureGroups[index];
                 {
                     const groupGroup: HomeFurnitureGroup = FurnitureController.getPieceOfFurnitureGroup(piece, null, homeFurniture);
-                    let sortedMap: any = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>groupsMap, groupGroup);
+                    let sortedMap: any = groupsMap.get(groupGroup);
                     if (sortedMap == null){
                         sortedMap = <any>({});
-                        /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>groupsMap, groupGroup, sortedMap);
+                        groupsMap.put(groupGroup, sortedMap);
                     }
                     if (groupGroup == null){
                         /* put */(function (m, k, v) {if (m.entries == null) m.entries = [];for (var i = 0; i < m.entries.length; i++)  if (m.entries[i].key.equals != null        && m.entries[i].key.equals(k)      || m.entries[i].key === k) {     var pv = m.entries[i].value;     m.entries[i].value = v;     return pv;   }m.entries.push({ key: k, value: v, getKey: function () { return this.key; }, getValue: function () { return this.value; } });m.entries.sort(function(e1, e2) { return (e1.key.compareTo != null) ? e1.key.compareTo(e2) : (e1.key - e2.key); });return null;})(sortedMap,homeFurniture.indexOf(piece), piece);
@@ -903,7 +936,7 @@ class FurnitureController implements Controller {
             const ungroupedPiecesIndexList: Array<number> = <any>([]);
             const ungroupedPiecesGroupsList: Array<HomeFurnitureGroup> = <any>([]);
             {
-                let array = /* entrySet */((m) => { if(m.entries==null) m.entries=[]; return m.entries; })(<any>groupsMap);
+                let array = groupsMap.entrySet();
                 for(let index = 0; index < array.length; index++) {
                     let sortedMapEntry = array[index];
                     {

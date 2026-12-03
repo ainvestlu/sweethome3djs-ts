@@ -891,3 +891,78 @@ call c.toggleFurnitureSort null
 @ sortFurniture of a null property name throws a NullPointerException
 new
 call c.sortFurniture null
+@ deleteFurniture of a child of a group and a piece outside it
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group grp g1 g2
+new
+furniturelisten
+selectionlisten
+call c.deleteFurniture list:g1,a
+pieces
+undo 0
+pieces
+redo 0
+
+@ groupSelectedFurniture of pieces of a group and outside it, with levels
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece a plain 40 50 90 100 100 0 0 level=l2
+piece g1 plain 40 50 90 300 100 0 0 level=l1
+piece g2 plain 40 50 90 400 100 0 0
+group grp g1 g2
+piece b plain 40 50 90 500 100 0 0
+new
+call home.setSelectedLevel i:l2
+select a g1 b
+call c.groupSelectedFurniture
+pieces
+state
+undo 0
+pieces
+
+@ groupSelectedFurniture of a piece of a group, a piece outside it and a second group fails where Java's group index is out of bounds
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece h1 plain 40 50 90 500 100 0 0
+piece h2 plain 40 50 90 600 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group grp g1 g2
+group other h1 h2
+new
+select g2 h1 a
+furniturelisten
+call c.groupSelectedFurniture
+pieces
+
+@ ungroupSelectedFurniture of a group inside a group and a group outside it
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+group inner g1 g2
+group outer inner a
+group alone b
+new
+select inner alone
+furniturelisten
+call c.ungroupSelectedFurniture
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ deleteFurniture of a piece of a group before a piece outside it, undo restores the selection in the same order
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+group grp g1 g2
+new
+select g1 a b
+selectionlisten
+call c.deleteSelection
+undo 0
+redo 0

@@ -863,8 +863,8 @@
       "total": 1915
     },
     "branches": {
-      "covered": 368,
-      "total": 368
+      "covered": 369,
+      "total": 369
     },
     "functions": {
       "covered": 124,
@@ -2509,16 +2509,16 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 2407,
-      "total": 2473
+      "covered": 2445,
+      "total": 2506
     },
     "branches": {
-      "covered": 539,
-      "total": 666
+      "covered": 540,
+      "total": 647
     },
     "functions": {
-      "covered": 153,
-      "total": 158
+      "covered": 158,
+      "total": 163
     },
     "setAside": {
       "branches": {
