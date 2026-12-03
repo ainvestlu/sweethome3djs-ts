@@ -467,3 +467,14 @@ test('the wallsAlpha of the constructors and the float setters take the float of
     assert.equal(heard.length, 1, setter);
   }
 });
+
+test('getVideoHeight saturates like Java\'s Math.round(float) (HomeEnvironment.java:537-539, defect 344)', () => {
+  // HE:538 Math.round(getVideoWidth() / getVideoAspectRatio().getValue()): a float quotient, which round() saturates at Integer.MAX_VALUE.
+  // A width of 2147483647 at 1:1 is the float 2147483648 (OpenJDK 21: Math.round(2147483647 / 1.0f) is 2147483647)
+  const environment = new HomeEnvironment('env-saturation');
+  environment.setVideoAspectRatio(AspectRatio.SQUARE_RATIO);
+  environment.setVideoWidth(2147483647);
+  assert.equal(environment.getVideoHeight(), 2147483647);
+  environment.setVideoWidth(-2147483648);
+  assert.equal(environment.getVideoHeight(), -2147483648);
+});

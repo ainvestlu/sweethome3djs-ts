@@ -460,7 +460,7 @@ class HomeEnvironment extends HomeObject {
             throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of '
                 + '"com.eteks.sweethome3d.model.AspectRatio.getValue()" is null');
         }
-        return Math.round(Math.fround(Math.fround(this.getVideoWidth()) / Math.fround(ratio)));
+        return Math.roundToInt(Math.fround(Math.fround(this.getVideoWidth()) / Math.fround(ratio)));
     }
 
     /** Returns the preferred video aspect ratio. */

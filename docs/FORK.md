@@ -581,6 +581,7 @@ the 15 counted are, in order:
 | 341 | viewcontroller wave, plan 2, Task 2 (items 42, V2-B): the constructors and `deriveStyle(float)` of `TextStyle` used a double font size as it came, where Java's float parameter takes its float | `git log --grep "(V2-T2, defect 341)"` |
 | 342 | viewcontroller wave, plan 2, Task 2 (items 37, 42, V2-B): the public constructor and `getInstance` of `Baseboard` held the doubles given as thickness and height, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 342)"` |
 | 343 | viewcontroller wave, plan 2, Task 2 (items 27, 42, V2-B): the `wallsAlpha` of the constructors of `HomeEnvironment` and `setWallsAlpha`, `setSubpartSizeUnderLight` and `setVideoSpeed` used a double as it came, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 343)"` |
+| 344 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.getVideoHeight` rounded the float quotient with the JavaScript `Math.round`, where Java's `Math.round(float)` saturates at `Integer.MAX_VALUE` | `git log --grep "(V2-T2, defect 344)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5208,6 +5209,16 @@ the hit-test queries, item 24, are out of scope).
   The photo and video sizes are ints and the default speed was a float since defect 262.
 - Proof: "the wallsAlpha of the constructors and the float setters take the float of a double (HomeEnvironment.java:106-131, :363, :402, :599,
   defect 343)" (`HomeEnvironment.test.mjs`), red before the fix; each of the six roundings removed in turn turns it red.
+
+### HomeEnvironment.getVideoHeight did not saturate (2026-12-03, viewcontroller wave, plan 2, Task 2; defect 344)
+
+- Java: `return Math.round(getVideoWidth() / getVideoAspectRatio().getValue())` (`HomeEnvironment.java:538`): an `int` divided by a `Float` is a
+  float, and `Math.round(float)` returns an `int` that saturates at `Integer.MAX_VALUE` and `Integer.MIN_VALUE`.
+- Before: the core rounded with the JavaScript `Math.round` (defect 63 had already made the quotient a float): a video width of 2147483647 at
+  the 1:1 ratio is the float 2147483648, which the core returned where Java returns 2147483647 (OpenJDK 21).
+- After: `Math.roundToInt` (defect 294's bridge), as `VideoController` does for the same quotient.
+- Proof: "getVideoHeight saturates like Java's Math.round(float) (HomeEnvironment.java:537-539, defect 344)" (`HomeEnvironment.test.mjs`), red
+  before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
