@@ -298,3 +298,18 @@ test('RecordedUserPreferences writes its preferences as JSON to localStorage and
   assert.equal(page.timers.length, 1);
   assert.equal(page.timers[0][1], 500);
 });
+
+test('UserPreferences.setSupportedLanguages fires LANGUAGE with the new language when the supported languages change the language (UserPreferences.java:316-327, 365-372; defect 361)', () => {
+  const page = fresh('en');
+  const preferences = new page.UserPreferences();
+  const events = recorder(preferences, 'SUPPORTED_LANGUAGES', 'LANGUAGE');
+  assert.equal(preferences.getLanguage(), 'en');
+  // the default locale is German and 'en' is no longer supported: initSupportedLanguages (UP:91-127) takes the locale's language
+  page.Locale.setDefault('de');
+  preferences.setSupportedLanguages(['de', 'fr']);
+  assert.equal(preferences.getLanguage(), 'de');
+  // UserPreferences.java:324-325: firePropertyChange(LANGUAGE.name(), oldLanguage, language), the new language
+  assert.deepEqual(events.map(([name]) => name), ['SUPPORTED_LANGUAGES', 'LANGUAGE']);
+  assert.deepEqual(plain(events[0][2]), ['de', 'fr']);
+  assert.deepEqual(events[1], ['LANGUAGE', 'en', 'de']);
+});

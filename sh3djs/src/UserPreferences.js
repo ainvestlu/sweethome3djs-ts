@@ -306,7 +306,7 @@ UserPreferences.prototype.setSupportedLanguages = function(supportedLanguages) {
     this.initSupportedLanguages(supportedLanguages.slice(0));
     this.propertyChangeSupport.firePropertyChange("SUPPORTED_LANGUAGES", oldSupportedLanguages, supportedLanguages);
     if (oldLanguage != this.language) {
-      this.propertyChangeSupport.firePropertyChange("LANGUAGE", oldLanguage, language);
+      this.propertyChangeSupport.firePropertyChange("LANGUAGE", oldLanguage, this.language);
     }
   }
 }

@@ -598,6 +598,7 @@ the 15 counted are, in order:
 | 358 | viewcontroller wave, plan 2, Task 4: `LevelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 358)"` |
 | 359 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.setNewWallThickness`, `setNewWallHeight` and `setNewFloorThickness` held the doubles they were given, where Java's parameters and fields are floats (the unit limits clamp included) | `git log --grep "(V2-T4, defect 359)"` |
 | 360 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 360)"` |
+| 361 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setSupportedLanguages` fired `LANGUAGE` with an undefined variable (a `ReferenceError` once the language changed) | `git log --grep "(V2-T4, defect 361)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5451,6 +5452,19 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354 and 358).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 360)"
   (`UserPreferencesController.test.mjs`), red before the fix.
+
+### UserPreferences.setSupportedLanguages fired LANGUAGE with an undefined variable (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 361; item 14, ruling V2-C)
+
+- Java: a language change fires `LANGUAGE` with the old and the new language (`UserPreferences.setLanguage`, `UserPreferences.java:316-327`, the event at
+  `:324-325`); Java's `setSupportedLanguages` (`:365-372`) fires only `SUPPORTED_LANGUAGES`, the JS edition's version also re-reads the language
+  (`initSupportedLanguages`, `UserPreferences.js:91-127`) and reports its change.
+- Before: `UserPreferences.js:309` fired `LANGUAGE` with `oldLanguage` and `language`, a variable that does not exist (the page code's own `this.language` was meant):
+  a `ReferenceError` as soon as the new supported languages changed the language (`docs/FEATURES.md`, Known limits).
+- After: `this.language`.
+- Not changed, carried (`docs/REFACTOR.md`, item 45): the same method compares `this.supportedLanguages != supportedLanguages` by identity, where Java's
+  `Arrays.deepEquals` (`:366`) fires only for a different list; page code other than item 14's lines.
+- Proof: "UserPreferences.setSupportedLanguages fires LANGUAGE with the new language ... (defect 361)" (`DefaultUserPreferences.test.mjs`), red before the fix
+  (`ReferenceError: language is not defined`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
