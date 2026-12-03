@@ -15,7 +15,9 @@
 //   selectionlisten                  prints "M selection <ids>" at each selection change
 //   view 3d|plain | closest <id>|null | world <px> <py> <x> <y> <z>    the view the factory makes, what its getClosestSelectableItemAt answers, and the
 //                                    point convertPixelLocationToVirtualWorld answers for a pixel (10 10 10 for any other)
-//   new [plan]                       HomeController3D(home, prefs, factory, null, undo), or with a real PlanController (the 6-parameter constructor)
+//   new [plan] [null=<name>]...      HomeController3D(home, prefs, factory, null, undo), or with a real PlanController (the 6-parameter constructor); an
+//                                    argument named home, plan, prefs, factory or undo after null= is null (the content manager always is)
+//   newlevel <id> <name> <elevation> <floorThickness> <height>   makes a level that is not added to the home
 //   call <target>.<method> <args>    a call on c (the controller), home, env, prefs, top, obs or an item id; its result prints as "R <value>"
 //   state | pieces | levels | undo <i> | redo <i>
 // A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour),
@@ -178,6 +180,10 @@ export function playScenario(page, commands, makePreferences) {
           prefs.setMagnetismEnabled(tk[2] === 'true');
         }
         break;
+      case 'newlevel': {
+        items.set(tk[1], new Level(tk[2], ...tk.slice(3).map((s) => page.Float.parseFloat(s))));
+        break;
+      }
       case 'level': {
         const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Float.parseFloat(s)));
         items.set(tk[1], level);
@@ -280,15 +286,17 @@ export function playScenario(page, commands, makePreferences) {
       case 'world':
         views.world.set(`${tk[1]},${tk[2]}`, tk.slice(3).map((s) => page.Float.parseFloat(s)));
         break;
-      case 'new':
-        if (tk[1] === 'plan') {
-          const pc = new PlanController(home, prefs, factory, null, undo);
+      case 'new': {
+        const nulls = tk.slice(1).filter((word) => word.startsWith('null=')).map((word) => word.slice(5));
+        const orNull = (name, value) => (nulls.includes(name) ? null : value);
+        if (tk.includes('plan')) {
+          const pc = nulls.includes('plan') ? null : new PlanController(home, prefs, factory, null, undo);
           // the calls the 3D controller makes on the plan controller print as "PC ..." lines, as the Java program's subclass prints them
           const trace = { pressMouse$float$float$int$boolean$boolean$boolean$boolean: 'pressMouse', moveMouse: 'moveMouse', releaseMouse: 'releaseMouse',
             setFeedbackDisplayed: 'setFeedbackDisplayed', escape: 'escape', toggleMagnetism: 'toggleMagnetism', setAlignmentActivated: 'setAlignmentActivated',
             setDuplicationActivated: 'setDuplicationActivated', modifySelectedItem: 'modifySelectedItem', setState: 'setState' };
           let depth = 0;
-          for (const [method, label] of Object.entries(trace)) {
+          for (const [method, label] of pc === null ? [] : Object.entries(trace)) {
             const original = pc[method].bind(pc);
             pc[method] = (...args) => {
               if (depth === 0) {
@@ -304,11 +312,12 @@ export function playScenario(page, commands, makePreferences) {
               }
             };
           }
-          c = new HomeController3D(home, pc, prefs, factory, null, undo);
+          c = new HomeController3D(orNull('home', home), pc, orNull('prefs', prefs), orNull('factory', factory), null, orNull('undo', undo));
         } else {
-          c = new HomeController3D(home, prefs, factory, null, undo);
+          c = new HomeController3D(orNull('home', home), orNull('prefs', prefs), orNull('factory', factory), null, orNull('undo', undo));
         }
         break;
+      }
       case 'call': {
         const dot = tk[1].indexOf('.');
         const name = tk[1].slice(0, dot);

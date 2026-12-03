@@ -1632,3 +1632,28 @@ call c.setAlignmentActivated true
 call c.setDuplicationActivated true
 call c.moveMouse NaN 3e9
 call c.releaseMouse NaN NaN
+@ the controller is made with no plan controller, no view factory or no undo support, which Java allows (HC3:75-109)
+prefs unit CENTIMETER
+new plan null=plan
+new plan null=factory
+new plan null=undo
+new null=factory
+new null=undo
+new plan null=plan null=factory null=undo
+@ the controller needs a home and preferences: a null one is Java's NullPointerException (HC3:80-92, 952)
+prefs unit CENTIMETER
+new null=home
+new plan null=home
+new null=prefs
+new plan null=prefs
+@ the selected level the home does not hold gives the observer camera the ground's minimum elevation (HC3:137-146, 174-178)
+prefs unit CENTIMETER
+newlevel lx Loose 25 12 250
+call home.setSelectedLevel i:lx
+call home.setCamera i:obs
+call obs.setZ 150
+listen obs
+new
+call home.setSelectedLevel null
+call home.setSelectedLevel i:lx
+state

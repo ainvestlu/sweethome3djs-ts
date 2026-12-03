@@ -282,6 +282,10 @@
 #         else if (tk[1].equals("magnetism")) x.prefs.setMagnetismEnabled(Boolean.parseBoolean(tk[2]));
 #         else throw new IllegalArgumentException(tk[1]);
 #         break;
+#       case "newlevel": {
+#         x.items.put(tk[1], new Level(tk[2], Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5])));
+#         break;
+#       }
 #       case "level": {
 #         Level l = new Level(tk[2], Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]));
 #         x.items.put(tk[1], l);
@@ -399,12 +403,22 @@
 #       case "closest": x.views.closest = tk[1].equals("null") ? null : x.items.get(tk[1]); break;
 #       case "world": x.views.world.put(tk[1] + "," + tk[2], new float[] {Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5])}); break;
 #       case "new": {
+#         // "new [plan] [null=<home|plan|prefs|factory|undo>]...": the arguments named after null= are null (the content manager always is)
+#         List<String> nulls = new ArrayList<String>();
+#         boolean plan = false;
+#         for (int i = 1; i < tk.length; i++) {
+#           if (tk[i].equals("plan")) plan = true; else nulls.add(tk[i].substring(5));
+#         }
 #         ViewFactory factory = factory(x);
-#         if (tk.length > 1 && tk[1].equals("plan")) {
-#           PlanController pc = new TracePlan(home, x.prefs, factory, null, x.undo);
-#           x.c = new HomeController3D(home, pc, x.prefs, factory, null, x.undo);
+#         Home h = nulls.contains("home") ? null : home;
+#         UserPreferences p = nulls.contains("prefs") ? null : x.prefs;
+#         ViewFactory f = nulls.contains("factory") ? null : factory;
+#         UndoableEditSupport u = nulls.contains("undo") ? null : x.undo;
+#         if (plan) {
+#           PlanController pc = nulls.contains("plan") ? null : new TracePlan(home, x.prefs, factory, null, x.undo);
+#           x.c = new HomeController3D(h, pc, p, f, null, u);
 #         } else {
-#           x.c = new HomeController3D(home, x.prefs, factory, null, x.undo);
+#           x.c = new HomeController3D(h, p, f, null, u);
 #         }
 #         break;
 #       }
@@ -3490,3 +3504,45 @@ PC moveMouse 150.0 270.0
 A call c.releaseMouse NaN NaN
 PC releaseMouse 150.0 270.0
 PC setFeedbackDisplayed true
+@ the controller is made with no plan controller, no view factory or no undo support, which Java allows (HC3:75-109)
+A prefs unit CENTIMETER
+A new plan null=plan
+A new plan null=factory
+F createPlanView home preferences controller
+A new plan null=undo
+F createPlanView home preferences controller
+A new null=factory
+A new null=undo
+A new plan null=plan null=factory null=undo
+@ the controller needs a home and preferences: a null one is Java's NullPointerException (HC3:80-92, 952)
+A prefs unit CENTIMETER
+A new null=home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getCamera()" because "home" is null
+A new plan null=home
+F createPlanView home preferences controller
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getCamera()" because "home" is null
+A new null=prefs
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.isAerialViewCenteredOnSelectionEnabled()" because "this.this$0.preferences" is null
+A new plan null=prefs
+F createPlanView home preferences controller
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.isAerialViewCenteredOnSelectionEnabled()" because "this.this$0.preferences" is null
+@ the selected level the home does not hold gives the observer camera the ground's minimum elevation (HC3:137-146, 174-178)
+A prefs unit CENTIMETER
+A newlevel lx Loose 25 12 250
+A call home.setSelectedLevel i:lx
+A call home.setCamera i:obs
+A call obs.setZ 150
+A listen obs
+A new
+A call home.setSelectedLevel null
+M obs Z 150.0 125.0
+M obs WIDTH 42.857143 35.714287
+M obs DEPTH 17.142857 14.285714
+M obs HEIGHT 160.71428 133.92857
+A call home.setSelectedLevel i:lx
+M obs Z 125.0 150.0
+M obs WIDTH 35.714287 42.857143
+M obs DEPTH 14.285714 17.142857
+M obs HEIGHT 133.92857 160.71428
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 150.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs

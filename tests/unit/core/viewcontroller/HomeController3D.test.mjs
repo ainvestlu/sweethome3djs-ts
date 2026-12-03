@@ -168,6 +168,17 @@ test('HomeController3D.UserPreferencesChangeListener(TopCameraState) copies the 
   }
 });
 
+test('HomeController3D.getTopCameraState() and getObserverCameraState() return the two states the controller switches between (HC3:431-440)', () => {
+  const { controller } = newController();
+  const top = controller.getTopCameraState();
+  const observer = controller.getObserverCameraState();
+  assert.ok(top instanceof HomeController3D.TopCameraState); // HC3:86
+  assert.ok(observer instanceof HomeController3D.ObserverCameraState); // HC3:87
+  assert.notEqual(top, observer);
+  assert.equal(controller.getTopCameraState(), top); // the same states every time
+  assert.equal(controller.getObserverCameraState(), observer);
+});
+
 // The scenarios of tests/unit/fixtures/home-controller-3d/scenarios.txt, played on the core and compared line by line with what the bb90e71
 // HomeController3D prints under OpenJDK 21 (java-output.txt; tests/unit/support/home3d-scenarios.mjs describes the commands).
 /** The preferences of a scenario: the real UserPreferences, with the stored cameras maximum a field (Java's Prefs does the same). */
