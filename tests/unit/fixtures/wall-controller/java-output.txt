@@ -2176,3 +2176,43 @@ A call c.setXEnd 3.4028235e38
 E X_END null 3.4028235E38
 A state
 S xS=0.0 yS=0.0 xE=3.4028235E38 yE=null len=null dist=null edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ WallController.setDistanceToEndPoint(Float) and setLength(Float) take the angle from the float differences of the points (WLC:849-851, 902-904; defect 385)
+A wall a -266.23797607421875 -291.0516052246094 287.5735168457031 371.3064270019531 7.5 250
+A select a
+A new
+A call c.setDistanceToEndPoint 421.9937438964844
+E DISTANCE_TO_END_POINT 863.3802 421.99374
+E X_END 287.57352 4.4481
+E LENGTH 863.3802 715.5341
+E DISTANCE_TO_END_POINT 421.99374 715.5341
+E Y_END 371.30643 32.688675
+E LENGTH 715.5341 421.99374
+E DISTANCE_TO_END_POINT 715.5341 421.99374
+A state
+S xS=-266.23798 yS=-291.0516 xE=4.4481 yE=32.688675 len=421.99374 dist=421.99374 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=421.99374 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A wall b 4.497349262237549 472.97430419921875 -32.465457916259766 253.50714111328125 7.5 250
+A select b
+A new
+A call c.setLength 112.650634765625
+E LENGTH 222.55804 112.650635
+E X_END -32.465458 -14.211853
+E LENGTH 112.650635 220.26318
+E DISTANCE_TO_END_POINT 222.55804 220.26318
+E Y_END 253.50714 361.88815
+E LENGTH 220.26318 112.65064
+E DISTANCE_TO_END_POINT 220.26318 112.65064
+A state
+S xS=4.4973493 yS=472.9743 xE=-14.211853 yE=361.88815 len=112.65064 dist=112.65064 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=112.65064 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A wall c 1.0967257022857666 268.9628601074219 467.3481140136719 -302.215576171875 7.5 250
+A select c
+A new
+A call c.setDistanceToEndPoint 458.94146728515625
+E DISTANCE_TO_END_POINT 737.31616 458.94147
+E X_END 467.3481 291.31427
+E LENGTH 737.31616 640.6801
+E DISTANCE_TO_END_POINT 458.94147 640.6801
+E Y_END -302.21558 -86.5664
+E LENGTH 640.6801 458.94147
+E DISTANCE_TO_END_POINT 640.6801 458.94147
+A state
+S xS=1.0967257 yS=268.96286 xE=291.31427 yE=-86.5664 len=458.94147 dist=458.94147 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=458.94147 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null

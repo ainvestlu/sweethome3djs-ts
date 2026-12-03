@@ -623,6 +623,7 @@ the 15 counted are, in order:
 | 383 | viewcontroller wave, plan 2, Task 6: `WallController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T6, defect 383)"` |
 | 387 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the patterns of the selected walls without the `NullPointerException` Java throws when the first wall has none and the preferences have none | `git log --grep "(V2-T6, defect 387)"` |
 | 384 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` hand the end point setters values Java makes fresh boxes of (`(float)(...)` casts), so their body always runs and derives the length and the distance from the coordinates again; the core compared values and skipped it | `git log --grep "(V2-T6, defect 384)"` |
+| 385 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` took the angle of the wall from the double differences of the points, where Java subtracts the `Float`s in float arithmetic before `Math.atan2` | `git log --grep "(V2-T6, defect 385)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5841,6 +5842,20 @@ the hit-test queries, item 24, are out of scope).
   `java.beans` filters by `equals`: no value or event differs, so nothing is forced there.
 - Proof: "setLength(Float) and setDistanceToEndPoint(Float) run the body of the end point setters, which Java hands fresh boxes" (`WallController.test.mjs`), red before the fix; it is red with `fresh` removed
   from both calls of either method, or from both setters. The `Object.is` of `setLength` and of `setDistanceToEndPoint` (defect 381) has its `-0` witness here: red with either put back to `!==`.
+
+### WallController took the wall's angle from double differences (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 385)
+
+- Java: `setLength` and `setDistanceToEndPoint` compute `Math.atan2(yStart - yEnd, xEnd - xStart)` (`WallController.java:849`, `:902`) from `Float` operands: unboxed, `yStart - yEnd` and `xEnd - xStart` are
+  float subtractions (each rounded to a float), and only then widened for `atan2`. The end point is `(float)(xStart + length * Math.cos(wallAngle))` and `(float)(yStart - length * Math.sin(wallAngle))`: the sums and
+  products are double (a `Float` times a `double`), the casts round, which the Float setters now do (defect 381). Printed by OpenJDK 21 (`tests/unit/fixtures/wall-controller/java-output.txt`, "take the angle from the
+  float differences of the points"): the wall (-266.23798, -291.0516)-(287.57352, 371.30643) given a distance of 421.99374 ends at (4.4481, 32.688675), the double differences give (4.4480915, 32.688683); two
+  more walls whose end point moves with the rounding of the abscissa difference alone (length 112.65064) and of the ordinate difference alone (distance 458.94147).
+- Before: `Math.atan2(yStart - yEnd, xEnd - xStart)` on doubles (the operands are floats, but their difference was not rounded), so the end point could differ in the last bits of one coordinate or both.
+- After: `Math.atan2(Math.fround(yStart - yEnd), Math.fround(xEnd - xStart))` at both sites (the same repair as defect 377's differences before `atan2` in `DimensionLineController`). The witnesses were searched in the core
+  (random floats whose end point changes with the rounding of one operand, millions tried) and printed by OpenJDK 21; the search is a scratch tool.
+- Proof: "take the angle from the float differences of the points" (`WallController.test.mjs`), red before the fix; red with either site, or either operand, put back to the double difference.
+- Not a defect, found by a 30 000-run differential (random walls and setters, core against the bb90e71 controller): `Math.cos` and `Math.sin` of the core (V8) and of Java differ in the last bit near multiples of pi/2, so
+  an end point of about 1e-16 can take another sign (13 runs in 30 000, always `X_END` of a few 1e-16 or 1e-30): ruling V2-CTRL-1 (no strict-trig bridge in plan 2).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

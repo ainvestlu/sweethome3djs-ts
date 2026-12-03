@@ -903,3 +903,19 @@ call c.setLength 1e-30
 call c.setLength null
 call c.setXEnd 3.4028235e38
 state
+@ WallController.setDistanceToEndPoint(Float) and setLength(Float) take the angle from the float differences of the points (WLC:849-851, 902-904; defect 385)
+wall a -266.23797607421875 -291.0516052246094 287.5735168457031 371.3064270019531 7.5 250
+select a
+new
+call c.setDistanceToEndPoint 421.9937438964844
+state
+wall b 4.497349262237549 472.97430419921875 -32.465457916259766 253.50714111328125 7.5 250
+select b
+new
+call c.setLength 112.650634765625
+state
+wall c 1.0967257022857666 268.9628601074219 467.3481140136719 -302.215576171875 7.5 250
+select c
+new
+call c.setDistanceToEndPoint 458.94146728515625
+state

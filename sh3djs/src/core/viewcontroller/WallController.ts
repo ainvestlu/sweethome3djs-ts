@@ -778,7 +778,7 @@ class WallController implements Controller {
                 const yEnd: number = this.getYEnd();
                 if (xStart != null && yStart != null && xEnd != null && yEnd != null && length != null){
                     if (this.getArcExtentInDegrees() != null && /* floatValue */this.getArcExtentInDegrees() === 0){
-                        const wallAngle: number = Math.atan2(yStart - yEnd, xEnd - xStart);
+                        const wallAngle: number = Math.atan2(Math.fround(yStart - yEnd), Math.fround(xEnd - xStart));
                         this.setXEnd(<number>(xStart + length * Math.cos(wallAngle)), true);
                         this.setYEnd(<number>(yStart - length * Math.sin(wallAngle)), true);
                     } else {
@@ -822,7 +822,7 @@ class WallController implements Controller {
                 const xEnd: number = this.getXEnd();
                 const yEnd: number = this.getYEnd();
                 if (xStart != null && yStart != null && xEnd != null && yEnd != null && distanceToEndPoint != null){
-                    const wallAngle: number = Math.atan2(yStart - yEnd, xEnd - xStart);
+                    const wallAngle: number = Math.atan2(Math.fround(yStart - yEnd), Math.fround(xEnd - xStart));
                     this.setXEnd(<number>(xStart + distanceToEndPoint * Math.cos(wallAngle)), true);
                     this.setYEnd(<number>(yStart - distanceToEndPoint * Math.sin(wallAngle)), true);
                 } else {
