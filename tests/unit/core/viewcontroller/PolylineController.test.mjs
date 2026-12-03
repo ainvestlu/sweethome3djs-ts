@@ -155,6 +155,43 @@ test('PolylineController(...) takes the properties the selected polylines share,
   compare(t, 'PC construct');
 });
 
+test('PolylineController(...) and setDashPattern compare dash patterns as Arrays.equals does and hold the floats of the pattern they are given (PLC:198-207, 386-392; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new PolylineController(home, tracePreferences(page, t), t.viewFactory(), null, null);
+  const hp = new Home();
+  const t1 = polyline([[0, 0], [10, 0]], 0.1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, 0.1, ArrowStyle.NONE, ArrowStyle.NONE, false, 0xFF000000 | 0);
+  const t2 = polyline([[0, 0], [10, 0]], 0.1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, 0.1, ArrowStyle.NONE, ArrowStyle.NONE, false, 0xFF000000 | 0);
+  t1.setElevation(0.3);
+  t2.setElevation(0.3);
+  t1.setDashPattern([1.5, NaN, -0]);
+  t2.setDashPattern([1.5, NaN, -0]);
+  hp.addPolyline(t1);
+  hp.addPolyline(t2);
+  hp.setSelectedItems([t1, t2]);
+  t.line(`S equal customized patterns ${P.state(make(hp))}`);
+  t2.setDashPattern([1.5, NaN, 0]);
+  t.line(`S patterns differing by a zero sign ${P.state(make(hp))}`);
+  t2.setDashPattern([1.5, NaN]);
+  t.line(`S patterns of two lengths ${P.state(make(hp))}`);
+  t2.setDashPattern([0.1, 0.3]);
+  t1.setDashPattern([0.1, 0.3]);
+  t.line(`S equal customized float patterns ${P.state(make(hp))}`);
+  const controller = make(new Home());
+  P.S.listen(controller, KINDS);
+  const [p1, p2, p3, p4, p5, p6, p7] = [[1.5, 2.5], [1.5, 2.5], [0.1, NaN], [0.1, NaN], [-0], [0], []];
+  for (const p of [p1, p2, p3, p4, null, null, p5, p6, p7, p7]) {
+    t.act(`setDashPattern ${P.S.names(p)}`, () => controller.setDashPattern(p));
+  }
+  t.line(`S ${P.state(controller)}`);
+  const given = [Math.fround(0.1), Math.fround(0.2)];
+  t.act('the pattern given is the pattern held', () => {
+    controller.setDashPattern(given);
+    t.line(`S same=${controller.getDashPattern() === given}`);
+  });
+  compare(t, 'PC patterns');
+});
+
 test('PolylineController setThickness, setDashOffset and setElevation hold the floats they are given, fire Java\'s events and set elevationEnabled (PLC:299-305, 404-410, 483-490; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);

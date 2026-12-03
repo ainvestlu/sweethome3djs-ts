@@ -208,7 +208,7 @@ class PolylineController implements Controller {
             let dashPattern: number[] = firstPolyline.getDashPattern();
             if (dashPattern != null){
                 for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                    if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(dashPattern, /* get */selectedPolylines[i].getDashPattern())){
+                    if (!Arrays.equals(dashPattern, /* get */selectedPolylines[i].getDashPattern())){
                         dashPattern = null;
                         break;
                     }
@@ -398,11 +398,23 @@ class PolylineController implements Controller {
      * @param {float[]} dashPattern
      */
     public setDashPattern(dashPattern: number[]) {
-        if (!/* equals */((a1, a2) => { if(a1==null && a2==null) return true; if(a1==null || a2==null) return false; if(a1.length != a2.length) return false; for(let i = 0; i < a1.length; i++) { if(<any>a1[i] != <any>a2[i]) return false; } return true; })(dashPattern, this.dashPattern)){
+        if (dashPattern != null) {
+            dashPattern = PolylineController.floatArray(dashPattern); // Java's float [] parameter (defect 365)
+        }
+        if (!Arrays.equals(dashPattern, this.dashPattern)){
             const oldDashPattern: number[] = this.dashPattern;
             this.dashPattern = dashPattern;
             this.propertyChangeSupport.firePropertyChange(/* name */"DASH_PATTERN", oldDashPattern, dashPattern);
         }
+    }
+
+    /**
+     * Returns <code>values</code> as the floats Java's <code>float []</code> holds: the array itself when every element already is a float
+     * (Java keeps the caller's reference), else a copy of the rounded elements (ruling V1-T7-1; the shape of <code>Polyline.floatArray</code>).
+     */
+    private static floatArray(values: number[]): number[] {
+        const rounded = values.map((value) => Math.fround(value));
+        return values.every((value, i) => Object.is(value, rounded[i])) ? values : rounded;
     }
 
     /**

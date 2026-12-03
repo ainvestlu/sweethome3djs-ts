@@ -602,6 +602,7 @@ the 15 counted are, in order:
 | 362 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setAutoCompletionStrings` compared its lists by identity and fired on every call, where Java fires only for a list that is not `List.equals` to the held one | `git log --grep "(V2-T4, defect 362)"` |
 | 363 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`, where Java takes `isRulersVisible()` | `git log --grep "(V2-T4, defect 363)"` |
 | 364 | viewcontroller wave, plan 2, Task 5: `PolylineController.setThickness`, `setDashOffset` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 364)"` |
+| 365 | viewcontroller wave, plan 2, Task 5: `PolylineController` compared dash patterns with JavaScript's `!=` (two `NaN` never equal, `0` equal to `-0`) where Java calls `Arrays.equals`, and held the doubles of the pattern it was given | `git log --grep "(V2-T5, defect 365)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5511,6 +5512,23 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the polyline dialog's spinners (`JSViewFactory`) hand their numbers to the three setters; `modifyPolylines` copies them to the polylines.
 - Proof: "setThickness, setDashOffset and setElevation hold the floats they are given ... (PLC:299-305 ...)" (`PolylineController.test.mjs`), red before the fix
   (`E THICKNESS null double(7.62)`, the `-0.0` events missing); each of the three roundings and the `Object.is` put back to their old form turns it red.
+
+### PolylineController compared dash patterns with JavaScript's `!=` and held the doubles of the pattern it was given (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 365)
+
+- Java: `updateProperties` keeps the first polyline's dash pattern only while `Arrays.equals(dashPattern, selectedPolylines.get(i).getDashPattern())`
+  (`PolylineController.java:198-207`) and `setDashPattern(float [])` fires only when `!Arrays.equals(dashPattern, this.dashPattern)` (`:386-392`).
+  `Arrays.equals(float [], float [])` compares `Float.floatToIntBits` of the elements: two `NaN` elements are equal, `0.0` and `-0.0` are not. The array
+  holds floats: `setDashPattern(new float[] {0.1f, NaN})` fires `DASH_PATTERN ... [0.1, NaN]`. Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ PC patterns`): two polylines with the customized pattern `[1.5, NaN, -0.0]` share it
+  (dash style `CUSTOMIZED`), a pattern with `0.0` where the other has `-0.0` or one element fewer shares nothing; `[0.0]` after `[-0.0]` fires.
+- Before: the JSweet inline `equals` (`a1[i] != a2[i]`), under which `NaN` is never equal to itself (the two polylines shared no pattern) and `0` equals
+  `-0` (`setDashPattern([0])` after `[-0]` fired nothing); the pattern was held and fired as given (`[double(0.1), NaN]`).
+- After: `Arrays.equals` of `core.js` (defect 296, the bridge `Polyline` uses) in both places, and `setDashPattern` holds the array as the floats Java's
+  `float []` parameter holds, as `Polyline.setDashPattern` does (ruling V1-T7-1): the caller's array when every element already is a float, else a copy
+  of the rounded elements. A private `floatArray` in the controller has `Polyline`'s shape (ruling V2-F: plan 3 merges the copies into one bridge).
+- Reach: the dash pattern field of the polyline dialog (`JSViewFactory`) and the polylines already in a home (a pattern read from a file holds floats).
+- Proof: "PolylineController(...) and setDashPattern compare dash patterns as Arrays.equals does ... (defect 365 ...)" (`PolylineController.test.mjs`), red before
+  the fix (`S equal customized patterns ... dash=null pat=null`, `E DASH_PATTERN ... [double(0.1), NaN]`, the `[-0.0] -> [0.0]` event missing).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
