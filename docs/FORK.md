@@ -5069,6 +5069,31 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
   test now gives `Math.fround(-Math.PI / 2)` (it gave `-Math.PI / 2` and expected it back) and the page reader test expects the floats
   of its sash values.
 
+### Java's floats at the model's float parameters: the task, its rulings and what it carries (2026-12-03, viewcontroller wave, plan 1, Task 7; defects 325-336)
+
+Item 23 of the carry list, ruling V1-G: defects 325 `Wall`, 326 `Room`, 327 `Label`, 328 `Polyline`, 329 `DimensionLine`, 330 `Compass`, 331
+`Camera`, 332 `ObserverCamera`, 333 `CatalogPieceOfFurniture`, 334 `CatalogDoorOrWindow`, 335 `CatalogShelfUnit`, 336 `Sash`; one commit each,
+`Math.fround` at entry of every Java `float` and `Float` parameter of the public constructors and mutators (defect 290's idiom; getters and
+the hit-test queries, item 24, are out of scope).
+
+- **V1-T7-1** (the controller's): a `float []` / `float [][]` parameter is rounded where Java copies it (the constructors, `deepCopy` in
+  `updatePoints`, `CatalogPieceOfFurniture`'s model rotation, `CatalogShelfUnit`'s elevations: the copy holds the floats); where Java keeps
+  the caller's reference as the event's new value (`Room.setPoints`, `Polyline.setPoints`, `Polyline.setDashPattern`) the core keeps the
+  array when every element already is a float and uses a rounded copy otherwise. Cost if wrong: a listener that compares that event value with
+  `===` to the array it passed sees a copy, for a non-float input only (which Java cannot be given).
+- **V1-T7-2:** `CatalogLight` has no float parameter of its own (its constructors pass every float to `CatalogPieceOfFurniture`'s), so it takes
+  no defect number; a test of its own (`CatalogLight.test.mjs`) pins the floats it now holds, under defect 333. Likewise `ObserverCamera`'s
+  constructors and its `setYaw`, `setX`, `setY`, `setZ` overrides reach `Camera`'s rounded setters (defect 331) and are pinned in defect 332's test.
+  Cost if wrong: none (numbering only).
+- **V1-T7-3:** `Compass.GeographicPoint`'s constructor takes floats but belongs to a private class: left.
+- **Carried, page code** (not fixed here, `DefaultFurnitureCatalog.js`): it divides and multiplies in doubles where Java's reader works in
+  floats (`:336-339` the wall values, `:450-452` the model rotation, `:498-502` the sashes, `:558-563` the light sources, `:584` the shelf
+  elevations, `:611-613` the shelf boxes). The model rounds each value it is given, so a quotient may differ from Java's in the last bit;
+  none of the bundled catalogue's values was found to. The 35 non-float sizes of `DefaultFurnitureCatalog.json` (6 widths, 14 depths, 15
+  heights) now hold their floats, and `setWidth` of a home copy fires nothing (defect 333's test).
+- **Coverage record:** one drop, `DimensionLine.ts` branches 109 of 109 to 108 of 108 (every branch still covered; v8 counts one range less
+  for the constructor's four shapes once one block of roundings follows them), taken with `--allow-drop` in defect 329's commit.
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own
