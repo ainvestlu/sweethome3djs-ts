@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { FurnitureCatalogController, FurnitureCatalog, FurnitureCategory, CatalogPieceOfFurniture, CollectionEvent } = page;
@@ -208,7 +208,7 @@ test('FurnitureCatalogController tells its selection listeners in the order they
     controller.getView();
   });
   t.act('setSelectedFurniture null', () => controller.setSelectedFurniture(null));
-  assert.deepEqual(t.lines.map(npe), javaSection('FCC selection, deselection and view', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('FCC selection, deselection and view', 'choice')));
 });
 
 test('FurnitureCatalogController.deleteSelection() deletes the modifiable selected pieces and the selection shrinks as the catalog tells it (FCC:249-257)', () => {
@@ -280,5 +280,5 @@ test('FurnitureCatalogController.importFurniture(), modifySelectedFurniture() an
   const noFactory = new FurnitureCatalogController(catalog, preferences, null, null);
   t.act('getView without view factory', () => noFactory.getView());
   t.act('importFurniture without view factory', () => noFactory.importFurniture());
-  assert.deepEqual(t.lines.map(npe), javaSection('FCC import, modify and drop', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('FCC import, modify and drop', 'choice')));
 });

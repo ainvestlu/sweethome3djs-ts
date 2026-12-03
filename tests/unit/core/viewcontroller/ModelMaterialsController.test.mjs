@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture, Transformation } = page;
@@ -178,7 +178,7 @@ test('ModelMaterialsController makes its texture controller from the preferences
   const noFactory = new ModelMaterialsController('T', preferences, null, null);
   t.act('getView without view factory', () => noFactory.getView());
   t.act('getTextureController without view factory', () => t.line(`S title ${noFactory.getTextureController().getDialogTitle()}`));
-  assert.deepEqual(t.lines.map(npe), javaSection('MMC texture controller and nulls', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('MMC texture controller and nulls', 'choice')));
 });
 
 test('ModelMaterialsController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (MMC:84-93; defect 321)', () => {

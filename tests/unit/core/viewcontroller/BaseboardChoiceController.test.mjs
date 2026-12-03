@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { BaseboardChoiceController, HomeTexture, CatalogTexture, URLContent } = page;
@@ -140,7 +140,7 @@ test('BaseboardChoiceController reads its preferences and view factory where Jav
   const noFactory = new BaseboardChoiceController(preferences, null, null);
   t.act('getView without view factory', () => noFactory.getView());
   t.act('getTextureController without view factory', () => t.line(`S title ${noFactory.getTextureController().getDialogTitle()}`));
-  assert.deepEqual(t.lines.map(npe), javaSection('BCC nulls', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('BCC nulls', 'choice')));
 });
 
 test('BaseboardChoiceController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (BCC:101-110)', () => {

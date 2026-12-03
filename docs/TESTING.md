@@ -109,7 +109,12 @@ controllers through reflection and on the core, the traces compared line by line
 sources of bb90e71 (the three wizard controllers and what they read, compiled with `-g` and a stub `com.apple.eio.FileManager`): the traces
 of scenarios played on `BackgroundImageWizardController`, `ImportedTextureWizardController` and `ImportedFurnitureWizardController`, one per
 `@ <name>` section, which their tests play on the core through `tests/unit/support/wizard-trace.mjs` and compare line by line. Its `#` lines
-are the program and the commands that regenerate it.
+are the program and the commands that regenerate it. The helper's `act` prints a `TypeError` as Java's `NullPointerException` only when its
+message is a null access (`isNullAccess`: the runtime's `Cannot read properties of null (...)`, or a Java message ending `is null`); any
+other `TypeError` (`x is not a function`) prints as `X TypeError: ...` and fails the comparison. `withoutRuntimeNpeMessages(core, java)`
+leaves a `NullPointerException`'s message out line by line, only where the core's is the runtime's own wording; a Java message the core
+throws is compared whole (final review of viewcontroller plan 1, I4; `tests/unit/support/wizard-trace.test.mjs`).
+`tests/unit/core/io/HomeXMLHandler.test.mjs` takes a `TypeError` for a `NullPointerException` by the same `isNullAccess`.
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core

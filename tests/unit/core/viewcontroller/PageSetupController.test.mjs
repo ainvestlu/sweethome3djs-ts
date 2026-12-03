@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
-import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { PageSetupController, Home, HomePrint, Level } = page;
@@ -127,7 +127,7 @@ test('PageSetupController reads its home, undo support, preferences and view fac
   t.act('getView with no factory', () => noFactory.getView());
   t.act('displayView with no factory', () => noFactory.displayView(null));
   // the edit made without preferences fails in its listener, on its name, before a U line is printed (in Java too)
-  assert.deepEqual(t.lines.map(npe), javaSection('PSC nulls', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('PSC nulls', 'choice')));
 });
 
 test('PageSetupController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (PSC:92-101; defect 319)', () => {

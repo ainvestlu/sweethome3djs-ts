@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaActLines, javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { TextureChoiceController, HomeTexture, CatalogTexture, TexturesCatalog, TexturesCategory, URLContent } = page;
@@ -119,7 +119,7 @@ test('TextureChoiceController.addRecentTexture(TextureImage) puts a texture firs
   t.act('addRecentTexture noImage over a recent texture with an image', () => q.addRecentTexture(noImage));
   t.line(`S recent ${showTextures(t, p5.getRecentTextures())}`);
   t.act('addRecentTexture null over a recent texture without image', () => q.addRecentTexture(null));
-  assert.deepEqual(t.lines.map(npe), javaSection('TCC recent textures', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('TCC recent textures', 'choice')));
   // the two nulls compared with Java's own messages: the argument is read before the recent image is checked (JLS 15.12.4)
   const messages = (lines) => lines.filter((line) => line.startsWith('X '));
   assert.deepEqual(messages(t.lines).slice(-2), messages(javaSection('TCC recent textures', 'choice')).slice(-2));
@@ -197,7 +197,7 @@ test('TextureChoiceController.importTexture(), importTexture(String) and modifyT
   t.act('deleteTexture null', () => controller.deleteTexture(null));
   // the page's IllegalArgumentException bridge lists its class as 'IllegalArgumentException' where Java's getName() has its package
   const named = (line) => line.replace(/^X IllegalArgumentException:/, 'X java.lang.IllegalArgumentException:');
-  assert.deepEqual(t.lines.map(named).map(npe), javaSection('TCC import, modify and delete', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines.map(named), javaSection('TCC import, modify and delete', 'choice')));
 });
 
 test('TextureChoiceController reads its preferences, view factory and catalog where Java does: a null of each ends in a NullPointerException (TCC:86-92, 153-210)', () => {
@@ -213,7 +213,7 @@ test('TextureChoiceController reads its preferences, view factory and catalog wh
   t.act('importTexture without view factory', () => noFactory.importTexture());
   t.act('deleteTexture without view factory', () => noFactory.deleteTexture(held));
   t.act('null title', () => t.line(`S title ${t.value(new TextureChoiceController(null, testPreferences(page), t.factory(null, hooks), null).getDialogTitle())}`));
-  assert.deepEqual(t.lines.map(npe), javaSection('TCC nulls', 'choice').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('TCC nulls', 'choice')));
 });
 
 test('TextureChoiceController.addRecentTexture(TextureImage) compares the images of a Content that does not override equals by reference, as Object.equals does (TCC:191)', () => {

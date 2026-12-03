@@ -3,7 +3,8 @@
 // these helpers and compares its lines with the section of the fixture that has the scenario's name, line by line:
 //   E <property> <old> <new>    a property change of the controller
 //   A <action>                  an action of the scenario; X <exception class>: <message> when it throws (a TypeError of the page
-//                               stands for a NullPointerException, as docs/TESTING.md, "Java exceptions in the core", says)
+//                               stands for a NullPointerException, as docs/TESTING.md, "Java exceptions in the core", says, when
+//                               its message is a null access, isNullAccess; any other TypeError prints as X TypeError: <message>)
 //   F <create method> <args>    a call of the view factory
 //   U posted <name> undo=<undo name> redo=<redo name> significant=<flag>   an undoable edit posted
 //   S ..., H ..., C ...         a snapshot of the controller, the home or a catalogue, made by the test
@@ -107,7 +108,7 @@ export function tracer(page) {
       try {
         action();
       } catch (ex) {
-        if (ex instanceof pageTypeError || ex instanceof TypeError) {
+        if ((ex instanceof pageTypeError || ex instanceof TypeError) && isNullAccess(ex.message)) {
           lines.push(`X java.lang.NullPointerException: ${ex.message}`);
         } else {
           lines.push(`X ${ex.__classes ? ex.__classes[1] : ex.constructor.name}: ${ex.message}`);
@@ -170,8 +171,33 @@ export function tracer(page) {
   return t;
 }
 
-/** The line with a NullPointerException's message left out: where the core's parameter is typed non-null, a JS caller's null meets
- *  the runtime's TypeError, whose message is not Java's (docs/TESTING.md, "Java exceptions in the core"); the class is still compared. */
-export function npe(line) {
-  return line.startsWith('X java.lang.NullPointerException: ') ? 'X java.lang.NullPointerException' : line;
+/**
+ * Whether a TypeError's <code>message</code> is a null access, and so stands for Java's NullPointerException: the runtime's own
+ * (V8's "Cannot read properties of null (reading 'x')", "Cannot set properties of undefined (setting 'x')") or a Java message the
+ * core throws itself (OpenJDK's helpful messages, "Cannot invoke ... because "x" is null", end with "is null"). Any other TypeError
+ * ("x is not a function", a wrong type) is a bug of the core or of a test, never Java's NullPointerException.
+ */
+export function isNullAccess(message) {
+  return /^Cannot (read|set) properties of (null|undefined) \(/.test(message) || /\bis null$/.test(message);
+}
+
+/** Whether <code>message</code> is the runtime's own null access (V8's wording, never Java's). */
+function isRuntimeNullAccess(message) {
+  return /^Cannot (read|set) properties of (null|undefined) \(/.test(message);
+}
+
+const NPE = 'X java.lang.NullPointerException: ';
+
+/**
+ * The two traces, <code>core</code> (the test's lines) and <code>java</code> (the fixture's), with a NullPointerException's message
+ * left out only at the actions where the core's message is the runtime's own null access: where the core's parameter is typed
+ * non-null, a JS caller's null meets the runtime's TypeError, whose message is not Java's (docs/TESTING.md, "Java exceptions in the
+ * core"); the class is still compared. Line by line: an action whose core message is a Java message is compared whole, and every
+ * other line is left as it is. Returns <code>[core, java]</code>, for <code>assert.deepEqual(...withoutRuntimeNpeMessages(a, b))</code>.
+ */
+export function withoutRuntimeNpeMessages(core, java) {
+  const strip = core.map((line, i) => line.startsWith(NPE) && isRuntimeNullAccess(line.slice(NPE.length))
+    && typeof java[i] === 'string' && java[i].startsWith(NPE));
+  const cut = (lines) => lines.map((line, i) => (strip[i] ? 'X java.lang.NullPointerException' : line));
+  return [cut(core), cut(java)];
 }

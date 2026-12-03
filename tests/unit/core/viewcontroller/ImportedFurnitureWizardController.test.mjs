@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { contentManager, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
@@ -555,7 +555,7 @@ test('ImportedFurnitureWizardController\'s constructors given null arguments: Ja
   t.act('7: all null', () => new ImportedFurnitureWizardController(null, null, null, null, null, null, null));
   t.act('7: a support only', () => new ImportedFurnitureWizardController(null, null, null, null, null, null, support));
   // the parameters are typed non-null: the runtime's TypeError stands for Java's NullPointerException (docs/TESTING.md)
-  assert.deepEqual(t.lines.map(npe), javaSection('IFWC nulls').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('IFWC nulls')));
 });
 
 test('ImportedFurnitureWizardController\'s edit of a piece that cannot move unlocks the base plan, and undo and redo lock and unlock it again (IFWC:231-299; printed by OpenJDK 21)', () => {

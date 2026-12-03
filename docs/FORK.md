@@ -4903,7 +4903,7 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
   `ModelMaterialsController.setModelSize`, `setModelRotation`, `setModelTransformations`, `setBackFaceShown` (called by `HomeFurnitureController`
   and the page), `FurnitureCatalogController.deselectPieceOfFurniture` and `catalogView` (called by the nested listeners, which the stage-1 tests
   build directly). Cost if wrong: a wider surface than Java's; no behaviour.
-- **Ruling V1-T6-5:** a Java `null` whose only effect is a `NullPointerException` is tested by its class (`npe()` of `wizard-trace.mjs`) where the
+- **Ruling V1-T6-5:** a Java `null` whose only effect is a `NullPointerException` is tested by its class (`npe()` of `wizard-trace.mjs`; since the final review's fix round, `withoutRuntimeNpeMessages`, which leaves the message out line by line and only for the runtime's null-access wording) where the
   TypeScript parameter is typed non-null, as `docs/TESTING.md`, "Java exceptions in the core", allows because the runtime still throws a
   `TypeError`; where nothing would throw (a null property, defects 318-324; a null image, defect 317) the null is checked and Java's message is
   thrown and compared exactly. Cost if wrong: a message that differs in a corner case.

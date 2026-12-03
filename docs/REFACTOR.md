@@ -484,7 +484,8 @@ Each can be undone. Where `docs/FORK.md` states the ruling at its defect, this s
   (`ModelMaterialsController.setModelSize`, `setModelRotation`, `setModelTransformations`, `setBackFaceShown`,
   `FurnitureCatalogController.deselectPieceOfFurniture` and `catalogView`). Cost: a wider surface than Java's; no behaviour.
 - **V1-T6-5**, a Java `null` whose only effect is a `NullPointerException` is tested by its class (`npe()` of
-  `tests/unit/support/wizard-trace.mjs`) where the parameter is typed non-null; where nothing would throw (a null property, a null
+  `tests/unit/support/wizard-trace.mjs`, since the final review's fix round `withoutRuntimeNpeMessages`, line by line and only for the
+  runtime's null-access wording, I4) where the parameter is typed non-null; where nothing would throw (a null property, a null
   image) the null is checked and Java's message thrown and compared exactly. Cost: a message that differs in a corner case.
 - **V1-T6-R1**, `add/removePropertyChangeListener(property, listener)` with a null property is a defect in each class of this plan that
   has the method, one number per class (318-324), instead of a carry (item 38 narrows to plans 2-4's files). Cost: seven small null

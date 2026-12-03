@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
-import { javaSection, npe, tracer } from '../../support/wizard-trace.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedTextureWizardController, CatalogTexture, URLContent, TexturesCatalog, TexturesCategory } = page;
@@ -219,7 +219,7 @@ test('ImportedTextureWizardController driven back and forth keeps Java\'s steps,
   t.act('finish', () => m.finish()); t.line(txState(t, m)); t.line(txCatalog(t, catalog));
   const none = listenTexture(t, new ImportedTextureWizardController(preferences, factory, null));
   t.act('finish without category', () => none.finish()); t.line(txCatalog(t, catalog));
-  assert.deepEqual(t.lines.map(npe), javaSection('ITWC modify').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('ITWC modify')));
 });
 
 test('ImportedTextureWizardController keeps the width and height ratio in floats, through zero, NaN and negative sizes (ITWC:389-411; printed by OpenJDK 21)', () => {
@@ -258,7 +258,7 @@ test('ImportedTextureWizardController\'s constructors given a null preferences o
   t.act('null preferences', () => new ImportedTextureWizardController(null, factory, null));
   t.act('null view factory', () => new ImportedTextureWizardController(preferences, null, null));
   // the parameters are typed non-null: the runtime's TypeError stands for Java's NullPointerException (docs/TESTING.md)
-  assert.deepEqual(t.lines.map(npe), javaSection('ITWC nulls').map(npe));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('ITWC nulls')));
 });
 
 test('ImportedTextureWizardController.getStepState() answers the current step state, the image step then the attributes step (ITWC:139-156)', () => {

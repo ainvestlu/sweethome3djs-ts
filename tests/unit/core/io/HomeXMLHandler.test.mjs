@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
+import { isNullAccess } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 page.Locale.setDefault('en');
@@ -233,7 +234,8 @@ test('startElement decodes every &quot; &lt; &gt; &amp; of an attribute value, &
 // - a decimal (price, valueAddedTaxPercentage) as a number: Big.js keeps no scale, so the core writes 12.5 where Java writes 12.50
 //   (docs/FORK.md, "Findings left unfixed", the writeBigDecimalAttribute entry);
 // - a camera time the text does not give is the clock's (Camera's default), in both;
-// - a NullPointerException is the page's TypeError, its message the runtime's (docs/TESTING.md, "Java exceptions in the core");
+// - a NullPointerException is the page's TypeError of a null access (isNullAccess), its message the runtime's (docs/TESTING.md,
+//   "Java exceptions in the core");
 //   any other exception has Java's class and message, and so has each cause.
 const FIXTURES = new URL('../../fixtures/home-xml-handler/', import.meta.url);
 const javaPage = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
@@ -263,8 +265,8 @@ class PatternPreferences extends javaPage.UserPreferences {
 function javaClassOf(ex) {
   if (ex instanceof javaPage.SAXException) {
     return 'org.xml.sax.SAXException';
-  } else if (ex instanceof JavaPageTypeError) {
-    return 'java.lang.NullPointerException';
+  } else if (ex instanceof JavaPageTypeError && isNullAccess(ex.message)) {
+    return 'java.lang.NullPointerException'; // only a null access: any other TypeError is no NullPointerException (falls through)
   } else if (ex.__classes !== undefined) {
     return ex.__classes[1];
   }
