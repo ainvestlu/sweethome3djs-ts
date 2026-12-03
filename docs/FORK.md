@@ -5347,6 +5347,14 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 354)"
   (`Home3DAttributesController.test.mjs`), red before the fix (`@ NPL controllers`).
 
+### CompassController, ObserverCameraController and Home3DAttributesController, the rest of Task 3 (2026-12-03, viewcontroller wave, plan 2)
+
+- The three controllers match OpenJDK 21 line by line (`tests/unit/fixtures/environment-controllers/java-output.txt`: setters and events, modify, undo and
+  redo, view calls, nulls) apart from defects 346-354. Rulings V2-T3-1 to V2-T3-7 and V2-T3-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 2, Task 3".
+- Item 6 for the compass has no defect: no float, out of all 2^31 positive ones, gives a different `(float)` result by the arrow and by `Math.toRadians` or
+  `Math.toDegrees` (the doubles differ by an ulp, the floats never), so the six arrows went to the bridge at its stage 2 as dead idioms (ruling U-1), with
+  the "converts the angles" test as the pin. The observer camera's int results do differ: defect 350.
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own

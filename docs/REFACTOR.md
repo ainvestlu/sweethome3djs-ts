@@ -730,7 +730,7 @@ dialogs are stubs: item 15)
 38. `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
-    `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). Still carried, one number per class when its plan reaches it (checked with
+    `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354.* Still carried, one number per class when its plan reaches it (checked with
     `grep "public addPropertyChangeListener(property"`): `Home3DAttributesController`, `CompassController`, `ObserverCameraController`
     (plan 2); `DimensionLineController`, `LabelController`, `PolylineController`, `LevelController`, `RoomController`, `WallController`
     (plan 2); `UserPreferencesController` (plan 2); `HomeFurnitureController` (plan 3); `PlanController` (plan 4). `Home` and
@@ -810,6 +810,34 @@ dialogs are stubs: item 15)
 - Revert check: removing each added `Math.fround` in turn turned its test red (Level 9, TextStyle 3, Baseboard 4, HomeEnvironment 6), as did
   `Math.roundToInt` back to `Math.round` and the null check removed. The two `Math.fround` already on `getVideoHeight`'s line (defect 63) are not
   pinned by these tests (removing one of the inner two leaves them green): carried as a note, they predate this task.
+
+**Rulings of viewcontroller plan 2, Task 3** (`CompassController`, `ObserverCameraController`, `Home3DAttributesController`; defects 346-354)
+- **V2-T3-1:** `CompassController`'s six JSweet arrows became `Math.toRadians` and `Math.toDegrees` at its stage 2 with **no defect number**: an
+  exhaustive search of every positive float (the controller's fields and the compass's are floats, and the arrows are symmetric in sign) found no input
+  whose result differs after the `(float)` cast, so no test can be red before the change (the doubles differ by an ulp, e.g. `toRadians(51.46666717529297)`,
+  defect 59, and the float is the same). Review Focus 4 is pinned for the compass by the "converts the angles" test (13 degree values and 10 radian
+  values against OpenJDK 21), and the bridge's own ulp by defects 59 and 60. `ObserverCameraController`'s six took defect 350, whose witnesses
+  (`1367586143` degrees, `174196512f`, `589607680f` and `2426217472f` radians) the search found where the int they feed differs. Cost if wrong: V2-D
+  asked for a witness per class and the compass has none.
+- **V2-T3-2:** `modifyObserverCamera`'s `z += level.getElevation()` and `Math.max(z, 10 + ...)` stay double sums (Java's are float sums): `setZ` rounds the
+  result once and the double sum of two floats rounded once is the float sum, so no test can show it. `setMinimumElevation`'s float sum does show (a first
+  level at `0.3`) and is covered by the rounding at entry. Cost: none.
+- **V2-T3-3:** the private two-argument setters of `ObserverCameraController` (`setYawInDegrees(int, boolean)`, `setYaw(float, boolean)`, ...) are one
+  telescoping method with `true` as default, as V1-T4-8 did; `setFieldOfViewInDegrees(int, boolean)` is public in Java. Cost: the private flag is callable
+  from outside.
+- **V2-T3-4:** `CompassController.doModifyCompass` and `Home3DAttributesController.doModify3DAttributes` (Java's private statics, called by the nested edits)
+  are public statics (V1-T5-5); `CompassUndoableEdit.newNorthDirection`, `newLatitude` and `newLongitude` are public readonly so that a test reads the
+  `(float)` casts the compass's own rounding would hide. Cost: a wider API.
+- **V2-T3-5:** `CompassController.setTimeZone`'s parameter keeps the type `string` and the null is checked, throwing Java's message (V1-T6-5); `Property` of each
+  controller is a string union (as plan 1's), and `Home3DAttributesController.Property` keeps `WALLS_TOP_COLOR`, a constant of Java's enum no setter fires.
+  Cost: none.
+- **V2-T3-6:** the fixture `tests/unit/fixtures/environment-controllers/java-output.txt` is printed under `TZ=UTC` (a new `Compass` takes its default place from the
+  zone, which `npm run test:suites` fixes). Cost: a run of the probe in another zone gives other compass defaults.
+- **V2-T3-7:** defects are one commit each, with the tests of the defect in that commit (the tests that passed before come in the first commit); each
+  RED is shown in `docs/FORK.md` and the report, and every rounding was removed in turn to see its test go red (Compass 9, Observer 7 and 6, Home3D 1).
+  Cost: none.
+- **V2-T3-N:** no other mismatch found in the three files: every setter, event order, undo and redo, view call and null of the fixture matches OpenJDK 21 apart from
+  defects 346-354. Integer parameters given non-integers by a JS caller (`setYawInDegrees(1.5)`) are not Java-legal and not handled.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
@@ -1028,7 +1056,9 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
    *`HomePieceOfFurniture.ts`'s 2 done in plan 4, Task 6* (its stage 2): the wall angle margins read `Math.toRadians(1)` and
    `Math.toRadians(10)`, the same doubles as the arrows (no defect; `docs/FORK.md`, "Findings left unfixed"). The 41 in the
    controllers wait for their wave (P4-B).
-   *The 41 in the controllers carried* (ruling P4-B): next wave, item 6.
+   *The 41 in the controllers carried* (ruling P4-B): next wave, item 6. *Done in plan 2, Task 3 for `CompassController` (6, no defect number:
+   V2-T3-1) and `ObserverCameraController` (6, defect 350); `WallController` 4, `PlanController` 22, `HomeController3D` 1 and
+   `HomeFurnitureController` 2 stay.*
 7. `CatalogPieceOfFurniture.compareTo`: Java's collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`), the converted one
    `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents
    sort apart in a furniture category. A PRIMARY `Collator` bridge with collation keys, shared with `CatalogTexture` (whose
