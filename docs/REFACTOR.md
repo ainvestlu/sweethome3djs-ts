@@ -536,7 +536,7 @@ three 3D controllers (346-354); 4, `LevelController` and `UserPreferencesControl
 label and dimension line controllers (364-380); 6, `WallController` (381-387); 7, `RoomController` (388-394); 8, these documents. Each
 task was reviewed (Tasks 3, 5, 6 and 7 needed one or two fix rounds, Task 4 none: Task 3's wrong Java line citations, Task 5's setters that skipped the bodies
 Java runs through fresh boxes, Task 6's false claim that `DefaultPatternTexture` has no `equals`, Task 7's two false claims in a comment
-and in V2-T7-3); no review of the whole plan has been made yet. Forty files are at stage 3 and on the strict list (`npm run refactor:status`:
+and in V2-T7-3); the whole plan was then reviewed ("The final review" below, verdict "with fixes"). Forty files are at stage 3 and on the strict list (`npm run refactor:status`:
 62 model files, 4 io files and 40 of the 45 viewcontroller files at 3; the other 5, `FurnitureController`, `HomeFurnitureController`,
 `HomeController`, `HomeController3D` and `PlanController`, are at stage 0: plan 3 takes the first four, plan 4 `PlanController`).
 
@@ -556,25 +556,34 @@ and in V2-T7-3); no review of the whole plan has been made yet. Forty files are 
 
 (Lines are `wc -l` of the file at d8bfb6e, the plan's commit, and now; `any` is the count of `bin/lib/count-any.mjs`.)
 
-Final numbers (2026-12-03): defects 340-394 fixed (55; 16-394 with Step 1d, the io wave and plan 1; `docs/FORK.md`); the whole core 1387
+Final numbers (2026-12-03, after the final review's fix wave): defects 340-396 fixed (57; 16-396 with Step 1d, the io wave and plan 1; `docs/FORK.md`); the whole core 1387
 `any` (1536 at the plan's start: the 149 above; 0 in the model, in `io/` and in the 40 files at stage 3; 1387 in the 5 files of plans 3-4:
 656 in plan 3's four and 731 in `PlanController`) and 2606 `tsc --strict` errors (3890; `docs/TYPING.md`); the strict list 106 files (96 at
 d8bfb6e); items 6 (for these files), 14, 27 and 38 (for these ten controllers) closed, 37 and 42 narrowed (`## Next plan (viewcontroller plan 3)`
-below), new items 43-49; 2166 unit tests (1956 at plan 1's close). What changed in behaviour: the ten controllers and the four model classes hold
+below), new items 43-59; 2167 unit tests (1956 at plan 1's close; 2166 before the fix wave). What changed in behaviour: the ten controllers and the four model classes hold
 Java's floats and compare `Float`s as `Float.equals` does; Java's `NullPointerException`, `ArrayIndexOutOfBoundsException` and `int` wrap-around
 are thrown or reproduced where Java's are; the end points of walls and dimension lines are computed in floats. Every controller is pinned by a
 fixture printed by OpenJDK 21 from the Java at bb90e71 (`tests/unit/fixtures/environment-controllers`, `level-preferences-controllers`,
 `shape-controllers`, `wall-controller`, `room-controller`).
 
-Deferred minors of the task reviews, none fixed (the ledger of the plan lists each with its file): the two inner `Math.fround` of
-`HomeEnvironment.getVideoHeight` (defect 63) are not pinned by a test; `ObserverCameraController.setMinimumElevation` is public where Java's is
-private, with no ruling; the inch expected values of `LevelController.test.mjs` and `UserPreferencesController.test.mjs` (item 43's figures) are not
-printed by the committed fixture, the reviewer recomputed them; no test records item 44's divergence; the `unboxed` test helper is copied in two
-tests; `WallController.allWallsTrapezoidal` is typed `boolean | null` where Java's is a `boolean`; `RoomController.computeIntersection`'s four
-differences are doubles where Java subtracts floats (`RoomController.java:1334-1337`; item 48 is the same finding for `PlanController`'s method); the
-single-setter witnesses of the fresh-box rule are missing for some `DimensionLineController` setters; commit messages that cannot be amended
-misstate a count in places (the `--allow-drop` reasons of three Task 3 commits, `defect 365`'s branch breakdown, `0fce6b6`'s stage-2 breakdown),
-which `docs/FORK.md` corrects.
+**The final review** (2026-12-03, `d8bfb6e..cf172fb`, verdict "with fixes": no Critical issue, five Important, eleven Minor) and its fix wave
+(`git log --grep "V2-FR"`, rulings V2-FR-n below). The wave fixed: `RoomController.computeIntersection`'s four coordinate differences, subtracted in doubles where
+Java subtracts floats (`RoomController.java:1334-1337`; defect 395, witness printed by OpenJDK 21); `UserPreferencesController.setAutoSaveDelayForRecovery`'s old
+value, fired as the int where Java fires the float it makes of it, which the test hid by rounding it itself (defect 396; V2-T4-2 corrected); the inch
+conversions of `LevelController.test.mjs` and `UserPreferencesController.test.mjs` and item 43's `3600.4502`, which no committed program printed (the level-preferences
+fixture's "@ unit conversions"); `ObserverCameraController.setMinimumElevation`, public where Java's is private (`ObserverCameraController.java:184`); `WallController`'s
+`allWallsTrapezoidal`, typed `boolean | null` where Java's is a `boolean` (`WallController.java:674`), and two continuation indents; three stale test
+headers and comments; and in the documents: defect 351's "Before" (`docs/FORK.md`), the counts the three Task 3 `--allow-drop` messages gave (corrected in
+`docs/FORK.md`, the Task 3 section), Task 7's branch breakdown, V2-T5-7 and items 46-48 (the trim expression has three copies, not two; item 47 names its caller; item 48 one
+witness), the description of `unboxed` (a source helper copied in two controllers, not a test helper), V2-T6-2's cost, V2-T6-N's count, item 44's wording, the costs of V2-D, V2-E, V2-T4-7 and
+V2-T7-6, TYPING.md's strict-count row and CLAUDE.md's plan 1 sentence. What it left to plan 3 and later is items 50-59 below (the task reviews' deferred minors are there too, each
+with its file; item 45 is the one that was already carried).
+
+Deferred minors dropped, with why: item 38's "Still carried" list of the three finished 3D controllers (Task 8 did it); the messages of commits that cannot be amended
+(3a528c8's, defect 365's branch breakdown and the stage-2 breakdown of `0fce6b6`, which `docs/FORK.md` corrects); run 11707's libm last bit (it is item 49); FORK.md's index row 387 out of
+order (fixed in `ce7c521`); `room-scenarios.mjs`' `call` printing no return value and `isPropertyEditable` only checked for "no throw" (the `ed=` lines pin the answer);
+`getWallSidesBaseboardController()` hoisted before its first use in `RoomController` (the controller is built with the same arguments whenever it is first asked, and nothing reads it
+before: unobservable); Task 6's "35 selections" and `9f4000e`'s count (`docs/FORK.md` corrects them).
 
 ### Rulings of viewcontroller plan 2
 
@@ -591,9 +600,9 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   tests need Java's behaviour from them (defects 361-363). Other page code stays carried. Cost: a page edit before Step 2, which Step 2 reviews anyway.
 - **V2-D**, item 6 goes to the bridge at each file's stage 2 (`CompassController`, `ObserverCameraController`, `WallController`), one defect per
   class where the arrow and Java differ by an ulp for a value found (defect 350 for the observer camera; none for the compass and the wall: V2-T3-1,
-  V2-T6-1).
+  V2-T6-1). Cost if wrong: a degree conversion that is one ulp off Java's for a value nobody found (the compass and the wall's searches found none).
 - **V2-E**, item 38 per class: each controller's `add/removePropertyChangeListener(Property, ...)` takes V1-T6-R1's null check, one defect per class,
-  at the class's stage 1 (348, 352, 354, 358, 360, 366, 369, 376, 383, 388).
+  at the class's stage 1 (348, 352, 354, 358, 360, 366, 369, 376, 383, 388). Cost if wrong: a null property would meet the runtime's own `TypeError` text (same class) instead of Java's message.
 - **V2-F**, the shared trace helper first: the `trace` helper copied across the controller tests moves to `tests/unit/support/controller-doubles.mjs`
   (Task 1). The checker of item 41 and the weak-reference ruling of item 30 belong to plan 3 (none of plan 2's files has a nested namespace or a
   `WeakReference`); the four private copies of the float-array rounding stay until plan 3 merges them into one bridge (`PolylineController` made a fifth
@@ -606,7 +615,7 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   same in 100 runs (V2-T6-6). It is item 49: matching it would need a strict-trig bridge, out of plan 2's scope. Cost if wrong: near-degenerate
   dimension lines and walls can differ by about `1e-16` cm.
 - **V2-CTRL-2**, the ten controllers reach no other model class with unrounded floats; `HomeTexture` only passes through `TextureChoiceController`, which
-  is plan 1's, so item 42 keeps it for plan 3 (recorded as V2-T2-N below; the plan's ledger numbered it V2-T2-1, which Task 2's own ruling already
+  is plan 1's, so item 42 keeps it for plan 3 (recorded as V2-T2-N below; an earlier draft numbered it V2-T2-1, which Task 2's own ruling already
   holds). Cost: none found.
 
 **Rulings of viewcontroller plan 2, Task 2** (the model floats the ten controllers reach)
@@ -676,6 +685,7 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
 - **V2-T4-7:** `LevelController` went from stage 0 to stage 2: its one uncovered branch besides tsc's two emitted ones was the `clone` fallback (`o.clone != undefined ? o.clone() : <field copy>`), a dead
   JSweet idiom (U-1), named in the stage-1 commit; one test commit (a null item in the selection) came before its stage 2. Defects are one commit each with their tests; the tests that passed
   before came first (`3a528c8`). Each rounding and wrap was removed in turn to see its test go red (355: 3 roundings and `Object.is`, 356: six wraps, 359: three roundings).
+  Cost if wrong: an object without a `clone` method would now throw where the fallback copied its fields; the fallback was dead for every Java-legal call.
 - **V2-T4-N:** no other mismatch found in the two files: every setter, event order, undo and redo, view call and null of `tests/unit/fixtures/level-preferences-controllers/java-output.txt`
   matches OpenJDK 21 apart from defects 355-360 and the carried items 43 and 44 (the model floats these controllers reach were done in Task 2: `Level`). Integer parameters given non-integers by a JS caller
   are not Java-legal and not handled.
@@ -699,7 +709,8 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
 - **V2-T5-6:** the two-shape constructors of `LabelController` and `DimensionLineController` are form 2 chains on `args.length` (4 or 6): a JS call of another arity reaches the `else` (the six-argument shape)
   with `undefined` arguments instead of JSweet's `invalid overload`, and the `instanceof` checks of the four-argument shape are gone (V2-T4-4). `x` and `y` take `Math.fround` at entry (T6-4): observable for the
   dimension line (defect 373), not for the label (the model rounds them). Cost: none for Java-legal calls.
-- **V2-T5-7:** `LabelController.javaTrim` is a private copy of the `[\x00-\x20]` expression of `core.js`; the other `trim()` of the core are carried (item 46). Cost: a second copy of the expression.
+- **V2-T5-7:** `LabelController.javaTrim` is a private copy of the `[\x00-\x20]` expression of `core.js` (`core.js:1017`); `Home.ts:1848` (`Home.parseDouble`) holds the same expression too, so
+  `LabelController.ts:436` is the third copy, not the second (found by the final review); the other `trim()` of the core are carried (item 46). Cost: three copies of the expression.
 - **V2-T5-8:** the three controllers went through the three stages: tests first (the fixture's sections, the stage-1 test commits name the set-aside branches: the `else throw` and the `|| x === null`
   operands of `float` parameters of the JSweet dispatchers), then the defects one commit each (`git log --grep "(V2-T5, defect N)"`), the stage-2 commits (guards and dispatchers) and the stage-3 ones (rewrite, strict list).
   Every coverage drop of a stage-2 or stage-3 commit is counted in its message; the one of defect 365 is corrected in `docs/FORK.md` (its commit message gave wrong counts).
@@ -724,7 +735,8 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   give `setXEnd` and `setYEnd` `(float)(...)` values, so those setters run their body and derive the length and the distance again (defect 384, a `fresh` parameter). The other fresh boxes cannot show: `updateLength`'s
   `wall.getLength()` and `updateDistanceToEndPoint`'s `(float)Point2D.distance(...)` go to setters whose `updateEndPoint` is false (they store and fire, `java.beans` filters equal values), `updateProperties` runs from
   the constructor only (every field is still null, so a fresh box differs from it as the value does), and `setShape`'s `Math.max` reaches `BaseboardChoiceController.setMaxHeight`, whose body stores and fires. A 60 000-run
-  differential found none (V2-T6-6). Cost if wrong: a JS caller repeating a held value gets no body (the `LEVELS` event of V2-T4-1; here none: `setLeftSideColor` and the paint setters would run their cascade).
+  differential found none (V2-T6-6). Cost if wrong: a JS caller repeating a held value to one of those setters gets no body, where a Java caller handing a fresh box would run it (V2-T4-1's `LEVELS` event is the visible case in
+  `LevelController`); a 60 000-run differential found none in this class (V2-T6-6).
 - **V2-T6-3:** the test is a scenario file read by two interpreters, not hand-written pairs of Java and JavaScript: `tests/unit/fixtures/wall-controller/scenarios.txt` (commands, `tests/unit/support/wall-scenarios.mjs`
   describes them) is played by reflection on the bb90e71 controllers by the program of `java-output.txt`'s `#` lines and on the core by the test, which compares each section line by line. A boxed argument equal to the
   value its getter holds is passed as the held box by the Java side (V1-T6-1); `d:<n>` is a double the JS caller passes where Java passes the float it casts to; `in:<n>` is n inches in centimetres (only values whose
@@ -744,10 +756,10 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   scenario (10.5, 0.5, 1.25, 96, 0.0625, 0.03125 and 4 inches through the setters, modify, undo and redo; 3.5 inches avoided, item 43); 4 (angles in degrees) by V2-T6-1; 5 (levels) does not apply: the wall controller reads no level.
 - **V2-T6-N:** no other mismatch found in the file: every setter and its events, the states of the selections, the sides' paints, the baseboards through `BaseboardChoiceController`, the shapes and the heights, modify with
   undo and redo and `moveWallPoints` at both ends of a joined wall, the null property and the null pattern of `tests/unit/fixtures/wall-controller/java-output.txt` match OpenJDK 21 apart from defects 381-387 and the
-  libm last bit of V2-T6-6; `Home.getWallHeight()` is a double for `new Home(262.3)` (item 47), the inch values beyond the six above follow item 43. The core's `UnsupportedOperationException` is a bridge with no
+  libm last bit of V2-T6-6; `Home.getWallHeight()` is a double for `new Home(262.3)` (item 47), the inch values beyond the seven above follow item 43. The core's `UnsupportedOperationException` is a bridge with no
   `__classes`, so the test names it `java.lang.UnsupportedOperationException` itself (page code, `sh3djs/src/core.js`).
 
-**Rulings of viewcontroller plan 2, Task 7** (`RoomController`; defects 388-394)
+**Rulings of viewcontroller plan 2, Task 7** (`RoomController`; defects 388-395: 395 came from the final review)
 - **V2-T7-1:** the test is Task 6's design, a scenario file read by two interpreters, not Task 5's hand-written pairs: `tests/unit/fixtures/room-controller/scenarios.txt` (`tests/unit/support/room-scenarios.mjs`
   describes the commands: rooms, walls, levels, preferences, a selection, `new`, `call <target>.<method>`, `state`, `rooms`, `walls`, `selection`, `modify`, `undo`, `redo`) is played by reflection on the bb90e71
   controller, its wall sides baseboard controller, its three texture controllers and the `Room`, `Wall` and `Level` models by the program of `java-output.txt`'s `#` lines, and on the core by the test, which compares
@@ -776,7 +788,9 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
 - **V2-T7-6:** a differential (scratch, not kept: a generator of random scenarios in the format of the scenario file, run by the Java program and the core; 2 100 scenarios of one to three rooms of 3 to 6 points, up to
   seven walls on any angle, joined or not, levels with a non-viewable one, doubles given to the setters, up to two rounds of setters, `modify`, undo and redo) ends with 65 scenarios that differ, every one
   in the coordinate of a split wall: `PlanController.computeIntersection` (item 48, plan 4's file). A sweep of 44 005 rooms around the 2 % limit of `isRoomItersectingWallSide` found the float areas (defect 392). A differential of 800 scenarios
-  of rectangular rooms and walls with `NaN`, `-0` and doubles in the walls', rooms' and setters' values, run after defects 388-394 were fixed, found no difference.
+  of rectangular rooms and walls with `NaN`, `-0` and doubles in the walls', rooms' and setters' values, run after defects 388-394 were fixed, found no difference. Cost if wrong: these
+  runs cannot be reproduced from the repository (the generators were scratch); only the committed scenarios are evidence, and defect 395 (found by the final review, sub-micron walls) lay in a path
+  the differential did not reach.
 - **V2-T7-7:** Review Focus of the task: 1 (undo and redo) is pinned by the modify scenarios, with the rooms' and the walls' own events (`M` lines) in Java's order, one per edit class (the rooms' values, the paints of the
   floor, the ceiling and the wall sides, shininess, baseboards made, changed and removed, the walls split with their joins, level and selection, both sides of walls drawn either way); 2 (a selection that differs) by the
   construction scenarios ("leaves empty what two selected rooms do not share", the wall sides that differ in colour, texture, shininess and baseboard) and the modify scenario "leaves what the dialog left empty"; 3 (lengths in the
@@ -784,7 +798,7 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   room controller takes no other length; 4 does not apply (V2-T7-2); 5 (levels): the wall sides skip the walls of other levels and of a non-viewable level ("ignores the walls of other levels..."), the split walls keep
   their wall's level.
 - **V2-T7-N:** no other mismatch found in the file: the states of the selections (floor, ceiling, wall sides, baseboards), the setters and their events, the texture controllers, `isPropertyEditable`, `modifyRooms` with each
-  paint, undo and redo, `splitWalls` (crossing, joined by either end, level, round, sloping and doubly split walls) match OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`) apart from defects 388-394 and item 48.
+  paint, undo and redo, `splitWalls` (crossing, joined by either end, level, round, sloping and doubly split walls) match OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`) apart from defects 388-395 and item 48.
   The vendored `Area`, `GeneralPath` and `PathIterator` (`sh3djs/lib/vendor/geom.js`) gave Java's coordinates in all of them.
 
 ### Rulings of the final review fix wave (V2-FR)
@@ -793,8 +807,13 @@ Made fixing the findings of the final review of plan 2 (`d8bfb6e..cf172fb`, verd
 
 - **V2-FR-1:** `setAutoSaveDelayForRecovery` (defect 396) cannot reproduce the one case where Java fires while the core drops. Java fires a `Float` old value and an `Integer` new one, which are never
   `equals`; the core fires two numbers and `PropertyChangeSupport` drops an event whose values are equal (`core.js` `firePropertyChange`). They are equal exactly when the old int rounded to a float is the new int:
-  an old delay of 16777217 and a new one of 16777216 (any old delay above 2^24 whose float is the new value), which Java announces and the core does not. Left as it is: a delay above 2^24 seconds is
-  194 days, no dialog offers it, and telling a float from an int needs a box a JS number does not have (the same limit as V1-T6-1). Cost if wrong: one missed `AUTO_SAVE_DELAY_FOR_RECOVERY` event for a delay of that size.
+  an old delay of 16777217 and a new one of 16777216 (any old delay above 2^24 whose float is the new value), which Java announces and the core does not. Left as it is: the delay is in milliseconds (`UserPreferences.java:1088`) and the dialog's spinner goes from 1 to 60 minutes (`UserPreferencesPanel.java:769`), at most 3 600 000, far under 2^24 (16 777 216, 4.66 hours), and telling a float from an int needs a box a JS number does not have (the same limit as V1-T6-1). Cost if wrong: one missed `AUTO_SAVE_DELAY_FOR_RECOVERY` event for a delay of that size.
+- **V2-FR-2:** Review Focus 1 (undo and redo restore the model exactly, with the model's own events in Java's order) was pinned with the model's events (`M` lines) only for Tasks 5-7. Tasks 3 and 4 compare the
+  controllers' states after undo and redo; their fixtures print no `M` line. Left as it is (item 53). Cost if wrong: an event order of the model's own (a compass or a level setter fired in another order by the undo) that
+  the state comparison cannot see.
+- **V2-FR-3:** Review Focus 5's "adding and deleting levels" belongs to `PlanController` (`addLevel`, `addLevelAtSameElevation`, `deleteSelectedLevel`), so plan 2, which has `LevelController` only, did not pin it; item 59
+  hands it to plan 4. Cost if wrong: none for plan 2's files; the levels' order after an add or a delete is unverified until plan 4.
+
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
 
@@ -802,7 +821,7 @@ Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, t
 at the end of the io wave (2026-12-01), of viewcontroller plan 1 and of viewcontroller plan 2 (2026-12-03): items 1-3 (`io/`), 4, 5,
 14, 23, 27, 32 and 36 are closed or resolved, item 6 is closed for plan 2's files, items 37 and 42 are narrowed, item 38 is closed for
 plan 2's ten controllers, item 20 is half done, items 26-31, 33-35 and 37-39 came from plan 1's tasks, 40-41 are plan 1's too, 42 came
-from its final review (ruling V1-FR-1) and 43-49 are new from plan 2. Item numbers
+from its final review (ruling V1-FR-1), 43-49 are new from plan 2's tasks and 50-59 from its tasks' deferred minors and its final review. Item numbers
 are kept, since the other documents cite them; line numbers are those of the tree at plan 4's close unless an item says otherwise, so
 search for the text. The five files left (`npm run refactor:status`: stage 0) are split by the user's direction into two plans: plan 3
 takes `FurnitureController`, `HomeFurnitureController`, `HomeController` and `HomeController3D` (9911 lines, 656 `any`) with items 6's
@@ -1085,8 +1104,8 @@ dialogs are stubs: item 15)
     `INCH.unitToCentimeter` of 10.5, 4, 96, 120 and 6, the values the inch tests of `LevelController` and `UserPreferencesController` read). The controllers round what they are given (defects 355, 359), so the dialogs'
     lengths typed in inches differ from Java's by one float ulp for such inputs; the preferences dialog's clamp of the new wall height to the inch maximum is `99974.4`, Java's
     `99974.41`. Fix when the page code is next edited: `Math.fround` at each float step (item 39's idiom).
-44. `Home.addLevel` adds `homeLevel.getElevationIndex() + 1` (`Home.ts:355`; `Home.java:642`) in doubles for a level whose index is negative, where Java's `int` wraps:
-    a level added after one at index `Integer.MAX_VALUE` holds `2147483648` where Java holds `Integer.MIN_VALUE`. Reached by `LevelController.updateLevels`
+44. `Home.addLevel` adds `homeLevel.getElevationIndex() + 1` (`Home.ts:355`; `Home.java:642`) in doubles, where Java's `int` wraps at `Integer.MAX_VALUE`:
+    a level added after one at index `Integer.MAX_VALUE` holds `2147483648` where Java holds `Integer.MIN_VALUE` (the wrap is at the maximum, not at a negative index). Reached by `LevelController.updateLevels`
     (its temporary home), after defect 356 fixed the controller's own sums; nothing in the editor reaches indexes that large. A model file at stage 3 outside item 42's list: carried.
 45. `UserPreferences.js:303` (`setSupportedLanguages`) compares `this.supportedLanguages != supportedLanguages` by identity, so a list equal to the held one still
     fires `SUPPORTED_LANGUAGES` and reruns `initSupportedLanguages`; Java's `Arrays.deepEquals` (`UserPreferences.java:366`) does neither. Page code outside item 14's three lines: carried.
@@ -1094,18 +1113,21 @@ dialogs are stubs: item 15)
 **Found by plan 2, Task 5** (viewcontroller wave)
 46. JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
     characters up to U+0020 and no other. Fixed in `LabelController` (defect 370, a private `javaTrim`). Still in `PlanController.ts:4079`, `:4099` (`room.getName().trim().length > 0`) and `:4938`, `:4957`
-    (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The fix is the expression of
-    `javaTrim` (`core.js:1017` has it for `Float.parseFloat`), as a `JavaString.trim` bridge when a second class needs it.
+    (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The expression
+    `/^[\x00-\x20]+|[\x00-\x20]+$/g` already has three copies: `core.js:1017` (`Float.parseFloat`), `LabelController.ts:436` (`javaTrim`) and `Home.ts:1848` (`Home.parseDouble`); the trigger "a second class needs
+    it" is met. Plan 3 merges the three into one `String.trim` bridge in `core.js` (the bridge exception, like `Float.toString`) before its controllers add more, and the callers above use it.
 47. `Home(float wallHeight)` (`Home.ts:205-209`; `Home.java:147-149`, `:162`) keeps the double it is given: `new Home(262.3).getWallHeight()` is `262.3`, Java's `float` is `262.29999`. Reached by
-    `DimensionLineController(Home, float, float, ...)` (`DimensionLineController.java:115`: the elevation and the distance of a new line, `262.3` for Java's `262.29999`); the probe's home is 262.5, which is a float. A model
-    file at stage 3 outside item 42's list: carried (`Math.fround` the parameter, as item 42's classes do).
+    `DimensionLineController(Home, float, float, ...)` (`DimensionLineController.java:115`: the elevation and the distance of a new line, `262.3` for Java's `262.29999`); the probe's home is 262.5, which is a float.
+    The constructor's caller in the editor is `HomeController.java:2002` (`new Home(this.preferences.getNewWallHeight())`, plan 3's file): the fix is in `Home`, and plan 3's `HomeController` meets it there. A model file at stage 3 outside item 42's list: carried (`Math.fround` the parameter, as item 42's classes do).
 
 **Found by plan 2, Task 7** (viewcontroller wave)
 48. *(Plan 4.)* `PlanController.computeIntersection(float x8)` (`PlanController.ts:2779-2805`, the package-private static `PlanController.java:3120-3153`, the file of plan 4) computes the slopes, the offsets and the
     intersection in doubles and returns them unrounded, where Java works in `float`s throughout (`float alpha1 = (yPoint2 - yPoint1) / (xPoint2 - xPoint1)`, `float beta1`, `x = (beta2 - beta1) / (alpha1 - alpha2)`),
-    so a near-parallel pair loses its last float digits differently. Printed by OpenJDK 21 (a scratch probe calling the method by reflection on 20 000 random pairs of segments with two-decimal coordinates; the core's
-    result, rounded to a float, differed from Java's in at least one coordinate for every pair; the task review's recount with the same coordinates given as floats found 16 488 of the 20 000 pairs differing, and the core's value for the pair below, given as floats, is (191.9601710143374, 166.30753690342772)): the segments (192.28, 155.42)-(199.67001, -96.15) and (39.320007, 96.240005)-(258.91, 197.04001) cross at
-    (191.96017, 166.30762) in Java and at (191.9601724106118, 166.3075396193508) in the core. Reached by `RoomController.splitWalls` (the new end point of each half of a split wall, so the halves' coordinates, their
+    so a near-parallel pair loses its last float digits differently. Printed by OpenJDK 21 (a scratch probe calling the method by reflection, the coordinates given as floats): the segments
+    (192.28f, 155.42f)-(199.67001f, -96.15f) and (39.320007f, 96.240005f)-(258.91f, 197.04001f) cross at (191.96017, 166.30762) in Java; the core returns (191.9601710143374, 166.30753690342772), which rounds to the float
+    (191.96017, 166.30754). Rate, measured again by the fix wave of the final review: 17 072 of 20 000 random pairs (two-decimal coordinates in [-300, 300] as floats, `java.util.Random(20261203)`) differ in at least one
+    coordinate once the core's result is rounded to a float (the task review counted 16 488 of its own 20 000 pairs; the set is not the same). The same pair given as the decimal doubles 192.28 ... returns another core value,
+    (191.9601724106118, 166.3075396193508): the inputs a JS caller passes are doubles, Java's are floats, so quote only the float inputs. Reached by `RoomController.splitWalls` (the new end point of each half of a split wall, so the halves' coordinates, their
     lengths and their joins): in a 2 100-scenario differential of the room controller (random polygons, walls on any angle, joined or not, levels, undo and redo) every difference that remains, 65 scenarios, is a coordinate of a
     split wall. Not this plan's file: carried to plan 4, with a `Math.fround` at each float step (item 39's idiom) and the return of two floats; `Wall`'s own `computeIntersection` (`Wall.java:1041-1080`) was
     already made float by defect 95 (`docs/FORK.md`).
@@ -1118,6 +1140,33 @@ dialogs are stubs: item 15)
     60 000-run differential of the wall controller (V2-T6-6) ended with 100 runs that differ, all in `X_END` of about `1e-16`. Matching Java would need a strict-trig
     bridge in `core.js` (a `Math.cos` and `Math.sin` that give Java's last bit), out of plan 2's scope: a near-degenerate dimension line or wall given a length or a distance
     ends about `1e-16` cm from Java's end (plan 3 or later, when a controller's result is compared to the digit).
+
+**Carried from plan 2's task reviews and its final review** (viewcontroller wave; 45 above, `UserPreferences.js:303`, is the other one the task reviews carried)
+50. `HomeEnvironment.getVideoHeight`'s two inner `Math.fround` (`HomeEnvironment.ts:464`, `Math.fround(Math.fround(width) / Math.fround(ratio))`; defect 63) are not pinned: removed, `HomeEnvironment.test.mjs:393`
+    stays green. The witness is known (a width above 2^24 with a ratio that makes the quotient round differently); test-only, predates plan 2.
+51. `withUndoExceptions` (`tests/unit/support/wizard-trace.mjs:237-250`, which eight controller tests use) has no test of its own; it rewrites every `X Error: ` line, whatever raised it, as `CannotUndoException`
+    or `CannotRedoException` by the last `A ` line before it, and that search stops at `k > 0`, so an exception on the first line is never examined. Test-support hardening: a test file for it, and a check that the
+    line it rewrites follows an `A undo` or `A redo`.
+52. Item 44 has no test: the probe of defect 356's commit (`5c3de73`) dropped the levels that show the divergence (an elevation index of `Integer.MAX_VALUE`), so no committed scenario records it. Add one
+    when `Home.addLevel` is fixed.
+53. Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
+    order), but `environment-controllers` and `level-preferences-controllers` have none (0): `Home3DAttributesController`, `CompassController`, `ObserverCameraController` and `LevelController` undo and redo tests compare
+    states (ruling V2-FR-2). Plan 3's undo and redo tests record `M` lines from the start; the plan 2 files can gain them in the same pass.
+54. One `Java` unboxing helper. The NullPointerException of a null `Float` that Java unboxes is written at nine places: `LabelController.unboxed` (`LabelController.ts:424`), `DimensionLineController.unboxed` (`:503`) and
+    `DimensionLineController.unboxedGetter` (`:703`), and inline messages in `RoomController.heightOf` (`RoomController.ts:1179`), `VideoController.ts:138`, `BackgroundImageWizardController.ts:100`,
+    `HomeEnvironment.ts:460` and `HomeXMLHandler.ts:1948`, `:1960`. Plan 3 adds them to one bridge (with item 46's `String.trim`, and the float-array rounding of ruling V2-F) before `HomeFurnitureController` and
+    `HomeController` write more.
+55. Single-flag witnesses for the fresh-box flag (defect 384's `fresh`): in `DimensionLineController.ts` (`:307`, `:330`, `:353`, `:376`, `:399`, `:422`, `(fresh && x != null) || !Object.is(...)`) and in
+    `WallController.ts:714-715`, `:766-767` (`setXEnd(..., true)` / `setYEnd(..., true)`), each flag removed alone leaves the tests green, and each pair removed turns them red (the final review's reverts). A scenario per setter
+    would pin each.
+56. `WallController.patternEquals`'s `equals` branch (`WallController.ts:183`) is unpinned: reduced to `pattern === other`, all 55 `WallController` tests stay green, because `wall-scenarios.mjs` makes one texture per name
+    (`tex:` at `:131`, `pat:` at `:129`) and two walls with the same name share the object. A scenario with two distinct but equal `HomeTexture`s (or `DefaultPatternTexture`s) on two selected walls would pin it.
+57. The core's `UnsupportedOperationException` (`sh3djs/src/core.js:73`, page code) has no `__classes`, so the wall controller's test names it `java.lang.UnsupportedOperationException` itself. Give the bridge its
+    `__classes` when `core.js` is next edited.
+58. The scenario interpreters of `tests/unit/support/wall-scenarios.mjs` and `room-scenarios.mjs` repeat their printers (`bb`, the baseboard printer, at `:79` and `:89`, and the property printer). One shared
+    module, before plan 3 writes a third interpreter.
+59. Review Focus 5 (the plan's) named "adding and deleting levels"; none of that is in `LevelController.java`. They are `PlanController.addLevel`, `addLevelAtSameElevation` and `deleteSelectedLevel`
+    (`PlanController.java:3744-3758`, `:4050`), plan 4's file: plan 2 pinned only the modifying and moving of levels (ruling V2-FR-3).
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

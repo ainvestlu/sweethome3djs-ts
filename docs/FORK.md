@@ -5353,8 +5353,8 @@ the hit-test queries, item 24, are out of scope).
   `:325`, `:378`). `Math.round(double)` returns a `long` (NaN gives 0, a value of 2^63 or more `Long.MAX_VALUE`, one of -2^63 or less
   `Long.MIN_VALUE`), and the `(int)` cast keeps the low 32 bits: `setYaw(1e30f)` sets the degrees to -1, `setYaw(-1e30f)` to 0,
   `setYaw(1e10f)` to 1727144763 (OpenJDK 21).
-- Before: the core wrote `Math.round(degrees) | 0`, JavaScript's modulo 2^32 of the double: 0 for 1e30 and for every value past 2^63 (their low bits
-  are zero), where Java says -1 or 0.
+- Before: the core wrote `Math.round(degrees) | 0`, JavaScript's modulo 2^32 of the double: 0 for 1e30 and for every value from 2^84 (a double there has its low 32 bits zero), where Java says -1 or 0; between 2^63 and 2^84
+  the core's value is not 0 but is not Java's either (`-1016201216` for `setYaw(1e19f)`, Java's `-1`).
 - After: one private helper (`degreesOfRadians`) saturates the rounded value at the long, then keeps the low 32 bits (`| 0`, exact below 2^63).
 - Proof: "turns radians into whole degrees as Java's (int)Math.round(Math.toDegrees(...)) does, a long saturating before the int (... defect 351)"
   (`ObserverCameraController.test.mjs`), red before the fix (`E YAW_IN_DEGREES 315 0` for 1e30, Java's `315 -1`), values printed by OpenJDK 21 (`@ OCC saturation`).
@@ -5396,6 +5396,14 @@ the hit-test queries, item 24, are out of scope).
 - Item 6 for the compass has no defect: no float, out of all 2^31 positive ones, gives a different `(float)` result by the arrow and by `Math.toRadians` or
   `Math.toDegrees` (the doubles differ by an ulp, the floats never), so the six arrows went to the bridge at its stage 2 as dead idioms (ruling U-1), with
   the "converts the angles" test as the pin. The observer camera's int results do differ: defect 350.
+- Counts the commit messages gave (commits are never amended), measured again from the coverage record of each commit (`tests/unit/core/coverage.json` before and after, `git show --stat`):
+  - `0fc928a` (`CompassController` stage 2): the message says the 6 branches lost are "the 31 field-default guards (31 lines, 6 branches covered)". The record shows lines 452 -> 421 (31 lines, as said) and branches
+    50 of 52 -> 44 of 46, with the 31 guards leaving the `leftovers` count (31 -> 0). The 6 branches are the six JSweet arrows (`x * Math.PI / 180` and `x * 180 / Math.PI`, six in the file before and none after) replaced by
+    the bridge in the same commit, which c8 counted as branches (as `079d1a1`'s message says of the observer camera's); the guards carry no branch. Functions stay 27 of 27.
+  - `81c3f1a` (`Home3DAttributesController` stage 3): the message says "lines only ... no code and no branch lost". The record shows lines 473 -> 384, branches 62 of 64 -> 58 of 60 and functions 31 -> 27: the two
+    anonymous listener classes of the texture controllers (`Home3DAttributesController$0` and `$1`, now two arrows) leave four functions (a constructor and a `propertyChange` each), with their branches, as c8 counts them.
+  - `cc639f8` (`Home3DAttributesController` stage 2): the message does not name `--allow-drop`, but the record's lines fall 504 -> 473 (the 31 field-default guards) with branches 62 of 64 and functions 31 of 31 unchanged.
+  No coverage percentage was lost: each drop is scaffolding removed.
 
 ### LevelController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 355)
 
@@ -5619,7 +5627,7 @@ the hit-test queries, item 24, are out of scope).
   text), the texts U+0001 U+0002 and tab and line feed make none (and leave the text of the selected label as it was); `" \u0001 x \u0001 "` makes a label.
 - Before: `String.prototype.trim`, which removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters: a label made of
   a no-break space was refused, one made of control characters was made.
-- After: a private `javaTrim` with the class `[\x00-\x20]` at both ends (the expression `core.js` uses for `Float.parseFloat`'s `String.trim`, `core.js:1017`).
+- After: a private `javaTrim` with the class `[\x00-\x20]` at both ends (the expression `core.js` uses for `Float.parseFloat`'s `String.trim`, `core.js:1017`; `Home.ts:1848` holds a third copy, found by the final review: item 46 of `docs/REFACTOR.md`).
   The other `trim()` of the core (`PlanController.ts`, `HomeFurnitureController.ts`) are not this plan's files (carried: `docs/REFACTOR.md`, item 46).
 - Proof: "createLabel and modifyLabels trim the text as String.trim does ... (LC:413, 540 ...)" (`LabelController.test.mjs`), red before the fix, and
   red with either call put back to `trim()`.
@@ -6004,16 +6012,19 @@ the hit-test queries, item 24, are out of scope).
 
 - The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/room-controller/java-output.txt`, `scenarios.txt`: the states of selections of rooms that share or differ, the wall sides of rings drawn either way and
   partly either way, the levels, the baseboards, the setters and their events, the texture controllers, `isPropertyEditable`, `modifyRooms` with each paint and baseboard case, undo and redo with the rooms' and walls' own
-  events, `splitSurroundingWalls` on crossing, joined, sloping, round, levelled and doubly split walls, the baseboard lengths typed in inches, the null property) apart from defects 388-394 and item 48 of
+  events, `splitSurroundingWalls` on crossing, joined, sloping, round, levelled and doubly split walls, the baseboard lengths typed in inches, the null property) apart from defects 388-395 (395 found by the final review) and item 48 of
   `docs/REFACTOR.md` (`PlanController.computeIntersection`, plan 4: the coordinates of a split wall in 65 of 2 100 random scenarios). Rulings V2-T7-1 to V2-T7-7 and V2-T7-N are there, "Rulings of viewcontroller plan
   2, Task 7". Item 38 closes for the class (defect 388); item 6 does not apply (V2-T7-2).
 - Counts the stage-2 commit's message gave approximately (commits are never amended): it says the `--allow-drop` breakdown was "measured by comparing the statement, branch and function maps" and its detail is partly
   wrong. Measured again on the two versions (`0fce6b6^` and `0fce6b6`, the lines of the file: 2 010 -> 1 884, the record's 2 008 -> 1 884): of the 161 lines that went 89 are the guards, 22 the bare field declarations (all 22
   come back with their initializer), 21 the lines of the three anonymous listener classes, 8 those of the helper arrows and 20 blank or closing-brace lines of the removed blocks (1 other), and of the 35 new ones 22 are those
   declarations, 3 the arrows and 10 the Map, the `indexOf` and `splice` and the `slice`. The message's "18 statements of the listener classes, 6 of the helper arrows" are those two counts as the statement map has them
-  (the two lines the record leaves out are in them); for the branches, the same comparison gives, among the 43 that went, 17 of the Map helper (14 and its 3 `k == null` operands), 5 of the arraycopy helper, 7 of the
-  `List.remove` helpers, 9 of the three listener classes (6 and their `export class` lines), 2 of the array lambda and the loop's, and 8 new: where the message says "the Map's 14, the arraycopy's 5, the remove helpers'
-  4, the classes' 6" only the arraycopy's is right. The totals (lines 2 008 -> 1 884, branches 470 of 484 -> 447 of 449, functions 80 of 82 -> 74 of 74) were read from the record and are right. The coverage
+  (the two lines the record leaves out are in them); for the branches, the same comparison, made on the c8 branch map of the room test file alone (483 -> 448 branches; the record's run of every suite has 484 -> 449, and both lose 43 and gain 8), gives among the
+  43 that went: 20 of the three `HashMap` helper arrows (each arrow, its `entries = []`, its `if`, its two operands and its result: containsKey 7, put 6, get 7), 4 of the arraycopy helper, 5 of the two `List.remove` helpers, 9 of
+  the three listener classes (each: its `export class` line, its constructor and its `propertyChange`), 2 of the array lambda, 2 of the `do` loop's two branches and 1 of the conditional `wallSidePoints.length`, and 8 new
+  (three `() => this`, the two halves `(wallPoints.length / 2|0)` and the conditional, the `{{ }}` block and the loop's closing test). Of the message's "the Map's 14, the arraycopy's 5, the remove helpers' 4, the classes' 6": the classes' 6
+  is right (their constructors and methods, without the three `export class` lines), and the others are not (20, 4 and 5). This paragraph's first count (17, 5, 7, 9 and 2, which sum to 40 of the 43) had missed three
+  of the Map helper's. The totals (lines 2 008 -> 1 884, branches 470 of 484 -> 447 of 449, functions 80 of 82 -> 74 of 74) were read from the record and are right. The coverage
   report counts the lines of the file, so the stage-3 drop (1 884 -> 1 809) is the shorter file, with 5 more functions (the four `WallSide` getters and `maxHeightOf`).
 - Wrong on one point: the stage-3 commit message 9a0acc4 (and the comment it describes, and the first report) say the one non-null assertion is Java's `HashMap.get` of a key that is in the map. It is not: `existingWalls` is
   filled once, from the wall sides at the first split, so a half made by an earlier split and split again is no key and `existingWalls.get(wall)` is null (`RoomController.java:1229`); only a wall of the home (`:1276`) was a key
