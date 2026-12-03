@@ -584,6 +584,7 @@ the 15 counted are, in order:
 | 344 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.getVideoHeight` rounded the float quotient with the JavaScript `Math.round`, where Java's `Math.round(float)` saturates at `Integer.MAX_VALUE` | `git log --grep "(V2-T2, defect 344)"` |
 | 345 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.setVideoAspectRatio(null)` threw the runtime's own `TypeError` message, where Java's `NullPointerException` names `AspectRatio.getValue()` and `videoAspectRatio` | `git log --grep "(V2-T2, defect 345)"` |
 | 346 | viewcontroller wave, plan 2, Task 3: the float fields of `CompassController` (x, y, diameter, the three angles in degrees) held the double given to their setters, and its constructor and `modifyCompass` skipped Java's `(float)` casts | `git log --grep "(V2-T3, defect 346)"` |
+| 347 | viewcontroller wave, plan 2, Task 3: `CompassController.setTimeZone(null)` stored the null and fired, where Java's `!timeZone.equals(...)` throws a `NullPointerException` | `git log --grep "(V2-T3, defect 347)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5246,6 +5247,15 @@ the hit-test queries, item 24, are out of scope).
 - Proof: the "float setters" (`CompassController.test.mjs`, `defect 346`), "modifyCompass()" and "converts the angles" tests, red before
   the fix (every event value `double(...)`), values printed by OpenJDK 21 (`tests/unit/fixtures/environment-controllers/java-output.txt`,
   `@ CC setters`, `@ CC modify`, `@ CC angles`); each of the nine roundings removed in turn turns them red.
+
+### CompassController.setTimeZone(null) did not throw (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 347)
+
+- Java: `setTimeZone(String)` (`CompassController.java:239-246`) tests `!timeZone.equals(this.timeZone)`; a null zone throws `NullPointerException:
+  Cannot invoke "String.equals(Object)" because "timeZone" is null` (OpenJDK 21, compiled with `-g`), before any change or event.
+- Before: `timeZone === this.timeZone` read nothing, so the null was stored and `TIME_ZONE` fired `'Asia/Tokyo' null`.
+- After: an explicit check throws a `TypeError` with Java's message (the idiom of defect 61); nothing changes and no event fires.
+- Proof: "setTimeZone(String) fires when the zone changes and throws Java's NullPointerException for null (... defect 347)"
+  (`CompassController.test.mjs`), red before the fix; values printed by OpenJDK 21 (`@ CC time zone`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -2278,12 +2278,12 @@
   },
   "sh3djs/src/core/viewcontroller/CompassController.ts": {
     "lines": {
-      "covered": 442,
-      "total": 442
+      "covered": 446,
+      "total": 446
     },
     "branches": {
-      "covered": 44,
-      "total": 46
+      "covered": 47,
+      "total": 49
     },
     "functions": {
       "covered": 27,

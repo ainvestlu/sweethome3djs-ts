@@ -198,3 +198,16 @@ test('CompassController.removePropertyChangeListener(Property, PropertyChangeLis
   controller.setX(2);
   assert.deepEqual(events, ['X']);
 });
+
+test('CompassController.setTimeZone(String) fires when the zone changes and throws Java\'s NullPointerException for null (CC:216-232; defect 347)', () => {
+  // printed by OpenJDK 21 on bb90e71: `!timeZone.equals(this.timeZone)` reads the null parameter
+  const t = tracer(page);
+  const controller = new CompassController(new Home(), preferences, t.viewFactory(), null);
+  controller.addPropertyChangeListener('TIME_ZONE', (ev) => t.line(`E ${ev.getPropertyName()} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`));
+  for (const tz of ['UTC', 'Europe/Madrid', 'Europe/Madrid', 'Asia/Tokyo', null, '', '']) {
+    t.act(`setTimeZone ${t.value(tz)}`, () => controller.setTimeZone(tz));
+  }
+  t.line(`S ${controllerState(t, controller)}`);
+  assert.deepEqual(t.lines, javaSection('CC time zone', 'environment-controllers'));
+});
+

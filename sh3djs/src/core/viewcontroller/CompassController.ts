@@ -288,6 +288,10 @@ class CompassController implements Controller {
      * @param {string} timeZone
      */
     public setTimeZone(timeZone: string) {
+        if (timeZone == null) {
+            // Java's !timeZone.equals(this.timeZone) reads the null parameter (defect 347)
+            throw new TypeError('Cannot invoke "String.equals(Object)" because "timeZone" is null');
+        }
         if (!(timeZone === this.timeZone)){
             const oldTimeZone: string = this.timeZone;
             this.timeZone = timeZone;
