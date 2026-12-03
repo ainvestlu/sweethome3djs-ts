@@ -2144,7 +2144,7 @@ namespace FurnitureController {
                 let piece = alignedFurniture[index];
                 {
                     const minY: number = FurnitureController.getMinY(piece);
-                    piece.setY(piece.getY() + minYLeadPiece - minY);
+                    piece.setY(Math.fround(piece.getY() + minYLeadPiece) - minY); // defect 420 (FC:1218)
                 }
             }
         }
@@ -2179,7 +2179,7 @@ namespace FurnitureController {
                 let piece = alignedFurniture[index];
                 {
                     const maxY: number = FurnitureController.getMaxY(piece);
-                    piece.setY(piece.getY() + maxYLeadPiece - maxY);
+                    piece.setY(Math.fround(piece.getY() + maxYLeadPiece) - maxY); // defect 420 (FC:1245)
                 }
             }
         }
@@ -2214,7 +2214,7 @@ namespace FurnitureController {
                 let piece = alignedFurniture[index];
                 {
                     const minX: number = FurnitureController.getMinX(piece);
-                    piece.setX(piece.getX() + minXLeadPiece - minX);
+                    piece.setX(Math.fround(piece.getX() + minXLeadPiece) - minX); // defect 420 (FC:1272)
                 }
             }
         }
@@ -2249,7 +2249,7 @@ namespace FurnitureController {
                 let piece = alignedFurniture[index];
                 {
                     const maxX: number = FurnitureController.getMaxX(piece);
-                    piece.setX(piece.getX() + maxXLeadPiece - maxX);
+                    piece.setX(Math.fround(piece.getX() + maxXLeadPiece) - maxX); // defect 420 (FC:1299)
                 }
             }
         }

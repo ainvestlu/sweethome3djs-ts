@@ -974,3 +974,66 @@ new
 select a b c
 call c.alignSelectedFurnitureSideBySide
 pieces
+
+@ alignSelectedFurnitureOnRight aligns the pieces on the right of the lead piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+new
+select c a b
+call c.alignSelectedFurnitureOnRight
+pieces
+undo 0
+pieces
+
+@ alignSelectedFurnitureOnRight sums its floats as Java does (witness 1)
+piece p0 plain 143.88 198.00 90 354.9 -260.57 0 5.2017
+piece p1 plain 145.50 183.18 90 342.86 379.298 0 2.88
+piece p2 plain 110.63 18.8 90 39.8 -376.746 0 4.8
+piece p3 plain 107.4 97.04 90 -441.1 45.2 0 2.71
+piece p4 plain 106.96 172.13 90 252.355 -124 0 3.191
+new
+select p3 p1 p0 p4 p2
+call c.alignSelectedFurnitureOnRight
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnTop sums its floats as Java does (witness 2)
+piece p0 plain 45 140.4 90 -94 -427.7 0 4.0
+piece p1 plain 196.0 159.02 90 -284.1 54.2 0 0.8301
+new
+select p1 p0
+call c.alignSelectedFurnitureOnTop
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnBottom sums its floats as Java does (witness 3)
+piece p0 plain 43 152.21 90 -355.56 414.7 0 2.8144
+piece p1 plain 121.55 57 90 -264 22.65 0 0.8
+piece p2 plain 78.47 116 90 309.41 401 0 1.3298
+piece p3 plain 157 92 90 -346.057 425.2 0 3.779
+new
+select p2 p0 p1 p3
+call c.alignSelectedFurnitureOnBottom
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnLeft sums its floats as Java does (witness 4)
+piece p0 plain 129.9 117.0 90 -462.6 179.9 0 0.75
+piece p1 plain 12.48 64.2 90 -445.6 156.53 0 0.80
+piece p2 plain 39.72 61.0 90 -427.0 422.2 0 3.78
+piece p3 plain 158 171.18 90 103.2 -257.221 0 4.3
+piece p4 plain 181 126.62 90 48.3 492 0 5.75968
+new
+select p4 p1 p3 p2 p0
+call c.alignSelectedFurnitureOnLeft
+pieces
+undo 0
+redo 0
+pieces
