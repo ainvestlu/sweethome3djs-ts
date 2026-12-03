@@ -2202,3 +2202,70 @@ A call c.addPropertyChangeListener null null
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null
 A call c.removePropertyChangeListener null null
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null
+@ RoomController(...) compares the shininess of rooms as Float.equals does (RMC:330-338, 394-402)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A room t 0,0 100,0 100,100 0,100
+A rset r FloorShininess NaN
+A rset s FloorShininess NaN
+A rset t FloorShininess 0
+A rset r CeilingShininess 0
+A rset s CeilingShininess -0
+A rset t CeilingShininess 0
+A select r s
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=NaN ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+A select r t
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=null ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+A select s t
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=null ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) compares the shininess of the wall sides as Float.equals does (RMC:493-512)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wset w1 RightSideShininess NaN
+A wset w2 RightSideShininess NaN
+A wset w1 LeftSideShininess NaN
+A wset w2 LeftSideShininess NaN
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=NaN wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A wset w1 RightSideShininess 0
+A wset w2 RightSideShininess -0
+A wset w1 LeftSideShininess 0
+A wset w2 LeftSideShininess -0
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=null wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ RoomController(...) compares the baseboard thickness and height of the wall sides as Float.equals does (RMC:526-562)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wset w1 RightSideBaseboard bb:NaN,10,-,-
+A wset w2 RightSideBaseboard bb:NaN,10,-,-
+A wset w1 LeftSideBaseboard bb:NaN,10,-,-
+A wset w2 LeftSideBaseboard bb:NaN,10,-,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=NaN h=10.0 max=250.0 color=null paint=DEFAULT tex=null
+A wset w1 RightSideBaseboard bb:2,NaN,-,-
+A wset w2 RightSideBaseboard bb:2,NaN,-,-
+A wset w1 LeftSideBaseboard bb:2,NaN,-,-
+A wset w2 LeftSideBaseboard bb:2,NaN,-,-
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=2.0 h=NaN max=250.0 color=null paint=DEFAULT tex=null
+A wset w1 RightSideBaseboard bb:0,-0,-,-
+A wset w2 RightSideBaseboard bb:-0,0,-,-
+A wset w1 LeftSideBaseboard bb:0,-0,-,-
+A wset w2 LeftSideBaseboard bb:-0,0,-,-
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=null h=null max=250.0 color=null paint=DEFAULT tex=null

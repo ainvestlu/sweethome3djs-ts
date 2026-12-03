@@ -626,6 +626,7 @@ the 15 counted are, in order:
 | 385 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` took the angle of the wall from the double differences of the points, where Java subtracts the `Float`s in float arithmetic before `Math.atan2` | `git log --grep "(V2-T6, defect 385)"` |
 | 386 | viewcontroller wave, plan 2, Task 6: `WallController.modifyWalls` did not cast `Math.toRadians(arcExtent)` to a float, so an arc extent whose radians are a float zero was not read as zero (a straight wall got an arc of 0 instead of none) | `git log --grep "(V2-T6, defect 386)"` |
 | 388 | viewcontroller wave, plan 2, Task 7: `RoomController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T7, defect 388)"` |
+| 389 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` compared the rooms' floor and ceiling shininesses, the wall sides' shininesses and the baseboard thicknesses and heights with `===`, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T7, defect 389)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5895,6 +5896,18 @@ the hit-test queries, item 24, are out of scope).
   Item 38 for `RoomController`.
 - Reach: `JSViewFactory`'s room view and `PlanController` register their listeners with a property constant; a null one is a bug of the caller that Java reports at once.
 - Proof: "refuse a null property" (`RoomController.test.mjs`), red before the fix (the four X lines missing); each of the two checks disabled turns it red.
+
+### RoomController compared the rooms' and wall sides' values with `===` where Java calls `Float.equals` (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 389)
+
+- Java: `updateProperties` (`RoomController.java:330-338, 394-402, 493-512, 526-562`) keeps the first room's floor and ceiling shininess, the first wall side's shininess and the first baseboard's thickness and
+  height as boxed `Float`s and asks `Float.equals(other)` of every other value, which compares the bits: two `NaN` are equal, `0` and `-0` are different. Printed by OpenJDK 21
+  (`tests/unit/fixtures/room-controller/java-output.txt`): rooms whose floor shininess is `NaN` keep it, rooms with `0` and `-0` ceiling shininess leave it empty, wall sides with `NaN` or `0` / `-0` shininess
+  or baseboard thickness and height likewise.
+- Before: `===`, the other way round on `NaN` (never equal) and on `0` / `-0` (equal): the dialog showed `null` for the `NaN` it should show and a value for the `0` / `-0` it should leave empty.
+- After: `Object.is` at the five sites, as `WallController` (defect 382). The names and colours stay `===` (`String.equals` and `Integer.equals` agree with it).
+- Reach: a room or a wall with a `NaN` or `-0` value cannot be made through the dialogs (they round and the model's setters keep `-0` only for the floats), but the XML reader and the scripts can.
+- Proof: "compares the shininess of rooms as Float.equals does", "compares the shininess of the wall sides ...", "compares the baseboard thickness and height of the wall sides ..." (`RoomController.test.mjs`),
+  red before the fix; each of the five sites put back to `===` turns one of them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -316,7 +316,7 @@ class RoomController implements Controller {
             }
             let floorShininess: number = firstRoom.getFloorShininess();
             for(let i: number = 1; i < /* size */(<number>selectedRooms.length); i++) {{
-                if (!(floorShininess === /* get */selectedRooms[i].getFloorShininess())){
+                if (!Object.is(floorShininess, /* get */selectedRooms[i].getFloorShininess())){ // Float.equals (defect 389)
                     floorShininess = null;
                     break;
                 }
@@ -369,7 +369,7 @@ class RoomController implements Controller {
             }
             let ceilingShininess: number = firstRoom.getCeilingShininess();
             for(let i: number = 1; i < /* size */(<number>selectedRooms.length); i++) {{
-                if (!(ceilingShininess === /* get */selectedRooms[i].getCeilingShininess())){
+                if (!Object.is(ceilingShininess, /* get */selectedRooms[i].getCeilingShininess())){ // Float.equals (defect 389)
                     ceilingShininess = null;
                     break;
                 }
@@ -444,7 +444,7 @@ class RoomController implements Controller {
             if (wallSidesShininess != null){
                 for(let i: number = 1; i < /* size */(<number>wallSides.length); i++) {{
                     const wallSide: RoomController.WallSide = /* get */wallSides[i];
-                    if (!(wallSidesShininess === (wallSide.getSide() === RoomController.WallSide.LEFT_SIDE ? wallSide.getWall().getLeftSideShininess() : wallSide.getWall().getRightSideShininess()))){
+                    if (!Object.is(wallSidesShininess, (wallSide.getSide() === RoomController.WallSide.LEFT_SIDE ? wallSide.getWall().getLeftSideShininess() : wallSide.getWall().getRightSideShininess()))){ // Float.equals (defect 389)
                         wallSidesShininess = null;
                         break;
                     }
@@ -465,7 +465,7 @@ class RoomController implements Controller {
             for(let i: number = 1; i < /* size */(<number>wallSides.length); i++) {{
                 const wallSide: RoomController.WallSide = /* get */wallSides[i];
                 const baseboard: Baseboard = wallSide.getSide() === RoomController.WallSide.LEFT_SIDE ? wallSide.getWall().getLeftSideBaseboard() : wallSide.getWall().getRightSideBaseboard();
-                if (!(wallSidesBaseboardThickness === (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))){
+                if (!Object.is(wallSidesBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))){ // Float.equals (defect 389)
                     wallSidesBaseboardThickness = null;
                     break;
                 }
@@ -475,7 +475,7 @@ class RoomController implements Controller {
             for(let i: number = 1; i < /* size */(<number>wallSides.length); i++) {{
                 const wallSide: RoomController.WallSide = /* get */wallSides[i];
                 const baseboard: Baseboard = wallSide.getSide() === RoomController.WallSide.LEFT_SIDE ? wallSide.getWall().getLeftSideBaseboard() : wallSide.getWall().getRightSideBaseboard();
-                if (!(wallSidesBaseboardHeight === (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))){
+                if (!Object.is(wallSidesBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))){ // Float.equals (defect 389)
                     wallSidesBaseboardHeight = null;
                     break;
                 }

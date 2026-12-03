@@ -1108,3 +1108,62 @@ call c.removePropertyChangeListener e:NAME null
 call c.addPropertyChangeListener e:NAME null
 call c.addPropertyChangeListener null null
 call c.removePropertyChangeListener null null
+@ RoomController(...) compares the shininess of rooms as Float.equals does (RMC:330-338, 394-402)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+room t 0,0 100,0 100,100 0,100
+rset r FloorShininess NaN
+rset s FloorShininess NaN
+rset t FloorShininess 0
+rset r CeilingShininess 0
+rset s CeilingShininess -0
+rset t CeilingShininess 0
+select r s
+new
+state
+select r t
+new
+state
+select s t
+new
+state
+@ RoomController(...) compares the shininess of the wall sides as Float.equals does (RMC:493-512)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wset w1 RightSideShininess NaN
+wset w2 RightSideShininess NaN
+wset w1 LeftSideShininess NaN
+wset w2 LeftSideShininess NaN
+select r
+new
+state
+wset w1 RightSideShininess 0
+wset w2 RightSideShininess -0
+wset w1 LeftSideShininess 0
+wset w2 LeftSideShininess -0
+new
+state
+@ RoomController(...) compares the baseboard thickness and height of the wall sides as Float.equals does (RMC:526-562)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wset w1 RightSideBaseboard bb:NaN,10,-,-
+wset w2 RightSideBaseboard bb:NaN,10,-,-
+wset w1 LeftSideBaseboard bb:NaN,10,-,-
+wset w2 LeftSideBaseboard bb:NaN,10,-,-
+select r
+new
+state
+wset w1 RightSideBaseboard bb:2,NaN,-,-
+wset w2 RightSideBaseboard bb:2,NaN,-,-
+wset w1 LeftSideBaseboard bb:2,NaN,-,-
+wset w2 LeftSideBaseboard bb:2,NaN,-,-
+new
+state
+wset w1 RightSideBaseboard bb:0,-0,-,-
+wset w2 RightSideBaseboard bb:-0,0,-,-
+wset w1 LeftSideBaseboard bb:0,-0,-,-
+wset w2 LeftSideBaseboard bb:-0,0,-,-
+new
+state
