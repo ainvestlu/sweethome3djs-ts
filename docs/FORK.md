@@ -6081,6 +6081,8 @@ the hit-test queries, item 24, are out of scope).
   comparison and the event use it. The constructor's `piece.getModelRotation()` (`:428`) takes no parameter.
 - Proof: "setModelRotation takes the floats of the doubles given: it stores, fires and compares them (HPF:1460-1466, defect 399)"
   (`HomePieceOfFurniture.test.mjs`), red before the fix.
+- Note: `Float.toFloatArray2D(null)` throws a `TypeError` where Java throws its `NullPointerException` at `deepClone(null)` after the same no-change check; the outcome is
+  the same (a throw, no state change), and the parameter is not null in any Java-legal call.
 
 ### HomeTexture held the doubles of its offsets, angle and scale (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 400)
 
