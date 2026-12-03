@@ -7,14 +7,14 @@ The core (`sh3djs/src/core/`, TypeScript, converted once from Java) is loosely t
 Recorded in `sh3djs/typing-debt.json` (outside `sh3djs/src/core/`, so nothing that reads the core sees it), measured on 2026-11-22
 and updated as it falls (2026-11-25: the end of Step 1d plan 1, 29 model files rewritten strict; 2026-11-26: the end of plan 2, stopped
 at its defect cap after Task 8, 42 model files rewritten strict, and the end of plan 3, 52; 2026-11-27: the end of plan 4 and of
-Step 1d, all 62 model files rewritten strict, no `any` left in the model; 2026-12-01: the end of the io wave, the 4 files of `io/` rewritten strict, no `any` left in them either; 2026-12-03: the end of viewcontroller plan 1, 30 of the 45 files of `viewcontroller/` rewritten strict, 1536 `any` left, all in the 15 files of plans 2-4):
+Step 1d, all 62 model files rewritten strict, no `any` left in the model; 2026-12-01: the end of the io wave, the 4 files of `io/` rewritten strict, no `any` left in them either; 2026-12-03: the end of viewcontroller plan 1, 30 of the 45 files of `viewcontroller/` rewritten strict, 1536 `any` left, all in the 15 files of plans 2-4, and the end of plan 2, 40 of the 45 rewritten strict, 1387 `any` left, all in the 5 files of plans 3-4):
 
 | What | Recorded | Rule |
 |---|---|---|
-| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave, 1536 at the end of viewcontroller plan 1: 0 in `model/` and `io/`, 1536 in the 15 files of `viewcontroller/` left) | 1536 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
+| `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave, 1536 at the end of viewcontroller plan 1, 1387 at the end of plan 2: 0 in `model/` and `io/` and in the 40 files of `viewcontroller/` at stage 3, 1387 in the 5 files left, `FurnitureController`, `HomeFurnitureController`, `HomeController`, `HomeController3D` and `PlanController`) | 1387 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-expect-error` comments (the 12 of `model/CatalogDoorOrWindow.ts`, `docs/FORK.md` "TypeScript 5.9.3", went with the fix of its constructors, "Defects fixed after the conversion") | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
-| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-12-03, measured at the end of viewcontroller plan 1; 5113 at the end of the io wave; 5288 at the end of Step 1d plan 4; 7398 at the end of plan 3; 8432 at the end of plan 2; 8885 on 2026-11-25, at the end of plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 3890 | recorded, not ratcheted (the core is compiled non-strict) |
+| `tsc --strict --noEmit -p sh3djs/tsconfig.core.json` errors (2026-12-03, measured at the end of viewcontroller plan 2; 3890 at the end of plan 1; 5113 at the end of the io wave; 5288 at the end of Step 1d plan 4; 7398 at the end of plan 3; 8432 at the end of plan 2; 8885 on 2026-11-25, at the end of plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 2606 | recorded, not ratcheted (the core is compiled non-strict) |
 
 An `any` is every `any` type keyword the TypeScript parser sees: `: any`, `<any>x`, `x as any`, `any[]`, `Array<any>`,
 `Map<string, any>`. Comments, strings and identifiers such as `company` or `anyway` are not counted. Directives are counted
@@ -22,7 +22,7 @@ only when they are written in a comment.
 
 ## Measuring
 
-    node bin/lib/count-any.mjs            # {"any":1536,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
+    node bin/lib/count-any.mjs            # {"any":1387,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
     node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
     npx tsc --strict --noEmit -p sh3djs/tsconfig.core.json | grep -c 'error TS'     # the strict count
 
