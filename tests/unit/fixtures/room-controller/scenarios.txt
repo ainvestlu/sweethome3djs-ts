@@ -1,0 +1,1102 @@
+# The scenarios played by tests/unit/core/viewcontroller/RoomController.test.mjs on the core and, by reflection, by the Java program of
+# java-output.txt on the bb90e71 controllers (the commands are described in tests/unit/support/room-scenarios.mjs).
+@ RoomController(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits nothing when no room is selected (RMC:99-112, 117-185, 238-250, 415-433)
+new
+state
+view
+@ RoomController(...) takes the values of one room (RMC:252-413)
+room r 0,0 300,0 300,300 0,300
+rset r Name Kitchen
+rset r AreaVisible true
+rset r FloorVisible false
+rset r FloorColor c:FF112233
+rset r FloorShininess 0.25
+rset r CeilingVisible false
+rset r CeilingColor c:FF445566
+rset r CeilingShininess 0.5
+rset r CeilingFlat true
+select r
+new
+state
+@ RoomController(...) takes the textures of one room (RMC:298-328, 362-392)
+room r 0,0 300,0 300,300 0,300
+rset r FloorTexture tex:oak
+rset r CeilingTexture tex:pine
+select r
+new
+state
+@ RoomController(...) takes the default paint of one room with no colour and no texture (RMC:298-328, 372-392)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+state
+@ RoomController(...) takes what two selected rooms share (RMC:252-413)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+rset r Name Hall
+rset s Name Hall
+rset r AreaVisible true
+rset s AreaVisible true
+rset r FloorVisible false
+rset s FloorVisible false
+rset r FloorColor c:FF112233
+rset s FloorColor c:FF112233
+rset r FloorShininess 0.25
+rset s FloorShininess 0.25
+rset r CeilingVisible false
+rset s CeilingVisible false
+rset r CeilingTexture tex:pine
+rset s CeilingTexture tex:pine
+rset r CeilingShininess 0.75
+rset s CeilingShininess 0.75
+rset r CeilingFlat true
+rset s CeilingFlat true
+select r s
+new
+state
+@ RoomController(...) leaves empty what two selected rooms do not share (RMC:252-413)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+rset r Name Hall
+rset s Name Cellar
+rset r AreaVisible true
+rset s AreaVisible false
+rset r FloorVisible false
+rset s FloorVisible true
+rset r FloorColor c:FF112233
+rset s FloorColor c:FF445566
+rset r FloorShininess 0.25
+rset s FloorShininess 0.5
+rset r CeilingVisible false
+rset s CeilingVisible true
+rset r CeilingTexture tex:pine
+rset s CeilingTexture tex:oak
+rset r CeilingShininess 0.75
+rset s CeilingShininess 0.25
+rset r CeilingFlat true
+rset s CeilingFlat false
+select r s
+new
+state
+@ RoomController(...) leaves the name empty when the first room has none, and takes a colour or a texture over the default paint (RMC:252-264, 298-328, 362-392)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+rset s Name Cellar
+rset r FloorColor c:FF112233
+rset s FloorTexture tex:oak
+rset r CeilingTexture tex:oak
+rset s CeilingColor c:FF112233
+select r s
+new
+state
+@ RoomController(...) tells a colour from a texture among rooms with the same floor (RMC:286-328)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+rset r FloorColor c:FF112233
+rset s FloorColor c:FF112233
+rset r FloorTexture tex:oak
+rset r CeilingTexture tex:oak
+rset s CeilingTexture tex:oak
+select r s
+new
+state
+@ RoomController(...) edits the sides of the walls round the room (RMC:415-640, 642-672)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+select r
+new
+state
+selection
+@ RoomController(...) takes the colour, texture, shininess and baseboard the wall sides share (RMC:435-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideColor c:FF112233
+wset w1 RightSideColor c:FF112233
+wset w2 LeftSideColor c:FF112233
+wset w2 RightSideColor c:FF112233
+wset w3 LeftSideColor c:FF112233
+wset w3 RightSideColor c:FF112233
+wset w4 LeftSideColor c:FF112233
+wset w4 RightSideColor c:FF112233
+wset w1 LeftSideShininess 0.25
+wset w1 RightSideShininess 0.25
+wset w2 LeftSideShininess 0.25
+wset w2 RightSideShininess 0.25
+wset w3 LeftSideShininess 0.25
+wset w3 RightSideShininess 0.25
+wset w4 LeftSideShininess 0.25
+wset w4 RightSideShininess 0.25
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w1 RightSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:2,10,FF778899,-
+wset w2 RightSideBaseboard bb:2,10,FF778899,-
+wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+wset w3 RightSideBaseboard bb:2,10,FF778899,-
+wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+wset w4 RightSideBaseboard bb:2,10,FF778899,-
+select r
+new
+state
+@ RoomController(...) takes the texture and the baseboard texture the wall sides share (RMC:452-470, 594-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideTexture tex:oak
+wset w1 RightSideTexture tex:oak
+wset w2 LeftSideTexture tex:oak
+wset w2 RightSideTexture tex:oak
+wset w3 LeftSideTexture tex:oak
+wset w3 RightSideTexture tex:oak
+wset w4 LeftSideTexture tex:oak
+wset w4 RightSideTexture tex:oak
+wset w1 LeftSideBaseboard bb:3,12,-,pine
+wset w1 RightSideBaseboard bb:3,12,-,pine
+wset w2 LeftSideBaseboard bb:3,12,-,pine
+wset w2 RightSideBaseboard bb:3,12,-,pine
+wset w3 LeftSideBaseboard bb:3,12,-,pine
+wset w3 RightSideBaseboard bb:3,12,-,pine
+wset w4 LeftSideBaseboard bb:3,12,-,pine
+wset w4 RightSideBaseboard bb:3,12,-,pine
+select r
+new
+state
+@ RoomController(...) leaves empty what the wall sides do not share (RMC:435-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideColor c:FF112233
+wset w1 RightSideColor c:FF112233
+wset w2 LeftSideColor c:FF445566
+wset w2 RightSideColor c:FF445566
+wset w1 LeftSideShininess 0.25
+wset w1 RightSideShininess 0.25
+wset w2 LeftSideShininess 0.5
+wset w2 RightSideShininess 0.5
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w1 RightSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:3,12,FF778800,-
+wset w2 RightSideBaseboard bb:3,12,FF778800,-
+select r
+new
+state
+@ RoomController(...) tells a baseboard from none and a baseboard colour from a texture (RMC:509-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w1 RightSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:2,10,-,oak
+wset w2 RightSideBaseboard bb:2,10,-,oak
+select r
+new
+state
+@ RoomController(...) takes the baseboards of sides with a colour, a texture or none (RMC:509-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,-,-
+wset w1 RightSideBaseboard bb:2,10,-,-
+wset w2 LeftSideBaseboard bb:2,10,-,-
+wset w2 RightSideBaseboard bb:2,10,-,-
+wset w3 LeftSideBaseboard bb:2,10,-,-
+wset w3 RightSideBaseboard bb:2,10,-,-
+wset w4 LeftSideBaseboard bb:2,10,-,-
+wset w4 RightSideBaseboard bb:2,10,-,-
+select r
+new
+state
+@ RoomController(...) tells apart baseboard colours, textures and sizes among the wall sides (RMC:526-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w1 RightSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:2,10,FF778800,-
+wset w2 RightSideBaseboard bb:2,10,FF778800,-
+wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+wset w3 RightSideBaseboard bb:2,10,FF778899,-
+wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+wset w4 RightSideBaseboard bb:2,10,FF778899,-
+select r
+new
+state
+@ RoomController(...) tells apart baseboard textures among the wall sides (RMC:594-612)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,-,oak
+wset w1 RightSideBaseboard bb:2,10,-,oak
+wset w2 LeftSideBaseboard bb:2,10,-,pine
+wset w2 RightSideBaseboard bb:2,10,-,pine
+wset w3 LeftSideBaseboard bb:2,10,-,oak
+wset w3 RightSideBaseboard bb:2,10,-,oak
+wset w4 LeftSideBaseboard bb:2,10,-,oak
+wset w4 RightSideBaseboard bb:2,10,-,oak
+select r
+new
+state
+@ RoomController(...) takes the baseboard of the preferences for sides with none, and the tallest wall (RMC:526-574)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+prefs baseboardThickness 3
+prefs baseboardHeight 9
+wset w2 Height 300
+wset w3 Height 200
+wset w3 HeightAtEnd 320
+select r
+new
+state
+@ RoomController(...) takes a baseboard thickness that differs from the preferences (RMC:526-543)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,-,-
+wset w1 RightSideBaseboard bb:2,10,-,-
+select r
+new
+state
+@ RoomController(...) ignores the walls of other levels and of levels not viewable (RMC:642-672)
+level l0 Ground 0 12 250
+level l1 Upper 262 12 250
+selectlevel l0
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+selectlevel l1
+wall u1 0 0 300 0 10 250
+wset u1 LeftSideColor c:FF112233
+wset u1 RightSideColor c:FF112233
+selectlevel l0
+select r
+new
+state
+selectlevel l1
+room q 0,0 300,0 300,300 0,300
+select q
+new
+state
+lviewable l1 false
+new
+state
+@ RoomController(...) edits no wall side of a room on a level that has no wall at it (RMC:415-432, 642-672)
+room r 0,0 300,0 300,300 0,300
+wall far 1000 1000 1300 1000 10 250
+select r
+new
+state
+@ RoomController(...) knows when the surrounding walls need to be split (RMC:420, 1170-1328)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wall b 150 -50 150 150 10 250
+select r
+new
+state
+selection
+@ RoomController(...) ignores a round wall when it looks for walls to split (RMC:1186-1190)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wset a ArcExtent 1
+wall b 150 -50 150 150 10 250
+select r
+new
+state
+@ RoomController setters fire a property change for a new value and none for the same value (RMC:786-1076)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+call c.setName Hall
+call c.setName Hall
+call c.setName null
+call c.setAreaVisible false
+call c.setAreaVisible false
+call c.setAreaVisible null
+call c.setFloorVisible false
+call c.setFloorVisible false
+call c.setFloorVisible null
+call c.setFloorShininess 0.5
+call c.setFloorShininess 0.5
+call c.setFloorShininess null
+call c.setCeilingVisible false
+call c.setCeilingVisible false
+call c.setCeilingVisible null
+call c.setCeilingShininess 0.5
+call c.setCeilingShininess 0.5
+call c.setCeilingShininess null
+call c.setCeilingFlat false
+call c.setCeilingFlat false
+call c.setCeilingFlat null
+call c.setWallSidesShininess 0.5
+call c.setWallSidesShininess 0.5
+call c.setWallSidesShininess null
+call c.setSplitSurroundingWalls true
+call c.setSplitSurroundingWalls true
+call c.setSplitSurroundingWalls false
+state
+@ RoomController.setFloorColor, setCeilingColor and setWallSidesColor make the paint colored, and the paints change by themselves (RMC:840-858, 914-932, 1020-1040)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+select r
+new
+call c.setFloorColor c:FF112233
+call c.setFloorColor c:FF112233
+call c.setFloorColor null
+call c.setFloorPaint e:TEXTURED
+call c.setFloorPaint e:TEXTURED
+call c.setFloorPaint null
+call c.setCeilingColor c:FF445566
+call c.setCeilingColor c:FF445566
+call c.setCeilingColor null
+call c.setCeilingPaint e:DEFAULT
+call c.setCeilingPaint e:DEFAULT
+call c.setWallSidesColor c:FF778899
+call c.setWallSidesColor c:FF778899
+call c.setWallSidesColor null
+call c.setWallSidesPaint e:TEXTURED
+call c.setWallSidesPaint e:TEXTURED
+state
+@ The texture controllers of RoomController make the paint textured, and have their titles (RMC:117-185)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+select r
+new
+call ft.setTexture tex:oak
+call ft.setTexture tex:oak
+call ft.setTexture null
+call ct.setTexture tex:pine
+call wt.setTexture tex:oak
+call b.setColor c:FF112233
+call bt.setTexture tex:pine
+state
+view
+@ RoomController.isPropertyEditable is true for the room properties and follows the wall sides for the others (RMC:222-235)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+state
+call c.isPropertyEditable e:NAME
+@ RoomController.modifyRooms() changes nothing for a selection of no room, and without undo support posts no edit (RMC:1081-1168)
+room r 0,0 300,0 300,300 0,300
+new
+modify
+select r
+new
+call c.setName Hall
+modify
+rooms
+@ RoomController.modifyRooms() applies the edited values to the rooms, which undo and redo restore (RMC:1081-1168, 1349-1475, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+listen r
+listen s
+rset s Name Cellar
+rset s FloorColor c:FF112233
+rset s CeilingTexture tex:pine
+select r s
+new undo
+call c.setName Hall
+call c.setAreaVisible false
+call c.setFloorVisible false
+call c.setFloorColor c:FF445566
+call c.setFloorShininess 0.5
+call c.setCeilingVisible false
+call ct.setTexture tex:oak
+call c.setCeilingShininess 0.25
+call c.setCeilingFlat false
+modify
+rooms
+selection
+undo 0
+rooms
+selection
+redo 0
+rooms
+undo 0
+undo 0
+redo 0
+redo 0
+@ RoomController.modifyRooms() leaves what the dialog left empty, and puts the default paint (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+rset r FloorColor c:FF112233
+rset s CeilingTexture tex:pine
+rset r Name Hall
+rset s Name Cellar
+rset r AreaVisible false
+listen r
+listen s
+select r s
+new undo
+state
+modify
+rooms
+undo 0
+rooms
+call c.setFloorPaint e:DEFAULT
+call c.setCeilingPaint e:DEFAULT
+modify
+rooms
+undo 1
+rooms
+redo 1
+rooms
+@ RoomController.modifyRooms() paints the floor and the ceiling with a colour and a texture (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+rset r CeilingColor c:FF112233
+rset r FloorTexture tex:oak
+select r
+new undo
+call c.setFloorPaint e:COLORED
+call c.setFloorColor c:FF445566
+call c.setCeilingPaint e:TEXTURED
+call ct.setTexture tex:pine
+modify
+rooms
+undo 0
+rooms
+redo 0
+rooms
+@ RoomController.modifyRooms() paints the wall sides with a colour, a texture or the default, and shininess (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideTexture tex:oak
+wset w2 RightSideColor c:FF112233
+listen w1
+listen w2
+select r
+new undo
+call c.setWallSidesColor c:FF445566
+call c.setWallSidesShininess 0.5
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+call wt.setTexture tex:pine
+modify
+walls
+undo 1
+walls
+redo 1
+walls
+call c.setWallSidesPaint e:DEFAULT
+modify
+walls
+undo 2
+walls
+redo 2
+walls
+@ RoomController.modifyRooms() makes, changes and removes the baseboards of the wall sides (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w2 RightSideBaseboard bb:3,12,-,oak
+select r
+new undo
+call b.setVisible true
+call b.setThickness 4
+call b.setHeight 9
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+call b.setPaint e:COLORED
+call b.setColor c:FF112233
+modify
+walls
+call b.setPaint e:TEXTURED
+call bt.setTexture tex:pine
+modify
+walls
+call b.setPaint e:DEFAULT
+modify
+walls
+call b.setVisible false
+modify
+walls
+undo 4
+walls
+undo 3
+walls
+redo 3
+walls
+@ RoomController.modifyRooms() leaves the baseboards as they are when their visibility is not edited (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w2 RightSideBaseboard bb:3,12,-,oak
+select r
+new undo
+state
+call b.setThickness 4
+modify
+walls
+call b.setPaint e:COLORED
+call b.setColor null
+modify
+walls
+call b.setPaint e:TEXTURED
+call bt.setTexture null
+modify
+walls
+@ RoomController.modifyRooms() takes the baseboard sizes of the preferences for new baseboards, in inches (RMC:1081-1168, 1477-1661)
+prefs unit INCH
+prefs baseboardThickness 0.5
+prefs baseboardHeight 4
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+select r
+new undo
+call b.setVisible true
+call b.setThickness in:0.75
+call b.setHeight in:10.5
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+call b.setHeight in:6
+call b.setThickness null
+modify
+walls
+@ RoomController.modifyRooms() records the room name for auto completion and nothing for no name (RMC:1081-1168)
+room r 0,0 300,0 300,300 0,300
+select r
+new undo
+call c.setName Hall
+modify
+call c.setName null
+modify
+@ RoomController.modifyRooms() splits the surrounding walls that cross another wall, and undo and redo put them back (RMC:1081-1168, 1170-1328, 1349-1475)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wall b 150 -50 150 150 10 250
+listen a
+listen b
+wset a LeftSideColor c:FF112233
+select r a
+new undo
+state
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+selection
+rooms
+undo 0
+walls
+selection
+redo 0
+walls
+selection
+@ RoomController.modifyRooms() does not split the walls when the dialog did not ask (RMC:1129-1137)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wall b 150 -50 150 150 10 250
+select r
+new undo
+call c.setWallSidesColor c:FF445566
+modify
+walls
+selection
+@ RoomController.modifyRooms() splits joined walls, keeps the levels and the joins, and splits a wall twice (RMC:1170-1328)
+level l0 Ground 0 12 250
+selectlevel l0
+room r 0,0 300,0 300,300 0,300
+wall a -50 0 350 0 10 250
+wall p 0 0 -50 0 10 250
+wat a start p
+wat p start a
+wall b 100 -50 100 150 10 250
+wall d 200 -50 200 150 10 250
+wall e 350 0 400 0 10 250
+wat a end e
+wat e start a
+select r a
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+selection
+undo 0
+walls
+selection
+redo 0
+walls
+@ RoomController.modifyRooms() splits a sloping wall at the height of the split point, and ignores a round one (RMC:1170-1328)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 100
+wset a HeightAtEnd 200
+wall b 100 -50 100 150 10 250
+wall c 200 -50 200 150 10 250
+wset c ArcExtent 1
+select r
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+@ RoomController.modifyRooms() splits no wall too close to another (RMC:1170-1328)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wall b 2 -50 2 150 10 250
+wall c 150 -50 150 150 4 250
+select r
+new undo
+state
+call c.setSplitSurroundingWalls true
+modify
+walls
+@ RoomController(...) takes the values of the wall sides drawn the other way (RMC:435-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 300 0 0 0 10 250
+wall w2 0 0 0 300 10 250
+wall w3 0 300 300 300 10 250
+wall w4 300 300 300 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideColor c:FF112233
+wset w2 LeftSideColor c:FF112233
+wset w3 LeftSideColor c:FF112233
+wset w4 LeftSideColor c:FF112233
+wset w1 LeftSideShininess 0.25
+wset w2 LeftSideShininess 0.25
+wset w3 LeftSideShininess 0.25
+wset w4 LeftSideShininess 0.25
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:2,10,FF778899,-
+wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+select r
+new
+state
+@ RoomController(...) takes the textures of the wall sides drawn the other way (RMC:452-470, 594-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 300 0 0 0 10 250
+wall w2 0 0 0 300 10 250
+wall w3 0 300 300 300 10 250
+wall w4 300 300 300 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideTexture tex:oak
+wset w2 LeftSideTexture tex:oak
+wset w3 LeftSideTexture tex:oak
+wset w4 LeftSideTexture tex:oak
+wset w1 LeftSideBaseboard bb:3,12,-,pine
+wset w2 LeftSideBaseboard bb:3,12,-,pine
+wset w3 LeftSideBaseboard bb:3,12,-,pine
+wset w4 LeftSideBaseboard bb:3,12,-,pine
+select r
+new
+state
+@ RoomController(...) leaves empty what the wall sides drawn the other way do not share (RMC:435-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 300 0 0 0 10 250
+wall w2 0 0 0 300 10 250
+wall w3 0 300 300 300 10 250
+wall w4 300 300 300 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideColor c:FF112233
+wset w2 LeftSideColor c:FF445566
+wset w1 LeftSideShininess 0.25
+wset w2 LeftSideShininess 0.5
+wset w1 LeftSideTexture tex:oak
+wset w2 LeftSideTexture tex:pine
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:3,12,FF778800,-
+select r
+new
+state
+@ RoomController(...) tells baseboards that differ in colour, texture and presence on the sides drawn the other way (RMC:509-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 300 0 0 0 10 250
+wall w2 0 0 0 300 10 250
+wall w3 0 300 300 300 10 250
+wall w4 300 300 300 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+wset w2 LeftSideBaseboard bb:2,10,-,oak
+wset w3 LeftSideBaseboard bb:2,10,-,pine
+select r
+new
+state
+wset w2 LeftSideBaseboard bb:2,10,FF778800,-
+wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+new
+state
+wset w1 LeftSideBaseboard bb:2,10,-,oak
+wset w2 LeftSideBaseboard bb:2,10,-,oak
+wset w3 LeftSideBaseboard bb:2,10,-,pine
+wset w4 LeftSideBaseboard bb:2,10,-,oak
+new
+state
+@ RoomController(...) edits the walls of a ring drawn partly the other way (RMC:415-640)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 300 300 0 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 0 0 300 10 250
+wat w1 end w2
+wat w2 end w1
+wat w2 start w3
+wat w3 start w2
+wat w3 end w4
+wat w4 end w3
+wat w4 start w1
+wat w1 start w4
+wset w1 RightSideColor c:FF112233
+wset w2 LeftSideColor c:FF112233
+wset w3 RightSideColor c:FF112233
+wset w4 LeftSideColor c:FF112233
+select r
+new
+state
+@ RoomController.modifyRooms() paints the floor with a texture and the ceiling with a colour (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+rset r FloorColor c:FF112233
+rset r CeilingTexture tex:oak
+select r
+new undo
+call c.setFloorPaint e:TEXTURED
+call ft.setTexture tex:pine
+call c.setCeilingPaint e:COLORED
+call c.setCeilingColor c:FF445566
+modify
+rooms
+undo 0
+rooms
+redo 0
+rooms
+@ RoomController.modifyRooms() changes the sides of walls drawn the other way, which undo and redo restore (RMC:1081-1168, 1477-1661, 1663-1685)
+room r 0,0 300,0 300,300 0,300
+wall w1 300 0 0 0 10 250
+wall w2 0 0 0 300 10 250
+wall w3 0 300 300 300 10 250
+wall w4 300 300 300 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+wset w1 LeftSideTexture tex:oak
+wset w2 LeftSideColor c:FF112233
+wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+listen w1
+select r
+new undo
+call c.setWallSidesPaint e:TEXTURED
+call wt.setTexture tex:pine
+call c.setWallSidesShininess 0.5
+call b.setVisible true
+call b.setPaint e:TEXTURED
+call bt.setTexture tex:oak
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+call b.setVisible false
+modify
+walls
+undo 1
+walls
+@ RoomController.modifyRooms() edits a ring drawn partly the other way (RMC:1081-1168, 1477-1661)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 300 300 0 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 0 0 300 10 250
+wat w1 end w2
+wat w2 end w1
+wat w2 start w3
+wat w3 start w2
+wat w3 end w4
+wat w4 end w3
+wat w4 start w1
+wat w1 start w4
+select r
+new undo
+call c.setWallSidesColor c:FF445566
+call c.setWallSidesShininess 0.25
+call b.setVisible true
+call b.setColor c:FF112233
+modify
+walls
+undo 0
+walls
+redo 0
+walls
+@ RoomController.modifyRooms() splits walls joined by their ends, which undo and redo join again (RMC:1170-1328, 1790-1900)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wall p 0 100 0 0 10 250
+wat a start p
+wat p end a
+wall e 400 0 300 0 10 250
+wat a end e
+wat e end a
+wall b 150 -50 150 150 10 250
+select r a
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+selection
+undo 0
+walls
+redo 0
+walls
+@ RoomController.modifyRooms() splits walls joined by their starts and ends the other way (RMC:1170-1328, 1790-1900)
+room r 0,0 300,0 300,300 0,300
+wall a 0 0 300 0 10 250
+wall p 0 0 0 100 10 250
+wat a start p
+wat p start a
+wall e 300 0 400 0 10 250
+wat a end e
+wat e start a
+wall b 150 -50 150 150 10 250
+select r a
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
+selection
+undo 0
+walls
+redo 0
+walls
+@ RoomController(...) leaves the ceiling colour empty when the rooms differ (RMC:350-360)
+room r 0,0 300,0 300,300 0,300
+room s 0,0 100,0 100,100 0,100
+rset r CeilingColor c:FF112233
+rset s CeilingColor c:FF445566
+select r s
+new
+state
+@ RoomController.add and removePropertyChangeListener(Property, PropertyChangeListener) take a property and a listener (RMC:205-214)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+call c.removePropertyChangeListener e:NAME null
+call c.addPropertyChangeListener e:NAME null

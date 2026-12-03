@@ -1,0 +1,2194 @@
+# // Prints the data of tests/unit/fixtures/room-controller/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 2,
+# // Task 7: RoomController, defects 388 on). It plays every scenario of scenarios.txt (beside this file) on the bb90e71 RoomController, its
+# // baseboard and texture controllers and the Room, Wall and Level models by reflection and prints one section per scenario ("@ <title>"): the
+# // commands are described in tests/unit/support/room-scenarios.mjs, which plays the same file on the core, and tests/unit/core/viewcontroller/
+# // RoomController.test.mjs compares the lines of each section one by one ("A" a command, "E" / "EB" / "EF" / "EC" / "EW" / "EBT" a property change
+# // of the controller, of its wall sides baseboard controller and of its four texture controllers, "M" one of a room or a wall, "S" the controller's
+# // state, "R" and "W" the rooms' and the walls', "SEL" the selection, "U" a posted edit, "F" and "V" the view factory and a view, "X" an exception).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java, whose
+# // findFolder(short, int) answers null), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/RoomController.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String lv(Level l) { return l.getName() + "@" + l.getElevation() + "/" + l.getElevationIndex(); }
+#   static String lvs(Level[] levels) {
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < levels.length; i++) b.append(i == 0 ? "" : ",").append(lv(levels[i]));
+#     return b.append("]").toString();
+#   }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof LengthUnit) return ((LengthUnit) v).name();
+#     if (v instanceof Level[]) return lvs((Level[]) v);
+#     if (v instanceof float[]) return Arrays.toString((float[]) v);
+#     if (v instanceof TextStyle) return ts((TextStyle) v);
+#     if (v instanceof String) return "'" + v + "'";
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder(final String prefix) {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line(prefix + " " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** A preferences double: every value the controllers read is a field, every setter prints a P line. */
+#   static class Prefs extends UserPreferences {
+#     String language = "en"; LengthUnit unit = LengthUnit.CENTIMETER; String currency = null; boolean vat = false, tree = true, navigation = true,
+#         editing3D = false, aerial = false, observer = true, magnetism = true, rulers = true, grid = true, fromTop = true, floorColored = true,
+#         updates = false, languageEditable = true;
+#     String font = null; int iconSize = 128; TextureImage wallPattern = null, newWallPattern = null; float thickness = 7.5f, height = 250f, floor = 12f;
+#     int autoSave = 0;
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public String getLanguage() { return language; }
+#     public LengthUnit getLengthUnit() { return unit; }
+#     public String getCurrency() { return currency; }
+#     public boolean isValueAddedTaxEnabled() { return vat; }
+#     public boolean isFurnitureCatalogViewedInTree() { return tree; }
+#     public boolean isNavigationPanelVisible() { return navigation; }
+#     public boolean isEditingIn3DViewEnabled() { return editing3D; }
+#     public boolean isAerialViewCenteredOnSelectionEnabled() { return aerial; }
+#     public boolean isObserverCameraSelectedAtChange() { return observer; }
+#     public boolean isMagnetismEnabled() { return magnetism; }
+#     public boolean isRulersVisible() { return rulers; }
+#     public boolean isGridVisible() { return grid; }
+#     public String getDefaultFontName() { return font; }
+#     public boolean isFurnitureViewedFromTop() { return fromTop; }
+#     public int getFurnitureModelIconSize() { return iconSize; }
+#     public boolean isRoomFloorColoredOrTextured() { return floorColored; }
+#     public TextureImage getWallPattern() { return wallPattern; }
+#     public TextureImage getNewWallPattern() { return newWallPattern; }
+#     public float getNewWallThickness() { return thickness; }
+#     public float getNewWallHeight() { return height; }
+#     public float getNewFloorThickness() { return floor; }
+#     public boolean isCheckUpdatesEnabled() { return updates; }
+#     public int getAutoSaveDelayForRecovery() { return autoSave; }
+#     public boolean isLanguageEditable() { return languageEditable; }
+#     public void setLanguage(String v) { line("P setLanguage " + fmt(v)); }
+#     public void setUnit(LengthUnit v) { line("P setUnit " + fmt(v)); }
+#     public void setCurrency(String v) { line("P setCurrency " + fmt(v)); }
+#     public void setValueAddedTaxEnabled(boolean v) { line("P setValueAddedTaxEnabled " + v); }
+#     public void setFurnitureCatalogViewedInTree(boolean v) { line("P setFurnitureCatalogViewedInTree " + v); }
+#     public void setNavigationPanelVisible(boolean v) { line("P setNavigationPanelVisible " + v); }
+#     public void setEditingIn3DViewEnabled(boolean v) { line("P setEditingIn3DViewEnabled " + v); }
+#     public void setAerialViewCenteredOnSelectionEnabled(boolean v) { line("P setAerialViewCenteredOnSelectionEnabled " + v); }
+#     public void setObserverCameraSelectedAtChange(boolean v) { line("P setObserverCameraSelectedAtChange " + v); }
+#     public void setMagnetismEnabled(boolean v) { line("P setMagnetismEnabled " + v); }
+#     public void setRulersVisible(boolean v) { line("P setRulersVisible " + v); }
+#     public void setGridVisible(boolean v) { line("P setGridVisible " + v); }
+#     public void setDefaultFontName(String v) { line("P setDefaultFontName " + fmt(v)); }
+#     public void setFurnitureViewedFromTop(boolean v) { line("P setFurnitureViewedFromTop " + v); }
+#     public void setFurnitureModelIconSize(int v) { line("P setFurnitureModelIconSize " + v); }
+#     public void setFloorColoredOrTextured(boolean v) { line("P setFloorColoredOrTextured " + v); }
+#     public void setWallPattern(TextureImage v) { line("P setWallPattern " + fmt(v)); }
+#     public void setNewWallPattern(TextureImage v) { line("P setNewWallPattern " + fmt(v)); }
+#     public void setNewWallThickness(float v) { line("P setNewWallThickness " + v); }
+#     public void setNewWallHeight(float v) { line("P setNewWallHeight " + v); }
+#     public void setNewFloorThickness(float v) { line("P setNewFloorThickness " + v); }
+#     public void setCheckUpdatesEnabled(boolean v) { line("P setCheckUpdatesEnabled " + v); }
+#     public void setAutoSaveDelayForRecovery(int v) { line("P setAutoSaveDelayForRecovery " + v); }
+#     public void resetIgnoredActionTips() { line("P resetIgnoredActionTips"); }
+#     public void addAutoCompletionString(String property, String s) { line("P addAutoCompletionString " + fmt(property) + " " + fmt(s)); }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   static ViewFactory factory() {
+#     return (ViewFactory) Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         (proxy, method, args) -> {
+#           StringBuilder b = new StringBuilder("F " + method.getName());
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           line(b.toString());
+#           return label(Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#               (p, m, a) -> {
+#                 if (m.getName().equals("displayView")) line("V displayView " + fmt(a[0]));
+#                 return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#               }),
+#               method.getName().replace("create", "").replace("View", "") + "-view");
+#         });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static void section(String name) { line("@ " + name); }
+#
+#   // Float and Integer objects whose identity matters: Java compares a setter's argument with the held box by reference ("!="), so a repeated
+#   // value is passed as the same object (a fresh box of an equal value runs the setter's body again; the core compares by value, ruling V2-T5-1).
+#   static final Float F_A = 7.62f, F_ZERO = 0f, F_NEG_ZERO = -0f, F_NAN = Float.NaN, F_TINY = 1e-45f, F_MAX = 3.4028235e38f, F_NEG = -1.5f,
+#       F_ODD = 16777217f, F_TENTH = 0.1f;
+#   static final Float[] FLOATS = {F_A, F_A, F_ZERO, F_NEG_ZERO, F_ZERO, F_NAN, F_NAN, F_TINY, F_MAX, F_NEG, F_ODD, F_TENTH};
+#   static final Integer C1 = 0xFF112233, C2 = 0xFF445566, C3 = 0;
+#
+#   static String ts(TextStyle s) {
+#     return s == null ? "null" : "TS(" + fmt(s.getFontName()) + " " + s.getFontSize() + " " + s.isBold() + " " + s.isItalic() + " " + s.getAlignment() + ")";
+#   }
+#   static String arr(float[] a) { return a == null ? "null" : Arrays.toString(a); }
+#   static String sel(Home h) {
+#     StringBuilder b = new StringBuilder("sel=");
+#     for (Selectable i : h.getSelectedItems()) b.append(fmt(i)).append(",");
+#     return b.append(" locked=").append(h.isBasePlanLocked()).append(" allLevels=").append(h.isAllLevelsSelection()).toString();
+#   }
+#   static void listenAll(Controller c, Class<? extends Enum> enumClass, String prefix) throws Exception {
+#     Method add = c.getClass().getMethod("addPropertyChangeListener", enumClass, PropertyChangeListener.class);
+#     for (Object p : enumClass.getEnumConstants()) add.invoke(c, p, recorder(prefix));
+#   }
+#   static float[][] pts(float... v) {
+#     float[][] r = new float[v.length / 2][];
+#     for (int i = 0; i < r.length; i++) r[i] = new float[] {v[2 * i], v[2 * i + 1]};
+#     return r;
+#   }
+#   static Polyline poly(float[][] points, float thickness, Polyline.CapStyle cap, Polyline.JoinStyle join, Polyline.DashStyle dash, float offset,
+#       Polyline.ArrowStyle start, Polyline.ArrowStyle end, boolean closed, int color) {
+#     return new Polyline(points, thickness, cap, join, dash, offset, start, end, closed, color);
+#   }
+#   static <T> T nth(Collection<T> c, int i) { return i < c.size() ? new ArrayList<T>(c).get(i) : null; }
+#   static List<Selectable> items(Selectable... s) { return new ArrayList<Selectable>(Arrays.asList(s)); }
+#   // ---- the scenario interpreter: each scenario of scenarios.txt is a list of commands, run on the bb90e71 controllers by reflection
+#
+#   static final Map<String, HomeTexture> TEXTURES = new HashMap<String, HomeTexture>();
+#   static HomeTexture tex(String name) {
+#     HomeTexture t = TEXTURES.get(name);
+#     if (t == null) {
+#       try {
+#         t = new HomeTexture(new CatalogTexture(name, new URLContent(new URL("file:/" + name + ".png")), 10f, 10f));
+#       } catch (Exception ex) {
+#         throw new RuntimeException(ex);
+#       }
+#       TEXTURES.put(name, t);
+#     }
+#     return t;
+#   }
+#
+#   static class Ctx {
+#     final Home home = new Home();
+#     final Map<String, Object> items = new LinkedHashMap<String, Object>();
+#     final Map<String, Level> levels = new LinkedHashMap<String, Level>();
+#     final IdentityHashMap<Object, String> extra = new IdentityHashMap<Object, String>();
+#     final Prefs prefs = new Prefs();
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final UndoableEditSupport undo = undoSupport(edits);
+#     RoomController c;
+#     Ctx() {
+#       prefs.setNewWallBaseboardThickness(1f);
+#       prefs.setNewWallBaseboardHeight(7f);
+#     }
+#     String id(Object o) {
+#       for (Map.Entry<String, Object> e : items.entrySet()) if (e.getValue() == o) return e.getKey();
+#       String s = extra.get(o);
+#       if (s == null) {
+#         s = "n" + (extra.size() + 1);
+#         extra.put(o, s);
+#       }
+#       return s;
+#     }
+#   }
+#
+#   static String bb(Baseboard b) {
+#     return b == null ? "null" : "BB(" + b.getThickness() + "/" + b.getHeight() + "/" + b.getColor() + "/" + v(b.getTexture(), null) + ")";
+#   }
+#   static String v(Object o, Ctx x) {
+#     if (o == null) return "null";
+#     if (o instanceof Float || o instanceof Integer || o instanceof Boolean) return o.toString();
+#     if (o instanceof Enum) return ((Enum<?>) o).name();
+#     if (o instanceof String) return "'" + o + "'";
+#     if (o instanceof Baseboard) return bb((Baseboard) o);
+#     if (o instanceof TextureImage) return "tex:" + ((TextureImage) o).getName();
+#     if (o instanceof Wall || o instanceof Room) return "item:" + (x == null ? "?" : x.id(o));
+#     if (o instanceof Level) return "level:" + ((Level) o).getName();
+#     return "obj";
+#   }
+#
+#   static Object parse(Ctx x, String tk, Class<?> type) throws Exception {
+#     if (tk.equals("null")) {
+#       if (type.isPrimitive()) throw new IllegalArgumentException("null for " + type);
+#       return null;
+#     }
+#     if (type == Float.class || type == float.class) {
+#       // d:<n> is a double a JS caller passes where Java passes the float it casts to
+#       return Float.valueOf(tk.startsWith("in:") ? LengthUnit.INCH.unitToCentimeter(Float.parseFloat(tk.substring(3)))
+#           : tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
+#     } else if (type == Integer.class || type == int.class) {
+#       return Integer.valueOf(tk.startsWith("c:") ? (int) Long.parseLong(tk.substring(2), 16) : Integer.parseInt(tk));
+#     } else if (type == Boolean.class || type == boolean.class) {
+#       return Boolean.valueOf(tk);
+#     } else if (type == String.class) {
+#       return tk;
+#     } else if (type.isEnum()) {
+#       return Enum.valueOf((Class) type, tk.substring(2));
+#     } else if (type == HomeTexture.class) {
+#       return tex(tk.substring(tk.indexOf(':') + 1));
+#     } else if (type == Baseboard.class) {
+#       String[] p = tk.substring(3).split(",");
+#       return Baseboard.getInstance(Float.parseFloat(p[0]), Float.parseFloat(p[1]), p[2].equals("-") ? null : Integer.valueOf((int) Long.parseLong(p[2], 16)),
+#           p[3].equals("-") ? null : tex(p[3]));
+#     } else if (type == Level.class) {
+#       return x.levels.get(tk);
+#     }
+#     throw new IllegalArgumentException("no parser for " + type + " " + tk);
+#   }
+#
+#   static Method find(Object o, String name, int n) {
+#     for (Method m : o.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterTypes().length == n) return m;
+#     throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#   }
+#
+#   static Object target(Ctx x, String t) {
+#     switch (t) {
+#       case "c": return x.c;
+#       case "b": return x.c.getWallSidesBaseboardController();
+#       case "ft": return x.c.getFloorTextureController();
+#       case "ct": return x.c.getCeilingTextureController();
+#       case "wt": return x.c.getWallSidesTextureController();
+#       case "bt": return x.c.getWallSidesBaseboardController().getTextureController();
+#       default: throw new IllegalArgumentException("no target " + t);
+#     }
+#   }
+#
+#   /** Calls obj.name(args): a boxed argument equal to the value the getter holds is passed as the held box (a JS caller has no boxes: ruling V1-T6-1). */
+#   static void invoke(Ctx x, Object obj, String name, String[] tk, int from) throws Exception {
+#     Method m = find(obj, name, tk.length - from);
+#     Class<?>[] types = m.getParameterTypes();
+#     Object[] args = new Object[types.length];
+#     for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[from + i], types[i]);
+#     if (args.length == 1 && name.startsWith("set") && args[0] != null && !types[0].isPrimitive()) {
+#       for (String getter : new String[] {"get" + name.substring(3), "is" + name.substring(3)}) {
+#         try {
+#           Object held = obj.getClass().getMethod(getter).invoke(obj);
+#           if (held != null && held.equals(args[0])) args[0] = held;
+#         } catch (NoSuchMethodException ex) {
+#           // no such getter
+#         }
+#       }
+#     }
+#     try {
+#       m.invoke(obj, args);
+#     } catch (InvocationTargetException ex) {
+#       throw ex.getCause() instanceof Exception ? (Exception) ex.getCause() : new RuntimeException(ex.getCause());
+#     }
+#   }
+#
+#   static String wallLine(Ctx x, Wall w) {
+#     return w.getXStart() + " " + w.getYStart() + " " + w.getXEnd() + " " + w.getYEnd() + " lvl=" + v(w.getLevel(), x) + " lc=" + w.getLeftSideColor() + " rc=" + w.getRightSideColor()
+#         + " lt=" + v(w.getLeftSideTexture(), x) + " rt=" + v(w.getRightSideTexture(), x) + " ls=" + w.getLeftSideShininess() + " rs=" + w.getRightSideShininess()
+#         + " h=" + w.getHeight() + " he=" + w.getHeightAtEnd() + " L=" + bb(w.getLeftSideBaseboard()) + " R=" + bb(w.getRightSideBaseboard())
+#         + " ws=" + v(w.getWallAtStart(), x) + " we=" + v(w.getWallAtEnd(), x);
+#   }
+#
+#   static String roomLine(Ctx x, Room r) {
+#     return "name=" + r.getName() + " av=" + r.isAreaVisible() + " fv=" + r.isFloorVisible() + " fc=" + r.getFloorColor() + " ft=" + v(r.getFloorTexture(), x)
+#         + " fs=" + r.getFloorShininess() + " cv=" + r.isCeilingVisible() + " cc=" + r.getCeilingColor() + " ct=" + v(r.getCeilingTexture(), x)
+#         + " cs=" + r.getCeilingShininess() + " cf=" + r.isCeilingFlat() + " lvl=" + v(r.getLevel(), x);
+#   }
+#
+#   static String bcState(BaseboardChoiceController b) {
+#     return "vis=" + b.getVisible() + " th=" + b.getThickness() + " h=" + b.getHeight() + " max=" + b.getMaxHeight() + " color=" + b.getColor() + " paint=" + b.getPaint()
+#         + " tex=" + v(b.getTextureController().getTexture(), null);
+#   }
+#
+#   static String state(RoomController c) {
+#     StringBuilder ed = new StringBuilder();
+#     for (RoomController.Property p : RoomController.Property.values()) ed.append(c.isPropertyEditable(p) ? '1' : '0');
+#     return "name=" + c.getName() + " av=" + c.getAreaVisible() + " fv=" + c.getFloorVisible() + " fc=" + c.getFloorColor() + " fp=" + c.getFloorPaint()
+#         + " fs=" + c.getFloorShininess() + " ft=" + v(c.getFloorTextureController().getTexture(), null) + " cv=" + c.getCeilingVisible() + " cc=" + c.getCeilingColor()
+#         + " cp=" + c.getCeilingPaint() + " cs=" + c.getCeilingShininess() + " cf=" + c.getCeilingFlat() + " ct=" + v(c.getCeilingTextureController().getTexture(), null)
+#         + " split=" + c.isSplitSurroundingWalls() + " needed=" + c.isSplitSurroundingWallsNeeded() + " ed=" + ed
+#         + " wc=" + c.getWallSidesColor() + " wp=" + c.getWallSidesPaint() + " wsh=" + c.getWallSidesShininess() + " wt=" + v(c.getWallSidesTextureController().getTexture(), null)
+#         + " | B " + bcState(c.getWallSidesBaseboardController());
+#   }
+#
+#   static void exec(Ctx x, String[] tk) throws Exception {
+#     switch (tk[0]) {
+#       case "prefs":
+#         if (tk[1].equals("unit")) x.prefs.unit = LengthUnit.valueOf(tk[2]);
+#         else if (tk[1].equals("baseboardThickness")) x.prefs.setNewWallBaseboardThickness(Float.parseFloat(tk[2]));
+#         else if (tk[1].equals("baseboardHeight")) x.prefs.setNewWallBaseboardHeight(Float.parseFloat(tk[2]));
+#         else throw new IllegalArgumentException(tk[1]);
+#         break;
+#       case "level": {
+#         Level l = new Level(tk[2], Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]));
+#         x.levels.put(tk[1], l);
+#         x.home.addLevel(l);
+#         break;
+#       }
+#       case "lviewable": x.levels.get(tk[1]).setViewable(Boolean.parseBoolean(tk[2])); break;
+#       case "selectlevel": x.home.setSelectedLevel(tk[1].equals("null") ? null : x.levels.get(tk[1])); break;
+#       case "wlevel": ((Wall) x.items.get(tk[1])).setLevel(tk[2].equals("null") ? null : x.levels.get(tk[2])); break;
+#       case "room": {
+#         float[][] points = new float[tk.length - 2][];
+#         for (int i = 2; i < tk.length; i++) {
+#           String[] p = tk[i].split(",");
+#           points[i - 2] = new float[] {Float.parseFloat(p[0]), Float.parseFloat(p[1])};
+#         }
+#         Room r = new Room(points);
+#         x.items.put(tk[1], r);
+#         x.home.addRoom(r);
+#         break;
+#       }
+#       case "wall": {
+#         Wall w = new Wall(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[6]), Float.parseFloat(tk[7]));
+#         x.items.put(tk[1], w);
+#         x.home.addWall(w);
+#         break;
+#       }
+#       case "rset": case "wset": invoke(x, x.items.get(tk[1]), "set" + tk[2], tk, 3); break;
+#       case "wat": {
+#         Wall w = (Wall) x.items.get(tk[1]);
+#         Wall other = tk[3].equals("null") ? null : (Wall) x.items.get(tk[3]);
+#         if (tk[2].equals("start")) w.setWallAtStart(other); else w.setWallAtEnd(other);
+#         break;
+#       }
+#       case "listen": {
+#         final String id = tk[1];
+#         final Ctx cx = x;
+#         PropertyChangeListener l = new PropertyChangeListener() {
+#             public void propertyChange(PropertyChangeEvent ev) {
+#               line("M " + id + " " + ev.getPropertyName() + " " + v(ev.getOldValue(), cx) + " " + v(ev.getNewValue(), cx));
+#             }
+#           };
+#         Object o = x.items.get(id);
+#         if (o instanceof Wall) ((Wall) o).addPropertyChangeListener(l); else ((Room) o).addPropertyChangeListener(l);
+#         break;
+#       }
+#       case "select": {
+#         List<Selectable> items = new ArrayList<Selectable>();
+#         for (int i = 1; i < tk.length; i++) items.add((Selectable) x.items.get(tk[i]));
+#         x.home.setSelectedItems(items);
+#         break;
+#       }
+#       case "new": {
+#         x.c = new RoomController(x.home, x.prefs, factory(), null, tk.length > 1 && tk[1].equals("undo") ? x.undo : null);
+#         for (final RoomController.Property p : RoomController.Property.values()) {
+#           final Ctx cx = x;
+#           x.c.addPropertyChangeListener(p, new PropertyChangeListener() {
+#               public void propertyChange(PropertyChangeEvent ev) {
+#                 line("E " + p.name() + " " + v(ev.getOldValue(), cx) + " " + v(ev.getNewValue(), cx));
+#               }
+#             });
+#         }
+#         final BaseboardChoiceController b = x.c.getWallSidesBaseboardController();
+#         for (final BaseboardChoiceController.Property p : BaseboardChoiceController.Property.values()) {
+#           b.addPropertyChangeListener(p, new PropertyChangeListener() {
+#               public void propertyChange(PropertyChangeEvent ev) {
+#                 line("EB " + p.name() + " " + v(ev.getOldValue(), null) + " " + v(ev.getNewValue(), null));
+#               }
+#             });
+#         }
+#         String[] prefixes = {"EF", "EC", "EW", "EBT"};
+#         TextureChoiceController[] textures = {x.c.getFloorTextureController(), x.c.getCeilingTextureController(), x.c.getWallSidesTextureController(), b.getTextureController()};
+#         for (int i = 0; i < 4; i++) {
+#           final String prefix = prefixes[i];
+#           textures[i].addPropertyChangeListener(TextureChoiceController.Property.TEXTURE, new PropertyChangeListener() {
+#               public void propertyChange(PropertyChangeEvent ev) {
+#                 line(prefix + " TEXTURE " + v(ev.getOldValue(), null) + " " + v(ev.getNewValue(), null));
+#               }
+#             });
+#         }
+#         break;
+#       }
+#       case "call": {
+#         int dot = tk[1].indexOf('.');
+#         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
+#         break;
+#       }
+#       case "state": line("S " + state(x.c)); break;
+#       case "rooms": for (Map.Entry<String, Object> e : x.items.entrySet()) if (e.getValue() instanceof Room) line("R " + e.getKey() + " " + roomLine(x, (Room) e.getValue())); break;
+#       case "walls": for (Wall w : x.home.getWalls()) line("W " + x.id(w) + " " + wallLine(x, w)); break;
+#       case "selection": {
+#         StringBuilder b = new StringBuilder("SEL");
+#         for (Selectable s : x.home.getSelectedItems()) b.append(' ').append(x.id(s));
+#         line(b.toString());
+#         break;
+#       }
+#       case "modify": x.c.modifyRooms(); break;
+#       case "undo": x.edits.get(Integer.parseInt(tk[1])).undo(); break;
+#       case "redo": x.edits.get(Integer.parseInt(tk[1])).redo(); break;
+#       case "view": x.c.getView(); x.c.getView(); x.c.displayView(null); break;
+#       default: throw new IllegalArgumentException(tk[0]);
+#     }
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]), java.nio.charset.StandardCharsets.UTF_8);
+#     List<String> current = null;
+#     List<List<String>> scenarios = new ArrayList<List<String>>();
+#     for (String ln : lines) {
+#       if (ln.startsWith("#") || ln.trim().isEmpty()) continue;
+#       if (ln.startsWith("@ ")) { current = new ArrayList<String>(); scenarios.add(current); }
+#       current.add(ln);
+#     }
+#     for (List<String> sc : scenarios) {
+#       line(sc.get(0));
+#       Ctx x = new Ctx();
+#       for (String ln : sc.subList(1, sc.size())) {
+#         line("A " + ln.trim());
+#         try {
+#           exec(x, ln.trim().split("\\s+"));
+#         } catch (Throwable ex) {
+#           line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#         }
+#       }
+#     }
+#   }
+# }
+@ RoomController(Home, UserPreferences, ViewFactory, ContentManager, UndoableEditSupport) edits nothing when no room is selected (RMC:99-112, 117-185, 238-250, 415-433)
+A new
+A state
+S name=null av=null fv=null fc=null fp=null fs=null ft=null cv=null cc=null cp=null cs=null cf=null ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+A view
+F createRoomView preferences controller
+V displayView null
+@ RoomController(...) takes the values of one room (RMC:252-413)
+A room r 0,0 300,0 300,300 0,300
+A rset r Name Kitchen
+A rset r AreaVisible true
+A rset r FloorVisible false
+A rset r FloorColor c:FF112233
+A rset r FloorShininess 0.25
+A rset r CeilingVisible false
+A rset r CeilingColor c:FF445566
+A rset r CeilingShininess 0.5
+A rset r CeilingFlat true
+A select r
+A new
+A state
+S name=Kitchen av=true fv=false fc=-15654349 fp=COLORED fs=0.25 ft=null cv=false cc=-12298906 cp=COLORED cs=0.5 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) takes the textures of one room (RMC:298-328, 362-392)
+A room r 0,0 300,0 300,300 0,300
+A rset r FloorTexture tex:oak
+A rset r CeilingTexture tex:pine
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=TEXTURED fs=0.0 ft=tex:oak cv=true cc=null cp=TEXTURED cs=0.0 cf=true ct=tex:pine split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) takes the default paint of one room with no colour and no texture (RMC:298-328, 372-392)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) takes what two selected rooms share (RMC:252-413)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A rset r Name Hall
+A rset s Name Hall
+A rset r AreaVisible true
+A rset s AreaVisible true
+A rset r FloorVisible false
+A rset s FloorVisible false
+A rset r FloorColor c:FF112233
+A rset s FloorColor c:FF112233
+A rset r FloorShininess 0.25
+A rset s FloorShininess 0.25
+A rset r CeilingVisible false
+A rset s CeilingVisible false
+A rset r CeilingTexture tex:pine
+A rset s CeilingTexture tex:pine
+A rset r CeilingShininess 0.75
+A rset s CeilingShininess 0.75
+A rset r CeilingFlat true
+A rset s CeilingFlat true
+A select r s
+A new
+A state
+S name=Hall av=true fv=false fc=-15654349 fp=COLORED fs=0.25 ft=null cv=false cc=null cp=TEXTURED cs=0.75 cf=true ct=tex:pine split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) leaves empty what two selected rooms do not share (RMC:252-413)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A rset r Name Hall
+A rset s Name Cellar
+A rset r AreaVisible true
+A rset s AreaVisible false
+A rset r FloorVisible false
+A rset s FloorVisible true
+A rset r FloorColor c:FF112233
+A rset s FloorColor c:FF445566
+A rset r FloorShininess 0.25
+A rset s FloorShininess 0.5
+A rset r CeilingVisible false
+A rset s CeilingVisible true
+A rset r CeilingTexture tex:pine
+A rset s CeilingTexture tex:oak
+A rset r CeilingShininess 0.75
+A rset s CeilingShininess 0.25
+A rset r CeilingFlat true
+A rset s CeilingFlat false
+A select r s
+A new
+A state
+S name=null av=null fv=null fc=null fp=null fs=null ft=null cv=null cc=null cp=null cs=null cf=null ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) leaves the name empty when the first room has none, and takes a colour or a texture over the default paint (RMC:252-264, 298-328, 362-392)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A rset s Name Cellar
+A rset r FloorColor c:FF112233
+A rset s FloorTexture tex:oak
+A rset r CeilingTexture tex:oak
+A rset s CeilingColor c:FF112233
+A select r s
+A new
+A state
+S name=null av=true fv=true fc=null fp=null fs=0.0 ft=null cv=true cc=null cp=null cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) tells a colour from a texture among rooms with the same floor (RMC:286-328)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A rset r FloorColor c:FF112233
+A rset s FloorColor c:FF112233
+A rset r FloorTexture tex:oak
+A rset r CeilingTexture tex:oak
+A rset s CeilingTexture tex:oak
+A select r s
+A new
+A state
+S name=null av=true fv=true fc=-15654349 fp=COLORED fs=0.0 ft=null cv=true cc=null cp=TEXTURED cs=0.0 cf=true ct=tex:oak split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) edits the sides of the walls round the room (RMC:415-640, 642-672)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A selection
+SEL r
+@ RoomController(...) takes the colour, texture, shininess and baseboard the wall sides share (RMC:435-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideColor c:FF112233
+A wset w1 RightSideColor c:FF112233
+A wset w2 LeftSideColor c:FF112233
+A wset w2 RightSideColor c:FF112233
+A wset w3 LeftSideColor c:FF112233
+A wset w3 RightSideColor c:FF112233
+A wset w4 LeftSideColor c:FF112233
+A wset w4 RightSideColor c:FF112233
+A wset w1 LeftSideShininess 0.25
+A wset w1 RightSideShininess 0.25
+A wset w2 LeftSideShininess 0.25
+A wset w2 RightSideShininess 0.25
+A wset w3 LeftSideShininess 0.25
+A wset w3 RightSideShininess 0.25
+A wset w4 LeftSideShininess 0.25
+A wset w4 RightSideShininess 0.25
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w1 RightSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w2 RightSideBaseboard bb:2,10,FF778899,-
+A wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w3 RightSideBaseboard bb:2,10,FF778899,-
+A wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w4 RightSideBaseboard bb:2,10,FF778899,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=-15654349 wp=COLORED wsh=0.25 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=-8943463 paint=COLORED tex=null
+@ RoomController(...) takes the texture and the baseboard texture the wall sides share (RMC:452-470, 594-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideTexture tex:oak
+A wset w1 RightSideTexture tex:oak
+A wset w2 LeftSideTexture tex:oak
+A wset w2 RightSideTexture tex:oak
+A wset w3 LeftSideTexture tex:oak
+A wset w3 RightSideTexture tex:oak
+A wset w4 LeftSideTexture tex:oak
+A wset w4 RightSideTexture tex:oak
+A wset w1 LeftSideBaseboard bb:3,12,-,pine
+A wset w1 RightSideBaseboard bb:3,12,-,pine
+A wset w2 LeftSideBaseboard bb:3,12,-,pine
+A wset w2 RightSideBaseboard bb:3,12,-,pine
+A wset w3 LeftSideBaseboard bb:3,12,-,pine
+A wset w3 RightSideBaseboard bb:3,12,-,pine
+A wset w4 LeftSideBaseboard bb:3,12,-,pine
+A wset w4 RightSideBaseboard bb:3,12,-,pine
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=TEXTURED wsh=0.0 wt=tex:oak | B vis=true th=3.0 h=12.0 max=250.0 color=null paint=TEXTURED tex=tex:pine
+@ RoomController(...) leaves empty what the wall sides do not share (RMC:435-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideColor c:FF112233
+A wset w1 RightSideColor c:FF112233
+A wset w2 LeftSideColor c:FF445566
+A wset w2 RightSideColor c:FF445566
+A wset w1 LeftSideShininess 0.25
+A wset w1 RightSideShininess 0.25
+A wset w2 LeftSideShininess 0.5
+A wset w2 RightSideShininess 0.5
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w1 RightSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:3,12,FF778800,-
+A wset w2 RightSideBaseboard bb:3,12,FF778800,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=250.0 color=null paint=null tex=null
+@ RoomController(...) tells a baseboard from none and a baseboard colour from a texture (RMC:509-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w1 RightSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:2,10,-,oak
+A wset w2 RightSideBaseboard bb:2,10,-,oak
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=null th=null h=null max=250.0 color=null paint=null tex=null
+@ RoomController(...) takes the baseboards of sides with a colour, a texture or none (RMC:509-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,-,-
+A wset w1 RightSideBaseboard bb:2,10,-,-
+A wset w2 LeftSideBaseboard bb:2,10,-,-
+A wset w2 RightSideBaseboard bb:2,10,-,-
+A wset w3 LeftSideBaseboard bb:2,10,-,-
+A wset w3 RightSideBaseboard bb:2,10,-,-
+A wset w4 LeftSideBaseboard bb:2,10,-,-
+A wset w4 RightSideBaseboard bb:2,10,-,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=null paint=DEFAULT tex=null
+@ RoomController(...) tells apart baseboard colours, textures and sizes among the wall sides (RMC:526-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w1 RightSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:2,10,FF778800,-
+A wset w2 RightSideBaseboard bb:2,10,FF778800,-
+A wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w3 RightSideBaseboard bb:2,10,FF778899,-
+A wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w4 RightSideBaseboard bb:2,10,FF778899,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+@ RoomController(...) tells apart baseboard textures among the wall sides (RMC:594-612)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,-,oak
+A wset w1 RightSideBaseboard bb:2,10,-,oak
+A wset w2 LeftSideBaseboard bb:2,10,-,pine
+A wset w2 RightSideBaseboard bb:2,10,-,pine
+A wset w3 LeftSideBaseboard bb:2,10,-,oak
+A wset w3 RightSideBaseboard bb:2,10,-,oak
+A wset w4 LeftSideBaseboard bb:2,10,-,oak
+A wset w4 RightSideBaseboard bb:2,10,-,oak
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+@ RoomController(...) takes the baseboard of the preferences for sides with none, and the tallest wall (RMC:526-574)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A prefs baseboardThickness 3
+A prefs baseboardHeight 9
+A wset w2 Height 300
+A wset w3 Height 200
+A wset w3 HeightAtEnd 320
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=3.0 h=9.0 max=320.0 color=null paint=DEFAULT tex=null
+@ RoomController(...) takes a baseboard thickness that differs from the preferences (RMC:526-543)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,-,-
+A wset w1 RightSideBaseboard bb:2,10,-,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=null th=null h=null max=250.0 color=null paint=DEFAULT tex=null
+@ RoomController(...) ignores the walls of other levels and of levels not viewable (RMC:642-672)
+A level l0 Ground 0 12 250
+A level l1 Upper 262 12 250
+A selectlevel l0
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A selectlevel l1
+A wall u1 0 0 300 0 10 250
+A wset u1 LeftSideColor c:FF112233
+A wset u1 RightSideColor c:FF112233
+A selectlevel l0
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A selectlevel l1
+A room q 0,0 300,0 300,300 0,300
+A select q
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=-15654349 wp=COLORED wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A lviewable l1 false
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) edits no wall side of a room on a level that has no wall at it (RMC:415-432, 642-672)
+A room r 0,0 300,0 300,300 0,300
+A wall far 1000 1000 1300 1000 10 250
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController(...) knows when the surrounding walls need to be split (RMC:420, 1170-1328)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wall b 150 -50 150 150 10 250
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=true ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A selection
+SEL r
+@ RoomController(...) ignores a round wall when it looks for walls to split (RMC:1186-1190)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wset a ArcExtent 1
+A wall b 150 -50 150 150 10 250
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=true ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ RoomController setters fire a property change for a new value and none for the same value (RMC:786-1076)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A call c.setName Hall
+E NAME null 'Hall'
+A call c.setName Hall
+A call c.setName null
+E NAME 'Hall' null
+A call c.setAreaVisible false
+E AREA_VISIBLE true false
+A call c.setAreaVisible false
+A call c.setAreaVisible null
+E AREA_VISIBLE false null
+A call c.setFloorVisible false
+E FLOOR_VISIBLE true false
+A call c.setFloorVisible false
+A call c.setFloorVisible null
+E FLOOR_VISIBLE false null
+A call c.setFloorShininess 0.5
+E FLOOR_SHININESS 0.0 0.5
+A call c.setFloorShininess 0.5
+A call c.setFloorShininess null
+E FLOOR_SHININESS 0.5 null
+A call c.setCeilingVisible false
+E CEILING_VISIBLE true false
+A call c.setCeilingVisible false
+A call c.setCeilingVisible null
+E CEILING_VISIBLE false null
+A call c.setCeilingShininess 0.5
+E CEILING_SHININESS 0.0 0.5
+A call c.setCeilingShininess 0.5
+A call c.setCeilingShininess null
+E CEILING_SHININESS 0.5 null
+A call c.setCeilingFlat false
+E CEILING_FLAT true false
+A call c.setCeilingFlat false
+A call c.setCeilingFlat null
+E CEILING_FLAT false null
+A call c.setWallSidesShininess 0.5
+E WALL_SIDES_SHININESS null 0.5
+A call c.setWallSidesShininess 0.5
+A call c.setWallSidesShininess null
+E WALL_SIDES_SHININESS 0.5 null
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setSplitSurroundingWalls true
+A call c.setSplitSurroundingWalls false
+E SPLIT_SURROUNDING_WALLS true false
+A state
+S name=null av=null fv=null fc=null fp=DEFAULT fs=null ft=null cv=null cc=null cp=DEFAULT cs=null cf=null ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController.setFloorColor, setCeilingColor and setWallSidesColor make the paint colored, and the paints change by themselves (RMC:840-858, 914-932, 1020-1040)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A select r
+A new
+A call c.setFloorColor c:FF112233
+E FLOOR_COLOR null -15654349
+E FLOOR_PAINT DEFAULT COLORED
+A call c.setFloorColor c:FF112233
+A call c.setFloorColor null
+E FLOOR_COLOR -15654349 null
+A call c.setFloorPaint e:TEXTURED
+E FLOOR_PAINT COLORED TEXTURED
+A call c.setFloorPaint e:TEXTURED
+A call c.setFloorPaint null
+E FLOOR_PAINT TEXTURED null
+A call c.setCeilingColor c:FF445566
+E CEILING_COLOR null -12298906
+E CEILING_PAINT DEFAULT COLORED
+A call c.setCeilingColor c:FF445566
+A call c.setCeilingColor null
+E CEILING_COLOR -12298906 null
+A call c.setCeilingPaint e:DEFAULT
+E CEILING_PAINT COLORED DEFAULT
+A call c.setCeilingPaint e:DEFAULT
+A call c.setWallSidesColor c:FF778899
+E WALL_SIDES_COLOR null -8943463
+E WALL_SIDES_PAINT DEFAULT COLORED
+A call c.setWallSidesColor c:FF778899
+A call c.setWallSidesColor null
+E WALL_SIDES_COLOR -8943463 null
+A call c.setWallSidesPaint e:TEXTURED
+E WALL_SIDES_PAINT COLORED TEXTURED
+A call c.setWallSidesPaint e:TEXTURED
+A state
+S name=null av=true fv=true fc=null fp=null fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=TEXTURED wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ The texture controllers of RoomController make the paint textured, and have their titles (RMC:117-185)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A select r
+A new
+A call ft.setTexture tex:oak
+E FLOOR_PAINT DEFAULT TEXTURED
+EF TEXTURE null tex:oak
+A call ft.setTexture tex:oak
+A call ft.setTexture null
+EF TEXTURE tex:oak null
+A call ct.setTexture tex:pine
+E CEILING_PAINT DEFAULT TEXTURED
+EC TEXTURE null tex:pine
+A call wt.setTexture tex:oak
+E WALL_SIDES_PAINT DEFAULT TEXTURED
+EW TEXTURE null tex:oak
+A call b.setColor c:FF112233
+EB COLOR null -15654349
+EB PAINT DEFAULT COLORED
+A call bt.setTexture tex:pine
+EB PAINT COLORED TEXTURED
+EBT TEXTURE null tex:pine
+A state
+S name=null av=true fv=true fc=null fp=TEXTURED fs=0.0 ft=null cv=true cc=null cp=TEXTURED cs=0.0 cf=true ct=tex:pine split=false needed=false ed=1111111111111111 wc=null wp=TEXTURED wsh=0.0 wt=tex:oak | B vis=false th=1.0 h=7.0 max=250.0 color=-15654349 paint=TEXTURED tex=tex:pine
+A view
+F createRoomView preferences controller
+V displayView null
+@ RoomController.isPropertyEditable is true for the room properties and follows the wall sides for the others (RMC:222-235)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+A call c.isPropertyEditable e:NAME
+@ RoomController.modifyRooms() changes nothing for a selection of no room, and without undo support posts no edit (RMC:1081-1168)
+A room r 0,0 300,0 300,300 0,300
+A new
+A modify
+A select r
+A new
+A call c.setName Hall
+E NAME null 'Hall'
+A modify
+P addAutoCompletionString 'RoomName' 'Hall'
+A rooms
+R r name=Hall av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+@ RoomController.modifyRooms() applies the edited values to the rooms, which undo and redo restore (RMC:1081-1168, 1349-1475, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A listen r
+A listen s
+A rset s Name Cellar
+M s NAME null 'Cellar'
+A rset s FloorColor c:FF112233
+M s FLOOR_COLOR null -15654349
+A rset s CeilingTexture tex:pine
+M s CEILING_TEXTURE null tex:pine
+A select r s
+A new undo
+A call c.setName Hall
+E NAME null 'Hall'
+A call c.setAreaVisible false
+E AREA_VISIBLE true false
+A call c.setFloorVisible false
+E FLOOR_VISIBLE true false
+A call c.setFloorColor c:FF445566
+E FLOOR_COLOR null -12298906
+E FLOOR_PAINT null COLORED
+A call c.setFloorShininess 0.5
+E FLOOR_SHININESS 0.0 0.5
+A call c.setCeilingVisible false
+E CEILING_VISIBLE true false
+A call ct.setTexture tex:oak
+E CEILING_PAINT null TEXTURED
+EC TEXTURE null tex:oak
+A call c.setCeilingShininess 0.25
+E CEILING_SHININESS 0.0 0.25
+A call c.setCeilingFlat false
+E CEILING_FLAT true false
+A modify
+M r NAME null 'Hall'
+M r AREA_VISIBLE true false
+M r FLOOR_VISIBLE true false
+M r FLOOR_COLOR null -12298906
+M r FLOOR_SHININESS 0.0 0.5
+M r CEILING_VISIBLE true false
+M r CEILING_TEXTURE null tex:oak
+M r CEILING_SHININESS 0.0 0.25
+M r CEILING_FLAT true false
+M s NAME 'Cellar' 'Hall'
+M s AREA_VISIBLE true false
+M s FLOOR_VISIBLE true false
+M s FLOOR_COLOR -15654349 -12298906
+M s FLOOR_SHININESS 0.0 0.5
+M s CEILING_VISIBLE true false
+M s CEILING_TEXTURE tex:pine tex:oak
+M s CEILING_SHININESS 0.0 0.25
+M s CEILING_FLAT true false
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+P addAutoCompletionString 'RoomName' 'Hall'
+A rooms
+R r name=Hall av=false fv=false fc=-12298906 ft=null fs=0.5 cv=false cc=null ct=tex:oak cs=0.25 cf=false lvl=null
+R s name=Hall av=false fv=false fc=-12298906 ft=null fs=0.5 cv=false cc=null ct=tex:oak cs=0.25 cf=false lvl=null
+A selection
+SEL r s
+A undo 0
+M r NAME 'Hall' null
+M r AREA_VISIBLE false true
+M r FLOOR_VISIBLE false true
+M r FLOOR_COLOR -12298906 null
+M r FLOOR_SHININESS 0.5 0.0
+M r CEILING_VISIBLE false true
+M r CEILING_TEXTURE tex:oak null
+M r CEILING_SHININESS 0.25 0.0
+M r CEILING_FLAT false true
+M s NAME 'Hall' 'Cellar'
+M s AREA_VISIBLE false true
+M s FLOOR_VISIBLE false true
+M s FLOOR_COLOR -12298906 -15654349
+M s FLOOR_SHININESS 0.5 0.0
+M s CEILING_VISIBLE false true
+M s CEILING_TEXTURE tex:oak tex:pine
+M s CEILING_SHININESS 0.25 0.0
+M s CEILING_FLAT false true
+A rooms
+R r name=null av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+R s name=Cellar av=true fv=true fc=-15654349 ft=null fs=0.0 cv=true cc=null ct=tex:pine cs=0.0 cf=true lvl=null
+A selection
+SEL r s
+A redo 0
+M r NAME null 'Hall'
+M r AREA_VISIBLE true false
+M r FLOOR_VISIBLE true false
+M r FLOOR_COLOR null -12298906
+M r FLOOR_SHININESS 0.0 0.5
+M r CEILING_VISIBLE true false
+M r CEILING_TEXTURE null tex:oak
+M r CEILING_SHININESS 0.0 0.25
+M r CEILING_FLAT true false
+M s NAME 'Cellar' 'Hall'
+M s AREA_VISIBLE true false
+M s FLOOR_VISIBLE true false
+M s FLOOR_COLOR -15654349 -12298906
+M s FLOOR_SHININESS 0.0 0.5
+M s CEILING_VISIBLE true false
+M s CEILING_TEXTURE tex:pine tex:oak
+M s CEILING_SHININESS 0.0 0.25
+M s CEILING_FLAT true false
+A rooms
+R r name=Hall av=false fv=false fc=-12298906 ft=null fs=0.5 cv=false cc=null ct=tex:oak cs=0.25 cf=false lvl=null
+R s name=Hall av=false fv=false fc=-12298906 ft=null fs=0.5 cv=false cc=null ct=tex:oak cs=0.25 cf=false lvl=null
+A undo 0
+M r NAME 'Hall' null
+M r AREA_VISIBLE false true
+M r FLOOR_VISIBLE false true
+M r FLOOR_COLOR -12298906 null
+M r FLOOR_SHININESS 0.5 0.0
+M r CEILING_VISIBLE false true
+M r CEILING_TEXTURE tex:oak null
+M r CEILING_SHININESS 0.25 0.0
+M r CEILING_FLAT false true
+M s NAME 'Hall' 'Cellar'
+M s AREA_VISIBLE false true
+M s FLOOR_VISIBLE false true
+M s FLOOR_COLOR -12298906 -15654349
+M s FLOOR_SHININESS 0.5 0.0
+M s CEILING_VISIBLE false true
+M s CEILING_TEXTURE tex:oak tex:pine
+M s CEILING_SHININESS 0.25 0.0
+M s CEILING_FLAT false true
+A undo 0
+X javax.swing.undo.CannotUndoException: null
+A redo 0
+M r NAME null 'Hall'
+M r AREA_VISIBLE true false
+M r FLOOR_VISIBLE true false
+M r FLOOR_COLOR null -12298906
+M r FLOOR_SHININESS 0.0 0.5
+M r CEILING_VISIBLE true false
+M r CEILING_TEXTURE null tex:oak
+M r CEILING_SHININESS 0.0 0.25
+M r CEILING_FLAT true false
+M s NAME 'Cellar' 'Hall'
+M s AREA_VISIBLE true false
+M s FLOOR_VISIBLE true false
+M s FLOOR_COLOR -15654349 -12298906
+M s FLOOR_SHININESS 0.0 0.5
+M s CEILING_VISIBLE true false
+M s CEILING_TEXTURE tex:pine tex:oak
+M s CEILING_SHININESS 0.0 0.25
+M s CEILING_FLAT true false
+A redo 0
+X javax.swing.undo.CannotRedoException: null
+@ RoomController.modifyRooms() leaves what the dialog left empty, and puts the default paint (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A rset r FloorColor c:FF112233
+A rset s CeilingTexture tex:pine
+A rset r Name Hall
+A rset s Name Cellar
+A rset r AreaVisible false
+A listen r
+A listen s
+A select r s
+A new undo
+A state
+S name=null av=null fv=true fc=null fp=null fs=0.0 ft=null cv=true cc=null cp=null cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A rooms
+R r name=Hall av=false fv=true fc=-15654349 ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+R s name=Cellar av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=tex:pine cs=0.0 cf=true lvl=null
+A undo 0
+A rooms
+R r name=Hall av=false fv=true fc=-15654349 ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+R s name=Cellar av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=tex:pine cs=0.0 cf=true lvl=null
+A call c.setFloorPaint e:DEFAULT
+E FLOOR_PAINT null DEFAULT
+A call c.setCeilingPaint e:DEFAULT
+E CEILING_PAINT null DEFAULT
+A modify
+M r FLOOR_COLOR -15654349 null
+M s CEILING_TEXTURE tex:pine null
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A rooms
+R r name=Hall av=false fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+R s name=Cellar av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+A undo 1
+M r FLOOR_COLOR null -15654349
+M s CEILING_TEXTURE null tex:pine
+A rooms
+R r name=Hall av=false fv=true fc=-15654349 ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+R s name=Cellar av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=tex:pine cs=0.0 cf=true lvl=null
+A redo 1
+M r FLOOR_COLOR -15654349 null
+M s CEILING_TEXTURE tex:pine null
+A rooms
+R r name=Hall av=false fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+R s name=Cellar av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+@ RoomController.modifyRooms() paints the floor and the ceiling with a colour and a texture (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A rset r CeilingColor c:FF112233
+A rset r FloorTexture tex:oak
+A select r
+A new undo
+A call c.setFloorPaint e:COLORED
+E FLOOR_PAINT TEXTURED COLORED
+A call c.setFloorColor c:FF445566
+E FLOOR_COLOR null -12298906
+A call c.setCeilingPaint e:TEXTURED
+E CEILING_PAINT COLORED TEXTURED
+A call ct.setTexture tex:pine
+EC TEXTURE null tex:pine
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A rooms
+R r name=null av=true fv=true fc=-12298906 ft=null fs=0.0 cv=true cc=null ct=tex:pine cs=0.0 cf=true lvl=null
+A undo 0
+A rooms
+R r name=null av=true fv=true fc=null ft=tex:oak fs=0.0 cv=true cc=-15654349 ct=null cs=0.0 cf=true lvl=null
+A redo 0
+A rooms
+R r name=null av=true fv=true fc=-12298906 ft=null fs=0.0 cv=true cc=null ct=tex:pine cs=0.0 cf=true lvl=null
+@ RoomController.modifyRooms() paints the wall sides with a colour, a texture or the default, and shininess (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideTexture tex:oak
+A wset w2 RightSideColor c:FF112233
+A listen w1
+A listen w2
+A select r
+A new undo
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT null COLORED
+A call c.setWallSidesShininess 0.5
+E WALL_SIDES_SHININESS 0.0 0.5
+A modify
+M w1 RIGHT_SIDE_COLOR null -12298906
+M w1 RIGHT_SIDE_SHININESS 0.0 0.5
+M w2 RIGHT_SIDE_COLOR -15654349 -12298906
+M w2 RIGHT_SIDE_SHININESS 0.0 0.5
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=tex:oak rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A undo 0
+M w1 RIGHT_SIDE_COLOR -12298906 null
+M w1 RIGHT_SIDE_SHININESS 0.5 0.0
+M w2 RIGHT_SIDE_COLOR -12298906 -15654349
+M w2 RIGHT_SIDE_SHININESS 0.5 0.0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=-15654349 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 0
+M w1 RIGHT_SIDE_COLOR null -12298906
+M w1 RIGHT_SIDE_SHININESS 0.0 0.5
+M w2 RIGHT_SIDE_COLOR -15654349 -12298906
+M w2 RIGHT_SIDE_SHININESS 0.0 0.5
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=tex:oak rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A call wt.setTexture tex:pine
+E WALL_SIDES_PAINT COLORED TEXTURED
+EW TEXTURE null tex:pine
+A modify
+M w1 RIGHT_SIDE_COLOR -12298906 null
+M w1 RIGHT_SIDE_TEXTURE null tex:pine
+M w2 RIGHT_SIDE_COLOR -12298906 null
+M w2 RIGHT_SIDE_TEXTURE null tex:pine
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A undo 1
+M w1 RIGHT_SIDE_COLOR null -12298906
+M w1 RIGHT_SIDE_TEXTURE tex:pine null
+M w2 RIGHT_SIDE_COLOR null -12298906
+M w2 RIGHT_SIDE_TEXTURE tex:pine null
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=tex:oak rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 1
+M w1 RIGHT_SIDE_COLOR -12298906 null
+M w1 RIGHT_SIDE_TEXTURE null tex:pine
+M w2 RIGHT_SIDE_COLOR -12298906 null
+M w2 RIGHT_SIDE_TEXTURE null tex:pine
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A call c.setWallSidesPaint e:DEFAULT
+E WALL_SIDES_PAINT TEXTURED DEFAULT
+A modify
+M w1 RIGHT_SIDE_TEXTURE tex:pine null
+M w2 RIGHT_SIDE_TEXTURE tex:pine null
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A undo 2
+M w1 RIGHT_SIDE_TEXTURE null tex:pine
+M w2 RIGHT_SIDE_TEXTURE null tex:pine
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=tex:pine ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 2
+M w1 RIGHT_SIDE_TEXTURE tex:pine null
+M w2 RIGHT_SIDE_TEXTURE tex:pine null
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.5 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+@ RoomController.modifyRooms() makes, changes and removes the baseboards of the wall sides (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w2 RightSideBaseboard bb:3,12,-,oak
+A select r
+A new undo
+A call b.setVisible true
+EB VISIBLE null true
+A call b.setThickness 4
+EB THICKNESS null 4.0
+A call b.setHeight 9
+EB HEIGHT null 9.0
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:oak) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w3 we=item:w1
+A undo 0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(3.0/12.0/null/tex:oak) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:oak) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w3 we=item:w1
+A call b.setPaint e:COLORED
+EB PAINT null COLORED
+A call b.setColor c:FF112233
+EB COLOR null -15654349
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/-15654349/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/-15654349/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/-15654349/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/-15654349/null) ws=item:w3 we=item:w1
+A call b.setPaint e:TEXTURED
+EB PAINT COLORED TEXTURED
+A call bt.setTexture tex:pine
+EBT TEXTURE null tex:pine
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/tex:pine) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:pine) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:pine) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:pine) ws=item:w3 we=item:w1
+A call b.setPaint e:DEFAULT
+EB PAINT TEXTURED DEFAULT
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w3 we=item:w1
+A call b.setVisible false
+EB VISIBLE true false
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A undo 4
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w3 we=item:w1
+A undo 3
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/tex:pine) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:pine) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:pine) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/tex:pine) ws=item:w3 we=item:w1
+A redo 3
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=BB(4.0/9.0/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/9.0/null/null) ws=item:w3 we=item:w1
+@ RoomController.modifyRooms() leaves the baseboards as they are when their visibility is not edited (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w2 RightSideBaseboard bb:3,12,-,oak
+A select r
+A new undo
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=null th=null h=null max=250.0 color=null paint=null tex=null
+A call b.setThickness 4
+EB THICKNESS null 4.0
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/12.0/null/tex:oak) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A call b.setPaint e:COLORED
+EB PAINT null COLORED
+A call b.setColor null
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/12.0/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A call b.setPaint e:TEXTURED
+EB PAINT COLORED TEXTURED
+A call bt.setTexture null
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(4.0/12.0/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+@ RoomController.modifyRooms() takes the baseboard sizes of the preferences for new baseboards, in inches (RMC:1081-1168, 1477-1661)
+A prefs unit INCH
+A prefs baseboardThickness 0.5
+A prefs baseboardHeight 4
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A select r
+A new undo
+A call b.setVisible true
+EB VISIBLE false true
+A call b.setThickness in:0.75
+EB THICKNESS 0.5 1.905
+A call b.setHeight in:10.5
+EB HEIGHT 4.0 26.67
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w3 we=item:w1
+A undo 0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/26.67/null/null) ws=item:w3 we=item:w1
+A call b.setHeight in:6
+EB HEIGHT 26.67 15.24
+A call b.setThickness null
+EB THICKNESS 1.905 null
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/15.24/null/null) ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/15.24/null/null) ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/15.24/null/null) ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=BB(1.905/15.24/null/null) ws=item:w3 we=item:w1
+@ RoomController.modifyRooms() records the room name for auto completion and nothing for no name (RMC:1081-1168)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new undo
+A call c.setName Hall
+E NAME null 'Hall'
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+P addAutoCompletionString 'RoomName' 'Hall'
+A call c.setName null
+E NAME 'Hall' null
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+@ RoomController.modifyRooms() splits the surrounding walls that cross another wall, and undo and redo put them back (RMC:1081-1168, 1170-1328, 1349-1475)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wall b 150 -50 150 150 10 250
+A listen a
+A listen b
+A wset a LeftSideColor c:FF112233
+M a LEFT_SIDE_COLOR null -15654349
+A select r a
+A new undo
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=true ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=-15654349 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=-15654349 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W n3 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 150.0 0.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A selection
+SEL r n1 n2
+A rooms
+R r name=null av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+A undo 0
+A walls
+W a 0.0 0.0 300.0 0.0 lvl=null lc=-15654349 rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W b 150.0 -50.0 150.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A selection
+SEL r a
+A redo 0
+A walls
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=-15654349 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=-15654349 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W n3 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 150.0 0.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A selection
+SEL r n1 n2
+@ RoomController.modifyRooms() does not split the walls when the dialog did not ask (RMC:1129-1137)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wall b 150 -50 150 150 10 250
+A select r
+A new undo
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W b 150.0 -50.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A selection
+SEL r
+@ RoomController.modifyRooms() splits joined walls, keeps the levels and the joins, and splits a wall twice (RMC:1170-1328)
+A level l0 Ground 0 12 250
+A selectlevel l0
+A room r 0,0 300,0 300,300 0,300
+A wall a -50 0 350 0 10 250
+A wall p 0 0 -50 0 10 250
+A wat a start p
+A wat p start a
+A wall b 100 -50 100 150 10 250
+A wall d 200 -50 200 150 10 250
+A wall e 350 0 400 0 10 250
+A wat a end e
+A wat e start a
+A select r a
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W p 0.0 0.0 -50.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W e 350.0 0.0 400.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n2 we=null
+W n1 -50.0 0.0 100.0 0.0 lvl=level:Ground lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:n3
+W n4 100.0 -50.0 100.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n5
+W n5 100.0 0.0 100.0 150.0 lvl=level:Ground lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n4 we=null
+W n6 200.0 -50.0 200.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n7
+W n7 200.0 0.0 200.0 150.0 lvl=level:Ground lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n6 we=null
+W n3 100.0 0.0 200.0 0.0 lvl=level:Ground lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=item:n2
+W n2 200.0 0.0 350.0 0.0 lvl=level:Ground lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=item:e
+A selection
+SEL r n1 n3 n2
+A undo 0
+A walls
+W p 0.0 0.0 -50.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:a we=null
+W e 350.0 0.0 400.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:a we=null
+W a -50.0 0.0 350.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:e
+W b 100.0 -50.0 100.0 150.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W d 200.0 -50.0 200.0 150.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A selection
+SEL r a
+A redo 0
+A walls
+W p 0.0 0.0 -50.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W e 350.0 0.0 400.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n2 we=null
+W n1 -50.0 0.0 100.0 0.0 lvl=level:Ground lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:n3
+W n4 100.0 -50.0 100.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n5
+W n5 100.0 0.0 100.0 150.0 lvl=level:Ground lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n4 we=null
+W n6 200.0 -50.0 200.0 0.0 lvl=level:Ground lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n7
+W n7 200.0 0.0 200.0 150.0 lvl=level:Ground lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n6 we=null
+W n3 100.0 0.0 200.0 0.0 lvl=level:Ground lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=item:n2
+W n2 200.0 0.0 350.0 0.0 lvl=level:Ground lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=item:e
+@ RoomController.modifyRooms() splits a sloping wall at the height of the split point, and ignores a round one (RMC:1170-1328)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 100
+A wset a HeightAtEnd 200
+A wall b 100 -50 100 150 10 250
+A wall c 200 -50 200 150 10 250
+A wset c ArcExtent 1
+A select r
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W c 200.0 -50.0 200.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W n1 0.0 0.0 100.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=100.0 he=133.33333 L=null R=null ws=null we=item:n2
+W n3 100.0 -50.0 100.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 100.0 0.0 100.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+W n2 100.0 0.0 200.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=133.33333 he=166.66666 L=null R=null ws=item:n1 we=item:n5
+W n5 200.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=166.66666 he=200.0 L=null R=null ws=item:n2 we=null
+A undo 0
+A walls
+W c 200.0 -50.0 200.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=100.0 he=200.0 L=null R=null ws=null we=null
+W b 100.0 -50.0 100.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A redo 0
+A walls
+W c 200.0 -50.0 200.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W n1 0.0 0.0 100.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=100.0 he=133.33333 L=null R=null ws=null we=item:n2
+W n3 100.0 -50.0 100.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 100.0 0.0 100.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+W n2 100.0 0.0 200.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=133.33333 he=166.66666 L=null R=null ws=item:n1 we=item:n5
+W n5 200.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=166.66666 he=200.0 L=null R=null ws=item:n2 we=null
+@ RoomController.modifyRooms() splits no wall too close to another (RMC:1170-1328)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wall b 2 -50 2 150 10 250
+A wall c 150 -50 150 150 4 250
+A select r
+A new undo
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=true ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W n3 2.0 -50.0 2.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 2.0 0.0 2.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+W n5 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n6
+W n6 150.0 0.0 150.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n5 we=null
+@ RoomController(...) takes the values of the wall sides drawn the other way (RMC:435-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 300 0 0 0 10 250
+A wall w2 0 0 0 300 10 250
+A wall w3 0 300 300 300 10 250
+A wall w4 300 300 300 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideColor c:FF112233
+A wset w2 LeftSideColor c:FF112233
+A wset w3 LeftSideColor c:FF112233
+A wset w4 LeftSideColor c:FF112233
+A wset w1 LeftSideShininess 0.25
+A wset w2 LeftSideShininess 0.25
+A wset w3 LeftSideShininess 0.25
+A wset w4 LeftSideShininess 0.25
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=-15654349 wp=COLORED wsh=0.25 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=-8943463 paint=COLORED tex=null
+@ RoomController(...) takes the textures of the wall sides drawn the other way (RMC:452-470, 594-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 300 0 0 0 10 250
+A wall w2 0 0 0 300 10 250
+A wall w3 0 300 300 300 10 250
+A wall w4 300 300 300 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideTexture tex:oak
+A wset w2 LeftSideTexture tex:oak
+A wset w3 LeftSideTexture tex:oak
+A wset w4 LeftSideTexture tex:oak
+A wset w1 LeftSideBaseboard bb:3,12,-,pine
+A wset w2 LeftSideBaseboard bb:3,12,-,pine
+A wset w3 LeftSideBaseboard bb:3,12,-,pine
+A wset w4 LeftSideBaseboard bb:3,12,-,pine
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=TEXTURED wsh=0.0 wt=tex:oak | B vis=true th=3.0 h=12.0 max=250.0 color=null paint=TEXTURED tex=tex:pine
+@ RoomController(...) leaves empty what the wall sides drawn the other way do not share (RMC:435-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 300 0 0 0 10 250
+A wall w2 0 0 0 300 10 250
+A wall w3 0 300 300 300 10 250
+A wall w4 300 300 300 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideColor c:FF112233
+A wset w2 LeftSideColor c:FF445566
+A wset w1 LeftSideShininess 0.25
+A wset w2 LeftSideShininess 0.5
+A wset w1 LeftSideTexture tex:oak
+A wset w2 LeftSideTexture tex:pine
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:3,12,FF778800,-
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=250.0 color=null paint=null tex=null
+@ RoomController(...) tells baseboards that differ in colour, texture and presence on the sides drawn the other way (RMC:509-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 300 0 0 0 10 250
+A wall w2 0 0 0 300 10 250
+A wall w3 0 300 300 300 10 250
+A wall w4 300 300 300 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w2 LeftSideBaseboard bb:2,10,-,oak
+A wset w3 LeftSideBaseboard bb:2,10,-,pine
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=null th=null h=null max=250.0 color=null paint=null tex=null
+A wset w2 LeftSideBaseboard bb:2,10,FF778800,-
+A wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+A wset w4 LeftSideBaseboard bb:2,10,FF778899,-
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+A wset w1 LeftSideBaseboard bb:2,10,-,oak
+A wset w2 LeftSideBaseboard bb:2,10,-,oak
+A wset w3 LeftSideBaseboard bb:2,10,-,pine
+A wset w4 LeftSideBaseboard bb:2,10,-,oak
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=2.0 h=10.0 max=250.0 color=null paint=null tex=null
+@ RoomController(...) edits the walls of a ring drawn partly the other way (RMC:415-640)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 300 300 0 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 0 0 300 10 250
+A wat w1 end w2
+A wat w2 end w1
+A wat w2 start w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 end w3
+A wat w4 start w1
+A wat w1 start w4
+A wset w1 RightSideColor c:FF112233
+A wset w2 LeftSideColor c:FF112233
+A wset w3 RightSideColor c:FF112233
+A wset w4 LeftSideColor c:FF112233
+A select r
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=-15654349 wp=COLORED wsh=0.0 wt=null | B vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ RoomController.modifyRooms() paints the floor with a texture and the ceiling with a colour (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A rset r FloorColor c:FF112233
+A rset r CeilingTexture tex:oak
+A select r
+A new undo
+A call c.setFloorPaint e:TEXTURED
+E FLOOR_PAINT COLORED TEXTURED
+A call ft.setTexture tex:pine
+EF TEXTURE null tex:pine
+A call c.setCeilingPaint e:COLORED
+E CEILING_PAINT TEXTURED COLORED
+A call c.setCeilingColor c:FF445566
+E CEILING_COLOR null -12298906
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A rooms
+R r name=null av=true fv=true fc=null ft=tex:pine fs=0.0 cv=true cc=-12298906 ct=null cs=0.0 cf=true lvl=null
+A undo 0
+A rooms
+R r name=null av=true fv=true fc=-15654349 ft=null fs=0.0 cv=true cc=null ct=tex:oak cs=0.0 cf=true lvl=null
+A redo 0
+A rooms
+R r name=null av=true fv=true fc=null ft=tex:pine fs=0.0 cv=true cc=-12298906 ct=null cs=0.0 cf=true lvl=null
+@ RoomController.modifyRooms() changes the sides of walls drawn the other way, which undo and redo restore (RMC:1081-1168, 1477-1661, 1663-1685)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 300 0 0 0 10 250
+A wall w2 0 0 0 300 10 250
+A wall w3 0 300 300 300 10 250
+A wall w4 300 300 300 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A wset w1 LeftSideTexture tex:oak
+A wset w2 LeftSideColor c:FF112233
+A wset w3 LeftSideBaseboard bb:2,10,FF778899,-
+A listen w1
+A select r
+A new undo
+A call c.setWallSidesPaint e:TEXTURED
+E WALL_SIDES_PAINT null TEXTURED
+A call wt.setTexture tex:pine
+EW TEXTURE null tex:pine
+A call c.setWallSidesShininess 0.5
+E WALL_SIDES_SHININESS 0.0 0.5
+A call b.setVisible true
+EB VISIBLE null true
+A call b.setPaint e:TEXTURED
+EB PAINT null TEXTURED
+A call bt.setTexture tex:oak
+EBT TEXTURE null tex:oak
+A modify
+M w1 LEFT_SIDE_TEXTURE tex:oak tex:pine
+M w1 LEFT_SIDE_SHININESS 0.0 0.5
+M w1 LEFT_SIDE_BASEBOARD null BB(1.0/7.0/null/tex:oak)
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 300.0 0.0 0.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w4 we=item:w2
+W w2 0.0 0.0 0.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w1 we=item:w3
+W w3 0.0 300.0 300.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/null/tex:oak) R=null ws=item:w2 we=item:w4
+W w4 300.0 300.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w3 we=item:w1
+A undo 0
+M w1 LEFT_SIDE_TEXTURE tex:pine tex:oak
+M w1 LEFT_SIDE_SHININESS 0.5 0.0
+M w1 LEFT_SIDE_BASEBOARD BB(1.0/7.0/null/tex:oak) null
+A walls
+W w1 300.0 0.0 0.0 0.0 lvl=null lc=null rc=null lt=tex:oak rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 0.0 0.0 0.0 300.0 lvl=null lc=-15654349 rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 0.0 300.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/-8943463/null) R=null ws=item:w2 we=item:w4
+W w4 300.0 300.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 0
+M w1 LEFT_SIDE_TEXTURE tex:oak tex:pine
+M w1 LEFT_SIDE_SHININESS 0.0 0.5
+M w1 LEFT_SIDE_BASEBOARD null BB(1.0/7.0/null/tex:oak)
+A walls
+W w1 300.0 0.0 0.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w4 we=item:w2
+W w2 0.0 0.0 0.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w1 we=item:w3
+W w3 0.0 300.0 300.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/null/tex:oak) R=null ws=item:w2 we=item:w4
+W w4 300.0 300.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w3 we=item:w1
+A call b.setVisible false
+EB VISIBLE true false
+A modify
+M w1 LEFT_SIDE_BASEBOARD BB(1.0/7.0/null/tex:oak) null
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 300.0 0.0 0.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 0.0 0.0 0.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 0.0 300.0 300.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 300.0 300.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A undo 1
+M w1 LEFT_SIDE_BASEBOARD null BB(1.0/7.0/null/tex:oak)
+A walls
+W w1 300.0 0.0 0.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w4 we=item:w2
+W w2 0.0 0.0 0.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w1 we=item:w3
+W w3 0.0 300.0 300.0 300.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(2.0/10.0/null/tex:oak) R=null ws=item:w2 we=item:w4
+W w4 300.0 300.0 300.0 0.0 lvl=null lc=null rc=null lt=tex:pine rt=null ls=0.5 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/null/tex:oak) R=null ws=item:w3 we=item:w1
+@ RoomController.modifyRooms() edits a ring drawn partly the other way (RMC:1081-1168, 1477-1661)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 300 300 0 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 0 0 300 10 250
+A wat w1 end w2
+A wat w2 end w1
+A wat w2 start w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 end w3
+A wat w4 start w1
+A wat w1 start w4
+A select r
+A new undo
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A call c.setWallSidesShininess 0.25
+E WALL_SIDES_SHININESS 0.0 0.25
+A call b.setVisible true
+EB VISIBLE false true
+A call b.setColor c:FF112233
+EB COLOR null -15654349
+EB PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.25 h=250.0 he=null L=null R=BB(1.0/7.0/-15654349/null) ws=item:w4 we=item:w2
+W w2 300.0 300.0 300.0 0.0 lvl=null lc=-12298906 rc=null lt=null rt=null ls=0.25 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/-15654349/null) R=null ws=item:w3 we=item:w1
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.25 h=250.0 he=null L=null R=BB(1.0/7.0/-15654349/null) ws=item:w2 we=item:w4
+W w4 0.0 0.0 0.0 300.0 lvl=null lc=-12298906 rc=null lt=null rt=null ls=0.25 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/-15654349/null) R=null ws=item:w1 we=item:w3
+A undo 0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 300.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 0.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+A redo 0
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.25 h=250.0 he=null L=null R=BB(1.0/7.0/-15654349/null) ws=item:w4 we=item:w2
+W w2 300.0 300.0 300.0 0.0 lvl=null lc=-12298906 rc=null lt=null rt=null ls=0.25 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/-15654349/null) R=null ws=item:w3 we=item:w1
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.25 h=250.0 he=null L=null R=BB(1.0/7.0/-15654349/null) ws=item:w2 we=item:w4
+W w4 0.0 0.0 0.0 300.0 lvl=null lc=-12298906 rc=null lt=null rt=null ls=0.25 rs=0.0 h=250.0 he=null L=BB(1.0/7.0/-15654349/null) R=null ws=item:w1 we=item:w3
+@ RoomController.modifyRooms() splits walls joined by their ends, which undo and redo join again (RMC:1170-1328, 1790-1900)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wall p 0 100 0 0 10 250
+A wat a start p
+A wat p end a
+A wall e 400 0 300 0 10 250
+A wat a end e
+A wat e end a
+A wall b 150 -50 150 150 10 250
+A select r a
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W p 0.0 100.0 0.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n1
+W e 400.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n2
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=item:e
+W n3 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 150.0 0.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A selection
+SEL r n1 n2
+A undo 0
+A walls
+W p 0.0 100.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:a
+W e 400.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:a
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:e
+W b 150.0 -50.0 150.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A redo 0
+A walls
+W p 0.0 100.0 0.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n1
+W e 400.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n2
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=item:e
+W n3 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 150.0 0.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+@ RoomController.modifyRooms() splits walls joined by their starts and ends the other way (RMC:1170-1328, 1790-1900)
+A room r 0,0 300,0 300,300 0,300
+A wall a 0 0 300 0 10 250
+A wall p 0 0 0 100 10 250
+A wat a start p
+A wat p start a
+A wall e 300 0 400 0 10 250
+A wat a end e
+A wat e start a
+A wall b 150 -50 150 150 10 250
+A select r a
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W p 0.0 0.0 0.0 100.0 lvl=null lc=-12298906 rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W e 300.0 0.0 400.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n2 we=null
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=item:e
+W n3 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 150.0 0.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+A selection
+SEL r n1 n2
+A undo 0
+A walls
+W p 0.0 0.0 0.0 100.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:a we=null
+W e 300.0 0.0 400.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:a we=null
+W a 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:e
+W b 150.0 -50.0 150.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+A redo 0
+A walls
+W p 0.0 0.0 0.0 100.0 lvl=null lc=-12298906 rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
+W e 300.0 0.0 400.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n2 we=null
+W n1 0.0 0.0 150.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:p we=item:n2
+W n2 150.0 0.0 300.0 0.0 lvl=null lc=null rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=item:e
+W n3 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n4
+W n4 150.0 0.0 150.0 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
+@ RoomController(...) leaves the ceiling colour empty when the rooms differ (RMC:350-360)
+A room r 0,0 300,0 300,300 0,300
+A room s 0,0 100,0 100,100 0,100
+A rset r CeilingColor c:FF112233
+A rset s CeilingColor c:FF445566
+A select r s
+A new
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=null cs=0.0 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=null wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController.add and removePropertyChangeListener(Property, PropertyChangeListener) take a property and a listener (RMC:205-214)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A call c.removePropertyChangeListener e:NAME null
+A call c.addPropertyChangeListener e:NAME null
