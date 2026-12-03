@@ -620,6 +620,7 @@ the 15 counted are, in order:
 | 380 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s end point setters compared values where Java hands them fresh boxes (`(float)(...)` casts, the two sums of `setOrientation`) and so always runs their body and derives the distance from the coordinates again | `git log --grep "(V2-T5, defect 380)"` |
 | 381 | viewcontroller wave, plan 2, Task 6: `WallController`'s thirteen Float setters (the four coordinates, the length, the distance, the two shininesses, the three heights, the thickness and the arc extent in degrees) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T6, defect 381)"` |
 | 382 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the walls' coordinates, shininesses, baseboard thicknesses and heights, height at end and arc extent with `===`, and `modifyWalls` the height at end with the height, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T6, defect 382)"` |
+| 383 | viewcontroller wave, plan 2, Task 6: `WallController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T6, defect 383)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5799,6 +5800,18 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "compares the values of the selected walls as Float.equals does", "tells baseboards of the right side that differ by a zero's sign" and "modifyWalls() sets the height at end ... unless Float.equals
   says it equals the height" (`WallController.test.mjs`), red before the fix; each of the thirteen sites put back to `===` turns one of them red. (The right shininess has only its `NaN` case: Wall's setter
   compares floats numerically and keeps a `0` when given a `-0`.)
+
+### WallController ignored a null property in add and removePropertyChangeListener (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 383)
+
+- Java: `addPropertyChangeListener(Property, PropertyChangeListener)` and `removePropertyChangeListener` (`WallController.java:203-212`) call `property.name()` first, so a null property throws
+  `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null` (OpenJDK 21, helpful messages, the class compiled with `-g`),
+  as the other controllers' do (defects 366, 369, 376 and the ten of plan 1). Printed by OpenJDK 21 (`tests/unit/fixtures/wall-controller/java-output.txt`, "throws Java's NullPointerException for a
+  null property").
+- Before: the property went to `PropertyChangeSupport`, which registers or removes a listener for no name and throws nothing.
+- After: a `TypeError` of Java's message when the property is null (ruling V1-T6-R1/R1b: a null access of the core is a `TypeError`, the instance's own Property class named), before the support is called.
+  Item 38 for `WallController`.
+- Reach: `JSViewFactory`'s wall view and `PlanController` register their listeners with a property constant; a null one is a bug of the caller that Java reports at once.
+- Proof: "throws Java's NullPointerException for a null property" (`WallController.test.mjs`), red before the fix; each of the two checks removed turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -857,3 +857,10 @@ modify
 walls
 undo 1
 walls
+@ WallController(...) throws Java's NullPointerException for a null property (WLC:203-212)
+wall a 0 0 300 400 7.5 250
+select a
+new
+call c.addPropertyChangeListener null null
+call c.removePropertyChangeListener null null
+call c.addPropertyChangeListener null null

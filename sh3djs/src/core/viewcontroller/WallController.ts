@@ -208,6 +208,9 @@ class WallController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null){
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null'); // defect 383
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -217,6 +220,9 @@ class WallController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null){
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null'); // defect 383
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 

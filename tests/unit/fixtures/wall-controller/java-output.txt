@@ -2086,3 +2086,13 @@ A undo 1
 M a HEIGHT 0.0 NaN
 A walls
 W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=NaN he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+@ WallController(...) throws Java's NullPointerException for a null property (WLC:203-212)
+A wall a 0 0 300 400 7.5 250
+A select a
+A new
+A call c.addPropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null
+A call c.removePropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null
+A call c.addPropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null
