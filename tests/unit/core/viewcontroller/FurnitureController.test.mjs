@@ -301,9 +301,9 @@ test('getFurnitureInSameGroup(HomePieceOfFurniture) returns the home furniture, 
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/furniture-controller/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    // the core's IllegalArgumentException is a bridge without __classes: the tracer names it by its constructor
+    // the core's IllegalArgumentException and IllegalStateException are bridges without __classes: the tracer names them by their constructor
     const core = withUndoExceptions(playScenario(page, commands, () => preferences))
-      .map((line) => line.replace(/^X IllegalArgumentException: /, 'X java.lang.IllegalArgumentException: '));
+      .map((line) => line.replace(/^X (IllegalArgumentException|IllegalStateException): /, 'X java.lang.$1: '));
     assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'furniture-controller')));
   });
 }

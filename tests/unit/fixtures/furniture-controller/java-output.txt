@@ -291,6 +291,9 @@
 #         CatalogPieceOfFurniture catalog;
 #         if (kind.equals("door")) {
 #           catalog = new CatalogDoorOrWindow("Door", (Content) null, (Content) null, w, d, h, 0f, movable, 1f, 0f, new Sash[0], (Integer) null, (float[][]) null, 0, (Long) null, (String) null, 0f, 0f, 1f, false);
+#         } else if (kind.equals("light")) {
+#           catalog = new CatalogLight(null, "Lamp", null, null, (String[]) null, (Long) null, (Float) null, (Content) null, (Content) null, (Content) null, w, d, h, 0f, drop, movable,
+#               new LightSource[0], (String) null, (float[][]) null, false, (Long) null, (String) null, true, true, true, true, (BigDecimal) null, (BigDecimal) null, (String) null);
 #         } else if (kind.equals("shelf")) {
 #           catalog = new CatalogShelfUnit(null, "Shelf", null, null, null, (String[]) null, (Long) null, (Float) null, (Content) null, (Content) null, (Content) null, w, d, h, 0f, drop,
 #               new float[] {30f}, (BoxBounds[]) null, movable, (String) null, (float[][]) null, 0, (Long) null, (String) null, true, true, true, true, (BigDecimal) null,
@@ -304,7 +307,7 @@
 #           break;
 #         }
 #         HomePieceOfFurniture p = kind.equals("door") ? new HomeDoorOrWindow((DoorOrWindow) catalog)
-#             : kind.equals("shelf") ? new HomeShelfUnit((ShelfUnit) catalog) : new HomePieceOfFurniture(catalog);
+#             : kind.equals("light") ? new HomeLight((Light) catalog) : kind.equals("shelf") ? new HomeShelfUnit((ShelfUnit) catalog) : new HomePieceOfFurniture(catalog);
 #         p.setX(Float.parseFloat(tk[6]));
 #         p.setY(Float.parseFloat(tk[7]));
 #         p.setElevation(Float.parseFloat(tk[8]));
@@ -376,6 +379,29 @@
 #             }
 #           });
 #         break;
+#       case "alignsides": {
+#         // alignsides <piece> <lead> <true|false> <sideDistance>: the private static alignPieceOfFurnitureAlongSides with the lead piece's front (true) or back line
+#         // and the center line of the side by side alignment; the width it returns is not printed
+#         HomePieceOfFurniture piece = (HomePieceOfFurniture) x.items.get(tk[1]);
+#         HomePieceOfFurniture lead = (HomePieceOfFurniture) x.items.get(tk[2]);
+#         float[][] pts = lead.getPoints();
+#         java.awt.geom.Line2D front = new java.awt.geom.Line2D.Float(pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
+#         java.awt.geom.Line2D back = new java.awt.geom.Line2D.Float(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+#         java.awt.geom.Line2D center = new java.awt.geom.Line2D.Float(lead.getX(), lead.getY(), (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2);
+#         Method m = FurnitureController.class.getDeclaredMethod("alignPieceOfFurnitureAlongSides", HomePieceOfFurniture.class, HomePieceOfFurniture.class,
+#             java.awt.geom.Line2D.class, boolean.class, java.awt.geom.Line2D.class, float.class);
+#         m.setAccessible(true);
+#         boolean frontFlag = Boolean.parseBoolean(tk[3]);
+#         m.invoke(null, piece, lead, frontFlag ? front : back, frontFlag, center, Float.parseFloat(tk[4]));
+#         break;
+#       }
+#       case "addprop": {
+#         // addprop <name>...: the additional properties of the home's furniture
+#         List<ObjectProperty> list = new ArrayList<ObjectProperty>();
+#         for (int i = 1; i < tk.length; i++) list.add(new ObjectProperty(tk[i]));
+#         home.setFurnitureAdditionalProperties(list);
+#         break;
+#       }
 #       case "immovable": x.c.immovable.add(x.items.get(tk[1])); break;
 #       case "undeletable": x.c.undeletable.add(x.items.get(tk[1])); break;
 #       case "new": {
@@ -2638,3 +2664,125 @@ A pieces
 P s 0.0 0.0 3.3 0.0 vis=true lvl=l1 mov=true
 P u 0.0 0.0 100.00001 0.0 vis=true lvl=l2 mov=true
 P t 0.0 0.0 102.33101 0.0 vis=true lvl=l2 mov=true
+@ createHomePieceOfFurniture makes a light of a catalog light
+A catalog lamp light 20 20 60 prop:modelPresetTransformations_1=t prop:power=7
+A new
+A make m lamp
+A call m.getPropertyNames
+R []
+A call m.getPower
+R 0.5
+@ toggleFurnitureVisibleProperty shows an additional property after the standard ones
+A new
+A listen home
+A call home.setFurnitureAdditionalProperties list:
+A addprop EXTRA1 EXTRA2
+A call c.setFurnitureVisiblePropertyNames strs:NAME,PRICE
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] ['NAME','PRICE']
+A call c.toggleFurnitureVisibleProperty s:EXTRA2
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','PRICE'] ['NAME','PRICE','EXTRA2']
+A state
+S sorted=null desc=false visible=['NAME','PRICE','EXTRA2'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty s:EXTRA1
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','PRICE','EXTRA2'] ['NAME','PRICE','EXTRA1','EXTRA2']
+A state
+S sorted=null desc=false visible=['NAME','PRICE','EXTRA1','EXTRA2'] locked=false allLevels=false level=null SEL
+A call c.toggleFurnitureVisibleProperty s:EXTRA2
+M home FURNITURE_VISIBLE_PROPERTIES ['NAME','PRICE','EXTRA1','EXTRA2'] ['NAME','PRICE','EXTRA1']
+A state
+S sorted=null desc=false visible=['NAME','PRICE','EXTRA1'] locked=false allLevels=false level=null SEL
+@ moveSelectedFurnitureBefore keeps the levels of pieces that all have one
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A piece a plain 40 50 90 100 100 0 0 level=l1
+A piece b plain 40 50 90 200 100 0 0 level=l2
+A piece c plain 40 50 90 300 100 0 0
+A new
+A call home.setSelectedLevel i:l2
+A select a b
+A call c.moveSelectedFurnitureBefore i:c
+U posted undoReorderName undo=Undo undoReorderName redo=Redo undoReorderName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=l1 mov=true
+P b 200.0 100.0 0.0 0.0 vis=true lvl=l2 mov=true
+P c 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A state
+S sorted=null desc=false visible=['NAME','WIDTH','DEPTH','HEIGHT','VISIBLE'] locked=false allLevels=false level=l2 SEL a b
+@ groupSelectedFurniture selects the lowest level among the selected level and the pieces' levels
+A level l1 Ground 0 12 250
+A level l2 First 262 12 250
+A level l3 Second 524 12 250
+A piece a plain 40 50 90 100 100 0 0 level=l2
+A piece b plain 40 50 90 200 100 0 0 level=l1
+A piece c plain 40 50 90 300 100 0 0 level=l3
+A new
+A call home.setSelectedLevel i:l3
+A select a b c
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P n1 200.0 100.0 0.0 0.0 vis=true lvl=l1 mov=true
+P  a 100.0 100.0 262.0 0.0 vis=true lvl=l1 mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=l1 mov=true
+P  c 300.0 100.0 524.0 0.0 vis=true lvl=l1 mov=true
+A undo 0
+A redo 0
+A pieces
+P n1 200.0 100.0 0.0 0.0 vis=true lvl=l1 mov=true
+P  a 100.0 100.0 262.0 0.0 vis=true lvl=l1 mov=true
+P  b 200.0 100.0 0.0 0.0 vis=true lvl=l1 mov=true
+P  c 300.0 100.0 524.0 0.0 vis=true lvl=l1 mov=true
+@ groupSelectedFurniture of pieces that are all in groups puts the new group at the end of the home
+A piece g1 plain 40 50 90 300 100 0 0
+A piece g2 plain 40 50 90 400 100 0 0
+A piece h1 plain 40 50 90 500 100 0 0
+A piece h2 plain 40 50 90 600 100 0 0
+A piece a plain 40 50 90 100 100 0 0
+A group grp g1 g2 h1
+A new
+A select g1 g2
+A call c.groupSelectedFurniture
+U posted undoGroupName undo=Undo undoGroupName redo=Redo undoGroupName significant=true
+A pieces
+P h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n1 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+A select h1
+A call c.groupSelectedFurniture
+X java.lang.IllegalStateException: Group can't be empty
+A pieces
+P h2 600.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P grp 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  h1 500.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P n1 350.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g1 300.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P  g2 400.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+@ createHomeFurnitureGroup of a list with and without a leading piece
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 40 50 90 200 100 0 0
+A new
+A call c.createHomeFurnitureGroup list:a,b
+R n1
+A call c.createHomeFurnitureGroup list:a,b i:b
+R n2
+A call n1.getName
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call n2.getName
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+@ alignPieceOfFurnitureAlongSides of a piece on the center line, along the front line and along the back line
+A piece lead plain 100 50 90 0 0 0 0.4
+A piece a plain 20 10 90 0 0 0 0.1
+A piece b plain 20 10 90 0 0 0 0.1
+A new
+A call a.setX d:0
+A alignsides a lead true 12.5
+A alignsides b lead false 12.5
+A pieces
+P lead 0.0 0.0 0.0 0.4 vis=true lvl=null mov=true
+P a -5.3714504 16.477055 0.0 0.1 vis=true lvl=null mov=true
+P b 28.397976 -6.741596 0.0 0.1 vis=true lvl=null mov=true

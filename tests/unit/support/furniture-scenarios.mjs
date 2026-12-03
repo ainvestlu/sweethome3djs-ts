@@ -4,7 +4,7 @@
 // of wizard-trace.mjs, and compares the lines of each section one by one. A scenario is "@ <name>" and its commands, one per line (a fresh home,
 // preferences, undo support and view factory for each):
 //   level <id> <name> <elevation> <floorThickness> <height>   makes a level and adds it to the home (newlevel: not added)
-//   catalog <id> <kind> <w> <d> <h> [drop=<f>] [movable=<b>] [prop:<k>=<v>]...   a catalog piece of kind plain, door or shelf
+//   catalog <id> <kind> <w> <d> <h> [drop=<f>] [movable=<b>] [prop:<k>=<v>]...   a catalog piece of kind plain, door, light or shelf
 //   piece <id> <kind> <w> <d> <h> <x> <y> <elevation> <angle> [drop=..] [movable=..] [level=<id>] [visible=<b>] [pitch=<f>] [roll=<f>] [home=no]
 //                                   makes the home piece of such a catalog piece and adds it to the home (home=no: not added)
 //   make <id> <catalog id>          c.createHomePieceOfFurniture(catalog piece), not added to the home
@@ -13,6 +13,9 @@
 //   listen <id>                     prints "M <id> <property> <old> <new>" for each change of the piece, or of the home's sort, visible properties,
 //                                   base plan lock, selected level and all-levels selection ("home")
 //   selectionlisten | furniturelisten   prints "M selection <ids>" and "M furniture ADD|DELETE <id> <index>"
+//   alignsides <piece> <lead> <true|false> <sideDistance>   the private static alignPieceOfFurnitureAlongSides with the lead piece's front (true) or back line and
+//                                   the center line of the side by side alignment
+//   addprop <name>...               the additional properties of the home's furniture
 //   immovable <id> | undeletable <id>   the controller's hooks answer false for the piece
 //   new [3] [null=<home|prefs|factory|undo>]...   FurnitureController(home, prefs, factory, null, undo), or the 3-argument constructor
 //   call <target>.<method> <args>   a call on c (the controller), home, prefs or an item id; its result prints as "R <value>"
@@ -30,7 +33,7 @@ export { readScenarios };
 /** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
 export function playScenario(page, commands, makePreferences) {
   const t = tracer(page);
-  const { FurnitureController, Home, Level, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogShelfUnit, HomePieceOfFurniture, HomeDoorOrWindow, HomeShelfUnit,
+  const { FurnitureController, Home, Level, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight, CatalogShelfUnit, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeShelfUnit, ObjectProperty,
     HomeFurnitureGroup, CollectionEvent } = page;
   const items = new Map();
   const home = new Home();
@@ -154,6 +157,9 @@ export function playScenario(page, commands, makePreferences) {
         let catalog;
         if (kind === 'door') {
           catalog = new CatalogDoorOrWindow('Door', null, null, w, d, h, 0, movable, 1, 0, pageArray(page, []), null, null, 0, null, null, 0, 0, 1, false);
+        } else if (kind === 'light') {
+          catalog = new CatalogLight(null, 'Lamp', null, null, null, null, null, null, null, null, w, d, h, 0, drop, movable, pageArray(page, []), null, null, false, null, null,
+            true, true, true, true, null, null, null);
         } else if (kind === 'shelf') {
           catalog = new CatalogShelfUnit(null, 'Shelf', null, null, null, null, null, null, null, null, null, w, d, h, 0, drop, [30], null, movable, null, null, 0, null,
             null, true, true, true, true, null, null, null, properties, null);
@@ -165,7 +171,7 @@ export function playScenario(page, commands, makePreferences) {
           items.set(tk[1], catalog);
           break;
         }
-        const p = kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'shelf' ? new HomeShelfUnit(catalog) : new HomePieceOfFurniture(catalog);
+        const p = kind === 'door' ? new HomeDoorOrWindow(catalog) : kind === 'light' ? new HomeLight(catalog) : kind === 'shelf' ? new HomeShelfUnit(catalog) : new HomePieceOfFurniture(catalog);
         p.setX(page.Float.parseFloat(tk[6]));
         p.setY(page.Float.parseFloat(tk[7]));
         p.setElevation(page.Float.parseFloat(tk[8]));
@@ -227,6 +233,19 @@ export function playScenario(page, commands, makePreferences) {
         break;
       case 'furniturelisten':
         home.addFurnitureListener((ev) => t.line(`M furniture ${ev.getType() === CollectionEvent.Type.ADD ? 'ADD' : 'DELETE'} ${id(ev.getItem())} ${ev.getIndex()}`));
+        break;
+      case 'alignsides': {
+        const { Line2D } = page.java.awt.geom;
+        const lead = items.get(tk[2]);
+        const pts = lead.getPoints();
+        const front = new Line2D.Float(pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
+        const back = new Line2D.Float(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+        const center = new Line2D.Float(lead.getX(), lead.getY(), Math.fround(pts[0][0] + pts[1][0]) / 2, Math.fround(pts[0][1] + pts[1][1]) / 2);
+        FurnitureController.alignPieceOfFurnitureAlongSides(items.get(tk[1]), lead, tk[3] === 'true' ? front : back, tk[3] === 'true', center, page.Float.parseFloat(tk[4]));
+        break;
+      }
+      case 'addprop':
+        home.setFurnitureAdditionalProperties(pageArray(page, tk.slice(1).map((name) => new ObjectProperty(name))));
         break;
       case 'immovable':
         c.immovable.add(items.get(tk[1]));

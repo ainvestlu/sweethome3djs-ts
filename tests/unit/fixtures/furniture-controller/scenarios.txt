@@ -1370,3 +1370,86 @@ call c.getSurroundingFurniture i:t
 call c.getHighestSurroundingPieceOfFurniture i:t
 call c.resetFurnitureElevation
 pieces
+
+@ createHomePieceOfFurniture makes a light of a catalog light
+catalog lamp light 20 20 60 prop:modelPresetTransformations_1=t prop:power=7
+new
+make m lamp
+call m.getPropertyNames
+call m.getPower
+
+@ toggleFurnitureVisibleProperty shows an additional property after the standard ones
+new
+listen home
+call home.setFurnitureAdditionalProperties list:
+addprop EXTRA1 EXTRA2
+call c.setFurnitureVisiblePropertyNames strs:NAME,PRICE
+call c.toggleFurnitureVisibleProperty s:EXTRA2
+state
+call c.toggleFurnitureVisibleProperty s:EXTRA1
+state
+call c.toggleFurnitureVisibleProperty s:EXTRA2
+state
+
+@ moveSelectedFurnitureBefore keeps the levels of pieces that all have one
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+piece a plain 40 50 90 100 100 0 0 level=l1
+piece b plain 40 50 90 200 100 0 0 level=l2
+piece c plain 40 50 90 300 100 0 0
+new
+call home.setSelectedLevel i:l2
+select a b
+call c.moveSelectedFurnitureBefore i:c
+pieces
+state
+
+@ groupSelectedFurniture selects the lowest level among the selected level and the pieces' levels
+level l1 Ground 0 12 250
+level l2 First 262 12 250
+level l3 Second 524 12 250
+piece a plain 40 50 90 100 100 0 0 level=l2
+piece b plain 40 50 90 200 100 0 0 level=l1
+piece c plain 40 50 90 300 100 0 0 level=l3
+new
+call home.setSelectedLevel i:l3
+select a b c
+call c.groupSelectedFurniture
+pieces
+undo 0
+redo 0
+pieces
+
+@ groupSelectedFurniture of pieces that are all in groups puts the new group at the end of the home
+piece g1 plain 40 50 90 300 100 0 0
+piece g2 plain 40 50 90 400 100 0 0
+piece h1 plain 40 50 90 500 100 0 0
+piece h2 plain 40 50 90 600 100 0 0
+piece a plain 40 50 90 100 100 0 0
+group grp g1 g2 h1
+new
+select g1 g2
+call c.groupSelectedFurniture
+pieces
+select h1
+call c.groupSelectedFurniture
+pieces
+
+@ createHomeFurnitureGroup of a list with and without a leading piece
+piece a plain 40 50 90 100 100 0 0
+piece b plain 40 50 90 200 100 0 0
+new
+call c.createHomeFurnitureGroup list:a,b
+call c.createHomeFurnitureGroup list:a,b i:b
+call n1.getName
+call n2.getName
+
+@ alignPieceOfFurnitureAlongSides of a piece on the center line, along the front line and along the back line
+piece lead plain 100 50 90 0 0 0 0.4
+piece a plain 20 10 90 0 0 0 0.1
+piece b plain 20 10 90 0 0 0 0.1
+new
+call a.setX d:0
+alignsides a lead true 12.5
+alignsides b lead false 12.5
+pieces
