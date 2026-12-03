@@ -507,9 +507,7 @@ No code of `bin/lib/java-signatures.mjs` changes: `shadowing()` already treats t
 above already hold. What the task added is the rule and three tests (`tests/unit/java-signatures.test.mjs`, "V3-T1-1") on a fixture
 class with a `sort(String)` / `sort(SortProperty)` pair. The inventory of every file at stage 3 is unchanged. The twins' Java bodies differ
 in the text of the `NullPointerException` a null argument raises (the receiver is `furniturePropertyName` or `furnitureProperty`, FC:632
-and :648, :678 and :701), and the third pair's String shape raises none (it stores a column named null, FC:733, where the enum shape throws at `.name()`, FC:800):
-a form 1 signature can give only one of them. Ruled in viewcontroller plan 3, Task 5 (V3-T5-2): a null throws in all three, with the String shape's message for
-`toggleFurnitureSort` and `sortFurniture` and the enum shape's `.name()` message for `toggleFurnitureVisibleProperty`; FurnitureController at stage 3 is the example.
+and :648, :678 and :701), and the third pair's String shape throws `Name is null` from `Home.setFurnitureVisiblePropertyNames` after storing the column (`Home.java:1602-1606`), its enum shape at `.name()` (FC:800): a form 1 signature can give only one of them. Ruled in viewcontroller plan 3, Task 5 (V3-T5-2, V3-T5-F1): a null follows the String shape in all three pairs (the first two throw at `furniturePropertyName.equals` with the String shape's message; the third's null reaches Home, which throws `Name is null`); FurnitureController at stage 3 is the example.
 
 **How calls resolve.** A call of a refactored function (overload signatures or `@java` tags) is checked whatever its name (a
 form-3 name such as `deriveStyleWithFontSize` is not a Java name), and an untyped receiver's call is checked when any core class

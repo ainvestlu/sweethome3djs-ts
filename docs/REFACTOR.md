@@ -926,10 +926,16 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   `DimensionLine`, `Label`, `HomePieceOfFurniture`, `HomeFurnitureGroup`, `Home`) were already rounded (V3-T3-N). Item 30 closes for the class (V3-E, the arm removed at stage 2); item 6 closes for the class
   (V3-T4-5); the setter-to-setter list: `HomeController3D` calls no setter of its own with a computed box (the camera's setters are the model's, called with floats). Cost if wrong: a defect found later.
 - **V3-T5-1 (order of the commits):** as V3-T4-1: the 68 scenarios the core already matched first (80da856), then defects 417 to 424 each with its sections (red before, green after), then stage 1, 2 and 3. Cost if wrong: none.
-- **V3-T5-2 (the `*Property` twins' null, defect 417; settles V3-T1-1's leftover):** a null cannot tell its Java shape, the two being one JS function. In `toggleFurnitureSort` and `sortFurniture` both shapes throw
-  (`furniturePropertyName.equals`, `furnitureProperty.equals`, `FurnitureController.java:632`, `:648`, `:678`, `:701`) and the core throws the String shape's message (item 9 names the property *name*). In
-  `toggleFurnitureVisibleProperty` only the `SortableProperty` shape throws (`:800`, `furnitureProperty.name()`), the String shape stores a column named null (`:733`): the core throws the enum shape's, so that no null column is
-  stored. `docs/AUDIT.md`, "`*Property` twins", says so. Cost if wrong: a caller that passes a null String name to `toggleFurnitureVisibleProperty` gets a `NullPointerException` where Java adds a column named null.
+- **V3-T5-2 (the `*Property` twins' null; corrected by V3-T5-F1):** a null cannot tell its Java shape, the two being one JS function, so all three pairs follow the String shape. `toggleFurnitureSort` and `sortFurniture` throw
+  at `furniturePropertyName.equals` (`FurnitureController.java:632`, `:678`; their enum twins throw the same with another receiver, `:648`, `:701`) and the core throws the String shape's message (defect 417).
+  `toggleFurnitureVisibleProperty`'s String shape stores the column, then `Home.setFurnitureVisiblePropertyNames` throws `Name is null` (`Home.java:1602-1606`): the core already did exactly that and needs no code. `docs/AUDIT.md`,
+  "`*Property` twins", says so. Cost if wrong: a caller meaning the enum shape would see `Name is null` where Java's `.name()` throws a differently worded NullPointerException (`:800`).
+- **V3-T5-F1 (fix round 1, I1):** 7fd904a made the third pair follow the enum shape on the claim that Java's String shape stores a column named null *without* throwing. OpenJDK 21 (the fixture's section) and `Home.java:1602-1606`
+  show it throws after storing it. The fix round undid the code change and restored the scenario. Cost if wrong: none.
+- **V3-T5-F2 (fix round 1, M4):** `sortFurniture` takes `furniturePropertyName: string`, like its twins: AUDIT's form 1 (`docs/AUDIT.md`, "`*Property` twins", Task 1's V3-T1-1) overrides the brief's "form 2"; one style. Cost if wrong: none.
+- **V3-T5-F3 (fix round 1, I2, M5):** the casts that let the runtime throw on reachable null paths are explicit throws with OpenJDK 21's message (as V3-T4-7): no undo support in `moveSelectedFurnitureBefore`, a piece without level
+  under a piece with one in `resetFurnitureElevation`, a null leading piece of `createHomeFurnitureGroup` (the group's constructor reads its angle, `HomeFurnitureGroup.java:80`: Java's null is no legal value), and the lead piece the controller did not see in
+  the nine alignment edits ("piece" for the four edge ones, "leadPiece" for the five others). The scenarios that pin them are compared with the message too (`exactMessages` of `FurnitureController.test.mjs`). Cost if wrong: a message.
 - **V3-T5-3 (HashMap and TreeMap of the group edits, defect 418):** the pieces of the home (null key) come first, then the groups in the order they were met, each piece list sorted by index with one piece per index (the last put).
   Java iterates two groups by their identity hashes, which a JS edition cannot reproduce (13 of 1100 random mixes differ in exactly that order, and `fuzz mix 334` shows Java itself putting a group before the null key when its hash lands in
   bucket 0). The arrays of the three edits keep Java's size (one slot per piece counted) as `new Array<T>(n)` holes: two pieces that share an index (not in the home) leave an empty slot and fail later, as Java's null does. Cost if wrong: the order
@@ -1005,8 +1011,8 @@ follows ruling V1-FR-2.
    idiom defects 144-146 and 197-204 removed from the model (batch-4 item 19, its controller part).
 8. *(Plan 3.)* `HomeController.ts:2489` removes a texture listener through a fresh `funcInst` wrapper, so the listener added at `:562` is never
    removed (batch-4 item 20).
-9. *Closed in plan 3, Task 5 (defect 417, V3-T5-2).* `FurnitureController.ts:488` sorts a piece's property names, a null one included, where Java's sort throws a
-   `NullPointerException` (batch-4 item 22, its controller part).
+9. *Closed in plan 3, Task 5 (no defect: the core threw a `TypeError`, now OpenJDK's message; `FurnitureController.test.mjs` "createHomePieceOfFurniture throws a NullPointerException for a piece with a property named null").* `FurnitureController.ts:488` sorts a piece's property names, a null one included, where Java's sort throws a
+   `NullPointerException` (`FurnitureController.java:594`, `property.startsWith`; batch-4 item 22, its controller part). It is not the sort families of defect 417.
 10. *(Plan 4.)* `PlanController`'s own margin squares, in doubles where Java's arguments are floats: `roomPath.intersects(x - margin, ...)`
     (`PlanController.ts:3326`, `PlanController.java:3651`) and the piece rectangle widened by the margin (`:2449`,
     `PlanController.java:2715-2716`); `Math.fround` each argument, as defects 97-103 and 157 did (batch-4 item 39).
@@ -1062,7 +1068,7 @@ follows ruling V1-FR-2.
 20. *Done* (boxed half: the io wave, Task 2; `*Property` half: viewcontroller plan 3, Task 1, V3-T1-1). `overload-shared` (`bin/lib/java-signatures.mjs`)
     needed a ruling on boxed and `*Property` twins (which `shadowing()` treats as one shape). *Its boxed-twin half is done in the io wave
     (Task 2)*: `XMLWriter.writeFloatAttribute` and `writeLongAttribute` are form-2 families, one overload signature per shape, the boxed
-    shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half is settled* (docs/AUDIT.md, "`*Property` twins"; the null of the third pair, V3-T5-2): the three
+    shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half is settled* (docs/AUDIT.md, "`*Property` twins"; the null of the pairs, V3-T5-2): the three
     `FurnitureController` pairs (`toggleFurnitureSort`, `sortFurniture`, `toggleFurnitureVisibleProperty`) are form 1, both shapes tagged
     on one plain `string` signature; form 2 with one tagged overload signature per shape is allowed (a note); no code changed.
 21. The signature audit follows one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias

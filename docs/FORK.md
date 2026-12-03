@@ -654,8 +654,8 @@ the 15 counted are, in order:
 | 414 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` handed the 3D view `Math.round` of the mouse's coordinates, where Java's `Math.round(float)` gives an `int` (0 for NaN, the integer range's ends for the huge, 0 for -0.4) | `git log --grep "(V3-T4, defect 414)"` |
 | 415 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F1): `HomeController3D.TopCameraState` compared the minimum width and depth of the bounds with double differences, where Java subtracts floats | `git log --grep "(V3-T4, defect 415)"` |
 | 416 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F2): `ObserverCameraState.getMinimumElevation()` and the controller's minimum elevation of the observer camera returned a double sum, where Java returns floats | `git log --grep "(V3-T4, defect 416)"` |
-| 417 | viewcontroller wave, plan 3, Task 5 (V3-T5): `FurnitureController.toggleFurnitureSort`, `sortFurniture` and `toggleFurnitureVisibleProperty` took a null property name, where Java throws a `NullPointerException` (item 9) | `git log --grep "(V3-T5, defect 417)"` |
-| 418 | viewcontroller wave, plan 3, Task 5 (V3-T5): the group, ungroup and delete edits kept their pieces in a JSweet map emulation that threw for a null key beside another and iterated in the order the keys were met, where Java's `HashMap` iterates its null key first | `git log --grep "(V3-T5, defect 418)"` |
+| 417 | viewcontroller wave, plan 3, Task 5 (V3-T5): `FurnitureController.toggleFurnitureSort` and `sortFurniture` took a null property name, where Java throws a `NullPointerException` (three commits: ddffa83, 7fd904a, and the fix round that undid 7fd904a's third arm, V3-T5-F1) | `git log --grep "(V3-T5, defect 417)"` |
+| 418 | viewcontroller wave, plan 3, Task 5 (V3-T5): the group, ungroup and delete edits kept their pieces in a JSweet map emulation that threw for a null key beside another and iterated in the order the keys were met, where Java's `HashMap` iterates its null key first (barring a group that hashes into bucket 0, V3-T5-3) | `git log --grep "(V3-T5, defect 418)"` |
 | 419 | viewcontroller wave, plan 3, Task 5 (V3-T5): the sort along an axis compared the distances by subtraction, where Java's `Double.compare` orders -0 before 0 | `git log --grep "(V3-T5, defect 419)"` |
 | 420 | viewcontroller wave, plan 3, Task 5 (V3-T5): the alignments on the top, bottom, left and right of the lead piece added in doubles, where Java adds floats | `git log --grep "(V3-T5, defect 420)"` |
 | 421 | viewcontroller wave, plan 3, Task 5 (V3-T5): the alignments along the sides of the lead piece, and side by side, computed their angles, deltas and side distance in doubles, where Java's are floats | `git log --grep "(V3-T5, defect 421)"` |
@@ -6342,18 +6342,21 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a caller of the public method (the observer camera's panel); the controller's own uses were unaffected.
 - Proof: "the minimum elevation of the observer state is a float, 10 plus the first level's elevation" (`HomeController3D.test.mjs`, `observerstate` command), red before the fix.
 
-### FurnitureController took a null property name (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 417, item 9)
+### FurnitureController took a null property name in its two sort families (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 417; narrowed in fix round 1, V3-T5-F1)
 
 - Java: `toggleFurnitureSort(String)` and `sortFurniture(String)` start with `furniturePropertyName.equals(...)` (`FurnitureController.java:632`, `:678`; `sortFurniture` reads the old name and order first, `:673-677`): a null
   name throws `NullPointerException: Cannot invoke "String.equals(Object)" because "furniturePropertyName" is null` (OpenJDK 21, the fixture's sections). Their `SortableProperty` twins (`:647`, `:697`) throw the same
-  with the receiver `furnitureProperty`. `toggleFurnitureVisibleProperty(String)` (`:733`) tolerates a null (`propertiesOrder.indexOf(null)` is -1, the name is added at index 0 and a column named null is stored),
-  its twin (`:799-800`) throws at `furnitureProperty.name()`.
-- Before: the three methods took the null (the sort families compared and went on, the visible one stored a null column).
-- After: a null throws the `TypeError` with the String shape's message in the two sort families, and with the `SortableProperty` shape's `.name()` message in `toggleFurnitureVisibleProperty` (V3-T5-2: the two shapes
-  are one JS function, a null cannot tell its shape, and no column named null is stored).
+  with the receiver `furnitureProperty`.
+- Before: the two methods compared the null and went on.
+- After: a null throws the `TypeError` with the String shape's message (the two shapes are one JS function: V3-T5-2).
+- `toggleFurnitureVisibleProperty` was never a defect: with a null its String shape adds a column named null, then `Home.setFurnitureVisiblePropertyNames` stores the list and `SortableProperty.valueOf(null)`
+  throws `NullPointerException: Name is null` (`Home.java:1602-1606` at bb90e71, the fixture's section "toggleFurnitureVisibleProperty of a null name": the exception, the visible names left as `[null, NAME, ...]`).
+  The core did exactly that before this task. Commit 7fd904a changed it, on the false claim that Java stores the column without throwing, to the enum shape's `.name()` throw (`:800`); the fix round
+  undid it and restored the scenario (so the commit count of this defect is three, the third undoing the second).
 - Reach: the page's furniture table passes a column name; a script may pass null.
-- Proof: "toggleFurnitureSort of a null property name ...", "sortFurniture of a null property name ..." and "toggleFurnitureVisibleProperty of a null name throws the NullPointerException of Java's SortableProperty shape"
-  (`FurnitureController.test.mjs`, fixture `furniture-controller`; the last one uses the token `nullenum`, null for the enum shape of the Java program), red before. Two commits.
+- Proof: "toggleFurnitureSort of a null property name ..." and "sortFurniture of a null property name ..." (`FurnitureController.test.mjs`, fixture `furniture-controller`), red before.
+- Item 9 of `docs/REFACTOR.md` is another throw, `createHomePieceOfFurniture` meeting a null property name (`FC:594`), not a defect: the core threw the runtime's own `TypeError` there, and now throws OpenJDK's message
+  (`FurnitureController.test.mjs`, "createHomePieceOfFurniture throws a NullPointerException for a piece with a property named null").
 
 ### FurnitureController's group, ungroup and delete edits used a map that is not Java's HashMap (2026-12-03, viewcontroller wave, plan 3, Task 5; defect 418)
 
@@ -6420,6 +6423,8 @@ the hit-test queries, item 24, are out of scope).
 - The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/furniture-controller/java-output.txt`, `scenarios.txt`; the commands are described in `tests/unit/support/furniture-scenarios.mjs`) apart from the
   order of two different groups' pieces (identity hashes: V3-T5-3). Beyond the fixture, 400 and 700 random mixes of selection, group, ungroup, delete, add, move, align, distribute, reset, lock, undo and redo
   over homes of 4 to 8 pieces (doors, lights, shelf units, immovable pieces, groups, two levels) agree with Java except 13, each a delete or a grouping that meets a piece of a group beside another key (a second group, or the home): the order of the two keys is Java's identity-hash order.
+- Fix round 1 (V3-T5-F1 to F3): defect 417 narrowed to the sort families; the casts on reachable null paths became OpenJDK's messages; `Double.test.mjs` reads `tests/unit/fixtures/float/double-compare.txt`, whose `#` lines print the 196 values; the message of `createHomePieceOfFurniture`'s null name is cited from `FC:594`.
+- 200b435's message says every test of stage 1 stayed unchanged; `FurnitureControllerEdits.test.mjs` changed at the two lines that name the abstract `alignFurniture` (renamed `alignFurnitureWithAlignedFurniture`, V3-T5-6), the only change.
 - Wrong on some points of the commit messages (commits are never amended): e6ba305 (stage 1) gives the coverage as 2451/2506, 553/656 and 21 emitted, written before the run; the run measured 2459/2506,
   567/666 and 17 emitted; 059f011 (defect 420) says "the five to nine pieces" where the alignments had two to five; 80da856 says the same four branches
   of `ImportedFurnitureWizardController` stay uncovered without a check beyond their count.
