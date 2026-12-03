@@ -90,8 +90,8 @@ class CatalogShelfUnit extends CatalogPieceOfFurniture implements ShelfUnit {
         super(id, name, description, information, license, tags, creationDate, grade, icon, planIcon, model, width, depth, height,
             elevation, dropOnTopElevation, movable, staircaseCutOutShape, modelRotation, modelFlags, modelSize, creator, resizable,
             deformable, texturable, horizontallyRotatable, price, valueAddedTaxPercentage, currency, properties, contents);
-        // CS:94-99: a copy of each array, or the shared empty one
-        this.shelfElevations = shelfElevations != null && shelfElevations.length > 0 ? shelfElevations.slice(0) : CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS;
+        // CS:94-99: a copy of each array, or the shared empty one; the elevations are the floats of Java's float [] parameter (defect 335)
+        this.shelfElevations = shelfElevations != null && shelfElevations.length > 0 ? shelfElevations.map((value) => Math.fround(value)) : CatalogShelfUnit.EMPTY_SHELF_ELEVATIONS;
         this.shelfBoxes = shelfBoxes != null && shelfBoxes.length > 0 ? shelfBoxes.slice(0) : CatalogShelfUnit.EMPTY_SHELF_BOXES;
     }
 

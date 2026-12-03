@@ -91,3 +91,17 @@ test('each boolean of the CatalogShelfUnit constructor lands in its own field (C
     null, null, null), { movable: 'isMovable', resizable: 'isResizable', deformable: 'isDeformable', texturable: 'isTexturable',
     horizontallyRotatable: 'isHorizontallyRotatable' }, { isModifiable: false });
 });
+
+test('the shelf elevations take the float of each double given (CatalogShelfUnit.java:78-99, defect 335)', () => {
+  // CS:84 float [] shelfElevations, kept as a clone (CS:94-96): a copy, so it holds the floats. The sizes go to CatalogPieceOfFurniture's
+  // (defect 333). 50.1 as a float is 50.099998474121094 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(50.1), 50.099998474121094);
+  const given = pageArray(page, [50.1, 128.1, 1 / 3]);
+  const piece = shelf(given, null);
+  assert.deepEqual(plain(piece.getShelfElevations()), [f(50.1), f(128.1), f(1 / 3)]);
+  given[0] = 9; // the array given is not kept
+  assert.deepEqual(plain(piece.getShelfElevations()), [f(50.1), f(128.1), f(1 / 3)]);
+  assert.deepEqual(plain(shelf(pageArray(page, []), null).getShelfElevations()), []); // an empty array stays empty
+  assert.deepEqual(plain(shelf(null, null).getShelfElevations()), []);
+});

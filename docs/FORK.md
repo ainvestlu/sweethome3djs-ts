@@ -572,6 +572,7 @@ the 15 counted are, in order:
 | 332 | viewcontroller wave, plan 1, Task 7 (item 23): `ObserverCamera.setPlanScale` and `move` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 332)"` |
 | 333 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogPieceOfFurniture` (and `CatalogLight`, `CatalogShelfUnit` and `CatalogDoorOrWindow` through it) stored the sizes, elevations, icon angles, grade and model rotation as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 333)"` |
 | 334 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogDoorOrWindow` stored `wallThickness` and `wallDistance` as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 334)"` |
+| 335 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `CatalogShelfUnit` copied the shelf elevations as the doubles given, where Java's `float []` holds floats | `git log --grep "(defect 335)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5041,6 +5042,18 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Proof: "the wall thickness and distance take the float of a double, in every shape (CatalogDoorOrWindow.java:61-62, defect 334)"
   (`CatalogDoorOrWindow.test.mjs`: the 18-, modifiable 18-, 20- and 35-argument shapes), red before the fix; the page reader test now
   expects `Math.fround(0.2)` for `10 / 50`, where it expected the double.
+
+### CatalogShelfUnit stored the shelf elevations as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 335)
+
+- Java: the constructor takes a `float [] shelfElevations` (`CatalogShelfUnit.java:84`) and keeps a clone of it (`:94-96`, or the shared empty
+  array): a copy of Java's floats. Its other floats go to `CatalogPieceOfFurniture`'s (defect 333); `shelfBoxes` is an array of `BoxBounds`,
+  not a float array.
+- Before: a copy of the doubles given (the page gives `parseFloat(value) / height` quotients).
+- After: the copy holds `Math.fround` of each element (**ruling V1-T7-1**: Java copies the array; the array given is never kept, so no
+  reference case arises).
+- Not fixed, page code: `DefaultFurnitureCatalog.js:584` divides in doubles (carried, see defect 333).
+- Proof: "the shelf elevations take the float of each double given (CatalogShelfUnit.java:78-99, defect 335)" (`CatalogShelfUnit.test.mjs`),
+  red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
