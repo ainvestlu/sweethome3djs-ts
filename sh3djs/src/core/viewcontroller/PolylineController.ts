@@ -18,57 +18,57 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of polyline view with undo support.
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for polyline view.
  * @author Emmanuel Puybaret
  */
 class PolylineController implements Controller {
-    /*private*/ home: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PolylineController";
 
-    /*private*/ preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly home: Home;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ polylineView: DialogView = null;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
-    /*private*/ thickness: number = null;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ capStyleEditable: boolean = false;
+    private polylineView: DialogView | null = null;
 
-    /*private*/ capStyle: Polyline.CapStyle = null;
+    private thickness: number | null = null;
 
-    /*private*/ joinStyle: Polyline.JoinStyle = null;
+    private capStyleEditable: boolean = false;
 
-    /*private*/ joinStyleEditable: boolean = false;
+    private capStyle: Polyline.CapStyle | null = null;
 
-    /*private*/ dashStyle: Polyline.DashStyle = null;
+    private joinStyle: Polyline.JoinStyle | null = null;
 
-    /*private*/ dashPattern: number[] = null;
+    private joinStyleEditable: boolean = false;
 
-    /*private*/ dashOffset: number = null;
+    private dashStyle: Polyline.DashStyle | null = null;
 
-    /*private*/ arrowsStyleEditable: boolean = false;
+    private dashPattern: number[] | null = null;
 
-    /*private*/ startArrowStyle: Polyline.ArrowStyle = null;
+    private dashOffset: number | null = null;
 
-    /*private*/ endArrowStyle: Polyline.ArrowStyle = null;
+    private arrowsStyleEditable: boolean = false;
 
-    /*private*/ color: number = null;
+    private startArrowStyle: Polyline.ArrowStyle | null = null;
 
-    /*private*/ elevation: number = null;
+    private endArrowStyle: Polyline.ArrowStyle | null = null;
 
-    /*private*/ elevationEnabled: boolean = null;
+    private color: number | null = null;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    private elevation: number | null = null;
+
+    private elevationEnabled: boolean | null = null;
+
+    /** Creates the controller of polyline view with undo support. */
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
+                       undoSupport: javax.swing.undo.UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -77,56 +77,41 @@ class PolylineController implements Controller {
         this.updateProperties();
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.polylineView == null){
+        // Create view lazily only once it's needed
+        if (this.polylineView == null) {
             this.polylineView = this.viewFactory.createPolylineView(this.preferences, this);
         }
         return this.polylineView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: PolylineController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null'); // Java's property.name() (defect 366)
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: PolylineController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null'); // Java's property.name() (defect 366)
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Updates edited properties from selected polylines in the home edited by this controller.
-     */
-    updateProperties() {
-        const selectedPolylines: Array<Polyline> = Home.getPolylinesSubList(this.home.getSelectedItems());
-        if (/* isEmpty */(selectedPolylines.length == 0)){
-            this.setThickness(null);
+    /** Updates edited properties from selected polylines in the home edited by this controller. */
+    protected updateProperties(): void {
+        const selectedPolylines = Home.getPolylinesSubList(this.home.getSelectedItems());
+        if (selectedPolylines.length === 0) {
+            this.setThickness(null); // Nothing to edit
             this.capStyleEditable = false;
             this.setCapStyle(null);
             this.joinStyleEditable = false;
@@ -140,257 +125,240 @@ class PolylineController implements Controller {
             this.setColor(null);
             this.elevationEnabled = false;
         } else {
-            const firstPolyline: Polyline = /* get */selectedPolylines[0];
-            let thickness: number = firstPolyline.getThickness();
-            for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                if (thickness !== /* get */selectedPolylines[i].getThickness()){
+            // Search the common properties among selected polylines
+            const firstPolyline = selectedPolylines[0];
+
+            // Search the common thickness among polylines
+            let thickness: number | null = firstPolyline.getThickness();
+            for (let i = 1; i < selectedPolylines.length; i++) {
+                if (thickness !== selectedPolylines[i].getThickness()) {
                     thickness = null;
                     break;
                 }
-            };}
+            }
             this.setThickness(thickness);
+
             this.capStyleEditable = false;
-            for(let i: number = 0; i < /* size */(<number>selectedPolylines.length); i++) {{
-                if (!/* get */selectedPolylines[i].isClosedPath()){
+            for (let i = 0; i < selectedPolylines.length; i++) {
+                if (!selectedPolylines[i].isClosedPath()) {
                     this.capStyleEditable = true;
                     break;
                 }
-            };}
-            if (this.capStyleEditable){
-                let capStyle: Polyline.CapStyle = firstPolyline.getCapStyle();
-                if (capStyle != null){
-                    for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                        if (capStyle !== /* get */selectedPolylines[i].getCapStyle()){
+            }
+
+            if (this.capStyleEditable) {
+                let capStyle: Polyline.CapStyle | null = firstPolyline.getCapStyle();
+                if (capStyle != null) {
+                    for (let i = 1; i < selectedPolylines.length; i++) {
+                        if (capStyle !== selectedPolylines[i].getCapStyle()) {
                             capStyle = null;
                             break;
                         }
-                    };}
+                    }
                 }
                 this.setCapStyle(capStyle);
             } else {
                 this.setCapStyle(null);
             }
+
             this.joinStyleEditable = false;
-            for(let i: number = 0; i < /* size */(<number>selectedPolylines.length); i++) {{
-                if (/* get */selectedPolylines[i].getPointCount() > 2){
+            for (let i = 0; i < selectedPolylines.length; i++) {
+                if (selectedPolylines[i].getPointCount() > 2) {
                     this.joinStyleEditable = true;
                     break;
                 }
-            };}
-            if (this.joinStyleEditable){
-                let joinStyle: Polyline.JoinStyle = firstPolyline.getJoinStyle();
-                if (joinStyle != null){
-                    for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                        if (joinStyle !== /* get */selectedPolylines[i].getJoinStyle()){
+            }
+
+            if (this.joinStyleEditable) {
+                let joinStyle: Polyline.JoinStyle | null = firstPolyline.getJoinStyle();
+                if (joinStyle != null) {
+                    for (let i = 1; i < selectedPolylines.length; i++) {
+                        if (joinStyle !== selectedPolylines[i].getJoinStyle()) {
                             joinStyle = null;
                             break;
                         }
-                    };}
+                    }
                 }
                 this.setJoinStyle(joinStyle);
             } else {
                 this.setJoinStyle(null);
             }
-            let dashPattern: number[] = firstPolyline.getDashPattern();
-            if (dashPattern != null){
-                for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                    if (!Arrays.equals(dashPattern, /* get */selectedPolylines[i].getDashPattern())){
+
+            let dashPattern = firstPolyline.getDashPattern();
+            if (dashPattern != null) {
+                for (let i = 1; i < selectedPolylines.length; i++) {
+                    if (!Arrays.equals(dashPattern, selectedPolylines[i].getDashPattern())) {
                         dashPattern = null;
                         break;
                     }
-                };}
+                }
             }
             this.setDashPattern(dashPattern);
-            if (dashPattern != null){
-                let dashStyle: Polyline.DashStyle = firstPolyline.getDashStyle();
-                if (dashStyle != null){
-                    for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                        if (dashStyle !== /* get */selectedPolylines[i].getDashStyle()){
+
+            if (dashPattern != null) {
+                let dashStyle: Polyline.DashStyle | null = firstPolyline.getDashStyle();
+                if (dashStyle != null) {
+                    for (let i = 1; i < selectedPolylines.length; i++) {
+                        if (dashStyle !== selectedPolylines[i].getDashStyle()) {
                             dashStyle = null;
                             break;
                         }
-                    };}
-                }
-                if (dashStyle === Polyline.DashStyle.CUSTOMIZED){
+                    }
                 }
                 this.setDashStyle(dashStyle);
             } else {
                 this.setDashStyle(null);
             }
-            let dashOffset: number = firstPolyline.getDashOffset();
-            for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                if (dashOffset !== /* get */selectedPolylines[i].getDashOffset()){
+
+            // Search the common dash offset among polylines
+            let dashOffset: number | null = firstPolyline.getDashOffset();
+            for (let i = 1; i < selectedPolylines.length; i++) {
+                if (dashOffset !== selectedPolylines[i].getDashOffset()) {
                     dashOffset = null;
                     break;
                 }
-            };}
+            }
             this.setDashOffset(dashOffset);
+
             this.arrowsStyleEditable = this.capStyleEditable;
-            if (this.arrowsStyleEditable){
-                let startArrowStyle: Polyline.ArrowStyle = firstPolyline.getStartArrowStyle();
-                if (startArrowStyle != null){
-                    for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                        if (startArrowStyle !== /* get */selectedPolylines[i].getStartArrowStyle()){
+            if (this.arrowsStyleEditable) {
+                let startArrowStyle: Polyline.ArrowStyle | null = firstPolyline.getStartArrowStyle();
+                if (startArrowStyle != null) {
+                    for (let i = 1; i < selectedPolylines.length; i++) {
+                        if (startArrowStyle !== selectedPolylines[i].getStartArrowStyle()) {
                             startArrowStyle = null;
                             break;
                         }
-                    };}
+                    }
                 }
                 this.setStartArrowStyle(startArrowStyle);
-                let endArrowStyle: Polyline.ArrowStyle = firstPolyline.getEndArrowStyle();
-                if (endArrowStyle != null){
-                    for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                        if (endArrowStyle !== /* get */selectedPolylines[i].getEndArrowStyle()){
+
+                let endArrowStyle: Polyline.ArrowStyle | null = firstPolyline.getEndArrowStyle();
+                if (endArrowStyle != null) {
+                    for (let i = 1; i < selectedPolylines.length; i++) {
+                        if (endArrowStyle !== selectedPolylines[i].getEndArrowStyle()) {
                             endArrowStyle = null;
                             break;
                         }
-                    };}
+                    }
                 }
                 this.setEndArrowStyle(endArrowStyle);
             } else {
                 this.setStartArrowStyle(null);
                 this.setEndArrowStyle(null);
             }
-            let color: number = firstPolyline.getColor();
-            if (color != null){
-                for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                    if (color !== /* get */selectedPolylines[i].getColor()){
-                        color = null;
-                        break;
-                    }
-                };}
+
+            // Search the common color among polylines
+            let color: number | null = firstPolyline.getColor();
+            for (let i = 1; i < selectedPolylines.length; i++) {
+                if (color !== selectedPolylines[i].getColor()) {
+                    color = null;
+                    break;
+                }
             }
             this.setColor(color);
-            let elevation: number = firstPolyline.getElevation();
-            for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                if (elevation !== /* get */selectedPolylines[i].getElevation()){
+
+            let elevation: number | null = firstPolyline.getElevation();
+            for (let i = 1; i < selectedPolylines.length; i++) {
+                if (elevation !== selectedPolylines[i].getElevation()) {
                     elevation = null;
                     break;
                 }
-            };}
+            }
             this.setElevation(elevation);
-            let elevationEnabled: boolean = firstPolyline.isVisibleIn3D();
-            for(let i: number = 1; i < /* size */(<number>selectedPolylines.length); i++) {{
-                if (!(elevationEnabled === /* get */selectedPolylines[i].isVisibleIn3D())){
+
+            let elevationEnabled: boolean | null = firstPolyline.isVisibleIn3D();
+            for (let i = 1; i < selectedPolylines.length; i++) {
+                if (elevationEnabled !== selectedPolylines[i].isVisibleIn3D()) {
                     elevationEnabled = null;
                     break;
                 }
-            };}
+            }
             this.elevationEnabled = elevationEnabled;
         }
     }
 
-    /**
-     * Sets the edited thickness.
-     * @param {number} thickness
-     */
-    public setThickness(thickness: number) {
+    /** Sets the edited thickness, a Java <code>Float</code>: a float, compared as <code>Float.equals</code> does (defect 364, ruling V2-T5-1). */
+    public setThickness(thickness: number | null): void {
         if (thickness != null) {
-            thickness = Math.fround(thickness); // Java's Float holds a float (defect 364)
+            thickness = Math.fround(thickness);
         }
-        if (!Object.is(thickness, this.thickness)){
-            const oldThickness: number = this.thickness;
+        if (!Object.is(thickness, this.thickness)) {
+            const oldThickness = this.thickness;
             this.thickness = thickness;
-            this.propertyChangeSupport.firePropertyChange(/* name */"THICKNESS", oldThickness, thickness);
+            this.propertyChangeSupport.firePropertyChange("THICKNESS", oldThickness, thickness);
         }
     }
 
-    /**
-     * Returns the edited thickness.
-     * @return {number}
-     */
-    public getThickness(): number {
+    /** Returns the edited thickness. */
+    public getThickness(): number | null {
         return this.thickness;
     }
 
-    /**
-     * Sets the edited capStyle.
-     * @param {Polyline.CapStyle} capStyle
-     */
-    public setCapStyle(capStyle: Polyline.CapStyle) {
-        if (capStyle !== this.capStyle){
-            const oldCapStyle: Polyline.CapStyle = this.capStyle;
+    /** Sets the edited capStyle. */
+    public setCapStyle(capStyle: Polyline.CapStyle | null): void {
+        if (capStyle !== this.capStyle) {
+            const oldCapStyle = this.capStyle;
             this.capStyle = capStyle;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CAP_STYLE", oldCapStyle, capStyle);
+            this.propertyChangeSupport.firePropertyChange("CAP_STYLE", oldCapStyle, capStyle);
         }
     }
 
-    /**
-     * Returns the edited capStyle.
-     * @return {Polyline.CapStyle}
-     */
-    public getCapStyle(): Polyline.CapStyle {
+    /** Returns the edited capStyle. */
+    public getCapStyle(): Polyline.CapStyle | null {
         return this.capStyle;
     }
 
-    /**
-     * Returns <code>true</code> if cap style is editable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if cap style is editable. */
     public isCapStyleEditable(): boolean {
         return this.capStyleEditable;
     }
 
-    /**
-     * Sets the edited joinStyle.
-     * @param {Polyline.JoinStyle} joinStyle
-     */
-    public setJoinStyle(joinStyle: Polyline.JoinStyle) {
-        if (joinStyle !== this.joinStyle){
-            const oldJoinStyle: Polyline.JoinStyle = this.joinStyle;
+    /** Sets the edited joinStyle. */
+    public setJoinStyle(joinStyle: Polyline.JoinStyle | null): void {
+        if (joinStyle !== this.joinStyle) {
+            const oldJoinStyle = this.joinStyle;
             this.joinStyle = joinStyle;
-            this.propertyChangeSupport.firePropertyChange(/* name */"JOIN_STYLE", oldJoinStyle, joinStyle);
+            this.propertyChangeSupport.firePropertyChange("JOIN_STYLE", oldJoinStyle, joinStyle);
         }
     }
 
-    /**
-     * Returns the edited joinStyle.
-     * @return {Polyline.JoinStyle}
-     */
-    public getJoinStyle(): Polyline.JoinStyle {
+    /** Returns the edited joinStyle. */
+    public getJoinStyle(): Polyline.JoinStyle | null {
         return this.joinStyle;
     }
 
-    /**
-     * Returns <code>true</code> if join style is editable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if join style is editable. */
     public isJoinStyleEditable(): boolean {
         return this.joinStyleEditable;
     }
 
-    /**
-     * Sets the edited dash style.
-     * @param {Polyline.DashStyle} dashStyle
-     */
-    public setDashStyle(dashStyle: Polyline.DashStyle) {
-        if (dashStyle !== this.dashStyle){
-            const oldDashStyle: Polyline.DashStyle = this.dashStyle;
+    /** Sets the edited dash style. */
+    public setDashStyle(dashStyle: Polyline.DashStyle | null): void {
+        if (dashStyle !== this.dashStyle) {
+            const oldDashStyle = this.dashStyle;
             this.dashStyle = dashStyle;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DASH_STYLE", oldDashStyle, dashStyle);
+            this.propertyChangeSupport.firePropertyChange("DASH_STYLE", oldDashStyle, dashStyle);
         }
     }
 
-    /**
-     * Returns the edited dash style.
-     * @return {Polyline.DashStyle}
-     */
-    public getDashStyle(): Polyline.DashStyle {
+    /** Returns the edited dash style. */
+    public getDashStyle(): Polyline.DashStyle | null {
         return this.dashStyle;
     }
 
     /**
-     * Sets the edited dash pattern.
-     * @param {float[]} dashPattern
+     * Sets the edited dash pattern, a Java <code>float []</code>: the caller's array when every element already is a float, else a copy of the
+     * rounded elements (ruling V1-T7-1), compared as <code>Arrays.equals</code> does (defect 365).
      */
-    public setDashPattern(dashPattern: number[]) {
+    public setDashPattern(dashPattern: number[] | null): void {
         if (dashPattern != null) {
-            dashPattern = PolylineController.floatArray(dashPattern); // Java's float [] parameter (defect 365)
+            dashPattern = PolylineController.floatArray(dashPattern);
         }
-        if (!Arrays.equals(dashPattern, this.dashPattern)){
-            const oldDashPattern: number[] = this.dashPattern;
+        if (!Arrays.equals(dashPattern, this.dashPattern)) {
+            const oldDashPattern = this.dashPattern;
             this.dashPattern = dashPattern;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DASH_PATTERN", oldDashPattern, dashPattern);
+            this.propertyChangeSupport.firePropertyChange("DASH_PATTERN", oldDashPattern, dashPattern);
         }
     }
 
@@ -403,285 +371,233 @@ class PolylineController implements Controller {
         return values.every((value, i) => Object.is(value, rounded[i])) ? values : rounded;
     }
 
-    /**
-     * Returns the edited dash pattern.
-     * @return {float[]}
-     */
-    public getDashPattern(): number[] {
+    /** Returns the edited dash pattern. */
+    public getDashPattern(): number[] | null {
         return this.dashPattern;
     }
 
-    /**
-     * Sets the edited dash offset.
-     * @param {number} dashOffset
-     */
-    public setDashOffset(dashOffset: number) {
+    /** Sets the edited dash offset, a Java <code>Float</code> (defect 364). */
+    public setDashOffset(dashOffset: number | null): void {
         if (dashOffset != null) {
-            dashOffset = Math.fround(dashOffset); // Java's Float holds a float (defect 364)
+            dashOffset = Math.fround(dashOffset);
         }
-        if (!Object.is(dashOffset, this.dashOffset)){
-            const oldDashOffset: number = this.dashOffset;
+        if (!Object.is(dashOffset, this.dashOffset)) {
+            const oldDashOffset = this.dashOffset;
             this.dashOffset = dashOffset;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DASH_OFFSET", oldDashOffset, dashOffset);
+            this.propertyChangeSupport.firePropertyChange("DASH_OFFSET", oldDashOffset, dashOffset);
         }
     }
 
-    /**
-     * Returns the edited dash offset.
-     * @return {number}
-     */
-    public getDashOffset(): number {
+    /** Returns the edited dash offset. */
+    public getDashOffset(): number | null {
         return this.dashOffset;
     }
 
-    /**
-     * Sets the edited start arrow style.
-     * @param {Polyline.ArrowStyle} startArrowStyle
-     */
-    public setStartArrowStyle(startArrowStyle: Polyline.ArrowStyle) {
-        if (startArrowStyle !== this.startArrowStyle){
-            const oldStartArrowStyle: Polyline.ArrowStyle = this.startArrowStyle;
+    /** Sets the edited start arrow style. */
+    public setStartArrowStyle(startArrowStyle: Polyline.ArrowStyle | null): void {
+        if (startArrowStyle !== this.startArrowStyle) {
+            const oldStartArrowStyle = this.startArrowStyle;
             this.startArrowStyle = startArrowStyle;
-            this.propertyChangeSupport.firePropertyChange(/* name */"START_ARROW_STYLE", oldStartArrowStyle, startArrowStyle);
+            this.propertyChangeSupport.firePropertyChange("START_ARROW_STYLE", oldStartArrowStyle, startArrowStyle);
         }
     }
 
-    /**
-     * Returns the edited start arrow style.
-     * @return {Polyline.ArrowStyle}
-     */
-    public getStartArrowStyle(): Polyline.ArrowStyle {
+    /** Returns the edited start arrow style. */
+    public getStartArrowStyle(): Polyline.ArrowStyle | null {
         return this.startArrowStyle;
     }
 
-    /**
-     * Sets the edited end arrow style.
-     * @param {Polyline.ArrowStyle} endArrowStyle
-     */
-    public setEndArrowStyle(endArrowStyle: Polyline.ArrowStyle) {
-        if (endArrowStyle !== this.endArrowStyle){
-            const oldEndArrowStyle: Polyline.ArrowStyle = this.endArrowStyle;
+    /** Sets the edited end arrow style. */
+    public setEndArrowStyle(endArrowStyle: Polyline.ArrowStyle | null): void {
+        if (endArrowStyle !== this.endArrowStyle) {
+            const oldEndArrowStyle = this.endArrowStyle;
             this.endArrowStyle = endArrowStyle;
-            this.propertyChangeSupport.firePropertyChange(/* name */"END_ARROW_STYLE", oldEndArrowStyle, endArrowStyle);
+            this.propertyChangeSupport.firePropertyChange("END_ARROW_STYLE", oldEndArrowStyle, endArrowStyle);
         }
     }
 
-    /**
-     * Returns the edited end arrow style.
-     * @return {Polyline.ArrowStyle}
-     */
-    public getEndArrowStyle(): Polyline.ArrowStyle {
+    /** Returns the edited end arrow style. */
+    public getEndArrowStyle(): Polyline.ArrowStyle | null {
         return this.endArrowStyle;
     }
 
-    /**
-     * Returns <code>true</code> if arrows style is editable.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if arrows style is editable. */
     public isArrowsStyleEditable(): boolean {
         return this.arrowsStyleEditable;
     }
 
-    /**
-     * Sets the edited color.
-     * @param {number} color
-     */
-    public setColor(color: number) {
-        if (color !== this.color){
-            const oldColor: number = this.color;
+    /** Sets the edited color. */
+    public setColor(color: number | null): void {
+        if (color !== this.color) {
+            const oldColor = this.color;
             this.color = color;
-            this.propertyChangeSupport.firePropertyChange(/* name */"COLOR", oldColor, color);
+            this.propertyChangeSupport.firePropertyChange("COLOR", oldColor, color);
         }
     }
 
-    /**
-     * Returns the edited color.
-     * @return {number}
-     */
-    public getColor(): number {
+    /** Returns the edited color. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Sets the edited elevation.
-     * @param {number} elevation
-     */
-    public setElevation(elevation: number) {
+    /** Sets the edited elevation, a Java <code>Float</code> (defect 364). */
+    public setElevation(elevation: number | null): void {
         if (elevation != null) {
-            elevation = Math.fround(elevation); // Java's Float holds a float (defect 364)
+            elevation = Math.fround(elevation);
         }
-        if (!Object.is(elevation, this.elevation)){
-            const oldElevation: number = this.elevation;
+        if (!Object.is(elevation, this.elevation)) {
+            const oldElevation = this.elevation;
             this.elevation = elevation;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
+            this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
         }
         this.elevationEnabled = elevation != null;
     }
 
-    /**
-     * Returns the edited elevation.
-     * @return {number}
-     */
-    public getElevation(): number {
+    /** Returns the edited elevation. */
+    public getElevation(): number | null {
         return this.elevation;
     }
 
     /**
-     * Returns <code>Boolean.TRUE</code> if all edited polylines are viewed in 3D,
-     * or <code>Boolean.FALSE</code> if no polyline is viewed in 3D.
-     * @return {boolean}
+     * Returns <code>true</code> if all edited polylines are viewed in 3D,
+     * or <code>false</code> if no polyline is viewed in 3D, <code>null</code> if they differ.
      */
-    public isElevationEnabled(): boolean {
+    public isElevationEnabled(): boolean | null {
         return this.elevationEnabled;
     }
 
-    /**
-     * Controls the modification of selected polylines in edited home.
-     */
-    public modifyPolylines() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        const selectedPolylines: Array<Polyline> = Home.getPolylinesSubList(oldSelection);
-        if (!/* isEmpty */(selectedPolylines.length == 0)){
-            const thickness: number = this.getThickness();
-            const capStyle: Polyline.CapStyle = this.getCapStyle();
-            const joinStyle: Polyline.JoinStyle = this.getJoinStyle();
-            const dashStyle: Polyline.DashStyle = this.getDashStyle();
-            const dashPattern: number[] = this.getDashPattern();
-            const dashOffset: number = this.getDashOffset();
-            const startArrowStyle: Polyline.ArrowStyle = this.getStartArrowStyle();
-            const endArrowStyle: Polyline.ArrowStyle = this.getEndArrowStyle();
-            const color: number = this.getColor();
-            const elevation: number = this.getElevation();
-            const elevationEnabled: boolean = this.isElevationEnabled();
-            const modifiedPolylines: PolylineController.ModifiedPolyline[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */(<number>selectedPolylines.length));
-            for(let i: number = 0; i < modifiedPolylines.length; i++) {{
-                modifiedPolylines[i] = new PolylineController.ModifiedPolyline(/* get */selectedPolylines[i]);
-            };}
-            PolylineController.doModifyPolylines(modifiedPolylines, thickness, capStyle, joinStyle, dashStyle, dashPattern, dashOffset, startArrowStyle, endArrowStyle, color, elevation, elevationEnabled);
-            if (this.undoSupport != null){
-                const undoableEdit: javax.swing.undo.UndoableEdit = new PolylineController.PolylinesModificationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), modifiedPolylines, thickness, capStyle, joinStyle, dashStyle, dashPattern, dashOffset, startArrowStyle, endArrowStyle, color, elevation, elevationEnabled);
-                this.undoSupport.postEdit(undoableEdit);
+    /** Controls the modification of selected polylines in edited home. */
+    public modifyPolylines(): void {
+        const oldSelection = this.home.getSelectedItems();
+        const selectedPolylines = Home.getPolylinesSubList(oldSelection);
+        if (selectedPolylines.length !== 0) {
+            const thickness = this.getThickness();
+            const capStyle = this.getCapStyle();
+            const joinStyle = this.getJoinStyle();
+            const dashStyle = this.getDashStyle();
+            const dashPattern = this.getDashPattern();
+            const dashOffset = this.getDashOffset();
+            const startArrowStyle = this.getStartArrowStyle();
+            const endArrowStyle = this.getEndArrowStyle();
+            const color = this.getColor();
+            const elevation = this.getElevation();
+            const elevationEnabled = this.isElevationEnabled();
+
+            // Create an array of modified polylines with their current properties values
+            const modifiedPolylines = selectedPolylines.map((polyline) => new PolylineController.ModifiedPolyline(polyline));
+            // Apply modification
+            PolylineController.doModifyPolylines(modifiedPolylines, thickness,
+                capStyle, joinStyle, dashStyle, dashPattern, dashOffset, startArrowStyle, endArrowStyle, color, elevation, elevationEnabled);
+            if (this.undoSupport != null) {
+                this.undoSupport.postEdit(new PolylineController.PolylinesModificationUndoableEdit(
+                    this.home, this.preferences, oldSelection.slice(0),
+                    modifiedPolylines, thickness, capStyle, joinStyle, dashStyle, dashPattern, dashOffset,
+                    startArrowStyle, endArrowStyle, color, elevation, elevationEnabled));
             }
         }
     }
 
-    /**
-     * Modifies polylines properties with the values in parameter.
-     * @param {com.eteks.sweethome3d.viewcontroller.PolylineController.ModifiedPolyline[]} modifiedPolylines
-     * @param {number} thickness
-     * @param {Polyline.CapStyle} capStyle
-     * @param {Polyline.JoinStyle} joinStyle
-     * @param {Polyline.DashStyle} dashStyle
-     * @param {float[]} dashPattern
-     * @param {number} dashOffset
-     * @param {Polyline.ArrowStyle} startArrowStyle
-     * @param {Polyline.ArrowStyle} endArrowStyle
-     * @param {number} color
-     * @param {number} elevation
-     * @param {boolean} elevationEnabled
-     * @private
-     */
-    static doModifyPolylines(modifiedPolylines: PolylineController.ModifiedPolyline[], thickness: number, capStyle: Polyline.CapStyle, joinStyle: Polyline.JoinStyle, dashStyle: Polyline.DashStyle, dashPattern: number[], dashOffset: number, startArrowStyle: Polyline.ArrowStyle, endArrowStyle: Polyline.ArrowStyle, color: number, elevation: number, elevationEnabled: boolean) {
-        for(let index = 0; index < modifiedPolylines.length; index++) {
-            let modifiedPolyline = modifiedPolylines[index];
-            {
-                const polyline: Polyline = modifiedPolyline.getPolyline();
-                if (thickness != null){
-                    polyline.setThickness(thickness);
-                }
-                if (capStyle != null){
-                    polyline.setCapStyle(capStyle);
-                }
-                if (joinStyle != null){
-                    polyline.setJoinStyle(joinStyle);
-                }
-                if (dashStyle != null){
-                    polyline.setDashStyle(dashStyle);
-                }
-                if (dashStyle === Polyline.DashStyle.CUSTOMIZED && dashPattern != null){
-                    polyline.setDashPattern(dashPattern);
-                }
-                if (dashOffset != null){
-                    polyline.setDashOffset(polyline.getDashStyle() !== Polyline.DashStyle.SOLID ? dashOffset : 0);
-                }
-                if (startArrowStyle != null){
-                    polyline.setStartArrowStyle(startArrowStyle);
-                }
-                if (endArrowStyle != null){
-                    polyline.setEndArrowStyle(endArrowStyle);
-                }
-                if (color != null){
-                    polyline.setColor(color);
-                }
-                if (elevationEnabled != null){
-                    if (false === elevationEnabled){
-                        polyline.setVisibleIn3D(false);
-                    } else if (elevation != null){
-                        polyline.setVisibleIn3D(true);
-                        polyline.setElevation(elevation);
-                    }
+    /** Modifies polylines properties with the values in parameter; public (Java's private static) because the undoable edit calls it. */
+    public static doModifyPolylines(modifiedPolylines: PolylineController.ModifiedPolyline[],
+                                    thickness: number | null, capStyle: Polyline.CapStyle | null, joinStyle: Polyline.JoinStyle | null,
+                                    dashStyle: Polyline.DashStyle | null, dashPattern: number[] | null, dashOffset: number | null,
+                                    startArrowStyle: Polyline.ArrowStyle | null, endArrowStyle: Polyline.ArrowStyle | null,
+                                    color: number | null, elevation: number | null, elevationEnabled: boolean | null): void {
+        for (const modifiedPolyline of modifiedPolylines) {
+            const polyline = modifiedPolyline.getPolyline();
+            if (thickness != null) {
+                polyline.setThickness(thickness);
+            }
+            if (capStyle != null) {
+                polyline.setCapStyle(capStyle);
+            }
+            if (joinStyle != null) {
+                polyline.setJoinStyle(joinStyle);
+            }
+            if (dashStyle != null) {
+                polyline.setDashStyle(dashStyle);
+            }
+            if (dashStyle === Polyline.DashStyle.CUSTOMIZED && dashPattern != null) {
+                polyline.setDashPattern(dashPattern);
+            }
+            if (dashOffset != null) {
+                polyline.setDashOffset(polyline.getDashStyle() !== Polyline.DashStyle.SOLID ? dashOffset : 0);
+            }
+            if (startArrowStyle != null) {
+                polyline.setStartArrowStyle(startArrowStyle);
+            }
+            if (endArrowStyle != null) {
+                polyline.setEndArrowStyle(endArrowStyle);
+            }
+            if (color != null) {
+                polyline.setColor(color);
+            }
+            if (elevationEnabled != null) {
+                if (!elevationEnabled) {
+                    polyline.setVisibleIn3D(false);
+                } else if (elevation != null) {
+                    polyline.setVisibleIn3D(true);
+                    polyline.setElevation(elevation);
                 }
             }
         }
     }
 
-    /**
-     * Restores polyline properties from the values stored in <code>modifiedPolylines</code>.
-     * @param {com.eteks.sweethome3d.viewcontroller.PolylineController.ModifiedPolyline[]} modifiedPolylines
-     * @private
-     */
-    static undoModifyPolylines(modifiedPolylines: PolylineController.ModifiedPolyline[]) {
-        for(let index = 0; index < modifiedPolylines.length; index++) {
-            let modifiedPolyline = modifiedPolylines[index];
-            {
-                modifiedPolyline.reset();
-            }
+    /** Restores polyline properties from the values stored in <code>modifiedPolylines</code>; public (Java's private static) because the undoable edit calls it. */
+    public static undoModifyPolylines(modifiedPolylines: PolylineController.ModifiedPolyline[]): void {
+        for (const modifiedPolyline of modifiedPolylines) {
+            modifiedPolyline.reset();
         }
     }
 }
-PolylineController["__class"] = "com.eteks.sweethome3d.viewcontroller.PolylineController";
-PolylineController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace PolylineController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "THICKNESS" | "CAP_STYLE" | "JOIN_STYLE" | "DASH_STYLE" | "DASH_PATTERN" | "DASH_OFFSET" | "START_ARROW_STYLE" | "END_ARROW_STYLE"
+        | "COLOR" | "ELEVATION";
 
     /**
      * Undoable edit for polylines modification. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
      */
     export class PolylinesModificationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PolylineController.PolylinesModificationUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        modifiedPolylines: PolylineController.ModifiedPolyline[];
+        private readonly home: Home;
 
-        thickness: number;
+        private readonly oldSelection: Selectable[];
 
-        capStyle: Polyline.CapStyle;
+        private readonly modifiedPolylines: ModifiedPolyline[];
 
-        joinStyle: Polyline.JoinStyle;
+        private readonly thickness: number | null;
 
-        dashStyle: Polyline.DashStyle;
+        private readonly capStyle: Polyline.CapStyle | null;
 
-        dashPattern: number[];
+        private readonly joinStyle: Polyline.JoinStyle | null;
 
-        dashOffset: number;
+        private readonly dashStyle: Polyline.DashStyle | null;
 
-        startArrowStyle: Polyline.ArrowStyle;
+        private readonly dashPattern: number[] | null;
 
-        endArrowStyle: Polyline.ArrowStyle;
+        private readonly dashOffset: number | null;
 
-        color: number;
+        private readonly startArrowStyle: Polyline.ArrowStyle | null;
 
-        elevation: number;
+        private readonly endArrowStyle: Polyline.ArrowStyle | null;
 
-        elevationEnabled: boolean;
+        private readonly color: number | null;
 
-        constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedPolylines: PolylineController.ModifiedPolyline[], thickness: number, capStyle: Polyline.CapStyle, joinStyle: Polyline.JoinStyle, dashStyle: Polyline.DashStyle, dashPattern: number[], dashOffset: number, startArrowStyle: Polyline.ArrowStyle, endArrowStyle: Polyline.ArrowStyle, color: number, elevation: number, elevationEnabled: boolean) {
+        private readonly elevation: number | null;
+
+        private readonly elevationEnabled: boolean | null;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], modifiedPolylines: ModifiedPolyline[],
+                           thickness: number | null, capStyle: Polyline.CapStyle | null, joinStyle: Polyline.JoinStyle | null,
+                           dashStyle: Polyline.DashStyle | null, dashPattern: number[] | null, dashOffset: number | null,
+                           startArrowStyle: Polyline.ArrowStyle | null, endArrowStyle: Polyline.ArrowStyle | null, color: number | null,
+                           elevation: number | null, elevationEnabled: boolean | null) {
             super(preferences, PolylineController, "undoModifyPolylinesName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -699,56 +615,47 @@ namespace PolylineController {
             this.elevationEnabled = elevationEnabled;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             PolylineController.undoModifyPolylines(this.modifiedPolylines);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            PolylineController.doModifyPolylines(this.modifiedPolylines, this.thickness, this.capStyle, this.joinStyle, this.dashStyle, this.dashPattern, this.dashOffset, this.startArrowStyle, this.endArrowStyle, this.color, this.elevation, this.elevationEnabled);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            PolylineController.doModifyPolylines(this.modifiedPolylines, this.thickness,
+                this.capStyle, this.joinStyle, this.dashStyle, this.dashPattern, this.dashOffset,
+                this.startArrowStyle, this.endArrowStyle, this.color,
+                this.elevation, this.elevationEnabled);
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
     }
-    PolylinesModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.PolylineController.PolylinesModificationUndoableEdit";
-    PolylinesModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Stores the current properties values of a modified polyline.
-     * @param {Polyline} polyline
-     * @class
-     */
+    /** Stores the current properties values of a modified polyline. */
     export class ModifiedPolyline {
-        polyline: Polyline;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.PolylineController.ModifiedPolyline";
 
-        thickness: number;
+        private readonly polyline: Polyline;
 
-        capStyle: Polyline.CapStyle;
+        private readonly thickness: number;
 
-        joinStyle: Polyline.JoinStyle;
+        private readonly capStyle: Polyline.CapStyle | null;
 
-        dashPattern: number[];
+        private readonly joinStyle: Polyline.JoinStyle | null;
 
-        dashOffset: number;
+        private readonly dashPattern: number[] | null;
 
-        startArrowStyle: Polyline.ArrowStyle;
+        private readonly dashOffset: number;
 
-        endArrowStyle: Polyline.ArrowStyle;
+        private readonly startArrowStyle: Polyline.ArrowStyle | null;
 
-        color: number;
+        private readonly endArrowStyle: Polyline.ArrowStyle | null;
 
-        visibleIn3D: boolean;
+        private readonly color: number;
 
-        elevation: number;
+        private readonly visibleIn3D: boolean;
+
+        private readonly elevation: number;
 
         public constructor(polyline: Polyline) {
             this.polyline = polyline;
@@ -768,7 +675,7 @@ namespace PolylineController {
             return this.polyline;
         }
 
-        public reset() {
+        public reset(): void {
             this.polyline.setThickness(this.thickness);
             this.polyline.setCapStyle(this.capStyle);
             this.polyline.setJoinStyle(this.joinStyle);
@@ -781,8 +688,4 @@ namespace PolylineController {
             this.polyline.setElevation(this.elevation);
         }
     }
-    ModifiedPolyline["__class"] = "com.eteks.sweethome3d.viewcontroller.PolylineController.ModifiedPolyline";
-
 }
-
-

@@ -3235,12 +3235,12 @@
   },
   "sh3djs/src/core/viewcontroller/PolylineController.ts": {
     "lines": {
-      "covered": 786,
-      "total": 786
+      "covered": 691,
+      "total": 691
     },
     "branches": {
-      "covered": 123,
-      "total": 125
+      "covered": 120,
+      "total": 122
     },
     "functions": {
       "covered": 40,
