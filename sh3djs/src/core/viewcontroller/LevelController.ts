@@ -18,58 +18,44 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of home levels view with undo support.
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for home levels view.
  * @author Emmanuel Puybaret
  */
 class LevelController implements Controller {
-    /*private*/ home: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LevelController";
 
-    /*private*/ preferences: any;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly home: Home;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly preferences: any;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ homeLevelView: DialogView;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ name: string;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ viewable: boolean;
+    private homeLevelView: DialogView = null;
 
-    /*private*/ elevation: number;
+    private name: string = null;
 
-    /*private*/ elevationIndex: number;
+    private viewable: boolean = null;
 
-    /*private*/ floorThickness: number;
+    private elevation: number = null;
 
-    /*private*/ height: number;
+    private elevationIndex: number = null;
 
-    /*private*/ levels: Level[];
+    private floorThickness: number = null;
 
-    /*private*/ selectedLevelIndex: number;
+    private height: number = null;
 
+    private levels: Level[] = [];
+
+    private selectedLevelIndex: number = null;
+
+    /** Creates the controller of home levels view with undo support. */
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.homeLevelView === undefined) { this.homeLevelView = null; }
-        if (this.name === undefined) { this.name = null; }
-        if (this.viewable === undefined) { this.viewable = null; }
-        if (this.elevation === undefined) { this.elevation = null; }
-        if (this.elevationIndex === undefined) { this.elevationIndex = null; }
-        if (this.floorThickness === undefined) { this.floorThickness = null; }
-        if (this.height === undefined) { this.height = null; }
-        if (this.levels === undefined) { this.levels = null; }
-        if (this.selectedLevelIndex === undefined) { this.selectedLevelIndex = null; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -78,58 +64,43 @@ class LevelController implements Controller {
         this.updateProperties();
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.homeLevelView == null){
+        // Create view lazily only once it's needed
+        if (this.homeLevelView == null) {
             this.homeLevelView = this.viewFactory.createLevelView(this.preferences, this);
         }
         return this.homeLevelView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: any, listener: PropertyChangeListener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null'); // defect 358
         }
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: any, listener: PropertyChangeListener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null'); // defect 358
         }
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Updates edited properties from selected level in the home edited by this controller.
-     */
-    updateProperties() {
-        const selectedLevel: Level = this.home.getSelectedLevel();
-        this.setLevels(this.clone(/* toArray */((a1, a2) => { if(a1.length >= a2.length) { a1.length=0; a1.push.apply(a1, a2); return a1; } else { return a2.slice(0); } })([], this.home.getLevels())));
-        if (selectedLevel == null){
+    /** Updates edited properties from selected level in the home edited by this controller. */
+    protected updateProperties(): void {
+        const selectedLevel = this.home.getSelectedLevel();
+        this.setLevels(this.clone(this.home.getLevels().slice(0)));
+        if (selectedLevel == null) {
             this.setSelectedLevelIndex(null);
-            this.setName(null);
+            this.setName(null); // Nothing to edit
             this.setViewable(true);
             this.setElevation(null, false);
             this.setFloorThickness(null);
@@ -146,6 +117,13 @@ class LevelController implements Controller {
         }
     }
 
+    private clone(levels: Level[]): Level[] {
+        for (let i = 0; i < levels.length; i++) {
+            levels[i] = levels[i].clone();
+        }
+        return levels;
+    }
+
     /**
      * Returns the edited level at <code>index</code>: Java reads an array, which throws an ArrayIndexOutOfBoundsException for an index out of
      * range, as the selected level index -1 of a selected level the home does not hold (defect 357).
@@ -154,435 +132,369 @@ class LevelController implements Controller {
         return this.levels[Objects.checkArrayIndex(index, this.levels.length)];
     }
 
-    clone(levels: Level[]): Level[] {
-        for(let i: number = 0; i < levels.length; i++) {{
-            levels[i] = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(levels[i]);
-        };}
-        return levels;
-    }
-
     /**
      * Returns <code>true</code> if the given <code>property</code> is editable.
      * Depending on whether a property is editable or not, the view associated to this controller
      * may render it differently.
      * The implementation of this method always returns <code>true</code>.
-     * @param {string} property
-     * @return {boolean}
      */
     public isPropertyEditable(property: any): boolean {
         return true;
     }
 
-    /**
-     * Sets the edited name.
-     * @param {string} name
-     */
-    public setName(name: string) {
-        if (name !== this.name){
-            const oldName: string = this.name;
+    /** Sets the edited name. */
+    public setName(name: string): void {
+        if (name !== this.name) {
+            const oldName = this.name;
             this.name = name;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NAME", oldName, name);
-            if (this.selectedLevelIndex != null){
+            this.propertyChangeSupport.firePropertyChange("NAME", oldName, name);
+            if (this.selectedLevelIndex != null) {
                 this.levelAt(this.selectedLevelIndex).setName(name);
-                this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
+                this.propertyChangeSupport.firePropertyChange("LEVELS", null, this.levels);
             }
         }
     }
 
-    /**
-     * Returns the edited name.
-     * @return {string}
-     */
+    /** Returns the edited name. */
     public getName(): string {
         return this.name;
     }
 
-    /**
-     * Sets the edited viewable attribute.
-     * @param {boolean} viewable
-     */
-    public setViewable(viewable: boolean) {
-        if (viewable !== this.viewable){
-            const oldViewable: boolean = viewable;
+    /** Sets the edited viewable attribute. */
+    public setViewable(viewable: boolean): void {
+        if (viewable !== this.viewable) {
+            const oldViewable = viewable; // Java reads the new value here (LevelController.java:183)
             this.viewable = viewable;
-            this.propertyChangeSupport.firePropertyChange(/* name */"VIEWABLE", oldViewable, viewable);
-            if (viewable != null && this.selectedLevelIndex != null){
+            this.propertyChangeSupport.firePropertyChange("VIEWABLE", oldViewable, viewable);
+            if (viewable != null && this.selectedLevelIndex != null) {
                 this.levelAt(this.selectedLevelIndex).setViewable(viewable);
-                this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
+                this.propertyChangeSupport.firePropertyChange("LEVELS", null, this.levels);
             }
         }
     }
 
-    /**
-     * Returns the edited viewable attribute.
-     * @return {boolean}
-     */
+    /** Returns the edited viewable attribute. */
     public getViewable(): boolean {
         return this.viewable;
     }
 
-    public setElevation(elevation: number, updateLevels: boolean = true) {
+    /**
+     * Sets the edited elevation, a Java <code>Float</code>: the float of the number, compared as <code>Float.equals</code> does (defect 355).
+     * Java's <code>setElevation(Float)</code> and the private <code>setElevation(Float, boolean)</code> are this one method.
+     */
+    public setElevation(elevation: number, updateLevels: boolean = true): void {
         if (elevation != null) {
-            elevation = Math.fround(elevation); // Java's Float holds a float (defect 355)
+            elevation = Math.fround(elevation);
         }
-        if (!Object.is(elevation, this.elevation)){
-            const oldElevation: number = this.elevation;
+        if (!Object.is(elevation, this.elevation)) {
+            const oldElevation = this.elevation;
             this.elevation = elevation;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
-            if (updateLevels && elevation != null && this.selectedLevelIndex != null){
-                const elevationIndex: number = LevelController.updateLevelElevation(this.levelAt(this.selectedLevelIndex), elevation, /* asList */this.levels.slice(0));
+            this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
+
+            if (updateLevels && elevation != null && this.selectedLevelIndex != null) {
+                const elevationIndex = LevelController.updateLevelElevation(this.levelAt(this.selectedLevelIndex), elevation, this.levels);
                 this.setElevationIndex(elevationIndex, false);
-                this.updateLevels();
+                this.updateLevels(this.selectedLevelIndex);
             }
         }
     }
 
     /**
      * Updates the elevation of the given <code>level</code> and modifies the
-     * elevation index of other levels if necessary.
-     * @param {Level} level
-     * @param {number} elevation
-     * @param {Level[]} levels
-     * @return {number}
-     * @private
+     * elevation index of other levels if necessary. Java's private static method, the nested classes' use.
      */
-    static updateLevelElevation(level: Level, elevation: number, levels: Array<Level>): number {
-        let levelIndex: number = /* size */(<number>levels.length);
-        let elevationIndex: number = 0;
-        for(let i: number = 0; i < /* size */(<number>levels.length); i++) {{
-            const homeLevel: Level = /* get */levels[i];
-            if (homeLevel === level){
+    public static updateLevelElevation(level: Level, elevation: number, levels: ReadonlyArray<Level>): number {
+        // Search biggest elevation index at the given elevation
+        // and update elevation index of other levels at the current elevation of the modified level
+        let levelIndex = levels.length;
+        let elevationIndex = 0;
+        for (let i = 0; i < levels.length; i++) {
+            const homeLevel = levels[i];
+            if (homeLevel === level) {
                 levelIndex = i;
             } else {
-                if (homeLevel.getElevation() === elevation){
-                    elevationIndex = (homeLevel.getElevationIndex() + 1) | 0; // a Java int wraps (defect 356)
-                } else if (i > levelIndex && homeLevel.getElevation() === level.getElevation()){
+                if (homeLevel.getElevation() === elevation) {
+                    elevationIndex = (homeLevel.getElevationIndex() + 1) | 0; // Java's int wraps (defect 356)
+                } else if (i > levelIndex
+                    && homeLevel.getElevation() === level.getElevation()) {
                     homeLevel.setElevationIndex((homeLevel.getElevationIndex() - 1) | 0);
                 }
             }
-        };}
+        }
         level.setElevation(elevation);
         level.setElevationIndex(elevationIndex);
         return elevationIndex;
     }
 
-    /**
-     * Returns the edited elevation.
-     * @return {number}
-     */
+    /** Returns the edited elevation. */
     public getElevation(): number {
         return this.elevation;
     }
 
-    public setElevationIndex(elevationIndex: number, updateLevels: boolean = true) {
-        if (elevationIndex !== this.elevationIndex){
-            const oldElevationIndex: number = this.elevationIndex;
+    /**
+     * Sets the edited elevation index. Java's <code>setElevationIndex(Integer)</code> and the private
+     * <code>setElevationIndex(Integer, boolean)</code> are this one method.
+     */
+    public setElevationIndex(elevationIndex: number, updateLevels: boolean = true): void {
+        if (elevationIndex !== this.elevationIndex) {
+            const oldElevationIndex = this.elevationIndex;
             this.elevationIndex = elevationIndex;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION_INDEX", oldElevationIndex, elevationIndex);
-            if (updateLevels && elevationIndex != null && this.selectedLevelIndex != null){
-                LevelController.updateLevelElevationIndex(this.levelAt(this.selectedLevelIndex), elevationIndex, /* asList */this.levels.slice(0));
-                this.updateLevels();
+            this.propertyChangeSupport.firePropertyChange("ELEVATION_INDEX", oldElevationIndex, elevationIndex);
+
+            if (updateLevels && elevationIndex != null && this.selectedLevelIndex != null) {
+                LevelController.updateLevelElevationIndex(this.levelAt(this.selectedLevelIndex), elevationIndex, this.levels);
+                this.updateLevels(this.selectedLevelIndex);
             }
         }
     }
 
     /**
      * Updates the elevation index of the given <code>level</code> and modifies the
-     * elevation index of other levels at same elevation if necessary.
-     * @param {Level} level
-     * @param {number} elevationIndex
-     * @param {Level[]} levels
-     * @private
+     * elevation index of other levels at same elevation if necessary. Java's private static method, the nested classes' use.
      */
-    static updateLevelElevationIndex(level: Level, elevationIndex: number, levels: Array<Level>) {
-        const elevationIndexSignum: number = /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((elevationIndex - level.getElevationIndex()) | 0);
-        for(let index = 0; index < levels.length; index++) {
-            let homeLevel = levels[index];
-            {
-                if (homeLevel !== level && homeLevel.getElevation() === level.getElevation() && /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((homeLevel.getElevationIndex() - level.getElevationIndex()) | 0) === elevationIndexSignum && /* signum */(f => { if (f > 0) { return 1; } else if (f < 0) { return -1; } else { return 0; } })((homeLevel.getElevationIndex() - elevationIndex) | 0) !== elevationIndexSignum){
-                    homeLevel.setElevationIndex((homeLevel.getElevationIndex() - (<number>elevationIndexSignum|0)) | 0);
-                } else if (homeLevel.getElevation() > level.getElevation()){
-                    break;
-                }
+    public static updateLevelElevationIndex(level: Level, elevationIndex: number, levels: ReadonlyArray<Level>): void {
+        // Update elevation index of levels with a value between selected level index and new index
+        const elevationIndexSignum = Math.signum((elevationIndex - level.getElevationIndex()) | 0);
+        for (const homeLevel of levels) {
+            if (homeLevel !== level
+                && homeLevel.getElevation() === level.getElevation()
+                && Math.signum((homeLevel.getElevationIndex() - level.getElevationIndex()) | 0) === elevationIndexSignum
+                && Math.signum((homeLevel.getElevationIndex() - elevationIndex) | 0) !== elevationIndexSignum) {
+                homeLevel.setElevationIndex((homeLevel.getElevationIndex() - (elevationIndexSignum | 0)) | 0);
+            } else if (homeLevel.getElevation() > level.getElevation()) {
+                break;
             }
         }
         level.setElevationIndex(elevationIndex);
     }
 
-    updateLevels() {
-        const tempHome: Home = new Home();
-        const selectedLevel: Level = this.levelAt(this.selectedLevelIndex);
-        for(let index = 0; index < this.levels.length; index++) {
-            let homeLevel = this.levels[index];
-            {
-                tempHome.addLevel(homeLevel);
-            }
+    /** Orders the edited levels again (Java's <code>updateLevels()</code>, which reads <code>selectedLevelIndex</code> itself; its callers pass it). */
+    private updateLevels(selectedLevelIndex: number): void {
+        // Create a temporary home with levels to update their order
+        const tempHome = new Home();
+        const selectedLevel = this.levelAt(selectedLevelIndex);
+        for (const homeLevel of this.levels) {
+            tempHome.addLevel(homeLevel);
         }
-        const updatedLevels: Array<Level> = tempHome.getLevels();
-        this.setLevels(/* toArray */updatedLevels.slice(0));
+        const updatedLevels = tempHome.getLevels();
+        this.setLevels(updatedLevels.slice(0));
         this.setSelectedLevelIndex(updatedLevels.indexOf(selectedLevel));
     }
 
-    /**
-     * Returns the edited elevation index.
-     * @return {number}
-     */
+    /** Returns the edited elevation index. */
     public getElevationIndex(): number {
         return this.elevationIndex;
     }
 
-    /**
-     * Sets the edited floor thickness.
-     * @param {number} floorThickness
-     */
-    public setFloorThickness(floorThickness: number) {
+    /** Sets the edited floor thickness, a Java <code>Float</code> (defect 355). */
+    public setFloorThickness(floorThickness: number): void {
         if (floorThickness != null) {
-            floorThickness = Math.fround(floorThickness); // Java's Float holds a float (defect 355)
+            floorThickness = Math.fround(floorThickness);
         }
-        if (!Object.is(floorThickness, this.floorThickness)){
-            const oldFloorThickness: number = this.floorThickness;
+        if (!Object.is(floorThickness, this.floorThickness)) {
+            const oldFloorThickness = this.floorThickness;
             this.floorThickness = floorThickness;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FLOOR_THICKNESS", oldFloorThickness, floorThickness);
-            if (floorThickness != null && this.selectedLevelIndex != null){
+            this.propertyChangeSupport.firePropertyChange("FLOOR_THICKNESS", oldFloorThickness, floorThickness);
+            if (floorThickness != null && this.selectedLevelIndex != null) {
                 this.levelAt(this.selectedLevelIndex).setFloorThickness(floorThickness);
-                this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
+                this.propertyChangeSupport.firePropertyChange("LEVELS", null, this.levels);
             }
         }
     }
 
-    /**
-     * Returns the edited floor thickness.
-     * @return {number}
-     */
+    /** Returns the edited floor thickness. */
     public getFloorThickness(): number {
         return this.floorThickness;
     }
 
-    /**
-     * Sets the edited height.
-     * @param {number} height
-     */
-    public setHeight(height: number) {
+    /** Sets the edited height, a Java <code>Float</code> (defect 355). */
+    public setHeight(height: number): void {
         if (height != null) {
-            height = Math.fround(height); // Java's Float holds a float (defect 355)
+            height = Math.fround(height);
         }
-        if (!Object.is(height, this.height)){
-            const oldHeight: number = this.height;
+        if (!Object.is(height, this.height)) {
+            const oldHeight = this.height;
             this.height = height;
-            this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
-            if (height != null && this.selectedLevelIndex != null){
+            this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, height);
+            if (height != null && this.selectedLevelIndex != null) {
                 this.levelAt(this.selectedLevelIndex).setHeight(height);
-                this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
+                this.propertyChangeSupport.firePropertyChange("LEVELS", null, this.levels);
             }
         }
     }
 
-    /**
-     * Returns the edited height.
-     * @return {number}
-     */
+    /** Returns the edited height. */
     public getHeight(): number {
         return this.height;
     }
 
-    /**
-     * Sets home levels.
-     * @param {com.eteks.sweethome3d.model.Level[]} levels
-     * @private
-     */
-    setLevels(levels: Level[]) {
-        if (levels !== this.levels){
-            const oldLevels: Level[] = this.levels;
+    /** Sets home levels. */
+    private setLevels(levels: Level[]): void {
+        if (levels !== this.levels) {
+            const oldLevels = this.levels;
             this.levels = levels;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", oldLevels, levels);
+            this.propertyChangeSupport.firePropertyChange("LEVELS", oldLevels, levels);
         }
     }
 
-    /**
-     * Returns a copy of home levels.
-     * @return {com.eteks.sweethome3d.model.Level[]}
-     */
+    /** Returns a copy of home levels. */
     public getLevels(): Level[] {
-        return /* clone */this.levels.slice(0);
+        return this.levels.slice(0);
     }
 
-    /**
-     * Sets the selected level index.
-     * @param {number} selectedLevelIndex
-     * @private
-     */
-    setSelectedLevelIndex(selectedLevelIndex: number) {
-        if (selectedLevelIndex !== this.selectedLevelIndex){
-            const oldSelectedLevelIndex: number = this.selectedLevelIndex;
+    /** Sets the selected level index. */
+    private setSelectedLevelIndex(selectedLevelIndex: number): void {
+        if (selectedLevelIndex !== this.selectedLevelIndex) {
+            const oldSelectedLevelIndex = this.selectedLevelIndex;
             this.selectedLevelIndex = selectedLevelIndex;
-            this.propertyChangeSupport.firePropertyChange(/* name */"SELECT_LEVEL_INDEX", oldSelectedLevelIndex, selectedLevelIndex);
+            this.propertyChangeSupport.firePropertyChange("SELECT_LEVEL_INDEX", oldSelectedLevelIndex, selectedLevelIndex);
         }
     }
 
-    /**
-     * Returns the selected level index.
-     * @return {number}
-     */
+    /** Returns the selected level index. */
     public getSelectedLevelIndex(): number {
         return this.selectedLevelIndex;
     }
 
-    /**
-     * Controls the modification of selected level in the edited home.
-     */
-    public modifyLevels() {
-        const selectedLevel: Level = this.home.getSelectedLevel();
-        if (selectedLevel != null){
-            const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-            const name: string = this.getName();
-            const viewable: boolean = this.getViewable();
-            const elevation: number = this.getElevation();
-            const floorThickness: number = this.getFloorThickness();
-            const height: number = this.getHeight();
-            const elevationIndex: number = this.getElevationIndex();
-            const modifiedLevel: LevelController.ModifiedLevel = new LevelController.ModifiedLevel(selectedLevel);
+    /** Controls the modification of selected level in the edited home. */
+    public modifyLevels(): void {
+        const selectedLevel = this.home.getSelectedLevel();
+        if (selectedLevel != null) {
+            const oldSelection = this.home.getSelectedItems();
+            const name = this.getName();
+            const viewable = this.getViewable();
+            const elevation = this.getElevation();
+            const floorThickness = this.getFloorThickness();
+            const height = this.getHeight();
+            const elevationIndex = this.getElevationIndex();
+
+            const modifiedLevel = new LevelController.ModifiedLevel(selectedLevel);
+            // Apply modification
             LevelController.doModifyLevel(this.home, modifiedLevel, name, viewable, elevation, floorThickness, height, elevationIndex);
-            if (this.undoSupport != null){
-                const undoableEdit: javax.swing.undo.UndoableEdit = new LevelController.LevelModificationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), modifiedLevel, name, viewable, elevation, floorThickness, height, elevationIndex);
+            if (this.undoSupport != null) {
+                const undoableEdit = new LevelController.LevelModificationUndoableEdit(this.home, this.preferences, oldSelection.slice(0),
+                    modifiedLevel, name, viewable, elevation, floorThickness, height, elevationIndex);
                 this.undoSupport.postEdit(undoableEdit);
             }
-            if (name != null){
+            if (name != null) {
                 this.preferences.addAutoCompletionString("LevelName", name);
             }
         }
     }
 
-    /**
-     * Modifies level properties with the values in parameter.
-     * @param {Home} home
-     * @param {LevelController.ModifiedLevel} modifiedLevel
-     * @param {string} name
-     * @param {boolean} viewable
-     * @param {number} elevation
-     * @param {number} floorThickness
-     * @param {number} height
-     * @param {number} elevationIndex
-     * @private
-     */
-    static doModifyLevel(home: Home, modifiedLevel: LevelController.ModifiedLevel, name: string, viewable: boolean, elevation: number, floorThickness: number, height: number, elevationIndex: number) {
-        const level: Level = modifiedLevel.getLevel();
-        if (name != null){
+    /** Modifies level properties with the values in parameter. Java's private static method, the nested classes' use. */
+    public static doModifyLevel(home: Home, modifiedLevel: LevelController.ModifiedLevel,
+                                name: string, viewable: boolean, elevation: number,
+                                floorThickness: number, height: number,
+                                elevationIndex: number): void {
+        const level = modifiedLevel.getLevel();
+        if (name != null) {
             level.setName(name);
         }
-        if (viewable != null){
-            const selectedItems: Array<Selectable> = home.getSelectedItems();
+        if (viewable != null) {
+            const selectedItems = home.getSelectedItems();
             level.setViewable(viewable);
             home.setSelectedItems(LevelController.getViewableSublist(selectedItems));
         }
-        if (elevation != null && elevation !== level.getElevation()){
+        if (elevation != null
+            && elevation !== level.getElevation()) {
             LevelController.updateLevelElevation(level, elevation, home.getLevels());
         }
-        if (elevationIndex != null){
+        if (elevationIndex != null) {
             LevelController.updateLevelElevationIndex(level, elevationIndex, home.getLevels());
         }
-        if (!home.getEnvironment().isAllLevelsVisible()){
-            const selectedLevel: Level = home.getSelectedLevel();
-            let visible: boolean = true;
-            {
-                let array = home.getLevels();
-                for(let index = 0; index < array.length; index++) {
-                    let homeLevel = array[index];
-                    {
-                        homeLevel.setVisible(visible);
-                        if (homeLevel === selectedLevel){
-                            visible = false;
-                        }
-                    }
+        if (!home.getEnvironment().isAllLevelsVisible()) {
+            // Update visibility of levels
+            const selectedLevel = home.getSelectedLevel();
+            let visible = true;
+            for (const homeLevel of home.getLevels()) {
+                homeLevel.setVisible(visible);
+                if (homeLevel === selectedLevel) {
+                    visible = false;
                 }
             }
         }
-        if (floorThickness != null){
+        if (floorThickness != null) {
             level.setFloorThickness(floorThickness);
         }
-        if (height != null){
+        if (height != null) {
             level.setHeight(height);
         }
     }
 
-    /**
-     * Returns a sub list of <code>items</code> that are at a viewable level.
-     * @param {? extends com.eteks.sweethome3d.model.Selectable[]} items
-     * @return {*[]}
-     * @private
-     */
-    static getViewableSublist(items: Array<any>): Array<Selectable> {
-        const viewableItems: Array<Selectable> = <any>([]);
-        for(let index = 0; index < items.length; index++) {
-            let item = items[index];
-            {
-                if (!(item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)) || (<Elevatable><any>item).getLevel().isViewable()){
-                    /* add */(viewableItems.push(item)>0);
+    /** Returns a sub list of <code>items</code> that are at a viewable level. */
+    private static getViewableSublist(items: ReadonlyArray<Selectable>): Selectable[] {
+        const viewableItems: Selectable[] = [];
+        for (const item of items) {
+            if (!LevelController.isElevatable(item)) {
+                viewableItems.push(item);
+            } else {
+                const itemLevel = item.getLevel();
+                if (itemLevel == null) {
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.Level.isViewable()" because the return value of "com.eteks.sweethome3d.model.Elevatable.getLevel()" is null');
+                }
+                if (itemLevel.isViewable()) {
+                    viewableItems.push(item);
                 }
             }
         }
         return viewableItems;
     }
 
-    /**
-     * Restores level properties from the values stored in <code>modifiedLevel</code>.
-     * @param {Home} home
-     * @param {LevelController.ModifiedLevel} modifiedLevel
-     * @private
-     */
-    static undoModifyLevel(home: Home, modifiedLevel: LevelController.ModifiedLevel) {
+    /** Returns <code>true</code> if the class of <code>item</code> lists the interface Elevatable, as Java's <code>item instanceof Elevatable</code> does. */
+    private static isElevatable(item: Selectable): item is Selectable & Elevatable {
+        const type = item != null ? item.constructor as HomeObject.JavaClass : null;
+        return type != null && type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0;
+    }
+
+    /** Restores level properties from the values stored in <code>modifiedLevel</code>. Java's private static method, the nested classes' use. */
+    public static undoModifyLevel(home: Home, modifiedLevel: LevelController.ModifiedLevel): void {
         modifiedLevel.reset();
-        const level: Level = modifiedLevel.getLevel();
-        if (modifiedLevel.getElevation() !== level.getElevation()){
+        const level = modifiedLevel.getLevel();
+        if (modifiedLevel.getElevation() !== level.getElevation()) {
             LevelController.updateLevelElevation(level, modifiedLevel.getElevation(), home.getLevels());
         }
-        if (modifiedLevel.getElevationIndex() !== level.getElevationIndex()){
+        if (modifiedLevel.getElevationIndex() !== level.getElevationIndex()) {
             LevelController.updateLevelElevationIndex(level, modifiedLevel.getElevationIndex(), home.getLevels());
         }
     }
 }
-LevelController["__class"] = "com.eteks.sweethome3d.viewcontroller.LevelController";
-LevelController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace LevelController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "VIEWABLE" | "NAME" | "ELEVATION" | "ELEVATION_INDEX" | "FLOOR_THICKNESS" | "HEIGHT" | "LEVELS" | "SELECT_LEVEL_INDEX";
 
     /**
      * Undoable edit for level modification. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
      */
     export class LevelModificationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LevelController.LevelModificationUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        modifiedLevel: LevelController.ModifiedLevel;
+        private readonly home: Home;
 
-        name: string;
+        private readonly oldSelection: Selectable[];
 
-        viewable: boolean;
+        private readonly modifiedLevel: ModifiedLevel;
 
-        elevation: number;
+        private readonly name: string;
 
-        floorThickness: number;
+        private readonly viewable: boolean;
 
-        height: number;
+        private readonly elevation: number;
 
-        elevationIndex: number;
+        private readonly floorThickness: number;
 
-        constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedLevel: LevelController.ModifiedLevel, name: string, viewable: boolean, elevation: number, floorThickness: number, height: number, elevationIndex: number) {
+        private readonly height: number;
+
+        private readonly elevationIndex: number;
+
+        public constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedLevel: ModifiedLevel,
+                           name: string, viewable: boolean, elevation: number, floorThickness: number,
+                           height: number, elevationIndex: number) {
             super(preferences, LevelController, "undoModifyLevelName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.modifiedLevel === undefined) { this.modifiedLevel = null; }
-            if (this.name === undefined) { this.name = null; }
-            if (this.viewable === undefined) { this.viewable = null; }
-            if (this.elevation === undefined) { this.elevation = null; }
-            if (this.floorThickness === undefined) { this.floorThickness = null; }
-            if (this.height === undefined) { this.height = null; }
-            if (this.elevationIndex === undefined) { this.elevationIndex = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.modifiedLevel = modifiedLevel;
@@ -594,58 +506,40 @@ namespace LevelController {
             this.elevationIndex = elevationIndex;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             LevelController.undoModifyLevel(this.home, this.modifiedLevel);
             this.home.setSelectedLevel(this.modifiedLevel.getLevel());
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
             this.home.setSelectedLevel(this.modifiedLevel.getLevel());
-            LevelController.doModifyLevel(this.home, this.modifiedLevel, this.name, this.viewable, this.elevation, this.floorThickness, this.height, this.elevationIndex);
+            LevelController.doModifyLevel(this.home, this.modifiedLevel, this.name, this.viewable,
+                this.elevation, this.floorThickness, this.height, this.elevationIndex);
         }
     }
-    LevelModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.LevelController.LevelModificationUndoableEdit";
-    LevelModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Stores the current properties values of a modified level.
-     * @param {Level} level
-     * @class
-     */
+    /** Stores the current properties values of a modified level. */
     export class ModifiedLevel {
-        level: Level;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LevelController.ModifiedLevel";
 
-        name: string;
+        private readonly level: Level;
 
-        viewable: boolean;
+        private readonly name: string;
 
-        elevation: number;
+        private readonly viewable: boolean;
 
-        floorThickness: number;
+        private readonly elevation: number;
 
-        height: number;
+        private readonly floorThickness: number;
 
-        elevationIndex: number;
+        private readonly height: number;
+
+        private readonly elevationIndex: number;
 
         public constructor(level: Level) {
-            if (this.level === undefined) { this.level = null; }
-            if (this.name === undefined) { this.name = null; }
-            if (this.viewable === undefined) { this.viewable = false; }
-            if (this.elevation === undefined) { this.elevation = 0; }
-            if (this.floorThickness === undefined) { this.floorThickness = 0; }
-            if (this.height === undefined) { this.height = 0; }
-            if (this.elevationIndex === undefined) { this.elevationIndex = 0; }
             this.level = level;
             this.name = level.getName();
             this.viewable = level.isViewable();
@@ -667,15 +561,11 @@ namespace LevelController {
             return this.elevationIndex;
         }
 
-        public reset() {
+        public reset(): void {
             this.level.setName(this.name);
             this.level.setViewable(this.viewable);
             this.level.setFloorThickness(this.floorThickness);
             this.level.setHeight(this.height);
         }
     }
-    ModifiedLevel["__class"] = "com.eteks.sweethome3d.viewcontroller.LevelController.ModifiedLevel";
-
 }
-
-

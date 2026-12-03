@@ -2905,16 +2905,16 @@
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {
     "lines": {
-      "covered": 679,
-      "total": 679
+      "covered": 571,
+      "total": 571
     },
     "branches": {
-      "covered": 129,
-      "total": 132
+      "covered": 117,
+      "total": 119
     },
     "functions": {
-      "covered": 40,
-      "total": 40
+      "covered": 41,
+      "total": 41
     },
     "setAside": {
       "branches": {
@@ -2933,7 +2933,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 30
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts": {

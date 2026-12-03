@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2497,
+    "callsMatched": 2498,
     "callsDefect": 1,
     "callsUnverified": 98,
     "callsByName": 148,
@@ -1832,7 +1832,7 @@
       {"id":"isViewableAndVisible()","kind":"method","access":"public","line":227,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"getElevationIndex()","kind":"method","access":"public","line":235,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"setElevationIndex(int)","kind":"method","access":"public","line":243,"adapter":"kept","scope":"later","ts":"method","calls":0},
-      {"id":"clone()","kind":"method","access":"public","line":255,"adapter":"kept","scope":"later","ts":"method","calls":1}
+      {"id":"clone()","kind":"method","access":"public","line":255,"adapter":"kept","scope":"later","ts":"method","calls":2}
     ]
   },
   {
