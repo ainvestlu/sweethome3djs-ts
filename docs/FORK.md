@@ -600,6 +600,7 @@ the 15 counted are, in order:
 | 360 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 360)"` |
 | 361 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setSupportedLanguages` fired `LANGUAGE` with an undefined variable (a `ReferenceError` once the language changed) | `git log --grep "(V2-T4, defect 361)"` |
 | 362 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setAutoCompletionStrings` compared its lists by identity and fired on every call, where Java fires only for a list that is not `List.equals` to the held one | `git log --grep "(V2-T4, defect 362)"` |
+| 363 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`, where Java takes `isRulersVisible()` | `git log --grep "(V2-T4, defect 363)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5476,6 +5477,16 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "UserPreferences.setAutoCompletionStrings fires only when the list differs ... (defect 362)" (`DefaultUserPreferences.test.mjs`), red before the fix
   (a second equal list fired); it plays an equal list, a changed element, a shorter list, two empty lists, a property with nothing held, and `addAutoCompletionString`
   repeating a string.
+
+### RecordedUserPreferences took the rulersVisible default from isMagnetismEnabled (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 363; item 14, ruling V2-C)
+
+- Java: `setRulersVisible(preferences.getBoolean(RULERS_VISIBLE, defaultPreferences.isRulersVisible()))` (`FileUserPreferences.java:318`), the default of a rulers
+  setting not yet stored is the default preferences' rulers setting.
+- Before: `UserPreferences.js:1500` read `defaultPreferences.isMagnetismEnabled()` there (`docs/FEATURES.md`, Known limits); invisible while both defaults are true.
+- After: `defaultPreferences.isRulersVisible()`.
+- Proof: "RecordedUserPreferences takes the rulersVisible default from the default preferences' isRulersVisible (... defect 363)"
+  (`DefaultUserPreferences.test.mjs`), which gives the page's `DefaultUserPreferences` a rulers default of `false` (its own class, in the test's page, never the core)
+  while magnetism stays `true`; red before the fix (rulers `true`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

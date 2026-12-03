@@ -334,3 +334,13 @@ test('UserPreferences.setAutoCompletionStrings fires only when the list differs,
   assert.equal(events.length, 6);
   assert.deepEqual(plain(preferences.getAutoCompletionStrings('LevelName')), ['Z']);
 });
+
+test('RecordedUserPreferences takes the rulersVisible default from the default preferences\' isRulersVisible (FileUserPreferences.java:318; defect 363)', () => {
+  const page = fresh('en');
+  // both defaults are true in the page's DefaultUserPreferences: give it a default that tells them apart (the page's class, not the core)
+  page.DefaultUserPreferences.prototype.isRulersVisible = () => false;
+  const key = 'localstorage://preferences';
+  const preferences = new page.RecordedUserPreferences({ writePreferencesURL: key, readPreferencesURL: key, defaultUserLanguage: 'en' });
+  assert.equal(preferences.isMagnetismEnabled(), true);
+  assert.equal(preferences.isRulersVisible(), false);
+});
