@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ObserverCameraController, Home, Level } = page;
@@ -92,4 +93,57 @@ test('ObserverCameraController.setFieldOfViewInDegrees(int) and setFieldOfViewIn
   assert.deepEqual(listener.events.slice(3).map((event) => event[0]), ['FIELD_OF_VIEW']);
   controller.setFieldOfView(Math.PI / 4);
   assert.equal(controller.getFieldOfViewInDegrees(), 45);
+});
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/environment-controllers/java-output.txt,
+// '@ OCC ...'): E = a property event of the controller, H = one of the home's observer camera, N = one of its environment, A = an action,
+// X = an exception, F = a view factory call, V = a call of a view, S = a snapshot. Floats print as Float.toString, and "double(...)" where
+// the core holds a double: Java's x, y, elevation, yaw, pitch and field of view are floats (defect 349).
+const FS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217];
+// (float)Math.toRadians(degrees): OpenJDK 21's Math.toRadians is one multiplication by 0.017453292519943295
+const radians = (degrees) => Math.fround(degrees * 0.017453292519943295);
+const YAWS = [1.5707964, 1.5707964, 0.5, NaN, NaN, 1e30, -1e30, Infinity, -Infinity, 3.4028235e38, 1e10, 1e19,
+  radians(0.5), radians(1.5), radians(-0.5), radians(2.5), -0, 0, 174196512];
+const DEGS = [90, 90, 0, -45, 360, 1234567890, 2147483647, -2147483648, -1, 1367586143];
+const kinds = { X: 'float', Y: 'float', ELEVATION: 'float', MINIMUM_ELEVATION: 'float', YAW_IN_DEGREES: 'value', YAW: 'float', PITCH_IN_DEGREES: 'value',
+  PITCH: 'float', FIELD_OF_VIEW_IN_DEGREES: 'value', FIELD_OF_VIEW: 'float', OBSERVER_CAMERA_ELEVATION_ADJUSTED: 'value' };
+const label = (f) => page.Float.toString(Math.fround(f));
+
+function controllerState(t, c) {
+  return `x=${t.float(c.getX())} y=${t.float(c.getY())} e=${t.float(c.getElevation())} min=${t.float(c.getMinimumElevation())} yawd=${c.getYawInDegrees()}`
+    + ` yaw=${t.float(c.getYaw())} pitchd=${c.getPitchInDegrees()} pitch=${t.float(c.getPitch())} fovd=${c.getFieldOfViewInDegrees()}`
+    + ` fov=${t.float(c.getFieldOfView())} adj=${c.isElevationAdjusted()} editable=${c.isObserverCameraElevationAdjustedEditable()}`;
+}
+
+function cameraState(t, home) {
+  const o = home.getObserverCamera();
+  return `x=${t.float(o.getX())} y=${t.float(o.getY())} z=${t.float(o.getZ())} yaw=${t.float(o.getYaw())} pitch=${t.float(o.getPitch())}`
+    + ` fov=${t.float(o.getFieldOfView())} adj=${home.getEnvironment().isObserverCameraElevationAdjusted()}`;
+}
+
+test('ObserverCameraController makes its view lazily, once, and reads its home and view factory where Java does (OCC:80-95, 111-125)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  const controller = new ObserverCameraController(home, preferences, t.viewFactory());
+  t.act('getView twice', () => {
+    controller.getView();
+    controller.getView();
+  });
+  t.act('displayView', () => controller.displayView(null));
+  t.act('null home', () => new ObserverCameraController(null, preferences, t.viewFactory()));
+  const noFactory = new ObserverCameraController(home, null, null);
+  t.act('getView with no factory', () => noFactory.getView());
+  t.act('displayView with no factory', () => noFactory.displayView(null));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('OCC view and nulls', 'environment-controllers')));
+});
+
+test('ObserverCameraController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (OCC:105-109)', () => {
+  const controller = new ObserverCameraController(new Home(), preferences, recordingViewFactory());
+  const events = [];
+  const listener = (ev) => events.push(ev.getPropertyName());
+  controller.addPropertyChangeListener('X', listener);
+  controller.setX(1);
+  controller.removePropertyChangeListener('X', listener);
+  controller.setX(2);
+  assert.deepEqual(events, ['X']);
 });

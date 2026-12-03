@@ -1,0 +1,1241 @@
+# // Prints the data of tests/unit/fixtures/environment-controllers/java-output.txt, whose "#" lines are this program (viewcontroller wave,
+# // plan 2, Task 3: CompassController, ObserverCameraController and Home3DAttributesController, defects 346 on). It drives the bb90e71
+# // controllers through scenarios: each "@ <name>" line starts one, which tests/unit/core/viewcontroller/<Controller>.test.mjs plays on the
+# // core with tests/unit/support/wizard-trace.mjs and compares line by line (that file says what each kind of line holds; "H" and "N" lines
+# // are property changes of the home's compass, observer camera and environment).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java),
+# // with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/{Compass,ObserverCamera,Home3DAttributes}Controller.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites (a new Compass takes its default place from the zone).
+# // The witnesses: 1367586143 degrees (the arrow x * Math.PI / 180 gives the float 23868880, Math.toRadians 23868882) and the yaw
+# // 174196512f (the arrow's degrees round to 9980724944, Math.toRadians's to 9980724943), found by exhaustive search (docs/FORK.md).
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof String) return "'" + v + "'";
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder(final String prefix) {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line(prefix + " " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   static UserPreferences preferences() {
+#     return new UserPreferences() {
+#         { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#         public String getLocalizedString(Class<?> c, String key, Object... args) {
+#           StringBuilder b = new StringBuilder(key);
+#           for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#           return b.toString();
+#         }
+#         public void write() {}
+#         public void addLanguageLibrary(String l) {}
+#         public boolean languageLibraryExists(String l) { return false; }
+#         public void addFurnitureLibrary(String l) {}
+#         public boolean furnitureLibraryExists(String l) { return false; }
+#         public void addTexturesLibrary(String l) {}
+#         public boolean texturesLibraryExists(String l) { return false; }
+#         public List<Library> getLibraries() { return Collections.emptyList(); }
+#       };
+#   }
+#
+#   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   static ViewFactory factory() {
+#     return (ViewFactory) Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         (proxy, method, args) -> {
+#           StringBuilder b = new StringBuilder("F " + method.getName());
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           line(b.toString());
+#           return label(Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#               (p, m, a) -> {
+#                 if (m.getName().equals("displayView")) line("V displayView " + fmt(a[0]));
+#                 return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#               }),
+#               method.getName().replace("create", "").replace("View", "") + "-view");
+#         });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static void section(String name) { line("@ " + name); }
+#
+#   static final float[] FS = {7.62f, 7.62f, 0f, -0f, 0f, Float.NaN, Float.NaN, 1e-45f, 3.4028235e38f, -1.5f, 16777217f};
+#
+#   public static void main(String[] args) throws Exception {
+#     compass(); observer(); attributes(); nullProperty();
+#   }
+#
+#   // ---- CompassController (CC)
+#   static String compassState(Compass c) {
+#     return "x=" + c.getX() + " y=" + c.getY() + " d=" + c.getDiameter() + " v=" + c.isVisible() + " n=" + c.getNorthDirection()
+#         + " lat=" + c.getLatitude() + " long=" + c.getLongitude() + " tz=" + fmt(c.getTimeZone());
+#   }
+#   static String ccState(CompassController c) {
+#     return "x=" + c.getX() + " y=" + c.getY() + " d=" + c.getDiameter() + " v=" + c.isVisible() + " n=" + c.getNorthDirectionInDegrees()
+#         + " lat=" + c.getLatitudeInDegrees() + " long=" + c.getLongitudeInDegrees() + " tz=" + fmt(c.getTimeZone());
+#   }
+#
+#   static void compass() throws Exception {
+#     section("CC setters");
+#     final Home home = new Home();
+#     final CompassController c = new CompassController(home, preferences(), factory(), null);
+#     for (CompassController.Property p : CompassController.Property.values()) c.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + ccState(c));
+#     for (final float f : FS) {
+#       act("setX " + f, () -> c.setX(f));
+#       act("setY " + f, () -> c.setY(f));
+#       act("setDiameter " + f, () -> c.setDiameter(f));
+#       act("setNorthDirectionInDegrees " + f, () -> c.setNorthDirectionInDegrees(f));
+#       act("setLatitudeInDegrees " + f, () -> c.setLatitudeInDegrees(f));
+#       act("setLongitudeInDegrees " + f, () -> c.setLongitudeInDegrees(f));
+#     }
+#     line("S " + ccState(c));
+#     for (final boolean b : new boolean[] {true, true, false, false, true}) act("setVisible " + b, () -> c.setVisible(b));
+#     line("S " + ccState(c));
+#     section("CC time zone");
+#     final Home z = new Home();
+#     final CompassController zc = new CompassController(z, preferences(), factory(), null);
+#     zc.addPropertyChangeListener(CompassController.Property.TIME_ZONE, recorder("E"));
+#     for (final String tz : new String[] {"UTC", "Europe/Madrid", "Europe/Madrid", "Asia/Tokyo", null, "", ""}) act("setTimeZone " + fmt(tz), () -> zc.setTimeZone(tz));
+#     line("S " + ccState(zc));
+#
+#     section("CC modify");
+#     final Home h = new Home();
+#     final Compass compass = h.getCompass();
+#     compass.addPropertyChangeListener(recorder("H"));
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final CompassController m = new CompassController(h, preferences(), factory(), undoSupport(edits));
+#     line("S " + ccState(m));
+#     act("modify unchanged", () -> m.modifyCompass());
+#     line("S " + compassState(compass));
+#     act("set values", () -> { m.setX(7.62f); m.setY(-3.1f); m.setDiameter(81.3f); m.setVisible(false); m.setNorthDirectionInDegrees(33.3f);
+#         m.setLatitudeInDegrees(48.8566f); m.setLongitudeInDegrees(2.3522f); m.setTimeZone("Europe/Paris"); });
+#     act("modify", () -> m.modifyCompass());
+#     line("S " + compassState(compass));
+#     act("undo", () -> edits.get(1).undo());
+#     line("S " + compassState(compass));
+#     act("undo again", () -> edits.get(1).undo());
+#     act("redo", () -> edits.get(1).redo());
+#     line("S " + compassState(compass));
+#     act("redo again", () -> edits.get(1).redo());
+#     act("undo the unchanged edit", () -> edits.get(0).undo());
+#     act("redo the unchanged edit", () -> edits.get(0).redo());
+#     line("S " + compassState(compass));
+#
+#     section("CC angles");
+#     final float[] degrees = DEGREES;
+#     for (final float d : degrees) {
+#       final Home g = new Home();
+#       final CompassController a = new CompassController(g, preferences(), factory(), new UndoableEditSupport());
+#       a.setNorthDirectionInDegrees(d);
+#       a.setLatitudeInDegrees(d);
+#       a.setLongitudeInDegrees(d);
+#       act("modify degrees " + d, () -> a.modifyCompass());
+#       line("S n=" + g.getCompass().getNorthDirection() + " lat=" + g.getCompass().getLatitude() + " long=" + g.getCompass().getLongitude());
+#     }
+#     for (final float r : RADIANS) {
+#       final Home g = new Home();
+#       g.getCompass().setNorthDirection(r);
+#       g.getCompass().setLatitude(r);
+#       g.getCompass().setLongitude(r);
+#       final CompassController a = new CompassController(g, preferences(), factory(), null);
+#       line("A read radians " + r);
+#       line("S n=" + a.getNorthDirectionInDegrees() + " lat=" + a.getLatitudeInDegrees() + " long=" + a.getLongitudeInDegrees());
+#     }
+#
+#     section("CC view and nulls");
+#     final Home v = new Home();
+#     final CompassController vc = new CompassController(v, preferences(), factory(), null);
+#     act("getView twice", () -> { vc.getView(); vc.getView(); });
+#     act("displayView", () -> vc.displayView(null));
+#     act("null home", () -> new CompassController(null, preferences(), factory(), null));
+#     act("modify with no undo support", () -> { vc.setX(55.5f); vc.modifyCompass(); });
+#     line("S " + compassState(v.getCompass()));
+#     final List<UndoableEdit> e3 = new ArrayList<UndoableEdit>();
+#     final CompassController np = new CompassController(v, null, factory(), undoSupport(e3));
+#     act("modify with no preferences", () -> np.modifyCompass());
+#     act("edit name without preferences", () -> e3.get(0).getPresentationName());
+#     final CompassController nf = new CompassController(v, preferences(), null, null);
+#     act("getView with no factory", () -> nf.getView());
+#     act("displayView with no factory", () -> nf.displayView(null));
+#   }
+#
+#   static final float[] DEGREES = {0f, 45f, 90f, 33.3f, 51.466667f, -10f, 180f, 360f, 1e-30f, 123456.79f, 1e30f, Float.NaN, 359.99997f};
+#   static final float[] RADIANS = {0f, 0.5f, 1f, (float) Math.PI, -2.5f, 1e-30f, 123456.79f, 1e30f, Float.NaN, 6.2831855f};
+#
+#   // ---- ObserverCameraController (OCC)
+#   static String occState(ObserverCameraController c) {
+#     return "x=" + c.getX() + " y=" + c.getY() + " e=" + c.getElevation() + " min=" + c.getMinimumElevation() + " yawd=" + c.getYawInDegrees()
+#         + " yaw=" + c.getYaw() + " pitchd=" + c.getPitchInDegrees() + " pitch=" + c.getPitch() + " fovd=" + c.getFieldOfViewInDegrees()
+#         + " fov=" + c.getFieldOfView() + " adj=" + c.isElevationAdjusted() + " editable=" + c.isObserverCameraElevationAdjustedEditable();
+#   }
+#   static String cameraState(Home h) {
+#     ObserverCamera o = h.getObserverCamera();
+#     return "x=" + o.getX() + " y=" + o.getY() + " z=" + o.getZ() + " yaw=" + o.getYaw() + " pitch=" + o.getPitch() + " fov=" + o.getFieldOfView()
+#         + " adj=" + h.getEnvironment().isObserverCameraElevationAdjusted();
+#   }
+#
+#   static final float[] YAWS = {1.5707964f, 1.5707964f, 0.5f, Float.NaN, Float.NaN, 1e30f, -1e30f, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 3.4028235e38f,
+#       1e10f, 1e19f, (float) Math.toRadians(0.5), (float) Math.toRadians(1.5), (float) Math.toRadians(-0.5), (float) Math.toRadians(2.5), -0f, 0f, 174196512f};
+#   static final int[] DEGS = {90, 90, 0, -45, 360, 1234567890, Integer.MAX_VALUE, Integer.MIN_VALUE, -1, 1367586143};
+#
+#   static void observer() throws Exception {
+#     section("OCC setters");
+#     final Home home = new Home();
+#     final ObserverCameraController c = new ObserverCameraController(home, preferences(), factory());
+#     for (ObserverCameraController.Property p : ObserverCameraController.Property.values()) c.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + occState(c));
+#     for (final float f : FS) {
+#       act("setX " + f, () -> c.setX(f));
+#       act("setY " + f, () -> c.setY(f));
+#       act("setElevation " + f, () -> c.setElevation(f));
+#     }
+#     line("S " + occState(c));
+#     for (final float f : YAWS) {
+#       act("setYaw " + f, () -> c.setYaw(f));
+#       act("setPitch " + f, () -> c.setPitch(f));
+#       act("setFieldOfView " + f, () -> c.setFieldOfView(f));
+#     }
+#     line("S " + occState(c));
+#     for (final int d : DEGS) {
+#       act("setYawInDegrees " + d, () -> c.setYawInDegrees(d));
+#       act("setPitchInDegrees " + d, () -> c.setPitchInDegrees(d));
+#       act("setFieldOfViewInDegrees " + d, () -> c.setFieldOfViewInDegrees(d));
+#     }
+#     line("S " + occState(c));
+#     act("setFieldOfViewInDegrees 77 false", () -> c.setFieldOfViewInDegrees(77, false));
+#     act("setFieldOfViewInDegrees 77 false again", () -> c.setFieldOfViewInDegrees(77, false));
+#     act("setFieldOfViewInDegrees 78 true", () -> c.setFieldOfViewInDegrees(78, true));
+#     line("S " + occState(c));
+#
+#     section("OCC levels and elevation");
+#     final Home h = new Home();
+#     h.getObserverCamera().setZ(170f);
+#     final Level l0 = new Level("Ground", 40f, 12f, 250f);
+#     final Level l1 = new Level("First", 300.3f, 12f, 250f);
+#     h.addLevel(l0);
+#     h.addLevel(l1);
+#     h.setSelectedLevel(l1);
+#     h.getObserverCamera().addPropertyChangeListener(recorder("H"));
+#     h.getEnvironment().addPropertyChangeListener(recorder("N"));
+#     final ObserverCameraController e = new ObserverCameraController(h, preferences(), factory());
+#     for (ObserverCameraController.Property p : ObserverCameraController.Property.values()) e.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + occState(e));
+#     act("setElevationAdjusted false", () -> e.setElevationAdjusted(false));
+#     line("S " + occState(e));
+#     act("setElevationAdjusted false again", () -> e.setElevationAdjusted(false));
+#     act("setElevationAdjusted true", () -> e.setElevationAdjusted(true));
+#     line("S " + occState(e));
+#     act("set values", () -> { e.setX(12.34f); e.setY(-5.6f); e.setElevation(7.77f); e.setYaw(0.3f); e.setPitch(-0.2f); e.setFieldOfView(1.1f); });
+#     act("modify (adjusted, level 1)", () -> e.modifyObserverCamera());
+#     line("S " + cameraState(h));
+#     act("setElevationAdjusted false", () -> e.setElevationAdjusted(false));
+#     line("S " + occState(e));
+#     act("modify (not adjusted)", () -> e.modifyObserverCamera());
+#     line("S " + cameraState(h));
+#     act("set elevation 0 adjusted", () -> { e.setElevationAdjusted(true); e.setElevation(-100f); });
+#     act("modify (adjusted, below the minimum)", () -> e.modifyObserverCamera());
+#     line("S " + cameraState(h));
+#     h.setSelectedLevel(null);
+#     act("setElevationAdjusted false without selected level", () -> e.setElevationAdjusted(false));
+#     act("modify without selected level", () -> e.modifyObserverCamera());
+#     line("S " + cameraState(h));
+#     act("setElevationAdjusted true without selected level", () -> e.setElevationAdjusted(true));
+#     act("modify adjusted without selected level", () -> e.modifyObserverCamera());
+#     line("S " + cameraState(h));
+#     final Home k = new Home();
+#     k.getObserverCamera().setZ(5f);
+#     final ObserverCameraController nk = new ObserverCameraController(k, preferences(), factory());
+#     k.setSelectedLevel(null);
+#     act("modify with no level", () -> nk.modifyObserverCamera());
+#     line("S " + cameraState(k) + " " + occState(nk));
+#
+#     section("OCC view and nulls");
+#     final Home v = new Home();
+#     final ObserverCameraController vc = new ObserverCameraController(v, preferences(), factory());
+#     act("getView twice", () -> { vc.getView(); vc.getView(); });
+#     act("displayView", () -> vc.displayView(null));
+#     act("null home", () -> new ObserverCameraController(null, preferences(), factory()));
+#     final ObserverCameraController nf = new ObserverCameraController(v, null, null);
+#     act("getView with no factory", () -> nf.getView());
+#     act("displayView with no factory", () -> nf.displayView(null));
+#   }
+#
+#   // ---- Home3DAttributesController (H3AC)
+#   static HomeTexture texture(String name) {
+#     try {
+#       return label(new HomeTexture(new CatalogTexture(name, name, new URLContent(new URL("file:/" + name + ".png")), 10, 10, null)), name);
+#     } catch (Exception ex) { throw new RuntimeException(ex); }
+#   }
+#   static String envState(HomeEnvironment e) {
+#     return "ground=" + e.getGroundColor() + " gt=" + fmt(e.getGroundTexture()) + " bg=" + e.isBackgroundImageVisibleOnGround3D() + " sky=" + e.getSkyColor()
+#         + " st=" + fmt(e.getSkyTexture()) + " light=" + e.getLightColor() + " alpha=" + e.getWallsAlpha();
+#   }
+#   static String h3State(Home3DAttributesController c) {
+#     return "ground=" + c.getGroundColor() + " gp=" + fmt(c.getGroundPaint()) + " bg=" + c.isBackgroundImageVisibleOnGround3D() + " sky=" + c.getSkyColor()
+#         + " sp=" + fmt(c.getSkyPaint()) + " light=" + c.getLightColor() + " alpha=" + c.getWallsAlpha();
+#   }
+#
+#   static void attributes() throws Exception {
+#     section("H3AC setters");
+#     final Home home = new Home();
+#     final Home3DAttributesController c = new Home3DAttributesController(home, preferences(), factory(), null, null);
+#     for (Home3DAttributesController.Property p : Home3DAttributesController.Property.values()) c.addPropertyChangeListener(p, recorder("E"));
+#     line("S " + h3State(c));
+#     for (final int i : new int[] {0xFF123456, 0xFF123456, 0, 7, -1, 7}) {
+#       act("setGroundColor " + i, () -> c.setGroundColor(i));
+#       act("setSkyColor " + i, () -> c.setSkyColor(i));
+#       act("setLightColor " + i, () -> c.setLightColor(i));
+#     }
+#     line("S " + h3State(c));
+#     for (final Home3DAttributesController.EnvironmentPaint p : new Home3DAttributesController.EnvironmentPaint[] {
+#         Home3DAttributesController.EnvironmentPaint.TEXTURED, Home3DAttributesController.EnvironmentPaint.TEXTURED,
+#         Home3DAttributesController.EnvironmentPaint.COLORED, null, null}) {
+#       act("setGroundPaint " + fmt(p), () -> c.setGroundPaint(p));
+#       act("setSkyPaint " + fmt(p), () -> c.setSkyPaint(p));
+#     }
+#     act("setGroundColor 99 (paint back to COLORED)", () -> { c.setGroundPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED); c.setGroundColor(99); });
+#     for (final boolean b : new boolean[] {true, true, false, false}) act("setBackgroundImageVisibleOnGround3D " + b, () -> c.setBackgroundImageVisibleOnGround3D(b));
+#     for (final float f : FS) act("setWallsAlpha " + f, () -> c.setWallsAlpha(f));
+#     line("S " + h3State(c));
+#
+#     section("H3AC textures and view");
+#     final Home t = new Home();
+#     final Home3DAttributesController tc = new Home3DAttributesController(t, preferences(), factory(), null, null);
+#     for (Home3DAttributesController.Property p : Home3DAttributesController.Property.values()) tc.addPropertyChangeListener(p, recorder("E"));
+#     act("ground texture controller twice", () -> { label(tc.getGroundTextureController(), "ground-tc"); tc.getGroundTextureController(); });
+#     act("sky texture controller twice", () -> { label(tc.getSkyTextureController(), "sky-tc"); tc.getSkyTextureController(); });
+#     act("ground title and sky title", () -> line("S " + tc.getGroundTextureController().getDialogTitle() + " " + tc.getSkyTextureController().getDialogTitle()
+#         + " " + tc.getGroundTextureController().isRotationSupported() + " " + tc.getSkyTextureController().isRotationSupported()));
+#     act("choose a ground texture", () -> tc.getGroundTextureController().setTexture(texture("grass")));
+#     act("choose a sky texture", () -> tc.getSkyTextureController().setTexture(texture("clouds")));
+#     line("S " + h3State(tc));
+#     act("clear the ground texture", () -> tc.getGroundTextureController().setTexture(null));
+#     line("S " + h3State(tc));
+#     act("getView twice", () -> { tc.getView(); tc.getView(); });
+#     act("displayView", () -> tc.displayView(null));
+#
+#     section("H3AC constructor with textures");
+#     final Home w = new Home();
+#     w.getEnvironment().setGroundColor(0xFF00FF00);
+#     w.getEnvironment().setGroundTexture(texture("grass"));
+#     w.getEnvironment().setSkyColor(0xFF0000FF);
+#     w.getEnvironment().setSkyTexture(texture("clouds"));
+#     w.getEnvironment().setLightColor(0xFF111111);
+#     w.getEnvironment().setWallsAlpha(0.3f);
+#     w.getEnvironment().setBackgroundImageVisibleOnGround3D(true);
+#     final Home3DAttributesController wc = new Home3DAttributesController(w, preferences(), factory(), null, null);
+#     line("S " + h3State(wc));
+#     line("S textures " + fmt(wc.getGroundTextureController().getTexture()) + " " + fmt(wc.getSkyTextureController().getTexture()));
+#
+#     section("H3AC modify");
+#     final Home m = new Home();
+#     final HomeEnvironment env = m.getEnvironment();
+#     env.addPropertyChangeListener(recorder("H"));
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final Home3DAttributesController mc = new Home3DAttributesController(m, preferences(), factory(), null, undoSupport(edits));
+#     line("S " + h3State(mc));
+#     act("modify unchanged", () -> mc.modify3DAttributes());
+#     line("S " + envState(env));
+#     act("set values", () -> { mc.setGroundColor(0xFF223344); mc.setSkyColor(0xFF556677); mc.setLightColor(0xFF8899AA); mc.setWallsAlpha(0.7f);
+#         mc.setBackgroundImageVisibleOnGround3D(true); mc.getGroundTextureController().setTexture(texture("grass")); mc.getSkyTextureController().setTexture(texture("clouds")); });
+#     act("modify", () -> mc.modify3DAttributes());
+#     line("S " + envState(env));
+#     act("undo", () -> edits.get(1).undo());
+#     line("S " + envState(env));
+#     act("undo again", () -> edits.get(1).undo());
+#     act("redo", () -> edits.get(1).redo());
+#     line("S " + envState(env));
+#     act("redo again", () -> edits.get(1).redo());
+#     act("set colored", () -> { mc.setGroundPaint(Home3DAttributesController.EnvironmentPaint.COLORED); mc.setSkyPaint(Home3DAttributesController.EnvironmentPaint.COLORED); });
+#     act("modify colored", () -> mc.modify3DAttributes());
+#     line("S " + envState(env));
+#     act("undo to textures", () -> edits.get(2).undo());
+#     line("S " + envState(env));
+#     act("redo to colored", () -> edits.get(2).redo());
+#     line("S " + envState(env));
+#     final Home n = new Home();
+#     final Home3DAttributesController nc = new Home3DAttributesController(n, preferences(), factory(), null, null);
+#     act("modify with no undo support", () -> { nc.setWallsAlpha(0.25f); nc.modify3DAttributes(); });
+#     line("S " + envState(n.getEnvironment()));
+#     act("null home", () -> new Home3DAttributesController(null, preferences(), factory(), null, null));
+#     act("null preferences", () -> new Home3DAttributesController(n, null, factory(), null, null));
+#     final List<UndoableEdit> e3 = new ArrayList<UndoableEdit>();
+#     final Home3DAttributesController np = new Home3DAttributesController(n, preferences(), factory(), null, undoSupport(e3));
+#     act("edit name", () -> { np.modify3DAttributes(); e3.get(0).getPresentationName(); });
+#     final Home3DAttributesController nf = new Home3DAttributesController(n, preferences(), null, null, null);
+#     act("getView with no factory", () -> nf.getView());
+#     act("displayView with no factory", () -> nf.displayView(null));
+#   }
+#
+#   static void nullProperty() throws Exception {
+#     section("NPL controllers");
+#     final PropertyChangeListener l = recorder("E");
+#     final Home home = new Home();
+#     final CompassController cc = new CompassController(home, preferences(), factory(), null);
+#     act("CompassController add", () -> cc.addPropertyChangeListener(null, l));
+#     act("CompassController remove", () -> cc.removePropertyChangeListener(null, l));
+#     final ObserverCameraController oc = new ObserverCameraController(home, preferences(), factory());
+#     act("ObserverCameraController add", () -> oc.addPropertyChangeListener(null, l));
+#     act("ObserverCameraController remove", () -> oc.removePropertyChangeListener(null, l));
+#     final Home3DAttributesController hc = new Home3DAttributesController(home, preferences(), factory(), null, null);
+#     act("Home3DAttributesController add", () -> hc.addPropertyChangeListener(null, l));
+#     act("Home3DAttributesController remove", () -> hc.removePropertyChangeListener(null, l));
+#   }
+# }
+@ CC setters
+S x=-100.0 y=50.0 d=100.0 v=true n=0.0 lat=51.466667 long=0.0 tz='UTC'
+A setX 7.62
+E X -100.0 7.62
+A setY 7.62
+E Y 50.0 7.62
+A setDiameter 7.62
+E DIAMETER 100.0 7.62
+A setNorthDirectionInDegrees 7.62
+E NORTH_DIRECTION_IN_DEGREES 0.0 7.62
+A setLatitudeInDegrees 7.62
+E LATITUDE_IN_DEGREES 51.466667 7.62
+A setLongitudeInDegrees 7.62
+E LONGITUDE_IN_DEGREES 0.0 7.62
+A setX 7.62
+A setY 7.62
+A setDiameter 7.62
+A setNorthDirectionInDegrees 7.62
+A setLatitudeInDegrees 7.62
+A setLongitudeInDegrees 7.62
+A setX 0.0
+E X 7.62 0.0
+A setY 0.0
+E Y 7.62 0.0
+A setDiameter 0.0
+E DIAMETER 7.62 0.0
+A setNorthDirectionInDegrees 0.0
+E NORTH_DIRECTION_IN_DEGREES 7.62 0.0
+A setLatitudeInDegrees 0.0
+E LATITUDE_IN_DEGREES 7.62 0.0
+A setLongitudeInDegrees 0.0
+E LONGITUDE_IN_DEGREES 7.62 0.0
+A setX -0.0
+A setY -0.0
+A setDiameter -0.0
+A setNorthDirectionInDegrees -0.0
+A setLatitudeInDegrees -0.0
+A setLongitudeInDegrees -0.0
+A setX 0.0
+A setY 0.0
+A setDiameter 0.0
+A setNorthDirectionInDegrees 0.0
+A setLatitudeInDegrees 0.0
+A setLongitudeInDegrees 0.0
+A setX NaN
+E X 0.0 NaN
+A setY NaN
+E Y 0.0 NaN
+A setDiameter NaN
+E DIAMETER 0.0 NaN
+A setNorthDirectionInDegrees NaN
+E NORTH_DIRECTION_IN_DEGREES 0.0 NaN
+A setLatitudeInDegrees NaN
+E LATITUDE_IN_DEGREES 0.0 NaN
+A setLongitudeInDegrees NaN
+E LONGITUDE_IN_DEGREES 0.0 NaN
+A setX NaN
+A setY NaN
+A setDiameter NaN
+A setNorthDirectionInDegrees NaN
+A setLatitudeInDegrees NaN
+A setLongitudeInDegrees NaN
+A setX 1.4E-45
+E X NaN 1.4E-45
+A setY 1.4E-45
+E Y NaN 1.4E-45
+A setDiameter 1.4E-45
+E DIAMETER NaN 1.4E-45
+A setNorthDirectionInDegrees 1.4E-45
+E NORTH_DIRECTION_IN_DEGREES NaN 1.4E-45
+A setLatitudeInDegrees 1.4E-45
+E LATITUDE_IN_DEGREES NaN 1.4E-45
+A setLongitudeInDegrees 1.4E-45
+E LONGITUDE_IN_DEGREES NaN 1.4E-45
+A setX 3.4028235E38
+E X 1.4E-45 3.4028235E38
+A setY 3.4028235E38
+E Y 1.4E-45 3.4028235E38
+A setDiameter 3.4028235E38
+E DIAMETER 1.4E-45 3.4028235E38
+A setNorthDirectionInDegrees 3.4028235E38
+E NORTH_DIRECTION_IN_DEGREES 1.4E-45 3.4028235E38
+A setLatitudeInDegrees 3.4028235E38
+E LATITUDE_IN_DEGREES 1.4E-45 3.4028235E38
+A setLongitudeInDegrees 3.4028235E38
+E LONGITUDE_IN_DEGREES 1.4E-45 3.4028235E38
+A setX -1.5
+E X 3.4028235E38 -1.5
+A setY -1.5
+E Y 3.4028235E38 -1.5
+A setDiameter -1.5
+E DIAMETER 3.4028235E38 -1.5
+A setNorthDirectionInDegrees -1.5
+E NORTH_DIRECTION_IN_DEGREES 3.4028235E38 -1.5
+A setLatitudeInDegrees -1.5
+E LATITUDE_IN_DEGREES 3.4028235E38 -1.5
+A setLongitudeInDegrees -1.5
+E LONGITUDE_IN_DEGREES 3.4028235E38 -1.5
+A setX 1.6777216E7
+E X -1.5 1.6777216E7
+A setY 1.6777216E7
+E Y -1.5 1.6777216E7
+A setDiameter 1.6777216E7
+E DIAMETER -1.5 1.6777216E7
+A setNorthDirectionInDegrees 1.6777216E7
+E NORTH_DIRECTION_IN_DEGREES -1.5 1.6777216E7
+A setLatitudeInDegrees 1.6777216E7
+E LATITUDE_IN_DEGREES -1.5 1.6777216E7
+A setLongitudeInDegrees 1.6777216E7
+E LONGITUDE_IN_DEGREES -1.5 1.6777216E7
+S x=1.6777216E7 y=1.6777216E7 d=1.6777216E7 v=true n=1.6777216E7 lat=1.6777216E7 long=1.6777216E7 tz='UTC'
+A setVisible true
+A setVisible true
+A setVisible false
+E VISIBLE true false
+A setVisible false
+A setVisible true
+E VISIBLE false true
+S x=1.6777216E7 y=1.6777216E7 d=1.6777216E7 v=true n=1.6777216E7 lat=1.6777216E7 long=1.6777216E7 tz='UTC'
+@ CC time zone
+A setTimeZone 'UTC'
+A setTimeZone 'Europe/Madrid'
+E TIME_ZONE 'UTC' 'Europe/Madrid'
+A setTimeZone 'Europe/Madrid'
+A setTimeZone 'Asia/Tokyo'
+E TIME_ZONE 'Europe/Madrid' 'Asia/Tokyo'
+A setTimeZone null
+X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "timeZone" is null
+A setTimeZone ''
+E TIME_ZONE 'Asia/Tokyo' ''
+A setTimeZone ''
+S x=-100.0 y=50.0 d=100.0 v=true n=0.0 lat=51.466667 long=0.0 tz=''
+@ CC modify
+S x=-100.0 y=50.0 d=100.0 v=true n=0.0 lat=51.466667 long=0.0 tz='UTC'
+A modify unchanged
+U posted undoModifyCompassName undo=Undo undoModifyCompassName redo=Redo undoModifyCompassName significant=true
+S x=-100.0 y=50.0 d=100.0 v=true n=0.0 lat=0.8982628 long=0.0 tz='UTC'
+A set values
+A modify
+H X -100.0 7.62
+H Y 50.0 -3.1
+H DIAMETER 100.0 81.3
+H VISIBLE true false
+H NORTH_DIRECTION 0.0 0.58119464
+H LATITUDE 0.8982628 0.8527086
+H LONGITUDE 0.0 0.041053634
+H TIME_ZONE 'UTC' 'Europe/Paris'
+U posted undoModifyCompassName undo=Undo undoModifyCompassName redo=Redo undoModifyCompassName significant=true
+S x=7.62 y=-3.1 d=81.3 v=false n=0.58119464 lat=0.8527086 long=0.041053634 tz='Europe/Paris'
+A undo
+H X 7.62 -100.0
+H Y -3.1 50.0
+H DIAMETER 81.3 100.0
+H VISIBLE false true
+H NORTH_DIRECTION 0.58119464 0.0
+H LATITUDE 0.8527086 0.8982628
+H LONGITUDE 0.041053634 0.0
+H TIME_ZONE 'Europe/Paris' 'UTC'
+S x=-100.0 y=50.0 d=100.0 v=true n=0.0 lat=0.8982628 long=0.0 tz='UTC'
+A undo again
+X javax.swing.undo.CannotUndoException: null
+A redo
+H X -100.0 7.62
+H Y 50.0 -3.1
+H DIAMETER 100.0 81.3
+H VISIBLE true false
+H NORTH_DIRECTION 0.0 0.58119464
+H LATITUDE 0.8982628 0.8527086
+H LONGITUDE 0.0 0.041053634
+H TIME_ZONE 'UTC' 'Europe/Paris'
+S x=7.62 y=-3.1 d=81.3 v=false n=0.58119464 lat=0.8527086 long=0.041053634 tz='Europe/Paris'
+A redo again
+X javax.swing.undo.CannotRedoException: null
+A undo the unchanged edit
+H X 7.62 -100.0
+H Y -3.1 50.0
+H DIAMETER 81.3 100.0
+H VISIBLE false true
+H NORTH_DIRECTION 0.58119464 0.0
+H LATITUDE 0.8527086 0.8982628
+H LONGITUDE 0.041053634 0.0
+H TIME_ZONE 'Europe/Paris' 'UTC'
+A redo the unchanged edit
+S x=-100.0 y=50.0 d=100.0 v=true n=0.0 lat=0.8982628 long=0.0 tz='UTC'
+@ CC angles
+A modify degrees 0.0
+S n=0.0 lat=0.0 long=0.0
+A modify degrees 45.0
+S n=0.7853982 lat=0.7853982 long=0.7853982
+A modify degrees 90.0
+S n=1.5707964 lat=1.5707964 long=1.5707964
+A modify degrees 33.3
+S n=0.58119464 lat=0.58119464 long=0.58119464
+A modify degrees 51.466667
+S n=0.8982628 lat=0.8982628 long=0.8982628
+A modify degrees -10.0
+S n=-0.17453292 lat=-0.17453292 long=-0.17453292
+A modify degrees 180.0
+S n=3.1415927 lat=3.1415927 long=3.1415927
+A modify degrees 360.0
+S n=6.2831855 lat=6.2831855 long=6.2831855
+A modify degrees 1.0E-30
+S n=1.7453292E-32 lat=1.7453292E-32 long=1.7453292E-32
+A modify degrees 123456.79
+S n=2154.7275 lat=2154.7275 long=2154.7275
+A modify degrees 1.0E30
+S n=1.7453293E28 lat=1.7453293E28 long=1.7453293E28
+A modify degrees NaN
+S n=NaN lat=NaN long=NaN
+A modify degrees 359.99997
+S n=6.283185 lat=6.283185 long=6.283185
+A read radians 0.0
+S n=0.0 lat=0.0 long=0.0
+A read radians 0.5
+S n=28.64789 lat=28.64789 long=28.64789
+A read radians 1.0
+S n=57.29578 lat=57.29578 long=57.29578
+A read radians 3.1415927
+S n=180.0 lat=180.0 long=180.0
+A read radians -2.5
+S n=-143.23946 lat=-143.23946 long=-143.23946
+A read radians 1.0E-30
+S n=5.729578E-29 lat=5.729578E-29 long=5.729578E-29
+A read radians 123456.79
+S n=7073553.0 lat=7073553.0 long=7073553.0
+A read radians 1.0E30
+S n=5.729578E31 lat=5.729578E31 long=5.729578E31
+A read radians NaN
+S n=NaN lat=NaN long=NaN
+A read radians 6.2831855
+S n=360.0 lat=360.0 long=360.0
+@ CC view and nulls
+A getView twice
+F createCompassView preferences controller
+A displayView
+V displayView null
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getCompass()" because "this.home" is null
+A modify with no undo support
+X java.lang.NullPointerException: Cannot invoke "javax.swing.undo.UndoableEditSupport.postEdit(javax.swing.undo.UndoableEdit)" because "this.undoSupport" is null
+S x=55.5 y=50.0 d=100.0 v=true n=0.0 lat=0.8982628 long=0.0 tz='UTC'
+A modify with no preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A edit name without preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A getView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createCompassView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.CompassController)" because "this.viewFactory" is null
+A displayView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createCompassView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.CompassController)" because "this.viewFactory" is null
+@ OCC setters
+S x=50.0 y=50.0 e=170.0 min=10.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=false
+A setX 7.62
+E X 50.0 7.62
+A setY 7.62
+E Y 50.0 7.62
+A setElevation 7.62
+E ELEVATION 170.0 7.62
+A setX 7.62
+A setY 7.62
+A setElevation 7.62
+A setX 0.0
+E X 7.62 0.0
+A setY 0.0
+E Y 7.62 0.0
+A setElevation 0.0
+E ELEVATION 7.62 0.0
+A setX -0.0
+A setY -0.0
+A setElevation -0.0
+A setX 0.0
+A setY 0.0
+A setElevation 0.0
+A setX NaN
+E X 0.0 NaN
+A setY NaN
+E Y 0.0 NaN
+A setElevation NaN
+E ELEVATION 0.0 NaN
+A setX NaN
+A setY NaN
+A setElevation NaN
+A setX 1.4E-45
+E X NaN 1.4E-45
+A setY 1.4E-45
+E Y NaN 1.4E-45
+A setElevation 1.4E-45
+E ELEVATION NaN 1.4E-45
+A setX 3.4028235E38
+E X 1.4E-45 3.4028235E38
+A setY 3.4028235E38
+E Y 1.4E-45 3.4028235E38
+A setElevation 3.4028235E38
+E ELEVATION 1.4E-45 3.4028235E38
+A setX -1.5
+E X 3.4028235E38 -1.5
+A setY -1.5
+E Y 3.4028235E38 -1.5
+A setElevation -1.5
+E ELEVATION 3.4028235E38 -1.5
+A setX 1.6777216E7
+E X -1.5 1.6777216E7
+A setY 1.6777216E7
+E Y -1.5 1.6777216E7
+A setElevation 1.6777216E7
+E ELEVATION -1.5 1.6777216E7
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=false
+A setYaw 1.5707964
+E YAW 5.4977875 1.5707964
+E YAW_IN_DEGREES 315 90
+A setPitch 1.5707964
+E PITCH 0.19634955 1.5707964
+E PITCH_IN_DEGREES 11 90
+A setFieldOfView 1.5707964
+E FIELD_OF_VIEW 1.0995575 1.5707964
+E FIELD_OF_VIEW_IN_DEGREES 63 90
+A setYaw 1.5707964
+A setPitch 1.5707964
+A setFieldOfView 1.5707964
+A setYaw 0.5
+E YAW 1.5707964 0.5
+E YAW_IN_DEGREES 90 29
+A setPitch 0.5
+E PITCH 1.5707964 0.5
+E PITCH_IN_DEGREES 90 29
+A setFieldOfView 0.5
+E FIELD_OF_VIEW 1.5707964 0.5
+E FIELD_OF_VIEW_IN_DEGREES 90 29
+A setYaw NaN
+E YAW 0.5 NaN
+E YAW_IN_DEGREES 29 0
+A setPitch NaN
+E PITCH 0.5 NaN
+E PITCH_IN_DEGREES 29 0
+A setFieldOfView NaN
+E FIELD_OF_VIEW 0.5 NaN
+E FIELD_OF_VIEW_IN_DEGREES 29 0
+A setYaw NaN
+A setPitch NaN
+A setFieldOfView NaN
+A setYaw 1.0E30
+E YAW NaN 1.0E30
+E YAW_IN_DEGREES 0 -1
+A setPitch 1.0E30
+E PITCH NaN 1.0E30
+E PITCH_IN_DEGREES 0 -1
+A setFieldOfView 1.0E30
+E FIELD_OF_VIEW NaN 1.0E30
+E FIELD_OF_VIEW_IN_DEGREES 0 -1
+A setYaw -1.0E30
+E YAW 1.0E30 -1.0E30
+E YAW_IN_DEGREES -1 0
+A setPitch -1.0E30
+E PITCH 1.0E30 -1.0E30
+E PITCH_IN_DEGREES -1 0
+A setFieldOfView -1.0E30
+E FIELD_OF_VIEW 1.0E30 -1.0E30
+E FIELD_OF_VIEW_IN_DEGREES -1 0
+A setYaw Infinity
+E YAW -1.0E30 Infinity
+E YAW_IN_DEGREES 0 -1
+A setPitch Infinity
+E PITCH -1.0E30 Infinity
+E PITCH_IN_DEGREES 0 -1
+A setFieldOfView Infinity
+E FIELD_OF_VIEW -1.0E30 Infinity
+E FIELD_OF_VIEW_IN_DEGREES 0 -1
+A setYaw -Infinity
+E YAW Infinity -Infinity
+E YAW_IN_DEGREES -1 0
+A setPitch -Infinity
+E PITCH Infinity -Infinity
+E PITCH_IN_DEGREES -1 0
+A setFieldOfView -Infinity
+E FIELD_OF_VIEW Infinity -Infinity
+E FIELD_OF_VIEW_IN_DEGREES -1 0
+A setYaw 3.4028235E38
+E YAW -Infinity 3.4028235E38
+E YAW_IN_DEGREES 0 -1
+A setPitch 3.4028235E38
+E PITCH -Infinity 3.4028235E38
+E PITCH_IN_DEGREES 0 -1
+A setFieldOfView 3.4028235E38
+E FIELD_OF_VIEW -Infinity 3.4028235E38
+E FIELD_OF_VIEW_IN_DEGREES 0 -1
+A setYaw 1.0E10
+E YAW 3.4028235E38 1.0E10
+E YAW_IN_DEGREES -1 1727144763
+A setPitch 1.0E10
+E PITCH 3.4028235E38 1.0E10
+E PITCH_IN_DEGREES -1 1727144763
+A setFieldOfView 1.0E10
+E FIELD_OF_VIEW 3.4028235E38 1.0E10
+E FIELD_OF_VIEW_IN_DEGREES -1 1727144763
+A setYaw 1.0E19
+E YAW 1.0E10 1.0E19
+E YAW_IN_DEGREES 1727144763 -1
+A setPitch 1.0E19
+E PITCH 1.0E10 1.0E19
+E PITCH_IN_DEGREES 1727144763 -1
+A setFieldOfView 1.0E19
+E FIELD_OF_VIEW 1.0E10 1.0E19
+E FIELD_OF_VIEW_IN_DEGREES 1727144763 -1
+A setYaw 0.008726646
+E YAW 1.0E19 0.008726646
+E YAW_IN_DEGREES -1 0
+A setPitch 0.008726646
+E PITCH 1.0E19 0.008726646
+E PITCH_IN_DEGREES -1 0
+A setFieldOfView 0.008726646
+E FIELD_OF_VIEW 1.0E19 0.008726646
+E FIELD_OF_VIEW_IN_DEGREES -1 0
+A setYaw 0.02617994
+E YAW 0.008726646 0.02617994
+E YAW_IN_DEGREES 0 2
+A setPitch 0.02617994
+E PITCH 0.008726646 0.02617994
+E PITCH_IN_DEGREES 0 2
+A setFieldOfView 0.02617994
+E FIELD_OF_VIEW 0.008726646 0.02617994
+E FIELD_OF_VIEW_IN_DEGREES 0 2
+A setYaw -0.008726646
+E YAW 0.02617994 -0.008726646
+E YAW_IN_DEGREES 2 0
+A setPitch -0.008726646
+E PITCH 0.02617994 -0.008726646
+E PITCH_IN_DEGREES 2 0
+A setFieldOfView -0.008726646
+E FIELD_OF_VIEW 0.02617994 -0.008726646
+E FIELD_OF_VIEW_IN_DEGREES 2 0
+A setYaw 0.04363323
+E YAW -0.008726646 0.04363323
+E YAW_IN_DEGREES 0 2
+A setPitch 0.04363323
+E PITCH -0.008726646 0.04363323
+E PITCH_IN_DEGREES 0 2
+A setFieldOfView 0.04363323
+E FIELD_OF_VIEW -0.008726646 0.04363323
+E FIELD_OF_VIEW_IN_DEGREES 0 2
+A setYaw -0.0
+E YAW 0.04363323 -0.0
+E YAW_IN_DEGREES 2 0
+A setPitch -0.0
+E PITCH 0.04363323 -0.0
+E PITCH_IN_DEGREES 2 0
+A setFieldOfView -0.0
+E FIELD_OF_VIEW 0.04363323 -0.0
+E FIELD_OF_VIEW_IN_DEGREES 2 0
+A setYaw 0.0
+A setPitch 0.0
+A setFieldOfView 0.0
+A setYaw 1.7419651E8
+E YAW -0.0 1.7419651E8
+E YAW_IN_DEGREES 0 1390790351
+A setPitch 1.7419651E8
+E PITCH -0.0 1.7419651E8
+E PITCH_IN_DEGREES 0 1390790351
+A setFieldOfView 1.7419651E8
+E FIELD_OF_VIEW -0.0 1.7419651E8
+E FIELD_OF_VIEW_IN_DEGREES 0 1390790351
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=1390790351 yaw=1.7419651E8 pitchd=1390790351 pitch=1.7419651E8 fovd=1390790351 fov=1.7419651E8 adj=true editable=false
+A setYawInDegrees 90
+E YAW_IN_DEGREES 1390790351 90
+E YAW 1.7419651E8 1.5707964
+A setPitchInDegrees 90
+E PITCH_IN_DEGREES 1390790351 90
+E PITCH 1.7419651E8 1.5707964
+A setFieldOfViewInDegrees 90
+E FIELD_OF_VIEW_IN_DEGREES 1390790351 90
+E FIELD_OF_VIEW 1.7419651E8 1.5707964
+A setYawInDegrees 90
+A setPitchInDegrees 90
+A setFieldOfViewInDegrees 90
+A setYawInDegrees 0
+E YAW_IN_DEGREES 90 0
+E YAW 1.5707964 0.0
+A setPitchInDegrees 0
+E PITCH_IN_DEGREES 90 0
+E PITCH 1.5707964 0.0
+A setFieldOfViewInDegrees 0
+E FIELD_OF_VIEW_IN_DEGREES 90 0
+E FIELD_OF_VIEW 1.5707964 0.0
+A setYawInDegrees -45
+E YAW_IN_DEGREES 0 -45
+E YAW 0.0 -0.7853982
+A setPitchInDegrees -45
+E PITCH_IN_DEGREES 0 -45
+E PITCH 0.0 -0.7853982
+A setFieldOfViewInDegrees -45
+E FIELD_OF_VIEW_IN_DEGREES 0 -45
+E FIELD_OF_VIEW 0.0 -0.7853982
+A setYawInDegrees 360
+E YAW_IN_DEGREES -45 360
+E YAW -0.7853982 6.2831855
+A setPitchInDegrees 360
+E PITCH_IN_DEGREES -45 360
+E PITCH -0.7853982 6.2831855
+A setFieldOfViewInDegrees 360
+E FIELD_OF_VIEW_IN_DEGREES -45 360
+E FIELD_OF_VIEW -0.7853982 6.2831855
+A setYawInDegrees 1234567890
+E YAW_IN_DEGREES 360 1234567890
+E YAW 6.2831855 2.1547274E7
+A setPitchInDegrees 1234567890
+E PITCH_IN_DEGREES 360 1234567890
+E PITCH 6.2831855 2.1547274E7
+A setFieldOfViewInDegrees 1234567890
+E FIELD_OF_VIEW_IN_DEGREES 360 1234567890
+E FIELD_OF_VIEW 6.2831855 2.1547274E7
+A setYawInDegrees 2147483647
+E YAW_IN_DEGREES 1234567890 2147483647
+E YAW 2.1547274E7 3.748066E7
+A setPitchInDegrees 2147483647
+E PITCH_IN_DEGREES 1234567890 2147483647
+E PITCH 2.1547274E7 3.748066E7
+A setFieldOfViewInDegrees 2147483647
+E FIELD_OF_VIEW_IN_DEGREES 1234567890 2147483647
+E FIELD_OF_VIEW 2.1547274E7 3.748066E7
+A setYawInDegrees -2147483648
+E YAW_IN_DEGREES 2147483647 -2147483648
+E YAW 3.748066E7 -3.748066E7
+A setPitchInDegrees -2147483648
+E PITCH_IN_DEGREES 2147483647 -2147483648
+E PITCH 3.748066E7 -3.748066E7
+A setFieldOfViewInDegrees -2147483648
+E FIELD_OF_VIEW_IN_DEGREES 2147483647 -2147483648
+E FIELD_OF_VIEW 3.748066E7 -3.748066E7
+A setYawInDegrees -1
+E YAW_IN_DEGREES -2147483648 -1
+E YAW -3.748066E7 -0.017453292
+A setPitchInDegrees -1
+E PITCH_IN_DEGREES -2147483648 -1
+E PITCH -3.748066E7 -0.017453292
+A setFieldOfViewInDegrees -1
+E FIELD_OF_VIEW_IN_DEGREES -2147483648 -1
+E FIELD_OF_VIEW -3.748066E7 -0.017453292
+A setYawInDegrees 1367586143
+E YAW_IN_DEGREES -1 1367586143
+E YAW -0.017453292 2.3868882E7
+A setPitchInDegrees 1367586143
+E PITCH_IN_DEGREES -1 1367586143
+E PITCH -0.017453292 2.3868882E7
+A setFieldOfViewInDegrees 1367586143
+E FIELD_OF_VIEW_IN_DEGREES -1 1367586143
+E FIELD_OF_VIEW -0.017453292 2.3868882E7
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=1367586143 yaw=2.3868882E7 pitchd=1367586143 pitch=2.3868882E7 fovd=1367586143 fov=2.3868882E7 adj=true editable=false
+A setFieldOfViewInDegrees 77 false
+E FIELD_OF_VIEW_IN_DEGREES 1367586143 77
+A setFieldOfViewInDegrees 77 false again
+A setFieldOfViewInDegrees 78 true
+E FIELD_OF_VIEW_IN_DEGREES 77 78
+E FIELD_OF_VIEW 2.3868882E7 1.3613569
+S x=1.6777216E7 y=1.6777216E7 e=1.6777216E7 min=10.0 yawd=1367586143 yaw=2.3868882E7 pitchd=1367586143 pitch=2.3868882E7 fovd=78 fov=1.3613569 adj=true editable=false
+@ OCC levels and elevation
+S x=50.0 y=50.0 e=-130.29999 min=50.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=true
+A setElevationAdjusted false
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+E ELEVATION -130.29999 170.0
+S x=50.0 y=50.0 e=170.0 min=50.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=false editable=true
+A setElevationAdjusted false again
+A setElevationAdjusted true
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
+E ELEVATION 170.0 -130.29999
+S x=50.0 y=50.0 e=-130.29999 min=50.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=true
+A set values
+E X 50.0 12.34
+E Y 50.0 -5.6
+E ELEVATION -130.29999 7.77
+E YAW 5.4977875 0.3
+E YAW_IN_DEGREES 315 17
+E PITCH 0.19634955 -0.2
+E PITCH_IN_DEGREES 11 -11
+E FIELD_OF_VIEW 1.0995575 1.1
+A modify (adjusted, level 1)
+H X 50.0 12.34
+H Y 50.0 -5.6
+H Z 170.0 308.06998
+H WIDTH 48.57143 62.5
+H DEPTH 19.428572 25.0
+H HEIGHT 182.14285 330.07498
+H YAW 5.4977875 0.3
+H PITCH 0.19634955 -0.2
+H FIELD_OF_VIEW 1.0995575 1.1
+S x=12.34 y=-5.6 z=308.06998 yaw=0.3 pitch=-0.2 fov=1.1 adj=true
+A setElevationAdjusted false
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+E ELEVATION 7.77 308.06998
+S x=12.34 y=-5.6 e=308.06998 min=50.0 yawd=17 yaw=0.3 pitchd=-11 pitch=-0.2 fovd=63 fov=1.1 adj=false editable=true
+A modify (not adjusted)
+N OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+S x=12.34 y=-5.6 z=308.06998 yaw=0.3 pitch=-0.2 fov=1.1 adj=false
+A set elevation 0 adjusted
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
+E ELEVATION 308.06998 7.769989
+E ELEVATION 7.769989 -100.0
+A modify (adjusted, below the minimum)
+H Z 308.06998 200.29999
+H WIDTH 62.5 57.22857
+H DEPTH 25.0 22.891428
+H HEIGHT 330.07498 214.60713
+N OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
+S x=12.34 y=-5.6 z=200.29999 yaw=0.3 pitch=-0.2 fov=1.1 adj=true
+A setElevationAdjusted false without selected level
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+A modify without selected level
+H Z 200.29999 -100.0
+H WIDTH 57.22857 20.0
+H DEPTH 22.891428 8.0
+H HEIGHT 214.60713 -107.14286
+N OBSERVER_CAMERA_ELEVATION_ADJUSTED true false
+S x=12.34 y=-5.6 z=-100.0 yaw=0.3 pitch=-0.2 fov=1.1 adj=false
+A setElevationAdjusted true without selected level
+E OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
+A modify adjusted without selected level
+N OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
+S x=12.34 y=-5.6 z=-100.0 yaw=0.3 pitch=-0.2 fov=1.1 adj=true
+A modify with no level
+S x=50.0 y=50.0 z=5.0 yaw=5.4977875 pitch=0.19634955 fov=1.0995575 adj=true x=50.0 y=50.0 e=5.0 min=10.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=false
+@ OCC view and nulls
+A getView twice
+F createObserverCameraView preferences controller
+A displayView
+V displayView null
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getObserverCamera()" because "this.home" is null
+A getView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createObserverCameraView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ObserverCameraController)" because "this.viewFactory" is null
+A displayView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createObserverCameraView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.ObserverCameraController)" because "this.viewFactory" is null
+@ H3AC setters
+S ground=11053224 gp=COLORED bg=false sky=13427964 sp=COLORED light=13684944 alpha=0.0
+A setGroundColor -15584170
+E GROUND_COLOR 11053224 -15584170
+A setSkyColor -15584170
+E SKY_COLOR 13427964 -15584170
+A setLightColor -15584170
+E LIGHT_COLOR 13684944 -15584170
+A setGroundColor -15584170
+A setSkyColor -15584170
+A setLightColor -15584170
+A setGroundColor 0
+E GROUND_COLOR -15584170 0
+A setSkyColor 0
+E SKY_COLOR -15584170 0
+A setLightColor 0
+E LIGHT_COLOR -15584170 0
+A setGroundColor 7
+E GROUND_COLOR 0 7
+A setSkyColor 7
+E SKY_COLOR 0 7
+A setLightColor 7
+E LIGHT_COLOR 0 7
+A setGroundColor -1
+E GROUND_COLOR 7 -1
+A setSkyColor -1
+E SKY_COLOR 7 -1
+A setLightColor -1
+E LIGHT_COLOR 7 -1
+A setGroundColor 7
+E GROUND_COLOR -1 7
+A setSkyColor 7
+E SKY_COLOR -1 7
+A setLightColor 7
+E LIGHT_COLOR -1 7
+S ground=7 gp=COLORED bg=false sky=7 sp=COLORED light=7 alpha=0.0
+A setGroundPaint TEXTURED
+E GROUND_PAINT COLORED TEXTURED
+A setSkyPaint TEXTURED
+E SKY_PAINT COLORED TEXTURED
+A setGroundPaint TEXTURED
+A setSkyPaint TEXTURED
+A setGroundPaint COLORED
+E GROUND_PAINT TEXTURED COLORED
+A setSkyPaint COLORED
+E SKY_PAINT TEXTURED COLORED
+A setGroundPaint null
+E GROUND_PAINT COLORED null
+A setSkyPaint null
+E SKY_PAINT COLORED null
+A setGroundPaint null
+A setSkyPaint null
+A setGroundColor 99 (paint back to COLORED)
+E GROUND_PAINT null TEXTURED
+E GROUND_COLOR 7 99
+E GROUND_PAINT TEXTURED COLORED
+A setBackgroundImageVisibleOnGround3D true
+E BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D false true
+A setBackgroundImageVisibleOnGround3D true
+A setBackgroundImageVisibleOnGround3D false
+E BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D true false
+A setBackgroundImageVisibleOnGround3D false
+A setWallsAlpha 7.62
+E WALLS_ALPHA 0.0 7.62
+A setWallsAlpha 7.62
+A setWallsAlpha 0.0
+E WALLS_ALPHA 7.62 0.0
+A setWallsAlpha -0.0
+A setWallsAlpha 0.0
+A setWallsAlpha NaN
+E WALLS_ALPHA 0.0 NaN
+A setWallsAlpha NaN
+A setWallsAlpha 1.4E-45
+E WALLS_ALPHA NaN 1.4E-45
+A setWallsAlpha 3.4028235E38
+E WALLS_ALPHA 1.4E-45 3.4028235E38
+A setWallsAlpha -1.5
+E WALLS_ALPHA 3.4028235E38 -1.5
+A setWallsAlpha 1.6777216E7
+E WALLS_ALPHA -1.5 1.6777216E7
+S ground=99 gp=COLORED bg=false sky=7 sp=null light=7 alpha=1.6777216E7
+@ H3AC textures and view
+A ground texture controller twice
+A sky texture controller twice
+A ground title and sky title
+S groundTextureTitle skyTextureTitle true false
+A choose a ground texture
+E GROUND_PAINT COLORED TEXTURED
+A choose a sky texture
+E SKY_PAINT COLORED TEXTURED
+S ground=11053224 gp=TEXTURED bg=false sky=13427964 sp=TEXTURED light=13684944 alpha=0.0
+A clear the ground texture
+S ground=11053224 gp=TEXTURED bg=false sky=13427964 sp=TEXTURED light=13684944 alpha=0.0
+A getView twice
+F createHome3DAttributesView preferences controller
+A displayView
+V displayView null
+@ H3AC constructor with textures
+S ground=-16711936 gp=TEXTURED bg=true sky=-16776961 sp=TEXTURED light=-15658735 alpha=0.3
+S textures grass clouds
+@ H3AC modify
+S ground=11053224 gp=COLORED bg=false sky=13427964 sp=COLORED light=13684944 alpha=0.0
+A modify unchanged
+U posted undoModify3DAttributesName undo=Undo undoModify3DAttributesName redo=Redo undoModify3DAttributesName significant=true
+S ground=11053224 gt=null bg=false sky=13427964 st=null light=13684944 alpha=0.0
+A set values
+A modify
+H GROUND_COLOR 11053224 -14535868
+H GROUND_TEXTURE null grass
+H BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D false true
+H SKY_COLOR 13427964 -11180425
+H SKY_TEXTURE null clouds
+H LIGHT_COLOR 13684944 -7824982
+H WALLS_ALPHA 0.0 0.7
+U posted undoModify3DAttributesName undo=Undo undoModify3DAttributesName redo=Redo undoModify3DAttributesName significant=true
+S ground=-14535868 gt=grass bg=true sky=-11180425 st=clouds light=-7824982 alpha=0.7
+A undo
+H GROUND_COLOR -14535868 11053224
+H GROUND_TEXTURE grass null
+H BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D true false
+H SKY_COLOR -11180425 13427964
+H SKY_TEXTURE clouds null
+H LIGHT_COLOR -7824982 13684944
+H WALLS_ALPHA 0.7 0.0
+S ground=11053224 gt=null bg=false sky=13427964 st=null light=13684944 alpha=0.0
+A undo again
+X javax.swing.undo.CannotUndoException: null
+A redo
+H GROUND_COLOR 11053224 -14535868
+H GROUND_TEXTURE null grass
+H BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D false true
+H SKY_COLOR 13427964 -11180425
+H SKY_TEXTURE null clouds
+H LIGHT_COLOR 13684944 -7824982
+H WALLS_ALPHA 0.0 0.7
+S ground=-14535868 gt=grass bg=true sky=-11180425 st=clouds light=-7824982 alpha=0.7
+A redo again
+X javax.swing.undo.CannotRedoException: null
+A set colored
+A modify colored
+H GROUND_TEXTURE grass null
+H SKY_TEXTURE clouds null
+U posted undoModify3DAttributesName undo=Undo undoModify3DAttributesName redo=Redo undoModify3DAttributesName significant=true
+S ground=-14535868 gt=null bg=true sky=-11180425 st=null light=-7824982 alpha=0.7
+A undo to textures
+H GROUND_TEXTURE null grass
+H SKY_TEXTURE null clouds
+S ground=-14535868 gt=grass bg=true sky=-11180425 st=clouds light=-7824982 alpha=0.7
+A redo to colored
+H GROUND_TEXTURE grass null
+H SKY_TEXTURE clouds null
+S ground=-14535868 gt=null bg=true sky=-11180425 st=null light=-7824982 alpha=0.7
+A modify with no undo support
+S ground=11053224 gt=null bg=false sky=13427964 st=null light=13684944 alpha=0.25
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getEnvironment()" because "this.home" is null
+A null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getLocalizedString(java.lang.Class, String, Object[])" because "this.preferences" is null
+A edit name
+U posted undoModify3DAttributesName undo=Undo undoModify3DAttributesName redo=Redo undoModify3DAttributesName significant=true
+A getView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createHome3DAttributesView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.Home3DAttributesController)" because "this.viewFactory" is null
+A displayView with no factory
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ViewFactory.createHome3DAttributesView(com.eteks.sweethome3d.model.UserPreferences, com.eteks.sweethome3d.viewcontroller.Home3DAttributesController)" because "this.viewFactory" is null
+@ NPL controllers
+A CompassController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because "property" is null
+A CompassController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because "property" is null
+A ObserverCameraController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ObserverCameraController$Property.name()" because "property" is null
+A ObserverCameraController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ObserverCameraController$Property.name()" because "property" is null
+A Home3DAttributesController add
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null
+A Home3DAttributesController remove
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null

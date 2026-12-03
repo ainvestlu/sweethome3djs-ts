@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from './core.mjs';
+import { testPreferences } from './controller-doubles.mjs';
 import { isNullAccess, tracer, withoutRuntimeNpeMessages } from './wizard-trace.mjs';
 
 const page = loadCore();
@@ -57,4 +58,34 @@ test('withoutRuntimeNpeMessages leaves out a message only at a line whose core m
   assert.deepEqual(java, ['A a', 'X java.lang.NullPointerException', 'A b',
     'X java.lang.NullPointerException: Cannot read field "name" because "c" is null', 'A c', 'X java.lang.IllegalStateException: no',
     'E X 1 2']);
+});
+
+test('viewFactory prints an F line per call and a V line per displayed view, and listenModel prints the property changes of a model object', () => {
+  const full = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+  const t = tracer(full);
+  const factory = t.viewFactory();
+  const controller = { getView() {} };
+  const view = factory.createCompassView(testPreferences(full), controller);
+  view.displayView(null);
+  factory.createObserverCameraView(null, 'x');
+  assert.equal(factory.notAFactoryMethod, undefined);
+  const compass = new full.Compass(1, 2, 3);
+  t.listenModel('H', compass);
+  compass.setX(5);
+  compass.setVisible(false);
+  compass.setTimeZone('Asia/Tokyo');
+  const environment = new full.HomeEnvironment();
+  t.listenModel('N', environment, (name) => name === 'WALLS_ALPHA');
+  environment.setGroundColor(7);
+  environment.setWallsAlpha(0.5);
+  assert.deepEqual(t.lines, [
+    'F createCompassView preferences controller',
+    'V displayView null',
+    'F createObserverCameraView null \'x\'',
+    'H X 1.0 5.0',
+    'H VISIBLE true false',
+    'H TIME_ZONE \'UTC\' \'Asia/Tokyo\'',
+    'N GROUND_COLOR 11053224 7',
+    'N WALLS_ALPHA 0.0 0.5',
+  ]);
 });

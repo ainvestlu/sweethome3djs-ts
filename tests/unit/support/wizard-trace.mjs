@@ -153,6 +153,33 @@ export function tracer(page) {
       target.constructor = { __interfaces: ['com.eteks.sweethome3d.viewcontroller.ViewFactory'] };
       return factory;
     },
+    /** A view factory whose create methods print an F line (as <code>factory</code> does) and answer a view labelled after the method,
+     *  which prints a V line when it is displayed: the view factory of tests/unit/fixtures/environment-controllers/java-output.txt. */
+    viewFactory() {
+      const target = {};
+      target.constructor = { __interfaces: ['com.eteks.sweethome3d.viewcontroller.ViewFactory'] };
+      return new Proxy(target, {
+        get(object, name) {
+          if (typeof name !== 'string' || !name.startsWith('create')) {
+            return object[name];
+          }
+          return (...args) => {
+            lines.push(`F ${[name, ...args.map((a) => (a != null && typeof a.getView === 'function' ? 'controller'
+              : a instanceof page.UserPreferences ? 'preferences' : t.value(a)))].join(' ')}`);
+            return t.label({ displayView: (parent) => lines.push(`V displayView ${t.value(parent)}`) },
+              `${name.replace('create', '').replace('View', '')}-view`);
+          };
+        },
+      });
+    },
+    /** A listener of every property change of the model object <code>object</code> (a compass, a camera, an environment) that prints
+     *  "<prefix> <name> <old> <new>": a number as a float when <code>isFloat(name)</code> says its property is one, else as it is. */
+    listenModel(prefix, object, isFloat = () => true) {
+      object.addPropertyChangeListener((ev) => {
+        const show = (v) => (typeof v === 'number' && isFloat(ev.getPropertyName()) ? t.float(v) : t.value(v));
+        lines.push(`${prefix} ${ev.getPropertyName()} ${show(ev.getOldValue())} ${show(ev.getNewValue())}`);
+      });
+    },
     /** An UndoableEditSupport whose posted edits print a U line and are kept in .edits. */
     undoSupport() {
       const support = new page.javax.swing.undo.UndoableEditSupport();
@@ -200,4 +227,14 @@ export function withoutRuntimeNpeMessages(core, java) {
     && typeof java[i] === 'string' && java[i].startsWith(NPE));
   const cut = (lines) => lines.map((line, i) => (strip[i] ? 'X java.lang.NullPointerException' : line));
   return [cut(core), cut(java)];
+}
+
+/**
+ * The lines of a trace with the vendored swingundo's bare <code>Error</code> told apart: a second undo or redo throws Java's
+ * CannotUndoException / CannotRedoException (AbstractUndoableEdit, which LocalizedUndoableEdit extends), which swingundo.js throws as one
+ * bare Error for both (its `_super.call(this) || this`), so the two lines are told apart by the action before them ("A undo..." or not).
+ */
+export function withUndoExceptions(lines) {
+  return lines.map((line, i) => (line === 'X Error: '
+    ? `X javax.swing.undo.${lines[i - 1].startsWith('A undo') ? 'CannotUndoException' : 'CannotRedoException'}: null` : line));
 }

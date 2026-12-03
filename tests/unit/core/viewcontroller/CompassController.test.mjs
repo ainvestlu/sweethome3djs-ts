@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { CompassController, Home } = page;
@@ -57,4 +58,61 @@ test('CompassController.CompassUndoableEdit(Compass, UserPreferences, float x9, 
   edit.redo(); // CC:339-342
   assert.deepEqual([compass.getX(), compass.getY(), compass.getDiameter(), compass.isVisible(), compass.getNorthDirection(),
     compass.getLatitude(), compass.getLongitude(), compass.getTimeZone()], [11, 21, 55, false, 1.5, 0.75, 0.375, 'Asia/Tokyo']);
+});
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/environment-controllers/java-output.txt,
+// '@ CC ...'): E = a property event of the controller, H = one of the home's compass, A = an action, X = an exception, U = an edit posted,
+// F = a view factory call, V = a call of a view, S = a snapshot. Floats print as Float.toString, and "double(...)" where the core holds
+// a double: Java's float fields and parameters are floats (defect 346).
+const FS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217];
+const DEGREES = [0, 45, 90, 33.3, 51.466667, -10, 180, 360, 1e-30, 123456.79, 1e30, NaN, 359.99997];
+const RADIANS = [0, 0.5, 1, Math.fround(Math.PI), -2.5, 1e-30, 123456.79, 1e30, NaN, 6.2831855];
+const kinds = { X: 'float', Y: 'float', DIAMETER: 'float', VISIBLE: 'value', NORTH_DIRECTION_IN_DEGREES: 'float', LATITUDE_IN_DEGREES: 'float',
+  LONGITUDE_IN_DEGREES: 'float', TIME_ZONE: 'value' };
+const label = (f) => page.Float.toString(Math.fround(f));
+
+function controllerState(t, c) {
+  return `x=${t.float(c.getX())} y=${t.float(c.getY())} d=${t.float(c.getDiameter())} v=${c.isVisible()} n=${t.float(c.getNorthDirectionInDegrees())}`
+    + ` lat=${t.float(c.getLatitudeInDegrees())} long=${t.float(c.getLongitudeInDegrees())} tz=${t.value(c.getTimeZone())}`;
+}
+
+function compassState(t, c) {
+  return `x=${t.float(c.getX())} y=${t.float(c.getY())} d=${t.float(c.getDiameter())} v=${c.isVisible()} n=${t.float(c.getNorthDirection())}`
+    + ` lat=${t.float(c.getLatitude())} long=${t.float(c.getLongitude())} tz=${t.value(c.getTimeZone())}`;
+}
+
+test('CompassController makes its view lazily, once, and reads its home, view factory and undo support where Java does (CC:78-96, 268-281)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  const controller = new CompassController(home, preferences, t.viewFactory(), null);
+  t.act('getView twice', () => {
+    controller.getView();
+    controller.getView();
+  });
+  t.act('displayView', () => controller.displayView(null));
+  t.act('null home', () => new CompassController(null, preferences, t.viewFactory(), null));
+  t.act('modify with no undo support', () => {
+    controller.setX(55.5);
+    controller.modifyCompass();
+  });
+  t.line(`S ${compassState(t, home.getCompass())}`);
+  const edits = t.undoSupport();
+  const noPreferences = new CompassController(home, null, t.viewFactory(), edits);
+  t.act('modify with no preferences', () => noPreferences.modifyCompass());
+  t.act('edit name without preferences', () => edits.edits[0].getPresentationName());
+  const noFactory = new CompassController(home, preferences, null, null);
+  t.act('getView with no factory', () => noFactory.getView());
+  t.act('displayView with no factory', () => noFactory.displayView(null));
+  assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('CC view and nulls', 'environment-controllers')));
+});
+
+test('CompassController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (CC:100-105)', () => {
+  const controller = new CompassController(new Home(), preferences, recordingViewFactory(), null);
+  const events = [];
+  const listener = (ev) => events.push(ev.getPropertyName());
+  controller.addPropertyChangeListener('X', listener);
+  controller.setX(1);
+  controller.removePropertyChangeListener('X', listener);
+  controller.setX(2);
+  assert.deepEqual(events, ['X']);
 });

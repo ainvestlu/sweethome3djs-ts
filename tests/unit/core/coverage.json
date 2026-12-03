@@ -2278,15 +2278,15 @@
   },
   "sh3djs/src/core/viewcontroller/CompassController.ts": {
     "lines": {
-      "covered": 410,
+      "covered": 436,
       "total": 436
     },
     "branches": {
-      "covered": 28,
-      "total": 31
+      "covered": 40,
+      "total": 42
     },
     "functions": {
-      "covered": 22,
+      "covered": 27,
       "total": 27
     },
     "setAside": {
@@ -2608,15 +2608,15 @@
   },
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts": {
     "lines": {
-      "covered": 419,
+      "covered": 430,
       "total": 497
     },
     "branches": {
-      "covered": 36,
-      "total": 37
+      "covered": 43,
+      "total": 44
     },
     "functions": {
-      "covered": 22,
+      "covered": 26,
       "total": 31
     },
     "setAside": {
@@ -3037,15 +3037,15 @@
   },
   "sh3djs/src/core/viewcontroller/ObserverCameraController.ts": {
     "lines": {
-      "covered": 362,
+      "covered": 371,
       "total": 400
     },
     "branches": {
-      "covered": 49,
-      "total": 50
+      "covered": 53,
+      "total": 54
     },
     "functions": {
-      "covered": 26,
+      "covered": 29,
       "total": 30
     },
     "setAside": {
