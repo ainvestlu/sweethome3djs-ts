@@ -101,8 +101,8 @@ class DimensionLineController implements Controller {
             this.undoSupport = undoSupport;
             this.propertyChangeSupport = new PropertyChangeSupport(this);
             this.dimensionLineModification = false;
-            this.xStart = this.xEnd = x;
-            this.yStart = this.yEnd = y;
+            this.xStart = this.xEnd = Math.fround(x); // Java's float parameters (defect 373)
+            this.yStart = this.yEnd = Math.fround(y);
             this.editableDistance = true;
             this.elevationStart = 0.0;
             this.elevationEnd = this.distanceToEndPoint = home.getWallHeight();

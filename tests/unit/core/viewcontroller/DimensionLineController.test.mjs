@@ -332,3 +332,13 @@ test('DimensionLineController starts a line at the pitch (float)(-Math.PI / 2) a
   compare(t, 'DLC pitch');
 });
 
+test('DimensionLineController(Home, float, float, ...) holds the floats of its point (DLC:97-117; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const c9 = new DimensionLineController(new Home(), 16777217, 0.3, tracePreferences(page, t), t.viewFactory(), null);
+  t.line(`S x of a float ${t.float(c9.getXStart())} ${t.float(c9.getYEnd())}`);
+  const c9b = new DimensionLineController(new Home(), 0.1, 20.7, tracePreferences(page, t), t.viewFactory(), null);
+  t.line(`S ${P.state(c9b)}`);
+  compare(t, 'DLC creation floats');
+});
+

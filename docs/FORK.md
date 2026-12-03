@@ -610,6 +610,7 @@ the 15 counted are, in order:
 | 370 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` and `modifyLabels` trimmed the text with JavaScript's `trim`, which removes every Unicode space and keeps the control characters, where Java's `String.trim` removes the characters up to U+0020 and no other | `git log --grep "(V2-T5, defect 370)"` |
 | 371 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` did not unbox its null Floats where Java does: the point of a controller of selected labels and the elevation of a creation controller | `git log --grep "(V2-T5, defect 371)"` |
 | 372 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` held double pitches where Java has floats: the pitch `(float)(-Math.PI / 2)` of a new line and the `(float)(Math.PI / 2)` a PLAN line keeps | `git log --grep "(V2-T5, defect 372)"` |
+| 373 | viewcontroller wave, plan 2, Task 5: `DimensionLineController(Home, float, float, ...)` held the doubles of its point where Java's `Float` fields hold floats | `git log --grep "(V2-T5, defect 373)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5628,6 +5629,16 @@ the hit-test queries, item 24, are out of scope).
 - The stage-1 test "setOrientation(DimensionLineOrientation) sets the pitch of a plan line and rebuilds the end point" held the defect in its last lines: it gave
   the setter the double `Math.PI / 2` and expected a PLAN line to keep it. Java's parameter is a float, so the test now gives `Math.fround(Math.PI / 2)` and
   reads it back exactly (`DimensionLineController.test.mjs`, changed in this commit, red before the fix as the new one is).
+
+### DimensionLineController(Home, float, float, ...) held the doubles of its point (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 373)
+
+- Java: the creation constructor takes `float x, float y` and sets `this.xStart = this.xEnd = x` and `this.yStart = this.yEnd = y` (`DimensionLineController.java:97-111`):
+  the `Float` fields hold floats. Printed by OpenJDK 21 (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC creation floats`): the point (16777217, 0.3)
+  gives `xStart` 1.6777216E7 and `yEnd` 0.3, the point (0.1, 20.7) gives `xs=0.1 ys=20.7`.
+- Before: the doubles as they came (`double(16777217)`, `double(0.1)`).
+- After: `Math.fround` of both parameters at entry (ruling T6-4).
+- Proof: "DimensionLineController(Home, float, float, ...) holds the floats of its point ... (DLC:97-117 ...)" (`DimensionLineController.test.mjs`), red before the fix, and
+  red with either rounding removed.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
