@@ -3433,12 +3433,12 @@
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
     "lines": {
-      "covered": 774,
-      "total": 774
+      "covered": 554,
+      "total": 554
     },
     "branches": {
-      "covered": 110,
-      "total": 111
+      "covered": 94,
+      "total": 94
     },
     "functions": {
       "covered": 57,
@@ -3449,7 +3449,7 @@
         "fieldDefault": 0,
         "dispatch": 0,
         "lazyStatic": 0,
-        "overloadThrow": 1
+        "overloadThrow": 0
       },
       "lines": 0,
       "functions": 0
@@ -3459,9 +3459,9 @@
       "namespaceMerge": 0
     },
     "leftovers": {
-      "dispatchChain": 1,
+      "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 58
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/VideoController.ts": {

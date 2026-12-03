@@ -18,201 +18,117 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of user preferences view.
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {HomeController} homeController
- * @class
+ * A MVC controller for user preferences view.
  * @author Emmanuel Puybaret
  */
 class UserPreferencesController implements Controller {
-    /*private*/ preferences: any;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.UserPreferencesController";
 
-    /*private*/ viewFactory: ViewFactory;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ homeController: HomeController;
+    private readonly preferences: any;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ userPreferencesView: DialogView;
+    private readonly homeController: HomeController;
 
-    /*private*/ language: string;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ unit: any;
+    private userPreferencesView: DialogView = null;
 
-    /*private*/ currency: string;
+    private language: string = null;
 
-    /*private*/ valueAddedTaxEnabled: boolean;
+    private unit: LengthUnit = null;
 
-    /*private*/ furnitureCatalogViewedInTree: boolean;
+    private currency: string = null;
 
-    /*private*/ navigationPanelVisible: boolean;
+    private valueAddedTaxEnabled: boolean = false;
 
-    /*private*/ editingIn3DViewEnabled: boolean;
+    private furnitureCatalogViewedInTree: boolean = false;
 
-    /*private*/ aerialViewCenteredOnSelectionEnabled: boolean;
+    private navigationPanelVisible: boolean = false;
 
-    /*private*/ observerCameraSelectedAtChange: boolean;
+    private editingIn3DViewEnabled: boolean = false;
 
-    /*private*/ magnetismEnabled: boolean;
+    private aerialViewCenteredOnSelectionEnabled: boolean = false;
 
-    /*private*/ rulersVisible: boolean;
+    private observerCameraSelectedAtChange: boolean = false;
 
-    /*private*/ gridVisible: boolean;
+    private magnetismEnabled: boolean = false;
 
-    /*private*/ defaultFontName: string;
+    private rulersVisible: boolean = false;
 
-    /*private*/ furnitureViewedFromTop: boolean;
+    private gridVisible: boolean = false;
 
-    /*private*/ furnitureModelIconSize: number;
+    private defaultFontName: string = null;
 
-    /*private*/ roomFloorColoredOrTextured: boolean;
+    private furnitureViewedFromTop: boolean = false;
 
-    /*private*/ wallPattern: TextureImage;
+    private furnitureModelIconSize: number = 0;
 
-    /*private*/ newWallPattern: TextureImage;
+    private roomFloorColoredOrTextured: boolean = false;
 
-    /*private*/ newWallThickness: number;
+    private wallPattern: TextureImage = null;
 
-    /*private*/ newWallHeight: number;
+    private newWallPattern: TextureImage = null;
 
-    /*private*/ newFloorThickness: number;
+    private newWallThickness: number = 0;
 
-    /*private*/ checkUpdatesEnabled: boolean;
+    private newWallHeight: number = 0;
 
-    /*private*/ autoSaveDelayForRecovery: number;
+    private newFloorThickness: number = 0;
 
-    /*private*/ autoSaveForRecoveryEnabled: boolean;
+    private checkUpdatesEnabled: boolean = false;
 
-    public constructor(preferences?: any, viewFactory?: any, contentManager?: any, homeController?: any) {
-        if (((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null) && ((homeController != null && homeController instanceof <any>HomeController) || homeController === null)) {
-            let __args = arguments;
-            if (this.preferences === undefined) { this.preferences = null; } 
-            if (this.viewFactory === undefined) { this.viewFactory = null; } 
-            if (this.homeController === undefined) { this.homeController = null; } 
-            if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-            if (this.userPreferencesView === undefined) { this.userPreferencesView = null; } 
-            if (this.language === undefined) { this.language = null; } 
-            if (this.unit === undefined) { this.unit = null; } 
-            if (this.currency === undefined) { this.currency = null; } 
-            if (this.valueAddedTaxEnabled === undefined) { this.valueAddedTaxEnabled = false; } 
-            if (this.furnitureCatalogViewedInTree === undefined) { this.furnitureCatalogViewedInTree = false; } 
-            if (this.navigationPanelVisible === undefined) { this.navigationPanelVisible = false; } 
-            if (this.editingIn3DViewEnabled === undefined) { this.editingIn3DViewEnabled = false; } 
-            if (this.aerialViewCenteredOnSelectionEnabled === undefined) { this.aerialViewCenteredOnSelectionEnabled = false; } 
-            if (this.observerCameraSelectedAtChange === undefined) { this.observerCameraSelectedAtChange = false; } 
-            if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; } 
-            if (this.rulersVisible === undefined) { this.rulersVisible = false; } 
-            if (this.gridVisible === undefined) { this.gridVisible = false; } 
-            if (this.defaultFontName === undefined) { this.defaultFontName = null; } 
-            if (this.furnitureViewedFromTop === undefined) { this.furnitureViewedFromTop = false; } 
-            if (this.furnitureModelIconSize === undefined) { this.furnitureModelIconSize = 0; } 
-            if (this.roomFloorColoredOrTextured === undefined) { this.roomFloorColoredOrTextured = false; } 
-            if (this.wallPattern === undefined) { this.wallPattern = null; } 
-            if (this.newWallPattern === undefined) { this.newWallPattern = null; } 
-            if (this.newWallThickness === undefined) { this.newWallThickness = 0; } 
-            if (this.newWallHeight === undefined) { this.newWallHeight = 0; } 
-            if (this.newFloorThickness === undefined) { this.newFloorThickness = 0; } 
-            if (this.checkUpdatesEnabled === undefined) { this.checkUpdatesEnabled = false; } 
-            if (this.autoSaveDelayForRecovery === undefined) { this.autoSaveDelayForRecovery = 0; } 
-            if (this.autoSaveForRecoveryEnabled === undefined) { this.autoSaveForRecoveryEnabled = false; } 
-            this.preferences = preferences;
-            this.viewFactory = viewFactory;
-            this.homeController = homeController;
-            this.propertyChangeSupport = new PropertyChangeSupport(this);
-            this.updateProperties();
-        } else if (((preferences != null && preferences instanceof <any>UserPreferences) || preferences === null) && ((viewFactory != null && (viewFactory.constructor != null && viewFactory.constructor["__interfaces"] != null && viewFactory.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || viewFactory === null) && ((contentManager != null && (contentManager.constructor != null && contentManager.constructor["__interfaces"] != null && contentManager.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ContentManager") >= 0)) || contentManager === null) && homeController === undefined) {
-            let __args = arguments;
-            {
-                let __args = arguments;
-                let homeController: any = null;
-                if (this.preferences === undefined) { this.preferences = null; } 
-                if (this.viewFactory === undefined) { this.viewFactory = null; } 
-                if (this.homeController === undefined) { this.homeController = null; } 
-                if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; } 
-                if (this.userPreferencesView === undefined) { this.userPreferencesView = null; } 
-                if (this.language === undefined) { this.language = null; } 
-                if (this.unit === undefined) { this.unit = null; } 
-                if (this.currency === undefined) { this.currency = null; } 
-                if (this.valueAddedTaxEnabled === undefined) { this.valueAddedTaxEnabled = false; } 
-                if (this.furnitureCatalogViewedInTree === undefined) { this.furnitureCatalogViewedInTree = false; } 
-                if (this.navigationPanelVisible === undefined) { this.navigationPanelVisible = false; } 
-                if (this.editingIn3DViewEnabled === undefined) { this.editingIn3DViewEnabled = false; } 
-                if (this.aerialViewCenteredOnSelectionEnabled === undefined) { this.aerialViewCenteredOnSelectionEnabled = false; } 
-                if (this.observerCameraSelectedAtChange === undefined) { this.observerCameraSelectedAtChange = false; } 
-                if (this.magnetismEnabled === undefined) { this.magnetismEnabled = false; } 
-                if (this.rulersVisible === undefined) { this.rulersVisible = false; } 
-                if (this.gridVisible === undefined) { this.gridVisible = false; } 
-                if (this.defaultFontName === undefined) { this.defaultFontName = null; } 
-                if (this.furnitureViewedFromTop === undefined) { this.furnitureViewedFromTop = false; } 
-                if (this.furnitureModelIconSize === undefined) { this.furnitureModelIconSize = 0; } 
-                if (this.roomFloorColoredOrTextured === undefined) { this.roomFloorColoredOrTextured = false; } 
-                if (this.wallPattern === undefined) { this.wallPattern = null; } 
-                if (this.newWallPattern === undefined) { this.newWallPattern = null; } 
-                if (this.newWallThickness === undefined) { this.newWallThickness = 0; } 
-                if (this.newWallHeight === undefined) { this.newWallHeight = 0; } 
-                if (this.newFloorThickness === undefined) { this.newFloorThickness = 0; } 
-                if (this.checkUpdatesEnabled === undefined) { this.checkUpdatesEnabled = false; } 
-                if (this.autoSaveDelayForRecovery === undefined) { this.autoSaveDelayForRecovery = 0; } 
-                if (this.autoSaveForRecoveryEnabled === undefined) { this.autoSaveForRecoveryEnabled = false; } 
-                this.preferences = preferences;
-                this.viewFactory = viewFactory;
-                this.homeController = homeController;
-                this.propertyChangeSupport = new PropertyChangeSupport(this);
-                this.updateProperties();
-            }
-            this.preferences = preferences;        this.viewFactory = viewFactory;        this.propertyChangeSupport = new PropertyChangeSupport(this);        this.updateProperties();
-        } else throw new Error('invalid overload');
-    }
+    private autoSaveDelayForRecovery: number = 0;
+
+    private autoSaveForRecoveryEnabled: boolean = false;
 
     /**
-     * Returns the view associated with this controller.
-     * @return {Object}
+     * Creates the controller of user preferences view. Java's two constructors, with and without the home controller, are this one:
+     * the home controller, which the application's preferences view gives, defaults to <code>null</code>.
      */
+    public constructor(preferences: any, viewFactory: ViewFactory, contentManager: ContentManager,
+                       homeController: HomeController = null) {
+        this.preferences = preferences;
+        this.viewFactory = viewFactory;
+        this.homeController = homeController;
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
+        this.updateProperties();
+    }
+
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.userPreferencesView == null){
+        // Create view lazily only once it's needed
+        if (this.userPreferencesView == null) {
             this.userPreferencesView = this.viewFactory.createUserPreferencesView(this.preferences, this);
         }
         return this.userPreferencesView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: any, listener: PropertyChangeListener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null'); // defect 360
         }
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: any, listener: PropertyChangeListener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null'); // defect 360
         }
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Updates preferences properties edited by this controller.
-     */
-    updateProperties() {
+    /** Updates preferences properties edited by this controller. */
+    protected updateProperties(): void {
         this.setLanguage(this.preferences.getLanguage());
         this.setUnit(this.preferences.getLengthUnit());
         this.setCurrency(this.preferences.getCurrency());
@@ -231,8 +147,14 @@ class UserPreferencesController implements Controller {
         this.setRoomFloorColoredOrTextured(this.preferences.isRoomFloorColoredOrTextured());
         this.setWallPattern(this.preferences.getWallPattern());
         this.setNewWallPattern(this.preferences.getNewWallPattern());
-        const minimumLength: number = this.getUnit().getMinimumLength();
-        const maximumLength: number = this.getUnit().getMaximumLength();
+        const unit = this.getUnit();
+        if (unit == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.LengthUnit.getMinimumLength()" because the return value of "com.eteks.sweethome3d.viewcontroller.UserPreferencesController.getUnit()" is null');
+        }
+        // Java's floats: the setters round what they are given (defect 359), and a double division then one rounding to float
+        // is the float division
+        const minimumLength = unit.getMinimumLength();
+        const maximumLength = unit.getMaximumLength();
         this.setNewWallThickness(Math.min(Math.max(minimumLength, this.preferences.getNewWallThickness()), maximumLength / 10));
         this.setNewWallHeight(Math.min(Math.max(minimumLength, this.preferences.getNewWallHeight()), maximumLength));
         this.setNewFloorThickness(Math.min(Math.max(minimumLength, this.preferences.getNewFloorThickness()), maximumLength / 10));
@@ -246,505 +168,359 @@ class UserPreferencesController implements Controller {
      * Depending on whether a property is editable or not, the view associated to this controller
      * may render it differently.
      * The implementation of this method always returns <code>true</code> except for <code>LANGUAGE</code> if it's not editable.
-     * @param {string} property
-     * @return {boolean}
      */
     public isPropertyEditable(property: any): boolean {
-        switch((property)) {
-        case "LANGUAGE":
-            return this.preferences.isLanguageEditable();
-        default:
-            return true;
+        switch (property) {
+            case "LANGUAGE":
+                return this.preferences.isLanguageEditable();
+            default:
+                return true;
         }
     }
 
-    /**
-     * Sets the edited language.
-     * @param {string} language
-     */
-    public setLanguage(language: string) {
-        if (language !== this.language){
-            const oldLanguage: string = this.language;
+    /** Sets the edited language. */
+    public setLanguage(language: string): void {
+        if (language !== this.language) {
+            const oldLanguage = this.language;
             this.language = language;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LANGUAGE", oldLanguage, language);
+            this.propertyChangeSupport.firePropertyChange("LANGUAGE", oldLanguage, language);
         }
     }
 
-    /**
-     * Returns the edited language.
-     * @return {string}
-     */
+    /** Returns the edited language. */
     public getLanguage(): string {
         return this.language;
     }
 
-    /**
-     * Sets the edited unit.
-     * @param {LengthUnit} unit
-     */
-    public setUnit(unit: any) {
-        if (unit !== this.unit){
-            const oldUnit: any = this.unit;
+    /** Sets the edited unit. */
+    public setUnit(unit: LengthUnit): void {
+        if (unit !== this.unit) {
+            const oldUnit = this.unit;
             this.unit = unit;
-            this.propertyChangeSupport.firePropertyChange(/* name */"UNIT", oldUnit, unit);
+            this.propertyChangeSupport.firePropertyChange("UNIT", oldUnit, unit);
         }
     }
 
-    /**
-     * Returns the edited unit.
-     * @return {LengthUnit}
-     */
-    public getUnit(): any {
+    /** Returns the edited unit. */
+    public getUnit(): LengthUnit {
         return this.unit;
     }
 
-    /**
-     * Sets the edited currency.
-     * @param {string} currency
-     */
-    public setCurrency(currency: string) {
-        if (currency !== this.currency){
-            const oldCurrency: string = this.currency;
+    /** Sets the edited currency. */
+    public setCurrency(currency: string): void {
+        if (currency !== this.currency) {
+            const oldCurrency = this.currency;
             this.currency = currency;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CURRENCY", oldCurrency, currency);
-            if (currency == null){
+            this.propertyChangeSupport.firePropertyChange("CURRENCY", oldCurrency, currency);
+            if (currency == null) {
                 this.setValueAddedTaxEnabled(false);
             }
         }
     }
 
-    /**
-     * Returns the edited currency.
-     * @return {string}
-     */
+    /** Returns the edited currency. */
     public getCurrency(): string {
         return this.currency;
     }
 
-    /**
-     * Sets whether Value Added Tax should be taken in account in prices.
-     * @param {boolean} valueAddedTaxEnabled
-     */
-    public setValueAddedTaxEnabled(valueAddedTaxEnabled: boolean) {
-        if (this.valueAddedTaxEnabled !== valueAddedTaxEnabled){
+    /** Sets whether Value Added Tax should be taken in account in prices. */
+    public setValueAddedTaxEnabled(valueAddedTaxEnabled: boolean): void {
+        if (this.valueAddedTaxEnabled !== valueAddedTaxEnabled) {
             this.valueAddedTaxEnabled = valueAddedTaxEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"VALUE_ADDED_TAX_ENABLED", !valueAddedTaxEnabled, valueAddedTaxEnabled);
+            this.propertyChangeSupport.firePropertyChange("VALUE_ADDED_TAX_ENABLED", !valueAddedTaxEnabled, valueAddedTaxEnabled);
         }
     }
 
-    /**
-     * Returns <code>true</code> if Value Added Tax should be taken in account in prices.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if Value Added Tax should be taken in account in prices. */
     public isValueAddedTaxEnabled(): boolean {
         return this.valueAddedTaxEnabled;
     }
 
-    /**
-     * Sets whether the furniture catalog should be viewed in a tree or a different way.
-     * @param {boolean} furnitureCatalogViewedInTree
-     */
-    public setFurnitureCatalogViewedInTree(furnitureCatalogViewedInTree: boolean) {
-        if (this.furnitureCatalogViewedInTree !== furnitureCatalogViewedInTree){
+    /** Sets whether the furniture catalog should be viewed in a tree or a different way. */
+    public setFurnitureCatalogViewedInTree(furnitureCatalogViewedInTree: boolean): void {
+        if (this.furnitureCatalogViewedInTree !== furnitureCatalogViewedInTree) {
             this.furnitureCatalogViewedInTree = furnitureCatalogViewedInTree;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_CATALOG_VIEWED_IN_TREE", !furnitureCatalogViewedInTree, furnitureCatalogViewedInTree);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_CATALOG_VIEWED_IN_TREE", !furnitureCatalogViewedInTree, furnitureCatalogViewedInTree);
         }
     }
 
-    /**
-     * Returns <code>true</code> if furniture catalog should be viewed in a tree.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if furniture catalog should be viewed in a tree. */
     public isFurnitureCatalogViewedInTree(): boolean {
         return this.furnitureCatalogViewedInTree;
     }
 
-    /**
-     * Sets whether the navigation panel should be displayed or not.
-     * @param {boolean} navigationPanelVisible
-     */
-    public setNavigationPanelVisible(navigationPanelVisible: boolean) {
-        if (this.navigationPanelVisible !== navigationPanelVisible){
+    /** Sets whether the navigation panel should be displayed or not. */
+    public setNavigationPanelVisible(navigationPanelVisible: boolean): void {
+        if (this.navigationPanelVisible !== navigationPanelVisible) {
             this.navigationPanelVisible = navigationPanelVisible;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NAVIGATION_PANEL_VISIBLE", !navigationPanelVisible, navigationPanelVisible);
+            this.propertyChangeSupport.firePropertyChange("NAVIGATION_PANEL_VISIBLE", !navigationPanelVisible, navigationPanelVisible);
         }
     }
 
-    /**
-     * Returns <code>true</code> if the navigation panel should be displayed.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the navigation panel should be displayed. */
     public isNavigationPanelVisible(): boolean {
         return this.navigationPanelVisible;
     }
 
-    /**
-     * Sets whether interactive editing in 3D view is enabled or not.
-     * @param {boolean} editingIn3DViewEnabled
-     */
-    public setEditingIn3DViewEnabled(editingIn3DViewEnabled: boolean) {
-        if (editingIn3DViewEnabled !== this.editingIn3DViewEnabled){
+    /** Sets whether interactive editing in 3D view is enabled or not. */
+    public setEditingIn3DViewEnabled(editingIn3DViewEnabled: boolean): void {
+        if (this.editingIn3DViewEnabled !== editingIn3DViewEnabled) {
             this.editingIn3DViewEnabled = editingIn3DViewEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"EDITING_IN_3D_VIEW_ENABLED", !editingIn3DViewEnabled, editingIn3DViewEnabled);
+            this.propertyChangeSupport.firePropertyChange("EDITING_IN_3D_VIEW_ENABLED", !editingIn3DViewEnabled, editingIn3DViewEnabled);
         }
     }
 
-    /**
-     * Returns whether interactive editing in 3D view is enabled or not.
-     * @return {boolean}
-     */
+    /** Returns whether interactive editing in 3D view is enabled or not. */
     public isEditingIn3DViewEnabled(): boolean {
         return this.editingIn3DViewEnabled;
     }
 
-    /**
-     * Sets whether aerial view should be centered on selection or not.
-     * @param {boolean} aerialViewCenteredOnSelectionEnabled
-     */
-    public setAerialViewCenteredOnSelectionEnabled(aerialViewCenteredOnSelectionEnabled: boolean) {
-        if (aerialViewCenteredOnSelectionEnabled !== this.aerialViewCenteredOnSelectionEnabled){
+    /** Sets whether aerial view should be centered on selection or not. */
+    public setAerialViewCenteredOnSelectionEnabled(aerialViewCenteredOnSelectionEnabled: boolean): void {
+        if (this.aerialViewCenteredOnSelectionEnabled !== aerialViewCenteredOnSelectionEnabled) {
             this.aerialViewCenteredOnSelectionEnabled = aerialViewCenteredOnSelectionEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", !aerialViewCenteredOnSelectionEnabled, aerialViewCenteredOnSelectionEnabled);
+            this.propertyChangeSupport.firePropertyChange("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", !aerialViewCenteredOnSelectionEnabled, aerialViewCenteredOnSelectionEnabled);
         }
     }
 
-    /**
-     * Returns whether aerial view should be centered on selection or not.
-     * @return {boolean}
-     */
+    /** Returns whether aerial view should be centered on selection or not. */
     public isAerialViewCenteredOnSelectionEnabled(): boolean {
         return this.aerialViewCenteredOnSelectionEnabled;
     }
 
-    /**
-     * Sets whether the observer camera should be selected at each change.
-     * @param {boolean} observerCameraSelectedAtChange
-     */
-    public setObserverCameraSelectedAtChange(observerCameraSelectedAtChange: boolean) {
-        if (observerCameraSelectedAtChange !== this.observerCameraSelectedAtChange){
+    /** Sets whether the observer camera should be selected at each change. */
+    public setObserverCameraSelectedAtChange(observerCameraSelectedAtChange: boolean): void {
+        if (this.observerCameraSelectedAtChange !== observerCameraSelectedAtChange) {
             this.observerCameraSelectedAtChange = observerCameraSelectedAtChange;
-            this.propertyChangeSupport.firePropertyChange(/* name */"OBSERVER_CAMERA_SELECTED_AT_CHANGE", !observerCameraSelectedAtChange, observerCameraSelectedAtChange);
+            this.propertyChangeSupport.firePropertyChange("OBSERVER_CAMERA_SELECTED_AT_CHANGE", !observerCameraSelectedAtChange, observerCameraSelectedAtChange);
         }
     }
 
-    /**
-     * Returns whether the observer camera should be selected at each change.
-     * @return {boolean}
-     */
+    /** Returns whether the observer camera should be selected at each change. */
     public isObserverCameraSelectedAtChange(): boolean {
         return this.observerCameraSelectedAtChange;
     }
 
-    /**
-     * Sets whether magnetism is enabled or not.
-     * @param {boolean} magnetismEnabled
-     */
-    public setMagnetismEnabled(magnetismEnabled: boolean) {
-        if (magnetismEnabled !== this.magnetismEnabled){
+    /** Sets whether magnetism is enabled or not. */
+    public setMagnetismEnabled(magnetismEnabled: boolean): void {
+        if (this.magnetismEnabled !== magnetismEnabled) {
             this.magnetismEnabled = magnetismEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"MAGNETISM_ENABLED", !magnetismEnabled, magnetismEnabled);
+            this.propertyChangeSupport.firePropertyChange("MAGNETISM_ENABLED", !magnetismEnabled, magnetismEnabled);
         }
     }
 
-    /**
-     * Returns whether magnetism is enabled or not.
-     * @return {boolean}
-     */
+    /** Returns whether magnetism is enabled or not. */
     public isMagnetismEnabled(): boolean {
         return this.magnetismEnabled;
     }
 
-    /**
-     * Sets whether rulers are visible or not.
-     * @param {boolean} rulersVisible
-     */
-    public setRulersVisible(rulersVisible: boolean) {
-        if (rulersVisible !== this.rulersVisible){
+    /** Sets whether rulers are visible or not. */
+    public setRulersVisible(rulersVisible: boolean): void {
+        if (this.rulersVisible !== rulersVisible) {
             this.rulersVisible = rulersVisible;
-            this.propertyChangeSupport.firePropertyChange(/* name */"RULERS_VISIBLE", !rulersVisible, rulersVisible);
+            this.propertyChangeSupport.firePropertyChange("RULERS_VISIBLE", !rulersVisible, rulersVisible);
         }
     }
 
-    /**
-     * Returns whether rulers are visible or not.
-     * @return {boolean}
-     */
+    /** Returns whether rulers are visible or not. */
     public isRulersVisible(): boolean {
         return this.rulersVisible;
     }
 
-    /**
-     * Sets whether grid is visible or not.
-     * @param {boolean} gridVisible
-     */
-    public setGridVisible(gridVisible: boolean) {
-        if (gridVisible !== this.gridVisible){
+    /** Sets whether grid is visible or not. */
+    public setGridVisible(gridVisible: boolean): void {
+        if (this.gridVisible !== gridVisible) {
             this.gridVisible = gridVisible;
-            this.propertyChangeSupport.firePropertyChange(/* name */"GRID_VISIBLE", !gridVisible, gridVisible);
+            this.propertyChangeSupport.firePropertyChange("GRID_VISIBLE", !gridVisible, gridVisible);
         }
     }
 
-    /**
-     * Returns whether grid is visible or not.
-     * @return {boolean}
-     */
+    /** Returns whether grid is visible or not. */
     public isGridVisible(): boolean {
         return this.gridVisible;
     }
 
-    /**
-     * Sets the name of the font that should be used by default.
-     * @param {string} defaultFontName
-     */
-    public setDefaultFontName(defaultFontName: string) {
-        if (defaultFontName !== this.defaultFontName && (defaultFontName == null || !(defaultFontName === this.defaultFontName))){
-            const oldName: string = this.defaultFontName;
+    /** Sets the name of the font that should be used by default. */
+    public setDefaultFontName(defaultFontName: string): void {
+        if (defaultFontName !== this.defaultFontName) {
+            const oldName = this.defaultFontName;
             this.defaultFontName = defaultFontName;
-            this.propertyChangeSupport.firePropertyChange(/* name */"DEFAULT_FONT_NAME", oldName, defaultFontName);
+            this.propertyChangeSupport.firePropertyChange("DEFAULT_FONT_NAME", oldName, defaultFontName);
         }
     }
 
     /**
      * Returns the name of the font that should be used by default or <code>null</code>
      * if the default font should be the default one in the application.
-     * @return {string}
      */
     public getDefaultFontName(): string {
         return this.defaultFontName;
     }
 
-    /**
-     * Sets how furniture should be displayed in plan.
-     * @param {boolean} furnitureViewedFromTop
-     */
-    public setFurnitureViewedFromTop(furnitureViewedFromTop: boolean) {
-        if (this.furnitureViewedFromTop !== furnitureViewedFromTop){
+    /** Sets how furniture should be displayed in plan. */
+    public setFurnitureViewedFromTop(furnitureViewedFromTop: boolean): void {
+        if (this.furnitureViewedFromTop !== furnitureViewedFromTop) {
             this.furnitureViewedFromTop = furnitureViewedFromTop;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_VIEWED_FROM_TOP", !furnitureViewedFromTop, furnitureViewedFromTop);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_VIEWED_FROM_TOP", !furnitureViewedFromTop, furnitureViewedFromTop);
         }
     }
 
-    /**
-     * Returns how furniture should be displayed in plan.
-     * @return {boolean}
-     */
+    /** Returns how furniture should be displayed in plan. */
     public isFurnitureViewedFromTop(): boolean {
         return this.furnitureViewedFromTop;
     }
 
-    /**
-     * Sets the size used to generate icons of furniture viewed from top.
-     * @param {number} furnitureModelIconSize
-     */
-    public setFurnitureModelIconSize(furnitureModelIconSize: number) {
-        if (furnitureModelIconSize !== this.furnitureModelIconSize){
-            const oldSize: number = this.furnitureModelIconSize;
+    /** Sets the size used to generate icons of furniture viewed from top. */
+    public setFurnitureModelIconSize(furnitureModelIconSize: number): void {
+        if (furnitureModelIconSize !== this.furnitureModelIconSize) {
+            const oldSize = this.furnitureModelIconSize;
             this.furnitureModelIconSize = furnitureModelIconSize;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FURNITURE_MODEL_ICON_SIZE", oldSize, furnitureModelIconSize);
+            this.propertyChangeSupport.firePropertyChange("FURNITURE_MODEL_ICON_SIZE", oldSize, furnitureModelIconSize);
         }
     }
 
-    /**
-     * Returns the size used to generate icons of furniture viewed from top.
-     * @return {number}
-     */
+    /** Returns the size used to generate icons of furniture viewed from top. */
     public getFurnitureModelIconSize(): number {
         return this.furnitureModelIconSize;
     }
 
-    /**
-     * Sets whether floor texture is visible in plan or not.
-     * @param {boolean} floorTextureVisible
-     */
-    public setRoomFloorColoredOrTextured(floorTextureVisible: boolean) {
-        if (this.roomFloorColoredOrTextured !== floorTextureVisible){
+    /** Sets whether floor texture is visible in plan or not. */
+    public setRoomFloorColoredOrTextured(floorTextureVisible: boolean): void {
+        if (this.roomFloorColoredOrTextured !== floorTextureVisible) {
             this.roomFloorColoredOrTextured = floorTextureVisible;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ROOM_FLOOR_COLORED_OR_TEXTURED", !floorTextureVisible, floorTextureVisible);
+            this.propertyChangeSupport.firePropertyChange("ROOM_FLOOR_COLORED_OR_TEXTURED", !floorTextureVisible, floorTextureVisible);
         }
     }
 
-    /**
-     * Returns <code>true</code> if floor texture is visible in plan.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if floor texture is visible in plan. */
     public isRoomFloorColoredOrTextured(): boolean {
         return this.roomFloorColoredOrTextured;
     }
 
-    /**
-     * Sets default walls top pattern in plan, and notifies
-     * listeners of this change.
-     * @param {Object} wallPattern
-     */
-    public setWallPattern(wallPattern: TextureImage) {
-        if (this.wallPattern !== wallPattern){
-            const oldWallPattern: TextureImage = this.wallPattern;
+    /** Sets default walls top pattern in plan, and notifies listeners of this change. */
+    public setWallPattern(wallPattern: TextureImage): void {
+        if (this.wallPattern !== wallPattern) {
+            const oldWallPattern = this.wallPattern;
             this.wallPattern = wallPattern;
-            this.propertyChangeSupport.firePropertyChange(/* name */"WALL_PATTERN", oldWallPattern, wallPattern);
+            this.propertyChangeSupport.firePropertyChange("WALL_PATTERN", oldWallPattern, wallPattern);
         }
     }
 
-    /**
-     * Returns the default walls top pattern in plan.
-     * @return {Object}
-     */
+    /** Returns the default walls top pattern in plan. */
     public getWallPattern(): TextureImage {
         return this.wallPattern;
     }
 
-    /**
-     * Sets the edited new wall top pattern in plan, and notifies
-     * listeners of this change.
-     * @param {Object} newWallPattern
-     */
-    public setNewWallPattern(newWallPattern: TextureImage) {
-        if (this.newWallPattern !== newWallPattern){
-            const oldNewWallPattern: TextureImage = this.newWallPattern;
+    /** Sets the edited new wall top pattern in plan, and notifies listeners of this change. */
+    public setNewWallPattern(newWallPattern: TextureImage): void {
+        if (this.newWallPattern !== newWallPattern) {
+            const oldNewWallPattern = this.newWallPattern;
             this.newWallPattern = newWallPattern;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NEW_WALL_PATTERN", oldNewWallPattern, newWallPattern);
+            this.propertyChangeSupport.firePropertyChange("NEW_WALL_PATTERN", oldNewWallPattern, newWallPattern);
         }
     }
 
-    /**
-     * Returns the edited new wall top pattern in plan.
-     * @return {Object}
-     */
+    /** Returns the edited new wall top pattern in plan. */
     public getNewWallPattern(): TextureImage {
         return this.newWallPattern;
     }
 
-    /**
-     * Sets the edited new wall thickness.
-     * @param {number} newWallThickness
-     */
-    public setNewWallThickness(newWallThickness: number) {
-        newWallThickness = Math.fround(newWallThickness); // Java's float parameter (defect 359)
-        if (newWallThickness !== this.newWallThickness){
-            const oldNewWallThickness: number = this.newWallThickness;
+    /** Sets the edited new wall thickness, a Java <code>float</code> parameter (defect 359). */
+    public setNewWallThickness(newWallThickness: number): void {
+        newWallThickness = Math.fround(newWallThickness);
+        if (newWallThickness !== this.newWallThickness) {
+            const oldNewWallThickness = this.newWallThickness;
             this.newWallThickness = newWallThickness;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NEW_WALL_THICKNESS", oldNewWallThickness, newWallThickness);
+            this.propertyChangeSupport.firePropertyChange("NEW_WALL_THICKNESS", oldNewWallThickness, newWallThickness);
         }
     }
 
-    /**
-     * Returns the edited new wall thickness.
-     * @return {number}
-     */
+    /** Returns the edited new wall thickness. */
     public getNewWallThickness(): number {
         return this.newWallThickness;
     }
 
-    /**
-     * Sets the edited new wall height.
-     * @param {number} newWallHeight
-     */
-    public setNewWallHeight(newWallHeight: number) {
-        newWallHeight = Math.fround(newWallHeight); // Java's float parameter (defect 359)
-        if (newWallHeight !== this.newWallHeight){
-            const oldNewWallHeight: number = this.newWallHeight;
+    /** Sets the edited new wall height, a Java <code>float</code> parameter (defect 359). */
+    public setNewWallHeight(newWallHeight: number): void {
+        newWallHeight = Math.fround(newWallHeight);
+        if (newWallHeight !== this.newWallHeight) {
+            const oldNewWallHeight = this.newWallHeight;
             this.newWallHeight = newWallHeight;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NEW_WALL_HEIGHT", oldNewWallHeight, newWallHeight);
+            this.propertyChangeSupport.firePropertyChange("NEW_WALL_HEIGHT", oldNewWallHeight, newWallHeight);
         }
     }
 
-    /**
-     * Returns the edited new wall height.
-     * @return {number}
-     */
+    /** Returns the edited new wall height. */
     public getNewWallHeight(): number {
         return this.newWallHeight;
     }
 
-    /**
-     * Sets the edited new floor thickness.
-     * @param {number} newFloorThickness
-     */
-    public setNewFloorThickness(newFloorThickness: number) {
-        newFloorThickness = Math.fround(newFloorThickness); // Java's float parameter (defect 359)
-        if (newFloorThickness !== this.newFloorThickness){
-            const oldNewFloorThickness: number = this.newFloorThickness;
+    /** Sets the edited new floor thickness, a Java <code>float</code> parameter (defect 359). */
+    public setNewFloorThickness(newFloorThickness: number): void {
+        newFloorThickness = Math.fround(newFloorThickness);
+        if (newFloorThickness !== this.newFloorThickness) {
+            const oldNewFloorThickness = this.newFloorThickness;
             this.newFloorThickness = newFloorThickness;
-            this.propertyChangeSupport.firePropertyChange(/* name */"NEW_FLOOR_THICKNESS", oldNewFloorThickness, newFloorThickness);
+            this.propertyChangeSupport.firePropertyChange("NEW_FLOOR_THICKNESS", oldNewFloorThickness, newFloorThickness);
         }
     }
 
-    /**
-     * Returns the edited new floor thickness.
-     * @return {number}
-     */
+    /** Returns the edited new floor thickness. */
     public getNewFloorThickness(): number {
         return this.newFloorThickness;
     }
 
-    /**
-     * Sets whether updates should be checked or not.
-     * @param {boolean} updatesChecked
-     */
-    public setCheckUpdatesEnabled(updatesChecked: boolean) {
-        if (updatesChecked !== this.checkUpdatesEnabled){
+    /** Sets whether updates should be checked or not. */
+    public setCheckUpdatesEnabled(updatesChecked: boolean): void {
+        if (this.checkUpdatesEnabled !== updatesChecked) {
             this.checkUpdatesEnabled = updatesChecked;
-            this.propertyChangeSupport.firePropertyChange(/* name */"CHECK_UPDATES_ENABLED", !updatesChecked, updatesChecked);
+            this.propertyChangeSupport.firePropertyChange("CHECK_UPDATES_ENABLED", !updatesChecked, updatesChecked);
         }
     }
 
-    /**
-     * Returns <code>true</code> if updates should be checked.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if updates should be checked. */
     public isCheckUpdatesEnabled(): boolean {
         return this.checkUpdatesEnabled;
     }
 
     /**
-     * Sets the edited auto recovery save delay.
-     * @param {number} autoSaveDelayForRecovery
+     * Sets the edited auto recovery save delay. Java fires the old delay as a <code>float</code> (<code>float oldAutoSaveDelayForRecovery =
+     * this.autoSaveDelayForRecovery</code>, UserPreferencesController.java:603) and the new one as an <code>Integer</code>, which a number
+     * does not tell apart (ruling V2-T4-2).
      */
-    public setAutoSaveDelayForRecovery(autoSaveDelayForRecovery: number) {
-        if (autoSaveDelayForRecovery !== this.autoSaveDelayForRecovery){
-            const oldAutoSaveDelayForRecovery: number = this.autoSaveDelayForRecovery;
+    public setAutoSaveDelayForRecovery(autoSaveDelayForRecovery: number): void {
+        if (autoSaveDelayForRecovery !== this.autoSaveDelayForRecovery) {
+            const oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery;
             this.autoSaveDelayForRecovery = autoSaveDelayForRecovery;
-            this.propertyChangeSupport.firePropertyChange(/* name */"AUTO_SAVE_DELAY_FOR_RECOVERY", oldAutoSaveDelayForRecovery, autoSaveDelayForRecovery);
+            this.propertyChangeSupport.firePropertyChange("AUTO_SAVE_DELAY_FOR_RECOVERY", oldAutoSaveDelayForRecovery, autoSaveDelayForRecovery);
         }
     }
 
-    /**
-     * Returns the edited auto recovery save delay.
-     * @return {number}
-     */
+    /** Returns the edited auto recovery save delay. */
     public getAutoSaveDelayForRecovery(): number {
         return this.autoSaveDelayForRecovery;
     }
 
-    /**
-     * Sets whether auto recovery save is enabled or not.
-     * @param {boolean} autoSaveForRecoveryEnabled
-     */
-    public setAutoSaveForRecoveryEnabled(autoSaveForRecoveryEnabled: boolean) {
-        if (autoSaveForRecoveryEnabled !== this.autoSaveForRecoveryEnabled){
+    /** Sets whether auto recovery save is enabled or not. */
+    public setAutoSaveForRecoveryEnabled(autoSaveForRecoveryEnabled: boolean): void {
+        if (this.autoSaveForRecoveryEnabled !== autoSaveForRecoveryEnabled) {
             this.autoSaveForRecoveryEnabled = autoSaveForRecoveryEnabled;
-            this.propertyChangeSupport.firePropertyChange(/* name */"AUTO_SAVE_FOR_RECOVERY_ENABLED", !autoSaveForRecoveryEnabled, autoSaveForRecoveryEnabled);
+            this.propertyChangeSupport.firePropertyChange("AUTO_SAVE_FOR_RECOVERY_ENABLED", !autoSaveForRecoveryEnabled, autoSaveForRecoveryEnabled);
         }
     }
 
-    /**
-     * Returns <code>true</code> if auto recovery save is enabled.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if auto recovery save is enabled. */
     public isAutoSaveForRecoveryEnabled(): boolean {
         return this.autoSaveForRecoveryEnabled;
     }
 
-    /**
-     * Resets the displayed flags of action tips.
-     */
-    public resetDisplayedActionTips() {
+    /** Resets the displayed flags of action tips. */
+    public resetDisplayedActionTips(): void {
         this.preferences.resetIgnoredActionTips();
     }
 
-    /**
-     * Controls the modification of user preferences.
-     */
-    public modifyUserPreferences() {
+    /** Controls the modification of user preferences. */
+    public modifyUserPreferences(): void {
         this.preferences.setLanguage(this.getLanguage());
         this.preferences.setUnit(this.getUnit());
         this.preferences.setCurrency(this.getCurrency());
@@ -767,11 +543,12 @@ class UserPreferencesController implements Controller {
         this.preferences.setNewWallHeight(this.getNewWallHeight());
         this.preferences.setNewFloorThickness(this.getNewFloorThickness());
         this.preferences.setCheckUpdatesEnabled(this.isCheckUpdatesEnabled());
-        this.preferences.setAutoSaveDelayForRecovery(this.isAutoSaveForRecoveryEnabled() ? this.getAutoSaveDelayForRecovery() : 0);
+        this.preferences.setAutoSaveDelayForRecovery(this.isAutoSaveForRecoveryEnabled()
+            ? this.getAutoSaveDelayForRecovery() : 0);
     }
 }
-UserPreferencesController["__class"] = "com.eteks.sweethome3d.viewcontroller.UserPreferencesController";
-UserPreferencesController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-
-
+namespace UserPreferencesController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "LANGUAGE" | "UNIT" | "CURRENCY" | "VALUE_ADDED_TAX_ENABLED" | "MAGNETISM_ENABLED" | "RULERS_VISIBLE" | "GRID_VISIBLE" | "DEFAULT_FONT_NAME" | "FURNITURE_VIEWED_FROM_TOP" | "FURNITURE_MODEL_ICON_SIZE" | "ROOM_FLOOR_COLORED_OR_TEXTURED" | "WALL_PATTERN" | "NEW_WALL_PATTERN" | "NEW_WALL_THICKNESS" | "NEW_WALL_HEIGHT" | "NEW_FLOOR_THICKNESS" | "FURNITURE_CATALOG_VIEWED_IN_TREE" | "NAVIGATION_PANEL_VISIBLE" | "EDITING_IN_3D_VIEW_ENABLED" | "AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED" | "OBSERVER_CAMERA_SELECTED_AT_CHANGE" | "CHECK_UPDATES_ENABLED" | "AUTO_SAVE_DELAY_FOR_RECOVERY" | "AUTO_SAVE_FOR_RECOVERY_ENABLED";
+}
