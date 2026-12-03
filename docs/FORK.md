@@ -5488,6 +5488,14 @@ the hit-test queries, item 24, are out of scope).
   (`DefaultUserPreferences.test.mjs`), which gives the page's `DefaultUserPreferences` a rulers default of `false` (its own class, in the test's page, never the core)
   while magnetism stays `true`; red before the fix (rulers `true`).
 
+### LevelController and UserPreferencesController, the rest of Task 4 (2026-12-03, viewcontroller wave, plan 2)
+
+- The two controllers match OpenJDK 21 line by line (`tests/unit/fixtures/level-preferences-controllers/java-output.txt`: construction, setters and events, elevation moves, modify, undo and
+  redo with the selection and the visibility of the levels, the clamps under each unit, `modifyUserPreferences` in Java's order, view calls, nulls) apart from defects 355-360 and the carried
+  items 43 (`LengthUnit.js` in doubles) and 44 (`Home.addLevel`'s int sum) of `docs/REFACTOR.md`. Item 14's three page mismatches are defects 361-363. Rulings V2-T4-1 to V2-T4-7 and V2-T4-N are in
+  `docs/REFACTOR.md`, "Rulings of viewcontroller plan 2, Task 4".
+- `UserPreferences.setSupportedLanguages` still compares its list by identity (item 45).
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own

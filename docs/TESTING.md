@@ -116,6 +116,11 @@ other `TypeError` (`x is not a function`) prints as `X TypeError: ...` and fails
 leaves a `NullPointerException`'s message out line by line, only where the core's is the runtime's own wording; a Java message the core
 throws is compared whole (final review of viewcontroller plan 1, I4; `tests/unit/support/wizard-trace.test.mjs`).
 `tests/unit/core/io/HomeXMLHandler.test.mjs` takes a `TypeError` for a `NullPointerException` by the same `isNullAccess`.
+`tests/unit/fixtures/level-preferences-controllers/java-output.txt` (the viewcontroller wave, plan 2, Task 4: defects 355-360) is printed the same way by a probe of
+`LevelController` and `UserPreferencesController` (compiled with `-g` and the stub, as the wizard fixture): setters and events, elevation moves, modify with undo and redo, the clamps under
+each unit, `modifyUserPreferences`, nulls. Its `P` lines are the calls the controllers make on a preferences double, which the tests make with
+`tests/unit/support/preferences-double.mjs` (`tracePreferences(page, t, values)`, tested by `preferences-double.test.mjs`); its `H` lines are a home's levels and selection. A `Float` setter
+the probe calls twice with one value passes the same object both times (ruling V2-T4-1).
 
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core

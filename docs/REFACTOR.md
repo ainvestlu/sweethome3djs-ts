@@ -599,9 +599,10 @@ follows ruling V1-FR-2.
     `tests/unit/core/recorder-keys.test.mjs`.
 13. A content property named `__proto__` sets a prototype in the page's recorders (`HomeRecorder.js`, `searchContents`;
     `IncrementalHomeRecorder.js:733`) (batch-4 item 23).
-14. `UserPreferences.js:309` (`setSupportedLanguages` fires `LANGUAGE` with an undefined `language`), `:1020` (`setAutoCompletionStrings`
-    compares the lists by identity, so it always fires) and `:1500` (`RecordedUserPreferences` takes the `rulersVisible` default from
-    `isMagnetismEnabled()`) (`docs/FEATURES.md`, Known limits; batch-4 item 29).
+14. *Done in plan 2, Task 4 (defects 361-363, ruling V2-C; the Known limits entries of `docs/FEATURES.md` are gone).* `UserPreferences.js:309`
+    (`setSupportedLanguages` fired `LANGUAGE` with an undefined `language`: 361), `:1020` (`setAutoCompletionStrings` compared the lists by identity, so it
+    always fired: 362) and `:1500` (`RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`: 363) (batch-4 item 29).
+    The same `setSupportedLanguages` compares `this.supportedLanguages != supportedLanguages` by identity too: item 45.
 15. The photo and video actions of `HomeController` (`createPhoto`, `createVideo`, `createPhotos`) and the photo and video views of
     `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29).
 16. `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
@@ -730,10 +731,10 @@ dialogs are stubs: item 15)
 38. `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
-    `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354.* Still carried, one number per class when its plan reaches it (checked with
-    `grep "public addPropertyChangeListener(property"`): `Home3DAttributesController`, `CompassController`, `ObserverCameraController`
-    (plan 2); `DimensionLineController`, `LabelController`, `PolylineController`, `LevelController`, `RoomController`, `WallController`
-    (plan 2); `UserPreferencesController` (plan 2); `HomeFurnitureController` (plan 3); `PlanController` (plan 4). `Home` and
+    `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354; Task 4: `LevelController` 358,
+    `UserPreferencesController` 360.* Still carried, one number per class when its plan reaches it (checked with
+    `grep "public addPropertyChangeListener(property"`): `DimensionLineController`, `LabelController`, `PolylineController`, `RoomController`,
+    `WallController` (plan 2); `HomeFurnitureController` (plan 3); `PlanController` (plan 4). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
 39. `sh3djs/src/DefaultFurnitureCatalog.js` computes in doubles where Java's `DefaultFurnitureCatalog` works in floats (page code, found by
@@ -796,6 +797,21 @@ dialogs are stubs: item 15)
     Plan 4: what `PlanController` reaches and is still left. `CatalogTexture` goes with the first of them to touch the texture catalogue,
     else with the page's catalogue readers (item 39). A class no controller of a plan reaches stays here.
 
+**Found by plan 2, Task 4** (viewcontroller wave)
+43. `LengthUnit.js` (page code) computes in doubles where Java's `LengthUnit` works in floats: `inchToCentimeter(length)` is `length * 2.54`
+    (`LengthUnit.js:235-237`) where Java's is `length * 2.54f` (`LengthUnit.java:701-703`), `footToCentimeter` `length * 2.54 * 12` (`:243-245`) where Java's is
+    `length * 2.54f * 12` (`:708-710`), and the limits of the inch units are those (`getMaximumLength` `LengthUnit.js:573-575` and its three siblings, `LengthUnit.java:342-344`).
+    Printed by OpenJDK 21 (`tests/unit/fixtures/level-preferences-controllers/java-output.txt` holds the limits, "@ UPC clamps"): `INCH.getMaximumLength()` is the float
+    `99974.41` (the page's double `99974.40000000001`, `99974.4` as a float); `INCH.unitToCentimeter(3.5f)` is `8.889999` (the page's, rounded to a float, `8.89`) and
+    `FOOT_DECIMALS.unitToCentimeter(118.125f)` is `3600.4502` (page `3600.45`). The controllers round what they are given (defects 355, 359), so the dialogs'
+    lengths typed in inches differ from Java's by one float ulp for such inputs; the preferences dialog's clamp of the new wall height to the inch maximum is `99974.4`, Java's
+    `99974.41`. Fix when the page code is next edited: `Math.fround` at each float step (item 39's idiom).
+44. `Home.addLevel` adds `homeLevel.getElevationIndex() + 1` (`Home.ts:355`; `Home.java:642`) in doubles for a level whose index is negative, where Java's `int` wraps:
+    a level added after one at index `Integer.MAX_VALUE` holds `2147483648` where Java holds `Integer.MIN_VALUE`. Reached by `LevelController.updateLevels`
+    (its temporary home), after defect 356 fixed the controller's own sums; nothing in the editor reaches indexes that large. A model file at stage 3 outside item 42's list: carried.
+45. `UserPreferences.js:303` (`setSupportedLanguages`) compares `this.supportedLanguages != supportedLanguages` by identity, so a list equal to the held one still
+    fires `SUPPORTED_LANGUAGES` and reruns `initSupportedLanguages`; Java's `Arrays.deepEquals` (`UserPreferences.java:366`) does neither. Page code outside item 14's three lines: carried.
+
 **Rulings of viewcontroller plan 2, Task 2** (the model floats the ten controllers reach)
 - **V2-T2-1:** `HomeEnvironment`'s three mismatches take three numbers and three commits: 343 (the rounding idiom of its constructors and three
   float setters), 344 (`getVideoHeight`'s saturation), 345 (`setVideoAspectRatio(null)`'s message). Cost if wrong: numbering only.
@@ -838,6 +854,33 @@ dialogs are stubs: item 15)
   Cost: none.
 - **V2-T3-N:** no other mismatch found in the three files: every setter, event order, undo and redo, view call and null of the fixture matches OpenJDK 21 apart from
   defects 346-354. Integer parameters given non-integers by a JS caller (`setYawInDegrees(1.5)`) are not Java-legal and not handled.
+
+**Rulings of viewcontroller plan 2, Task 4** (`LevelController`, `UserPreferencesController`, item 14; defects 355-363)
+- **V2-T4-1:** a Java `!=` on two boxes reads as a value comparison. `LevelController`'s `Float` setters (`setElevation`, `setFloorThickness`, `setHeight`) take `Math.fround`
+  and compare with `Object.is` (the idiom of defects 304, 311 and 316); its `Integer`, `Boolean` and `String` setters compare by value (V1-T6-1), and so do
+  `UserPreferencesController`'s `String` and `LengthUnit` ones. Cost if wrong: a fresh box equal to the held value runs Java's setter body again (the `LEVELS`
+  event after a floor thickness, the elevation move of `setElevation`); the core does nothing, and no JS caller can tell (the probe passes the same object where it repeats a value).
+- **V2-T4-2:** `UserPreferencesController.setAutoSaveDelayForRecovery` fires the old delay as a Java `float` (`float oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery`,
+  `UserPreferencesController.java:603`) and the new one as an `Integer`: a JS number is both, so nothing was changed, and the test prints the old value as `Float.toString(Math.fround(old))`
+  to read OpenJDK's lines. Cost: none.
+- **V2-T4-3:** the explicit null checks at stage 3 throw Java's messages where Java's call would: a selected `Elevatable` without a level in `getViewableSublist`
+  (`Cannot invoke "...Level.isViewable()" because the return value of "...Elevatable.getLevel()" is null`) and a null unit in `UserPreferencesController.updateProperties`. They were
+  written with the stage-2 rewrite (one write, not two), so the stage-2 commits already carry them, and each was a `TypeError` of the runtime before (the same class). Cost: none.
+- **V2-T4-4:** `UserPreferencesController`'s two constructors are one (the home controller defaults to `null`); the adapter's replaced three-argument body, which made the controller twice, is gone.
+  Its caller with four arguments (`HomeController.ts:1943`) is unchanged and the four-argument dispatch's `instanceof` checks are not kept: a JS caller passing
+  another type now meets the first use, not `invalid overload`. `checkUpdates`, `mayImportLanguageLibrary` and `importLanguageLibrary` stay erased (the adapter's `@Erase`). Cost: none for Java-legal calls.
+- **V2-T4-5:** `LevelController`'s private statics that its nested classes call (`updateLevelElevation`, `updateLevelElevationIndex`, `doModifyLevel`, `undoModifyLevel`) are public
+  statics (V1-T5-5), which the tests call with the edges of the int range; `updateLevels(selectedLevelIndex)` takes the index its guarded callers hold where Java reads the field
+  (private). Cost: a wider API.
+- **V2-T4-6:** `UserPreferences`'s declarations (`sweethome3djs.d.ts`) say what the page class takes and answers (null currency, font, unit, language and patterns, `TextureImage` for the
+  patterns, `isEditingIn3DViewEnabled` and its setter). The controller does not round the unit's limits: `LengthUnit.js` answers doubles (item 43) and the setters round what the clamp gives them; the
+  clamp's test gives the controller units whose limits are the floats OpenJDK printed. Cost: the inch maximum clamps one ulp from Java's until item 43.
+- **V2-T4-7:** `LevelController` went from stage 0 to stage 2: its one uncovered branch besides tsc's two emitted ones was the `clone` fallback (`o.clone != undefined ? o.clone() : <field copy>`), a dead
+  JSweet idiom (U-1), named in the stage-1 commit; one test commit (a null item in the selection) came before its stage 2. Defects are one commit each with their tests; the tests that passed
+  before came first (`3a528c8`). Each rounding and wrap was removed in turn to see its test go red (355: 3 roundings and `Object.is`, 356: six wraps, 359: three roundings).
+- **V2-T4-N:** no other mismatch found in the two files: every setter, event order, undo and redo, view call and null of `tests/unit/fixtures/level-preferences-controllers/java-output.txt`
+  matches OpenJDK 21 apart from defects 355-360 and the carried items 43 and 44 (the model floats these controllers reach were done in Task 2: `Level`). Integer parameters given non-integers by a JS caller
+  are not Java-legal and not handled.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
