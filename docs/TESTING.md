@@ -132,6 +132,11 @@ printers are `tests/unit/support/shape-controller-trace.mjs` (`listenModel` prin
 the bb90e71 controller, its baseboard and texture controllers and the `Wall` model and prints a section, and `tests/unit/support/wall-scenarios.mjs` (its header describes every command and value) plays the same file
 on the core for `WallController.test.mjs`, which compares each section line by line. A fixture is regenerated when `scenarios.txt` changes (its `#` lines give the commands); it needs the sources of bb90e71 like the others.
 
+`tests/unit/fixtures/room-controller/java-output.txt` (the viewcontroller wave, plan 2, Task 7: defects 388-394) is made the same way for `RoomController`: `scenarios.txt` holds the scenarios (rooms, walls, levels, preferences, a
+selection, `new`, `call <target>.<method> <args>` on the controller, its wall sides baseboard controller and its texture controllers, `state`, `rooms`, `walls`, `selection`, `modify`, `undo`, `redo`), the program plays each
+by reflection on the bb90e71 controller and the `Room`, `Wall` and `Level` models, and `tests/unit/support/room-scenarios.mjs` (its header describes every command and value) plays the same file on the core for
+`RoomController.test.mjs`. A wall the scenario did not name (a split wall) prints as `n1`, `n2`... in the order it is first printed, so the walls a split makes are compared too.
+
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a

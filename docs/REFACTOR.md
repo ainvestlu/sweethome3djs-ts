@@ -732,8 +732,8 @@ dialogs are stubs: item 15)
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
     `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354; Task 4: `LevelController` 358,
-    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376; Task 6: `WallController` 383.* Still carried, one number per class when its plan
-    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `RoomController` (plan 2, Task 7); `HomeFurnitureController` (plan 3);
+    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376; Task 6: `WallController` 383; Task 7: `RoomController` 388.* Still carried, one number per class when its plan
+    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `HomeFurnitureController` (plan 3);
     `PlanController` (plan 4). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
@@ -820,6 +820,16 @@ dialogs are stubs: item 15)
 47. `Home(float wallHeight)` (`Home.ts:205-209`; `Home.java:147-149`, `:162`) keeps the double it is given: `new Home(262.3).getWallHeight()` is `262.3`, Java's `float` is `262.29999`. Reached by
     `DimensionLineController(Home, float, float, ...)` (`DimensionLineController.java:115`: the elevation and the distance of a new line, `262.3` for Java's `262.29999`); the probe's home is 262.5, which is a float. A model
     file at stage 3 outside item 42's list: carried (`Math.fround` the parameter, as item 42's classes do).
+
+**Found by plan 2, Task 7** (viewcontroller wave)
+48. `PlanController.computeIntersection(float x8)` (`PlanController.ts:2779-2805`, the package-private static `PlanController.java:3120-3153`, the file of plan 4) computes the slopes, the offsets and the
+    intersection in doubles and returns them unrounded, where Java works in `float`s throughout (`float alpha1 = (yPoint2 - yPoint1) / (xPoint2 - xPoint1)`, `float beta1`, `x = (beta2 - beta1) / (alpha1 - alpha2)`),
+    so a near-parallel pair loses its last float digits differently. Printed by OpenJDK 21 (a scratch probe calling the method by reflection on 20 000 random pairs of segments with two-decimal coordinates; the core's
+    result, rounded to a float, differs from Java's in at least one coordinate for every pair): the segments (192.28, 155.42)-(199.67001, -96.15) and (39.320007, 96.240005)-(258.91, 197.04001) cross at
+    (191.96017, 166.30762) in Java and at (191.9601724106118, 166.3075396193508) in the core. Reached by `RoomController.splitWalls` (the new end point of each half of a split wall, so the halves' coordinates, their
+    lengths and their joins): in a 2 100-scenario differential of the room controller (random polygons, walls on any angle, joined or not, levels, undo and redo) every difference that remains, 65 scenarios, is a coordinate of a
+    split wall. Not this plan's file: carried to plan 4, with a `Math.fround` at each float step (item 39's idiom) and the return of two floats; `Wall`'s own `computeIntersection` (`Wall.java:1041-1080`) was
+    already made float by defect 95 (`docs/FORK.md`).
 
 **Rulings of viewcontroller plan 2, Task 2** (the model floats the ten controllers reach)
 - **V2-T2-1:** `HomeEnvironment`'s three mismatches take three numbers and three commits: 343 (the rounding idiom of its constructors and three
@@ -957,6 +967,46 @@ dialogs are stubs: item 15)
   undo and redo and `moveWallPoints` at both ends of a joined wall, the null property and the null pattern of `tests/unit/fixtures/wall-controller/java-output.txt` match OpenJDK 21 apart from defects 381-387 and the
   libm last bit of V2-T6-6; `Home.getWallHeight()` is a double for `new Home(262.3)` (item 47), the inch values beyond the six above follow item 43. The core's `UnsupportedOperationException` is a bridge with no
   `__classes`, so the test names it `java.lang.UnsupportedOperationException` itself (page code, `sh3djs/src/core.js`).
+
+**Rulings of viewcontroller plan 2, Task 7** (`RoomController`; defects 388-394)
+- **V2-T7-1:** the test is Task 6's design, a scenario file read by two interpreters, not Task 5's hand-written pairs: `tests/unit/fixtures/room-controller/scenarios.txt` (`tests/unit/support/room-scenarios.mjs`
+  describes the commands: rooms, walls, levels, preferences, a selection, `new`, `call <target>.<method>`, `state`, `rooms`, `walls`, `selection`, `modify`, `undo`, `redo`) is played by reflection on the bb90e71
+  controller, its wall sides baseboard controller, its three texture controllers and the `Room`, `Wall` and `Level` models by the program of `java-output.txt`'s `#` lines, and on the core by the test, which compares
+  each section line by line. Why: a room dialog's behaviour is its state, its events in Java's order and what it leaves in the walls (the split halves, their joins, their level), which a trace states once for both
+  sides; the interpreter's `walls` command names an unnamed (split) wall `n1`, `n2`... in the order it is first printed, so the new walls compare too. Cost if wrong: the interpreter is test code that a Java change would
+  not follow; the scenarios are the specification.
+- **V2-T7-2:** item 6 does not apply: `RoomController.java` has no degree and no radian (checked with `grep` on the Java at bb90e71 and on the core), so V2-D asks nothing of it and Review Focus 4 does not reach it. Item 38
+  closes for the class (defect 388, V2-E). Cost if wrong: none.
+- **V2-T7-3 (the fresh boxes, the call list of the brief):** `RoomController`'s setters hold only a value and fire it (the three paints, the colours and the shininesses add a call to `setXPaint`), and `PropertyChangeSupport`
+  drops an event whose old and new values are `equals`, so a fresh box can only show where a setter's body has a side effect other than the assignment and the event. Every setter-to-setter call of `RoomController.java`:
+  `getFloorTextureController` / `getCeilingTextureController` / `getWallSidesTextureController`'s listeners call `setFloorPaint` / `setCeilingPaint` / `setWallSidesPaint(RoomPaint.TEXTURED)` (an enum constant, identity
+  is value); `setFloorColor` / `setCeilingColor` / `setWallSidesColor` call their paint setter with `RoomPaint.COLORED` (idem); `updateProperties` calls `setName` (a `String` held by the room), `setAreaVisible`,
+  `setFloorVisible`, `setCeilingVisible`, `setCeilingFlat` and `setVisible` (a `Boolean` from `Boolean.valueOf`: the cached two), `setFloorColor`, `setCeilingColor`, `setWallSidesColor` and `setColor` (the `Integer` the
+  room, the wall or the baseboard holds), `setFloorShininess` / `setCeilingShininess` / `setWallSidesShininess` / `setThickness` / `setHeight` / `setMaxHeight` (fresh `Float`s from float getters and from
+  `float maxBaseboardHeight`: **fresh**), the paints and the textures (an enum constant, a held `HomeTexture`); in `splitWalls`, `Wall.setXEnd(float)` and the others with primitives, and
+  `Wall.setHeightAtEnd(Float)` and `setHeight(Float)` with a fresh `Float` (`Wall.java:432-459` compare `height.equals(this.height)`: value). `updateProperties` runs from the constructor only, when every field is still null: a
+  fresh and a held box both differ from null, and null is `null != null` for both, so the fresh boxes show nowhere there. After the constructor, a fresh box reaches a setter only through the shininess,
+  thickness, height and max height setters, whose bodies store and fire (the fire is dropped for equal values: `0` and `-0` and `NaN` are told apart by `Float.equals`, which `Object.is` copies, defects 389 and 390).
+  Verdict: **no `fresh` parameter**: no call changes the behaviour (a 2 100-scenario differential agrees). Cost if wrong: a JS caller of a shininess setter repeating a held value would get Java's body (a store and a
+  dropped event: nothing visible).
+- **V2-T7-4:** Java's private statics `doModifyRoomsAndWallSides` and `undoModifyRoomsAndWallSides` are public in the core (the nested undoable edit calls them), as `WallController`'s (V2-T6-5); `doModify...`
+  takes the lists of walls the first modification split as empty lists where Java passes null (a loop over nothing does what the null test skipped); `splitWalls` takes one `changes` object for Java's three nullable
+  parameters (null for the test call), and `WallSide` gained four getters for Java's repeated left/right ternaries. Cost: a wider API and one more class method.
+- **V2-T7-5:** `Wall.isTrapezoidal()` is false for a wall that has no height (`Wall.java:465-469`, the core's too), so `maxHeightOf`'s `Math.max` branch unboxes no null and a null height throws from the plain-height branch
+  (defect 393), at the same point of the statement as Java's `Float.floatValue()`. The check for the first wall of the wall sides and for the others, and the one of `splitWalls`, are one helper, `heightOf`. Cost if wrong: none.
+- **V2-T7-6:** a differential (scratch, not kept: a generator of random scenarios in the format of the scenario file, run by the Java program and the core; 2 100 scenarios of one to three rooms of 3 to 6 points, up to
+  seven walls on any angle, joined or not, levels with a non-viewable one, doubles given to the setters, up to two rounds of setters, `modify`, undo and redo) ends with 65 scenarios that differ, every one
+  in the coordinate of a split wall: `PlanController.computeIntersection` (item 48, plan 4's file). A sweep of 44 005 rooms around the 2 % limit of `isRoomItersectingWallSide` found the float areas (defect 392). A differential of 800 scenarios
+  of rectangular rooms and walls with `NaN`, `-0` and doubles in the walls', rooms' and setters' values, run after defects 388-394 were fixed, found no difference.
+- **V2-T7-7:** Review Focus of the task: 1 (undo and redo) is pinned by the modify scenarios, with the rooms' and the walls' own events (`M` lines) in Java's order, one per edit class (the rooms' values, the paints of the
+  floor, the ceiling and the wall sides, shininess, baseboards made, changed and removed, the walls split with their joins, level and selection, both sides of walls drawn either way); 2 (a selection that differs) by the
+  construction scenarios ("leaves empty what two selected rooms do not share", the wall sides that differ in colour, texture, shininess and baseboard) and the modify scenario "leaves what the dialog left empty"; 3 (lengths in the
+  user's unit) by "takes the baseboard sizes of the preferences for new baseboards, in inches" (0.5, 4, 0.75, 10.5 and 6 inches through the baseboard controller, modify, undo and redo; 3.5 inches avoided, item 43); the
+  room controller takes no other length; 4 does not apply (V2-T7-2); 5 (levels): the wall sides skip the walls of other levels and of a non-viewable level ("ignores the walls of other levels..."), the split walls keep
+  their wall's level.
+- **V2-T7-N:** no other mismatch found in the file: the states of the selections (floor, ceiling, wall sides, baseboards), the setters and their events, the texture controllers, `isPropertyEditable`, `modifyRooms` with each
+  paint, undo and redo, `splitWalls` (crossing, joined by either end, level, round, sloping and doubly split walls) match OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`) apart from defects 388-394 and item 48.
+  The vendored `Area`, `GeneralPath` and `PathIterator` (`sh3djs/lib/vendor/geom.js`) gave Java's coordinates in all of them.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
@@ -1176,7 +1226,7 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
    `Math.toRadians(10)`, the same doubles as the arrows (no defect; `docs/FORK.md`, "Findings left unfixed"). The 41 in the
    controllers wait for their wave (P4-B).
    *The 41 in the controllers carried* (ruling P4-B): next wave, item 6. *Done in plan 2, Task 3 for `CompassController` (6, no defect number:
-   V2-T3-1) and `ObserverCameraController` (6, defect 350); Task 6: `WallController`'s 4 (no defect number: V2-T6-1); `PlanController` 22, `HomeController3D` 1 and
+   V2-T3-1) and `ObserverCameraController` (6, defect 350); Task 6: `WallController`'s 4 (no defect number: V2-T6-1); Task 7: `RoomController` has none (it converts no angle: checked with `grep "Math.PI\|toRadians\|toDegrees"` on the Java and the core); `PlanController` 22, `HomeController3D` 1 and
    `HomeFurnitureController` 2 stay.*
 7. `CatalogPieceOfFurniture.compareTo`: Java's collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`), the converted one
    `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents

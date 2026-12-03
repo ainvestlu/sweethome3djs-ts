@@ -5978,6 +5978,27 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the room view asks the controller for the editability of each of its properties; a null one is a bug of the caller that Java reports at once.
 - Proof: "isPropertyEditable refuses a null property" (`RoomController.test.mjs`), red before the fix; the check removed turns it red.
 
+### RoomController, the rest of Task 7 (2026-12-03, viewcontroller wave, plan 2)
+
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/room-controller/java-output.txt`, `scenarios.txt`: the states of selections of rooms that share or differ, the wall sides of rings drawn either way and
+  partly either way, the levels, the baseboards, the setters and their events, the texture controllers, `isPropertyEditable`, `modifyRooms` with each paint and baseboard case, undo and redo with the rooms' and walls' own
+  events, `splitSurroundingWalls` on crossing, joined, sloping, round, levelled and doubly split walls, the baseboard lengths typed in inches, the null property) apart from defects 388-394 and item 48 of
+  `docs/REFACTOR.md` (`PlanController.computeIntersection`, plan 4: the coordinates of a split wall in 65 of 2 100 random scenarios). Rulings V2-T7-1 to V2-T7-7 and V2-T7-N are there, "Rulings of viewcontroller plan
+  2, Task 7". Item 38 closes for the class (defect 388); item 6 does not apply (V2-T7-2).
+- Counts the stage-2 commit's message gave approximately (commits are never amended): it says the `--allow-drop` breakdown was "measured by comparing the statement, branch and function maps" and its detail is partly
+  wrong. Measured again on the two versions (`0fce6b6^` and `0fce6b6`, the lines of the file: 2 010 -> 1 884, the record's 2 008 -> 1 884): of the 161 lines that went 89 are the guards, 22 the bare field declarations (all 22
+  come back with their initializer), 21 the lines of the three anonymous listener classes, 8 those of the helper arrows and 20 blank or closing-brace lines of the removed blocks (1 other), and of the 35 new ones 22 are those
+  declarations, 3 the arrows and 10 the Map, the `indexOf` and `splice` and the `slice`. The message's "18 statements of the listener classes, 6 of the helper arrows" are those two counts as the statement map has them
+  (the two lines the record leaves out are in them); for the branches, the same comparison gives, among the 43 that went, 17 of the Map helper (14 and its 3 `k == null` operands), 5 of the arraycopy helper, 7 of the
+  `List.remove` helpers, 9 of the three listener classes (6 and their `export class` lines), 2 of the array lambda and the loop's, and 8 new: where the message says "the Map's 14, the arraycopy's 5, the remove helpers'
+  4, the classes' 6" only the arraycopy's is right. The totals (lines 2 008 -> 1 884, branches 470 of 484 -> 447 of 449, functions 80 of 82 -> 74 of 74) were read from the record and are right. The coverage
+  report counts the lines of the file, so the stage-3 drop (1 884 -> 1 809) is the shorter file, with 5 more functions (the four `WallSide` getters and `maxHeightOf`).
+- Dead JSweet idioms removed at stage 2 (U-1), each with why no Java-legal call reached it: the `HashMap` helper arrows (`containsKey`, `put` and `get` over an `entries` list: a wall is never a null key and `Wall`
+  has no `equals`, `getKey` and `getValue` are never called) and the `System.arraycopy` helper's overlapping-copy side (a copy of one array onto itself) and `List.remove`'s not-found side (the split wall side is always in its
+  list); each is what Java does in `Map`, `slice` and `indexOf` / `splice`.
+- Why the extra roundings of defect 392 that no witness shows are there: Java's `float` variables round at each store, and a rounding that a sweep of 44 005 rooms does not turn red is still the arithmetic of the Java
+  (the second sum of the loop, the closing terms, the points of `currentSegment`, `0.02f`, the halving, the sum over polygons).
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own
