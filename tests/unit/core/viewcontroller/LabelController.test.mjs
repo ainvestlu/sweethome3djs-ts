@@ -401,6 +401,31 @@ test('LabelController.createLabel makes a label at (x, y) with the edited values
   compare(t, 'LBC create');
 });
 
+test('LabelController.createLabel unboxes the null x and y of a controller of selected labels and the null elevation of a creation controller (LC:49-50, 75-76, 418, 443; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const hv = new Home();
+  const lv = t.label(new Label('v', 3, 4), 'lv');
+  hv.addLabel(lv);
+  hv.setSelectedItems([lv]);
+  const cv = new LabelController(hv, tracePreferences(page, t), t.viewFactory(), null);
+  t.act('createLabel of a controller that has no point', () => {
+    cv.setText('t');
+    cv.createLabel();
+  });
+  t.line(`H ${homeLine(t, P, hv, lv)}`);
+  // a creation controller whose elevation was emptied: the label is made and added, then Java unboxes the elevation
+  const hw = new Home();
+  const cw = new LabelController(hw, 1, 2, tracePreferences(page, t), t.viewFactory(), t.undoSupport());
+  t.act('createLabel with no elevation', () => {
+    cw.setText('w');
+    cw.setElevation(null);
+    cw.createLabel();
+  });
+  t.line(`H ${homeLine(t, P, hw, t.label(nth(hw.getLabels(), 0), 'lw'))}`);
+  compare(t, 'LBC unboxed null');
+});
+
 test('LabelController.createLabel and modifyLabels trim the text as String.trim does: the characters up to U+0020 and no other (LC:413, 540; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);

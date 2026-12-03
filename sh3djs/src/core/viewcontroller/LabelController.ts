@@ -462,6 +462,9 @@ class LabelController implements Controller {
             const oldSelection: Array<Selectable> = this.home.getSelectedItems();
             const basePlanLocked: boolean = this.home.isBasePlanLocked();
             const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
+            if (this.x == null) {
+                throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null'); // Java unboxes the field (defect 371)
+            }
             const label: Label = this.createLabel$java_lang_String$float$float(text, this.x, this.y);
             const alignment: TextStyle.Alignment = this.getAlignment();
             const fontName: string = this.getFontName();
@@ -484,7 +487,7 @@ class LabelController implements Controller {
             }
             label.setColor(this.getColor());
             label.setPitch(this.getPitch());
-            label.setElevation(this.getElevation());
+            label.setElevation(LabelController.unboxed(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
             const newBasePlanLocked: boolean = basePlanLocked && !this.isLabelPartOfBasePlan(label);
             LabelController.doAddAndSelectLabel(this.home, label, false, newBasePlanLocked);
             if (this.undoSupport != null){
@@ -532,6 +535,17 @@ class LabelController implements Controller {
      */
     private static javaTrim(text: string): string {
         return text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+    }
+
+    /**
+     * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws the <code>NullPointerException</code> OpenJDK 21 gives,
+     * <code>because</code> being what its message names (the field, the local or the call).
+     */
+    static unboxed(value: number, because: string): number {
+        if (value == null) {
+            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
+        }
+        return value;
     }
 
     /**

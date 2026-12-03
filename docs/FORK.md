@@ -608,6 +608,7 @@ the 15 counted are, in order:
 | 368 | viewcontroller wave, plan 2, Task 5: `LabelController.updateProperties` compared the labels' font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 368)"` |
 | 369 | viewcontroller wave, plan 2, Task 5: `LabelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 369)"` |
 | 370 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` and `modifyLabels` trimmed the text with JavaScript's `trim`, which removes every Unicode space and keeps the control characters, where Java's `String.trim` removes the characters up to U+0020 and no other | `git log --grep "(V2-T5, defect 370)"` |
+| 371 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` did not unbox its null Floats where Java does: the point of a controller of selected labels and the elevation of a creation controller | `git log --grep "(V2-T5, defect 371)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5595,6 +5596,22 @@ the hit-test queries, item 24, are out of scope).
   The other `trim()` of the core (`PlanController.ts`, `HomeFurnitureController.ts`) are not this plan's files (carried: `docs/REFACTOR.md`, item 46).
 - Proof: "createLabel and modifyLabels trim the text as String.trim does ... (LC:413, 540 ...)" (`LabelController.test.mjs`), red before the fix, and
   red with either call put back to `trim()`.
+
+### LabelController.createLabel did not unbox its null Floats (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 371)
+
+- Java: the controller of selected labels (`LabelController(Home, UserPreferences, ViewFactory, UndoableEditSupport)`) holds `Float x` and `Float y` that are
+  `null` (`LabelController.java:75-76`); `createLabel()` passes them to `createLabel(String, float, float)` (`:418`), which unboxes them. And `createLabel()` ends
+  with `label.setElevation(getElevation())` (`:443`), which unboxes the elevation. Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ LBC unboxed null`): with a text set, `createLabel()` of the controller of selected labels throws
+  `NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null` and the home keeps its one label and its selection; a creation
+  controller whose elevation was emptied (`setElevation(null)`) makes the label, adds it to the home and styles it, then throws `... because the return value of
+  "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()" is null`, with no selection change and no edit posted.
+- Before: the nulls went to the label: a label made at (0, 0), added to the home and selected, and an edit posted; the null elevation became 0 in the same way.
+- After: `createLabel()` throws Java's messages at the two places Java unboxes (the checks come where Java's statements are: the three statements before the first only
+  read the selection and the locks, so nothing has changed when it throws).
+- Reach: none today (no page code empties the elevation of a creation controller, and none calls `createLabel()` on a controller of selected labels).
+- Proof: "createLabel unboxes the null x and y ... and the null elevation ... (LC:49-50, 75-76, 418, 443 ...)" (`LabelController.test.mjs`), red before the fix (a label (0, 0)
+  made, no exception for the elevation).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
