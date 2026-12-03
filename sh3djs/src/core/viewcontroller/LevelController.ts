@@ -28,34 +28,34 @@ class LevelController implements Controller {
 
     private readonly home: Home;
 
-    private readonly preferences: any;
+    private readonly preferences: UserPreferences;
 
     private readonly viewFactory: ViewFactory;
 
-    private readonly undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
     private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    private homeLevelView: DialogView = null;
+    private homeLevelView: DialogView | null = null;
 
-    private name: string = null;
+    private name: string | null = null;
 
-    private viewable: boolean = null;
+    private viewable: boolean | null = null;
 
-    private elevation: number = null;
+    private elevation: number | null = null;
 
-    private elevationIndex: number = null;
+    private elevationIndex: number | null = null;
 
-    private floorThickness: number = null;
+    private floorThickness: number | null = null;
 
-    private height: number = null;
+    private height: number | null = null;
 
     private levels: Level[] = [];
 
-    private selectedLevelIndex: number = null;
+    private selectedLevelIndex: number | null = null;
 
     /** Creates the controller of home levels view with undo support. */
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -79,7 +79,7 @@ class LevelController implements Controller {
     }
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener): void {
+    public addPropertyChangeListener(property: LevelController.Property, listener: Home.Listener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null'); // defect 358
         }
@@ -87,7 +87,7 @@ class LevelController implements Controller {
     }
 
     /** Removes the property change <code>listener</code> in parameter from this controller. */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener): void {
+    public removePropertyChangeListener(property: LevelController.Property, listener: Home.Listener): void {
         if (property == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null'); // defect 358
         }
@@ -138,12 +138,12 @@ class LevelController implements Controller {
      * may render it differently.
      * The implementation of this method always returns <code>true</code>.
      */
-    public isPropertyEditable(property: any): boolean {
+    public isPropertyEditable(property: LevelController.Property): boolean {
         return true;
     }
 
     /** Sets the edited name. */
-    public setName(name: string): void {
+    public setName(name: string | null): void {
         if (name !== this.name) {
             const oldName = this.name;
             this.name = name;
@@ -156,12 +156,12 @@ class LevelController implements Controller {
     }
 
     /** Returns the edited name. */
-    public getName(): string {
+    public getName(): string | null {
         return this.name;
     }
 
     /** Sets the edited viewable attribute. */
-    public setViewable(viewable: boolean): void {
+    public setViewable(viewable: boolean | null): void {
         if (viewable !== this.viewable) {
             const oldViewable = viewable; // Java reads the new value here (LevelController.java:183)
             this.viewable = viewable;
@@ -174,7 +174,7 @@ class LevelController implements Controller {
     }
 
     /** Returns the edited viewable attribute. */
-    public getViewable(): boolean {
+    public getViewable(): boolean | null {
         return this.viewable;
     }
 
@@ -182,7 +182,7 @@ class LevelController implements Controller {
      * Sets the edited elevation, a Java <code>Float</code>: the float of the number, compared as <code>Float.equals</code> does (defect 355).
      * Java's <code>setElevation(Float)</code> and the private <code>setElevation(Float, boolean)</code> are this one method.
      */
-    public setElevation(elevation: number, updateLevels: boolean = true): void {
+    public setElevation(elevation: number | null, updateLevels: boolean = true): void {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
@@ -227,7 +227,7 @@ class LevelController implements Controller {
     }
 
     /** Returns the edited elevation. */
-    public getElevation(): number {
+    public getElevation(): number | null {
         return this.elevation;
     }
 
@@ -235,7 +235,7 @@ class LevelController implements Controller {
      * Sets the edited elevation index. Java's <code>setElevationIndex(Integer)</code> and the private
      * <code>setElevationIndex(Integer, boolean)</code> are this one method.
      */
-    public setElevationIndex(elevationIndex: number, updateLevels: boolean = true): void {
+    public setElevationIndex(elevationIndex: number | null, updateLevels: boolean = true): void {
         if (elevationIndex !== this.elevationIndex) {
             const oldElevationIndex = this.elevationIndex;
             this.elevationIndex = elevationIndex;
@@ -282,12 +282,12 @@ class LevelController implements Controller {
     }
 
     /** Returns the edited elevation index. */
-    public getElevationIndex(): number {
+    public getElevationIndex(): number | null {
         return this.elevationIndex;
     }
 
     /** Sets the edited floor thickness, a Java <code>Float</code> (defect 355). */
-    public setFloorThickness(floorThickness: number): void {
+    public setFloorThickness(floorThickness: number | null): void {
         if (floorThickness != null) {
             floorThickness = Math.fround(floorThickness);
         }
@@ -303,12 +303,12 @@ class LevelController implements Controller {
     }
 
     /** Returns the edited floor thickness. */
-    public getFloorThickness(): number {
+    public getFloorThickness(): number | null {
         return this.floorThickness;
     }
 
     /** Sets the edited height, a Java <code>Float</code> (defect 355). */
-    public setHeight(height: number): void {
+    public setHeight(height: number | null): void {
         if (height != null) {
             height = Math.fround(height);
         }
@@ -324,7 +324,7 @@ class LevelController implements Controller {
     }
 
     /** Returns the edited height. */
-    public getHeight(): number {
+    public getHeight(): number | null {
         return this.height;
     }
 
@@ -343,7 +343,7 @@ class LevelController implements Controller {
     }
 
     /** Sets the selected level index. */
-    private setSelectedLevelIndex(selectedLevelIndex: number): void {
+    private setSelectedLevelIndex(selectedLevelIndex: number | null): void {
         if (selectedLevelIndex !== this.selectedLevelIndex) {
             const oldSelectedLevelIndex = this.selectedLevelIndex;
             this.selectedLevelIndex = selectedLevelIndex;
@@ -352,7 +352,7 @@ class LevelController implements Controller {
     }
 
     /** Returns the selected level index. */
-    public getSelectedLevelIndex(): number {
+    public getSelectedLevelIndex(): number | null {
         return this.selectedLevelIndex;
     }
 
@@ -384,9 +384,9 @@ class LevelController implements Controller {
 
     /** Modifies level properties with the values in parameter. Java's private static method, the nested classes' use. */
     public static doModifyLevel(home: Home, modifiedLevel: LevelController.ModifiedLevel,
-                                name: string, viewable: boolean, elevation: number,
-                                floorThickness: number, height: number,
-                                elevationIndex: number): void {
+                                name: string | null, viewable: boolean | null, elevation: number | null,
+                                floorThickness: number | null, height: number | null,
+                                elevationIndex: number | null): void {
         const level = modifiedLevel.getLevel();
         if (name != null) {
             level.setName(name);
@@ -479,21 +479,21 @@ namespace LevelController {
 
         private readonly modifiedLevel: ModifiedLevel;
 
-        private readonly name: string;
+        private readonly name: string | null;
 
-        private readonly viewable: boolean;
+        private readonly viewable: boolean | null;
 
-        private readonly elevation: number;
+        private readonly elevation: number | null;
 
-        private readonly floorThickness: number;
+        private readonly floorThickness: number | null;
 
-        private readonly height: number;
+        private readonly height: number | null;
 
-        private readonly elevationIndex: number;
+        private readonly elevationIndex: number | null;
 
-        public constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedLevel: ModifiedLevel,
-                           name: string, viewable: boolean, elevation: number, floorThickness: number,
-                           height: number, elevationIndex: number) {
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], modifiedLevel: ModifiedLevel,
+                           name: string | null, viewable: boolean | null, elevation: number | null, floorThickness: number | null,
+                           height: number | null, elevationIndex: number | null) {
             super(preferences, LevelController, "undoModifyLevelName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -527,7 +527,7 @@ namespace LevelController {
 
         private readonly level: Level;
 
-        private readonly name: string;
+        private readonly name: string | null;
 
         private readonly viewable: boolean;
 

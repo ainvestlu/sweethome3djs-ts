@@ -81,6 +81,7 @@
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardController.ts",
   "sh3djs/src/core/viewcontroller/ImportedFurnitureWizardStepsView.ts",
   "sh3djs/src/core/viewcontroller/ImportedTextureWizardController.ts",
+  "sh3djs/src/core/viewcontroller/LevelController.ts",
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts",
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts",
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts",
