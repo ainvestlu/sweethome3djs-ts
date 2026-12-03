@@ -378,7 +378,7 @@ stage 0).
 
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
-`tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 98 files (68 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
+`tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
 (`## Next plan (viewcontroller plan 2)` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
@@ -430,6 +430,22 @@ Each can be undone. Where `docs/FORK.md` states the ruling at its defect, this s
   half is carried as items 33 and 34 (page code). Cost: the page views' messages stay unpinned until Step 3's interface work.
 - **V1-T4-3**, the furniture wizard's private 8-argument constructor stays: it mirrors Java's private constructor
   (`ImportedFurnitureWizardController.java:158`); the texture wizard dropped its twin (`:92`). Cost: one internal shape (see V1-T5-3).
+- **V1-T4-4 to V1-T4-8**, the implementer's rulings of Task 4, whose report numbered them T4-1 to T4-6 (a clash with the controller's
+  V1-T4-1 to V1-T4-3 above; mapping: report T4-1 is V1-T4-4, T4-2 is V1-T4-5, T4-3 is V1-T4-6, T4-5 is V1-T4-7, T4-6 is V1-T4-8, and the
+  report's T4-4, the furniture wizard's private 8-argument constructor, is V1-T4-3):
+  - **V1-T4-4**, defects are grouped one commit per class (each with its own test, section and index row), not one per defect. Cost: the
+    RED of one defect is shown in the report and `docs/FORK.md`, not by a commit of its own.
+  - **V1-T4-5**, null constructor arguments whose only Java effect is a `NullPointerException` are pinned as a `TypeError` with the message
+    not compared (`docs/TESTING.md`: non-null typed parameters); defect 305 compares the message, since the TypeScript type admits null
+    there. Cost: a message difference stays unpinned.
+  - **V1-T4-6**, the dead idioms of ruling U-1 include the dispatcher's private-constructor branch of `ImportedTextureWizardController`
+    (5 arguments), the inlined `x == null ?` ternaries on a branch constant, and the nested-namespace `X || (X = {})` (an emitted form the
+    checker's `namespaceMerge` kind does not see; item 41). Cost: if the checker is extended instead, those branches move from
+    leftovers to emitted, a tooling change.
+  - **V1-T4-7**, Java's own unreachable `if (this.propertyChangeSupport != null)` of `setName`, `setCreator` and `setStaircaseCutOutShape`
+    is kept as written (c8 does not report its false side). Cost: none.
+  - **V1-T4-8**, `ImportedFurnitureWizardController`'s `setWidth(float)` and private `setWidth(float, boolean)` became one telescoping
+    method with a default `false`. Cost: the private flag is callable from outside.
 - **V1-T5-1**, `WizardController<P, S>` carries type parameters (`P` the property names a subclass adds, `S` its step-state class)
   instead of the photo family's `AnyProperty` union, so each controller accepts only its own names and the base's. Cost: a consumer
   typed with the bare `WizardController` sees only the base's names; method bivariance still lets every subclass be passed.
