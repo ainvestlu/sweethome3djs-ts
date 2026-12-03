@@ -80,6 +80,23 @@ test('ModelMaterialsController.setModelSize(float, float, float) holds the float
   assert.deepEqual(t.lines, java.slice(from, from + 4));
 });
 
+test('ModelMaterialsController.setModelRotation(float [][]) holds the floats of a double array and keeps an array of floats by reference (MMC:54, 131-133; ruling V1-FR-2; defect 338)', () => {
+  const controller = new ModelMaterialsController('Materials', preferences, recordingViewFactory(), manager);
+  // MMC:54 `private float [][] modelRotation`: Java's field cannot hold the double 0.1, its caller's array holds 0.1f
+  const doubles = [[0.1, 0, 0], [0, 1, 0], [0, 0, 94.4]];
+  controller.setModelRotation(doubles);
+  const held = controller.getModelRotation();
+  assert.deepEqual(held, [[Math.fround(0.1), 0, 0], [0, 1, 0], [0, 0, Math.fround(94.4)]]);
+  assert.notEqual(held, doubles); // a rounded copy (ruling V1-T7-1): the caller's array is left as it is
+  assert.deepEqual(doubles, [[0.1, 0, 0], [0, 1, 0], [0, 0, 94.4]]);
+  // MMC:132 `this.modelRotation = modelRotation`: an array Java's float [][] can hold is kept by reference
+  const floats = [[Math.fround(0.1), 0, -0], [0, 1, 0], [0, 0, Math.fround(94.4)]];
+  controller.setModelRotation(floats);
+  assert.equal(controller.getModelRotation(), floats);
+  controller.setModelRotation(null);
+  assert.equal(controller.getModelRotation(), null);
+});
+
 const showMaterials = (t, materials) => (materials == null ? 'null' : `[${materials.map((m) => t.value(m)).join(', ')}]`);
 
 test('ModelMaterialsController\'s MODEL and MATERIALS events carry Java\'s old and new values, for equal arrays, null elements and empty arrays (MMC:84-105, 221-227)', () => {

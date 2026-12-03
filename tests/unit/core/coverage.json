@@ -2971,16 +2971,16 @@
   },
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts": {
     "lines": {
-      "covered": 217,
-      "total": 217
+      "covered": 232,
+      "total": 232
     },
     "branches": {
-      "covered": 35,
-      "total": 35
+      "covered": 44,
+      "total": 44
     },
     "functions": {
-      "covered": 24,
-      "total": 24
+      "covered": 25,
+      "total": 25
     },
     "setAside": {
       "branches": {

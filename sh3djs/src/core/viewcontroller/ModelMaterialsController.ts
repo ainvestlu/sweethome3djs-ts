@@ -117,9 +117,24 @@ class ModelMaterialsController implements Controller {
         return this.modelCreator;
     }
 
-    /** Sets the rotation of the 3D model used to preview materials change (package-private in Java). */
+    /**
+     * Sets the rotation of the 3D model used to preview materials change (package-private in Java), as the floats Java's
+     * <code>float [][]</code> holds (defect 338).
+     */
     public setModelRotation(modelRotation: number[][] | null): void {
-        this.modelRotation = modelRotation;
+        this.modelRotation = ModelMaterialsController.floatRotation(modelRotation);
+    }
+
+    /**
+     * Returns <code>rotation</code> as the floats Java's <code>float [][]</code> holds: the array itself when every element already is
+     * a float (Java keeps the caller's reference), else a copy of the rounded elements; null stays null (rulings V1-T7-1, V1-FR-2).
+     */
+    private static floatRotation(rotation: number[][] | null): number[][] | null {
+        if (rotation == null) {
+            return null;
+        }
+        const rounded = rotation.map((row) => row.map((value) => Math.fround(value)));
+        return rotation.every((row, i) => row.every((value, j) => Object.is(value, rounded[i][j]))) ? rotation : rounded;
     }
 
     /** Returns the rotation of the 3D model used to preview materials change. */

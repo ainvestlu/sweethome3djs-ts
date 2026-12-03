@@ -575,6 +575,7 @@ the 15 counted are, in order:
 | 335 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `CatalogShelfUnit` copied the shelf elevations as the doubles given, where Java's `float []` holds floats | `git log --grep "(defect 335)"` |
 | 336 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `Sash` stored its five values as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 336)"` |
 | 337 | viewcontroller wave, plan 1, Task 7 fix round 1: `Compass`'s default latitude and longitude were the doubles of `Math.toRadians`, where Java casts both to float (`Compass.java:1070-1071`) | `git log --grep "(defect 337)"` |
+| 338 | viewcontroller wave, plan 1, final review's fix round (I2, ruling V1-FR-2): `ModelMaterialsController.setModelRotation` held a double array as given, where Java's `float [][]` field holds floats | `git log --grep "defect 338)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5125,6 +5126,20 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` at both lines (ruling V1-T7-R1: its own defect, not part of 330).
 - Proof: "the default latitude and longitude are the floats Java casts, so writing them back fires nothing (Compass.java:1070-1071,
   defect 337)" (`Compass.test.mjs`), red before the fix.
+
+### ModelMaterialsController.setModelRotation held a double array (2026-12-03, viewcontroller wave, plan 1, final review's fix round; defect 338)
+
+- Java: `private float [][] modelRotation` (`ModelMaterialsController.java:54`); the package-private `setModelRotation(float [][])` keeps the
+  caller's array (`:131-133`), which can hold only floats.
+- Before: the core kept any array as given, so a rotation of doubles (`[[0.1, ...]]`) stayed doubles where Java's holds `0.1f`; beside it
+  `setModelSize` already rounded its three floats (defect 315).
+- After: **ruling V1-FR-2** (the final review's I2): a controller's float array follows V1-T7-1, the caller's array kept when every
+  element already is a float, else a rounded copy (a private `floatRotation`, the idiom of `Room`'s and `Polyline`'s private
+  `floatPoints`, which are not shared: no `core.js` bridge exists for it); null stays null.
+- Reach: `HomeFurnitureController.ts:731` passes a piece's model rotation, floats since defect 333 and the io wave's reader, so it is kept by
+  reference as before; no caller passes doubles today.
+- Proof: "ModelMaterialsController.setModelRotation(float [][]) holds the floats of a double array and keeps an array of floats by reference
+  (MMC:54, 131-133; ruling V1-FR-2; defect 338)" (`ModelMaterialsController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
