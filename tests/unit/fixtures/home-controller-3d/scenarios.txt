@@ -1657,3 +1657,18 @@ new
 call home.setSelectedLevel null
 call home.setSelectedLevel i:lx
 state
+@ a touch that turns on duplication before any move throws Java's NullPointerException for the start point and the delta that no move has set (HC3:796-815)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.setDuplicationActivated true
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.setDuplicationActivated true

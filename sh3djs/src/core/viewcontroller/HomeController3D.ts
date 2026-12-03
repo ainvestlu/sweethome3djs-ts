@@ -18,39 +18,37 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of home 3D view.
- * @param {Home} home the home edited by this controller and its view
- * @param {PlanController} planController
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for the home 3D view.
  * @author Emmanuel Puybaret
  */
 class HomeController3D implements Controller {
     public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D";
+
     public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ home: Home;
+    /** Private in Java; the nested states read it, as Java's inner classes do. */
+    readonly home: Home;
 
-    /*private*/ preferences: any;
+    /** Private in Java; the nested states read it. */
+    readonly preferences: UserPreferences;
 
-    /*private*/ viewFactory: ViewFactory;
+    /** Private in Java; the nested states read it (<code>getView()</code>). */
+    readonly viewFactory: ViewFactory;
 
-    /*private*/ contentManager: ContentManager;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
-    /*private*/ planController: PlanController = null;
+    /** Private in Java; the editing state reads it. */
+    readonly planController: PlanController | null;
 
-    /*private*/ home3DView: View = null;
+    private home3DView: View | null = null;
 
-    /*private*/ topCameraState: HomeController3D.CameraControllerState;
+    private readonly topCameraState: HomeController3D.CameraControllerState;
 
-    /*private*/ observerCameraState: HomeController3D.CameraControllerState;
+    private readonly observerCameraState: HomeController3D.CameraControllerState;
 
-    /*private*/ cameraState: HomeController3D.CameraControllerState = null;
+    private cameraState: HomeController3D.CameraControllerState | null = null;
 
     /**
      * Creates the controller of home 3D view.
@@ -81,53 +79,57 @@ class HomeController3D implements Controller {
             this.viewFactory = viewFactory;
             this.contentManager = contentManager;
             this.undoSupport = undoSupport;
+            this.planController = null;
         }
+        // Initialize states
         this.topCameraState = new HomeController3D.TopCameraState(this, this.preferences);
         this.observerCameraState = new HomeController3D.ObserverCameraState(this);
+        // Set default state
         this.setCameraState(this.home.getCamera() === this.home.getTopCamera() ? this.topCameraState : this.observerCameraState);
         this.addModelListeners(this.home);
     }
 
-    /**
-     * Add listeners to model to update camera position accordingly.
-     * @param {Home} home
-     * @private
-     */
-    addModelListeners(home: Home) {
+    /** Add listeners to model to update camera position accordingly. */
+    private addModelListeners(home: Home): void {
         home.addPropertyChangeListener("CAMERA", () => {
             this.setCameraState(home.getCamera() === home.getTopCamera() ? this.topCameraState : this.observerCameraState);
         });
         // Add listeners to adjust observer camera elevation when the elevation of the selected level or the level selection change
-        const levelElevationChangeListener: Home.Listener = (ev: PropertyChangeEvent) => {
-            if ("ELEVATION" === ev.getPropertyName() && home.getEnvironment().isObserverCameraElevationAdjusted()){
-                home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home), Math.fround(Math.fround(home.getObserverCamera().getZ() + <number>ev.getNewValue()) - <number>ev.getOldValue())));
+        const levelElevationChangeListener = (ev: PropertyChangeEvent): void => {
+            if ("ELEVATION" === ev.getPropertyName() && home.getEnvironment().isObserverCameraElevationAdjusted()) {
+                // float sums, each rounded to a float (defect 408)
+                home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home),
+                    Math.fround(Math.fround(home.getObserverCamera().getZ() + Float.unbox(ev.getNewValue(), 'the return value of "java.beans.PropertyChangeEvent.getNewValue()"'))
+                        - Float.unbox(ev.getOldValue(), 'the return value of "java.beans.PropertyChangeEvent.getOldValue()"'))));
             }
         };
-        const selectedLevel: Level = home.getSelectedLevel();
-        if (selectedLevel != null){
-            selectedLevel.addPropertyChangeListener(levelElevationChangeListener);
+        const initialSelectedLevel = home.getSelectedLevel();
+        if (initialSelectedLevel != null) {
+            initialSelectedLevel.addPropertyChangeListener(levelElevationChangeListener);
         }
         home.addPropertyChangeListener("SELECTED_LEVEL", (ev: PropertyChangeEvent) => {
-            const oldSelectedLevel: Level = <Level>ev.getOldValue();
-            const selectedLevel: Level = home.getSelectedLevel();
-            if (home.getEnvironment().isObserverCameraElevationAdjusted()){
-                home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home), Math.fround(Math.fround(home.getObserverCamera().getZ() + (selectedLevel == null ? 0 : selectedLevel.getElevation())) - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation()))));
+            const oldSelectedLevel = ev.getOldValue() as Level | null;
+            const selectedLevel = home.getSelectedLevel();
+            if (home.getEnvironment().isObserverCameraElevationAdjusted()) {
+                home.getObserverCamera().setZ(Math.max(this.getObserverCameraMinimumElevation(home),
+                    Math.fround(Math.fround(home.getObserverCamera().getZ() + (selectedLevel == null ? 0 : selectedLevel.getElevation()))
+                        - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation()))));
             }
-            if (oldSelectedLevel != null){
+            if (oldSelectedLevel != null) {
                 oldSelectedLevel.removePropertyChangeListener(levelElevationChangeListener);
             }
-            if (selectedLevel != null){
+            if (selectedLevel != null) {
                 selectedLevel.addPropertyChangeListener(levelElevationChangeListener);
             }
         });
         // Add a listener to home to update visible levels according to selected level
-        const selectedLevelListener: Home.Listener = () => {
-            const levels: Array<Level> = home.getLevels();
-            const selectedLevel: Level = home.getSelectedLevel();
-            let visible: boolean = true;
-            for(let i: number = 0; i < levels.length; i++) {
-                levels[i].setVisible(visible);
-                if (levels[i] === selectedLevel && !home.getEnvironment().isAllLevelsVisible()){
+        const selectedLevelListener = (): void => {
+            const levels = home.getLevels();
+            const selectedLevel = home.getSelectedLevel();
+            let visible = true;
+            for (const level of levels) {
+                level.setVisible(visible);
+                if (level === selectedLevel && !home.getEnvironment().isAllLevelsVisible()) {
                     visible = false;
                 }
             }
@@ -136,280 +138,238 @@ class HomeController3D implements Controller {
         home.getEnvironment().addPropertyChangeListener("ALL_LEVELS_VISIBLE", selectedLevelListener);
     }
 
-    getObserverCameraMinimumElevation(home: Home): number {
-        const levels: Array<Level> = home.getLevels();
-        const minimumElevation: number = levels.length === 0 ? 10 : 10 + levels[0].getElevation();
-        return minimumElevation;
+    private getObserverCameraMinimumElevation(home: Home): number {
+        const levels = home.getLevels();
+        return levels.length === 0 ? 10 : 10 + levels[0].getElevation();
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): View {
-        if (this.home3DView == null){
+        // Create view lazily only once it's needed
+        if (this.home3DView == null) {
             this.home3DView = this.viewFactory.createView3D(this.home, this.preferences, this);
         }
         return this.home3DView;
     }
 
-    /**
-     * Changes home camera for {@link Home#getTopCamera() top camera}.
-     */
-    public viewFromTop() {
+    /** Changes home camera for {@link Home#getTopCamera() top camera}. */
+    public viewFromTop(): void {
         this.home.setCamera(this.home.getTopCamera());
     }
 
-    /**
-     * Changes home camera for {@link Home#getObserverCamera() observer camera}.
-     */
-    public viewFromObserver() {
+    /** Changes home camera for {@link Home#getObserverCamera() observer camera}. */
+    public viewFromObserver(): void {
         this.home.setCamera(this.home.getObserverCamera());
     }
 
-    /**
-     * Stores a clone of the current camera in home under the given <code>name</code>.
-     * @param {string} name
-     */
-    public storeCamera(name: string) {
-        const camera: Camera = <Camera>this.home.getCamera().duplicate();
+    /** Stores a clone of the current camera in home under the given <code>name</code>. */
+    public storeCamera(name: string): void {
+        const camera = this.home.getCamera().duplicate() as Camera;
         camera.setName(name);
-        const homeStoredCameras: Array<Camera> = this.home.getStoredCameras();
-        const storedCameras: Array<Camera> = <any>([]);
-        storedCameras.push(...homeStoredCameras);
-        for(let i: number = storedCameras.length - 1; i >= 0; i--) {{
-            const storedCamera: Camera = storedCameras[i];
-            if (name == null){
+        const storedCameras = this.home.getStoredCameras().slice(0);
+        // Don't keep two cameras with the same name or the same location
+        for (let i = storedCameras.length - 1; i >= 0; i--) {
+            const storedCamera = storedCameras[i];
+            if (name == null) {
                 throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null'); // defect 409
             }
-            if ((name === storedCamera.getName()) || (camera.getX() === storedCamera.getX() && camera.getY() === storedCamera.getY() && camera.getZ() === storedCamera.getZ() && camera.getPitch() === storedCamera.getPitch() && camera.getYaw() === storedCamera.getYaw() && camera.getFieldOfView() === storedCamera.getFieldOfView() && camera.getTime() === storedCamera.getTime() && camera.getLens() === storedCamera.getLens() && (camera.getRenderer() === storedCamera.getRenderer() || camera.getRenderer() != null && (camera.getRenderer() === storedCamera.getRenderer())))){
-                storedCameras.splice(i, 1)[0];
+            if (name === storedCamera.getName()
+                || (camera.getX() === storedCamera.getX()
+                    && camera.getY() === storedCamera.getY()
+                    && camera.getZ() === storedCamera.getZ()
+                    && camera.getPitch() === storedCamera.getPitch()
+                    && camera.getYaw() === storedCamera.getYaw()
+                    && camera.getFieldOfView() === storedCamera.getFieldOfView()
+                    && camera.getTime() === storedCamera.getTime()
+                    && camera.getLens() === storedCamera.getLens()
+                    && camera.getRenderer() === storedCamera.getRenderer())) {
+                storedCameras.splice(i, 1);
             }
-        };}
+        }
         storedCameras.splice(0, 0, camera);
-        while((storedCameras.length > this.preferences.getStoredCamerasMaxCount())) {{
-            storedCameras.splice(storedCameras.length - 1, 1)[0];
-        }};
+        // Ensure home stored cameras don't contain more cameras than allowed
+        while (storedCameras.length > this.preferences.getStoredCamerasMaxCount()) {
+            storedCameras.splice(storedCameras.length - 1, 1);
+        }
         this.home.setStoredCameras(storedCameras);
     }
 
-    /**
-     * Switches to observer or top camera and move camera to the values as the current camera.
-     * @param {Camera} camera
-     */
-    public goToCamera(camera: Camera) {
-        if (camera != null && camera instanceof <any>ObserverCamera){
+    /** Switches to observer or top camera and move camera to the values as the current camera. */
+    public goToCamera(camera: Camera): void {
+        if (camera instanceof ObserverCamera) {
             this.viewFromObserver();
         } else {
             this.viewFromTop();
         }
-        this.cameraState.goToCamera(camera);
-        const storedCameras: Array<Camera> = <any>(this.home.getStoredCameras().slice(0));
-        const index: number = storedCameras.indexOf(camera);
-        if (index >= 0){
+        this.getCameraState().goToCamera(camera);
+        // Reorder cameras
+        const storedCameras = this.home.getStoredCameras().slice(0);
+        const index = storedCameras.indexOf(camera);
+        if (index >= 0) {
             storedCameras.splice(index, 1);
         }
         storedCameras.splice(0, 0, camera);
         this.home.setStoredCameras(storedCameras);
     }
 
-    /**
-     * Deletes the given list of cameras from the ones stored in home.
-     * @param {Camera[]} cameras
-     */
-    public deleteCameras(cameras: Array<Camera>) {
-        const homeStoredCameras: Array<Camera> = this.home.getStoredCameras();
-        if (cameras == null){
+    /** Deletes the given list of cameras from the ones stored in home. */
+    public deleteCameras(cameras: Camera[]): void {
+        const homeStoredCameras = this.home.getStoredCameras();
+        if (cameras == null) {
             throw new TypeError('Cannot invoke "java.util.List.size()" because "cameras" is null'); // defect 410
         }
-        if (homeStoredCameras.length < cameras.length){
-            throw new IllegalArgumentException("Illegal Capacity: " + (homeStoredCameras.length - cameras.length)); // defect 410: Java's ArrayList(int) refuses a negative capacity
+        if (homeStoredCameras.length < cameras.length) {
+            // Java's ArrayList(int) refuses a negative capacity (defect 410)
+            throw new IllegalArgumentException("Illegal Capacity: " + (homeStoredCameras.length - cameras.length));
         }
-        const storedCameras: Array<Camera> = <any>([]);
-        for(let index = 0; index < homeStoredCameras.length; index++) {
-            let camera = homeStoredCameras[index];
-            {
-                if (cameras.indexOf(camera) < 0){
-                    storedCameras.push(camera);
-                }
+        // Build a list of cameras that will contain only the cameras not in the camera list in parameter
+        const storedCameras: Camera[] = [];
+        for (const camera of homeStoredCameras) {
+            if (cameras.indexOf(camera) < 0) {
+                storedCameras.push(camera);
             }
         }
         this.home.setStoredCameras(storedCameras);
     }
 
-    /**
-     * Makes all levels visible.
-     */
-    public displayAllLevels() {
+    /** Makes all levels visible. */
+    public displayAllLevels(): void {
         this.home.getEnvironment().setAllLevelsVisible(true);
     }
 
-    /**
-     * Makes the selected level and below visible.
-     */
-    public displaySelectedLevel() {
+    /** Makes the selected level and below visible. */
+    public displaySelectedLevel(): void {
         this.home.getEnvironment().setAllLevelsVisible(false);
     }
 
-    /**
-     * Controls the edition of 3D attributes.
-     */
-    public modifyAttributes() {
+    /** Controls the edition of 3D attributes. */
+    public modifyAttributes(): void {
         new Home3DAttributesController(this.home, this.preferences, this.viewFactory, this.contentManager, this.undoSupport).displayView(this.getView());
     }
 
-    /**
-     * Changes current state of controller.
-     * @param {HomeController3D.CameraControllerState} state
-     */
-    setCameraState(state: HomeController3D.CameraControllerState) {
-        if (this.cameraState != null){
+    /** Changes current state of controller. */
+    private setCameraState(state: HomeController3D.CameraControllerState): void {
+        if (this.cameraState != null) {
             this.cameraState.exit();
         }
         this.cameraState = state;
         this.cameraState.enter();
     }
 
+    /** The current state, which the constructor has set before any command can reach it. */
+    private getCameraState(): HomeController3D.CameraControllerState {
+        return this.cameraState as HomeController3D.CameraControllerState;
+    }
+
     /**
      * Moves home camera of <code>delta</code>.
-     * @param {number} delta  the value in cm that the camera should move forward
-     * (with a negative delta) or backward (with a positive delta)
+     * @param delta  the value in cm that the camera should move forward (with a negative delta) or backward (with a positive delta)
      */
-    public moveCamera(delta: number) {
-        this.cameraState.moveCamera(delta);
+    public moveCamera(delta: number): void {
+        this.getCameraState().moveCamera(delta);
     }
 
     /**
      * Moves home camera sideways of <code>delta</code>.
-     * @param {number} delta  the value in cm that the camera should move left
-     * (with a negative delta) or right (with a positive delta)
+     * @param delta  the value in cm that the camera should move left (with a negative delta) or right (with a positive delta)
      */
-    public moveCameraSideways(delta: number) {
-        this.cameraState.moveCameraSideways(delta);
+    public moveCameraSideways(delta: number): void {
+        this.getCameraState().moveCameraSideways(delta);
     }
 
     /**
      * Elevates home camera of <code>delta</code>.
-     * @param {number} delta the value in cm that the camera should move down
-     * (with a negative delta) or up (with a positive delta)
+     * @param delta the value in cm that the camera should move down (with a negative delta) or up (with a positive delta)
      */
-    public elevateCamera(delta: number) {
-        this.cameraState.elevateCamera(delta);
+    public elevateCamera(delta: number): void {
+        this.getCameraState().elevateCamera(delta);
     }
 
     /**
      * Rotates home camera yaw angle of <code>delta</code> radians.
-     * @param {number} delta  the value in rad that the camera should turn around yaw axis
+     * @param delta  the value in rad that the camera should turn around yaw axis
      */
-    public rotateCameraYaw(delta: number) {
-        this.cameraState.rotateCameraYaw(delta);
+    public rotateCameraYaw(delta: number): void {
+        this.getCameraState().rotateCameraYaw(delta);
     }
 
     /**
      * Rotates home camera pitch angle of <code>delta</code> radians.
-     * @param {number} delta  the value in rad that the camera should turn around pitch axis
+     * @param delta  the value in rad that the camera should turn around pitch axis
      */
-    public rotateCameraPitch(delta: number) {
-        this.cameraState.rotateCameraPitch(delta);
+    public rotateCameraPitch(delta: number): void {
+        this.getCameraState().rotateCameraPitch(delta);
     }
 
     /**
      * Modifies home camera field of view of <code>delta</code>.
-     * @param {number} delta  the value in rad that should be added the field of view
-     * to get a narrower view (with a negative delta) or a wider view (with a positive delta)
+     * @param delta  the value in rad that should be added the field of view to get a narrower view (with a negative delta) or a wider view (with a positive delta)
      */
-    public modifyFieldOfView(delta: number) {
-        this.cameraState.modifyFieldOfView(delta);
+    public modifyFieldOfView(delta: number): void {
+        this.getCameraState().modifyFieldOfView(delta);
     }
 
-    /**
-     * Processes a mouse button pressed event.
-     * @param {number} x
-     * @param {number} y
-     * @param {number} clickCount
-     * @param {boolean} shiftDown
-     * @param {boolean} alignmentActivated
-     * @param {boolean} duplicationActivated
-     * @param {boolean} magnetismToggled
-     * @param {View.PointerType} pointerType
-     */
-    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType) {
-        this.cameraState.pressMouse(x, y, clickCount, shiftDown, alignmentActivated, duplicationActivated, magnetismToggled, pointerType);
+    /** Processes a mouse button pressed event. */
+    public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean,
+                      magnetismToggled: boolean, pointerType: View.PointerType | null): void {
+        this.getCameraState().pressMouse(x, y, clickCount, shiftDown, alignmentActivated, duplicationActivated, magnetismToggled, pointerType);
     }
 
-    /**
-     * Processes a mouse button released event.
-     * @param {number} x
-     * @param {number} y
-     */
-    public releaseMouse(x: number, y: number) {
-        this.cameraState.releaseMouse(x, y);
+    /** Processes a mouse button released event. */
+    public releaseMouse(x: number, y: number): void {
+        this.getCameraState().releaseMouse(x, y);
     }
 
-    /**
-     * Processes a mouse button moved event.
-     * @param {number} x
-     * @param {number} y
-     */
-    public moveMouse(x: number, y: number) {
-        this.cameraState.moveMouse(x, y);
+    /** Processes a mouse button moved event. */
+    public moveMouse(x: number, y: number): void {
+        this.getCameraState().moveMouse(x, y);
     }
 
-    /**
-     * Returns <code>true</code> if this controller is moving items.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if this controller is moving items. */
     public isEditingState(): boolean {
-        return this.cameraState.isEditingState();
+        return this.getCameraState().isEditingState();
     }
 
-    /**
-     * Escapes of current editing action.
-     */
-    public escape() {
-        this.cameraState.escape();
+    /** Escapes of current editing action. */
+    public escape(): void {
+        this.getCameraState().escape();
     }
 
     /**
      * Toggles temporary magnetism feature of user preferences during editing action.
-     * @param {boolean} magnetismToggled if <code>true</code> then magnetism feature is toggled.
+     * @param magnetismToggled if <code>true</code> then magnetism feature is toggled.
      */
-    public toggleMagnetism(magnetismToggled: boolean) {
-        this.cameraState.toggleMagnetism(magnetismToggled);
+    public toggleMagnetism(magnetismToggled: boolean): void {
+        this.getCameraState().toggleMagnetism(magnetismToggled);
     }
 
     /**
      * Activates or deactivates alignment feature during editing action.
-     * @param {boolean} alignmentActivated if <code>true</code> then alignment is active.
+     * @param alignmentActivated if <code>true</code> then alignment is active.
      */
-    public setAlignmentActivated(alignmentActivated: boolean) {
-        this.cameraState.setAlignmentActivated(alignmentActivated);
+    public setAlignmentActivated(alignmentActivated: boolean): void {
+        this.getCameraState().setAlignmentActivated(alignmentActivated);
     }
 
     /**
      * Activates or deactivates duplication feature during editing action.
-     * @param {boolean} duplicationActivated if <code>true</code> then duplication is active.
+     * @param duplicationActivated if <code>true</code> then duplication is active.
      */
-    public setDuplicationActivated(duplicationActivated: boolean) {
-        this.cameraState.setDuplicationActivated(duplicationActivated);
+    public setDuplicationActivated(duplicationActivated: boolean): void {
+        this.getCameraState().setDuplicationActivated(duplicationActivated);
     }
 
-    /**
-     * Returns the observer camera state.
-     * @return {HomeController3D.CameraControllerState}
-     */
-    getObserverCameraState(): HomeController3D.CameraControllerState {
+    /** Returns the observer camera state. Protected in Java. */
+    public getObserverCameraState(): HomeController3D.CameraControllerState {
         return this.observerCameraState;
     }
 
-    /**
-     * Returns the top camera state.
-     * @return {HomeController3D.CameraControllerState}
-     */
-    getTopCameraState(): HomeController3D.CameraControllerState {
+    /** Returns the top camera state. Protected in Java. */
+    public getTopCameraState(): HomeController3D.CameraControllerState {
         return this.topCameraState;
     }
 }
+
 namespace HomeController3D {
     /** HC3:75-79. */
     export type PreferencesArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
@@ -422,526 +382,554 @@ namespace HomeController3D {
     /** The arguments of any of the constructors. */
     export type Arguments = PreferencesArguments | PlanControllerArguments;
 
-    /**
-     * Controller state classes super class.
-     * @class
-     */
+    /** Controller state classes super class. */
     export abstract class CameraControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.CameraControllerState";
 
-        public enter() {
+        public enter(): void {
         }
 
-        public exit() {
+        public exit(): void {
         }
 
-        public moveCamera(delta: number) {
+        public moveCamera(delta: number): void {
         }
 
-        public moveCameraSideways(delta: number) {
+        public moveCameraSideways(delta: number): void {
         }
 
-        public elevateCamera(delta: number) {
+        public elevateCamera(delta: number): void {
         }
 
-        public rotateCameraYaw(delta: number) {
+        public rotateCameraYaw(delta: number): void {
         }
 
-        public rotateCameraPitch(delta: number) {
+        public rotateCameraPitch(delta: number): void {
         }
 
-        public modifyFieldOfView(delta: number) {
+        public modifyFieldOfView(delta: number): void {
         }
 
-        public goToCamera(camera: Camera) {
+        public goToCamera(camera: Camera): void {
         }
 
         public isEditingState(): boolean {
             return false;
         }
 
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType) {
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean,
+                          magnetismToggled: boolean, pointerType: View.PointerType | null): void {
         }
 
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
         }
 
-        public moveMouse(x: number, y: number) {
+        public moveMouse(x: number, y: number): void {
         }
 
-        public escape() {
+        public escape(): void {
         }
 
-        public toggleMagnetism(magnetismToggled: boolean) {
+        public toggleMagnetism(magnetismToggled: boolean): void {
         }
 
-        public setAlignmentActivated(alignmentActivated: boolean) {
+        public setAlignmentActivated(alignmentActivated: boolean): void {
         }
 
-        public setDuplicationActivated(duplicationActivated: boolean) {
+        public setDuplicationActivated(duplicationActivated: boolean): void {
         }
 
-        public setEditionActivated(editionActivated: boolean) {
+        public setEditionActivated(editionActivated: boolean): void {
         }
-
     }
 
-
     /**
-     * Preferences property listener bound to top camera state with a weak reference to avoid
-     * strong link between user preferences and top camera state.
-     * @param {HomeController3D.TopCameraState} topCameraState
-     * @class
+     * Preferences property listener bound to top camera state with a weak reference to avoid strong link between user preferences and top camera
+     * state. The core holds the state strongly: nothing in the JS edition clears a reference (ruling V3-E, as FurnitureCatalogController's listeners).
      */
     export class UserPreferencesChangeListener {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.UserPreferencesChangeListener";
 
-        topCameraState: HomeController3D.TopCameraState;
+        private readonly topCameraState: HomeController3D.TopCameraState;
 
         public constructor(topCameraState: HomeController3D.TopCameraState) {
             this.topCameraState = topCameraState;
         }
 
-        public propertyChange(ev: PropertyChangeEvent) {
-            const preferences: any = ev.getSource();
+        public propertyChange(ev: PropertyChangeEvent): void {
+            const preferences = ev.getSource() as UserPreferences;
             this.topCameraState.setAerialViewCenteredOnSelectionEnabled(preferences.isAerialViewCenteredOnSelectionEnabled());
         }
     }
 
+    /** Returns <code>true</code> if <code>view</code> lists the interface View3D, as Java's <code>view instanceof View3D</code>. */
+    function isView3D(view: View): view is View3D {
+        const type = view.constructor as HomeObject.JavaClass;
+        return type.__interfaces != null && type.__interfaces.indexOf("com.eteks.sweethome3d.viewcontroller.View3D") >= 0;
+    }
 
-    /**
-     * Controller state handling mouse events to edit home items.
-     * @extends HomeController3D.CameraControllerState
-     * @class
-     */
+    /** Controller state handling mouse events to edit home items. */
     export abstract class EditingCameraState extends HomeController3D.CameraControllerState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.EditingCameraState";
 
-        public __parent: any;
-        cameraMoved: boolean = false;
+        /** The controller whose home, preferences, view and plan controller this state uses: the outer instance of Java's inner class, which JSweet passes first as `__parent`. */
+        protected readonly controller: HomeController3D;
 
-        mouseMoved: boolean = false;
+        private cameraMoved = false;
 
-        elevationActivated: boolean = false;
+        private mouseMoved = false;
 
-        rotationActivated: boolean = false;
+        private elevationActivated = false;
 
-        lastMousePressedPoint3D: number[] = null;
+        private rotationActivated = false;
 
-        distancesRatio: number = 0;
+        private lastMousePressedPoint3D: number[] | null = null;
 
-        yLastMousePress: number = 0;
+        private distancesRatio = 0;
 
-        angleMousePress: number = null;
+        private yLastMousePress = 0;
 
-        alignmentActivated: boolean = false;
+        private angleMousePress: number | null = null;
 
-        duplicationActivated: boolean = false;
+        private alignmentActivated = false;
 
-        magnetismToggled: boolean = false;
+        private duplicationActivated = false;
 
-        pointerType: View.PointerType = null;
+        private magnetismToggled = false;
 
-        movedItems: Array<HomePieceOfFurniture> = null;
+        private pointerType: View.PointerType | null = null;
 
-        closestMovedPiece: HomePieceOfFurniture = null;
+        private movedItems: HomePieceOfFurniture[] | null = null;
 
-        movedItemsStartPoint: number[] = null;
+        private closestMovedPiece: HomePieceOfFurniture | null = null;
 
-        movedItemsDeltaX: number = null;
+        private movedItemsStartPoint: number[] | null = null;
 
-        movedItemsDeltaY: number = null;
+        private movedItemsDeltaX: number | null = null;
 
-        /**
-         * Returns <code>true</code> if this controller is moving items.
-         * @return {boolean}
-         */
+        private movedItemsDeltaY: number | null = null;
+
+        public constructor(__parent: HomeController3D) {
+            super();
+            this.controller = __parent;
+        }
+
+        /** Returns the 3D view, when it is a View3D (creating it if need be, as Java's <code>getView() instanceof View3D</code> does), else <code>null</code>. */
+        private getView3D(): View3D | null {
+            const view = this.controller.getView();
+            return isView3D(view) ? view : null;
+        }
+
+        /** Returns <code>true</code> if this controller is moving items. */
         public isEditingState(): boolean {
             return this.movedItems != null;
         }
 
-        public moveCamera(delta: number) {
+        public moveCamera(delta: number): void {
             this.cameraMoved = true;
         }
 
-        public moveCameraSideways(delta: number) {
+        public moveCameraSideways(delta: number): void {
             this.cameraMoved = true;
         }
 
-        public elevateCamera(delta: number) {
+        public elevateCamera(delta: number): void {
             this.cameraMoved = true;
         }
 
-        public rotateCameraYaw(delta: number) {
+        public rotateCameraYaw(delta: number): void {
             this.cameraMoved = true;
         }
 
-        public rotateCameraPitch(delta: number) {
+        public rotateCameraPitch(delta: number): void {
             this.cameraMoved = true;
         }
 
-        public modifyFieldOfView(delta: number) {
+        public modifyFieldOfView(delta: number): void {
             this.cameraMoved = true;
         }
 
-        public goToCamera(camera: Camera) {
+        public goToCamera(camera: Camera): void {
             this.cameraMoved = true;
         }
 
-        /**
-         * Processes a mouse button pressed event.
-         * @param {number} x
-         * @param {number} y
-         * @param {number} clickCount
-         * @param {boolean} shiftDown
-         * @param {boolean} alignmentActivated
-         * @param {boolean} duplicationActivated
-         * @param {boolean} magnetismToggled
-         * @param {View.PointerType} pointerType
-         */
-        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean, magnetismToggled: boolean, pointerType: View.PointerType) {
+        /** Processes a mouse button pressed event. */
+        public pressMouse(x: number, y: number, clickCount: number, shiftDown: boolean, alignmentActivated: boolean, duplicationActivated: boolean,
+                          magnetismToggled: boolean, pointerType: View.PointerType | null): void {
             x = Math.fround(x);
             y = Math.fround(y);
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled() && (this.__parent.getView() != null && (this.__parent.getView().constructor != null && this.__parent.getView().constructor["__interfaces"] != null && this.__parent.getView().constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.View3D") >= 0)) && !this.__parent.planController.isModificationState()){
-                if (clickCount === 1){
-                    const closestItem: Selectable = (<View3D><any>this.__parent.getView()).getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
-                    const allSelectedItems: Array<Selectable> = <any>([]);
-                    const selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
-                    for(let index = 0; index < selectedItems.length; index++) {
-                        let item = selectedItems[index];
-                        {
-                            if (item != null && item instanceof <any>HomeFurnitureGroup){
-                                allSelectedItems.push(...(<HomeFurnitureGroup><any>item).getAllFurniture());
+            const home = this.controller.home;
+            const planController = this.controller.planController;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+                const view3D = this.getView3D();
+                if (view3D != null && !planController.isModificationState()) {
+                    if (clickCount === 1) {
+                        const closestItem = view3D.getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
+                        const allSelectedItems: Selectable[] = [];
+                        const selectedItems = home.getSelectedItems();
+                        for (const item of selectedItems) {
+                            if (item instanceof HomeFurnitureGroup) {
+                                allSelectedItems.push(...item.getAllFurniture());
                             } else {
                                 allSelectedItems.push(item);
                             }
                         }
-                    }
-                    if (allSelectedItems.indexOf(closestItem) >= 0 && this.__parent.planController.isItemMovable(closestItem) && (closestItem != null && closestItem instanceof <any>HomePieceOfFurniture)){
-                        this.movedItems = <any>([]);
-                        for(let index = 0; index < selectedItems.length; index++) {
-                            let item = selectedItems[index];
-                            {
-                                if (this.__parent.planController.isItemMovable(item) && (item != null && item instanceof <any>HomePieceOfFurniture)){
-                                    this.movedItems.push(<HomePieceOfFurniture><any>item);
+                        if (closestItem != null && allSelectedItems.indexOf(closestItem) >= 0
+                            && planController.isItemMovable(closestItem)
+                            && closestItem instanceof HomePieceOfFurniture) {
+                            const movedItems: HomePieceOfFurniture[] = [];
+                            for (const item of selectedItems) {
+                                if (planController.isItemMovable(item) && item instanceof HomePieceOfFurniture) {
+                                    movedItems.push(item);
                                 }
                             }
-                        }
-                        this.elevationActivated = !alignmentActivated && duplicationActivated;
-                        this.rotationActivated = alignmentActivated && duplicationActivated;
-                        if ((this.elevationActivated || this.rotationActivated) && (closestItem != null && closestItem instanceof <any>HomePieceOfFurniture)){
-                            if (selectedItems.length > 1){
-                                this.elevationActivated = false;
-                                this.rotationActivated = false;
+                            this.movedItems = movedItems;
+
+                            this.elevationActivated = !alignmentActivated && duplicationActivated;
+                            this.rotationActivated = alignmentActivated && duplicationActivated;
+                            if (this.elevationActivated || this.rotationActivated) {
+                                if (selectedItems.length > 1) {
+                                    this.elevationActivated = false;
+                                    this.rotationActivated = false;
+                                }
                             }
-                        }
-                        if (this.movedItems != null){
-                            this.closestMovedPiece = <HomePieceOfFurniture><any>closestItem;
-                            const elevationLastMousePressed: number = Math.fround(this.closestMovedPiece.getGroundElevation() + Math.fround(this.closestMovedPiece.getHeightInPlan() / 2 * Math.fround(Math.cos(this.__parent.home.getCamera().getPitch()))));
-                            this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
-                            const camera: Camera = this.__parent.home.getCamera();
-                            const dx: number = Math.fround(camera.getX() - this.closestMovedPiece.getX());
-                            const dy: number = Math.fround(camera.getY() - this.closestMovedPiece.getY());
-                            const dz: number = Math.fround(camera.getZ() - elevationLastMousePressed);
-                            const cameraToClosestPieceDistance: number = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(dx * dx) + Math.fround(dy * dy)) + Math.fround(dz * dz))));
-                            const px: number = Math.fround(camera.getX() - this.lastMousePressedPoint3D[0]);
-                            const py: number = Math.fround(camera.getY() - this.lastMousePressedPoint3D[1]);
-                            const pz: number = Math.fround(camera.getZ() - this.lastMousePressedPoint3D[2]);
-                            const cameraToMousePressedPoint3DDistance: number = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(px * px) + Math.fround(py * py)) + Math.fround(pz * pz))));
+
+                            this.closestMovedPiece = closestItem;
+                            const camera = home.getCamera();
+                            const elevationLastMousePressed = Math.fround(closestItem.getGroundElevation()
+                                + Math.fround(closestItem.getHeightInPlan() / 2 * Math.fround(Math.cos(camera.getPitch()))));
+                            const lastMousePressedPoint3D = view3D.convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
+                            this.lastMousePressedPoint3D = lastMousePressedPoint3D;
+                            // float differences, squares, sums and roots (defect 413)
+                            const dx = Math.fround(camera.getX() - closestItem.getX());
+                            const dy = Math.fround(camera.getY() - closestItem.getY());
+                            const dz = Math.fround(camera.getZ() - elevationLastMousePressed);
+                            const cameraToClosestPieceDistance = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(dx * dx) + Math.fround(dy * dy))
+                                + Math.fround(dz * dz))));
+                            const px = Math.fround(camera.getX() - lastMousePressedPoint3D[0]);
+                            const py = Math.fround(camera.getY() - lastMousePressedPoint3D[1]);
+                            const pz = Math.fround(camera.getZ() - lastMousePressedPoint3D[2]);
+                            const cameraToMousePressedPoint3DDistance = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(px * px)
+                                + Math.fround(py * py)) + Math.fround(pz * pz))));
+                            // Prepare Thales ratio
                             this.distancesRatio = Math.fround(cameraToClosestPieceDistance / cameraToMousePressedPoint3DDistance);
+                            this.movedItemsDeltaX = null;
+                            this.movedItemsDeltaY = null;
                         }
-                        this.movedItemsDeltaX = null;
-                        this.movedItemsDeltaY = null;
+                    } else if (clickCount === 2 && home.getSelectedItems().length !== 0) {
+                        planController.modifySelectedItem();
                     }
-                } else if (clickCount === 2 && this.__parent.home.getSelectedItems().length !== 0){
-                    this.__parent.planController.modifySelectedItem();
+
+                    this.mouseMoved = false;
+                    this.cameraMoved = false;
+                    this.yLastMousePress = y;
+                    this.alignmentActivated = alignmentActivated;
+                    this.duplicationActivated = duplicationActivated;
+                    this.magnetismToggled = magnetismToggled;
+                    this.pointerType = pointerType;
                 }
-                this.mouseMoved = false;
-                this.cameraMoved = false;
-                this.yLastMousePress = y;
-                this.alignmentActivated = alignmentActivated;
-                this.duplicationActivated = duplicationActivated;
-                this.magnetismToggled = magnetismToggled;
-                this.pointerType = pointerType;
             }
         }
 
-        /**
-         * Processes a mouse button released event.
-         * @param {number} x
-         * @param {number} y
-         */
-        public releaseMouse(x: number, y: number) {
+        /** Processes a mouse button released event. */
+        public releaseMouse(x: number, y: number): void {
             x = Math.fround(x);
             y = Math.fround(y);
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled() && (this.__parent.getView() != null && (this.__parent.getView().constructor != null && this.__parent.getView().constructor["__interfaces"] != null && this.__parent.getView().constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.View3D") >= 0))){
-                if (this.movedItems != null && this.movedItemsDeltaY != null){
-                    this.__parent.planController.releaseMouse(Math.fround(this.movedItemsStartPoint[0] + this.movedItemsDeltaX), Math.fround(this.movedItemsStartPoint[1] + this.movedItemsDeltaY));
-                    this.__parent.planController.setFeedbackDisplayed(true);
-                } else if (!this.__parent.planController.isModificationState() && !this.mouseMoved && !this.cameraMoved){
-                    let item: Selectable = (<View3D><any>this.__parent.getView()).getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
-                    if (item != null && this.__parent.home.isBasePlanLocked() && this.__parent.planController.isItemPartOfBasePlan(item)){
-                        item = null;
-                    }
-                    if (this.alignmentActivated){
-                        if (item != null){
-                            const selectedItems: Array<Selectable> = <any>(this.__parent.home.getSelectedItems().slice(0));
-                            if (selectedItems.indexOf(item) >= 0){
-                                this.__parent.home.deselectItem(item);
-                            } else {
-                                selectedItems.push(item);
-                                this.__parent.home.setSelectedItems(selectedItems);
+            const home = this.controller.home;
+            const planController = this.controller.planController;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+                const view3D = this.getView3D();
+                if (view3D != null) {
+                    if (this.movedItems != null && this.movedItemsDeltaY != null) {
+                        // Simulate a mouse release in the plan; the start point and the deltas are set together with the delta of y
+                        const startPoint = this.movedItemsStartPoint as number[];
+                        planController.releaseMouse(Math.fround(startPoint[0] + (this.movedItemsDeltaX as number)), Math.fround(startPoint[1] + this.movedItemsDeltaY));
+                        planController.setFeedbackDisplayed(true);
+                    } else if (!planController.isModificationState() && !this.mouseMoved && !this.cameraMoved) {
+                        let item = view3D.getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
+                        if (item != null && home.isBasePlanLocked() && planController.isItemPartOfBasePlan(item)) {
+                            item = null;
+                        }
+                        if (this.alignmentActivated) {
+                            // Shift pressed without move
+                            if (item != null) {
+                                const selectedItems = home.getSelectedItems().slice(0);
+                                if (selectedItems.indexOf(item) >= 0) {
+                                    home.deselectItem(item);
+                                } else {
+                                    selectedItems.push(item);
+                                    home.setSelectedItems(selectedItems);
+                                }
                             }
-                        }
-                    } else {
-                        if (item != null){
-                            this.__parent.home.setSelectedItems([item]);
+                        } else if (item != null) {
+                            home.setSelectedItems([item]);
                         } else {
-                            const selectedItems: Array<Selectable> = [];
-                            this.__parent.home.setSelectedItems(selectedItems);
+                            home.setSelectedItems([]);
                         }
                     }
+                    this.movedItems = null;
+                    this.closestMovedPiece = null;
+                    this.elevationActivated = false;
+                    this.rotationActivated = false;
                 }
-                this.movedItems = null;
-                this.closestMovedPiece = null;
-                this.elevationActivated = false;
-                this.rotationActivated = false;
             }
         }
 
-        /**
-         * Processes a mouse button moved event.
-         * @param {number} x
-         * @param {number} y
-         */
-        public moveMouse(x: number, y: number) {
+        /** Processes a mouse button moved event. */
+        public moveMouse(x: number, y: number): void {
             x = Math.fround(x);
             y = Math.fround(y);
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled() && this.movedItems != null){
-                if (this.movedItemsDeltaY == null){
-                    this.movedItemsStartPoint = this.rotationActivated ? this.movedItems[0].getPoints()[0] : [this.closestMovedPiece.getX(), this.closestMovedPiece.getY()];
+            const home = this.controller.home;
+            const planController = this.controller.planController;
+            const movedItems = this.movedItems;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled() && movedItems != null) {
+                // The pieces and the points below are set by the press that made movedItems
+                const view3D = this.getView3D() as View3D;
+                let startPoint = this.movedItemsStartPoint;
+                if (this.movedItemsDeltaY == null) {
+                    const closestMovedPiece = this.closestMovedPiece as HomePieceOfFurniture;
+                    startPoint = this.rotationActivated
+                        ? movedItems[0].getPoints()[0] // Use rotation indicator as first point (rotated item can be a piece or a group)
+                        : [closestMovedPiece.getX(), closestMovedPiece.getY()];
+                    this.movedItemsStartPoint = startPoint;
                     this.angleMousePress = null;
-                    this.__parent.planController.setFeedbackDisplayed(false);
-                    this.__parent.planController.moveMouse(this.movedItemsStartPoint[0], this.movedItemsStartPoint[1]);
-                    this.__parent.planController.pressMouse$float$float$int$boolean$boolean$boolean$boolean(this.movedItemsStartPoint[0], this.movedItemsStartPoint[1], 1, false, false, this.duplicationActivated, this.magnetismToggled);
-                    if (this.elevationActivated){
-                        this.__parent.planController.setState(this.__parent.planController.getPieceOfFurnitureElevationState());
-                    } else if (this.rotationActivated){
-                        this.__parent.planController.setState(this.__parent.planController.getPieceOfFurnitureRotationState());
+                    planController.setFeedbackDisplayed(false);
+                    planController.moveMouse(startPoint[0], startPoint[1]);
+                    planController.pressMouse$float$float$int$boolean$boolean$boolean$boolean(startPoint[0], startPoint[1], 1, false, false,
+                        this.duplicationActivated, this.magnetismToggled);
+                    if (this.elevationActivated) {
+                        // Force piece elevation state in plan controller
+                        planController.setState(planController.getPieceOfFurnitureElevationState());
+                    } else if (this.rotationActivated) {
+                        // Force piece rotation state in plan controller
+                        planController.setState(planController.getPieceOfFurnitureRotationState());
                     } else {
-                        this.__parent.home.setSelectedItems(this.movedItems);
-                        this.__parent.planController.setState(this.__parent.planController.getSelectionMoveState());
-                        this.__parent.planController.setAlignmentActivated(this.alignmentActivated);
+                        home.setSelectedItems(movedItems);
+                        // Force selection move state in plan controller
+                        planController.setState(planController.getSelectionMoveState());
+                        planController.setAlignmentActivated(this.alignmentActivated);
                     }
                 }
-                if (this.rotationActivated && this.angleMousePress == null){
-                    this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.movedItemsStartPoint[1] - this.movedItems[0].getY()), Math.fround(this.movedItemsStartPoint[0] - this.movedItems[0].getX())));
-                    if (this.pointerType === View.PointerType.TOUCH){
-                        this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
+                const start = startPoint as number[];
+
+                if (this.rotationActivated && this.angleMousePress == null) {
+                    // float differences of the point and the center of the piece (defect 413)
+                    this.angleMousePress = Math.fround(Math.atan2(Math.fround(start[1] - movedItems[0].getY()), Math.fround(start[0] - movedItems[0].getX())));
+                    if (this.pointerType === View.PointerType.TOUCH) {
+                        // Consider that mouse press was finally at the second touched point
+                        this.lastMousePressedPoint3D = view3D.convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
                     }
                 }
-                const point: number[] = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
-                if (this.rotationActivated){
-                    const newAngle: number = Math.fround(this.angleMousePress - Math.fround(Math.fround(Math.fround(point[0] - this.lastMousePressedPoint3D[0]) * this.distancesRatio) / 50));
-                    const indicatorCenterDistance: number = Math.fround(java.awt.geom.Point2D.distance(this.movedItems[0].getX(), this.movedItems[0].getY(), this.movedItemsStartPoint[0], this.movedItemsStartPoint[1]));
-                    this.movedItemsDeltaX = Math.fround(Math.fround(this.movedItems[0].getX() + Math.fround(indicatorCenterDistance * Math.fround(Math.cos(newAngle)))) - this.movedItemsStartPoint[0]);
-                    this.movedItemsDeltaY = Math.fround(Math.fround(this.movedItems[0].getY() + Math.fround(indicatorCenterDistance * Math.fround(Math.sin(newAngle)))) - this.movedItemsStartPoint[1]);
-                } else if (this.elevationActivated){
-                    this.movedItemsDeltaX = 0.0;
-                    this.movedItemsDeltaY = Math.fround(Math.fround(Math.fround(this.lastMousePressedPoint3D[2] - point[2]) * this.distancesRatio) + Math.fround(Math.fround(y - this.yLastMousePress) * Math.fround(1 - Math.cos(this.__parent.home.getCamera().getPitch()))));
+
+                const point = view3D.convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
+                const lastPoint = this.lastMousePressedPoint3D as number[];
+                if (this.rotationActivated) {
+                    const newAngle = Math.fround((this.angleMousePress as number)
+                        - Math.fround(Math.fround(Math.fround(point[0] - lastPoint[0]) * this.distancesRatio) / 50));
+                    const indicatorCenterDistance = Math.fround(java.awt.geom.Point2D.distance(movedItems[0].getX(), movedItems[0].getY(), start[0], start[1]));
+                    this.movedItemsDeltaX = Math.fround(Math.fround(movedItems[0].getX() + Math.fround(indicatorCenterDistance * Math.fround(Math.cos(newAngle)))) - start[0]);
+                    this.movedItemsDeltaY = Math.fround(Math.fround(movedItems[0].getY() + Math.fround(indicatorCenterDistance * Math.fround(Math.sin(newAngle)))) - start[1]);
+                } else if (this.elevationActivated) {
+                    this.movedItemsDeltaX = 0;
+                    this.movedItemsDeltaY = Math.fround(Math.fround(Math.fround(lastPoint[2] - point[2]) * this.distancesRatio)
+                        + Math.fround(Math.fround(y - this.yLastMousePress) * Math.fround(1 - Math.cos(home.getCamera().getPitch()))));
                 } else {
-                    this.movedItemsDeltaX = Math.fround(Math.fround(point[0] - this.lastMousePressedPoint3D[0]) * this.distancesRatio);
-                    this.movedItemsDeltaY = Math.fround(Math.fround(point[1] - this.lastMousePressedPoint3D[1]) * this.distancesRatio);
+                    this.movedItemsDeltaX = Math.fround(Math.fround(point[0] - lastPoint[0]) * this.distancesRatio);
+                    this.movedItemsDeltaY = Math.fround(Math.fround(point[1] - lastPoint[1]) * this.distancesRatio);
                 }
-                this.__parent.planController.moveMouse(Math.fround(this.movedItemsStartPoint[0] + this.movedItemsDeltaX), Math.fround(this.movedItemsStartPoint[1] + this.movedItemsDeltaY));
+                planController.moveMouse(Math.fround(start[0] + this.movedItemsDeltaX), Math.fround(start[1] + this.movedItemsDeltaY));
             }
             this.mouseMoved = true;
         }
 
-        /**
-         * Escapes of current editing action.
-         */
-        public escape() {
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()){
+        /** Escapes of current editing action. */
+        public escape(): void {
+            const planController = this.controller.planController;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
                 this.movedItems = null;
-                this.__parent.planController.escape();
+                planController.escape();
             }
         }
 
         /**
          * Toggles temporary magnetism feature of user preferences during editing action.
-         * @param {boolean} magnetismToggled if <code>true</code> then magnetism feature is toggled.
+         * @param magnetismToggled if <code>true</code> then magnetism feature is toggled.
          */
-        public toggleMagnetism(magnetismToggled: boolean) {
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()){
+        public toggleMagnetism(magnetismToggled: boolean): void {
+            const planController = this.controller.planController;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
                 this.magnetismToggled = magnetismToggled;
-                this.__parent.planController.toggleMagnetism(magnetismToggled);
+                planController.toggleMagnetism(magnetismToggled);
             }
         }
 
         /**
          * Activates or deactivates alignment feature during editing action.
-         * @param {boolean} alignmentActivated if <code>true</code> then alignment is active.
+         * @param alignmentActivated if <code>true</code> then alignment is active.
          */
-        public setAlignmentActivated(alignmentActivated: boolean) {
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()){
-                if (this.pointerType === View.PointerType.TOUCH && alignmentActivated && this.__parent.home.getSelectedItems().length === 1 && !this.mouseMoved){
+        public setAlignmentActivated(alignmentActivated: boolean): void {
+            const planController = this.controller.planController;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+                if (this.pointerType === View.PointerType.TOUCH
+                    && alignmentActivated
+                    && this.controller.home.getSelectedItems().length === 1
+                    && !this.mouseMoved) {
                     this.elevationActivated = true;
                     this.rotationActivated = false;
                 }
                 this.alignmentActivated = alignmentActivated;
-                this.__parent.planController.setAlignmentActivated(alignmentActivated);
+                planController.setAlignmentActivated(alignmentActivated);
             }
         }
 
         /**
          * Activates or deactivates duplication feature during editing action.
-         * @param {boolean} duplicationActivated if <code>true</code> then duplication is active.
+         * @param duplicationActivated if <code>true</code> then duplication is active.
          */
-        public setDuplicationActivated(duplicationActivated: boolean) {
-            if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled()){
-                if (this.pointerType === View.PointerType.TOUCH && duplicationActivated && this.__parent.home.getSelectedItems().length === 1){
-                    if (this.elevationActivated && !this.mouseMoved){
+        public setDuplicationActivated(duplicationActivated: boolean): void {
+            const planController = this.controller.planController;
+            if (planController != null && this.controller.preferences.isEditingIn3DViewEnabled()) {
+                if (this.pointerType === View.PointerType.TOUCH
+                    && duplicationActivated
+                    && this.controller.home.getSelectedItems().length === 1) {
+                    if (this.elevationActivated && !this.mouseMoved) {
                         this.elevationActivated = false;
                         this.rotationActivated = true;
                     } else {
+                        // Java's compound assignments throw on a start point or a delta that no move has set
+                        if (this.movedItemsStartPoint == null) {
+                            throw new TypeError('Cannot load from float array because "this.movedItemsStartPoint" is null');
+                        }
+                        if (this.movedItemsDeltaX == null) {
+                            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.movedItemsDeltaX" is null');
+                        }
                         this.movedItemsStartPoint[0] = Math.fround(this.movedItemsStartPoint[0] + this.movedItemsDeltaX);
-                        this.movedItemsStartPoint[1] = Math.fround(this.movedItemsStartPoint[1] + this.movedItemsDeltaY);
+                        // the delta of y is set with the delta of x
+                        this.movedItemsStartPoint[1] = Math.fround(this.movedItemsStartPoint[1] + (this.movedItemsDeltaY as number));
                         this.angleMousePress = null;
                     }
                 }
                 this.duplicationActivated = duplicationActivated;
-                if (!this.elevationActivated){
-                    this.__parent.planController.setDuplicationActivated(duplicationActivated);
+                if (!this.elevationActivated) {
+                    planController.setDuplicationActivated(duplicationActivated);
                 }
             }
         }
-
-        constructor(__parent: any) {
-            super();
-            this.__parent = __parent;
-        }
     }
 
-
-    /**
-     * Top camera controller state.
-     * @param {UserPreferences} preferences
-     * @class
-     * @extends HomeController3D.EditingCameraState
-     */
+    /** Top camera controller state. */
     export class TopCameraState extends HomeController3D.EditingCameraState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.TopCameraState";
 
-        public __parent: any;
-        MIN_WIDTH: number = 100;
+        private readonly MIN_WIDTH = 100;
 
-        MIN_DEPTH: number = this.MIN_WIDTH;
+        private readonly MIN_DEPTH = this.MIN_WIDTH;
 
-        MIN_HEIGHT: number = 20;
+        private readonly MIN_HEIGHT = 20;
 
-        topCamera: Camera = null;
+        private topCamera: Camera | null = null;
 
-        aerialViewBoundsLowerPoint: number[] = null;
+        private aerialViewBoundsLowerPoint: number[] | null = null;
 
-        aerialViewBoundsUpperPoint: number[] = null;
+        private aerialViewBoundsUpperPoint: number[] | null = null;
 
-        minDistanceToAerialViewCenter: number = 0;
+        private minDistanceToAerialViewCenter = 0;
 
-        maxDistanceToAerialViewCenter: number = 0;
+        private maxDistanceToAerialViewCenter = 0;
 
-        aerialViewCenteredOnSelectionEnabled: boolean = false;
+        /** Package-private in Java: the preferences listener sets it. */
+        aerialViewCenteredOnSelectionEnabled = false;
 
-        previousSelectionEmpty: boolean = false;
+        private previousSelectionEmpty = false;
 
-        distanceToCenterWithSelection: number = -1;
+        private distanceToCenterWithSelection = -1;
 
-        objectChangeListener: Home.Listener;
+        private readonly objectChangeListener: Home.Listener;
 
-        levelsListener: CollectionListener<Level>;
+        private readonly levelsListener: CollectionListener<Level>;
 
-        wallsListener: CollectionListener<Wall>;
+        private readonly wallsListener: CollectionListener<Wall>;
 
-        furnitureListener: CollectionListener<HomePieceOfFurniture>;
+        private readonly furnitureListener: CollectionListener<HomePieceOfFurniture>;
 
-        roomsListener: CollectionListener<Room>;
+        private readonly roomsListener: CollectionListener<Room>;
 
-        polylinesListener: CollectionListener<Polyline>;
+        private readonly polylinesListener: CollectionListener<Polyline>;
 
-        dimensionLinesListener: CollectionListener<DimensionLine>;
+        private readonly dimensionLinesListener: CollectionListener<DimensionLine>;
 
-        labelsListener: CollectionListener<Label>;
+        private readonly labelsListener: CollectionListener<Label>;
 
-        selectionListener: SelectionListener;
+        private readonly selectionListener: SelectionListener;
 
-        userPreferencesChangeListener: HomeController3D.UserPreferencesChangeListener;
+        private readonly userPreferencesChangeListener: HomeController3D.UserPreferencesChangeListener;
 
-        public constructor(__parent: any, preferences: any) {
+        public constructor(__parent: HomeController3D, preferences: UserPreferences) {
             super(__parent);
-            this.__parent = __parent;
             this.objectChangeListener = () => {
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.levelsListener = (ev: CollectionEvent<Level>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     ev.getItem().removePropertyChangeListener(this.objectChangeListener);
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.wallsListener = (ev: CollectionEvent<Wall>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     ev.getItem().removePropertyChangeListener(this.objectChangeListener);
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.furnitureListener = (ev: CollectionEvent<HomePieceOfFurniture>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                const home = this.controller.home;
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     this.addPropertyChangeListener(ev.getItem(), this.objectChangeListener);
-                    this.updateCameraFromHomeBounds(__parent.home.getFurniture().length === 1 && __parent.home.getWalls().length === 0 && __parent.home.getRooms().length === 0, false);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                    this.updateCameraFromHomeBounds(home.getFurniture().length === 1 && home.getWalls().length === 0 && home.getRooms().length === 0, false);
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     this.removePropertyChangeListener(ev.getItem(), this.objectChangeListener);
                     this.updateCameraFromHomeBounds(false, false);
                 }
             };
             this.roomsListener = (ev: CollectionEvent<Room>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     ev.getItem().removePropertyChangeListener(this.objectChangeListener);
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.polylinesListener = (ev: CollectionEvent<Polyline>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     ev.getItem().removePropertyChangeListener(this.objectChangeListener);
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.dimensionLinesListener = (ev: CollectionEvent<DimensionLine>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     ev.getItem().removePropertyChangeListener(this.objectChangeListener);
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.labelsListener = (ev: CollectionEvent<Label>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
+                if (ev.getType() === CollectionEvent.Type.ADD) {
                     ev.getItem().addPropertyChangeListener(this.objectChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
                     ev.getItem().removePropertyChangeListener(this.objectChangeListener);
                 }
                 this.updateCameraFromHomeBounds(false, false);
             };
             this.selectionListener = {
                 selectionChanged: (ev: SelectionEvent) => {
-                    const selectionEmpty: boolean = ev.getSelectedItems().length === 0;
+                    const selectionEmpty = (ev.getSelectedItems() as unknown[]).length === 0; // a selection event always lists its items
                     this.updateCameraFromHomeBounds(false, this.previousSelectionEmpty && !selectionEmpty);
                     this.previousSelectionEmpty = selectionEmpty;
                 }
@@ -949,147 +937,86 @@ namespace HomeController3D {
             this.userPreferencesChangeListener = new HomeController3D.UserPreferencesChangeListener(this);
         }
 
-        addPropertyChangeListener(piece: HomePieceOfFurniture, listener: Home.Listener) {
-            if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                {
-                    let array = (<HomeFurnitureGroup>piece).getFurniture();
-                    for(let index = 0; index < array.length; index++) {
-                        let child = array[index];
-                        {
-                            this.addPropertyChangeListener(child, listener);
-                        }
-                    }
+        private addPropertyChangeListener(piece: HomePieceOfFurniture, listener: Home.Listener): void {
+            if (piece instanceof HomeFurnitureGroup) {
+                for (const child of piece.getFurniture()) {
+                    this.addPropertyChangeListener(child, listener);
                 }
             } else {
                 piece.addPropertyChangeListener(listener);
             }
         }
 
-        removePropertyChangeListener(piece: HomePieceOfFurniture, listener: Home.Listener) {
-            if (piece != null && piece instanceof <any>HomeFurnitureGroup){
-                {
-                    let array = (<HomeFurnitureGroup>piece).getFurniture();
-                    for(let index = 0; index < array.length; index++) {
-                        let child = array[index];
-                        {
-                            this.removePropertyChangeListener(child, listener);
-                        }
-                    }
+        private removePropertyChangeListener(piece: HomePieceOfFurniture, listener: Home.Listener): void {
+            if (piece instanceof HomeFurnitureGroup) {
+                for (const child of piece.getFurniture()) {
+                    this.removePropertyChangeListener(child, listener);
                 }
             } else {
                 piece.removePropertyChangeListener(listener);
             }
         }
 
-        /**
-         * 
-         */
-        public enter() {
-            this.topCamera = this.__parent.home.getCamera();
-            this.previousSelectionEmpty = this.__parent.home.getSelectedItems().length === 0;
-            this.aerialViewCenteredOnSelectionEnabled = this.__parent.preferences.isAerialViewCenteredOnSelectionEnabled();
+        public enter(): void {
+            const home = this.controller.home;
+            const preferences = this.controller.preferences;
+            this.topCamera = home.getCamera();
+            this.previousSelectionEmpty = home.getSelectedItems().length === 0;
+            this.aerialViewCenteredOnSelectionEnabled = preferences.isAerialViewCenteredOnSelectionEnabled();
             this.updateCameraFromHomeBounds(false, false);
-            {
-                let array = this.__parent.home.getLevels();
-                for(let index = 0; index < array.length; index++) {
-                    let level = array[index];
-                    {
-                        level.addPropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            for (const level of home.getLevels()) {
+                level.addPropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.addLevelsListener(this.levelsListener);
-            {
-                let array = this.__parent.home.getWalls();
-                for(let index = 0; index < array.length; index++) {
-                    let wall = array[index];
-                    {
-                        wall.addPropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.addLevelsListener(this.levelsListener);
+            for (const wall of home.getWalls()) {
+                wall.addPropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.addWallsListener(this.wallsListener);
-            {
-                let array = this.__parent.home.getFurniture();
-                for(let index = 0; index < array.length; index++) {
-                    let piece = array[index];
-                    {
-                        this.addPropertyChangeListener(piece, this.objectChangeListener);
-                    }
-                }
+            home.addWallsListener(this.wallsListener);
+            for (const piece of home.getFurniture()) {
+                this.addPropertyChangeListener(piece, this.objectChangeListener);
             }
-            this.__parent.home.addFurnitureListener(this.furnitureListener);
-            {
-                let array = this.__parent.home.getRooms();
-                for(let index = 0; index < array.length; index++) {
-                    let room = array[index];
-                    {
-                        room.addPropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.addFurnitureListener(this.furnitureListener);
+            for (const room of home.getRooms()) {
+                room.addPropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.addRoomsListener(this.roomsListener);
-            {
-                let array = this.__parent.home.getPolylines();
-                for(let index = 0; index < array.length; index++) {
-                    let polyline = array[index];
-                    {
-                        polyline.addPropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.addRoomsListener(this.roomsListener);
+            for (const polyline of home.getPolylines()) {
+                polyline.addPropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.addPolylinesListener(this.polylinesListener);
-            {
-                let array = this.__parent.home.getDimensionLines();
-                for(let index = 0; index < array.length; index++) {
-                    let dimensionLine = array[index];
-                    {
-                        dimensionLine.addPropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.addPolylinesListener(this.polylinesListener);
+            for (const dimensionLine of home.getDimensionLines()) {
+                dimensionLine.addPropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.addDimensionLinesListener(this.dimensionLinesListener);
-            {
-                let array = this.__parent.home.getLabels();
-                for(let index = 0; index < array.length; index++) {
-                    let label = array[index];
-                    {
-                        label.addPropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.addDimensionLinesListener(this.dimensionLinesListener);
+            for (const label of home.getLabels()) {
+                label.addPropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.addLabelsListener(this.labelsListener);
-            this.__parent.home.addSelectionListener(this.selectionListener);
-            this.__parent.preferences.addPropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
+            home.addLabelsListener(this.labelsListener);
+            home.addSelectionListener(this.selectionListener);
+            preferences.addPropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
         }
 
-        /**
-         * Sets whether aerial view should be centered on selection or not.
-         * @param {boolean} aerialViewCenteredOnSelectionEnabled
-         */
-        public setAerialViewCenteredOnSelectionEnabled(aerialViewCenteredOnSelectionEnabled: boolean) {
+        /** Sets whether aerial view should be centered on selection or not. */
+        public setAerialViewCenteredOnSelectionEnabled(aerialViewCenteredOnSelectionEnabled: boolean): void {
             this.aerialViewCenteredOnSelectionEnabled = aerialViewCenteredOnSelectionEnabled;
             this.updateCameraFromHomeBounds(false, false);
         }
 
-        /**
-         * Updates camera location from home bounds.
-         * @param {boolean} firstPieceOfFurnitureAddedToEmptyHome
-         * @param {boolean} selectionChange
-         * @private
-         */
-        updateCameraFromHomeBounds(firstPieceOfFurnitureAddedToEmptyHome: boolean, selectionChange: boolean) {
-            if (!this.isEditingState()){
-                if (this.aerialViewBoundsLowerPoint == null){
+        /** Updates camera location from home bounds. */
+        private updateCameraFromHomeBounds(firstPieceOfFurnitureAddedToEmptyHome: boolean, selectionChange: boolean): void {
+            if (!this.isEditingState()) {
+                if (this.aerialViewBoundsLowerPoint == null) {
                     this.updateAerialViewBoundsFromHomeBounds(this.aerialViewCenteredOnSelectionEnabled);
                 }
                 let distanceToCenter: number;
-                if (selectionChange && this.__parent.preferences.isAerialViewCenteredOnSelectionEnabled() && this.distanceToCenterWithSelection !== -1){
+                if (selectionChange
+                    && this.controller.preferences.isAerialViewCenteredOnSelectionEnabled()
+                    && this.distanceToCenterWithSelection !== -1) {
                     distanceToCenter = this.distanceToCenterWithSelection;
                 } else {
                     distanceToCenter = this.getCameraToAerialViewCenterDistance();
                 }
-                if (this.__parent.home.getSelectedItems().length !== 0){
+                if (this.controller.home.getSelectedItems().length !== 0) {
                     this.distanceToCenterWithSelection = distanceToCenter;
                 }
                 this.updateAerialViewBoundsFromHomeBounds(this.aerialViewCenteredOnSelectionEnabled);
@@ -1098,635 +1025,485 @@ namespace HomeController3D {
             }
         }
 
-        /**
-         * Returns the distance between the current camera location and home bounds center.
-         * @return {number}
-         * @private
-         */
-        getCameraToAerialViewCenterDistance(): number {
-            return Math.fround(Math.sqrt(Math.pow(Math.fround(this.aerialViewCenter(0) - this.topCamera.getX()), 2) + Math.pow(Math.fround(this.aerialViewCenter(1) - this.topCamera.getY()), 2) + Math.pow(Math.fround(this.aerialViewCenter(2) - this.topCamera.getZ()), 2)));
+        /** The bounds of the aerial view, set by <code>updateAerialViewBoundsFromHomeBounds</code> before any use. */
+        private getBounds(): { lower: number[], upper: number[] } {
+            return { lower: this.aerialViewBoundsLowerPoint as number[], upper: this.aerialViewBoundsUpperPoint as number[] };
+        }
+
+        /** The camera of the home this state is entered for. */
+        private getTopCamera(): Camera {
+            return this.topCamera as Camera;
         }
 
         /**
          * Returns the middle of the aerial view bounds on the given axis, as Java's <code>(lower [axis] + upper [axis]) / 2</code> with floats
          * (the float sum halved is a float).
-         * @param {number} axis
-         * @return {number}
-         * @private
          */
-        aerialViewCenter(axis: number): number {
-            return Math.fround(this.aerialViewBoundsLowerPoint[axis] + this.aerialViewBoundsUpperPoint[axis]) / 2;
+        private aerialViewCenter(axis: number): number {
+            const { lower, upper } = this.getBounds();
+            return Math.fround(lower[axis] + upper[axis]) / 2;
         }
 
-        /**
-         * Sets the bounds that includes walls, furniture and rooms, or only selected items
-         * if <code>centerOnSelection</code> is <code>true</code>.
-         * @param {boolean} centerOnSelection
-         * @private
-         */
-        updateAerialViewBoundsFromHomeBounds(centerOnSelection: boolean) {
-            this.aerialViewBoundsLowerPoint = this.aerialViewBoundsUpperPoint = null;
-            let selectedItems: Array<Selectable> = [];
-            if (centerOnSelection){
-                selectedItems = <any>([]);
-                {
-                    let array = this.__parent.home.getSelectedItems();
-                    for(let index = 0; index < array.length; index++) {
-                        let item = array[index];
-                        {
-                            if ((item != null && (item.constructor != null && item.constructor["__interfaces"] != null && item.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.model.Elevatable") >= 0)) && this.isItemAtVisibleLevel(<Elevatable><any>item) && (!(item != null && item instanceof <any>HomePieceOfFurniture) || (<HomePieceOfFurniture><any>item).isVisible()) && (!(item != null && item instanceof <any>Polyline) || (<Polyline><any>item).isVisibleIn3D()) && (!(item != null && item instanceof <any>DimensionLine) || (<DimensionLine><any>item).isVisibleIn3D()) && (!(item != null && item instanceof <any>Label) || (<Label><any>item).getPitch() != null)){
-                                selectedItems.push(item);
-                            }
-                        }
+        /** Returns the distance between the current camera location and home bounds center. */
+        private getCameraToAerialViewCenterDistance(): number {
+            const topCamera = this.getTopCamera();
+            return Math.fround(Math.sqrt(Math.pow(Math.fround(this.aerialViewCenter(0) - topCamera.getX()), 2)
+                + Math.pow(Math.fround(this.aerialViewCenter(1) - topCamera.getY()), 2)
+                + Math.pow(Math.fround(this.aerialViewCenter(2) - topCamera.getZ()), 2)));
+        }
+
+        /** Sets the bounds that includes walls, furniture and rooms, or only selected items if <code>centerOnSelection</code> is <code>true</code>. */
+        private updateAerialViewBoundsFromHomeBounds(centerOnSelection: boolean): void {
+            const home = this.controller.home;
+            this.aerialViewBoundsLowerPoint = null;
+            this.aerialViewBoundsUpperPoint = null;
+            let selectedItems: Selectable[] = [];
+            if (centerOnSelection) {
+                selectedItems = [];
+                for (const item of Home.getSubList<Selectable & Elevatable>(home.getSelectedItems(), "com.eteks.sweethome3d.model.Elevatable")) {
+                    if (this.isItemAtVisibleLevel(item)
+                        && (!(item instanceof HomePieceOfFurniture) || item.isVisible())
+                        && (!(item instanceof Polyline) || item.isVisibleIn3D())
+                        && (!(item instanceof DimensionLine) || item.isVisibleIn3D())
+                        && (!(item instanceof Label) || item.getPitch() != null)) {
+                        selectedItems.push(item);
                     }
                 }
             }
-            const selectionEmpty: boolean = selectedItems.length === 0 || !centerOnSelection;
-            let containsVisibleWalls: boolean = false;
-            {
-                let array = selectionEmpty ? this.__parent.home.getWalls() : Home.getWallsSubList(selectedItems);
-                for(let index = 0; index < array.length; index++) {
-                    let wall = array[index];
-                    {
-                        if (this.isItemAtVisibleLevel(wall)){
-                            containsVisibleWalls = true;
-                            const wallElevation: number = wall.getLevel() != null ? wall.getLevel().getElevation() : 0;
-                            const minZ: number = selectionEmpty ? 0 : wallElevation;
-                            const height: number = wall.getHeight();
-                            let maxZ: number;
-                            if (height != null){
-                                maxZ = wallElevation + height;
-                            } else {
-                                maxZ = wallElevation + this.__parent.home.getWallHeight();
-                            }
-                            const heightAtEnd: number = wall.getHeightAtEnd();
-                            if (heightAtEnd != null){
-                                maxZ = Math.max(maxZ, wallElevation + heightAtEnd);
-                            }
-                            {
-                                let array1 = wall.getPoints();
-                                for(let index1 = 0; index1 < array1.length; index1++) {
-                                    let point = array1[index1];
-                                    {
-                                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
-                                    }
-                                }
-                            }
-                        }
+            const selectionEmpty = selectedItems.length === 0 || !centerOnSelection;
+
+            // Compute plan bounds to include rooms, walls and furniture
+            let containsVisibleWalls = false;
+            for (const wall of selectionEmpty ? home.getWalls() : Home.getWallsSubList(selectedItems)) {
+                if (this.isItemAtVisibleLevel(wall)) {
+                    containsVisibleWalls = true;
+
+                    const level = wall.getLevel();
+                    const wallElevation = level != null ? level.getElevation() : 0;
+                    const minZ = selectionEmpty ? 0 : wallElevation;
+
+                    const height = wall.getHeight();
+                    let maxZ: number;
+                    if (height != null) {
+                        maxZ = wallElevation + height;
+                    } else {
+                        maxZ = wallElevation + home.getWallHeight();
+                    }
+                    const heightAtEnd = wall.getHeightAtEnd();
+                    if (heightAtEnd != null) {
+                        maxZ = Math.max(maxZ, wallElevation + heightAtEnd);
+                    }
+                    for (const point of wall.getPoints()) {
+                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
                     }
                 }
             }
-            {
-                let array = selectionEmpty ? this.__parent.home.getFurniture() : Home.getFurnitureSubList(selectedItems);
-                for(let index = 0; index < array.length; index++) {
-                    let piece = array[index];
-                    {
-                        if (piece.isVisible() && this.isItemAtVisibleLevel(piece)){
-                            let minZ: number;
-                            let maxZ: number;
-                            if (selectionEmpty){
-                                minZ = Math.max(0, piece.getGroundElevation());
-                                maxZ = Math.max(0, piece.getGroundElevation() + piece.getHeightInPlan());
-                            } else {
-                                minZ = piece.getGroundElevation();
-                                maxZ = piece.getGroundElevation() + piece.getHeightInPlan();
-                            }
-                            {
-                                let array1 = piece.getPoints();
-                                for(let index1 = 0; index1 < array1.length; index1++) {
-                                    let point = array1[index1];
-                                    {
-                                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
-                                    }
-                                }
-                            }
-                        }
+
+            for (const piece of selectionEmpty ? home.getFurniture() : Home.getFurnitureSubList(selectedItems)) {
+                if (piece.isVisible() && this.isItemAtVisibleLevel(piece)) {
+                    let minZ: number;
+                    let maxZ: number;
+                    if (selectionEmpty) {
+                        minZ = Math.max(0, piece.getGroundElevation());
+                        maxZ = Math.max(0, piece.getGroundElevation() + piece.getHeightInPlan());
+                    } else {
+                        minZ = piece.getGroundElevation();
+                        maxZ = piece.getGroundElevation() + piece.getHeightInPlan();
+                    }
+                    for (const point of piece.getPoints()) {
+                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
                     }
                 }
             }
-            {
-                let array = selectionEmpty ? this.__parent.home.getRooms() : Home.getRoomsSubList(selectedItems);
-                for(let index = 0; index < array.length; index++) {
-                    let room = array[index];
-                    {
-                        if (this.isItemAtVisibleLevel(room)){
-                            let minZ: number = 0;
-                            let maxZ: number = this.MIN_HEIGHT;
-                            const roomLevel: Level = room.getLevel();
-                            if (roomLevel != null){
-                                minZ = roomLevel.getElevation() - roomLevel.getFloorThickness();
-                                maxZ = roomLevel.getElevation();
-                                if (selectionEmpty){
-                                    minZ = Math.max(0, minZ);
-                                    maxZ = Math.max(this.MIN_HEIGHT, roomLevel.getElevation());
-                                }
-                            }
-                            {
-                                let array1 = room.getPoints();
-                                for(let index1 = 0; index1 < array1.length; index1++) {
-                                    let point = array1[index1];
-                                    {
-                                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
-                                    }
-                                }
-                            }
+
+            for (const room of selectionEmpty ? home.getRooms() : Home.getRoomsSubList(selectedItems)) {
+                if (this.isItemAtVisibleLevel(room)) {
+                    let minZ = 0;
+                    let maxZ = this.MIN_HEIGHT;
+                    const roomLevel = room.getLevel();
+                    if (roomLevel != null) {
+                        minZ = roomLevel.getElevation() - roomLevel.getFloorThickness();
+                        maxZ = roomLevel.getElevation();
+                        if (selectionEmpty) {
+                            minZ = Math.max(0, minZ);
+                            maxZ = Math.max(this.MIN_HEIGHT, roomLevel.getElevation());
                         }
+                    }
+                    for (const point of room.getPoints()) {
+                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
                     }
                 }
             }
-            {
-                let array = selectionEmpty ? this.__parent.home.getPolylines() : Home.getPolylinesSubList(selectedItems);
-                for(let index = 0; index < array.length; index++) {
-                    let polyline = array[index];
-                    {
-                        if (polyline.isVisibleIn3D() && this.isItemAtVisibleLevel(polyline)){
-                            let minZ: number;
-                            let maxZ: number;
-                            if (selectionEmpty){
-                                minZ = Math.max(0, polyline.getGroundElevation());
-                                maxZ = Math.max(this.MIN_HEIGHT, polyline.getGroundElevation());
-                            } else {
-                                minZ = maxZ = polyline.getGroundElevation();
-                            }
-                            {
-                                let array1 = polyline.getPoints();
-                                for(let index1 = 0; index1 < array1.length; index1++) {
-                                    let point = array1[index1];
-                                    {
-                                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
-                                    }
-                                }
-                            }
-                        }
+
+            for (const polyline of selectionEmpty ? home.getPolylines() : Home.getPolylinesSubList(selectedItems)) {
+                if (polyline.isVisibleIn3D() && this.isItemAtVisibleLevel(polyline)) {
+                    let minZ: number;
+                    let maxZ: number;
+                    if (selectionEmpty) {
+                        minZ = Math.max(0, polyline.getGroundElevation());
+                        maxZ = Math.max(this.MIN_HEIGHT, polyline.getGroundElevation());
+                    } else {
+                        minZ = maxZ = polyline.getGroundElevation();
+                    }
+                    for (const point of polyline.getPoints()) {
+                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
                     }
                 }
             }
-            {
-                let array = selectionEmpty ? this.__parent.home.getDimensionLines() : Home.getDimensionLinesSubList(selectedItems);
-                for(let index = 0; index < array.length; index++) {
-                    let dimensionLine = array[index];
-                    {
-                        if (dimensionLine.isVisibleIn3D() && this.isItemAtVisibleLevel(dimensionLine)){
-                            const levelElevation: number = dimensionLine.getLevel() != null ? dimensionLine.getLevel().getElevation() : 0;
-                            let minZ: number;
-                            let maxZ: number;
-                            if (selectionEmpty){
-                                minZ = Math.max(0, levelElevation + dimensionLine.getElevationStart());
-                                maxZ = Math.max(this.MIN_HEIGHT, levelElevation + dimensionLine.getElevationEnd());
-                            } else {
-                                minZ = levelElevation + dimensionLine.getElevationStart();
-                                maxZ = levelElevation + dimensionLine.getElevationEnd();
-                            }
-                            {
-                                let array1 = dimensionLine.getPoints();
-                                for(let index1 = 0; index1 < array1.length; index1++) {
-                                    let point = array1[index1];
-                                    {
-                                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
-                                    }
-                                }
-                            }
-                        }
+
+            for (const dimensionLine of selectionEmpty ? home.getDimensionLines() : Home.getDimensionLinesSubList(selectedItems)) {
+                if (dimensionLine.isVisibleIn3D() && this.isItemAtVisibleLevel(dimensionLine)) {
+                    const level = dimensionLine.getLevel();
+                    const levelElevation = level != null ? level.getElevation() : 0;
+                    let minZ: number;
+                    let maxZ: number;
+                    if (selectionEmpty) {
+                        minZ = Math.max(0, levelElevation + dimensionLine.getElevationStart());
+                        maxZ = Math.max(this.MIN_HEIGHT, levelElevation + dimensionLine.getElevationEnd());
+                    } else {
+                        minZ = levelElevation + dimensionLine.getElevationStart();
+                        maxZ = levelElevation + dimensionLine.getElevationEnd();
+                    }
+                    for (const point of dimensionLine.getPoints()) {
+                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
                     }
                 }
             }
-            {
-                let array = selectionEmpty ? this.__parent.home.getLabels() : Home.getLabelsSubList(selectedItems);
-                for(let index = 0; index < array.length; index++) {
-                    let label = array[index];
-                    {
-                        if (label.getPitch() != null && this.isItemAtVisibleLevel(label)){
-                            let minZ: number;
-                            let maxZ: number;
-                            if (selectionEmpty){
-                                minZ = Math.max(0, label.getGroundElevation());
-                                maxZ = Math.max(this.MIN_HEIGHT, label.getGroundElevation());
-                            } else {
-                                minZ = maxZ = label.getGroundElevation();
-                            }
-                            {
-                                let array1 = label.getPoints();
-                                for(let index1 = 0; index1 < array1.length; index1++) {
-                                    let point = array1[index1];
-                                    {
-                                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
-                                    }
-                                }
-                            }
-                        }
+
+            for (const label of selectionEmpty ? home.getLabels() : Home.getLabelsSubList(selectedItems)) {
+                if (label.getPitch() != null && this.isItemAtVisibleLevel(label)) {
+                    let minZ: number;
+                    let maxZ: number;
+                    if (selectionEmpty) {
+                        minZ = Math.max(0, label.getGroundElevation());
+                        maxZ = Math.max(this.MIN_HEIGHT, label.getGroundElevation());
+                    } else {
+                        minZ = maxZ = label.getGroundElevation();
+                    }
+                    for (const point of label.getPoints()) {
+                        this.updateAerialViewBounds(point[0], point[1], minZ, maxZ);
                     }
                 }
             }
-            if (this.aerialViewBoundsLowerPoint == null){
+
+            if (this.aerialViewBoundsLowerPoint == null) {
                 this.aerialViewBoundsLowerPoint = [0, 0, 0];
                 this.aerialViewBoundsUpperPoint = [this.MIN_WIDTH, this.MIN_DEPTH, this.MIN_HEIGHT];
-            } else if (containsVisibleWalls && selectionEmpty){
-                if (this.MIN_WIDTH > this.aerialViewBoundsUpperPoint[0] - this.aerialViewBoundsLowerPoint[0]){
-                    this.aerialViewBoundsLowerPoint[0] = Math.fround(this.aerialViewCenter(0) - this.MIN_WIDTH / 2);
-                    this.aerialViewBoundsUpperPoint[0] = Math.fround(this.aerialViewBoundsLowerPoint[0] + this.MIN_WIDTH);
+            } else if (containsVisibleWalls && selectionEmpty) {
+                // If home contains walls, ensure bounds are always minimum 1 meter wide centered in middle of 3D view
+                const { lower, upper } = this.getBounds();
+                if (this.MIN_WIDTH > upper[0] - lower[0]) {
+                    lower[0] = Math.fround(this.aerialViewCenter(0) - this.MIN_WIDTH / 2);
+                    upper[0] = Math.fround(lower[0] + this.MIN_WIDTH);
                 }
-                if (this.MIN_DEPTH > this.aerialViewBoundsUpperPoint[1] - this.aerialViewBoundsLowerPoint[1]){
-                    this.aerialViewBoundsLowerPoint[1] = Math.fround(this.aerialViewCenter(1) - this.MIN_DEPTH / 2);
-                    this.aerialViewBoundsUpperPoint[1] = Math.fround(this.aerialViewBoundsLowerPoint[1] + this.MIN_DEPTH);
+                if (this.MIN_DEPTH > upper[1] - lower[1]) {
+                    lower[1] = Math.fround(this.aerialViewCenter(1) - this.MIN_DEPTH / 2);
+                    upper[1] = Math.fround(lower[1] + this.MIN_DEPTH);
                 }
-                if (this.MIN_HEIGHT > this.aerialViewBoundsUpperPoint[2] - this.aerialViewBoundsLowerPoint[2]){
-                    this.aerialViewBoundsLowerPoint[2] = Math.fround(this.aerialViewCenter(2) - this.MIN_HEIGHT / 2);
-                    this.aerialViewBoundsUpperPoint[2] = Math.fround(this.aerialViewBoundsLowerPoint[2] + this.MIN_HEIGHT);
+                if (this.MIN_HEIGHT > upper[2] - lower[2]) {
+                    lower[2] = Math.fround(this.aerialViewCenter(2) - this.MIN_HEIGHT / 2);
+                    upper[2] = Math.fround(lower[2] + this.MIN_HEIGHT);
                 }
             }
         }
 
-        /**
-         * Adds the point at the given coordinates to aerial view bounds.
-         * @param {number} x
-         * @param {number} y
-         * @param {number} minZ
-         * @param {number} maxZ
-         * @private
-         */
-        updateAerialViewBounds(x: number, y: number, minZ: number, maxZ: number) {
+        /** Adds the point at the given coordinates to aerial view bounds; <code>minZ</code> and <code>maxZ</code> are floats, as Java's parameters (defect 411). */
+        private updateAerialViewBounds(x: number, y: number, minZ: number, maxZ: number): void {
             minZ = Math.fround(minZ);
             maxZ = Math.fround(maxZ);
-            if (this.aerialViewBoundsLowerPoint == null){
+            if (this.aerialViewBoundsLowerPoint == null) {
                 this.aerialViewBoundsLowerPoint = [x, y, minZ];
                 this.aerialViewBoundsUpperPoint = [x, y, maxZ];
             } else {
-                this.aerialViewBoundsLowerPoint[0] = Math.min(this.aerialViewBoundsLowerPoint[0], x);
-                this.aerialViewBoundsUpperPoint[0] = Math.max(this.aerialViewBoundsUpperPoint[0], x);
-                this.aerialViewBoundsLowerPoint[1] = Math.min(this.aerialViewBoundsLowerPoint[1], y);
-                this.aerialViewBoundsUpperPoint[1] = Math.max(this.aerialViewBoundsUpperPoint[1], y);
-                this.aerialViewBoundsLowerPoint[2] = Math.min(this.aerialViewBoundsLowerPoint[2], minZ);
-                this.aerialViewBoundsUpperPoint[2] = Math.max(this.aerialViewBoundsUpperPoint[2], maxZ);
+                const { lower, upper } = this.getBounds();
+                lower[0] = Math.min(lower[0], x);
+                upper[0] = Math.max(upper[0], x);
+                lower[1] = Math.min(lower[1], y);
+                upper[1] = Math.max(upper[1], y);
+                lower[2] = Math.min(lower[2], minZ);
+                upper[2] = Math.max(upper[2], maxZ);
             }
         }
 
-        /**
-         * Returns <code>true</code> if the given <code>item</code> is at a visible level.
-         * @param {Object} item
-         * @return {boolean}
-         * @private
-         */
-        isItemAtVisibleLevel(item: Elevatable): boolean {
-            return item.getLevel() == null || item.getLevel().isViewableAndVisible();
+        /** Returns <code>true</code> if the given <code>item</code> is at a visible level. */
+        private isItemAtVisibleLevel(item: Elevatable): boolean {
+            const level = item.getLevel();
+            return level == null || level.isViewableAndVisible();
         }
 
-        /**
-         * Updates the minimum and maximum distances of the camera to the center of the aerial view.
-         * @private
-         */
-        updateCameraIntervalToAerialViewCenter() {
-            const homeBoundsWidth: number = Math.fround(this.aerialViewBoundsUpperPoint[0] - this.aerialViewBoundsLowerPoint[0]);
-            const homeBoundsDepth: number = Math.fround(this.aerialViewBoundsUpperPoint[1] - this.aerialViewBoundsLowerPoint[1]);
-            const homeBoundsHeight: number = Math.fround(this.aerialViewBoundsUpperPoint[2] - this.aerialViewBoundsLowerPoint[2]);
-            const halfDiagonal: number = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(homeBoundsWidth * homeBoundsWidth) + Math.fround(homeBoundsDepth * homeBoundsDepth)) + Math.fround(homeBoundsHeight * homeBoundsHeight)))) / 2;
+        /** Updates the minimum and maximum distances of the camera to the center of the aerial view. */
+        private updateCameraIntervalToAerialViewCenter(): void {
+            const { lower, upper } = this.getBounds();
+            const homeBoundsWidth = Math.fround(upper[0] - lower[0]);
+            const homeBoundsDepth = Math.fround(upper[1] - lower[1]);
+            const homeBoundsHeight = Math.fround(upper[2] - lower[2]);
+            // float products and sums, the root cast to a float and halved (a float halved is exact; defect 411)
+            const halfDiagonal = Math.fround(Math.sqrt(Math.fround(Math.fround(Math.fround(homeBoundsWidth * homeBoundsWidth)
+                + Math.fround(homeBoundsDepth * homeBoundsDepth)) + Math.fround(homeBoundsHeight * homeBoundsHeight)))) / 2;
             this.minDistanceToAerialViewCenter = Math.fround(halfDiagonal * Math.fround(1.05));
             this.maxDistanceToAerialViewCenter = Math.max(Math.fround(5 * this.minDistanceToAerialViewCenter), 5000);
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public moveCamera(delta: number) {
+        public moveCamera(delta: number): void {
             delta = Math.fround(delta);
             super.moveCamera(delta);
+            // Use a 5 times bigger delta for top camera move
             delta = Math.fround(delta * 5);
-            const newDistanceToCenter: number = this.getCameraToAerialViewCenterDistance() - delta;
+            const newDistanceToCenter = this.getCameraToAerialViewCenterDistance() - delta;
             this.placeCameraAt(newDistanceToCenter, false);
         }
 
-        public placeCameraAt(distanceToCenter: number, firstPieceOfFurnitureAddedToEmptyHome: boolean) {
+        public placeCameraAt(distanceToCenter: number, firstPieceOfFurnitureAddedToEmptyHome: boolean): void {
             distanceToCenter = Math.fround(distanceToCenter);
+            // Check camera is always outside the sphere centered in home center and with a radius equal to minimum distance
             distanceToCenter = Math.max(distanceToCenter, this.minDistanceToAerialViewCenter);
+            // Check camera isn't too far
             distanceToCenter = Math.min(distanceToCenter, this.maxDistanceToAerialViewCenter);
-            if (firstPieceOfFurnitureAddedToEmptyHome){
+            if (firstPieceOfFurnitureAddedToEmptyHome) {
+                // Get closer to the first piece of furniture added to an empty home when that is small
                 distanceToCenter = Math.min(distanceToCenter, Math.fround(3 * this.minDistanceToAerialViewCenter));
             }
-            const distanceToCenterAtGroundLevel: number = distanceToCenter * Math.cos(this.topCamera.getPitch());
-            this.topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setZ(this.aerialViewCenter(2) + Math.fround(Math.fround(Math.sin(this.topCamera.getPitch())) * distanceToCenter));
+            const topCamera = this.getTopCamera();
+            const distanceToCenterAtGroundLevel = distanceToCenter * Math.cos(topCamera.getPitch());
+            topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            topCamera.setZ(this.aerialViewCenter(2) + Math.fround(Math.fround(Math.sin(topCamera.getPitch())) * distanceToCenter));
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public rotateCameraYaw(delta: number) {
+        public rotateCameraYaw(delta: number): void {
             delta = Math.fround(delta);
             super.rotateCameraYaw(delta);
-            const newYaw: number = Math.fround(this.topCamera.getYaw() + delta);
-            const distanceToCenterAtGroundLevel: number = this.getCameraToAerialViewCenterDistance() * Math.cos(this.topCamera.getPitch());
-            this.topCamera.setYaw(newYaw);
-            this.topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(newYaw) * distanceToCenterAtGroundLevel));
-            this.topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(newYaw) * distanceToCenterAtGroundLevel));
+            const topCamera = this.getTopCamera();
+            const newYaw = Math.fround(topCamera.getYaw() + delta);
+            const distanceToCenterAtGroundLevel = this.getCameraToAerialViewCenterDistance() * Math.cos(topCamera.getPitch());
+            // Change camera yaw and location so user turns around home
+            topCamera.setYaw(newYaw);
+            topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(newYaw) * distanceToCenterAtGroundLevel));
+            topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(newYaw) * distanceToCenterAtGroundLevel));
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public rotateCameraPitch(delta: number) {
+        public rotateCameraPitch(delta: number): void {
             delta = Math.fround(delta);
             super.rotateCameraPitch(delta);
-            let newPitch: number = Math.fround(this.topCamera.getPitch() + delta);
+            const topCamera = this.getTopCamera();
+            let newPitch = Math.fround(topCamera.getPitch() + delta);
+            // Check new pitch is between 0 and PI / 2
             newPitch = Math.max(newPitch, 0);
             newPitch = Math.min(newPitch, Math.fround(Math.PI) / 2);
-            const distanceToCenter: number = this.getCameraToAerialViewCenterDistance();
-            const distanceToCenterAtGroundLevel: number = distanceToCenter * Math.cos(newPitch);
-            this.topCamera.setPitch(newPitch);
-            this.topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(this.topCamera.getYaw()) * distanceToCenterAtGroundLevel));
-            this.topCamera.setZ(this.aerialViewCenter(2) + Math.fround(distanceToCenter * Math.sin(newPitch)));
+            // Compute new z to keep the same distance to view center
+            const distanceToCenter = this.getCameraToAerialViewCenterDistance();
+            const distanceToCenterAtGroundLevel = distanceToCenter * Math.cos(newPitch);
+            // Change camera pitch
+            topCamera.setPitch(newPitch);
+            topCamera.setX(this.aerialViewCenter(0) + Math.fround(Math.sin(topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            topCamera.setY(this.aerialViewCenter(1) - Math.fround(Math.cos(topCamera.getYaw()) * distanceToCenterAtGroundLevel));
+            topCamera.setZ(this.aerialViewCenter(2) + Math.fround(distanceToCenter * Math.sin(newPitch)));
         }
 
-        /**
-         * 
-         * @param {Camera} camera
-         */
-        public goToCamera(camera: Camera) {
+        public goToCamera(camera: Camera): void {
             super.goToCamera(camera);
-            this.topCamera.setCamera(camera);
-            this.topCamera.setTime(camera.getTime());
-            this.topCamera.setLens(camera.getLens());
-            this.topCamera.setRenderer(camera.getRenderer());
+            const topCamera = this.getTopCamera();
+            topCamera.setCamera(camera);
+            topCamera.setTime(camera.getTime());
+            topCamera.setLens(camera.getLens());
+            topCamera.setRenderer(camera.getRenderer());
             this.updateCameraFromHomeBounds(false, false);
         }
 
-        /**
-         * 
-         * @param {number} x
-         * @param {number} y
-         */
-        public releaseMouse(x: number, y: number) {
+        public releaseMouse(x: number, y: number): void {
             super.releaseMouse(x, y);
             this.updateCameraFromHomeBounds(false, false);
         }
 
-        /**
-         * 
-         */
-        public exit() {
+        public exit(): void {
+            const home = this.controller.home;
             this.topCamera = null;
-            {
-                let array = this.__parent.home.getWalls();
-                for(let index = 0; index < array.length; index++) {
-                    let wall = array[index];
-                    {
-                        wall.removePropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            for (const wall of home.getWalls()) {
+                wall.removePropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.removeWallsListener(this.wallsListener);
-            {
-                let array = this.__parent.home.getFurniture();
-                for(let index = 0; index < array.length; index++) {
-                    let piece = array[index];
-                    {
-                        this.removePropertyChangeListener(piece, this.objectChangeListener);
-                    }
-                }
+            home.removeWallsListener(this.wallsListener);
+            for (const piece of home.getFurniture()) {
+                this.removePropertyChangeListener(piece, this.objectChangeListener);
             }
-            this.__parent.home.removeFurnitureListener(this.furnitureListener);
-            {
-                let array = this.__parent.home.getRooms();
-                for(let index = 0; index < array.length; index++) {
-                    let room = array[index];
-                    {
-                        room.removePropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.removeFurnitureListener(this.furnitureListener);
+            for (const room of home.getRooms()) {
+                room.removePropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.removeRoomsListener(this.roomsListener);
-            {
-                let array = this.__parent.home.getPolylines();
-                for(let index = 0; index < array.length; index++) {
-                    let polyline = array[index];
-                    {
-                        polyline.removePropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.removeRoomsListener(this.roomsListener);
+            for (const polyline of home.getPolylines()) {
+                polyline.removePropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.removePolylinesListener(this.polylinesListener);
-            {
-                let array = this.__parent.home.getDimensionLines();
-                for(let index = 0; index < array.length; index++) {
-                    let dimensionLine = array[index];
-                    {
-                        dimensionLine.removePropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.removePolylinesListener(this.polylinesListener);
+            for (const dimensionLine of home.getDimensionLines()) {
+                dimensionLine.removePropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.removeDimensionLinesListener(this.dimensionLinesListener);
-            {
-                let array = this.__parent.home.getLabels();
-                for(let index = 0; index < array.length; index++) {
-                    let label = array[index];
-                    {
-                        label.removePropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.removeDimensionLinesListener(this.dimensionLinesListener);
+            for (const label of home.getLabels()) {
+                label.removePropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.removeLabelsListener(this.labelsListener);
-            {
-                let array = this.__parent.home.getLevels();
-                for(let index = 0; index < array.length; index++) {
-                    let level = array[index];
-                    {
-                        level.removePropertyChangeListener(this.objectChangeListener);
-                    }
-                }
+            home.removeLabelsListener(this.labelsListener);
+            for (const level of home.getLevels()) {
+                level.removePropertyChangeListener(this.objectChangeListener);
             }
-            this.__parent.home.removeLevelsListener(this.levelsListener);
-            this.__parent.home.removeSelectionListener(this.selectionListener);
-            this.__parent.preferences.removePropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
+            home.removeLevelsListener(this.levelsListener);
+            home.removeSelectionListener(this.selectionListener);
+            this.controller.preferences.removePropertyChangeListener("AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED", this.userPreferencesChangeListener);
         }
     }
 
-    /**
-     * Observer camera controller state.
-     * @extends HomeController3D.EditingCameraState
-     * @class
-     */
+    /** Observer camera controller state. */
     export class ObserverCameraState extends HomeController3D.EditingCameraState {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController3D.ObserverCameraState";
 
-        public __parent: any;
-        observerCamera: ObserverCamera = null;
+        private observerCamera: ObserverCamera | null = null;
 
-        levelElevationChangeListener: Home.Listener;
+        private readonly levelElevationChangeListener: Home.Listener;
 
-        levelsListener: CollectionListener<Level>;
+        private readonly levelsListener: CollectionListener<Level>;
 
-        /**
-         * 
-         */
-        public enter() {
-            this.observerCamera = <ObserverCamera>this.__parent.home.getCamera();
-            {
-                let array = this.__parent.home.getLevels();
-                for(let index = 0; index < array.length; index++) {
-                    let level = array[index];
-                    {
-                        level.addPropertyChangeListener(this.levelElevationChangeListener);
-                    }
+        public constructor(__parent: HomeController3D) {
+            super(__parent);
+            this.levelElevationChangeListener = (ev: PropertyChangeEvent) => {
+                if ("ELEVATION" === ev.getPropertyName()) {
+                    this.updateCameraMinimumElevation();
                 }
+            };
+            this.levelsListener = (ev: CollectionEvent<Level>) => {
+                if (ev.getType() === CollectionEvent.Type.ADD) {
+                    ev.getItem().addPropertyChangeListener(this.levelElevationChangeListener);
+                } else if (ev.getType() === CollectionEvent.Type.DELETE) {
+                    ev.getItem().removePropertyChangeListener(this.levelElevationChangeListener);
+                }
+                this.updateCameraMinimumElevation();
+            };
+        }
+
+        /** The camera of the home this state is entered for. */
+        private getObserverCamera(): ObserverCamera {
+            return this.observerCamera as ObserverCamera;
+        }
+
+        public enter(): void {
+            const home = this.controller.home;
+            this.observerCamera = home.getCamera() as ObserverCamera;
+            for (const level of home.getLevels()) {
+                level.addPropertyChangeListener(this.levelElevationChangeListener);
             }
-            this.__parent.home.addLevelsListener(this.levelsListener);
+            home.addLevelsListener(this.levelsListener);
             this.selectCamera();
         }
 
-        /**
-         * Selects the camera in home if required conditions are met.
-         * @private
-         */
-        selectCamera() {
-            if (this.__parent.preferences.isObserverCameraSelectedAtChange()){
-                const selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
-                if (!this.__parent.preferences.isEditingIn3DViewEnabled() || selectedItems.length === 0 || selectedItems.length === 1 && selectedItems[0] === this.observerCamera){
-                    this.__parent.home.setSelectedItems([this.observerCamera]);
+        /** Selects the camera in home if required conditions are met. */
+        private selectCamera(): void {
+            const home = this.controller.home;
+            const preferences = this.controller.preferences;
+            if (preferences.isObserverCameraSelectedAtChange()) {
+                const selectedItems = home.getSelectedItems();
+                if (!preferences.isEditingIn3DViewEnabled()
+                    || selectedItems.length === 0
+                    || selectedItems.length === 1 && selectedItems[0] === this.observerCamera) {
+                    // Select observer camera for user feedback
+                    home.setSelectedItems([this.getObserverCamera()]);
                 }
             }
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public moveCamera(delta: number) {
+        public moveCamera(delta: number): void {
             delta = Math.fround(delta);
             super.moveCamera(delta);
-            this.observerCamera.setX(this.observerCamera.getX() - Math.fround(Math.fround(Math.sin(this.observerCamera.getYaw())) * delta));
-            this.observerCamera.setY(this.observerCamera.getY() + Math.fround(Math.fround(Math.cos(this.observerCamera.getYaw())) * delta));
+            const observerCamera = this.getObserverCamera();
+            // the sine and the product are floats (defect 412)
+            observerCamera.setX(observerCamera.getX() - Math.fround(Math.fround(Math.sin(observerCamera.getYaw())) * delta));
+            observerCamera.setY(observerCamera.getY() + Math.fround(Math.fround(Math.cos(observerCamera.getYaw())) * delta));
             this.selectCamera();
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public moveCameraSideways(delta: number) {
+        public moveCameraSideways(delta: number): void {
             delta = Math.fround(delta);
             super.moveCameraSideways(delta);
-            this.observerCamera.setX(this.observerCamera.getX() - Math.fround(Math.fround(Math.cos(this.observerCamera.getYaw())) * delta));
-            this.observerCamera.setY(this.observerCamera.getY() - Math.fround(Math.fround(Math.sin(this.observerCamera.getYaw())) * delta));
+            const observerCamera = this.getObserverCamera();
+            observerCamera.setX(observerCamera.getX() - Math.fround(Math.fround(Math.cos(observerCamera.getYaw())) * delta));
+            observerCamera.setY(observerCamera.getY() - Math.fround(Math.fround(Math.sin(observerCamera.getYaw())) * delta));
             this.selectCamera();
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public elevateCamera(delta: number) {
+        public elevateCamera(delta: number): void {
             delta = Math.fround(delta);
             super.elevateCamera(delta);
-            let newElevation: number = this.observerCamera.getZ() + delta;
-            newElevation = Math.min(Math.max(newElevation, this.getMinimumElevation()), this.__parent.preferences.getLengthUnit().getMaximumElevation());
-            this.observerCamera.setZ(newElevation);
+            const observerCamera = this.getObserverCamera();
+            let newElevation = observerCamera.getZ() + delta;
+            newElevation = Math.min(Math.max(newElevation, this.getMinimumElevation()), this.controller.preferences.getLengthUnit().getMaximumElevation());
+            observerCamera.setZ(newElevation);
             this.selectCamera();
         }
 
-        updateCameraMinimumElevation() {
-            this.observerCamera.setZ(Math.max(this.observerCamera.getZ(), this.getMinimumElevation()));
+        private updateCameraMinimumElevation(): void {
+            const observerCamera = this.getObserverCamera();
+            observerCamera.setZ(Math.max(observerCamera.getZ(), this.getMinimumElevation()));
         }
 
         public getMinimumElevation(): number {
-            const levels: Array<Level> = this.__parent.home.getLevels();
-            if (levels.length > 0){
+            const levels = this.controller.home.getLevels();
+            if (levels.length > 0) {
                 return 10 + levels[0].getElevation();
             } else {
                 return 10;
             }
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public rotateCameraYaw(delta: number) {
+        public rotateCameraYaw(delta: number): void {
             delta = Math.fround(delta);
             super.rotateCameraYaw(delta);
-            this.observerCamera.setYaw(this.observerCamera.getYaw() + delta);
+            const observerCamera = this.getObserverCamera();
+            observerCamera.setYaw(observerCamera.getYaw() + delta);
             this.selectCamera();
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public rotateCameraPitch(delta: number) {
+        public rotateCameraPitch(delta: number): void {
             delta = Math.fround(delta);
             super.rotateCameraPitch(delta);
-            let newPitch: number = this.observerCamera.getPitch() + delta;
-            newPitch = Math.min(Math.max(-<number>Math.PI / 2, newPitch), <number>Math.PI / 2);
-            this.observerCamera.setPitch(newPitch);
+            const observerCamera = this.getObserverCamera();
+            let newPitch = observerCamera.getPitch() + delta;
+            // Check new angle is between -90 and 90 degrees
+            newPitch = Math.min(Math.max(-Math.PI / 2, newPitch), Math.PI / 2);
+            observerCamera.setPitch(newPitch);
             this.selectCamera();
         }
 
-        /**
-         * 
-         * @param {number} delta
-         */
-        public modifyFieldOfView(delta: number) {
+        public modifyFieldOfView(delta: number): void {
             delta = Math.fround(delta);
             super.modifyFieldOfView(delta);
-            let newFieldOfView: number = this.observerCamera.getFieldOfView() + delta;
-            newFieldOfView = <number>Math.min(Math.max(Math.toRadians(2), newFieldOfView), Math.toRadians(120));
-            this.observerCamera.setFieldOfView(newFieldOfView);
+            const observerCamera = this.getObserverCamera();
+            let newFieldOfView = observerCamera.getFieldOfView() + delta;
+            // Check new angle is between 2 and 120 degrees
+            newFieldOfView = Math.min(Math.max(Math.toRadians(2), newFieldOfView), Math.toRadians(120));
+            observerCamera.setFieldOfView(newFieldOfView);
             this.selectCamera();
         }
 
-        /**
-         * 
-         * @param {Camera} camera
-         */
-        public goToCamera(camera: Camera) {
+        public goToCamera(camera: Camera): void {
             super.goToCamera(camera);
-            this.observerCamera.setCamera(camera);
-            this.observerCamera.setTime(camera.getTime());
-            this.observerCamera.setLens(camera.getLens());
-            this.observerCamera.setRenderer(camera.getRenderer());
+            const observerCamera = this.getObserverCamera();
+            observerCamera.setCamera(camera);
+            observerCamera.setTime(camera.getTime());
+            observerCamera.setLens(camera.getLens());
+            observerCamera.setRenderer(camera.getRenderer());
         }
 
-        /**
-         * 
-         */
-        public exit() {
-            let selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
-            if (selectedItems.indexOf(this.observerCamera) >= 0){
-                selectedItems = <any>(selectedItems.slice(0));
-                selectedItems.splice(selectedItems.indexOf(this.observerCamera), 1);
-                this.__parent.home.setSelectedItems(selectedItems);
+        public exit(): void {
+            const home = this.controller.home;
+            // Remove observer camera from selection
+            let selectedItems = home.getSelectedItems();
+            if (selectedItems.indexOf(this.getObserverCamera()) >= 0) {
+                selectedItems = selectedItems.slice(0);
+                selectedItems.splice(selectedItems.indexOf(this.getObserverCamera()), 1);
+                home.setSelectedItems(selectedItems);
             }
-            {
-                let array = this.__parent.home.getLevels();
-                for(let index = 0; index < array.length; index++) {
-                    let level = array[index];
-                    {
-                        level.removePropertyChangeListener(this.levelElevationChangeListener);
-                    }
-                }
+            for (const level of home.getLevels()) {
+                level.removePropertyChangeListener(this.levelElevationChangeListener);
             }
-            this.__parent.home.removeLevelsListener(this.levelsListener);
+            home.removeLevelsListener(this.levelsListener);
             this.observerCamera = null;
-        }
-
-        constructor(__parent: any) {
-            super(__parent);
-            this.__parent = __parent;
-            this.levelElevationChangeListener = (ev: PropertyChangeEvent) => {
-                if ("ELEVATION" === ev.getPropertyName()){
-                    this.updateCameraMinimumElevation();
-                }
-            };
-            this.levelsListener = (ev: CollectionEvent<Level>) => {
-                if (ev.getType() === CollectionEvent.Type.ADD){
-                    ev.getItem().addPropertyChangeListener(this.levelElevationChangeListener);
-                } else if (ev.getType() === CollectionEvent.Type.DELETE){
-                    ev.getItem().removePropertyChangeListener(this.levelElevationChangeListener);
-                }
-                this.updateCameraMinimumElevation();
-            };
         }
     }
 }

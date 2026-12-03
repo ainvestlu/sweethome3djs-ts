@@ -3546,3 +3546,36 @@ M obs DEPTH 14.285714 17.142857
 M obs HEIGHT 133.92857 160.71428
 A state
 S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 150.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ a touch that turns on duplication before any move throws Java's NullPointerException for the start point and the delta that no move has set (HC3:796-815)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.setDuplicationActivated true
+X java.lang.NullPointerException: Cannot load from float array because "this.movedItemsStartPoint" is null
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.35768 309.2725
+A call c.releaseMouse 130 215
+PC releaseMouse 211.35768 309.2725
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+V closest 100 200
+V world 100 200
+A call c.setDuplicationActivated true
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "this.movedItemsDeltaX" is null

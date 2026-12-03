@@ -2674,16 +2674,16 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController3D.ts": {
     "lines": {
-      "covered": 1732,
-      "total": 1732
+      "covered": 1509,
+      "total": 1509
     },
     "branches": {
-      "covered": 382,
-      "total": 385
+      "covered": 390,
+      "total": 393
     },
     "functions": {
-      "covered": 111,
-      "total": 111
+      "covered": 117,
+      "total": 117
     },
     "setAside": {
       "branches": {
@@ -3173,8 +3173,8 @@
       "total": 19138
     },
     "branches": {
-      "covered": 1343,
-      "total": 1904
+      "covered": 1341,
+      "total": 1902
     },
     "functions": {
       "covered": 586,
