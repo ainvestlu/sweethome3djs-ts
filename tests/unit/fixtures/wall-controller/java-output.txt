@@ -2216,3 +2216,28 @@ E LENGTH 640.6801 458.94147
 E DISTANCE_TO_END_POINT 640.6801 458.94147
 A state
 S xS=1.0967257 yS=268.96286 xE=291.31427 yE=-86.5664 len=458.94147 dist=458.94147 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=458.94147 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ modifyWalls() makes a wall straight when its arc extent in degrees is a float zero in radians (WLC:1330-1333, 1698-1704; defect 386)
+A wall a 0 0 300 400 7.5 250
+A wlisten a
+A select a
+A new undo
+A call c.setArcExtentInDegrees 1e-44
+E ARC_EXTENT_IN_DEGREES 0.0 9.8E-45
+A modify
+M a PATTERN null tex:pat
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=9.8E-45 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A call c.setArcExtentInDegrees 45
+E ARC_EXTENT_IN_DEGREES 9.8E-45 45.0
+A modify
+M a ARC_EXTENT null 0.7853982
+U posted undoModifyWallsName undo=Undo undoModifyWallsName redo=Redo undoModifyWallsName significant=true
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=0.7853982 L=null R=null lt=null rt=null pat=tex:pat ws=null we=null
+A undo 1
+M a ARC_EXTENT 0.7853982 null
+A walls
+W a 0.0 0.0 300.0 400.0 lc=null rc=null tc=null ls=0.0 rs=0.0 h=250.0 he=null th=7.5 arc=null L=null R=null lt=null rt=null pat=tex:pat ws=null we=null

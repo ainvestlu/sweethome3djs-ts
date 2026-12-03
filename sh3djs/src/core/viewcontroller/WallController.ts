@@ -1277,7 +1277,7 @@ class WallController implements Controller {
             const thickness: number = this.getThickness();
             let arcExtent: number = this.getArcExtentInDegrees();
             if (arcExtent != null){
-                arcExtent = <number>/* toRadians */(x => x * Math.PI / 180)(arcExtent);
+                arcExtent = Math.fround(<number>/* toRadians */(x => x * Math.PI / 180)(arcExtent)); // (float)Math.toRadians (defect 386)
             }
             let height: number;
             if (this.getShape() === WallController.WallShape.SLOPING_WALL){

@@ -919,3 +919,17 @@ select c
 new
 call c.setDistanceToEndPoint 458.94146728515625
 state
+@ modifyWalls() makes a wall straight when its arc extent in degrees is a float zero in radians (WLC:1330-1333, 1698-1704; defect 386)
+wall a 0 0 300 400 7.5 250
+wlisten a
+select a
+new undo
+call c.setArcExtentInDegrees 1e-44
+modify
+walls
+state
+call c.setArcExtentInDegrees 45
+modify
+walls
+undo 1
+walls

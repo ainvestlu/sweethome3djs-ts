@@ -624,6 +624,7 @@ the 15 counted are, in order:
 | 387 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the patterns of the selected walls without the `NullPointerException` Java throws when the first wall has none and the preferences have none | `git log --grep "(V2-T6, defect 387)"` |
 | 384 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` hand the end point setters values Java makes fresh boxes of (`(float)(...)` casts), so their body always runs and derives the length and the distance from the coordinates again; the core compared values and skipped it | `git log --grep "(V2-T6, defect 384)"` |
 | 385 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` took the angle of the wall from the double differences of the points, where Java subtracts the `Float`s in float arithmetic before `Math.atan2` | `git log --grep "(V2-T6, defect 385)"` |
+| 386 | viewcontroller wave, plan 2, Task 6: `WallController.modifyWalls` did not cast `Math.toRadians(arcExtent)` to a float, so an arc extent whose radians are a float zero was not read as zero (a straight wall got an arc of 0 instead of none) | `git log --grep "(V2-T6, defect 386)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5856,6 +5857,19 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "take the angle from the float differences of the points" (`WallController.test.mjs`), red before the fix; red with either site, or either operand, put back to the double difference.
 - Not a defect, found by a 30 000-run differential (random walls and setters, core against the bb90e71 controller): `Math.cos` and `Math.sin` of the core (V8) and of Java differ in the last bit near multiples of pi/2, so
   an end point of about 1e-16 can take another sign (13 runs in 30 000, always `X_END` of a few 1e-16 or 1e-30): ruling V2-CTRL-1 (no strict-trig bridge in plan 2).
+
+### WallController.modifyWalls kept the radians of the arc extent as a double (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 386)
+
+- Java: `modifyWalls` converts the edited arc extent with `arcExtent = (float)Math.toRadians(arcExtent)` (`WallController.java:1332`), and `doModifyWalls` sets the wall's arc extent to null when `arcExtent.floatValue() == 0`
+  (`:1699-1700`). An arc extent of `9.8E-45` degrees (a float, the smallest denormals) is `1.7E-46` radians, which the cast rounds to `0.0f`: the wall is made straight (`setArcExtent(null)`, no event). Printed by
+  OpenJDK 21 (`tests/unit/fixtures/wall-controller/java-output.txt`, "makes a wall straight when its arc extent in degrees is a float zero in radians"): `modify` fires nothing for a wall without an arc.
+- Before: the radians stayed a double (`1.7E-46`, not zero): `wall.setArcExtent(1.7E-46)`, which `Wall` rounds to `0.0`, so the wall got `ARC_EXTENT null -> 0.0` and an arc of `0.0` where Java leaves none
+  (and the undo of that edit restores `null`, the redo gives `0.0` again).
+- After: `Math.fround` of the radians, in `modifyWalls` (the only place where a double result reaches a comparison). The other `(float)` casts of the conversions (`updateLength` and `getArcLength` give the radians to
+  `Wall.setArcExtent`, which rounds them; `updateProperties` gives the degrees to `setArcExtentInDegrees`, defect 381) have no witness and are written with their cast at the stage-2 commit. Item 6's four arrows of this
+  file have none either: ruling V2-T6-1.
+- Proof: "makes a wall straight when its arc extent in degrees is a float zero in radians" (`WallController.test.mjs`), red before the fix (`M a ARC_EXTENT null 0.0` and `arc=0.0` against `arc=null`, and the redo
+  after 45 degrees), also red with the `Math.fround` removed.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
