@@ -615,6 +615,7 @@ the 15 counted are, in order:
 | 375 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.updateProperties` compared the lines' coordinates, offsets, font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 375)"` |
 | 376 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 376)"` |
 | 377 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did its float arithmetic in doubles: the differences before `atan2` and the first sum of the elevation shift | `git log --grep "(V2-T5, defect 377)"` |
+| 378 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did not unbox its null Floats where Java does: the pitch of `setOrientation(PLAN)`, the start of `setOrientation`, and the nine values of `createDimensionLine()` | `git log --grep "(V2-T5, defect 378)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5706,6 +5707,21 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "does the float arithmetic of the end point and of the elevation shift on floats ... (DLC:535-539, 931-936 ...)" (`DimensionLineController.test.mjs`), red
   before the fix, and red with any one of the five roundings removed (each of the four differences before `atan2`, alone, and the first sum of the shift). The third line
   `(140.39363, 141.8901, 263.19025)` to `(401.8584, 9.323895, 150.3179)` with 434.0194 was searched for the two roundings of `xEnd - xStart`, which the first two do not tell.
+
+### DimensionLineController did not unbox its null Floats where Java does (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 378)
+
+- Java: where it computes with a `Float` Java unboxes it, and a null one throws a `NullPointerException` naming it: `setOrientation(PLAN)` tests `this.pitch != 0`
+  (`DimensionLineController.java:574`), `setOrientation(PLAN)` adds `xStart + distanceToEndPoint` (`:586`) and `setOrientation(ELEVATION)` `elevationStart +
+  distanceToEndPoint` (`:590`) from locals, and `createDimensionLine()` passes `getXStart()`, `getYStart()`, `getElevationStart()`, `getXEnd()`, `getYEnd()`,
+  `getElevationEnd()` and `getOffset()` to a method of `float`s (`:731-732`), in that order. Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC unboxed null`): `Cannot invoke "java.lang.Float.floatValue()" because "this.pitch" is null`,
+  `because "xStart" is null`, `because "elevationStart" is null` and `because the return value of "...DimensionLineController.getXEnd()" is null` (each getter).
+- Before: the null went on: `null !== 0` made the PLAN orientation set the pitch, `null + 5` was 5 (an end point at 5 given to a line with no start), and the
+  line was created with a coordinate rounded from null to 0.
+- After: a private `unboxed(value, because)` throws Java's message at each of those places, in Java's order (a PLAN orientation with a null pitch throws before it
+  changes the end point; the other two throw after the setters Java has called, which change nothing on a null start).
+- Proof: "throws Java's NullPointerException where it unboxes a null Float ... (DLC:574, 586-590, 717-718, 731-732 ...)" (`DimensionLineController.test.mjs`), red before
+  the fix (no `X` line for the first PLAN, the end point 5 set, a line made for each missing value).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

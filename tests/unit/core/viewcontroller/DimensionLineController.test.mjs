@@ -497,6 +497,34 @@ test('DimensionLineController(Home, float, float, ...) holds the floats of its p
   compare(t, 'DLC creation floats');
 });
 
+test('DimensionLineController throws Java\'s NullPointerException where it unboxes a null Float (DLC:574, 586-590, 717-718, 731-732; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = () => new DimensionLineController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  const n0 = make();
+  t.act('setOrientation PLAN with no pitch', () => n0.setOrientation(PLAN));
+  t.act('setOrientation ELEVATION with no pitch', () => n0.setOrientation(ELEVATION));
+  t.line(`S ${P.state(n0)}`);
+  const n1 = make();
+  n1.setPitch(1);
+  n1.setDistanceToEndPoint(5);
+  t.act('setOrientation PLAN with a distance and no start', () => n1.setOrientation(PLAN));
+  t.act('setOrientation ELEVATION with a distance and no start', () => n1.setOrientation(ELEVATION));
+  t.line(`S ${P.state(n1)}`);
+  for (const what of ['xStart', 'yStart', 'elevationStart', 'xEnd', 'yEnd', 'elevationEnd', 'offset', 'visibleIn3D', 'pitch']) {
+    const hc = new Home();
+    const support = t.undoSupport();
+    const c = new DimensionLineController(hc, 1, 2, tracePreferences(page, t), t.viewFactory(), support);
+    t.act(`createDimensionLine without ${what}`, () => {
+      c.setOrientation(DIAGONAL);
+      c[`set${what[0].toUpperCase()}${what.slice(1)}`](null);
+      c.createDimensionLine();
+    });
+    t.line(`S lines=${hc.getDimensionLines().length} edits=${support.edits.length} ${P.S.sel(hc)}`);
+  }
+  compare(t, 'DLC unboxed null');
+});
+
 test('DimensionLineController does the float arithmetic of the end point and of the elevation shift on floats (DLC:535-539, 931-936; printed by OpenJDK 21)', () => {
   // searched for in the core (floats whose double arithmetic gives another float than the float one) and printed by OpenJDK 21
   const t = tracer(page);
@@ -529,6 +557,68 @@ test('DimensionLineController does the float arithmetic of the end point and of 
   t.line(`S ${P.state(cs)}`);
   t.line(`H ${homeLine(t, P, hs, e1, p1)}`);
   compare(t, 'DLC float arithmetic');
+});
+
+test('DimensionLineController.createDimensionLine makes the line the controller describes, posts one edit, and undo and redo restore the home (DLC:97-121, 715-810; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const h7 = new Home();
+  const pre = t.label(new page.Label('pre', 0, 0), 'pre');
+  h7.addLabel(pre);
+  h7.setSelectedItems([pre]);
+  h7.setBasePlanLocked(true);
+  const s7 = t.undoSupport();
+  const c7 = new DimensionLineController(h7, 100.1, 200.2, tracePreferences(page, t), t.viewFactory(), s7);
+  t.line(`S ${P.state(c7)}`);
+  t.act('getView', () => c7.getView());
+  t.act('create', () => c7.createDimensionLine());
+  const m7 = t.label(nth(h7.getDimensionLines(), 0), 'm7');
+  t.line(`H ${homeLine(t, P, h7, m7)}`);
+  t.act('undo', () => s7.edits[0].undo());
+  t.line(`H ${homeLine(t, P, h7)}`);
+  t.act('redo', () => s7.edits[0].redo());
+  t.line(`H ${homeLine(t, P, h7, m7)}`);
+  t.act('undo again', () => {
+    s7.edits[0].undo();
+    s7.edits[0].undo();
+  });
+  const h8 = new Home(262.5);
+  const c8 = new DimensionLineController(h8, 0.3, 0.7, tracePreferences(page, t), t.viewFactory(), null);
+  t.line(`S ${P.state(c8)}`);
+  t.act('create with every value', () => {
+    c8.setOrientation(PLAN);
+    c8.setDistanceToEndPoint(7.62);
+    c8.setOffset(0.1);
+    c8.setLengthFontSize(16777217);
+    c8.setColor(0xFF0A0B0C | 0);
+    c8.setVisibleIn3D(false);
+    c8.setPitch(0.25);
+    c8.createDimensionLine();
+  });
+  const m8 = t.label(nth(h8.getDimensionLines(), 0), 'm8');
+  t.line(`S ${P.state(c8)}`);
+  t.line(`H ${homeLine(t, P, h8, m8)}`);
+  t.act('create with the default values, the font size and the colour unset', () => {
+    c8.setLengthFontSize(null);
+    c8.setColor(null);
+    c8.createDimensionLine();
+  });
+  const m9 = t.label(nth(h8.getDimensionLines(), 1), 'm9');
+  t.line(`H ${homeLine(t, P, h8, m9)}`);
+  t.act('null home in the creation constructor', () => new DimensionLineController(null, 1, 2, tracePreferences(page, t), t.viewFactory(), null));
+  t.act('null preferences in the creation constructor', () => new DimensionLineController(new Home(), 1, 2, null, t.viewFactory(), null));
+  const h10 = new Home();
+  const c10 = new DimensionLineController(h10, 0, 0, tracePreferences(page, t), t.viewFactory(), null);
+  const unit = page.LengthUnit.INCH;
+  t.act('set 10.5 inches, 4 inches and 96 inches', () => {
+    c10.setOffset(unit.unitToCentimeter(10.5));
+    c10.setLengthFontSize(unit.unitToCentimeter(4));
+    c10.setDistanceToEndPoint(unit.unitToCentimeter(96));
+    c10.createDimensionLine();
+  });
+  t.line(`S ${P.state(c10)}`);
+  t.line(`H ${homeLine(t, P, h10, t.label(nth(h10.getDimensionLines(), 0), 'm10'))}`);
+  compare(t, 'DLC create');
 });
 
 test('DimensionLineController.modifyDimensionLines applies the edited values, posts one edit, and undo and redo restore the lines and the selection (DLC:815-1027; printed by OpenJDK 21)', () => {

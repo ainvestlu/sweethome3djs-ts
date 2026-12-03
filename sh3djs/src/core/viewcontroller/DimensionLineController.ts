@@ -516,6 +516,26 @@ class DimensionLineController implements Controller {
     }
 
     /**
+     * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws the <code>NullPointerException</code> OpenJDK 21 gives,
+     * <code>because</code> being what its message names (the field, the local or the call).
+     */
+    static unboxed(value: number, because: string): number {
+        if (value == null) {
+            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
+        }
+        return value;
+    }
+
+    /** Returns <code>value</code>, the answer of <code>isVisibleIn3D</code>, as Java unboxes a <code>Boolean</code> (defect 378). */
+    static unboxedBoolean(value: boolean): boolean {
+        if (value == null) {
+            throw new TypeError('Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of '
+                + '"com.eteks.sweethome3d.viewcontroller.DimensionLineController.isVisibleIn3D()" is null');
+        }
+        return value;
+    }
+
+    /**
      * Returns the edited distance to end point.
      * @return {number}
      */
@@ -529,6 +549,9 @@ class DimensionLineController implements Controller {
             this.orientation = orientation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ORIENTATION", oldOrientation, orientation);
             if (updateEndPointAndPitch){
+                if (orientation === DimensionLineController.DimensionLineOrientation.PLAN && this.pitch == null){
+                    throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.pitch" is null'); // Java unboxes the field (defect 378)
+                }
                 if (orientation === DimensionLineController.DimensionLineOrientation.PLAN && this.pitch !== 0 && this.pitch !== Math.fround(Math.PI / 2)){
                     this.setPitch(0.0);
                 }
@@ -540,11 +563,11 @@ class DimensionLineController implements Controller {
                     if (orientation === DimensionLineController.DimensionLineOrientation.PLAN){
                         this.setElevationEnd(elevationStart, false);
                         this.setYEnd(yStart, false);
-                        this.setXEnd(xStart + distanceToEndPoint, false);
+                        this.setXEnd(DimensionLineController.unboxed(xStart, '"xStart"') + distanceToEndPoint, false);
                     } else if (orientation === DimensionLineController.DimensionLineOrientation.ELEVATION){
                         this.setXEnd(xStart, false);
                         this.setYEnd(yStart, false);
-                        this.setElevationEnd(elevationStart + distanceToEndPoint, false);
+                        this.setElevationEnd(DimensionLineController.unboxed(elevationStart, '"elevationStart"') + distanceToEndPoint, false);
                     }
                 }
             }
@@ -717,15 +740,15 @@ class DimensionLineController implements Controller {
         const oldSelection: Array<Selectable> = this.home.getSelectedItems();
         const basePlanLocked: boolean = this.home.isBasePlanLocked();
         const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-        const dimensionLine: DimensionLine = this.createDimensionLine$float$float$float$float$float$float$float(this.getXStart(), this.getYStart(), this.getElevationStart(), this.getXEnd(), this.getYEnd(), this.getElevationEnd(), this.getOffset());
+        const dimensionLine: DimensionLine = this.createDimensionLine$float$float$float$float$float$float$float(DimensionLineController.unboxed(this.getXStart(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()"'), DimensionLineController.unboxed(this.getYStart(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYStart()"'), DimensionLineController.unboxed(this.getElevationStart(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationStart()"'), DimensionLineController.unboxed(this.getXEnd(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXEnd()"'), DimensionLineController.unboxed(this.getYEnd(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYEnd()"'), DimensionLineController.unboxed(this.getElevationEnd(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationEnd()"'), DimensionLineController.unboxed(this.getOffset(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getOffset()"'));
         const fontSize: number = this.getLengthFontSize();
         if (fontSize != null){
             const style: TextStyle = this.preferences.getDefaultTextStyle(DimensionLine).deriveStyleWithFontSize(fontSize);
             dimensionLine.setLengthStyle(style);
         }
         dimensionLine.setColor(this.getColor());
-        dimensionLine.setVisibleIn3D(this.isVisibleIn3D());
-        dimensionLine.setPitch(this.getPitch());
+        dimensionLine.setVisibleIn3D(DimensionLineController.unboxedBoolean(this.isVisibleIn3D())); // Java unboxes it (defect 378)
+        dimensionLine.setPitch(DimensionLineController.unboxed(this.getPitch(), 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getPitch()"')); // Java unboxes it (defect 378)
         DimensionLineController.doAddAndSelectDimensionLine(this.home, dimensionLine, false);
         if (this.undoSupport != null){
             const undoableEdit: javax.swing.undo.UndoableEdit = new DimensionLineController.DimensionLineCreationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, dimensionLine);

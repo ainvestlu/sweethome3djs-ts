@@ -1015,7 +1015,7 @@
 #     act("redo", () -> e7.get(0).redo());
 #     line("H " + dcHome(h7, m7));
 #     act("undo again", () -> { e7.get(0).undo(); e7.get(0).undo(); });
-#     final Home h8 = new Home(262.3f);
+#     final Home h8 = new Home(262.5f);
 #     final DimensionLineController c8 = new DimensionLineController(h8, 0.3f, 0.7f, new Prefs(), factory(), null);
 #     line("S " + dcState(c8));
 #     act("create with every value", () -> {
@@ -2138,7 +2138,7 @@ A redo
 H [m7 xs=100.1 ys=200.2 es=0.0 xe=100.1 ye=200.2 ee=250.0 off=20.0 pitch=-1.5707964 color=null v3d=true style=TS(null 18.0 false false CENTER)] lines=1 sel=m7, locked=false allLevels=false
 A undo again
 X javax.swing.undo.CannotUndoException: null
-S xs=0.3 ys=0.7 es=0.0 xe=0.3 ye=0.7 ee=262.3 dist=262.3 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+S xs=0.3 ys=0.7 es=0.0 xe=0.3 ye=0.7 ee=262.5 dist=262.5 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
 A create with every value
 S xs=0.3 ys=0.7 es=0.0 xe=7.92 ye=0.7 ee=0.0 dist=7.62 editable=true orient=PLAN off=0.1 size=1.6777216E7 color=-16119028 v3d=false pitch=0.25
 H [m8 xs=0.3 ys=0.7 es=0.0 xe=7.92 ye=0.7 ee=0.0 off=0.1 pitch=0.25 color=-16119028 v3d=false style=TS(null 1.6777216E7 false false CENTER)] lines=1 sel=m8, locked=false allLevels=false
