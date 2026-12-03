@@ -434,17 +434,14 @@ by a ruling, or carried here. Its Conventions paragraph holds, with plan 4's rul
     plan 4, Task 5's second re-review).
 
 **Found by the io wave** (for the viewcontroller wave; the convention is ruling T6-4, "Rulings of the io wave")
-23. `Wall`, `Room`, `Label`, `Polyline`, `DimensionLine`, `Compass` and the cameras store a double argument from a controller as
-    given, where Java's float parameter takes its float: apply `Math.fround` at each Java float parameter a controller reaches, as
-    defect 290 did for the furniture classes (`PlanController` and the wall, room, label, polyline, dimension, compass and camera
-    controllers). Until then a plan-drawn shape can be one ulp off Java in memory; a saved file stays exact, because the writer rounds.
-    The catalog reaches the same flaw from page code (final review of the io wave, M2): `sh3djs/src/DefaultFurnitureCatalog.js` reads a
-    piece's width, depth and height (`:294-296`), its model rotation (`:450`) and its sashes (`:498`) with JavaScript's `parseFloat`,
-    and nothing rounds them, so `CatalogPieceOfFurniture` (and `CatalogDoorOrWindow`, `CatalogLight`, `CatalogShelfUnit`, `Sash`) keep
-    the doubles and `HomePieceOfFurniture` copies them: a piece dropped from the catalog holds `94.4` where Java's float constructor
-    parameter gives `94.4f`, and `setWidth(piece.getWidth())` then rounds, stores and fires a change where Java does nothing (35 of the
-    300 sizes of the bundled `DefaultFurnitureCatalog.json` are not floats). Round at the catalog classes' Java float constructor
-    parameters, by T6-4's convention.
+23. *Done in viewcontroller plan 1, Task 7 (defects 325-337; `docs/FORK.md`, "Java's floats at the model's float parameters")*. `Wall`, `Room`,
+    `Label`, `Polyline`, `DimensionLine`, `Compass`, `Camera`, `ObserverCamera`, `CatalogPieceOfFurniture` (and `CatalogLight`,
+    `CatalogDoorOrWindow`, `CatalogShelfUnit`, `Sash` through or beside it) took a double where Java's float parameter takes its float:
+    `Math.fround` now sits at entry of each Java `float` and `Float` parameter of the public constructors and mutators, float arrays
+    included (ruling V1-T7-1: copied arrays hold the floats; a kept reference stays when every element is a float, else a rounded copy);
+    defect 337 rounded `Compass`'s default latitude and longitude. The 35 non-float sizes of the bundled catalogue hold their floats, and
+    `setWidth(piece.getWidth())` on a home copy fires nothing. Item 24 (the hit-test queries) stays with plan 4; the catalogue page code's
+    own double arithmetic is item 39, `LightSource` and `BoxBounds` item 37.
 24. The furniture classes' hit-test queries (`containsPoint`, the `is*PointAt` methods, `isNameCenterPointAt`, `intersectsRectangle`)
     take Java float parameters that `PlanController` passes as doubles, unrounded (defect 290 rounded the mutators only): round at
     entry as item 23, or in the controller's call, and settle which with the same witness search as defects 110-141.
@@ -504,17 +501,20 @@ dialogs are stubs: item 15)
     `CannotUndoException`'s constructor returns `_super.call(this) || this`, which is a new `Error`): the exception is no instance of
     its class, has no `__classes` and an empty message where Java's is `null`. `PageSetupController.test.mjs` tells the two apart by
     their place in the trace. Fix in the vendored class (or its bridge in `core.js`) when a controller must catch it.
-36. `ModelMaterialsController.setModelRotation(float[][])` (and the other controllers' float arrays, `modelRotation` of the furniture
-    controllers) holds the caller's array by reference: Java's `float[][]` cannot hold a double, so a JS caller passing doubles (the
-    page's catalog reader, `DefaultFurnitureCatalog.js:450`) leaves them in the model. This is item 23's class, for arrays:
-    `CatalogPieceOfFurniture`'s `float[][] modelRotation` constructor parameter is in plan 1, Task 7's file list, and **Task 7 decides
-    whether item 23's "every Java float parameter" covers float arrays** (rounding each cell at entry, or at the page's reader) so
-    the mismatch is not lost between plans.
+36. *Resolved by Task 7 (ruling V1-T7-1)*. `ModelMaterialsController.setModelRotation(float[][])` and the other controllers' float arrays
+    hold the caller's array by reference, as Java does; "every Java float parameter" of item 23 covers float arrays, so
+    `CatalogPieceOfFurniture`'s `modelRotation` is rounded into its deep clone (defect 333), and `Room`, `Polyline` and `CatalogShelfUnit`
+    round their points, dash pattern and shelf elevations (defects 326, 328, 335). A controller that keeps a rotation array of its own
+    (plans 2 and 3) rounds it where Java's `float[][]` cannot hold a double.
 37. `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
     (`new Baseboard(7.62, 10.1, null, null)` holds `7.62` and `10.1`, Java's float parameters the floats `7.619999885559082` and
     `10.100000381469727`), and swaps thickness and height as Java's public constructor does (`this(height, thickness, ...)`,
     `Baseboard.java:47-49`, kept on purpose, the test pins it). `BaseboardChoiceController` takes the floats of what it is given
     (defect 316), so a baseboard of the room or wall controllers reaches it as stored.
+    Likewise `LightSource` (`LightSource.ts:43-48`; `LightSource.java:40`, `:48`: `float x, y, z`) and `BoxBounds` (`BoxBounds.ts:40-46`;
+    `BoxBounds.java:42-43`: `float xLower, yLower, zLower, xUpper, yUpper, zUpper`) hold the doubles their constructors are given
+    (ruling V1-T7-R2: stage-3 model files outside item 23's list, carried beside `Baseboard`); the page's reader builds both
+    (`DefaultFurnitureCatalog.js:558-563`, `:611-613`).
 38. `add/removePropertyChangeListener(Property, listener)` with a null property: Java throws a `NullPointerException` at `property.name()`; the
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
@@ -524,6 +524,13 @@ dialogs are stubs: item 15)
     (plan 2); `UserPreferencesController` (plan 2); `HomeFurnitureController` (plan 3); `PlanController` (plan 4). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
+39. `sh3djs/src/DefaultFurnitureCatalog.js` computes in doubles where Java's `DefaultFurnitureCatalog` works in floats (page code, found by
+    plan 1, Task 7): the wall thickness and distance of a door or window (`:336-339`), the model rotation (`:450-452`), the sashes
+    (`:498-502`: `parseFloat(...) / width`, `* Math.PI / 180`), the light sources (`:558-563`), the shelf elevations (`:584`) and the shelf
+    boxes (`:611-613`). The model rounds each value it is given (defects 333-336), so a quotient can differ from Java's float quotient in the
+    last bit; the page's `width` and `depth` are the parsed doubles, not floats. No bundled value was found to differ; when the page is next
+    edited, `Math.fround` the operands as Java's floats. The page-reader tests (`CatalogPieceOfFurniture.test.mjs`) expect the floats of the
+    page's arithmetic.
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
 the lists `HomeFurnitureGroup` and `Home` return, copies where Java returns unmodifiable views (the JS edition's design, plan 4,

@@ -574,6 +574,7 @@ the 15 counted are, in order:
 | 334 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogDoorOrWindow` stored `wallThickness` and `wallDistance` as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 334)"` |
 | 335 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `CatalogShelfUnit` copied the shelf elevations as the doubles given, where Java's `float []` holds floats | `git log --grep "(defect 335)"` |
 | 336 | viewcontroller wave, plan 1, Task 7 (item 23): the constructor of `Sash` stored its five values as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 336)"` |
+| 337 | viewcontroller wave, plan 1, Task 7 fix round 1: `Compass`'s default latitude and longitude were the doubles of `Math.toRadians`, where Java casts both to float (`Compass.java:1070-1071`) | `git log --grep "(defect 337)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5069,10 +5070,10 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
   test now gives `Math.fround(-Math.PI / 2)` (it gave `-Math.PI / 2` and expected it back) and the page reader test expects the floats
   of its sash values.
 
-### Java's floats at the model's float parameters: the task, its rulings and what it carries (2026-12-03, viewcontroller wave, plan 1, Task 7; defects 325-336)
+### Java's floats at the model's float parameters: the task, its rulings and what it carries (2026-12-03, viewcontroller wave, plan 1, Task 7; defects 325-337)
 
 Item 23 of the carry list, ruling V1-G: defects 325 `Wall`, 326 `Room`, 327 `Label`, 328 `Polyline`, 329 `DimensionLine`, 330 `Compass`, 331
-`Camera`, 332 `ObserverCamera`, 333 `CatalogPieceOfFurniture`, 334 `CatalogDoorOrWindow`, 335 `CatalogShelfUnit`, 336 `Sash`; one commit each,
+`Camera`, 332 `ObserverCamera`, 333 `CatalogPieceOfFurniture`, 334 `CatalogDoorOrWindow`, 335 `CatalogShelfUnit`, 336 `Sash`; one commit each (337, `Compass`'s default latitude and longitude, in the fix round),
 `Math.fround` at entry of every Java `float` and `Float` parameter of the public constructors and mutators (defect 290's idiom; getters and
 the hit-test queries, item 24, are out of scope).
 
@@ -5085,14 +5086,29 @@ the hit-test queries, item 24, are out of scope).
   no defect number; a test of its own (`CatalogLight.test.mjs`) pins the floats it now holds, under defect 333. Likewise `ObserverCamera`'s
   constructors and its `setYaw`, `setX`, `setY`, `setZ` overrides reach `Camera`'s rounded setters (defect 331) and are pinned in defect 332's test.
   Cost if wrong: none (numbering only).
+- **V1-T7-R1** (the controller's): `Compass`'s default latitude and longitude, `(float)Math.toRadians(...)` in Java (`Compass.java:1070-1071`),
+  are a defect of their own, 337, not part of 330: they are not parameters. Cost if wrong: numbering only.
+- **V1-T7-R2** (the controller's): `LightSource` (`LightSource.java:40`, `:48`) and `BoxBounds` (`BoxBounds.java:42-43`) store doubles where Java's
+  constructor parameters are floats; stage-3 model files outside item 23's list, carried beside `Baseboard` (`docs/REFACTOR.md` item 37).
+  Cost if wrong: a light source or a shelf box of the catalogue keeps a double until the carry is taken.
 - **V1-T7-3:** `Compass.GeographicPoint`'s constructor takes floats but belongs to a private class: left.
-- **Carried, page code** (not fixed here, `DefaultFurnitureCatalog.js`): it divides and multiplies in doubles where Java's reader works in
+- **Carried, page code** (not fixed here, `docs/REFACTOR.md` item 39; `DefaultFurnitureCatalog.js`): it divides and multiplies in doubles where Java's reader works in
   floats (`:336-339` the wall values, `:450-452` the model rotation, `:498-502` the sashes, `:558-563` the light sources, `:584` the shelf
   elevations, `:611-613` the shelf boxes). The model rounds each value it is given, so a quotient may differ from Java's in the last bit;
   none of the bundled catalogue's values was found to. The 35 non-float sizes of `DefaultFurnitureCatalog.json` (6 widths, 14 depths, 15
   heights) now hold their floats, and `setWidth` of a home copy fires nothing (defect 333's test).
 - **Coverage record:** one drop, `DimensionLine.ts` branches 109 of 109 to 108 of 108 (every branch still covered; v8 counts one range less
   for the constructor's four shapes once one block of roundings follows them), taken with `--allow-drop` in defect 329's commit.
+
+### Compass's default latitude and longitude were doubles (2026-12-03, viewcontroller wave, plan 1, Task 7 fix round 1; defect 337)
+
+- Java: the constructor sets `this.latitude = (float)Math.toRadians(point.getLatitudeInDegrees())` and the longitude likewise
+  (`Compass.java:1070-1071`): floats.
+- Before: `Compass.ts` stored `Math.toRadians(...)`, a double. Since defect 330 rounds `setLatitude`'s argument, `new Compass(0, 0, 10)` then
+  `setLatitude(getLatitude())` fired `LATITUDE` where Java fires nothing (the float it holds equals the float it is given).
+- After: `Math.fround` at both lines (ruling V1-T7-R1: its own defect, not part of 330).
+- Proof: "the default latitude and longitude are the floats Java casts, so writing them back fires nothing (Compass.java:1070-1071,
+  defect 337)" (`Compass.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

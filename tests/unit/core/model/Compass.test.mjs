@@ -367,3 +367,32 @@ test('the float parameters of the constructors, the setters and move take the fl
   moved.move(0.2, 0.7);
   assert.deepEqual([moved.getX(), moved.getY()], [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))]);
 });
+
+test('the default latitude and longitude are the floats Java casts, so writing them back fires nothing (Compass.java:1070-1071, defect 337)', () => {
+  // Compass.java:1070-1071: this.latitude = (float)Math.toRadians(point.getLatitudeInDegrees()), the longitude likewise. A default
+  // (Greenwich: 51.466667 degrees north, 0.0 east) held as a double read back through setLatitude(getLatitude()) fired LATITUDE
+  const f = Math.fround;
+  const compass = new Compass(0, 0, 10);
+  assert.equal(compass.getLatitude(), f(compass.getLatitude()));
+  assert.equal(compass.getLongitude(), f(compass.getLongitude()));
+  assert.equal(compass.getLatitude(), f((f(51.466667) * Math.PI) / 180));
+  const heard = [];
+  compass.addPropertyChangeListener((event) => heard.push(event.getPropertyName()));
+  compass.setLatitude(compass.getLatitude());
+  compass.setLongitude(compass.getLongitude());
+  assert.deepEqual(heard, []);
+});
+
+test('move takes the float of dx and dy before it adds: a double that is not a float moves as its float (Compass.java:308, defect 330)', () => {
+  // Compass.java:308: float dx, dy added to float coordinates. Double-rounding witness: x = 1 + 2^-23, dx = 2^-24 - 2^-50, whose float is
+  // 2^-24: Java's float sum x + 2^-24 is a tie that rounds to even, 1.000000238418579; the double sum x + dx rounds to 1.0000001192092896
+  const x = 1 + 2 ** -23;
+  const d = 2 ** -24 - 2 ** -50;
+  assert.equal(Math.fround(x + Math.fround(d)), 1.000000238418579);
+  assert.equal(Math.fround(x + d), 1.0000001192092896);
+  const compass = new Compass(x, x, 3);
+  compass.move(d, 0);
+  assert.deepEqual([compass.getX(), compass.getY()], [1.000000238418579, x]);
+  compass.move(0, d);
+  assert.equal(compass.getY(), 1.000000238418579);
+});

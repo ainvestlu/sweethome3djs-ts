@@ -622,3 +622,17 @@ test('the float parameters of the constructors, the setters and move take the fl
   assert.deepEqual([moved.getXStart(), moved.getYStart(), moved.getXEnd(), moved.getYEnd()],
     [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7)), f(f(1.3) + f(0.2)), f(f(2.7) + f(0.7))]);
 });
+
+test('move takes the float of dx and dy before it adds: a double that is not a float moves as its float (DimensionLine.java:642, defect 329)', () => {
+  // DimensionLine.java:642: float dx, dy added to float coordinates. Double-rounding witness: x = 1 + 2^-23, dx = 2^-24 - 2^-50, whose float is
+  // 2^-24: Java's float sum x + 2^-24 is a tie that rounds to even, 1.000000238418579; the double sum x + dx rounds to 1.0000001192092896
+  const x = 1 + 2 ** -23;
+  const d = 2 ** -24 - 2 ** -50;
+  assert.equal(Math.fround(x + Math.fround(d)), 1.000000238418579);
+  assert.equal(Math.fround(x + d), 1.0000001192092896);
+  const line = new DimensionLine(x, x, x, x, 5);
+  line.move(d, 0);
+  assert.deepEqual([line.getXStart(), line.getXEnd(), line.getYStart(), line.getYEnd()], [1.000000238418579, 1.000000238418579, x, x]);
+  line.move(0, d);
+  assert.deepEqual([line.getYStart(), line.getYEnd()], [1.000000238418579, 1.000000238418579]);
+});

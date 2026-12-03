@@ -816,12 +816,12 @@ test('the page\'s catalog reader builds a door or window with the 35-argument co
   // shelves below
   assert.equal(piece.getCutOutShape(), 'M0,0 L1,0 L1,1 z');
   assert.equal(piece.getWallThickness(), 0.5);
-  assert.equal(piece.getWallDistance(), Math.fround(0.2)); // 10f / 50f, the float the model stores (defect 334)
+  assert.equal(piece.getWallDistance(), Math.fround(0.2)); // the float of the page's double 10 / 50 (carried page arithmetic, docs/REFACTOR.md item 39; defect 334)
   assert.equal(piece.isWallCutOutOnBothSides(), false);
   assert.equal(piece.isWidthDepthDeformable(), false);
   const [sash] = piece.getSashes();
   assert.deepEqual([sash.getXAxis(), sash.getYAxis(), sash.getWidth(), sash.getStartAngle(), sash.getEndAngle()],
-    [0.2, 0.5, 0.8, 0, Math.PI / 2].map(Math.fround)); // the floats the model stores (defect 336)
+    [0.2, 0.5, 0.8, 0, Math.PI / 2].map(Math.fround)); // the floats of the page's double arithmetic (carried, docs/REFACTOR.md item 39; defect 336)
 });
 
 test('the page\'s catalog reader builds a light with the 33-argument constructor (DefaultFurnitureCatalog.js:357)', () => {

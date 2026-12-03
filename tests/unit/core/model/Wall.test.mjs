@@ -1183,7 +1183,8 @@ test('the float parameters of the constructors, the setters and move take the fl
     ['setArcExtent', 'getArcExtent', 0.3, 'ARC_EXTENT'], ['setHeight', 'getHeight', 94.4, 'HEIGHT'],
     ['setHeightAtEnd', 'getHeightAtEnd', 1e-7, 'HEIGHT_AT_END']];
   for (const [setter, getter, value, name] of setters) {
-    const value2 = value * 3; // not the value held: the first call fires, its twins do not
+    const value2 = value * 3 + 0.1; // not the value held, and not a float itself: the first call fires, its twins do not
+    assert.notEqual(f(value2), value2, setter);
     events.length = 0;
     wall[setter](value2);
     assert.equal(wall[getter](), f(value2), setter);
@@ -1200,4 +1201,18 @@ test('the float parameters of the constructors, the setters and move take the fl
   const moved = new Wall(f(0.1), f(0.2), f(1.3), f(2.7), 5, 250);
   moved.move(0.2, 0.7); // doubles: Wall.java:1185 takes floats, so f(0.1) + f(0.2) as in the earlier test
   assert.deepEqual([moved.getXStart(), moved.getYStart(), moved.getXEnd(), moved.getYEnd()], [f(0.3), f(0.9), f(1.5), f(3.4)]);
+});
+
+test('move takes the float of dx and dy before it adds: a double that is not a float moves as its float (Wall.java:1185, defect 325)', () => {
+  // Wall.java:1185: float dx, dy added to float coordinates. Double-rounding witness: x = 1 + 2^-23, dx = 2^-24 - 2^-50, whose float is
+  // 2^-24: Java's float sum x + 2^-24 is a tie that rounds to even, 1.000000238418579; the double sum x + dx rounds to 1.0000001192092896
+  const x = 1 + 2 ** -23;
+  const d = 2 ** -24 - 2 ** -50;
+  assert.equal(Math.fround(x + Math.fround(d)), 1.000000238418579);
+  assert.equal(Math.fround(x + d), 1.0000001192092896);
+  const wall = new Wall(x, x, x, x, 5, 250);
+  wall.move(d, 0);
+  assert.deepEqual([wall.getXStart(), wall.getXEnd(), wall.getYStart(), wall.getYEnd()], [1.000000238418579, 1.000000238418579, x, x]);
+  wall.move(0, d);
+  assert.deepEqual([wall.getYStart(), wall.getYEnd()], [1.000000238418579, 1.000000238418579]);
 });

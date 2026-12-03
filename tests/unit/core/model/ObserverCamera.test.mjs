@@ -360,3 +360,17 @@ test('the float parameters of the constructors, setPlanScale, the setters and mo
   moved.move(0.2, 0.7);
   assert.deepEqual([moved.getX(), moved.getY()], [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))]);
 });
+
+test('move takes the float of dx and dy before it adds: a double that is not a float moves as its float (ObserverCamera.java:298, defect 332)', () => {
+  // ObserverCamera.java:298: float dx, dy added to float coordinates. Double-rounding witness: x = 1 + 2^-23, dx = 2^-24 - 2^-50, whose float is
+  // 2^-24: Java's float sum x + 2^-24 is a tie that rounds to even, 1.000000238418579; the double sum x + dx rounds to 1.0000001192092896
+  const x = 1 + 2 ** -23;
+  const d = 2 ** -24 - 2 ** -50;
+  assert.equal(Math.fround(x + Math.fround(d)), 1.000000238418579);
+  assert.equal(Math.fround(x + d), 1.0000001192092896);
+  const camera = new ObserverCamera(x, x, 170, 0, 0, 1);
+  camera.move(d, 0);
+  assert.deepEqual([camera.getX(), camera.getY()], [1.000000238418579, x]);
+  camera.move(0, d);
+  assert.equal(camera.getY(), 1.000000238418579);
+});

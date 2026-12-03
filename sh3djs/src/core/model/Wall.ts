@@ -1031,7 +1031,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
 
     /** Moves this wall of (<code>dx</code>, <code>dy</code>) units, its ends the float sums Java stores (Wall.java:1185-1190, defect 283). */
     public move(dx: number, dy: number): void {
-        dx = Math.fround(dx); // Java's float parameters (defect 325)
+        dx = Math.fround(dx); // Java's float parameters (Wall.java:1185, defect 325)
         dy = Math.fround(dy);
         this.setXStart(Math.fround(this.getXStart() + dx));
         this.setYStart(Math.fround(this.getYStart() + dy));

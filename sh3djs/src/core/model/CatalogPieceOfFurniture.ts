@@ -274,7 +274,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         this.staircaseCutOutShape = staircaseCutOutShape;
         // CPF:834-838: no rotation is the identity, a rotation is copied
         this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION
-            : CatalogPieceOfFurniture.deepClone(modelRotation).map((row) => row.map((value) => Math.fround(value)));
+            : modelRotation.map((row) => row.map((value) => Math.fround(value)));
         this.modelFlags = modelFlags;
         this.modelSize = modelSize;
         this.creator = creator;

@@ -100,8 +100,8 @@ class Compass extends HomeObject implements Selectable {
         // The point of the default zone, which the table holds (Compass.java:1024): Java's fallback to "Etc/GMT"
         // (Compass.java:1066-1069), for a default zone missing from the table, cannot happen
         const point = Compass.getTimeZoneGeographicPoints()[Compass.DEFAULT_TIME_ZONE];
-        this.latitude = Math.toRadians(point.getLatitudeInDegrees());
-        this.longitude = Math.toRadians(point.getLongitudeInDegrees());
+        this.latitude = Math.fround(Math.toRadians(point.getLatitudeInDegrees())); // (float) as Compass.java:1070 casts (defect 337)
+        this.longitude = Math.fround(Math.toRadians(point.getLongitudeInDegrees())); // (float), Compass.java:1071 (defect 337)
     }
 
     /** Returns the abscissa of the center of this compass. */

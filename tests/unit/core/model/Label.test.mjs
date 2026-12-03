@@ -385,3 +385,17 @@ test('the float parameters of the constructors, the setters and move take the fl
   moved.move(0.2, 0.7);
   assert.deepEqual([moved.getX(), moved.getY()], [f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))]);
 });
+
+test('move takes the float of dx and dy before it adds: a double that is not a float moves as its float (Label.java:348, defect 327)', () => {
+  // Label.java:348: float dx, dy added to float coordinates. Double-rounding witness: x = 1 + 2^-23, dx = 2^-24 - 2^-50, whose float is
+  // 2^-24: Java's float sum x + 2^-24 is a tie that rounds to even, 1.000000238418579; the double sum x + dx rounds to 1.0000001192092896
+  const x = 1 + 2 ** -23;
+  const d = 2 ** -24 - 2 ** -50;
+  assert.equal(Math.fround(x + Math.fround(d)), 1.000000238418579);
+  assert.equal(Math.fround(x + d), 1.0000001192092896);
+  const label = new Label('t', x, x);
+  label.move(d, 0);
+  assert.deepEqual([label.getX(), label.getY()], [1.000000238418579, x]);
+  label.move(0, d);
+  assert.equal(label.getY(), 1.000000238418579);
+});

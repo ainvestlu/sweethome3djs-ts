@@ -957,3 +957,17 @@ test('the float parameters of the constructors, the setters, the points, the das
   dashed.setDashPattern(exactPattern);
   assert.equal(dashGiven.find((entry) => entry[0] === 'DASH_PATTERN' && entry[1] === exactPattern)[1], exactPattern);
 });
+
+test('move takes the float of dx and dy before it adds: a double that is not a float moves as its float (Polyline.java:746, defect 328)', () => {
+  // Polyline.java:746: float dx, dy added to float coordinates. Double-rounding witness: x = 1 + 2^-23, dx = 2^-24 - 2^-50, whose float is
+  // 2^-24: Java's float sum x + 2^-24 is a tie that rounds to even, 1.000000238418579; the double sum x + dx rounds to 1.0000001192092896
+  const x = 1 + 2 ** -23;
+  const d = 2 ** -24 - 2 ** -50;
+  assert.equal(Math.fround(x + Math.fround(d)), 1.000000238418579);
+  assert.equal(Math.fround(x + d), 1.0000001192092896);
+  const line = new Polyline(pageArray(page, [[x, x], [x, x]]));
+  line.move(d, 0);
+  assert.deepEqual(plain(line.getPoints()), [[1.000000238418579, x], [1.000000238418579, x]]);
+  line.move(0, d);
+  assert.deepEqual(plain(line.getPoints()), [[1.000000238418579, 1.000000238418579], [1.000000238418579, 1.000000238418579]]);
+});
