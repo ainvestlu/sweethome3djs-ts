@@ -123,6 +123,13 @@ class Camera extends HomeObject {
             this.time = timeOrLens as number;
             this.lens = lens as Camera.Lens | null;
         }
+        // Java's float parameters of the constructors (Camera.java:65-103, defect 331)
+        this.x = Math.fround(this.x);
+        this.y = Math.fround(this.y);
+        this.z = Math.fround(this.z);
+        this.yaw = Math.fround(this.yaw);
+        this.pitch = Math.fround(this.pitch);
+        this.fieldOfView = Math.fround(this.fieldOfView);
         this.lensName = null;
         this.renderer = null;
     }
@@ -157,6 +164,7 @@ class Camera extends HomeObject {
 
     /** Sets the yaw angle in radians of this camera (around the vertical axis) and fires a <code>YAW</code> change. */
     public setYaw(yaw: number): void {
+        yaw = Math.fround(yaw); // Java's float parameter (defect 331)
         if (yaw !== this.yaw) {
             const oldYaw = this.yaw;
             this.yaw = yaw;
@@ -171,6 +179,7 @@ class Camera extends HomeObject {
 
     /** Sets the pitch angle in radians of this camera (around the horizontal transverse axis) and fires a <code>PITCH</code> change. */
     public setPitch(pitch: number): void {
+        pitch = Math.fround(pitch); // Java's float parameter (defect 331)
         if (pitch !== this.pitch) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
@@ -185,6 +194,7 @@ class Camera extends HomeObject {
 
     /** Sets the field of view in radians of this camera and fires a <code>FIELD_OF_VIEW</code> change. */
     public setFieldOfView(fieldOfView: number): void {
+        fieldOfView = Math.fround(fieldOfView); // Java's float parameter (defect 331)
         if (fieldOfView !== this.fieldOfView) {
             const oldFieldOfView = this.fieldOfView;
             this.fieldOfView = fieldOfView;
@@ -199,6 +209,7 @@ class Camera extends HomeObject {
 
     /** Sets the abscissa of this camera and fires an <code>X</code> change. */
     public setX(x: number): void {
+        x = Math.fround(x); // Java's float parameter (defect 331)
         if (x !== this.x) {
             const oldX = this.x;
             this.x = x;
@@ -213,6 +224,7 @@ class Camera extends HomeObject {
 
     /** Sets the ordinate of this camera and fires a <code>Y</code> change. */
     public setY(y: number): void {
+        y = Math.fround(y); // Java's float parameter (defect 331)
         if (y !== this.y) {
             const oldY = this.y;
             this.y = y;
@@ -227,6 +239,7 @@ class Camera extends HomeObject {
 
     /** Sets the elevation of this camera and fires a <code>Z</code> change. */
     public setZ(z: number): void {
+        z = Math.fround(z); // Java's float parameter (defect 331)
         if (z !== this.z) {
             const oldZ = this.z;
             this.z = z;

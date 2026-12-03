@@ -291,3 +291,30 @@ testInZones('Camera.convertTimeToTimeZone(time, null) throws Java\'s NullPointer
   assert.throws(() => Camera.convertTimeToTimeZone(0, null), (e) => e instanceof vm.runInContext('TypeError', page)
     && e.message === 'Cannot invoke "String.length()" because "id" is null');
 });
+
+test('the float parameters of the constructors and the setters take the float of a double (Camera.java:65-103, defect 331)', () => {
+  // Camera.java:65-103 float x, y, z, yaw, pitch, fieldOfView of the four constructors, :166 :185 :203 :221 :239 :257 setYaw, setPitch,
+  // setFieldOfView, setX, setY, setZ (float). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const D = [94.4, 0.3, 1 / 3, 1e-7, 7.1, 250.7];
+  const R = D.map(f);
+  const held = (camera) => [camera.getX(), camera.getY(), camera.getZ(), camera.getYaw(), camera.getPitch(), camera.getFieldOfView()];
+  for (const camera of [new Camera(...D), new Camera('c', ...D), new Camera(...D, 0, Lens.PINHOLE), new Camera('c', ...D, 0, Lens.PINHOLE)]) {
+    assert.deepEqual(held(camera), R);
+  }
+  const camera = new Camera(1, 2, 3, 4, 5, 6);
+  const heard = [];
+  camera.addPropertyChangeListener((event) => heard.push(event.getPropertyName()));
+  for (const [setter, getter, value, name] of [['setYaw', 'getYaw', 94.4, 'YAW'], ['setPitch', 'getPitch', 0.3, 'PITCH'],
+    ['setFieldOfView', 'getFieldOfView', 1 / 3, 'FIELD_OF_VIEW'], ['setX', 'getX', 1e-7, 'X'], ['setY', 'getY', 7.1, 'Y'],
+    ['setZ', 'getZ', 250.7, 'Z']]) {
+    heard.length = 0;
+    camera[setter](value);
+    assert.equal(camera[getter](), f(value), setter);
+    assert.deepEqual(heard, [name], setter);
+    camera[setter](value); // the double rounds to the float held: no change
+    camera[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+});
