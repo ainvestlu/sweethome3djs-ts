@@ -1272,3 +1272,15 @@ undo 0
 walls
 redo 0
 walls
+@ RoomController(...) takes a wall side for the room when it shares 2 % of its area with the room, computed in floats (RMC:674-784)
+room r 0,5.960000038146973 1234.567,5.960000038146973 1234.567,300 0,300
+wall w 0 0 1234.567 0 10 250
+select r
+new
+state
+@ RoomController(...) takes a wall side for the room when the sums of its area are rounded to floats (RMC:745-784)
+room r 1000,1005.959716796875 1413.699951171875,1005.959716796875 1413.699951171875,1300 1000,1300
+wall w 1000 1000 1413.69995 1000 10 250
+select r
+new
+state

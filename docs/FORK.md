@@ -629,6 +629,7 @@ the 15 counted are, in order:
 | 389 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` compared the rooms' floor and ceiling shininesses, the wall sides' shininesses and the baseboard thicknesses and heights with `===`, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T7, defect 389)"` |
 | 390 | viewcontroller wave, plan 2, Task 7: `RoomController`'s three Float setters (`setFloorShininess`, `setCeilingShininess`, `setWallSidesShininess`) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T7, defect 390)"` |
 | 391 | viewcontroller wave, plan 2, Task 7: `RoomController.splitWalls` computed the height of the sloping wall at the split point in doubles, where Java computes it in floats (the difference, the `(float)` distance, the product and the quotient each rounded) | `git log --grep "(V2-T7, defect 391)"` |
+| 392 | viewcontroller wave, plan 2, Task 7: `RoomController.getSurface` and `getSignedSurface` (the 2 % rule that takes a wall side for a room) computed the areas in doubles, where Java accumulates `float` products and sums | `git log --grep "(V2-T7, defect 392)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5935,6 +5936,22 @@ the hit-test queries, item 24, are out of scope).
 - Reach: `RoomController.modifyRooms` with `splitSurroundingWalls` on, for a sloping wall.
 - Proof: the three sections "splits a sloping wall ... in floats / of very different heights in floats / at a distance that is not a float" (`RoomController.test.mjs`), red before the fix; each of the four
   inner `Math.fround` removed turns one or two of them red.
+
+### RoomController computed the areas of the wall side rule in doubles (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 392)
+
+- Java: `isRoomItersectingWallSide` (`RoomController.java:674-689`) takes a wall side for the room when its common area with the room is above `0.02f` of the side's own area; `getSurface` and
+  `getSignedSurface` (`:745-784`) add the products of float coordinates in `float` variables (`float area`, `float surface`, `area += a * b`: each product and each sum rounded to a float), the path points
+  being the `float[]` that `PathIterator.currentSegment` fills. Printed by OpenJDK 21: a room whose edge is at 1005.959716796875, over a wall from (1000, 1000) to (1413.69995, 1000) of thickness 10, shares
+  just over the 2 % of the wall side's area with it (the side is edited, `ed=1111111111111111`); the core's doubles found it just under (`ed=1111111111100000`). Likewise a room whose edge is at the float of 5.96
+  over a wall of 1234.567.
+- Before: doubles all through, and `* 0.02` (a double).
+- After: `Math.fround` at each product and each sum of `getSignedSurface`, at the sum of `getSurface`, at the two coordinates of each path point and at `0.02f` and its product with the side's area. A sweep
+  of 44 005 rooms whose edge sits within 2 000 to 6 000 floats of the 2 % limit (five wall geometries, each room played by OpenJDK 21 and by the core) differs for none after the fix; before it, 1 to 12
+  rooms differ in four of the geometries (none in the fifth, a wall of 300). Of the added roundings only the products and the first sum of the loop change any answer in that sweep; the other sums, the closing terms, the points, `0.02f`, the halving
+  (exact) and the sum over polygons (a single one here) have no witness and are applied for Java's arithmetic all the same.
+- Reach: every room dialog (`updateProperties`, `modifyRooms`) decides with this rule which wall sides it edits.
+- Proof: the two sections "takes a wall side for the room when it shares 2 % ... computed in floats" and "... when the sums of its area are rounded to floats" (`RoomController.test.mjs`), red before the fix;
+  the products and the first sum removed turn one of them red each.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

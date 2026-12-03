@@ -593,7 +593,7 @@ class RoomController implements Controller {
         wallSideTestArea.intersect(roomArea);
         if (!wallSideTestArea.isEmpty()){
             const wallSideIntersectionSurface: number = this.getSurface(wallSideTestArea);
-            if (wallSideIntersectionSurface > wallSideTestAreaSurface * 0.02){
+            if (wallSideIntersectionSurface > Math.fround(wallSideTestAreaSurface * Math.fround(0.02))){ // float arithmetic (defect 392)
                 return true;
             }
         }
@@ -669,7 +669,10 @@ class RoomController implements Controller {
         const currentPathPoints: Array<number[]> = <any>([]);
         for(const it: java.awt.geom.PathIterator = area.getPathIterator(null); !it.isDone(); ) {{
             const roomPoint: number[] = [0, 0];
-            switch((it.currentSegment(roomPoint))) {
+            const segment: number = it.currentSegment(roomPoint);
+            roomPoint[0] = Math.fround(roomPoint[0]); // a float[] holds floats (defect 392)
+            roomPoint[1] = Math.fround(roomPoint[1]);
+            switch((segment)) {
             case java.awt.geom.PathIterator.SEG_MOVETO:
                 /* add */(currentPathPoints.push(roomPoint)>0);
                 break;
@@ -678,7 +681,7 @@ class RoomController implements Controller {
                 break;
             case java.awt.geom.PathIterator.SEG_CLOSE:
                 const pathPoints: number[][] = /* toArray */currentPathPoints.slice(0);
-                surface += Math.abs(this.getSignedSurface(pathPoints));
+                surface = Math.fround(surface + Math.abs(this.getSignedSurface(pathPoints)));
                 /* clear */(currentPathPoints.length = 0);
                 break;
             }
@@ -690,12 +693,12 @@ class RoomController implements Controller {
     getSignedSurface(areaPoints: number[][]): number {
         let area: number = 0;
         for(let i: number = 1; i < areaPoints.length; i++) {{
-            area += areaPoints[i][0] * areaPoints[i - 1][1];
-            area -= areaPoints[i][1] * areaPoints[i - 1][0];
+            area = Math.fround(area + Math.fround(areaPoints[i][0] * areaPoints[i - 1][1]));
+            area = Math.fround(area - Math.fround(areaPoints[i][1] * areaPoints[i - 1][0]));
         };}
-        area += areaPoints[0][0] * areaPoints[areaPoints.length - 1][1];
-        area -= areaPoints[0][1] * areaPoints[areaPoints.length - 1][0];
-        return area / 2;
+        area = Math.fround(area + Math.fround(areaPoints[0][0] * areaPoints[areaPoints.length - 1][1]));
+        area = Math.fround(area - Math.fround(areaPoints[0][1] * areaPoints[areaPoints.length - 1][0]));
+        return Math.fround(area / 2);
     }
 
     /**
