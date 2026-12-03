@@ -611,6 +611,7 @@ the 15 counted are, in order:
 | 371 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` did not unbox its null Floats where Java does: the point of a controller of selected labels and the elevation of a creation controller | `git log --grep "(V2-T5, defect 371)"` |
 | 372 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` held double pitches where Java has floats: the pitch `(float)(-Math.PI / 2)` of a new line and the `(float)(Math.PI / 2)` a PLAN line keeps | `git log --grep "(V2-T5, defect 372)"` |
 | 373 | viewcontroller wave, plan 2, Task 5: `DimensionLineController(Home, float, float, ...)` held the doubles of its point where Java's `Float` fields hold floats | `git log --grep "(V2-T5, defect 373)"` |
+| 374 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s ten Float setters held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 374)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5639,6 +5640,27 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.fround` of both parameters at entry (ruling T6-4).
 - Proof: "DimensionLineController(Home, float, float, ...) holds the floats of its point ... (DLC:97-117 ...)" (`DimensionLineController.test.mjs`), red before the fix, and
   red with either rounding removed.
+
+### DimensionLineController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 374)
+
+- Java: the ten `Float` setters, `setXStart`, `setYStart`, `setElevationStart`, `setXEnd`, `setYEnd`, `setElevationEnd` (`DimensionLineController.java:325-488`),
+  `setDistanceToEndPoint` (`:512-547`), `setOffset` (`:624-630`), `setLengthFontSize` (`:642-648`) and `setPitch` (`:697-703`), hold `Float` objects and compare them
+  with `!=`, so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds (defects 304, 311, 316, 355, 364 and 367): `0f`
+  then `-0f` then `0f` fire `0.0 -> -0.0` and `-0.0 -> 0.0` (and the distance follows each), a second `NaN` fires nothing (the same object). The value is a
+  float: `setXStart(7.62f)` fires `X_START 10.0 -> 7.62` and `setDistanceToEndPoint(7.62f)` holds `7.62`. Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC float setters`, and `@ DLC distance and orientation`).
+- Before: the doubles as they came (`double(7.62)` held and fired, the end point of a distance too), and `!==`, so `-0` after `0` was refused and nothing fired.
+- After: `Math.fround` of a non-null argument at entry of each of the ten (the private two-argument forms Java calls are the same methods with their boolean
+  defaulting to true, as they were), and `!Object.is(...)`. Ruling V2-T5-1: an equal `Float` from a fresh box replaces the held one in Java; a JS number has no
+  identity, so the value reading stays.
+- Reach: the dimension line dialog's spinners (`JSViewFactory`) hand their numbers to the setters; `createDimensionLine` and `modifyDimensionLines` copy them.
+- Proof: "setXStart, setYEnd, setElevationStart, ... hold the floats they are given ... (DLC:325-488, 624-710 ...)" (`DimensionLineController.test.mjs`), red before the
+  fix; each of the ten roundings and each `Object.is` but one put back to its old form turns it red. The `Object.is` of `setDistanceToEndPoint` has no witness: a `-0`
+  after a `0` is hidden by the recomputation of the distance from the end point (below).
+- Ruling V2-T5-1 and the internal calls: Java's `setDistanceToEndPoint` hands the end point setters `(float)(...)` values, fresh boxes, so each of those setters runs its
+  body even when the value is the held one, and `updateDistanceToEndPoint` re-derives the distance from the coordinates (`setDistanceToEndPoint(-0f)` after `0f` ends at
+  `0.0`, where the value reading leaves `-0.0`). The core compares values, so it does not run the body of an equal value. Cost: a typed distance that leaves the end
+  point as it was is not re-derived (the difference is at most a float rounding of the distance, or the sign of a zero).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

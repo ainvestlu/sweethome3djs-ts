@@ -293,6 +293,68 @@ test('DimensionLineController(Home, ...) takes the properties the selected dimen
   compare(t, 'DLC construct');
 });
 
+test('DimensionLineController setXStart, setYEnd, setElevationStart, setElevationEnd, setOffset, setLengthFontSize and setPitch hold the floats they are given (DLC:325-488, 624-710; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const h2 = new Home();
+  const only = dline(t, 'only', 10, 20, 0, 110, 20, 0, 15);
+  h2.addDimensionLine(only);
+  h2.setSelectedItems([only]);
+  const s = new DimensionLineController(h2, tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(s, KINDS);
+  t.line(`S ${P.state(s)}`);
+  for (const f of FLOATS) {
+    t.act(`setXStart ${P.S.name(f)}`, () => s.setXStart(f));
+    t.line(`S ${P.state(s)}`);
+  }
+  for (const f of FLOATS) {
+    t.act(`setYEnd ${P.S.name(f)}`, () => s.setYEnd(f));
+    t.line(`S ${P.state(s)}`);
+  }
+  t.act('setXStart 10', () => s.setXStart(10));
+  t.act('setYStart 20', () => s.setYStart(20));
+  t.act('setXEnd 110', () => s.setXEnd(110));
+  t.act('setYEnd 20', () => s.setYEnd(20));
+  t.line(`S ${P.state(s)}`);
+  for (const f of [7.62, 0, -0, 0, -1.5, 0.1, 16777217]) {
+    t.act(`setElevationStart ${P.S.name(f)}`, () => s.setElevationStart(f));
+    t.line(`S ${P.state(s)}`);
+  }
+  for (const f of [7.62, 0.1, -0, 0]) {
+    t.act(`setElevationEnd ${P.S.name(f)}`, () => s.setElevationEnd(f));
+    t.line(`S ${P.state(s)}`);
+  }
+  // the start ordinate and the end abscissa, and the distance of a line whose angles are exact, whose end point is then the distance itself
+  for (const f of [0.1, 0, -0, 16777217, -1.5]) {
+    t.act(`setYStart ${P.S.name(f)}`, () => s.setYStart(f));
+    t.line(`S ${P.state(s)}`);
+  }
+  for (const f of [7.62, 0, -0, 0.1, 16777217]) {
+    t.act(`setXEnd ${P.S.name(f)}`, () => s.setXEnd(f));
+    t.line(`S ${P.state(s)}`);
+  }
+  const hd = new Home();
+  const dd = dline(t, 'dd', 0, 0, 0, 100, 0, 0, 15);
+  hd.addDimensionLine(dd);
+  hd.setSelectedItems([dd]);
+  const sd = new DimensionLineController(hd, tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(sd, KINDS);
+  for (const f of [7.62, 7.62, 0.1, 16777217, 0]) {
+    t.act(`setDistanceToEndPoint ${P.S.name(f)}`, () => sd.setDistanceToEndPoint(f));
+    t.line(`S ${P.state(sd)}`);
+  }
+  for (const f of FLOATS) {
+    t.act(`setOffset ${P.S.name(f)}`, () => s.setOffset(f));
+  }
+  for (const f of FLOATS) {
+    t.act(`setLengthFontSize ${P.S.name(f)}`, () => s.setLengthFontSize(f));
+  }
+  for (const f of FLOATS) {
+    t.act(`setPitch ${P.S.name(f)}`, () => s.setPitch(f));
+  }
+  compare(t, 'DLC float setters');
+});
+
 test('DimensionLineController setColor, setVisibleIn3D and setEditableDistance fire Java\'s events (DLC:603-692; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);

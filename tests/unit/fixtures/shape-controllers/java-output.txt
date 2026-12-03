@@ -831,8 +831,18 @@
 #     act("setXEnd 110", () -> s.setXEnd(110f));
 #     act("setYEnd 20", () -> s.setYEnd(20f));
 #     line("S " + dcState(s));
-#     for (final Float f : new Float[] {F_A, F_ZERO, F_NEG, F_TENTH, F_ODD}) { act("setElevationStart " + f, () -> s.setElevationStart(f)); line("S " + dcState(s)); }
-#     for (final Float f : new Float[] {F_A, F_TENTH, F_NEG_ZERO}) { act("setElevationEnd " + f, () -> s.setElevationEnd(f)); line("S " + dcState(s)); }
+#     for (final Float f : new Float[] {F_A, F_ZERO, F_NEG_ZERO, F_ZERO, F_NEG, F_TENTH, F_ODD}) { act("setElevationStart " + f, () -> s.setElevationStart(f)); line("S " + dcState(s)); }
+#     for (final Float f : new Float[] {F_A, F_TENTH, F_NEG_ZERO, F_ZERO}) { act("setElevationEnd " + f, () -> s.setElevationEnd(f)); line("S " + dcState(s)); }
+#     // the start ordinate and the end abscissa, and the distance of a line whose angles are exact, whose end point is then the distance itself
+#     for (final Float f : new Float[] {F_TENTH, F_ZERO, F_NEG_ZERO, F_ODD, F_NEG}) { act("setYStart " + f, () -> s.setYStart(f)); line("S " + dcState(s)); }
+#     for (final Float f : new Float[] {F_A, F_ZERO, F_NEG_ZERO, F_TENTH, F_ODD}) { act("setXEnd " + f, () -> s.setXEnd(f)); line("S " + dcState(s)); }
+#     final Home hd = new Home();
+#     final DimensionLine dd = dline("dd", 0f, 0f, 0f, 100f, 0f, 0f, 15f);
+#     hd.addDimensionLine(dd);
+#     hd.setSelectedItems(items(dd));
+#     final DimensionLineController sd = dc(hd, null);
+#     listenAll(sd, DimensionLineController.Property.class, "E");
+#     for (final Float f : new Float[] {F_A, F_A, F_TENTH, F_ODD, F_ZERO}) { act("setDistanceToEndPoint " + f, () -> sd.setDistanceToEndPoint(f)); line("S " + dcState(sd)); }
 #     for (final Float f : FLOATS) act("setOffset " + f, () -> s.setOffset(f));
 #     for (final Float f : FLOATS) act("setLengthFontSize " + f, () -> s.setLengthFontSize(f));
 #     for (final Float f : FLOATS) act("setPitch " + f, () -> s.setPitch(f));
@@ -1736,6 +1746,14 @@ A setElevationStart 0.0
 E ELEVATION_START 7.62 0.0
 E ELEVATION_END 7.62 0.0
 S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart -0.0
+E ELEVATION_START 0.0 -0.0
+E ELEVATION_END 0.0 -0.0
+S xs=10.0 ys=20.0 es=-0.0 xe=110.0 ye=20.0 ee=-0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart 0.0
+E ELEVATION_START -0.0 0.0
+E ELEVATION_END -0.0 0.0
+S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A setElevationStart -1.5
 E ELEVATION_START 0.0 -1.5
 E ELEVATION_END 0.0 -1.5
@@ -1760,6 +1778,66 @@ A setElevationEnd -0.0
 E ELEVATION_END 0.1 -0.0
 E ELEVATION_START 0.1 -0.0
 S xs=10.0 ys=20.0 es=-0.0 xe=110.0 ye=20.0 ee=-0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationEnd 0.0
+E ELEVATION_END -0.0 0.0
+E ELEVATION_START -0.0 0.0
+S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYStart 0.1
+E Y_START 20.0 0.1
+E DISTANCE_TO_END_POINT 100.0 101.96082
+S xs=10.0 ys=0.1 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=101.96082 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYStart 0.0
+E Y_START 0.1 0.0
+E DISTANCE_TO_END_POINT 101.96082 101.98039
+S xs=10.0 ys=0.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=101.98039 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYStart -0.0
+E Y_START 0.0 -0.0
+S xs=10.0 ys=-0.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=101.98039 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYStart 1.6777216E7
+E Y_START -0.0 1.6777216E7
+E DISTANCE_TO_END_POINT 101.98039 1.6777196E7
+S xs=10.0 ys=1.6777216E7 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=1.6777196E7 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYStart -1.5
+E Y_START 1.6777216E7 -1.5
+E DISTANCE_TO_END_POINT 1.6777196E7 102.28514
+S xs=10.0 ys=-1.5 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=102.28514 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXEnd 7.62
+E X_END 110.0 7.62
+E DISTANCE_TO_END_POINT 102.28514 21.631329
+S xs=10.0 ys=-1.5 es=0.0 xe=7.62 ye=20.0 ee=0.0 dist=21.631329 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXEnd 0.0
+E X_END 7.62 0.0
+E DISTANCE_TO_END_POINT 21.631329 23.711811
+S xs=10.0 ys=-1.5 es=0.0 xe=0.0 ye=20.0 ee=0.0 dist=23.711811 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXEnd -0.0
+E X_END 0.0 -0.0
+S xs=10.0 ys=-1.5 es=0.0 xe=-0.0 ye=20.0 ee=0.0 dist=23.711811 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXEnd 0.1
+E X_END -0.0 0.1
+E DISTANCE_TO_END_POINT 23.711811 23.669813
+S xs=10.0 ys=-1.5 es=0.0 xe=0.1 ye=20.0 ee=0.0 dist=23.669813 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXEnd 1.6777216E7
+E X_END 0.1 1.6777216E7
+E DISTANCE_TO_END_POINT 23.669813 1.6777206E7
+S xs=10.0 ys=-1.5 es=0.0 xe=1.6777216E7 ye=20.0 ee=0.0 dist=1.6777206E7 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 7.62
+E DISTANCE_TO_END_POINT 100.0 7.62
+E X_END 100.0 7.62
+S xs=0.0 ys=0.0 es=0.0 xe=7.62 ye=0.0 ee=0.0 dist=7.62 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 7.62
+S xs=0.0 ys=0.0 es=0.0 xe=7.62 ye=0.0 ee=0.0 dist=7.62 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 0.1
+E DISTANCE_TO_END_POINT 7.62 0.1
+E X_END 7.62 0.1
+S xs=0.0 ys=0.0 es=0.0 xe=0.1 ye=0.0 ee=0.0 dist=0.1 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 1.6777216E7
+E DISTANCE_TO_END_POINT 0.1 1.6777216E7
+E X_END 0.1 1.6777216E7
+S xs=0.0 ys=0.0 es=0.0 xe=1.6777216E7 ye=0.0 ee=0.0 dist=1.6777216E7 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 0.0
+E DISTANCE_TO_END_POINT 1.6777216E7 0.0
+E X_END 1.6777216E7 0.0
+S xs=0.0 ys=0.0 es=0.0 xe=0.0 ye=0.0 ee=0.0 dist=0.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A setOffset 7.62
 E OFFSET 15.0 7.62
 A setOffset 7.62

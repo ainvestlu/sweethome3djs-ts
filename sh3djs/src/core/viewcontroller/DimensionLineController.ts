@@ -317,7 +317,10 @@ class DimensionLineController implements Controller {
     }
 
     public setXStart(xStart: number, updateXEnd: boolean = true) {
-        if (xStart !== this.xStart){
+        if (xStart != null) {
+            xStart = Math.fround(xStart); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(xStart, this.xStart)){
             const oldXStart: number = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange(/* name */"X_START", oldXStart, xStart);
@@ -338,7 +341,10 @@ class DimensionLineController implements Controller {
     }
 
     public setYStart(yStart: number, updateYEnd: boolean = true) {
-        if (yStart !== this.yStart){
+        if (yStart != null) {
+            yStart = Math.fround(yStart); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(yStart, this.yStart)){
             const oldYStart: number = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange(/* name */"Y_START", oldYStart, yStart);
@@ -359,7 +365,10 @@ class DimensionLineController implements Controller {
     }
 
     public setElevationStart(elevationStart: number, updateElevationEnd: boolean = true) {
-        if (elevationStart !== this.elevationStart){
+        if (elevationStart != null) {
+            elevationStart = Math.fround(elevationStart); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(elevationStart, this.elevationStart)){
             const oldElevationStart: number = this.elevationStart;
             this.elevationStart = elevationStart;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION_START", oldElevationStart, elevationStart);
@@ -380,7 +389,10 @@ class DimensionLineController implements Controller {
     }
 
     public setXEnd(xEnd: number, updateXStart: boolean = true) {
-        if (xEnd !== this.xEnd){
+        if (xEnd != null) {
+            xEnd = Math.fround(xEnd); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(xEnd, this.xEnd)){
             const oldXEnd: number = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"X_END", oldXEnd, xEnd);
@@ -401,7 +413,10 @@ class DimensionLineController implements Controller {
     }
 
     public setYEnd(yEnd: number, updateYStart: boolean = true) {
-        if (yEnd !== this.yEnd){
+        if (yEnd != null) {
+            yEnd = Math.fround(yEnd); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(yEnd, this.yEnd)){
             const oldYEnd: number = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"Y_END", oldYEnd, yEnd);
@@ -422,7 +437,10 @@ class DimensionLineController implements Controller {
     }
 
     public setElevationEnd(elevationEnd: number, updateElevationStart: boolean = true) {
-        if (elevationEnd !== this.elevationEnd){
+        if (elevationEnd != null) {
+            elevationEnd = Math.fround(elevationEnd); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(elevationEnd, this.elevationEnd)){
             const oldElevationEnd: number = this.elevationEnd;
             this.elevationEnd = elevationEnd;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION_END", oldElevationEnd, elevationEnd);
@@ -462,7 +480,10 @@ class DimensionLineController implements Controller {
     }
 
     public setDistanceToEndPoint(distanceToEndPoint: number, updateEndPoint: boolean = true) {
-        if (distanceToEndPoint !== this.distanceToEndPoint){
+        if (distanceToEndPoint != null) {
+            distanceToEndPoint = Math.fround(distanceToEndPoint); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(distanceToEndPoint, this.distanceToEndPoint)){
             const oldDistance: number = this.distanceToEndPoint;
             this.distanceToEndPoint = distanceToEndPoint;
             this.propertyChangeSupport.firePropertyChange(/* name */"DISTANCE_TO_END_POINT", oldDistance, distanceToEndPoint);
@@ -556,7 +577,10 @@ class DimensionLineController implements Controller {
      * @param {number} offset
      */
     public setOffset(offset: number) {
-        if (offset !== this.offset){
+        if (offset != null) {
+            offset = Math.fround(offset); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(offset, this.offset)){
             const oldOffset: number = this.offset;
             this.offset = offset;
             this.propertyChangeSupport.firePropertyChange(/* name */"OFFSET", oldOffset, offset);
@@ -576,7 +600,10 @@ class DimensionLineController implements Controller {
      * @param {number} lengthFontSize
      */
     public setLengthFontSize(lengthFontSize: number) {
-        if (lengthFontSize !== this.lengthFontSize){
+        if (lengthFontSize != null) {
+            lengthFontSize = Math.fround(lengthFontSize); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(lengthFontSize, this.lengthFontSize)){
             const oldLengthFontSize: number = this.lengthFontSize;
             this.lengthFontSize = lengthFontSize;
             this.propertyChangeSupport.firePropertyChange(/* name */"LENGTH_FONT_SIZE", oldLengthFontSize, lengthFontSize);
@@ -637,7 +664,10 @@ class DimensionLineController implements Controller {
      * @param {number} pitch
      */
     public setPitch(pitch: number) {
-        if (pitch !== this.pitch){
+        if (pitch != null) {
+            pitch = Math.fround(pitch); // Java's Float holds a float (defect 374)
+        }
+        if (!Object.is(pitch, this.pitch)){
             const oldPitch: number = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
