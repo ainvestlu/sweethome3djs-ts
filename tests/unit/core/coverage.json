@@ -2509,12 +2509,12 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 2445,
+      "covered": 2447,
       "total": 2506
     },
     "branches": {
-      "covered": 540,
-      "total": 647
+      "covered": 541,
+      "total": 648
     },
     "functions": {
       "covered": 158,

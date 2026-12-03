@@ -966,3 +966,11 @@ selectionlisten
 call c.deleteSelection
 undo 0
 redo 0
+@ alignSelectedFurnitureSideBySide of pieces aligned on the lead piece line
+piece a plain 40 50 90 100 100 0 0
+piece b plain 60 30 90 100 150 0 0
+piece c plain 50 50 90 100 80 0 0
+new
+select a b c
+call c.alignSelectedFurnitureSideBySide
+pieces

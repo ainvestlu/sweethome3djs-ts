@@ -829,6 +829,32 @@ Float.compare = function(value1, value2) {
   }
 }
 
+var Double = {}
+
+/**
+ * Returns -1, 0 or 1 as the double <code>value1</code> is less than, equal to or greater than <code>value2</code>, -0 less than 0
+ * and NaN greater than every other value (+Infinity included) and equal to itself. The arguments are doubles: nothing is rounded.
+ * Adapted from java.lang.Double.compare
+ * @param {number} value1
+ * @param {number} value2
+ * @return {number}
+ */
+Double.compare = function(value1, value2) {
+  if (value1 < value2) {
+    return -1;
+  } else if (value1 > value2) {
+    return 1;
+  } else if (value1 === value2) {
+    // equal numbers: only the zeros differ, -0 being the lesser
+    return value1 !== 0 || Object.is(value1, value2) ? 0 : (Object.is(value1, -0) ? -1 : 1);
+  } else {
+    // at least one NaN: it is greater than any number and equal to another NaN
+    var nan1 = value1 !== value1;
+    var nan2 = value2 !== value2;
+    return nan1 === nan2 ? 0 : (nan1 ? 1 : -1);
+  }
+}
+
 /**
  * Returns the exact arithmetic of <code>Float.toString</code> and <code>Float.parseFloat</code>, on BigInts (called as functions, so
  * the script stays ES5 syntax): the powers of ten and of two, and the rounding of a positive fraction to the nearest float. Built at

@@ -2496,7 +2496,7 @@ namespace FurnitureController {
 
     export class FurnitureController$2 {
         public compare(p1: HomePieceOfFurniture, p2: HomePieceOfFurniture): number {
-            return /* compare */(this.orthogonalAxis.ptLineDistSq(p2.getX(), p2.getY()) * this.orthogonalAxis.relativeCCW(p2.getX(), p2.getY()) - this.orthogonalAxis.ptLineDistSq(p1.getX(), p1.getY()) * this.orthogonalAxis.relativeCCW(p1.getX(), p1.getY()));
+            return Double.compare(this.orthogonalAxis.ptLineDistSq(p2.getX(), p2.getY()) * this.orthogonalAxis.relativeCCW(p2.getX(), p2.getY()), this.orthogonalAxis.ptLineDistSq(p1.getX(), p1.getY()) * this.orthogonalAxis.relativeCCW(p1.getX(), p1.getY())); // defect 419 (FC:1465-1466)
         }
 
         constructor(private orthogonalAxis: any) {

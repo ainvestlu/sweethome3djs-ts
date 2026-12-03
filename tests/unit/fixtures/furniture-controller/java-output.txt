@@ -2000,3 +2000,15 @@ M selection a b g1
 M selection b g1
 M selection g1
 M selection
+@ alignSelectedFurnitureSideBySide of pieces aligned on the lead piece line
+A piece a plain 40 50 90 100 100 0 0
+A piece b plain 60 30 90 100 150 0 0
+A piece c plain 50 50 90 100 80 0 0
+A new
+A select a b c
+A call c.alignSelectedFurnitureSideBySide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.0 vis=true lvl=null mov=true
+P b 200.0 90.0 0.0 0.0 vis=true lvl=null mov=true
+P c 145.0 100.0 0.0 0.0 vis=true lvl=null mov=true
