@@ -3268,16 +3268,16 @@
   },
   "sh3djs/src/core/viewcontroller/RoomController.ts": {
     "lines": {
-      "covered": 2008,
-      "total": 2008
+      "covered": 1884,
+      "total": 1884
     },
     "branches": {
-      "covered": 470,
-      "total": 484
+      "covered": 447,
+      "total": 449
     },
     "functions": {
-      "covered": 80,
-      "total": 82
+      "covered": 74,
+      "total": 74
     },
     "setAside": {
       "branches": {
@@ -3296,7 +3296,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 89
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/TextureChoiceController.ts": {

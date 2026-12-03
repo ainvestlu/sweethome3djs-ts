@@ -38,81 +38,53 @@ class RoomController implements Controller {
 
     /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
 
-    /*private*/ floorTextureController: TextureChoiceController;
+    /*private*/ floorTextureController: TextureChoiceController = null;
 
-    /*private*/ ceilingTextureController: TextureChoiceController;
+    /*private*/ ceilingTextureController: TextureChoiceController = null;
 
-    /*private*/ wallSidesTextureController: TextureChoiceController;
+    /*private*/ wallSidesTextureController: TextureChoiceController = null;
 
-    /*private*/ wallSidesBaseboardController: BaseboardChoiceController;
+    /*private*/ wallSidesBaseboardController: BaseboardChoiceController = null;
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ roomView: DialogView;
+    /*private*/ roomView: DialogView = null;
 
-    /*private*/ name: string;
+    /*private*/ name: string = null;
 
-    /*private*/ areaVisible: boolean;
+    /*private*/ areaVisible: boolean = null;
 
-    /*private*/ floorVisible: boolean;
+    /*private*/ floorVisible: boolean = null;
 
-    /*private*/ floorColor: number;
+    /*private*/ floorColor: number = null;
 
-    /*private*/ floorPaint: RoomController.RoomPaint;
+    /*private*/ floorPaint: RoomController.RoomPaint = null;
 
-    /*private*/ floorShininess: number;
+    /*private*/ floorShininess: number = null;
 
-    /*private*/ ceilingVisible: boolean;
+    /*private*/ ceilingVisible: boolean = null;
 
-    /*private*/ ceilingColor: number;
+    /*private*/ ceilingColor: number = null;
 
-    /*private*/ ceilingPaint: RoomController.RoomPaint;
+    /*private*/ ceilingPaint: RoomController.RoomPaint = null;
 
-    /*private*/ ceilingShininess: number;
+    /*private*/ ceilingShininess: number = null;
 
-    /*private*/ ceilingFlat: boolean;
+    /*private*/ ceilingFlat: boolean = null;
 
-    /*private*/ wallSidesEditable: boolean;
+    /*private*/ wallSidesEditable: boolean = false;
 
-    /*private*/ splitSurroundingWalls: boolean;
+    /*private*/ splitSurroundingWalls: boolean = false;
 
-    /*private*/ splitSurroundingWallsNeeded: boolean;
+    /*private*/ splitSurroundingWallsNeeded: boolean = false;
 
-    /*private*/ wallSidesColor: number;
+    /*private*/ wallSidesColor: number = null;
 
-    /*private*/ wallSidesPaint: RoomController.RoomPaint;
+    /*private*/ wallSidesPaint: RoomController.RoomPaint = null;
 
-    /*private*/ wallSidesShininess: number;
+    /*private*/ wallSidesShininess: number = null;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.floorTextureController === undefined) { this.floorTextureController = null; }
-        if (this.ceilingTextureController === undefined) { this.ceilingTextureController = null; }
-        if (this.wallSidesTextureController === undefined) { this.wallSidesTextureController = null; }
-        if (this.wallSidesBaseboardController === undefined) { this.wallSidesBaseboardController = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.roomView === undefined) { this.roomView = null; }
-        if (this.name === undefined) { this.name = null; }
-        if (this.areaVisible === undefined) { this.areaVisible = null; }
-        if (this.floorVisible === undefined) { this.floorVisible = null; }
-        if (this.floorColor === undefined) { this.floorColor = null; }
-        if (this.floorPaint === undefined) { this.floorPaint = null; }
-        if (this.floorShininess === undefined) { this.floorShininess = null; }
-        if (this.ceilingVisible === undefined) { this.ceilingVisible = null; }
-        if (this.ceilingColor === undefined) { this.ceilingColor = null; }
-        if (this.ceilingPaint === undefined) { this.ceilingPaint = null; }
-        if (this.ceilingShininess === undefined) { this.ceilingShininess = null; }
-        if (this.ceilingFlat === undefined) { this.ceilingFlat = null; }
-        if (this.wallSidesEditable === undefined) { this.wallSidesEditable = false; }
-        if (this.splitSurroundingWalls === undefined) { this.splitSurroundingWalls = false; }
-        if (this.splitSurroundingWallsNeeded === undefined) { this.splitSurroundingWallsNeeded = false; }
-        if (this.wallSidesColor === undefined) { this.wallSidesColor = null; }
-        if (this.wallSidesPaint === undefined) { this.wallSidesPaint = null; }
-        if (this.wallSidesShininess === undefined) { this.wallSidesShininess = null; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -129,7 +101,7 @@ class RoomController implements Controller {
     public getFloorTextureController(): TextureChoiceController {
         if (this.floorTextureController == null){
             this.floorTextureController = new TextureChoiceController(this.preferences.getLocalizedString(RoomController, "floorTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.floorTextureController.addPropertyChangeListener("TEXTURE", new RoomController.RoomController$0(this));
+            this.floorTextureController.addPropertyChangeListener("TEXTURE", () => this.setFloorPaint(RoomController.RoomPaint.TEXTURED));
         }
         return this.floorTextureController;
     }
@@ -141,7 +113,7 @@ class RoomController implements Controller {
     public getCeilingTextureController(): TextureChoiceController {
         if (this.ceilingTextureController == null){
             this.ceilingTextureController = new TextureChoiceController(this.preferences.getLocalizedString(RoomController, "ceilingTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.ceilingTextureController.addPropertyChangeListener("TEXTURE", new RoomController.RoomController$1(this));
+            this.ceilingTextureController.addPropertyChangeListener("TEXTURE", () => this.setCeilingPaint(RoomController.RoomPaint.TEXTURED));
         }
         return this.ceilingTextureController;
     }
@@ -153,7 +125,7 @@ class RoomController implements Controller {
     public getWallSidesTextureController(): TextureChoiceController {
         if (this.wallSidesTextureController == null){
             this.wallSidesTextureController = new TextureChoiceController(this.preferences.getLocalizedString(RoomController, "wallSidesTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.wallSidesTextureController.addPropertyChangeListener("TEXTURE", new RoomController.RoomController$2(this));
+            this.wallSidesTextureController.addPropertyChangeListener("TEXTURE", () => this.setWallSidesPaint(RoomController.RoomPaint.TEXTURED));
         }
         return this.wallSidesTextureController;
     }
@@ -619,8 +591,7 @@ class RoomController implements Controller {
                 return new java.awt.geom.Area(this.getPath(new Wall(wallPoints[2][0], wallPoints[2][1], wallPoints[3][0], wallPoints[3][1], thickness, 0).getPoints(), true));
             }
         } else {
-            let wallSidePoints: number[][] = (s => { let a=[]; while(s-->0) a.push(null); return a; })((wallPoints.length / 2|0));
-            /* arraycopy */((srcPts, srcOff, dstPts, dstOff, size) => { if(srcPts !== dstPts || dstOff >= srcOff + size) { while (--size >= 0) dstPts[dstOff++] = srcPts[srcOff++];} else { let tmp = srcPts.slice(srcOff, srcOff + size); for (let i = 0; i < size; i++) dstPts[dstOff++] = tmp[i]; }})(wallPoints, wallSide === RoomController.WallSide.LEFT_SIDE ? 0 : wallSidePoints.length, wallSidePoints, 0, wallSidePoints.length);
+            let wallSidePoints: number[][] = wallPoints.slice(wallSide === RoomController.WallSide.LEFT_SIDE ? 0 : (wallPoints.length / 2|0), (wallSide === RoomController.WallSide.LEFT_SIDE ? 0 : (wallPoints.length / 2|0)) + (wallPoints.length / 2|0));
             const wallSideWalls: Wall[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(wallSidePoints.length - 1);
             for(let i: number = 0; i < wallSideWalls.length; i++) {{
                 wallSideWalls[i] = new Wall(wallSidePoints[i][0], wallSidePoints[i][1], wallSidePoints[i + 1][0], wallSidePoints[i + 1][1], thickness, 0);
@@ -1092,7 +1063,7 @@ class RoomController implements Controller {
      * @private
      */
     splitWalls(wallSides: Array<RoomController.WallSide>, deletedWalls: Array<RoomController.ModifiedWall>, addedWalls: Array<RoomController.ModifiedWall>, selectedItems: Array<Selectable>): boolean {
-        let existingWalls: any = null;
+        let existingWalls: Map<Wall, RoomController.ModifiedWall> = null;
         const newWalls: Array<Wall> = <any>([]);
         let splitWallSide: RoomController.WallSide;
         do {{
@@ -1129,17 +1100,17 @@ class RoomController implements Controller {
                                                 return true;
                                             }
                                             if (existingWalls == null){
-                                                existingWalls = <any>({});
+                                                existingWalls = new Map<Wall, RoomController.ModifiedWall>();
                                                 for(let index1 = 0; index1 < wallSides.length; index1++) {
                                                     let side = wallSides[index1];
                                                     {
-                                                        if (!/* containsKey */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return true; } return false; })(<any>existingWalls, side.getWall())){
-                                                            /* put */((m,k,v) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { m.entries[i].value=v; return; } m.entries.push({key:k,value:v,getKey: function() { return this.key }, getValue: function() { return this.value }}); })(<any>existingWalls, side.getWall(), new RoomController.ModifiedWall(side.getWall()));
+                                                        if (!existingWalls.has(side.getWall())){
+                                                            existingWalls.set(side.getWall(), new RoomController.ModifiedWall(side.getWall()));
                                                         }
                                                     }
                                                 }
                                             }
-                                            deletedWall = /* get */((m,k) => { if(m.entries==null) m.entries=[]; for(let i=0;i<m.entries.length;i++) if(m.entries[i].key==null && k==null || m.entries[i].key.equals!=null && m.entries[i].key.equals(k) || m.entries[i].key===k) { return m.entries[i].value; } return null; })(<any>existingWalls, wall);
+                                            deletedWall = existingWalls.get(wall);
                                             const wallAtStart: Wall = wall.getWallAtStart();
                                             if (wallAtStart != null){
                                                 firstWall.setWallAtStart(wallAtStart);
@@ -1189,11 +1160,13 @@ class RoomController implements Controller {
                         }
                     };}
                 }
-                if (/* remove */(a => { let index = a.indexOf(splitWall); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(selectedItems)){
+                const splitWallIndex: number = selectedItems.indexOf(splitWall);
+                if (splitWallIndex >= 0){
+                    selectedItems.splice(splitWallIndex, 1);
                     /* add */(selectedItems.push(firstWall)>0);
                     /* add */(selectedItems.push(secondWall)>0);
                 }
-                /* remove */(a => { let index = a.indexOf(splitWallSide); if(index>=0) { a.splice(index, 1); return true; } else { return false; }})(wallSides);
+                wallSides.splice(wallSides.indexOf(splitWallSide), 1);
                 /* add */(wallSides.push(new RoomController.WallSide(firstWall, splitWallSide.getSide()))>0);
                 /* add */(wallSides.push(new RoomController.WallSide(secondWall, splitWallSide.getSide()))>0);
                 const sameWallSides: Array<RoomController.WallSide> = <any>([]);
@@ -1598,38 +1571,6 @@ namespace RoomController {
 
         constructor(home: Home, preferences: any, oldSelection: Selectable[], newSelection: Selectable[], modifiedRooms: RoomController.ModifiedRoom[], name: string, areaVisible: boolean, floorVisible: boolean, floorPaint: RoomController.RoomPaint, floorColor: number, floorTexture: HomeTexture, floorShininess: number, ceilingVisible: boolean, ceilingPaint: RoomController.RoomPaint, ceilingColor: number, ceilingTexture: HomeTexture, ceilingShininess: number, ceilingFlat: boolean, modifiedWallSides: RoomController.ModifiedWallSide[], newWallBaseboardThickness: number, newWallBaseboardHeight: number, wallSidesPaint: RoomController.RoomPaint, wallSidesColor: number, wallSidesTexture: HomeTexture, wallSidesShininess: number, wallSidesBaseboardVisible: boolean, wallSidesBaseboardThickness: number, wallSidesBaseboardHeight: number, wallSidesBaseboardPaint: BaseboardChoiceController.BaseboardPaint, wallSidesBaseboardColor: number, wallSidesBaseboardTexture: HomeTexture, deletedWalls: RoomController.ModifiedWall[], addedWalls: RoomController.ModifiedWall[]) {
             super(preferences, RoomController, "undoModifyRoomsName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.newSelection === undefined) { this.newSelection = null; }
-            if (this.modifiedRooms === undefined) { this.modifiedRooms = null; }
-            if (this.name === undefined) { this.name = null; }
-            if (this.areaVisible === undefined) { this.areaVisible = null; }
-            if (this.floorVisible === undefined) { this.floorVisible = null; }
-            if (this.floorPaint === undefined) { this.floorPaint = null; }
-            if (this.floorColor === undefined) { this.floorColor = null; }
-            if (this.floorTexture === undefined) { this.floorTexture = null; }
-            if (this.floorShininess === undefined) { this.floorShininess = null; }
-            if (this.ceilingVisible === undefined) { this.ceilingVisible = null; }
-            if (this.ceilingPaint === undefined) { this.ceilingPaint = null; }
-            if (this.ceilingColor === undefined) { this.ceilingColor = null; }
-            if (this.ceilingTexture === undefined) { this.ceilingTexture = null; }
-            if (this.ceilingShininess === undefined) { this.ceilingShininess = null; }
-            if (this.ceilingFlat === undefined) { this.ceilingFlat = null; }
-            if (this.modifiedWallSides === undefined) { this.modifiedWallSides = null; }
-            if (this.newWallBaseboardHeight === undefined) { this.newWallBaseboardHeight = 0; }
-            if (this.newWallBaseboardThickness === undefined) { this.newWallBaseboardThickness = 0; }
-            if (this.wallSidesPaint === undefined) { this.wallSidesPaint = null; }
-            if (this.wallSidesColor === undefined) { this.wallSidesColor = null; }
-            if (this.wallSidesTexture === undefined) { this.wallSidesTexture = null; }
-            if (this.wallSidesShininess === undefined) { this.wallSidesShininess = null; }
-            if (this.wallSidesBaseboardVisible === undefined) { this.wallSidesBaseboardVisible = null; }
-            if (this.wallSidesBaseboardThickness === undefined) { this.wallSidesBaseboardThickness = null; }
-            if (this.wallSidesBaseboardHeight === undefined) { this.wallSidesBaseboardHeight = null; }
-            if (this.wallSidesBaseboardPaint === undefined) { this.wallSidesBaseboardPaint = null; }
-            if (this.wallSidesBaseboardColor === undefined) { this.wallSidesBaseboardColor = null; }
-            if (this.wallSidesBaseboardTexture === undefined) { this.wallSidesBaseboardTexture = null; }
-            if (this.deletedWalls === undefined) { this.deletedWalls = null; }
-            if (this.addedWalls === undefined) { this.addedWalls = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.newSelection = newSelection;
@@ -1718,18 +1659,6 @@ namespace RoomController {
         ceilingFlat: boolean;
 
         public constructor(room: Room) {
-            if (this.room === undefined) { this.room = null; }
-            if (this.name === undefined) { this.name = null; }
-            if (this.areaVisible === undefined) { this.areaVisible = false; }
-            if (this.floorVisible === undefined) { this.floorVisible = false; }
-            if (this.floorColor === undefined) { this.floorColor = null; }
-            if (this.floorTexture === undefined) { this.floorTexture = null; }
-            if (this.floorShininess === undefined) { this.floorShininess = 0; }
-            if (this.ceilingVisible === undefined) { this.ceilingVisible = false; }
-            if (this.ceilingColor === undefined) { this.ceilingColor = null; }
-            if (this.ceilingTexture === undefined) { this.ceilingTexture = null; }
-            if (this.ceilingShininess === undefined) { this.ceilingShininess = 0; }
-            if (this.ceilingFlat === undefined) { this.ceilingFlat = false; }
             this.room = room;
             this.name = room.getName();
             this.areaVisible = room.isAreaVisible();
@@ -1789,12 +1718,6 @@ namespace RoomController {
         joinedAtStartOfWallAtEnd: boolean;
 
         public constructor(wall: Wall, side: number) {
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.side === undefined) { this.side = 0; }
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; }
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; }
-            if (this.joinedAtEndOfWallAtStart === undefined) { this.joinedAtEndOfWallAtStart = false; }
-            if (this.joinedAtStartOfWallAtEnd === undefined) { this.joinedAtStartOfWallAtEnd = false; }
             this.wall = wall;
             this.side = side;
             this.wallAtStart = wall.getWallAtStart();
@@ -1849,12 +1772,6 @@ namespace RoomController {
         joinedAtStartOfWallAtEnd: boolean;
 
         public constructor(wall: Wall) {
-            if (this.wall === undefined) { this.wall = null; }
-            if (this.level === undefined) { this.level = null; }
-            if (this.wallAtStart === undefined) { this.wallAtStart = null; }
-            if (this.wallAtEnd === undefined) { this.wallAtEnd = null; }
-            if (this.joinedAtEndOfWallAtStart === undefined) { this.joinedAtEndOfWallAtStart = false; }
-            if (this.joinedAtStartOfWallAtEnd === undefined) { this.joinedAtStartOfWallAtEnd = false; }
             this.wall = wall;
             this.level = wall.getLevel();
             this.wallAtStart = wall.getWallAtStart();
@@ -1910,11 +1827,6 @@ namespace RoomController {
         wallBaseboard: Baseboard;
 
         public constructor(wallSide: RoomController.WallSide) {
-            if (this.wallSide === undefined) { this.wallSide = null; }
-            if (this.wallColor === undefined) { this.wallColor = null; }
-            if (this.wallTexture === undefined) { this.wallTexture = null; }
-            if (this.wallShininess === undefined) { this.wallShininess = null; }
-            if (this.wallBaseboard === undefined) { this.wallBaseboard = null; }
             this.wallSide = wallSide;
             const wall: Wall = wallSide.getWall();
             if (wallSide.getSide() === RoomController.WallSide.LEFT_SIDE){
@@ -1969,42 +1881,4 @@ namespace RoomController {
     }
     ModifiedWallSide["__class"] = "com.eteks.sweethome3d.viewcontroller.RoomController.ModifiedWallSide";
 
-
-    export class RoomController$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setFloorPaint(RoomController.RoomPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class RoomController$1 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setCeilingPaint(RoomController.RoomPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class RoomController$2 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setWallSidesPaint(RoomController.RoomPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
 }
-
-
