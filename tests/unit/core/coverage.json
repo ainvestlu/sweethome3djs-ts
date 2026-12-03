@@ -1189,12 +1189,12 @@
   },
   "sh3djs/src/core/model/HomePrint.ts": {
     "lines": {
-      "covered": 181,
-      "total": 181
+      "covered": 183,
+      "total": 183
     },
     "branches": {
-      "covered": 23,
-      "total": 24
+      "covered": 25,
+      "total": 26
     },
     "functions": {
       "covered": 15,

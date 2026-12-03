@@ -64,3 +64,19 @@ test('HomePrint.PaperOrientation lists PORTRAIT, LANDSCAPE, REVERSE_LANDSCAPE in
   assert.deepEqual([PaperOrientation.PORTRAIT, PaperOrientation.LANDSCAPE, PaperOrientation.REVERSE_LANDSCAPE], [0, 1, 2]);
   assert.deepEqual([0, 1, 2].map((ordinal) => PaperOrientation[ordinal]), ['PORTRAIT', 'LANDSCAPE', 'REVERSE_LANDSCAPE']); // name()
 });
+
+test('both constructors take the floats of the doubles given as paper sizes, margins and plan scale (HP:56-104, defect 402)', () => {
+  // HP:57-62 and :78-83 `float paperWidth ... paperRightMargin`, HP:66 and :88 `Float planScale`: a double that is not a float
+  // (0.3, 94.4, 1/3, 1e-7) is its float (HP:92-97 and :104 store them)
+  const f = Math.fround;
+  const expected = [PaperOrientation.PORTRAIT, f(0.3), f(94.4), f(1 / 3), f(1e-7), f(612.1), f(792.7)];
+  const short = new HomePrint(PaperOrientation.PORTRAIT, 0.3, 94.4, 1 / 3, 1e-7, 612.1, 792.7, true, true, true, 0.7, null, null);
+  assert.deepEqual(paper(short), expected);
+  assert.equal(short.getPlanScale(), f(0.7));
+  const long = new HomePrint(PaperOrientation.PORTRAIT, 0.3, 94.4, 1 / 3, 1e-7, 612.1, 792.7, true, true, null, true, 1 / 3, null, null);
+  assert.deepEqual(paper(long), expected);
+  assert.equal(long.getPlanScale(), f(1 / 3));
+  // a null plan scale stays null (a Float)
+  assert.equal(new HomePrint(PaperOrientation.PORTRAIT, 1, 2, 3, 4, 5, 6, true, true, true, null, null, null).getPlanScale(), null);
+  assert.equal(new HomePrint(PaperOrientation.PORTRAIT, 1, 2, 3, 4, 5, 6, true, true, null, true, null, null, null).getPlanScale(), null);
+});

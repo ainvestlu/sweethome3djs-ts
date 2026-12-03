@@ -546,7 +546,7 @@ test('deleteLevel deletes the items of the level, moves the selected level and d
   const newPrint = home.getPrint();
   assert.notEqual(newPrint, print);
   assert.deepEqual([text(newPrint.getPrintedLevels()), newPrint.getPaperWidth(), newPrint.getPaperHeight(), newPrint.isView3DPrinted()],
-    ['[l0]', 21, 29.7, true]);
+    ['[l0]', 21, Math.fround(29.7), true]); // HP:78-83, :93: the float paper height, 29.7f (defect 402)
   // a print without the level is kept as it is (HJ:716)
   lines.length = 0;
   step('delete l1 again'); home.deleteLevel(l1);

@@ -639,6 +639,7 @@ the 15 counted are, in order:
 | 399 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): `HomePieceOfFurniture.setModelRotation` stored and fired the doubles given, where Java's `float [][]` parameter holds floats | `git log --grep "(V3-T3, defect 399)"` |
 | 400 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeTexture` held the doubles given as offsets, angle and scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 400)"` |
 | 401 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeMaterial` held the double given as shininess, where Java's `Float` parameter holds a float | `git log --grep "(V3-T3, defect 401)"` |
+| 402 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomePrint` held the doubles given as paper sizes, margins and plan scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 402)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6098,6 +6099,19 @@ the hit-test queries, item 24, are out of scope).
 - After: a private `floatOf` takes the `Math.fround` of a non-null shininess in both constructor shapes; null stays null.
 - Reach: the page's materials component builds the materials with the shininess its slider gives (a double).
 - Proof: "both constructors take the float of a double shininess (HM:42-56, defect 401)" (`HomeMaterial.test.mjs`), red before the fix.
+
+### HomePrint held the doubles of its paper sizes, margins and plan scale (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 402)
+
+- Java: `private final float paperWidth, paperHeight, paperTopMargin, paperLeftMargin, paperBottomMargin, paperRightMargin` and
+  `private final Float planScale` (`HomePrint.java:38-43`, `:49`); both constructors take them as `float` (`:57-62`, `:78-83`) and `Float planScale`
+  (`:66`, `:88`) and store them (`:92-97`, `:104`).
+- Before: `new HomePrint(PORTRAIT, 0.3, 94.4, ..., 0.7, ...)` held the doubles, where Java's floats are `0.30000001192092896` and `94.4000015258789`;
+  `getPlanScale()` answered `0.7` for Java's `0.699999988079071`.
+- After: `Math.fround` where the shared shape assigns the six paper values, and on a non-null plan scale; null stays null.
+- Reach: the page's page-setup view builds a `HomePrint` from the paper it reads (doubles), `PageSetupController` passes it as given (plan 1) and
+  `HomeController` (plan 3) hands it to the home.
+- Proof: "both constructors take the floats of the doubles given as paper sizes, margins and plan scale (HP:56-104, defect 402)"
+  (`HomePrint.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

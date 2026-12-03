@@ -84,20 +84,22 @@ class HomePrint {
         } else {
             // HomePrint.java:77-90: each argument in its place
         }
+        // the float and Float parameters of both Java constructors (HP:57-62, :66, :78-83, :88): a double that is not a float is its float
+        // (docs/FORK.md, defect 402)
         this.paperOrientation = paperOrientation;
-        this.paperWidth = paperWidth;
-        this.paperHeight = paperHeight;
-        this.paperTopMargin = paperTopMargin;
-        this.paperLeftMargin = paperLeftMargin;
-        this.paperBottomMargin = paperBottomMargin;
-        this.paperRightMargin = paperRightMargin;
+        this.paperWidth = Math.fround(paperWidth);
+        this.paperHeight = Math.fround(paperHeight);
+        this.paperTopMargin = Math.fround(paperTopMargin);
+        this.paperLeftMargin = Math.fround(paperLeftMargin);
+        this.paperBottomMargin = Math.fround(paperBottomMargin);
+        this.paperRightMargin = Math.fround(paperRightMargin);
         this.furniturePrinted = furniturePrinted;
         this.planPrinted = planPrinted;
         // Java keeps an unmodifiable view of the list (HomePrint.java:100-102); the JS edition keeps a copy, its array form of a
         // List (no caller changes the list it passed)
         this.printedLevels = printedLevels != null ? (<Level[]>printedLevels).slice(0) : null;
         this.view3DPrinted = <boolean>view3DPrinted;
-        this.planScale = <number | null>planScale;
+        this.planScale = planScale == null ? null : Math.fround(<number>planScale);
         this.headerFormat = headerFormat;
         this.footerFormat = <string | null>footerFormat;
     }
