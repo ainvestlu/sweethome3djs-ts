@@ -582,6 +582,7 @@ the 15 counted are, in order:
 | 342 | viewcontroller wave, plan 2, Task 2 (items 37, 42, V2-B): the public constructor and `getInstance` of `Baseboard` held the doubles given as thickness and height, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 342)"` |
 | 343 | viewcontroller wave, plan 2, Task 2 (items 27, 42, V2-B): the `wallsAlpha` of the constructors of `HomeEnvironment` and `setWallsAlpha`, `setSubpartSizeUnderLight` and `setVideoSpeed` used a double as it came, where Java's float parameters take their floats | `git log --grep "(V2-T2, defect 343)"` |
 | 344 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.getVideoHeight` rounded the float quotient with the JavaScript `Math.round`, where Java's `Math.round(float)` saturates at `Integer.MAX_VALUE` | `git log --grep "(V2-T2, defect 344)"` |
+| 345 | viewcontroller wave, plan 2, Task 2 (items 27, V2-B): `HomeEnvironment.setVideoAspectRatio(null)` threw the runtime's own `TypeError` message, where Java's `NullPointerException` names `AspectRatio.getValue()` and `videoAspectRatio` | `git log --grep "(V2-T2, defect 345)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5219,6 +5220,16 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.roundToInt` (defect 294's bridge), as `VideoController` does for the same quotient.
 - Proof: "getVideoHeight saturates like Java's Math.round(float) (HomeEnvironment.java:537-539, defect 344)" (`HomeEnvironment.test.mjs`), red
   before the fix.
+
+### HomeEnvironment.setVideoAspectRatio(null) threw the runtime's message (2026-12-03, viewcontroller wave, plan 2, Task 2; defect 345)
+
+- Java: `setVideoAspectRatio` (`HomeEnvironment.java:554-556`) calls `videoAspectRatio.getValue()` once the ratio differs from the held one; a null
+  ratio throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "videoAspectRatio" is
+  null` (OpenJDK 21, compiled with `-g`, `docs/TESTING.md`), before any change or event.
+- Before: the core indexed the wrapper table with the null and threw `Cannot read properties of undefined (reading 'getValue')`.
+- After: an explicit check inside the `!==` branch throws a `TypeError` with Java's message (the idiom of defect 61); nothing changes and no event fires.
+- Proof: "setVideoAspectRatio(null) throws OpenJDK 21's NullPointerException message and changes nothing (HomeEnvironment.java:554-556,
+  defect 345)" (`HomeEnvironment.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

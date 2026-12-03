@@ -475,6 +475,10 @@ class HomeEnvironment extends HomeObject {
      */
     public setVideoAspectRatio(videoAspectRatio: AspectRatio): void {
         if (videoAspectRatio !== this.videoAspectRatio) {
+            if (videoAspectRatio == null) {
+                // Java's videoAspectRatio.getValue() (defect 345)
+                throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "videoAspectRatio" is null');
+            }
             if (AspectRatio._$wrappers[videoAspectRatio].getValue() == null) {
                 // Java's message names the constant (defect 62)
                 throw new IllegalArgumentException("Unsupported aspect ratio " + AspectRatio[videoAspectRatio]);

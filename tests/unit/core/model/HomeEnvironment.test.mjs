@@ -478,3 +478,14 @@ test('getVideoHeight saturates like Java\'s Math.round(float) (HomeEnvironment.j
   environment.setVideoWidth(-2147483648);
   assert.equal(environment.getVideoHeight(), -2147483648);
 });
+
+test('setVideoAspectRatio(null) throws OpenJDK 21\'s NullPointerException message and changes nothing (HomeEnvironment.java:554-556, defect 345)', () => {
+  // HE:555 this.videoAspectRatio != null is true, HE:556 videoAspectRatio.getValue() throws; printed by OpenJDK 21 (compiled with -g):
+  // NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "videoAspectRatio" is null
+  const environment = new HomeEnvironment('env-video-null');
+  const heard = events(environment);
+  assert.throws(() => environment.setVideoAspectRatio(null), (e) => e instanceof vm.runInContext('TypeError', page)
+    && e.message === 'Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "videoAspectRatio" is null');
+  assert.equal(environment.getVideoAspectRatio(), AspectRatio.RATIO_4_3);
+  assert.deepEqual(heard, []);
+});
