@@ -658,8 +658,9 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
   `UserPreferencesController`'s `String` and `LengthUnit` ones. Cost if wrong: a fresh box equal to the held value runs Java's setter body again (the `LEVELS`
   event after a floor thickness, the elevation move of `setElevation`); the core does nothing, and no JS caller can tell (the probe passes the same object where it repeats a value).
 - **V2-T4-2:** `UserPreferencesController.setAutoSaveDelayForRecovery` fires the old delay as a Java `float` (`float oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery`,
-  `UserPreferencesController.java:603`) and the new one as an `Integer`: a JS number is both, so nothing was changed, and the test prints the old value as `Float.toString(Math.fround(old))`
-  to read OpenJDK's lines. Cost: none.
+  `UserPreferencesController.java:603`) and the new one as an `Integer`: a JS number is both. This ruling first said "nothing was changed ... Cost: none", and the test rounded the old value itself
+  to read OpenJDK's lines; both were wrong, because an old delay above 2^24 reaches Java's listeners rounded (`2147483647` as `2.1474836E9`). Corrected by the final review's fix wave: the core fires
+  `Math.fround(old)` (defect 396), the test prints the raw value, and the one corner a number cannot tell is V2-FR-1. Cost of the old ruling: a listener got the unrounded old value for a delay above 2^24.
 - **V2-T4-3:** the explicit null checks at stage 3 throw Java's messages where Java's call would: a selected `Elevatable` without a level in `getViewableSublist`
   (`Cannot invoke "...Level.isViewable()" because the return value of "...Elevatable.getLevel()" is null`) and a null unit in `UserPreferencesController.updateProperties`. They were
   written with the stage-2 rewrite (one write, not two), so the stage-2 commits already carry them, and each was a `TypeError` of the runtime before (the same class). Cost: none.
@@ -785,6 +786,15 @@ decided; why; the cost if it was wrong. Each can be undone. Where `docs/FORK.md`
 - **V2-T7-N:** no other mismatch found in the file: the states of the selections (floor, ceiling, wall sides, baseboards), the setters and their events, the texture controllers, `isPropertyEditable`, `modifyRooms` with each
   paint, undo and redo, `splitWalls` (crossing, joined by either end, level, round, sloping and doubly split walls) match OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`) apart from defects 388-394 and item 48.
   The vendored `Area`, `GeneralPath` and `PathIterator` (`sh3djs/lib/vendor/geom.js`) gave Java's coordinates in all of them.
+
+### Rulings of the final review fix wave (V2-FR)
+
+Made fixing the findings of the final review of plan 2 (`d8bfb6e..cf172fb`, verdict "with fixes"). Each line: what was decided; why; the cost if it was wrong.
+
+- **V2-FR-1:** `setAutoSaveDelayForRecovery` (defect 396) cannot reproduce the one case where Java fires while the core drops. Java fires a `Float` old value and an `Integer` new one, which are never
+  `equals`; the core fires two numbers and `PropertyChangeSupport` drops an event whose values are equal (`core.js` `firePropertyChange`). They are equal exactly when the old int rounded to a float is the new int:
+  an old delay of 16777217 and a new one of 16777216 (any old delay above 2^24 whose float is the new value), which Java announces and the core does not. Left as it is: a delay above 2^24 seconds is
+  194 days, no dialog offers it, and telling a float from an int needs a box a JS number does not have (the same limit as V1-T6-1). Cost if wrong: one missed `AUTO_SAVE_DELAY_FOR_RECOVERY` event for a delay of that size.
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
 

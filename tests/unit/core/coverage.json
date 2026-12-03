@@ -3433,8 +3433,8 @@
   },
   "sh3djs/src/core/viewcontroller/UserPreferencesController.ts": {
     "lines": {
-      "covered": 554,
-      "total": 554
+      "covered": 555,
+      "total": 555
     },
     "branches": {
       "covered": 94,

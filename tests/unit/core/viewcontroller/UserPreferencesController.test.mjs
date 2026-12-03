@@ -106,11 +106,12 @@ const state = (t, c) => `language=${t.value(c.getLanguage())} unit=${unitName(c.
   + ` autoSaveEnabled=${c.isAutoSaveForRecoveryEnabled()}`;
 
 /** A listener of every property, which prints Java's events: a unit by its name, a float as Float.toString, and the old value of the auto save
- *  delay as the float Java's `float oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery` makes of it (UPC:603; ruling V2-T4-2: a
- *  JavaScript number does not tell an int from a float). */
+ *  delay as the raw value the core fires: Java fires the float `float oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery` makes of the
+ *  int (UPC:603), so a value that is not a float is printed as `<n> (not a float)` and never equals the fixture's line (defect 396; the test
+ *  used to round it itself, which hid the old value of 2147483647). */
 function listen(t, controller) {
   const show = (name, v, old) => (v == null ? 'null' : name === 'UNIT' ? unitName(v) : name.startsWith('NEW_') && name.endsWith('NESS') || name === 'NEW_WALL_HEIGHT'
-    ? t.float(v) : name === 'AUTO_SAVE_DELAY_FOR_RECOVERY' && old ? page.Float.toString(Math.fround(v)) : t.value(v));
+    ? t.float(v) : name === 'AUTO_SAVE_DELAY_FOR_RECOVERY' && old ? (Math.fround(v) === v ? page.Float.toString(v) : `${v} (not a float)`) : t.value(v));
   for (const name of PROPERTIES) {
     controller.addPropertyChangeListener(name, (ev) => t.line(`E ${name} ${show(name, ev.getOldValue(), true)} ${show(name, ev.getNewValue(), false)}`));
   }

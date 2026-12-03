@@ -485,14 +485,15 @@ class UserPreferencesController implements Controller {
 
     /**
      * Sets the edited auto recovery save delay. Java fires the old delay as a <code>float</code> (<code>float oldAutoSaveDelayForRecovery =
-     * this.autoSaveDelayForRecovery</code>, UserPreferencesController.java:603) and the new one as an <code>Integer</code>, which a number
-     * does not tell apart (ruling V2-T4-2).
+     * this.autoSaveDelayForRecovery</code>, UserPreferencesController.java:603), so an old delay above 2^24 reaches the listeners rounded
+     * (<code>2147483647</code> as <code>2.1474836E9</code>: defect 396), and the new one as an <code>Integer</code>, which a number does not
+     * tell apart (ruling V2-T4-2).
      */
     public setAutoSaveDelayForRecovery(autoSaveDelayForRecovery: number): void {
         if (autoSaveDelayForRecovery !== this.autoSaveDelayForRecovery) {
             const oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery;
             this.autoSaveDelayForRecovery = autoSaveDelayForRecovery;
-            this.propertyChangeSupport.firePropertyChange("AUTO_SAVE_DELAY_FOR_RECOVERY", oldAutoSaveDelayForRecovery, autoSaveDelayForRecovery);
+            this.propertyChangeSupport.firePropertyChange("AUTO_SAVE_DELAY_FOR_RECOVERY", Math.fround(oldAutoSaveDelayForRecovery), autoSaveDelayForRecovery);
         }
     }
 

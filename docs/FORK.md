@@ -633,6 +633,7 @@ the 15 counted are, in order:
 | 393 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` (the tallest wall's height) and `splitWalls` (the height at the split point) took the height of a wall that has none as `0`, where Java unboxes it and throws a `NullPointerException` | `git log --grep "(V2-T7, defect 393)"` |
 | 394 | viewcontroller wave, plan 2, Task 7: `RoomController.isPropertyEditable` answered `true` for a null property, where Java's `switch` on it throws a `NullPointerException` | `git log --grep "(V2-T7, defect 394)"` |
 | 395 | viewcontroller wave, plan 2, final review fix wave: `RoomController.computeIntersection` subtracted in doubles the four coordinate differences Java subtracts as floats before its `1E-4` test, so `splitWalls` split a wall at a point Java leaves alone | `git log --grep "(V2-FR, defect 395)"` |
+| 396 | viewcontroller wave, plan 2, final review fix wave: `UserPreferencesController.setAutoSaveDelayForRecovery` fired the old delay as it was, where Java fires the `float` its `int` becomes (`2147483647` as `2.1474836E9`) | `git log --grep "(V2-FR, defect 396)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5989,6 +5990,15 @@ the hit-test queries, item 24, are out of scope).
 - Reach: `splitWalls` (`modifyRooms` with the dialog's split option) on a wall that starts 1E-4 from a wall thinner than 2E-4 crossing it: Java does not split the first, the core did. Degenerate (sub-micron walls), found by the final review of plan 2.
 - Proof: the scenario "splits no wall at a point 1E-4 from its end when the float difference is under it" (`tests/unit/fixtures/room-controller/scenarios.txt`, printed by OpenJDK 21 into `java-output.txt`, compared line by line by `RoomController.test.mjs`), red before the fix (the core
   split wall `a` into two); each of the four `Math.fround` is the Java's arithmetic, the one witnessed is the first (`xPoint1`).
+
+### UserPreferencesController.setAutoSaveDelayForRecovery fired the old delay unrounded (2026-12-03, viewcontroller wave, plan 2, final review fix wave; defect 396)
+
+- Java: `setAutoSaveDelayForRecovery(int)` (`UserPreferencesController.java:601-608`) stores the old value in a `float` (`float oldAutoSaveDelayForRecovery = this.autoSaveDelayForRecovery`, `:603`) and fires it with the new int, so a listener
+  receives a `Float`: the old delay 2147483647 reaches it as `2.1474836E9` (the fixture `level-preferences-controllers/java-output.txt`, `E AUTO_SAVE_DELAY_FOR_RECOVERY 2.1474836E9 0`, printed by OpenJDK 21).
+- Before: the core fired `2147483647`. The test hid it: its listener printed the old value as `Float.toString(Math.fround(v))`, doing the rounding the core did not (found by the final review; ruling V2-T4-2 had said "nothing was changed ... Cost: none").
+- After: the core fires `Math.fround(old)`; the test prints the raw value (`<n> (not a float)` when it is not a float), so an unrounded value can no longer equal the fixture's line.
+- Left: the corner where the rounded old value equals the new int, which Java fires and the core's `PropertyChangeSupport` drops (ruling V2-FR-1, `docs/REFACTOR.md`).
+- Proof: "UserPreferencesController's setters fire Java's events, the currency taking the tax off, ..." (`UserPreferencesController.test.mjs`), red before the fix (`2147483647 (not a float)` against `2.1474836E9`); the `Math.fround` removed turns it red.
 
 ### RoomController, the rest of Task 7 (2026-12-03, viewcontroller wave, plan 2)
 
