@@ -1598,11 +1598,12 @@ declare class UserPreferences {
     public resetIgnoredActionTips();
 
     /**
-     * Returns the default text style of a class of selectable item.
-     * @param {string} selectableClass
-     * @return {string}
+     * Returns the default text style of a class of selectable item (the hand-written UserPreferences.js answers a <code>TextStyle</code> and
+     * reads the name of the class it is given: <code>Room</code> has its own, every other class the same one).
+     * @param {Function} selectableClass
+     * @return {TextStyle}
      */
-    public getDefaultTextStyle(selectableClass: string): string;
+    public getDefaultTextStyle(selectableClass: ClassOf<Selectable>): TextStyle;
 
     /**
      * Returns the strings that may be used for the auto completion of the given <code>property</code>.

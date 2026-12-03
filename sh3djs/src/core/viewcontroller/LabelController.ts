@@ -18,50 +18,47 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of label creation with undo support.
- * @param {Home} home
- * @param {number} x
- * @param {number} y
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for label view.
  * @author Emmanuel Puybaret
  */
 class LabelController implements Controller {
-    /*private*/ home: Home;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LabelController";
 
-    /*private*/ x: number;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ y: number;
+    private readonly home: Home;
 
-    /*private*/ preferences: any;
+    private readonly x: number | null;
 
-    /*private*/ viewFactory: ViewFactory;
+    private readonly y: number | null;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ labelView: DialogView = null;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
-    /*private*/ text: string = null;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ alignment: TextStyle.Alignment = null;
+    private labelView: DialogView | null = null;
 
-    /*private*/ fontName: string = null;
+    private text: string | null = null;
 
-    /*private*/ fontNameSet: boolean = false;
+    private alignment: TextStyle.Alignment | null = null;
 
-    /*private*/ fontSize: number = null;
+    private fontName: string | null = null;
 
-    /*private*/ color: number = null;
+    private fontNameSet: boolean = false;
 
-    /*private*/ pitch: number = null;
+    private fontSize: number | null = null;
 
-    /*private*/ pitchEnabled: boolean = null;
+    private color: number | null = null;
 
-    /*private*/ elevation: number = null;
+    private pitch: number | null = null;
+
+    private pitchEnabled: boolean | null = null;
+
+    private elevation: number | null = null;
 
     /** @java LabelController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport) */
     public constructor(...args: LabelController.ModificationArguments);
@@ -70,6 +67,7 @@ class LabelController implements Controller {
     public constructor(...args: LabelController.Arguments) {
         // form 2 (docs/AUDIT.md): the shape of 4 arguments edits the selected labels, the one of 6 creates a label at a point
         if (args.length === 4) {
+            // Creates the controller of label modifications with undo support (LC:70-83)
             const [home, preferences, viewFactory, undoSupport] = args;
             this.home = home;
             this.x = null;
@@ -80,6 +78,7 @@ class LabelController implements Controller {
             this.propertyChangeSupport = new PropertyChangeSupport(this);
             this.updateProperties();
         } else {
+            // Creates the controller of label creation with undo support (LC:88-105)
             const [home, x, y, preferences, viewFactory, undoSupport] = args;
             this.home = home;
             this.x = Math.fround(x); // Java's float parameters (ruling T6-4)
@@ -89,21 +88,19 @@ class LabelController implements Controller {
             this.undoSupport = undoSupport;
             this.propertyChangeSupport = new PropertyChangeSupport(this);
             this.alignment = TextStyle.Alignment.CENTER;
-            this.fontName = this.preferences.getDefaultFontName();
+            this.fontName = preferences.getDefaultFontName();
             this.fontNameSet = true;
-            this.fontSize = this.preferences.getDefaultTextStyle(Label).getFontSize();
+            this.fontSize = preferences.getDefaultTextStyle(Label).getFontSize();
             this.pitchEnabled = false;
             this.elevation = 0;
         }
     }
 
-    /**
-     * Updates edited properties from selected labels in the home edited by this controller.
-     */
-    updateProperties() {
-        const selectedLabels: Array<Label> = Home.getLabelsSubList(this.home.getSelectedItems());
-        if (/* isEmpty */(selectedLabels.length == 0)){
-            this.setText(null);
+    /** Updates edited properties from selected labels in the home edited by this controller. */
+    protected updateProperties(): void {
+        const selectedLabels = Home.getLabelsSubList(this.home.getSelectedItems());
+        if (selectedLabels.length === 0) {
+            this.setText(null); // Nothing to edit
             this.setFontName(null);
             this.fontNameSet = false;
             this.setFontSize(null);
@@ -113,299 +110,251 @@ class LabelController implements Controller {
             this.pitchEnabled = false;
             this.setElevation(null);
         } else {
-            const firstLabel: Label = /* get */selectedLabels[0];
-            let text: string = firstLabel.getText();
-            if (text != null){
-                for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                    if (!(text === /* get */selectedLabels[i].getText())){
+            // Search the common properties among selected labels
+            const firstLabel = selectedLabels[0];
+            let text = firstLabel.getText();
+            if (text != null) {
+                for (let i = 1; i < selectedLabels.length; i++) {
+                    if (text !== selectedLabels[i].getText()) {
                         text = null;
                         break;
                     }
-                };}
+                }
             }
             this.setText(text);
-            let alignment: TextStyle.Alignment = firstLabel.getStyle() != null ? firstLabel.getStyle().getAlignment() : TextStyle.Alignment.CENTER;
-            for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                const label: Label = /* get */selectedLabels[i];
-                if (!/* Enum.equals */(<any>(alignment) === <any>(label.getStyle() != null ? label.getStyle().getAlignment() : TextStyle.Alignment.CENTER))){
+
+            const firstStyle = firstLabel.getStyle();
+            let alignment: TextStyle.Alignment | null = firstStyle != null ? firstStyle.getAlignment() : TextStyle.Alignment.CENTER;
+            for (let i = 1; i < selectedLabels.length; i++) {
+                const style = selectedLabels[i].getStyle();
+                if (alignment !== (style != null ? style.getAlignment() : TextStyle.Alignment.CENTER)) {
                     alignment = null;
                     break;
                 }
-            };}
+            }
             this.setAlignment(alignment);
-            const fontName: string = firstLabel.getStyle() != null ? firstLabel.getStyle().getFontName() : null;
-            let fontNameSet: boolean = true;
-            for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                const label: Label = /* get */selectedLabels[i];
-                if (!(fontName == null && (label.getStyle() == null || label.getStyle().getFontName() == null) || fontName != null && label.getStyle() != null && (fontName === label.getStyle().getFontName()))){
+
+            const fontName = firstStyle != null ? firstStyle.getFontName() : null;
+            let fontNameSet = true;
+            for (let i = 1; i < selectedLabels.length; i++) {
+                const style = selectedLabels[i].getStyle();
+                if (!(fontName == null && (style == null || style.getFontName() == null)
+                    || fontName != null && style != null && fontName === style.getFontName())) {
                     fontNameSet = false;
                     break;
                 }
-            };}
+            }
             this.setFontName(fontName);
             this.fontNameSet = fontNameSet;
-            const labelDefaultFontSize: number = this.preferences.getDefaultTextStyle(Label).getFontSize();
-            let fontSize: number = firstLabel.getStyle() != null ? firstLabel.getStyle().getFontSize() : labelDefaultFontSize;
-            for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                const label: Label = /* get */selectedLabels[i];
-                if (!Object.is(fontSize, label.getStyle() != null ? label.getStyle().getFontSize() : labelDefaultFontSize)){ // Float.equals (defect 368)
+
+            const labelDefaultFontSize = this.preferences.getDefaultTextStyle(Label).getFontSize();
+            let fontSize: number | null = firstStyle != null ? firstStyle.getFontSize() : labelDefaultFontSize;
+            for (let i = 1; i < selectedLabels.length; i++) {
+                const style = selectedLabels[i].getStyle();
+                if (!Object.is(fontSize, style != null ? style.getFontSize() : labelDefaultFontSize)) { // Float.equals (defect 368)
                     fontSize = null;
                     break;
                 }
-            };}
+            }
             this.setFontSize(fontSize);
-            let color: number = firstLabel.getColor();
-            if (color != null){
-                for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                    if (!(color === /* get */selectedLabels[i].getColor())){
+
+            let color = firstLabel.getColor();
+            if (color != null) {
+                for (let i = 1; i < selectedLabels.length; i++) {
+                    if (color !== selectedLabels[i].getColor()) {
                         color = null;
                         break;
                     }
-                };}
+                }
             }
             this.setColor(color);
-            let pitch: number = firstLabel.getPitch();
-            for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                const label: Label = /* get */selectedLabels[i];
-                if (!(pitch == null && label.getPitch() == null || pitch != null && Object.is(pitch, label.getPitch()))){ // Float.equals (defect 368)
+
+            let pitch = firstLabel.getPitch();
+            for (let i = 1; i < selectedLabels.length; i++) {
+                const labelPitch = selectedLabels[i].getPitch();
+                if (!(pitch == null && labelPitch == null || pitch != null && Object.is(pitch, labelPitch))) { // Float.equals (defect 368)
                     pitch = null;
                     break;
                 }
-            };}
+            }
             this.setPitch(pitch);
-            let pitchEnabled: boolean = firstLabel.getPitch() != null;
-            for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                if (!(pitchEnabled === (/* get */selectedLabels[i].getPitch() != null))){
+
+            let pitchEnabled: boolean | null = firstLabel.getPitch() != null;
+            for (let i = 1; i < selectedLabels.length; i++) {
+                if (pitchEnabled !== (selectedLabels[i].getPitch() != null)) {
                     pitchEnabled = null;
                     break;
                 }
-            };}
+            }
             this.pitchEnabled = pitchEnabled;
-            let elevation: number = firstLabel.getElevation();
-            for(let i: number = 1; i < /* size */(<number>selectedLabels.length); i++) {{
-                if (/* floatValue */elevation !== /* get */selectedLabels[i].getElevation()){
+
+            let elevation: number | null = firstLabel.getElevation();
+            for (let i = 1; i < selectedLabels.length; i++) {
+                if (elevation !== selectedLabels[i].getElevation()) {
                     elevation = null;
                     break;
                 }
-            };}
+            }
             this.setElevation(elevation);
         }
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.labelView == null){
+        // Create view lazily only once it's needed
+        if (this.labelView == null) {
             this.labelView = this.viewFactory.createLabelView(this.x == null, this.preferences, this);
         }
         return this.labelView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: LabelController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null'); // Java's property.name() (defect 369)
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: LabelController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null'); // Java's property.name() (defect 369)
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Sets the edited text.
-     * @param {string} text
-     */
-    public setText(text: string) {
-        if (text !== this.text){
-            const oldText: string = this.text;
+    /** Sets the edited text. */
+    public setText(text: string | null): void {
+        if (text !== this.text) {
+            const oldText = this.text;
             this.text = text;
-            this.propertyChangeSupport.firePropertyChange(/* name */"TEXT", oldText, text);
+            this.propertyChangeSupport.firePropertyChange("TEXT", oldText, text);
         }
     }
 
-    /**
-     * Returns the edited text.
-     * @return {string}
-     */
-    public getText(): string {
+    /** Returns the edited text. */
+    public getText(): string | null {
         return this.text;
     }
 
-    /**
-     * Sets the edited text alignment.
-     * @param {TextStyle.Alignment} alignment
-     */
-    public setAlignment(alignment: TextStyle.Alignment) {
-        if (alignment !== this.alignment){
-            const oldAlignment: TextStyle.Alignment = this.alignment;
+    /** Sets the edited text alignment. */
+    public setAlignment(alignment: TextStyle.Alignment | null): void {
+        if (alignment !== this.alignment) {
+            const oldAlignment = this.alignment;
             this.alignment = alignment;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ALIGNMENT", oldAlignment, alignment);
+            this.propertyChangeSupport.firePropertyChange("ALIGNMENT", oldAlignment, alignment);
         }
     }
 
-    /**
-     * Returns the edited text alignment.
-     * @return {TextStyle.Alignment}
-     */
-    public getAlignment(): TextStyle.Alignment {
+    /** Returns the edited text alignment. */
+    public getAlignment(): TextStyle.Alignment | null {
         return this.alignment;
     }
 
-    /**
-     * Sets the edited font name.
-     * @param {string} fontName
-     */
-    public setFontName(fontName: string) {
-        if (fontName !== this.fontName){
-            const oldFontName: string = this.fontName;
+    /** Sets the edited font name. */
+    public setFontName(fontName: string | null): void {
+        if (fontName !== this.fontName) {
+            const oldFontName = this.fontName;
             this.fontName = fontName;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FONT_NAME", oldFontName, fontName);
+            this.propertyChangeSupport.firePropertyChange("FONT_NAME", oldFontName, fontName);
             this.fontNameSet = true;
         }
     }
 
-    /**
-     * Returns the edited font name or <code>null</code> for default system font.
-     * @return {string}
-     */
-    public getFontName(): string {
+    /** Returns the edited font name or <code>null</code> for default system font. */
+    public getFontName(): string | null {
         return this.fontName;
     }
 
-    /**
-     * Sets the edited font size.
-     * @param {number} fontSize
-     */
-    public setFontSize(fontSize: number) {
+    /** Sets the edited font size, a Java <code>Float</code>: a float, compared as <code>Float.equals</code> does (defect 367, ruling V2-T5-1). */
+    public setFontSize(fontSize: number | null): void {
         if (fontSize != null) {
-            fontSize = Math.fround(fontSize); // Java's Float holds a float (defect 367)
+            fontSize = Math.fround(fontSize);
         }
-        if (!Object.is(fontSize, this.fontSize)){
-            const oldFontSize: number = this.fontSize;
+        if (!Object.is(fontSize, this.fontSize)) {
+            const oldFontSize = this.fontSize;
             this.fontSize = fontSize;
-            this.propertyChangeSupport.firePropertyChange(/* name */"FONT_SIZE", oldFontSize, fontSize);
+            this.propertyChangeSupport.firePropertyChange("FONT_SIZE", oldFontSize, fontSize);
         }
     }
 
-    /**
-     * Returns the edited font size.
-     * @return {number}
-     */
-    public getFontSize(): number {
+    /** Returns the edited font size. */
+    public getFontSize(): number | null {
         return this.fontSize;
     }
 
-    /**
-     * Returns <code>true</code> if all edited labels use the same font name.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if all edited labels use the same font name. */
     public isFontNameSet(): boolean {
         return this.fontNameSet;
     }
 
-    /**
-     * Sets the edited color.
-     * @param {number} color
-     */
-    public setColor(color: number) {
-        if (color !== this.color){
-            const oldColor: number = this.color;
+    /** Sets the edited color. */
+    public setColor(color: number | null): void {
+        if (color !== this.color) {
+            const oldColor = this.color;
             this.color = color;
-            this.propertyChangeSupport.firePropertyChange(/* name */"COLOR", oldColor, color);
+            this.propertyChangeSupport.firePropertyChange("COLOR", oldColor, color);
         }
     }
 
-    /**
-     * Returns the edited color.
-     * @return {number}
-     */
-    public getColor(): number {
+    /** Returns the edited color. */
+    public getColor(): number | null {
         return this.color;
     }
 
-    /**
-     * Sets the edited pitch.
-     * @param {number} pitch
-     */
-    public setPitch(pitch: number) {
+    /** Sets the edited pitch, a Java <code>Float</code> (defect 367). */
+    public setPitch(pitch: number | null): void {
         if (pitch != null) {
-            pitch = Math.fround(pitch); // Java's Float holds a float (defect 367)
+            pitch = Math.fround(pitch);
         }
-        if (!Object.is(pitch, this.pitch)){
-            const oldPitch: number = this.pitch;
+        if (!Object.is(pitch, this.pitch)) {
+            const oldPitch = this.pitch;
             this.pitch = pitch;
-            this.propertyChangeSupport.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
+            this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
         }
         this.pitchEnabled = pitch != null;
     }
 
-    /**
-     * Returns the edited pitch.
-     * @return {number}
-     */
-    public getPitch(): number {
+    /** Returns the edited pitch. */
+    public getPitch(): number | null {
         return this.pitch;
     }
 
     /**
-     * Returns <code>Boolean.TRUE</code> if all edited labels are viewed in 3D,
-     * or <code>Boolean.FALSE</code> if no label is viewed in 3D.
-     * @return {boolean}
+     * Returns <code>true</code> if all edited labels are viewed in 3D,
+     * or <code>false</code> if no label is viewed in 3D, <code>null</code> if they differ.
      */
-    public isPitchEnabled(): boolean {
+    public isPitchEnabled(): boolean | null {
         return this.pitchEnabled;
     }
 
-    /**
-     * Sets the edited elevation.
-     * @param {number} elevation
-     */
-    public setElevation(elevation: number) {
+    /** Sets the edited elevation, a Java <code>Float</code> (defect 367). */
+    public setElevation(elevation: number | null): void {
         if (elevation != null) {
-            elevation = Math.fround(elevation); // Java's Float holds a float (defect 367)
+            elevation = Math.fround(elevation);
         }
-        if (!Object.is(elevation, this.elevation)){
-            const oldElevation: number = this.elevation;
+        if (!Object.is(elevation, this.elevation)) {
+            const oldElevation = this.elevation;
             this.elevation = elevation;
-            this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
+            this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);
         }
     }
 
-    /**
-     * Returns the edited elevation.
-     * @return {number}
-     */
-    public getElevation(): number {
+    /** Returns the edited elevation. */
+    public getElevation(): number | null {
         return this.elevation;
     }
 
     /**
-     * Returns a new label instance placed at the given coordinates and added to home (Java's protected <code>createLabel(String, float, float)</code>,
-     * public here: both shapes are one overloaded method), or, with no argument, controls the creation of a label from the edited values (LC:401-457).
+     * Returns a new label instance placed at the given coordinates and added to home (Java's protected
+     * <code>createLabel(String, float, float)</code>, public here: both shapes are one overloaded method), or controls the creation of a label
+     * from the edited values with no argument (LC:401-457).
      * @java createLabel(java.lang.String,float,float)
      */
     public createLabel(text: string, x: number, y: number): Label;
@@ -414,48 +363,54 @@ class LabelController implements Controller {
     public createLabel(...args: [text: string, x: number, y: number] | []): Label | void {
         if (args.length === 3) {
             const [text, x, y] = args;
-            const label: Label = new Label(text, x, y);
+            const label = new Label(text, x, y);
             this.home.addLabel(label);
             return label;
         } else {
-            const text: string = this.getText();
-            if (text != null && LabelController.javaTrim(text).length > 0){ // String.trim (defect 370)
-                const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-                const basePlanLocked: boolean = this.home.isBasePlanLocked();
-                const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
-                if (this.x == null) {
-                    throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null'); // Java unboxes the field (defect 371)
-                }
-                const label: Label = this.createLabel(text, this.x, this.y);
-                const alignment: TextStyle.Alignment = this.getAlignment();
-                const fontName: string = this.getFontName();
-                const fontSize: number = this.getFontSize();
-                if (fontName != null || fontSize != null || this.getPitch() != null){
-                    let style: TextStyle = this.preferences.getDefaultTextStyle(Label);
-                    if (fontName != null){
+            const text = this.getText();
+
+            if (text != null && LabelController.javaTrim(text).length > 0) { // String.trim (defect 370)
+                // Apply modification
+                const oldSelection = this.home.getSelectedItems();
+                const basePlanLocked = this.home.isBasePlanLocked();
+                const allLevelsSelection = this.home.isAllLevelsSelection();
+                // Java unboxes the point (defect 371)
+                const label = this.createLabel(text, LabelController.unboxed(this.x, '"this.x"'), LabelController.unboxed(this.y, '"this.y"'));
+                const alignment = this.getAlignment();
+                const fontName = this.getFontName();
+                const fontSize = this.getFontSize();
+                if (fontName != null
+                    || fontSize != null
+                    || this.getPitch() != null) {
+                    let style = this.preferences.getDefaultTextStyle(Label);
+                    if (fontName != null) {
                         style = style.deriveStyle(fontName);
                     }
-                    if (fontSize != null){
+                    if (fontSize != null) {
                         style = style.deriveStyleWithFontSize(fontSize);
                     }
-                    if (alignment != null){
+                    if (alignment != null) {
                         style = style.deriveStyleWithAlignment(alignment);
                     }
                     label.setStyle(style);
                 }
-                if (this.color != null){
+                if (this.color != null) {
                     label.setColor(this.color);
                 }
+
                 label.setColor(this.getColor());
                 label.setPitch(this.getPitch());
-                label.setElevation(LabelController.unboxed(this.getElevation(), 'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
-                const newBasePlanLocked: boolean = basePlanLocked && !this.isLabelPartOfBasePlan(label);
+                label.setElevation(LabelController.unboxed(this.getElevation(),
+                    'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
+                // Unlock base plan if label is a part of it
+                const newBasePlanLocked = basePlanLocked && !this.isLabelPartOfBasePlan(label);
                 LabelController.doAddAndSelectLabel(this.home, label, false, newBasePlanLocked);
-                if (this.undoSupport != null){
-                    const undoableEdit: javax.swing.undo.UndoableEdit = new LabelController.LabelCreationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), basePlanLocked, allLevelsSelection, label, newBasePlanLocked);
-                    this.undoSupport.postEdit(undoableEdit);
+                if (this.undoSupport != null) {
+                    this.undoSupport.postEdit(new LabelController.LabelCreationUndoableEdit(
+                        this.home, this.preferences, oldSelection.slice(0),
+                        basePlanLocked, allLevelsSelection, label, newBasePlanLocked));
                 }
-                if (text.indexOf('\n') < 0){
+                if (text.indexOf('\n') < 0) {
                     this.preferences.addAutoCompletionString("LabelText", text);
                 }
             }
@@ -463,47 +418,10 @@ class LabelController implements Controller {
     }
 
     /**
-     * Adds label to home and selects it.
-     * @param {Home} home
-     * @param {Label} label
-     * @param {boolean} addToHome
-     * @param {boolean} basePlanLocked
-     * @private
-     */
-    static doAddAndSelectLabel(home: Home, label: Label, addToHome: boolean, basePlanLocked: boolean) {
-        if (addToHome){
-            home.addLabel(label);
-        }
-        home.setBasePlanLocked(basePlanLocked);
-        home.setSelectedItems(/* asList */[label].slice(0));
-        home.setAllLevelsSelection(false);
-    }
-
-    /**
-     * Deletes label from home.
-     * @param {Home} home
-     * @param {Label} label
-     * @param {boolean} basePlanLocked
-     * @private
-     */
-    static doDeleteLabel(home: Home, label: Label, basePlanLocked: boolean) {
-        home.deleteLabel(label);
-        home.setBasePlanLocked(basePlanLocked);
-    }
-
-    /**
-     * Returns <code>text</code> as <code>String.trim</code> trims it: the characters up to U+0020 are removed at both ends, and no other
-     * (JavaScript's <code>trim</code> removes the no-break space and the other Unicode spaces and keeps the control characters).
-     */
-    private static javaTrim(text: string): string {
-        return text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
-    }
-
-    /**
      * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws the <code>NullPointerException</code> OpenJDK 21 gives,
      * <code>because</code> being what its message names (the field, the local or the call).
      */
-    static unboxed(value: number, because: string): number {
+    private static unboxed(value: number | null, because: string): number {
         if (value == null) {
             throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
         }
@@ -511,121 +429,127 @@ class LabelController implements Controller {
     }
 
     /**
-     * Returns <code>true</code>.
-     * @param {Label} label
-     * @return {boolean}
+     * Returns <code>text</code> as <code>String.trim</code> trims it: the characters up to U+0020 are removed at both ends, and no other
+     * (JavaScript's <code>trim</code> removes the no-break space and the other Unicode spaces and keeps the control characters, defect 370).
      */
-    isLabelPartOfBasePlan(label: Label): boolean {
+    private static javaTrim(text: string): string {
+        return text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+    }
+
+    /** Adds label to home and selects it; public (Java's private static) because the undoable edit calls it. */
+    public static doAddAndSelectLabel(home: Home, label: Label, addToHome: boolean, basePlanLocked: boolean): void {
+        if (addToHome) {
+            home.addLabel(label);
+        }
+        home.setBasePlanLocked(basePlanLocked);
+        home.setSelectedItems([label]);
+        home.setAllLevelsSelection(false);
+    }
+
+    /** Deletes label from home; public (Java's private static) because the undoable edit calls it. */
+    public static doDeleteLabel(home: Home, label: Label, basePlanLocked: boolean): void {
+        home.deleteLabel(label);
+        home.setBasePlanLocked(basePlanLocked);
+    }
+
+    /** Returns <code>true</code>. */
+    protected isLabelPartOfBasePlan(label: Label): boolean {
         return true;
     }
 
-    /**
-     * Controls the modification of selected labels.
-     */
-    public modifyLabels() {
-        const oldSelection: Array<Selectable> = this.home.getSelectedItems();
-        const selectedLabels: Array<Label> = Home.getLabelsSubList(oldSelection);
-        if (!/* isEmpty */(selectedLabels.length == 0)){
-            let text: string = this.getText();
-            if (text != null && LabelController.javaTrim(text).length === 0){ // String.trim (defect 370)
+    /** Controls the modification of selected labels. */
+    public modifyLabels(): void {
+        const oldSelection = this.home.getSelectedItems();
+        const selectedLabels = Home.getLabelsSubList(oldSelection);
+        if (selectedLabels.length !== 0) {
+            let text = this.getText();
+            if (text != null && LabelController.javaTrim(text).length === 0) { // String.trim (defect 370)
                 text = null;
             }
-            const alignment: TextStyle.Alignment = this.getAlignment();
-            const fontName: string = this.getFontName();
-            const fontNameSet: boolean = this.isFontNameSet();
-            const fontSize: number = this.getFontSize();
-            const color: number = this.getColor();
-            const pitch: number = this.getPitch();
-            const pitchEnabled: boolean = this.isPitchEnabled();
-            const elevation: number = this.getElevation();
-            const modifiedLabels: LabelController.ModifiedLabel[] = (s => { let a=[]; while(s-->0) a.push(null); return a; })(/* size */(<number>selectedLabels.length));
-            for(let i: number = 0; i < modifiedLabels.length; i++) {{
-                modifiedLabels[i] = new LabelController.ModifiedLabel(/* get */selectedLabels[i]);
-            };}
-            const defaultStyle: TextStyle = this.preferences.getDefaultTextStyle(Label);
+            const alignment = this.getAlignment();
+            const fontName = this.getFontName();
+            const fontNameSet = this.isFontNameSet();
+            const fontSize = this.getFontSize();
+            const color = this.getColor();
+            const pitch = this.getPitch();
+            const pitchEnabled = this.isPitchEnabled();
+            const elevation = this.getElevation();
+
+            // Create an array of modified labels with their current properties values
+            const modifiedLabels = selectedLabels.map((label) => new LabelController.ModifiedLabel(label));
+            // Apply modification
+            const defaultStyle = this.preferences.getDefaultTextStyle(Label);
             LabelController.doModifyLabels(modifiedLabels, text, alignment, fontName, fontNameSet, fontSize, defaultStyle, color, pitch, pitchEnabled, elevation);
-            if (this.undoSupport != null){
-                const undoableEdit: javax.swing.undo.UndoableEdit = new LabelController.LabelModificationUndoableEdit(this.home, this.preferences, /* toArray */oldSelection.slice(0), modifiedLabels, text, alignment, fontName, fontNameSet, fontSize, defaultStyle, color, pitch, pitchEnabled, elevation);
-                this.undoSupport.postEdit(undoableEdit);
+            if (this.undoSupport != null) {
+                this.undoSupport.postEdit(new LabelController.LabelModificationUndoableEdit(this.home,
+                    this.preferences, oldSelection.slice(0),
+                    modifiedLabels, text, alignment, fontName, fontNameSet, fontSize, defaultStyle, color, pitch, pitchEnabled, elevation));
             }
-            if (text != null && text.indexOf('\n') < 0){
+            if (text != null && text.indexOf('\n') < 0) {
                 this.preferences.addAutoCompletionString("LabelText", text);
             }
         }
     }
 
-    /**
-     * Modifies labels properties with the values in parameter.
-     * @param {com.eteks.sweethome3d.viewcontroller.LabelController.ModifiedLabel[]} modifiedLabels
-     * @param {string} text
-     * @param {TextStyle.Alignment} alignment
-     * @param {string} fontName
-     * @param {boolean} fontNameSet
-     * @param {number} fontSize
-     * @param {TextStyle} defaultStyle
-     * @param {number} color
-     * @param {number} pitch
-     * @param {boolean} pitchEnabled
-     * @param {number} elevation
-     * @private
-     */
-    static doModifyLabels(modifiedLabels: LabelController.ModifiedLabel[], text: string, alignment: TextStyle.Alignment, fontName: string, fontNameSet: boolean, fontSize: number, defaultStyle: TextStyle, color: number, pitch: number, pitchEnabled: boolean, elevation: number) {
-        for(let index = 0; index < modifiedLabels.length; index++) {
-            let modifiedLabel = modifiedLabels[index];
-            {
-                const label: Label = modifiedLabel.getLabel();
-                if (text != null){
-                    label.setText(text);
-                }
-                if (alignment != null){
-                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyleWithAlignment(alignment) : defaultStyle.deriveStyleWithAlignment(alignment));
-                }
-                if (fontNameSet){
-                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyle(fontName) : defaultStyle.deriveStyle(fontName));
-                }
-                if (fontSize != null){
-                    label.setStyle(label.getStyle() != null ? label.getStyle().deriveStyleWithFontSize(fontSize) : defaultStyle.deriveStyleWithFontSize(fontSize));
-                }
-                if (color != null){
-                    label.setColor(color);
-                }
-                if (pitchEnabled != null){
-                    if (false === pitchEnabled){
-                        label.setPitch(null);
-                    } else if (pitch != null){
-                        label.setPitch(pitch);
-                        if (label.getStyle() == null){
-                            label.setStyle(defaultStyle);
-                        }
+    /** Modifies labels properties with the values in parameter; public (Java's private static) because the undoable edit calls it. */
+    public static doModifyLabels(modifiedLabels: LabelController.ModifiedLabel[],
+                                 text: string | null, alignment: TextStyle.Alignment | null, fontName: string | null,
+                                 fontNameSet: boolean, fontSize: number | null, defaultStyle: TextStyle,
+                                 color: number | null, pitch: number | null, pitchEnabled: boolean | null,
+                                 elevation: number | null): void {
+        for (const modifiedLabel of modifiedLabels) {
+            const label = modifiedLabel.getLabel();
+            if (text != null) {
+                label.setText(text);
+            }
+            if (alignment != null) {
+                const style = label.getStyle();
+                label.setStyle(style != null
+                    ? style.deriveStyleWithAlignment(alignment)
+                    : defaultStyle.deriveStyleWithAlignment(alignment));
+            }
+            if (fontNameSet) {
+                const style = label.getStyle();
+                label.setStyle(style != null
+                    ? style.deriveStyle(fontName)
+                    : defaultStyle.deriveStyle(fontName));
+            }
+            if (fontSize != null) {
+                const style = label.getStyle();
+                label.setStyle(style != null
+                    ? style.deriveStyleWithFontSize(fontSize)
+                    : defaultStyle.deriveStyleWithFontSize(fontSize));
+            }
+            if (color != null) {
+                label.setColor(color);
+            }
+            if (pitchEnabled != null) {
+                if (!pitchEnabled) {
+                    label.setPitch(null);
+                } else if (pitch != null) {
+                    label.setPitch(pitch);
+                    if (label.getStyle() == null) {
+                        label.setStyle(defaultStyle);
                     }
                 }
-                if (elevation != null){
-                    label.setElevation(elevation);
-                }
+            }
+            if (elevation != null) {
+                label.setElevation(elevation);
             }
         }
     }
 
-    /**
-     * Restores label properties from the values stored in <code>modifiedLabels</code>.
-     * @param {com.eteks.sweethome3d.viewcontroller.LabelController.ModifiedLabel[]} modifiedLabels
-     * @private
-     */
-    static undoModifyLabels(modifiedLabels: LabelController.ModifiedLabel[]) {
-        for(let index = 0; index < modifiedLabels.length; index++) {
-            let modifiedPiece = modifiedLabels[index];
-            {
-                modifiedPiece.reset();
-            }
+    /** Restores label properties from the values stored in <code>modifiedLabels</code>; public (Java's private static) because the undoable edit calls it. */
+    public static undoModifyLabels(modifiedLabels: LabelController.ModifiedLabel[]): void {
+        for (const modifiedLabel of modifiedLabels) {
+            modifiedLabel.reset();
         }
     }
 }
-LabelController["__class"] = "com.eteks.sweethome3d.viewcontroller.LabelController";
-LabelController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace LabelController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "TEXT" | "ALIGNMENT" | "FONT_NAME" | "FONT_SIZE" | "COLOR" | "PITCH" | "ELEVATION";
 
     /** LC:70. */
     export type ModificationArguments = [home: Home, preferences: UserPreferences, viewFactory: ViewFactory, undoSupport: javax.swing.undo.UndoableEditSupport | null];
@@ -640,23 +564,26 @@ namespace LabelController {
     /**
      * Undoable edit for label creation. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
      */
     export class LabelCreationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LabelController.LabelCreationUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldBasePlanLocked: boolean;
+        private readonly home: Home;
 
-        oldAllLevelsSelection: boolean;
+        private readonly oldSelection: Selectable[];
 
-        label: Label;
+        private readonly oldBasePlanLocked: boolean;
 
-        newBasePlanLocked: boolean;
+        private readonly oldAllLevelsSelection: boolean;
 
-        constructor(home: Home, preferences: any, oldSelection: Selectable[], oldBasePlanLocked: boolean, oldAllLevelsSelection: boolean, label: Label, newBasePlanLocked: boolean) {
+        private readonly label: Label;
+
+        private readonly newBasePlanLocked: boolean;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], oldBasePlanLocked: boolean,
+                           oldAllLevelsSelection: boolean, label: Label, newBasePlanLocked: boolean) {
             super(preferences, LabelController, "undoCreateLabelName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -666,63 +593,60 @@ namespace LabelController {
             this.newBasePlanLocked = newBasePlanLocked;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             LabelController.doDeleteLabel(this.home, this.label, this.oldBasePlanLocked);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
             this.home.setAllLevelsSelection(this.oldAllLevelsSelection);
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
             LabelController.doAddAndSelectLabel(this.home, this.label, true, this.newBasePlanLocked);
         }
     }
-    LabelCreationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.LabelController.LabelCreationUndoableEdit";
-    LabelCreationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
-
 
     /**
      * Undoable edit for label modification. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
      */
     export class LabelModificationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LabelController.LabelModificationUndoableEdit";
 
-        oldSelection: Selectable[];
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        modifiedLabels: LabelController.ModifiedLabel[];
+        private readonly home: Home;
 
-        text: string;
+        private readonly oldSelection: Selectable[];
 
-        alignment: TextStyle.Alignment;
+        private readonly modifiedLabels: ModifiedLabel[];
 
-        fontName: string;
+        private readonly text: string | null;
 
-        fontNameSet: boolean;
+        private readonly alignment: TextStyle.Alignment | null;
 
-        fontSize: number;
+        private readonly fontName: string | null;
 
-        defaultStyle: TextStyle;
+        private readonly fontNameSet: boolean;
 
-        color: number;
+        private readonly fontSize: number | null;
 
-        pitch: number;
+        private readonly defaultStyle: TextStyle;
 
-        pitchEnabled: boolean;
+        private readonly color: number | null;
 
-        elevation: number;
+        private readonly pitch: number | null;
 
-        constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedLabels: LabelController.ModifiedLabel[], text: string, alignment: TextStyle.Alignment, fontName: string, fontNameSet: boolean, fontSize: number, defaultStyle: TextStyle, color: number, pitch: number, pitchEnabled: boolean, elevation: number) {
+        private readonly pitchEnabled: boolean | null;
+
+        private readonly elevation: number | null;
+
+        public constructor(home: Home, preferences: UserPreferences, oldSelection: Selectable[], modifiedLabels: ModifiedLabel[],
+                           text: string | null, alignment: TextStyle.Alignment | null,
+                           fontName: string | null, fontNameSet: boolean,
+                           fontSize: number | null, defaultStyle: TextStyle,
+                           color: number | null, pitch: number | null, pitchEnabled: boolean | null,
+                           elevation: number | null) {
             super(preferences, LabelController, "undoModifyLabelsName");
             this.home = home;
             this.oldSelection = oldSelection;
@@ -739,46 +663,35 @@ namespace LabelController {
             this.elevation = elevation;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
             LabelController.undoModifyLabels(this.modifiedLabels);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            LabelController.doModifyLabels(this.modifiedLabels, this.text, this.alignment, this.fontName, this.fontNameSet, this.fontSize, this.defaultStyle, this.color, this.pitch, this.pitchEnabled, this.elevation);
-            this.home.setSelectedItems(/* asList */this.oldSelection.slice(0));
+            LabelController.doModifyLabels(this.modifiedLabels, this.text, this.alignment, this.fontName, this.fontNameSet, this.fontSize, this.defaultStyle,
+                this.color, this.pitch, this.pitchEnabled, this.elevation);
+            this.home.setSelectedItems(this.oldSelection.slice(0));
         }
     }
-    LabelModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.LabelController.LabelModificationUndoableEdit";
-    LabelModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
 
-
-
-    /**
-     * Stores the current properties values of a modified label.
-     * @param {Label} label
-     * @class
-     */
+    /** Stores the current properties values of a modified label. */
     export class ModifiedLabel {
-        label: Label;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.LabelController.ModifiedLabel";
 
-        text: string;
+        private readonly label: Label;
 
-        style: TextStyle;
+        private readonly text: string | null;
 
-        color: number;
+        private readonly style: TextStyle | null;
 
-        pitch: number;
+        private readonly color: number | null;
 
-        elevation: number;
+        private readonly pitch: number | null;
+
+        private readonly elevation: number;
 
         public constructor(label: Label) {
             this.label = label;
@@ -793,7 +706,7 @@ namespace LabelController {
             return this.label;
         }
 
-        public reset() {
+        public reset(): void {
             this.label.setText(this.text);
             this.label.setStyle(this.style);
             this.label.setColor(this.color);
@@ -801,8 +714,4 @@ namespace LabelController {
             this.label.setElevation(this.elevation);
         }
     }
-    ModifiedLabel["__class"] = "com.eteks.sweethome3d.viewcontroller.LabelController.ModifiedLabel";
-
 }
-
-
