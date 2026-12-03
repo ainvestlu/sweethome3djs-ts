@@ -235,6 +235,14 @@ test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation
   bare.setSelectedLevel(null);
   t.act('modify with no level', () => bareController.modifyObserverCamera());
   t.line(`S ${cameraState(t, bare)} ${controllerState(t, bareController)}`);
+  // a selected level the home does not hold: no first level, so the minimum elevation is 10 (OCC:399-402)
+  const stray = new Home();
+  stray.getObserverCamera().setZ(5);
+  stray.setSelectedLevel(new Level('Stray', 100, 12, 250));
+  const strayController = new ObserverCameraController(stray, preferences, t.viewFactory());
+  t.act('set elevation -200 with a selected level the home does not hold', () => strayController.setElevation(-200));
+  t.act('modify adjusted with that level', () => strayController.modifyObserverCamera());
+  t.line(`S ${cameraState(t, stray)} ${controllerState(t, strayController)}`);
   assert.deepEqual(t.lines, javaSection('OCC levels and elevation', 'environment-controllers'));
 });
 

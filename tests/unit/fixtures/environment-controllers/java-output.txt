@@ -339,6 +339,14 @@
 #     act("modify with no level", () -> nk.modifyObserverCamera());
 #     line("S " + cameraState(k) + " " + occState(nk));
 #
+#     final Home st = new Home();
+#     st.getObserverCamera().setZ(5f);
+#     st.setSelectedLevel(new Level("Stray", 100f, 12f, 250f));
+#     final ObserverCameraController sk = new ObserverCameraController(st, preferences(), factory());
+#     act("set elevation -200 with a selected level the home does not hold", () -> sk.setElevation(-200f));
+#     act("modify adjusted with that level", () -> sk.modifyObserverCamera());
+#     line("S " + cameraState(st) + " " + occState(sk));
+#
 #     section("OCC view and nulls");
 #     final Home v = new Home();
 #     final ObserverCameraController vc = new ObserverCameraController(v, preferences(), factory());
@@ -1147,6 +1155,9 @@ N OBSERVER_CAMERA_ELEVATION_ADJUSTED false true
 S x=12.34 y=-5.6 z=-100.0 yaw=0.3 pitch=-0.2 fov=1.1 adj=true
 A modify with no level
 S x=50.0 y=50.0 z=5.0 yaw=5.4977875 pitch=0.19634955 fov=1.0995575 adj=true x=50.0 y=50.0 e=5.0 min=10.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=false
+A set elevation -200 with a selected level the home does not hold
+A modify adjusted with that level
+S x=50.0 y=50.0 z=10.0 yaw=5.4977875 pitch=0.19634955 fov=1.0995575 adj=true x=50.0 y=50.0 e=-200.0 min=10.0 yawd=315 yaw=5.4977875 pitchd=11 pitch=0.19634955 fovd=63 fov=1.0995575 adj=true editable=false
 @ OCC view and nulls
 A getView twice
 F createObserverCameraView preferences controller
