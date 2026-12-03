@@ -38,57 +38,37 @@ class PolylineController implements Controller {
 
     /*private*/ propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ polylineView: DialogView;
+    /*private*/ polylineView: DialogView = null;
 
-    /*private*/ thickness: number;
+    /*private*/ thickness: number = null;
 
-    /*private*/ capStyleEditable: boolean;
+    /*private*/ capStyleEditable: boolean = false;
 
-    /*private*/ capStyle: Polyline.CapStyle;
+    /*private*/ capStyle: Polyline.CapStyle = null;
 
-    /*private*/ joinStyle: Polyline.JoinStyle;
+    /*private*/ joinStyle: Polyline.JoinStyle = null;
 
-    /*private*/ joinStyleEditable: boolean;
+    /*private*/ joinStyleEditable: boolean = false;
 
-    /*private*/ dashStyle: Polyline.DashStyle;
+    /*private*/ dashStyle: Polyline.DashStyle = null;
 
-    /*private*/ dashPattern: number[];
+    /*private*/ dashPattern: number[] = null;
 
-    /*private*/ dashOffset: number;
+    /*private*/ dashOffset: number = null;
 
-    /*private*/ arrowsStyleEditable: boolean;
+    /*private*/ arrowsStyleEditable: boolean = false;
 
-    /*private*/ startArrowStyle: Polyline.ArrowStyle;
+    /*private*/ startArrowStyle: Polyline.ArrowStyle = null;
 
-    /*private*/ endArrowStyle: Polyline.ArrowStyle;
+    /*private*/ endArrowStyle: Polyline.ArrowStyle = null;
 
-    /*private*/ color: number;
+    /*private*/ color: number = null;
 
-    /*private*/ elevation: number;
+    /*private*/ elevation: number = null;
 
-    /*private*/ elevationEnabled: boolean;
+    /*private*/ elevationEnabled: boolean = null;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.polylineView === undefined) { this.polylineView = null; }
-        if (this.thickness === undefined) { this.thickness = null; }
-        if (this.capStyleEditable === undefined) { this.capStyleEditable = false; }
-        if (this.capStyle === undefined) { this.capStyle = null; }
-        if (this.joinStyle === undefined) { this.joinStyle = null; }
-        if (this.joinStyleEditable === undefined) { this.joinStyleEditable = false; }
-        if (this.dashStyle === undefined) { this.dashStyle = null; }
-        if (this.dashPattern === undefined) { this.dashPattern = null; }
-        if (this.dashOffset === undefined) { this.dashOffset = null; }
-        if (this.arrowsStyleEditable === undefined) { this.arrowsStyleEditable = false; }
-        if (this.startArrowStyle === undefined) { this.startArrowStyle = null; }
-        if (this.endArrowStyle === undefined) { this.endArrowStyle = null; }
-        if (this.color === undefined) { this.color = null; }
-        if (this.elevation === undefined) { this.elevation = null; }
-        if (this.elevationEnabled === undefined) { this.elevationEnabled = null; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -703,20 +683,6 @@ namespace PolylineController {
 
         constructor(home: Home, preferences: any, oldSelection: Selectable[], modifiedPolylines: PolylineController.ModifiedPolyline[], thickness: number, capStyle: Polyline.CapStyle, joinStyle: Polyline.JoinStyle, dashStyle: Polyline.DashStyle, dashPattern: number[], dashOffset: number, startArrowStyle: Polyline.ArrowStyle, endArrowStyle: Polyline.ArrowStyle, color: number, elevation: number, elevationEnabled: boolean) {
             super(preferences, PolylineController, "undoModifyPolylinesName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldSelection === undefined) { this.oldSelection = null; }
-            if (this.modifiedPolylines === undefined) { this.modifiedPolylines = null; }
-            if (this.thickness === undefined) { this.thickness = null; }
-            if (this.capStyle === undefined) { this.capStyle = null; }
-            if (this.joinStyle === undefined) { this.joinStyle = null; }
-            if (this.dashStyle === undefined) { this.dashStyle = null; }
-            if (this.dashPattern === undefined) { this.dashPattern = null; }
-            if (this.dashOffset === undefined) { this.dashOffset = null; }
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; }
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; }
-            if (this.color === undefined) { this.color = null; }
-            if (this.elevation === undefined) { this.elevation = null; }
-            if (this.elevationEnabled === undefined) { this.elevationEnabled = null; }
             this.home = home;
             this.oldSelection = oldSelection;
             this.modifiedPolylines = modifiedPolylines;
@@ -785,17 +751,6 @@ namespace PolylineController {
         elevation: number;
 
         public constructor(polyline: Polyline) {
-            if (this.polyline === undefined) { this.polyline = null; }
-            if (this.thickness === undefined) { this.thickness = 0; }
-            if (this.capStyle === undefined) { this.capStyle = null; }
-            if (this.joinStyle === undefined) { this.joinStyle = null; }
-            if (this.dashPattern === undefined) { this.dashPattern = null; }
-            if (this.dashOffset === undefined) { this.dashOffset = null; }
-            if (this.startArrowStyle === undefined) { this.startArrowStyle = null; }
-            if (this.endArrowStyle === undefined) { this.endArrowStyle = null; }
-            if (this.color === undefined) { this.color = 0; }
-            if (this.visibleIn3D === undefined) { this.visibleIn3D = false; }
-            if (this.elevation === undefined) { this.elevation = 0; }
             this.polyline = polyline;
             this.thickness = polyline.getThickness();
             this.capStyle = polyline.getCapStyle();

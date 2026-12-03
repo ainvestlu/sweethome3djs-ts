@@ -3235,8 +3235,8 @@
   },
   "sh3djs/src/core/viewcontroller/PolylineController.ts": {
     "lines": {
-      "covered": 831,
-      "total": 831
+      "covered": 786,
+      "total": 786
     },
     "branches": {
       "covered": 123,
@@ -3263,7 +3263,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 45
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/RoomController.ts": {
