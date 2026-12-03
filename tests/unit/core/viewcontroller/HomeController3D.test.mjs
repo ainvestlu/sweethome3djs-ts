@@ -190,7 +190,9 @@ function scenarioPreferences() {
 const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller-3d/scenarios.txt', import.meta.url), 'utf8'));
 for (const { name, commands } of scenarios) {
   test(`${name} (printed by OpenJDK 21)`, () => {
-    const core = withUndoExceptions(playScenario(page, commands, scenarioPreferences));
+    // the core's IllegalArgumentException is a bridge without __classes: the tracer names it by its constructor
+    const core = withUndoExceptions(playScenario(page, commands, scenarioPreferences))
+      .map((line) => line.replace(/^X IllegalArgumentException: /, 'X java.lang.IllegalArgumentException: '));
     assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'home-controller-3d')));
   });
 }

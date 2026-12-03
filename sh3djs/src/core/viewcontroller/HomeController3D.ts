@@ -213,6 +213,12 @@ class HomeController3D implements Controller {
      */
     public deleteCameras(cameras: Array<Camera>) {
         const homeStoredCameras: Array<Camera> = this.home.getStoredCameras();
+        if (cameras == null){
+            throw new TypeError('Cannot invoke "java.util.List.size()" because "cameras" is null'); // defect 410
+        }
+        if (homeStoredCameras.length < cameras.length){
+            throw new IllegalArgumentException("Illegal Capacity: " + (homeStoredCameras.length - cameras.length)); // defect 410: Java's ArrayList(int) refuses a negative capacity
+        }
         const storedCameras: Array<Camera> = <any>([]);
         for(let index = 0; index < homeStoredCameras.length; index++) {
             let camera = homeStoredCameras[index];

@@ -647,6 +647,7 @@ the 15 counted are, in order:
 | 407 | viewcontroller wave, plan 3, Task 3 fix round 1 (items 42, V3-T3-F1): the constructors of `CatalogTexture` held the doubles given as width and height, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 407)"` |
 | 408 | viewcontroller wave, plan 3, Task 4 (V3-T4): the two level listeners of `HomeController3D` added the elevations to the camera's height in doubles, where Java adds floats one at a time | `git log --grep "(V3-T4, defect 408)"` |
 | 409 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.storeCamera(null)` stored the camera when other cameras were stored, where Java throws a `NullPointerException` at `name.equals` | `git log --grep "(V3-T4, defect 409)"` |
+| 410 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.deleteCameras` accepted a null list, and a list longer than the stored cameras, where Java throws a `NullPointerException` and an `IllegalArgumentException` | `git log --grep "(V3-T4, defect 410)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6208,6 +6209,16 @@ the hit-test queries, item 24, are out of scope).
 - After: the loop throws the `TypeError` carrying that message when the name is null, before the comparison.
 - Reach: the page's "Store point of view" dialog always passes a name; a script calling the controller does not have to.
 - Proof: "storeCamera takes a null name only while no camera is stored" (`HomeController3D.test.mjs`), red before the fix.
+
+### HomeController3D.deleteCameras did not throw for a null list or a list longer than the stored cameras (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 410)
+
+- Java: `deleteCameras` (`HomeController3D.java:259-269`) builds `new ArrayList<Camera>(homeStoredCameras.size() - cameras.size())` (`:262`): a null list throws a
+  `NullPointerException` (`Cannot invoke "java.util.List.size()" because "cameras" is null`), and a list with more cameras than stored makes the capacity negative, which `ArrayList`
+  refuses with `IllegalArgumentException: Illegal Capacity: -1` (both printed by OpenJDK 21); the stored cameras are left as they were.
+- Before: the core filtered the stored cameras whatever the list's size (and failed on a null list only when a camera was stored).
+- After: the null list throws the `TypeError` with that message and a longer list the `IllegalArgumentException` with `Illegal Capacity: <difference>`, before anything is built.
+- Reach: the page's "Delete points of view" dialog passes the cameras it lists, which are all stored; a script may pass others.
+- Proof: "deleteCameras with more cameras than stored fails as ArrayList's capacity does" and "deleteCameras of null fails" (`HomeController3D.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

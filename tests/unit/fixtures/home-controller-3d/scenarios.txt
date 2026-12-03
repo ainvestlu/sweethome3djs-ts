@@ -152,6 +152,28 @@ call c.deleteCameras list:c1,c3
 state
 call c.deleteCameras list:
 state
+@ deleteCameras with more cameras than stored fails as ArrayList's capacity does (HC3:262, defect 410)
+prefs unit CENTIMETER
+cam c1 10 20 30 1.5 0.5 1
+cam c2 11 21 31 1.5 0.5 1
+cam c3 12 22 32 1.5 0.5 1
+call home.setStoredCameras list:c1
+new
+call c.deleteCameras list:c2,c3
+state
+call c.deleteCameras list:c1,c2
+state
+call c.deleteCameras list:c1
+state
+@ deleteCameras of null fails (HC3:262, defect 410)
+prefs unit CENTIMETER
+cam c1 10 20 30 1.5 0.5 1
+call home.setStoredCameras list:c1
+new
+call c.deleteCameras null
+state
+call home.setStoredCameras list:
+call c.deleteCameras null
 @ the observer camera elevation follows the selected level when it is adjusted (HC3:137-154)
 prefs unit CENTIMETER
 level l1 Ground 0 12 250

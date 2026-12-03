@@ -709,6 +709,36 @@ S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=
 A call c.deleteCameras list:
 A state
 S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ deleteCameras with more cameras than stored fails as ArrayList's capacity does (HC3:262, defect 410)
+A prefs unit CENTIMETER
+A cam c1 10 20 30 1.5 0.5 1
+A cam c2 11 21 31 1.5 0.5 1
+A cam c3 12 22 32 1.5 0.5 1
+A call home.setStoredCameras list:c1
+A new
+A call c.deleteCameras list:c2,c3
+X java.lang.IllegalArgumentException: Illegal Capacity: -1
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL
+A call c.deleteCameras list:c1,c2
+X java.lang.IllegalArgumentException: Illegal Capacity: -1
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL
+A call c.deleteCameras list:c1
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ deleteCameras of null fails (HC3:262, defect 410)
+A prefs unit CENTIMETER
+A cam c1 10 20 30 1.5 0.5 1
+A call home.setStoredCameras list:c1
+A new
+A call c.deleteCameras null
+X java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "cameras" is null
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL
+A call home.setStoredCameras list:
+A call c.deleteCameras null
+X java.lang.NullPointerException: Cannot invoke "java.util.List.size()" because "cameras" is null
 @ the observer camera elevation follows the selected level when it is adjusted (HC3:137-154)
 A prefs unit CENTIMETER
 A level l1 Ground 0 12 250
