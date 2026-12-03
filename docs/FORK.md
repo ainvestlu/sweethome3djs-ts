@@ -592,6 +592,7 @@ the 15 counted are, in order:
 | 352 | viewcontroller wave, plan 2, Task 3: `ObserverCameraController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 352)"` |
 | 353 | viewcontroller wave, plan 2, Task 3: `Home3DAttributesController.setWallsAlpha` held the double given, where Java's field and parameter are floats | `git log --grep "(V2-T3, defect 353)"` |
 | 354 | viewcontroller wave, plan 2, Task 3: `Home3DAttributesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 354)"` |
+| 355 | viewcontroller wave, plan 2, Task 4: `LevelController.setElevation`, `setFloorThickness` and `setHeight` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T4, defect 355)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5354,6 +5355,24 @@ the hit-test queries, item 24, are out of scope).
 - Item 6 for the compass has no defect: no float, out of all 2^31 positive ones, gives a different `(float)` result by the arrow and by `Math.toRadians` or
   `Math.toDegrees` (the doubles differ by an ulp, the floats never), so the six arrows went to the bridge at its stage 2 as dead idioms (ruling U-1), with
   the "converts the angles" test as the pin. The observer camera's int results do differ: defect 350.
+
+### LevelController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 355)
+
+- Java: `setElevation(Float)` (`LevelController.java:204`, `:208-223`), `setFloorThickness(Float)` (`:325-335`) and `setHeight(Float)` (`:347-357`) hold `Float`
+  objects and compare them with `!=`, so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds (defects 304, 311
+  and 316): `0f` then `-0f` then `0f` fire `0.0 -> -0.0` and `-0.0 -> 0.0` (and the `LEVELS` event after each), a second `NaN` fires nothing
+  (the same object). The value is a float: `setFloorThickness(7.62f)` fires `FLOOR_THICKNESS 12.0 -> 7.62`. Printed by OpenJDK 21
+  (`tests/unit/fixtures/level-preferences-controllers/java-output.txt`, `@ LC float setters`).
+- Before: the doubles as they came (`double(7.62)` held, fired and copied to the level's clone), and `!==`, so `-0` after `0` was refused and nothing
+  fired, a second `NaN` fired again.
+- After: `Math.fround` of a non-null argument at entry, and `!Object.is(...)` (which tells 0 from -0 and takes NaN as equal, as `Float.equals` does).
+  Ruling V2-T4-1: an equal `Float` from a fresh box replaces the held one in Java and runs the setter's body again (the `LEVELS` event, the
+  elevation move of `setElevation`); a JS number has no identity, so the value reading stays, as for defect 316 and ruling V1-T6-1. The Java program
+  passes the same `Float` object where it repeats a value.
+- Reach: the level dialog's spinners (`JSViewFactory`) hand their numbers to the three setters.
+- Proof: "setElevation, setFloorThickness and setHeight hold, fire and copy the floats ... (defect 355 ...)" (`LevelController.test.mjs`), red before the
+  fix (`E FLOOR_THICKNESS 12.0 double(7.62)`, the `-0.0` events missing); each of the three roundings and the `Object.is` put back to their old form
+  turns it red. It also plays modify, undo and redo with floats the level cannot hold exactly (`100.1`, `15.55`, `300.3`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

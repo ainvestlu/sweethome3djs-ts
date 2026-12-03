@@ -2905,12 +2905,12 @@
   },
   "sh3djs/src/core/viewcontroller/LevelController.ts": {
     "lines": {
-      "covered": 656,
-      "total": 656
+      "covered": 665,
+      "total": 665
     },
     "branches": {
-      "covered": 119,
-      "total": 122
+      "covered": 124,
+      "total": 127
     },
     "functions": {
       "covered": 39,

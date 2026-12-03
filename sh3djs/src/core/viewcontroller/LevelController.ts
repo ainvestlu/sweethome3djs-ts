@@ -208,7 +208,10 @@ class LevelController implements Controller {
     }
 
     public setElevation(elevation: number, updateLevels: boolean = true) {
-        if (elevation !== this.elevation){
+        if (elevation != null) {
+            elevation = Math.fround(elevation); // Java's Float holds a float (defect 355)
+        }
+        if (!Object.is(elevation, this.elevation)){
             const oldElevation: number = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
@@ -319,7 +322,10 @@ class LevelController implements Controller {
      * @param {number} floorThickness
      */
     public setFloorThickness(floorThickness: number) {
-        if (floorThickness !== this.floorThickness){
+        if (floorThickness != null) {
+            floorThickness = Math.fround(floorThickness); // Java's Float holds a float (defect 355)
+        }
+        if (!Object.is(floorThickness, this.floorThickness)){
             const oldFloorThickness: number = this.floorThickness;
             this.floorThickness = floorThickness;
             this.propertyChangeSupport.firePropertyChange(/* name */"FLOOR_THICKNESS", oldFloorThickness, floorThickness);
@@ -343,7 +349,10 @@ class LevelController implements Controller {
      * @param {number} height
      */
     public setHeight(height: number) {
-        if (height !== this.height){
+        if (height != null) {
+            height = Math.fround(height); // Java's Float holds a float (defect 355)
+        }
+        if (!Object.is(height, this.height)){
             const oldHeight: number = this.height;
             this.height = height;
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);

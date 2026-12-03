@@ -448,3 +448,44 @@ test('LevelController.removePropertyChangeListener stops the events of its prope
   });
   compare(t, 'LC listeners');
 });
+test('LevelController.setElevation, setFloorThickness and setHeight hold, fire and copy the floats of the values they are given (LVC:201-357; defect 355; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const home = new Home();
+  const levels = threeLevels(home);
+  home.setSelectedLevel(levels[1]);
+  const controller = new LevelController(home, tracePreferences(page, t), t.viewFactory(), null);
+  listen(t, controller);
+  for (const f of FLOATS) {
+    t.act(`setFloorThickness ${label(f)}`, () => controller.setFloorThickness(f));
+  }
+  t.act('setFloorThickness null', () => controller.setFloorThickness(null));
+  for (const f of FLOATS) {
+    t.act(`setHeight ${label(f)}`, () => controller.setHeight(f));
+  }
+  t.act('setHeight null', () => controller.setHeight(null));
+  t.line(`S ${state(t, controller)}`);
+  const other = new Home();
+  const others = threeLevels(other);
+  other.setSelectedLevel(others[2]);
+  const mover = new LevelController(other, tracePreferences(page, t), t.viewFactory(), null);
+  listen(t, mover);
+  for (const f of [7.62, 7.62, 0, -0, 0, 1e-45, -1.5, 16777217, 7.62]) {
+    t.act(`setElevation ${label(f)}`, () => mover.setElevation(f));
+  }
+  t.line(`S ${state(t, mover)}`);
+  const support = t.undoSupport();
+  const modifier = new LevelController(other, tracePreferences(page, t), t.viewFactory(), support);
+  t.act('modify with floats the level cannot hold exactly', () => {
+    modifier.setElevation(100.1);
+    modifier.setFloorThickness(15.55);
+    modifier.setHeight(300.3);
+    modifier.modifyLevels();
+  });
+  t.line(`H ${homeState(t, other)}`);
+  t.act('undo', () => support.edits[0].undo());
+  t.line(`H ${homeState(t, other)}`);
+  t.act('redo', () => support.edits[0].redo());
+  t.line(`H ${homeState(t, other)}`);
+  compare(t, 'LC float setters');
+});
+
