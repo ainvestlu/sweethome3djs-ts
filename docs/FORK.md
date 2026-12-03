@@ -595,6 +595,7 @@ the 15 counted are, in order:
 | 355 | viewcontroller wave, plan 2, Task 4: `LevelController.setElevation`, `setFloorThickness` and `setHeight` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T4, defect 355)"` |
 | 356 | viewcontroller wave, plan 2, Task 4: `LevelController`'s elevation index moves did their `int` differences, sums and decrements in doubles, where Java's wrap at 2^31 (`updateLevelElevationIndex`, `updateLevelElevation`) | `git log --grep "(V2-T4, defect 356)"` |
 | 357 | viewcontroller wave, plan 2, Task 4: `LevelController` read its levels array at index -1 (a selected level the home does not hold) as `undefined`, where Java throws `ArrayIndexOutOfBoundsException` | `git log --grep "(V2-T4, defect 357)"` |
+| 358 | viewcontroller wave, plan 2, Task 4: `LevelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 358)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5409,6 +5410,16 @@ the hit-test queries, item 24, are out of scope).
   (`Home.deleteLevel` selects another level, `Home.java:706-712`); a page that calls `Home.setSelectedLevel` with a level it did not add does.
 - Proof: "LevelController(...) with a selected level the home does not hold throws Java's ArrayIndexOutOfBoundsException ... (defect 357)"
   (`LevelController.test.mjs`), red before the fix (`X java.lang.NullPointerException`).
+
+### LevelController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 358)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`LevelController.java:102-111`) call `property.name()`; a null
+  property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.LevelController$Property.name()" because "property" is null`
+  (OpenJDK 21, `-g`; `tests/unit/fixtures/level-preferences-controllers/java-output.txt`, `@ LC null property`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324 and 348, 352, 354).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 358)"
+  (`LevelController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

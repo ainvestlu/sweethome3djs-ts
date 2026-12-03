@@ -562,3 +562,12 @@ test('LevelController(...) with a selected level the home does not hold throws J
   compare(t, 'LC foreign level');
 });
 
+test('LevelController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (LVC:102-111; defect 358)', () => {
+  const t = tracer(page);
+  const controller = new LevelController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  const listener = () => {};
+  t.act('LevelController add null', () => controller.addPropertyChangeListener(null, listener));
+  t.act('LevelController remove null', () => controller.removePropertyChangeListener(null, listener));
+  compare(t, 'LC null property');
+});
+
