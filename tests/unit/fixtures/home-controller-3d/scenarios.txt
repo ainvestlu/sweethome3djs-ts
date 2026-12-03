@@ -1701,3 +1701,11 @@ new
 state
 call c.rotateCameraPitch 0.2
 call c.rotateCameraYaw 0.3
+@ the minimum elevation of the observer state is a float, 10 plus the first level's elevation (HC3:1458-1465, defect 416)
+prefs unit CENTIMETER
+new
+observerstate getMinimumElevation
+level l1 Ground 0.1 12 250
+observerstate getMinimumElevation
+level l0 Cave -0.3 12 250
+observerstate getMinimumElevation

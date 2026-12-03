@@ -140,7 +140,7 @@ class HomeController3D implements Controller {
 
     private getObserverCameraMinimumElevation(home: Home): number {
         const levels = home.getLevels();
-        return levels.length === 0 ? 10 : 10 + levels[0].getElevation();
+        return levels.length === 0 ? 10 : Math.fround(10 + levels[0].getElevation()); // a float (defect 416)
     }
 
     /** Returns the view associated with this controller. */
@@ -1445,7 +1445,7 @@ namespace HomeController3D {
         public getMinimumElevation(): number {
             const levels = this.controller.home.getLevels();
             if (levels.length > 0) {
-                return 10 + levels[0].getElevation();
+                return Math.fround(10 + levels[0].getElevation()); // a float (defect 416)
             } else {
                 return 10;
             }

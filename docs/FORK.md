@@ -653,6 +653,7 @@ the 15 counted are, in order:
 | 413 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` took the mouse's coordinates as doubles and computed the ratios, angles and deltas of a drag in doubles, where Java's parameters and arithmetic are floats | `git log --grep "(V3-T4, defect 413)"` |
 | 414 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` handed the 3D view `Math.round` of the mouse's coordinates, where Java's `Math.round(float)` gives an `int` (0 for NaN, the integer range's ends for the huge, 0 for -0.4) | `git log --grep "(V3-T4, defect 414)"` |
 | 415 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F1): `HomeController3D.TopCameraState` compared the minimum width and depth of the bounds with double differences, where Java subtracts floats | `git log --grep "(V3-T4, defect 415)"` |
+| 416 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F2): `ObserverCameraState.getMinimumElevation()` and the controller's minimum elevation of the observer camera returned a double sum, where Java returns floats | `git log --grep "(V3-T4, defect 416)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6319,6 +6320,15 @@ the hit-test queries, item 24, are out of scope).
 - Reach: every top camera placement of a home with walls.
 - Proof: "the top camera keeps a width of 100 or more as Java's float difference says" for three walls (the first from -52.4316520690918, the others -44.46935272216797 to 55.530643463134766 and
   -45.31328201293945 to 54.68671417236328) and "... a depth ..." for a wall along y (`HomeController3D.test.mjs`), red before the fix; the width and depth `Math.fround` removed in turn turn them red.
+
+### HomeController3D's minimum elevations of the observer camera were double sums (2026-12-03, viewcontroller wave, plan 3, Task 4 fix round 1; defect 416)
+
+- Java: `public float getMinimumElevation()` of the observer state (`HomeController3D.java:1458-1465`) and `private float getObserverCameraMinimumElevation(Home)` (`:174-178`) return `10 + levels.get(0).getElevation()`,
+  a float.
+- Before: the sum was a double (`10 + 0.1` for a level at the float 0.1: `10.100000001490116`, Java `10.1` as a float, printed by OpenJDK 21).
+- After: `Math.fround` of the sum in both. The private one is used only under `Math.max` and a camera setter, which round: no witness; the public one is pinned by calling it.
+- Reach: a caller of the public method (the observer camera's panel); the controller's own uses were unaffected.
+- Proof: "the minimum elevation of the observer state is a float, 10 plus the first level's elevation" (`HomeController3D.test.mjs`, `observerstate` command), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
