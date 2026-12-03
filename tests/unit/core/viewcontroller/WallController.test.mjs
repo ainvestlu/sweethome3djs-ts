@@ -20,6 +20,8 @@ const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-3,
 function preferencesWithUnit() {
   const preferences = testPreferences(page);
   preferences.setUnit(page.LengthUnit.CENTIMETER);
+  // the preferences of the application always have a wall pattern: without one, two walls without a pattern throw (defect 387)
+  preferences.setWallPattern(new HomeTexture(new CatalogTexture('pattern', new URLContent('test://pattern.png'), 10, 10)));
   return preferences;
 }
 

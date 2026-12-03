@@ -621,6 +621,7 @@ the 15 counted are, in order:
 | 381 | viewcontroller wave, plan 2, Task 6: `WallController`'s thirteen Float setters (the four coordinates, the length, the distance, the two shininesses, the three heights, the thickness and the arc extent in degrees) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T6, defect 381)"` |
 | 382 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the walls' coordinates, shininesses, baseboard thicknesses and heights, height at end and arc extent with `===`, and `modifyWalls` the height at end with the height, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T6, defect 382)"` |
 | 383 | viewcontroller wave, plan 2, Task 6: `WallController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T6, defect 383)"` |
+| 387 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the patterns of the selected walls without the `NullPointerException` Java throws when the first wall has none and the preferences have none | `git log --grep "(V2-T6, defect 387)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5812,6 +5813,17 @@ the hit-test queries, item 24, are out of scope).
   Item 38 for `WallController`.
 - Reach: `JSViewFactory`'s wall view and `PlanController` register their listeners with a property constant; a null one is a bug of the caller that Java reports at once.
 - Proof: "throws Java's NullPointerException for a null property" (`WallController.test.mjs`), red before the fix; each of the two checks removed turns it red.
+
+### WallController compared a null pattern where Java throws (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 387)
+
+- Java: `updateProperties` takes the pattern of the first wall, or the preferences' wall pattern when it has none, and calls `pattern.equals(otherPattern)` for each other wall (`WallController.java:595-609`):
+  with no pattern anywhere (`UserPreferences.getWallPattern()` null, a preferences object whose pattern was never set) and two walls selected, `pattern` is null and the call throws
+  `NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.TextureImage.equals(Object)" because "pattern" is null`; one wall, or a first wall that has a pattern, does not reach it. Printed by
+  OpenJDK 21 (`tests/unit/fixtures/wall-controller/java-output.txt`, "cannot compare the patterns when the preferences have none").
+- Before: JSweet's helper `o1 && o1.equals ? o1.equals(o2) : o1 === o2` took `null === null` and went on with a pattern of null: no exception, and the controller of the two walls was made.
+- After: the `TypeError` of Java's message where the call is, before the comparison.
+- Reach: the wall dialog on two walls without a pattern when the preferences have none (`DefaultUserPreferences` always sets one: an application's own `UserPreferences` subclass may not).
+- Proof: "cannot compare the patterns when the preferences have none" (`WallController.test.mjs`), red before the fix (the `X` line missing); with the check removed it is red again.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

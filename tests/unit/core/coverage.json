@@ -3598,12 +3598,12 @@
   },
   "sh3djs/src/core/viewcontroller/WallController.ts": {
     "lines": {
-      "covered": 1969,
-      "total": 1969
+      "covered": 1972,
+      "total": 1972
     },
     "branches": {
-      "covered": 460,
-      "total": 462
+      "covered": 469,
+      "total": 472
     },
     "functions": {
       "covered": 88,

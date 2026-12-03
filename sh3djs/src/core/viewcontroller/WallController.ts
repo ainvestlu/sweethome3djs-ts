@@ -533,6 +533,9 @@ class WallController implements Controller {
                 if (otherPattern == null){
                     otherPattern = this.preferences.getWallPattern();
                 }
+                if (pattern == null){
+                    throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.TextureImage.equals(Object)" because "pattern" is null'); // defect 387
+                }
                 if (!/* equals */(<any>((o1: any, o2: any) => { if (o1 && o1.equals) { return o1.equals(o2); } else { return o1 === o2; } })(pattern,otherPattern))){
                     pattern = null;
                     break;

@@ -864,3 +864,16 @@ new
 call c.addPropertyChangeListener null null
 call c.removePropertyChangeListener null null
 call c.addPropertyChangeListener null null
+@ WallController(...) cannot compare the patterns when the preferences have none (WLC:595-610)
+prefs wallPattern null
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+select a b
+new
+select a
+new
+state
+wset a Pattern tex:oak
+select a b
+new
+state

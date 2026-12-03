@@ -2096,3 +2096,19 @@ A call c.removePropertyChangeListener null null
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null
 A call c.addPropertyChangeListener null null
 X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.WallController$Property.name()" because "property" is null
+@ WallController(...) cannot compare the patterns when the preferences have none (WLC:595-610)
+A prefs wallPattern null
+A wall a 0 0 300 400 7.5 250
+A wall b 0 0 300 400 7.5 250
+A select a b
+A new
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.TextureImage.equals(Object)" because "pattern" is null
+A select a
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=null tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=0.0 arcLen=500.0 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+A wset a Pattern tex:oak
+A select a b
+A new
+A state
+S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=null tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
