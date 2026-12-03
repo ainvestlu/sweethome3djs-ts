@@ -645,6 +645,24 @@ A call c.storeCamera s:K
 M home STORED_CAMERAS [n10,n9,n8,n6,n5,n4] [n11,n10,n8,n6,n5,n4]
 A state
 S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 1.5 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n11:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null 'K'), n10:ObserverCamera(50.0 50.0 170.0 1.5 0.19634955 1.0995575 time=midday PINHOLE null 'J'), n8:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 SPHERICAL null 'H'), n6:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'F'), n5:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'other' 'E'), n4:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' 'D')] SEL
+@ storeCamera takes a null name only while no camera is stored (HC3:210, 215-218, defect 409)
+A prefs unit CENTIMETER
+A listen home
+A new
+A call c.storeCamera null
+M home STORED_CAMERAS [] [n1]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null)] SEL
+A call top.setX 5
+A call c.storeCamera s:B
+M home STORED_CAMERAS [n1] [n2,n1]
+A state
+S cam=top top=Camera(5.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n2:Camera(5.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'B'), n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null)] SEL
+A call top.setX 6
+A call c.storeCamera null
+X java.lang.NullPointerException: Cannot invoke "String.equals(Object)" because "name" is null
+A state
+S cam=top top=Camera(6.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n2:Camera(5.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'B'), n1:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null)] SEL
 @ goToCamera of a camera that is not stored adds it first (HC3:249-253)
 A prefs unit CENTIMETER
 A cam c1 10 20 30 1.5 0.5 1

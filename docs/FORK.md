@@ -646,6 +646,7 @@ the 15 counted are, in order:
 | 406 | viewcontroller wave, plan 3, Task 3 (items 42, 47, V3-D): `Home(float wallHeight)` held the double given, where Java's float parameter takes its float | `git log --grep "(V3-T3, defect 406)"` |
 | 407 | viewcontroller wave, plan 3, Task 3 fix round 1 (items 42, V3-T3-F1): the constructors of `CatalogTexture` held the doubles given as width and height, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 407)"` |
 | 408 | viewcontroller wave, plan 3, Task 4 (V3-T4): the two level listeners of `HomeController3D` added the elevations to the camera's height in doubles, where Java adds floats one at a time | `git log --grep "(V3-T4, defect 408)"` |
+| 409 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.storeCamera(null)` stored the camera when other cameras were stored, where Java throws a `NullPointerException` at `name.equals` | `git log --grep "(V3-T4, defect 409)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6197,6 +6198,16 @@ the hit-test queries, item 24, are out of scope).
   (the default).
 - Proof: the sections "the observer camera elevation follows the elevation of the selected level, each sum rounded to a float" and "... follows the selected level, each sum rounded to a float"
   (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix; removing the first `Math.fround` of either expression turns its section red.
+
+### HomeController3D.storeCamera accepted a null name next to stored cameras (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 409)
+
+- Java: `storeCamera` (`HomeController3D.java:208-237`) tests `name.equals(storedCamera.getName())` for each stored camera (`:217`): a null name throws a `NullPointerException`
+  (`Cannot invoke "String.equals(Object)" because "name" is null`, printed by OpenJDK 21) as soon as one camera is stored, and leaves the stored cameras as they were; with none stored the loop
+  does not run and the camera is stored with a null name.
+- Before: `name === storedCamera.getName()` compared without throwing, and the camera was stored (or replaced a stored camera that had no name).
+- After: the loop throws the `TypeError` carrying that message when the name is null, before the comparison.
+- Reach: the page's "Store point of view" dialog always passes a name; a script calling the controller does not have to.
+- Proof: "storeCamera takes a null name only while no camera is stored" (`HomeController3D.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

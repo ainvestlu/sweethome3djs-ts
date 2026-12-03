@@ -176,6 +176,9 @@ class HomeController3D implements Controller {
         /* addAll */((l1, l2) => l1.push.apply(l1, l2))(storedCameras, homeStoredCameras);
         for(let i: number = /* size */(<number>storedCameras.length) - 1; i >= 0; i--) {{
             const storedCamera: Camera = /* get */storedCameras[i];
+            if (name == null){
+                throw new TypeError('Cannot invoke "String.equals(Object)" because "name" is null'); // defect 409
+            }
             if ((name === storedCamera.getName()) || (camera.getX() === storedCamera.getX() && camera.getY() === storedCamera.getY() && camera.getZ() === storedCamera.getZ() && camera.getPitch() === storedCamera.getPitch() && camera.getYaw() === storedCamera.getYaw() && camera.getFieldOfView() === storedCamera.getFieldOfView() && camera.getTime() === storedCamera.getTime() && camera.getLens() === storedCamera.getLens() && (camera.getRenderer() === storedCamera.getRenderer() || camera.getRenderer() != null && (camera.getRenderer() === storedCamera.getRenderer())))){
                 /* remove */storedCameras.splice(i, 1)[0];
             }

@@ -104,6 +104,18 @@ call c.storeCamera s:J
 call c.viewFromTop
 call c.storeCamera s:K
 state
+@ storeCamera takes a null name only while no camera is stored (HC3:210, 215-218, defect 409)
+prefs unit CENTIMETER
+listen home
+new
+call c.storeCamera null
+state
+call top.setX 5
+call c.storeCamera s:B
+state
+call top.setX 6
+call c.storeCamera null
+state
 @ goToCamera of a camera that is not stored adds it first (HC3:249-253)
 prefs unit CENTIMETER
 cam c1 10 20 30 1.5 0.5 1
