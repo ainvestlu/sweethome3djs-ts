@@ -6300,13 +6300,17 @@ the hit-test queries, item 24, are out of scope).
 - Item 6, the witness search: the arrow was `x * Math.PI / 180` for 2 and 120 degrees (`HomeController3D.java:1489`, `Math.toRadians(2)` and `Math.toRadians(120)`). Java's `toRadians` multiplies by
   `0.017453292519943295`; the arrow multiplies by `Math.PI` and divides by 180. For the two constants both give the same double (`0.03490658503988659` and `2.0943951023931953`, node, 2026-12-03), so
   the clamp bounds, the only places the constants reach, are identical: nothing to witness; the arrow is `Math.toRadians` at stage 2.
+- Corrections to b5fe9f6 (stage 1): its message says the uncovered `List.remove` not-found side belongs to `goToCamera`'s and `ObserverCameraState.exit`'s removes; `goToCamera`'s not-found side is
+  reached ("goToCamera of a camera that is not stored adds it first"), only `exit`'s was dead. Its title says "the rest of stage 1": the file went from stage 0 to stage 2 under U-1 (`docs/TESTING.md`).
+- Defects 415 and 416 came from the review of Task 4 (V3-T4-F1, V3-T4-F2).
 - Carried, unfixed, in `PlanController.ts` (plan 4): the plan controller's own arithmetic is in doubles where Java's is in floats. After a sequence of calls that `HomeController3D` makes exactly as Java does
   (the `PC` lines of both traces equal), 10 of the first 200 random drags (`fuzz`: one or two pieces moved, raised or turned, mouse or touch) end with a piece whose x, y, elevation or angle differs from Java's
   in the last bits (`-232.70001` against `-232.69998`; `7.2` against `7.2000003`; `5.759587` against `5.7595863`), and the top camera that follows the moved pieces differs the same way. The drag
   witnesses of defect 413 therefore compare the `PC` lines, not the furniture.
 - The float comparisons of the minimum bounds first carried here as "no witness" had one: defect 415 (V3-T4-F1).
-- Carried, page code (Steps 2 and 3): `sh3djs/src/viewHome.js:361` calls `new HomeController3D(home, previewComponent.preferences)` with two arguments, which no constructor of Java or of the core takes (the audit
-  lists it as unverified, not live); the controller's six-argument constructor is the one `HomeController.ts:543` and the page use.
+- Carried, page code (Steps 2 and 3): `sh3djs/src/viewHome.js:361` calls `new HomeController3D(home, previewComponent.preferences)` with two arguments, which no constructor of Java takes (the audit
+  lists it as unverified, not live; the file is loaded by no page). JSweet's dispatch threw `invalid overload` for it; the form-2 constructor takes any arity other than six as the five-argument form and
+  builds the controller with an undefined view factory, content manager and undo support (V3-T4-F-minor 4); the controller's six-argument constructor is the one `HomeController.ts:543` and the page use.
 
 ### HomeController3D.TopCameraState compared the minimum bounds with double differences (2026-12-03, viewcontroller wave, plan 3, Task 4 fix round 1; defect 415)
 
