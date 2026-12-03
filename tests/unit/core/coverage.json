@@ -232,8 +232,8 @@
   },
   "sh3djs/src/core/model/BoxBounds.ts": {
     "lines": {
-      "covered": 99,
-      "total": 99
+      "covered": 100,
+      "total": 100
     },
     "branches": {
       "covered": 16,

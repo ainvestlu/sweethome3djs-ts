@@ -38,12 +38,13 @@ class BoxBounds {
 
     /** Creates the bounds of a box from the coordinates of its lower and upper corners. */
     public constructor(xLower: number, yLower: number, zLower: number, xUpper: number, yUpper: number, zUpper: number) {
-        this.xLower = xLower;
-        this.yLower = yLower;
-        this.zLower = zLower;
-        this.xUpper = xUpper;
-        this.yUpper = yUpper;
-        this.zUpper = zUpper;
+        // Java's float parameters (BX:42-43): a double that is not a float is its float (docs/FORK.md, defect 405)
+        this.xLower = Math.fround(xLower);
+        this.yLower = Math.fround(yLower);
+        this.zLower = Math.fround(zLower);
+        this.xUpper = Math.fround(xUpper);
+        this.yUpper = Math.fround(yUpper);
+        this.zUpper = Math.fround(zUpper);
     }
 
     /** Returns the abscissa of the lower corner of these bounds. */

@@ -50,3 +50,15 @@ test('equals(Object) is true only for bounds with the same six coordinates (BX:9
   assert.equal(new BoxBounds(0, 0, 0, 0, 0, 0).equals(new BoxBounds(-0, 0, 0, 0, 0, 0)), true);
   assert.equal(new BoxBounds(NaN, 0, 0, 0, 0, 0).equals(new BoxBounds(NaN, 0, 0, 0, 0, 0)), false);
 });
+
+test('the constructor takes the floats of the doubles given (BX:42-49, defect 405)', () => {
+  // BX:42-43 `float xLower ... zUpper`: a double that is not a float (0.3, 94.4, 1/3, 1e-7) is its float (BX:44-49 store it)
+  const f = Math.fround;
+  const doubles = new BoxBounds(0.3, 94.4, 1 / 3, 1e-7, -0.7, 123.4);
+  assert.deepEqual([doubles.getXLower(), doubles.getYLower(), doubles.getZLower(), doubles.getXUpper(), doubles.getYUpper(), doubles.getZUpper()],
+    [f(0.3), f(94.4), f(1 / 3), f(1e-7), f(-0.7), f(123.4)]);
+  // the bounds of the float twin are equal (BX:98-107 compares with ==) and hash alike (BX:115-122)
+  const floats = new BoxBounds(f(0.3), f(94.4), f(1 / 3), f(1e-7), f(-0.7), f(123.4));
+  assert.equal(doubles.equals(floats), true);
+  assert.equal(doubles.hashCode(), floats.hashCode());
+});
