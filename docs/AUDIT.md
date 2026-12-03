@@ -489,6 +489,26 @@ derive(float) is an instance method`, and the other way round); for a constructo
 too. Each diagnostic goes to `diagnostics` in the file, with the tag's file and
 line; `--check` and `--write` fail on it (`checkProblems`), whatever the committed file says.
 
+**`*Property` twins** (V3-T1-1; item 20's second half; `FurnitureController.java:647` / `:631`, `:697` / `:673`, `:799` / `:733`: three
+pairs, `toggleFurnitureSort`, `sortFurniture` and `toggleFurnitureVisibleProperty`, each a `String` shape and a deprecated
+`HomePieceOfFurniture.SortableProperty` shape; `setFurnitureVisibleProperties(List<SortableProperty>)` has another name and is no twin).
+The adapter erases a `*Property` enum (it is its name, a string, in the JS), so the two shapes of a pair take the same TypeScript
+type and no declared type can tell them apart. Rule:
+- **Preferred, form 1:** one plain signature `(furniturePropertyName: string)` carrying both tags, `@java sortFurniture(java.lang.String)`
+  and `@java sortFurniture(com.eteks.sweethome3d.model.HomePieceOfFurniture.SortableProperty)`. Both shapes map onto it (`ts`:
+  `@java sortFurniture`); no defect, no note.
+- **Allowed, form 2:** one overload signature per shape, each tagged, one chain branch for both. The audit then notes
+  `shadowed-by-property-twin` on the enum shape (it reaches the string shape's branch: `shadowing()`), as it notes
+  `shadowed-by-boxed-twin` for the boxed twins of the io wave; it is a note, not a defect.
+- **Never untagged:** two overload signatures of one JS type without their tags stand for no shape (`overload-without-shape`).
+- **Not one overload signature for both shapes** (`overload-shared`, as for any two kept shapes).
+
+No code of `bin/lib/java-signatures.mjs` changes: `shadowing()` already treats the twins as one shape, and the form 1 and form 2 mappings
+above already hold. What the task added is the rule and three tests (`tests/unit/java-signatures.test.mjs`, "V3-T1-1") on a fixture
+class with a `sort(String)` / `sort(SortProperty)` pair. The inventory of every file at stage 3 is unchanged. The twins' Java bodies differ
+in the text of the `NullPointerException` a null argument raises (the receiver is `furniturePropertyName` or `furnitureProperty`, FC:632
+and :648, :678 and :701): a form 1 signature can give only one of them, which the refactoring task rules on.
+
 **How calls resolve.** A call of a refactored function (overload signatures or `@java` tags) is checked whatever its name (a
 form-3 name such as `deriveStyleWithFontSize` is not a Java name), and an untyped receiver's call is checked when any core class
 has a dispatcher or a refactored function of that name, as for dispatchers today:

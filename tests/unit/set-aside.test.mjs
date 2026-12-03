@@ -709,20 +709,45 @@ test('superReturn: the `;` after a `super(...)` statement of a derived class con
   ]);
 });
 
-test('namespaceMerge: the closing brace of a namespace, where c8 maps `(X = {})`, is emitted; nested namespaces too', () => {
+test('namespaceMerge: the closing brace of a top-level namespace, where c8 maps `(X = {})`, is emitted', () => {
+  const src = `${EMITTED}namespace C {
+    export const y = 1;
+}
+`;
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [[lineRange(src, 15), 0]] }));
+  assert.deepEqual(summary(r), counts({}, 0, 0, { namespaceMerge: 1 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), ['15:0 namespaceMerge']);
+});
+
+test('namespaceMerge: a namespace nested in a namespace has its `X = Outer.X || (Outer.X = {})` after its name, not at its closing brace (item 41)', () => {
+  const src = `${EMITTED}namespace C {
+    export namespace D {
+        export namespace E2 {
+            export const x = 1;
+        }
+    }
+}
+`;
+  // c8's location of the nested branches: the name's end through the opening brace, two columns wide (HomeController3D.ts:1522:35-37)
+  const afterName = (line, column) => ({ start: { line, column }, end: { line, column: column + 2 } });
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [
+    [afterName(14, 22), 0],
+    [afterName(15, 27), 0],
+    [lineRange(src, 19), 0],
+  ] }));
+  assert.deepEqual(summary(r), counts({}, 0, 0, { namespaceMerge: 3 }));
+  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), ['14:22 namespaceMerge', '15:27 namespaceMerge', '19:0 namespaceMerge']);
+});
+
+test('namespaceMerge: the closing brace of a nested namespace is not emitted (nothing maps there) and stays real', () => {
   const src = `${EMITTED}namespace C {
     export namespace D {
         export const x = 1;
     }
 }
 `;
-  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [
-    [lineRange(src, 12), 0],
-    [{ start: { line: 16, column: 4 }, end: { line: 16, column: 5 } }, 0],
-    [lineRange(src, 17), 0],
-  ] }));
-  assert.deepEqual(summary(r), counts({}, 0, 0, { namespaceMerge: 3 }));
-  assert.deepEqual(r.items.map((i) => `${i.line}:${i.column} ${i.kind}`), ['12:0 namespaceMerge', '16:4 namespaceMerge', '17:0 namespaceMerge']);
+  const r = classifyUncovered(src, 'B.ts', coverage({ branches: [[{ start: { line: 16, column: 4 }, end: { line: 16, column: 5 } }, 0]] }));
+  assert.deepEqual(r, { ...counts(), items: [] });
 });
 
 test('emitted near misses are real: a super property call, a super call of a class without extends or not as a statement, a range wider than the `;`, braces of a class, a function, a declared namespace or a namespace\'s opening brace', () => {

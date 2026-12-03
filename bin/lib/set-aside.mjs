@@ -34,7 +34,8 @@
 //                  of the statement (its `;`). The operand runs only when the superclass constructor returns nothing, never for
 //                  `Error` (it returns a new Error) or for a derived TS class (its constructor ends `return _this;`)
 //   namespaceMerge the `(X = {})` of `(function (X) {...})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
-//                  declaration (not ambient): the operand runs only when nothing named X exists yet, never for a class with a
+//                  declaration (not ambient) at the top level of the file; for a namespace nested in a namespace (`X = Outer.X || (Outer.X = {})`)
+//                  c8 maps it to the text from the end of X's name through the opening brace (item 41): the operand runs only when nothing named X exists yet, never for a class with a
 //                  namespace of the same name, nor for HomeRecorder, whose function sh3djs/src/HomeRecorder.js defines first
 // Only an uncovered branch counts as emitted (lines and functions are never there); one inside a leftover range keeps that kind.
 //
@@ -185,7 +186,8 @@ function isAmbient(node) {
 /**
  * The ranges of the two tsc emit branches in <sf> (see the header), as {kind, start, end} source offsets (end exclusive): for a
  * `super(...);` statement directly in a constructor of a class with an `extends` clause, the text after the call (its `;`);
- * for a non-ambient `namespace X { ... }`, its closing brace.
+ * for a non-ambient `namespace X { ... }`, its closing brace, or, when it is nested in a namespace, the text from the end of its name
+ * through its opening brace.
  */
 export function emittedRanges(sf) {
   const ranges = [];
@@ -198,7 +200,13 @@ export function emittedRanges(sf) {
       if (extended) ranges.push({ kind: 'superReturn', start: node.expression.end, end: node.end });
     }
     if (ts.isModuleDeclaration(node) && ts.isIdentifier(node.name) && node.body && ts.isModuleBlock(node.body) && !isAmbient(node)) {
-      ranges.push({ kind: 'namespaceMerge', start: node.body.end - 1, end: node.body.end });
+      if (ts.isModuleBlock(node.parent)) {
+        // nested in a namespace: tsc emits `(function (X) {...})(X = Outer.X || (Outer.X = {}))`, and c8 maps the `||` to the text from
+        // the end of the name through the opening brace (` {`), not to the closing brace (checked on HomeController3D.ts:1522, :1732)
+        ranges.push({ kind: 'namespaceMerge', start: node.name.end, end: node.body.getStart(sf) + 1 });
+      } else {
+        ranges.push({ kind: 'namespaceMerge', start: node.body.end - 1, end: node.body.end });
+      }
     }
     ts.forEachChild(node, visit);
   };

@@ -814,6 +814,24 @@ Made fixing the findings of the final review of plan 2 (`d8bfb6e..cf172fb`, verd
 - **V2-FR-3:** Review Focus 5's "adding and deleting levels" belongs to `PlanController` (`addLevel`, `addLevelAtSameElevation`, `deleteSelectedLevel`), so plan 2, which has `LevelController` only, did not pin it; item 59
   hands it to plan 4. Cost if wrong: none for plan 2's files; the levels' order after an add or a delete is unverified until plan 4.
 
+### Rulings of viewcontroller plan 3
+
+Made by the implementers while it runs, with the prefix `V3-T<n>-` (the tasks' own ids), after the plan's own rulings (V3-A to V3-F, in its header).
+Each line: what was decided; why; the cost if it was wrong. Each can be undone.
+
+- **V3-T1-1 (item 20, `*Property` twins):** a `*Property` twin pair is form 1: one plain `string` signature carrying both `@java` tags (form 2 with
+  one tagged signature per shape is allowed and gives the note `shadowed-by-property-twin`; untagged twins of one JS type are `overload-without-shape`).
+  Why: the adapter erases the enum, so the two shapes have one JS type and one body (`FurnitureController.java:647`, `:697`, `:799` against
+  `:631`, `:673`, `:733`); the audit already mapped all three layouts, checked on a fixture, so no code changed and the rule is written in
+  `docs/AUDIT.md` and pinned by three tests. Cost if wrong: the three families are refactored as form 2 later (a signature split, no behaviour change).
+  Left to Task 3: a null argument raises a differently worded Java `NullPointerException` per shape (FC:632 and :648, :678 and :701), which one signature
+  cannot tell apart.
+- **V3-T1-2 (item 41, nested namespaces):** `emittedRanges` marks a nested namespace's `X = Outer.X || (Outer.X = {})` at the end of its name through its
+  opening brace (checked against c8's location, `HomeController3D.ts:1522:35-37`), not its closing brace, which becomes real. Why: c8 maps the branch
+  there; no nested namespace has a branch at its closing brace (a test pins it). Cost if wrong: a nested namespace's closing brace would count as real
+  where tsc maps another way; none of the 5 nested namespaces in the tree (`HomeController3D.ts` 2, `PlanController.ts` 3) does.
+- **V3-T1-N:** no core or dist file changed, so no FORK.md defect, no inventory change (`npm run audit:signatures` rewrites it unchanged) and no e2e run.
+
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
 
@@ -923,10 +941,12 @@ follows ruling V1-FR-2.
     on them; an `is_dir` test before `mkdir` and the harness's PHP flags would silence them (batch-4 item 41).
 
 **Tooling**
-20. `overload-shared` (`bin/lib/java-signatures.mjs`) needed a ruling on boxed and `*Property` twins (which `shadowing()` treats as one
-    shape). *Its boxed-twin half is done in the io wave (Task 2)*: `XMLWriter.writeFloatAttribute` and `writeLongAttribute` are form-2
-    families, one overload signature per shape, the boxed shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half
-    stays carried*: the `FurnitureController` `*Property` families (viewcontroller) go form 2 only after it (P2-E; batch-4 item 17).
+20. *Done* (boxed half: the io wave, Task 2; `*Property` half: viewcontroller plan 3, Task 1, V3-T1-1). `overload-shared` (`bin/lib/java-signatures.mjs`)
+    needed a ruling on boxed and `*Property` twins (which `shadowing()` treats as one shape). *Its boxed-twin half is done in the io wave
+    (Task 2)*: `XMLWriter.writeFloatAttribute` and `writeLongAttribute` are form-2 families, one overload signature per shape, the boxed
+    shape sharing the primitive's branch (docs/AUDIT.md). *Its `*Property` half is settled* (docs/AUDIT.md, "`*Property` twins"): the three
+    `FurnitureController` pairs (`toggleFurnitureSort`, `sortFurniture`, `toggleFurnitureVisibleProperty`) are form 1, both shapes tagged
+    on one plain `string` signature; form 2 with one tagged overload signature per shape is allowed (a note); no code changed.
 21. The signature audit follows one type alias to a tuple (`bin/lib/java-signatures.mjs:1338-1347`), not an alias of an alias
     (`type A = B`, `B` the tuple): it reports the diagnostic `tuple overload: ... not written as a tuple type or a plain alias of one`
     instead, which fails safe (deferred minor of plan 4, Task 4).
@@ -1056,6 +1076,10 @@ dialogs are stubs: item 15)
     `refactor:status --file HomeController3D.ts` lists `1522:35` and `1732:40` as "real branch": the branch sits just after the nested
     namespace's name, while `emittedRanges` marks the closing brace, which is why it misses them. Teach the checker that position, with a
     test, before plan 3, and re-run `refactor:status` over the files at stage 0.
+    *Done in viewcontroller plan 3, Task 1 (V3-T1-2)*: `emittedRanges` marks, for a namespace nested in a namespace, the text from the end of its
+    name through its opening brace (two columns), and no longer its closing brace; `refactor:status --file` lists `1522:35` and `1732:40` as
+    `namespaceMerge`. The record's `emitted.namespaceMerge` changed for the two stage-0 files only (`HomeController3D.ts` 1 to 3,
+    `PlanController.ts` 1 to 4); the 40 stage-3 files hold no nested namespace and keep their record.
 
 **Found by the final review of plan 1** (ruling V1-FR-1)
 42. The model's `float`, `Float` and float-array parameters of public constructors and mutators that still store a double (each a

@@ -1935,6 +1935,72 @@ test('Ruling Q: two kept shapes on one overload signature are reported; a form-1
   assert.deepEqual(familyDefects(plain).filter((d) => d.member && (d.member.includes('#Family(') || d.member.includes('#resize('))), []);
 });
 
+// Family with a `*Property` twin pair, as FurnitureController.sortFurniture(String) and sortFurniture(SortableProperty) (FC:673, :697):
+// the enum is erased by the adapter's rule (its name ends with `Property`), so the two shapes take the same JS type, a string
+const SORT_JAVA = FAMILY.replace('  public enum Kind { LEFT, RIGHT }\n', `  public void sort(String name) {
+  }
+
+  /** @deprecated use sort(String) */
+  public void sort(SortProperty property) {
+  }
+
+  public enum Kind { LEFT, RIGHT }
+
+  public enum SortProperty { NAME, WIDTH }
+`);
+const sortTwinAudit = (decl) => familyAudit(TS_FAMILY.replace('    public mark(name: string): void;', `${decl}\n    public mark(name: string): void;`), JS_FAMILY, SORT_JAVA);
+const SORT_STRING = 'sort(java.lang.String)';
+const SORT_ENUM = 'sort(com.eteks.sweethome3d.model.Family.SortProperty)';
+const sortProblems = (audit) => familyDefects(audit).filter((d) => (d.member && d.member.includes('#sort(')) || (d.at && d.at.includes('Family.ts') && /sort/.test(d.detail)));
+
+test('V3-T1-1: a *Property twin is form 1 (docs/AUDIT.md): both shapes tagged on one plain signature, no defect and no note', () => {
+  assert.notEqual(SORT_JAVA, FAMILY);
+  const audit = sortTwinAudit(`    /**
+     * @java sort(java.lang.String)
+     * @java sort(com.eteks.sweethome3d.model.Family.SortProperty)
+     */
+    public sort(name: string): void {
+    }
+`);
+  assert.deepEqual(sortProblems(audit), []);
+  assert.deepEqual(audit.notes.filter((n) => n.member.includes('#sort(')), []);
+  assert.deepEqual(audit.diagnostics, []);
+  assert.equal(memberOf(audit.inventory, F, SORT_STRING).ts, '@java sort');
+  assert.equal(memberOf(audit.inventory, F, SORT_ENUM).ts, '@java sort');
+});
+
+test('V3-T1-1: a *Property twin may also be form 2, one tagged overload signature per shape sharing a branch, as the boxed twins are (a note)', () => {
+  const audit = sortTwinAudit(`    /** @java sort(java.lang.String) */
+    public sort(name: string): void;
+    /** @java sort(com.eteks.sweethome3d.model.Family.SortProperty) */
+    public sort(property: string): void;
+    public sort(arg: string): void {
+        if (typeof arg === 'string') {
+        } else {
+        }
+    }
+`);
+  assert.deepEqual(sortProblems(audit), []);
+  assert.equal(memberOf(audit.inventory, F, SORT_STRING).ts, '@java sort overload 1');
+  assert.equal(memberOf(audit.inventory, F, SORT_ENUM).ts, '@java sort overload 2');
+  assert.deepEqual(audit.notes.filter((n) => n.member.includes('#sort(')).map((n) => [n.kind, n.member]),
+    [['shadowed-by-property-twin', `${F}#${SORT_ENUM}`]]);
+  assert.match(audit.notes.find((n) => n.member.includes('#sort(')).detail, /reach branch 1 of sort, the branch of sort\(java\.lang\.String\)/);
+});
+
+test('V3-T1-1 near miss: two *Property twin signatures of one JS type need their @java tags (the type cannot tell them apart)', () => {
+  const audit = sortTwinAudit(`    public sort(name: string): void;
+    public sort(property: string): void;
+    public sort(arg: string): void {
+        if (typeof arg === 'string') {
+        } else {
+        }
+    }
+`);
+  assert.deepEqual(familyDefects(audit).filter((d) => d.kind === 'overload-without-shape').map((d) => d.detail),
+    ['overload 1 of sort of model.Family stands for no kept Java shape', 'overload 2 of sort of model.Family stands for no kept Java shape']);
+});
+
 test('auditTypeScript reports a @java tag naming a shape the Java does not have, which fails --check, and a tagged member that cannot take its shape', () => {
   // deriveWithSize names derive(double), which Family does not have; a new deriveWithText(size: string) names derive(float)
   const wrong = TS_FAMILY.replace('/** @java derive(float) */\n    public deriveWithSize',

@@ -286,10 +286,12 @@ call can run and no stage can remove (refined 2026-11-25, Ruling H). The checker
   of a constructor of a class with an `extends` clause (the range from the end of the call to the end of the statement: its `;`).
   It runs only when the superclass constructor returns nothing; `Error` returns a new Error and a derived TS class `return _this;`.
 - **namespaceMerge**: the `(X = {})` of `(function (X) {…})(X || (X = {}))`, which c8 maps to the closing `}` of a `namespace X`
-  (not ambient). It runs only when nothing named `X` exists yet: never for a class with a namespace of the same name, nor for
-  `HomeRecorder`, whose function `sh3djs/src/HomeRecorder.js` (in `lib/recorderworker.min.js`) defines before the core.
+  (not ambient) at the top level of the file. For a namespace nested in a namespace (`X = Outer.X || (Outer.X = {})`, plan 3's item 41,
+  V3-T1-2) c8 maps it instead to the text from the end of `X`'s name through its opening brace (` {`, two columns: `HomeController3D.ts:1522:35`),
+  and the closing brace of a nested namespace is real. It runs only when nothing named `X` exists yet: never for a class with a namespace
+  of the same name, nor for `HomeRecorder`, whose function `sh3djs/src/HomeRecorder.js` (in `lib/recorderworker.min.js`) defines before the core.
 Only branches count (an uncovered branch whose whole range lies there); a `super.m()` call, a `super()` of a class without `extends`,
-a parenthesized `(super())`, a range wider than the `;`, the `}` of a class, a function or a `declare namespace` are real.
+a parenthesized `(super())`, a range wider than the `;`, the `}` of a class, a function, a `declare namespace` or a nested namespace are real.
 
 **In the record.** Each file's entry has `setAside: {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}`
 and `emitted: {superReturn, namespaceMerge}`, written by `npm run coverage:record` and compared exactly by `npm test`, like the

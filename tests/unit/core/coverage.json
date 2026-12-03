@@ -2697,7 +2697,7 @@
     },
     "emitted": {
       "superReturn": 2,
-      "namespaceMerge": 1
+      "namespaceMerge": 3
     },
     "leftovers": {
       "dispatchChain": 1,
@@ -3192,7 +3192,7 @@
     },
     "emitted": {
       "superReturn": 63,
-      "namespaceMerge": 1
+      "namespaceMerge": 4
     },
     "leftovers": {
       "dispatchChain": 17,
