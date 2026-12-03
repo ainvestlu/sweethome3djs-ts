@@ -2608,16 +2608,16 @@
   },
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts": {
     "lines": {
-      "covered": 473,
-      "total": 473
+      "covered": 384,
+      "total": 384
     },
     "branches": {
-      "covered": 62,
-      "total": 64
+      "covered": 58,
+      "total": 60
     },
     "functions": {
-      "covered": 31,
-      "total": 31
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {

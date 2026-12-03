@@ -18,49 +18,49 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * Creates the controller of 3D view with undo support.
- * @param {Home} home
- * @param {UserPreferences} preferences
- * @param {Object} viewFactory
- * @param {Object} contentManager
- * @param {javax.swing.undo.UndoableEditSupport} undoSupport
- * @class
+ * A MVC controller for home 3D attributes view.
  * @author Emmanuel Puybaret
  */
 class Home3DAttributesController implements Controller {
-    /*private*/ home: Home = null;
+    public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController";
 
-    /*private*/ preferences: any = null;
+    public static readonly __interfaces: string[] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
 
-    /*private*/ viewFactory: ViewFactory = null;
+    private readonly home: Home;
 
-    /*private*/ contentManager: ContentManager = null;
+    private readonly preferences: UserPreferences;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport = null;
+    private readonly viewFactory: ViewFactory;
 
-    /*private*/ groundTextureController: TextureChoiceController = null;
+    private readonly contentManager: ContentManager | null;
 
-    /*private*/ skyTextureController: TextureChoiceController = null;
+    private readonly undoSupport: javax.swing.undo.UndoableEditSupport | null;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
+    private groundTextureController: TextureChoiceController | null = null;
 
-    /*private*/ home3DAttributesView: DialogView = null;
+    private skyTextureController: TextureChoiceController | null = null;
 
-    /*private*/ groundColor: number = 0;
+    private readonly propertyChangeSupport: PropertyChangeSupport;
 
-    /*private*/ groundPaint: Home3DAttributesController.EnvironmentPaint = null;
+    private home3DAttributesView: DialogView | null = null;
 
-    /*private*/ backgroundImageVisibleOnGround3D: boolean = false;
+    private groundColor: number = 0;
 
-    /*private*/ skyColor: number = 0;
+    private groundPaint: Home3DAttributesController.EnvironmentPaint | null = null;
 
-    /*private*/ skyPaint: Home3DAttributesController.EnvironmentPaint = null;
+    private backgroundImageVisibleOnGround3D: boolean = false;
 
-    /*private*/ lightColor: number = 0;
+    private skyColor: number = 0;
 
-    /*private*/ wallsAlpha: number = 0;
+    private skyPaint: Home3DAttributesController.EnvironmentPaint | null = null;
 
-    public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
+    private lightColor: number = 0;
+
+    private wallsAlpha: number = 0;
+
+    /** Creates the controller of 3D view with undo support. */
+    public constructor(home: Home, preferences: UserPreferences, viewFactory: ViewFactory, contentManager: ContentManager | null,
+                       undoSupport: javax.swing.undo.UndoableEditSupport | null) {
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -70,91 +70,74 @@ class Home3DAttributesController implements Controller {
         this.updateProperties();
     }
 
-    /**
-     * Returns the texture controller of the ground.
-     * @return {TextureChoiceController}
-     */
+    /** Returns the texture controller of the ground. */
     public getGroundTextureController(): TextureChoiceController {
-        if (this.groundTextureController == null){
-            this.groundTextureController = new TextureChoiceController(this.preferences.getLocalizedString(Home3DAttributesController, "groundTextureTitle"), this.preferences, this.viewFactory, this.contentManager);
-            this.groundTextureController.addPropertyChangeListener("TEXTURE", new Home3DAttributesController.Home3DAttributesController$0(this));
+        // Create sub controller lazily only once it's needed
+        if (this.groundTextureController == null) {
+            this.groundTextureController = new TextureChoiceController(this.preferences.getLocalizedString(Home3DAttributesController, "groundTextureTitle"),
+                this.preferences, this.viewFactory, this.contentManager);
+            this.groundTextureController.addPropertyChangeListener("TEXTURE", () => this.setGroundPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED));
         }
         return this.groundTextureController;
     }
 
-    /**
-     * Returns the texture controller of the sky.
-     * @return {TextureChoiceController}
-     */
+    /** Returns the texture controller of the sky. */
     public getSkyTextureController(): TextureChoiceController {
-        if (this.skyTextureController == null){
-            this.skyTextureController = new TextureChoiceController(this.preferences.getLocalizedString(Home3DAttributesController, "skyTextureTitle"), false, this.preferences, this.viewFactory, this.contentManager);
-            this.skyTextureController.addPropertyChangeListener("TEXTURE", new Home3DAttributesController.Home3DAttributesController$1(this));
+        // Create sub controller lazily only once it's needed
+        if (this.skyTextureController == null) {
+            this.skyTextureController = new TextureChoiceController(this.preferences.getLocalizedString(Home3DAttributesController, "skyTextureTitle"),
+                false, this.preferences, this.viewFactory, this.contentManager);
+            this.skyTextureController.addPropertyChangeListener("TEXTURE", () => this.setSkyPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED));
         }
         return this.skyTextureController;
     }
 
-    /**
-     * Returns the view associated with this controller.
-     * @return {Object}
-     */
+    /** Returns the view associated with this controller. */
     public getView(): DialogView {
-        if (this.home3DAttributesView == null){
+        // Create view lazily only once it's needed
+        if (this.home3DAttributesView == null) {
             this.home3DAttributesView = this.viewFactory.createHome3DAttributesView(this.preferences, this);
         }
         return this.home3DAttributesView;
     }
 
-    /**
-     * Displays the view controlled by this controller.
-     * @param {Object} parentView
-     */
-    public displayView(parentView: View) {
+    /** Displays the view controlled by this controller. */
+    public displayView(parentView: View): void {
         this.getView().displayView(parentView);
     }
 
-    /**
-     * Adds the property change <code>listener</code> in parameter to this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Adds the property change <code>listener</code> in parameter to this controller. */
+    public addPropertyChangeListener(property: Home3DAttributesController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null'); // defect 354
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.addPropertyChangeListener(property, listener);
     }
 
-    /**
-     * Removes the property change <code>listener</code> in parameter from this controller.
-     * @param {string} property
-     * @param {PropertyChangeListener} listener
-     */
-    public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+    /** Removes the property change <code>listener</code> in parameter from this controller. */
+    public removePropertyChangeListener(property: Home3DAttributesController.Property, listener: Home.Listener): void {
         if (property == null) {
-            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null'); // defect 354
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()" because "property" is null');
         }
-        this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
+        this.propertyChangeSupport.removePropertyChangeListener(property, listener);
     }
 
-    /**
-     * Updates edited properties from the 3D attributes of the home edited by this controller.
-     */
-    updateProperties() {
-        const homeEnvironment: HomeEnvironment = this.home.getEnvironment();
+    /** Updates edited properties from the 3D attributes of the home edited by this controller. */
+    protected updateProperties(): void {
+        const homeEnvironment = this.home.getEnvironment();
         this.setGroundColor(homeEnvironment.getGroundColor());
-        const groundTexture: HomeTexture = homeEnvironment.getGroundTexture();
+        const groundTexture = homeEnvironment.getGroundTexture();
         this.getGroundTextureController().setTexture(groundTexture);
-        if (groundTexture != null){
+        if (groundTexture != null) {
             this.setGroundPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED);
         } else {
             this.setGroundPaint(Home3DAttributesController.EnvironmentPaint.COLORED);
         }
         this.setBackgroundImageVisibleOnGround3D(homeEnvironment.isBackgroundImageVisibleOnGround3D());
         this.setSkyColor(homeEnvironment.getSkyColor());
-        const skyTexture: HomeTexture = homeEnvironment.getSkyTexture();
+        const skyTexture = homeEnvironment.getSkyTexture();
         this.getSkyTextureController().setTexture(skyTexture);
-        if (skyTexture != null){
+        if (skyTexture != null) {
             this.setSkyPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED);
         } else {
             this.setSkyPaint(Home3DAttributesController.EnvironmentPaint.COLORED);
@@ -163,186 +146,148 @@ class Home3DAttributesController implements Controller {
         this.setWallsAlpha(homeEnvironment.getWallsAlpha());
     }
 
-    /**
-     * Sets the edited ground color.
-     * @param {number} groundColor
-     */
-    public setGroundColor(groundColor: number) {
-        if (groundColor !== this.groundColor){
-            const oldGroundColor: number = this.groundColor;
+    /** Sets the edited ground color. */
+    public setGroundColor(groundColor: number): void {
+        if (groundColor !== this.groundColor) {
+            const oldGroundColor = this.groundColor;
             this.groundColor = groundColor;
-            this.propertyChangeSupport.firePropertyChange(/* name */"GROUND_COLOR", oldGroundColor, groundColor);
+            this.propertyChangeSupport.firePropertyChange("GROUND_COLOR", oldGroundColor, groundColor);
+
             this.setGroundPaint(Home3DAttributesController.EnvironmentPaint.COLORED);
         }
     }
 
-    /**
-     * Returns the edited ground color.
-     * @return {number}
-     */
+    /** Returns the edited ground color. */
     public getGroundColor(): number {
         return this.groundColor;
     }
 
-    /**
-     * Sets whether the ground is colored or textured.
-     * @param {Home3DAttributesController.EnvironmentPaint} groundPaint
-     */
-    public setGroundPaint(groundPaint: Home3DAttributesController.EnvironmentPaint) {
-        if (groundPaint !== this.groundPaint){
-            const oldGroundPaint: Home3DAttributesController.EnvironmentPaint = this.groundPaint;
+    /** Sets whether the ground is colored or textured. */
+    public setGroundPaint(groundPaint: Home3DAttributesController.EnvironmentPaint | null): void {
+        if (groundPaint !== this.groundPaint) {
+            const oldGroundPaint = this.groundPaint;
             this.groundPaint = groundPaint;
-            this.propertyChangeSupport.firePropertyChange(/* name */"GROUND_PAINT", oldGroundPaint, groundPaint);
+            this.propertyChangeSupport.firePropertyChange("GROUND_PAINT", oldGroundPaint, groundPaint);
         }
     }
 
-    /**
-     * Returns whether the ground is colored or textured.
-     * @return {Home3DAttributesController.EnvironmentPaint}
-     */
-    public getGroundPaint(): Home3DAttributesController.EnvironmentPaint {
+    /** Returns whether the ground is colored or textured. */
+    public getGroundPaint(): Home3DAttributesController.EnvironmentPaint | null {
         return this.groundPaint;
     }
 
-    /**
-     * Returns <code>true</code> if the background image should be displayed on the ground in 3D.
-     * @return {boolean}
-     */
+    /** Returns <code>true</code> if the background image should be displayed on the ground in 3D. */
     public isBackgroundImageVisibleOnGround3D(): boolean {
         return this.backgroundImageVisibleOnGround3D;
     }
 
-    /**
-     * Sets whether the background image should be displayed on the ground in 3D.
-     * @param {boolean} backgroundImageVisibleOnGround3D
-     */
-    public setBackgroundImageVisibleOnGround3D(backgroundImageVisibleOnGround3D: boolean) {
-        if (this.backgroundImageVisibleOnGround3D !== backgroundImageVisibleOnGround3D){
+    /** Sets whether the background image should be displayed on the ground in 3D. */
+    public setBackgroundImageVisibleOnGround3D(backgroundImageVisibleOnGround3D: boolean): void {
+        if (this.backgroundImageVisibleOnGround3D !== backgroundImageVisibleOnGround3D) {
             this.backgroundImageVisibleOnGround3D = backgroundImageVisibleOnGround3D;
-            this.propertyChangeSupport.firePropertyChange(/* name */"BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D", !backgroundImageVisibleOnGround3D, backgroundImageVisibleOnGround3D);
+            this.propertyChangeSupport.firePropertyChange("BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D", !backgroundImageVisibleOnGround3D, backgroundImageVisibleOnGround3D);
         }
     }
 
-    /**
-     * Sets the edited sky color.
-     * @param {number} skyColor
-     */
-    public setSkyColor(skyColor: number) {
-        if (skyColor !== this.skyColor){
-            const oldSkyColor: number = this.skyColor;
+    /** Sets the edited sky color. */
+    public setSkyColor(skyColor: number): void {
+        if (skyColor !== this.skyColor) {
+            const oldSkyColor = this.skyColor;
             this.skyColor = skyColor;
-            this.propertyChangeSupport.firePropertyChange(/* name */"SKY_COLOR", oldSkyColor, skyColor);
+            this.propertyChangeSupport.firePropertyChange("SKY_COLOR", oldSkyColor, skyColor);
         }
     }
 
-    /**
-     * Returns the edited sky color.
-     * @return {number}
-     */
+    /** Returns the edited sky color. */
     public getSkyColor(): number {
         return this.skyColor;
     }
 
-    /**
-     * Sets whether the sky is colored or textured.
-     * @param {Home3DAttributesController.EnvironmentPaint} skyPaint
-     */
-    public setSkyPaint(skyPaint: Home3DAttributesController.EnvironmentPaint) {
-        if (skyPaint !== this.skyPaint){
-            const oldSkyPaint: Home3DAttributesController.EnvironmentPaint = this.skyPaint;
+    /** Sets whether the sky is colored or textured. */
+    public setSkyPaint(skyPaint: Home3DAttributesController.EnvironmentPaint | null): void {
+        if (skyPaint !== this.skyPaint) {
+            const oldSkyPaint = this.skyPaint;
             this.skyPaint = skyPaint;
-            this.propertyChangeSupport.firePropertyChange(/* name */"SKY_PAINT", oldSkyPaint, skyPaint);
+            this.propertyChangeSupport.firePropertyChange("SKY_PAINT", oldSkyPaint, skyPaint);
         }
     }
 
-    /**
-     * Returns whether the sky is colored or textured.
-     * @return {Home3DAttributesController.EnvironmentPaint}
-     */
-    public getSkyPaint(): Home3DAttributesController.EnvironmentPaint {
+    /** Returns whether the sky is colored or textured. */
+    public getSkyPaint(): Home3DAttributesController.EnvironmentPaint | null {
         return this.skyPaint;
     }
 
-    /**
-     * Sets the edited light color.
-     * @param {number} lightColor
-     */
-    public setLightColor(lightColor: number) {
-        if (lightColor !== this.lightColor){
-            const oldLightColor: number = this.lightColor;
+    /** Sets the edited light color. */
+    public setLightColor(lightColor: number): void {
+        if (lightColor !== this.lightColor) {
+            const oldLightColor = this.lightColor;
             this.lightColor = lightColor;
-            this.propertyChangeSupport.firePropertyChange(/* name */"LIGHT_COLOR", oldLightColor, lightColor);
+            this.propertyChangeSupport.firePropertyChange("LIGHT_COLOR", oldLightColor, lightColor);
         }
     }
 
-    /**
-     * Returns the edited light color.
-     * @return {number}
-     */
+    /** Returns the edited light color. */
     public getLightColor(): number {
         return this.lightColor;
     }
 
-    /**
-     * Sets the edited walls transparency alpha.
-     * @param {number} wallsAlpha
-     */
-    public setWallsAlpha(wallsAlpha: number) {
-        wallsAlpha = Math.fround(wallsAlpha); // a Java float parameter (defect 353)
-        if (wallsAlpha !== this.wallsAlpha){
-            const oldWallsAlpha: number = this.wallsAlpha;
+    /** Sets the edited walls transparency alpha, a Java <code>float</code> parameter (defect 353). */
+    public setWallsAlpha(wallsAlpha: number): void {
+        wallsAlpha = Math.fround(wallsAlpha);
+        if (wallsAlpha !== this.wallsAlpha) {
+            const oldWallsAlpha = this.wallsAlpha;
             this.wallsAlpha = wallsAlpha;
-            this.propertyChangeSupport.firePropertyChange(/* name */"WALLS_ALPHA", oldWallsAlpha, wallsAlpha);
+            this.propertyChangeSupport.firePropertyChange("WALLS_ALPHA", oldWallsAlpha, wallsAlpha);
         }
     }
 
-    /**
-     * Returns the edited walls transparency alpha.
-     * @return {number}
-     */
+    /** Returns the edited walls transparency alpha. */
     public getWallsAlpha(): number {
         return this.wallsAlpha;
     }
 
-    /**
-     * Controls the modification of the 3D attributes of the edited home.
-     */
-    public modify3DAttributes() {
-        const groundColor: number = this.getGroundColor();
-        const groundTexture: HomeTexture = this.getGroundPaint() === Home3DAttributesController.EnvironmentPaint.TEXTURED ? this.getGroundTextureController().getTexture() : null;
-        const backgroundImageVisibleOnGround3D: boolean = this.isBackgroundImageVisibleOnGround3D();
-        const skyColor: number = this.getSkyColor();
-        const skyTexture: HomeTexture = this.getSkyPaint() === Home3DAttributesController.EnvironmentPaint.TEXTURED ? this.getSkyTextureController().getTexture() : null;
-        const lightColor: number = this.getLightColor();
-        const wallsAlpha: number = this.getWallsAlpha();
-        const homeEnvironment: HomeEnvironment = this.home.getEnvironment();
-        const oldGroundColor: number = homeEnvironment.getGroundColor();
-        const oldBackgroundImageVisibleOnGround3D: boolean = homeEnvironment.isBackgroundImageVisibleOnGround3D();
-        const oldGroundTexture: HomeTexture = homeEnvironment.getGroundTexture();
-        const oldSkyColor: number = homeEnvironment.getSkyColor();
-        const oldSkyTexture: HomeTexture = homeEnvironment.getSkyTexture();
-        const oldLightColor: number = homeEnvironment.getLightColor();
-        const oldWallsAlpha: number = homeEnvironment.getWallsAlpha();
-        Home3DAttributesController.doModify3DAttributes(this.home, groundColor, groundTexture, backgroundImageVisibleOnGround3D, skyColor, skyTexture, lightColor, wallsAlpha);
-        if (this.undoSupport != null){
-            this.undoSupport.postEdit(new Home3DAttributesController.Home3DAttributesModificationUndoableEdit(this.home, this.preferences, oldGroundColor, oldGroundTexture, oldBackgroundImageVisibleOnGround3D, oldSkyColor, oldSkyTexture, oldLightColor, oldWallsAlpha, groundColor, groundTexture, backgroundImageVisibleOnGround3D, skyColor, skyTexture, lightColor, wallsAlpha));
+    /** Controls the modification of the 3D attributes of the edited home. */
+    public modify3DAttributes(): void {
+        const groundColor = this.getGroundColor();
+        const groundTexture = this.getGroundPaint() === Home3DAttributesController.EnvironmentPaint.TEXTURED
+            ? this.getGroundTextureController().getTexture()
+            : null;
+        const backgroundImageVisibleOnGround3D = this.isBackgroundImageVisibleOnGround3D();
+        const skyColor = this.getSkyColor();
+        const skyTexture = this.getSkyPaint() === Home3DAttributesController.EnvironmentPaint.TEXTURED
+            ? this.getSkyTextureController().getTexture()
+            : null;
+        const lightColor = this.getLightColor();
+        const wallsAlpha = this.getWallsAlpha();
+
+        const homeEnvironment = this.home.getEnvironment();
+        const oldGroundColor = homeEnvironment.getGroundColor();
+        const oldBackgroundImageVisibleOnGround3D = homeEnvironment.isBackgroundImageVisibleOnGround3D();
+        const oldGroundTexture = homeEnvironment.getGroundTexture();
+        const oldSkyColor = homeEnvironment.getSkyColor();
+        const oldSkyTexture = homeEnvironment.getSkyTexture();
+        const oldLightColor = homeEnvironment.getLightColor();
+        const oldWallsAlpha = homeEnvironment.getWallsAlpha();
+
+        // Apply modification
+        Home3DAttributesController.doModify3DAttributes(this.home, groundColor, groundTexture, backgroundImageVisibleOnGround3D, skyColor,
+            skyTexture, lightColor, wallsAlpha);
+        if (this.undoSupport != null) {
+            this.undoSupport.postEdit(new Home3DAttributesController.Home3DAttributesModificationUndoableEdit(
+                this.home, this.preferences,
+                oldGroundColor, oldGroundTexture,
+                oldBackgroundImageVisibleOnGround3D, oldSkyColor,
+                oldSkyTexture, oldLightColor, oldWallsAlpha,
+                groundColor, groundTexture,
+                backgroundImageVisibleOnGround3D, skyColor,
+                skyTexture, lightColor, wallsAlpha));
         }
     }
 
-    /**
-     * Modifies the 3D attributes of the given <code>home</code>.
-     * @param {Home} home
-     * @param {number} groundColor
-     * @param {HomeTexture} groundTexture
-     * @param {boolean} backgroundImageVisibleOnGround3D
-     * @param {number} skyColor
-     * @param {HomeTexture} skyTexture
-     * @param {number} lightColor
-     * @param {number} wallsAlpha
-     * @private
-     */
-    static doModify3DAttributes(home: Home, groundColor: number, groundTexture: HomeTexture, backgroundImageVisibleOnGround3D: boolean, skyColor: number, skyTexture: HomeTexture, lightColor: number, wallsAlpha: number) {
-        const homeEnvironment: HomeEnvironment = home.getEnvironment();
+    /** Modifies the 3D attributes of the given <code>home</code>; public (Java's private static) because the undoable edit calls it. */
+    public static doModify3DAttributes(home: Home, groundColor: number, groundTexture: HomeTexture | null, backgroundImageVisibleOnGround3D: boolean,
+                                       skyColor: number, skyTexture: HomeTexture | null, lightColor: number, wallsAlpha: number): void {
+        const homeEnvironment = home.getEnvironment();
         homeEnvironment.setGroundColor(groundColor);
         homeEnvironment.setGroundTexture(groundTexture);
         homeEnvironment.setBackgroundImageVisibleOnGround3D(backgroundImageVisibleOnGround3D);
@@ -352,20 +297,13 @@ class Home3DAttributesController implements Controller {
         homeEnvironment.setWallsAlpha(wallsAlpha);
     }
 }
-Home3DAttributesController["__class"] = "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController";
-Home3DAttributesController["__interfaces"] = ["com.eteks.sweethome3d.viewcontroller.Controller"];
-
-
 
 namespace Home3DAttributesController {
+    /** The properties that may be edited by the view associated to this controller. */
+    export type Property = "GROUND_COLOR" | "GROUND_PAINT" | "BACKGROUND_IMAGE_VISIBLE_ON_GROUND_3D" | "SKY_COLOR" | "SKY_PAINT" | "LIGHT_COLOR"
+        | "WALLS_ALPHA" | "WALLS_TOP_COLOR";
 
-    /**
-     * The possible values for {@linkplain #getGroundPaint() ground paint type}.
-     * @enum
-     * @property {Home3DAttributesController.EnvironmentPaint} COLORED
-     * @property {Home3DAttributesController.EnvironmentPaint} TEXTURED
-     * @class
-     */
+    /** The possible values for {@linkplain #getGroundPaint() ground paint type}. */
     export enum EnvironmentPaint {
         COLORED, TEXTURED
     }
@@ -373,41 +311,46 @@ namespace Home3DAttributesController {
     /**
      * Undoable edit for 3D attributes modification. This class isn't anonymous to avoid
      * being bound to controller and its view.
-     * @extends LocalizedUndoableEdit
-     * @class
      */
     export class Home3DAttributesModificationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home = null;
+        public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController.Home3DAttributesModificationUndoableEdit";
 
-        oldGroundColor: number = 0;
+        public static readonly __interfaces: string[] = ["javax.swing.undo.UndoableEdit"];
 
-        oldGroundTexture: HomeTexture = null;
+        private readonly home: Home;
 
-        oldBackgroundImageVisibleOnGround3D: boolean = false;
+        private readonly oldGroundColor: number;
 
-        oldSkyColor: number = 0;
+        private readonly oldGroundTexture: HomeTexture | null;
 
-        oldSkyTexture: HomeTexture = null;
+        private readonly oldBackgroundImageVisibleOnGround3D: boolean;
 
-        oldLightColor: number = 0;
+        private readonly oldSkyColor: number;
 
-        oldWallsAlpha: number = 0;
+        private readonly oldSkyTexture: HomeTexture | null;
 
-        groundColor: number = 0;
+        private readonly oldLightColor: number;
 
-        groundTexture: HomeTexture = null;
+        private readonly oldWallsAlpha: number;
 
-        backgroundImageVisibleOnGround3D: boolean = false;
+        private readonly groundColor: number;
 
-        skyColor: number = 0;
+        private readonly groundTexture: HomeTexture | null;
 
-        skyTexture: HomeTexture = null;
+        private readonly backgroundImageVisibleOnGround3D: boolean;
 
-        lightColor: number = 0;
+        private readonly skyColor: number;
 
-        wallsAlpha: number = 0;
+        private readonly skyTexture: HomeTexture | null;
 
-        constructor(home: Home, preferences: any, oldGroundColor: number, oldGroundTexture: HomeTexture, oldBackgroundImageVisibleOnGround3D: boolean, oldSkyColor: number, oldSkyTexture: HomeTexture, oldLightColor: number, oldWallsAlpha: number, groundColor: number, groundTexture: HomeTexture, backgroundImageVisibleOnGround3D: boolean, skyColor: number, skyTexture: HomeTexture, lightColor: number, wallsAlpha: number) {
+        private readonly lightColor: number;
+
+        private readonly wallsAlpha: number;
+
+        public constructor(home: Home, preferences: UserPreferences, oldGroundColor: number, oldGroundTexture: HomeTexture | null,
+                           oldBackgroundImageVisibleOnGround3D: boolean, oldSkyColor: number, oldSkyTexture: HomeTexture | null, oldLightColor: number,
+                           oldWallsAlpha: number, groundColor: number, groundTexture: HomeTexture | null, backgroundImageVisibleOnGround3D: boolean,
+                           skyColor: number, skyTexture: HomeTexture | null, lightColor: number, wallsAlpha: number) {
             super(preferences, Home3DAttributesController, "undoModify3DAttributesName");
             this.home = home;
             this.oldGroundColor = oldGroundColor;
@@ -426,50 +369,16 @@ namespace Home3DAttributesController {
             this.wallsAlpha = wallsAlpha;
         }
 
-        /**
-         * 
-         */
-        public undo() {
+        public undo(): void {
             super.undo();
-            Home3DAttributesController.doModify3DAttributes(this.home, this.oldGroundColor, this.oldGroundTexture, this.oldBackgroundImageVisibleOnGround3D, this.oldSkyColor, this.oldSkyTexture, this.oldLightColor, this.oldWallsAlpha);
+            Home3DAttributesController.doModify3DAttributes(this.home, this.oldGroundColor, this.oldGroundTexture, this.oldBackgroundImageVisibleOnGround3D,
+                this.oldSkyColor, this.oldSkyTexture, this.oldLightColor, this.oldWallsAlpha);
         }
 
-        /**
-         * 
-         */
-        public redo() {
+        public redo(): void {
             super.redo();
-            Home3DAttributesController.doModify3DAttributes(this.home, this.groundColor, this.groundTexture, this.backgroundImageVisibleOnGround3D, this.skyColor, this.skyTexture, this.lightColor, this.wallsAlpha);
+            Home3DAttributesController.doModify3DAttributes(this.home, this.groundColor, this.groundTexture, this.backgroundImageVisibleOnGround3D,
+                this.skyColor, this.skyTexture, this.lightColor, this.wallsAlpha);
         }
     }
-    Home3DAttributesModificationUndoableEdit["__class"] = "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController.Home3DAttributesModificationUndoableEdit";
-    Home3DAttributesModificationUndoableEdit["__interfaces"] = ["javax.swing.undo.UndoableEdit"];
-
-
-
-    export class Home3DAttributesController$0 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setGroundPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
-
-    export class Home3DAttributesController$1 {
-        public __parent: any;
-        public propertyChange(ev: PropertyChangeEvent) {
-            this.__parent.setSkyPaint(Home3DAttributesController.EnvironmentPaint.TEXTURED);
-        }
-
-        constructor(__parent: any) {
-            this.__parent = __parent;
-        }
-    }
-
 }
-
-
