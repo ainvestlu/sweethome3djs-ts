@@ -601,6 +601,7 @@ the 15 counted are, in order:
 | 361 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setSupportedLanguages` fired `LANGUAGE` with an undefined variable (a `ReferenceError` once the language changed) | `git log --grep "(V2-T4, defect 361)"` |
 | 362 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `UserPreferences.setAutoCompletionStrings` compared its lists by identity and fired on every call, where Java fires only for a list that is not `List.equals` to the held one | `git log --grep "(V2-T4, defect 362)"` |
 | 363 | viewcontroller wave, plan 2, Task 4 (item 14, page code): `RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`, where Java takes `isRulersVisible()` | `git log --grep "(V2-T4, defect 363)"` |
+| 364 | viewcontroller wave, plan 2, Task 5: `PolylineController.setThickness`, `setDashOffset` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 364)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5495,6 +5496,21 @@ the hit-test queries, item 24, are out of scope).
   items 43 (`LengthUnit.js` in doubles) and 44 (`Home.addLevel`'s int sum) of `docs/REFACTOR.md`. Item 14's three page mismatches are defects 361-363. Rulings V2-T4-1 to V2-T4-7 and V2-T4-N are in
   `docs/REFACTOR.md`, "Rulings of viewcontroller plan 2, Task 4".
 - `UserPreferences.setSupportedLanguages` still compares its list by identity (item 45).
+
+### PolylineController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 364)
+
+- Java: `setThickness(Float)` (`PolylineController.java:299-305`), `setDashOffset(Float)` (`:404-410`) and `setElevation(Float)` (`:483-490`) hold `Float`
+  objects and compare them with `!=`, so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds (defects 304, 311,
+  316 and 355): `0f` then `-0f` then `0f` fire `0.0 -> -0.0` and `-0.0 -> 0.0`, a second `NaN` fires nothing (the same object). The value is a float:
+  `setThickness(7.62f)` fires `THICKNESS null -> 7.62`. `setElevation` sets `elevationEnabled` after each call (`:489`). Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ PC float setters`).
+- Before: the doubles as they came (`double(7.62)` held and fired), and `!==`, so `-0` after `0` was refused and nothing fired, a second `NaN` fired again.
+- After: `Math.fround` of a non-null argument at entry, and `!Object.is(...)` (which tells 0 from -0 and takes NaN as equal, as `Float.equals` does).
+  Ruling V2-T5-1: an equal `Float` from a fresh box replaces the held one in Java and runs the setter's body again; a JS number has no identity, so the value
+  reading stays, as for defect 355 and ruling V1-T6-1. The Java program passes the same `Float` object where it repeats a value.
+- Reach: the polyline dialog's spinners (`JSViewFactory`) hand their numbers to the three setters; `modifyPolylines` copies them to the polylines.
+- Proof: "setThickness, setDashOffset and setElevation hold the floats they are given ... (PLC:299-305 ...)" (`PolylineController.test.mjs`), red before the fix
+  (`E THICKNESS null double(7.62)`, the `-0.0` events missing); each of the three roundings and the `Object.is` put back to their old form turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

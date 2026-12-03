@@ -299,7 +299,10 @@ class PolylineController implements Controller {
      * @param {number} thickness
      */
     public setThickness(thickness: number) {
-        if (thickness !== this.thickness){
+        if (thickness != null) {
+            thickness = Math.fround(thickness); // Java's Float holds a float (defect 364)
+        }
+        if (!Object.is(thickness, this.thickness)){
             const oldThickness: number = this.thickness;
             this.thickness = thickness;
             this.propertyChangeSupport.firePropertyChange(/* name */"THICKNESS", oldThickness, thickness);
@@ -415,7 +418,10 @@ class PolylineController implements Controller {
      * @param {number} dashOffset
      */
     public setDashOffset(dashOffset: number) {
-        if (dashOffset !== this.dashOffset){
+        if (dashOffset != null) {
+            dashOffset = Math.fround(dashOffset); // Java's Float holds a float (defect 364)
+        }
+        if (!Object.is(dashOffset, this.dashOffset)){
             const oldDashOffset: number = this.dashOffset;
             this.dashOffset = dashOffset;
             this.propertyChangeSupport.firePropertyChange(/* name */"DASH_OFFSET", oldDashOffset, dashOffset);
@@ -503,7 +509,10 @@ class PolylineController implements Controller {
      * @param {number} elevation
      */
     public setElevation(elevation: number) {
-        if (elevation !== this.elevation){
+        if (elevation != null) {
+            elevation = Math.fround(elevation); // Java's Float holds a float (defect 364)
+        }
+        if (!Object.is(elevation, this.elevation)){
             const oldElevation: number = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);

@@ -155,6 +155,27 @@ test('PolylineController(...) takes the properties the selected polylines share,
   compare(t, 'PC construct');
 });
 
+test('PolylineController setThickness, setDashOffset and setElevation hold the floats they are given, fire Java\'s events and set elevationEnabled (PLC:299-305, 404-410, 483-490; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const controller = new PolylineController(new Home(), tracePreferences(page, t), t.viewFactory(), null, null);
+  P.S.listen(controller, KINDS);
+  t.line(`S ${P.state(controller)}`);
+  for (const f of FLOATS) {
+    t.act(`setThickness ${P.S.name(f)}`, () => controller.setThickness(f));
+  }
+  for (const f of FLOATS) {
+    t.act(`setDashOffset ${P.S.name(f)}`, () => controller.setDashOffset(f));
+  }
+  for (const f of FLOATS) {
+    t.act(`setElevation ${P.S.name(f)}`, () => controller.setElevation(f));
+    t.line(`S elevEnabled=${controller.isElevationEnabled()}`);
+  }
+  t.act('setElevation null', () => controller.setElevation(null));
+  t.line(`S elevEnabled=${controller.isElevationEnabled()}`);
+  compare(t, 'PC float setters');
+});
+
 test('PolylineController setColor and the style setters fire Java\'s events, and a listener added twice is removed once (PLC:108-117, 317-330, 342-362, 367-380, 422-453, 465-471; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
