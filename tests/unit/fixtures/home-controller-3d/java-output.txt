@@ -1,0 +1,1078 @@
+# // Prints the data of tests/unit/fixtures/home-controller-3d/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 3,
+# // Task 4: HomeController3D, defects 408 on). It plays every scenario of scenarios.txt (beside this file) on the bb90e71 HomeController3D, a
+# // PlanController subclass that prints the calls the 3D controller makes on it, and the Home, Camera, Level and item models by reflection, and
+# // prints one section per scenario ("@ <title>"): the commands are described in tests/unit/support/home3d-scenarios.mjs, which plays the same
+# // file on the core, and tests/unit/core/viewcontroller/HomeController3D.test.mjs compares the lines of each section one by one ("A" a command,
+# // "M" a property change of an object or a selection change, "S" the cameras, stored cameras and selection, "P" the furniture, "L" the levels,
+# // "R" a result, "PC" a call on the plan controller, "F" and "V" the view factory and a view, "U" a posted edit, "X" an exception).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java, whose
+# // findFolder(short, int) answers null), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/HomeController3D.java src/sh3d/src/com/eteks/sweethome3d/viewcontroller/PlanController.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt | sed -n '/^import/,$p' > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe $F/scenarios.txt) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String f(float v) { return Float.toString(v); }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** A preferences double: the getters and setters are UserPreferences' own (they fire the events), except the stored cameras maximum. */
+#   static class Prefs extends UserPreferences {
+#     int max = 50;
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public int getStoredCamerasMaxCount() { return max; }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   /** The doubles of the 3D view the scenarios drive: what it answers to the controller (set by "closest" and "world"), and the kind of view the factory makes. */
+#   static class Views {
+#     String kind = "3d";
+#     Object closest = null;
+#     final Map<String, float[]> world = new HashMap<String, float[]>();
+#   }
+#
+#   /** A PlanController that prints the calls the 3D controller makes on it ("PC ..."). */
+#   static class TracePlan extends PlanController {
+#     int depth = 0;
+#     boolean ready = false;
+#     TracePlan(Home h, UserPreferences p, ViewFactory f, ContentManager c, UndoableEditSupport u) { super(h, p, f, c, u); ready = true; }
+#     void enter(String text) { if (depth++ == 0 && ready) line("PC " + text); }
+#     public void pressMouse(float x, float y, int n, boolean shift, boolean align, boolean dup, boolean magnet) {
+#       enter("pressMouse " + f(x) + " " + f(y) + " " + n + " " + shift + " " + align + " " + dup + " " + magnet);
+#       try { super.pressMouse(x, y, n, shift, align, dup, magnet); } finally { depth--; }
+#     }
+#     public void moveMouse(float x, float y) { enter("moveMouse " + f(x) + " " + f(y)); try { super.moveMouse(x, y); } finally { depth--; } }
+#     public void releaseMouse(float x, float y) { enter("releaseMouse " + f(x) + " " + f(y)); try { super.releaseMouse(x, y); } finally { depth--; } }
+#     public void setFeedbackDisplayed(boolean b) { enter("setFeedbackDisplayed " + b); try { super.setFeedbackDisplayed(b); } finally { depth--; } }
+#     public void escape() { enter("escape"); try { super.escape(); } finally { depth--; } }
+#     public void toggleMagnetism(boolean b) { enter("toggleMagnetism " + b); try { super.toggleMagnetism(b); } finally { depth--; } }
+#     public void setAlignmentActivated(boolean b) { enter("setAlignmentActivated " + b); try { super.setAlignmentActivated(b); } finally { depth--; } }
+#     public void setDuplicationActivated(boolean b) { enter("setDuplicationActivated " + b); try { super.setDuplicationActivated(b); } finally { depth--; } }
+#     public void modifySelectedItem() { enter("modifySelectedItem"); try { super.modifySelectedItem(); } finally { depth--; } }
+#     protected void setState(ControllerState state) { enter("setState " + state.getClass().getSimpleName()); try { super.setState(state); } finally { depth--; } }
+#   }
+#
+#   static Object defaultOf(Class<?> type) {
+#     if (type == float.class) return 0f;
+#     if (type == int.class) return 0;
+#     if (type == boolean.class) return false;
+#     if (type == long.class) return 0L;
+#     if (type == double.class) return 0d;
+#     return null;
+#   }
+#
+#   static Object objectMethod(Object proxy, Method m, Object[] a) {
+#     return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (proxy == a[0]) : m.getName().equals("toString") ? "view" : null;
+#   }
+#
+#   static Object proxy(Class<?> type, InvocationHandler h) {
+#     return Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {type}, h);
+#   }
+#
+#   static ViewFactory factory(final Ctx x) {
+#     return (ViewFactory) proxy(ViewFactory.class, (p, method, args) -> {
+#       StringBuilder b = new StringBuilder("F " + method.getName());
+#       for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : o instanceof Home ? "home" : String.valueOf(o));
+#       line(b.toString());
+#       final String name = method.getName().replace("create", "").replace("View", "") + "-view";
+#       if (method.getName().equals("createView3D")) {
+#         return proxy(x.views.kind.equals("3d") ? View3D.class : View.class, (q, m, a) -> {
+#           switch (m.getName()) {
+#             case "getClosestSelectableItemAt": line("V closest " + a[0] + " " + a[1]); return x.views.closest;
+#             case "convertPixelLocationToVirtualWorld": {
+#               line("V world " + a[0] + " " + a[1]);
+#               float[] w = x.views.world.get(a[0] + "," + a[1]);
+#               return w == null ? new float[] {10, 10, 10} : w.clone();
+#             }
+#             case "displayView": line("V displayView " + v(x, a.length == 0 ? null : a[0])); return null;
+#             default: return objectMethod(q, m, a);
+#           }
+#         });
+#       } else if (method.getName().equals("createPlanView")) {
+#         return proxy(PlanView.class, (q, m, a) -> {
+#           if (m.getName().equals("getScale")) return 1f;
+#           if (m.getName().equals("isFurnitureSizeInPlanSupported")) return true;
+#           Object o = objectMethod(q, m, a);
+#           return o != null ? o : defaultOf(m.getReturnType());
+#         });
+#       }
+#       return proxy(method.getReturnType(), (q, m, a) -> {
+#         if (m.getName().equals("displayView")) { line("V displayView " + name + " " + v(x, a.length == 0 ? null : a[0])); return null; }
+#         Object o = objectMethod(q, m, a);
+#         return o != null ? o : defaultOf(m.getReturnType());
+#       });
+#     });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static class Ctx {
+#     final Home home = new Home();
+#     final Map<String, Object> items = new LinkedHashMap<String, Object>();
+#     final IdentityHashMap<Object, String> extra = new IdentityHashMap<Object, String>();
+#     final Prefs prefs = new Prefs();
+#     final List<UndoableEdit> edits = new ArrayList<UndoableEdit>();
+#     final UndoableEditSupport undo = undoSupport(edits);
+#     final Views views = new Views();
+#     HomeController3D c;
+#     Ctx() {
+#       items.put("top", home.getTopCamera());
+#       items.put("obs", home.getObserverCamera());
+#       items.put("home", home);
+#       items.put("env", home.getEnvironment());
+#       items.put("prefs", prefs);
+#     }
+#     String id(Object o) {
+#       for (Map.Entry<String, Object> e : items.entrySet()) if (e.getValue() == o) return e.getKey();
+#       String s = extra.get(o);
+#       if (s == null) {
+#         s = "n" + (extra.size() + 1);
+#         extra.put(o, s);
+#       }
+#       return s;
+#     }
+#   }
+#
+#   static String v(Ctx x, Object o) {
+#     if (o == null) return "null";
+#     if (o instanceof Float || o instanceof Integer || o instanceof Long || o instanceof Boolean) return o.toString();
+#     if (o instanceof Enum) return ((Enum<?>) o).name();
+#     if (o instanceof String) return "'" + o + "'";
+#     if (o instanceof float[]) {
+#       float[] a = (float[]) o;
+#       StringBuilder b = new StringBuilder("[");
+#       for (int i = 0; i < a.length; i++) b.append(i == 0 ? "" : ", ").append(f(a[i]));
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof List) {
+#       StringBuilder b = new StringBuilder("[");
+#       boolean first = true;
+#       for (Object e : (List<?>) o) {
+#         b.append(first ? "" : ",").append(v(x, e));
+#         first = false;
+#       }
+#       return b.append("]").toString();
+#     }
+#     if (o instanceof LengthUnit) return ((LengthUnit) o).name();
+#     return x.id(o);
+#   }
+#
+#   static Object parse(Ctx x, String tk, Class<?> type) throws Exception {
+#     if (tk.equals("null")) {
+#       if (type.isPrimitive()) throw new IllegalArgumentException("null for " + type);
+#       return null;
+#     }
+#     if (type == Float.class || type == float.class) {
+#       // d:<n> is a double a JS caller passes where Java passes the float it casts to
+#       return Float.valueOf(tk.startsWith("d:") ? (float) Double.parseDouble(tk.substring(2)) : Float.parseFloat(tk));
+#     } else if (type == Integer.class || type == int.class) {
+#       return Integer.valueOf(tk.startsWith("c:") ? (int) Long.parseLong(tk.substring(2), 16) : Integer.parseInt(tk));
+#     } else if (type == Long.class || type == long.class) {
+#       return Long.valueOf(tk);
+#     } else if (type == Boolean.class || type == boolean.class) {
+#       return Boolean.valueOf(tk);
+#     } else if (type == String.class) {
+#       return tk.startsWith("s:") ? tk.substring(2).replace('_', ' ') : tk;
+#     } else if (type.isEnum()) {
+#       return Enum.valueOf((Class) type, tk.substring(2));
+#     } else if (type == List.class) {
+#       List<Object> list = new ArrayList<Object>();
+#       if (tk.length() > 5) for (String id : tk.substring(5).split(",")) list.add(x.items.get(id));
+#       return list;
+#     } else if (tk.startsWith("i:")) {
+#       return x.items.get(tk.substring(2));
+#     }
+#     throw new IllegalArgumentException("no parser for " + type + " " + tk);
+#   }
+#
+#   static Method find(Object o, String name, int n) {
+#     for (Method m : o.getClass().getMethods()) if (m.getName().equals(name) && m.getParameterTypes().length == n) return m;
+#     throw new IllegalArgumentException("no method " + name + "/" + n + " on " + o.getClass().getName());
+#   }
+#
+#   static Object target(Ctx x, String t) {
+#     return t.equals("c") ? x.c : x.items.get(t);
+#   }
+#
+#   /** Calls obj.name(args) and prints its result when it has one ("R ..."). */
+#   static void invoke(Ctx x, Object obj, String name, String[] tk, int from) throws Exception {
+#     Method m = find(obj, name, tk.length - from);
+#     Class<?>[] types = m.getParameterTypes();
+#     Object[] args = new Object[types.length];
+#     for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[from + i], types[i]);
+#     try {
+#       Object result = m.invoke(obj, args);
+#       if (m.getReturnType() != void.class) line("R " + v(x, result));
+#     } catch (InvocationTargetException ex) {
+#       throw ex.getCause() instanceof Exception ? (Exception) ex.getCause() : new RuntimeException(ex.getCause());
+#     }
+#   }
+#
+#   static String cam(Ctx x, Camera c) {
+#     long t = c.getTime();
+#     return c.getClass().getSimpleName() + "(" + f(c.getX()) + " " + f(c.getY()) + " " + f(c.getZ()) + " " + f(c.getYaw()) + " " + f(c.getPitch()) + " " + f(c.getFieldOfView())
+#         + " " + (t < 1000000000000L ? "time=" + t : "time=midday") + " " + c.getLens() + " " + v(x, c.getRenderer()) + " " + v(x, c.getName()) + ")";
+#   }
+#
+#   static String pieceLine(Ctx x, HomePieceOfFurniture p) {
+#     return x.id(p) + " " + f(p.getX()) + " " + f(p.getY()) + " " + f(p.getElevation()) + " " + f(p.getAngle()) + " vis=" + p.isVisible() + " lvl=" + v(x, p.getLevel());
+#   }
+#
+#   static String sel(Ctx x) {
+#     StringBuilder b = new StringBuilder("SEL");
+#     for (Selectable i : x.home.getSelectedItems()) b.append(' ').append(x.id(i));
+#     return b.toString();
+#   }
+#
+#   static void exec(final Ctx x, String[] tk) throws Exception {
+#     final Home home = x.home;
+#     switch (tk[0]) {
+#       case "prefs":
+#         if (tk[1].equals("unit")) x.prefs.setUnit(LengthUnit.valueOf(tk[2]));
+#         else if (tk[1].equals("editing3D")) x.prefs.setEditingIn3DViewEnabled(Boolean.parseBoolean(tk[2]));
+#         else if (tk[1].equals("aerial")) x.prefs.setAerialViewCenteredOnSelectionEnabled(Boolean.parseBoolean(tk[2]));
+#         else if (tk[1].equals("observer")) x.prefs.setObserverCameraSelectedAtChange(Boolean.parseBoolean(tk[2]));
+#         else if (tk[1].equals("maxCameras")) x.prefs.max = Integer.parseInt(tk[2]);
+#         else if (tk[1].equals("magnetism")) x.prefs.setMagnetismEnabled(Boolean.parseBoolean(tk[2]));
+#         else throw new IllegalArgumentException(tk[1]);
+#         break;
+#       case "level": {
+#         Level l = new Level(tk[2], Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]));
+#         x.items.put(tk[1], l);
+#         home.addLevel(l);
+#         break;
+#       }
+#       case "wall": {
+#         Wall w = new Wall(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[6]), Float.parseFloat(tk[7]));
+#         x.items.put(tk[1], w);
+#         home.addWall(w);
+#         break;
+#       }
+#       case "room": case "poly": {
+#         float[][] points = new float[tk.length - 2][];
+#         for (int i = 2; i < tk.length; i++) {
+#           String[] p = tk[i].split(",");
+#           points[i - 2] = new float[] {Float.parseFloat(p[0]), Float.parseFloat(p[1])};
+#         }
+#         if (tk[0].equals("room")) {
+#           Room r = new Room(points);
+#           x.items.put(tk[1], r);
+#           home.addRoom(r);
+#         } else {
+#           Polyline p = new Polyline(points);
+#           x.items.put(tk[1], p);
+#           home.addPolyline(p);
+#         }
+#         break;
+#       }
+#       case "dim": {
+#         DimensionLine d = tk.length > 7
+#             ? new DimensionLine(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[7]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[8]), Float.parseFloat(tk[6]))
+#             : new DimensionLine(Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5]), Float.parseFloat(tk[6]));
+#         x.items.put(tk[1], d);
+#         home.addDimensionLine(d);
+#         break;
+#       }
+#       case "label": {
+#         Label l = new Label(tk[2].replace('_', ' '), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]));
+#         x.items.put(tk[1], l);
+#         home.addLabel(l);
+#         break;
+#       }
+#       case "piece": {
+#         HomePieceOfFurniture p = new HomePieceOfFurniture(new CatalogPieceOfFurniture("Chair", null, null, Float.parseFloat(tk[2]), Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), 0f, true, (String) null, (Integer) null, (float[][]) null, 0, (Long) null, (String) null, 0f, 0f, 1f, false));
+#         p.setX(Float.parseFloat(tk[5]));
+#         p.setY(Float.parseFloat(tk[6]));
+#         p.setElevation(Float.parseFloat(tk[7]));
+#         p.setAngle(Float.parseFloat(tk[8]));
+#         x.items.put(tk[1], p);
+#         home.addPieceOfFurniture(p);
+#         break;
+#       }
+#       case "group": {
+#         List<HomePieceOfFurniture> children = new ArrayList<HomePieceOfFurniture>();
+#         for (int i = 2; i < tk.length; i++) {
+#           HomePieceOfFurniture p = (HomePieceOfFurniture) x.items.get(tk[i]);
+#           children.add(p);
+#           home.deletePieceOfFurniture(p);
+#         }
+#         HomeFurnitureGroup g = new HomeFurnitureGroup(children, "G");
+#         x.items.put(tk[1], g);
+#         home.addPieceOfFurniture(g);
+#         break;
+#       }
+#       case "remove": {
+#         Object o = x.items.get(tk[1]);
+#         if (o instanceof Wall) home.deleteWall((Wall) o);
+#         else if (o instanceof Room) home.deleteRoom((Room) o);
+#         else if (o instanceof Polyline) home.deletePolyline((Polyline) o);
+#         else if (o instanceof DimensionLine) home.deleteDimensionLine((DimensionLine) o);
+#         else if (o instanceof Label) home.deleteLabel((Label) o);
+#         else if (o instanceof HomePieceOfFurniture) home.deletePieceOfFurniture((HomePieceOfFurniture) o);
+#         else if (o instanceof Level) home.deleteLevel((Level) o);
+#         else throw new IllegalArgumentException(tk[1]);
+#         break;
+#       }
+#       case "cam": case "ocam": {
+#         float[] a = new float[6];
+#         for (int i = 0; i < 6; i++) a[i] = Float.parseFloat(tk[2 + i]);
+#         x.items.put(tk[1], tk[0].equals("cam") ? new Camera(a[0], a[1], a[2], a[3], a[4], a[5]) : new ObserverCamera(a[0], a[1], a[2], a[3], a[4], a[5]));
+#         break;
+#       }
+#       case "select": {
+#         List<Selectable> items = new ArrayList<Selectable>();
+#         for (int i = 1; i < tk.length; i++) items.add((Selectable) x.items.get(tk[i]));
+#         home.setSelectedItems(items);
+#         break;
+#       }
+#       case "listen": {
+#         final String id = tk[1];
+#         PropertyChangeListener l = new PropertyChangeListener() {
+#             public void propertyChange(PropertyChangeEvent ev) {
+#               line("M " + id + " " + ev.getPropertyName() + " " + v(x, ev.getOldValue()) + " " + v(x, ev.getNewValue()));
+#             }
+#           };
+#         Object o = x.items.get(id);
+#         if (o instanceof Home) {
+#           for (String name : new String[] {"CAMERA", "STORED_CAMERAS", "SELECTED_LEVEL", "BASE_PLAN_LOCKED"}) home.addPropertyChangeListener(Home.Property.valueOf(name), l);
+#         } else {
+#           o.getClass().getMethod("addPropertyChangeListener", PropertyChangeListener.class).invoke(o, l);
+#         }
+#         break;
+#       }
+#       case "selectionlisten":
+#         home.addSelectionListener(new SelectionListener() {
+#             public void selectionChanged(SelectionEvent ev) {
+#               StringBuilder b = new StringBuilder("M selection");
+#               for (Object i : ev.getSelectedItems()) b.append(' ').append(x.id(i));
+#               line(b.toString());
+#             }
+#           });
+#         break;
+#       case "view": x.views.kind = tk[1]; break;
+#       case "closest": x.views.closest = tk[1].equals("null") ? null : x.items.get(tk[1]); break;
+#       case "world": x.views.world.put(tk[1] + "," + tk[2], new float[] {Float.parseFloat(tk[3]), Float.parseFloat(tk[4]), Float.parseFloat(tk[5])}); break;
+#       case "new": {
+#         ViewFactory factory = factory(x);
+#         if (tk.length > 1 && tk[1].equals("plan")) {
+#           PlanController pc = new TracePlan(home, x.prefs, factory, null, x.undo);
+#           x.c = new HomeController3D(home, pc, x.prefs, factory, null, x.undo);
+#         } else {
+#           x.c = new HomeController3D(home, x.prefs, factory, null, x.undo);
+#         }
+#         break;
+#       }
+#       case "call": {
+#         int dot = tk[1].indexOf('.');
+#         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
+#         break;
+#       }
+#       case "state": {
+#         StringBuilder b = new StringBuilder("S cam=" + x.id(home.getCamera()) + " top=" + cam(x, home.getTopCamera()) + " obs=" + cam(x, home.getObserverCamera()) + " stored=[");
+#         boolean first = true;
+#         for (Camera c : home.getStoredCameras()) {
+#           b.append(first ? "" : ", ").append(x.id(c)).append(":").append(cam(x, c));
+#           first = false;
+#         }
+#         line(b.append("] ").append(sel(x)).toString());
+#         break;
+#       }
+#       case "pieces": {
+#         for (HomePieceOfFurniture p : home.getFurniture()) {
+#           line("P " + pieceLine(x, p));
+#           if (p instanceof HomeFurnitureGroup) for (HomePieceOfFurniture c : ((HomeFurnitureGroup) p).getAllFurniture()) line("P  " + pieceLine(x, c));
+#         }
+#         break;
+#       }
+#       case "levels": {
+#         for (Level l : home.getLevels()) line("L " + x.id(l) + " " + f(l.getElevation()) + " viewable=" + l.isViewable() + " visible=" + l.isVisible());
+#         break;
+#       }
+#       case "undo": x.edits.get(Integer.parseInt(tk[1])).undo(); break;
+#       case "redo": x.edits.get(Integer.parseInt(tk[1])).redo(); break;
+#       default: throw new IllegalArgumentException(tk[0]);
+#     }
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Paths.get(args[0]), java.nio.charset.StandardCharsets.UTF_8);
+#     Ctx x = null;
+#     for (String l : lines) {
+#       if (l.startsWith("#") || l.trim().isEmpty()) continue;
+#       if (l.startsWith("@ ")) {
+#         line("@ " + l.substring(2).trim());
+#         x = new Ctx();
+#         continue;
+#       }
+#       final Ctx cx = x;
+#       final String[] tk = l.trim().split("\\s+");
+#       act(l.trim(), () -> exec(cx, tk));
+#     }
+#   }
+# }
+@ HomeController3D(...) starts in the observer state when the home camera is the observer camera (HC3:89-91, 1404-1413)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A listen obs
+A new
+A call c.moveCamera 10
+M obs X 50.0 57.071064
+M obs Y 50.0 57.07107
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(57.071064 57.07107 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera pitch stays between -90 and 90 degrees (HC3:1475-1483)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A listen obs
+A new
+A call c.rotateCameraPitch 0.1
+M obs PITCH 0.19634955 0.29634956
+A call c.rotateCameraPitch d:0.7
+M obs PITCH 0.29634956 0.9963496
+A call c.rotateCameraPitch 5
+M obs PITCH 0.9963496 1.5707964
+A call c.rotateCameraPitch -5
+M obs PITCH 1.5707964 -1.5707964
+A call c.rotateCameraPitch -5
+A call c.rotateCameraPitch 1.5707964
+M obs PITCH -1.5707964 0.0
+A call c.rotateCameraPitch -1.5707964
+M obs PITCH 0.0 -1.5707964
+A call c.rotateCameraPitch 3.1415927
+M obs PITCH -1.5707964 1.5707964
+A call c.rotateCameraPitch -3.1415927
+M obs PITCH 1.5707964 -1.5707964
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 -1.5707964 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera field of view stays between 2 and 120 degrees (HC3:1485-1493)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A listen obs
+A new
+A call c.modifyFieldOfView 0.1
+M obs FIELD_OF_VIEW 1.0995575 1.1995575
+A call c.modifyFieldOfView d:0.3
+M obs FIELD_OF_VIEW 1.1995575 1.4995575
+A call c.modifyFieldOfView 5
+M obs FIELD_OF_VIEW 1.4995575 2.0943952
+A call c.modifyFieldOfView -5
+M obs FIELD_OF_VIEW 2.0943952 0.034906585
+A call c.modifyFieldOfView -5
+A call c.modifyFieldOfView 0.034906585
+M obs FIELD_OF_VIEW 0.034906585 0.06981317
+A call c.modifyFieldOfView 2.0943952
+M obs FIELD_OF_VIEW 0.06981317 2.0943952
+A call c.modifyFieldOfView -2.0943952
+M obs FIELD_OF_VIEW 2.0943952 0.034906585
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 0.034906585 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera elevation stays between the minimum elevation and the unit's maximum (HC3:1446-1465)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A listen obs
+A new
+A call c.elevateCamera 0.1
+M obs Z 170.0 170.1
+M obs WIDTH 48.57143 48.600002
+M obs DEPTH 19.428572 19.44
+M obs HEIGHT 182.14285 182.25
+A call c.elevateCamera d:0.7
+M obs Z 170.1 170.8
+M obs WIDTH 48.600002 48.8
+M obs DEPTH 19.44 19.52
+M obs HEIGHT 182.25 183.0
+A call c.elevateCamera 100000
+M obs Z 170.8 10000.0
+M obs WIDTH 48.8 62.5
+M obs DEPTH 19.52 25.0
+M obs HEIGHT 183.0 10714.286
+A call c.elevateCamera -100000
+M obs Z 10000.0 10.0
+M obs WIDTH 62.5 20.0
+M obs DEPTH 25.0 8.0
+M obs HEIGHT 10714.286 10.714286
+A call c.elevateCamera 5
+M obs Z 10.0 15.0
+M obs HEIGHT 10.714286 16.071428
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 15.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A prefs unit INCH
+A call c.elevateCamera 100000
+M obs Z 15.0 9997.44
+M obs WIDTH 20.0 62.5
+M obs DEPTH 8.0 25.0
+M obs HEIGHT 16.071428 10711.544
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 9997.44 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A prefs unit MILLIMETER
+A call c.elevateCamera -5
+M obs Z 9997.44 9992.44
+M obs HEIGHT 10711.544 10706.187
+A call c.elevateCamera 1000000
+M obs Z 9992.44 10000.0
+M obs HEIGHT 10706.187 10714.286
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 10000.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera minimum elevation follows the first level (HC3:1446-1466)
+A prefs unit CENTIMETER
+A level l1 Ground 40 12 250
+A level l2 First 300 12 250
+A call home.setCamera i:obs
+A listen obs
+A new
+A call c.elevateCamera -100000
+M obs Z 170.0 50.0
+M obs WIDTH 48.57143 20.0
+M obs DEPTH 19.428572 8.0
+M obs HEIGHT 182.14285 53.57143
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 50.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call l1.setElevation 100
+M obs Z 50.0 110.0
+M obs WIDTH 20.0 31.428572
+M obs DEPTH 8.0 12.571428
+M obs HEIGHT 53.57143 117.85714
+A call c.elevateCamera -100000
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 110.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call l1.setElevation 20
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 110.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A remove l1
+M obs Z 110.0 310.0
+M obs WIDTH 31.428572 62.5
+M obs DEPTH 12.571428 25.0
+M obs HEIGHT 117.85714 332.14285
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 310.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A level l3 Cave -50 12 250
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 310.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call l3.setElevation -80
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 310.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ storeCamera replaces a stored camera of the same location, time, lens and renderer whatever its name (HC3:215-230)
+A prefs unit CENTIMETER
+A listen home
+A new
+A call c.storeCamera s:A
+M home STORED_CAMERAS [] [n1]
+A call c.storeCamera s:B
+M home STORED_CAMERAS [n1] [n2]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n2:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'B')] SEL
+A call top.setRenderer s:photo
+A call c.storeCamera s:C
+M home STORED_CAMERAS [n2] [n3,n2]
+A call top.setRenderer s:photo
+A call c.storeCamera s:D
+M home STORED_CAMERAS [n3,n2] [n4,n2]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n4:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' 'D'), n2:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'B')] SEL
+A call top.setRenderer s:other
+A call c.storeCamera s:E
+M home STORED_CAMERAS [n4,n2] [n5,n4,n2]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'other' null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n5:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'other' 'E'), n4:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' 'D'), n2:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'B')] SEL
+A call top.setRenderer null
+A call c.storeCamera s:F
+M home STORED_CAMERAS [n5,n4,n2] [n6,n5,n4]
+A call top.setTime 123456
+A call c.storeCamera s:G
+M home STORED_CAMERAS [n6,n5,n4] [n7,n6,n5,n4]
+A call top.setLens e:SPHERICAL
+A call c.storeCamera s:H
+M home STORED_CAMERAS [n7,n6,n5,n4] [n8,n7,n6,n5,n4]
+A call top.setLens e:PINHOLE
+A call c.storeCamera s:I
+M home STORED_CAMERAS [n8,n7,n6,n5,n4] [n9,n8,n6,n5,n4]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n9:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null 'I'), n8:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 SPHERICAL null 'H'), n6:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'F'), n5:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'other' 'E'), n4:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' 'D')] SEL
+A call c.viewFromObserver
+M home CAMERA top obs
+A call obs.setYaw 1.5
+A call c.storeCamera s:J
+M home STORED_CAMERAS [n9,n8,n6,n5,n4] [n10,n9,n8,n6,n5,n4]
+A call c.viewFromTop
+M home CAMERA obs top
+A call c.storeCamera s:K
+M home STORED_CAMERAS [n10,n9,n8,n6,n5,n4] [n11,n10,n8,n6,n5,n4]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 1.5 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[n11:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 PINHOLE null 'K'), n10:ObserverCamera(50.0 50.0 170.0 1.5 0.19634955 1.0995575 time=midday PINHOLE null 'J'), n8:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=123456 SPHERICAL null 'H'), n6:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null 'F'), n5:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'other' 'E'), n4:Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE 'photo' 'D')] SEL
+@ goToCamera of a camera that is not stored adds it first (HC3:249-253)
+A prefs unit CENTIMETER
+A cam c1 10 20 30 1.5 0.5 1
+A ocam o1 100 200 170 2.5 0.25 1.5
+A call home.setStoredCameras list:c1
+A call o1.setTime 4242
+A call o1.setRenderer s:r
+A new
+A call c.goToCamera i:o1
+A state
+S cam=obs top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=4242 PINHOLE 'r' null) stored=[o1:ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=4242 PINHOLE 'r' null), c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL obs
+A call c.viewFromTop
+A call c.goToCamera i:o1
+A state
+S cam=obs top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=4242 PINHOLE 'r' null) stored=[o1:ObserverCamera(100.0 200.0 170.0 2.5 0.25 1.5 time=4242 PINHOLE 'r' null), c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL obs
+@ goToCamera of null switches to the top camera and then fails (HC3:243-248, 1305-1313)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A new
+A call c.goToCamera null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Camera.getX()" because "camera" is null
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ deleteCameras keeps the stored cameras that are not in the list (HC3:259-269)
+A prefs unit CENTIMETER
+A cam c1 10 20 30 1.5 0.5 1
+A cam c2 11 21 31 1.5 0.5 1
+A cam c3 12 22 32 1.5 0.5 1
+A cam c4 13 23 33 1.5 0.5 1
+A call home.setStoredCameras list:c1,c2,c3
+A listen home
+A new
+A call c.deleteCameras list:c2
+M home STORED_CAMERAS [c1,c2,c3] [c1,c3]
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null), c3:Camera(12.0 22.0 32.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL
+A call c.deleteCameras list:c4
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[c1:Camera(10.0 20.0 30.0 1.5 0.5 1.0 time=midday PINHOLE null null), c3:Camera(12.0 22.0 32.0 1.5 0.5 1.0 time=midday PINHOLE null null)] SEL
+A call c.deleteCameras list:c1,c3
+M home STORED_CAMERAS [c1,c3] []
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.deleteCameras list:
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the observer camera elevation follows the selected level when it is adjusted (HC3:137-154)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A level l3 Second 600 12 250
+A call home.setCamera i:obs
+A call obs.setZ 170
+A listen obs
+A listen home
+A new
+A call home.setSelectedLevel i:l2
+M home SELECTED_LEVEL null l2
+M obs Z 170.0 470.0
+M obs WIDTH 48.57143 62.5
+M obs DEPTH 19.428572 25.0
+M obs HEIGHT 182.14285 503.57144
+A call home.setSelectedLevel i:l3
+M home SELECTED_LEVEL l2 l3
+M obs Z 470.0 770.0
+M obs HEIGHT 503.57144 825.0
+A call home.setSelectedLevel i:l1
+M home SELECTED_LEVEL l3 l1
+M obs Z 770.0 170.0
+M obs WIDTH 62.5 48.57143
+M obs DEPTH 25.0 19.428572
+M obs HEIGHT 825.0 182.14285
+A call home.setSelectedLevel null
+M home SELECTED_LEVEL l1 null
+A call home.setSelectedLevel i:l2
+M home SELECTED_LEVEL null l2
+M obs Z 170.0 470.0
+M obs WIDTH 48.57143 62.5
+M obs DEPTH 19.428572 25.0
+M obs HEIGHT 182.14285 503.57144
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 470.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera elevation follows the elevation of the selected level (HC3:124-136)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A call home.setSelectedLevel i:l2
+A call home.setCamera i:obs
+A call obs.setZ 470
+A listen obs
+A new
+A call l2.setElevation 340
+M obs Z 470.0 510.0
+M obs HEIGHT 503.57144 546.4286
+A call l2.setElevation 100.7
+M obs Z 510.0 270.7
+M obs HEIGHT 546.4286 290.03574
+A call l2.setName s:Renamed
+A call l2.setHeight 300
+A call l1.setElevation 50
+A call l2.setElevation -500
+M obs Z 270.7 -330.0
+M obs WIDTH 62.5 20.0
+M obs DEPTH 25.0 8.0
+M obs HEIGHT 290.03574 -353.57144
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 -330.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call home.setSelectedLevel i:l1
+M obs Z -330.0 220.0
+M obs WIDTH 20.0 62.5
+M obs DEPTH 8.0 25.0
+M obs HEIGHT -353.57144 235.71428
+A call l1.setElevation 80
+M obs Z 220.0 250.0
+M obs HEIGHT 235.71428 267.85715
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 250.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera elevation does not follow the levels when it is not adjusted (HC3:124-154)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A call env.setObserverCameraElevationAdjusted false
+A call home.setSelectedLevel i:l2
+A call home.setCamera i:obs
+A call obs.setZ 470
+A listen obs
+A new
+A call l2.setElevation 340
+A call home.setSelectedLevel i:l1
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 470.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the selected level and the levels below it are visible, the others not (HC3:156-171, 274-283)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A level l3 Second 600 12 250
+A new
+A call c.displaySelectedLevel
+A call home.setSelectedLevel i:l2
+A levels
+L l1 0.0 viewable=true visible=true
+L l2 300.0 viewable=true visible=true
+L l3 600.0 viewable=true visible=false
+A call c.displayAllLevels
+A levels
+L l1 0.0 viewable=true visible=true
+L l2 300.0 viewable=true visible=true
+L l3 600.0 viewable=true visible=true
+A call home.setSelectedLevel i:l3
+A levels
+L l1 0.0 viewable=true visible=true
+L l2 300.0 viewable=true visible=true
+L l3 600.0 viewable=true visible=true
+A call c.displaySelectedLevel
+A levels
+L l1 0.0 viewable=true visible=true
+L l2 300.0 viewable=true visible=true
+L l3 600.0 viewable=true visible=true
+A call home.setSelectedLevel i:l1
+A levels
+L l1 0.0 viewable=true visible=true
+L l2 300.0 viewable=true visible=false
+L l3 600.0 viewable=true visible=false
+A call home.setSelectedLevel null
+A levels
+L l1 0.0 viewable=true visible=true
+L l2 300.0 viewable=true visible=true
+L l3 600.0 viewable=true visible=true
+@ displaying all levels or the selected level of a home with one level (HC3:156-171, 274-283)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A new
+A call c.displayAllLevels
+A call c.displaySelectedLevel
+A call c.displayAllLevels
+A levels
+L l1 0.0 viewable=true visible=true
+@ the controller listens to the level it starts on and stops listening to the one it leaves (HC3:133-136, 147-152)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A level l2 First 300 12 250
+A call home.setSelectedLevel i:l1
+A call home.setCamera i:obs
+A call obs.setZ 270
+A listen obs
+A new
+A call l1.setElevation 20
+M obs Z 270.0 290.0
+M obs HEIGHT 289.2857 310.7143
+A call home.setSelectedLevel i:l2
+M obs Z 290.0 570.0
+M obs HEIGHT 310.7143 610.7143
+A call l1.setElevation 40
+A call l2.setElevation 310
+M obs Z 570.0 580.0
+M obs HEIGHT 610.7143 621.4286
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 580.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer state raises the camera when the first level is higher, adds and removes the level listeners (HC3:1385-1401, 1454-1466)
+A prefs unit CENTIMETER
+A call home.setCamera i:obs
+A call obs.setZ 20
+A listen obs
+A new
+A level l1 Ground 100 12 250
+M obs Z 20.0 110.0
+M obs WIDTH 20.0 31.428572
+M obs DEPTH 8.0 12.571428
+M obs HEIGHT 21.428572 117.85714
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 110.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A level l2 First 300 12 250
+A call l1.setElevation 120
+M obs Z 110.0 130.0
+M obs WIDTH 31.428572 37.142857
+M obs DEPTH 12.571428 14.857142
+M obs HEIGHT 117.85714 139.28572
+A call l1.setName s:G
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 130.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A remove l1
+M obs Z 130.0 310.0
+M obs WIDTH 37.142857 62.5
+M obs DEPTH 14.857142 25.0
+M obs HEIGHT 139.28572 332.14285
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 310.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call l2.setElevation 400
+M obs Z 310.0 410.0
+M obs HEIGHT 332.14285 439.2857
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 410.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the levels the observer state starts with are listened to, until it is left (HC3:1404-1413, 1504-1517)
+A prefs unit CENTIMETER
+A level l1 Ground 100 12 250
+A call home.setCamera i:obs
+A call obs.setZ 20
+A listen obs
+A new
+A call l1.setElevation 500
+M obs Z 20.0 510.0
+M obs WIDTH 20.0 62.5
+M obs DEPTH 8.0 25.0
+M obs HEIGHT 21.428572 546.4286
+A call l1.setHeight 20
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 510.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call c.viewFromTop
+A call l1.setElevation 800
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 510.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state follows the levels it adds and removes (HC3:954-957, 1315-1318)
+A prefs unit CENTIMETER
+A level l1 Ground 0 12 250
+A listen top
+A new
+M top X 50.0 49.999912
+A level l2 First 300 12 250
+A call l2.setElevation 500
+A call l2.setName s:Up
+A remove l2
+A call l1.setElevation 40
+A state
+S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the observer camera elevation of a home whose last level is deleted falls back on the ground (HC3:137-146, 174-178)
+A prefs unit CENTIMETER
+A level l1 Ground 40 12 250
+A call home.setSelectedLevel i:l1
+A call home.setCamera i:obs
+A call obs.setZ 150
+A listen obs
+A listen home
+A new
+A remove l1
+M home SELECTED_LEVEL l1 null
+M obs Z 150.0 110.0
+M obs WIDTH 42.857143 31.428572
+M obs DEPTH 17.142857 12.571428
+M obs HEIGHT 160.71428 117.85714
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 110.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the top state follows the pieces of a group and stops following them when the group is removed (HC3:928-946)
+A prefs unit CENTIMETER
+A listen top
+A piece p1 20 20 20 0 0 0 0
+A piece p2 20 20 20 100 0 0 0
+A group g p1 p2
+A new
+M top X 50.0 49.999912
+M top Y 1050.0 1025.3048
+M top Z 1010.0 1035.3048
+A call p1.setX 300
+M top X 49.999912 199.99991
+A call p2.setElevation 150
+M top Z 1035.3048 1110.3048
+A remove g
+M top X 199.99991 49.999912
+M top Y 1025.3048 1075.3048
+M top Z 1110.3048 1035.3048
+A call p1.setX 10
+A state
+S cam=top top=Camera(49.999912 1075.3048 1035.3048 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+@ the top state centred on the selection places the camera on the selected items (HC3:1033-1081)
+A prefs unit CENTIMETER
+A prefs aerial true
+A wall w1 0 0 400 0 7.5 250
+A wall w2 1000 1000 1400 1000 7.5 250
+A room r1 0,0 400,0 400,300 0,300
+A room r2 2000,2000 2400,2000 2400,2300 2000,2300
+A poly pl1 -300,-300 -200,-200
+A poly pl2 3000,0 3100,50
+A dim d1 0 0 300 0 20 10 60
+A dim d2 -2000 0 -1500 0 20 20 80
+A label lb1 Hello 100 200
+A label lb2 Far -2000 -2000
+A call lb1.setPitch 0.1
+A call lb2.setPitch 0.2
+A call pl1.setVisibleIn3D true
+A call pl2.setVisibleIn3D true
+A call d1.setVisibleIn3D true
+A call d2.setVisibleIn3D true
+A piece p1 100 60 80 200 300 5 0.5
+A piece p2 50 50 50 -900 -900 0 0
+A listen top
+A new
+M top X 50.0 549.99976
+M top Y 1050.0 2628.1584
+M top Z 1010.0 2603.1584
+A select p1
+M top X 549.99976 199.99979
+M top Y 2628.1584 2778.1584
+M top Z 2603.1584 2523.1584
+A select w1
+M top Y 2778.1584 2478.1584
+M top Z 2523.1584 2603.1584
+A select r1
+M top Y 2478.1584 2628.1584
+M top Z 2603.1584 2488.1584
+A select pl1
+M top X 199.99979 -250.00021
+M top Y 2628.1584 2228.1584
+M top Z 2488.1584 2478.1584
+A select d1
+M top X -250.00021 149.99979
+M top Y 2228.1584 2488.1584
+M top Z 2478.1584 2513.1584
+A select lb1
+M top X 149.99979 99.99979
+M top Y 2488.1584 2678.1584
+M top Z 2513.1584 2478.1584
+A select w2 r2 pl2 d2 lb2 p2
+M top X 99.99979 549.99976
+M top Y 2678.1584 2628.1584
+M top Z 2478.1584 2603.1584
+A select
+A select p1 p2
+M top X 549.99976 -333.36926
+M top Y 2628.1584 2190.8079
+M top Z 2603.1584 2520.6584
+A state
+S cam=top top=Camera(-333.36926 2190.8079 2520.6584 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1 p2
+@ the observer state in a view that edits selects the observer camera only when the selection allows (HC3:1416-1428)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A call home.setCamera i:obs
+A new plan
+F createPlanView home preferences controller
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+A call c.moveCamera 10
+A select p1
+A call c.moveCamera 10
+A select
+A call c.moveCamera 10
+A select obs
+A call c.rotateCameraYaw 0.1
+A select p1 obs
+A call c.rotateCameraYaw 0.1
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(71.213196 71.21321 170.0 5.6977873 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1 obs
+@ the observer state selects the camera on every change, and leaves the selection when it is left (HC3:1416-1428, 1504-1517)
+A prefs unit CENTIMETER
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A call c.viewFromObserver
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A state
+S cam=top top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.moveCamera 10
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call c.moveCameraSideways 10
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call c.elevateCamera 10
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call c.rotateCameraYaw 0.1
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call c.rotateCameraPitch 0.1
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call c.modifyFieldOfView 0.1
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A state
+S cam=top top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.viewFromTop
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A state
+S cam=top top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.viewFromTop
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A prefs observer false
+A call c.viewFromObserver
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A state
+S cam=top top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+A call c.moveCamera 10
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A call c.viewFromTop
+X java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "o" is null
+A state
+S cam=top top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ the 3D view is made once and displayed with the attributes controller's view (HC3:183-189, 288-291)
+A prefs unit CENTIMETER
+A new
+A call c.getView
+F createView3D home preferences controller
+R n1
+A call c.getView
+R n1
+A call c.modifyAttributes
+F createHome3DAttributesView preferences controller
+V displayView Home3DAttributes-view n1

@@ -1,0 +1,373 @@
+# The scenarios played by tests/unit/core/viewcontroller/HomeController3D.test.mjs on the core and, by reflection, by the Java program of
+# java-output.txt on the bb90e71 controller (the commands are described in tests/unit/support/home3d-scenarios.mjs).
+@ HomeController3D(...) starts in the observer state when the home camera is the observer camera (HC3:89-91, 1404-1413)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+listen obs
+new
+call c.moveCamera 10
+state
+@ the observer camera pitch stays between -90 and 90 degrees (HC3:1475-1483)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+listen obs
+new
+call c.rotateCameraPitch 0.1
+call c.rotateCameraPitch d:0.7
+call c.rotateCameraPitch 5
+call c.rotateCameraPitch -5
+call c.rotateCameraPitch -5
+call c.rotateCameraPitch 1.5707964
+call c.rotateCameraPitch -1.5707964
+call c.rotateCameraPitch 3.1415927
+call c.rotateCameraPitch -3.1415927
+state
+@ the observer camera field of view stays between 2 and 120 degrees (HC3:1485-1493)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+listen obs
+new
+call c.modifyFieldOfView 0.1
+call c.modifyFieldOfView d:0.3
+call c.modifyFieldOfView 5
+call c.modifyFieldOfView -5
+call c.modifyFieldOfView -5
+call c.modifyFieldOfView 0.034906585
+call c.modifyFieldOfView 2.0943952
+call c.modifyFieldOfView -2.0943952
+state
+@ the observer camera elevation stays between the minimum elevation and the unit's maximum (HC3:1446-1465)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+listen obs
+new
+call c.elevateCamera 0.1
+call c.elevateCamera d:0.7
+call c.elevateCamera 100000
+call c.elevateCamera -100000
+call c.elevateCamera 5
+state
+prefs unit INCH
+call c.elevateCamera 100000
+state
+prefs unit MILLIMETER
+call c.elevateCamera -5
+call c.elevateCamera 1000000
+state
+@ the observer camera minimum elevation follows the first level (HC3:1446-1466)
+prefs unit CENTIMETER
+level l1 Ground 40 12 250
+level l2 First 300 12 250
+call home.setCamera i:obs
+listen obs
+new
+call c.elevateCamera -100000
+state
+call l1.setElevation 100
+call c.elevateCamera -100000
+state
+call l1.setElevation 20
+state
+remove l1
+state
+level l3 Cave -50 12 250
+state
+call l3.setElevation -80
+state
+@ storeCamera replaces a stored camera of the same location, time, lens and renderer whatever its name (HC3:215-230)
+prefs unit CENTIMETER
+listen home
+new
+call c.storeCamera s:A
+call c.storeCamera s:B
+state
+call top.setRenderer s:photo
+call c.storeCamera s:C
+call top.setRenderer s:photo
+call c.storeCamera s:D
+state
+call top.setRenderer s:other
+call c.storeCamera s:E
+state
+call top.setRenderer null
+call c.storeCamera s:F
+call top.setTime 123456
+call c.storeCamera s:G
+call top.setLens e:SPHERICAL
+call c.storeCamera s:H
+call top.setLens e:PINHOLE
+call c.storeCamera s:I
+state
+call c.viewFromObserver
+call obs.setYaw 1.5
+call c.storeCamera s:J
+call c.viewFromTop
+call c.storeCamera s:K
+state
+@ goToCamera of a camera that is not stored adds it first (HC3:249-253)
+prefs unit CENTIMETER
+cam c1 10 20 30 1.5 0.5 1
+ocam o1 100 200 170 2.5 0.25 1.5
+call home.setStoredCameras list:c1
+call o1.setTime 4242
+call o1.setRenderer s:r
+new
+call c.goToCamera i:o1
+state
+call c.viewFromTop
+call c.goToCamera i:o1
+state
+@ goToCamera of null switches to the top camera and then fails (HC3:243-248, 1305-1313)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+new
+call c.goToCamera null
+state
+@ deleteCameras keeps the stored cameras that are not in the list (HC3:259-269)
+prefs unit CENTIMETER
+cam c1 10 20 30 1.5 0.5 1
+cam c2 11 21 31 1.5 0.5 1
+cam c3 12 22 32 1.5 0.5 1
+cam c4 13 23 33 1.5 0.5 1
+call home.setStoredCameras list:c1,c2,c3
+listen home
+new
+call c.deleteCameras list:c2
+state
+call c.deleteCameras list:c4
+state
+call c.deleteCameras list:c1,c3
+state
+call c.deleteCameras list:
+state
+@ the observer camera elevation follows the selected level when it is adjusted (HC3:137-154)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+level l3 Second 600 12 250
+call home.setCamera i:obs
+call obs.setZ 170
+listen obs
+listen home
+new
+call home.setSelectedLevel i:l2
+call home.setSelectedLevel i:l3
+call home.setSelectedLevel i:l1
+call home.setSelectedLevel null
+call home.setSelectedLevel i:l2
+state
+@ the observer camera elevation follows the elevation of the selected level (HC3:124-136)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+call home.setSelectedLevel i:l2
+call home.setCamera i:obs
+call obs.setZ 470
+listen obs
+new
+call l2.setElevation 340
+call l2.setElevation 100.7
+call l2.setName s:Renamed
+call l2.setHeight 300
+call l1.setElevation 50
+call l2.setElevation -500
+state
+call home.setSelectedLevel i:l1
+call l1.setElevation 80
+state
+@ the observer camera elevation does not follow the levels when it is not adjusted (HC3:124-154)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+call env.setObserverCameraElevationAdjusted false
+call home.setSelectedLevel i:l2
+call home.setCamera i:obs
+call obs.setZ 470
+listen obs
+new
+call l2.setElevation 340
+call home.setSelectedLevel i:l1
+state
+@ the selected level and the levels below it are visible, the others not (HC3:156-171, 274-283)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+level l3 Second 600 12 250
+new
+call c.displaySelectedLevel
+call home.setSelectedLevel i:l2
+levels
+call c.displayAllLevels
+levels
+call home.setSelectedLevel i:l3
+levels
+call c.displaySelectedLevel
+levels
+call home.setSelectedLevel i:l1
+levels
+call home.setSelectedLevel null
+levels
+@ displaying all levels or the selected level of a home with one level (HC3:156-171, 274-283)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+new
+call c.displayAllLevels
+call c.displaySelectedLevel
+call c.displayAllLevels
+levels
+@ the controller listens to the level it starts on and stops listening to the one it leaves (HC3:133-136, 147-152)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+level l2 First 300 12 250
+call home.setSelectedLevel i:l1
+call home.setCamera i:obs
+call obs.setZ 270
+listen obs
+new
+call l1.setElevation 20
+call home.setSelectedLevel i:l2
+call l1.setElevation 40
+call l2.setElevation 310
+state
+@ the observer state raises the camera when the first level is higher, adds and removes the level listeners (HC3:1385-1401, 1454-1466)
+prefs unit CENTIMETER
+call home.setCamera i:obs
+call obs.setZ 20
+listen obs
+new
+level l1 Ground 100 12 250
+state
+level l2 First 300 12 250
+call l1.setElevation 120
+call l1.setName s:G
+state
+remove l1
+state
+call l2.setElevation 400
+state
+@ the levels the observer state starts with are listened to, until it is left (HC3:1404-1413, 1504-1517)
+prefs unit CENTIMETER
+level l1 Ground 100 12 250
+call home.setCamera i:obs
+call obs.setZ 20
+listen obs
+new
+call l1.setElevation 500
+call l1.setHeight 20
+state
+call c.viewFromTop
+call l1.setElevation 800
+state
+@ the top state follows the levels it adds and removes (HC3:954-957, 1315-1318)
+prefs unit CENTIMETER
+level l1 Ground 0 12 250
+listen top
+new
+level l2 First 300 12 250
+call l2.setElevation 500
+call l2.setName s:Up
+remove l2
+call l1.setElevation 40
+state
+
+@ the observer camera elevation of a home whose last level is deleted falls back on the ground (HC3:137-146, 174-178)
+prefs unit CENTIMETER
+level l1 Ground 40 12 250
+call home.setSelectedLevel i:l1
+call home.setCamera i:obs
+call obs.setZ 150
+listen obs
+listen home
+new
+remove l1
+state
+@ the top state follows the pieces of a group and stops following them when the group is removed (HC3:928-946)
+prefs unit CENTIMETER
+listen top
+piece p1 20 20 20 0 0 0 0
+piece p2 20 20 20 100 0 0 0
+group g p1 p2
+new
+call p1.setX 300
+call p2.setElevation 150
+remove g
+call p1.setX 10
+state
+@ the top state centred on the selection places the camera on the selected items (HC3:1033-1081)
+prefs unit CENTIMETER
+prefs aerial true
+wall w1 0 0 400 0 7.5 250
+wall w2 1000 1000 1400 1000 7.5 250
+room r1 0,0 400,0 400,300 0,300
+room r2 2000,2000 2400,2000 2400,2300 2000,2300
+poly pl1 -300,-300 -200,-200
+poly pl2 3000,0 3100,50
+dim d1 0 0 300 0 20 10 60
+dim d2 -2000 0 -1500 0 20 20 80
+label lb1 Hello 100 200
+label lb2 Far -2000 -2000
+call lb1.setPitch 0.1
+call lb2.setPitch 0.2
+call pl1.setVisibleIn3D true
+call pl2.setVisibleIn3D true
+call d1.setVisibleIn3D true
+call d2.setVisibleIn3D true
+piece p1 100 60 80 200 300 5 0.5
+piece p2 50 50 50 -900 -900 0 0
+listen top
+new
+select p1
+select w1
+select r1
+select pl1
+select d1
+select lb1
+select w2 r2 pl2 d2 lb2 p2
+select
+select p1 p2
+state
+@ the observer state in a view that edits selects the observer camera only when the selection allows (HC3:1416-1428)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+call home.setCamera i:obs
+new plan
+state
+call c.moveCamera 10
+select p1
+call c.moveCamera 10
+select
+call c.moveCamera 10
+select obs
+call c.rotateCameraYaw 0.1
+select p1 obs
+call c.rotateCameraYaw 0.1
+state
+@ the observer state selects the camera on every change, and leaves the selection when it is left (HC3:1416-1428, 1504-1517)
+prefs unit CENTIMETER
+piece p1 100 60 80 200 300 0 0
+select p1
+call c.viewFromObserver
+state
+call c.moveCamera 10
+call c.moveCameraSideways 10
+call c.elevateCamera 10
+call c.rotateCameraYaw 0.1
+call c.rotateCameraPitch 0.1
+call c.modifyFieldOfView 0.1
+state
+call c.viewFromTop
+state
+call c.viewFromTop
+prefs observer false
+call c.viewFromObserver
+state
+call c.moveCamera 10
+call c.viewFromTop
+state
+@ the 3D view is made once and displayed with the attributes controller's view (HC3:183-189, 288-291)
+prefs unit CENTIMETER
+new
+call c.getView
+call c.getView
+call c.modifyAttributes

@@ -6,8 +6,11 @@
 // over a plan view double.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { playScenario, readScenarios } from '../../support/home3d-scenarios.mjs';
+import { javaSection, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { HomeController3D, Home, PlanController, Level, HomePieceOfFurniture, CatalogPieceOfFurniture, PropertyChangeEvent, View } = page;
@@ -164,3 +167,30 @@ test('HomeController3D.UserPreferencesChangeListener(TopCameraState) copies the 
     preferences.setAerialViewCenteredOnSelectionEnabled(initial);
   }
 });
+
+// The scenarios of tests/unit/fixtures/home-controller-3d/scenarios.txt, played on the core and compared line by line with what the bb90e71
+// HomeController3D prints under OpenJDK 21 (java-output.txt; tests/unit/support/home3d-scenarios.mjs describes the commands).
+/** The preferences of a scenario: the real UserPreferences, with the stored cameras maximum a field (Java's Prefs does the same). */
+function scenarioPreferences() {
+  page.Locale.setDefault('en');
+  class ScenarioPreferences extends page.UserPreferences {
+    constructor() {
+      super();
+      this.max = 50;
+    }
+    getLocalizedString(_resourceClass, resourceKey, ...args) {
+      return args.length === 0 ? resourceKey : `${resourceKey}:${args.join(',')}`;
+    }
+    getStoredCamerasMaxCount() {
+      return this.max;
+    }
+  }
+  return new ScenarioPreferences();
+}
+const scenarios = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller-3d/scenarios.txt', import.meta.url), 'utf8'));
+for (const { name, commands } of scenarios) {
+  test(`${name} (printed by OpenJDK 21)`, () => {
+    const core = withUndoExceptions(playScenario(page, commands, scenarioPreferences));
+    assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'home-controller-3d')));
+  });
+}
