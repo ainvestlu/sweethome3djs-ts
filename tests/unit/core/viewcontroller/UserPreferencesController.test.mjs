@@ -311,3 +311,12 @@ test('UserPreferencesController(...) clamps the new wall thickness, height and f
   compare(t, 'UPC clamps');
 });
 
+test('UserPreferencesController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (UPC:120-129; defect 360)', () => {
+  const t = tracer(page);
+  const controller = new UserPreferencesController(tracePreferences(page, t), t.viewFactory(), null);
+  const listener = () => {};
+  t.act('UserPreferencesController add null', () => controller.addPropertyChangeListener(null, listener));
+  t.act('UserPreferencesController remove null', () => controller.removePropertyChangeListener(null, listener));
+  compare(t, 'UPC null property');
+});
+

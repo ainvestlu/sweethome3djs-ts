@@ -597,6 +597,7 @@ the 15 counted are, in order:
 | 357 | viewcontroller wave, plan 2, Task 4: `LevelController` read its levels array at index -1 (a selected level the home does not hold) as `undefined`, where Java throws `ArrayIndexOutOfBoundsException` | `git log --grep "(V2-T4, defect 357)"` |
 | 358 | viewcontroller wave, plan 2, Task 4: `LevelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 358)"` |
 | 359 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.setNewWallThickness`, `setNewWallHeight` and `setNewFloorThickness` held the doubles they were given, where Java's parameters and fields are floats (the unit limits clamp included) | `git log --grep "(V2-T4, defect 359)"` |
+| 360 | viewcontroller wave, plan 2, Task 4: `UserPreferencesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T4, defect 360)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5440,6 +5441,16 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "setNewWallThickness, setNewWallHeight and setNewFloorThickness hold, fire and write back the floats ... (defect 359 ...)" and
   "clamps the new wall thickness, height and floor thickness ... in floats (... defect 359 ...)" (`UserPreferencesController.test.mjs`), red before the fix
   (`E NEW_WALL_THICKNESS 7.5 double(10.16)`, `thickness=double(9997.440625)`); each of the three roundings removed turns the first red.
+
+### UserPreferencesController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 360)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`UserPreferencesController.java:120-129`) call `property.name()`; a null
+  property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null`
+  (OpenJDK 21, `-g`; `tests/unit/fixtures/level-preferences-controllers/java-output.txt`, `@ UPC null property`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354 and 358).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... defect 360)"
+  (`UserPreferencesController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

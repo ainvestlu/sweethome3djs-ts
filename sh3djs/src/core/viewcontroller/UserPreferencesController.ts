@@ -191,6 +191,9 @@ class UserPreferencesController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null'); // defect 360
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -200,6 +203,9 @@ class UserPreferencesController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.UserPreferencesController$Property.name()" because "property" is null'); // defect 360
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 
