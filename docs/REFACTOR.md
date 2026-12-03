@@ -1081,7 +1081,8 @@ dialogs are stubs: item 15)
     `length * 2.54f * 12` (`:708-710`), and the limits of the inch units are those (`getMaximumLength` `LengthUnit.js:573-575` and its three siblings, `LengthUnit.java:342-344`).
     Printed by OpenJDK 21 (`tests/unit/fixtures/level-preferences-controllers/java-output.txt` holds the limits, "@ UPC clamps"): `INCH.getMaximumLength()` is the float
     `99974.41` (the page's double `99974.40000000001`, `99974.4` as a float); `INCH.unitToCentimeter(3.5f)` is `8.889999` (the page's, rounded to a float, `8.89`) and
-    `FOOT_DECIMALS.unitToCentimeter(118.125f)` is `3600.4502` (page `3600.45`). The controllers round what they are given (defects 355, 359), so the dialogs'
+    `FOOT_DECIMALS.unitToCentimeter(118.125f)` is `3600.4502` (page `3600.45`; both from the fixture's "@ unit conversions", which also prints
+    `INCH.unitToCentimeter` of 10.5, 4, 96, 120 and 6, the values the inch tests of `LevelController` and `UserPreferencesController` read). The controllers round what they are given (defects 355, 359), so the dialogs'
     lengths typed in inches differ from Java's by one float ulp for such inputs; the preferences dialog's clamp of the new wall height to the inch maximum is `99974.4`, Java's
     `99974.41`. Fix when the page code is next edited: `Math.fround` at each float step (item 39's idiom).
 44. `Home.addLevel` adds `homeLevel.getElevationIndex() + 1` (`Home.ts:355`; `Home.java:642`) in doubles for a level whose index is negative, where Java's `int` wraps:

@@ -712,8 +712,15 @@
 #     });
 #   }
 #
+#   /** The centimetres Java's LengthUnit makes of lengths typed in inches and in decimal feet, in floats (final review of plan 2, I5). */
+#   static void unitConversions() {
+#     section("unit conversions");
+#     for (float inches : new float[] {10.5f, 4f, 96f, 120f, 6f}) line("S INCH " + inches + " = " + LengthUnit.INCH.unitToCentimeter(inches));
+#     line("S FOOT_DECIMALS 118.125 = " + LengthUnit.FOOT_DECIMALS.unitToCentimeter(118.125f));
+#   }
+#
 #   public static void main(String[] args) throws Exception {
-#     levels(); modify(); preferences();
+#     levels(); modify(); preferences(); unitConversions();
 #   }
 # }
 @ LC construct
@@ -1657,3 +1664,10 @@ X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontr
 @ UPC listeners
 A add, set, remove, set
 E GRID_VISIBLE true false
+@ unit conversions
+S INCH 10.5 = 26.67
+S INCH 4.0 = 10.16
+S INCH 96.0 = 243.84
+S INCH 120.0 = 304.8
+S INCH 6.0 = 15.24
+S FOOT_DECIMALS 118.125 = 3600.4502

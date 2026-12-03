@@ -118,7 +118,7 @@ throws is compared whole (final review of viewcontroller plan 1, I4; `tests/unit
 `tests/unit/core/io/HomeXMLHandler.test.mjs` takes a `TypeError` for a `NullPointerException` by the same `isNullAccess`.
 `tests/unit/fixtures/level-preferences-controllers/java-output.txt` (the viewcontroller wave, plan 2, Task 4: defects 355-360) is printed the same way by a probe of
 `LevelController` and `UserPreferencesController` (compiled with `-g` and the stub, as the wizard fixture): setters and events, elevation moves, modify with undo and redo, the clamps under
-each unit, `modifyUserPreferences`, nulls. Its `P` lines are the calls the controllers make on a preferences double, which the tests make with
+each unit, the inches and decimal feet `LengthUnit` converts in floats ("unit conversions", read by the inch tests of both controllers as `INCH_CENTIMETERS`), `modifyUserPreferences`, nulls. Its `P` lines are the calls the controllers make on a preferences double, which the tests make with
 `tests/unit/support/preferences-double.mjs` (`tracePreferences(page, t, values)`, tested by `preferences-double.test.mjs`); its `H` lines are a home's levels and selection. A `Float` setter
 the probe calls twice with one value passes the same object both times (ruling V2-T4-1).
 

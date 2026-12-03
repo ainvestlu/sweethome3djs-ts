@@ -85,6 +85,9 @@ test('UserPreferencesController(UserPreferences, ViewFactory, ContentManager, Ho
 // (tests/unit/support/preferences-double.mjs), F = a view factory call, V = a call of a view, S = a snapshot of the controller. A float
 // prints as Float.toString, and "double(...)" where the core holds a double.
 const FIXTURE = 'level-preferences-controllers';
+/** What OpenJDK 21 prints for LengthUnit.INCH.unitToCentimeter(<inches>f): the "unit conversions" section of the fixture, as floats. */
+const INCH_CENTIMETERS = new Map(javaSection('unit conversions', FIXTURE).filter((line) => line.startsWith('S INCH '))
+  .map((line) => [Number(line.split(' ')[2]), Math.fround(Number(line.split(' ')[4]))]));
 const { LengthUnit } = page;
 const UNITS = [LengthUnit.CENTIMETER, LengthUnit.MILLIMETER, LengthUnit.METER, LengthUnit.INCH, LengthUnit.INCH_FRACTION, LengthUnit.INCH_DECIMALS,
   LengthUnit.FOOT_DECIMALS];
@@ -323,7 +326,8 @@ test('UserPreferencesController.addPropertyChangeListener and removePropertyChan
 
 
 test('UserPreferencesController keeps as floats the lengths typed in inches, converted by the preferences\' unit, and writes them back (UPC:524-576, 690-692; printed by OpenJDK 21)', () => {
-  // OpenJDK 21 on bb90e71: LengthUnit.INCH.unitToCentimeter(4f) is 10.16, (120f) 304.8 and (6f) 15.24; the page's unit answers doubles (LengthUnit.js, item 43)
+  // OpenJDK 21 on bb90e71 (INCH_CENTIMETERS, the fixture's "unit conversions"): LengthUnit.INCH.unitToCentimeter(4f) is 10.16, (120f) 304.8 and (6f) 15.24;
+  // the page's unit answers doubles (LengthUnit.js, item 43)
   const t = tracer(page);
   const prefs = tracePreferences(page, t, { unit: LengthUnit.INCH });
   const controller = new UserPreferencesController(prefs, t.viewFactory(), null);
@@ -332,7 +336,7 @@ test('UserPreferencesController keeps as floats the lengths typed in inches, con
   controller.setNewWallHeight(unit.unitToCentimeter(120));
   controller.setNewFloorThickness(unit.unitToCentimeter(6));
   assert.deepEqual([controller.getNewWallThickness(), controller.getNewWallHeight(), controller.getNewFloorThickness()],
-    [Math.fround(10.16), Math.fround(304.8), Math.fround(15.24)]);
+    [INCH_CENTIMETERS.get(4), INCH_CENTIMETERS.get(120), INCH_CENTIMETERS.get(6)]);
   t.act('modify', () => controller.modifyUserPreferences());
   assert.deepEqual(t.lines.filter((line) => /^P setNew(Wall(Thickness|Height)|FloorThickness) /.test(line)),
     ['P setNewWallThickness 10.16', 'P setNewWallHeight 304.8', 'P setNewFloorThickness 15.24']);

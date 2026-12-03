@@ -112,6 +112,9 @@ test('LevelController.ModifiedLevel(Level) keeps the level values and puts the n
 // F = a view factory call, V = a call of a view, S = a snapshot of the controller, H = one of the home's levels and selection. A float prints
 // as Float.toString, and "double(...)" where the core holds a double.
 const FIXTURE = 'level-preferences-controllers';
+/** What OpenJDK 21 prints for LengthUnit.INCH.unitToCentimeter(<inches>f): the "unit conversions" section of the fixture, as floats. */
+const INCH_CENTIMETERS = new Map(javaSection('unit conversions', FIXTURE).filter((line) => line.startsWith('S INCH '))
+  .map((line) => [Number(line.split(' ')[2]), Math.fround(Number(line.split(' ')[4]))]));
 const KINDS = { VIEWABLE: 'value', NAME: 'value', ELEVATION: 'float', ELEVATION_INDEX: 'value', FLOOR_THICKNESS: 'float', HEIGHT: 'float',
   SELECT_LEVEL_INDEX: 'value' };
 const label = (f) => page.Float.toString(Math.fround(f));
@@ -588,8 +591,8 @@ test('LevelController.addPropertyChangeListener and removePropertyChangeListener
 
 
 test('LevelController keeps as floats the lengths typed in inches, converted by the preferences\' unit (LVC:201-357, 488-525; printed by OpenJDK 21)', () => {
-  // OpenJDK 21 on bb90e71: LengthUnit.INCH.unitToCentimeter(10.5f) is 26.67, (4f) 10.16 and (96f) 243.84; the page's unit answers doubles
-  // (26.669999999999998 for 10.5), which the controller rounds to those floats. (LengthUnit.js computes in doubles: other inputs differ by an ulp
+  // OpenJDK 21 on bb90e71 (INCH_CENTIMETERS, the fixture's "unit conversions"): LengthUnit.INCH.unitToCentimeter(10.5f) is 26.67, (4f) 10.16 and (96f)
+  // 243.84; the page's unit answers doubles (26.669999999999998 for 10.5), which the controller rounds to those floats. (LengthUnit.js computes in doubles: other inputs differ by an ulp
   // from Java's float arithmetic, 3.5 inches being Java's 8.889999 and the page's 8.89; page code, docs/REFACTOR.md, item 43.)
   const preferences = testPreferences(page);
   preferences.setUnit(page.LengthUnit.INCH);
@@ -600,8 +603,8 @@ test('LevelController keeps as floats the lengths typed in inches, converted by 
   controller.setFloorThickness(unit.unitToCentimeter(4));
   controller.setHeight(unit.unitToCentimeter(96));
   assert.deepEqual([controller.getElevation(), controller.getFloorThickness(), controller.getHeight()],
-    [Math.fround(26.67), Math.fround(10.16), Math.fround(243.84)]);
+    [INCH_CENTIMETERS.get(10.5), INCH_CENTIMETERS.get(4), INCH_CENTIMETERS.get(96)]);
   controller.modifyLevels();
   assert.deepEqual([levels[1].getElevation(), levels[1].getFloorThickness(), levels[1].getHeight()],
-    [Math.fround(26.67), Math.fround(10.16), Math.fround(243.84)]);
+    [INCH_CENTIMETERS.get(10.5), INCH_CENTIMETERS.get(4), INCH_CENTIMETERS.get(96)]);
 });
