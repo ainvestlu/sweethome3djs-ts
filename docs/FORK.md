@@ -627,6 +627,7 @@ the 15 counted are, in order:
 | 386 | viewcontroller wave, plan 2, Task 6: `WallController.modifyWalls` did not cast `Math.toRadians(arcExtent)` to a float, so an arc extent whose radians are a float zero was not read as zero (a straight wall got an arc of 0 instead of none) | `git log --grep "(V2-T6, defect 386)"` |
 | 388 | viewcontroller wave, plan 2, Task 7: `RoomController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T7, defect 388)"` |
 | 389 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` compared the rooms' floor and ceiling shininesses, the wall sides' shininesses and the baseboard thicknesses and heights with `===`, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T7, defect 389)"` |
+| 390 | viewcontroller wave, plan 2, Task 7: `RoomController`'s three Float setters (`setFloorShininess`, `setCeilingShininess`, `setWallSidesShininess`) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T7, defect 390)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5908,6 +5909,18 @@ the hit-test queries, item 24, are out of scope).
 - Reach: a room or a wall with a `NaN` or `-0` value cannot be made through the dialogs (they round and the model's setters keep `-0` only for the floats), but the XML reader and the scripts can.
 - Proof: "compares the shininess of rooms as Float.equals does", "compares the shininess of the wall sides ...", "compares the baseboard thickness and height of the wall sides ..." (`RoomController.test.mjs`),
   red before the fix; each of the five sites put back to `===` turns one of them red.
+
+### RoomController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 390)
+
+- Java: `setFloorShininess`, `setCeilingShininess` and `setWallSidesShininess(Float)` (`RoomController.java:878-894, 952-968, 1062-1078`) keep the `Float` they are given and fire its old and new value. A caller
+  that has a double has to cast it, so what the controller holds, fires and hands to `modifyRooms` is a float (`(float) 0.1` prints `0.1`), and the held box differs from a fresh `-0` as `Float.equals` does
+  (`0` then `-0` fires, a second `-0` does not). Printed by OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`, "hold the floats they are given", "gives the models the floats the controller holds").
+- Before: the double itself (`double(0.1)`), compared with `!==` (so `0` and `-0` were the same value, and `NaN` never equal to itself, which fired `NaN` to `NaN`).
+- After: `Math.fround` for a non-null value, then `Object.is` (defect 381's shape). The setters' callers inside the controller (`updateProperties` passes the float of a getter, a fresh box in Java) compare equal
+  floats by value as `PropertyChangeSupport` does, so no `fresh` parameter is needed (see ruling V2-T7-3).
+- Reach: `JSViewFactory`'s room view passes the shininess it reads from its slider, a double.
+- Proof: "hold the floats they are given" and "gives the models the floats the controller holds" (`RoomController.test.mjs`), red before the fix; each of the three `Math.fround` and each of the three `Object.is`
+  removed turns one of them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

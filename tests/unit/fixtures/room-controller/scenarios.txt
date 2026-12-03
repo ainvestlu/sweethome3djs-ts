@@ -1167,3 +1167,63 @@ wset w1 LeftSideBaseboard bb:0,-0,-,-
 wset w2 LeftSideBaseboard bb:-0,0,-,-
 new
 state
+@ RoomController's Float setters hold the floats they are given and compare them as Float.equals does (RMC:878-894, 952-968, 1062-1078)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+call c.setFloorShininess d:0.1
+call c.setFloorShininess d:0.1
+call c.setFloorShininess 0
+call c.setFloorShininess -0
+call c.setFloorShininess -0
+call c.setFloorShininess NaN
+call c.setFloorShininess NaN
+call c.setFloorShininess null
+call c.setCeilingShininess d:0.1
+call c.setCeilingShininess d:0.1
+call c.setCeilingShininess 0
+call c.setCeilingShininess -0
+call c.setCeilingShininess -0
+call c.setCeilingShininess NaN
+call c.setCeilingShininess NaN
+call c.setCeilingShininess null
+call c.setWallSidesShininess d:0.1
+call c.setWallSidesShininess d:0.1
+call c.setWallSidesShininess 0
+call c.setWallSidesShininess -0
+call c.setWallSidesShininess -0
+call c.setWallSidesShininess NaN
+call c.setWallSidesShininess NaN
+call c.setWallSidesShininess null
+call c.setFloorShininess d:0.7
+call c.setCeilingShininess d:0.7
+call c.setWallSidesShininess d:0.7
+state
+@ RoomController.modifyRooms() gives the models the floats the controller holds (RMC:1081-1168)
+room r 0,0 300,0 300,300 0,300
+wall w1 0 0 300 0 10 250
+wall w2 300 0 300 300 10 250
+wall w3 300 300 0 300 10 250
+wall w4 0 300 0 0 10 250
+wat w1 end w2
+wat w2 start w1
+wat w2 end w3
+wat w3 start w2
+wat w3 end w4
+wat w4 start w3
+wat w4 end w1
+wat w1 start w4
+select r
+new undo
+call c.setFloorShininess d:0.1
+call c.setCeilingShininess d:0.7
+call c.setWallSidesShininess d:0.3
+modify
+rooms
+walls
+undo 0
+rooms
+walls
+redo 0
+rooms
+walls

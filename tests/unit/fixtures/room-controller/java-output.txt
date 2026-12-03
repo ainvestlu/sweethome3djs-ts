@@ -2269,3 +2269,101 @@ A wset w2 LeftSideBaseboard bb:-0,0,-,-
 A new
 A state
 S name=null av=true fv=true fc=null fp=DEFAULT fs=0.0 ft=null cv=true cc=null cp=DEFAULT cs=0.0 cf=true ct=null split=false needed=false ed=1111111111111111 wc=null wp=DEFAULT wsh=0.0 wt=null | B vis=true th=null h=null max=250.0 color=null paint=DEFAULT tex=null
+@ RoomController's Float setters hold the floats they are given and compare them as Float.equals does (RMC:878-894, 952-968, 1062-1078)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A call c.setFloorShininess d:0.1
+E FLOOR_SHININESS 0.0 0.1
+A call c.setFloorShininess d:0.1
+A call c.setFloorShininess 0
+E FLOOR_SHININESS 0.1 0.0
+A call c.setFloorShininess -0
+E FLOOR_SHININESS 0.0 -0.0
+A call c.setFloorShininess -0
+A call c.setFloorShininess NaN
+E FLOOR_SHININESS -0.0 NaN
+A call c.setFloorShininess NaN
+A call c.setFloorShininess null
+E FLOOR_SHININESS NaN null
+A call c.setCeilingShininess d:0.1
+E CEILING_SHININESS 0.0 0.1
+A call c.setCeilingShininess d:0.1
+A call c.setCeilingShininess 0
+E CEILING_SHININESS 0.1 0.0
+A call c.setCeilingShininess -0
+E CEILING_SHININESS 0.0 -0.0
+A call c.setCeilingShininess -0
+A call c.setCeilingShininess NaN
+E CEILING_SHININESS -0.0 NaN
+A call c.setCeilingShininess NaN
+A call c.setCeilingShininess null
+E CEILING_SHININESS NaN null
+A call c.setWallSidesShininess d:0.1
+E WALL_SIDES_SHININESS null 0.1
+A call c.setWallSidesShininess d:0.1
+A call c.setWallSidesShininess 0
+E WALL_SIDES_SHININESS 0.1 0.0
+A call c.setWallSidesShininess -0
+E WALL_SIDES_SHININESS 0.0 -0.0
+A call c.setWallSidesShininess -0
+A call c.setWallSidesShininess NaN
+E WALL_SIDES_SHININESS -0.0 NaN
+A call c.setWallSidesShininess NaN
+A call c.setWallSidesShininess null
+E WALL_SIDES_SHININESS NaN null
+A call c.setFloorShininess d:0.7
+E FLOOR_SHININESS null 0.7
+A call c.setCeilingShininess d:0.7
+E CEILING_SHININESS null 0.7
+A call c.setWallSidesShininess d:0.7
+E WALL_SIDES_SHININESS null 0.7
+A state
+S name=null av=true fv=true fc=null fp=DEFAULT fs=0.7 ft=null cv=true cc=null cp=DEFAULT cs=0.7 cf=true ct=null split=false needed=false ed=1111111111100000 wc=null wp=null wsh=0.7 wt=null | B vis=null th=null h=null max=null color=null paint=null tex=null
+@ RoomController.modifyRooms() gives the models the floats the controller holds (RMC:1081-1168)
+A room r 0,0 300,0 300,300 0,300
+A wall w1 0 0 300 0 10 250
+A wall w2 300 0 300 300 10 250
+A wall w3 300 300 0 300 10 250
+A wall w4 0 300 0 0 10 250
+A wat w1 end w2
+A wat w2 start w1
+A wat w2 end w3
+A wat w3 start w2
+A wat w3 end w4
+A wat w4 start w3
+A wat w4 end w1
+A wat w1 start w4
+A select r
+A new undo
+A call c.setFloorShininess d:0.1
+E FLOOR_SHININESS 0.0 0.1
+A call c.setCeilingShininess d:0.7
+E CEILING_SHININESS 0.0 0.7
+A call c.setWallSidesShininess d:0.3
+E WALL_SIDES_SHININESS 0.0 0.3
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A rooms
+R r name=null av=true fv=true fc=null ft=null fs=0.1 cv=true cc=null ct=null cs=0.7 cf=true lvl=null
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A undo 0
+A rooms
+R r name=null av=true fv=true fc=null ft=null fs=0.0 cv=true cc=null ct=null cs=0.0 cf=true lvl=null
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1
+A redo 0
+A rooms
+R r name=null av=true fv=true fc=null ft=null fs=0.1 cv=true cc=null ct=null cs=0.7 cf=true lvl=null
+A walls
+W w1 0.0 0.0 300.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w4 we=item:w2
+W w2 300.0 0.0 300.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w1 we=item:w3
+W w3 300.0 300.0 0.0 300.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w2 we=item:w4
+W w4 0.0 300.0 0.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.3 h=250.0 he=null L=null R=null ws=item:w3 we=item:w1

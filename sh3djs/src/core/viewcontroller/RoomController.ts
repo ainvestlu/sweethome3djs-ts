@@ -804,7 +804,10 @@ class RoomController implements Controller {
      * @param {number} floorShininess
      */
     public setFloorShininess(floorShininess: number) {
-        if (floorShininess !== this.floorShininess){
+        if (floorShininess != null){
+            floorShininess = Math.fround(floorShininess); // a Java Float holds a float (defect 390)
+        }
+        if (!Object.is(floorShininess, this.floorShininess)){
             const oldFloorShininess: number = this.floorShininess;
             this.floorShininess = floorShininess;
             this.propertyChangeSupport.firePropertyChange(/* name */"FLOOR_SHININESS", oldFloorShininess, floorShininess);
@@ -885,7 +888,10 @@ class RoomController implements Controller {
      * @param {number} ceilingShininess
      */
     public setCeilingShininess(ceilingShininess: number) {
-        if (ceilingShininess !== this.ceilingShininess){
+        if (ceilingShininess != null){
+            ceilingShininess = Math.fround(ceilingShininess); // a Java Float holds a float (defect 390)
+        }
+        if (!Object.is(ceilingShininess, this.ceilingShininess)){
             const oldCeilingShininess: number = this.ceilingShininess;
             this.ceilingShininess = ceilingShininess;
             this.propertyChangeSupport.firePropertyChange(/* name */"CEILING_SHININESS", oldCeilingShininess, ceilingShininess);
@@ -994,7 +1000,10 @@ class RoomController implements Controller {
      * @param {number} wallSidesShininess
      */
     public setWallSidesShininess(wallSidesShininess: number) {
-        if (wallSidesShininess !== this.wallSidesShininess){
+        if (wallSidesShininess != null){
+            wallSidesShininess = Math.fround(wallSidesShininess); // a Java Float holds a float (defect 390)
+        }
+        if (!Object.is(wallSidesShininess, this.wallSidesShininess)){
             const oldWallSidesShininess: number = this.wallSidesShininess;
             this.wallSidesShininess = wallSidesShininess;
             this.propertyChangeSupport.firePropertyChange(/* name */"WALL_SIDES_SHININESS", oldWallSidesShininess, wallSidesShininess);
