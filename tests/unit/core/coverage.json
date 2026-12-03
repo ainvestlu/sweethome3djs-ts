@@ -2113,12 +2113,12 @@
   },
   "sh3djs/src/core/model/Transformation.ts": {
     "lines": {
-      "covered": 126,
-      "total": 126
+      "covered": 135,
+      "total": 135
     },
     "branches": {
-      "covered": 29,
-      "total": 29
+      "covered": 37,
+      "total": 37
     },
     "functions": {
       "covered": 6,

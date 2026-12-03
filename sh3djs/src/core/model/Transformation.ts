@@ -28,10 +28,19 @@ class Transformation {
 
     private readonly matrix: number[][] | null;
 
-    /** Creates a transformation from its name and its matrix, kept as given (null included, as in Java). */
+    /**
+     * Creates a transformation from its name and its matrix, kept as given (null included, as in Java) when every value already is a
+     * float, as Java's <code>float [][]</code> parameter holds only floats (TR:34, :40-43; docs/FORK.md, defect 397): a double that is
+     * not a float is rounded in a copy. A null row stays null.
+     */
     public constructor(name: string | null, matrix: number[][] | null) {
         this.name = name;
-        this.matrix = matrix;
+        if (matrix == null) {
+            this.matrix = null;
+        } else {
+            const rows = matrix.map((row) => (row == null ? row : Float.toFloatArray(row)));
+            this.matrix = rows.every((row, i) => row === matrix[i]) ? matrix : rows;
+        }
     }
 
     /** Returns the name of this transformation. */

@@ -108,3 +108,30 @@ test('getMatrix() throws Java\'s ArrayIndexOutOfBoundsException for fewer than 3
   // here (the rows are typed non-null: docs/TESTING.md, "Java exceptions in the core")
   assert.throws(() => matrix([[1, 2, 3, 4], null, [9, 10, 11, 12]]).getMatrix(), (e) => e instanceof PageTypeError);
 });
+
+test('the matrix is the floats of the doubles given, and a matrix of floats is kept as given (TR:34-43, defect 397)', () => {
+  // TR:34 `float [][] matrix`, TR:40-43 stores it: a double that is not a float (0.3, 94.4, 1/3, 1e-7) is its float, where the core held it
+  const f = Math.fround;
+  const doubles = pageArray(page, [[0.3, 1 / 3, 1e-7, 94.4], [-0.3, 0, -0, 1], [2.54, 5, 6, 7.7]]);
+  const rounded = new Transformation('Move', doubles);
+  const floats = pageArray(page, [[f(0.3), f(1 / 3), f(1e-7), f(94.4)], [f(-0.3), 0, -0, 1], [f(2.54), 5, 6, f(7.7)]]);
+  assert.deepEqual(plain(rounded.getMatrix()), plain(floats));
+  assert.equal(Object.is(rounded.getMatrix()[1][2], -0), true);
+  assert.equal(doubles[0][0], 0.3, 'the caller\'s array is not changed: a rounded copy is held');
+  // the float twin of a double matrix is the same transformation (TR:76 compares with !=, TR:93 hashes the float bits)
+  const twin = new Transformation('Move', floats);
+  assert.equal(rounded.equals(twin), true);
+  assert.equal(twin.equals(rounded), true);
+  assert.equal(rounded.hashCode(), twin.hashCode());
+  // a matrix that holds only floats is kept (Java stores the caller's array): a later change of it shows in getMatrix
+  assert.equal(twin.getMatrix()[2][3], f(7.7));
+  floats[2][3] = 1;
+  assert.equal(twin.getMatrix()[2][3], 1);
+  // a null row stays null, the other rows are rounded; a matrix of floats with a null row is kept
+  const holed = pageArray(page, [[0.3, 1, 2, 3], null]);
+  assert.equal(new Transformation('H', holed).hashCode(), new Transformation('H', pageArray(page, [[f(0.3), 1, 2, 3], null])).hashCode());
+  const keptHoles = pageArray(page, [[1, 2, 3, 4], null, [9, 10, 11, 12]]);
+  const kept = new Transformation('K', keptHoles);
+  keptHoles[1] = pageArray(page, [5, 6, 7, 8]);
+  assert.deepEqual(plain(kept.getMatrix()), [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]);
+});
