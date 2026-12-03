@@ -1119,8 +1119,8 @@ class FurnitureController implements Controller {
         }
         const sinLeadPieceAngle: number = Math.sin(leadPiece.getAngle());
         const cosLeadPieceAngle: number = Math.cos(leadPiece.getAngle());
-        let deltaX: number = <number>(-distance * sinLeadPieceAngle);
-        let deltaY: number = <number>(distance * cosLeadPieceAngle);
+        let deltaX: number = Math.fround(-distance * sinLeadPieceAngle); // defect 421 (FC:1488)
+        let deltaY: number = Math.fround(distance * cosLeadPieceAngle); // defect 421 (FC:1489)
         const rotatedBoundingBoxWidth: number = FurnitureController.getPieceBoundingRectangleWidth(piece, -leadPiece.getAngle());
         if (centerLine != null){
             let location: number = centerLine.relativeCCW(piece.getX(), piece.getY());
@@ -1128,8 +1128,8 @@ class FurnitureController implements Controller {
                 location = frontLine ? 1 : -1;
             }
             distance = sideDistance + location * (centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxWidth / 2);
-            deltaX += <number>(distance * cosLeadPieceAngle);
-            deltaY += <number>(distance * sinLeadPieceAngle);
+            deltaX += Math.fround(distance * cosLeadPieceAngle); // defect 421 (FC:1500; the sum is rounded by move)
+            deltaY += Math.fround(distance * sinLeadPieceAngle); // defect 421 (FC:1501; the sum is rounded by move)
         }
         piece.move(deltaX, deltaY);
         return rotatedBoundingBoxWidth;
@@ -1159,7 +1159,7 @@ class FurnitureController implements Controller {
      * @private
      */
     static getPieceBoundingRectangleWidth(piece: HomePieceOfFurniture, additionalAngle: number): number {
-        return Math.abs(piece.getWidthInPlan() * Math.cos(additionalAngle + piece.getAngle())) + Math.abs(piece.getDepthInPlan() * Math.sin(additionalAngle + piece.getAngle()));
+        return Math.abs(piece.getWidthInPlan() * Math.cos(Math.fround(additionalAngle + piece.getAngle()))) + Math.abs(piece.getDepthInPlan() * Math.sin(Math.fround(additionalAngle + piece.getAngle()))) // defect 421 (FC:1526-1527);
     }
 
     /**
@@ -1170,7 +1170,7 @@ class FurnitureController implements Controller {
      * @private
      */
     static getPieceBoundingRectangleHeight(piece: HomePieceOfFurniture, additionalAngle: number): number {
-        return Math.abs(piece.getWidthInPlan() * Math.sin(additionalAngle + piece.getAngle())) + Math.abs(piece.getDepthInPlan() * Math.cos(additionalAngle + piece.getAngle()));
+        return Math.abs(piece.getWidthInPlan() * Math.sin(Math.fround(additionalAngle + piece.getAngle()))) + Math.abs(piece.getDepthInPlan() * Math.cos(Math.fround(additionalAngle + piece.getAngle()))) // defect 421 (FC:1534-1535);
     }
 
     /**
@@ -2420,17 +2420,17 @@ namespace FurnitureController {
 
         public alignFurniture$com_eteks_sweethome3d_model_HomePieceOfFurniture_A$com_eteks_sweethome3d_model_HomePieceOfFurniture(alignedFurniture: HomePieceOfFurniture[], leadPiece: HomePieceOfFurniture) {
             const points: number[][] = leadPiece.getPoints();
-            const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(leadPiece.getX(), leadPiece.getY(), (points[0][0] + points[1][0]) / 2, (points[0][1] + points[1][1]) / 2);
+            const centerLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(leadPiece.getX(), leadPiece.getY(), Math.fround(points[0][0] + points[1][0]) / 2, Math.fround(points[0][1] + points[1][1]) / 2); // defect 421 (FC:1433)
             const furnitureSortedAlongBackLine: Array<HomePieceOfFurniture> = FurnitureController.sortFurniture(alignedFurniture, leadPiece, centerLine);
             const leadPieceIndex: number = furnitureSortedAlongBackLine.indexOf(leadPiece);
             const backLine: java.awt.geom.Line2D = new java.awt.geom.Line2D.Float(points[0][0], points[0][1], points[1][0], points[1][1]);
             let sideDistance: number = leadPiece.getWidthInPlan() / 2;
             for(let i: number = leadPieceIndex + 1; i < /* size */(<number>furnitureSortedAlongBackLine.length); i++) {{
-                sideDistance += FurnitureController.alignPieceOfFurnitureAlongSides(/* get */furnitureSortedAlongBackLine[i], leadPiece, backLine, false, centerLine, sideDistance);
+                sideDistance = Math.fround(sideDistance + FurnitureController.alignPieceOfFurnitureAlongSides(/* get */furnitureSortedAlongBackLine[i], leadPiece, backLine, false, centerLine, sideDistance)); // defect 421 (FC:1440)
             };}
             sideDistance = -leadPiece.getWidthInPlan() / 2;
             for(let i: number = leadPieceIndex - 1; i >= 0; i--) {{
-                sideDistance -= FurnitureController.alignPieceOfFurnitureAlongSides(/* get */furnitureSortedAlongBackLine[i], leadPiece, backLine, false, centerLine, sideDistance);
+                sideDistance = Math.fround(sideDistance - FurnitureController.alignPieceOfFurnitureAlongSides(/* get */furnitureSortedAlongBackLine[i], leadPiece, backLine, false, centerLine, sideDistance)); // defect 421 (FC:1445)
             };}
         }
 

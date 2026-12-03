@@ -2113,3 +2113,143 @@ P p1 -34.354828 156.53 0.0 0.8 vis=true lvl=null mov=true
 P p2 -27.605408 422.2 0.0 3.78 vis=true lvl=null mov=true
 P p3 48.348362 -257.221 0.0 4.3 vis=true lvl=null mov=true
 P p4 48.3 492.0 0.0 5.75968 vis=true lvl=null mov=true
+@ alignSelectedFurnitureSideBySide puts the pieces side by side along the back of the lead piece
+A piece a plain 40 50 90 100 100 0 0.3
+A piece b plain 60 30 90 200 150 0 0.5
+A piece c plain 50 50 90 300 80 0 1
+A piece d plain 30 20 90 150 60 0 2
+A new
+A select a b c d
+A call c.alignSelectedFurnitureSideBySide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 173.96487 118.33824 0.0 0.5 vis=true lvl=null mov=true
+P c 234.24939 152.2328 0.0 1.0 vis=true lvl=null mov=true
+P d 133.0382 100.97021 0.0 2.0 vis=true lvl=null mov=true
+A undo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 200.0 150.0 0.0 0.5 vis=true lvl=null mov=true
+P c 300.0 80.0 0.0 1.0 vis=true lvl=null mov=true
+P d 150.0 60.0 0.0 2.0 vis=true lvl=null mov=true
+A redo 0
+A pieces
+P a 100.0 100.0 0.0 0.3 vis=true lvl=null mov=true
+P b 173.96487 118.33824 0.0 0.5 vis=true lvl=null mov=true
+P c 234.24939 152.2328 0.0 1.0 vis=true lvl=null mov=true
+P d 133.0382 100.97021 0.0 2.0 vis=true lvl=null mov=true
+@ alignSelectedFurnitureSideBySide aligns along the lead piece with Java's float sums and angles (witness 1)
+A piece p0 plain 36.4 199 90 -264.688 333.8 0 1.1
+A piece p1 plain 28.16 149.8 90 461 -319.00 0 1.01
+A piece p2 plain 164 52.6 90 -57.10 -220.32 0 5.9
+A piece p3 plain 69.44 74 90 14 199.90 0 4.7764
+A new
+A select p1 p3 p2 p0
+A call c.alignSelectedFurnitureSideBySide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P p0 461.00946 -270.41425 0.0 1.1 vis=true lvl=null mov=true
+P p1 461.0 -319.0 0.0 1.01 vis=true lvl=null mov=true
+P p2 423.18274 -359.55182 0.0 5.9 vis=true lvl=null mov=true
+P p3 544.5874 -232.12924 0.0 4.7764 vis=true lvl=null mov=true
+A undo 0
+A redo 0
+A pieces
+P p0 461.00946 -270.41425 0.0 1.1 vis=true lvl=null mov=true
+P p1 461.0 -319.0 0.0 1.01 vis=true lvl=null mov=true
+P p2 423.18274 -359.55182 0.0 5.9 vis=true lvl=null mov=true
+P p3 544.5874 -232.12924 0.0 4.7764 vis=true lvl=null mov=true
+@ alignSelectedFurnitureSideBySide aligns along the lead piece with Java's float sums and angles (witness 2)
+A piece p0 plain 145.19 38.9 90 -70 -94.8 0 5.88933
+A piece p1 plain 43 113 90 -24.7 130.5 0 4.6
+A piece p2 plain 65.80 101 90 350.1 -77.8 0 0.9258
+A new
+A select p2 p0 p1
+A call c.alignSelectedFurnitureSideBySide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P p0 231.68274 -194.1952 0.0 5.88933 vis=true lvl=null mov=true
+P p1 294.67242 -136.35172 0.0 4.6 vis=true lvl=null mov=true
+P p2 350.1 -77.8 0.0 0.9258 vis=true lvl=null mov=true
+A undo 0
+A redo 0
+A pieces
+P p0 231.68274 -194.1952 0.0 5.88933 vis=true lvl=null mov=true
+P p1 294.67242 -136.35172 0.0 4.6 vis=true lvl=null mov=true
+P p2 350.1 -77.8 0.0 0.9258 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnFrontSide aligns along the lead piece with Java's float sums and angles (witness 3)
+A piece p0 plain 77 117 90 -119.9 322.01 0 0.5511
+A piece p1 plain 99.96 112.9 90 -306.974 237.32 0 0.1902
+A new
+A select p0 p1
+A call c.alignSelectedFurnitureOnFrontSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P p0 -119.9 322.01 0.0 0.5511 vis=true lvl=null mov=true
+P p1 -287.19815 205.14429 0.0 0.1902 vis=true lvl=null mov=true
+A undo 0
+A redo 0
+A pieces
+P p0 -119.9 322.01 0.0 0.5511 vis=true lvl=null mov=true
+P p1 -287.19815 205.14429 0.0 0.1902 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnBackSide aligns along the lead piece with Java's float sums and angles (witness 4)
+A piece p0 plain 57.2 143 90 -418.1 25.20 0 4.581
+A piece p1 plain 125.7 32 90 -335.038 -348.02 0 2.6483
+A piece p2 plain 24.75 118.87 90 -159.88 94.37 0 5.00448
+A piece p3 plain 170 100.1 90 -439 147.13 0 1.7873
+A piece p4 plain 178.5 14.3 90 -144.536 -6 0 4.82
+A new
+A select p0 p2 p3 p4 p1
+A call c.alignSelectedFurnitureOnBackSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P p0 -418.1 25.2 0.0 4.581 vis=true lvl=null mov=true
+P p1 -472.1443 -329.90134 0.0 2.6483 vis=true lvl=null mov=true
+P p2 -416.80847 128.32321 0.0 5.00448 vis=true lvl=null mov=true
+P p3 -398.1316 141.72923 0.0 1.7873 vis=true lvl=null mov=true
+P p4 -460.50757 35.755783 0.0 4.82 vis=true lvl=null mov=true
+A undo 0
+A redo 0
+A pieces
+P p0 -418.1 25.2 0.0 4.581 vis=true lvl=null mov=true
+P p1 -472.1443 -329.90134 0.0 2.6483 vis=true lvl=null mov=true
+P p2 -416.80847 128.32321 0.0 5.00448 vis=true lvl=null mov=true
+P p3 -398.1316 141.72923 0.0 1.7873 vis=true lvl=null mov=true
+P p4 -460.50757 35.755783 0.0 4.82 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnLeftSide aligns along the lead piece with Java's float sums and angles (witness 5)
+A piece p0 plain 50 158.9 90 439.5 -357.02 0 6.08
+A piece p1 plain 152 86 90 -337.205 -338.5 0 6.2428
+A piece p2 plain 74.4 78 90 222 -162 0 2.7661
+A new
+A select p2 p1 p0
+A call c.alignSelectedFurnitureOnLeftSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P p0 183.73636 -256.19904 0.0 6.08 vis=true lvl=null mov=true
+P p1 41.25345 -487.6867 0.0 6.2428 vis=true lvl=null mov=true
+P p2 222.0 -162.0 0.0 2.7661 vis=true lvl=null mov=true
+A undo 0
+A redo 0
+A pieces
+P p0 183.73636 -256.19904 0.0 6.08 vis=true lvl=null mov=true
+P p1 41.25345 -487.6867 0.0 6.2428 vis=true lvl=null mov=true
+P p2 222.0 -162.0 0.0 2.7661 vis=true lvl=null mov=true
+@ alignSelectedFurnitureOnRightSide aligns along the lead piece with Java's float sums and angles (witness 6)
+A piece p0 plain 74 128.6 90 -21 299.64 0 5.2
+A piece p1 plain 183 152.53 90 389.011 289.135 0 0.545
+A piece p2 plain 85.21 151.2 90 225 493.1 0 0.9
+A new
+A select p2 p0 p1
+A call c.alignSelectedFurnitureOnRightSide
+U posted undoAlignName undo=Undo undoAlignName redo=Redo undoAlignName significant=true
+A pieces
+P p0 148.90118 513.7424 0.0 5.2 vis=true lvl=null mov=true
+P p1 381.6274 279.8305 0.0 0.545 vis=true lvl=null mov=true
+P p2 225.0 493.1 0.0 0.9 vis=true lvl=null mov=true
+A undo 0
+A redo 0
+A pieces
+P p0 148.90118 513.7424 0.0 5.2 vis=true lvl=null mov=true
+P p1 381.6274 279.8305 0.0 0.545 vis=true lvl=null mov=true
+P p2 225.0 493.1 0.0 0.9 vis=true lvl=null mov=true

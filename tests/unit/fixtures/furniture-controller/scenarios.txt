@@ -1037,3 +1037,91 @@ pieces
 undo 0
 redo 0
 pieces
+
+@ alignSelectedFurnitureSideBySide puts the pieces side by side along the back of the lead piece
+piece a plain 40 50 90 100 100 0 0.3
+piece b plain 60 30 90 200 150 0 0.5
+piece c plain 50 50 90 300 80 0 1
+piece d plain 30 20 90 150 60 0 2
+new
+select a b c d
+call c.alignSelectedFurnitureSideBySide
+pieces
+undo 0
+pieces
+redo 0
+pieces
+
+@ alignSelectedFurnitureSideBySide aligns along the lead piece with Java's float sums and angles (witness 1)
+piece p0 plain 36.4 199 90 -264.688 333.8 0 1.1
+piece p1 plain 28.16 149.8 90 461 -319.00 0 1.01
+piece p2 plain 164 52.6 90 -57.10 -220.32 0 5.9
+piece p3 plain 69.44 74 90 14 199.90 0 4.7764
+new
+select p1 p3 p2 p0
+call c.alignSelectedFurnitureSideBySide
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureSideBySide aligns along the lead piece with Java's float sums and angles (witness 2)
+piece p0 plain 145.19 38.9 90 -70 -94.8 0 5.88933
+piece p1 plain 43 113 90 -24.7 130.5 0 4.6
+piece p2 plain 65.80 101 90 350.1 -77.8 0 0.9258
+new
+select p2 p0 p1
+call c.alignSelectedFurnitureSideBySide
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnFrontSide aligns along the lead piece with Java's float sums and angles (witness 3)
+piece p0 plain 77 117 90 -119.9 322.01 0 0.5511
+piece p1 plain 99.96 112.9 90 -306.974 237.32 0 0.1902
+new
+select p0 p1
+call c.alignSelectedFurnitureOnFrontSide
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnBackSide aligns along the lead piece with Java's float sums and angles (witness 4)
+piece p0 plain 57.2 143 90 -418.1 25.20 0 4.581
+piece p1 plain 125.7 32 90 -335.038 -348.02 0 2.6483
+piece p2 plain 24.75 118.87 90 -159.88 94.37 0 5.00448
+piece p3 plain 170 100.1 90 -439 147.13 0 1.7873
+piece p4 plain 178.5 14.3 90 -144.536 -6 0 4.82
+new
+select p0 p2 p3 p4 p1
+call c.alignSelectedFurnitureOnBackSide
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnLeftSide aligns along the lead piece with Java's float sums and angles (witness 5)
+piece p0 plain 50 158.9 90 439.5 -357.02 0 6.08
+piece p1 plain 152 86 90 -337.205 -338.5 0 6.2428
+piece p2 plain 74.4 78 90 222 -162 0 2.7661
+new
+select p2 p1 p0
+call c.alignSelectedFurnitureOnLeftSide
+pieces
+undo 0
+redo 0
+pieces
+
+@ alignSelectedFurnitureOnRightSide aligns along the lead piece with Java's float sums and angles (witness 6)
+piece p0 plain 74 128.6 90 -21 299.64 0 5.2
+piece p1 plain 183 152.53 90 389.011 289.135 0 0.545
+piece p2 plain 85.21 151.2 90 225 493.1 0 0.9
+new
+select p2 p0 p1
+call c.alignSelectedFurnitureOnRightSide
+pieces
+undo 0
+redo 0
+pieces
