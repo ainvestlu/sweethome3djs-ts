@@ -224,10 +224,6 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns <code>points</code> as the floats Java's <code>float [][]</code> holds: the array itself when every coordinate already
-     * is a float (Java keeps the caller's reference where it does not copy), else a copy of the rounded coordinates (ruling V1-T7-1).
-     */
-    /**
      * Returns a copy of the points of a new room.
      * @throws IllegalStateException if <code>points</code> holds fewer than two points
      */

@@ -968,3 +968,17 @@ wset b Pattern tex2:oak
 select a b
 new
 state
+@ setLength(Float) on a horizontal wall hands setYEnd the box of an ordinate it already holds; its body derives the length again after a listener changed the arc (WLC:851; defect 384, item 55)
+wall a 0 0 100 0 7.5 250
+select a
+new
+once DISTANCE_TO_END_POINT 90
+call c.setLength 50
+state
+@ setDistanceToEndPoint(Float) on a horizontal wall hands setYEnd the box of an ordinate it already holds; its body derives the length again after a listener changed the arc (WLC:904; defect 384, item 55)
+wall a 0 0 100 0 7.5 250
+select a
+new
+once LENGTH 90
+call c.setDistanceToEndPoint 50
+state

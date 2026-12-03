@@ -12,6 +12,7 @@
 //                                       it ("E ..."), and of its two baseboard controllers ("EL ..." and "ER ...")
 //   call <target>.<method> <args>       a call on c (the controller), left or right (the baseboard controllers), lt or rt (the side texture
 //                                       controllers), lbt or rbt (the textures of the baseboard controllers)
+//   once <PROPERTY> <degrees>          the first change of that property of the controller sets its arc extent in degrees (a listener that calls a setter)
 //   state | walls | modify | undo <i> | redo <i> | view
 // A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), in:<n> (n inches in centimetres), c:<hex> (an Integer colour), true or false, e:<NAME> (a
 // constant of the enum the method takes), tex:<name> (a texture), tex2:<name> (a second texture, distinct from tex:<name> and equal to it), pat:<name> (a pattern with no equals of its own: Object.equals, the identity), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
@@ -168,6 +169,16 @@ export function playScenario(page, commands, makePreferences) {
         const obj = target(tk[1].slice(0, dot));
         const method = tk[1].slice(dot + 1);
         obj[method](...tk.slice(2).map((s) => parse(s, method)));
+        break;
+      }
+      case 'once': {
+        let done = false;
+        c.addPropertyChangeListener(tk[1], () => {
+          if (!done) {
+            done = true;
+            c.setArcExtentInDegrees(page.Float.parseFloat(tk[2]));
+          }
+        });
         break;
       }
       case 'state':

@@ -840,7 +840,7 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   `Room.floatPoints` and `Polyline.floatPoints`, and `floatRotation` of `ModelMaterialsController` and `ImportedFurnitureWizardController`; each removed body was the
   bridge's, line for line. A null array throws a `TypeError` (Room's and Polyline's old behaviour); the two rotation setters, whose Java accepts null, keep their own
   `!= null` test, as do `Polyline.setDashPattern` and `PolylineController.setDashPattern`; `Room.copyOfNewRoomPoints` keeps its `deepCopy` after the bridge, as Java
-  copies there (`Room.java:239`). Cost if wrong: a caller's null would meet the bridge's `TypeError` instead of Java's null handling; the rotation callers are guarded.
+  copies there (`Room.java:92`). Cost if wrong: a caller's null would meet the bridge's `TypeError` instead of Java's null handling; the rotation callers are guarded.
 - **V3-T2-3 (item 54, unboxing):** `Float.unbox(value, because)` throws `Cannot invoke "java.lang.Float.floatValue()" because <because> is null` and
   `Integer.unbox` the `Integer.intValue()` twin; the caller gives what OpenJDK 21's message names (`"this.x"`, `the return value of "Class.method()"`). Nine sites use
   them: `LabelController` (3 calls), `DimensionLineController.unboxedGetter` and its `pitch` call, `RoomController.heightOf`, `VideoController.getAspectRatioValue`,
@@ -857,13 +857,13 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   `setX(Float, boolean)` of one end by reflection (the core's `setX(v, false)`; v differs from the held value, so a fresh `Float` and a comparison by value agree) and then the public
   setter of the other end, which hands the first the box it has just set, equal to the held one: Java runs the body (the distance is derived again), a comparison by value skips it.
   Each of the lines `:307`, `:330`, `:353`, `:376`, `:399`, `:422` removed alone turns its own test red and no other. Cost if wrong: none.
-- **V3-T2-7 (item 55, `WallController`):** `setXEnd(..., true)` at `:714` and `:766` is pinned by two scenarios on a vertical wall (`1000 0 1000 100`: the new abscissa
-  `1000 + L * cos(-pi/2)` rounds to the held 1000, and the body derives the length again between the two end point setters). `setYEnd(..., true)` at `:715` and `:767` is not
-  observable alone: when the new ordinate equals the held one the body of `setXEnd` has already derived the length and the distance from the same coordinates, so a second
-  body changes nothing, and when it differs the body runs without the flag. Measured on the core with and without each Y flag: 800 runs of `setLength` and
-  `setDistanceToEndPoint` on 400 random walls, and 120 on horizontal walls near 1e7: no difference in the events or the state, where the X flags differ in 144 of the
-  800. The Y flags stay, as Java's structure; they are equivalent mutants, so the item's "each flag red alone" holds for the X flags and the six `DimensionLineController` ones only.
-  Cost if wrong: a Y flag removed would go unnoticed, with no behaviour change.
+- **V3-T2-7 (item 55, `WallController`; corrected in fix round 1):** all four flags are pinned. `setXEnd(..., true)` at `:714` and `:766` by two scenarios on a vertical wall
+  (`1000 0 1000 100`: the new abscissa rounds to the held 1000 and the body derives the length again between the two end point setters). `setYEnd(..., true)` at `:715` and
+  `:767` by two scenarios on a horizontal wall (`0 0 100 0`; the new ordinate equals the held 0, so its body runs only through Java's fresh box) driven by the command
+  `once <PROPERTY> <degrees>`, a one-shot listener that sets the arc extent: after `setLength(50)` a listener on `DISTANCE_TO_END_POINT` (`setDistanceToEndPoint(50)`: on `LENGTH`)
+  sets 90 degrees, the Y body then derives the length again, `E LENGTH 50.0 55.536037` and `len=55.536037` (OpenJDK 21, `WallController.java:851`, `:904`). The first version of
+  this ruling called the Y flags equivalent mutants; that was false (a listener makes them observable), and the commit message of aed8ee1 repeats the false claim (commits are
+  never amended). Each of `:714`, `:715`, `:766`, `:767` removed alone turns exactly its own scenario red. Cost if wrong: none.
 - **V3-T2-8 (item 56):** the scenario token `tex2:<name>` is a second `HomeTexture` of the same catalogue texture, distinct and equal to `tex:<name>`
   (`HomeTexture.equals`); the walls `a` (`tex:oak`) and `b` (`tex2:oak`) share the pattern `tex:oak`, which only `patternEquals`'s `equals` branch gives (reduced to `===` the new
   scenario fails). Cost if wrong: none.
@@ -1220,7 +1220,7 @@ dialogs are stubs: item 15)
     `DimensionLineController.unboxedGetter` (`:703`), and inline messages in `RoomController.heightOf` (`RoomController.ts:1179`), `VideoController.ts:138`, `BackgroundImageWizardController.ts:100`,
     `HomeEnvironment.ts:460` and `HomeXMLHandler.ts:1948`, `:1960`. Plan 3 adds them to one bridge (with item 46's `String.trim`, and the float-array rounding of ruling V2-F) before `HomeFurnitureController` and
     `HomeController` write more.
-55. *Done in viewcontroller plan 3, Task 2 (V3-T2-6, V3-T2-7): the six `DimensionLineController` flags and the two `setXEnd` flags of `WallController` (`:714`, `:766`) each turn a test of their own red alone; the two `setYEnd` flags (`:715`, `:767`) cannot be pinned alone, a ruling says why.* Single-flag witnesses for the fresh-box flag (defect 384's `fresh`): in `DimensionLineController.ts` (`:307`, `:330`, `:353`, `:376`, `:399`, `:422`, `(fresh && x != null) || !Object.is(...)`) and in
+55. *Done in viewcontroller plan 3, Task 2 (V3-T2-6, V3-T2-7): the six `DimensionLineController` flags and the four `setXEnd`/`setYEnd` flags of `WallController` (`:714`, `:715`, `:766`, `:767`) each turn a test of their own red alone (the Y ones added in fix round 1, V3-T2-7).* Single-flag witnesses for the fresh-box flag (defect 384's `fresh`): in `DimensionLineController.ts` (`:307`, `:330`, `:353`, `:376`, `:399`, `:422`, `(fresh && x != null) || !Object.is(...)`) and in
     `WallController.ts:714-715`, `:766-767` (`setXEnd(..., true)` / `setYEnd(..., true)`), each flag removed alone leaves the tests green, and each pair removed turns them red (the final review's reverts). A scenario per setter
     would pin each.
 56. *Done in viewcontroller plan 3, Task 2 (V3-T2-8): the scenario token `tex2:<name>` and the scenario «two distinct textures that are equal are the pattern the walls share».* `WallController.patternEquals`'s `equals` branch (`WallController.ts:183`) is unpinned: reduced to `pattern === other`, all 55 `WallController` tests stay green, because `wall-scenarios.mjs` makes one texture per name

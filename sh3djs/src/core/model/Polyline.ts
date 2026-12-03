@@ -220,10 +220,6 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
-     * Returns <code>points</code> as the floats Java's <code>float [][]</code> holds: the array itself when every coordinate already
-     * is a float (Java keeps the caller's reference where it does not copy), else a copy of the rounded coordinates (ruling V1-T7-1).
-     */
-    /**
      * Sets the points of the polygon matching this polyline, a copy of <code>points</code>, when they are not equal to the current
      * ones as <code>Arrays.deepEquals</code> says (defect 65). Once this polyline is updated, listeners added to this polyline will
      * receive a change notification.

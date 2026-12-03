@@ -433,6 +433,18 @@
 #         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
 #         break;
 #       }
+#       case "once": {
+#         // once <PROPERTY> <degrees>: the first change of that property of the controller sets its arc extent in degrees
+#         final WallController oc = x.c;
+#         final float degrees = Float.parseFloat(tk[2]);
+#         oc.addPropertyChangeListener(WallController.Property.valueOf(tk[1]), new PropertyChangeListener() {
+#             boolean done;
+#             public void propertyChange(PropertyChangeEvent ev) {
+#               if (!done) { done = true; oc.setArcExtentInDegrees(degrees); }
+#             }
+#           });
+#         break;
+#       }
 #       case "state": line("S " + state(x.c)); break;
 #       case "walls": for (Map.Entry<String, Wall> e : x.walls.entrySet()) line("W " + e.getKey() + " " + wallLine(x, e.getValue())); break;
 #       case "modify": x.c.modifyWalls(); break;
@@ -2317,3 +2329,29 @@ A select a b
 A new
 A state
 S xS=0.0 yS=0.0 xE=300.0 yE=400.0 len=500.0 dist=500.0 edit=false lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:oak tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=null th=7.5 arc=null arcLen=null lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ setLength(Float) on a horizontal wall hands setYEnd the box of an ordinate it already holds; its body derives the length again after a listener changed the arc (WLC:851; defect 384, item 55)
+A wall a 0 0 100 0 7.5 250
+A select a
+A new
+A once DISTANCE_TO_END_POINT 90
+A call c.setLength 50
+E LENGTH 100.0 50.0
+E X_END 100.0 50.0
+E DISTANCE_TO_END_POINT 100.0 50.0
+E ARC_EXTENT_IN_DEGREES 0.0 90.0
+E LENGTH 50.0 55.536037
+A state
+S xS=0.0 yS=0.0 xE=50.0 yE=0.0 len=55.536037 dist=50.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=90.0 arcLen=55.536037 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
+@ setDistanceToEndPoint(Float) on a horizontal wall hands setYEnd the box of an ordinate it already holds; its body derives the length again after a listener changed the arc (WLC:904; defect 384, item 55)
+A wall a 0 0 100 0 7.5 250
+A select a
+A new
+A once LENGTH 90
+A call c.setDistanceToEndPoint 50
+E DISTANCE_TO_END_POINT 100.0 50.0
+E X_END 100.0 50.0
+E LENGTH 100.0 50.0
+E ARC_EXTENT_IN_DEGREES 0.0 90.0
+E LENGTH 50.0 55.536037
+A state
+S xS=0.0 yS=0.0 xE=50.0 yE=0.0 len=55.536037 dist=50.0 edit=true lc=null lp=DEFAULT ls=0.0 rc=null rp=DEFAULT rs=0.0 pat=tex:pat tc=null tp=DEFAULT shape=RECTANGULAR_WALL rh=250.0 sh=250.0 eh=250.0 th=7.5 arc=90.0 arcLen=55.536037 lt=null rt=null | L vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null | R vis=false th=1.0 h=7.0 max=250.0 color=null paint=DEFAULT tex=null
