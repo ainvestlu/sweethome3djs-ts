@@ -645,6 +645,7 @@ the 15 counted are, in order:
 | 405 | viewcontroller wave, plan 3, Task 3 (items 37, 42, V3-D): the constructor of `BoxBounds` held the doubles given as corners, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 405)"` |
 | 406 | viewcontroller wave, plan 3, Task 3 (items 42, 47, V3-D): `Home(float wallHeight)` held the double given, where Java's float parameter takes its float | `git log --grep "(V3-T3, defect 406)"` |
 | 407 | viewcontroller wave, plan 3, Task 3 fix round 1 (items 42, V3-T3-F1): the constructors of `CatalogTexture` held the doubles given as width and height, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 407)"` |
+| 408 | viewcontroller wave, plan 3, Task 4 (V3-T4): the two level listeners of `HomeController3D` added the elevations to the camera's height in doubles, where Java adds floats one at a time | `git log --grep "(V3-T4, defect 408)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6182,6 +6183,20 @@ the hit-test queries, item 24, are out of scope).
   texture.getWidth(), texture.getHeight()))` and `:2363` the `HomeMaterial` that holds it; the TS `HomeController` does not port that code yet (Task 7). The page's
   `DefaultTexturesCatalog.js` also builds catalogue textures from `parseFloat` doubles. The first review found the reach claim of V3-T3-2 false against the Java.
 - Proof: "all four constructors take the floats of the doubles given as width and height (CT:64-119, defect 407)" (`CatalogTexture.test.mjs`), red before the fix.
+
+### HomeController3D's level listeners added elevations in doubles (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 408)
+
+- Java: the listener of the selected level's elevation (`HomeController3D.java:124-132`) sets the observer camera's height to
+  `Math.max(getObserverCameraMinimumElevation(home), z + (Float)ev.getNewValue() - (Float)ev.getOldValue())` (`:128-129`), and the listener of the selection
+  (`:137-154`) to `Math.max(..., z + (selectedLevel == null ? 0 : selectedLevel.getElevation()) - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation()))`
+  (`:142-145`): `float` sums, each rounded to a float before the next operand.
+- Before: the two sums in doubles, rounded once by `Camera.setZ` (an observer at 446.734 on a level raised from 276.4054 to 314.4: Java `484.72864`, the core `484.7286`).
+- After: `Math.fround` at the first sum and at the difference (the outer one equals the camera's own rounding and shows nowhere). Witnesses printed by OpenJDK 21: a level of elevation 276.4054
+  moved to 314.4 under an observer at 446.734 (the elevation listener), and levels 248.413 and 364.894 selected in turn under an observer at 818.8201 (the selection listener).
+- Reach: the camera's height follows the selected level whenever the elevation of a level or the selected level changes in a home whose observer camera elevation is adjusted
+  (the default).
+- Proof: the sections "the observer camera elevation follows the elevation of the selected level, each sum rounded to a float" and "... follows the selected level, each sum rounded to a float"
+  (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix; removing the first `Math.fround` of either expression turns its section red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

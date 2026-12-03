@@ -281,6 +281,30 @@ listen home
 new
 remove l1
 state
+
+@ the observer camera elevation follows the elevation of the selected level, each sum rounded to a float (HC3:124-136, defect 408)
+prefs unit CENTIMETER
+level l1 Ground 276.4054 12 250
+call home.setSelectedLevel i:l1
+call home.setCamera i:obs
+call obs.setZ 446.734
+listen obs
+new
+call l1.setElevation 314.4
+call l1.setElevation 438.479
+state
+@ the observer camera elevation follows the selected level, each sum rounded to a float (HC3:137-146, defect 408)
+prefs unit CENTIMETER
+level l1 Ground 248.413 12 250
+level l2 First 364.894 12 250
+call home.setSelectedLevel i:l1
+call home.setCamera i:obs
+call obs.setZ 818.8201
+listen obs
+new
+call home.setSelectedLevel i:l2
+call home.setSelectedLevel i:l1
+state
 @ the top state follows the pieces of a group and stops following them when the group is removed (HC3:928-946)
 prefs unit CENTIMETER
 listen top

@@ -1763,7 +1763,7 @@ namespace HomeController3D {
         public __parent: any;
         public propertyChange(ev: PropertyChangeEvent) {
             if ((/* name */"ELEVATION" === ev.getPropertyName()) && this.home.getEnvironment().isObserverCameraElevationAdjusted()){
-                this.home.getObserverCamera().setZ(Math.max(this.__parent.getObserverCameraMinimumElevation(this.home), this.home.getObserverCamera().getZ() + <number>ev.getNewValue() - <number>ev.getOldValue()));
+                this.home.getObserverCamera().setZ(Math.max(this.__parent.getObserverCameraMinimumElevation(this.home), Math.fround(Math.fround(this.home.getObserverCamera().getZ() + <number>ev.getNewValue()) - <number>ev.getOldValue())));
             }
         }
 
@@ -1779,7 +1779,7 @@ namespace HomeController3D {
             const oldSelectedLevel: Level = <Level>ev.getOldValue();
             const selectedLevel: Level = this.home.getSelectedLevel();
             if (this.home.getEnvironment().isObserverCameraElevationAdjusted()){
-                this.home.getObserverCamera().setZ(Math.max(this.__parent.getObserverCameraMinimumElevation(this.home), this.home.getObserverCamera().getZ() + (selectedLevel == null ? 0 : selectedLevel.getElevation()) - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation())));
+                this.home.getObserverCamera().setZ(Math.max(this.__parent.getObserverCameraMinimumElevation(this.home), Math.fround(Math.fround(this.home.getObserverCamera().getZ() + (selectedLevel == null ? 0 : selectedLevel.getElevation())) - (oldSelectedLevel == null ? 0 : oldSelectedLevel.getElevation()))));
             }
             if (oldSelectedLevel != null){
                 oldSelectedLevel.removePropertyChangeListener(this.levelElevationChangeListener);

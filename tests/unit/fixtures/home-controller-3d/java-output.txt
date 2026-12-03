@@ -926,6 +926,39 @@ M obs DEPTH 17.142857 12.571428
 M obs HEIGHT 160.71428 117.85714
 A state
 S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 110.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera elevation follows the elevation of the selected level, each sum rounded to a float (HC3:124-136, defect 408)
+A prefs unit CENTIMETER
+A level l1 Ground 276.4054 12 250
+A call home.setSelectedLevel i:l1
+A call home.setCamera i:obs
+A call obs.setZ 446.734
+A listen obs
+A new
+A call l1.setElevation 314.4
+M obs Z 446.734 484.72864
+M obs HEIGHT 478.6436 519.3521
+A call l1.setElevation 438.479
+M obs Z 484.72864 608.8076
+M obs HEIGHT 519.3521 652.2939
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 608.8076 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
+@ the observer camera elevation follows the selected level, each sum rounded to a float (HC3:137-146, defect 408)
+A prefs unit CENTIMETER
+A level l1 Ground 248.413 12 250
+A level l2 First 364.894 12 250
+A call home.setSelectedLevel i:l1
+A call home.setCamera i:obs
+A call obs.setZ 818.8201
+A listen obs
+A new
+A call home.setSelectedLevel i:l2
+M obs Z 818.8201 935.30115
+M obs HEIGHT 877.30725 1002.1084
+A call home.setSelectedLevel i:l1
+M obs Z 935.30115 818.82007
+M obs HEIGHT 1002.1084 877.3072
+A state
+S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 818.82007 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL obs
 @ the top state follows the pieces of a group and stops following them when the group is removed (HC3:928-946)
 A prefs unit CENTIMETER
 A listen top
