@@ -594,6 +594,7 @@ the 15 counted are, in order:
 | 354 | viewcontroller wave, plan 2, Task 3: `Home3DAttributesController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T3, defect 354)"` |
 | 355 | viewcontroller wave, plan 2, Task 4: `LevelController.setElevation`, `setFloorThickness` and `setHeight` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T4, defect 355)"` |
 | 356 | viewcontroller wave, plan 2, Task 4: `LevelController`'s elevation index moves did their `int` differences, sums and decrements in doubles, where Java's wrap at 2^31 (`updateLevelElevationIndex`, `updateLevelElevation`) | `git log --grep "(V2-T4, defect 356)"` |
+| 357 | viewcontroller wave, plan 2, Task 4: `LevelController` read its levels array at index -1 (a selected level the home does not hold) as `undefined`, where Java throws `ArrayIndexOutOfBoundsException` | `git log --grep "(V2-T4, defect 357)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5393,6 +5394,21 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "setElevationIndex and setElevation compute their index differences and sums as Java ints ..." and "index moves wrap their int differences,
   sums and decrements ..." (`LevelController.test.mjs`, `defect 356`), red before the fix; each of the six `| 0` removed in turn turns the second test red (the
   witnesses were found by enumerating the edge values of the six sites).
+
+### LevelController read a level past the ends of its array as undefined (2026-12-03, viewcontroller wave, plan 2, Task 4; defect 357)
+
+- Java: `updateProperties` takes `setSelectedLevelIndex(this.home.getLevels().indexOf(selectedLevel))` (`LevelController.java:128`), -1 when the home's selected
+  level is not one of its levels; the setters then read `this.levels [this.selectedLevelIndex]` (`:164`, `:187`, `:217`, `:276`, `:305`, `:331`, `:353`), and a Java array
+  read at -1 throws `ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 3`. The constructor throws at `setName` (`:164`), or at `setViewable` (`:187`) when
+  the level has no name (printed by OpenJDK 21, `tests/unit/fixtures/level-preferences-controllers/java-output.txt`, `@ LC foreign level`).
+- Before: `this.levels[-1]` was `undefined` and the constructor threw the runtime's `TypeError` (read of `setName` of `undefined`), a `NullPointerException`
+  for the page code that catches by class.
+- After: a private `levelAt(index)` reads the array through `Objects.checkArrayIndex` (the bounds check of Java's array access, `sh3djs/src/core.js`), which throws
+  the bridge's `ArrayIndexOutOfBoundsException` with OpenJDK's message; the seven reads go through it.
+- Reach: a home whose selected level was removed from its levels without being deselected, a state `Home` itself never produces
+  (`Home.deleteLevel` selects another level, `Home.java:706-712`); a page that calls `Home.setSelectedLevel` with a level it did not add does.
+- Proof: "LevelController(...) with a selected level the home does not hold throws Java's ArrayIndexOutOfBoundsException ... (defect 357)"
+  (`LevelController.test.mjs`), red before the fix (`X java.lang.NullPointerException`).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

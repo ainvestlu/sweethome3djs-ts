@@ -225,6 +225,12 @@
 #       h.setSelectedLevel(new Level("X", 0f, 12f, 250f));
 #       new LevelController(h, new Prefs(), factory(), null);
 #     });
+#     act("selected level without a name the home does not hold", () -> {
+#       Home h = new Home();
+#       threeLevels(h);
+#       h.setSelectedLevel(new Level(null, 0f, 12f, 250f));
+#       new LevelController(h, new Prefs(), factory(), null);
+#     });
 #     section("LC setters");
 #     final Home h1 = new Home();
 #     final Level[] l1 = threeLevels(h1);
@@ -710,6 +716,8 @@ S editable LEVELS true
 S editable SELECT_LEVEL_INDEX true
 @ LC foreign level
 A selected level the home does not hold
+X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 3
+A selected level without a name the home does not hold
 X java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 3
 @ LC setters
 S name='B' viewable=true elevation=0.0 idx=1 ft=12.0 h=250.0 sel=1 levels=[A@0.0/0,B@0.0/1,C@250.0/0]

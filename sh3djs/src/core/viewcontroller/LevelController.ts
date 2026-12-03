@@ -140,6 +140,14 @@ class LevelController implements Controller {
         }
     }
 
+    /**
+     * Returns the edited level at <code>index</code>: Java reads an array, which throws an ArrayIndexOutOfBoundsException for an index out of
+     * range, as the selected level index -1 of a selected level the home does not hold (defect 357).
+     */
+    private levelAt(index: number): Level {
+        return this.levels[Objects.checkArrayIndex(index, this.levels.length)];
+    }
+
     clone(levels: Level[]): Level[] {
         for(let i: number = 0; i < levels.length; i++) {{
             levels[i] = /* clone *//* clone */((o: any) => { if (o.clone != undefined) { return (<any>o).clone(); } else { let clone = Object.create(o); for(let p in o) { if (o.hasOwnProperty(p)) clone[p] = o[p]; } return clone; } })(levels[i]);
@@ -169,7 +177,7 @@ class LevelController implements Controller {
             this.name = name;
             this.propertyChangeSupport.firePropertyChange(/* name */"NAME", oldName, name);
             if (this.selectedLevelIndex != null){
-                this.levels[this.selectedLevelIndex].setName(name);
+                this.levelAt(this.selectedLevelIndex).setName(name);
                 this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
             }
         }
@@ -193,7 +201,7 @@ class LevelController implements Controller {
             this.viewable = viewable;
             this.propertyChangeSupport.firePropertyChange(/* name */"VIEWABLE", oldViewable, viewable);
             if (viewable != null && this.selectedLevelIndex != null){
-                this.levels[this.selectedLevelIndex].setViewable(viewable);
+                this.levelAt(this.selectedLevelIndex).setViewable(viewable);
                 this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
             }
         }
@@ -216,7 +224,7 @@ class LevelController implements Controller {
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);
             if (updateLevels && elevation != null && this.selectedLevelIndex != null){
-                const elevationIndex: number = LevelController.updateLevelElevation(this.levels[this.selectedLevelIndex], elevation, /* asList */this.levels.slice(0));
+                const elevationIndex: number = LevelController.updateLevelElevation(this.levelAt(this.selectedLevelIndex), elevation, /* asList */this.levels.slice(0));
                 this.setElevationIndex(elevationIndex, false);
                 this.updateLevels();
             }
@@ -266,7 +274,7 @@ class LevelController implements Controller {
             this.elevationIndex = elevationIndex;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION_INDEX", oldElevationIndex, elevationIndex);
             if (updateLevels && elevationIndex != null && this.selectedLevelIndex != null){
-                LevelController.updateLevelElevationIndex(this.levels[this.selectedLevelIndex], elevationIndex, /* asList */this.levels.slice(0));
+                LevelController.updateLevelElevationIndex(this.levelAt(this.selectedLevelIndex), elevationIndex, /* asList */this.levels.slice(0));
                 this.updateLevels();
             }
         }
@@ -297,7 +305,7 @@ class LevelController implements Controller {
 
     updateLevels() {
         const tempHome: Home = new Home();
-        const selectedLevel: Level = this.levels[this.selectedLevelIndex];
+        const selectedLevel: Level = this.levelAt(this.selectedLevelIndex);
         for(let index = 0; index < this.levels.length; index++) {
             let homeLevel = this.levels[index];
             {
@@ -330,7 +338,7 @@ class LevelController implements Controller {
             this.floorThickness = floorThickness;
             this.propertyChangeSupport.firePropertyChange(/* name */"FLOOR_THICKNESS", oldFloorThickness, floorThickness);
             if (floorThickness != null && this.selectedLevelIndex != null){
-                this.levels[this.selectedLevelIndex].setFloorThickness(floorThickness);
+                this.levelAt(this.selectedLevelIndex).setFloorThickness(floorThickness);
                 this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
             }
         }
@@ -357,7 +365,7 @@ class LevelController implements Controller {
             this.height = height;
             this.propertyChangeSupport.firePropertyChange(/* name */"HEIGHT", oldHeight, height);
             if (height != null && this.selectedLevelIndex != null){
-                this.levels[this.selectedLevelIndex].setHeight(height);
+                this.levelAt(this.selectedLevelIndex).setHeight(height);
                 this.propertyChangeSupport.firePropertyChange(/* name */"LEVELS", null, this.levels);
             }
         }

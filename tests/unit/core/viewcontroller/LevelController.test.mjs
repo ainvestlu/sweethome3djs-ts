@@ -545,3 +545,20 @@ test('LevelController\'s index moves wrap their int differences, sums and decrem
   compare(t, 'LC index arithmetic');
 });
 
+test('LevelController(...) with a selected level the home does not hold throws Java\'s ArrayIndexOutOfBoundsException for index -1 (LVC:128, 163-164, 186-187; defect 357)', () => {
+  const t = tracer(page);
+  t.act('selected level the home does not hold', () => {
+    const home = new Home();
+    threeLevels(home);
+    home.setSelectedLevel(new Level('X', 0, 12, 250));
+    return new LevelController(home, tracePreferences(page, t), t.viewFactory(), null);
+  });
+  t.act('selected level without a name the home does not hold', () => {
+    const home = new Home();
+    threeLevels(home);
+    home.setSelectedLevel(new Level(null, 0, 12, 250));
+    return new LevelController(home, tracePreferences(page, t), t.viewFactory(), null);
+  });
+  compare(t, 'LC foreign level');
+});
+
