@@ -621,10 +621,10 @@ the 15 counted are, in order:
 | 381 | viewcontroller wave, plan 2, Task 6: `WallController`'s thirteen Float setters (the four coordinates, the length, the distance, the two shininesses, the three heights, the thickness and the arc extent in degrees) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T6, defect 381)"` |
 | 382 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the walls' coordinates, shininesses, baseboard thicknesses and heights, height at end and arc extent with `===`, and `modifyWalls` the height at end with the height, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T6, defect 382)"` |
 | 383 | viewcontroller wave, plan 2, Task 6: `WallController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T6, defect 383)"` |
-| 387 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the patterns of the selected walls without the `NullPointerException` Java throws when the first wall has none and the preferences have none | `git log --grep "(V2-T6, defect 387)"` |
 | 384 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` hand the end point setters values Java makes fresh boxes of (`(float)(...)` casts), so their body always runs and derives the length and the distance from the coordinates again; the core compared values and skipped it | `git log --grep "(V2-T6, defect 384)"` |
 | 385 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` took the angle of the wall from the double differences of the points, where Java subtracts the `Float`s in float arithmetic before `Math.atan2` | `git log --grep "(V2-T6, defect 385)"` |
 | 386 | viewcontroller wave, plan 2, Task 6: `WallController.modifyWalls` did not cast `Math.toRadians(arcExtent)` to a float, so an arc extent whose radians are a float zero was not read as zero (a straight wall got an arc of 0 instead of none) | `git log --grep "(V2-T6, defect 386)"` |
+| 387 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the patterns of the selected walls without the `NullPointerException` Java throws when the first wall has none and the preferences have none | `git log --grep "(V2-T6, defect 387)"` |
 | 388 | viewcontroller wave, plan 2, Task 7: `RoomController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T7, defect 388)"` |
 | 389 | viewcontroller wave, plan 2, Task 7: `RoomController.updateProperties` compared the rooms' floor and ceiling shininesses, the wall sides' shininesses and the baseboard thicknesses and heights with `===`, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T7, defect 389)"` |
 | 390 | viewcontroller wave, plan 2, Task 7: `RoomController`'s three Float setters (`setFloorShininess`, `setCeilingShininess`, `setWallSidesShininess`) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T7, defect 390)"` |
@@ -654,7 +654,7 @@ its own section and row besides.
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
 or kept by a ruling, or carried: an entry still marked "for plan 4" that is not marked fixed was left to the next wave by ruling P4-B,
-and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 2): carried from plan 1", lists each open one by file:
+and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 3): carried from plan 2", lists each open one by file:
 - `sh3djs/src/UserPreferences.js:309`, `setSupportedLanguages` fires `LANGUAGE` with an undefined `language` (`docs/FEATURES.md`, Known limits).
 - `sh3djs/src/UserPreferences.js:1500`, `RecordedUserPreferences` takes the `rulersVisible` default from `isMagnetismEnabled()` (same place).
 - `sh3djs/src/UserPreferences.js:1020`, `setAutoCompletionStrings` compares the lists by identity, so it always fires; Java uses
@@ -893,7 +893,7 @@ and `docs/REFACTOR.md`, "Next plan (viewcontroller plan 2): carried from plan 1"
   reproduced, as the exporters' bridges above. Reach: none (the step states are made by the controller itself).
 - Carried by viewcontroller plan 1, Task 2: Java's `ViewFactory.createHelpView(UserPreferences, HelpController)` (`ViewFactory.java:225`) and
   `HelpController` are absent from the fork (`HelpView` exists as an interface only): nothing calls them. Reach: none until the page has a
-  help view (`docs/REFACTOR.md`, "Next plan (viewcontroller plan 2)", item 40).
+  help view (`docs/REFACTOR.md`, "Next plan (viewcontroller plan 3)", item 40).
 - Carried by viewcontroller plan 1, Task 4 (checker): `bin/lib/set-aside.mjs` misses Ruling H's `emitted` kind at nested namespaces: the
   `X || (X = {})` branch of a namespace inside a namespace (the inner edit classes of the controllers) is not classed as emitted, and Task 4
   hand-classed those branches as dead idioms (ruling U-1). Reach: coverage numbers of plan 2's files; the checker must be fixed before them
@@ -4435,7 +4435,7 @@ made.
   rounds to 8; defect 63 counted 410 of the widths 1 to 10000); every other ratio and every product give the same sizes in floats and
   in doubles over the sizes tried (4:3, 3:2, 16:9, 2:1 and 1:1).
 - Before: `Math.round(width / value)` and `Math.round(height * value)` in doubles (carried since plan 3's Task 7 as defect 63's mismatch
-  in the controllers, "Findings left unfixed", and as item 4 of "Next plan (viewcontroller plan 2)").
+  in the controllers, "Findings left unfixed", and as item 4 of "Next plan (viewcontroller plan 3)").
 - After: `Math.round(Math.fround(Math.fround(width) / Math.fround(value)))` and the same for the product, as defect 63 did for
   `HomeEnvironment.getVideoHeight` (the ratio's value as the float Java holds; a double quotient of two floats rounded once to a float
   is the float quotient).
@@ -6008,7 +6008,7 @@ The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdenti
 properties under their JS names, less its class's `__transients`; Step 2's server will read these records (`docs/REFACTOR.md`, carry
 item 12). A rename of a field is a change of what it receives, listed here. Every change of the keys since the conversion
 (the renames below, the removed `Wall.symmetric`, plan 3's reorders and the fields of a property named null) is listed for Step 2 in
-`docs/REFACTOR.md`, "Next plan (viewcontroller plan 2): carried from plan 1", item 12.
+`docs/REFACTOR.md`, "Next plan (viewcontroller plan 3): carried from plan 2", item 12.
 
 - `HomeFurnitureGroup` (model refactor plan 4, Task 7, ruling PF4-7): the six fields `HomeFurnitureGroup.java:45-53` shares by name with
   `HomePieceOfFurniture` were sent under JSweet's names, `__com_eteks_sweethome3d_model_HomeFurnitureGroup_resizable`, `..._deformable`,
