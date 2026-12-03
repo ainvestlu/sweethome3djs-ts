@@ -505,7 +505,7 @@ state
 call c.viewFromTop
 call l1.setElevation 800
 state
-@ the top state follows the levels it adds and removes (HC3:954-957, 1315-1318)
+@ the top state follows the levels it adds and removes (HC3:842-851, 954-957)
 prefs unit CENTIMETER
 level l1 Ground 0 12 250
 listen top
@@ -1709,3 +1709,17 @@ level l1 Ground 0.1 12 250
 observerstate getMinimumElevation
 level l0 Cave -0.3 12 250
 observerstate getMinimumElevation
+@ a state's commands take the floats of the doubles given when called without the controller (HC3:1245-1251, 1272-1283, 1430-1493)
+prefs unit CENTIMETER
+listen top
+listen obs
+new
+topstate rotateCameraYaw d:0.3
+topstate rotateCameraPitch d:0.7
+topstate moveCamera d:0.1
+call c.viewFromObserver
+observerstate moveCamera d:0.3
+observerstate moveCameraSideways d:0.7
+observerstate rotateCameraYaw d:0.1
+observerstate modifyFieldOfView d:0.3
+state

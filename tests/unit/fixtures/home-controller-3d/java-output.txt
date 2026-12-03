@@ -1389,7 +1389,7 @@ A call c.viewFromTop
 A call l1.setElevation 800
 A state
 S cam=top top=Camera(49.999912 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 510.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
-@ the top state follows the levels it adds and removes (HC3:954-957, 1315-1318)
+@ the top state follows the levels it adds and removes (HC3:842-851, 954-957)
 A prefs unit CENTIMETER
 A level l1 Ground 0 12 250
 A listen top
@@ -3664,3 +3664,35 @@ R 10.1
 A level l0 Cave -0.3 12 250
 A observerstate getMinimumElevation
 R 9.7
+@ a state's commands take the floats of the doubles given when called without the controller (HC3:1245-1251, 1272-1283, 1430-1493)
+A prefs unit CENTIMETER
+A listen top
+A listen obs
+A new
+M top X 50.0 49.999912
+A topstate rotateCameraYaw d:0.3
+M top YAW 3.1415927 3.4415927
+M top X 49.999912 -245.52026
+M top Y 1050.0 1005.3365
+A topstate rotateCameraPitch d:0.7
+M top PITCH 0.7853982 1.4853982
+M top X -245.52026 14.35302
+M top Y 1005.3365 165.23697
+M top Z 1010.0 1419.0599
+A topstate moveCamera d:0.1
+M top X 14.35302 14.365623
+M top Y 165.23697 165.19623
+M top Z 1419.0599 1418.5618
+A call c.viewFromObserver
+A observerstate moveCamera d:0.3
+M obs X 50.0 50.21213
+M obs Y 50.0 50.21213
+A observerstate moveCameraSideways d:0.7
+M obs X 50.21213 49.717155
+M obs Y 50.21213 50.707108
+A observerstate rotateCameraYaw d:0.1
+M obs YAW 5.4977875 5.5977874
+A observerstate modifyFieldOfView d:0.3
+M obs FIELD_OF_VIEW 1.0995575 1.3995576
+A state
+S cam=obs top=Camera(14.365623 165.19623 1418.5618 3.4415927 1.4853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(49.717155 50.707108 170.0 5.5977874 0.19634955 1.3995576 time=midday PINHOLE null null) stored=[] SEL obs
