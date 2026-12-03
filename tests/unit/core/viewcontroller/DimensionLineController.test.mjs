@@ -167,10 +167,10 @@ test('setOrientation(DimensionLineOrientation) sets the pitch of a plan line and
   assert.deepEqual(listener.events.map((e) => e[2]), [DimensionLineOrientation.PLAN, DimensionLineOrientation.ELEVATION]);
   controller.setOrientation(DimensionLineOrientation.DIAGONAL); // DLC:585: nothing else for a diagonal line
   assert.deepEqual(points(controller), [100, 200, 0, 100, 200, 250]);
-  // a pitch of PI / 2 is kept for PLAN (DLC:566-567)
-  controller.setPitch(Math.PI / 2);
+  // a pitch of (float)(PI / 2) is kept for PLAN (DLC:573-577: a float compared with a float, defect 372)
+  controller.setPitch(Math.fround(Math.PI / 2));
   controller.setOrientation(DimensionLineOrientation.PLAN);
-  near(controller.getPitch(), Math.PI / 2);
+  assert.equal(controller.getPitch(), Math.fround(Math.PI / 2));
 });
 
 test('createDimensionLine(float x7) adds a dimension line made from the edited values, whatever its arguments (DLC:715-723)', () => {
@@ -308,5 +308,27 @@ test('DimensionLineController setColor, setVisibleIn3D and setEditableDistance f
     t.act(`setEditableDistance ${b}`, () => s.setEditableDistance(b));
   }
   compare(t, 'DLC setters');
+});
+
+test('DimensionLineController starts a line at the pitch (float)(-Math.PI / 2) and keeps the pitch of a PLAN line at 0 or (float)(Math.PI / 2) (DLC:120, 573-577; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const cp0 = new DimensionLineController(new Home(), 1, 2, tracePreferences(page, t), t.viewFactory(), null);
+  t.line(`S ${P.state(cp0)}`);
+  const hq = new Home();
+  const dq = dline(t, 'dq', 0, 0, 0, 100, 0, 0, 15);
+  hq.addDimensionLine(dq);
+  hq.setSelectedItems([dq]);
+  const cq = new DimensionLineController(hq, tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(cq, KINDS);
+  for (const pitch of [0, Math.fround(Math.PI / 2), 0.5, Math.fround(-Math.PI / 2), NaN]) {
+    t.act(`PLAN with a pitch of ${P.S.name(pitch)}`, () => {
+      cq.setOrientation(DIAGONAL);
+      cq.setPitch(pitch);
+      cq.setOrientation(PLAN);
+    });
+    t.line(`S ${P.state(cq)}`);
+  }
+  compare(t, 'DLC pitch');
 });
 

@@ -110,7 +110,7 @@ class DimensionLineController implements Controller {
             this.orientation = DimensionLineController.DimensionLineOrientation.ELEVATION;
             this.lengthFontSize = preferences.getDefaultTextStyle(DimensionLine).getFontSize();
             this.visibleIn3D = true;
-            this.pitch = <number>(-Math.PI / 2);
+            this.pitch = Math.fround(-Math.PI / 2); // (float)(-Math.PI / 2) (defect 372)
         } else if (((home != null && home instanceof <any>Home) || home === null) && ((x != null && x instanceof <any>UserPreferences) || x === null) && ((y != null && (y.constructor != null && y.constructor["__interfaces"] != null && y.constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.ViewFactory") >= 0)) || y === null) && ((preferences != null && preferences instanceof <any>javax.swing.undo.UndoableEditSupport) || preferences === null) && viewFactory === undefined && undoSupport === undefined) {
             let __args = arguments;
             let preferences: any = __args[1];
@@ -502,7 +502,7 @@ class DimensionLineController implements Controller {
             this.orientation = orientation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ORIENTATION", oldOrientation, orientation);
             if (updateEndPointAndPitch){
-                if (orientation === DimensionLineController.DimensionLineOrientation.PLAN && this.pitch !== 0 && this.pitch !== <number>(Math.PI / 2)){
+                if (orientation === DimensionLineController.DimensionLineOrientation.PLAN && this.pitch !== 0 && this.pitch !== Math.fround(Math.PI / 2)){
                     this.setPitch(0.0);
                 }
                 if (this.distanceToEndPoint != null){

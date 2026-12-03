@@ -609,6 +609,7 @@ the 15 counted are, in order:
 | 369 | viewcontroller wave, plan 2, Task 5: `LabelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 369)"` |
 | 370 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` and `modifyLabels` trimmed the text with JavaScript's `trim`, which removes every Unicode space and keeps the control characters, where Java's `String.trim` removes the characters up to U+0020 and no other | `git log --grep "(V2-T5, defect 370)"` |
 | 371 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` did not unbox its null Floats where Java does: the point of a controller of selected labels and the elevation of a creation controller | `git log --grep "(V2-T5, defect 371)"` |
+| 372 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` held double pitches where Java has floats: the pitch `(float)(-Math.PI / 2)` of a new line and the `(float)(Math.PI / 2)` a PLAN line keeps | `git log --grep "(V2-T5, defect 372)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5612,6 +5613,21 @@ the hit-test queries, item 24, are out of scope).
 - Reach: none today (no page code empties the elevation of a creation controller, and none calls `createLabel()` on a controller of selected labels).
 - Proof: "createLabel unboxes the null x and y ... and the null elevation ... (LC:49-50, 75-76, 418, 443 ...)" (`LabelController.test.mjs`), red before the fix (a label (0, 0)
   made, no exception for the elevation).
+
+### DimensionLineController held double pitches where Java has floats (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 372)
+
+- Java: the creation constructor sets `this.pitch = (float)(-Math.PI / 2)` (`DimensionLineController.java:120`) and `setOrientation(PLAN)` sets the pitch to 0 unless it is
+  0 or `(float)(Math.PI / 2)` (`:573-577`: `this.pitch != 0 && this.pitch != (float)(Math.PI / 2)`, a float compared with a float). Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC pitch`): a new line has the pitch `-1.5707964`; a line given the pitch `1.5707964` (the float
+  of π/2) keeps it when it turns PLAN, a pitch of `0.5`, `-1.5707964` or NaN becomes `0.0`.
+- Before: `<number>(-Math.PI / 2)` and `<number>(Math.PI / 2)`, casts that round nothing: the new line held `-1.5707963267948966`, and the pitch `1.5707964` (a float) never
+  equalled the double π/2, so a PLAN line lost it (`E PITCH 1.5707964 0.0`).
+- After: `Math.fround` of both constants.
+- Proof: "starts a line at the pitch (float)(-Math.PI / 2) and keeps the pitch of a PLAN line at 0 or (float)(Math.PI / 2) ... (DLC:120, 573-577 ...)"
+  (`DimensionLineController.test.mjs`), red before the fix, and red with either constant put back.
+- The stage-1 test "setOrientation(DimensionLineOrientation) sets the pitch of a plan line and rebuilds the end point" held the defect in its last lines: it gave
+  the setter the double `Math.PI / 2` and expected a PLAN line to keep it. Java's parameter is a float, so the test now gives `Math.fround(Math.PI / 2)` and
+  reads it back exactly (`DimensionLineController.test.mjs`, changed in this commit, red before the fix as the new one is).
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

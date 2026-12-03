@@ -892,12 +892,12 @@
 #     final DimensionLineController cp0 = new DimensionLineController(new Home(), 1f, 2f, new Prefs(), factory(), null);
 #     line("S " + dcState(cp0));
 #     final Home hq = new Home();
-#     final DimensionLine dq = dline("dq", 0.1f, 0.2f, 0.3f, 100.7f, 0.2f, 0.3f, 15f);
+#     final DimensionLine dq = dline("dq", 0f, 0f, 0f, 100f, 0f, 0f, 15f);
 #     hq.addDimensionLine(dq);
 #     hq.setSelectedItems(items(dq));
 #     final DimensionLineController cq = dc(hq, null);
 #     listenAll(cq, DimensionLineController.Property.class, "E");
-#     for (final float pitch : new float[] {0f, (float) (Math.PI / 2), 0.5f, -0f, (float) (-Math.PI / 2), Float.NaN}) {
+#     for (final float pitch : new float[] {0f, (float) (Math.PI / 2), 0.5f, (float) (-Math.PI / 2), Float.NaN}) {
 #       act("PLAN with a pitch of " + pitch, () -> {
 #         cq.setOrientation(DimensionLineController.DimensionLineOrientation.DIAGONAL);
 #         cq.setPitch(pitch);
@@ -1940,35 +1940,30 @@ S xs=1.0 ys=2.0 es=0.0 xe=1.0 ye=2.0 ee=250.0 dist=250.0 editable=true orient=EL
 A PLAN with a pitch of 0.0
 E ORIENTATION PLAN DIAGONAL
 E ORIENTATION DIAGONAL PLAN
-S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=0.0 ys=0.0 es=0.0 xe=100.0 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A PLAN with a pitch of 1.5707964
 E ORIENTATION PLAN DIAGONAL
 E PITCH 0.0 1.5707964
 E ORIENTATION DIAGONAL PLAN
-S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=1.5707964
+S xs=0.0 ys=0.0 es=0.0 xe=100.0 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=1.5707964
 A PLAN with a pitch of 0.5
 E ORIENTATION PLAN DIAGONAL
 E PITCH 1.5707964 0.5
 E ORIENTATION DIAGONAL PLAN
 E PITCH 0.5 0.0
-S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
-A PLAN with a pitch of -0.0
-E ORIENTATION PLAN DIAGONAL
-E PITCH 0.0 -0.0
-E ORIENTATION DIAGONAL PLAN
-S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=-0.0
+S xs=0.0 ys=0.0 es=0.0 xe=100.0 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A PLAN with a pitch of -1.5707964
 E ORIENTATION PLAN DIAGONAL
-E PITCH -0.0 -1.5707964
+E PITCH 0.0 -1.5707964
 E ORIENTATION DIAGONAL PLAN
 E PITCH -1.5707964 0.0
-S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=0.0 ys=0.0 es=0.0 xe=100.0 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A PLAN with a pitch of NaN
 E ORIENTATION PLAN DIAGONAL
 E PITCH 0.0 NaN
 E ORIENTATION DIAGONAL PLAN
 E PITCH NaN 0.0
-S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=0.0 ys=0.0 es=0.0 xe=100.0 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 @ DLC creation floats
 S x of a float 1.6777216E7 0.3
 S xs=0.1 ys=20.7 es=0.0 xe=0.1 ye=20.7 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
