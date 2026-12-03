@@ -1985,8 +1985,8 @@
       "total": 213
     },
     "branches": {
-      "covered": 49,
-      "total": 50
+      "covered": 48,
+      "total": 49
     },
     "functions": {
       "covered": 14,
@@ -2410,21 +2410,21 @@
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
     "lines": {
-      "covered": 997,
+      "covered": 1117,
       "total": 1119
     },
     "branches": {
-      "covered": 189,
-      "total": 205
+      "covered": 227,
+      "total": 242
     },
     "functions": {
-      "covered": 46,
+      "covered": 52,
       "total": 52
     },
     "setAside": {
       "branches": {
         "fieldDefault": 0,
-        "dispatch": 7,
+        "dispatch": 6,
         "lazyStatic": 0,
         "overloadThrow": 2
       },
@@ -2432,7 +2432,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 1,
+      "superReturn": 2,
       "namespaceMerge": 1
     },
     "leftovers": {

@@ -419,6 +419,52 @@ test('DimensionLineController.addPropertyChangeListener and removePropertyChange
   compare(t, 'DLC null property');
 });
 
+test('DimensionLineController keeps the distance, the end point and the pitch as Java\'s float arithmetic gives them (DLC:493-596; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new DimensionLineController(home, tracePreferences(page, t), t.viewFactory(), null);
+  const h3 = new Home();
+  const d3 = dline(t, 'd3', 0.1, 0.2, 0.3, 100.7, 50.1, 20.9, 15);
+  h3.addDimensionLine(d3);
+  h3.setSelectedItems([d3]);
+  const c3 = make(h3);
+  P.S.listen(c3, KINDS);
+  t.line(`S ${P.state(c3)}`);
+  for (const f of [7.62, 123.456, 0, 0.1, 1e-30, 3e38, NaN, null, 5]) {
+    t.act(`setDistanceToEndPoint ${P.S.name(f)}`, () => c3.setDistanceToEndPoint(f));
+    t.line(`S ${P.state(c3)}`);
+  }
+  const h4 = new Home();
+  const d4 = dline(t, 'd4', 0.1, 0.2, 0.3, 100.7, 0.2, 0.3, 15);
+  h4.addDimensionLine(d4);
+  h4.setSelectedItems([d4]);
+  const c4 = make(h4);
+  t.line(`S ${P.state(c4)}`);
+  for (const o of [ELEVATION, PLAN, DIAGONAL, PLAN, null, ELEVATION]) {
+    t.act(`setOrientation ${P.S.enumName(DimensionLineOrientation, o)}`, () => c4.setOrientation(o));
+    t.line(`S ${P.state(c4)}`);
+  }
+  const h6 = new Home();
+  const d6 = dline(t, 'd6', 0, 0, 0, 100, 0, 0, 15);
+  h6.addDimensionLine(d6);
+  h6.setSelectedItems([d6]);
+  const c6 = make(h6);
+  t.act('a ELEVATION line follows its other end', () => {
+    c6.setOrientation(ELEVATION);
+    c6.setXStart(7.62);
+    c6.setYEnd(0.1);
+    c6.setXEnd(16777217);
+  });
+  t.line(`S ${P.state(c6)}`);
+  t.act('a PLAN line follows its other elevation', () => {
+    c6.setOrientation(PLAN);
+    c6.setElevationEnd(7.62);
+    c6.setElevationStart(0.1);
+  });
+  t.line(`S ${P.state(c6)}`);
+  compare(t, 'DLC distance and orientation');
+});
+
 test('DimensionLineController starts a line at the pitch (float)(-Math.PI / 2) and keeps the pitch of a PLAN line at 0 or (float)(Math.PI / 2) (DLC:120, 573-577; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
@@ -451,3 +497,129 @@ test('DimensionLineController(Home, float, float, ...) holds the floats of its p
   compare(t, 'DLC creation floats');
 });
 
+test('DimensionLineController does the float arithmetic of the end point and of the elevation shift on floats (DLC:535-539, 931-936; printed by OpenJDK 21)', () => {
+  // searched for in the core (floats whose double arithmetic gives another float than the float one) and printed by OpenJDK 21
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new DimensionLineController(home, tracePreferences(page, t), t.viewFactory(), null);
+  const witnesses = [[289.9358, 116.88101, 62.68452, 393.78674, 435.6532, 253.19624, 67.69183],
+    [409.46835, 153.93442, 160.73924, 423.2859, 350.11072, 33.32001, 353.95905],
+    [140.39363, 141.8901, 263.19025, 401.8584, 9.323895, 150.3179, 434.0194]];
+  for (const w of witnesses) {
+    const hw = new Home();
+    const dw = dline(t, 'dw', w[0], w[1], w[2], w[3], w[4], w[5], 15);
+    hw.addDimensionLine(dw);
+    hw.setSelectedItems([dw]);
+    const cw = make(hw);
+    t.line(`S ${P.state(cw)}`);
+    t.act(`setDistanceToEndPoint ${P.S.name(w[6])}`, () => cw.setDistanceToEndPoint(w[6]));
+    t.line(`S ${P.state(cw)}`);
+  }
+  const hs = new Home();
+  const e1 = dline(t, 'e1', 5, 5, 91.5134, 5, 5, 219.64488, 10);
+  const p1 = dline(t, 'p1', 0, 0, 0, 10, 0, 0, 10);
+  hs.addDimensionLine(e1);
+  hs.addDimensionLine(p1);
+  hs.setSelectedItems([e1, p1]);
+  const cs = make(hs);
+  t.act('shift the elevation of an elevation line', () => {
+    cs.setElevationStart(76.061584);
+    cs.modifyDimensionLines();
+  });
+  t.line(`S ${P.state(cs)}`);
+  t.line(`H ${homeLine(t, P, hs, e1, p1)}`);
+  compare(t, 'DLC float arithmetic');
+});
+
+test('DimensionLineController.modifyDimensionLines applies the edited values, posts one edit, and undo and redo restore the lines and the selection (DLC:815-1027; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home, support) => new DimensionLineController(home, tracePreferences(page, t), t.viewFactory(), support);
+  const h11 = new Home();
+  const a11 = dline(t, 'a11', 0, 0, 0.2, 100, 0, 0.2, 15);
+  const b11 = dline(t, 'b11', 50, 50, 0, 50, 50, 250.3, 15);
+  h11.addDimensionLine(a11);
+  h11.addDimensionLine(b11);
+  const o11 = t.label(new page.Label('o', 0, 0), 'o11');
+  h11.addLabel(o11);
+  h11.setSelectedItems([a11, b11, o11]);
+  const s11 = t.undoSupport();
+  const c11 = make(h11, s11);
+  t.line(`S ${P.state(c11)}`);
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('modify unchanged', () => c11.modifyDimensionLines());
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('set the start elevation and the offset', () => {
+    c11.setElevationStart(0.1);
+    c11.setOffset(0.1);
+    c11.modifyDimensionLines();
+  });
+  t.line(`S ${P.state(c11)}`);
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('undo', () => s11.edits[1].undo());
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('redo', () => s11.edits[1].redo());
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('set the elevations, the font size, the colour, the 3D view and the pitch', () => {
+    c11.setElevationStart(7.62);
+    c11.setElevationEnd(16777217);
+    c11.setLengthFontSize(0.1);
+    c11.setColor(0xFF010203 | 0);
+    c11.setVisibleIn3D(true);
+    c11.setPitch(-1.5);
+    c11.modifyDimensionLines();
+  });
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('undo twice', () => {
+    s11.edits[2].undo();
+    s11.edits[1].undo();
+  });
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('redo twice', () => {
+    s11.edits[1].redo();
+    s11.edits[2].redo();
+  });
+  t.line(`H ${homeLine(t, P, h11, a11, b11)}`);
+  t.act('undo again', () => {
+    s11.edits[2].undo();
+    s11.edits[2].undo();
+  });
+  t.act('redo and redo again', () => {
+    s11.edits[2].redo();
+    s11.edits[2].redo();
+  });
+  const h12 = new Home();
+  const a12 = dline(t, 'a12', 1, 2, 3, 4, 5, 6, 7);
+  const b12 = dline(t, 'b12', 1, 2, 3, 4, 5, 6, 8);
+  a12.setLengthStyle(new TextStyle('Serif', 20, true, true));
+  h12.addDimensionLine(a12);
+  h12.addDimensionLine(b12);
+  h12.setSelectedItems([a12, b12]);
+  const s12 = t.undoSupport();
+  const c12 = make(h12, s12);
+  t.line(`S ${P.state(c12)}`);
+  t.act('set the end point and modify', () => {
+    c12.setXEnd(10.5);
+    c12.setYEnd(11.5);
+    c12.setElevationEnd(12.5);
+    c12.setLengthFontSize(33);
+    c12.modifyDimensionLines();
+  });
+  t.line(`S ${P.state(c12)}`);
+  t.line(`H ${homeLine(t, P, h12, a12, b12)}`);
+  t.act('undo', () => s12.edits[0].undo());
+  t.line(`H ${homeLine(t, P, h12, a12, b12)}`);
+  const h13 = new Home();
+  const c13 = make(h13, null);
+  t.act('modify without selection', () => c13.modifyDimensionLines());
+  const a13 = dline(t, 'a13', 0, 0, 0, 3, 4, 0, 1);
+  h13.addDimensionLine(a13);
+  h13.setSelectedItems([a13]);
+  t.act('modify without undo support', () => {
+    c13.setXStart(1);
+    c13.modifyDimensionLines();
+  });
+  t.line(`H ${homeLine(t, P, h13, a13)}`);
+  t.act('construct with a null preferences', () => new DimensionLineController(h13, null, t.viewFactory(), null));
+  compare(t, 'DLC modify');
+});

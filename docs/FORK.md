@@ -614,6 +614,7 @@ the 15 counted are, in order:
 | 374 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s ten Float setters held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 374)"` |
 | 375 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.updateProperties` compared the lines' coordinates, offsets, font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 375)"` |
 | 376 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 376)"` |
+| 377 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did its float arithmetic in doubles: the differences before `atan2` and the first sum of the elevation shift | `git log --grep "(V2-T5, defect 377)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5686,6 +5687,25 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354, 358 and 360).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... DimensionLineController.java:144-153 ...)"
   (`DimensionLineController.test.mjs`), red before the fix.
+
+### DimensionLineController did its float arithmetic in doubles (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 377)
+
+- Java: `setDistanceToEndPoint` computes the angles of the line from `float` differences, `Math.atan2(yStart - yEnd, xEnd - xStart)` and
+  `Math.atan2(elevationEnd - elevationStart, xEnd - xStart)` (`DimensionLineController.java:535-536`: `Float` operands unbox and each subtraction is a float
+  operation), and `doModifyDimensionLines` shifts the end elevation of an elevation line by `elevationStart + dimensionLine.getElevationEnd() -
+  dimensionLine.getElevationStart()` (`:933`), two float operations. Printed by OpenJDK 21 (`tests/unit/fixtures/shape-controllers/java-output.txt`,
+  `@ DLC float arithmetic`): the line (289.9358, 116.88101, 62.68452) to (393.78674, 435.6532, 253.19624) given the distance 67.69183 ends at elevation
+  122.11934, the line (409.46835, 153.93442, 160.73924) to (423.2859, 350.11072, 33.32001) with 353.95905 ends at y 192.00024, and the elevation line from
+  91.5134 to 219.64488 shifted to the start elevation 76.061584 ends at 204.19308.
+- Before: the differences and the sum were doubles: the same inputs gave 122.11935, 192.00026 and 204.19307 (a float apart: the double result rounds to the
+  neighbouring float).
+- After: `Math.fround` of each float subtraction before `atan2` and of the first sum of the shift (one float operation done in doubles and rounded once is the float operation,
+  as a double has more than twice a float's precision, so `Math.fround(a + b)` is Java's `a + b`; two of them need the rounding between). The
+  `(float)(...)` casts of the end point and the single sums of `setOrientation` (`:586`, `:590`) need none: the setters round their argument (defect 374). The
+  witnesses were searched in the core (2 000 000 random lines) for a result that differs, and checked against OpenJDK 21.
+- Proof: "does the float arithmetic of the end point and of the elevation shift on floats ... (DLC:535-539, 931-936 ...)" (`DimensionLineController.test.mjs`), red
+  before the fix, and red with any one of the five roundings removed (each of the four differences before `atan2`, alone, and the first sum of the shift). The third line
+  `(140.39363, 141.8901, 263.19025)` to `(401.8584, 9.323895, 150.3179)` with 434.0194 was searched for the two roundings of `xEnd - xStart`, which the first two do not tell.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

@@ -974,7 +974,8 @@
 #     section("DLC float arithmetic");
 #     // end points whose distance, angles and sums Java computes on floats (the subtractions before atan2, the two steps of a shift)
 #     final float[][] witnesses = {{289.9358f, 116.88101f, 62.68452f, 393.78674f, 435.6532f, 253.19624f, 67.69183f},
-#         {409.46835f, 153.93442f, 160.73924f, 423.2859f, 350.11072f, 33.32001f, 353.95905f}};
+#         {409.46835f, 153.93442f, 160.73924f, 423.2859f, 350.11072f, 33.32001f, 353.95905f},
+#         {140.39363f, 141.8901f, 263.19025f, 401.8584f, 9.323895f, 150.3179f, 434.0194f}};
 #     for (final float[] w : witnesses) {
 #       final Home hw = new Home();
 #       final DimensionLine dw = dline("dw", w[0], w[1], w[2], w[3], w[4], w[5], 15f);
@@ -2118,6 +2119,9 @@ S xs=289.9358 ys=116.88101 es=62.68452 xe=299.97168 ye=147.68633 ee=122.11934 di
 S xs=409.46835 ys=153.93442 es=160.73924 xe=423.2859 ye=350.11072 ee=33.32001 dist=234.33252 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A setDistanceToEndPoint 353.95905
 S xs=409.46835 ys=153.93442 es=160.73924 xe=412.1495 ye=192.00024 ee=-191.15678 dist=353.95905 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=140.39363 ys=141.8901 es=263.19025 xe=401.8584 ye=9.323895 ee=150.3179 dist=314.13022 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 434.0194
+S xs=140.39363 ys=141.8901 es=263.19025 xe=495.79797 ye=-38.304737 ee=91.171585 dist=434.0194 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A shift the elevation of an elevation line
 S xs=null ys=null es=76.061584 xe=null ye=null ee=null dist=null editable=false orient=null off=10.0 size=18.0 color=null v3d=false pitch=0.0
 H [e1 xs=5.0 ys=5.0 es=76.061584 xe=5.0 ye=5.0 ee=204.19308 off=10.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [p1 xs=0.0 ys=0.0 es=76.061584 xe=10.0 ye=0.0 ee=76.061584 off=10.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=e1,p1, locked=false allLevels=false

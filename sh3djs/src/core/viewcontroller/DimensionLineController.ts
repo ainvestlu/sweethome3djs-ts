@@ -501,8 +501,8 @@ class DimensionLineController implements Controller {
                 const yEnd: number = this.getYEnd();
                 const elevationEnd: number = this.getElevationEnd();
                 if (xStart != null && yStart != null && elevationStart != null && xEnd != null && yEnd != null && elevationEnd != null && distanceToEndPoint != null){
-                    const dimensionLinePlanAngle: number = Math.atan2(yStart - yEnd, xEnd - xStart);
-                    const dimensionLineVerticalAngle: number = Math.atan2(elevationEnd - elevationStart, xEnd - xStart);
+                    const dimensionLinePlanAngle: number = Math.atan2(Math.fround(yStart - yEnd), Math.fround(xEnd - xStart)); // float subtractions (defect 377)
+                    const dimensionLineVerticalAngle: number = Math.atan2(Math.fround(elevationEnd - elevationStart), Math.fround(xEnd - xStart)); // float subtractions (defect 377)
                     this.setXEnd(<number>(xStart + distanceToEndPoint * Math.cos(dimensionLinePlanAngle) * Math.cos(dimensionLineVerticalAngle)));
                     this.setYEnd(<number>(yStart - distanceToEndPoint * Math.sin(dimensionLinePlanAngle) * Math.cos(dimensionLineVerticalAngle)));
                     this.setElevationEnd(<number>(elevationStart + distanceToEndPoint * Math.sin(dimensionLineVerticalAngle)));
@@ -823,7 +823,7 @@ class DimensionLineController implements Controller {
                 if (elevationStart != null){
                     if (elevationEnd == null){
                         if (dimensionLine.isElevationDimensionLine()){
-                            dimensionLine.setElevationEnd(elevationStart + dimensionLine.getElevationEnd() - dimensionLine.getElevationStart());
+                            dimensionLine.setElevationEnd(Math.fround(elevationStart + dimensionLine.getElevationEnd()) - dimensionLine.getElevationStart()); // two float operations (defect 377)
                         } else {
                             dimensionLine.setElevationEnd(elevationStart);
                         }
