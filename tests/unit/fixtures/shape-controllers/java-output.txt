@@ -1033,6 +1033,39 @@
 #       line("S lines=" + hc.getDimensionLines().size() + " edits=" + ec.size() + " " + sel(hc));
 #     }
 #
+#     section("DLC fresh end points");
+#     // Java hands the end point setters (float)(...) values, fresh boxes: each runs its body, and the distance is derived from the coordinates again
+#     final Home hf1 = new Home();
+#     final DimensionLineController cf1 = new DimensionLineController(hf1, 100f, 200f, new Prefs(), factory(), null);
+#     listenAll(cf1, DimensionLineController.Property.class, "E");
+#     line("S " + dcState(cf1));
+#     act("setDistanceToEndPoint 300", () -> cf1.setDistanceToEndPoint(300f));
+#     line("S " + dcState(cf1));
+#     final Object[][] fresh = {{1e7f, 1e7f + 100f, 100.4f, "a line far from the origin and a distance with a fraction"},
+#         {0.1f, 0.1f, 1e-30f, "a line of no length and a tiny distance"}, {0.1f, 0.1f, -0f, "a line of no length and a distance of -0"}};
+#     for (final Object[] k : fresh) {
+#       final Home hz = new Home();
+#       final DimensionLine dz = dline("dz", (Float) k[0], 0f, 0f, (Float) k[1], 0f, 0f, 15f);
+#       hz.addDimensionLine(dz);
+#       hz.setSelectedItems(items(dz));
+#       final DimensionLineController cz = dc(hz, null);
+#       listenAll(cz, DimensionLineController.Property.class, "E");
+#       line("S " + dcState(cz));
+#       act("setDistanceToEndPoint for " + k[3], () -> cz.setDistanceToEndPoint((Float) k[2]));
+#       line("S " + dcState(cz));
+#     }
+#     final Home ho = new Home();
+#     final DimensionLine dop = dline("dop", 1e7f, 0f, 0f, 1e7f + 100f, 0f, 0f, 15f);
+#     ho.addDimensionLine(dop);
+#     ho.setSelectedItems(items(dop));
+#     final DimensionLineController co = dc(ho, null);
+#     listenAll(co, DimensionLineController.Property.class, "E");
+#     for (final DimensionLineController.DimensionLineOrientation o : new DimensionLineController.DimensionLineOrientation[] {DimensionLineController.DimensionLineOrientation.ELEVATION,
+#         DimensionLineController.DimensionLineOrientation.PLAN, DimensionLineController.DimensionLineOrientation.ELEVATION, DimensionLineController.DimensionLineOrientation.PLAN}) {
+#       act("setOrientation " + o, () -> co.setOrientation(o));
+#       line("S " + dcState(co));
+#     }
+#
 #     section("DLC created line");
 #     // the protected createDimensionLine(float x7) ignores its arguments, adds the line of the edited values, and unboxes them
 #     act("a controller of no line", () -> new SubDimension(new Home()).make());
@@ -2325,6 +2358,57 @@ S lines=1 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without pitch
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getPitch()" is null
 S lines=1 edits=0 sel= locked=false allLevels=false
+@ DLC fresh end points
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A setDistanceToEndPoint 300
+E DISTANCE_TO_END_POINT 250.0 300.0
+E DISTANCE_TO_END_POINT 300.0 250.0
+E ELEVATION_END 250.0 300.0
+E DISTANCE_TO_END_POINT 250.0 300.0
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=300.0 dist=300.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+S xs=1.0E7 ys=0.0 es=0.0 xe=1.00001E7 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint for a line far from the origin and a distance with a fraction
+E DISTANCE_TO_END_POINT 100.0 100.4
+E DISTANCE_TO_END_POINT 100.4 100.0
+S xs=1.0E7 ys=0.0 es=0.0 xe=1.00001E7 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=0.1 ys=0.0 es=0.0 xe=0.1 ye=0.0 ee=0.0 dist=0.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint for a line of no length and a tiny distance
+E DISTANCE_TO_END_POINT 0.0 1.0E-30
+E DISTANCE_TO_END_POINT 1.0E-30 0.0
+S xs=0.1 ys=0.0 es=0.0 xe=0.1 ye=0.0 ee=0.0 dist=0.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=0.1 ys=0.0 es=0.0 xe=0.1 ye=0.0 ee=0.0 dist=0.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint for a line of no length and a distance of -0
+E DISTANCE_TO_END_POINT 0.0 -0.0
+E DISTANCE_TO_END_POINT -0.0 0.0
+S xs=0.1 ys=0.0 es=0.0 xe=0.1 ye=0.0 ee=0.0 dist=0.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation ELEVATION
+E ORIENTATION PLAN ELEVATION
+E X_END 1.00001E7 1.0E7
+E DISTANCE_TO_END_POINT 100.0 0.0
+E ELEVATION_END 0.0 100.0
+E DISTANCE_TO_END_POINT 0.0 100.0
+S xs=1.0E7 ys=0.0 es=0.0 xe=1.0E7 ye=0.0 ee=100.0 dist=100.0 editable=true orient=ELEVATION off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E ELEVATION_END 100.0 0.0
+E DISTANCE_TO_END_POINT 100.0 0.0
+E X_END 1.0E7 1.00001E7
+E DISTANCE_TO_END_POINT 0.0 100.0
+S xs=1.0E7 ys=0.0 es=0.0 xe=1.00001E7 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation ELEVATION
+E ORIENTATION PLAN ELEVATION
+E X_END 1.00001E7 1.0E7
+E DISTANCE_TO_END_POINT 100.0 0.0
+E ELEVATION_END 0.0 100.0
+E DISTANCE_TO_END_POINT 0.0 100.0
+S xs=1.0E7 ys=0.0 es=0.0 xe=1.0E7 ye=0.0 ee=100.0 dist=100.0 editable=true orient=ELEVATION off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E ELEVATION_END 100.0 0.0
+E DISTANCE_TO_END_POINT 100.0 0.0
+E X_END 1.0E7 1.00001E7
+E DISTANCE_TO_END_POINT 0.0 100.0
+S xs=1.0E7 ys=0.0 es=0.0 xe=1.00001E7 ye=0.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
 @ DLC created line
 A a controller of no line
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null

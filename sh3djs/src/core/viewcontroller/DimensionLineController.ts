@@ -300,17 +300,17 @@ class DimensionLineController implements Controller {
     }
 
     /** Sets the edited abscissa of the start point, a Java <code>Float</code> (defect 374, ruling V2-T5-1); the end point follows an ELEVATION line. */
-    public setXStart(xStart: number | null, updateXEnd: boolean = true): void {
+    public setXStart(xStart: number | null, updateXEnd: boolean = true, fresh: boolean = false): void {
         if (xStart != null) {
             xStart = Math.fround(xStart);
         }
-        if (!Object.is(xStart, this.xStart)) {
+        if (fresh || !Object.is(xStart, this.xStart)) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange("X_START", oldXStart, xStart);
             if (updateXEnd
                 && this.orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
-                this.setXEnd(xStart, false);
+                this.setXEnd(xStart, false, true);  // Java passes the box just set, which is not the held one (defect 380)
             } else {
                 this.updateDistanceToEndPoint();
             }
@@ -323,17 +323,17 @@ class DimensionLineController implements Controller {
     }
 
     /** Sets the edited ordinate of the start point (defect 374). */
-    public setYStart(yStart: number | null, updateYEnd: boolean = true): void {
+    public setYStart(yStart: number | null, updateYEnd: boolean = true, fresh: boolean = false): void {
         if (yStart != null) {
             yStart = Math.fround(yStart);
         }
-        if (!Object.is(yStart, this.yStart)) {
+        if (fresh || !Object.is(yStart, this.yStart)) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange("Y_START", oldYStart, yStart);
             if (updateYEnd
                 && this.orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
-                this.setYEnd(yStart, false);
+                this.setYEnd(yStart, false, true);  // Java passes the box just set, which is not the held one (defect 380)
             } else {
                 this.updateDistanceToEndPoint();
             }
@@ -346,17 +346,17 @@ class DimensionLineController implements Controller {
     }
 
     /** Sets the edited elevation of the start point (defect 374). */
-    public setElevationStart(elevationStart: number | null, updateElevationEnd: boolean = true): void {
+    public setElevationStart(elevationStart: number | null, updateElevationEnd: boolean = true, fresh: boolean = false): void {
         if (elevationStart != null) {
             elevationStart = Math.fround(elevationStart);
         }
-        if (!Object.is(elevationStart, this.elevationStart)) {
+        if (fresh || !Object.is(elevationStart, this.elevationStart)) {
             const oldElevationStart = this.elevationStart;
             this.elevationStart = elevationStart;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_START", oldElevationStart, elevationStart);
             if (updateElevationEnd
                 && this.orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
-                this.setElevationEnd(elevationStart, false);
+                this.setElevationEnd(elevationStart, false, true);  // Java passes the box just set, which is not the held one (defect 380)
             } else {
                 this.updateDistanceToEndPoint();
             }
@@ -369,17 +369,17 @@ class DimensionLineController implements Controller {
     }
 
     /** Sets the edited abscissa of the end point (defect 374). */
-    public setXEnd(xEnd: number | null, updateXStart: boolean = true): void {
+    public setXEnd(xEnd: number | null, updateXStart: boolean = true, fresh: boolean = false): void {
         if (xEnd != null) {
             xEnd = Math.fround(xEnd);
         }
-        if (!Object.is(xEnd, this.xEnd)) {
+        if (fresh || !Object.is(xEnd, this.xEnd)) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange("X_END", oldXEnd, xEnd);
             if (updateXStart
                 && this.orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
-                this.setXStart(xEnd, false);
+                this.setXStart(xEnd, false, true);  // Java passes the box just set, which is not the held one (defect 380)
             } else {
                 this.updateDistanceToEndPoint();
             }
@@ -392,17 +392,17 @@ class DimensionLineController implements Controller {
     }
 
     /** Sets the edited ordinate of the end point (defect 374). */
-    public setYEnd(yEnd: number | null, updateYStart: boolean = true): void {
+    public setYEnd(yEnd: number | null, updateYStart: boolean = true, fresh: boolean = false): void {
         if (yEnd != null) {
             yEnd = Math.fround(yEnd);
         }
-        if (!Object.is(yEnd, this.yEnd)) {
+        if (fresh || !Object.is(yEnd, this.yEnd)) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange("Y_END", oldYEnd, yEnd);
             if (updateYStart
                 && this.orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
-                this.setYStart(yEnd, false);
+                this.setYStart(yEnd, false, true);  // Java passes the box just set, which is not the held one (defect 380)
             } else {
                 this.updateDistanceToEndPoint();
             }
@@ -415,17 +415,17 @@ class DimensionLineController implements Controller {
     }
 
     /** Sets the edited elevation of the end point (defect 374). */
-    public setElevationEnd(elevationEnd: number | null, updateElevationStart: boolean = true): void {
+    public setElevationEnd(elevationEnd: number | null, updateElevationStart: boolean = true, fresh: boolean = false): void {
         if (elevationEnd != null) {
             elevationEnd = Math.fround(elevationEnd);
         }
-        if (!Object.is(elevationEnd, this.elevationEnd)) {
+        if (fresh || !Object.is(elevationEnd, this.elevationEnd)) {
             const oldElevationEnd = this.elevationEnd;
             this.elevationEnd = elevationEnd;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_END", oldElevationEnd, elevationEnd);
             if (updateElevationStart
                 && this.orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
-                this.setElevationStart(elevationEnd, false);
+                this.setElevationStart(elevationEnd, false, true);  // Java passes the box just set, which is not the held one (defect 380)
             } else {
                 this.updateDistanceToEndPoint();
             }
@@ -479,9 +479,9 @@ class DimensionLineController implements Controller {
                     // the differences are float operations (defect 377)
                     const dimensionLinePlanAngle = Math.atan2(Math.fround(yStart - yEnd), Math.fround(xEnd - xStart));
                     const dimensionLineVerticalAngle = Math.atan2(Math.fround(elevationEnd - elevationStart), Math.fround(xEnd - xStart));
-                    this.setXEnd(xStart + distanceToEndPoint * Math.cos(dimensionLinePlanAngle) * Math.cos(dimensionLineVerticalAngle));
-                    this.setYEnd(yStart - distanceToEndPoint * Math.sin(dimensionLinePlanAngle) * Math.cos(dimensionLineVerticalAngle));
-                    this.setElevationEnd(elevationStart + distanceToEndPoint * Math.sin(dimensionLineVerticalAngle));
+                    this.setXEnd(xStart + distanceToEndPoint * Math.cos(dimensionLinePlanAngle) * Math.cos(dimensionLineVerticalAngle), true, true);
+                    this.setYEnd(yStart - distanceToEndPoint * Math.sin(dimensionLinePlanAngle) * Math.cos(dimensionLineVerticalAngle), true, true);
+                    this.setElevationEnd(elevationStart + distanceToEndPoint * Math.sin(dimensionLineVerticalAngle), true, true);
                 } else {
                     this.setXEnd(null);
                     this.setYEnd(null);
@@ -530,11 +530,11 @@ class DimensionLineController implements Controller {
                     if (orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
                         this.setElevationEnd(elevationStart, false);
                         this.setYEnd(yStart, false);
-                        this.setXEnd(DimensionLineController.unboxed(xStart, '"xStart"') + distanceToEndPoint, false);
+                        this.setXEnd(DimensionLineController.unboxed(xStart, '"xStart"') + distanceToEndPoint, false, true);
                     } else if (orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
                         this.setXEnd(xStart, false);
                         this.setYEnd(yStart, false);
-                        this.setElevationEnd(DimensionLineController.unboxed(elevationStart, '"elevationStart"') + distanceToEndPoint, false);
+                        this.setElevationEnd(DimensionLineController.unboxed(elevationStart, '"elevationStart"') + distanceToEndPoint, false, true);
                     }
                 }
             }

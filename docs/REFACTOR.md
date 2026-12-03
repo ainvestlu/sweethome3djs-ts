@@ -891,13 +891,13 @@ dialogs are stubs: item 15)
   matches OpenJDK 21 apart from defects 355-360 and the carried items 43 and 44 (the model floats these controllers reach were done in Task 2: `Level`). Integer parameters given non-integers by a JS caller
   are not Java-legal and not handled.
 
-**Rulings of viewcontroller plan 2, Task 5** (`PolylineController`, `LabelController`, `DimensionLineController`; defects 364-379)
-- **V2-T5-1:** a Java `!=` on two boxes reads as a value comparison, as in V2-T4-1: the three `Float` setters of `PolylineController`, the three of `LabelController` and the ten of
-  `DimensionLineController` take `Math.fround` and compare with `Object.is`; their `Integer`, `Boolean`, `String` and enum setters compare by value (V1-T6-1). Cost if wrong, found by the probe:
-  Java's own chained calls pass fresh boxes (`setDistanceToEndPoint` hands the end point setters `(float)(...)` values), so each of those setters runs its body even for the held value, and
-  `updateDistanceToEndPoint` re-derives the distance from the coordinates: `setDistanceToEndPoint(-0f)` after `0f` ends at `0.0` in Java and at `-0.0` in the core. The core does nothing for an equal
-  value; the probe's distance list has no `-0`, and the `Object.is` of `setDistanceToEndPoint` has no witness (defect 374's commit says so). At most the sign of a zero, or a float rounding of a typed
-  distance that leaves the end point where it was.
+**Rulings of viewcontroller plan 2, Task 5** (`PolylineController`, `LabelController`, `DimensionLineController`; defects 364-380)
+- **V2-T5-1:** a Java `!=` on two boxes reads as a value comparison, as in V2-T4-1, for the calls of a JS caller (it has no box identity): the three `Float` setters of `PolylineController`, the three of
+  `LabelController` and the ten of `DimensionLineController` take `Math.fround` and compare with `Object.is`; their `Integer`, `Boolean`, `String` and enum setters compare by value (V1-T6-1). Not for Java's own
+  chained calls in `DimensionLineController`: they hand fresh boxes (the `(float)(...)` casts of `setDistanceToEndPoint`, the sums of `setOrientation`, the counterpart call of each coordinate setter), so the
+  body runs and the distance is derived again; defect 380 forces that with a private `fresh` parameter (the first version of this ruling called it a cost, the review's probe showed events and values). Cost if wrong: a
+  JS caller that repeats a held value gets no body (the `LEVELS` event of V2-T4-1, none here); and `setOrientation`'s start values handed to the end setters are not forced (shared or not with the held end by
+  the line's history).
 - **V2-T5-2:** `PolylineController` has its own private `floatArray` (the shape of `Polyline`'s, ruling V1-T7-1): the fifth copy (`Room`, `Polyline`, `ModelMaterialsController`,
   `ImportedFurnitureWizardController`, now this one), which plan 3 merges into one bridge (V2-F). Cost: one more copy.
 - **V2-T5-3:** Java's protected `createLabel(String, float, float)` and `createDimensionLine(float, float, float, float, float, float, float)` are public overloads of the core's `createLabel` and
@@ -920,7 +920,7 @@ dialogs are stubs: item 15)
 - **V2-T5-10:** the witnesses of defect 377 (three dimension lines whose double arithmetic gives another float) were searched in the core (millions of random lines) and then printed by OpenJDK 21; the search is a
   scratch tool, not kept. Cost: none.
 - **V2-T5-N:** no other mismatch found in the three files: every setter, event order, state of a selection, creation, modify with undo and redo (the model's events included), view call, unboxing and null of
-  `tests/unit/fixtures/shape-controllers/java-output.txt` matches OpenJDK 21 apart from defects 364-379 and the carried items 46 and 47 (and 43 for inches such as 3.5). Integer parameters given non-integers by a
+  `tests/unit/fixtures/shape-controllers/java-output.txt` matches OpenJDK 21 apart from defects 364-380 and the carried items 46 and 47 (and 43 for inches such as 3.5); the event order of `setDistanceToEndPoint` matched only after defect 380. Integer parameters given non-integers by a
   JS caller are not Java-legal and not handled.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4

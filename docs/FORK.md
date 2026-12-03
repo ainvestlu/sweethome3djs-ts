@@ -617,6 +617,7 @@ the 15 counted are, in order:
 | 377 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did its float arithmetic in doubles: the differences before `atan2` and the first sum of the elevation shift | `git log --grep "(V2-T5, defect 377)"` |
 | 378 | viewcontroller wave, plan 2, Task 5: `DimensionLineController` did not unbox its null Floats where Java does: the pitch of `setOrientation(PLAN)`, the start of `setOrientation`, and the nine values of `createDimensionLine()` | `git log --grep "(V2-T5, defect 378)"` |
 | 379 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.createDimensionLine(float x7)` did not unbox the seven values it makes its line of, where Java unboxes each `Float` getter | `git log --grep "(V2-T5, defect 379)"` |
+| 380 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s end point setters compared values where Java hands them fresh boxes (`(float)(...)` casts, the two sums of `setOrientation`) and so always runs their body and derives the distance from the coordinates again | `git log --grep "(V2-T5, defect 380)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5664,10 +5665,7 @@ the hit-test queries, item 24, are out of scope).
 - Proof: "setXStart, setYEnd, setElevationStart, ... hold the floats they are given ... (DLC:325-488, 624-710 ...)" (`DimensionLineController.test.mjs`), red before the
   fix; each of the ten roundings and each `Object.is` but one put back to its old form turns it red. The `Object.is` of `setDistanceToEndPoint` has no witness: a `-0`
   after a `0` is hidden by the recomputation of the distance from the end point (below).
-- Ruling V2-T5-1 and the internal calls: Java's `setDistanceToEndPoint` hands the end point setters `(float)(...)` values, fresh boxes, so each of those setters runs its
-  body even when the value is the held one, and `updateDistanceToEndPoint` re-derives the distance from the coordinates (`setDistanceToEndPoint(-0f)` after `0f` ends at
-  `0.0`, where the value reading leaves `-0.0`). The core compares values, so it does not run the body of an equal value. Cost: a typed distance that leaves the end
-  point as it was is not re-derived (the difference is at most a float rounding of the distance, or the sign of a zero).
+- Ruling V2-T5-1 and the internal calls: narrowed by defect 380 (Java's chained calls hand fresh boxes, so the setters run their body: the core now forces it); the ruling keeps the value reading for the calls of a JS caller.
 
 ### DimensionLineController compared the lines' values with `===` where Java calls `Float.equals` (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 375)
 
@@ -5741,9 +5739,27 @@ the hit-test queries, item 24, are out of scope).
 ### PolylineController, LabelController and DimensionLineController, the rest of Task 5 (2026-12-03, viewcontroller wave, plan 2)
 
 - The three controllers match OpenJDK 21 line by line (`tests/unit/fixtures/shape-controllers/java-output.txt`: states of selections that differ, numbers that differ from themselves, every setter and
-  event, creation, modify with undo and redo and the model's events, the unboxing of null Floats, `String.trim`, the lengths typed in inches, float witnesses) apart from defects 364-379 and the carried items 46
+  event, creation, modify with undo and redo and the model's events, the unboxing of null Floats, `String.trim`, the lengths typed in inches, float witnesses) apart from defects 364-380 and the carried items 46
   (`trim()` elsewhere) and 47 (`Home(float)`) of `docs/REFACTOR.md`. Rulings V2-T5-1 to V2-T5-10 and V2-T5-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 2, Task 5".
 - Item 38 closes for the three classes (defects 366, 369, 376). The stage-1 test commits name each set-aside branch; the stage-2 and stage-3 commits count every coverage drop.
+
+### DimensionLineController's end point setters skipped the body Java always runs for a fresh box (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 380)
+
+- Java: `setDistanceToEndPoint` hands the end point setters `(float)(...)` values (`DimensionLineController.java:537-539`) and `setOrientation` hands them `xStart + distanceToEndPoint` and
+  `elevationStart + distanceToEndPoint` (`:586`, `:590`): each is a new `Float`, so `setXEnd`, `setYEnd` and `setElevationEnd` (`:413-425`, `:441-453`, `:469-481`) always run their body, and,
+  `updateXStart` being false for the orientation calls and the counterpart setter being called with the box just set (`:420`, `:448`, `:476`, `:336`, `:364`, `:392`: not the held box), the
+  body ends in `updateDistanceToEndPoint()`, which derives the distance from the coordinates again. Printed by OpenJDK 21 (`tests/unit/fixtures/shape-controllers/java-output.txt`,
+  `@ DLC fresh end points`): on a new line at (100, 200) in a creation dialog, `setDistanceToEndPoint(300)` fires `DISTANCE_TO_END_POINT 250 -> 300`, `300 -> 250`, `ELEVATION_END 250 -> 300`
+  and `250 -> 300`; the line (1e7, 0, 0)-(1e7 + 100, 0, 0) given 100.4 ends at 100.0, a line of no length given 1e-30 or -0 ends at 0.0.
+- Before: the setters compared values and skipped the body when a coordinate kept its value, so the distance stayed as typed (`100.4`, `1.0E-30`, `-0.0`) and the two events in the middle were missing.
+  This is the reading ruling V2-T5-1 had called a cost "at most the sign of a zero": the probe of the review showed events and values.
+- After: a `fresh` parameter (false by default) of the six coordinate setters, true for the calls Java gives a new box (the three casts of `setDistanceToEndPoint`, the two sums of `setOrientation`)
+  and for the counterpart call of each setter (`setXStart` -> `setXEnd(xStart, false)` and the five others, whose argument is the box just set). It skips the equality test only. A call from outside
+  keeps the value reading of ruling V2-T5-1 (a JS caller has no box identity); the other calls of `setOrientation` (the start values handed to the end setters) are not forced: whether they share a box with the held
+  end depends on the history of the line, which no number can say.
+- Proof: "runs the body of the end point setters Java hands (float)(...) values to ... (DLC:520-547, 583-591 ...)" (`DimensionLineController.test.mjs`), red before the fix (the two events missing, `dist=100.4`
+  for 100.0, `1.0E-30` for 0.0), also red with the `fresh` test removed from all six setters, or the argument removed from the three casts together. It gives `Object.is` in `setDistanceToEndPoint` its witness through the
+  `-0` case, and replaces the "no witness" remark of defect 374.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

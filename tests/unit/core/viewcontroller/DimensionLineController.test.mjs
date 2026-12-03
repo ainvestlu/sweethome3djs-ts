@@ -547,6 +547,39 @@ test('DimensionLineController throws Java\'s NullPointerException where it unbox
   compare(t, 'DLC unboxed null');
 });
 
+test('DimensionLineController runs the body of the end point setters Java hands (float)(...) values to, and derives the distance from the coordinates again (DLC:520-547, 583-591; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const cf1 = new DimensionLineController(new Home(), 100, 200, tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(cf1, KINDS);
+  t.line(`S ${P.state(cf1)}`);
+  t.act('setDistanceToEndPoint 300', () => cf1.setDistanceToEndPoint(300));
+  t.line(`S ${P.state(cf1)}`);
+  for (const [x0, x1, d, what] of [[1e7, 1e7 + 100, 100.4, 'a line far from the origin and a distance with a fraction'],
+    [0.1, 0.1, 1e-30, 'a line of no length and a tiny distance'], [0.1, 0.1, -0, 'a line of no length and a distance of -0']]) {
+    const hz = new Home();
+    const dz = dline(t, 'dz', x0, 0, 0, x1, 0, 0, 15);
+    hz.addDimensionLine(dz);
+    hz.setSelectedItems([dz]);
+    const cz = new DimensionLineController(hz, tracePreferences(page, t), t.viewFactory(), null);
+    P.S.listen(cz, KINDS);
+    t.line(`S ${P.state(cz)}`);
+    t.act(`setDistanceToEndPoint for ${what}`, () => cz.setDistanceToEndPoint(d));
+    t.line(`S ${P.state(cz)}`);
+  }
+  const ho = new Home();
+  const dop = dline(t, 'dop', 1e7, 0, 0, 1e7 + 100, 0, 0, 15);
+  ho.addDimensionLine(dop);
+  ho.setSelectedItems([dop]);
+  const co = new DimensionLineController(ho, tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(co, KINDS);
+  for (const o of [ELEVATION, PLAN, ELEVATION, PLAN]) {
+    t.act(`setOrientation ${P.S.enumName(DimensionLineOrientation, o)}`, () => co.setOrientation(o));
+    t.line(`S ${P.state(co)}`);
+  }
+  compare(t, 'DLC fresh end points');
+});
+
 test('DimensionLineController.createDimensionLine(float x7) ignores its arguments, adds the line of the edited values and unboxes them (DLC:715-721; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
