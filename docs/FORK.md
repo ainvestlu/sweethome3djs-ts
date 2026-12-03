@@ -5855,8 +5855,8 @@ the hit-test queries, item 24, are out of scope).
 - After: `Math.atan2(Math.fround(yStart - yEnd), Math.fround(xEnd - xStart))` at both sites (the same repair as defect 377's differences before `atan2` in `DimensionLineController`). The witnesses were searched in the core
   (random floats whose end point changes with the rounding of one operand, millions tried) and printed by OpenJDK 21; the search is a scratch tool.
 - Proof: "take the angle from the float differences of the points" (`WallController.test.mjs`), red before the fix; red with either site, or either operand, put back to the double difference.
-- Not a defect, found by a 30 000-run differential (random walls and setters, core against the bb90e71 controller): `Math.cos` and `Math.sin` of the core (V8) and of Java differ in the last bit near multiples of pi/2, so
-  an end point of about 1e-16 can take another sign (13 runs in 30 000, always `X_END` of a few 1e-16 or 1e-30): ruling V2-CTRL-1 (no strict-trig bridge in plan 2).
+- Not a defect, found by a 60 000-run differential (random walls and setters, core against the bb90e71 controller): `Math.cos` and `Math.sin` of the core (V8) and of Java differ in the last bit near multiples of pi/2, so
+  an end point of about 1e-16 can take another sign (100 runs in 60 000, always `X_END` of a few 1e-16 or 1e-30): ruling V2-CTRL-1 (no strict-trig bridge in plan 2).
 
 ### WallController.modifyWalls kept the radians of the arc extent as a double (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 386)
 
@@ -5870,6 +5870,18 @@ the hit-test queries, item 24, are out of scope).
   file have none either: ruling V2-T6-1.
 - Proof: "makes a wall straight when its arc extent in degrees is a float zero in radians" (`WallController.test.mjs`), red before the fix (`M a ARC_EXTENT null 0.0` and `arc=0.0` against `arc=null`, and the redo
   after 45 degrees), also red with the `Math.fround` removed.
+
+### WallController, the rest of Task 6 (2026-12-03, viewcontroller wave, plan 2)
+
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/wall-controller/java-output.txt`, `scenarios.txt`: the states of selections that share or differ, the setters with the values Java passes, the
+  sides' paints, the baseboard controllers, shapes and heights, the end point chain, the arc extent, modify with undo and redo and the walls' own events, the walls joined at either end, the lengths typed in inches, the null
+  property and the null pattern) apart from defects 381-387, the libm last bit of ruling V2-T6-6 and the carried items 43 and 47 of `docs/REFACTOR.md`. Rulings V2-T6-1 to V2-T6-7 and V2-T6-N are there, "Rulings of
+  viewcontroller plan 2, Task 6". Item 38 closes for the class (defect 383); item 6 for its four arrows has no defect number (V2-T6-1).
+- Counts the commit messages gave approximately: the first test commit's message says "the states of 35 selections" where it means 35 scenarios; the stage-2 commit's `--allow-drop` breakdown (lines 1972 -> 1868,
+  branches 475 -> 465) was written from the construct list and not from a count: the totals and the 88 guards are right, and, measured by comparing the two runs' statement maps, of the 149 statements that went 88 are the
+  guards, 27 the bare field declarations (all 27 come back with their initializer, not 23 of 28), 12 the lines of the two anonymous listener classes and 22 the lines of the other JSweet idioms and the lines around them, and
+  of the 45 new ones 27 are those declarations and 18 the arrows, `patternEquals` and the loop. The coverage report counts the lines of the file (1868 of 1868 is the file's own line count), so the stage-3 drop
+  (1868 -> 1713) is the shorter file.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

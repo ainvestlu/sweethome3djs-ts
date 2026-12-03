@@ -127,6 +127,11 @@ the probe calls twice with one value passes the same object both times (ruling V
 modify with undo and redo (its `M` lines are the model's own events, in Java's order), the unboxing of null Floats, `String.trim`, the lengths typed in inches and float witnesses searched in the core. Its
 printers are `tests/unit/support/shape-controller-trace.mjs` (`listenModel` prints a model object's events); `withUndoExceptions` finds the action of an exception through the events its first calls fired.
 
+`tests/unit/fixtures/wall-controller/java-output.txt` (the viewcontroller wave, plan 2, Task 6: defects 381-387) is printed by a probe of `WallController` (compiled with `-g` and the stub) that is an interpreter:
+`scenarios.txt` beside it holds the scenarios (a title and commands: walls, preferences, a selection, `new`, `call <target>.<method> <args>`, `state`, `modify`, `undo`, `redo`), the program plays each by reflection on
+the bb90e71 controller, its baseboard and texture controllers and the `Wall` model and prints a section, and `tests/unit/support/wall-scenarios.mjs` (its header describes every command and value) plays the same file
+on the core for `WallController.test.mjs`, which compares each section line by line. A fixture is regenerated when `scenarios.txt` changes (its `#` lines give the commands); it needs the sources of bb90e71 like the others.
+
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a

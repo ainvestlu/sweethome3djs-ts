@@ -732,8 +732,8 @@ dialogs are stubs: item 15)
     core passes the null to `PropertyChangeSupport`, which ignores it. Fixed in plan 1's files by defects 318-324 (`BaseboardChoiceController`,
     `PageSetupController`, `TextureChoiceController`, `ModelMaterialsController`, `AbstractPhotoController`, `VideoController`,
     `WizardController`; ruling V1-T6-R1, `docs/FORK.md`). *Done in plan 2, Task 3: `CompassController` 348, `ObserverCameraController` 352, `Home3DAttributesController` 354; Task 4: `LevelController` 358,
-    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376.* Still carried, one number per class when its plan
-    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `RoomController`, `WallController` (plan 2); `HomeFurnitureController` (plan 3);
+    `UserPreferencesController` 360; Task 5: `PolylineController` 366, `LabelController` 369, `DimensionLineController` 376; Task 6: `WallController` 383.* Still carried, one number per class when its plan
+    reaches it (checked with `grep "public addPropertyChangeListener(property"`): `RoomController` (plan 2, Task 7); `HomeFurnitureController` (plan 3);
     `PlanController` (plan 4). `Home` and
     `HomeObject` take a property name string, not an enum: they are not the idiom.
 
@@ -922,6 +922,42 @@ dialogs are stubs: item 15)
 - **V2-T5-N:** no other mismatch found in the three files: every setter, event order, state of a selection, creation, modify with undo and redo (the model's events included), view call, unboxing and null of
   `tests/unit/fixtures/shape-controllers/java-output.txt` matches OpenJDK 21 apart from defects 364-380 and the carried items 46 and 47 (and 43 for inches such as 3.5); the event order of `setDistanceToEndPoint` matched only after defect 380. Integer parameters given non-integers by a
   JS caller are not Java-legal and not handled.
+
+**Rulings of viewcontroller plan 2, Task 6** (`WallController`; defects 381-387)
+- **V2-T6-1:** item 6 for `WallController` (V2-D): its four arrows (`toDegrees` in `updateProperties`; `toRadians` in `updateLength`, `getArcLength` and `modifyWalls`) became `Math.toDegrees` and `Math.toRadians`
+  at stage 2, each under Java's `(float)` cast, with **no defect number** for the arrows: every finite float (all 2^32 bit patterns, about 26 s of JavaScript, a scratch tool) goes through the arrow and through
+  the bridge to the same float after the cast, for both directions, so no test can be red before the change. The cast itself is a separate mismatch with a witness (an arc extent of `9.8E-45` degrees is a float zero
+  in radians): defect 386, in `modifyWalls` only, the one place where a double result reaches a comparison (`updateLength`'s and `getArcLength`'s go to `Wall.setArcExtent`, which rounds; `updateProperties`'s goes to
+  `setArcExtentInDegrees`, defect 381). Review Focus 4 is pinned for the wall by the arc scenarios (45, 90, 0.5 radians read as 28.64789 degrees, `9.8E-45`) against OpenJDK 21. Cost if wrong: V2-D asked for a
+  value where the arrow and Java differ per class and the wall has none, as the compass (V2-T3-1).
+- **V2-T6-2:** a Java `!=` on two boxes reads as a value comparison for the calls of a JS caller, as V2-T4-1 and V2-T5-1: the thirteen `Float` setters take `Math.fround` and compare with `Object.is` (defect 381); the
+  `Integer`, `Boolean`, enum, texture and pattern setters compare by value or identity (V1-T6-1). Java's own chained calls hand fresh boxes in one place only that shows: `setLength` and `setDistanceToEndPoint`
+  give `setXEnd` and `setYEnd` `(float)(...)` values, so those setters run their body and derive the length and the distance again (defect 384, a `fresh` parameter). The other fresh boxes cannot show: `updateLength`'s
+  `wall.getLength()` and `updateDistanceToEndPoint`'s `(float)Point2D.distance(...)` go to setters whose `updateEndPoint` is false (they store and fire, `java.beans` filters equal values), `updateProperties` runs from
+  the constructor only (every field is still null, so a fresh box differs from it as the value does), and `setShape`'s `Math.max` reaches `BaseboardChoiceController.setMaxHeight`, whose body stores and fires. A 60 000-run
+  differential found none (V2-T6-6). Cost if wrong: a JS caller repeating a held value gets no body (the `LEVELS` event of V2-T4-1; here none: `setLeftSideColor` and the paint setters would run their cascade).
+- **V2-T6-3:** the test is a scenario file read by two interpreters, not hand-written pairs of Java and JavaScript: `tests/unit/fixtures/wall-controller/scenarios.txt` (commands, `tests/unit/support/wall-scenarios.mjs`
+  describes them) is played by reflection on the bb90e71 controllers by the program of `java-output.txt`'s `#` lines and on the core by the test, which compares each section line by line. A boxed argument equal to the
+  value its getter holds is passed as the held box by the Java side (V1-T6-1); `d:<n>` is a double the JS caller passes where Java passes the float it casts to; `in:<n>` is n inches in centimetres (only values whose
+  float and double results agree: 10.5, 0.5, 1.25, 96, 4, 0.0625, 0.03125; item 43 for the others); `pat:<name>` is a texture with no `equals`, as the application's default patterns are. Cost: the interpreter is test code
+  that a Java change would not follow; the scenarios are the specification.
+- **V2-T6-4:** `WallController.patternEquals` is a private typed `Object.equals` (the pattern's own `equals`, else the identity: `DefaultPatternTexture`, the application's default wall pattern, has none), after Java's
+  `NullPointerException` for a null pattern (defect 387). The older constructor test's preferences gained a wall pattern, as the application's always have. Cost: a second place that knows `TextureImage` has no `equals`
+  (`HomeTexture` casts the same way).
+- **V2-T6-5:** Java's private statics `doModifyWalls`, `undoModifyWalls` and `moveWallPoints` are public in the core (the nested undoable edit calls them, as `DimensionLineController`'s); `updateProperties` is
+  protected as Java's; the public `setLength`, `setDistanceToEndPoint`, `setXEnd` and `setYEnd` take Java's private boolean and the `fresh` flag as optional trailing parameters (one method for the two Java shapes). Cost: a
+  wider API.
+- **V2-T6-6:** a 60 000-run differential (random walls, one or two, joined or not, with floats such as `NaN`, `-0`, `1e-44`, `16777217`; random setters, baseboard and texture controller calls, `modifyWalls`, undo and redo;
+  the controller's events, its state and the walls' own events compared line by line with the bb90e71 controller; a scratch tool, not kept) ends with 100 runs that differ, all in the end abscissa: `Math.cos` of the
+  core (V8) and of Java differ in the last bit near pi/2, so an `X_END` of a few 1e-16 or 1e-30 takes another sign (ruling V2-CTRL-1: a strict-trig bridge is out of plan 2's scope; cost if wrong: near-vertical walls given
+  a length or a distance can end 1e-16 cm apart). Task 8 carries it. The first 3 000-run version of it (before the seven fixes) found 665 differing runs.
+- **V2-T6-7:** Review Focus of the task: 1 (undo and redo) is pinned by the modify scenarios, with the walls' own events (`M` lines) in Java's order, one per edit class (paints, baseboards, heights, arc, joined walls,
+  top, thickness); 2 (a selection that differs) by the construction scenarios (a field left empty leaves each wall's value: "changes nothing when the selection shares no value"); 3 (lengths in the user's unit) by the inch
+  scenario (10.5, 0.5, 1.25, 96, 0.0625, 0.03125 and 4 inches through the setters, modify, undo and redo; 3.5 inches avoided, item 43); 4 (angles in degrees) by V2-T6-1; 5 (levels) does not apply: the wall controller reads no level.
+- **V2-T6-N:** no other mismatch found in the file: every setter and its events, the states of the selections, the sides' paints, the baseboards through `BaseboardChoiceController`, the shapes and the heights, modify with
+  undo and redo and `moveWallPoints` at both ends of a joined wall, the null property and the null pattern of `tests/unit/fixtures/wall-controller/java-output.txt` match OpenJDK 21 apart from defects 381-387 and the
+  libm last bit of V2-T6-6; `Home.getWallHeight()` is a double for `new Home(262.3)` (item 47), the inch values beyond the six above follow item 43. The core's `UnsupportedOperationException` is a bridge with no
+  `__classes`, so the test names it `java.lang.UnsupportedOperationException` itself (page code, `sh3djs/src/core.js`).
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
@@ -1141,7 +1177,7 @@ is typed by the checker (`docs/AUDIT.md`, the same section).
    `Math.toRadians(10)`, the same doubles as the arrows (no defect; `docs/FORK.md`, "Findings left unfixed"). The 41 in the
    controllers wait for their wave (P4-B).
    *The 41 in the controllers carried* (ruling P4-B): next wave, item 6. *Done in plan 2, Task 3 for `CompassController` (6, no defect number:
-   V2-T3-1) and `ObserverCameraController` (6, defect 350); `WallController` 4, `PlanController` 22, `HomeController3D` 1 and
+   V2-T3-1) and `ObserverCameraController` (6, defect 350); Task 6: `WallController`'s 4 (no defect number: V2-T6-1); `PlanController` 22, `HomeController3D` 1 and
    `HomeFurnitureController` 2 stay.*
 7. `CatalogPieceOfFurniture.compareTo`: Java's collator is PRIMARY (`CatalogPieceOfFurniture.java:84-85`), the converted one
    `localeCompare` at its default sensitivity, as `CatalogTexture`'s before defect 26, so pieces whose names differ by case or accents
