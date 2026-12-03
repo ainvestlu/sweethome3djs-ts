@@ -427,6 +427,19 @@
 #         invoke(x, target(x, tk[1].substring(0, dot)), tk[1].substring(dot + 1), tk, 2);
 #         break;
 #       }
+#       case "observerstate": case "topstate": {
+#         // observerstate|topstate <method> <args>: a call on the controller's observer or top camera state (protected getter, private class)
+#         Method g = HomeController3D.class.getDeclaredMethod(tk[0].equals("topstate") ? "getTopCameraState" : "getObserverCameraState");
+#         g.setAccessible(true);
+#         Object state = g.invoke(x.c);
+#         Method m = find(state, tk[1], tk.length - 2);
+#         m.setAccessible(true);
+#         Object[] args = new Object[tk.length - 2];
+#         for (int i = 0; i < args.length; i++) args[i] = parse(x, tk[2 + i], m.getParameterTypes()[i]);
+#         Object result = m.invoke(state, args);
+#         if (m.getReturnType() != void.class) line("R " + v(x, result));
+#         break;
+#       }
 #       case "state": {
 #         StringBuilder b = new StringBuilder("S cam=" + x.id(home.getCamera()) + " top=" + cam(x, home.getTopCamera()) + " obs=" + cam(x, home.getObserverCamera()) + " stored=[");
 #         boolean first = true;
@@ -3579,3 +3592,64 @@ V closest 100 200
 V world 100 200
 A call c.setDuplicationActivated true
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "this.movedItemsDeltaX" is null
+@ the top camera keeps a width of 100 or more as Java's float difference says, a wall from -52.4316520690918 to 47.56834411621094 (HC3:1191-1194, defect 415)
+A prefs unit CENTIMETER
+A wall w1 -52.4316520690918 0 47.56834411621094 0 10 250
+A listen top
+A new
+M top X 50.0 -2.4317389
+M top Y 1050.0 971.7186
+M top Z 1010.0 1096.7186
+A state
+S cam=top top=Camera(-2.4317389 971.7186 1096.7186 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.rotateCameraYaw 0.3
+M top YAW 3.1415927 3.4415927
+M top X -2.4317389 -289.59415
+M top Y 971.7186 928.31824
+@ the top camera keeps a width of 100 or more as Java's float difference says, a wall from -44.46935272216797 to 55.530643463134766 (HC3:1191-1194, defect 415)
+A prefs unit CENTIMETER
+A wall w1 -44.46935272216797 0 55.530643463134766 0 10 250
+A listen top
+A new
+M top X 50.0 5.5305605
+M top Y 1050.0 971.5201
+M top Z 1010.0 1096.52
+A state
+S cam=top top=Camera(5.5305605 971.5201 1096.52 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.rotateCameraYaw 0.3
+M top YAW 3.1415927 3.4415927
+M top X 5.5305605 -281.5732
+M top Y 971.5201 928.12854
+@ the top camera keeps a width of 100 or more as Java's float difference says, a wall from -45.31328201293945 to 54.68671417236328 (HC3:1191-1194, defect 415)
+A prefs unit CENTIMETER
+A wall w1 -45.31328201293945 0 54.68671417236328 0 10 250
+A listen top
+A new
+M top X 50.0 4.686631
+M top Y 1050.0 971.53955
+M top Z 1010.0 1096.5396
+A state
+S cam=top top=Camera(4.686631 971.53955 1096.5396 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.rotateCameraYaw 0.3
+M top YAW 3.1415927 3.4415927
+M top X 4.686631 -282.42288
+M top Y 971.53955 928.1471
+@ the top camera keeps a depth of 100 or more as Java's float difference says, a wall from y -51.328548431396484 to 48.67144775390625 (HC3:1195-1198, defect 415)
+A prefs unit CENTIMETER
+A wall w1 0 -51.328548431396484 0 48.67144775390625 10 250
+A listen top
+A new
+M top X 50.0 -8.50075E-5
+M top Y 1050.0 971.0439
+M top Z 1010.0 1097.3724
+A state
+S cam=top top=Camera(-8.50075E-5 971.0439 1097.3724 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL
+A call c.rotateCameraPitch 0.2
+M top PITCH 0.7853982 0.9853982
+M top X -8.50075E-5 -6.6424625E-5
+M top Y 971.0439 758.4806
+M top Z 1097.3724 1271.1704
+A call c.rotateCameraYaw 0.3
+M top YAW 3.1415927 3.4415927
+M top X -6.6424625E-5 -224.53899
+M top Y 758.4806 724.54486

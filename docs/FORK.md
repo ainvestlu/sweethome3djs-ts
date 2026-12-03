@@ -652,6 +652,7 @@ the 15 counted are, in order:
 | 412 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.ObserverCameraState` took its commands' deltas as doubles and multiplied the sines and cosines unrounded, where Java's parameters and casts are floats | `git log --grep "(V3-T4, defect 412)"` |
 | 413 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` took the mouse's coordinates as doubles and computed the ratios, angles and deltas of a drag in doubles, where Java's parameters and arithmetic are floats | `git log --grep "(V3-T4, defect 413)"` |
 | 414 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` handed the 3D view `Math.round` of the mouse's coordinates, where Java's `Math.round(float)` gives an `int` (0 for NaN, the integer range's ends for the huge, 0 for -0.4) | `git log --grep "(V3-T4, defect 414)"` |
+| 415 | viewcontroller wave, plan 3, Task 4 fix round 1 (V3-T4-F1): `HomeController3D.TopCameraState` compared the minimum width and depth of the bounds with double differences, where Java subtracts floats | `git log --grep "(V3-T4, defect 415)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6292,8 +6293,7 @@ the hit-test queries, item 24, are out of scope).
 
 - The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-controller-3d/java-output.txt`, `scenarios.txt`: 105 scenarios, the program in the fixture's `#` lines; the commands are
   described in `tests/unit/support/home3d-scenarios.mjs`: the cameras of both states, the stored cameras and their events, the levels' listeners, the aerial view over every kind of item, the selection,
-  the mouse's state machine against a real `PlanController` whose calls are traced, the touch keys, the nulls of the constructors and of the stored cameras) apart from defects 408-414 and the three
-  carried items below. Rulings V3-T4-1 to V3-T4-9 and V3-T4-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 3". Item 6's arrow closes for the class with no defect number (V3-T4-5), item 30 for
+  the mouse's state machine against a real `PlanController` whose calls are traced, the touch keys, the nulls of the constructors and of the stored cameras) apart from defects 408-415 and the carried items below. Rulings V3-T4-1 to V3-T4-9 and V3-T4-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 3". Item 6's arrow closes for the class with no defect number (V3-T4-5), item 30 for
   the class (V3-E).
 - Wrong on one point: the stage-1 commit's message (b5fe9f6) says the fixture's scenarios number 89; it holds 104 at that commit (105 now).
 - Item 6, the witness search: the arrow was `x * Math.PI / 180` for 2 and 120 degrees (`HomeController3D.java:1489`, `Math.toRadians(2)` and `Math.toRadians(120)`). Java's `toRadians` multiplies by
@@ -6303,12 +6303,22 @@ the hit-test queries, item 24, are out of scope).
   (the `PC` lines of both traces equal), 10 of the first 200 random drags (`fuzz`: one or two pieces moved, raised or turned, mouse or touch) end with a piece whose x, y, elevation or angle differs from Java's
   in the last bits (`-232.70001` against `-232.69998`; `7.2` against `7.2000003`; `5.759587` against `5.7595863`), and the top camera that follows the moved pieces differs the same way. The drag
   witnesses of defect 413 therefore compare the `PC` lines, not the furniture.
-- Carried, no witness, in `HomeController3D.TopCameraState`: Java compares `MIN_WIDTH > upper [0] - lower [0]` (and the depth and height) in floats (`HomeController3D.java:1191`, `:1195`, `:1199`), the core in doubles. For two
-  floats near 100 apart with one of them near 0 the float difference rounds to 100 for about one random pair in seven, so the two tests can disagree; the bounds the disagreeing branch would then change differ by
-  under 1e-5, which the camera's float rounding absorbs: none of 13 000 random homes (3 000 + 4 000 + 6 000, the last with walls 100 minus 8e-6 or less wide, deep or high) showed a difference. A `Math.fround` at each of the three comparisons
-  would be Java's and no test could pin it.
+- The float comparisons of the minimum bounds first carried here as "no witness" had one: defect 415 (V3-T4-F1).
 - Carried, page code (Steps 2 and 3): `sh3djs/src/viewHome.js:361` calls `new HomeController3D(home, previewComponent.preferences)` with two arguments, which no constructor of Java or of the core takes (the audit
   lists it as unverified, not live); the controller's six-argument constructor is the one `HomeController.ts:543` and the page use.
+
+### HomeController3D.TopCameraState compared the minimum bounds with double differences (2026-12-03, viewcontroller wave, plan 3, Task 4 fix round 1; defect 415)
+
+- Java: when the home has walls, the bounds are kept at least 100 wide, 100 deep and 20 high: `if (MIN_WIDTH > this.aerialViewBoundsUpperPoint [0] - this.aerialViewBoundsLowerPoint [0])`
+  (`HomeController3D.java:1191`, `:1195`, `:1199`), a difference of two floats that is itself a float.
+- Before: the core subtracted in doubles. When the exact difference lies in (100 - half a float step, 100), Java's float difference is 100, so Java leaves the bounds and the core re-centres them, which
+  moves the centre by about 2e-6 and the camera's x by a float step (a wall from -52.4316520690918 to 47.56834411621094: Java `-2.4317389` then `-289.59415`, the core `-2.4317408` and
+  `-289.59418`, printed by OpenJDK 21). It needs bounds of different magnitudes (a home that straddles 0): the first corpus of ruling V3-T4-6 (all bounds far from 0) could not show it, and its claim that
+  the camera's rounding absorbs the difference was wrong.
+- After: `Math.fround` at the three differences. The height one has no witness: with the selection empty the lower z of the bounds is always 0 (every item's `minZ` is clamped at 0), so the difference is exact.
+- Reach: every top camera placement of a home with walls.
+- Proof: "the top camera keeps a width of 100 or more as Java's float difference says" for three walls (the first from -52.4316520690918, the others -44.46935272216797 to 55.530643463134766 and
+  -45.31328201293945 to 54.68671417236328) and "... a depth ..." for a wall along y (`HomeController3D.test.mjs`), red before the fix; the width and depth `Math.fround` removed in turn turn them red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

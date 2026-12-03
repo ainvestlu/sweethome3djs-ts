@@ -913,8 +913,7 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
 - **V3-T4-4 (the plan controller of the six-argument constructor):** assigned with the other fields before the states are entered, Java assigns it after (`HomeController3D.java:100-109`). Nothing reads it
   while a state is entered (`enter()` consults the preferences and the home only, `isEditingState()` the moved items). Cost if wrong: none observable today.
 - **V3-T4-5 (item 6, no defect number):** the arrow of `modifyFieldOfView` is `Math.toRadians` at stage 2; the witness search is exhaustive (two constants, the same double under both formulas). Cost if wrong: none.
-- **V3-T4-6 (not fixed, no witness):** the three float comparisons of the minimum bounds (`docs/FORK.md`, "HomeController3D, the rest of Task 4"). Cost if wrong: a camera one float step off Java's for a
-  home whose walls measure 100 minus a few millionths.
+- **V3-T4-6 (withdrawn, defect 415; ruling V3-T4-F1):** the three float comparisons of the minimum bounds were first left as unwitnessed. They have a witness (bounds that straddle 0), and are defect 415.
 - **V3-T4-7 (a Java NullPointerException the strict types make explicit):** `setDuplicationActivated`'s compound assignments on a start point or a delta that no move has set throw `TypeError`s with OpenJDK's
   messages (`Cannot load from float array because "this.movedItemsStartPoint" is null`; `Cannot invoke "java.lang.Float.floatValue()" because "this.movedItemsDeltaX" is null`), pinned by a section
   that both programs print. Before stage 3 they threw the runtime's own `TypeError` (the section passed, the tests ignore a runtime message). Cost if wrong: a message.
@@ -923,7 +922,7 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   class's outer instance. Cost if wrong: a member callable from outside.
 - **V3-T4-9 (the invariants of a drag are casts):** the pieces, points and view a press establishes are read in `moveMouse`, `releaseMouse` and the camera accessors through `as` with a comment, not through
   branches that no call can take (they would stay uncovered). Cost if wrong: a state driven out of order by a test double would fail with the runtime's `TypeError`, as before.
-- **V3-T4-N (no other mismatch):** besides the seven defects and the carried items above, the 105 scenarios and the random corpora (12 500 top and aerial homes, large, small and with levels, 4 000 observers, 1 500 drags, 13 000 near-threshold bounds) found no difference in `HomeController3D`: checked reach, the model classes it reads (`Camera`, `ObserverCamera`, `Level`, `Wall`, `Room`, `Polyline`,
+- **V3-T4-N (no other mismatch):** besides defects 408-415 and the carried items above, the 105 scenarios and the random corpora (12 500 top and aerial homes, large, small and with levels, 4 000 observers, 1 500 drags) found no difference in `HomeController3D` (the near-threshold corpus of 13 000 homes missed defect 415: all its bounds were far from 0; the reviewer's witness found it): checked reach, the model classes it reads (`Camera`, `ObserverCamera`, `Level`, `Wall`, `Room`, `Polyline`,
   `DimensionLine`, `Label`, `HomePieceOfFurniture`, `HomeFurnitureGroup`, `Home`) were already rounded (V3-T3-N). Item 30 closes for the class (V3-E, the arm removed at stage 2); item 6 closes for the class
   (V3-T4-5); the setter-to-setter list: `HomeController3D` calls no setter of its own with a computed box (the camera's setters are the model's, called with floats). Cost if wrong: a defect found later.
 

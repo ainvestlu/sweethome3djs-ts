@@ -1672,3 +1672,32 @@ call c.moveMouse 130 215
 call c.releaseMouse 130 215
 call c.pressMouse 100 200 1 false false false false e:TOUCH
 call c.setDuplicationActivated true
+@ the top camera keeps a width of 100 or more as Java's float difference says, a wall from -52.4316520690918 to 47.56834411621094 (HC3:1191-1194, defect 415)
+prefs unit CENTIMETER
+wall w1 -52.4316520690918 0 47.56834411621094 0 10 250
+listen top
+new
+state
+call c.rotateCameraYaw 0.3
+@ the top camera keeps a width of 100 or more as Java's float difference says, a wall from -44.46935272216797 to 55.530643463134766 (HC3:1191-1194, defect 415)
+prefs unit CENTIMETER
+wall w1 -44.46935272216797 0 55.530643463134766 0 10 250
+listen top
+new
+state
+call c.rotateCameraYaw 0.3
+@ the top camera keeps a width of 100 or more as Java's float difference says, a wall from -45.31328201293945 to 54.68671417236328 (HC3:1191-1194, defect 415)
+prefs unit CENTIMETER
+wall w1 -45.31328201293945 0 54.68671417236328 0 10 250
+listen top
+new
+state
+call c.rotateCameraYaw 0.3
+@ the top camera keeps a depth of 100 or more as Java's float difference says, a wall from y -51.328548431396484 to 48.67144775390625 (HC3:1195-1198, defect 415)
+prefs unit CENTIMETER
+wall w1 0 -51.328548431396484 0 48.67144775390625 10 250
+listen top
+new
+state
+call c.rotateCameraPitch 0.2
+call c.rotateCameraYaw 0.3

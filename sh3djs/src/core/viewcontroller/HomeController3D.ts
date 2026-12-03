@@ -1192,15 +1192,15 @@ namespace HomeController3D {
             } else if (containsVisibleWalls && selectionEmpty) {
                 // If home contains walls, ensure bounds are always minimum 1 meter wide centered in middle of 3D view
                 const { lower, upper } = this.getBounds();
-                if (this.MIN_WIDTH > upper[0] - lower[0]) {
+                if (this.MIN_WIDTH > Math.fround(upper[0] - lower[0])) { // a float difference (defect 415)
                     lower[0] = Math.fround(this.aerialViewCenter(0) - this.MIN_WIDTH / 2);
                     upper[0] = Math.fround(lower[0] + this.MIN_WIDTH);
                 }
-                if (this.MIN_DEPTH > upper[1] - lower[1]) {
+                if (this.MIN_DEPTH > Math.fround(upper[1] - lower[1])) { // a float difference (defect 415)
                     lower[1] = Math.fround(this.aerialViewCenter(1) - this.MIN_DEPTH / 2);
                     upper[1] = Math.fround(lower[1] + this.MIN_DEPTH);
                 }
-                if (this.MIN_HEIGHT > upper[2] - lower[2]) {
+                if (this.MIN_HEIGHT > Math.fround(upper[2] - lower[2])) { // a float difference (defect 415)
                     lower[2] = Math.fround(this.aerialViewCenter(2) - this.MIN_HEIGHT / 2);
                     upper[2] = Math.fround(lower[2] + this.MIN_HEIGHT);
                 }

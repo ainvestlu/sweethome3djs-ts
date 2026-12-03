@@ -19,6 +19,7 @@
 //                                    argument named home, plan, prefs, factory or undo after null= is null (the content manager always is)
 //   newlevel <id> <name> <elevation> <floorThickness> <height>   makes a level that is not added to the home
 //   call <target>.<method> <args>    a call on c (the controller), home, env, prefs, top, obs or an item id; its result prints as "R <value>"
+//   observerstate|topstate <method> <args>   a call on the controller's observer or top camera state, its result printing as "R <value>"
 //   state | pieces | levels | undo <i> | redo <i>
 // A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), c:<hex> (an Integer colour),
 // true or false, e:<NAME> (a constant of the enum the method takes), s:<text> (a string, _ is a space), i:<id> (an item), list:<id>,<id> (a List of items).
@@ -324,6 +325,14 @@ export function playScenario(page, commands, makePreferences) {
         const method = tk[1].slice(dot + 1);
         const target = name === 'c' ? c : items.get(name);
         const result = target[method](...tk.slice(2).map((s) => parse(s, method)));
+        if (result !== undefined) {
+          t.line(`R ${v(result)}`);
+        }
+        break;
+      }
+      case 'observerstate':
+      case 'topstate': {
+        const result = (tk[0] === 'topstate' ? c.getTopCameraState() : c.getObserverCameraState())[tk[1]](...tk.slice(2).map((s) => parse(s, tk[1])));
         if (result !== undefined) {
           t.line(`R ${v(result)}`);
         }
