@@ -207,3 +207,26 @@ test('HomeShelfUnit.setShelfElevations throws Java\'s NullPointerException messa
   assert.throws(() => new HomeShelfUnit(catalogShelf()).setShelfElevations(null),
     nullPointer('Cannot read the array length because "shelfElevations" is null'));
 });
+
+test('setShelfElevations takes the floats of the doubles given: it stores, fires and compares them (HS:99-109, defect 398)', () => {
+  // HS:99 `float [] shelfElevations`: a double that is not a float (0.3, 94.4, 1/3) is its float; HS:100 compares floats, HS:104-107 stores
+  // a clone and fires the array itself
+  const f = Math.fround;
+  const unit = new HomeShelfUnit(catalogShelf());
+  const events = eventsOf(unit);
+  const doubles = pageArray(page, [0.3, 94.4, 1 / 3]);
+  unit.setShelfElevations(doubles);
+  assert.deepEqual(plain(unit.getShelfElevations()), [f(0.3), f(94.4), f(1 / 3)]);
+  assert.equal(events.length, 1);
+  assert.deepEqual(plain(events[0][1]), [30, 70]);
+  assert.deepEqual(plain(events[0][2]), [f(0.3), f(94.4), f(1 / 3)]);
+  assert.equal(doubles[0], 0.3, 'the caller\'s array is not changed');
+  // the double twin of the stored floats, and the floats themselves, change nothing
+  unit.setShelfElevations(pageArray(page, [0.3, 94.4, 1 / 3]));
+  unit.setShelfElevations(pageArray(page, [f(0.3), f(94.4), f(1 / 3)]));
+  assert.equal(events.length, 1);
+  // a float array is the array fired, as in Java (HS:107)
+  const floats = pageArray(page, [f(0.7), 2]);
+  unit.setShelfElevations(floats);
+  assert.equal(events[1][2], floats);
+});

@@ -635,6 +635,7 @@ the 15 counted are, in order:
 | 395 | viewcontroller wave, plan 2, final review fix wave: `RoomController.computeIntersection` subtracted in doubles the four coordinate differences Java subtracts as floats before its `1E-4` test, so `splitWalls` split a wall at a point Java leaves alone | `git log --grep "(V2-FR, defect 395)"` |
 | 396 | viewcontroller wave, plan 2, final review fix wave: `UserPreferencesController.setAutoSaveDelayForRecovery` fired the old delay as it was, where Java fires the `float` its `int` becomes (`2147483647` as `2.1474836E9`) | `git log --grep "(V2-FR, defect 396)"` |
 | 397 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructor of `Transformation` held the doubles of its matrix, where Java's `float [][]` parameter holds floats | `git log --grep "(V3-T3, defect 397)"` |
+| 398 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): `HomeShelfUnit.setShelfElevations` stored and fired the doubles given, where Java's `float []` parameter holds floats | `git log --grep "(V3-T3, defect 398)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6048,6 +6049,18 @@ the hit-test queries, item 24, are out of scope).
   matrix and a null row stay null, as before (the other methods throw where Java's does).
 - Proof: "the matrix is the floats of the doubles given, and a matrix of floats is kept as given (TR:34-43, defect 397)"
   (`Transformation.test.mjs`), red before the fix.
+
+### HomeShelfUnit.setShelfElevations held and fired the doubles it was given (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 398)
+
+- Java: `setShelfElevations(float [] shelfElevations)` (`HomeShelfUnit.java:99-109`) compares with `Arrays.equals` (`:100`), stores a clone
+  (`:104-106`) and fires the array it was given (`:107`); a Java `float []` holds floats.
+- Before: `setShelfElevations([0.3, 94.4])` stored `0.3` and `94.4` and fired them, where Java's floats are `0.30000001192092896` and
+  `94.4000015258789`; a later call with the same doubles fired again where the float twin does not.
+- After: a non-null array goes through `Float.toFloatArray` first (ruling V1-T7-1): the caller's array when it holds only floats, else a
+  rounded copy; the clone, the comparison and the event use it. A null array keeps its two `NullPointerException` throws (`:101`, `:104`).
+  The constructor's `shelfUnit.getShelfElevations()` (`:81`) takes no parameter and is unchanged.
+- Proof: "setShelfElevations takes the floats of the doubles given: it stores, fires and compares them (HS:99-109, defect 398)"
+  (`HomeShelfUnit.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

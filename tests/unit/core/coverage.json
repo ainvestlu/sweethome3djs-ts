@@ -1255,12 +1255,12 @@
   },
   "sh3djs/src/core/model/HomeShelfUnit.ts": {
     "lines": {
-      "covered": 171,
-      "total": 171
+      "covered": 175,
+      "total": 175
     },
     "branches": {
-      "covered": 33,
-      "total": 37
+      "covered": 34,
+      "total": 38
     },
     "functions": {
       "covered": 7,
