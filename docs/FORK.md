@@ -613,6 +613,7 @@ the 15 counted are, in order:
 | 373 | viewcontroller wave, plan 2, Task 5: `DimensionLineController(Home, float, float, ...)` held the doubles of its point where Java's `Float` fields hold floats | `git log --grep "(V2-T5, defect 373)"` |
 | 374 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s ten Float setters held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 374)"` |
 | 375 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.updateProperties` compared the lines' coordinates, offsets, font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 375)"` |
+| 376 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 376)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5675,6 +5676,16 @@ the hit-test queries, item 24, are out of scope).
   comparisons of the elevations in the orientation search (`==` on floats, `:249-256`) are unchanged.
 - Proof: "DimensionLineController(Home, ...) compares coordinates, offsets, pitches and font sizes as Float.equals does ... (DLC:176-318 ...)"
   (`DimensionLineController.test.mjs`), red before the fix (the two `S` lines).
+
+### DimensionLineController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 376)
+
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`DimensionLineController.java:144-153`) call `property.name()`; a null
+  property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.DimensionLineController$Property.name()" because "property" is null`
+  (OpenJDK 21, `-g`; `tests/unit/fixtures/shape-controllers/java-output.txt`, `@ DLC null property`).
+- Before: the core passed the null on to its change support, which threw nothing.
+- After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354, 358 and 360).
+- Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... DimensionLineController.java:144-153 ...)"
+  (`DimensionLineController.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

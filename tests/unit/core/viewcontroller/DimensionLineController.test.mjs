@@ -410,6 +410,15 @@ test('DimensionLineController setColor, setVisibleIn3D and setEditableDistance f
   compare(t, 'DLC setters');
 });
 
+test('DimensionLineController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (DLC:144-153; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const s = new DimensionLineController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  const listener = () => {};
+  t.act('add null property', () => s.addPropertyChangeListener(null, listener));
+  t.act('remove null property', () => s.removePropertyChangeListener(null, listener));
+  compare(t, 'DLC null property');
+});
+
 test('DimensionLineController starts a line at the pitch (float)(-Math.PI / 2) and keeps the pitch of a PLAN line at 0 or (float)(Math.PI / 2) (DLC:120, 573-577; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);

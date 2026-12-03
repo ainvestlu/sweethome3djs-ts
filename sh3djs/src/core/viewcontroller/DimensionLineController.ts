@@ -172,6 +172,9 @@ class DimensionLineController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public addPropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.DimensionLineController$Property.name()" because "property" is null'); // Java's property.name() (defect 376)
+        }
         this.propertyChangeSupport.addPropertyChangeListener(/* name */property, listener);
     }
 
@@ -181,6 +184,9 @@ class DimensionLineController implements Controller {
      * @param {PropertyChangeListener} listener
      */
     public removePropertyChangeListener(property: any, listener: PropertyChangeListener) {
+        if (property == null) {
+            throw new TypeError('Cannot invoke "com.eteks.sweethome3d.viewcontroller.DimensionLineController$Property.name()" because "property" is null'); // Java's property.name() (defect 376)
+        }
         this.propertyChangeSupport.removePropertyChangeListener(/* name */property, listener);
     }
 
