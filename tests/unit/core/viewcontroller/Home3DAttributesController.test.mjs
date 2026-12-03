@@ -70,7 +70,7 @@ function environmentState(t, e) {
     + ` st=${t.value(e.getSkyTexture())} light=${e.getLightColor()} alpha=${t.float(e.getWallsAlpha())}`;
 }
 
-test('Home3DAttributesController\'s setters fire Java\'s events, the ground color putting the paint back to COLORED, and setWallsAlpha takes the float of its value (H3AC:197-290; defect 353)', () => {
+test('Home3DAttributesController\'s setters fire Java\'s events, the ground color putting the paint back to COLORED, and setWallsAlpha takes the float of its value (H3AC:183-311; defect 353)', () => {
   const t = tracer(page);
   const controller = new Home3DAttributesController(new Home(), preferences, t.viewFactory(), null, null);
   t.listenAll(controller, kinds);
@@ -99,7 +99,7 @@ test('Home3DAttributesController\'s setters fire Java\'s events, the ground colo
   assert.deepEqual(t.lines, javaSection('H3AC setters', 'environment-controllers'));
 });
 
-test('Home3DAttributesController\'s texture controllers are made lazily, once, and a texture chosen sets the TEXTURED paint (H3AC:89-123, 164-176)', () => {
+test('Home3DAttributesController\'s texture controllers are made lazily, once, and a texture chosen sets the TEXTURED paint (H3AC:88-124, 163-178)', () => {
   const t = tracer(page);
   const controller = new Home3DAttributesController(new Home(), preferences, t.viewFactory(), null, null);
   t.listenAll(controller, kinds);
@@ -126,7 +126,7 @@ test('Home3DAttributesController\'s texture controllers are made lazily, once, a
   assert.deepEqual(t.lines, javaSection('H3AC textures and view', 'environment-controllers'));
 });
 
-test('Home3DAttributesController(...) takes the textures, colors, light and walls alpha of the environment (H3AC:156-181)', () => {
+test('Home3DAttributesController(...) takes the textures, colors, light and walls alpha of the environment (H3AC:160-181)', () => {
   const t = tracer(page);
   const home = new Home();
   home.getEnvironment().setGroundColor(0xFF00FF00 | 0);
@@ -142,7 +142,7 @@ test('Home3DAttributesController(...) takes the textures, colors, light and wall
   assert.deepEqual(t.lines, javaSection('H3AC constructor with textures', 'environment-controllers'));
 });
 
-test('Home3DAttributesController.modify3DAttributes() changes the environment and posts one edit, whose undo and redo restore it in Java\'s order (H3AC:296-336; Review Focus 1; defect 353)', () => {
+test('Home3DAttributesController.modify3DAttributes() changes the environment and posts one edit, whose undo and redo restore it in Java\'s order (H3AC:313-350; Review Focus 1; defect 353)', () => {
   const t = tracer(page);
   const home = new Home();
   const environment = home.getEnvironment();
@@ -200,7 +200,7 @@ test('Home3DAttributesController.modify3DAttributes() changes the environment an
   assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection('H3AC modify', 'environment-controllers')));
 });
 
-test('Home3DAttributesController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (H3AC:128-140; defect 354)', () => {
+test('Home3DAttributesController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (H3AC:143-155; defect 354)', () => {
   // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/environment-controllers/java-output.txt, '@ NPL controllers')
   const t = tracer(page);
   const controller = new Home3DAttributesController(new Home(), preferences, t.viewFactory(), null, null);
@@ -210,7 +210,7 @@ test('Home3DAttributesController.addPropertyChangeListener and removePropertyCha
   assert.deepEqual(t.lines, javaActLines('NPL controllers', 'environment-controllers', (name) => name.startsWith('Home3DAttributesController ')));
 });
 
-test('Home3DAttributesController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (H3AC:136-140)', () => {
+test('Home3DAttributesController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (H3AC:150-155)', () => {
   const controller = new Home3DAttributesController(new Home(), preferences, recordingViewFactory(), null, null);
   const events = [];
   const listener = (ev) => events.push(ev.getPropertyName());

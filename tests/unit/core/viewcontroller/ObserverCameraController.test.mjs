@@ -127,7 +127,7 @@ function cameraState(t, home) {
     + ` fov=${t.float(o.getFieldOfView())} adj=${home.getEnvironment().isObserverCameraElevationAdjusted()}`;
 }
 
-test('ObserverCameraController\'s setters take the float of the value, as Java\'s float parameters do, and fire Java\'s events (OCC:127-216, 237-381; defect 349)', () => {
+test('ObserverCameraController\'s setters take the float of the value, as Java\'s float parameters do, and fire Java\'s events (OCC:130-195, 237-381; defect 349)', () => {
   const t = tracer(page);
   const controller = new ObserverCameraController(new Home(), preferences, t.viewFactory());
   t.listenAll(controller, kinds);
@@ -175,15 +175,15 @@ function angleScenario(name, yaws, degrees) {
   assert.deepEqual(t.lines, javaSection(name, 'environment-controllers'));
 }
 
-test('ObserverCameraController turns radians into whole degrees as Java\'s (int)Math.round(Math.toDegrees(...)) does, a long saturating before the int (OCC:253-259, 305-311, 357-363; defect 351)', () => {
+test('ObserverCameraController turns radians into whole degrees as Java\'s (int)Math.round(Math.toDegrees(...)) does, a long saturating before the int (OCC:267-276, 319-328, 372-381; defect 351)', () => {
   angleScenario('OCC saturation', BIG_YAWS, BIG_DEGS);
 });
 
-test('ObserverCameraController converts with Math.toRadians and Math.toDegrees, where the arrows x * Math.PI / 180 and x * 180 / Math.PI are an ulp off (OCC:243-248, 253-259; defect 350; Review Focus 4)', () => {
+test('ObserverCameraController converts with Math.toRadians and Math.toDegrees, where the arrows x * Math.PI / 180 and x * 180 / Math.PI are an ulp off (OCC:247, 273, 299, 325, 352, 378; defect 350; Review Focus 4)', () => {
   angleScenario('OCC ulp', ULP_YAWS, ULP_DEGS);
 });
 
-test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation by the selected level, and modifyObserverCamera() writes the camera and the environment (OCC:169-205, 389-421; defect 349)', () => {
+test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation by the selected level, and modifyObserverCamera() writes the camera and the environment (OCC:211-225, 394-421; defect 349)', () => {
   const t = tracer(page);
   const home = new Home();
   home.getObserverCamera().setZ(170);
@@ -235,7 +235,7 @@ test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation
   bare.setSelectedLevel(null);
   t.act('modify with no level', () => bareController.modifyObserverCamera());
   t.line(`S ${cameraState(t, bare)} ${controllerState(t, bareController)}`);
-  // a selected level the home does not hold: no first level, so the minimum elevation is 10 (OCC:399-402)
+  // a selected level the home does not hold: no first level, so the minimum elevation is 10 (OCC:403)
   const stray = new Home();
   stray.getObserverCamera().setZ(5);
   stray.setSelectedLevel(new Level('Stray', 100, 12, 250));
@@ -246,7 +246,7 @@ test('ObserverCameraController.setElevationAdjusted(boolean) moves the elevation
   assert.deepEqual(t.lines, javaSection('OCC levels and elevation', 'environment-controllers'));
 });
 
-test('ObserverCameraController makes its view lazily, once, and reads its home and view factory where Java does (OCC:80-95, 111-125)', () => {
+test('ObserverCameraController makes its view lazily, once, and reads its home and view factory where Java does (OCC:79-92, 111-125)', () => {
   const t = tracer(page);
   const home = new Home();
   const controller = new ObserverCameraController(home, preferences, t.viewFactory());
@@ -262,7 +262,7 @@ test('ObserverCameraController makes its view lazily, once, and reads its home a
   assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('OCC view and nulls', 'environment-controllers')));
 });
 
-test('ObserverCameraController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (OCC:97-109; defect 352)', () => {
+test('ObserverCameraController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (OCC:97-106; defect 352)', () => {
   // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/environment-controllers/java-output.txt, '@ NPL controllers')
   const t = tracer(page);
   const controller = new ObserverCameraController(new Home(), preferences, t.viewFactory());
@@ -272,7 +272,7 @@ test('ObserverCameraController.addPropertyChangeListener and removePropertyChang
   assert.deepEqual(t.lines, javaActLines('NPL controllers', 'environment-controllers', (name) => name.startsWith('ObserverCameraController ')));
 });
 
-test('ObserverCameraController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (OCC:105-109)', () => {
+test('ObserverCameraController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (OCC:104-106)', () => {
   const controller = new ObserverCameraController(new Home(), preferences, recordingViewFactory());
   const events = [];
   const listener = (ev) => events.push(ev.getPropertyName());

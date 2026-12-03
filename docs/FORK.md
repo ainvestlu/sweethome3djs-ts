@@ -5242,9 +5242,9 @@ the hit-test queries, item 24, are out of scope).
 
 ### CompassController held doubles where Java's fields are floats (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 346)
 
-- Java: `private float x, y, diameter, northDirectionInDegrees, latitudeInDegrees, longitudeInDegrees` (`CompassController.java:46-53`);
-  the six setters take a `float` (`:122`, `:139`, `:156`, `:189`, `:208`, `:227`) and compare with `!=` before firing; `updateProperties`
-  casts `(float)Math.toDegrees(...)` (`:105-107`) and `modifyCompass` `(float)Math.toRadians(...)` (`:276-278`).
+- Java: `private float x, y, diameter, northDirectionInDegrees, latitudeInDegrees, longitudeInDegrees` (`CompassController.java:52-59`);
+  the six setters take a `float` (`:132`, `:150`, `:168`, `:203`, `:222`, `:240`) and compare with `!=` before firing; `updateProperties`
+  casts `(float)Math.toDegrees(...)` (`:116-118`) and `modifyCompass` `(float)Math.toRadians(...)` (`:274-276`).
 - Before: the core stored and compared the double it was given (`setX(7.62)` fired `7.62`, Java `7.62` as the float `7.619999885559082`;
   the constructor's latitude was the double `51.46666726405625`, Java's float `51.466667`), so writing a float back fired where Java fires
   nothing, and an event carried a double no Java listener can see.
@@ -5257,7 +5257,7 @@ the hit-test queries, item 24, are out of scope).
 
 ### CompassController.setTimeZone(null) did not throw (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 347)
 
-- Java: `setTimeZone(String)` (`CompassController.java:239-246`) tests `!timeZone.equals(this.timeZone)`; a null zone throws `NullPointerException:
+- Java: `setTimeZone(String)` (`CompassController.java:258-264`) tests `!timeZone.equals(this.timeZone)`; a null zone throws `NullPointerException:
   Cannot invoke "String.equals(Object)" because "timeZone" is null` (OpenJDK 21, compiled with `-g`), before any change or event.
 - Before: `timeZone === this.timeZone` read nothing, so the null was stored and `TIME_ZONE` fired `'Asia/Tokyo' null`.
 - After: an explicit check throws a `TypeError` with Java's message (the idiom of defect 61); nothing changes and no event fires.
@@ -5266,7 +5266,7 @@ the hit-test queries, item 24, are out of scope).
 
 ### CompassController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 348)
 
-- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`CompassController.java:93-105`) call `property.name()`; a
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`CompassController.java:96-105`) call `property.name()`; a
   null property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.CompassController$Property.name()" because
   "property" is null` (OpenJDK 21, `-g`).
 - Before: the core passed the null on to its change support, which threw nothing.
@@ -5276,7 +5276,7 @@ the hit-test queries, item 24, are out of scope).
 
 ### ObserverCameraController held doubles where Java's fields are floats (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 349)
 
-- Java: `private float x, y, elevation, minimumElevation, yaw, pitch, fieldOfView` (`ObserverCameraController.java:55-65`); `setX`, `setY`,
+- Java: `private float x, y, elevation, minimumElevation, yaw, pitch, fieldOfView` (`ObserverCameraController.java:50-59`); `setX`, `setY`,
   `setElevation`, the private `setMinimumElevation` and the private `setYaw`, `setPitch` and `setFieldOfView` (reached by the public ones)
   take a `float` and compare with `!=` before firing; `updateProperties` passes `10 + levels.get(0).getElevation()`, a float sum, to
   `setMinimumElevation` (`:116-118`).
@@ -5292,8 +5292,8 @@ the hit-test queries, item 24, are out of scope).
 
 ### ObserverCameraController converted its angles with JSweet's arrows (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 350)
 
-- Java: the degrees setters pass `(float)Math.toRadians(degrees)` (`ObserverCameraController.java:249`, `:301`, `:353`) and the radians setters
-  `(int)Math.round(Math.toDegrees(radians))` (`:259`, `:311`, `:363`); OpenJDK 21's `Math.toRadians` and `Math.toDegrees` are one
+- Java: the degrees setters pass `(float)Math.toRadians(degrees)` (`ObserverCameraController.java:247`, `:299`, `:352`) and the radians setters
+  `(int)Math.round(Math.toDegrees(radians))` (`:273`, `:325`, `:378`); OpenJDK 21's `Math.toRadians` and `Math.toDegrees` are one
   multiplication by `0.017453292519943295` and by `57.29577951308232` (defects 59 and 60).
 - Before: the six conversions were JSweet's inline arrows `x * Math.PI / 180` and `x * 180 / Math.PI`, two roundings, one ulp off for some inputs.
   Found by exhaustive search (every positive float, and every int in both signs): the arrow and the bridge give different **floats** for
@@ -5307,8 +5307,8 @@ the hit-test queries, item 24, are out of scope).
 
 ### ObserverCameraController took the int of the degrees with JavaScript's wrap (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 351)
 
-- Java: `setYaw`, `setPitch` and `setFieldOfView` set the degrees to `(int)Math.round(Math.toDegrees(radians))` (`ObserverCameraController.java:259`,
-  `:311`, `:363`). `Math.round(double)` returns a `long` (NaN gives 0, a value of 2^63 or more `Long.MAX_VALUE`, one of -2^63 or less
+- Java: `setYaw`, `setPitch` and `setFieldOfView` set the degrees to `(int)Math.round(Math.toDegrees(radians))` (`ObserverCameraController.java:273`,
+  `:325`, `:378`). `Math.round(double)` returns a `long` (NaN gives 0, a value of 2^63 or more `Long.MAX_VALUE`, one of -2^63 or less
   `Long.MIN_VALUE`), and the `(int)` cast keeps the low 32 bits: `setYaw(1e30f)` sets the degrees to -1, `setYaw(-1e30f)` to 0,
   `setYaw(1e10f)` to 1727144763 (OpenJDK 21).
 - Before: the core wrote `Math.round(degrees) | 0`, JavaScript's modulo 2^32 of the double: 0 for 1e30 and for every value past 2^63 (their low bits
@@ -5319,7 +5319,7 @@ the hit-test queries, item 24, are out of scope).
 
 ### ObserverCameraController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 352)
 
-- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`ObserverCameraController.java:97-109`) call `property.name()`; a
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`ObserverCameraController.java:97-106`) call `property.name()`; a
   null property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.ObserverCameraController$Property.name()"
   because "property" is null` (OpenJDK 21, `-g`).
 - Before: the core passed the null on to its change support, which threw nothing.
@@ -5329,8 +5329,8 @@ the hit-test queries, item 24, are out of scope).
 
 ### Home3DAttributesController held a double walls alpha (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 353)
 
-- Java: `private float wallsAlpha` (`Home3DAttributesController.java:63`); `setWallsAlpha(float)` (`:274-280`) compares with `!=` before firing
-  `WALLS_ALPHA` and `modify3DAttributes` hands the float to the environment (`:289`, `:321`).
+- Java: `private float wallsAlpha` (`Home3DAttributesController.java:65`); `setWallsAlpha(float)` (`:298-304`) compares with `!=` before firing
+  `WALLS_ALPHA` and `modify3DAttributes` hands the float to the environment (`:327`, `:339-340`).
 - Before: the core stored and compared the double it was given (`setWallsAlpha(7.62)` fired `double(7.62)`, Java `7.62`).
 - After: `Math.fround` at entry of `setWallsAlpha` (defect 290's idiom), before the comparison. The color setters take `int`s and need nothing.
 - Proof: the "setters fire Java's events ... setWallsAlpha takes the float" and "modify3DAttributes() ... undo and redo" tests
@@ -5339,7 +5339,7 @@ the hit-test queries, item 24, are out of scope).
 
 ### Home3DAttributesController ignored a null property (2026-12-03, viewcontroller wave, plan 2, Task 3; defect 354)
 
-- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`Home3DAttributesController.java:128-140`) call `property.name()`; a
+- Java: `addPropertyChangeListener(Property, ...)` and `removePropertyChangeListener` (`Home3DAttributesController.java:146-155`) call `property.name()`; a
   null property throws `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.Home3DAttributesController$Property.name()"
   because "property" is null` (OpenJDK 21, `-g`).
 - Before: the core passed the null on to its change support, which threw nothing.

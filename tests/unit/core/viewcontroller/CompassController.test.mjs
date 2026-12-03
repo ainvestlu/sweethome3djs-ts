@@ -81,7 +81,7 @@ function compassState(t, c) {
     + ` lat=${t.float(c.getLatitude())} long=${t.float(c.getLongitude())} tz=${t.value(c.getTimeZone())}`;
 }
 
-test('CompassController\'s float setters take the float of the value, as Java\'s float parameters do, and fire Java\'s events (CC:117-262; defect 346)', () => {
+test('CompassController\'s float setters take the float of the value, as Java\'s float parameters do, and fire Java\'s events (CC:132-256; defect 346)', () => {
   const t = tracer(page);
   const controller = new CompassController(new Home(), preferences, t.viewFactory(), null);
   t.listenAll(controller, kinds);
@@ -102,7 +102,7 @@ test('CompassController\'s float setters take the float of the value, as Java\'s
   assert.deepEqual(t.lines, javaSection('CC setters', 'environment-controllers'));
 });
 
-test('CompassController.modifyCompass() changes the compass and posts one edit, whose undo and redo restore the floats in Java\'s order (CC:268-345; Review Focus 1; defect 346)', () => {
+test('CompassController.modifyCompass() changes the compass and posts one edit, whose undo and redo restore the floats in Java\'s order (CC:269-344; Review Focus 1; defect 346)', () => {
   const t = tracer(page);
   const home = new Home();
   const compass = home.getCompass();
@@ -123,7 +123,7 @@ test('CompassController.modifyCompass() changes the compass and posts one edit, 
     controller.setTimeZone('Europe/Paris');
   });
   t.act('modify', () => controller.modifyCompass());
-  // CC:276-278: the edit keeps the (float) of the radians, which the compass's own float setters would hide (it rounds them again)
+  // CC:274-276: the edit keeps the (float) of the radians, which the compass's own float setters would hide (it rounds them again)
   for (const field of ['newNorthDirection', 'newLatitude', 'newLongitude']) {
     assert.equal(Math.fround(undoSupport.edits[1][field]), undoSupport.edits[1][field], field);
   }
@@ -140,7 +140,7 @@ test('CompassController.modifyCompass() changes the compass and posts one edit, 
   assert.deepEqual(withUndoExceptions(t.lines), javaSection('CC modify', 'environment-controllers'));
 });
 
-test('CompassController converts the angles between degrees and radians as Java\'s (float)Math.toRadians and (float)Math.toDegrees do (CC:100-112, 276-278; Review Focus 4; defect 346)', () => {
+test('CompassController converts the angles between degrees and radians as Java\'s (float)Math.toRadians and (float)Math.toDegrees do (CC:110-120, 274-276; Review Focus 4; defect 346)', () => {
   const t = tracer(page);
   for (const d of DEGREES) {
     const home = new Home();
@@ -163,7 +163,7 @@ test('CompassController converts the angles between degrees and radians as Java\
   assert.deepEqual(t.lines, javaSection('CC angles', 'environment-controllers'));
 });
 
-test('CompassController makes its view lazily, once, and reads its home, view factory and undo support where Java does (CC:78-96, 268-281)', () => {
+test('CompassController makes its view lazily, once, and reads its home, view factory and undo support where Java does (CC:77-91, 269-282)', () => {
   const t = tracer(page);
   const home = new Home();
   const controller = new CompassController(home, preferences, t.viewFactory(), null);
@@ -188,7 +188,7 @@ test('CompassController makes its view lazily, once, and reads its home, view fa
   assert.deepEqual(...withoutRuntimeNpeMessages(t.lines, javaSection('CC view and nulls', 'environment-controllers')));
 });
 
-test('CompassController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (CC:100-105)', () => {
+test('CompassController.removePropertyChangeListener(Property, PropertyChangeListener) stops the events of that property (CC:103-105)', () => {
   const controller = new CompassController(new Home(), preferences, recordingViewFactory(), null);
   const events = [];
   const listener = (ev) => events.push(ev.getPropertyName());
@@ -199,7 +199,7 @@ test('CompassController.removePropertyChangeListener(Property, PropertyChangeLis
   assert.deepEqual(events, ['X']);
 });
 
-test('CompassController.setTimeZone(String) fires when the zone changes and throws Java\'s NullPointerException for null (CC:216-232; defect 347)', () => {
+test('CompassController.setTimeZone(String) fires when the zone changes and throws Java\'s NullPointerException for null (CC:255-264; defect 347)', () => {
   // printed by OpenJDK 21 on bb90e71: `!timeZone.equals(this.timeZone)` reads the null parameter
   const t = tracer(page);
   const controller = new CompassController(new Home(), preferences, t.viewFactory(), null);
@@ -211,7 +211,7 @@ test('CompassController.setTimeZone(String) fires when the zone changes and thro
   assert.deepEqual(t.lines, javaSection('CC time zone', 'environment-controllers'));
 });
 
-test('CompassController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (CC:93-105; defect 348)', () => {
+test('CompassController.addPropertyChangeListener and removePropertyChangeListener throw Java\'s NullPointerException for a null property (CC:96-105; defect 348)', () => {
   // printed by OpenJDK 21 on bb90e71 (tests/unit/fixtures/environment-controllers/java-output.txt, '@ NPL controllers')
   const t = tracer(page);
   const controller = new CompassController(new Home(), preferences, t.viewFactory(), null);
