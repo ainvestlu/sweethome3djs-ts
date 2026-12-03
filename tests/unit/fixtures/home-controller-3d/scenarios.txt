@@ -1615,3 +1615,20 @@ call c.moveMouse d:130.4999999 d:215.4999999
 call c.releaseMouse d:130.4999999 d:215.4999999
 call c.pressMouse 50 60 1 false false false false e:MOUSE
 call c.releaseMouse d:100.4999999 d:200.4999999
+@ the 3D view gets the pixel under the mouse as Java's Math.round(float) gives it, whatever the float (HC3:575, 610, 656, 729, defect 414)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+closest p1
+new plan
+call c.pressMouse NaN -0.4 1 false false false false e:MOUSE
+call c.releaseMouse 3e9 -3e9
+call c.pressMouse -2.5 2.5 1 false false false false e:MOUSE
+call c.moveMouse Infinity -Infinity
+call c.releaseMouse 0.49999997 -0.5
+call c.pressMouse 1e10 -1e10 1 false false false false e:TOUCH
+call c.setAlignmentActivated true
+call c.setDuplicationActivated true
+call c.moveMouse NaN 3e9
+call c.releaseMouse NaN NaN

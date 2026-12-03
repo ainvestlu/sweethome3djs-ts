@@ -3444,3 +3444,49 @@ V closest 50 60
 V world 50 60
 A call c.releaseMouse d:100.4999999 d:200.4999999
 V closest 101 201
+@ the 3D view gets the pixel under the mouse as Java's Math.round(float) gives it, whatever the float (HC3:575, 610, 656, 729, defect 414)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse NaN -0.4 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 0 0
+V world 0 0
+A call c.releaseMouse 3e9 -3e9
+V closest 2147483647 -2147483648
+A call c.pressMouse -2.5 2.5 1 false false false false e:MOUSE
+V closest -2 3
+V world -2 3
+A call c.moveMouse Infinity -Infinity
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 2147483647 -2147483648
+PC moveMouse 200.0 300.0
+A call c.releaseMouse 0.49999997 -0.5
+PC releaseMouse 200.0 300.0
+PC setFeedbackDisplayed true
+A call c.pressMouse 1e10 -1e10 1 false false false false e:TOUCH
+V closest 2147483647 -2147483648
+V world 2147483647 -2147483648
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.setDuplicationActivated true
+PC setDuplicationActivated true
+A call c.moveMouse NaN 3e9
+PC setFeedbackDisplayed false
+PC moveMouse 150.0 270.0
+PC pressMouse 150.0 270.0 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 0 2147483647
+V world 0 2147483647
+PC moveMouse 150.0 270.0
+A call c.releaseMouse NaN NaN
+PC releaseMouse 150.0 270.0
+PC setFeedbackDisplayed true

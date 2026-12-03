@@ -597,7 +597,7 @@ namespace HomeController3D {
             y = Math.fround(y);
             if (this.__parent.planController != null && this.__parent.preferences.isEditingIn3DViewEnabled() && (this.__parent.getView() != null && (this.__parent.getView().constructor != null && this.__parent.getView().constructor["__interfaces"] != null && this.__parent.getView().constructor["__interfaces"].indexOf("com.eteks.sweethome3d.viewcontroller.View3D") >= 0)) && !this.__parent.planController.isModificationState()){
                 if (clickCount === 1){
-                    const closestItem: Selectable = (<View3D><any>this.__parent.getView()).getClosestSelectableItemAt(Math.round(x), Math.round(y));
+                    const closestItem: Selectable = (<View3D><any>this.__parent.getView()).getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
                     const allSelectedItems: Array<Selectable> = <any>([]);
                     const selectedItems: Array<Selectable> = this.__parent.home.getSelectedItems();
                     for(let index = 0; index < selectedItems.length; index++) {
@@ -631,7 +631,7 @@ namespace HomeController3D {
                         if (this.movedItems != null){
                             this.closestMovedPiece = <HomePieceOfFurniture><any>closestItem;
                             const elevationLastMousePressed: number = Math.fround(this.closestMovedPiece.getGroundElevation() + Math.fround(this.closestMovedPiece.getHeightInPlan() / 2 * Math.fround(Math.cos(this.__parent.home.getCamera().getPitch()))));
-                            this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.round(x), Math.round(y));
+                            this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
                             const camera: Camera = this.__parent.home.getCamera();
                             const dx: number = Math.fround(camera.getX() - this.closestMovedPiece.getX());
                             const dy: number = Math.fround(camera.getY() - this.closestMovedPiece.getY());
@@ -672,7 +672,7 @@ namespace HomeController3D {
                     this.__parent.planController.releaseMouse(Math.fround(this.movedItemsStartPoint[0] + this.movedItemsDeltaX), Math.fround(this.movedItemsStartPoint[1] + this.movedItemsDeltaY));
                     this.__parent.planController.setFeedbackDisplayed(true);
                 } else if (!this.__parent.planController.isModificationState() && !this.mouseMoved && !this.cameraMoved){
-                    let item: Selectable = (<View3D><any>this.__parent.getView()).getClosestSelectableItemAt(Math.round(x), Math.round(y));
+                    let item: Selectable = (<View3D><any>this.__parent.getView()).getClosestSelectableItemAt(Math.roundToInt(x), Math.roundToInt(y));
                     if (item != null && this.__parent.home.isBasePlanLocked() && this.__parent.planController.isItemPartOfBasePlan(item)){
                         item = null;
                     }
@@ -730,10 +730,10 @@ namespace HomeController3D {
                 if (this.rotationActivated && this.angleMousePress == null){
                     this.angleMousePress = Math.fround(Math.atan2(Math.fround(this.movedItemsStartPoint[1] - /* get */this.movedItems[0].getY()), Math.fround(this.movedItemsStartPoint[0] - /* get */this.movedItems[0].getX())));
                     if (this.pointerType === View.PointerType.TOUCH){
-                        this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.round(x), Math.round(y));
+                        this.lastMousePressedPoint3D = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
                     }
                 }
-                const point: number[] = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.round(x), Math.round(y));
+                const point: number[] = (<View3D><any>this.__parent.getView()).convertPixelLocationToVirtualWorld(Math.roundToInt(x), Math.roundToInt(y));
                 if (this.rotationActivated){
                     const newAngle: number = Math.fround(this.angleMousePress - Math.fround(Math.fround(Math.fround(point[0] - this.lastMousePressedPoint3D[0]) * this.distancesRatio) / 50));
                     const indicatorCenterDistance: number = Math.fround(java.awt.geom.Point2D.distance(/* get */this.movedItems[0].getX(), /* get */this.movedItems[0].getY(), this.movedItemsStartPoint[0], this.movedItemsStartPoint[1]));

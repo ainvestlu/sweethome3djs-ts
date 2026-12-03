@@ -651,6 +651,7 @@ the 15 counted are, in order:
 | 411 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.TopCameraState` computed the aerial view bounds, the distances and the camera's position in doubles, where Java computes them with floats | `git log --grep "(V3-T4, defect 411)"` |
 | 412 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.ObserverCameraState` took its commands' deltas as doubles and multiplied the sines and cosines unrounded, where Java's parameters and casts are floats | `git log --grep "(V3-T4, defect 412)"` |
 | 413 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` took the mouse's coordinates as doubles and computed the ratios, angles and deltas of a drag in doubles, where Java's parameters and arithmetic are floats | `git log --grep "(V3-T4, defect 413)"` |
+| 414 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` handed the 3D view `Math.round` of the mouse's coordinates, where Java's `Math.round(float)` gives an `int` (0 for NaN, the integer range's ends for the huge, 0 for -0.4) | `git log --grep "(V3-T4, defect 414)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6276,6 +6277,16 @@ the hit-test queries, item 24, are out of scope).
   drags differ in the last bits of a moved coordinate or angle after a correct sequence of calls).
 - Reach: the 3D view's mouse editing (drag, raise and turn a piece, with the mouse or a touch screen) when `isEditingIn3DViewEnabled`.
 - Proof: the 14 sections above and the 14 hand-written ones that Java's floats made red (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix.
+
+### HomeController3D.EditingCameraState rounded the mouse's pixel as JavaScript does (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 414)
+
+- Java: the pixel handed to `View3D.getClosestSelectableItemAt(int, int)` and `convertPixelLocationToVirtualWorld(int, int)` is `Math.round(x)`, `Math.round(y)` of a `float`
+  (`HomeController3D.java:575`, `:610`, `:656`, `:725`, `:729`): an `int`, with `Math.round(NaN)` 0, the saturated ends of the `int` range for what exceeds it, and 0 for a value in (-0.5, 0).
+- Before: JavaScript's `Math.round` gave NaN, the number beyond the `int` range (`3000000000`) and `-0` (printed `-0` by the 3D view double).
+- After: `Math.roundToInt`, the bridge of `core.js` that answers Java's `int` (also used for the five sites: press, release, move, and the touch's two).
+- Reach: a mouse or touch event whose coordinates are not finite or not in the `int` range (a page that computes them from an unlaid-out element), and the -0 a negative fraction gives.
+- Proof: the section "the 3D view gets the pixel under the mouse as Java's Math.round(float) gives it, whatever the float" (`HomeController3D.test.mjs`), red before the fix; each of the five
+  replaced calls put back turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
