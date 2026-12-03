@@ -800,3 +800,60 @@ undo 0
 walls
 redo 0
 walls
+@ WallController(...) compares the values of the selected walls as Float.equals does (WLC:262-299, 345-353, 369-393, 492-540, 662-709)
+wall a -0 0 NaN 400 7.5 250
+wall b 0 0 NaN 400 7.5 250
+wset a LeftSideShininess NaN
+wset b LeftSideShininess NaN
+wset a RightSideShininess NaN
+wset b RightSideShininess NaN
+wset a LeftSideBaseboard bb:NaN,-0,-,-
+wset b LeftSideBaseboard bb:NaN,0,-,-
+wset a RightSideBaseboard bb:NaN,NaN,-,-
+wset b RightSideBaseboard bb:NaN,NaN,-,-
+wset a HeightAtEnd NaN
+wset b HeightAtEnd NaN
+wset a ArcExtent NaN
+wset b ArcExtent NaN
+select a b
+new
+state
+wset b ArcExtent -0
+wset a ArcExtent 0
+select a b
+new
+state
+wall c 0 -0 0 NaN 7.5 250
+wall d 0 0 0 NaN 7.5 250
+select c d
+new
+state
+@ WallController(...) tells baseboards of the right side that differ by a zero's sign (WLC:511-540)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a RightSideBaseboard bb:-0,NaN,-,-
+wset b RightSideBaseboard bb:0,NaN,-,-
+wset a LeftSideBaseboard bb:NaN,NaN,-,-
+wset b LeftSideBaseboard bb:NaN,NaN,-,-
+select a b
+new
+state
+@ modifyWalls() sets the height at end of a sloping wall unless Float.equals says it equals the height (WLC:1685-1694)
+wall a 0 0 300 400 7.5 250
+wlisten a
+select a
+new undo
+call c.setShape e:SLOPING_WALL
+call c.setSlopingWallHeightAtStart NaN
+call c.setSlopingWallHeightAtEnd NaN
+modify
+walls
+call c.setSlopingWallHeightAtStart 0
+call c.setSlopingWallHeightAtEnd -0
+modify
+walls
+call c.setSlopingWallHeightAtEnd 0
+modify
+walls
+undo 1
+walls

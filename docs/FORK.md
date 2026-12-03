@@ -619,6 +619,7 @@ the 15 counted are, in order:
 | 379 | viewcontroller wave, plan 2, Task 5: `DimensionLineController.createDimensionLine(float x7)` did not unbox the seven values it makes its line of, where Java unboxes each `Float` getter | `git log --grep "(V2-T5, defect 379)"` |
 | 380 | viewcontroller wave, plan 2, Task 5: `DimensionLineController`'s end point setters compared values where Java hands them fresh boxes (`(float)(...)` casts, the two sums of `setOrientation`) and so always runs their body and derives the distance from the coordinates again | `git log --grep "(V2-T5, defect 380)"` |
 | 381 | viewcontroller wave, plan 2, Task 6: `WallController`'s thirteen Float setters (the four coordinates, the length, the distance, the two shininesses, the three heights, the thickness and the arc extent in degrees) held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T6, defect 381)"` |
+| 382 | viewcontroller wave, plan 2, Task 6: `WallController.updateProperties` compared the walls' coordinates, shininesses, baseboard thicknesses and heights, height at end and arc extent with `===`, and `modifyWalls` the height at end with the height, where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T6, defect 382)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5783,6 +5784,21 @@ the hit-test queries, item 24, are out of scope).
   share" (one round wall's arc extent) and "lengths typed in inches reach the controller as centimetres" (10.5, 0.5, 1.25, 96 and 0.0625 inches, then modify, undo and redo), all red before the fix; each of the
   thirteen roundings and each `Object.is` but two put back to its old form turns its section red. The `Object.is` of `setLength` and of `setDistanceToEndPoint` has no witness yet: a `-0` after a `0` is
   hidden by the end point's recomputation of the length and the distance, which defect 384 restores (the same remark as defect 374's).
+
+### WallController compared the walls' values with `===` where Java calls `Float.equals` (2026-12-03, viewcontroller wave, plan 2, Task 6; defect 382)
+
+- Java: `updateProperties` searches the values the selected walls share with `Float.equals` for the four coordinates (`WallController.java:264`, `274`, `284`, `294`), the two shininesses (`:348`, `:495`), the
+  baseboard thicknesses and heights of both sides (`:371-373`, `:386-388`, `:518-520`, `:533-535`) and the arc extent (`:704`, with the height at end at `:665`), and `doModifyWalls` compares the height
+  at end with the height by `heightAtEnd.equals(height)` (`:1688`): two `NaN` are equal (one value), `0` and `-0` are different (no common value, the field stays empty; the wall gets a height at end of
+  `-0`). The thickness and the height (`:653`, `:693`) compare a `Float` with a `float` (a numeric `!=`) and the colours are `Integer.equals`: they stay `!==` (defects 304, 368, 375). Printed by OpenJDK 21
+  (`tests/unit/fixtures/wall-controller/java-output.txt`, the sections named Float.equals, the right baseboards and the height at end).
+- Before: `===`, so two selected walls with a `NaN` coordinate, shininess, baseboard size, height at end or arc extent shared nothing (`xE=null`, `eh=null`), and a `-0` equal to a `0` was a common value
+  (`xS=-0.0`); `modifyWalls` of a sloping wall whose two heights are `NaN` gave the walls a height at end of `NaN` (Java: none) and of heights `0` and `-0` none (Java: `-0`).
+- After: `Object.is(a, b)` at the thirteen sites (`NaN` equal to itself, `0` different from `-0`, as `Float.equals` is for floats; the other side of a comparison is a wall's getter, a float or null).
+- Reach: the wall dialog (`JSViewFactory`) and `PlanController` open the controller on the plan's selection; walls with a `NaN` come from a file edited by hand.
+- Proof: "compares the values of the selected walls as Float.equals does", "tells baseboards of the right side that differ by a zero's sign" and "modifyWalls() sets the height at end ... unless Float.equals
+  says it equals the height" (`WallController.test.mjs`), red before the fix; each of the thirteen sites put back to `===` turns one of them red. (The right shininess has only its `NaN` case: Wall's setter
+  compares floats numerically and keeps a `0` when given a `-0`.)
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

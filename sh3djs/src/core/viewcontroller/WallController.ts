@@ -266,7 +266,7 @@ class WallController implements Controller {
             this.setEditablePoints(!multipleSelection);
             let xStart: number = firstWall.getXStart();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                if (!(xStart === /* get */selectedWalls[i].getXStart())){
+                if (!Object.is(xStart, /* get */selectedWalls[i].getXStart())){
                     xStart = null;
                     break;
                 }
@@ -274,7 +274,7 @@ class WallController implements Controller {
             this.setXStart(xStart);
             let yStart: number = firstWall.getYStart();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                if (!(yStart === /* get */selectedWalls[i].getYStart())){
+                if (!Object.is(yStart, /* get */selectedWalls[i].getYStart())){
                     yStart = null;
                     break;
                 }
@@ -282,7 +282,7 @@ class WallController implements Controller {
             this.setYStart(yStart);
             let xEnd: number = firstWall.getXEnd();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                if (!(xEnd === /* get */selectedWalls[i].getXEnd())){
+                if (!Object.is(xEnd, /* get */selectedWalls[i].getXEnd())){
                     xEnd = null;
                     break;
                 }
@@ -290,7 +290,7 @@ class WallController implements Controller {
             this.setXEnd(xEnd);
             let yEnd: number = firstWall.getYEnd();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                if (!(yEnd === /* get */selectedWalls[i].getYEnd())){
+                if (!Object.is(yEnd, /* get */selectedWalls[i].getYEnd())){
                     yEnd = null;
                     break;
                 }
@@ -335,7 +335,7 @@ class WallController implements Controller {
             }
             let leftSideShininess: number = firstWall.getLeftSideShininess();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                if (!(leftSideShininess === /* get */selectedWalls[i].getLeftSideShininess())){
+                if (!Object.is(leftSideShininess, /* get */selectedWalls[i].getLeftSideShininess())){
                     leftSideShininess = null;
                     break;
                 }
@@ -353,7 +353,7 @@ class WallController implements Controller {
             let leftSideBaseboardThickness: number = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
                 const baseboard: Baseboard = /* get */selectedWalls[i].getLeftSideBaseboard();
-                if (!(leftSideBaseboardThickness === (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))){
+                if (!Object.is(leftSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))){
                     leftSideBaseboardThickness = null;
                     break;
                 }
@@ -362,7 +362,7 @@ class WallController implements Controller {
             let leftSideBaseboardHeight: number = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
                 const baseboard: Baseboard = /* get */selectedWalls[i].getLeftSideBaseboard();
-                if (!(leftSideBaseboardHeight === (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))){
+                if (!Object.is(leftSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))){
                     leftSideBaseboardHeight = null;
                     break;
                 }
@@ -446,7 +446,7 @@ class WallController implements Controller {
             }
             let rightSideShininess: number = firstWall.getRightSideShininess();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                if (!(rightSideShininess === /* get */selectedWalls[i].getRightSideShininess())){
+                if (!Object.is(rightSideShininess, /* get */selectedWalls[i].getRightSideShininess())){
                     rightSideShininess = null;
                     break;
                 }
@@ -464,7 +464,7 @@ class WallController implements Controller {
             let rightSideBaseboardThickness: number = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
                 const baseboard: Baseboard = /* get */selectedWalls[i].getRightSideBaseboard();
-                if (!(rightSideBaseboardThickness === (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))){
+                if (!Object.is(rightSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))){
                     rightSideBaseboardThickness = null;
                     break;
                 }
@@ -473,7 +473,7 @@ class WallController implements Controller {
             let rightSideBaseboardHeight: number = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
                 const baseboard: Baseboard = /* get */selectedWalls[i].getRightSideBaseboard();
-                if (!(rightSideBaseboardHeight === (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))){
+                if (!Object.is(rightSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))){
                     rightSideBaseboardHeight = null;
                     break;
                 }
@@ -577,7 +577,7 @@ class WallController implements Controller {
             let heightAtEnd: number = firstWall.getHeightAtEnd();
             if (heightAtEnd != null){
                 for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                    if (!(heightAtEnd === /* get */selectedWalls[i].getHeightAtEnd())){
+                    if (!Object.is(heightAtEnd, /* get */selectedWalls[i].getHeightAtEnd())){
                         heightAtEnd = null;
                         break;
                     }
@@ -611,7 +611,7 @@ class WallController implements Controller {
             let arcExtent: number = firstWall.getArcExtent();
             if (arcExtent != null){
                 for(let i: number = 1; i < /* size */(<number>selectedWalls.length); i++) {{
-                    if (!(arcExtent === /* get */selectedWalls[i].getArcExtent())){
+                    if (!Object.is(arcExtent, /* get */selectedWalls[i].getArcExtent())){
                         arcExtent = null;
                         break;
                     }
@@ -1470,7 +1470,7 @@ class WallController implements Controller {
                 if (height != null){
                     wall.setHeight(height);
                     if (heightAtEnd != null){
-                        if (heightAtEnd === height){
+                        if (Object.is(heightAtEnd, height)){ // Float.equals (defect 382)
                             wall.setHeightAtEnd(null);
                         } else {
                             wall.setHeightAtEnd(heightAtEnd);
