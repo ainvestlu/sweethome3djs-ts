@@ -238,3 +238,13 @@ test('a filter named like a member of Object.prototype is a filter like any othe
   }
   assert.equal(texture('proto').matchesFilter('__proto__'), true);
 });
+
+test('all four constructors take the floats of the doubles given as width and height (CT:64-119, defect 407)', () => {
+  // CT:64, :79, :93, :109 `float width, float height`: a double that is not a float (0.3, 94.4, 1/3, 1e-7) is its float (CT:115-116 store it)
+  const f = Math.fround;
+  const size = (t) => [t.getWidth(), t.getHeight()];
+  assert.deepEqual(size(new CatalogTexture('n', null, 0.3, 94.4)), [f(0.3), f(94.4)]);
+  assert.deepEqual(size(new CatalogTexture('n', null, 1 / 3, 1e-7, true)), [f(1 / 3), f(1e-7)]);
+  assert.deepEqual(size(new CatalogTexture('i', 'n', null, 0.3, 123.4, 'c')), [f(0.3), f(123.4)]);
+  assert.deepEqual(size(new CatalogTexture('i', 'n', null, 94.4, 1 / 3, 'c', true)), [f(94.4), f(1 / 3)]);
+});

@@ -98,11 +98,12 @@ class CatalogTexture implements TextureImage, CatalogItem {
         // passes a null name when the attribute is missing).
         if (typeof imageOrWidth === 'number') {
             // CT:64-66 and CT:92-96: this(null, name, image, width, height, null[, modifiable]), modifiable false by default
+            // Java's float width and height (CT:64, :79, :93, :109): a double that is not a float is its float (docs/FORK.md, defect 407)
             this.id = null;
             this.name = idOrName;
             this.image = <Content | null>nameOrImage;
-            this.width = imageOrWidth;
-            this.height = widthOrHeight;
+            this.width = Math.fround(imageOrWidth);
+            this.height = Math.fround(widthOrHeight);
             this.creator = null;
             this.modifiable = heightOrModifiable === undefined ? false : <boolean>heightOrModifiable;
         } else {
@@ -110,8 +111,8 @@ class CatalogTexture implements TextureImage, CatalogItem {
             this.id = idOrName;
             this.name = <string | null>nameOrImage;
             this.image = imageOrWidth;
-            this.width = widthOrHeight;
-            this.height = <number>heightOrModifiable;
+            this.width = Math.fround(widthOrHeight);
+            this.height = Math.fround(<number>heightOrModifiable);
             this.creator = <string | null>creator;
             this.modifiable = modifiable;
         }
