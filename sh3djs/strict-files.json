@@ -83,6 +83,7 @@
   "sh3djs/src/core/viewcontroller/LocalizedUndoableEdit.ts",
   "sh3djs/src/core/viewcontroller/ModelMaterialsController.ts",
   "sh3djs/src/core/viewcontroller/Object3DFactory.ts",
+  "sh3djs/src/core/viewcontroller/ObserverCameraController.ts",
   "sh3djs/src/core/viewcontroller/PageSetupController.ts",
   "sh3djs/src/core/viewcontroller/PhotoController.ts",
   "sh3djs/src/core/viewcontroller/PhotosController.ts",
