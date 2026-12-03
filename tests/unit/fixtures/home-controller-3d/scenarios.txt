@@ -754,6 +754,23 @@ call c.rotateCameraPitch 0.25
 call c.moveCamera 50
 select p1
 state
+@ a touch with the duplication key before any move turns the piece, from the second touched point (HC3:719-727, 802-806)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+world 140 230 140.9 95.1 30.6
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.setAlignmentActivated true
+call c.setDuplicationActivated true
+call c.moveMouse 130 215
+call c.moveMouse 140 230
+call c.releaseMouse 140 230
+pieces
 @ a click in the 3D view selects the item under the mouse, in a view that edits (HC3:567-575, 643-686)
 prefs unit CENTIMETER
 prefs editing3D true
@@ -844,6 +861,232 @@ call c.modifyFieldOfView 0.1
 call c.goToCamera i:top
 call c.releaseMouse 150 250
 state
+@ the selected item under the mouse is dragged and dropped with the plan controller (HC3:585-624, 647-652, 692-751)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+select p1
+listen p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+world 140 230 140.9 95.1 30.6
+closest p1
+new plan
+call c.isEditingState
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.isEditingState
+call c.moveMouse 130 215
+call c.moveMouse 140 230
+call c.releaseMouse 140 230
+call c.isEditingState
+pieces
+@ a drag with several selected items moves each of them (HC3:588-594, 711-715, 740-745)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0.3
+select p1 p2
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p2
+new plan
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+pieces
+@ a drag with the alignment key only constrains the move (HC3:711-715)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false true false false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+pieces
+@ a drag with the duplication key duplicates the dragged piece (HC3:596-598, 703-704)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false true true e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+pieces
+@ a drag with the duplication key and no alignment key raises the piece (HC3:596-597, 705-707, 736-739)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+world 140 230 140.9 95.1 30.6
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false true false e:MOUSE
+call c.moveMouse 130 215
+call c.moveMouse 140 230
+call c.releaseMouse 140 230
+pieces
+@ a drag with both keys turns the piece (HC3:596-597, 708-710, 719-735)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+world 140 230 140.9 95.1 30.6
+closest p1
+new plan
+call c.pressMouse 100 200 1 false true true false e:MOUSE
+call c.moveMouse 130 215
+call c.moveMouse 140 230
+call c.releaseMouse 140 230
+pieces
+@ a drag of several items cannot raise or turn them (HC3:596-605)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+select p1 p2
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false true true false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+pieces
+call c.pressMouse 100 200 1 false false true false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+pieces
+@ a touch on a selected item raises it with the alignment key and turns it with the duplication key (HC3:777-815)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+world 140 230 140.9 95.1 30.6
+world 150 245 148.7 99.9 25.2
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.setAlignmentActivated true
+call c.moveMouse 130 215
+call c.setDuplicationActivated true
+call c.moveMouse 140 230
+call c.setDuplicationActivated false
+call c.setAlignmentActivated false
+call c.moveMouse 150 245
+call c.releaseMouse 150 245
+pieces
+@ a touch drag turns the piece with two fingers and moves its start point (HC3:719-727, 796-815)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+world 140 230 140.9 95.1 30.6
+world 150 245 148.7 99.9 25.2
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.moveMouse 130 215
+call c.setDuplicationActivated true
+call c.moveMouse 140 230
+call c.setDuplicationActivated false
+call c.moveMouse 150 245
+call c.releaseMouse 150 245
+pieces
+@ a touch with alignment after a move or with several items does not raise the piece (HC3:777-794, 799-801)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.moveMouse 130 215
+call c.setAlignmentActivated true
+call c.setAlignmentActivated false
+call c.releaseMouse 130 215
+select p1 p2
+call c.pressMouse 100 200 1 false false false false e:TOUCH
+call c.setAlignmentActivated true
+call c.setDuplicationActivated true
+call c.releaseMouse 130 215
+pieces
+@ the mouse feedback keys and escape go to the plan controller (HC3:753-775, 788, 813-815)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.moveMouse 130 215
+call c.toggleMagnetism true
+call c.setAlignmentActivated true
+call c.setDuplicationActivated true
+call c.escape
+call c.isEditingState
+pieces
+@ a press while the plan controller is modifying does nothing, and a press of a piece that is not selected or movable moves nothing (HC3:567-573, 585-594)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+select p1
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.moveMouse 130 215
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.releaseMouse 130 215
+closest p2
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.isEditingState
+call c.releaseMouse 100 200
+call p1.setMovable false
+select p1
+closest p1
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.isEditingState
+call c.releaseMouse 100 200
+state
+@ a drag of a group moves it (HC3:577-594)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+piece p2 100 60 80 600 300 0 0
+group g p1 p2
+select g
+world 100 200 120.5 80.25 40.1
+world 130 215 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse 100 200 1 false false false false e:MOUSE
+call c.moveMouse 130 215
+call c.releaseMouse 130 215
+pieces
 @ the 3D view does nothing with the mouse when editing is off (HC3:567-573, 644-646, 693-695, 754-756)
 prefs unit CENTIMETER
 piece p1 100 60 80 200 300 0 0
@@ -1128,3 +1371,247 @@ call c.rotateCameraPitch -0.5789
 call c.rotateCameraPitch 1.3203
 call c.modifyFieldOfView d:-0.30992880996677075
 state
+@ the editing state computes the drag of a 3D view in floats, witness 1 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 108.13 148.327 60.319 -53.436 241.9 31.1809 0.869
+piece p2 102.440497 162.0198 192.416 -296.118 111.7001 44.21 5.268868
+select p1
+closest p1
+world 220 366 168.050034 -245.35 0.2
+world 332 295 -336.69 161.2 121.496
+world 118 55 491.1341 -311.12 275.078
+world 127 56 137.2775 -469.679 -18.27
+new plan
+call c.pressMouse 220.2 366 1 false true true false e:MOUSE
+call c.moveMouse 332 295
+call c.moveMouse 118 55
+call c.moveMouse 127 56
+call c.releaseMouse 127 56
+@ the editing state computes the drag of a 3D view in floats, witness 2 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 133.1569 193.091117 103.6514 -78.42 62.692 41.6 6.1009
+piece p2 100.136 96.34 68.5789 117.611 18.461065 7.9391 1.04
+select p1
+closest p1
+world 171 250 -381.50662 454.9 170.0
+world 237 122 153.952676 -399.6334 270.310588
+world 103 334 176.41 -269.3 -73.124
+world 374 301 -27.62 31.0431 185.4
+select p1 p2
+new plan
+call c.pressMouse 171.3 250 1 false false false false e:MOUSE
+call c.moveMouse 237 122
+call c.moveMouse 103 334
+call c.moveMouse 374 301
+call c.releaseMouse 374 301
+@ the editing state computes the drag of a 3D view in floats, witness 3 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 45.6 56.192579 175.4018 -267.6 -53.196678 1.518182 5.749
+piece p2 126.794 109.766 162.5485 36.1722 -51.1837 40.4369 5.1921
+select p1
+closest p1
+world 95 119 395.941 182.88 249.03
+world 352 169 -301.802203 -239.628893 197.9
+world 352 184 -395.485188 -160.2 -86.211803
+world 59 336 282.910004 -465.207873 -92.883588
+new plan
+call c.pressMouse 95.2 119.25 1 false false true false e:MOUSE
+call c.moveMouse 352 169
+call c.moveMouse 352 184
+call c.moveMouse 59 336
+call c.releaseMouse 59 336
+@ the editing state computes the drag of a 3D view in floats, witness 4 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 85.751 143.5737 29.2 -99.4 0.4 13.587973 1.89
+piece p2 193.2 134.764 86.7192 -128.6 -227.67 63.4333 5.48
+select p1
+closest p1
+world 204 187 258.4795 191.01 -88.197477
+world 130 394 63.274342 -53.6 25.311
+world 299 399 -408.92 -180.97 260.7641
+world 391 133 105.31206 93.4 -35.4621
+new plan
+call c.pressMouse 204 187.4 1 false true true false e:MOUSE
+call c.moveMouse 130 394
+call c.moveMouse 299 399
+call c.moveMouse 391 133
+call c.releaseMouse 391 133
+@ the editing state computes the drag of a 3D view in floats, witness 5 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 172.4 177.87 176.53388 -7.905 118.957 30.5 2.686
+piece p2 142.0 93.4 138.9734 -142.099 127.9 43.850136 2.501517
+select p1
+closest p1
+world 328 205 -38.2 -235.7431 22.502377
+world 232 216 247.28 -279.04799 293.721868
+world 295 196 338.48 368.5223 -16.286
+world 133 354 343.548683 403.554 -91.004
+new plan
+call c.pressMouse 328.3 205 1 false true true false e:MOUSE
+call c.moveMouse 232 216
+call c.moveMouse 295 196
+call c.moveMouse 133 354
+call c.releaseMouse 133 354
+@ the editing state computes the drag of a 3D view in floats, witness 6 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 184.090433 118.0068 74.155435 283.922217 -74.831 72.51 2.7
+piece p2 83.016 112.3 51.9092 -21.59 -131.6 8.27 1.3699
+select p1
+closest p1
+world 292 84 -154.0922 350.155789 187.057
+world 222 100 109.542611 -298.11 295.2
+world 163 110 -273.411865 20.439 -0.269
+world 256 269 -452.8 140.8052 51.205
+new plan
+call c.pressMouse 292.3 84.4 1 false false false false e:TOUCH
+call c.setAlignmentActivated true
+call c.moveMouse 222 100
+call c.setDuplicationActivated true
+call c.moveMouse 163 110
+call c.setDuplicationActivated false
+call c.moveMouse 256 269
+call c.setDuplicationActivated false
+call c.releaseMouse 256 269
+@ the editing state computes the drag of a 3D view in floats, witness 7 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 24.7986 97.7 125.2836 -4.3 165.904 42.243 4.208
+piece p2 50.662494 20.647 130.6 112.8 229.12 57.2 0.5
+select p1
+closest p1
+world 188 104 -373.3733 263.6 -76.974
+world 362 227 -434.9 -320.675 16.1912
+world 345 81 408.7 129.890165 -39.456
+world 269 300 -315.6552 269.97 -48.5
+new plan
+call c.pressMouse 188.2 104.25 1 false false false false e:MOUSE
+call c.moveMouse 362 227
+call c.moveMouse 345 81
+call c.moveMouse 269 300
+call c.releaseMouse 269 300
+@ the editing state computes the drag of a 3D view in floats, witness 8 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 180.6173 110.954 139.294605 39.8149 33.9 59.029 1.764
+piece p2 191.0 87.209546 172.32 -117.0 -157.5 14.9 3.4
+select p1
+closest p1
+world 184 353 67.8932 34.59 -77.4027
+world 189 381 16.411 149.548 253.7828
+world 248 75 -318.513579 -111.2 150.214229
+world 70 318 -194.861 371.901 86.813
+new plan
+call c.pressMouse 184.2 353 1 false true true false e:MOUSE
+call c.moveMouse 189 381
+call c.moveMouse 248 75
+call c.moveMouse 70 318
+call c.releaseMouse 70 318
+@ the editing state computes the drag of a 3D view in floats, witness 9 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 107.131631 123.8521 126.63 -36.9 25.1207 17.76 0.61
+piece p2 46.04 136.771 92.5106 276.239 -239.710204 55.126 0.4
+select p1
+closest p1
+world 312 359 30.95 -153.8 157.2983
+world 111 279 -232.2051 193.34 227.7
+world 104 65 77.74 486.2057 257.15
+world 339 375 -401.594961 79.44 233.99
+new plan
+call c.pressMouse 312 359.25 1 false true true false e:MOUSE
+call c.moveMouse 111 279
+call c.moveMouse 104 65
+call c.moveMouse 339 375
+call c.releaseMouse 339 375
+@ the editing state computes the drag of a 3D view in floats, witness 10 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100.814 26.897 95.92 50.8685 -192.037 14.2298 2.44737
+piece p2 132.598 131.8086 70.18 290.1 -287.1 7.29 5.13
+select p1
+closest p1
+world 172 90 -248.4965 -307.10487 71.15
+world 267 206 -288.7 332.4469 153.17
+world 92 233 340.3 -422.88 -11.24
+world 134 378 59.689 -9.655 173.517069
+select p1 p2
+new plan
+call c.pressMouse 172.3 90.4 1 false true true false e:MOUSE
+call c.moveMouse 267 206
+call c.moveMouse 92 233
+call c.moveMouse 134 378
+call c.releaseMouse 134 378
+@ the editing state computes the drag of a 3D view in floats, witness 11 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 167.521 95.529 171.153371 -282.9005 261.1 52.104297 4.857329
+piece p2 73.105622 73.3 185.899 161.2 224.8052 49.19 3.8918
+select p1
+closest p1
+world 229 280 -24.740667 -434.4 278.523235
+world 341 368 -265.8 -170.338 237.1816
+world 344 50 -297.3827 328.186 244.63
+world 95 301 -378.9 -458.9642 -18.2
+new plan
+call c.pressMouse 229 280 1 false true true false e:MOUSE
+call c.moveMouse 341 368
+call c.moveMouse 344 50
+call c.moveMouse 95 301
+call c.releaseMouse 95 301
+@ the editing state computes the drag of a 3D view in floats, witness 12 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 184.075 28.308605 154.7 -63.288205 201.722 17.2 0.628665
+piece p2 22.3954 95.18 91.821572 165.6 -194.6 18.424581 1.99
+select p1
+closest p1
+world 51 285 471.75 -413.9 -38.9
+world 310 214 -172.735837 -137.5 150.5164
+world 369 220 -49.413 -192.9 196.454
+world 192 284 -372.9 476.45 32.70061
+select p1 p2
+new plan
+call c.pressMouse 51.2 285.25 1 false true true false e:MOUSE
+call c.moveMouse 310 214
+call c.moveMouse 369 220
+call c.moveMouse 192 284
+call c.releaseMouse 192 284
+@ the editing state computes the drag of a 3D view in floats, witness 13 printed by OpenJDK 21 (HC3:567-818, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 90.525 53.6314 92.43 185.01 -193.1068 69.207 0.57
+piece p2 141.63 57.72 122.95 160.090477 213.8171 22.117 0.94954
+select p1
+closest p1
+world 395 244 62.4 233.697268 105.508
+world 265 319 -205.019 183.2 -72.89
+world 272 105 312.049 231.283356 65.03
+world 74 293 -277.003 47.2 -73.4
+new plan
+call c.pressMouse 395 244 1 false false false false e:TOUCH
+call c.setDuplicationActivated true
+call c.moveMouse 265 319
+call c.moveMouse 272 105
+call c.setDuplicationActivated true
+call c.moveMouse 74 293
+call c.releaseMouse 74 293
+@ the mouse commands take floats, as Java's parameters do: a pixel of 100.4999999 is the float 100.5 and rounds up (HC3:567-575, 643-656, 692-729, defect 413)
+prefs unit CENTIMETER
+prefs editing3D true
+piece p1 100 60 80 200 300 0 0
+select p1
+world 101 201 120.5 80.25 40.1
+world 131 216 133.3 90.7 35.9
+closest p1
+new plan
+call c.pressMouse d:100.4999999 d:200.4999999 1 false false false false e:MOUSE
+call c.moveMouse d:130.4999999 d:215.4999999
+call c.releaseMouse d:130.4999999 d:215.4999999
+call c.pressMouse 50 60 1 false false false false e:MOUSE
+call c.releaseMouse d:100.4999999 d:200.4999999

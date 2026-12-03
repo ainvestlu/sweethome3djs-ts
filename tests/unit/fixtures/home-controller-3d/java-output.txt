@@ -1801,6 +1801,42 @@ M top X -1176.1108 -76.11087
 M top Y 505.41745 805.4175
 A state
 S cam=top top=Camera(-76.11087 805.4175 1015.8843 3.6415927 1.0353982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ a touch with the duplication key before any move turns the piece, from the second touched point (HC3:719-727, 802-806)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A world 140 230 140.9 95.1 30.6
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.setDuplicationActivated true
+PC setDuplicationActivated true
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 150.0 270.0
+PC pressMouse 150.0 270.0 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 130 215
+V world 130 215
+PC moveMouse 150.0 270.0
+A call c.moveMouse 140 230
+V world 140 230
+PC moveMouse 146.42015 276.99564
+A call c.releaseMouse 140 230
+PC releaseMouse 146.42015 276.99564
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P p1 200.0 300.0 0.0 6.021386 vis=true lvl=null
 @ a click in the 3D view selects the item under the mouse, in a view that edits (HC3:567-575, 643-686)
 A prefs unit CENTIMETER
 A prefs editing3D true
@@ -1943,6 +1979,476 @@ A call c.goToCamera i:top
 A call c.releaseMouse 150 250
 A state
 S cam=top top=Camera(122.25575 1074.8494 992.43695 3.2415926 0.8853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[top:Camera(122.25575 1074.8494 992.43695 3.2415926 0.8853982 1.0995575 time=midday PINHOLE null null)] SEL p1
+@ the selected item under the mouse is dragged and dropped with the plan controller (HC3:585-624, 647-652, 692-751)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A select p1
+A listen p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A world 140 230 140.9 95.1 30.6
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.isEditingState
+R false
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.isEditingState
+R true
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.34308 309.26056
+M p1 X 200.0 211.34308
+M p1 Y 300.0 309.26056
+A call c.moveMouse 140 230
+V world 140 230
+PC moveMouse 218.07803 313.15976
+M p1 X 211.34308 200.0
+M p1 Y 309.26056 300.0
+M p1 X 200.0 218.07803
+M p1 Y 300.0 313.15976
+A call c.releaseMouse 140 230
+PC releaseMouse 218.07803 313.15976
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A call c.isEditingState
+R false
+A pieces
+P p1 218.07803 313.15976 0.0 0.0 vis=true lvl=null
+P p2 600.0 300.0 0.0 0.0 vis=true lvl=null
+@ a drag with several selected items moves each of them (HC3:588-594, 711-715, 740-745)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0.3
+A select p1 p2
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p2
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 600.0 300.0
+PC pressMouse 600.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 611.3347 309.25375
+A call c.releaseMouse 130 215
+PC releaseMouse 611.3347 309.25375
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P p1 211.33472 309.25375 0.0 0.0 vis=true lvl=null
+P p2 611.3347 309.25375 0.0 0.3 vis=true lvl=null
+@ a drag with the alignment key only constrains the move (HC3:711-715)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false true false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated true
+V world 130 215
+PC moveMouse 211.35768 309.2725
+A call c.releaseMouse 130 215
+PC releaseMouse 211.35768 309.2725
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P p1 211.4 300.0 0.0 0.0 vis=true lvl=null
+@ a drag with the duplication key duplicates the dragged piece (HC3:596-598, 703-704)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false true true e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false true true
+PC setState PieceOfFurnitureElevationState
+V world 130 215
+PC moveMouse 200.0 308.12015
+A call c.releaseMouse 130 215
+PC releaseMouse 200.0 308.12015
+PC setFeedbackDisplayed true
+A pieces
+P p1 200.0 300.0 0.0 0.0 vis=true lvl=null
+@ a drag with the duplication key and no alignment key raises the piece (HC3:596-597, 705-707, 736-739)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A world 140 230 140.9 95.1 30.6
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false true false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false true false
+PC setState PieceOfFurnitureElevationState
+V world 130 215
+PC moveMouse 200.0 308.12015
+A call c.moveMouse 140 230
+V world 140 230
+PC moveMouse 200.0 317.21634
+A call c.releaseMouse 140 230
+PC releaseMouse 200.0 317.21634
+PC setFeedbackDisplayed true
+A pieces
+P p1 200.0 300.0 0.0 0.0 vis=true lvl=null
+@ a drag with both keys turns the piece (HC3:596-597, 708-710, 719-735)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A world 140 230 140.9 95.1 30.6
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 150.0 270.0
+PC pressMouse 150.0 270.0 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 130 215
+PC moveMouse 144.52827 282.0309
+A call c.moveMouse 140 230
+V world 140 230
+PC moveMouse 142.61584 289.65305
+A call c.releaseMouse 140 230
+PC releaseMouse 142.61584 289.65305
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P p1 200.0 300.0 0.0 6.021386 vis=true lvl=null
+@ a drag of several items cannot raise or turn them (HC3:596-605)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A select p1 p2
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false true false
+PC setState SelectionMoveState
+PC setAlignmentActivated true
+V world 130 215
+PC moveMouse 211.34308 309.26056
+A call c.releaseMouse 130 215
+PC releaseMouse 211.34308 309.26056
+U posted undoDuplicateSelectionName undo=Undo undoDuplicateSelectionName redo=Redo undoDuplicateSelectionName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P p1 200.0 300.0 0.0 0.0 vis=true lvl=null
+P p2 600.0 300.0 0.0 0.0 vis=true lvl=null
+P n1 211.3 300.0 0.0 0.0 vis=true lvl=null
+P n2 611.3 300.0 0.0 0.0 vis=true lvl=null
+A call c.pressMouse 100 200 1 false false true false e:MOUSE
+V closest 100 200
+A call c.moveMouse 130 215
+A call c.releaseMouse 130 215
+A pieces
+P p1 200.0 300.0 0.0 0.0 vis=true lvl=null
+P p2 600.0 300.0 0.0 0.0 vis=true lvl=null
+P n1 211.3 300.0 0.0 0.0 vis=true lvl=null
+P n2 611.3 300.0 0.0 0.0 vis=true lvl=null
+@ a touch on a selected item raises it with the alignment key and turns it with the duplication key (HC3:777-815)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A world 140 230 140.9 95.1 30.6
+A world 150 245 148.7 99.9 25.2
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState PieceOfFurnitureElevationState
+V world 130 215
+PC moveMouse 200.0 308.12015
+A call c.setDuplicationActivated true
+A call c.moveMouse 140 230
+V world 140 230
+PC moveMouse 200.0 325.3365
+A call c.setDuplicationActivated false
+A call c.setAlignmentActivated false
+PC setAlignmentActivated false
+A call c.moveMouse 150 245
+V world 150 245
+PC moveMouse 200.0 334.5214
+A call c.releaseMouse 150 245
+PC releaseMouse 200.0 334.5214
+PC setFeedbackDisplayed true
+A pieces
+P p1 200.0 300.0 0.0 0.0 vis=true lvl=null
+@ a touch drag turns the piece with two fingers and moves its start point (HC3:719-727, 796-815)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A world 140 230 140.9 95.1 30.6
+A world 150 245 148.7 99.9 25.2
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.35768 309.2725
+A call c.setDuplicationActivated true
+PC setDuplicationActivated true
+A call c.moveMouse 140 230
+V world 140 230
+PC moveMouse 229.45898 322.4492
+A call c.setDuplicationActivated false
+PC setDuplicationActivated false
+A call c.moveMouse 150 245
+V world 150 245
+PC moveMouse 236.38008 326.7083
+A call c.releaseMouse 150 245
+PC releaseMouse 236.38008 326.7083
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P p1 236.38008 326.7083 0.0 0.0 vis=true lvl=null
+@ a touch with alignment after a move or with several items does not raise the piece (HC3:777-794, 799-801)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.34308 309.26056
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.setAlignmentActivated false
+PC setAlignmentActivated false
+A call c.releaseMouse 130 215
+PC releaseMouse 211.34308 309.26056
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A select p1 p2
+A call c.pressMouse 100 200 1 false false false false e:TOUCH
+V closest 100 200
+V world 100 200
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.setDuplicationActivated true
+PC setDuplicationActivated true
+A call c.releaseMouse 130 215
+V closest 130 215
+A pieces
+P p1 211.34308 309.26056 0.0 0.0 vis=true lvl=null
+P p2 600.0 300.0 0.0 0.0 vis=true lvl=null
+@ the mouse feedback keys and escape go to the plan controller (HC3:753-775, 788, 813-815)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.35768 309.2725
+A call c.toggleMagnetism true
+PC toggleMagnetism true
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.setDuplicationActivated true
+PC setDuplicationActivated true
+A call c.escape
+PC escape
+A call c.isEditingState
+R false
+A pieces
+P p1 200.0 300.0 0.0 0.0 vis=true lvl=null
+@ a press while the plan controller is modifying does nothing, and a press of a piece that is not selected or movable moves nothing (HC3:567-573, 585-594)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A select p1
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.34308 309.26056
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+A call c.releaseMouse 130 215
+PC releaseMouse 211.34308 309.26056
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A closest p2
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+V closest 100 200
+A call c.isEditingState
+R false
+A call c.releaseMouse 100 200
+V closest 100 200
+A call p1.setMovable false
+A select p1
+A closest p1
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+V closest 100 200
+V world 100 200
+A call c.isEditingState
+R true
+A call c.releaseMouse 100 200
+V closest 100 200
+A state
+S cam=top top=Camera(405.67145 1206.2676 941.6373 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(50.0 50.0 170.0 5.4977875 0.19634955 1.0995575 time=midday PINHOLE null null) stored=[] SEL p1
+@ a drag of a group moves it (HC3:577-594)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A piece p2 100 60 80 600 300 0 0
+A group g p1 p2
+A select g
+A world 100 200 120.5 80.25 40.1
+A world 130 215 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 100 200 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 100 200
+V world 100 200
+A call c.moveMouse 130 215
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 130 215
+PC moveMouse 211.34308 309.26056
+A call c.releaseMouse 130 215
+PC releaseMouse 211.34308 309.26056
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A pieces
+P g 411.34308 309.26056 0.0 0.0 vis=true lvl=null
+P  p1 211.34308 309.26056 0.0 0.0 vis=true lvl=null
+P  p2 611.3431 309.26056 0.0 0.0 vis=true lvl=null
 @ the 3D view does nothing with the mouse when editing is off (HC3:567-573, 644-646, 693-695, 754-756)
 A prefs unit CENTIMETER
 A piece p1 100 60 80 200 300 0 0
@@ -2448,3 +2954,493 @@ A call c.rotateCameraPitch 1.3203
 A call c.modifyFieldOfView d:-0.30992880996677075
 A state
 S cam=obs top=Camera(50.0 1050.0 1010.0 3.1415927 0.7853982 1.0995575 time=midday PINHOLE null null) obs=ObserverCamera(401.22 135.1 241.4 -1.29 1.1414 0.6900712 time=midday PINHOLE null null) stored=[] SEL obs
+@ the editing state computes the drag of a 3D view in floats, witness 1 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 108.13 148.327 60.319 -53.436 241.9 31.1809 0.869
+A piece p2 102.440497 162.0198 192.416 -296.118 111.7001 44.21 5.268868
+A select p1
+A closest p1
+A world 220 366 168.050034 -245.35 0.2
+A world 332 295 -336.69 161.2 121.496
+A world 118 55 491.1341 -311.12 275.078
+A world 127 56 137.2775 -469.679 -18.27
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 220.2 366 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 220 366
+V world 220 366
+A call c.moveMouse 332 295
+PC setFeedbackDisplayed false
+PC moveMouse -31.702394 152.73218
+PC pressMouse -31.702394 152.73218 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 332 295
+PC moveMouse 38.33458 240.71208
+A call c.moveMouse 118 55
+V world 118 55
+PC moveMouse 38.007393 249.73299
+A call c.moveMouse 127 56
+V world 127 56
+PC moveMouse 5.8677197 171.85489
+A call c.releaseMouse 127 56
+PC releaseMouse 5.8677197 171.85489
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 2 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 133.1569 193.091117 103.6514 -78.42 62.692 41.6 6.1009
+A piece p2 100.136 96.34 68.5789 117.611 18.461065 7.9391 1.04
+A select p1
+A closest p1
+A world 171 250 -381.50662 454.9 170.0
+A world 237 122 153.952676 -399.6334 270.310588
+A world 103 334 176.41 -269.3 -73.124
+A world 374 301 -27.62 31.0431 185.4
+A select p1 p2
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 171.3 250 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 171 250
+V world 171 250
+A call c.moveMouse 237 122
+PC setFeedbackDisplayed false
+PC moveMouse -78.42 62.692
+PC pressMouse -78.42 62.692 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 237 122
+PC moveMouse 578.216 -985.2258
+A call c.moveMouse 103 334
+V world 103 334
+PC moveMouse 605.7555 -825.3974
+A call c.moveMouse 374 301
+V world 374 301
+PC moveMouse 355.55267 -457.08545
+A call c.releaseMouse 374 301
+PC releaseMouse 355.55267 -457.08545
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 3 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 45.6 56.192579 175.4018 -267.6 -53.196678 1.518182 5.749
+A piece p2 126.794 109.766 162.5485 36.1722 -51.1837 40.4369 5.1921
+A select p1
+A closest p1
+A world 95 119 395.941 182.88 249.03
+A world 352 169 -301.802203 -239.628893 197.9
+A world 352 184 -395.485188 -160.2 -86.211803
+A world 59 336 282.910004 -465.207873 -92.883588
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 95.2 119.25 1 false false true false e:MOUSE
+F createView3D home preferences controller
+V closest 95 119
+V world 95 119
+A call c.moveMouse 352 169
+PC setFeedbackDisplayed false
+PC moveMouse -267.6 -53.19668
+PC pressMouse -267.6 -53.19668 1 false false true false
+PC setState PieceOfFurnitureElevationState
+V world 352 169
+PC moveMouse -267.6 20.926643
+A call c.moveMouse 352 184
+V world 352 184
+PC moveMouse -267.6 356.2293
+A call c.moveMouse 59 336
+V world 59 336
+PC moveMouse -267.6 408.5198
+A call c.releaseMouse 59 336
+PC releaseMouse -267.6 408.5198
+U posted undoPieceOfFurnitureLowerName undo=Undo undoPieceOfFurnitureLowerName redo=Redo undoPieceOfFurnitureLowerName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 4 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 85.751 143.5737 29.2 -99.4 0.4 13.587973 1.89
+A piece p2 193.2 134.764 86.7192 -128.6 -227.67 63.4333 5.48
+A select p1
+A closest p1
+A world 204 187 258.4795 191.01 -88.197477
+A world 130 394 63.274342 -53.6 25.311
+A world 299 399 -408.92 -180.97 260.7641
+A world 391 133 105.31206 93.4 -35.4621
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 204 187.4 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 204 187
+V world 204 187
+A call c.moveMouse 130 394
+PC setFeedbackDisplayed false
+PC moveMouse -17.78464 -17.782196
+PC pressMouse -17.78464 -17.782196 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 130 394
+PC moveMouse -174.34586 -36.678017
+A call c.moveMouse 299 399
+V world 299 399
+PC moveMouse -18.939636 23.154972
+A call c.moveMouse 391 133
+V world 391 133
+PC moveMouse -177.55945 30.111252
+A call c.releaseMouse 391 133
+PC releaseMouse -177.55945 30.111252
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 5 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 172.4 177.87 176.53388 -7.905 118.957 30.5 2.686
+A piece p2 142.0 93.4 138.9734 -142.099 127.9 43.850136 2.501517
+A select p1
+A closest p1
+A world 328 205 -38.2 -235.7431 22.502377
+A world 232 216 247.28 -279.04799 293.721868
+A world 295 196 338.48 368.5223 -16.286
+A world 133 354 343.548683 403.554 -91.004
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 328.3 205 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 328 205
+V world 328 205
+A call c.moveMouse 232 216
+PC setFeedbackDisplayed false
+PC moveMouse 108.633545 160.89314
+PC pressMouse 108.633545 160.89314 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 232 216
+PC moveMouse -60.50847 231.08527
+A call c.moveMouse 295 196
+V world 295 196
+PC moveMouse 98.718315 181.97559
+A call c.moveMouse 133 354
+V world 133 354
+PC moveMouse 103.52248 173.0291
+A call c.releaseMouse 133 354
+PC releaseMouse 103.52248 173.0291
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 6 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 184.090433 118.0068 74.155435 283.922217 -74.831 72.51 2.7
+A piece p2 83.016 112.3 51.9092 -21.59 -131.6 8.27 1.3699
+A select p1
+A closest p1
+A world 292 84 -154.0922 350.155789 187.057
+A world 222 100 109.542611 -298.11 295.2
+A world 163 110 -273.411865 20.439 -0.269
+A world 256 269 -452.8 140.8052 51.205
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 292.3 84.4 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 292 84
+V world 292 84
+A call c.setAlignmentActivated true
+PC setAlignmentActivated true
+A call c.moveMouse 222 100
+PC setFeedbackDisplayed false
+PC moveMouse 283.9222 -74.831
+PC pressMouse 283.9222 -74.831 1 false false false false
+PC setState PieceOfFurnitureElevationState
+V world 222 100
+PC moveMouse 283.9222 -206.84415
+A call c.setDuplicationActivated true
+A call c.moveMouse 163 110
+V world 163 110
+PC moveMouse 283.9222 37.2426
+A call c.setDuplicationActivated false
+A call c.moveMouse 256 269
+V world 256 269
+PC moveMouse 283.9222 18.802094
+A call c.setDuplicationActivated false
+A call c.releaseMouse 256 269
+PC releaseMouse 283.9222 18.802094
+U posted undoPieceOfFurnitureLowerName undo=Undo undoPieceOfFurnitureLowerName redo=Redo undoPieceOfFurnitureLowerName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 7 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 24.7986 97.7 125.2836 -4.3 165.904 42.243 4.208
+A piece p2 50.662494 20.647 130.6 112.8 229.12 57.2 0.5
+A select p1
+A closest p1
+A world 188 104 -373.3733 263.6 -76.974
+A world 362 227 -434.9 -320.675 16.1912
+A world 345 81 408.7 129.890165 -39.456
+A world 269 300 -315.6552 269.97 -48.5
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 188.2 104.25 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 188 104
+V world 188 104
+A call c.moveMouse 362 227
+PC setFeedbackDisplayed false
+PC moveMouse -4.3 165.904
+PC pressMouse -4.3 165.904 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 362 227
+PC moveMouse -60.46121 -367.41876
+A call c.moveMouse 345 81
+V world 345 81
+PC moveMouse 709.5719 43.85446
+A call c.moveMouse 269 300
+V world 269 300
+PC moveMouse 48.38472 171.7185
+A call c.releaseMouse 269 300
+PC releaseMouse 48.38472 171.7185
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 8 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 180.6173 110.954 139.294605 39.8149 33.9 59.029 1.764
+A piece p2 191.0 87.209546 172.32 -117.0 -157.5 14.9 3.4
+A select p1
+A closest p1
+A world 184 353 67.8932 34.59 -77.4027
+A world 189 381 16.411 149.548 253.7828
+A world 248 75 -318.513579 -111.2 150.214229
+A world 70 318 -194.861 371.901 86.813
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 184.2 353 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 184 353
+V world 184 353
+A call c.moveMouse 189 381
+PC setFeedbackDisplayed false
+PC moveMouse 111.59933 -44.07657
+PC pressMouse 111.59933 -44.07657 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 189 381
+PC moveMouse 145.2114 45.077126
+A call c.moveMouse 248 75
+V world 248 75
+PC moveMouse 145.14024 22.07125
+A call c.moveMouse 70 318
+V world 70 318
+PC moveMouse -34.759132 -41.4131
+A call c.releaseMouse 70 318
+PC releaseMouse -34.759132 -41.4131
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 9 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 107.131631 123.8521 126.63 -36.9 25.1207 17.76 0.61
+A piece p2 46.04 136.771 92.5106 276.239 -239.710204 55.126 0.4
+A select p1
+A closest p1
+A world 312 359 30.95 -153.8 157.2983
+A world 111 279 -232.2051 193.34 227.7
+A world 104 65 77.74 486.2057 257.15
+A world 339 375 -401.594961 79.44 233.99
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 312 359.25 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 312 359
+V world 312 359
+A call c.moveMouse 111 279
+PC setFeedbackDisplayed false
+PC moveMouse -45.3297 -56.322975
+PC pressMouse -45.3297 -56.322975 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 111 279
+PC moveMouse -116.08574 4.2940254
+A call c.moveMouse 104 65
+V world 104 65
+PC moveMouse -106.02262 -18.767754
+A call c.moveMouse 339 375
+V world 339 375
+PC moveMouse 39.112423 55.55497
+A call c.releaseMouse 339 375
+PC releaseMouse 39.112423 55.55497
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 10 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100.814 26.897 95.92 50.8685 -192.037 14.2298 2.44737
+A piece p2 132.598 131.8086 70.18 290.1 -287.1 7.29 5.13
+A select p1
+A closest p1
+A world 172 90 -248.4965 -307.10487 71.15
+A world 267 206 -288.7 332.4469 153.17
+A world 92 233 340.3 -422.88 -11.24
+A world 134 378 59.689 -9.655 173.517069
+A select p1 p2
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 172.3 90.4 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 172 90
+V world 172 90
+A call c.moveMouse 267 206
+PC setFeedbackDisplayed false
+PC moveMouse 50.8685 -192.037
+PC pressMouse 50.8685 -192.037 1 false false true false
+PC setState SelectionMoveState
+PC setAlignmentActivated true
+V world 267 206
+PC moveMouse 13.391674 404.13916
+A call c.moveMouse 92 233
+V world 92 233
+PC moveMouse 599.7317 -299.96005
+A call c.moveMouse 134 378
+V world 134 378
+PC moveMouse 338.15228 85.23924
+A call c.releaseMouse 134 378
+PC releaseMouse 338.15228 85.23924
+U posted undoDuplicateSelectionName undo=Undo undoDuplicateSelectionName redo=Redo undoDuplicateSelectionName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 11 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 167.521 95.529 171.153371 -282.9005 261.1 52.104297 4.857329
+A piece p2 73.105622 73.3 185.899 161.2 224.8052 49.19 3.8918
+A select p1
+A closest p1
+A world 229 280 -24.740667 -434.4 278.523235
+A world 341 368 -265.8 -170.338 237.1816
+A world 344 50 -297.3827 328.186 244.63
+A world 95 301 -378.9 -458.9642 -18.2
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 229 280 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 229 280
+V world 229 280
+A call c.moveMouse 341 368
+PC setFeedbackDisplayed false
+PC moveMouse -342.26196 337.08347
+PC pressMouse -342.26196 337.08347 1 false false true false
+PC setState PieceOfFurnitureRotationState
+V world 341 368
+PC moveMouse -200.78358 210.56212
+A call c.moveMouse 344 50
+V world 344 50
+PC moveMouse -186.89902 252.10104
+A call c.moveMouse 95 301
+V world 95 301
+PC moveMouse -238.24324 346.55756
+A call c.releaseMouse 95 301
+PC releaseMouse -238.24324 346.55756
+U posted undoPieceOfFurnitureRotationName undo=Undo undoPieceOfFurnitureRotationName redo=Redo undoPieceOfFurnitureRotationName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 12 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 184.075 28.308605 154.7 -63.288205 201.722 17.2 0.628665
+A piece p2 22.3954 95.18 91.821572 165.6 -194.6 18.424581 1.99
+A select p1
+A closest p1
+A world 51 285 471.75 -413.9 -38.9
+A world 310 214 -172.735837 -137.5 150.5164
+A world 369 220 -49.413 -192.9 196.454
+A world 192 284 -372.9 476.45 32.70061
+A select p1 p2
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 51.2 285.25 1 false true true false e:MOUSE
+F createView3D home preferences controller
+V closest 51 285
+V world 51 285
+A call c.moveMouse 310 214
+PC setFeedbackDisplayed false
+PC moveMouse -63.288204 201.722
+PC pressMouse -63.288204 201.722 1 false false true false
+PC setState SelectionMoveState
+PC setAlignmentActivated true
+V world 310 214
+PC moveMouse -509.55554 393.11224
+A call c.moveMouse 369 220
+V world 369 220
+PC moveMouse -424.162 354.7511
+A call c.moveMouse 192 284
+V world 192 284
+PC moveMouse -648.1571 818.2353
+A call c.releaseMouse 192 284
+PC releaseMouse -648.1571 818.2353
+U posted undoDuplicateSelectionName undo=Undo undoDuplicateSelectionName redo=Redo undoDuplicateSelectionName significant=true
+PC setFeedbackDisplayed true
+@ the editing state computes the drag of a 3D view in floats, witness 13 printed by OpenJDK 21 (HC3:567-818, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 90.525 53.6314 92.43 185.01 -193.1068 69.207 0.57
+A piece p2 141.63 57.72 122.95 160.090477 213.8171 22.117 0.94954
+A select p1
+A closest p1
+A world 395 244 62.4 233.697268 105.508
+A world 265 319 -205.019 183.2 -72.89
+A world 272 105 312.049 231.283356 65.03
+A world 74 293 -277.003 47.2 -73.4
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse 395 244 1 false false false false e:TOUCH
+F createView3D home preferences controller
+V closest 395 244
+V world 395 244
+A call c.setDuplicationActivated true
+X java.lang.NullPointerException: Cannot load from float array because "this.movedItemsStartPoint" is null
+A call c.moveMouse 265 319
+PC setFeedbackDisplayed false
+PC moveMouse 185.01 -193.1068
+PC pressMouse 185.01 -193.1068 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 265 319
+PC moveMouse -147.46013 -255.8878
+A call c.moveMouse 272 105
+V world 272 105
+PC moveMouse 495.38745 -196.10791
+A call c.setDuplicationActivated true
+PC setDuplicationActivated true
+A call c.moveMouse 74 293
+V world 74 293
+PC moveMouse 73.42285 -427.97165
+A call c.releaseMouse 74 293
+PC releaseMouse 73.42285 -427.97165
+U posted undoDuplicateSelectionName undo=Undo undoDuplicateSelectionName redo=Redo undoDuplicateSelectionName significant=true
+PC setFeedbackDisplayed true
+@ the mouse commands take floats, as Java's parameters do: a pixel of 100.4999999 is the float 100.5 and rounds up (HC3:567-575, 643-656, 692-729, defect 413)
+A prefs unit CENTIMETER
+A prefs editing3D true
+A piece p1 100 60 80 200 300 0 0
+A select p1
+A world 101 201 120.5 80.25 40.1
+A world 131 216 133.3 90.7 35.9
+A closest p1
+A new plan
+F createPlanView home preferences controller
+A call c.pressMouse d:100.4999999 d:200.4999999 1 false false false false e:MOUSE
+F createView3D home preferences controller
+V closest 101 201
+V world 101 201
+A call c.moveMouse d:130.4999999 d:215.4999999
+PC setFeedbackDisplayed false
+PC moveMouse 200.0 300.0
+PC pressMouse 200.0 300.0 1 false false false false
+PC setState SelectionMoveState
+PC setAlignmentActivated false
+V world 131 216
+PC moveMouse 211.35768 309.2725
+A call c.releaseMouse d:130.4999999 d:215.4999999
+PC releaseMouse 211.35768 309.2725
+U posted undoMoveSelectionName undo=Undo undoMoveSelectionName redo=Redo undoMoveSelectionName significant=true
+PC setFeedbackDisplayed true
+A call c.pressMouse 50 60 1 false false false false e:MOUSE
+V closest 50 60
+V world 50 60
+A call c.releaseMouse d:100.4999999 d:200.4999999
+V closest 101 201

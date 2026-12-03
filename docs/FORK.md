@@ -650,6 +650,7 @@ the 15 counted are, in order:
 | 410 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.deleteCameras` accepted a null list, and a list longer than the stored cameras, where Java throws a `NullPointerException` and an `IllegalArgumentException` | `git log --grep "(V3-T4, defect 410)"` |
 | 411 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.TopCameraState` computed the aerial view bounds, the distances and the camera's position in doubles, where Java computes them with floats | `git log --grep "(V3-T4, defect 411)"` |
 | 412 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.ObserverCameraState` took its commands' deltas as doubles and multiplied the sines and cosines unrounded, where Java's parameters and casts are floats | `git log --grep "(V3-T4, defect 412)"` |
+| 413 | viewcontroller wave, plan 3, Task 4 (V3-T4): `HomeController3D.EditingCameraState` took the mouse's coordinates as doubles and computed the ratios, angles and deltas of a drag in doubles, where Java's parameters and arithmetic are floats | `git log --grep "(V3-T4, defect 413)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6256,6 +6257,25 @@ the hit-test queries, item 24, are out of scope).
   in floats" and "a camera stored, recalled and deleted fires the home's events in Java's order" (hand-written) were red too.
 - Reach: the 3D view's navigation panel and the arrow keys move the observer camera through these commands.
 - Proof: the six sections above (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix.
+
+### HomeController3D.EditingCameraState computed the drag of a 3D view in doubles (2026-12-03, viewcontroller wave, plan 3, Task 4; defect 413)
+
+- Java: `pressMouse`, `releaseMouse` and `moveMouse` take `float` coordinates (`HomeController3D.java:567`, `:643`, `:692`) and compute in floats: the elevation of the pressed point and the
+  two distances `(float)Math.sqrt(...)` of floats, then their quotient `distancesRatio` (`:609-620`), the angle `(float)Math.atan2(...)` of float differences (`:721-722`), the new angle, the
+  indicator distance `(float)Point2D.distance(...)` and the deltas of the rotation (`:731-735`), of the elevation (`:738-739`) and of the move (`:741-742`), the points given to the plan controller
+  `start + delta` (`:650-651`, `:744-745`) and the start point shifted by a delta of the touch (`:807-808`).
+- Before: the coordinates were the doubles a caller gave and all of it was computed in doubles (the plan controller received `211.35768...` as a double where Java passes the float that
+  every operation rounds).
+- After: `Math.fround` of the coordinates at entry (the three mouse commands, as the pixel handed to the 3D view is their rounded value) and where Java holds a float: the elevation of the pressed
+  point and its three differences, squares, sums and roots, both distances and their quotient, the angle, the new angle and its three operands, the indicator distance, the sums and differences of the
+  deltas, the deltas of the move and the points given to the plan controller. A float halved is exact (`getHeightInPlan() / 2`) and has no round of its own.
+- Witnesses printed by OpenJDK 21: the section "the mouse commands take floats ... a pixel of 100.4999999 is the float 100.5 and rounds up" (the coordinates of the three commands: the pixel handed
+  to the view is 101 where the double rounds to 100) and the 13 sections "the editing state computes the drag of a 3D view in floats, witness 1 ... 13", picked from 1500 random drags (move, raise,
+  turn, touch, one or two pieces) as a greedy cover of the mutants: removing any single `Math.fround` of the class (60 sites) turns at least one of them red. They compare the calls the 3D controller
+  makes on the plan controller (the `PC` lines), not the furniture the plan controller then moves: the plan controller's own arithmetic is in doubles (plan 4's carry item, 10 of the first 200 random
+  drags differ in the last bits of a moved coordinate or angle after a correct sequence of calls).
+- Reach: the 3D view's mouse editing (drag, raise and turn a piece, with the mouse or a touch screen) when `isEditingIn3DViewEnabled`.
+- Proof: the 14 sections above and the 14 hand-written ones that Java's floats made red (`HomeController3D.test.mjs`, fixture `home-controller-3d`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
