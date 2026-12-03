@@ -604,6 +604,7 @@ the 15 counted are, in order:
 | 364 | viewcontroller wave, plan 2, Task 5: `PolylineController.setThickness`, `setDashOffset` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 364)"` |
 | 365 | viewcontroller wave, plan 2, Task 5: `PolylineController` compared dash patterns with JavaScript's `!=` (two `NaN` never equal, `0` equal to `-0`) where Java calls `Arrays.equals`, and held the doubles of the pattern it was given | `git log --grep "(V2-T5, defect 365)"` |
 | 366 | viewcontroller wave, plan 2, Task 5: `PolylineController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 366)"` |
+| 367 | viewcontroller wave, plan 2, Task 5: `LabelController.setFontSize`, `setPitch` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 367)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5540,6 +5541,20 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354, 358 and 360).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... PolylineController.java:108-117 ...)"
   (`PolylineController.test.mjs`), red before the fix.
+
+### LabelController's Float setters held doubles and compared by value (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 367)
+
+- Java: `setFontSize(Float)` (`LabelController.java:312-318`), `setPitch(Float)` (`:355-362`) and `setElevation(Float)` (`:382-388`) hold `Float`
+  objects and compare them with `!=`, so a new `Float` always replaces the held one and `java.beans` fires unless `Float.equals` holds (defects 304, 311,
+  316, 355 and 364): `0f` then `-0f` then `0f` fire `0.0 -> -0.0` and `-0.0 -> 0.0`, a second `NaN` fires nothing (the same object). The value is a float:
+  `setFontSize(7.62f)` fires `FONT_SIZE null -> 7.62`. `setPitch` sets `pitchEnabled` after each call (`:361`). Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ LBC float setters`).
+- Before: the doubles as they came (`double(7.62)` held and fired), and `!==`, so `-0` after `0` was refused and nothing fired, a second `NaN` fired again.
+- After: `Math.fround` of a non-null argument at entry, and `!Object.is(...)` (which tells 0 from -0 and takes NaN as equal, as `Float.equals` does).
+  Ruling V2-T5-1: an equal `Float` from a fresh box replaces the held one in Java; a JS number has no identity, so the value reading stays.
+- Reach: the label dialog's spinners (`JSViewFactory`) hand their numbers to the three setters; `createLabel` and `modifyLabels` copy them to the labels.
+- Proof: "setFontSize, setPitch and setElevation hold the floats they are given ... (LC:309-395 ...)" (`LabelController.test.mjs`), red before the fix
+  (`E FONT_SIZE null double(7.62)`, the `-0.0` events missing); each of the three roundings and the `Object.is` put back to their old form turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

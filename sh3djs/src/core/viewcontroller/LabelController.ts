@@ -327,7 +327,10 @@ class LabelController implements Controller {
      * @param {number} fontSize
      */
     public setFontSize(fontSize: number) {
-        if (fontSize !== this.fontSize){
+        if (fontSize != null) {
+            fontSize = Math.fround(fontSize); // Java's Float holds a float (defect 367)
+        }
+        if (!Object.is(fontSize, this.fontSize)){
             const oldFontSize: number = this.fontSize;
             this.fontSize = fontSize;
             this.propertyChangeSupport.firePropertyChange(/* name */"FONT_SIZE", oldFontSize, fontSize);
@@ -375,7 +378,10 @@ class LabelController implements Controller {
      * @param {number} pitch
      */
     public setPitch(pitch: number) {
-        if (pitch !== this.pitch){
+        if (pitch != null) {
+            pitch = Math.fround(pitch); // Java's Float holds a float (defect 367)
+        }
+        if (!Object.is(pitch, this.pitch)){
             const oldPitch: number = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange(/* name */"PITCH", oldPitch, pitch);
@@ -405,7 +411,10 @@ class LabelController implements Controller {
      * @param {number} elevation
      */
     public setElevation(elevation: number) {
-        if (elevation !== this.elevation){
+        if (elevation != null) {
+            elevation = Math.fround(elevation); // Java's Float holds a float (defect 367)
+        }
+        if (!Object.is(elevation, this.elevation)){
             const oldElevation: number = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange(/* name */"ELEVATION", oldElevation, elevation);

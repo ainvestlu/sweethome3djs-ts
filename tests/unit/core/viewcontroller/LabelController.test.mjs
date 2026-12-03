@@ -252,6 +252,28 @@ test('LabelController setText, setAlignment, setFontName and setColor fire Java\
   compare(t, 'LBC setters');
 });
 
+test('LabelController setFontSize, setPitch and setElevation hold the floats they are given and fire Java\'s events (LC:309-395; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const controller = new LabelController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(controller, KINDS);
+  for (const f of FLOATS) {
+    t.act(`setFontSize ${P.S.name(f)}`, () => controller.setFontSize(f));
+  }
+  for (const f of FLOATS) {
+    t.act(`setPitch ${P.S.name(f)}`, () => controller.setPitch(f));
+    t.line(`S pitchEnabled=${controller.isPitchEnabled()}`);
+  }
+  t.act('setPitch null', () => controller.setPitch(null));
+  t.line(`S pitchEnabled=${controller.isPitchEnabled()}`);
+  for (const f of FLOATS) {
+    t.act(`setElevation ${P.S.name(f)}`, () => controller.setElevation(f));
+  }
+  t.act('setElevation null', () => controller.setElevation(null));
+  t.line(`S ${P.state(controller)}`);
+  compare(t, 'LBC float setters');
+});
+
 test('LabelController.createLabel makes a label at (x, y) with the edited values, posts one edit, and undo and redo restore the home (LC:88-105, 401-526; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);
