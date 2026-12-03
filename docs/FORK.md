@@ -563,6 +563,7 @@ the 15 counted are, in order:
 | 323 | viewcontroller wave, plan 1, Task 6 fix round 1: `VideoController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 323)"` |
 | 324 | viewcontroller wave, plan 1, Task 6 fix round 1: `WizardController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(defect 324)"` |
 | 325 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the float and `Float` setters of `Wall` (ends, thickness, height, arc extent, shininesses, `move`) used a double argument as it came, where Java's parameter takes its float | `git log --grep "(defect 325)"` |
+| 326 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the float setters, the points methods and `move` of `Room` used a double argument as it came, where Java's float parameters (and `float [][]`) take their floats | `git log --grep "(defect 326)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4905,6 +4906,24 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Reach: the wall dialog's values and the plan's drawing (`WallController`, `PlanController`) pass doubles (the later plans).
 - Proof: "the float parameters of the constructors, the setters and move take the float of a double (Wall.java:123-132, defect 325)"
   (`Wall.test.mjs`), red before the fix.
+
+### Room took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 326)
+
+- Java: the constructors take a `float [][]` (`Room.java:80-98`, copied by `deepCopy`), `setNameXOffset`, `setNameYOffset`, `setAreaXOffset`,
+  `setAreaYOffset`, `setFloorShininess`, `setCeilingShininess` a `float` (`:141`, `:161`, `:386`, `:406`, `:554`, `:634`), `setNameAngle` and
+  `setAreaAngle` a `float` that `(float)((angle % TWICE_PI + TWICE_PI) % TWICE_PI)` turns to a double and back (`:201-203`, `:446-448`),
+  `setPoints` a `float [][]` (`:239`), `addPoint(float, float[, int])` (`:261`, `:270`), `setPoint(float, float, int)` (`:293`) and `move`
+  two floats (`:844`).
+- Before: the double used as it came (points stored and compared unrounded, the angles' remainder taken on the double: the double
+  `-4.504452426494288` gave `1.7787328958511353` where the float it is gives `1.7787331342697144`).
+- After: `Math.fround` at entry of each; the points go through `floatPoints` (**ruling V1-T7-1**): where Java copies the array (the
+  constructors, `deepCopy` in `updatePoints`) the copy holds the floats; `setPoints`, where Java keeps the caller's reference as the
+  event's new value, keeps the caller's array when every coordinate already is a float and uses a rounded copy otherwise, and compares
+  the rounded points with `Arrays.deepEquals`. Cost if wrong (V1-T7-1): an event's new value that is the caller's array in Java
+  is a copy in the JS edition for a non-float input only, which Java cannot be given.
+- Reach: the room dialog and the plan's room drawing (`RoomController`, `PlanController`; later plans) pass doubles.
+- Proof: "the float parameters of the constructors, the setters, the points and move take the float of a double (Room.java:87-98,
+  defect 326)" (`Room.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

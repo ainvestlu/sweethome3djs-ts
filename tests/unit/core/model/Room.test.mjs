@@ -787,3 +787,82 @@ test('Room.move stores the float sums Java\'s += stores (Room.java:844-853, defe
   moved.move(f(0.2), f(0.7));
   assert.deepEqual(plain(moved.getPoints()), [[f(0.3), f(0.9)], [f(1.5), f(3.4)], [f(0.9), f(3.8)]]);
 });
+
+test('the float parameters of the constructors, the setters, the points and move take the float of a double (Room.java:87-98, defect 326)', () => {
+  // Room.java:80-98 float [][] points of the constructors (deepCopy, :98), :141 :161 :386 :406 setNameXOffset, setNameYOffset,
+  // setAreaXOffset, setAreaYOffset (float), :201 :446 setNameAngle, setAreaAngle (the float is turned to a double there, then
+  // cast back), :554 :634 the shininesses, :239 setPoints (float [][]), :261 :270 addPoint, :293 setPoint (float x, y), :844 move.
+  // 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  const D = [94.4, 0.3, 1 / 3, 1e-7];
+  const rounded = [f(94.4), f(0.3), f(1 / 3), f(1e-7)];
+  const one = room([[D[0], D[1]], [D[2], D[3]]]);
+  assert.deepEqual(plain(one.getPoints()), [[rounded[0], rounded[1]], [rounded[2], rounded[3]]]);
+  const withId = new Room('r', pageArray(page, [[D[0], D[1]], [D[2], D[3]]]));
+  assert.deepEqual(plain(withId.getPoints()), [[rounded[0], rounded[1]], [rounded[2], rounded[3]]]);
+
+  const target = room([[0, 0], [1, 1]]);
+  const heard = events(target);
+  const given = [];
+  target.addPropertyChangeListener((event) => given.push(event.getNewValue()));
+  // setPoints given doubles: Java's argument would hold floats, so the points held (and sent) are the floats
+  target.setPoints(pageArray(page, [[D[0], D[1]], [D[2], D[3]]]));
+  assert.deepEqual(plain(target.getPoints()), [[rounded[0], rounded[1]], [rounded[2], rounded[3]]]);
+  assert.deepEqual(plain(given[0]), [[rounded[0], rounded[1]], [rounded[2], rounded[3]]]);
+  // the same floats given again, as doubles or as floats: no change (Arrays.deepEquals on float arrays, Room.java:240)
+  const count = heard.length;
+  target.setPoints(pageArray(page, [[D[0], D[1]], [D[2], D[3]]]));
+  target.setPoints(pageArray(page, [[rounded[0], rounded[1]], [rounded[2], rounded[3]]]));
+  assert.equal(heard.length, count);
+  // an array of floats is the very array sent (Java sends the caller's reference), a double one a rounded copy
+  const floats = pageArray(page, [[f(0.7), f(0.9)], [f(2.5), f(4)]]);
+  target.setPoints(floats);
+  assert.equal(given[1], floats);
+
+  // addPoint and setPoint
+  target.addPoint(D[0], D[1]);
+  target.addPoint(D[2], D[3], 0);
+  assert.deepEqual(plain(target.getPoints())[0], [rounded[2], rounded[3]]);
+  assert.deepEqual(plain(target.getPoints())[3], [rounded[0], rounded[1]]);
+  target.setPoint(D[1], D[2], 1);
+  assert.deepEqual(plain(target.getPoints())[1], [rounded[1], rounded[2]]);
+  const before = heard.length;
+  target.setPoint(D[1], D[2], 1);
+  target.setPoint(rounded[1], rounded[2], 1);
+  assert.equal(heard.length, before); // the float held, as a double or a float: no change
+
+  // move: dx and dy are floats, then added as floats (a double that rounds to 0 moves nothing, Room.java:845)
+  const moved = room([[f(0.1), f(0.2)], [f(1.3), f(2.7)]]);
+  moved.move(0.2, 0.7);
+  assert.deepEqual(plain(moved.getPoints()), [[f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))], [f(f(1.3) + f(0.2)), f(f(2.7) + f(0.7))]]);
+  const still = events(moved);
+  moved.move(1e-50, 1e-50);
+  assert.deepEqual(still, []);
+
+  // the float setters: the stored float, and nothing fired for the float held
+  const numbers = room(RECTANGLE);
+  const fired = events(numbers);
+  for (const [setter, getter, value, name] of [['setNameXOffset', 'getNameXOffset', 94.4, 'NAME_X_OFFSET'],
+    ['setNameYOffset', 'getNameYOffset', 0.3, 'NAME_Y_OFFSET'], ['setAreaXOffset', 'getAreaXOffset', 1 / 3, 'AREA_X_OFFSET'],
+    ['setAreaYOffset', 'getAreaYOffset', 1e-7, 'AREA_Y_OFFSET'], ['setFloorShininess', 'getFloorShininess', 0.3, 'FLOOR_SHININESS'],
+    ['setCeilingShininess', 'getCeilingShininess', 1 / 3, 'CEILING_SHININESS']]) {
+    fired.length = 0;
+    numbers[setter](value);
+    assert.equal(numbers[getter](), f(value), setter);
+    assert.deepEqual(fired.map((event) => event[0]), [name], setter);
+    numbers[setter](value);
+    numbers[setter](f(value));
+    assert.equal(fired.length, 1, setter);
+  }
+  // the angles: Java casts (float)((angle % 2PI + 2PI) % 2PI) of the float given, a double of its own is not that float's remainder
+  const TWO_PI = 2 * Math.PI;
+  for (const [setter, getter] of [['setNameAngle', 'getNameAngle'], ['setAreaAngle', 'getAreaAngle']]) {
+    // -4.504452426494288 is a double whose own remainder rounds to 1.7787328958511353 and its float's to 1.7787331342697144
+    numbers[setter](-4.504452426494288);
+    assert.equal(numbers[getter](), f((f(-4.504452426494288) % TWO_PI + TWO_PI) % TWO_PI), setter);
+    assert.equal(numbers[getter](), 1.7787331342697144, setter);
+    fired.length = 0;
+    numbers[setter](f(-4.504452426494288)); // the float itself: the same angle, no change
+    assert.deepEqual(fired, [], setter);
+  }
+});

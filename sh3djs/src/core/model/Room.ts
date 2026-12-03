@@ -153,6 +153,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the distance along x axis applied to room center abscissa to display room name, and fires a <code>NAME_X_OFFSET</code> change. */
     public setNameXOffset(nameXOffset: number): void {
+        nameXOffset = Math.fround(nameXOffset); // Java's float parameter (defect 326)
         if (nameXOffset !== this.nameXOffset) {
             const oldNameXOffset = this.nameXOffset;
             this.nameXOffset = nameXOffset;
@@ -167,6 +168,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the distance along y axis applied to room center ordinate to display room name, and fires a <code>NAME_Y_OFFSET</code> change. */
     public setNameYOffset(nameYOffset: number): void {
+        nameYOffset = Math.fround(nameYOffset); // Java's float parameter (defect 326)
         if (nameYOffset !== this.nameYOffset) {
             const oldNameYOffset = this.nameYOffset;
             this.nameYOffset = nameYOffset;
@@ -198,7 +200,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * defect 258), and fires a <code>NAME_ANGLE</code> change.
      */
     public setNameAngle(nameAngle: number): void {
-        nameAngle = Room.toPositiveAngle(nameAngle);
+        nameAngle = Room.toPositiveAngle(Math.fround(nameAngle)); // Java's float parameter (defect 326)
         if (nameAngle !== this.nameAngle) {
             const oldNameAngle = this.nameAngle;
             this.nameAngle = nameAngle;
@@ -222,6 +224,15 @@ class Room extends HomeObject implements Selectable, Elevatable {
     }
 
     /**
+     * Returns <code>points</code> as the floats Java's <code>float [][]</code> holds: the array itself when every coordinate already
+     * is a float (Java keeps the caller's reference where it does not copy), else a copy of the rounded coordinates (ruling V1-T7-1).
+     */
+    private static floatPoints(points: number[][]): number[][] {
+        const rounded = points.map((point) => point.map((coordinate) => Math.fround(coordinate)));
+        return points.every((point, i) => point.every((coordinate, j) => Object.is(coordinate, rounded[i][j]))) ? points : rounded;
+    }
+
+    /**
      * Returns a copy of the points of a new room.
      * @throws IllegalStateException if <code>points</code> holds fewer than two points
      */
@@ -229,7 +240,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         if (points.length <= 1) {
             throw new IllegalStateException("Room points must containt at least two points");
         }
-        return Room.deepCopy(points);
+        return Room.deepCopy(Room.floatPoints(points));
     }
 
     /**
@@ -238,6 +249,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * change notification.
      */
     public setPoints(points: number[][]): void {
+        points = Room.floatPoints(points); // Java's float [][] parameter (Room.java:239, defect 326)
         if (!Arrays.deepEquals(this.points, points)) {
             this.updatePoints(points);
         }
@@ -258,6 +270,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @java addPoint(float,float,int)
      */
     public addPoint(x: number, y: number, index: number = this.points.length): void {
+        x = Math.fround(x); // Java's float parameters (Room.java:270, defect 326)
+        y = Math.fround(y);
         if (index < 0 || index > this.points.length) {
             throw new IndexOutOfBoundsException("Invalid index " + index);
         }
@@ -276,6 +290,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @throws Error (Java's ArrayIndexOutOfBoundsException) if that point has fewer than two coordinates (defect 79)
      */
     public setPoint(x: number, y: number, index: number): void {
+        x = Math.fround(x); // Java's float parameters (Room.java:293, defect 326)
+        y = Math.fround(y);
         if (index < 0 || index >= this.points.length) {
             throw new IndexOutOfBoundsException("Invalid index " + index);
         }
@@ -351,6 +367,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the distance along x axis applied to room center abscissa to display room area, and fires an <code>AREA_X_OFFSET</code> change. */
     public setAreaXOffset(areaXOffset: number): void {
+        areaXOffset = Math.fround(areaXOffset); // Java's float parameter (defect 326)
         if (areaXOffset !== this.areaXOffset) {
             const oldAreaXOffset = this.areaXOffset;
             this.areaXOffset = areaXOffset;
@@ -365,6 +382,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the distance along y axis applied to room center ordinate to display room area, and fires an <code>AREA_Y_OFFSET</code> change. */
     public setAreaYOffset(areaYOffset: number): void {
+        areaYOffset = Math.fround(areaYOffset); // Java's float parameter (defect 326)
         if (areaYOffset !== this.areaYOffset) {
             const oldAreaYOffset = this.areaYOffset;
             this.areaYOffset = areaYOffset;
@@ -396,7 +414,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * defect 259), and fires an <code>AREA_ANGLE</code> change.
      */
     public setAreaAngle(areaAngle: number): void {
-        areaAngle = Room.toPositiveAngle(areaAngle);
+        areaAngle = Room.toPositiveAngle(Math.fround(areaAngle)); // Java's float parameter (defect 326)
         if (areaAngle !== this.areaAngle) {
             const oldAreaAngle = this.areaAngle;
             this.areaAngle = areaAngle;
@@ -489,6 +507,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the floor shininess of this room, and fires a <code>FLOOR_SHININESS</code> change. */
     public setFloorShininess(floorShininess: number): void {
+        floorShininess = Math.fround(floorShininess); // Java's float parameter (defect 326)
         if (floorShininess !== this.floorShininess) {
             const oldFloorShininess = this.floorShininess;
             this.floorShininess = floorShininess;
@@ -544,6 +563,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
 
     /** Sets the ceiling shininess of this room, and fires a <code>CEILING_SHININESS</code> change. */
     public setCeilingShininess(ceilingShininess: number): void {
+        ceilingShininess = Math.fround(ceilingShininess); // Java's float parameter (defect 326)
         if (ceilingShininess !== this.ceilingShininess) {
             const oldCeilingShininess = this.ceilingShininess;
             this.ceilingShininess = ceilingShininess;
@@ -755,6 +775,8 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * @throws Error (Java's ArrayIndexOutOfBoundsException) if a point has fewer than two coordinates, the room unchanged (defect 85)
      */
     public move(dx: number, dy: number): void {
+        dx = Math.fround(dx); // Java's float parameters (Room.java:844, defect 326)
+        dy = Math.fround(dy);
         if (dx !== 0 || dy !== 0) {
             const points = this.getPoints();
             for (const point of points) {
