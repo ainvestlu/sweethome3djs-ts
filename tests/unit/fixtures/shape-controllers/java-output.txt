@@ -643,6 +643,12 @@
 #     final LabelController cv = lc(hv, null);
 #     act("createLabel of a controller that has no point", () -> { cv.setText("t"); cv.createLabel(); });
 #     line("H " + lcHome(hv, lv));
+#     // a creation controller whose elevation was emptied: the label is made and added, then Java unboxes the elevation
+#     final Home hw = new Home();
+#     final List<UndoableEdit> ew = new ArrayList<UndoableEdit>();
+#     final LabelController cw = new LabelController(hw, 1f, 2f, new Prefs(), factory(), undoSupport(ew));
+#     act("createLabel with no elevation", () -> { cw.setText("w"); cw.setElevation(null); cw.createLabel(); });
+#     line("H " + lcHome(hw, label(nth(hw.getLabels(), 0), "lw")));
 #
 #     section("LBC trim");
 #     // String.trim removes the characters up to U+0020 and no other: a no-break space stays, a control character goes
@@ -918,8 +924,10 @@
 #     act("setOrientation PLAN with a distance and no start", () -> u1.setOrientation(DimensionLineController.DimensionLineOrientation.PLAN));
 #     act("setOrientation ELEVATION with a distance and no start", () -> u1.setOrientation(DimensionLineController.DimensionLineOrientation.ELEVATION));
 #     line("S " + dcState(u1));
-#     for (final String what : new String[] {"xStart", "yStart", "elevationStart", "xEnd", "yEnd", "elevationEnd", "offset"}) {
-#       final DimensionLineController c = new DimensionLineController(new Home(), 1f, 2f, new Prefs(), factory(), null);
+#     for (final String what : new String[] {"xStart", "yStart", "elevationStart", "xEnd", "yEnd", "elevationEnd", "offset", "visibleIn3D", "pitch"}) {
+#       final Home hc = new Home();
+#       final List<UndoableEdit> ec = new ArrayList<UndoableEdit>();
+#       final DimensionLineController c = new DimensionLineController(hc, 1f, 2f, new Prefs(), factory(), undoSupport(ec));
 #       act("createDimensionLine without " + what, () -> {
 #         c.setOrientation(DimensionLineController.DimensionLineOrientation.DIAGONAL);
 #         switch (what) {
@@ -929,10 +937,13 @@
 #           case "xEnd": c.setXEnd(null); break;
 #           case "yEnd": c.setYEnd(null); break;
 #           case "elevationEnd": c.setElevationEnd(null); break;
+#           case "visibleIn3D": c.setVisibleIn3D(null); break;
+#           case "pitch": c.setPitch(null); break;
 #           default: c.setOffset(null);
 #         }
 #         c.createDimensionLine();
 #       });
+#       line("S lines=" + hc.getDimensionLines().size() + " edits=" + ec.size() + " " + sel(hc));
 #     }
 #
 #     section("DLC float arithmetic");
@@ -1511,6 +1522,9 @@ H [m11 text='f' x=1.6777216E7 y=0.3 elev=0.0 pitch=null color=null style=TS(null
 A createLabel of a controller that has no point
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null
 H [lv text='v' x=3.0 y=4.0 elev=0.0 pitch=null color=null style=null level=null] labels=1 sel=lv, locked=false allLevels=false
+A createLabel with no elevation
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()" is null
+H [lw text='w' x=1.0 y=2.0 elev=0.0 pitch=null color=null style=TS(null 18.0 false false CENTER) level=null] labels=1 sel= locked=false allLevels=false
 @ LBC trim
 A create with the text 1:160
 P addAutoCompletionString 'LabelText' ' '
@@ -1970,18 +1984,31 @@ X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" b
 S xs=null ys=null es=null xe=null ye=null ee=null dist=5.0 editable=false orient=ELEVATION off=null size=null color=null v3d=null pitch=0.0
 A createDimensionLine without xStart
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without yStart
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYStart()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without elevationStart
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationStart()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without xEnd
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXEnd()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without yEnd
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getYEnd()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without elevationEnd
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getElevationEnd()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
 A createDimensionLine without offset
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getOffset()" is null
+S lines=0 edits=0 sel= locked=false allLevels=false
+A createDimensionLine without visibleIn3D
+X java.lang.NullPointerException: Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.isVisibleIn3D()" is null
+S lines=1 edits=0 sel= locked=false allLevels=false
+A createDimensionLine without pitch
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getPitch()" is null
+S lines=1 edits=0 sel= locked=false allLevels=false
 @ DLC float arithmetic
 S xs=289.9358 ys=116.88101 es=62.68452 xe=393.78674 ye=435.6532 ee=253.19624 dist=385.61047 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
 A setDistanceToEndPoint 67.69183

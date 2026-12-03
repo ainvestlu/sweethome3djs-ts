@@ -401,3 +401,31 @@ test('LabelController.createLabel makes a label at (x, y) with the edited values
   compare(t, 'LBC create');
 });
 
+test('LabelController.createLabel and modifyLabels trim the text as String.trim does: the characters up to U+0020 and no other (LC:413, 540; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const codes = (text) => (text == null ? 'null' : [...text].map((c) => `${c.charCodeAt(0)},`).join(''));
+  const ht = new Home();
+  const ct = new LabelController(ht, 1, 2, tracePreferences(page, t), t.viewFactory(), null);
+  for (const text of ['\u00a0', '\u0001\u0002', ' \u0001 x \u0001 ', '\u2003', '\u0085', '\t\n']) {
+    t.act(`create with the text ${text.length}:${text.charCodeAt(0)}`, () => {
+      ct.setText(text);
+      ct.createLabel();
+    });
+    t.line(`S labels=${ht.getLabels().length}`);
+  }
+  const hu = new Home();
+  const lu = t.label(new Label('before', 0, 0), 'lu');
+  hu.addLabel(lu);
+  hu.setSelectedItems([lu]);
+  const cu = new LabelController(hu, tracePreferences(page, t), t.viewFactory(), null);
+  for (const text of ['\u00a0', '\u0001\u0002', '\u2003', '\t\n', 'kept']) {
+    t.act(`modify with the text ${text.length}:${text.charCodeAt(0)}`, () => {
+      cu.setText(text);
+      cu.modifyLabels();
+    });
+    t.line(`S text=${codes(lu.getText())}`);
+  }
+  compare(t, 'LBC trim');
+});
+

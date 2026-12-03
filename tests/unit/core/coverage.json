@@ -2872,16 +2872,16 @@
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
     "lines": {
-      "covered": 727,
-      "total": 837
+      "covered": 790,
+      "total": 845
     },
     "branches": {
-      "covered": 123,
-      "total": 135
+      "covered": 133,
+      "total": 150
     },
     "functions": {
-      "covered": 34,
-      "total": 40
+      "covered": 37,
+      "total": 41
     },
     "setAside": {
       "branches": {

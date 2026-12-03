@@ -607,6 +607,7 @@ the 15 counted are, in order:
 | 367 | viewcontroller wave, plan 2, Task 5: `LabelController.setFontSize`, `setPitch` and `setElevation` held the doubles they were given and compared by value, where Java holds `Float`s and compares them by reference (0 and -0 told apart) | `git log --grep "(V2-T5, defect 367)"` |
 | 368 | viewcontroller wave, plan 2, Task 5: `LabelController.updateProperties` compared the labels' font sizes and pitches with `===` where Java calls `Float.equals` (two `NaN` equal, `0` and `-0` different) | `git log --grep "(V2-T5, defect 368)"` |
 | 369 | viewcontroller wave, plan 2, Task 5: `LabelController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T5, defect 369)"` |
+| 370 | viewcontroller wave, plan 2, Task 5: `LabelController.createLabel` and `modifyLabels` trimmed the text with JavaScript's `trim`, which removes every Unicode space and keeps the control characters, where Java's `String.trim` removes the characters up to U+0020 and no other | `git log --grep "(V2-T5, defect 370)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5581,6 +5582,19 @@ the hit-test queries, item 24, are out of scope).
 - After: both methods check the property and throw a `TypeError` with Java's message (ruling V2-E, as defects 318-324, 348, 352, 354, 358 and 360).
 - Proof: "addPropertyChangeListener and removePropertyChangeListener throw Java's NullPointerException for a null property (... LabelController.java:243-252 ...)"
   (`LabelController.test.mjs`), red before the fix.
+
+### LabelController trimmed the text with JavaScript's `trim` (2026-12-03, viewcontroller wave, plan 2, Task 5; defect 370)
+
+- Java: `createLabel()` creates a label only when `text.trim().length() > 0` (`LabelController.java:413`) and `modifyLabels()` ignores a text with
+  `text.trim().length() == 0` (`:540`). `String.trim` removes the characters up to U+0020 at both ends and no other. Printed by OpenJDK 21
+  (`tests/unit/fixtures/shape-controllers/java-output.txt`, `@ LBC trim`): the texts U+00A0, U+2003 and U+0085 make a label (and replace a label's
+  text), the texts U+0001 U+0002 and tab and line feed make none (and leave the text of the selected label as it was); `" \u0001 x \u0001 "` makes a label.
+- Before: `String.prototype.trim`, which removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters: a label made of
+  a no-break space was refused, one made of control characters was made.
+- After: a private `javaTrim` with the class `[\x00-\x20]` at both ends (the expression `core.js` uses for `Float.parseFloat`'s `String.trim`, `core.js:1017`).
+  The other `trim()` of the core (`PlanController.ts`, `HomeFurnitureController.ts`) are not this plan's files (carried: `docs/REFACTOR.md`, item 46).
+- Proof: "createLabel and modifyLabels trim the text as String.trim does ... (LC:413, 540 ...)" (`LabelController.test.mjs`), red before the fix, and
+  red with either call put back to `trim()`.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

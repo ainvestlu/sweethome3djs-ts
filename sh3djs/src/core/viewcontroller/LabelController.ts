@@ -458,7 +458,7 @@ class LabelController implements Controller {
 
     public createLabel$() {
         const text: string = this.getText();
-        if (text != null && text.trim().length > 0){
+        if (text != null && LabelController.javaTrim(text).length > 0){ // String.trim (defect 370)
             const oldSelection: Array<Selectable> = this.home.getSelectedItems();
             const basePlanLocked: boolean = this.home.isBasePlanLocked();
             const allLevelsSelection: boolean = this.home.isAllLevelsSelection();
@@ -527,6 +527,14 @@ class LabelController implements Controller {
     }
 
     /**
+     * Returns <code>text</code> as <code>String.trim</code> trims it: the characters up to U+0020 are removed at both ends, and no other
+     * (JavaScript's <code>trim</code> removes the no-break space and the other Unicode spaces and keeps the control characters).
+     */
+    private static javaTrim(text: string): string {
+        return text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+    }
+
+    /**
      * Returns <code>true</code>.
      * @param {Label} label
      * @return {boolean}
@@ -543,7 +551,7 @@ class LabelController implements Controller {
         const selectedLabels: Array<Label> = Home.getLabelsSubList(oldSelection);
         if (!/* isEmpty */(selectedLabels.length == 0)){
             let text: string = this.getText();
-            if (text != null && text.trim().length === 0){
+            if (text != null && LabelController.javaTrim(text).length === 0){ // String.trim (defect 370)
                 text = null;
             }
             const alignment: TextStyle.Alignment = this.getAlignment();
