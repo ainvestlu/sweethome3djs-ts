@@ -5,6 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { shapeTrace } from '../../support/shape-controller-trace.mjs';
+import { tracePreferences } from '../../support/preferences-double.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { LabelController, Home, Label, TextStyle } = page;
@@ -147,3 +150,191 @@ test('UserPreferences.getAutoCompletionStrings(String) answers the strings of th
   assert.deepEqual(plain(preferences.getAutoCompletionStrings('Other')), []);
   assert.deepEqual(plain(preferences.getAutoCompletedProperties()), ['LabelText']); // UP:1230-1236
 });
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/shape-controllers/java-output.txt, '@ LBC ...'):
+// E = a property event of the controller, A = an action, X = an exception, U = an edit posted, F = a view factory call, P = a call on the
+// preferences, S = a state of the controller, H = the labels of a home and its selection. A float prints as Float.toString, and
+// "double(...)" where the core holds a double.
+const FIXTURE = 'shape-controllers';
+const { Alignment } = TextStyle;
+const KINDS = { TEXT: 'value', ALIGNMENT: Alignment, FONT_NAME: 'value', FONT_SIZE: 'float', COLOR: 'value', PITCH: 'float', ELEVATION: 'float' };
+const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 0.1];
+const C1 = 0xFF112233 | 0;
+const C2 = 0xFF445566 | 0;
+const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines.join('\n').split('\n')), javaSection(section, FIXTURE)));
+
+function printers(t) {
+  const S = shapeTrace(page, t);
+  const e = (v) => (v == null ? 'null' : v);
+  return {
+    S,
+    state: (c) => `text=${t.value(c.getText())} align=${S.enumName(Alignment, c.getAlignment())} font=${t.value(c.getFontName())} fontSet=${c.isFontNameSet()}`
+      + ` size=${t.float(c.getFontSize())} color=${e(c.getColor())} pitch=${t.float(c.getPitch())} pitchEnabled=${e(c.isPitchEnabled())} elev=${t.float(c.getElevation())}`,
+    label: (l) => `text=${t.value(l.getText())} x=${t.float(l.getX())} y=${t.float(l.getY())} elev=${t.float(l.getElevation())} pitch=${t.float(l.getPitch())}`
+      + ` color=${e(l.getColor())} style=${S.ts(l.getStyle())} level=${t.value(l.getLevel())}`,
+  };
+}
+const homeLine = (t, P, home, ...labels) => `${labels.map((l) => `[${t.value(l)} ${P.label(l)}] `).join('')}labels=${home.getLabels().length} ${P.S.sel(home)}`;
+const nth = (list, i) => (i < list.length ? list[i] : null);
+
+function threeLabels(t, home) {
+  const a = t.label(new Label('one', 1, 2), 'la');
+  const b = t.label(new Label('one', 3, 4), 'lb');
+  const c = t.label(new Label('two', 5, 6), 'lc');
+  a.setStyle(new TextStyle('Serif', 24, true, false, Alignment.LEFT));
+  b.setStyle(new TextStyle('Serif', 24, false, true, Alignment.LEFT));
+  a.setColor(C1);
+  b.setColor(C1);
+  a.setPitch(0.5);
+  b.setPitch(0.5);
+  a.setElevation(10);
+  b.setElevation(10);
+  c.setElevation(10.5);
+  for (const l of [a, b, c]) {
+    home.addLabel(l);
+  }
+  return [a, b, c];
+}
+
+test('LabelController(Home, ...) takes the properties the selected labels share, styles and numbers that differ from themselves included (LC:110-220; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new LabelController(home, tracePreferences(page, t), t.viewFactory(), null);
+  const h0 = new Home();
+  t.line(`S empty ${P.state(make(h0))}`);
+  const ls = threeLabels(t, h0);
+  for (const [name, selection] of [['one', [0]], ['a+b', [0, 1]], ['a+c', [0, 2]], ['c alone', [2]], ['b+c', [1, 2]]]) {
+    h0.setSelectedItems(selection.map((i) => ls[i]));
+    t.line(`S ${name} ${P.state(make(h0))}`);
+  }
+  const hn = new Home();
+  const [m1, m2] = [t.label(new Label('m', 0, 0), 'm1'), t.label(new Label('m', 0, 0), 'm2')];
+  m1.setStyle(new TextStyle(null, 30, false, false, Alignment.RIGHT));
+  m2.setStyle(new TextStyle('Serif', 30, false, false, Alignment.RIGHT));
+  hn.addLabel(m1);
+  hn.addLabel(m2);
+  hn.setSelectedItems([m1, m2]);
+  t.line(`S font names null and set ${P.state(make(hn))}`);
+  hn.setSelectedItems([m2, m1]);
+  t.line(`S font names set and null ${P.state(make(hn))}`);
+  m2.setStyle(null);
+  t.line(`S one label without a style ${P.state(make(hn))}`);
+  const v = make(h0);
+  t.act('getView', () => {
+    v.getView();
+    v.getView();
+    v.displayView(null);
+  });
+  t.act('null home', () => new LabelController(null, tracePreferences(page, t), t.viewFactory(), null));
+  compare(t, 'LBC construct');
+});
+
+test('LabelController setText, setAlignment, setFontName and setColor fire Java\'s events (LC:254-350; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const controller = new LabelController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(controller, KINDS);
+  t.line(`S ${P.state(controller)}`);
+  for (const text of ['a', 'a', null, null, '', 'b']) {
+    t.act(`setText ${t.value(text)}`, () => controller.setText(text));
+  }
+  for (const a of [Alignment.LEFT, Alignment.LEFT, null, Alignment.RIGHT]) {
+    t.act(`setAlignment ${P.S.enumName(Alignment, a)}`, () => controller.setAlignment(a));
+  }
+  for (const name of ['Serif', 'Serif', null, null, 'Mono']) {
+    t.act(`setFontName ${t.value(name)}`, () => controller.setFontName(name));
+    t.line(`S fontSet=${controller.isFontNameSet()}`);
+  }
+  for (const c of [C1, C1, C2, null, null, 0]) {
+    t.act(`setColor ${c}`, () => controller.setColor(c));
+  }
+  t.line(`S ${P.state(controller)}`);
+  compare(t, 'LBC setters');
+});
+
+test('LabelController.createLabel makes a label at (x, y) with the edited values, posts one edit, and undo and redo restore the home (LC:88-105, 401-526; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const h3 = new Home();
+  const pre = t.label(new Label('pre', 0, 0), 'pre');
+  h3.addLabel(pre);
+  h3.setSelectedItems([pre]);
+  h3.setBasePlanLocked(true);
+  const s3 = t.undoSupport();
+  const c3 = new LabelController(h3, 0.1, 0.7, tracePreferences(page, t, { font: 'Dialog' }), t.viewFactory(), s3);
+  t.line(`S ${P.state(c3)}`);
+  t.act('getView', () => c3.getView());
+  t.act('create without a text', () => c3.createLabel());
+  t.act('create with a blank text', () => {
+    c3.setText('  \t');
+    c3.createLabel();
+  });
+  t.line(`H ${homeLine(t, P, h3, pre)}`);
+  t.act('create with a text', () => {
+    c3.setText('Kitchen');
+    c3.createLabel();
+  });
+  const made = t.label(nth(h3.getLabels(), 1), 'made');
+  t.line(`H ${homeLine(t, P, h3, pre, made)}`);
+  t.act('undo', () => s3.edits[0].undo());
+  t.line(`H ${homeLine(t, P, h3, pre)}`);
+  t.act('redo', () => s3.edits[0].redo());
+  t.line(`H ${homeLine(t, P, h3, pre, made)}`);
+  t.act('undo again', () => s3.edits[0].undo());
+  const h4 = new Home();
+  const s4 = t.undoSupport();
+  const c4 = new LabelController(h4, 12.3, -45.67, tracePreferences(page, t), t.viewFactory(), s4);
+  t.act('create with every value', () => {
+    c4.setText('two\nlines');
+    c4.setAlignment(Alignment.RIGHT);
+    c4.setFontName('Serif');
+    c4.setFontSize(0.1);
+    c4.setColor(0xFF0A0B0C | 0);
+    c4.setPitch(1.2);
+    c4.setElevation(33.3);
+    c4.createLabel();
+  });
+  const m4 = t.label(nth(h4.getLabels(), 0), 'm4');
+  t.line(`H ${homeLine(t, P, h4, m4)}`);
+  t.act('undo', () => s4.edits[0].undo());
+  t.line(`H ${homeLine(t, P, h4)}`);
+  t.act('redo', () => s4.edits[0].redo());
+  t.line(`H ${homeLine(t, P, h4, m4)}`);
+  const h5 = new Home();
+  const c5 = new LabelController(h5, 1, 2, tracePreferences(page, t), t.viewFactory(), null);
+  t.act('create with the default font and size and no pitch', () => {
+    c5.setText('plain');
+    c5.setFontSize(null);
+    c5.setFontName(null);
+    c5.createLabel();
+  });
+  const m5 = t.label(nth(h5.getLabels(), 0), 'm5');
+  t.line(`H ${homeLine(t, P, h5, m5)}`);
+  t.act('create with a pitch only', () => {
+    c5.setText('pitched');
+    c5.setPitch(0.25);
+    c5.createLabel();
+  });
+  const m6 = t.label(nth(h5.getLabels(), 1), 'm6');
+  t.line(`H ${homeLine(t, P, h5, m6)}`);
+  t.act('create with a font size and no alignment', () => {
+    c5.setText('sized');
+    c5.setAlignment(null);
+    c5.setFontSize(20);
+    c5.setPitch(null);
+    c5.createLabel();
+  });
+  const m7 = t.label(nth(h5.getLabels(), 2), 'm7');
+  t.line(`H ${homeLine(t, P, h5, m7)}`);
+  t.act('null home in the creation constructor', () => new LabelController(null, 1, 2, tracePreferences(page, t), t.viewFactory(), null));
+  t.act('null preferences in the creation constructor', () => new LabelController(new Home(), 1, 2, null, t.viewFactory(), null));
+  const h11 = new Home();
+  const c11 = new LabelController(h11, 16777217, 0.3, tracePreferences(page, t), t.viewFactory(), null);
+  t.act('create at a point between two floats', () => {
+    c11.setText('f');
+    c11.createLabel();
+  });
+  t.line(`H ${homeLine(t, P, h11, t.label(nth(h11.getLabels(), 0), 'm11'))}`);
+  compare(t, 'LBC create');
+});
+

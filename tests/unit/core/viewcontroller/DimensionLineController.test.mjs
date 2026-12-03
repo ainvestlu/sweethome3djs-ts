@@ -8,6 +8,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '../../support/controller-doubles.mjs';
+import { shapeTrace } from '../../support/shape-controller-trace.mjs';
+import { tracePreferences } from '../../support/preferences-double.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { DimensionLineController, Home, DimensionLine, TextStyle } = page;
@@ -225,3 +228,85 @@ test('DimensionLineController.ModifiedDimensionLine(DimensionLine) remembers the
     line.getOffset(), line.getColor(), line.isVisibleIn3D(), line.getPitch()], [1, 2, 3, 4, 5, 6, 7, 0x123456, false, 0.25]);
   assert.equal(line.getLengthStyle(), style);
 });
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/shape-controllers/java-output.txt, '@ DLC ...'):
+// E = a property event of the controller, A = an action, X = an exception, U = an edit posted, F = a view factory call, S = a state of the
+// controller, H = the dimension lines of a home and its selection. A float prints as Float.toString, and "double(...)" where the core holds a double.
+const FIXTURE = 'shape-controllers';
+const KINDS = { X_START: 'float', Y_START: 'float', ELEVATION_START: 'float', X_END: 'float', Y_END: 'float', ELEVATION_END: 'float', DISTANCE_TO_END_POINT: 'float',
+  ORIENTATION: DimensionLineOrientation, EDITABLE_DISTANCE: 'value', OFFSET: 'float', LENGTH_FONT_SIZE: 'float', COLOR: 'value', VISIBLE_IN_3D: 'value', PITCH: 'float' };
+const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 0.1];
+const C1 = 0xFF112233 | 0;
+const C2 = 0xFF445566 | 0;
+const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines.join('\n').split('\n')), javaSection(section, FIXTURE)));
+
+function printers(t) {
+  const S = shapeTrace(page, t);
+  const e = (v) => (v == null ? 'null' : v);
+  return {
+    S,
+    state: (c) => `xs=${t.float(c.getXStart())} ys=${t.float(c.getYStart())} es=${t.float(c.getElevationStart())} xe=${t.float(c.getXEnd())} ye=${t.float(c.getYEnd())}`
+      + ` ee=${t.float(c.getElevationEnd())} dist=${t.float(c.getDistanceToEndPoint())} editable=${c.isEditableDistance()} orient=${S.enumName(DimensionLineOrientation, c.getOrientation())}`
+      + ` off=${t.float(c.getOffset())} size=${t.float(c.getLengthFontSize())} color=${e(c.getColor())} v3d=${e(c.isVisibleIn3D())} pitch=${t.float(c.getPitch())}`,
+    line: (d) => `xs=${t.float(d.getXStart())} ys=${t.float(d.getYStart())} es=${t.float(d.getElevationStart())} xe=${t.float(d.getXEnd())} ye=${t.float(d.getYEnd())}`
+      + ` ee=${t.float(d.getElevationEnd())} off=${t.float(d.getOffset())} pitch=${t.float(d.getPitch())} color=${e(d.getColor())} v3d=${d.isVisibleIn3D()} style=${S.ts(d.getLengthStyle())}`,
+  };
+}
+const homeLine = (t, P, home, ...lines) => `${lines.map((d) => `[${t.value(d)} ${P.line(d)}] `).join('')}lines=${home.getDimensionLines().length} ${P.S.sel(home)}`;
+const nth = (list, i) => (i < list.length ? list[i] : null);
+const dline = (t, name, ...v) => t.label(new DimensionLine(...v), name);
+const { PLAN, ELEVATION, DIAGONAL } = DimensionLineOrientation;
+
+test('DimensionLineController(Home, ...) takes the properties the selected dimension lines share and their orientation (DLC:158-318; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home) => new DimensionLineController(home, tracePreferences(page, t), t.viewFactory(), null);
+  const h0 = new Home();
+  t.line(`S empty ${P.state(make(h0))}`);
+  const plan = dline(t, 'plan', 10, 20, 0, 110, 20, 0, 15);
+  const elev = dline(t, 'elev', 5, 5, 0, 5, 5, 250, 10);
+  const diag = dline(t, 'diag', 0, 0, 0, 10, 10, 100, 5);
+  const plan2 = dline(t, 'plan2', 10, 20, 0, 110, 20, 0, 15);
+  plan.setColor(C1);
+  plan2.setColor(C1);
+  plan.setPitch(1.5);
+  plan.setVisibleIn3D(true);
+  plan2.setPitch(1.5);
+  plan2.setVisibleIn3D(true);
+  plan.setLengthStyle(new TextStyle(30));
+  plan2.setLengthStyle(new TextStyle(30));
+  for (const d of [plan, elev, diag, plan2]) {
+    h0.addDimensionLine(d);
+  }
+  for (const [name, selection] of [['plan', [plan]], ['elevation', [elev]], ['diagonal', [diag]], ['plan+plan2', [plan, plan2]], ['plan+elevation', [plan, elev]],
+    ['elevation+plan', [elev, plan]], ['plan+diagonal', [plan, diag]], ['diagonal+plan', [diag, plan]], ['diagonal+elevation', [diag, elev]]]) {
+    h0.setSelectedItems(selection);
+    t.line(`S ${name} ${P.state(make(h0))}`);
+  }
+  const v = make(h0);
+  t.act('getView', () => {
+    v.getView();
+    v.getView();
+    v.displayView(null);
+  });
+  t.act('null home', () => new DimensionLineController(null, tracePreferences(page, t), t.viewFactory(), null));
+  compare(t, 'DLC construct');
+});
+
+test('DimensionLineController setColor, setVisibleIn3D and setEditableDistance fire Java\'s events (DLC:603-692; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const s = new DimensionLineController(new Home(), tracePreferences(page, t), t.viewFactory(), null);
+  P.S.listen(s, KINDS);
+  for (const c of [C1, C1, C2, null, null, 0]) {
+    t.act(`setColor ${c}`, () => s.setColor(c));
+  }
+  for (const b of [true, true, false, null, null, true]) {
+    t.act(`setVisibleIn3D ${b}`, () => s.setVisibleIn3D(b));
+  }
+  for (const b of [true, true, false, false, true]) {
+    t.act(`setEditableDistance ${b}`, () => s.setEditableDistance(b));
+  }
+  compare(t, 'DLC setters');
+});
+

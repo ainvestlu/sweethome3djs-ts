@@ -5,9 +5,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 import { recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
+import { shapeTrace } from '../../support/shape-controller-trace.mjs';
+import { tracePreferences } from '../../support/preferences-double.mjs';
+import { javaSection, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
-const { PolylineController, Home, Polyline } = page;
+const { PolylineController, Home, Polyline, Label } = page;
 const { CapStyle, JoinStyle, DashStyle, ArrowStyle } = Polyline;
 const preferences = testPreferences(page);
 const points = (...pairs) => pageArray(page, pairs.map((p) => [...p]));
@@ -77,3 +80,146 @@ test('PolylineController.ModifiedPolyline(Polyline) keeps the polyline values an
     polyline.getElevation()],
   [3, CapStyle.ROUND, JoinStyle.BEVEL, DashStyle.DOT, 2, ArrowStyle.DELTA, ArrowStyle.OPEN, 0xFF112233 | 0, true, 40]);
 });
+
+// The traces below are what the bb90e71 controller prints under OpenJDK 21 (tests/unit/fixtures/shape-controllers/java-output.txt, '@ PC ...'):
+// E = a property event of the controller, A = an action, X = an exception, U = an edit posted, F = a view factory call, V = a call of a view,
+// P = a call on the preferences, S = a state of the controller, H = the polylines of a home and its selection. A float prints as
+// Float.toString, and "double(...)" where the core holds a double.
+const FIXTURE = 'shape-controllers';
+const KINDS = { THICKNESS: 'float', CAP_STYLE: CapStyle, JOIN_STYLE: JoinStyle, DASH_STYLE: DashStyle, DASH_PATTERN: 'floats', DASH_OFFSET: 'float',
+  START_ARROW_STYLE: ArrowStyle, END_ARROW_STYLE: ArrowStyle, COLOR: 'value', ELEVATION: 'float' };
+const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 0.1];
+const C1 = 0xFF112233 | 0;
+const C2 = 0xFF445566 | 0;
+const compare = (t, section) => assert.deepEqual(...withoutRuntimeNpeMessages(withUndoExceptions(t.lines), javaSection(section, FIXTURE)));
+
+/** The state line of a controller and of a polyline, as the Java program prints them. */
+function printers(t) {
+  const S = shapeTrace(page, t);
+  const e = (v) => (v == null ? 'null' : v);
+  return {
+    S,
+    state: (c) => `th=${t.float(c.getThickness())} capEd=${c.isCapStyleEditable()} cap=${S.enumName(CapStyle, c.getCapStyle())} joinEd=${c.isJoinStyleEditable()}`
+      + ` join=${S.enumName(JoinStyle, c.getJoinStyle())} dash=${S.enumName(DashStyle, c.getDashStyle())} pat=${S.arr(c.getDashPattern())} off=${t.float(c.getDashOffset())}`
+      + ` arrowsEd=${c.isArrowsStyleEditable()} sa=${S.enumName(ArrowStyle, c.getStartArrowStyle())} ea=${S.enumName(ArrowStyle, c.getEndArrowStyle())}`
+      + ` col=${e(c.getColor())} elev=${t.float(c.getElevation())} elevEnabled=${e(c.isElevationEnabled())}`,
+    polyline: (p) => `th=${t.float(p.getThickness())} cap=${CapStyle[p.getCapStyle()]} join=${JoinStyle[p.getJoinStyle()]} dash=${DashStyle[p.getDashStyle()]}`
+      + ` pat=${S.arr(p.getDashPattern())} off=${t.float(p.getDashOffset())} sa=${ArrowStyle[p.getStartArrowStyle()]} ea=${ArrowStyle[p.getEndArrowStyle()]}`
+      + ` col=${p.getColor()} v3d=${p.isVisibleIn3D()} elev=${t.float(p.getElevation())} closed=${p.isClosedPath()}`,
+  };
+}
+
+const polyline = (pairs, thickness, cap, join, dash, offset, start, end, closed, color) => new Polyline(pairs, thickness, cap, join, dash, offset, start, end, closed, color);
+
+function threePolylines(t, home) {
+  const a = t.label(polyline([[0, 0], [10, 0], [10, 10]], 3, CapStyle.ROUND, JoinStyle.BEVEL, DashStyle.DOT, 0.5, ArrowStyle.DELTA, ArrowStyle.OPEN, false, C1), 'pa');
+  const b = t.label(polyline([[0, 0], [10, 0]], 3, CapStyle.ROUND, JoinStyle.MITER, DashStyle.DOT, 0.5, ArrowStyle.DELTA, ArrowStyle.DISC, false, C1), 'pb');
+  const c = t.label(polyline([[0, 0], [10, 0], [20, 5]], 1.5, CapStyle.BUTT, JoinStyle.CURVED, DashStyle.SOLID, 0, ArrowStyle.NONE, ArrowStyle.NONE, true, 0xFFAABBCC | 0), 'pc');
+  c.setVisibleIn3D(true);
+  c.setElevation(30);
+  for (const p of [a, b, c]) {
+    home.addPolyline(p);
+  }
+  return [a, b, c];
+}
+
+const homeLine = (t, P, home, ...polylines) => `${polylines.map((p) => `[${t.value(p)} ${P.polyline(p)}] `).join('')}${P.S.sel(home)}`;
+
+test('PolylineController(...) takes the properties the selected polylines share, numbers that differ from themselves included (PLC:122-293; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home, undoSupport = null) => new PolylineController(home, tracePreferences(page, t), t.viewFactory(), null, undoSupport);
+  const h0 = new Home();
+  t.line(`S empty ${P.state(make(h0))}`);
+  const ps = threePolylines(t, h0);
+  for (const [name, selection] of [['one', [0]], ['a+b', [0, 1]], ['a+c', [0, 2]], ['closed', [2]], ['b+c', [1, 2]]]) {
+    h0.setSelectedItems(selection.map((i) => ps[i]));
+    t.line(`S ${name} ${P.state(make(h0))}`);
+  }
+  const h1 = new Home();
+  const n1 = polyline([[0, 0], [10, 0]], NaN, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, NaN, ArrowStyle.NONE, ArrowStyle.NONE, false, 0xFF000000 | 0);
+  const n2 = polyline([[0, 0], [10, 0]], NaN, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, NaN, ArrowStyle.NONE, ArrowStyle.NONE, false, 0xFF000000 | 0);
+  n1.setElevation(-0);
+  n2.setElevation(0);
+  h1.addPolyline(n1);
+  h1.addPolyline(n2);
+  h1.setSelectedItems([n1, n2]);
+  t.line(`S NaN ${P.state(make(h1))}`);
+  const v = make(h0);
+  t.act('getView', () => {
+    v.getView();
+    v.getView();
+    v.displayView(null);
+  });
+  t.act('null home', () => new PolylineController(null, tracePreferences(page, t), t.viewFactory(), null, null));
+  compare(t, 'PC construct');
+});
+
+test('PolylineController setColor and the style setters fire Java\'s events, and a listener added twice is removed once (PLC:108-117, 317-330, 342-362, 367-380, 422-453, 465-471; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const controller = new PolylineController(new Home(), tracePreferences(page, t), t.viewFactory(), null, null);
+  P.S.listen(controller, KINDS);
+  for (const c of [C1, C1, C2, null, null, 0]) {
+    t.act(`setColor ${c}`, () => controller.setColor(c));
+  }
+  for (const c of [CapStyle.ROUND, CapStyle.ROUND, null, CapStyle.BUTT]) {
+    t.act(`setCapStyle ${P.S.enumName(CapStyle, c)}`, () => controller.setCapStyle(c));
+  }
+  for (const c of [JoinStyle.CURVED, JoinStyle.CURVED, null]) {
+    t.act(`setJoinStyle ${P.S.enumName(JoinStyle, c)}`, () => controller.setJoinStyle(c));
+  }
+  for (const c of [DashStyle.DASH, DashStyle.DASH, null, DashStyle.CUSTOMIZED]) {
+    t.act(`setDashStyle ${P.S.enumName(DashStyle, c)}`, () => controller.setDashStyle(c));
+  }
+  for (const c of [ArrowStyle.OPEN, ArrowStyle.OPEN, null]) {
+    t.act(`setStartArrowStyle ${P.S.enumName(ArrowStyle, c)}`, () => controller.setStartArrowStyle(c));
+    t.act(`setEndArrowStyle ${P.S.enumName(ArrowStyle, c)}`, () => controller.setEndArrowStyle(c));
+  }
+  t.line(`S ${P.state(controller)}`);
+  const one = (ev) => t.line(`E1 ${ev.getPropertyName()} ${t.value(ev.getOldValue())} ${t.value(ev.getNewValue())}`);
+  t.act('add listener twice, remove once', () => {
+    controller.addPropertyChangeListener('COLOR', one);
+    controller.addPropertyChangeListener('COLOR', one);
+    controller.removePropertyChangeListener('COLOR', one);
+    controller.setColor(0xFF010203 | 0);
+  });
+  compare(t, 'PC setters');
+});
+
+test('PolylineController keeps as floats the lengths typed in inches, converted by the preferences\' unit (PLC:299-305, 404-410, 483-490, 616-659; printed by OpenJDK 21)', () => {
+  // OpenJDK 21 on bb90e71 prints LengthUnit.INCH.unitToCentimeter of 0.5f, 1.25f, 3.5f, 10.5f and 96f; the page's unit answers doubles
+  // (LengthUnit.js, docs/REFACTOR.md item 43): the controller rounds what it is given, so the values that agree reach the polyline as Java's.
+  const t = tracer(page);
+  const P = printers(t);
+  const unit = page.LengthUnit.INCH;
+  const java = javaSection('PC units', FIXTURE);
+  const inches = java.filter((line) => line.startsWith('S inch ')).map((line) => /^S inch (\S+) = (\S+)$/.exec(line));
+  assert.deepEqual(inches.map((m) => Number(m[1])), [0.5, 1.25, 3.5, 10.5, 96]);
+  const printed = new Map(inches.map((m) => [Number(m[1]), Math.fround(Number(m[2]))]));
+  // the page's double rounds to Java's float for these three (3.5 inches does not: item 43)
+  for (const x of [0.5, 1.25, 10.5, 96]) {
+    assert.equal(Math.fround(unit.unitToCentimeter(x)), printed.get(x), `${x} inches`);
+  }
+  const home = new Home();
+  const ps = threePolylines(t, home);
+  home.setSelectedItems([ps[0]]);
+  const support = t.undoSupport();
+  const controller = new PolylineController(home, tracePreferences(page, t), t.viewFactory(), null, support);
+  for (const line of java.filter((l) => l.startsWith('S inch '))) {
+    t.line(line);
+  }
+  t.act('set 0.5 inch, 1.25 inch and 10.5 inch and modify', () => {
+    controller.setThickness(unit.unitToCentimeter(0.5));
+    controller.setDashOffset(unit.unitToCentimeter(1.25));
+    controller.setElevation(unit.unitToCentimeter(10.5));
+    controller.modifyPolylines();
+  });
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  t.act('undo', () => support.edits[0].undo());
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  t.act('redo', () => support.edits[0].redo());
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  compare(t, 'PC units');
+});
+

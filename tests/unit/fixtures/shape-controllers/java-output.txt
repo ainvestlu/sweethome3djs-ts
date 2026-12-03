@@ -1,0 +1,1884 @@
+# // Prints the data of tests/unit/fixtures/shape-controllers/java-output.txt, whose "#" lines are this program (viewcontroller wave, plan 2,
+# // Task 5: PolylineController, LabelController and DimensionLineController, defects 364 on). It drives the bb90e71 controllers through scenarios:
+# // each "@ <name>" line starts one, which tests/unit/core/viewcontroller/<Controller>.test.mjs plays on the core with
+# // tests/unit/support/wizard-trace.mjs and tests/unit/support/shape-controller-trace.mjs and compares line by line (those files say what each
+# // kind of line holds; "P" lines are the calls the controllers make on a preferences double, "H" lines the items of a home and its selection).
+# // Regenerate (it needs the sources of bb90e71, docs/TESTING.md, "The OpenJDK 21 harness", steps 1-2, compiled with -g so that the
+# // NullPointerException messages name the parameters, and a stub class com.apple.eio.FileManager in stubs/ for OperatingSystem.java, whose
+# // findFolder(short, int) answers null), with F the fixture directory:
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding ISO-8859-1 -d out -sourcepath src/sh3d/src:stubs \
+# //     src/sh3d/src/com/eteks/sweethome3d/viewcontroller/{Polyline,Label,DimensionLine}Controller.java
+# //   sed -n 's/^# \{0,1\}//p' $F/java-output.txt > Probe.java
+# //   java -cp tool Compile -g -nowarn -proc:none -encoding UTF-8 -d probe -cp out Probe.java
+# //   (sed -n '/^#/p' $F/java-output.txt; TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 java -cp out:probe:src/sh3d/src Probe) > java-output.new && mv java-output.new $F/java-output.txt
+# // Run it with TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8, the environment of npm run test:suites.
+# import java.beans.*;
+# import java.lang.reflect.*;
+# import java.net.URL;
+# import java.util.*;
+# import javax.swing.event.UndoableEditEvent;
+# import javax.swing.event.UndoableEditListener;
+# import javax.swing.undo.*;
+# import com.eteks.sweethome3d.model.*;
+# import com.eteks.sweethome3d.tools.URLContent;
+# import com.eteks.sweethome3d.viewcontroller.*;
+#
+# public class Probe {
+#   static final IdentityHashMap<Object, String> LABELS = new IdentityHashMap<Object, String>();
+#
+#   static <T> T label(T object, String label) { LABELS.put(object, label); return object; }
+#   static void line(String text) { System.out.println(text); }
+#
+#   static String lv(Level l) { return l.getName() + "@" + l.getElevation() + "/" + l.getElevationIndex(); }
+#   static String lvs(Level[] levels) {
+#     StringBuilder b = new StringBuilder("[");
+#     for (int i = 0; i < levels.length; i++) b.append(i == 0 ? "" : ",").append(lv(levels[i]));
+#     return b.append("]").toString();
+#   }
+#
+#   static String fmt(Object v) {
+#     if (v == null) return "null";
+#     String label = LABELS.get(v);
+#     if (label != null) return label;
+#     if (v instanceof Float) return Float.toString((Float) v);
+#     if (v instanceof Enum) return ((Enum<?>) v).name();
+#     if (v instanceof LengthUnit) return ((LengthUnit) v).name();
+#     if (v instanceof Level[]) return lvs((Level[]) v);
+#     if (v instanceof float[]) return Arrays.toString((float[]) v);
+#     if (v instanceof TextStyle) return ts((TextStyle) v);
+#     if (v instanceof String) return "'" + v + "'";
+#     return String.valueOf(v);
+#   }
+#
+#   static PropertyChangeListener recorder(final String prefix) {
+#     return new PropertyChangeListener() {
+#         public void propertyChange(PropertyChangeEvent ev) {
+#           line(prefix + " " + ev.getPropertyName() + " " + fmt(ev.getOldValue()) + " " + fmt(ev.getNewValue()));
+#         }
+#       };
+#   }
+#
+#   interface Action { void run() throws Exception; }
+#   static void act(String name, Action action) {
+#     line("A " + name);
+#     try {
+#       action.run();
+#     } catch (Throwable ex) {
+#       if (ex instanceof InvocationTargetException) ex = ex.getCause();
+#       line("X " + ex.getClass().getName() + ": " + ex.getMessage());
+#     }
+#   }
+#
+#   /** A preferences double: every value the controllers read is a field, every setter prints a P line. */
+#   static class Prefs extends UserPreferences {
+#     String language = "en"; LengthUnit unit = LengthUnit.CENTIMETER; String currency = null; boolean vat = false, tree = true, navigation = true,
+#         editing3D = false, aerial = false, observer = true, magnetism = true, rulers = true, grid = true, fromTop = true, floorColored = true,
+#         updates = false, languageEditable = true;
+#     String font = null; int iconSize = 128; TextureImage wallPattern = null, newWallPattern = null; float thickness = 7.5f, height = 250f, floor = 12f;
+#     int autoSave = 0;
+#     { setFurnitureCatalog(new FurnitureCatalog()); setTexturesCatalog(new TexturesCatalog()); }
+#     public String getLanguage() { return language; }
+#     public LengthUnit getLengthUnit() { return unit; }
+#     public String getCurrency() { return currency; }
+#     public boolean isValueAddedTaxEnabled() { return vat; }
+#     public boolean isFurnitureCatalogViewedInTree() { return tree; }
+#     public boolean isNavigationPanelVisible() { return navigation; }
+#     public boolean isEditingIn3DViewEnabled() { return editing3D; }
+#     public boolean isAerialViewCenteredOnSelectionEnabled() { return aerial; }
+#     public boolean isObserverCameraSelectedAtChange() { return observer; }
+#     public boolean isMagnetismEnabled() { return magnetism; }
+#     public boolean isRulersVisible() { return rulers; }
+#     public boolean isGridVisible() { return grid; }
+#     public String getDefaultFontName() { return font; }
+#     public boolean isFurnitureViewedFromTop() { return fromTop; }
+#     public int getFurnitureModelIconSize() { return iconSize; }
+#     public boolean isRoomFloorColoredOrTextured() { return floorColored; }
+#     public TextureImage getWallPattern() { return wallPattern; }
+#     public TextureImage getNewWallPattern() { return newWallPattern; }
+#     public float getNewWallThickness() { return thickness; }
+#     public float getNewWallHeight() { return height; }
+#     public float getNewFloorThickness() { return floor; }
+#     public boolean isCheckUpdatesEnabled() { return updates; }
+#     public int getAutoSaveDelayForRecovery() { return autoSave; }
+#     public boolean isLanguageEditable() { return languageEditable; }
+#     public void setLanguage(String v) { line("P setLanguage " + fmt(v)); }
+#     public void setUnit(LengthUnit v) { line("P setUnit " + fmt(v)); }
+#     public void setCurrency(String v) { line("P setCurrency " + fmt(v)); }
+#     public void setValueAddedTaxEnabled(boolean v) { line("P setValueAddedTaxEnabled " + v); }
+#     public void setFurnitureCatalogViewedInTree(boolean v) { line("P setFurnitureCatalogViewedInTree " + v); }
+#     public void setNavigationPanelVisible(boolean v) { line("P setNavigationPanelVisible " + v); }
+#     public void setEditingIn3DViewEnabled(boolean v) { line("P setEditingIn3DViewEnabled " + v); }
+#     public void setAerialViewCenteredOnSelectionEnabled(boolean v) { line("P setAerialViewCenteredOnSelectionEnabled " + v); }
+#     public void setObserverCameraSelectedAtChange(boolean v) { line("P setObserverCameraSelectedAtChange " + v); }
+#     public void setMagnetismEnabled(boolean v) { line("P setMagnetismEnabled " + v); }
+#     public void setRulersVisible(boolean v) { line("P setRulersVisible " + v); }
+#     public void setGridVisible(boolean v) { line("P setGridVisible " + v); }
+#     public void setDefaultFontName(String v) { line("P setDefaultFontName " + fmt(v)); }
+#     public void setFurnitureViewedFromTop(boolean v) { line("P setFurnitureViewedFromTop " + v); }
+#     public void setFurnitureModelIconSize(int v) { line("P setFurnitureModelIconSize " + v); }
+#     public void setFloorColoredOrTextured(boolean v) { line("P setFloorColoredOrTextured " + v); }
+#     public void setWallPattern(TextureImage v) { line("P setWallPattern " + fmt(v)); }
+#     public void setNewWallPattern(TextureImage v) { line("P setNewWallPattern " + fmt(v)); }
+#     public void setNewWallThickness(float v) { line("P setNewWallThickness " + v); }
+#     public void setNewWallHeight(float v) { line("P setNewWallHeight " + v); }
+#     public void setNewFloorThickness(float v) { line("P setNewFloorThickness " + v); }
+#     public void setCheckUpdatesEnabled(boolean v) { line("P setCheckUpdatesEnabled " + v); }
+#     public void setAutoSaveDelayForRecovery(int v) { line("P setAutoSaveDelayForRecovery " + v); }
+#     public void resetIgnoredActionTips() { line("P resetIgnoredActionTips"); }
+#     public void addAutoCompletionString(String property, String s) { line("P addAutoCompletionString " + fmt(property) + " " + fmt(s)); }
+#     public String getLocalizedString(Class<?> c, String key, Object... args) {
+#       StringBuilder b = new StringBuilder(key);
+#       for (int i = 0; i < args.length; i++) b.append(i == 0 ? ":" : ",").append(args[i]);
+#       return b.toString();
+#     }
+#     public void write() {}
+#     public void addLanguageLibrary(String l) {}
+#     public boolean languageLibraryExists(String l) { return false; }
+#     public void addFurnitureLibrary(String l) {}
+#     public boolean furnitureLibraryExists(String l) { return false; }
+#     public void addTexturesLibrary(String l) {}
+#     public boolean texturesLibraryExists(String l) { return false; }
+#     public List<Library> getLibraries() { return Collections.emptyList(); }
+#   }
+#
+#   /** A view factory whose create methods print an F line and answer a proxy of the returned type, labelled after the method. */
+#   static ViewFactory factory() {
+#     return (ViewFactory) Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {ViewFactory.class},
+#         (proxy, method, args) -> {
+#           StringBuilder b = new StringBuilder("F " + method.getName());
+#           for (Object o : args) b.append(' ').append(o instanceof Controller ? "controller" : o instanceof UserPreferences ? "preferences" : fmt(o));
+#           line(b.toString());
+#           return label(Proxy.newProxyInstance(Probe.class.getClassLoader(), new Class<?>[] {method.getReturnType()},
+#               (p, m, a) -> {
+#                 if (m.getName().equals("displayView")) line("V displayView " + fmt(a[0]));
+#                 return m.getName().equals("hashCode") ? (Object) 1 : m.getName().equals("equals") ? (Object) (p == a[0]) : null;
+#               }),
+#               method.getName().replace("create", "").replace("View", "") + "-view");
+#         });
+#   }
+#
+#   static UndoableEditSupport undoSupport(final List<UndoableEdit> edits) {
+#     UndoableEditSupport support = new UndoableEditSupport();
+#     support.addUndoableEditListener(new UndoableEditListener() {
+#         public void undoableEditHappened(UndoableEditEvent ev) {
+#           UndoableEdit edit = ev.getEdit();
+#           edits.add(edit);
+#           line("U posted " + edit.getPresentationName() + " undo=" + edit.getUndoPresentationName() + " redo=" + edit.getRedoPresentationName()
+#               + " significant=" + edit.isSignificant());
+#         }
+#       });
+#     return support;
+#   }
+#
+#   static void section(String name) { line("@ " + name); }
+#
+#   // Float and Integer objects whose identity matters: Java compares a setter's argument with the held box by reference ("!="), so a repeated
+#   // value is passed as the same object (a fresh box of an equal value runs the setter's body again; the core compares by value, ruling V2-T5-1).
+#   static final Float F_A = 7.62f, F_ZERO = 0f, F_NEG_ZERO = -0f, F_NAN = Float.NaN, F_TINY = 1e-45f, F_MAX = 3.4028235e38f, F_NEG = -1.5f,
+#       F_ODD = 16777217f, F_TENTH = 0.1f;
+#   static final Float[] FLOATS = {F_A, F_A, F_ZERO, F_NEG_ZERO, F_ZERO, F_NAN, F_NAN, F_TINY, F_MAX, F_NEG, F_ODD, F_TENTH};
+#   static final Integer C1 = 0xFF112233, C2 = 0xFF445566, C3 = 0;
+#
+#   static String ts(TextStyle s) {
+#     return s == null ? "null" : "TS(" + fmt(s.getFontName()) + " " + s.getFontSize() + " " + s.isBold() + " " + s.isItalic() + " " + s.getAlignment() + ")";
+#   }
+#   static String arr(float[] a) { return a == null ? "null" : Arrays.toString(a); }
+#   static String sel(Home h) {
+#     StringBuilder b = new StringBuilder("sel=");
+#     for (Selectable i : h.getSelectedItems()) b.append(fmt(i)).append(",");
+#     return b.append(" locked=").append(h.isBasePlanLocked()).append(" allLevels=").append(h.isAllLevelsSelection()).toString();
+#   }
+#   static void listenAll(Controller c, Class<? extends Enum> enumClass, String prefix) throws Exception {
+#     Method add = c.getClass().getMethod("addPropertyChangeListener", enumClass, PropertyChangeListener.class);
+#     for (Object p : enumClass.getEnumConstants()) add.invoke(c, p, recorder(prefix));
+#   }
+#   static float[][] pts(float... v) {
+#     float[][] r = new float[v.length / 2][];
+#     for (int i = 0; i < r.length; i++) r[i] = new float[] {v[2 * i], v[2 * i + 1]};
+#     return r;
+#   }
+#   static Polyline poly(float[][] points, float thickness, Polyline.CapStyle cap, Polyline.JoinStyle join, Polyline.DashStyle dash, float offset,
+#       Polyline.ArrowStyle start, Polyline.ArrowStyle end, boolean closed, int color) {
+#     return new Polyline(points, thickness, cap, join, dash, offset, start, end, closed, color);
+#   }
+#   static <T> T nth(Collection<T> c, int i) { return i < c.size() ? new ArrayList<T>(c).get(i) : null; }
+#   static List<Selectable> items(Selectable... s) { return new ArrayList<Selectable>(Arrays.asList(s)); }
+#
+#   // ---- PolylineController (PC)
+#   static String pl(Polyline p) {
+#     return "th=" + p.getThickness() + " cap=" + p.getCapStyle() + " join=" + p.getJoinStyle() + " dash=" + p.getDashStyle() + " pat=" + arr(p.getDashPattern())
+#         + " off=" + p.getDashOffset() + " sa=" + p.getStartArrowStyle() + " ea=" + p.getEndArrowStyle() + " col=" + p.getColor() + " v3d=" + p.isVisibleIn3D()
+#         + " elev=" + p.getElevation() + " closed=" + p.isClosedPath();
+#   }
+#   static String pcState(PolylineController c) {
+#     return "th=" + c.getThickness() + " capEd=" + c.isCapStyleEditable() + " cap=" + c.getCapStyle() + " joinEd=" + c.isJoinStyleEditable() + " join=" + c.getJoinStyle()
+#         + " dash=" + c.getDashStyle() + " pat=" + arr(c.getDashPattern()) + " off=" + c.getDashOffset() + " arrowsEd=" + c.isArrowsStyleEditable()
+#         + " sa=" + c.getStartArrowStyle() + " ea=" + c.getEndArrowStyle() + " col=" + c.getColor() + " elev=" + c.getElevation() + " elevEnabled=" + c.isElevationEnabled();
+#   }
+#   static String pcHome(Home h, Polyline... ps) {
+#     StringBuilder b = new StringBuilder();
+#     for (Polyline p : ps) b.append("[").append(fmt(p)).append(" ").append(pl(p)).append("] ");
+#     return b.append(sel(h)).toString();
+#   }
+#   static Polyline[] threePolylines(Home h) {
+#     Polyline a = label(poly(pts(0, 0, 10, 0, 10, 10), 3f, Polyline.CapStyle.ROUND, Polyline.JoinStyle.BEVEL, Polyline.DashStyle.DOT, 0.5f, Polyline.ArrowStyle.DELTA,
+#         Polyline.ArrowStyle.OPEN, false, 0xFF112233), "pa");
+#     Polyline b = label(poly(pts(0, 0, 10, 0), 3f, Polyline.CapStyle.ROUND, Polyline.JoinStyle.MITER, Polyline.DashStyle.DOT, 0.5f, Polyline.ArrowStyle.DELTA,
+#         Polyline.ArrowStyle.DISC, false, 0xFF112233), "pb");
+#     Polyline c = label(poly(pts(0, 0, 10, 0, 20, 5), 1.5f, Polyline.CapStyle.BUTT, Polyline.JoinStyle.CURVED, Polyline.DashStyle.SOLID, 0f, Polyline.ArrowStyle.NONE,
+#         Polyline.ArrowStyle.NONE, true, 0xFFAABBCC), "pc");
+#     c.setVisibleIn3D(true);
+#     c.setElevation(30f);
+#     for (Polyline p : new Polyline[] {a, b, c}) h.addPolyline(p);
+#     return new Polyline[] {a, b, c};
+#   }
+#   static PolylineController pc(Home h, UndoableEditSupport u) {
+#     return new PolylineController(h, new Prefs(), factory(), null, u);
+#   }
+#
+#   static void polylines() throws Exception {
+#     section("PC construct");
+#     final Home h0 = new Home();
+#     final PolylineController empty = pc(h0, null);
+#     line("S empty " + pcState(empty));
+#     final Polyline[] ps = threePolylines(h0);
+#     h0.setSelectedItems(items(ps[0]));
+#     line("S one " + pcState(pc(h0, null)));
+#     h0.setSelectedItems(items(ps[0], ps[1]));
+#     line("S a+b " + pcState(pc(h0, null)));
+#     h0.setSelectedItems(items(ps[0], ps[2]));
+#     line("S a+c " + pcState(pc(h0, null)));
+#     h0.setSelectedItems(items(ps[2]));
+#     line("S closed " + pcState(pc(h0, null)));
+#     h0.setSelectedItems(items(ps[1], ps[2]));
+#     line("S b+c " + pcState(pc(h0, null)));
+#     // numbers that differ from themselves or from each other by a bit
+#     final Home h1 = new Home();
+#     Polyline n1 = poly(pts(0, 0, 10, 0), Float.NaN, Polyline.CapStyle.BUTT, Polyline.JoinStyle.MITER, Polyline.DashStyle.SOLID, Float.NaN, Polyline.ArrowStyle.NONE,
+#         Polyline.ArrowStyle.NONE, false, 0xFF000000);
+#     Polyline n2 = poly(pts(0, 0, 10, 0), Float.NaN, Polyline.CapStyle.BUTT, Polyline.JoinStyle.MITER, Polyline.DashStyle.SOLID, Float.NaN, Polyline.ArrowStyle.NONE,
+#         Polyline.ArrowStyle.NONE, false, 0xFF000000);
+#     n1.setElevation(-0f);
+#     n2.setElevation(0f);
+#     h1.addPolyline(n1);
+#     h1.addPolyline(n2);
+#     h1.setSelectedItems(items(n1, n2));
+#     line("S NaN " + pcState(pc(h1, null)));
+#     final PolylineController v = pc(h0, null);
+#     act("getView", () -> { v.getView(); v.getView(); v.displayView(null); });
+#     act("null home", () -> new PolylineController(null, new Prefs(), factory(), null, null));
+#
+#     section("PC patterns");
+#     final Home hp = new Home();
+#     Polyline t1 = poly(pts(0, 0, 10, 0), 0.1f, Polyline.CapStyle.BUTT, Polyline.JoinStyle.MITER, Polyline.DashStyle.SOLID, 0.1f, Polyline.ArrowStyle.NONE,
+#         Polyline.ArrowStyle.NONE, false, 0xFF000000);
+#     Polyline t2 = poly(pts(0, 0, 10, 0), 0.1f, Polyline.CapStyle.BUTT, Polyline.JoinStyle.MITER, Polyline.DashStyle.SOLID, 0.1f, Polyline.ArrowStyle.NONE,
+#         Polyline.ArrowStyle.NONE, false, 0xFF000000);
+#     t1.setElevation(0.3f);
+#     t2.setElevation(0.3f);
+#     t1.setDashPattern(new float[] {1.5f, Float.NaN, -0f});
+#     t2.setDashPattern(new float[] {1.5f, Float.NaN, -0f});
+#     hp.addPolyline(t1);
+#     hp.addPolyline(t2);
+#     hp.setSelectedItems(items(t1, t2));
+#     line("S equal customized patterns " + pcState(pc(hp, null)));
+#     t2.setDashPattern(new float[] {1.5f, Float.NaN, 0f});
+#     line("S patterns differing by a zero sign " + pcState(pc(hp, null)));
+#     t2.setDashPattern(new float[] {1.5f, Float.NaN});
+#     line("S patterns of two lengths " + pcState(pc(hp, null)));
+#     t2.setDashPattern(new float[] {0.1f, 0.3f});
+#     t1.setDashPattern(new float[] {0.1f, 0.3f});
+#     line("S equal customized float patterns " + pcState(pc(hp, null)));
+#     final PolylineController sp = pc(new Home(), null);
+#     listenAll(sp, PolylineController.Property.class, "E");
+#     final float[] p1 = {1.5f, 2.5f}, p2 = {1.5f, 2.5f}, p3 = {0.1f, Float.NaN}, p4 = {0.1f, Float.NaN}, p5 = {-0f}, p6 = {0f}, p7 = {};
+#     for (final float[] p : new float[][] {p1, p2, p3, p4, null, null, p5, p6, p7, p7}) act("setDashPattern " + arr(p), () -> sp.setDashPattern(p));
+#     line("S " + pcState(sp));
+#     final float[] given = {0.1f, 0.2f};
+#     act("the pattern given is the pattern held", () -> { sp.setDashPattern(given); line("S same=" + (sp.getDashPattern() == given)); });
+#
+#     section("PC float setters");
+#     final Home h2 = new Home();
+#     final PolylineController s = pc(h2, null);
+#     listenAll(s, PolylineController.Property.class, "E");
+#     line("S " + pcState(s));
+#     for (final Float f : FLOATS) act("setThickness " + f, () -> s.setThickness(f));
+#     for (final Float f : FLOATS) act("setDashOffset " + f, () -> s.setDashOffset(f));
+#     for (final Float f : FLOATS) { act("setElevation " + f, () -> s.setElevation(f)); line("S elevEnabled=" + s.isElevationEnabled()); }
+#     act("setElevation null", () -> s.setElevation(null));
+#     line("S elevEnabled=" + s.isElevationEnabled());
+#
+#     section("PC setters");
+#     final PolylineController s2 = pc(new Home(), null);
+#     listenAll(s2, PolylineController.Property.class, "E");
+#     for (final Integer c : new Integer[] {C1, C1, C2, null, null, C3}) act("setColor " + c, () -> s2.setColor(c));
+#     for (final Polyline.CapStyle c : new Polyline.CapStyle[] {Polyline.CapStyle.ROUND, Polyline.CapStyle.ROUND, null, Polyline.CapStyle.BUTT}) act("setCapStyle " + c, () -> s2.setCapStyle(c));
+#     for (final Polyline.JoinStyle c : new Polyline.JoinStyle[] {Polyline.JoinStyle.CURVED, Polyline.JoinStyle.CURVED, null}) act("setJoinStyle " + c, () -> s2.setJoinStyle(c));
+#     for (final Polyline.DashStyle c : new Polyline.DashStyle[] {Polyline.DashStyle.DASH, Polyline.DashStyle.DASH, null, Polyline.DashStyle.CUSTOMIZED}) act("setDashStyle " + c, () -> s2.setDashStyle(c));
+#     for (final Polyline.ArrowStyle c : new Polyline.ArrowStyle[] {Polyline.ArrowStyle.OPEN, Polyline.ArrowStyle.OPEN, null}) {
+#       act("setStartArrowStyle " + c, () -> s2.setStartArrowStyle(c));
+#       act("setEndArrowStyle " + c, () -> s2.setEndArrowStyle(c));
+#     }
+#     line("S " + pcState(s2));
+#     final PropertyChangeListener one = recorder("E1");
+#     act("add listener twice, remove once", () -> {
+#       s2.addPropertyChangeListener(PolylineController.Property.COLOR, one);
+#       s2.addPropertyChangeListener(PolylineController.Property.COLOR, one);
+#       s2.removePropertyChangeListener(PolylineController.Property.COLOR, one);
+#       s2.setColor(0xFF010203);
+#     });
+#
+#     section("PC null property");
+#     act("add null property", () -> s2.addPropertyChangeListener(null, recorder("E")));
+#     act("remove null property", () -> s2.removePropertyChangeListener(null, recorder("E")));
+#
+#     section("PC units");
+#     // thickness typed in inches: the view converts with the preferences' unit, whose results are floats in Java
+#     for (final float inches : new float[] {0.5f, 1.25f, 3.5f, 10.5f, 96f}) {
+#       final float cm = LengthUnit.INCH.unitToCentimeter(inches);
+#       line("S inch " + inches + " = " + cm);
+#     }
+#     final Home h3 = new Home();
+#     final Polyline[] u3 = threePolylines(h3);
+#     h3.setSelectedItems(items(u3[0]));
+#     final List<UndoableEdit> eu = new ArrayList<UndoableEdit>();
+#     final PolylineController uc = pc(h3, undoSupport(eu));
+#     act("set 0.5 inch, 1.25 inch and 10.5 inch and modify", () -> {
+#       uc.setThickness(LengthUnit.INCH.unitToCentimeter(0.5f));
+#       uc.setDashOffset(LengthUnit.INCH.unitToCentimeter(1.25f));
+#       uc.setElevation(LengthUnit.INCH.unitToCentimeter(10.5f));
+#       uc.modifyPolylines();
+#     });
+#     line("H " + pcHome(h3, u3));
+#     act("undo", () -> eu.get(0).undo());
+#     line("H " + pcHome(h3, u3));
+#     act("redo", () -> eu.get(0).redo());
+#     line("H " + pcHome(h3, u3));
+#
+#     section("PC modify");
+#     final Home h4 = new Home();
+#     final Polyline[] m4 = threePolylines(h4);
+#     final Label other = label(new Label("t", 1, 2), "label");
+#     h4.addLabel(other);
+#     h4.setSelectedItems(items(m4[0], other));
+#     final List<UndoableEdit> e4 = new ArrayList<UndoableEdit>();
+#     final PolylineController c4 = pc(h4, undoSupport(e4));
+#     line("H " + pcHome(h4, m4));
+#     act("modify unchanged", () -> c4.modifyPolylines());
+#     line("H " + pcHome(h4, m4));
+#     act("set values", () -> {
+#       c4.setThickness(F_TENTH);
+#       c4.setCapStyle(Polyline.CapStyle.SQUARE);
+#       c4.setJoinStyle(Polyline.JoinStyle.ROUND);
+#       c4.setDashStyle(Polyline.DashStyle.CUSTOMIZED);
+#       c4.setDashPattern(new float[] {3.3f, 1.1f});
+#       c4.setDashOffset(0.3f);
+#       c4.setStartArrowStyle(Polyline.ArrowStyle.NONE);
+#       c4.setEndArrowStyle(Polyline.ArrowStyle.DISC);
+#       c4.setColor(0xFFABCDEF);
+#       c4.setElevation(40.1f);
+#     });
+#     line("S " + pcState(c4));
+#     act("modify", () -> c4.modifyPolylines());
+#     line("H " + pcHome(h4, m4));
+#     h4.setSelectedItems(items());
+#     act("undo", () -> e4.get(1).undo());
+#     line("H " + pcHome(h4, m4));
+#     act("undo again", () -> e4.get(1).undo());
+#     act("redo", () -> e4.get(1).redo());
+#     line("H " + pcHome(h4, m4));
+#     act("redo again", () -> e4.get(1).redo());
+#     act("undo the unchanged edit and redo it", () -> { e4.get(0).undo(); e4.get(0).redo(); });
+#     line("H " + pcHome(h4, m4));
+#
+#     section("PC modify solid, hidden and mixed");
+#     final Home h5 = new Home();
+#     final Polyline[] m5 = threePolylines(h5);
+#     h5.setSelectedItems(items(m5[2]));
+#     final List<UndoableEdit> e5 = new ArrayList<UndoableEdit>();
+#     final PolylineController c5 = pc(h5, undoSupport(e5));
+#     line("S " + pcState(c5));
+#     act("solid with an offset, and the 3D view off", () -> {
+#       c5.setDashOffset(F_TENTH);
+#       c5.setElevation(null);
+#       c5.modifyPolylines();
+#     });
+#     line("S " + pcState(c5));
+#     line("H " + pcHome(h5, m5));
+#     act("undo", () -> e5.get(0).undo());
+#     line("H " + pcHome(h5, m5));
+#     act("redo", () -> e5.get(0).redo());
+#     line("H " + pcHome(h5, m5));
+#     final Home h6 = new Home();
+#     final Polyline[] m6 = threePolylines(h6);
+#     h6.setSelectedItems(items(m6[0], m6[2]));
+#     final List<UndoableEdit> e6 = new ArrayList<UndoableEdit>();
+#     final PolylineController c6 = pc(h6, undoSupport(e6));
+#     line("S " + pcState(c6));
+#     act("set the cap style only and modify", () -> { c6.setCapStyle(Polyline.CapStyle.SQUARE); c6.modifyPolylines(); });
+#     line("H " + pcHome(h6, m6));
+#     act("set an elevation and modify", () -> { c6.setElevation(12.5f); c6.modifyPolylines(); });
+#     line("H " + pcHome(h6, m6));
+#     act("undo twice", () -> { e6.get(1).undo(); e6.get(0).undo(); });
+#     line("H " + pcHome(h6, m6));
+#     act("redo twice", () -> { e6.get(0).redo(); e6.get(1).redo(); });
+#     line("H " + pcHome(h6, m6));
+#     final Home h7 = new Home();
+#     final Polyline[] m7 = threePolylines(h7);
+#     h7.setSelectedItems(items(m7[0]));
+#     final PolylineController c7 = pc(h7, null);
+#     act("customized pattern with a solid style", () -> { c7.setDashStyle(Polyline.DashStyle.SOLID); c7.setDashPattern(new float[] {9f, 9f}); c7.modifyPolylines(); });
+#     line("H " + pcHome(h7, m7));
+#     act("modify without undo support nor selection", () -> { h7.setSelectedItems(items()); c7.modifyPolylines(); });
+#     line("H " + pcHome(h7, m7));
+#     act("modify with a selected label only", () -> { h7.setSelectedItems(items(label(new Label("x", 0, 0), "label2"))); c7.modifyPolylines(); });
+#   }
+#
+#   // ---- LabelController (LBC)
+#   static String lb(Label l) {
+#     return "text=" + fmt(l.getText()) + " x=" + l.getX() + " y=" + l.getY() + " elev=" + l.getElevation() + " pitch=" + l.getPitch() + " color=" + l.getColor()
+#         + " style=" + ts(l.getStyle()) + " level=" + fmt(l.getLevel());
+#   }
+#   static String lcState(LabelController c) {
+#     return "text=" + fmt(c.getText()) + " align=" + c.getAlignment() + " font=" + fmt(c.getFontName()) + " fontSet=" + c.isFontNameSet() + " size=" + c.getFontSize()
+#         + " color=" + c.getColor() + " pitch=" + c.getPitch() + " pitchEnabled=" + c.isPitchEnabled() + " elev=" + c.getElevation();
+#   }
+#   static String lcHome(Home h, Label... ls) {
+#     StringBuilder b = new StringBuilder();
+#     for (Label l : ls) b.append("[").append(fmt(l)).append(" ").append(lb(l)).append("] ");
+#     b.append("labels=").append(h.getLabels().size()).append(" ");
+#     return b.append(sel(h)).toString();
+#   }
+#   static LabelController lc(Home h, UndoableEditSupport u) { return new LabelController(h, new Prefs(), factory(), u); }
+#   static Label[] threeLabels(Home h) {
+#     Label a = label(new Label("one", 1f, 2f), "la");
+#     Label b = label(new Label("one", 3f, 4f), "lb");
+#     Label c = label(new Label("two", 5f, 6f), "lc");
+#     a.setStyle(new TextStyle("Serif", 24f, true, false, TextStyle.Alignment.LEFT));
+#     b.setStyle(new TextStyle("Serif", 24f, false, true, TextStyle.Alignment.LEFT));
+#     a.setColor(0xFF112233);
+#     b.setColor(0xFF112233);
+#     a.setPitch(0.5f);
+#     b.setPitch(0.5f);
+#     a.setElevation(10f);
+#     b.setElevation(10f);
+#     c.setElevation(10.5f);
+#     for (Label l : new Label[] {a, b, c}) h.addLabel(l);
+#     return new Label[] {a, b, c};
+#   }
+#
+#   static void labels() throws Exception {
+#     section("LBC construct");
+#     final Home h0 = new Home();
+#     line("S empty " + lcState(lc(h0, null)));
+#     final Label[] ls = threeLabels(h0);
+#     h0.setSelectedItems(items(ls[0]));
+#     line("S one " + lcState(lc(h0, null)));
+#     h0.setSelectedItems(items(ls[0], ls[1]));
+#     line("S a+b " + lcState(lc(h0, null)));
+#     h0.setSelectedItems(items(ls[0], ls[2]));
+#     line("S a+c " + lcState(lc(h0, null)));
+#     h0.setSelectedItems(items(ls[2]));
+#     line("S c alone " + lcState(lc(h0, null)));
+#     h0.setSelectedItems(items(ls[1], ls[2]));
+#     line("S b+c " + lcState(lc(h0, null)));
+#     final Home hn = new Home();
+#     Label m1 = label(new Label("m", 0, 0), "m1"), m2 = label(new Label("m", 0, 0), "m2");
+#     m1.setStyle(new TextStyle(null, 30f, false, false, TextStyle.Alignment.RIGHT));
+#     m2.setStyle(new TextStyle("Serif", 30f, false, false, TextStyle.Alignment.RIGHT));
+#     hn.addLabel(m1);
+#     hn.addLabel(m2);
+#     hn.setSelectedItems(items(m1, m2));
+#     line("S font names null and set " + lcState(lc(hn, null)));
+#     hn.setSelectedItems(items(m2, m1));
+#     line("S font names set and null " + lcState(lc(hn, null)));
+#     m2.setStyle(null);
+#     line("S one label without a style " + lcState(lc(hn, null)));
+#     final LabelController v = lc(h0, null);
+#     act("getView", () -> { v.getView(); v.getView(); v.displayView(null); });
+#     act("null home", () -> new LabelController(null, new Prefs(), factory(), null));
+#
+#     section("LBC equals");
+#     final Home h1 = new Home();
+#     Label n1 = label(new Label("n", 0, 0), "n1"), n2 = label(new Label("n", 0, 0), "n2"), n3 = label(new Label(null, 0, 0), "n3");
+#     n1.setPitch(Float.NaN);
+#     n2.setPitch(Float.NaN);
+#     n1.setStyle(new TextStyle(Float.NaN));
+#     n2.setStyle(new TextStyle(Float.NaN));
+#     n1.setElevation(Float.NaN);
+#     n2.setElevation(Float.NaN);
+#     for (Label l : new Label[] {n1, n2, n3}) h1.addLabel(l);
+#     h1.setSelectedItems(items(n1, n2));
+#     line("S NaN pitch, font size and elevation " + lcState(lc(h1, null)));
+#     n2.setPitch(0f);
+#     n1.setPitch(-0f);
+#     line("S zero pitches " + lcState(lc(h1, null)));
+#     n1.setStyle(new TextStyle(-0f));
+#     n2.setStyle(new TextStyle(0f));
+#     n1.setElevation(-0f);
+#     n2.setElevation(0f);
+#     line("S zero signs of the font size and the elevation " + lcState(lc(h1, null)));
+#     h1.setSelectedItems(items(n1, n3));
+#     line("S a null text " + lcState(lc(h1, null)));
+#     h1.setSelectedItems(items(n3, n1));
+#     line("S a null text first " + lcState(lc(h1, null)));
+#
+#     section("LBC setters");
+#     final Home h2 = new Home();
+#     final LabelController s = lc(h2, null);
+#     listenAll(s, LabelController.Property.class, "E");
+#     line("S " + lcState(s));
+#     for (final String t : new String[] {"a", "a", null, null, "", "b"}) act("setText " + fmt(t), () -> s.setText(t));
+#     for (final TextStyle.Alignment a : new TextStyle.Alignment[] {TextStyle.Alignment.LEFT, TextStyle.Alignment.LEFT, null, TextStyle.Alignment.RIGHT}) act("setAlignment " + a, () -> s.setAlignment(a));
+#     for (final String t : new String[] {"Serif", "Serif", null, null, "Mono"}) { act("setFontName " + fmt(t), () -> s.setFontName(t)); line("S fontSet=" + s.isFontNameSet()); }
+#     for (final Integer c : new Integer[] {C1, C1, C2, null, null, C3}) act("setColor " + c, () -> s.setColor(c));
+#     line("S " + lcState(s));
+#
+#     section("LBC float setters");
+#     final LabelController sf = lc(new Home(), null);
+#     listenAll(sf, LabelController.Property.class, "E");
+#     for (final Float f : FLOATS) act("setFontSize " + f, () -> sf.setFontSize(f));
+#     for (final Float f : FLOATS) { act("setPitch " + f, () -> sf.setPitch(f)); line("S pitchEnabled=" + sf.isPitchEnabled()); }
+#     act("setPitch null", () -> sf.setPitch(null));
+#     line("S pitchEnabled=" + sf.isPitchEnabled());
+#     for (final Float f : FLOATS) act("setElevation " + f, () -> sf.setElevation(f));
+#     act("setElevation null", () -> sf.setElevation(null));
+#     line("S " + lcState(sf));
+#
+#     section("LBC null property");
+#     act("add null property", () -> s.addPropertyChangeListener(null, recorder("E")));
+#     act("remove null property", () -> s.removePropertyChangeListener(null, recorder("E")));
+#
+#     section("LBC create");
+#     final Home h3 = new Home();
+#     final Label pre = label(new Label("pre", 0, 0), "pre");
+#     h3.addLabel(pre);
+#     h3.setSelectedItems(items(pre));
+#     h3.setBasePlanLocked(true);
+#     final List<UndoableEdit> e3 = new ArrayList<UndoableEdit>();
+#     final Prefs p3 = new Prefs();
+#     p3.font = "Dialog";
+#     final LabelController c3 = new LabelController(h3, 0.1f, 0.7f, p3, factory(), undoSupport(e3));
+#     line("S " + lcState(c3));
+#     act("getView", () -> { c3.getView(); });
+#     act("create without a text", () -> c3.createLabel());
+#     act("create with a blank text", () -> { c3.setText("  \t"); c3.createLabel(); });
+#     line("H " + lcHome(h3, pre));
+#     act("create with a text", () -> { c3.setText("Kitchen"); c3.createLabel(); });
+#     final Label made = nth(h3.getLabels(), 1);
+#     if (made != null) label(made, "made");
+#     line("H " + lcHome(h3, pre, made));
+#     act("undo", () -> e3.get(0).undo());
+#     line("H " + lcHome(h3, pre));
+#     act("redo", () -> e3.get(0).redo());
+#     line("H " + lcHome(h3, pre, made));
+#     act("undo again", () -> e3.get(0).undo());
+#     final Home h4 = new Home();
+#     final List<UndoableEdit> e4 = new ArrayList<UndoableEdit>();
+#     final Prefs p4 = new Prefs();
+#     final LabelController c4 = new LabelController(h4, 12.3f, -45.67f, p4, factory(), undoSupport(e4));
+#     act("create with every value", () -> {
+#       c4.setText("two\nlines");
+#       c4.setAlignment(TextStyle.Alignment.RIGHT);
+#       c4.setFontName("Serif");
+#       c4.setFontSize(F_TENTH);
+#       c4.setColor(0xFF0A0B0C);
+#       c4.setPitch(1.2f);
+#       c4.setElevation(33.3f);
+#       c4.createLabel();
+#     });
+#     final Label m4 = nth(h4.getLabels(), 0);
+#     label(m4, "m4");
+#     line("H " + lcHome(h4, m4));
+#     act("undo", () -> e4.get(0).undo());
+#     line("H " + lcHome(h4));
+#     act("redo", () -> e4.get(0).redo());
+#     line("H " + lcHome(h4, m4));
+#     final Home h5 = new Home();
+#     final LabelController c5 = new LabelController(h5, 1f, 2f, new Prefs(), factory(), null);
+#     act("create with the default font and size and no pitch", () -> { c5.setText("plain"); c5.setFontSize(null); c5.setFontName(null); c5.createLabel(); });
+#     final Label m5 = nth(h5.getLabels(), 0);
+#     label(m5, "m5");
+#     line("H " + lcHome(h5, m5));
+#     act("create with a pitch only", () -> { c5.setText("pitched"); c5.setPitch(0.25f); c5.createLabel(); });
+#     final Label m6 = nth(h5.getLabels(), 1);
+#     label(m6, "m6");
+#     line("H " + lcHome(h5, m6));
+#     act("create with a font size and no alignment", () -> { c5.setText("sized"); c5.setAlignment(null); c5.setFontSize(20f); c5.setPitch(null); c5.createLabel(); });
+#     final Label m7 = nth(h5.getLabels(), 2);
+#     label(m7, "m7");
+#     line("H " + lcHome(h5, m7));
+#     act("null home in the creation constructor", () -> new LabelController(null, 1f, 2f, new Prefs(), factory(), null));
+#     act("null preferences in the creation constructor", () -> new LabelController(new Home(), 1f, 2f, null, factory(), null));
+#     final Home h11 = new Home();
+#     final LabelController c11 = new LabelController(h11, 16777217f, 0.3f, new Prefs(), factory(), null);
+#     act("create at a point between two floats", () -> { c11.setText("f"); c11.createLabel(); });
+#     line("H " + lcHome(h11, label(nth(h11.getLabels(), 0), "m11")));
+#
+#     section("LBC modify");
+#     final Home h6 = new Home();
+#     final Label[] m = threeLabels(h6);
+#     final Label m8 = label(new Label("plain", 7f, 8f), "plain");
+#     h6.addLabel(m8);
+#     final Label z = label(new Label("z", 0, 0), "z");
+#     h6.addLabel(z);
+#     h6.setSelectedItems(items(m[0], m[1], m8));
+#     final List<UndoableEdit> e6 = new ArrayList<UndoableEdit>();
+#     final Prefs p6 = new Prefs();
+#     final LabelController c6 = new LabelController(h6, p6, factory(), undoSupport(e6));
+#     line("S " + lcState(c6));
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("modify unchanged", () -> c6.modifyLabels());
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("set a text with a line feed, an alignment, a size and an elevation", () -> {
+#       c6.setText("multi\nline");
+#       c6.setAlignment(TextStyle.Alignment.RIGHT);
+#       c6.setFontSize(F_TENTH);
+#       c6.setElevation(F_ODD);
+#       c6.modifyLabels();
+#     });
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("undo", () -> e6.get(1).undo());
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("redo", () -> e6.get(1).redo());
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("set a font name, a colour, a pitch and a one line text", () -> {
+#       c6.setText("  padded ");
+#       c6.setFontName("Mono");
+#       c6.setColor(0xFF010203);
+#       c6.setPitch(0.75f);
+#       c6.modifyLabels();
+#     });
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("undo", () -> e6.get(2).undo());
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("set a blank text and no pitch", () -> { c6.setText("   "); c6.setPitch(null); c6.modifyLabels(); });
+#     line("S " + lcState(c6));
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("undo", () -> e6.get(3).undo());
+#     act("redo", () -> e6.get(3).redo());
+#     line("H " + lcHome(h6, m[0], m[1], m8, z));
+#     act("undo again", () -> { e6.get(3).undo(); e6.get(3).undo(); });
+#     final Home h7 = new Home();
+#     final Label[] m9 = threeLabels(h7);
+#     h7.setSelectedItems(items(m9[0], m9[2]));
+#     final List<UndoableEdit> e7 = new ArrayList<UndoableEdit>();
+#     final LabelController c7 = new LabelController(h7, new Prefs(), factory(), undoSupport(e7));
+#     line("S " + lcState(c7));
+#     act("set the alignment only and modify", () -> { c7.setAlignment(TextStyle.Alignment.CENTER); c7.modifyLabels(); });
+#     line("H " + lcHome(h7, m9[0], m9[1], m9[2]));
+#     act("untouched pitch of a selection with different pitches", () -> { h7.setSelectedItems(items(m9[0], m9[1], m9[2])); c7.modifyLabels(); });
+#     line("H " + lcHome(h7, m9[0], m9[1], m9[2]));
+#     final Home h8 = new Home();
+#     final LabelController c8 = new LabelController(h8, new Prefs(), factory(), null);
+#     act("modify without selection", () -> { c8.setText("x"); c8.modifyLabels(); });
+#     h8.addLabel(label(new Label("q", 0, 0), "q"));
+#     h8.setSelectedItems(items(nth(h8.getLabels(), 0)));
+#     act("modify without undo support", () -> { c8.setText("changed"); c8.setPitch(2f); c8.modifyLabels(); });
+#     line("H " + lcHome(h8, nth(h8.getLabels(), 0)));
+#     act("construct with a null preferences", () -> new LabelController(h8, null, factory(), null));
+#     final Home h9 = new Home();
+#     final Label inch = label(new Label("i", 0, 0), "inch");
+#     h9.addLabel(inch);
+#     h9.setSelectedItems(items(inch));
+#     final LabelController c9 = new LabelController(h9, new Prefs(), factory(), null);
+#     act("set 10.5 inches and 4 inches and modify", () -> {
+#       c9.setElevation(LengthUnit.INCH.unitToCentimeter(10.5f));
+#       c9.setFontSize(LengthUnit.INCH.unitToCentimeter(4f));
+#       c9.modifyLabels();
+#     });
+#     line("H " + lcHome(h9, inch));
+#   }
+#
+#   // ---- DimensionLineController (DLC)
+#   static String dl(DimensionLine d) {
+#     return "xs=" + d.getXStart() + " ys=" + d.getYStart() + " es=" + d.getElevationStart() + " xe=" + d.getXEnd() + " ye=" + d.getYEnd() + " ee=" + d.getElevationEnd()
+#         + " off=" + d.getOffset() + " pitch=" + d.getPitch() + " color=" + d.getColor() + " v3d=" + d.isVisibleIn3D() + " style=" + ts(d.getLengthStyle());
+#   }
+#   static String dcState(DimensionLineController c) {
+#     return "xs=" + c.getXStart() + " ys=" + c.getYStart() + " es=" + c.getElevationStart() + " xe=" + c.getXEnd() + " ye=" + c.getYEnd() + " ee=" + c.getElevationEnd()
+#         + " dist=" + c.getDistanceToEndPoint() + " editable=" + c.isEditableDistance() + " orient=" + c.getOrientation() + " off=" + c.getOffset()
+#         + " size=" + c.getLengthFontSize() + " color=" + c.getColor() + " v3d=" + c.isVisibleIn3D() + " pitch=" + c.getPitch();
+#   }
+#   static String dcHome(Home h, DimensionLine... ds) {
+#     StringBuilder b = new StringBuilder();
+#     for (DimensionLine d : ds) b.append("[").append(fmt(d)).append(" ").append(dl(d)).append("] ");
+#     b.append("lines=").append(h.getDimensionLines().size()).append(" ");
+#     return b.append(sel(h)).toString();
+#   }
+#   static DimensionLineController dc(Home h, UndoableEditSupport u) { return new DimensionLineController(h, new Prefs(), factory(), u); }
+#   static DimensionLine dline(String name, float xs, float ys, float es, float xe, float ye, float ee, float off) {
+#     return label(new DimensionLine(xs, ys, es, xe, ye, ee, off), name);
+#   }
+#
+#   static void dimensionLines() throws Exception {
+#     section("DLC construct");
+#     final Home h0 = new Home();
+#     line("S empty " + dcState(dc(h0, null)));
+#     final DimensionLine plan = dline("plan", 10f, 20f, 0f, 110f, 20f, 0f, 15f), elev = dline("elev", 5f, 5f, 0f, 5f, 5f, 250f, 10f),
+#         diag = dline("diag", 0f, 0f, 0f, 10f, 10f, 100f, 5f), plan2 = dline("plan2", 10f, 20f, 0f, 110f, 20f, 0f, 15f);
+#     plan.setColor(0xFF112233);
+#     plan2.setColor(0xFF112233);
+#     plan.setPitch(1.5f);
+#     plan.setVisibleIn3D(true);
+#     plan2.setPitch(1.5f);
+#     plan2.setVisibleIn3D(true);
+#     plan.setLengthStyle(new TextStyle(30f));
+#     plan2.setLengthStyle(new TextStyle(30f));
+#     for (DimensionLine d : new DimensionLine[] {plan, elev, diag, plan2}) h0.addDimensionLine(d);
+#     h0.setSelectedItems(items(plan));
+#     line("S plan " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(elev));
+#     line("S elevation " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(diag));
+#     line("S diagonal " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(plan, plan2));
+#     line("S plan+plan2 " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(plan, elev));
+#     line("S plan+elevation " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(elev, plan));
+#     line("S elevation+plan " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(plan, diag));
+#     line("S plan+diagonal " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(diag, plan));
+#     line("S diagonal+plan " + dcState(dc(h0, null)));
+#     h0.setSelectedItems(items(diag, elev));
+#     line("S diagonal+elevation " + dcState(dc(h0, null)));
+#     final DimensionLineController v = dc(h0, null);
+#     act("getView", () -> { v.getView(); v.getView(); v.displayView(null); });
+#     act("null home", () -> new DimensionLineController(null, new Prefs(), factory(), null));
+#
+#     section("DLC equals");
+#     final Home h1 = new Home();
+#     final DimensionLine n1 = dline("n1", Float.NaN, 0f, 0f, 10f, 0f, 0f, 0f), n2 = dline("n2", Float.NaN, -0f, 0f, 10f, 0f, 0f, 0f);
+#     n1.setPitch(Float.NaN);
+#     n2.setPitch(Float.NaN);
+#     h1.addDimensionLine(n1);
+#     h1.addDimensionLine(n2);
+#     h1.setSelectedItems(items(n1, n2));
+#     line("S NaN and zero signs " + dcState(dc(h1, null)));
+#     n1.setLengthStyle(new TextStyle(Float.NaN));
+#     n2.setLengthStyle(new TextStyle(Float.NaN));
+#     n1.setOffset(-0f);
+#     n2.setOffset(0f);
+#     line("S NaN font size and zero offsets " + dcState(dc(h1, null)));
+#
+#     section("DLC float setters");
+#     final Home h2 = new Home();
+#     final DimensionLine only = dline("only", 10f, 20f, 0f, 110f, 20f, 0f, 15f);
+#     h2.addDimensionLine(only);
+#     h2.setSelectedItems(items(only));
+#     final DimensionLineController s = dc(h2, null);
+#     listenAll(s, DimensionLineController.Property.class, "E");
+#     line("S " + dcState(s));
+#     for (final Float f : FLOATS) { act("setXStart " + f, () -> s.setXStart(f)); line("S " + dcState(s)); }
+#     for (final Float f : FLOATS) { act("setYEnd " + f, () -> s.setYEnd(f)); line("S " + dcState(s)); }
+#     act("setXStart 10", () -> s.setXStart(10f));
+#     act("setYStart 20", () -> s.setYStart(20f));
+#     act("setXEnd 110", () -> s.setXEnd(110f));
+#     act("setYEnd 20", () -> s.setYEnd(20f));
+#     line("S " + dcState(s));
+#     for (final Float f : new Float[] {F_A, F_ZERO, F_NEG, F_TENTH, F_ODD}) { act("setElevationStart " + f, () -> s.setElevationStart(f)); line("S " + dcState(s)); }
+#     for (final Float f : new Float[] {F_A, F_TENTH, F_NEG_ZERO}) { act("setElevationEnd " + f, () -> s.setElevationEnd(f)); line("S " + dcState(s)); }
+#     for (final Float f : FLOATS) act("setOffset " + f, () -> s.setOffset(f));
+#     for (final Float f : FLOATS) act("setLengthFontSize " + f, () -> s.setLengthFontSize(f));
+#     for (final Float f : FLOATS) act("setPitch " + f, () -> s.setPitch(f));
+#
+#     section("DLC setters");
+#     final DimensionLineController s2 = dc(new Home(), null);
+#     listenAll(s2, DimensionLineController.Property.class, "E");
+#     for (final Integer c : new Integer[] {C1, C1, C2, null, null, C3}) act("setColor " + c, () -> s2.setColor(c));
+#     for (final Boolean b : new Boolean[] {true, true, false, null, null, true}) act("setVisibleIn3D " + b, () -> s2.setVisibleIn3D(b));
+#     for (final boolean b : new boolean[] {true, true, false, false, true}) act("setEditableDistance " + b, () -> s2.setEditableDistance(b));
+#
+#     section("DLC null property");
+#     act("add null property", () -> s2.addPropertyChangeListener(null, recorder("E")));
+#     act("remove null property", () -> s2.removePropertyChangeListener(null, recorder("E")));
+#
+#     section("DLC distance and orientation");
+#     final Home h3 = new Home();
+#     final DimensionLine d3 = dline("d3", 0.1f, 0.2f, 0.3f, 100.7f, 50.1f, 20.9f, 15f);
+#     h3.addDimensionLine(d3);
+#     h3.setSelectedItems(items(d3));
+#     final DimensionLineController c3 = dc(h3, null);
+#     listenAll(c3, DimensionLineController.Property.class, "E");
+#     line("S " + dcState(c3));
+#     for (final Float f : new Float[] {F_A, 123.456f, 0f, F_TENTH, 1e-30f, 3e38f, F_NAN, null, 5f}) { act("setDistanceToEndPoint " + f, () -> c3.setDistanceToEndPoint(f)); line("S " + dcState(c3)); }
+#     final Home h4 = new Home();
+#     final DimensionLine d4 = dline("d4", 0.1f, 0.2f, 0.3f, 100.7f, 0.2f, 0.3f, 15f);
+#     h4.addDimensionLine(d4);
+#     h4.setSelectedItems(items(d4));
+#     final DimensionLineController c4 = dc(h4, null);
+#     line("S " + dcState(c4));
+#     for (final DimensionLineController.DimensionLineOrientation o : new DimensionLineController.DimensionLineOrientation[] {DimensionLineController.DimensionLineOrientation.ELEVATION,
+#         DimensionLineController.DimensionLineOrientation.PLAN, DimensionLineController.DimensionLineOrientation.DIAGONAL, DimensionLineController.DimensionLineOrientation.PLAN, null, DimensionLineController.DimensionLineOrientation.ELEVATION}) {
+#       act("setOrientation " + o, () -> c4.setOrientation(o));
+#       line("S " + dcState(c4));
+#     }
+#     listenAll(c4, DimensionLineController.Property.class, "E");
+#     for (final float pitch : new float[] {0f, (float) (Math.PI / 2), 0.5f, -0f, (float) (-Math.PI / 2), Float.NaN}) {
+#       act("PLAN with a pitch of " + pitch, () -> {
+#         c4.setOrientation(DimensionLineController.DimensionLineOrientation.DIAGONAL);
+#         c4.setPitch(pitch);
+#         c4.setOrientation(DimensionLineController.DimensionLineOrientation.PLAN);
+#       });
+#       line("S " + dcState(c4));
+#     }
+#     final DimensionLineController c5 = dc(new Home(), null);
+#     act("setOrientation PLAN without a selection", () -> c5.setOrientation(DimensionLineController.DimensionLineOrientation.PLAN));
+#     act("setOrientation ELEVATION without a selection", () -> c5.setOrientation(DimensionLineController.DimensionLineOrientation.ELEVATION));
+#     line("S " + dcState(c5));
+#     final Home h6 = new Home();
+#     final DimensionLine d6 = dline("d6", 0f, 0f, 0f, 100f, 0f, 0f, 15f);
+#     h6.addDimensionLine(d6);
+#     h6.setSelectedItems(items(d6));
+#     final DimensionLineController c6 = dc(h6, null);
+#     act("a ELEVATION line follows its other end", () -> {
+#       c6.setOrientation(DimensionLineController.DimensionLineOrientation.ELEVATION);
+#       c6.setXStart(F_A);
+#       c6.setYEnd(F_TENTH);
+#       c6.setXEnd(F_ODD);
+#     });
+#     line("S " + dcState(c6));
+#     act("a PLAN line follows its other elevation", () -> {
+#       c6.setOrientation(DimensionLineController.DimensionLineOrientation.PLAN);
+#       c6.setElevationEnd(F_A);
+#       c6.setElevationStart(F_TENTH);
+#     });
+#     line("S " + dcState(c6));
+#
+#     section("DLC create");
+#     final Home h7 = new Home();
+#     final Label pre = label(new Label("pre", 0, 0), "pre");
+#     h7.addLabel(pre);
+#     h7.setSelectedItems(items(pre));
+#     h7.setBasePlanLocked(true);
+#     final List<UndoableEdit> e7 = new ArrayList<UndoableEdit>();
+#     final DimensionLineController c7 = new DimensionLineController(h7, 100.1f, 200.2f, new Prefs(), factory(), undoSupport(e7));
+#     line("S " + dcState(c7));
+#     act("getView", () -> c7.getView());
+#     act("create", () -> c7.createDimensionLine());
+#     final DimensionLine m7 = nth(h7.getDimensionLines(), 0);
+#     label(m7, "m7");
+#     line("H " + dcHome(h7, m7));
+#     act("undo", () -> e7.get(0).undo());
+#     line("H " + dcHome(h7));
+#     act("redo", () -> e7.get(0).redo());
+#     line("H " + dcHome(h7, m7));
+#     act("undo again", () -> { e7.get(0).undo(); e7.get(0).undo(); });
+#     final Home h8 = new Home(262.3f);
+#     final DimensionLineController c8 = new DimensionLineController(h8, 0.3f, 0.7f, new Prefs(), factory(), null);
+#     line("S " + dcState(c8));
+#     act("create with every value", () -> {
+#       c8.setOrientation(DimensionLineController.DimensionLineOrientation.PLAN);
+#       c8.setDistanceToEndPoint(F_A);
+#       c8.setOffset(F_TENTH);
+#       c8.setLengthFontSize(F_ODD);
+#       c8.setColor(0xFF0A0B0C);
+#       c8.setVisibleIn3D(false);
+#       c8.setPitch(0.25f);
+#       c8.createDimensionLine();
+#     });
+#     final DimensionLine m8 = nth(h8.getDimensionLines(), 0);
+#     label(m8, "m8");
+#     line("S " + dcState(c8));
+#     line("H " + dcHome(h8, m8));
+#     act("create with the default values, the font size and the colour unset", () -> {
+#       c8.setLengthFontSize(null);
+#       c8.setColor(null);
+#       c8.createDimensionLine();
+#     });
+#     final DimensionLine m9 = nth(h8.getDimensionLines(), 1);
+#     label(m9, "m9");
+#     line("H " + dcHome(h8, m9));
+#     act("create with a null end point", () -> { c8.setXEnd(null); c8.createDimensionLine(); });
+#     act("null home in the creation constructor", () -> new DimensionLineController(null, 1f, 2f, new Prefs(), factory(), null));
+#     act("null preferences in the creation constructor", () -> new DimensionLineController(new Home(), 1f, 2f, null, factory(), null));
+#     final DimensionLineController c9 = new DimensionLineController(new Home(), 16777217f, 0.3f, new Prefs(), factory(), null);
+#     line("S x of a float " + c9.getXStart() + " " + c9.getYEnd());
+#     final Home h10 = new Home();
+#     final DimensionLineController c10 = new DimensionLineController(h10, 0f, 0f, new Prefs(), factory(), null);
+#     act("set 10.5 inches, 4 inches and 96 inches", () -> {
+#       c10.setOffset(LengthUnit.INCH.unitToCentimeter(10.5f));
+#       c10.setLengthFontSize(LengthUnit.INCH.unitToCentimeter(4f));
+#       c10.setDistanceToEndPoint(LengthUnit.INCH.unitToCentimeter(96f));
+#       c10.createDimensionLine();
+#     });
+#     line("S " + dcState(c10));
+#     line("H " + dcHome(h10, label(nth(h10.getDimensionLines(), 0), "m10")));
+#
+#     section("DLC modify");
+#     final Home h11 = new Home();
+#     final DimensionLine a11 = dline("a11", 0f, 0f, 0.2f, 100f, 0f, 0.2f, 15f), b11 = dline("b11", 50f, 50f, 0f, 50f, 50f, 250.3f, 15f);
+#     h11.addDimensionLine(a11);
+#     h11.addDimensionLine(b11);
+#     final Label o11 = label(new Label("o", 0, 0), "o11");
+#     h11.addLabel(o11);
+#     h11.setSelectedItems(items(a11, b11, o11));
+#     final List<UndoableEdit> e11 = new ArrayList<UndoableEdit>();
+#     final DimensionLineController c11 = dc(h11, undoSupport(e11));
+#     line("S " + dcState(c11));
+#     line("H " + dcHome(h11, a11, b11));
+#     act("modify unchanged", () -> c11.modifyDimensionLines());
+#     line("H " + dcHome(h11, a11, b11));
+#     act("set the start elevation and the offset", () -> { c11.setElevationStart(0.1f); c11.setOffset(F_TENTH); c11.modifyDimensionLines(); });
+#     line("S " + dcState(c11));
+#     line("H " + dcHome(h11, a11, b11));
+#     act("undo", () -> e11.get(1).undo());
+#     line("H " + dcHome(h11, a11, b11));
+#     act("redo", () -> e11.get(1).redo());
+#     line("H " + dcHome(h11, a11, b11));
+#     act("set the elevations, the font size, the colour, the 3D view and the pitch", () -> {
+#       c11.setElevationStart(F_A);
+#       c11.setElevationEnd(F_ODD);
+#       c11.setLengthFontSize(F_TENTH);
+#       c11.setColor(0xFF010203);
+#       c11.setVisibleIn3D(true);
+#       c11.setPitch(F_NEG);
+#       c11.modifyDimensionLines();
+#     });
+#     line("H " + dcHome(h11, a11, b11));
+#     act("undo twice", () -> { e11.get(2).undo(); e11.get(1).undo(); });
+#     line("H " + dcHome(h11, a11, b11));
+#     act("redo twice", () -> { e11.get(1).redo(); e11.get(2).redo(); });
+#     line("H " + dcHome(h11, a11, b11));
+#     act("undo again", () -> { e11.get(2).undo(); e11.get(2).undo(); });
+#     act("redo and redo again", () -> { e11.get(2).redo(); e11.get(2).redo(); });
+#     final Home h12 = new Home();
+#     final DimensionLine a12 = dline("a12", 1f, 2f, 3f, 4f, 5f, 6f, 7f), b12 = dline("b12", 1f, 2f, 3f, 4f, 5f, 6f, 8f);
+#     a12.setLengthStyle(new TextStyle("Serif", 20f, true, true));
+#     h12.addDimensionLine(a12);
+#     h12.addDimensionLine(b12);
+#     h12.setSelectedItems(items(a12, b12));
+#     final List<UndoableEdit> e12 = new ArrayList<UndoableEdit>();
+#     final DimensionLineController c12 = dc(h12, undoSupport(e12));
+#     line("S " + dcState(c12));
+#     act("set the end point and modify", () -> { c12.setXEnd(10.5f); c12.setYEnd(11.5f); c12.setElevationEnd(12.5f); c12.setLengthFontSize(33f); c12.modifyDimensionLines(); });
+#     line("S " + dcState(c12));
+#     line("H " + dcHome(h12, a12, b12));
+#     act("undo", () -> e12.get(0).undo());
+#     line("H " + dcHome(h12, a12, b12));
+#     final Home h13 = new Home();
+#     final DimensionLineController c13 = dc(h13, null);
+#     act("modify without selection", () -> c13.modifyDimensionLines());
+#     final DimensionLine a13 = dline("a13", 0f, 0f, 0f, 3f, 4f, 0f, 1f);
+#     h13.addDimensionLine(a13);
+#     h13.setSelectedItems(items(a13));
+#     act("modify without undo support", () -> { c13.setXStart(1f); c13.modifyDimensionLines(); });
+#     line("H " + dcHome(h13, a13));
+#     act("construct with a null preferences", () -> new DimensionLineController(h13, null, factory(), null));
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     polylines(); labels(); dimensionLines();
+#   }
+# }
+@ PC construct
+S empty th=null capEd=false cap=null joinEd=false join=null dash=null pat=null off=null arrowsEd=false sa=null ea=null col=null elev=null elevEnabled=false
+S one th=3.0 capEd=true cap=ROUND joinEd=true join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 arrowsEd=true sa=DELTA ea=OPEN col=-15654349 elev=0.0 elevEnabled=false
+S a+b th=3.0 capEd=true cap=ROUND joinEd=true join=null dash=DOT pat=[1.0, 1.0] off=0.5 arrowsEd=true sa=DELTA ea=null col=-15654349 elev=0.0 elevEnabled=false
+S a+c th=null capEd=true cap=null joinEd=true join=null dash=null pat=null off=null arrowsEd=true sa=null ea=null col=null elev=null elevEnabled=null
+S closed th=1.5 capEd=false cap=null joinEd=true join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 arrowsEd=false sa=null ea=null col=-5588020 elev=30.0 elevEnabled=true
+S b+c th=null capEd=true cap=null joinEd=true join=null dash=null pat=null off=null arrowsEd=true sa=null ea=null col=null elev=null elevEnabled=null
+S NaN th=null capEd=true cap=BUTT joinEd=false join=null dash=SOLID pat=[1.0, 0.0] off=null arrowsEd=true sa=NONE ea=NONE col=-16777216 elev=0.0 elevEnabled=false
+A getView
+F createPolylineView preferences controller
+V displayView null
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getSelectedItems()" because "this.home" is null
+@ PC patterns
+S equal customized patterns th=0.1 capEd=true cap=BUTT joinEd=false join=null dash=CUSTOMIZED pat=[1.5, NaN, -0.0] off=0.1 arrowsEd=true sa=NONE ea=NONE col=-16777216 elev=0.0 elevEnabled=false
+S patterns differing by a zero sign th=0.1 capEd=true cap=BUTT joinEd=false join=null dash=null pat=null off=0.1 arrowsEd=true sa=NONE ea=NONE col=-16777216 elev=0.0 elevEnabled=false
+S patterns of two lengths th=0.1 capEd=true cap=BUTT joinEd=false join=null dash=null pat=null off=0.1 arrowsEd=true sa=NONE ea=NONE col=-16777216 elev=0.0 elevEnabled=false
+S equal customized float patterns th=0.1 capEd=true cap=BUTT joinEd=false join=null dash=CUSTOMIZED pat=[0.1, 0.3] off=0.1 arrowsEd=true sa=NONE ea=NONE col=-16777216 elev=0.0 elevEnabled=false
+A setDashPattern [1.5, 2.5]
+E DASH_PATTERN null [1.5, 2.5]
+A setDashPattern [1.5, 2.5]
+A setDashPattern [0.1, NaN]
+E DASH_PATTERN [1.5, 2.5] [0.1, NaN]
+A setDashPattern [0.1, NaN]
+A setDashPattern null
+E DASH_PATTERN [0.1, NaN] null
+A setDashPattern null
+A setDashPattern [-0.0]
+E DASH_PATTERN null [-0.0]
+A setDashPattern [0.0]
+E DASH_PATTERN [-0.0] [0.0]
+A setDashPattern []
+E DASH_PATTERN [0.0] []
+A setDashPattern []
+S th=null capEd=false cap=null joinEd=false join=null dash=null pat=[] off=null arrowsEd=false sa=null ea=null col=null elev=null elevEnabled=false
+A the pattern given is the pattern held
+E DASH_PATTERN [] [0.1, 0.2]
+S same=true
+@ PC float setters
+S th=null capEd=false cap=null joinEd=false join=null dash=null pat=null off=null arrowsEd=false sa=null ea=null col=null elev=null elevEnabled=false
+A setThickness 7.62
+E THICKNESS null 7.62
+A setThickness 7.62
+A setThickness 0.0
+E THICKNESS 7.62 0.0
+A setThickness -0.0
+E THICKNESS 0.0 -0.0
+A setThickness 0.0
+E THICKNESS -0.0 0.0
+A setThickness NaN
+E THICKNESS 0.0 NaN
+A setThickness NaN
+A setThickness 1.4E-45
+E THICKNESS NaN 1.4E-45
+A setThickness 3.4028235E38
+E THICKNESS 1.4E-45 3.4028235E38
+A setThickness -1.5
+E THICKNESS 3.4028235E38 -1.5
+A setThickness 1.6777216E7
+E THICKNESS -1.5 1.6777216E7
+A setThickness 0.1
+E THICKNESS 1.6777216E7 0.1
+A setDashOffset 7.62
+E DASH_OFFSET null 7.62
+A setDashOffset 7.62
+A setDashOffset 0.0
+E DASH_OFFSET 7.62 0.0
+A setDashOffset -0.0
+E DASH_OFFSET 0.0 -0.0
+A setDashOffset 0.0
+E DASH_OFFSET -0.0 0.0
+A setDashOffset NaN
+E DASH_OFFSET 0.0 NaN
+A setDashOffset NaN
+A setDashOffset 1.4E-45
+E DASH_OFFSET NaN 1.4E-45
+A setDashOffset 3.4028235E38
+E DASH_OFFSET 1.4E-45 3.4028235E38
+A setDashOffset -1.5
+E DASH_OFFSET 3.4028235E38 -1.5
+A setDashOffset 1.6777216E7
+E DASH_OFFSET -1.5 1.6777216E7
+A setDashOffset 0.1
+E DASH_OFFSET 1.6777216E7 0.1
+A setElevation 7.62
+E ELEVATION null 7.62
+S elevEnabled=true
+A setElevation 7.62
+S elevEnabled=true
+A setElevation 0.0
+E ELEVATION 7.62 0.0
+S elevEnabled=true
+A setElevation -0.0
+E ELEVATION 0.0 -0.0
+S elevEnabled=true
+A setElevation 0.0
+E ELEVATION -0.0 0.0
+S elevEnabled=true
+A setElevation NaN
+E ELEVATION 0.0 NaN
+S elevEnabled=true
+A setElevation NaN
+S elevEnabled=true
+A setElevation 1.4E-45
+E ELEVATION NaN 1.4E-45
+S elevEnabled=true
+A setElevation 3.4028235E38
+E ELEVATION 1.4E-45 3.4028235E38
+S elevEnabled=true
+A setElevation -1.5
+E ELEVATION 3.4028235E38 -1.5
+S elevEnabled=true
+A setElevation 1.6777216E7
+E ELEVATION -1.5 1.6777216E7
+S elevEnabled=true
+A setElevation 0.1
+E ELEVATION 1.6777216E7 0.1
+S elevEnabled=true
+A setElevation null
+E ELEVATION 0.1 null
+S elevEnabled=false
+@ PC setters
+A setColor -15654349
+E COLOR null -15654349
+A setColor -15654349
+A setColor -12298906
+E COLOR -15654349 -12298906
+A setColor null
+E COLOR -12298906 null
+A setColor null
+A setColor 0
+E COLOR null 0
+A setCapStyle ROUND
+E CAP_STYLE null ROUND
+A setCapStyle ROUND
+A setCapStyle null
+E CAP_STYLE ROUND null
+A setCapStyle BUTT
+E CAP_STYLE null BUTT
+A setJoinStyle CURVED
+E JOIN_STYLE null CURVED
+A setJoinStyle CURVED
+A setJoinStyle null
+E JOIN_STYLE CURVED null
+A setDashStyle DASH
+E DASH_STYLE null DASH
+A setDashStyle DASH
+A setDashStyle null
+E DASH_STYLE DASH null
+A setDashStyle CUSTOMIZED
+E DASH_STYLE null CUSTOMIZED
+A setStartArrowStyle OPEN
+E START_ARROW_STYLE null OPEN
+A setEndArrowStyle OPEN
+E END_ARROW_STYLE null OPEN
+A setStartArrowStyle OPEN
+A setEndArrowStyle OPEN
+A setStartArrowStyle null
+E START_ARROW_STYLE OPEN null
+A setEndArrowStyle null
+E END_ARROW_STYLE OPEN null
+S th=null capEd=false cap=BUTT joinEd=false join=null dash=CUSTOMIZED pat=null off=null arrowsEd=false sa=null ea=null col=0 elev=null elevEnabled=false
+A add listener twice, remove once
+E COLOR 0 -16711165
+E1 COLOR 0 -16711165
+@ PC null property
+A add null property
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null
+A remove null property
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.PolylineController$Property.name()" because "property" is null
+@ PC units
+S inch 0.5 = 1.27
+S inch 1.25 = 3.175
+S inch 3.5 = 8.889999
+S inch 10.5 = 26.67
+S inch 96.0 = 243.84
+A set 0.5 inch, 1.25 inch and 10.5 inch and modify
+U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
+H [pa th=1.27 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=3.175 sa=DELTA ea=OPEN col=-15654349 v3d=true elev=26.67 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa, locked=false allLevels=false
+A undo
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa, locked=false allLevels=false
+A redo
+H [pa th=1.27 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=3.175 sa=DELTA ea=OPEN col=-15654349 v3d=true elev=26.67 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa, locked=false allLevels=false
+@ PC modify
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
+A modify unchanged
+U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
+A set values
+S th=0.1 capEd=true cap=SQUARE joinEd=true join=ROUND dash=CUSTOMIZED pat=[3.3, 1.1] off=0.3 arrowsEd=true sa=NONE ea=DISC col=-5517841 elev=40.1 elevEnabled=true
+A modify
+U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
+H [pa th=0.1 cap=SQUARE join=ROUND dash=CUSTOMIZED pat=[3.3, 1.1] off=0.3 sa=NONE ea=DISC col=-5517841 v3d=true elev=40.1 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
+A undo
+H [pa th=3.0 cap=ROUND join=BEVEL dash=CUSTOMIZED pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
+A undo again
+X javax.swing.undo.CannotUndoException: null
+A redo
+H [pa th=0.1 cap=SQUARE join=ROUND dash=CUSTOMIZED pat=[3.3, 1.1] off=0.3 sa=NONE ea=DISC col=-5517841 v3d=true elev=40.1 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
+A redo again
+X javax.swing.undo.CannotRedoException: null
+A undo the unchanged edit and redo it
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,label, locked=false allLevels=false
+@ PC modify solid, hidden and mixed
+S th=1.5 capEd=false cap=null joinEd=true join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 arrowsEd=false sa=null ea=null col=-5588020 elev=30.0 elevEnabled=true
+A solid with an offset, and the 3D view off
+U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
+S th=1.5 capEd=false cap=null joinEd=true join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.1 arrowsEd=false sa=null ea=null col=-5588020 elev=null elevEnabled=false
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=false elev=0.0 closed=true] sel=pc, locked=false allLevels=false
+A undo
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pc, locked=false allLevels=false
+A redo
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=false elev=0.0 closed=true] sel=pc, locked=false allLevels=false
+S th=null capEd=true cap=null joinEd=true join=null dash=null pat=null off=null arrowsEd=true sa=null ea=null col=null elev=null elevEnabled=null
+A set the cap style only and modify
+U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
+H [pa th=3.0 cap=SQUARE join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=SQUARE join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,pc, locked=false allLevels=false
+A set an elevation and modify
+U posted undoModifyPolylinesName undo=Undo undoModifyPolylinesName redo=Redo undoModifyPolylinesName significant=true
+H [pa th=3.0 cap=SQUARE join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=true elev=12.5 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=SQUARE join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=12.5 closed=true] sel=pa,pc, locked=false allLevels=false
+A undo twice
+H [pa th=3.0 cap=ROUND join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa,pc, locked=false allLevels=false
+A redo twice
+H [pa th=3.0 cap=SQUARE join=BEVEL dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=OPEN col=-15654349 v3d=true elev=12.5 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=SQUARE join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=12.5 closed=true] sel=pa,pc, locked=false allLevels=false
+A customized pattern with a solid style
+H [pa th=3.0 cap=ROUND join=BEVEL dash=SOLID pat=[1.0, 0.0] off=0.0 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel=pa, locked=false allLevels=false
+A modify without undo support nor selection
+H [pa th=3.0 cap=ROUND join=BEVEL dash=SOLID pat=[1.0, 0.0] off=0.0 sa=DELTA ea=OPEN col=-15654349 v3d=false elev=0.0 closed=false] [pb th=3.0 cap=ROUND join=MITER dash=DOT pat=[1.0, 1.0] off=0.5 sa=DELTA ea=DISC col=-15654349 v3d=false elev=0.0 closed=false] [pc th=1.5 cap=BUTT join=CURVED dash=SOLID pat=[1.0, 0.0] off=0.0 sa=NONE ea=NONE col=-5588020 v3d=true elev=30.0 closed=true] sel= locked=false allLevels=false
+A modify with a selected label only
+@ LBC construct
+S empty text=null align=null font=null fontSet=false size=null color=null pitch=null pitchEnabled=false elev=null
+S one text='one' align=LEFT font='Serif' fontSet=true size=24.0 color=-15654349 pitch=0.5 pitchEnabled=true elev=10.0
+S a+b text='one' align=LEFT font='Serif' fontSet=true size=24.0 color=-15654349 pitch=0.5 pitchEnabled=true elev=10.0
+S a+c text=null align=null font='Serif' fontSet=false size=null color=null pitch=null pitchEnabled=null elev=null
+S c alone text='two' align=CENTER font=null fontSet=true size=18.0 color=null pitch=null pitchEnabled=false elev=10.5
+S b+c text=null align=null font='Serif' fontSet=false size=null color=null pitch=null pitchEnabled=null elev=null
+S font names null and set text='m' align=RIGHT font=null fontSet=false size=30.0 color=null pitch=null pitchEnabled=false elev=0.0
+S font names set and null text='m' align=RIGHT font='Serif' fontSet=false size=30.0 color=null pitch=null pitchEnabled=false elev=0.0
+S one label without a style text='m' align=null font=null fontSet=true size=null color=null pitch=null pitchEnabled=false elev=0.0
+A getView
+F createLabelView true preferences controller
+V displayView null
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getSelectedItems()" because "this.home" is null
+@ LBC equals
+S NaN pitch, font size and elevation text='n' align=CENTER font=null fontSet=true size=NaN color=null pitch=NaN pitchEnabled=true elev=null
+S zero pitches text='n' align=CENTER font=null fontSet=true size=NaN color=null pitch=0.0 pitchEnabled=true elev=null
+S zero signs of the font size and the elevation text='n' align=CENTER font=null fontSet=true size=null color=null pitch=0.0 pitchEnabled=true elev=-0.0
+S a null text text=null align=CENTER font=null fontSet=true size=null color=null pitch=null pitchEnabled=null elev=-0.0
+S a null text first text=null align=CENTER font=null fontSet=true size=null color=null pitch=null pitchEnabled=null elev=0.0
+@ LBC setters
+S text=null align=null font=null fontSet=false size=null color=null pitch=null pitchEnabled=false elev=null
+A setText 'a'
+E TEXT null 'a'
+A setText 'a'
+A setText null
+E TEXT 'a' null
+A setText null
+A setText ''
+E TEXT null ''
+A setText 'b'
+E TEXT '' 'b'
+A setAlignment LEFT
+E ALIGNMENT null LEFT
+A setAlignment LEFT
+A setAlignment null
+E ALIGNMENT LEFT null
+A setAlignment RIGHT
+E ALIGNMENT null RIGHT
+A setFontName 'Serif'
+E FONT_NAME null 'Serif'
+S fontSet=true
+A setFontName 'Serif'
+S fontSet=true
+A setFontName null
+E FONT_NAME 'Serif' null
+S fontSet=true
+A setFontName null
+S fontSet=true
+A setFontName 'Mono'
+E FONT_NAME null 'Mono'
+S fontSet=true
+A setColor -15654349
+E COLOR null -15654349
+A setColor -15654349
+A setColor -12298906
+E COLOR -15654349 -12298906
+A setColor null
+E COLOR -12298906 null
+A setColor null
+A setColor 0
+E COLOR null 0
+S text='b' align=RIGHT font='Mono' fontSet=true size=null color=0 pitch=null pitchEnabled=false elev=null
+@ LBC float setters
+A setFontSize 7.62
+E FONT_SIZE null 7.62
+A setFontSize 7.62
+A setFontSize 0.0
+E FONT_SIZE 7.62 0.0
+A setFontSize -0.0
+E FONT_SIZE 0.0 -0.0
+A setFontSize 0.0
+E FONT_SIZE -0.0 0.0
+A setFontSize NaN
+E FONT_SIZE 0.0 NaN
+A setFontSize NaN
+A setFontSize 1.4E-45
+E FONT_SIZE NaN 1.4E-45
+A setFontSize 3.4028235E38
+E FONT_SIZE 1.4E-45 3.4028235E38
+A setFontSize -1.5
+E FONT_SIZE 3.4028235E38 -1.5
+A setFontSize 1.6777216E7
+E FONT_SIZE -1.5 1.6777216E7
+A setFontSize 0.1
+E FONT_SIZE 1.6777216E7 0.1
+A setPitch 7.62
+E PITCH null 7.62
+S pitchEnabled=true
+A setPitch 7.62
+S pitchEnabled=true
+A setPitch 0.0
+E PITCH 7.62 0.0
+S pitchEnabled=true
+A setPitch -0.0
+E PITCH 0.0 -0.0
+S pitchEnabled=true
+A setPitch 0.0
+E PITCH -0.0 0.0
+S pitchEnabled=true
+A setPitch NaN
+E PITCH 0.0 NaN
+S pitchEnabled=true
+A setPitch NaN
+S pitchEnabled=true
+A setPitch 1.4E-45
+E PITCH NaN 1.4E-45
+S pitchEnabled=true
+A setPitch 3.4028235E38
+E PITCH 1.4E-45 3.4028235E38
+S pitchEnabled=true
+A setPitch -1.5
+E PITCH 3.4028235E38 -1.5
+S pitchEnabled=true
+A setPitch 1.6777216E7
+E PITCH -1.5 1.6777216E7
+S pitchEnabled=true
+A setPitch 0.1
+E PITCH 1.6777216E7 0.1
+S pitchEnabled=true
+A setPitch null
+E PITCH 0.1 null
+S pitchEnabled=false
+A setElevation 7.62
+E ELEVATION null 7.62
+A setElevation 7.62
+A setElevation 0.0
+E ELEVATION 7.62 0.0
+A setElevation -0.0
+E ELEVATION 0.0 -0.0
+A setElevation 0.0
+E ELEVATION -0.0 0.0
+A setElevation NaN
+E ELEVATION 0.0 NaN
+A setElevation NaN
+A setElevation 1.4E-45
+E ELEVATION NaN 1.4E-45
+A setElevation 3.4028235E38
+E ELEVATION 1.4E-45 3.4028235E38
+A setElevation -1.5
+E ELEVATION 3.4028235E38 -1.5
+A setElevation 1.6777216E7
+E ELEVATION -1.5 1.6777216E7
+A setElevation 0.1
+E ELEVATION 1.6777216E7 0.1
+A setElevation null
+E ELEVATION 0.1 null
+S text=null align=null font=null fontSet=false size=0.1 color=null pitch=null pitchEnabled=false elev=null
+@ LBC null property
+A add null property
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null
+A remove null property
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.LabelController$Property.name()" because "property" is null
+@ LBC create
+S text=null align=CENTER font='Dialog' fontSet=true size=18.0 color=null pitch=null pitchEnabled=false elev=0.0
+A getView
+F createLabelView false preferences controller
+A create without a text
+A create with a blank text
+H [pre text='pre' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=1 sel=pre, locked=true allLevels=false
+A create with a text
+U posted undoCreateLabelName undo=Undo undoCreateLabelName redo=Redo undoCreateLabelName significant=true
+P addAutoCompletionString 'LabelText' 'Kitchen'
+H [pre text='pre' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] [made text='Kitchen' x=0.1 y=0.7 elev=0.0 pitch=null color=null style=TS('Dialog' 18.0 false false CENTER) level=null] labels=2 sel=made, locked=false allLevels=false
+A undo
+H [pre text='pre' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=1 sel=pre, locked=true allLevels=false
+A redo
+H [pre text='pre' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] [made text='Kitchen' x=0.1 y=0.7 elev=0.0 pitch=null color=null style=TS('Dialog' 18.0 false false CENTER) level=null] labels=2 sel=made, locked=false allLevels=false
+A undo again
+A create with every value
+U posted undoCreateLabelName undo=Undo undoCreateLabelName redo=Redo undoCreateLabelName significant=true
+H [m4 text='two
+lines' x=12.3 y=-45.67 elev=33.3 pitch=1.2 color=-16119028 style=TS('Serif' 0.1 false false RIGHT) level=null] labels=1 sel=m4, locked=false allLevels=false
+A undo
+H labels=0 sel= locked=false allLevels=false
+A redo
+H [m4 text='two
+lines' x=12.3 y=-45.67 elev=33.3 pitch=1.2 color=-16119028 style=TS('Serif' 0.1 false false RIGHT) level=null] labels=1 sel=m4, locked=false allLevels=false
+A create with the default font and size and no pitch
+P addAutoCompletionString 'LabelText' 'plain'
+H [m5 text='plain' x=1.0 y=2.0 elev=0.0 pitch=null color=null style=null level=null] labels=1 sel=m5, locked=false allLevels=false
+A create with a pitch only
+P addAutoCompletionString 'LabelText' 'pitched'
+H [m6 text='pitched' x=1.0 y=2.0 elev=0.0 pitch=0.25 color=null style=TS(null 18.0 false false CENTER) level=null] labels=2 sel=m6, locked=false allLevels=false
+A create with a font size and no alignment
+P addAutoCompletionString 'LabelText' 'sized'
+H [m7 text='sized' x=1.0 y=2.0 elev=0.0 pitch=null color=null style=TS(null 20.0 false false CENTER) level=null] labels=3 sel=m7, locked=false allLevels=false
+A null home in the creation constructor
+A null preferences in the creation constructor
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getDefaultFontName()" because "preferences" is null
+A create at a point between two floats
+P addAutoCompletionString 'LabelText' 'f'
+H [m11 text='f' x=1.6777216E7 y=0.3 elev=0.0 pitch=null color=null style=TS(null 18.0 false false CENTER) level=null] labels=1 sel=m11, locked=false allLevels=false
+@ LBC modify
+S text=null align=null font='Serif' fontSet=false size=null color=null pitch=null pitchEnabled=null elev=null
+H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false LEFT) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true LEFT) level=null] [plain text='plain' x=7.0 y=8.0 elev=0.0 pitch=null color=null style=null level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A modify unchanged
+U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
+H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false LEFT) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true LEFT) level=null] [plain text='plain' x=7.0 y=8.0 elev=0.0 pitch=null color=null style=null level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A set a text with a line feed, an alignment, a size and an elevation
+U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
+H [la text='multi
+line' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 true false RIGHT) level=null] [lb text='multi
+line' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 false true RIGHT) level=null] [plain text='multi
+line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=null style=TS(null 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A undo
+H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false LEFT) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true LEFT) level=null] [plain text='plain' x=7.0 y=8.0 elev=0.0 pitch=null color=null style=null level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A redo
+H [la text='multi
+line' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 true false RIGHT) level=null] [lb text='multi
+line' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 false true RIGHT) level=null] [plain text='multi
+line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=null style=TS(null 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A set a font name, a colour, a pitch and a one line text
+U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
+P addAutoCompletionString 'LabelText' '  padded '
+H [la text='  padded ' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.75 color=-16711165 style=TS('Mono' 0.1 true false RIGHT) level=null] [lb text='  padded ' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.75 color=-16711165 style=TS('Mono' 0.1 false true RIGHT) level=null] [plain text='  padded ' x=7.0 y=8.0 elev=1.6777216E7 pitch=0.75 color=-16711165 style=TS('Mono' 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A undo
+H [la text='multi
+line' x=1.0 y=2.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 true false RIGHT) level=null] [lb text='multi
+line' x=3.0 y=4.0 elev=1.6777216E7 pitch=0.5 color=-15654349 style=TS('Serif' 0.1 false true RIGHT) level=null] [plain text='multi
+line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=null style=TS(null 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A set a blank text and no pitch
+U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
+S text='   ' align=RIGHT font='Mono' fontSet=true size=0.1 color=-16711165 pitch=null pitchEnabled=false elev=1.6777216E7
+H [la text='multi
+line' x=1.0 y=2.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 true false RIGHT) level=null] [lb text='multi
+line' x=3.0 y=4.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false true RIGHT) level=null] [plain text='multi
+line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A undo
+A redo
+H [la text='multi
+line' x=1.0 y=2.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 true false RIGHT) level=null] [lb text='multi
+line' x=3.0 y=4.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false true RIGHT) level=null] [plain text='multi
+line' x=7.0 y=8.0 elev=1.6777216E7 pitch=null color=-16711165 style=TS('Mono' 0.1 false false RIGHT) level=null] [z text='z' x=0.0 y=0.0 elev=0.0 pitch=null color=null style=null level=null] labels=5 sel=la,lb,plain, locked=false allLevels=false
+A undo again
+X javax.swing.undo.CannotUndoException: null
+S text=null align=null font='Serif' fontSet=false size=null color=null pitch=null pitchEnabled=null elev=null
+A set the alignment only and modify
+U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
+H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false CENTER) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true LEFT) level=null] [lc text='two' x=5.0 y=6.0 elev=10.5 pitch=null color=null style=TS(null 18.0 false false CENTER) level=null] labels=3 sel=la,lc, locked=false allLevels=false
+A untouched pitch of a selection with different pitches
+U posted undoModifyLabelsName undo=Undo undoModifyLabelsName redo=Redo undoModifyLabelsName significant=true
+H [la text='one' x=1.0 y=2.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 true false CENTER) level=null] [lb text='one' x=3.0 y=4.0 elev=10.0 pitch=0.5 color=-15654349 style=TS('Serif' 24.0 false true CENTER) level=null] [lc text='two' x=5.0 y=6.0 elev=10.5 pitch=null color=null style=TS(null 18.0 false false CENTER) level=null] labels=3 sel=la,lb,lc, locked=false allLevels=false
+A modify without selection
+A modify without undo support
+P addAutoCompletionString 'LabelText' 'changed'
+H [q text='changed' x=0.0 y=0.0 elev=0.0 pitch=2.0 color=null style=TS(null 18.0 false false CENTER) level=null] labels=1 sel=q, locked=false allLevels=false
+A construct with a null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getDefaultTextStyle(java.lang.Class)" because "this.preferences" is null
+A set 10.5 inches and 4 inches and modify
+P addAutoCompletionString 'LabelText' 'i'
+H [inch text='i' x=0.0 y=0.0 elev=26.67 pitch=null color=null style=TS(null 10.16 false false CENTER) level=null] labels=1 sel=inch, locked=false allLevels=false
+@ DLC construct
+S empty xs=null ys=null es=null xe=null ye=null ee=null dist=null editable=false orient=null off=null size=null color=null v3d=null pitch=null
+S plan xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=30.0 color=-15654349 v3d=true pitch=1.5
+S elevation xs=5.0 ys=5.0 es=0.0 xe=5.0 ye=5.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=10.0 size=18.0 color=null v3d=false pitch=0.0
+S diagonal xs=0.0 ys=0.0 es=0.0 xe=10.0 ye=10.0 ee=100.0 dist=100.99505 editable=true orient=null off=5.0 size=18.0 color=null v3d=false pitch=0.0
+S plan+plan2 xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=30.0 color=-15654349 v3d=true pitch=1.5
+S plan+elevation xs=null ys=null es=0.0 xe=null ye=null ee=null dist=null editable=false orient=null off=null size=null color=null v3d=null pitch=null
+S elevation+plan xs=null ys=null es=0.0 xe=null ye=null ee=null dist=null editable=false orient=null off=null size=null color=null v3d=null pitch=null
+S plan+diagonal xs=null ys=null es=0.0 xe=null ye=null ee=null dist=null editable=false orient=PLAN off=null size=null color=null v3d=null pitch=null
+S diagonal+plan xs=null ys=null es=0.0 xe=null ye=null ee=null dist=null editable=false orient=null off=null size=null color=null v3d=null pitch=null
+S diagonal+elevation xs=null ys=null es=0.0 xe=null ye=null ee=null dist=null editable=false orient=null off=null size=18.0 color=null v3d=false pitch=0.0
+A getView
+F createDimensionLineView true preferences controller
+V displayView null
+A null home
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getSelectedItems()" because "this.home" is null
+@ DLC equals
+S NaN and zero signs xs=NaN ys=null es=0.0 xe=10.0 ye=0.0 ee=0.0 dist=null editable=false orient=PLAN off=0.0 size=18.0 color=null v3d=false pitch=NaN
+S NaN font size and zero offsets xs=NaN ys=null es=0.0 xe=10.0 ye=0.0 ee=0.0 dist=null editable=false orient=PLAN off=0.0 size=NaN color=null v3d=false pitch=NaN
+@ DLC float setters
+S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 7.62
+E X_START 10.0 7.62
+E DISTANCE_TO_END_POINT 100.0 102.38
+S xs=7.62 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=102.38 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 7.62
+S xs=7.62 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=102.38 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 0.0
+E X_START 7.62 0.0
+E DISTANCE_TO_END_POINT 102.38 110.0
+S xs=0.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=110.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart -0.0
+E X_START 0.0 -0.0
+S xs=-0.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=110.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 0.0
+E X_START -0.0 0.0
+S xs=0.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=110.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart NaN
+E X_START 0.0 NaN
+E DISTANCE_TO_END_POINT 110.0 NaN
+S xs=NaN ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=NaN editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart NaN
+S xs=NaN ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=NaN editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 1.4E-45
+E X_START NaN 1.4E-45
+E DISTANCE_TO_END_POINT NaN 110.0
+S xs=1.4E-45 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=110.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 3.4028235E38
+E X_START 1.4E-45 3.4028235E38
+E DISTANCE_TO_END_POINT 110.0 Infinity
+S xs=3.4028235E38 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=Infinity editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart -1.5
+E X_START 3.4028235E38 -1.5
+E DISTANCE_TO_END_POINT Infinity 111.5
+S xs=-1.5 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=111.5 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 1.6777216E7
+E X_START -1.5 1.6777216E7
+E DISTANCE_TO_END_POINT 111.5 1.6777106E7
+S xs=1.6777216E7 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=1.6777106E7 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 0.1
+E X_START 1.6777216E7 0.1
+E DISTANCE_TO_END_POINT 1.6777106E7 109.9
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=109.9 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 7.62
+E Y_END 20.0 7.62
+E DISTANCE_TO_END_POINT 109.9 110.5951
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=7.62 ee=0.0 dist=110.5951 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 7.62
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=7.62 ee=0.0 dist=110.5951 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 0.0
+E Y_END 7.62 0.0
+E DISTANCE_TO_END_POINT 110.5951 111.70502
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=0.0 ee=0.0 dist=111.70502 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd -0.0
+E Y_END 0.0 -0.0
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=-0.0 ee=0.0 dist=111.70502 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 0.0
+E Y_END -0.0 0.0
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=0.0 ee=0.0 dist=111.70502 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd NaN
+E Y_END 0.0 NaN
+E DISTANCE_TO_END_POINT 111.70502 NaN
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=NaN ee=0.0 dist=NaN editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd NaN
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=NaN ee=0.0 dist=NaN editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 1.4E-45
+E Y_END NaN 1.4E-45
+E DISTANCE_TO_END_POINT NaN 111.70502
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=1.4E-45 ee=0.0 dist=111.70502 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 3.4028235E38
+E Y_END 1.4E-45 3.4028235E38
+E DISTANCE_TO_END_POINT 111.70502 Infinity
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=3.4028235E38 ee=0.0 dist=Infinity editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd -1.5
+E Y_END 3.4028235E38 -1.5
+E DISTANCE_TO_END_POINT Infinity 111.98331
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=-1.5 ee=0.0 dist=111.98331 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 1.6777216E7
+E Y_END -1.5 1.6777216E7
+E DISTANCE_TO_END_POINT 111.98331 1.6777196E7
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=1.6777216E7 ee=0.0 dist=1.6777196E7 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setYEnd 0.1
+E Y_END 1.6777216E7 0.1
+E DISTANCE_TO_END_POINT 1.6777196E7 111.68716
+S xs=0.1 ys=20.0 es=0.0 xe=110.0 ye=0.1 ee=0.0 dist=111.68716 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setXStart 10
+E X_START 0.1 10.0
+E DISTANCE_TO_END_POINT 111.68716 101.96082
+A setYStart 20
+A setXEnd 110
+A setYEnd 20
+E Y_END 0.1 20.0
+E DISTANCE_TO_END_POINT 101.96082 100.0
+S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart 7.62
+E ELEVATION_START 0.0 7.62
+E ELEVATION_END 0.0 7.62
+S xs=10.0 ys=20.0 es=7.62 xe=110.0 ye=20.0 ee=7.62 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart 0.0
+E ELEVATION_START 7.62 0.0
+E ELEVATION_END 7.62 0.0
+S xs=10.0 ys=20.0 es=0.0 xe=110.0 ye=20.0 ee=0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart -1.5
+E ELEVATION_START 0.0 -1.5
+E ELEVATION_END 0.0 -1.5
+S xs=10.0 ys=20.0 es=-1.5 xe=110.0 ye=20.0 ee=-1.5 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart 0.1
+E ELEVATION_START -1.5 0.1
+E ELEVATION_END -1.5 0.1
+S xs=10.0 ys=20.0 es=0.1 xe=110.0 ye=20.0 ee=0.1 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationStart 1.6777216E7
+E ELEVATION_START 0.1 1.6777216E7
+E ELEVATION_END 0.1 1.6777216E7
+S xs=10.0 ys=20.0 es=1.6777216E7 xe=110.0 ye=20.0 ee=1.6777216E7 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationEnd 7.62
+E ELEVATION_END 1.6777216E7 7.62
+E ELEVATION_START 1.6777216E7 7.62
+S xs=10.0 ys=20.0 es=7.62 xe=110.0 ye=20.0 ee=7.62 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationEnd 0.1
+E ELEVATION_END 7.62 0.1
+E ELEVATION_START 7.62 0.1
+S xs=10.0 ys=20.0 es=0.1 xe=110.0 ye=20.0 ee=0.1 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setElevationEnd -0.0
+E ELEVATION_END 0.1 -0.0
+E ELEVATION_START 0.1 -0.0
+S xs=10.0 ys=20.0 es=-0.0 xe=110.0 ye=20.0 ee=-0.0 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOffset 7.62
+E OFFSET 15.0 7.62
+A setOffset 7.62
+A setOffset 0.0
+E OFFSET 7.62 0.0
+A setOffset -0.0
+E OFFSET 0.0 -0.0
+A setOffset 0.0
+E OFFSET -0.0 0.0
+A setOffset NaN
+E OFFSET 0.0 NaN
+A setOffset NaN
+A setOffset 1.4E-45
+E OFFSET NaN 1.4E-45
+A setOffset 3.4028235E38
+E OFFSET 1.4E-45 3.4028235E38
+A setOffset -1.5
+E OFFSET 3.4028235E38 -1.5
+A setOffset 1.6777216E7
+E OFFSET -1.5 1.6777216E7
+A setOffset 0.1
+E OFFSET 1.6777216E7 0.1
+A setLengthFontSize 7.62
+E LENGTH_FONT_SIZE 18.0 7.62
+A setLengthFontSize 7.62
+A setLengthFontSize 0.0
+E LENGTH_FONT_SIZE 7.62 0.0
+A setLengthFontSize -0.0
+E LENGTH_FONT_SIZE 0.0 -0.0
+A setLengthFontSize 0.0
+E LENGTH_FONT_SIZE -0.0 0.0
+A setLengthFontSize NaN
+E LENGTH_FONT_SIZE 0.0 NaN
+A setLengthFontSize NaN
+A setLengthFontSize 1.4E-45
+E LENGTH_FONT_SIZE NaN 1.4E-45
+A setLengthFontSize 3.4028235E38
+E LENGTH_FONT_SIZE 1.4E-45 3.4028235E38
+A setLengthFontSize -1.5
+E LENGTH_FONT_SIZE 3.4028235E38 -1.5
+A setLengthFontSize 1.6777216E7
+E LENGTH_FONT_SIZE -1.5 1.6777216E7
+A setLengthFontSize 0.1
+E LENGTH_FONT_SIZE 1.6777216E7 0.1
+A setPitch 7.62
+E PITCH 0.0 7.62
+A setPitch 7.62
+A setPitch 0.0
+E PITCH 7.62 0.0
+A setPitch -0.0
+E PITCH 0.0 -0.0
+A setPitch 0.0
+E PITCH -0.0 0.0
+A setPitch NaN
+E PITCH 0.0 NaN
+A setPitch NaN
+A setPitch 1.4E-45
+E PITCH NaN 1.4E-45
+A setPitch 3.4028235E38
+E PITCH 1.4E-45 3.4028235E38
+A setPitch -1.5
+E PITCH 3.4028235E38 -1.5
+A setPitch 1.6777216E7
+E PITCH -1.5 1.6777216E7
+A setPitch 0.1
+E PITCH 1.6777216E7 0.1
+@ DLC setters
+A setColor -15654349
+E COLOR null -15654349
+A setColor -15654349
+A setColor -12298906
+E COLOR -15654349 -12298906
+A setColor null
+E COLOR -12298906 null
+A setColor null
+A setColor 0
+E COLOR null 0
+A setVisibleIn3D true
+E VISIBLE_IN_3D null true
+A setVisibleIn3D true
+A setVisibleIn3D false
+E VISIBLE_IN_3D true false
+A setVisibleIn3D null
+E VISIBLE_IN_3D false null
+A setVisibleIn3D null
+A setVisibleIn3D true
+E VISIBLE_IN_3D null true
+A setEditableDistance true
+E EDITABLE_DISTANCE false true
+A setEditableDistance true
+A setEditableDistance false
+E EDITABLE_DISTANCE true false
+A setEditableDistance false
+A setEditableDistance true
+E EDITABLE_DISTANCE false true
+@ DLC null property
+A add null property
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.DimensionLineController$Property.name()" because "property" is null
+A remove null property
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.DimensionLineController$Property.name()" because "property" is null
+@ DLC distance and orientation
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=50.1 ee=20.9 dist=114.16974 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 7.62
+E DISTANCE_TO_END_POINT 114.16974 7.62
+E X_END 100.7 6.7875876
+E DISTANCE_TO_END_POINT 7.62 54.397552
+E Y_END 50.1 3.5172029
+E DISTANCE_TO_END_POINT 54.397552 21.910904
+E ELEVATION_END 20.9 1.8286381
+E DISTANCE_TO_END_POINT 21.910904 7.62
+S xs=0.1 ys=0.2 es=0.3 xe=6.7875876 ye=3.5172029 ee=1.8286381 dist=7.62 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 123.456
+E DISTANCE_TO_END_POINT 7.62 123.456
+E X_END 6.7875876 107.91699
+E DISTANCE_TO_END_POINT 123.456 107.878845
+E Y_END 3.5172029 53.679794
+E DISTANCE_TO_END_POINT 107.878845 120.36166
+E ELEVATION_END 1.8286381 27.809856
+E DISTANCE_TO_END_POINT 120.36166 123.456
+S xs=0.1 ys=0.2 es=0.3 xe=107.91699 ye=53.679794 ee=27.809856 dist=123.456 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 0.0
+E DISTANCE_TO_END_POINT 123.456 0.0
+E X_END 107.91699 0.1
+E DISTANCE_TO_END_POINT 0.0 60.140507
+E Y_END 53.679794 0.2
+E DISTANCE_TO_END_POINT 60.140507 27.509857
+E ELEVATION_END 27.809856 0.3
+E DISTANCE_TO_END_POINT 27.509857 0.0
+S xs=0.1 ys=0.2 es=0.3 xe=0.1 ye=0.2 ee=0.3 dist=0.0 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 0.1
+E DISTANCE_TO_END_POINT 0.0 0.1
+E X_END 0.1 0.2
+S xs=0.1 ys=0.2 es=0.3 xe=0.2 ye=0.2 ee=0.3 dist=0.1 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 1.0E-30
+E DISTANCE_TO_END_POINT 0.1 1.0E-30
+E X_END 0.2 0.1
+E DISTANCE_TO_END_POINT 1.0E-30 0.0
+S xs=0.1 ys=0.2 es=0.3 xe=0.1 ye=0.2 ee=0.3 dist=0.0 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 3.0E38
+E DISTANCE_TO_END_POINT 0.0 3.0E38
+E X_END 0.1 3.0E38
+E DISTANCE_TO_END_POINT 3.0E38 Infinity
+S xs=0.1 ys=0.2 es=0.3 xe=3.0E38 ye=0.2 ee=0.3 dist=Infinity editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint NaN
+E DISTANCE_TO_END_POINT Infinity NaN
+E X_END 3.0E38 NaN
+E Y_END 0.2 NaN
+E ELEVATION_END 0.3 NaN
+S xs=0.1 ys=0.2 es=0.3 xe=NaN ye=NaN ee=NaN dist=NaN editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint null
+E DISTANCE_TO_END_POINT NaN null
+E X_END NaN null
+E Y_END NaN null
+E ELEVATION_END NaN null
+S xs=0.1 ys=0.2 es=0.3 xe=null ye=null ee=null dist=null editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setDistanceToEndPoint 5.0
+E DISTANCE_TO_END_POINT null 5.0
+S xs=0.1 ys=0.2 es=0.3 xe=null ye=null ee=null dist=5.0 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation ELEVATION
+S xs=0.1 ys=0.2 es=0.3 xe=0.1 ye=0.2 ee=100.9 dist=100.6 editable=true orient=ELEVATION off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation PLAN
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation DIAGONAL
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=DIAGONAL off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation PLAN
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation null
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation ELEVATION
+S xs=0.1 ys=0.2 es=0.3 xe=0.1 ye=0.2 ee=100.9 dist=100.6 editable=true orient=ELEVATION off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A PLAN with a pitch of 0.0
+E ORIENTATION ELEVATION DIAGONAL
+E ORIENTATION DIAGONAL PLAN
+E ELEVATION_END 100.9 0.3
+E DISTANCE_TO_END_POINT 100.6 0.0
+E X_END 0.1 100.7
+E DISTANCE_TO_END_POINT 0.0 100.6
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A PLAN with a pitch of 1.5707964
+E ORIENTATION PLAN DIAGONAL
+E PITCH 0.0 1.5707964
+E ORIENTATION DIAGONAL PLAN
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=1.5707964
+A PLAN with a pitch of 0.5
+E ORIENTATION PLAN DIAGONAL
+E PITCH 1.5707964 0.5
+E ORIENTATION DIAGONAL PLAN
+E PITCH 0.5 0.0
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A PLAN with a pitch of -0.0
+E ORIENTATION PLAN DIAGONAL
+E PITCH 0.0 -0.0
+E ORIENTATION DIAGONAL PLAN
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=-0.0
+A PLAN with a pitch of -1.5707964
+E ORIENTATION PLAN DIAGONAL
+E PITCH -0.0 -1.5707964
+E ORIENTATION DIAGONAL PLAN
+E PITCH -1.5707964 0.0
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A PLAN with a pitch of NaN
+E ORIENTATION PLAN DIAGONAL
+E PITCH 0.0 NaN
+E ORIENTATION DIAGONAL PLAN
+E PITCH NaN 0.0
+S xs=0.1 ys=0.2 es=0.3 xe=100.7 ye=0.2 ee=0.3 dist=100.6 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A setOrientation PLAN without a selection
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because "this.pitch" is null
+A setOrientation ELEVATION without a selection
+S xs=null ys=null es=null xe=null ye=null ee=null dist=null editable=false orient=ELEVATION off=null size=null color=null v3d=null pitch=null
+A a ELEVATION line follows its other end
+S xs=1.6777216E7 ys=0.1 es=0.0 xe=1.6777216E7 ye=0.1 ee=100.0 dist=100.0 editable=true orient=ELEVATION off=15.0 size=18.0 color=null v3d=false pitch=0.0
+A a PLAN line follows its other elevation
+S xs=1.6777216E7 ys=0.1 es=0.1 xe=1.6777316E7 ye=0.1 ee=0.1 dist=100.0 editable=true orient=PLAN off=15.0 size=18.0 color=null v3d=false pitch=0.0
+@ DLC create
+S xs=100.1 ys=200.2 es=0.0 xe=100.1 ye=200.2 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A getView
+F createDimensionLineView false preferences controller
+A create
+U posted undoCreateDimensionLineName undo=Undo undoCreateDimensionLineName redo=Redo undoCreateDimensionLineName significant=true
+H [m7 xs=100.1 ys=200.2 es=0.0 xe=100.1 ye=200.2 ee=250.0 off=20.0 pitch=-1.5707964 color=null v3d=true style=TS(null 18.0 false false CENTER)] lines=1 sel=m7, locked=false allLevels=false
+A undo
+H lines=0 sel=pre, locked=true allLevels=false
+A redo
+H [m7 xs=100.1 ys=200.2 es=0.0 xe=100.1 ye=200.2 ee=250.0 off=20.0 pitch=-1.5707964 color=null v3d=true style=TS(null 18.0 false false CENTER)] lines=1 sel=m7, locked=false allLevels=false
+A undo again
+X javax.swing.undo.CannotUndoException: null
+S xs=0.3 ys=0.7 es=0.0 xe=0.3 ye=0.7 ee=262.3 dist=262.3 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A create with every value
+S xs=0.3 ys=0.7 es=0.0 xe=7.92 ye=0.7 ee=0.0 dist=7.62 editable=true orient=PLAN off=0.1 size=1.6777216E7 color=-16119028 v3d=false pitch=0.25
+H [m8 xs=0.3 ys=0.7 es=0.0 xe=7.92 ye=0.7 ee=0.0 off=0.1 pitch=0.25 color=-16119028 v3d=false style=TS(null 1.6777216E7 false false CENTER)] lines=1 sel=m8, locked=false allLevels=false
+A create with the default values, the font size and the colour unset
+H [m9 xs=0.3 ys=0.7 es=0.0 xe=7.92 ye=0.7 ee=0.0 off=0.1 pitch=0.25 color=null v3d=false style=null] lines=2 sel=m9, locked=false allLevels=false
+A create with a null end point
+X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXEnd()" is null
+A null home in the creation constructor
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.Home.getWallHeight()" because "home" is null
+A null preferences in the creation constructor
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getDefaultTextStyle(java.lang.Class)" because "preferences" is null
+S x of a float 1.6777216E7 0.3
+A set 10.5 inches, 4 inches and 96 inches
+S xs=1.4930894E-14 ys=0.0 es=0.0 xe=1.4930894E-14 ye=0.0 ee=243.84 dist=243.84 editable=true orient=ELEVATION off=26.67 size=10.16 color=null v3d=true pitch=-1.5707964
+H [m10 xs=1.4930894E-14 ys=0.0 es=0.0 xe=1.4930894E-14 ye=0.0 ee=243.84 off=26.67 pitch=-1.5707964 color=null v3d=true style=TS(null 10.16 false false CENTER)] lines=1 sel=m10, locked=false allLevels=false
+@ DLC modify
+S xs=null ys=null es=null xe=null ye=null ee=null dist=null editable=false orient=null off=15.0 size=18.0 color=null v3d=false pitch=0.0
+H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=null] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=null] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A modify unchanged
+U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
+H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A set the start elevation and the offset
+U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
+S xs=null ys=null es=0.1 xe=null ye=null ee=null dist=null editable=false orient=null off=0.1 size=18.0 color=null v3d=false pitch=0.0
+H [a11 xs=0.0 ys=0.0 es=0.1 xe=100.0 ye=0.0 ee=0.1 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.1 xe=50.0 ye=50.0 ee=250.40001 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A undo
+H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A redo
+H [a11 xs=0.0 ys=0.0 es=0.1 xe=100.0 ye=0.0 ee=0.1 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.1 xe=50.0 ye=50.0 ee=250.40001 off=0.1 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A set the elevations, the font size, the colour, the 3D view and the pitch
+U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
+H [a11 xs=0.0 ys=0.0 es=7.62 xe=100.0 ye=0.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] [b11 xs=50.0 ys=50.0 es=7.62 xe=50.0 ye=50.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A undo twice
+H [a11 xs=0.0 ys=0.0 es=0.2 xe=100.0 ye=0.0 ee=0.2 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] [b11 xs=50.0 ys=50.0 es=0.0 xe=50.0 ye=50.0 ee=250.3 off=15.0 pitch=0.0 color=null v3d=false style=TS(null 18.0 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A redo twice
+H [a11 xs=0.0 ys=0.0 es=7.62 xe=100.0 ye=0.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] [b11 xs=50.0 ys=50.0 es=7.62 xe=50.0 ye=50.0 ee=1.6777216E7 off=0.1 pitch=-1.5 color=-16711165 v3d=true style=TS(null 0.1 false false CENTER)] lines=2 sel=a11,b11,o11, locked=false allLevels=false
+A undo again
+X javax.swing.undo.CannotUndoException: null
+A redo and redo again
+X javax.swing.undo.CannotRedoException: null
+S xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 dist=5.196152 editable=true orient=null off=null size=null color=null v3d=false pitch=0.0
+A set the end point and modify
+U posted undoModifyDimensionLinesName undo=Undo undoModifyDimensionLinesName redo=Redo undoModifyDimensionLinesName significant=true
+S xs=1.0 ys=2.0 es=3.0 xe=10.5 ye=11.5 ee=12.5 dist=16.454483 editable=true orient=null off=null size=33.0 color=null v3d=false pitch=0.0
+H [a12 xs=1.0 ys=2.0 es=3.0 xe=10.5 ye=11.5 ee=12.5 off=7.0 pitch=0.0 color=null v3d=false style=TS('Serif' 33.0 true true CENTER)] [b12 xs=1.0 ys=2.0 es=3.0 xe=10.5 ye=11.5 ee=12.5 off=8.0 pitch=0.0 color=null v3d=false style=TS(null 33.0 false false CENTER)] lines=2 sel=a12,b12, locked=false allLevels=false
+A undo
+H [a12 xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 off=7.0 pitch=0.0 color=null v3d=false style=TS('Serif' 20.0 true true CENTER)] [b12 xs=1.0 ys=2.0 es=3.0 xe=4.0 ye=5.0 ee=6.0 off=8.0 pitch=0.0 color=null v3d=false style=null] lines=2 sel=a12,b12, locked=false allLevels=false
+A modify without selection
+A modify without undo support
+H [a13 xs=1.0 ys=0.0 es=0.0 xe=3.0 ye=4.0 ee=0.0 off=1.0 pitch=0.0 color=null v3d=false style=null] lines=1 sel=a13, locked=false allLevels=false
+A construct with a null preferences
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.model.UserPreferences.getDefaultTextStyle(java.lang.Class)" because "this.preferences" is null

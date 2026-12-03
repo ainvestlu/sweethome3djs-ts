@@ -698,8 +698,8 @@
       "total": 636
     },
     "branches": {
-      "covered": 108,
-      "total": 108
+      "covered": 109,
+      "total": 109
     },
     "functions": {
       "covered": 51,
@@ -2410,12 +2410,12 @@
   },
   "sh3djs/src/core/viewcontroller/DimensionLineController.ts": {
     "lines": {
-      "covered": 937,
+      "covered": 958,
       "total": 1083
     },
     "branches": {
-      "covered": 140,
-      "total": 171
+      "covered": 172,
+      "total": 189
     },
     "functions": {
       "covered": 45,
@@ -2872,15 +2872,15 @@
   },
   "sh3djs/src/core/viewcontroller/LabelController.ts": {
     "lines": {
-      "covered": 688,
+      "covered": 712,
       "total": 822
     },
     "branches": {
-      "covered": 62,
-      "total": 93
+      "covered": 115,
+      "total": 126
     },
     "functions": {
-      "covered": 30,
+      "covered": 33,
       "total": 40
     },
     "setAside": {
@@ -3235,15 +3235,15 @@
   },
   "sh3djs/src/core/viewcontroller/PolylineController.ts": {
     "lines": {
-      "covered": 643,
+      "covered": 797,
       "total": 804
     },
     "branches": {
-      "covered": 55,
-      "total": 77
+      "covered": 97,
+      "total": 110
     },
     "functions": {
-      "covered": 28,
+      "covered": 39,
       "total": 39
     },
     "setAside": {
@@ -3257,7 +3257,7 @@
       "functions": 0
     },
     "emitted": {
-      "superReturn": 0,
+      "superReturn": 1,
       "namespaceMerge": 1
     },
     "leftovers": {
