@@ -149,7 +149,7 @@ class HomeEnvironment extends HomeObject {
             this.skyColor = skyColorOrGroundTexture as number;
             this.skyTexture = null;
             this.lightColor = lightColorOrSkyTextureOrSkyColor as number;
-            this.wallsAlpha = wallsAlphaOrLightColorOrSkyTexture as number;
+            this.wallsAlpha = Math.fround(wallsAlphaOrLightColorOrSkyTexture as number);
         } else if (arguments.length === 6) {
             super(HomeObject.createId("environment"));
             this.groundColor = idOrGroundColor as number;
@@ -157,7 +157,7 @@ class HomeEnvironment extends HomeObject {
             this.skyColor = skyColorOrGroundTexture as number;
             this.skyTexture = lightColorOrSkyTextureOrSkyColor as HomeTexture | null;
             this.lightColor = wallsAlphaOrLightColorOrSkyTexture as number;
-            this.wallsAlpha = wallsAlphaOrLightColor as number;
+            this.wallsAlpha = Math.fround(wallsAlphaOrLightColor as number);
         } else {
             super(idOrGroundColor as string | null);
             this.groundColor = groundTextureOrGroundColor as number;
@@ -165,7 +165,7 @@ class HomeEnvironment extends HomeObject {
             this.skyColor = lightColorOrSkyTextureOrSkyColor as number;
             this.skyTexture = wallsAlphaOrLightColorOrSkyTexture as HomeTexture | null;
             this.lightColor = wallsAlphaOrLightColor as number;
-            this.wallsAlpha = wallsAlpha as number;
+            this.wallsAlpha = Math.fround(wallsAlpha as number);
         }
         this.observerCameraElevationAdjusted = true;
         this.backgroundImageVisibleOnGround3D = false;
@@ -318,6 +318,7 @@ class HomeEnvironment extends HomeObject {
      * @param wallsAlpha a value between 0 and 1, 0 meaning opaque and 1 invisible.
      */
     public setWallsAlpha(wallsAlpha: number): void {
+        wallsAlpha = Math.fround(wallsAlpha);
         if (wallsAlpha !== this.wallsAlpha) {
             const oldWallsAlpha = this.wallsAlpha;
             this.wallsAlpha = wallsAlpha;
@@ -349,6 +350,7 @@ class HomeEnvironment extends HomeObject {
 
     /** Sets the size of subparts under home lights of this environment and fires a <code>PropertyChangeEvent</code>. */
     public setSubpartSizeUnderLight(subpartSizeUnderLight: number): void {
+        subpartSizeUnderLight = Math.fround(subpartSizeUnderLight);
         if (subpartSizeUnderLight !== this.subpartSizeUnderLight) {
             const oldSubpartSizeUnderLight = this.subpartSizeUnderLight;
             this.subpartSizeUnderLight = subpartSizeUnderLight;
@@ -505,6 +507,7 @@ class HomeEnvironment extends HomeObject {
 
     /** Sets the preferred speed of movements in videos in m/s. */
     public setVideoSpeed(videoSpeed: number): void {
+        videoSpeed = Math.fround(videoSpeed);
         if (videoSpeed !== this.videoSpeed) {
             const oldVideoSpeed = this.videoSpeed;
             this.videoSpeed = videoSpeed;

@@ -441,3 +441,29 @@ test('HomeEnvironment() stores the float 2400f / 3600 as its default video speed
   assert.equal(new HomeEnvironment().getVideoSpeed(), Math.fround(0.6666667));
   assert.equal(new HomeEnvironment().getVideoSpeed(), Math.fround(2400 / 3600));
 });
+
+test('the wallsAlpha of the constructors and the float setters take the float of a double (HomeEnvironment.java:106-131, :363, :402, :599, defect 343)', () => {
+  // HE:61 :63 :78 float wallsAlpha, subpartSizeUnderLight, videoSpeed; HE:106 :117 :128 the constructors' float wallsAlpha; HE:363
+  // setWallsAlpha, HE:402 setSubpartSizeUnderLight, HE:599 setVideoSpeed (float), each compared with != on floats.
+  // 0.3 as a float is 0.30000001192092896 and 1.3 is 1.2999999523162842 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(0.3), 0.30000001192092896);
+  assert.equal(f(1.3), 1.2999999523162842);
+  for (const environment of [new HomeEnvironment(1, null, 2, 3, 0.3), new HomeEnvironment(1, null, 2, null, 3, 0.3),
+    new HomeEnvironment('id', 1, null, 2, null, 3, 0.3)]) {
+    assert.equal(environment.getWallsAlpha(), f(0.3));
+  }
+  const environment = new HomeEnvironment('env-floats');
+  const heard = events(environment);
+  for (const [setter, getter, value, name] of [['setWallsAlpha', 'getWallsAlpha', 0.3, 'WALLS_ALPHA'],
+    ['setSubpartSizeUnderLight', 'getSubpartSizeUnderLight', 94.4, 'SUBPART_SIZE_UNDER_LIGHT'],
+    ['setVideoSpeed', 'getVideoSpeed', 1.3, 'VIDEO_SPEED']]) {
+    heard.length = 0;
+    environment[setter](value);
+    assert.equal(environment[getter](), f(value), setter);
+    assert.deepEqual(heard.map((event) => [event[0], event[2]]), [[name, f(value)]], setter);
+    environment[setter](value); // the double rounds to the float held: no change
+    environment[setter](f(value));
+    assert.equal(heard.length, 1, setter);
+  }
+});
