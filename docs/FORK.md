@@ -6288,6 +6288,28 @@ the hit-test queries, item 24, are out of scope).
 - Proof: the section "the 3D view gets the pixel under the mouse as Java's Math.round(float) gives it, whatever the float" (`HomeController3D.test.mjs`), red before the fix; each of the five
   replaced calls put back turns it red.
 
+### HomeController3D, the rest of Task 4 (2026-12-03, viewcontroller wave, plan 3)
+
+- The controller matches OpenJDK 21 line by line (`tests/unit/fixtures/home-controller-3d/java-output.txt`, `scenarios.txt`: 105 scenarios, the program in the fixture's `#` lines; the commands are
+  described in `tests/unit/support/home3d-scenarios.mjs`: the cameras of both states, the stored cameras and their events, the levels' listeners, the aerial view over every kind of item, the selection,
+  the mouse's state machine against a real `PlanController` whose calls are traced, the touch keys, the nulls of the constructors and of the stored cameras) apart from defects 408-414 and the three
+  carried items below. Rulings V3-T4-1 to V3-T4-9 and V3-T4-N are in `docs/REFACTOR.md`, "Rulings of viewcontroller plan 3". Item 6's arrow closes for the class with no defect number (V3-T4-5), item 30 for
+  the class (V3-E).
+- Wrong on one point: the stage-1 commit's message (b5fe9f6) says the fixture's scenarios number 89; it holds 104 at that commit (105 now).
+- Item 6, the witness search: the arrow was `x * Math.PI / 180` for 2 and 120 degrees (`HomeController3D.java:1489`, `Math.toRadians(2)` and `Math.toRadians(120)`). Java's `toRadians` multiplies by
+  `0.017453292519943295`; the arrow multiplies by `Math.PI` and divides by 180. For the two constants both give the same double (`0.03490658503988659` and `2.0943951023931953`, node, 2026-12-03), so
+  the clamp bounds, the only places the constants reach, are identical: nothing to witness; the arrow is `Math.toRadians` at stage 2.
+- Carried, unfixed, in `PlanController.ts` (plan 4): the plan controller's own arithmetic is in doubles where Java's is in floats. After a sequence of calls that `HomeController3D` makes exactly as Java does
+  (the `PC` lines of both traces equal), 10 of the first 200 random drags (`fuzz`: one or two pieces moved, raised or turned, mouse or touch) end with a piece whose x, y, elevation or angle differs from Java's
+  in the last bits (`-232.70001` against `-232.69998`; `7.2` against `7.2000003`; `5.759587` against `5.7595863`), and the top camera that follows the moved pieces differs the same way. The drag
+  witnesses of defect 413 therefore compare the `PC` lines, not the furniture.
+- Carried, no witness, in `HomeController3D.TopCameraState`: Java compares `MIN_WIDTH > upper [0] - lower [0]` (and the depth and height) in floats (`HomeController3D.java:1191`, `:1195`, `:1199`), the core in doubles. For two
+  floats near 100 apart with one of them near 0 the float difference rounds to 100 for about one random pair in seven, so the two tests can disagree; the bounds the disagreeing branch would then change differ by
+  under 1e-5, which the camera's float rounding absorbs: none of 13 000 random homes (3 000 + 4 000 + 6 000, the last with walls 100 minus 8e-6 or less wide, deep or high) showed a difference. A `Math.fround` at each of the three comparisons
+  would be Java's and no test could pin it.
+- Carried, page code (Steps 2 and 3): `sh3djs/src/viewHome.js:361` calls `new HomeController3D(home, previewComponent.preferences)` with two arguments, which no constructor of Java or of the core takes (the audit
+  lists it as unverified, not live); the controller's six-argument constructor is the one `HomeController.ts:543` and the page use.
+
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
 The page's incremental recorder (`IncrementalHomeRecorder.js`, `substituteIdentifiableObjects`) sends each new model object's own

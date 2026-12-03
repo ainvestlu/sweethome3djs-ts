@@ -137,6 +137,13 @@ selection, `new`, `call <target>.<method> <args>` on the controller, its wall si
 by reflection on the bb90e71 controller and the `Room`, `Wall` and `Level` models, and `tests/unit/support/room-scenarios.mjs` (its header describes every command and value) plays the same file on the core for
 `RoomController.test.mjs`. A wall the scenario did not name (a split wall) prints as `n1`, `n2`... in the order it is first printed, so the walls a split makes are compared too.
 
+`tests/unit/fixtures/home-controller-3d/java-output.txt` (the viewcontroller wave, plan 3, Task 4: defects 408-414) is made the same way for `HomeController3D`: `scenarios.txt` holds the scenarios (items of every kind,
+levels, cameras and stored cameras, preferences, `new [plan] [null=<name>]`, `call <target>.<method> <args>` on the controller, the home, the environment, the preferences or an item, `state`, `pieces`,
+`levels`), played by reflection on the bb90e71 controller, the `Home`, `Camera`, `Level` and item models and a `PlanController` subclass that prints the calls the 3D controller makes on it (`PC` lines), and
+`tests/unit/support/home3d-scenarios.mjs` (its header describes every command and value) plays the same file on the core for `HomeController3D.test.mjs`. The 3D view and the plan view are doubles on both sides
+(`closest <id>` and `world <px> <py> <x> <y> <z>` set what the 3D view answers; every pixel it is asked for prints as a `V` line). The float defects' witnesses were found by random scenarios played on both
+programs and picked by mutation (`docs/REFACTOR.md`, V3-T4-1); those scripts were scratch and are not kept.
+
 The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/REFACTOR.md`, "Rulings of plan 4"): without `-g`, OpenJDK
 21 prints a parameter as `<parameterN>` and a local as `<localN>`; with `-g` added to step 2 it prints their source names. The core
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a

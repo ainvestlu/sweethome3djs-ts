@@ -900,6 +900,33 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   controllers' uses) and the static `BackgroundImage.getScale(float x5)` (its result is the double quotient where Java casts to a float, P3-C; only `Ground3D.js:120` and
   `PlanComponent.js:2035` call it). Item 44 (`Home.addLevel`'s int wrap) stays: `HomeController.java` does not call `addLevel`. Cost if wrong: a class rounded a plan late.
 
+- **V3-T4-1 (order of the commits, witnesses by mutation):** the defect commits (408-414) come before the stage-1 commit that completes the coverage, each adding its sections (red before, green after) to a fixture
+  that started with the 24 scenarios that matched (plan 2's Tasks 6 and 7 put the stage-1 commit first, with a fixture that already matched; here most scenarios differ until their defect is fixed, so a
+  stage-1 commit first would have needed a values-free duplicate of each). A float defect's witnesses are not hand picked: random homes, observers and drags (12 500 for the top state, 4 000 for the observer, 1 500 for drags) were
+  played on both programs, each `Math.fround` of the class was removed in turn (63, 14 and 60 sites in the first drafts), and a greedy cover of the removals picked 11, 4 and 13 sections; a round that no
+  section noticed was either dropped as redundant (a float sum that the next operation or a camera setter rounds again; a float halved, which is exact) or given a section. Cost if wrong: a witness set
+  picked from a corpus the generator shaped; the survivors are listed in the defects' sections.
+- **V3-T4-2 (entry rounding in the states):** the float parameters are rounded at the entry of each nested state's method (Java's classes that take them), and the outer controller's methods only forward;
+  one style, no second round. Cost if wrong: a caller of a state's method that is not the controller's gets the same rounding (a hand test pins it).
+- **V3-T4-3 (PlanController's drift, carried):** the drag witnesses compare what `HomeController3D` calls on the plan controller (a subclass in the Java program, wrapped methods in the interpreter print `PC` lines),
+  not the furniture the plan controller then moves (`docs/FORK.md`, "HomeController3D, the rest of Task 4"). Cost if wrong: a drag whose end position the fixture does not pin.
+- **V3-T4-4 (the plan controller of the six-argument constructor):** assigned with the other fields before the states are entered, Java assigns it after (`HomeController3D.java:100-109`). Nothing reads it
+  while a state is entered (`enter()` consults the preferences and the home only, `isEditingState()` the moved items). Cost if wrong: none observable today.
+- **V3-T4-5 (item 6, no defect number):** the arrow of `modifyFieldOfView` is `Math.toRadians` at stage 2; the witness search is exhaustive (two constants, the same double under both formulas). Cost if wrong: none.
+- **V3-T4-6 (not fixed, no witness):** the three float comparisons of the minimum bounds (`docs/FORK.md`, "HomeController3D, the rest of Task 4"). Cost if wrong: a camera one float step off Java's for a
+  home whose walls measure 100 minus a few millionths.
+- **V3-T4-7 (a Java NullPointerException the strict types make explicit):** `setDuplicationActivated`'s compound assignments on a start point or a delta that no move has set throw `TypeError`s with OpenJDK's
+  messages (`Cannot load from float array because "this.movedItemsStartPoint" is null`; `Cannot invoke "java.lang.Float.floatValue()" because "this.movedItemsDeltaX" is null`), pinned by a section
+  that both programs print. Before stage 3 they threw the runtime's own `TypeError` (the section passed, the tests ignore a runtime message). Cost if wrong: a message.
+- **V3-T4-8 (package-private members public):** `home`, `preferences`, `viewFactory` and `planController` of the controller are public read-only members (the states read them as Java's inner classes do),
+  `getObserverCameraState` and `getTopCameraState` stay public (hand tests and Java's protected access); the three states' first constructor parameter is `__parent`, as the signature audit reads an inner
+  class's outer instance. Cost if wrong: a member callable from outside.
+- **V3-T4-9 (the invariants of a drag are casts):** the pieces, points and view a press establishes are read in `moveMouse`, `releaseMouse` and the camera accessors through `as` with a comment, not through
+  branches that no call can take (they would stay uncovered). Cost if wrong: a state driven out of order by a test double would fail with the runtime's `TypeError`, as before.
+- **V3-T4-N (no other mismatch):** besides the seven defects and the carried items above, the 105 scenarios and the random corpora (12 500 top and aerial homes, large, small and with levels, 4 000 observers, 1 500 drags, 13 000 near-threshold bounds) found no difference in `HomeController3D`: checked reach, the model classes it reads (`Camera`, `ObserverCamera`, `Level`, `Wall`, `Room`, `Polyline`,
+  `DimensionLine`, `Label`, `HomePieceOfFurniture`, `HomeFurnitureGroup`, `Home`) were already rounded (V3-T3-N). Item 30 closes for the class (V3-E, the arm removed at stage 2); item 6 closes for the class
+  (V3-T4-5); the setter-to-setter list: `HomeController3D` calls no setter of its own with a computed box (the camera's setters are the model's, called with floats). Cost if wrong: a defect found later.
+
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
 
@@ -948,7 +975,7 @@ follows ruling V1-FR-2.
    it (PR-6): the model files stay at stage 3, 100 / 100 / 100.
 6. *Closed for plan 2's files: `CompassController` (6 arrows), `ObserverCameraController` (6, defect 350) and `WallController` (4) are on the bridge
    (ruling V2-T3-1 for the compass, defect 350, V2-T6-1); `RoomController` has no degree or radian (V2-T7-2).* JSweet's inline `toRadians` / `toDegrees`
-   arrows, one ulp off Java's (defects 59 and 60): 25 arrows left in 3 files, `HomeController3D.ts` 1, `HomeFurnitureController.ts` 2 (plan 3),
+   arrows, one ulp off Java's (defects 59 and 60): *`HomeController3D.ts` closed in plan 3, Task 4 (V3-T4-5, no defect)*; 24 arrows left in 2 files, `HomeFurnitureController.ts` 2 (plan 3),
    `PlanController.ts` 22 (plan 4) (`git grep -c -E 'x \* Math.PI / 180|x \* 180 / Math.PI' -- sh3djs/src/core`, 2026-12-03); each to the bridge at its
    file's stage 2 (batch-4 item 6).
 7. *(Plan 3.)* `HomeFurnitureController.ModifiedPieceOfFurniture` captures the properties into a plain `{}` read with prototype lookup, the `m[k]`
@@ -1062,7 +1089,7 @@ dialogs are stubs: item 15)
     `setFileCompressionQuality`) compares references: Java goes on to fire for equal values held in two objects, and
     `java.beans.PropertyChangeSupport` then stops it, as it does for the JS edition's value comparison, so no event differs. Nothing to
     fix; listed so the next reading of those setters does not look again.
-30. (Task 6's `FurnitureCatalogController` follows PR-4 and drops the branch, ruling V1-T6-2 in `docs/FORK.md`.) The weak reference of each listener nested in a controller (`WeakReference`, ruling PR-4) is a plain field in the JS edition: the
+30. *`HomeController3D` closed in plan 3, Task 4 (V3-E: the arm of `UserPreferencesChangeListener` removed at stage 2; `HomeController` is Task 7's).* (Task 6's `FurnitureCatalogController` follows PR-4 and drops the branch, ruling V1-T6-2 in `docs/FORK.md`.) The weak reference of each listener nested in a controller (`WeakReference`, ruling PR-4) is a plain field in the JS edition: the
     photo family keeps the branch for a cleared reference (the listener removes itself) and its tests clear the field by hand, as the
     stage-1 test of `TextStyle` did. Of the files left, only `HomeController` (`HomeController.java:519`, `:543`, `:567`, `:610`) and
     `HomeController3D` (`HomeController3D.java:1365`) hold a `WeakReference` (`git show bb90e71:...` of the 15 files; `HelpController`,
