@@ -871,6 +871,30 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   printer; the fixtures' tests pass unchanged and both fixtures were regenerated with OpenJDK 21: the only change is the new scenarios' lines (the old lines identical).
   Cost if wrong: none.
 - **V3-T2-N:** no copy was wrong against Java, so no defect and no `FORK.md` change.
+- **V3-T3-1 (the nine classes, defects 397-406):** one defect and one commit per class, in item 42's order of reach: `Transformation` 397, `HomeShelfUnit` 398,
+  `HomePieceOfFurniture` 399, `HomeTexture` 400, `HomeMaterial` 401, `HomePrint` 402, `BackgroundImage` 403, `LightSource` 404, `BoxBounds` 405, `Home` 406. The rule is
+  `Math.fround` at entry (arrays by V1-T7-1 through `Float.toFloatArray` and `toFloatArray2D`); no class does arithmetic on its floats, so no
+  double-rounding witness applies (`Transformation`, `HomeShelfUnit` and `HomePieceOfFurniture` compare and hash stored floats; the rest only store). A setter
+  (`setShelfElevations`, `setModelRotation`) given the double twin of the stored floats fires nothing: the tests pin it. Cost if wrong: a class rounded a plan early.
+- **V3-T3-2 (`CatalogTexture` not reached):** no file of the four controllers builds a `CatalogTexture` or reads its width and height: `HomeController.ts` only listens
+  to the texture catalogue (`:562`, `TexturesCatalogChangeListener` `:2477-2495`), the textures come from `TextureChoiceController` and
+  `ImportedTextureWizardController` (plan 1, floats since defect 306), and `new CatalogTexture` appears in none of the four. It stays in item 42 with the page's
+  catalogue readers (item 39). Cost if wrong: one more class rounded now, at one commit.
+- **V3-T3-3 (`Transformation`, null rows):** a null matrix and a null row stay null (the existing tests pin `getMatrix`, `equals` and `hashCode` over them), so the
+  constructor rounds each non-null row through `Float.toFloatArray` and keeps the caller's matrix only when every row is itself; `Float.toFloatArray2D` would
+  throw on a null row. Cost if wrong: a matrix of floats with a null row would be a copy.
+- **V3-T3-4 (observable changes in tests):** two expectations read a double that Java's float is not, and now read Java's: `Home.test.mjs` (the deleteLevel test, the
+  new print's paper height `29.7` is `Math.fround(29.7)`, defect 402) and `CatalogPieceOfFurniture.test.mjs` (the page's catalog reader, the light diameter `0.2` is `Math.fround(0.2)`,
+  defect 404). No page or e2e test changed (9 e2e tests pass after each commit). The dimension line tests of plan 2, which item 47 named, kept passing.
+- **V3-T3-N (no other class):** checked against Java (`git show bb90e71:.../model/<Class>.java`) with a scan of every model class's public methods and constructors that
+  take a `float`, `Float` or float array, then read by hand for the four controllers' calls (`new` in the four files: `HomeShelfUnit`, `HomePieceOfFurniture`,
+  `HomeLight`, `HomeFurnitureGroup`, `HomeDoorOrWindow` in `FurnitureController`; `Transformation`, `Sash` in `HomeFurnitureController`; `Home`, `BackgroundImage`
+  in `HomeController`; none in `HomeController3D`). `Sash` and the catalogue classes round through item 23; `HomeLight.setPower`, `HomeDoorOrWindow`, `Camera`,
+  `ObserverCamera`, `Level`, `HomeEnvironment`, `Wall`, `Room` round since item 23 (plan 1) or plan 2. What the scan found and the plan leaves: the `HomeFurnitureGroup` angle
+  constructors (above; not reached with a double), `HomeFurnitureGroup.containsPoint` and `intersectsRectangle`, `Wall.intersectsRectangle` and the
+  `containsShapeAtWithMargin` of `Room` and `Polyline` (item 24, plan 4), `AspectRatio` (item 28) and the static `BackgroundImage.getScale(float x5)` (its result is the
+  double quotient where Java casts to a float, P3-C; only `Ground3D.js:120` and `PlanComponent.js:2035` call it). Item 44 (`Home.addLevel`'s int wrap) stays: `HomeController`
+  does not call `addLevel`. Cost if wrong: a class rounded a plan late.
 
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
@@ -1042,7 +1066,7 @@ dialogs are stubs: item 15)
     drop it as PR-4 and V1-T6-2 do, and realign the other side) is plan 3's decision, before those two files. Plan 2's files hold none.
 
 **Found by the wizard family** (viewcontroller wave, plan 1, Task 4)
-31. `BackgroundImage` (a model file at stage 3, not in item 23's list, so carried, `docs/FORK.md`, "Findings left unfixed"): its
+31. *Closed in viewcontroller plan 3, Task 3 (defect 403).* `BackgroundImage` (a model file at stage 3, not in item 23's list, so carried, `docs/FORK.md`, "Findings left unfixed"): its
     constructor holds the doubles it is given (`new BackgroundImage(c, 123.4, ...)` holds `123.4`, Java's `float` parameters the float
     `123.4000015258789`). The wizard gives it floats since defect 303; the page's other callers (`HomeXMLHandler` reads floats) do too.
 32. *Closed (viewcontroller wave, plan 1, Task 4, fix round 1; defects 304 and 311).* Item 29 missed one case: `Float` objects compared
@@ -1075,8 +1099,8 @@ dialogs are stubs: item 15)
     (V1-T7-1's kept reference: the caller's array when every element already is a float, else a rounded copy): done for
     `ModelMaterialsController.setModelRotation` and `ImportedFurnitureWizardController.setModelRotation` (defects 338, 339) in the final
     review's fix round; plans 2-4 apply it to the float arrays of their controllers.
-37. *`Baseboard` done in viewcontroller plan 2, Task 2 (defect 342; the swap of the public constructor kept). `LightSource` and `BoxBounds` stay
-    carried to plan 3.* `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
+37. *Closed: `Baseboard` in viewcontroller plan 2, Task 2 (defect 342; the swap of the public constructor kept), `LightSource` and `BoxBounds` in plan 3,
+    Task 3 (defects 404 and 405).* `Baseboard` (a model file at stage 3, not in item 23's list, so carried): its constructor holds the doubles it is given
     (`new Baseboard(7.62, 10.1, null, null)` holds `7.62` and `10.1`, Java's float parameters the floats `7.619999885559082` and
     `10.100000381469727`), and swaps thickness and height as Java's public constructor does (`this(height, thickness, ...)`,
     `Baseboard.java:47-49`, kept on purpose, the test pins it). `BaseboardChoiceController` takes the floats of what it is given
@@ -1130,20 +1154,21 @@ dialogs are stubs: item 15)
     - *Done in plan 2, Task 2 (defect 341).* `TextStyle`: the constructors (`TextStyle.java:47`, `:51`, `:59`, `:67`: `float fontSize`) and `deriveStyle(float)` (`:164`, the core's
       `deriveStyleWithFontSize`); reached by `DimensionLineController` (`DimensionLineController.ts:687`, plan 2), `PlanController` and the
       page (`PlanComponent.js`).
-    - `HomeTexture`: the constructors (`HomeTexture.java:60`, `:73`, `:85`, `:99`, `:114`: `float xOffset, yOffset, angle, scale`); built
+    - *Done in plan 3, Task 3 (defect 400).* `HomeTexture`: the constructors (`HomeTexture.java:60`, `:73`, `:85`, `:99`, `:114`: `float xOffset, yOffset, angle, scale`); built
       by the page's texture components and reached by the wall, room and furniture controllers.
-    - `HomeMaterial`: the constructors (`HomeMaterial.java:42`, `:50`: `Float shininess`); built by the page's materials component.
+    - *Done in plan 3, Task 3 (defect 401).* `HomeMaterial`: the constructors (`HomeMaterial.java:42`, `:50`: `Float shininess`); built by the page's materials component.
     - `CatalogTexture`: the constructors (`CatalogTexture.java:64`, `:77`, `:92`, `:107`: `float width, height`); the texture wizard gives
       it floats (defect 306), the page's `DefaultTexturesCatalog.js` `parseFloat` doubles.
-    - `HomePrint`: the constructors (`HomePrint.java:56`, `:77`: the paper sizes and margins and `Float planScale`); built by the page's
+    - *Done in plan 3, Task 3 (defect 402).* `HomePrint`: the constructors (`HomePrint.java:56`, `:77`: the paper sizes and margins and `Float planScale`); built by the page's
       page-setup view and reached by `PageSetupController` (plan 1, which passes it as given) and `HomeController` (plan 3).
-    - `Transformation(String, float [][])` (`Transformation.java:40`, the matrix kept as given): `HomeFurnitureController.ts:790` builds the
+    - *Done in plan 3, Task 3 (defect 397).* `Transformation(String, float [][])` (`Transformation.java:40`, the matrix kept as given): `HomeFurnitureController.ts:790` builds the
       preset matrices with `parseFloat` (Java parses floats), so they differ from a loaded piece's float matrices under `Arrays.deepEquals`;
       the page's `ModelPreviewComponent.js:367` also builds them from three.js doubles.
-    - `HomeShelfUnit.setShelfElevations(float [])` (`HomeShelfUnit.java:99`, a copy) and `HomePieceOfFurniture.setModelRotation(float [][])`
+    - *Done in plan 3, Task 3 (defects 398 and 399).* `HomeShelfUnit.setShelfElevations(float [])` (`HomeShelfUnit.java:99`, a copy) and `HomePieceOfFurniture.setModelRotation(float [][])`
       (`HomePieceOfFurniture.java:1460`, a deep clone; `HomePieceOfFurniture.ts:1400`): Java copies, so ruling V1-T7-1 says the copies
       hold floats.
-    - Already carried, the same rule (`Baseboard` and `HomeEnvironment` done in plan 2, Task 2: defects 342-345): `Baseboard` (`Baseboard.java:47`, and `getInstance` `:74`), `LightSource` (`LightSource.java:40`, `:48`)
+    - Already carried, the same rule (`Baseboard` and `HomeEnvironment` done in plan 2, Task 2: defects 342-345; `LightSource`, `BoxBounds`, `BackgroundImage` done
+      in plan 3, Task 3: defects 403-405): `Baseboard` (`Baseboard.java:47`, and `getInstance` `:74`), `LightSource` (`LightSource.java:40`, `:48`)
       and `BoxBounds` (`BoxBounds.java:42`) (item 37); `BackgroundImage` (`BackgroundImage.java:45`, `:57`; item 31); `HomeEnvironment` (`setVideoSpeed`
       `HomeEnvironment.java:599`, and its `wallsAlpha` constructors `:106`, `:117`, `:128`, `setWallsAlpha` `:363`,
       `setSubpartSizeUnderLight` `:402`; item 27, with `getVideoHeight`'s saturation).
@@ -1155,8 +1180,12 @@ dialogs are stubs: item 15)
     `ObserverCamera`, `Home3DAttributes` and `UserPreferences` controllers reach. Plan 3: `Transformation` (`HomeFurnitureController.ts:790`
     parses with `parseFloat`), `HomeShelfUnit.setShelfElevations`, `HomePieceOfFurniture.setModelRotation`, `HomeTexture`, `HomeMaterial`,
     `HomePrint` (`HomeController`), `BackgroundImage` (`HomeController.ts:2038`), `LightSource` and `BoxBounds` (the furniture controllers).
-    Plan 4: what `PlanController` reaches and is still left. `CatalogTexture` goes with the first of them to touch the texture catalogue,
-    else with the page's catalogue readers (item 39). A class no controller of a plan reaches stays here.
+    Plan 3 is done (Task 3, defects 397-406; V3-T3-1 to V3-T3-N): what stays here is `CatalogTexture` (no controller of plan 3 builds or reads one: V3-T3-2),
+    the two `HomeFurnitureGroup` constructors that take a `float angle` (`HomeFurnitureGroup.java:89-92`, `:101-105`; `FurnitureController` reaches the group through
+    the leading-piece shape, which gives the piece's float angle, `HomeFurnitureGroup.java:77-80`; the angle is rounded by `super.setAngle` but
+    `updateLocationAndSize` receives the given double, `HomeFurnitureGroup.ts:153-156`), and the static `BackgroundImage.getScale(float x5)` (V3-T3-N).
+    Plan 4: what `PlanController` reaches and is still left. `CatalogTexture` goes with the page's catalogue readers (item 39). A class no controller of a plan
+    reaches stays here.
 
 **Found by plan 2, Task 4** (viewcontroller wave)
 43. `LengthUnit.js` (page code) computes in doubles where Java's `LengthUnit` works in floats: `inchToCentimeter(length)` is `length * 2.54`
@@ -1180,7 +1209,7 @@ dialogs are stubs: item 15)
     (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The expression
     `/^[\x00-\x20]+|[\x00-\x20]+$/g` already has three copies: `core.js:1017` (`Float.parseFloat`), `LabelController.ts:436` (`javaTrim`) and `Home.ts:1848` (`Home.parseDouble`); the trigger "a second class needs
     it" is met. Plan 3 merges the three into one `String.trim` bridge in `core.js` (the bridge exception, like `Float.toString`) before its controllers add more, and the callers above use it.
-47. `Home(float wallHeight)` (`Home.ts:205-209`; `Home.java:147-149`, `:162`) keeps the double it is given: `new Home(262.3).getWallHeight()` is `262.3`, Java's `float` is `262.29999`. Reached by
+47. *Closed in viewcontroller plan 3, Task 3 (defect 406).* `Home(float wallHeight)` (`Home.ts:205-209`; `Home.java:147-149`, `:162`) keeps the double it is given: `new Home(262.3).getWallHeight()` is `262.3`, Java's `float` is `262.29999`. Reached by
     `DimensionLineController(Home, float, float, ...)` (`DimensionLineController.java:115`: the elevation and the distance of a new line, `262.3` for Java's `262.29999`); the probe's home is 262.5, which is a float.
     The constructor's caller in the editor is `HomeController.java:2002` (`new Home(this.preferences.getNewWallHeight())`, plan 3's file): the fix is in `Home`, and plan 3's `HomeController` meets it there. A model file at stage 3 outside item 42's list: carried (`Math.fround` the parameter, as item 42's classes do).
 
