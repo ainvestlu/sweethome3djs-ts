@@ -2608,8 +2608,8 @@
   },
   "sh3djs/src/core/viewcontroller/Home3DAttributesController.ts": {
     "lines": {
-      "covered": 504,
-      "total": 504
+      "covered": 473,
+      "total": 473
     },
     "branches": {
       "covered": 62,
@@ -2636,7 +2636,7 @@
     "leftovers": {
       "dispatchChain": 0,
       "lazyStatic": 0,
-      "fieldDefault": 31
+      "fieldDefault": 0
     }
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {

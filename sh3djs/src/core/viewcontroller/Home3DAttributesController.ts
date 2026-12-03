@@ -28,55 +28,39 @@
  * @author Emmanuel Puybaret
  */
 class Home3DAttributesController implements Controller {
-    /*private*/ home: Home;
+    /*private*/ home: Home = null;
 
-    /*private*/ preferences: any;
+    /*private*/ preferences: any = null;
 
-    /*private*/ viewFactory: ViewFactory;
+    /*private*/ viewFactory: ViewFactory = null;
 
-    /*private*/ contentManager: ContentManager;
+    /*private*/ contentManager: ContentManager = null;
 
-    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport;
+    /*private*/ undoSupport: javax.swing.undo.UndoableEditSupport = null;
 
-    /*private*/ groundTextureController: TextureChoiceController;
+    /*private*/ groundTextureController: TextureChoiceController = null;
 
-    /*private*/ skyTextureController: TextureChoiceController;
+    /*private*/ skyTextureController: TextureChoiceController = null;
 
-    /*private*/ propertyChangeSupport: PropertyChangeSupport;
+    /*private*/ propertyChangeSupport: PropertyChangeSupport = null;
 
-    /*private*/ home3DAttributesView: DialogView;
+    /*private*/ home3DAttributesView: DialogView = null;
 
-    /*private*/ groundColor: number;
+    /*private*/ groundColor: number = 0;
 
-    /*private*/ groundPaint: Home3DAttributesController.EnvironmentPaint;
+    /*private*/ groundPaint: Home3DAttributesController.EnvironmentPaint = null;
 
-    /*private*/ backgroundImageVisibleOnGround3D: boolean;
+    /*private*/ backgroundImageVisibleOnGround3D: boolean = false;
 
-    /*private*/ skyColor: number;
+    /*private*/ skyColor: number = 0;
 
-    /*private*/ skyPaint: Home3DAttributesController.EnvironmentPaint;
+    /*private*/ skyPaint: Home3DAttributesController.EnvironmentPaint = null;
 
-    /*private*/ lightColor: number;
+    /*private*/ lightColor: number = 0;
 
-    /*private*/ wallsAlpha: number;
+    /*private*/ wallsAlpha: number = 0;
 
     public constructor(home: Home, preferences: any, viewFactory: ViewFactory, contentManager: ContentManager, undoSupport: javax.swing.undo.UndoableEditSupport) {
-        if (this.home === undefined) { this.home = null; }
-        if (this.preferences === undefined) { this.preferences = null; }
-        if (this.viewFactory === undefined) { this.viewFactory = null; }
-        if (this.contentManager === undefined) { this.contentManager = null; }
-        if (this.undoSupport === undefined) { this.undoSupport = null; }
-        if (this.groundTextureController === undefined) { this.groundTextureController = null; }
-        if (this.skyTextureController === undefined) { this.skyTextureController = null; }
-        if (this.propertyChangeSupport === undefined) { this.propertyChangeSupport = null; }
-        if (this.home3DAttributesView === undefined) { this.home3DAttributesView = null; }
-        if (this.groundColor === undefined) { this.groundColor = 0; }
-        if (this.groundPaint === undefined) { this.groundPaint = null; }
-        if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; }
-        if (this.skyColor === undefined) { this.skyColor = 0; }
-        if (this.skyPaint === undefined) { this.skyPaint = null; }
-        if (this.lightColor === undefined) { this.lightColor = 0; }
-        if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; }
         this.home = home;
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -393,53 +377,38 @@ namespace Home3DAttributesController {
      * @class
      */
     export class Home3DAttributesModificationUndoableEdit extends LocalizedUndoableEdit {
-        home: Home;
+        home: Home = null;
 
-        oldGroundColor: number;
+        oldGroundColor: number = 0;
 
-        oldGroundTexture: HomeTexture;
+        oldGroundTexture: HomeTexture = null;
 
-        oldBackgroundImageVisibleOnGround3D: boolean;
+        oldBackgroundImageVisibleOnGround3D: boolean = false;
 
-        oldSkyColor: number;
+        oldSkyColor: number = 0;
 
-        oldSkyTexture: HomeTexture;
+        oldSkyTexture: HomeTexture = null;
 
-        oldLightColor: number;
+        oldLightColor: number = 0;
 
-        oldWallsAlpha: number;
+        oldWallsAlpha: number = 0;
 
-        groundColor: number;
+        groundColor: number = 0;
 
-        groundTexture: HomeTexture;
+        groundTexture: HomeTexture = null;
 
-        backgroundImageVisibleOnGround3D: boolean;
+        backgroundImageVisibleOnGround3D: boolean = false;
 
-        skyColor: number;
+        skyColor: number = 0;
 
-        skyTexture: HomeTexture;
+        skyTexture: HomeTexture = null;
 
-        lightColor: number;
+        lightColor: number = 0;
 
-        wallsAlpha: number;
+        wallsAlpha: number = 0;
 
         constructor(home: Home, preferences: any, oldGroundColor: number, oldGroundTexture: HomeTexture, oldBackgroundImageVisibleOnGround3D: boolean, oldSkyColor: number, oldSkyTexture: HomeTexture, oldLightColor: number, oldWallsAlpha: number, groundColor: number, groundTexture: HomeTexture, backgroundImageVisibleOnGround3D: boolean, skyColor: number, skyTexture: HomeTexture, lightColor: number, wallsAlpha: number) {
             super(preferences, Home3DAttributesController, "undoModify3DAttributesName");
-            if (this.home === undefined) { this.home = null; }
-            if (this.oldGroundColor === undefined) { this.oldGroundColor = 0; }
-            if (this.oldGroundTexture === undefined) { this.oldGroundTexture = null; }
-            if (this.oldBackgroundImageVisibleOnGround3D === undefined) { this.oldBackgroundImageVisibleOnGround3D = false; }
-            if (this.oldSkyColor === undefined) { this.oldSkyColor = 0; }
-            if (this.oldSkyTexture === undefined) { this.oldSkyTexture = null; }
-            if (this.oldLightColor === undefined) { this.oldLightColor = 0; }
-            if (this.oldWallsAlpha === undefined) { this.oldWallsAlpha = 0; }
-            if (this.groundColor === undefined) { this.groundColor = 0; }
-            if (this.groundTexture === undefined) { this.groundTexture = null; }
-            if (this.backgroundImageVisibleOnGround3D === undefined) { this.backgroundImageVisibleOnGround3D = false; }
-            if (this.skyColor === undefined) { this.skyColor = 0; }
-            if (this.skyTexture === undefined) { this.skyTexture = null; }
-            if (this.lightColor === undefined) { this.lightColor = 0; }
-            if (this.wallsAlpha === undefined) { this.wallsAlpha = 0; }
             this.home = home;
             this.oldGroundColor = oldGroundColor;
             this.oldGroundTexture = oldGroundTexture;
