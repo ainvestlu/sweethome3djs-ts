@@ -2192,3 +2192,13 @@ A select r
 A new
 A call c.removePropertyChangeListener e:NAME null
 A call c.addPropertyChangeListener e:NAME null
+@ RoomController.add and removePropertyChangeListener(Property, PropertyChangeListener) refuse a null property (RMC:205-214)
+A room r 0,0 300,0 300,300 0,300
+A select r
+A new
+A call c.removePropertyChangeListener e:NAME null
+A call c.addPropertyChangeListener e:NAME null
+A call c.addPropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null
+A call c.removePropertyChangeListener null null
+X java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null

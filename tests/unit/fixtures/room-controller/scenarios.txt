@@ -1100,3 +1100,11 @@ select r
 new
 call c.removePropertyChangeListener e:NAME null
 call c.addPropertyChangeListener e:NAME null
+@ RoomController.add and removePropertyChangeListener(Property, PropertyChangeListener) refuse a null property (RMC:205-214)
+room r 0,0 300,0 300,300 0,300
+select r
+new
+call c.removePropertyChangeListener e:NAME null
+call c.addPropertyChangeListener e:NAME null
+call c.addPropertyChangeListener null null
+call c.removePropertyChangeListener null null

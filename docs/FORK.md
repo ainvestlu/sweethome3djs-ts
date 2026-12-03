@@ -625,6 +625,7 @@ the 15 counted are, in order:
 | 384 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` hand the end point setters values Java makes fresh boxes of (`(float)(...)` casts), so their body always runs and derives the length and the distance from the coordinates again; the core compared values and skipped it | `git log --grep "(V2-T6, defect 384)"` |
 | 385 | viewcontroller wave, plan 2, Task 6: `WallController.setLength` and `setDistanceToEndPoint` took the angle of the wall from the double differences of the points, where Java subtracts the `Float`s in float arithmetic before `Math.atan2` | `git log --grep "(V2-T6, defect 385)"` |
 | 386 | viewcontroller wave, plan 2, Task 6: `WallController.modifyWalls` did not cast `Math.toRadians(arcExtent)` to a float, so an arc extent whose radians are a float zero was not read as zero (a straight wall got an arc of 0 instead of none) | `git log --grep "(V2-T6, defect 386)"` |
+| 388 | viewcontroller wave, plan 2, Task 7: `RoomController.addPropertyChangeListener` and `removePropertyChangeListener` ignored a null property where Java throws a `NullPointerException` at `property.name()` | `git log --grep "(V2-T7, defect 388)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5883,6 +5884,17 @@ the hit-test queries, item 24, are out of scope).
   guards, 27 the bare field declarations (all 27 come back with their initializer, not 23 of 28), 12 the lines of the two anonymous listener classes and 22 the lines of the other JSweet idioms and the lines around them, and
   of the 45 new ones 27 are those declarations and 18 the arrows, `patternEquals` and the loop. The coverage report counts the lines of the file (1868 of 1868 is the file's own line count), so the stage-3 drop
   (1868 -> 1713) is the shorter file.
+
+### RoomController ignored a null property in add and removePropertyChangeListener (2026-12-03, viewcontroller wave, plan 2, Task 7; defect 388)
+
+- Java: `addPropertyChangeListener(Property, PropertyChangeListener)` and `removePropertyChangeListener` (`RoomController.java:205-214`) call `property.name()` first, so a null property throws
+  `NullPointerException: Cannot invoke "com.eteks.sweethome3d.viewcontroller.RoomController$Property.name()" because "property" is null` (OpenJDK 21, helpful messages, the class compiled with `-g`), as
+  `WallController`'s (defect 383) and the other controllers' do. Printed by OpenJDK 21 (`tests/unit/fixtures/room-controller/java-output.txt`, "refuse a null property").
+- Before: the property went to `PropertyChangeSupport`, which registers or removes a listener for no name and throws nothing.
+- After: a `TypeError` of Java's message when the property is null (ruling V1-T6-R1/R1b: a null access of the core is a `TypeError`, the instance's own Property class named), before the support is called.
+  Item 38 for `RoomController`.
+- Reach: `JSViewFactory`'s room view and `PlanController` register their listeners with a property constant; a null one is a bug of the caller that Java reports at once.
+- Proof: "refuse a null property" (`RoomController.test.mjs`), red before the fix (the four X lines missing); each of the two checks disabled turns it red.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
