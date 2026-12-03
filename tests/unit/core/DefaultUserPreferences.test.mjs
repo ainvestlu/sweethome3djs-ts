@@ -199,6 +199,39 @@ test('DefaultUserPreferences() reads the furniture and textures catalogues from 
     ['DefaultFurnitureCatalog_en.json', 'DefaultFurnitureCatalog.json', 'DefaultTexturesCatalog_en.json', 'DefaultTexturesCatalog.json']);
 });
 
+test('the bundled catalogue\'s sizes hold their floats, and setWidth of a home copy with the size read changes nothing (CPF:778-870, defect 333)', () => {
+  // DefaultFurnitureCatalog.js:294-296 reads width, depth and height with parseFloat, doubles; Java's reader parses floats
+  // (DefaultFurnitureCatalog.java:762-764), which CatalogPieceOfFurniture stores (CPF:808-810) and HomePieceOfFurniture compares
+  // (HPF setWidth: `width != this.width`). Counted from the JSON file: 35 of the sizes are not floats.
+  const page = fresh('en');
+  const preferences = new page.DefaultUserPreferences();
+  const furnitureJson = json('DefaultFurnitureCatalog.json');
+  const f = Math.fround;
+  const sizeKeys = Object.keys(furnitureJson).filter((key) => /^(width|depth|height)#\d+$/.test(key));
+  const notFloats = sizeKeys.filter((key) => f(parseFloat(furnitureJson[key])) !== parseFloat(furnitureJson[key]));
+  assert.equal(notFloats.length, 35); // the 35 non-float sizes of the file (6 widths, 14 depths and 15 heights)
+  const pieceKeys = Object.keys(furnitureJson).filter((key) => /^name#\d+$/.test(key));
+  const expected = pieceKeys.map((key) => {
+    const index = key.slice(5);
+    return [furnitureJson[key], ...['width', 'depth', 'height'].map((size) => f(parseFloat(furnitureJson[`${size}#${index}`])))];
+  });
+  const pieces = plain(preferences.getFurnitureCatalog().getCategories()).flatMap((category) => plain(category.getFurniture()));
+  const actual = pieces.map((piece) => [piece.getName(), piece.getWidth(), piece.getDepth(), piece.getHeight()]);
+  const order = (a, b) => (a.join('|') < b.join('|') ? -1 : 1);
+  assert.deepEqual(actual.sort(order), expected.sort(order));
+  // the copy put in a home: the same size set again is no change, so no event and no resize of the piece
+  for (const piece of pieces) {
+    const copy = new page.HomePieceOfFurniture(piece);
+    const heard = [];
+    copy.addPropertyChangeListener((event) => heard.push(event.getPropertyName()));
+    copy.setWidth(piece.getWidth());
+    copy.setDepth(piece.getDepth());
+    copy.setHeight(piece.getHeight());
+    assert.deepEqual(heard, [], piece.getName());
+    assert.deepEqual([copy.getWidth(), copy.getDepth(), copy.getHeight()], [piece.getWidth(), piece.getDepth(), piece.getHeight()], piece.getName());
+  }
+});
+
 test('a catalogue read in French takes the names of DefaultFurnitureCatalog_fr.json over the base ones (CoreTools.js getStringFromKey)', () => {
   const page = fresh('fr_FR');
   const preferences = new page.DefaultUserPreferences();

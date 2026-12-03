@@ -190,3 +190,17 @@ test('each boolean of each CatalogLight constructor lands in its own field (CL:3
       null, null, null, ...license), withoutBackFace, { isDoorOrWindow: false, isModifiable: false });
   }
 });
+
+test('the float parameters of the constructors take the float of a double, through CatalogPieceOfFurniture (CL:355-545, defect 333)', () => {
+  // CatalogLight declares no float parameter of its own: every constructor passes its float width, depth, height, elevation,
+  // dropOnTopElevation, Float grade and float [][] modelRotation to CatalogPieceOfFurniture's (CL:355-367, 522-545 -> CPF:612), which
+  // stores their floats (defect 333). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const light = new CatalogLight('lamp-1', 'Lamp', 'A lamp', 'info', pageArray(page, TAGS), 1234567890123, 4.4, icon, planIcon, model,
+    94.4, 0.3, 1 / 3, 1e-7, 7.1, true, sources(), 'M0,0 L1,0 L1,1 Z', pageArray(page, [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]),
+    true, 2048, 'eTeks', true, false, true, false, price, vat, 'EUR');
+  assert.deepEqual([light.getWidth(), light.getDepth(), light.getHeight(), light.getElevation(), light.getDropOnTopElevation(), light.getGrade()],
+    [f(94.4), f(0.3), f(1 / 3), f(1e-7), f(7.1), f(4.4)]);
+  assert.deepEqual(plain(light.getModelRotation()), [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]].map((row) => row.map(f)));
+});

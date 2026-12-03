@@ -1041,3 +1041,40 @@ test('the page\'s catalog reader puts each boolean entry in its own field (Defau
     assert.equal(door.isHorizontallyRotatable(), false);
   }
 });
+
+test('the float parameters of the constructors take the float of a double (CatalogPieceOfFurniture.java:778-870, defect 333)', () => {
+  // CPF:778-870 (the constructor every other ends in) stores float width, depth, height, elevation, dropOnTopElevation, iconYaw, iconPitch
+  // and iconScale, the Float grade and, deep-cloned (:834-837, 1019-1025), the float [][] modelRotation; the shorter constructors pass
+  // theirs on (:104-775). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const D = { width: 94.4, depth: 0.3, height: 1 / 3, elevation: 1e-7, dropOnTopElevation: 7.1, iconYaw: 0.9, iconPitch: 1.1, iconScale: 2.3,
+    grade: 4.4 };
+  const rotation = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]];
+  const values = (p) => ({ width: p.getWidth(), depth: p.getDepth(), height: p.getHeight(), elevation: p.getElevation(),
+    dropOnTopElevation: p.getDropOnTopElevation(), iconYaw: p.getIconYaw(), iconPitch: p.getIconPitch(), iconScale: p.getIconScale() });
+  const rounded = Object.fromEntries(Object.entries(D).map(([key, value]) => [key, f(value)]));
+  const { grade, ...sizes } = rounded;
+  const full = new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, D.grade, icon, null, model, D.width, D.depth,
+    D.height, D.elevation, D.dropOnTopElevation, false, false, null, null, pageArray(page, rotation), 0, null, null, true, true, true, true,
+    null, null, null, null, null, D.iconYaw, D.iconPitch, D.iconScale, true, false);
+  assert.deepEqual(values(full), sizes);
+  assert.equal(full.getGrade(), grade);
+  assert.deepEqual(plain(full.getModelRotation()), rotation.map((row) => row.map(f)));
+  const noGrade = new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, null, icon, null, model, 1, 2, 3, 0,
+    1, false, false, null, null, null, 0, null, null, true, true, true, true, null, null, null, null, null, 0, 0, 1, true, false);
+  assert.equal(noGrade.getGrade(), null); // a null Float stays null
+  // the shorter constructors end in the same one: the 31-argument one of the page, and the 3D importer's 16-argument one
+  const thirtyOne = new CatalogPieceOfFurniture('id', 'Name', null, null, null, pageArray(page, []), null, D.grade, icon, null, model, D.width, D.depth,
+    D.height, D.elevation, D.dropOnTopElevation, false, null, pageArray(page, rotation), 0, null, null, true, true, true, true, null, null, null,
+    null, null);
+  assert.deepEqual([values(thirtyOne).width, values(thirtyOne).dropOnTopElevation, thirtyOne.getGrade()], [rounded.width, rounded.dropOnTopElevation, grade]);
+  assert.deepEqual(plain(thirtyOne.getModelRotation()), rotation.map((row) => row.map(f)));
+  const imported = new CatalogPieceOfFurniture('Chair', icon, model, D.width, D.depth, D.height, D.elevation, true, null, null,
+    pageArray(page, rotation), false, null, null, D.iconYaw, false);
+  assert.deepEqual([imported.getWidth(), imported.getDepth(), imported.getHeight(), imported.getElevation(), imported.getIconYaw()],
+    [rounded.width, rounded.depth, rounded.height, rounded.elevation, rounded.iconYaw]);
+  assert.deepEqual(plain(imported.getModelRotation()), rotation.map((row) => row.map(f)));
+  // the identity (no rotation) is the one of PieceOfFurniture, whose entries are floats already
+  assert.deepEqual(plain(noGrade.getModelRotation()), IDENTITY);
+});

@@ -570,6 +570,7 @@ the 15 counted are, in order:
 | 330 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the six float setters and `move` of `Compass` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 330)"` |
 | 331 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the six float setters of `Camera` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 331)"` |
 | 332 | viewcontroller wave, plan 1, Task 7 (item 23): `ObserverCamera.setPlanScale` and `move` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 332)"` |
+| 333 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors of `CatalogPieceOfFurniture` (and `CatalogLight`, `CatalogShelfUnit` and `CatalogDoorOrWindow` through it) stored the sizes, elevations, icon angles, grade and model rotation as the doubles given, where Java's float parameters take their floats | `git log --grep "(defect 333)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -5004,6 +5005,29 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Reach: the plan's camera drawing (`PlanController`, `ObserverCameraController`; later plans) passes doubles.
 - Proof: "the float parameters of the constructors, setPlanScale, the setters and move take the float of a double (ObserverCamera.java:54-298,
   defect 332)" (`ObserverCamera.test.mjs`), red before the fix (the scale).
+
+### CatalogPieceOfFurniture took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 333)
+
+- Java: every constructor of the piece ends in the private 38-argument one (`CatalogPieceOfFurniture.java:778-870`), which stores
+  `float width, depth, height, elevation, dropOnTopElevation, iconYaw, iconPitch, iconScale`, a `Float grade` and the `float [][]
+  modelRotation` (deep-cloned, `:834-837`, `deepClone` `:1019-1025`); `CatalogLight` and `CatalogShelfUnit` pass theirs to it, and
+  `CatalogDoorOrWindow` too (its own `wallThickness` and `wallDistance`: defect 334). The `(float)Math.PI / 8` and `(float)(-Math.PI / 16)`
+  defaults are floats already (a division by a power of two is exact).
+- Before: the double stored as it came. The page (`DefaultFurnitureCatalog.js:294-296`) parses the sizes with `parseFloat`, so a piece
+  of the bundled catalogue held `94.4` where Java's reader holds `94.4f`; the 35 sizes of `DefaultFurnitureCatalog.json` that are not
+  floats (6 widths, 14 depths, 15 heights) did, and a `HomePieceOfFurniture` copy of such a piece fired a change at
+  `setWidth(piece.getWidth())` once defect 290 rounded its argument.
+- After: `Math.fround` of each at the central constructor (a null `Float` stays null); the model rotation is a deep clone of the rounded
+  entries (**ruling V1-T7-1**: Java copies the array, so the copy holds the floats; the rotation given is never kept).
+- Not fixed, page code (carry): `DefaultFurnitureCatalog.js` divides in doubles where Java's reader divides floats (the wall values of a
+  door or window, the sashes, the light sources, the shelf elevations: `:450-452`, `:498-502`, `:558-563`, `:584`, `:611-613`). The model
+  now rounds each quotient it is given, which may differ in the last bit from Java's float quotient; no value of the bundled catalogue was
+  found to.
+- Proof: "the float parameters of the constructors take the float of a double (CatalogPieceOfFurniture.java:778-870, defect 333)"
+  (`CatalogPieceOfFurniture.test.mjs`: the 38-, 31- and 16-argument shapes), "the float parameters of the constructors take the float of
+  a double, through CatalogPieceOfFurniture (CL:355-545, defect 333)" (`CatalogLight.test.mjs`) and Review Focus 5's "the bundled
+  catalogue's sizes hold their floats ... (defect 333)" (`DefaultUserPreferences.test.mjs`: the 35 sizes counted from the file, every
+  piece read by the page, `setWidth`, `setDepth`, `setHeight` of its home copy fire nothing), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 

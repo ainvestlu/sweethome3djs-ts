@@ -258,28 +258,30 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
         this.license = license;
         this.tags = tags;
         this.creationDate = creationDate;
-        this.grade = grade;
+        // Java's Float and float parameters (CatalogPieceOfFurniture.java:778-870, defect 333)
+        this.grade = grade != null ? Math.fround(grade) : null;
         this.icon = icon;
         this.planIcon = planIcon;
         this.model = model;
-        this.width = width;
-        this.depth = depth;
-        this.height = height;
+        this.width = Math.fround(width);
+        this.depth = Math.fround(depth);
+        this.height = Math.fround(height);
         this.proportional = proportional;
-        this.elevation = elevation;
-        this.dropOnTopElevation = dropOnTopElevation;
+        this.elevation = Math.fround(elevation);
+        this.dropOnTopElevation = Math.fround(dropOnTopElevation);
         this.movable = movable;
         this.doorOrWindow = doorOrWindow;
         this.staircaseCutOutShape = staircaseCutOutShape;
         // CPF:834-838: no rotation is the identity, a rotation is copied
-        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION : CatalogPieceOfFurniture.deepClone(modelRotation);
+        this.modelRotation = modelRotation == null ? PieceOfFurniture.IDENTITY_ROTATION
+            : CatalogPieceOfFurniture.deepClone(modelRotation).map((row) => row.map((value) => Math.fround(value)));
         this.modelFlags = modelFlags;
         this.modelSize = modelSize;
         this.creator = creator;
         this.color = color;
-        this.iconYaw = iconYaw;
-        this.iconPitch = iconPitch;
-        this.iconScale = iconScale;
+        this.iconYaw = Math.fround(iconYaw);
+        this.iconPitch = Math.fround(iconPitch);
+        this.iconScale = Math.fround(iconScale);
         this.modifiable = modifiable;
         this.resizable = resizable;
         this.deformable = deformable;
