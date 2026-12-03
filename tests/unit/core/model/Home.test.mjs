@@ -1530,3 +1530,16 @@ test('deletePieceOfFurniture of a piece out of the home\'s list throws Java\'s N
   other.deletePieceOfFurniture(p);
   assert.deepEqual(plain(other.getFurniture()), [null]);
 });
+
+test('Home(float) and the home of a list and a wall height hold the float of the wall height (HJ:147-162, defect 406)', () => {
+  // HJ:98 `private final float wallHeight`, HJ:147 `Home(float wallHeight)`, HJ:159-162: the double 262.3 is the float 262.29998779296875
+  // (the dimension line controller of plan 2 read 262.3 for Java's 262.29999)
+  const f = Math.fround;
+  assert.equal(f(262.3), 262.29998779296875);
+  assert.equal(new Home(262.3).getWallHeight(), f(262.3));
+  assert.equal(new Home(0.3).getWallHeight(), f(0.3));
+  assert.equal(new Home([], 94.4).getWallHeight(), f(94.4));
+  // a float is kept, and the copy of a home reads its float (HJ:184-189)
+  assert.equal(new Home(f(262.3)).getWallHeight(), f(262.3));
+  assert.equal(new Home(new Home(262.3)).getWallHeight(), f(262.3));
+});

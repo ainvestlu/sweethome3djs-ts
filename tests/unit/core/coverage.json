@@ -859,8 +859,8 @@
   },
   "sh3djs/src/core/model/Home.ts": {
     "lines": {
-      "covered": 1914,
-      "total": 1914
+      "covered": 1915,
+      "total": 1915
     },
     "branches": {
       "covered": 366,

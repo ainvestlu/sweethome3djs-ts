@@ -239,7 +239,8 @@ class Home {
         this.labelsChangeSupport = new CollectionChangeSupport<Label>(this);
         this.camera = null;
         this.name = null;
-        this.wallHeight = height;
+        // Java's float wallHeight (HJ:98, :147, :159-162): a double that is not a float is its float (docs/FORK.md, defect 406)
+        this.wallHeight = Math.fround(height);
         this.modified = false;
         this.recovered = false;
         this.repaired = false;
