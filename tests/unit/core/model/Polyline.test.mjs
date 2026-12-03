@@ -872,3 +872,88 @@ test('Polyline.move stores the float sums Java\'s += stores (PL:746-755, defect 
   line.move(f(0.2), f(0.7));
   assert.deepEqual(plain(line.getPoints()), [[f(0.3), f(0.9)], [f(1.5), f(3.4)]]);
 });
+
+test('the float parameters of the constructors, the setters, the points, the dash pattern and move take the float of a double (Polyline.java:95-150, defect 328)', () => {
+  // Polyline.java:95-148 float [][] points, thickness and dashOffset of the constructors (deepCopy, :138), :225 setPoints (float [][]),
+  // :245 :253 addPoint, :274 setPoint (float x, y), :321 setThickness, :416 setDashPattern (float []), :453 setDashOffset,
+  // :565 setElevation, :746 move(float, float). 94.4 as a float is 94.4000015258789 (OpenJDK 21)
+  const f = Math.fround;
+  assert.equal(f(94.4), 94.4000015258789);
+  const D = [94.4, 0.3, 1 / 3, 1e-7];
+  const R = D.map(f);
+  const doubles = () => pageArray(page, [[D[0], D[1]], [D[2], D[3]]]);
+  const floats = [[R[0], R[1]], [R[2], R[3]]];
+  const lines = [new Polyline(doubles()), new Polyline('a', doubles()),
+    new Polyline(doubles(), 94.4, null, null, null, null, null, false, 0),
+    new Polyline(doubles(), 94.4, null, null, null, 1 / 3, null, null, false, 0),
+    new Polyline('b', doubles(), 94.4, null, null, null, 1 / 3, null, null, false, 0)];
+  for (const line of lines) {
+    assert.deepEqual(plain(line.getPoints()), floats);
+  }
+  assert.deepEqual(lines.slice(2).map((line) => line.getThickness()), [R[0], R[0], R[0]]);
+  assert.deepEqual(lines.slice(3).map((line) => line.getDashOffset()), [R[2], R[2]]);
+
+  const line = new Polyline(pageArray(page, [[0, 0], [1, 1]]));
+  const heard = events(line);
+  const given = [];
+  line.addPropertyChangeListener((event) => given.push(event.getNewValue()));
+  line.setPoints(doubles());
+  assert.deepEqual(plain(line.getPoints()), floats);
+  assert.deepEqual(plain(given[0]), floats); // Java's argument held the floats
+  let count = heard.length;
+  line.setPoints(doubles()); // the same floats: Arrays.deepEquals, no change
+  line.setPoints(pageArray(page, floats.map((point) => [...point])));
+  assert.equal(heard.length, count);
+  const exact = pageArray(page, [[f(0.7), f(0.9)], [f(2.5), f(4)]]);
+  line.setPoints(exact);
+  assert.equal(given[1], exact); // already floats: Java sends the caller's own array
+
+  line.addPoint(D[0], D[1]);
+  line.addPoint(D[2], D[3], 0);
+  assert.deepEqual([plain(line.getPoints())[0], plain(line.getPoints())[3]], [[R[2], R[3]], [R[0], R[1]]]);
+  line.setPoint(D[1], D[2], 1);
+  assert.deepEqual(plain(line.getPoints())[1], [R[1], R[2]]);
+  count = heard.length;
+  line.setPoint(D[1], D[2], 1);
+  line.setPoint(R[1], R[2], 1);
+  assert.equal(heard.length, count);
+
+  const moved = new Polyline(pageArray(page, [[f(0.1), f(0.2)], [f(1.3), f(2.7)]]));
+  moved.move(0.2, 0.7);
+  assert.deepEqual(plain(moved.getPoints()),
+    [[f(f(0.1) + f(0.2)), f(f(0.2) + f(0.7))], [f(f(1.3) + f(0.2)), f(f(2.7) + f(0.7))]]);
+  const still = events(moved);
+  moved.move(1e-50, 1e-50); // dx and dy are 0 as floats (Polyline.java:747)
+  assert.deepEqual(still, []);
+
+  const numbers = new Polyline(points());
+  const fired = events(numbers);
+  numbers.setVisibleIn3D(true);
+  fired.length = 0;
+  for (const [setter, getter, value, name] of [['setThickness', 'getThickness', 94.4, 'THICKNESS'],
+    ['setDashOffset', 'getDashOffset', 0.3, 'DASH_OFFSET'], ['setElevation', 'getElevation', 1 / 3, 'ELEVATION']]) {
+    fired.length = 0;
+    numbers[setter](value);
+    assert.equal(numbers[getter](), f(value), setter);
+    assert.deepEqual(fired.map((event) => event[0]), [name], setter);
+    numbers[setter](value);
+    numbers[setter](f(value));
+    assert.equal(fired.length, 1, setter);
+  }
+
+  // setDashPattern: the pattern held holds the floats; given a double that rounds to the float held, nothing changes
+  const dashed = new Polyline(points());
+  const dashHeard = events(dashed);
+  const dashGiven = [];
+  dashed.addPropertyChangeListener((event) => dashGiven.push([event.getPropertyName(), event.getNewValue()]));
+  dashed.setDashPattern(pageArray(page, [D[0], D[1]]));
+  assert.deepEqual(plain(dashed.getDashPattern()), [R[0], R[1]]);
+  assert.deepEqual(plain(dashGiven[0][1]), [R[0], R[1]]);
+  count = dashHeard.length;
+  dashed.setDashPattern(pageArray(page, [D[0], D[1]]));
+  dashed.setDashPattern(pageArray(page, [R[0], R[1]]));
+  assert.equal(dashHeard.length, count);
+  const exactPattern = pageArray(page, [f(2.5), f(4)]);
+  dashed.setDashPattern(exactPattern);
+  assert.equal(dashGiven.find((entry) => entry[0] === 'DASH_PATTERN' && entry[1] === exactPattern)[1], exactPattern);
+});

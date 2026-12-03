@@ -565,6 +565,7 @@ the 15 counted are, in order:
 | 325 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors and the float and `Float` setters of `Wall` (ends, thickness, height, arc extent, shininesses, `move`) used a double argument as it came, where Java's parameter takes its float | `git log --grep "(defect 325)"` |
 | 326 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the float setters, the points methods and `move` of `Room` used a double argument as it came, where Java's float parameters (and `float [][]`) take their floats | `git log --grep "(defect 326)"` |
 | 327 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, `setX`, `setY`, `setElevation`, `setAngle`, `setPitch` and `move` of `Label` used a double argument as it came, where Java's float parameters take their floats | `git log --grep "(defect 327)"` |
+| 328 | viewcontroller wave, plan 1, Task 7 (item 23): the constructors, the points methods, `setThickness`, `setDashOffset`, `setElevation`, `setDashPattern` and `move` of `Polyline` used a double argument as it came, where Java's float parameters (and `float []`, `float [][]`) take their floats | `git log --grep "(defect 328)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -4937,6 +4938,20 @@ Files: `PageSetupController`, `ModelMaterialsController`, `BaseboardChoiceContro
 - Reach: the label dialog and the plan's label drawing (`LabelController`, `PlanController`; later plans) pass doubles.
 - Proof: "the float parameters of the constructors, the setters and move take the float of a double (Label.java:54-67, defect 327)"
   (`Label.test.mjs`), red before the fix.
+
+### Polyline took its float parameters as doubles (2026-12-03, viewcontroller wave, plan 1, Task 7, item 23; defect 328)
+
+- Java: the constructors take a `float [][]` and a `float` thickness and dash offset (`Polyline.java:95-148`; the points copied by
+  `deepCopy`), `setPoints` a `float [][]` (`:225`), `addPoint(float, float[, int])` (`:245`, `:253`), `setPoint(float, float, int)` (`:274`),
+  `setThickness`, `setDashOffset`, `setElevation` a `float` (`:321`, `:453`, `:565`), `setDashPattern` a `float []` (`:416`: compared with the
+  styles' patterns by `Arrays.equals`, stored as a clone, the caller's array sent as the event's new value) and `move` two floats (`:746`).
+- Before: the double used as it came (points and pattern stored and compared unrounded).
+- After: `Math.fround` at entry of each; the points and the dash pattern go through `floatPoints` and `floatArray` (**ruling V1-T7-1**, as
+  `Room`, defect 326): the caller's array is kept (sent in the event, as Java does) when every element already is a float, a rounded copy
+  otherwise; what the polyline stores is a copy either way. Cost if wrong: see defect 326's section.
+- Reach: the polyline dialog and the plan's polyline drawing (`PolylineController`, `PlanController`; later plans) pass doubles.
+- Proof: "the float parameters of the constructors, the setters, the points, the dash pattern and move take the float of a double
+  (Polyline.java:95-150, defect 328)" (`Polyline.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
