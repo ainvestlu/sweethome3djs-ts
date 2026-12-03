@@ -1090,16 +1090,16 @@
   },
   "sh3djs/src/core/model/HomeMaterial.ts": {
     "lines": {
-      "covered": 132,
-      "total": 132
+      "covered": 137,
+      "total": 137
     },
     "branches": {
-      "covered": 29,
-      "total": 29
+      "covered": 32,
+      "total": 32
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {

@@ -52,15 +52,20 @@ class HomeMaterial {
             this.key = null;
             this.color = <number | null>keyOrColor;
             this.texture = <HomeTexture | null>colorOrTexture;
-            this.shininess = <number | null>textureOrShininess;
+            this.shininess = HomeMaterial.floatOf(<number | null>textureOrShininess);
         } else {
             // HM:50-56
             this.name = name;
             this.key = <string | null>keyOrColor;
             this.color = <number | null>colorOrTexture;
             this.texture = <HomeTexture | null>textureOrShininess;
-            this.shininess = <number | null>shininess;
+            this.shininess = HomeMaterial.floatOf(<number | null>shininess);
         }
+    }
+
+    /** Returns the float of a <code>Float</code> parameter (HM:42, :50; docs/FORK.md, defect 401): null stays null. */
+    private static floatOf(value: number | null): number | null {
+        return value == null ? null : Math.fround(value);
     }
 
     /** Returns the name of this material, or <code>null</code> if material has no name. */

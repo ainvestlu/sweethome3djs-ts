@@ -139,3 +139,19 @@ test('equals(Object) compares the shininess as Float.equals does (defect 42)', (
   // same bits (printed by OpenJDK 21: equals true)
   assert.equal(new HomeMaterial('m', 1, null, 0.1).equals(new HomeMaterial('m', 1, null, 0.1 + 1e-12)), true);
 });
+
+test('both constructors take the float of a double shininess (HM:42-56, defect 401)', () => {
+  // HM:42 and :50 `Float shininess`: a double that is not a float (0.3, 94.4, 1/3, 1e-7) is its float (HM:55 stores it)
+  const f = Math.fround;
+  for (const value of [0.3, 94.4, 1 / 3, 1e-7]) {
+    assert.equal(new HomeMaterial('Frame', 1, texture, value).getShininess(), f(value));
+    assert.equal(new HomeMaterial('Frame', 'key', 1, texture, value).getShininess(), f(value));
+  }
+  assert.equal(new HomeMaterial('Frame', null, null, null).getShininess(), null);
+  assert.equal(new HomeMaterial('Frame', 'key', null, null, null).getShininess(), null);
+  // a material of a double and the one of its float are equal (HM:121-122 Float.equals) and hash alike (HM:146-147)
+  const doubles = new HomeMaterial('Frame', 1, texture, 0.3);
+  const floats = new HomeMaterial('Frame', 1, texture, f(0.3));
+  assert.equal(doubles.equals(floats), true);
+  assert.equal(doubles.hashCode(), floats.hashCode());
+});

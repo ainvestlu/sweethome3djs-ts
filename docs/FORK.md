@@ -638,6 +638,7 @@ the 15 counted are, in order:
 | 398 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): `HomeShelfUnit.setShelfElevations` stored and fired the doubles given, where Java's `float []` parameter holds floats | `git log --grep "(V3-T3, defect 398)"` |
 | 399 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): `HomePieceOfFurniture.setModelRotation` stored and fired the doubles given, where Java's `float [][]` parameter holds floats | `git log --grep "(V3-T3, defect 399)"` |
 | 400 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeTexture` held the doubles given as offsets, angle and scale, where Java's float parameters take their floats | `git log --grep "(V3-T3, defect 400)"` |
+| 401 | viewcontroller wave, plan 3, Task 3 (items 42, V3-D): the constructors of `HomeMaterial` held the double given as shininess, where Java's `Float` parameter holds a float | `git log --grep "(V3-T3, defect 401)"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -6087,6 +6088,16 @@ the hit-test queries, item 24, are out of scope).
 - Reach: the page's texture components, and `HomeTexture` built by the wall, room and furniture controllers from what the page gives.
 - Proof: "every constructor takes the floats of the doubles given as offsets, angle and scale (HT:60-114, defect 400)" (`HomeTexture.test.mjs`),
   red before the fix.
+
+### HomeMaterial held the double given as its shininess (2026-12-03, viewcontroller wave, plan 3, Task 3; defect 401)
+
+- Java: `private final Float shininess` (`HomeMaterial.java:36`); both constructors take a `Float shininess` (`:42`, `:50`) and store it (`:55`);
+  `equals` compares it with `Float.equals` (`:121-122`) and `hashCode` adds `Float.hashCode` (`:146-147`). A `Float` holds a float or null.
+- Before: `new HomeMaterial("Frame", 1, texture, 0.3).getShininess()` was `0.3` (Java's float `0.30000001192092896`), so the material was
+  unequal to the one of the float, with another hash code.
+- After: a private `floatOf` takes the `Math.fround` of a non-null shininess in both constructor shapes; null stays null.
+- Reach: the page's materials component builds the materials with the shininess its slider gives (a double).
+- Proof: "both constructors take the float of a double shininess (HM:42-56, defect 401)" (`HomeMaterial.test.mjs`), red before the fix.
 
 ## Recorder keys renamed for Step 2 (2026-11-27)
 
