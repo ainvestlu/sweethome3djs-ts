@@ -948,3 +948,23 @@ state
 select a
 new
 state
+@ setLength(Float) on a vertical wall hands setXEnd the box of an abscissa it already holds, and it runs its body (WLC:836-862; defect 384, item 55)
+wall a 1000 0 1000 100 7.5 250
+select a
+new
+call c.setLength 50
+state
+@ setDistanceToEndPoint(Float) on a vertical wall hands setXEnd the box of an abscissa it already holds, and it runs its body (WLC:890-911; defect 384, item 55)
+wall a 1000 0 1000 100 7.5 250
+select a
+new
+call c.setDistanceToEndPoint 50
+state
+@ two distinct textures that are equal are the pattern the walls share (WLC:595-610; item 56)
+wall a 0 0 300 400 7.5 250
+wall b 0 0 300 400 7.5 250
+wset a Pattern tex:oak
+wset b Pattern tex2:oak
+select a b
+new
+state

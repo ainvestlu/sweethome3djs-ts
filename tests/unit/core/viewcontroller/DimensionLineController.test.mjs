@@ -589,6 +589,30 @@ test('DimensionLineController runs the body of the end point setters Java hands 
   compare(t, 'DLC fresh end points');
 });
 
+// One test per flag of the `fresh` parameter of the six start and end point setters (item 55): each is reached by the private setX(Float, boolean) of a pair
+// (the optional second parameter of the core's setter; the value always differs from the held one, so a Java Float that is not the held box and the core's
+// comparison by value agree) and then by the public setter of the other end, which hands the first the box it has just set. Java runs the first setter's body
+// (DimensionLineController.java, setXStart's `xStart != this.xStart` on boxes), which derives the distance again; a comparison by value skips it. Printed by
+// OpenJDK 21 (the program of shape-controllers/java-output.txt, the six sections "DLC fresh <setter>"); each test is red when only its own flag is removed.
+for (const [orientation, first, second, name] of [['ELEVATION', 'setXStart', 'setXEnd', 'xStart'], ['ELEVATION', 'setYStart', 'setYEnd', 'yStart'],
+  ['PLAN', 'setElevationStart', 'setElevationEnd', 'elevationStart'], ['ELEVATION', 'setXEnd', 'setXStart', 'xEnd'],
+  ['ELEVATION', 'setYEnd', 'setYStart', 'yEnd'], ['PLAN', 'setElevationEnd', 'setElevationStart', 'elevationEnd']]) {
+  test(`DimensionLineController.set${name[0].toUpperCase()}${name.slice(1)} runs its body for the equal box its counterpart hands it (DLC fresh ${name}; printed by OpenJDK 21)`, () => {
+    const t = tracer(page);
+    const P = printers(t);
+    const c = new DimensionLineController(new Home(), 100, 200, tracePreferences(page, t), t.viewFactory(), null);
+    P.S.listen(c, KINDS);
+    t.act(`setOrientation ${orientation}`, () => c.setOrientation(DimensionLineOrientation[orientation]));
+    t.line(`S ${P.state(c)}`);
+    t.act(`${first}(5, false) then ${second}(5)`, () => {
+      c[first](5, false);
+      c[second](5);
+    });
+    t.line(`S ${P.state(c)}`);
+    compare(t, `DLC fresh ${name}`);
+  });
+}
+
 test('DimensionLineController.createDimensionLine(float x7) ignores its arguments, adds the line of the edited values and unboxes them (DLC:715-721; printed by OpenJDK 21)', () => {
   const t = tracer(page);
   const P = printers(t);

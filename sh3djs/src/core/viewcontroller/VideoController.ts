@@ -133,12 +133,7 @@ class VideoController implements Controller {
         if (this.aspectRatio == null) {
             throw new TypeError('Cannot invoke "com.eteks.sweethome3d.model.AspectRatio.getValue()" because "this.aspectRatio" is null');
         }
-        const value = AspectRatio._$wrappers[this.aspectRatio].getValue();
-        if (value == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of '
-                + '"com.eteks.sweethome3d.model.AspectRatio.getValue()" is null');
-        }
-        return value;
+        return Float.unbox(AspectRatio._$wrappers[this.aspectRatio].getValue(), 'the return value of "com.eteks.sweethome3d.model.AspectRatio.getValue()"');
     }
 
     /** Sets the aspect ratio of the video. */

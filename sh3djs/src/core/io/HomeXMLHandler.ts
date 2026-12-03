@@ -1944,10 +1944,7 @@ class HomeXMLHandler extends DefaultHandler {
      * @private
      */
     private static floatValue(value: number | null): number {
-        if (value == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)" is null');
-        }
-        return value;
+        return Float.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalFloat(java.util.Map, String)"');
     }
 
     /**
@@ -1956,10 +1953,7 @@ class HomeXMLHandler extends DefaultHandler {
      * @private
      */
     private static intValue(value: number | null): number {
-        if (value == null) {
-            throw new TypeError('Cannot invoke "java.lang.Integer.intValue()" because the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)" is null');
-        }
-        return value;
+        return Integer.unbox(value, 'the return value of "com.eteks.sweethome3d.io.HomeXMLHandler.parseOptionalColor(java.util.Map, String)"');
     }
 
     /**

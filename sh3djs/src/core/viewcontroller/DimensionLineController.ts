@@ -496,17 +496,6 @@ class DimensionLineController implements Controller {
         return this.distanceToEndPoint;
     }
 
-    /**
-     * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws the <code>NullPointerException</code> OpenJDK 21 gives,
-     * <code>because</code> being what its message names (the field, the local or the call).
-     */
-    private static unboxed(value: number | null, because: string): number {
-        if (value == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
-        }
-        return value;
-    }
-
     /** Sets the edited orientation, and the end point and the pitch of the line when <code>updateEndPointAndPitch</code> is <code>true</code>. */
     public setOrientation(orientation: DimensionLineController.DimensionLineOrientation | null, updateEndPointAndPitch: boolean = true): void {
         if (orientation !== this.orientation) {
@@ -517,7 +506,7 @@ class DimensionLineController implements Controller {
             if (updateEndPointAndPitch) {
                 if (orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
                     // Java unboxes the pitch (defect 378) and compares floats (defect 372)
-                    const pitch = DimensionLineController.unboxed(this.pitch, '"this.pitch"');
+                    const pitch = Float.unbox(this.pitch, '"this.pitch"');
                     if (pitch !== 0 && pitch !== Math.fround(Math.PI / 2)) {
                         this.setPitch(0);
                     }
@@ -530,11 +519,11 @@ class DimensionLineController implements Controller {
                     if (orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
                         this.setElevationEnd(elevationStart, false);
                         this.setYEnd(yStart, false);
-                        this.setXEnd(DimensionLineController.unboxed(xStart, '"xStart"') + distanceToEndPoint, false, true);
+                        this.setXEnd(Float.unbox(xStart, '"xStart"') + distanceToEndPoint, false, true);
                     } else if (orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
                         this.setXEnd(xStart, false);
                         this.setYEnd(yStart, false);
-                        this.setElevationEnd(DimensionLineController.unboxed(elevationStart, '"elevationStart"') + distanceToEndPoint, false, true);
+                        this.setElevationEnd(Float.unbox(elevationStart, '"elevationStart"') + distanceToEndPoint, false, true);
                     }
                 }
             }
@@ -701,7 +690,7 @@ class DimensionLineController implements Controller {
 
     /** Returns <code>value</code>, the answer of the getter <code>getter</code> of this class, as Java unboxes it (defect 378). */
     private static unboxedGetter(value: number | null, getter: string): number {
-        return DimensionLineController.unboxed(value, 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.' + getter + '()"');
+        return Float.unbox(value, 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.' + getter + '()"');
     }
 
     /** Adds dimension line to home and selects it; public (Java's private static) because the undoable edit calls it. */

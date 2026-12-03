@@ -189,7 +189,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
             this.color = color as number;
         }
         // Java's float parameters (Polyline.java:95-150, defect 328): the points are a copy, so they hold the floats
-        this.points = Polyline.floatPoints(this.points);
+        this.points = Float.toFloatArray2D(this.points);
         this.thickness = Math.fround(this.thickness);
         this.dashOffset = Math.fround(this.dashOffset);
         this.capStyleName = null;
@@ -223,24 +223,13 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * Returns <code>points</code> as the floats Java's <code>float [][]</code> holds: the array itself when every coordinate already
      * is a float (Java keeps the caller's reference where it does not copy), else a copy of the rounded coordinates (ruling V1-T7-1).
      */
-    private static floatPoints(points: number[][]): number[][] {
-        const rounded = points.map((point) => point.map((coordinate) => Math.fround(coordinate)));
-        return points.every((point, i) => point.every((coordinate, j) => Object.is(coordinate, rounded[i][j]))) ? points : rounded;
-    }
-
-    /** Returns <code>values</code> as the floats Java's <code>float []</code> holds, as <code>floatPoints</code> does (ruling V1-T7-1). */
-    private static floatArray(values: number[]): number[] {
-        const rounded = values.map((value) => Math.fround(value));
-        return values.every((value, i) => Object.is(value, rounded[i])) ? values : rounded;
-    }
-
     /**
      * Sets the points of the polygon matching this polyline, a copy of <code>points</code>, when they are not equal to the current
      * ones as <code>Arrays.deepEquals</code> says (defect 65). Once this polyline is updated, listeners added to this polyline will
      * receive a change notification.
      */
     public setPoints(points: number[][]): void {
-        points = Polyline.floatPoints(points); // Java's float [][] parameter (Polyline.java:225, defect 328)
+        points = Float.toFloatArray2D(points); // Java's float [][] parameter (Polyline.java:225, defect 328)
         if (!Arrays.deepEquals(this.points, points)) {
             this.updatePoints(points);
         }
@@ -427,7 +416,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      * @throws TypeError (Java's NullPointerException) if <code>dashPattern</code> is null and the customized pattern is not
      */
     public setDashPattern(dashPattern: number[] | null): void {
-        dashPattern = dashPattern != null ? Polyline.floatArray(dashPattern) : null; // Java's float [] parameter (Polyline.java:416, defect 328)
+        dashPattern = dashPattern != null ? Float.toFloatArray(dashPattern) : null; // Java's float [] parameter (Polyline.java:416, defect 328)
         if (this.dashStyle !== Polyline.DashStyle.CUSTOMIZED) {
             // Java's DashStyle.values(), in their declaration order
             const dashStyles = [Polyline.DashStyle.SOLID, Polyline.DashStyle.DOT, Polyline.DashStyle.DASH, Polyline.DashStyle.DASH_DOT,

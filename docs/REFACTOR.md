@@ -831,6 +831,46 @@ Each line: what was decided; why; the cost if it was wrong. Each can be undone.
   there; no nested namespace has a branch at its closing brace (a test pins it). Cost if wrong: a nested namespace's closing brace would count as real
   where tsc maps another way; none of the 5 nested namespaces in the tree (`HomeController3D.ts` 2, `PlanController.ts` 3) does.
 - **V3-T1-N:** no core or dist file changed, so no FORK.md defect, no inventory change (`npm run audit:signatures` rewrites it unchanged) and no e2e run.
+- **V3-T2-1 (item 46, `JavaString.trim`):** `JavaString.trim(value)` is `value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "")`, the expression of `Float.parseFloat`
+  (`core.js`), `LabelController.javaTrim` and `Home.parseDouble`, which now call it. Why: OpenJDK 21's `String.trim` removes the chars up to U+0020 at both ends
+  and no other (the test keeps U+00A0, U+2003, U+2028, U+0085, U+1680 and U+FEFF); a null value is a `TypeError`, Java's `NullPointerException`. Cost if
+  wrong: none observable, the three bodies were identical.
+- **V3-T2-2 (item 46, the float arrays):** `Float.toFloatArray(values)` and `Float.toFloatArray2D(values)` return the caller's array when every element is a float
+  (`Object.is`, so `-0` and `NaN` are floats) and otherwise a rounded copy (V1-T7-1). They replace `Polyline.floatArray` and `PolylineController.floatArray`,
+  `Room.floatPoints` and `Polyline.floatPoints`, and `floatRotation` of `ModelMaterialsController` and `ImportedFurnitureWizardController`; each removed body was the
+  bridge's, line for line. A null array throws a `TypeError` (Room's and Polyline's old behaviour); the two rotation setters, whose Java accepts null, keep their own
+  `!= null` test, as do `Polyline.setDashPattern` and `PolylineController.setDashPattern`; `Room.copyOfNewRoomPoints` keeps its `deepCopy` after the bridge, as Java
+  copies there (`Room.java:239`). Cost if wrong: a caller's null would meet the bridge's `TypeError` instead of Java's null handling; the rotation callers are guarded.
+- **V3-T2-3 (item 54, unboxing):** `Float.unbox(value, because)` throws `Cannot invoke "java.lang.Float.floatValue()" because <because> is null` and
+  `Integer.unbox` the `Integer.intValue()` twin; the caller gives what OpenJDK 21's message names (`"this.x"`, `the return value of "Class.method()"`). Nine sites use
+  them: `LabelController` (3 calls), `DimensionLineController.unboxedGetter` and its `pitch` call, `RoomController.heightOf`, `VideoController.getAspectRatioValue`,
+  `BackgroundImageWizardController.finish`, `HomeEnvironment.getVideoHeight`, `HomeXMLHandler.floatValue` and `.intValue`. Checked site by site: all nine messages were the
+  same text apart from the `because` part, which each caller keeps, and `HomeXMLHandler.intValue`'s is the `Integer` one, so the bridge has two functions, not a
+  parameter. Cost if wrong: a message that differs from OpenJDK's would show in the existing tests, which pass unchanged.
+- **V3-T2-4 (item 50):** the witness is `tests/unit/fixtures/home-environment/video-height.txt` (a Java program in its `#` lines, `AspectRatio.java` of bb90e71, 65 lines:
+  5 ratios, 13 widths from 16777217 to `Integer.MAX_VALUE`). Both inner `Math.fround` are observable, because the table's ratios are doubles (`4.0 / 3`) and Java's are floats
+  (`4f / 3`): removing the width's one changes 16777219 at `RATIO_4_3` (12582915 for Java), removing the ratio's one changes 16777218 (12582913). Cost if wrong: none.
+- **V3-T2-5 (item 51):** `withUndoExceptions` now stops at line 0 (`k >= 0`) and throws `withUndoExceptions: the bare Error at line <i> does not follow an "A undo" or "A redo"
+  line (...)` instead of rewriting an exception that follows another action. Why: a bare `Error` after `A modify` is no `CannotUndoException`, and the helper would have
+  named it one. The eight controller tests that use it pass unchanged. Cost if wrong: a future trace with a bare `Error` after another action fails loudly, which is the intent.
+- **V3-T2-6 (item 55, `DimensionLineController`):** six sections of `shape-controllers/java-output.txt` ("DLC fresh xStart" ... "DLC fresh elevationEnd"), each calls the private
+  `setX(Float, boolean)` of one end by reflection (the core's `setX(v, false)`; v differs from the held value, so a fresh `Float` and a comparison by value agree) and then the public
+  setter of the other end, which hands the first the box it has just set, equal to the held one: Java runs the body (the distance is derived again), a comparison by value skips it.
+  Each of the lines `:307`, `:330`, `:353`, `:376`, `:399`, `:422` removed alone turns its own test red and no other. Cost if wrong: none.
+- **V3-T2-7 (item 55, `WallController`):** `setXEnd(..., true)` at `:714` and `:766` is pinned by two scenarios on a vertical wall (`1000 0 1000 100`: the new abscissa
+  `1000 + L * cos(-pi/2)` rounds to the held 1000, and the body derives the length again between the two end point setters). `setYEnd(..., true)` at `:715` and `:767` is not
+  observable alone: when the new ordinate equals the held one the body of `setXEnd` has already derived the length and the distance from the same coordinates, so a second
+  body changes nothing, and when it differs the body runs without the flag. Measured on the core with and without each Y flag: 800 runs of `setLength` and
+  `setDistanceToEndPoint` on 400 random walls, and 120 on horizontal walls near 1e7: no difference in the events or the state, where the X flags differ in 144 of the
+  800. The Y flags stay, as Java's structure; they are equivalent mutants, so the item's "each flag red alone" holds for the X flags and the six `DimensionLineController` ones only.
+  Cost if wrong: a Y flag removed would go unnoticed, with no behaviour change.
+- **V3-T2-8 (item 56):** the scenario token `tex2:<name>` is a second `HomeTexture` of the same catalogue texture, distinct and equal to `tex:<name>`
+  (`HomeTexture.equals`); the walls `a` (`tex:oak`) and `b` (`tex2:oak`) share the pattern `tex:oak`, which only `patternEquals`'s `equals` branch gives (reduced to `===` the new
+  scenario fails). Cost if wrong: none.
+- **V3-T2-9 (item 58):** `scenario-common.mjs` replaces the copies of `readScenarios`, the texture factory, the undo recorder, `BASEBOARD_PROPERTIES` and the baseboard
+  printer; the fixtures' tests pass unchanged and both fixtures were regenerated with OpenJDK 21: the only change is the new scenarios' lines (the old lines identical).
+  Cost if wrong: none.
+- **V3-T2-N:** no copy was wrong against Java, so no defect and no `FORK.md` change.
 
 
 ## Next plan (viewcontroller plan 3): carried from plan 2
@@ -1135,7 +1175,7 @@ dialogs are stubs: item 15)
     fires `SUPPORTED_LANGUAGES` and reruns `initSupportedLanguages`; Java's `Arrays.deepEquals` (`UserPreferences.java:366`) does neither. Page code outside item 14's three lines: carried.
 
 **Found by plan 2, Task 5** (viewcontroller wave)
-46. JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
+46. *Bridge part done in viewcontroller plan 3, Task 2 (V3-T2-1, V3-T2-2): `JavaString.trim` in `core.js`, used by `Float.parseFloat`, `LabelController` and `Home.parseDouble`; the `HomeFurnitureController.ts:783` and `PlanController` lines stay for their tasks (plan 3's `HomeFurnitureController`, plan 4's `PlanController`).* JavaScript's `trim()` where Java calls `String.trim`: it removes every Unicode space (U+00A0, U+2003, U+2028, U+FEFF, ...) and keeps the control characters, where Java's removes the
     characters up to U+0020 and no other. Fixed in `LabelController` (defect 370, a private `javaTrim`). Still in `PlanController.ts:4079`, `:4099` (`room.getName().trim().length > 0`) and `:4938`, `:4957`
     (`selectedPiece.getName().trim().length > 0`), and `HomeFurnitureController.ts:783` (`presetTransformations.trim().split(/\s+/)`): not this plan's files (plans 4 and 3), carried. The expression
     `/^[\x00-\x20]+|[\x00-\x20]+$/g` already has three copies: `core.js:1017` (`Float.parseFloat`), `LabelController.ts:436` (`javaTrim`) and `Home.ts:1848` (`Home.parseDouble`); the trigger "a second class needs
@@ -1166,9 +1206,9 @@ dialogs are stubs: item 15)
     ends about `1e-16` cm from Java's end (plan 3 or later, when a controller's result is compared to the digit).
 
 **Carried from plan 2's task reviews and its final review** (viewcontroller wave; 45 above, `UserPreferences.js:303`, is the other one the task reviews carried)
-50. `HomeEnvironment.getVideoHeight`'s two inner `Math.fround` (`HomeEnvironment.ts:464`, `Math.fround(Math.fround(width) / Math.fround(ratio))`; defect 63) are not pinned: removed, `HomeEnvironment.test.mjs:393`
+50. *Done in viewcontroller plan 3, Task 2 (V3-T2-4): `HomeEnvironment.test.mjs` pins both with 65 widths above 2^24 printed by OpenJDK 21 (`tests/unit/fixtures/home-environment/video-height.txt`); each removed alone turns it red.* `HomeEnvironment.getVideoHeight`'s two inner `Math.fround` (`HomeEnvironment.ts:464`, `Math.fround(Math.fround(width) / Math.fround(ratio))`; defect 63) are not pinned: removed, `HomeEnvironment.test.mjs:393`
     stays green. The witness is known (a width above 2^24 with a ratio that makes the quotient round differently); test-only, predates plan 2.
-51. `withUndoExceptions` (`tests/unit/support/wizard-trace.mjs:237-250`, which eight controller tests use) has no test of its own; it rewrites every `X Error: ` line, whatever raised it, as `CannotUndoException`
+51. *Done in viewcontroller plan 3, Task 2 (V3-T2-5): three tests of its own in `wizard-trace.test.mjs`; the helper now examines line 0 and refuses a bare `Error` that does not follow an `A undo` or `A redo` line.* `withUndoExceptions` (`tests/unit/support/wizard-trace.mjs:237-250`, which eight controller tests use) has no test of its own; it rewrites every `X Error: ` line, whatever raised it, as `CannotUndoException`
     or `CannotRedoException` by the last `A ` line before it, and that search stops at `k > 0`, so an exception on the first line is never examined. Test-support hardening: a test file for it, and a check that the
     line it rewrites follows an `A undo` or `A redo`.
 52. Item 44 has no test: the probe of defect 356's commit (`5c3de73`) dropped the levels that show the divergence (an elevation index of `Integer.MAX_VALUE`), so no committed scenario records it. Add one
@@ -1176,18 +1216,18 @@ dialogs are stubs: item 15)
 53. Undo and redo tests that record the model's own events: the fixtures of Tasks 5-7 print `M` lines (119 in `shape-controllers`, 180 in `wall-controller`, 141 in `room-controller`: the model's events in Java's
     order), but `environment-controllers` and `level-preferences-controllers` have none (0): `Home3DAttributesController`, `CompassController`, `ObserverCameraController` and `LevelController` undo and redo tests compare
     states (ruling V2-FR-2). Plan 3's undo and redo tests record `M` lines from the start; the plan 2 files can gain them in the same pass.
-54. One `Java` unboxing helper. The NullPointerException of a null `Float` that Java unboxes is written at nine places: `LabelController.unboxed` (`LabelController.ts:424`), `DimensionLineController.unboxed` (`:503`) and
+54. *Done in viewcontroller plan 3, Task 2 (V3-T2-3): `Float.unbox` and `Integer.unbox` in `core.js`, used at the nine places; `HomeXMLHandler.ts:1960` is an `Integer` and uses `Integer.unbox`.* One `Java` unboxing helper. The NullPointerException of a null `Float` that Java unboxes is written at nine places: `LabelController.unboxed` (`LabelController.ts:424`), `DimensionLineController.unboxed` (`:503`) and
     `DimensionLineController.unboxedGetter` (`:703`), and inline messages in `RoomController.heightOf` (`RoomController.ts:1179`), `VideoController.ts:138`, `BackgroundImageWizardController.ts:100`,
     `HomeEnvironment.ts:460` and `HomeXMLHandler.ts:1948`, `:1960`. Plan 3 adds them to one bridge (with item 46's `String.trim`, and the float-array rounding of ruling V2-F) before `HomeFurnitureController` and
     `HomeController` write more.
-55. Single-flag witnesses for the fresh-box flag (defect 384's `fresh`): in `DimensionLineController.ts` (`:307`, `:330`, `:353`, `:376`, `:399`, `:422`, `(fresh && x != null) || !Object.is(...)`) and in
+55. *Done in viewcontroller plan 3, Task 2 (V3-T2-6, V3-T2-7): the six `DimensionLineController` flags and the two `setXEnd` flags of `WallController` (`:714`, `:766`) each turn a test of their own red alone; the two `setYEnd` flags (`:715`, `:767`) cannot be pinned alone, a ruling says why.* Single-flag witnesses for the fresh-box flag (defect 384's `fresh`): in `DimensionLineController.ts` (`:307`, `:330`, `:353`, `:376`, `:399`, `:422`, `(fresh && x != null) || !Object.is(...)`) and in
     `WallController.ts:714-715`, `:766-767` (`setXEnd(..., true)` / `setYEnd(..., true)`), each flag removed alone leaves the tests green, and each pair removed turns them red (the final review's reverts). A scenario per setter
     would pin each.
-56. `WallController.patternEquals`'s `equals` branch (`WallController.ts:183`) is unpinned: reduced to `pattern === other`, all 55 `WallController` tests stay green, because `wall-scenarios.mjs` makes one texture per name
+56. *Done in viewcontroller plan 3, Task 2 (V3-T2-8): the scenario token `tex2:<name>` and the scenario «two distinct textures that are equal are the pattern the walls share».* `WallController.patternEquals`'s `equals` branch (`WallController.ts:183`) is unpinned: reduced to `pattern === other`, all 55 `WallController` tests stay green, because `wall-scenarios.mjs` makes one texture per name
     (`tex:` at `:131`, `pat:` at `:129`) and two walls with the same name share the object. A scenario with two distinct but equal `HomeTexture`s (or `DefaultPatternTexture`s) on two selected walls would pin it.
 57. The core's `UnsupportedOperationException` (`sh3djs/src/core.js:73`, page code) has no `__classes`, so the wall controller's test names it `java.lang.UnsupportedOperationException` itself. Give the bridge its
     `__classes` when `core.js` is next edited.
-58. The scenario interpreters of `tests/unit/support/wall-scenarios.mjs` and `room-scenarios.mjs` repeat their printers (`bb`, the baseboard printer, at `:79` and `:89`, and the property printer). One shared
+58. *Done in viewcontroller plan 3, Task 2 (V3-T2-9): `tests/unit/support/scenario-common.mjs` holds `readScenarios`, `textureNamed`, `undoRecorder`, `baseboardPrinter` and `BASEBOARD_PROPERTIES`; the property printers differ per controller and stay in their interpreters.* The scenario interpreters of `tests/unit/support/wall-scenarios.mjs` and `room-scenarios.mjs` repeat their printers (`bb`, the baseboard printer, at `:79` and `:89`, and the property printer). One shared
     module, before plan 3 writes a third interpreter.
 59. Review Focus 5 (the plan's) named "adding and deleting levels"; none of that is in `LevelController.java`. They are `PlanController.addLevel`, `addLevelAtSameElevation` and `deleteSelectedLevel`
     (`PlanController.java:3744-3758`, `:4050`), plan 4's file: plan 2 pinned only the modifying and moving of levels (ruling V2-FR-3).

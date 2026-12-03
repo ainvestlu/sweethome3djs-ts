@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import { loadCore, plain } from '../../support/core.mjs';
 
 const page = loadCore();
@@ -405,6 +406,27 @@ test('HomeEnvironment.getVideoHeight divides in floats, as Java does (defect 63)
       assert.equal(environment.getVideoHeight(), height, `${name} ${width}`);
     }
   }
+});
+
+test('HomeEnvironment.getVideoHeight rounds the width and the ratio to floats before it divides, for a width above 2^24 (defect 63, item 50)', () => {
+  // HE:537-539: an int divided by a Float: the int is converted to a float (JLS 5.6.2), so width 16777217 is 16777216f, and the ratio is the
+  // Float of AspectRatio.java:29-34 (4f / 3, 16f / 9, 2.4f). Every height below is printed by OpenJDK 21, by the program in the "#" lines of
+  // tests/unit/fixtures/home-environment/video-height.txt. A division in doubles, or of the unrounded width, gives another integer for
+  // some of them (e.g. RATIO_4_3 at 16777219: Java 12582915, the double quotient rounds to 12582914).
+  const lines = readFileSync(new URL('../../fixtures/home-environment/video-height.txt', import.meta.url), 'utf8').split('\n')
+    .filter((line) => line !== '' && !line.startsWith('#'));
+  assert.equal(lines.length, 65);
+  const environment = new HomeEnvironment('env-height-big');
+  const heard = [];
+  for (const line of lines) {
+    const [name, width, height] = line.split(' ');
+    environment.setVideoAspectRatio(AspectRatio[name]);
+    environment.setVideoWidth(Number(width));
+    if (environment.getVideoHeight() !== Number(height)) {
+      heard.push(line);
+    }
+  }
+  assert.deepEqual(heard, []);
 });
 
 test('HomeEnvironment.getVideoHeight throws Java\'s NullPointerException when the held ratio has no value (item 5)', () => {

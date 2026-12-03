@@ -103,3 +103,18 @@ test('JavaString.split refuses a regex outside its one case, and a null value th
   }
   assert.throws(() => JavaString.split(null, ' '), (e) => e instanceof PageTypeError);
 });
+
+// JavaString.trim (viewcontroller plan 3, ruling V3-C, item 46): java.lang.String.trim removes the chars <= U+0020 at both ends
+// (OpenJDK 21 StringLatin1.trim / StringUTF16.trim), where JavaScript's trim removes the Unicode spaces and keeps the controls.
+test('JavaString.trim removes U+0000 to U+0020 at both ends and no other character (java.lang.String.trim)', () => {
+  assert.equal(JavaString.trim('  a b  '), 'a b');
+  assert.equal(JavaString.trim('\u0000\u0001\t\n\r\u001f x \u0000'), 'x');
+  for (const kept of [' ', ' ', '﻿', ' ', '\u0085', ' ']) {
+    assert.equal(JavaString.trim(kept + 'x' + kept), kept + 'x' + kept); // JavaScript's trim would remove each of them
+  }
+  assert.equal(JavaString.trim('\u0000  x  \u0000'), '  x  ');
+  assert.equal(JavaString.trim('   \u0000 \n'), '');
+  assert.equal(JavaString.trim(''), '');
+  assert.equal(JavaString.trim('abc'), 'abc');
+  assert.throws(() => JavaString.trim(null), (e) => e instanceof PageTypeError);
+});

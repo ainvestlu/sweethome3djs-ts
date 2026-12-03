@@ -291,6 +291,8 @@ declare namespace Collator {
  * @private
  */
 declare namespace JavaString {
+    /** Returns Java's <code>value.trim()</code>: the characters up to U+0020 removed at both ends, and no other. */
+    function trim(value: string): string;
     /** Returns the hash code of <code>value</code>, java.lang.String.hashCode (an int). */
     function hashCode(value: string): number;
     /**
@@ -355,6 +357,8 @@ declare namespace Integer {
      * NumberFormatException with Java's message.
      */
     function parseInt(text: string, radix?: number): number;
+    /** Returns <code>value</code> as Java unboxes an <code>Integer</code>: a null one throws OpenJDK 21's NullPointerException, <code>because</code> being what its message names. */
+    function unbox(value: number | null, because: string): number;
 }
 
 /**
@@ -404,6 +408,18 @@ declare namespace Float {
      * its NumberFormatException with Java's message; a null text throws Java's NullPointerException, a TypeError.
      */
     function parseFloat(text: string): number;
+    /**
+     * Returns <code>values</code> as the floats Java's <code>float []</code> holds: the array itself when every element already is a
+     * float, else a copy of the rounded elements. A null array throws a TypeError.
+     */
+    function toFloatArray(values: number[]): number[];
+    /** As <code>toFloatArray</code>, for Java's <code>float [][]</code> (the rows of a rounded copy are copied too). */
+    function toFloatArray2D(values: number[][]): number[][];
+    /**
+     * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws OpenJDK 21's NullPointerException,
+     * <code>because</code> being what its message names (<code>"this.x"</code>, <code>the return value of "C.m()"</code>).
+     */
+    function unbox(value: number | null, because: string): number;
 }
 
 /**

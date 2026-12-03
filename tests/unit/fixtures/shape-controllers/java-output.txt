@@ -1077,6 +1077,28 @@
 #     });
 #     line("S " + dcState(cn));
 #
+#     // One section per flag of the core's `fresh` parameter (item 55), each reached by a private setter of a pair and then the pair's other, public setter:
+#     // the private setX(Float, boolean) of a start or end point is called with a Float that is not the held one (a JS caller's setX(v, false) compares by value; v
+#     // always differs from the held value here, so the two agree), leaving the pair's coordinates apart; the public setter of the other end then hands the
+#     // first one the box it just set (DimensionLineController.java:327-329, :345, :363, :381, :399, :417 and their twins), equal to the held value: Java runs the
+#     // body, which derives the distance again, where a comparison by value would skip it.
+#     for (final String[] k : new String[][] {{"ELEVATION", "setXStart", "setXEnd", "xStart"}, {"ELEVATION", "setYStart", "setYEnd", "yStart"},
+#         {"PLAN", "setElevationStart", "setElevationEnd", "elevationStart"}, {"ELEVATION", "setXEnd", "setXStart", "xEnd"},
+#         {"ELEVATION", "setYEnd", "setYStart", "yEnd"}, {"PLAN", "setElevationEnd", "setElevationStart", "elevationEnd"}}) {
+#       section("DLC fresh " + k[3]);
+#       final DimensionLineController cs = new DimensionLineController(new Home(), 100f, 200f, new Prefs(), factory(), null);
+#       listenAll(cs, DimensionLineController.Property.class, "E");
+#       act("setOrientation " + k[0], () -> cs.setOrientation(DimensionLineController.DimensionLineOrientation.valueOf(k[0])));
+#       line("S " + dcState(cs));
+#       act(k[1] + "(5, false) then " + k[2] + "(5)", () -> {
+#         Method m = DimensionLineController.class.getDeclaredMethod(k[1], Float.class, boolean.class);
+#         m.setAccessible(true);
+#         m.invoke(cs, Float.valueOf(5f), false);
+#         DimensionLineController.class.getMethod(k[2], Float.class).invoke(cs, Float.valueOf(5f));
+#       });
+#       line("S " + dcState(cs));
+#     }
+#
 #     section("DLC created line");
 #     // the protected createDimensionLine(float x7) ignores its arguments, adds the line of the edited values, and unboxes them
 #     act("a controller of no line", () -> new SubDimension(new Home()).make());
@@ -2427,6 +2449,72 @@ E DISTANCE_TO_END_POINT 250.0 null
 E ORIENTATION DIAGONAL ELEVATION
 E Y_START 200.0 null
 S xs=100.0 ys=null es=0.0 xe=100.0 ye=null ee=250.0 dist=null editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+@ DLC fresh xStart
+A setOrientation ELEVATION
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A setXStart(5, false) then setXEnd(5)
+E X_START 100.0 5.0
+E DISTANCE_TO_END_POINT 250.0 267.4416
+E X_END 100.0 5.0
+E DISTANCE_TO_END_POINT 267.4416 250.0
+S xs=5.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+@ DLC fresh yStart
+A setOrientation ELEVATION
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A setYStart(5, false) then setYEnd(5)
+E Y_START 200.0 5.0
+E DISTANCE_TO_END_POINT 250.0 317.05676
+E Y_END 200.0 5.0
+E DISTANCE_TO_END_POINT 317.05676 250.0
+S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=5.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+@ DLC fresh elevationStart
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E PITCH -1.5707964 0.0
+E ELEVATION_END 250.0 0.0
+E DISTANCE_TO_END_POINT 250.0 0.0
+E X_END 100.0 350.0
+E DISTANCE_TO_END_POINT 0.0 250.0
+S xs=100.0 ys=200.0 es=0.0 xe=350.0 ye=200.0 ee=0.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setElevationStart(5, false) then setElevationEnd(5)
+E ELEVATION_START 0.0 5.0
+E DISTANCE_TO_END_POINT 250.0 250.04999
+E ELEVATION_END 0.0 5.0
+E DISTANCE_TO_END_POINT 250.04999 250.0
+S xs=100.0 ys=200.0 es=5.0 xe=350.0 ye=200.0 ee=5.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+@ DLC fresh xEnd
+A setOrientation ELEVATION
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A setXEnd(5, false) then setXStart(5)
+E X_END 100.0 5.0
+E DISTANCE_TO_END_POINT 250.0 267.4416
+E X_START 100.0 5.0
+E DISTANCE_TO_END_POINT 267.4416 250.0
+S xs=5.0 ys=200.0 es=0.0 xe=5.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+@ DLC fresh yEnd
+A setOrientation ELEVATION
+S xs=100.0 ys=200.0 es=0.0 xe=100.0 ye=200.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+A setYEnd(5, false) then setYStart(5)
+E Y_END 200.0 5.0
+E DISTANCE_TO_END_POINT 250.0 317.05676
+E Y_START 200.0 5.0
+E DISTANCE_TO_END_POINT 317.05676 250.0
+S xs=100.0 ys=5.0 es=0.0 xe=100.0 ye=5.0 ee=250.0 dist=250.0 editable=true orient=ELEVATION off=20.0 size=18.0 color=null v3d=true pitch=-1.5707964
+@ DLC fresh elevationEnd
+A setOrientation PLAN
+E ORIENTATION ELEVATION PLAN
+E PITCH -1.5707964 0.0
+E ELEVATION_END 250.0 0.0
+E DISTANCE_TO_END_POINT 250.0 0.0
+E X_END 100.0 350.0
+E DISTANCE_TO_END_POINT 0.0 250.0
+S xs=100.0 ys=200.0 es=0.0 xe=350.0 ye=200.0 ee=0.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
+A setElevationEnd(5, false) then setElevationStart(5)
+E ELEVATION_END 0.0 5.0
+E DISTANCE_TO_END_POINT 250.0 250.04999
+E ELEVATION_START 0.0 5.0
+E DISTANCE_TO_END_POINT 250.04999 250.0
+S xs=100.0 ys=200.0 es=5.0 xe=350.0 ye=200.0 ee=5.0 dist=250.0 editable=true orient=PLAN off=20.0 size=18.0 color=null v3d=true pitch=0.0
 @ DLC created line
 A a controller of no line
 X java.lang.NullPointerException: Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.getXStart()" is null

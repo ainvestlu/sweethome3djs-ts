@@ -95,10 +95,8 @@ class BackgroundImageWizardController extends WizardController<BackgroundImageWi
         const oldImage = selectedLevel != null ? selectedLevel.getBackgroundImage() : this.home.getBackgroundImage();
         const scaleDistancePoints = this.getScaleDistancePoints();
         // Java unboxes the Float scale distance (defect 305)
-        const scaleDistance = this.getScaleDistance();
-        if (scaleDistance == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()" is null');
-        }
+        const scaleDistance = Float.unbox(this.getScaleDistance(),
+            'the return value of "com.eteks.sweethome3d.viewcontroller.BackgroundImageWizardController.getScaleDistance()"');
         const image = new BackgroundImage(this.getImage(), scaleDistance, scaleDistancePoints[0][0], scaleDistancePoints[0][1],
             scaleDistancePoints[1][0], scaleDistancePoints[1][1], this.getXOrigin(), this.getYOrigin());
         if (selectedLevel != null) {

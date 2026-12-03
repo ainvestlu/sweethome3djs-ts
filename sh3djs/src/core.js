@@ -681,6 +681,18 @@ JavaString.split = function(value, regex, limit) {
   return parts;
 }
 
+/**
+ * Returns <code>value.trim()</code> as Java's <code>String.trim</code> does: the characters up to U+0020 are removed at both ends and no
+ * other (JavaScript's <code>trim</code> removes the no-break space U+00A0, U+2003, U+2028, U+FEFF and the other Unicode spaces, and keeps
+ * the control characters). An all-space string gives the empty one. A null value throws a TypeError, as Java's NullPointerException.
+ * Adapted from java.lang.String.trim (OpenJDK 21: StringLatin1.trim and StringUTF16.trim remove the chars <= ' ')
+ * @param {string} value
+ * @return {string}
+ */
+JavaString.trim = function(value) {
+  return value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+}
+
 
 /**
  * Enum class: the constants of a TypeScript numeric enum, as those of a Java enum.
@@ -1014,7 +1026,7 @@ Float.parseFloat = function(text) {
     throw new TypeError('Cannot invoke "String.trim()" because "in" is null');
   }
   var exact = Float.exact();
-  var trimmed = text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+  var trimmed = JavaString.trim(text);
   if (trimmed.length === 0) {
     throw new NumberFormatException("empty String");
   }
@@ -1090,6 +1102,57 @@ Float.parseFloat = function(text) {
   }
   var digitsValue = BigInt(digits);
   return signed(exact.roundToFloat(digitsValue * exact.powerOfTen(Math.max(power, 0)), exact.powerOfTen(Math.max(-power, 0))));
+}
+
+
+/**
+ * Returns <code>values</code> as the floats Java's <code>float []</code> holds: the array itself when every element already is a float
+ * (Java keeps the caller's reference where it does not copy), otherwise a copy of the elements rounded to floats (<code>-0</code> and
+ * <code>NaN</code> are floats and stay). A null array throws a TypeError, as Java's NullPointerException.
+ * @param {number[]} values
+ * @return {number[]}
+ */
+Float.toFloatArray = function(values) {
+  var rounded = values.map(function(value) {
+    return Math.fround(value);
+  });
+  return values.every(function(value, i) {
+    return Object.is(value, rounded[i]);
+  }) ? values : rounded;
+}
+
+/**
+ * Returns <code>values</code> as the floats Java's <code>float [][]</code> holds: the array itself when every element already is a
+ * float, otherwise a copy of the elements rounded to floats (the rows are copied too). A null array throws a TypeError.
+ * @param {number[][]} values
+ * @return {number[][]}
+ */
+Float.toFloatArray2D = function(values) {
+  var rounded = values.map(function(row) {
+    return row.map(function(value) {
+      return Math.fround(value);
+    });
+  });
+  return values.every(function(row, i) {
+    return row.every(function(value, j) {
+      return Object.is(value, rounded[i][j]);
+    });
+  }) ? values : rounded;
+}
+
+/**
+ * Returns <code>value</code> as Java unboxes a <code>Float</code> (<code>floatValue()</code>): a null one throws the
+ * NullPointerException OpenJDK 21 gives, <code>because</code> being what its helpful message names (<code>"this.x"</code>, or
+ * <code>the return value of "Class.method()"</code>).
+ * @param {number|null} value
+ * @param {string} because
+ * @return {number}
+ */
+Float.unbox = function(value, because) {
+  if (value == null) {
+    throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
+  }
+  return value;
 }
 
 
@@ -1188,6 +1251,20 @@ var Integer = {}
  */
 Integer.parseInt = function(text, radix) {
   return Number(parseJavaInteger(text, radix === undefined ? 10 : radix, BigInt(-2147483648), BigInt(2147483647)));
+}
+
+/**
+ * Returns <code>value</code> as Java unboxes an <code>Integer</code> (<code>intValue()</code>): a null one throws the
+ * NullPointerException OpenJDK 21 gives, <code>because</code> being what its helpful message names.
+ * @param {number|null} value
+ * @param {string} because
+ * @return {number}
+ */
+Integer.unbox = function(value, because) {
+  if (value == null) {
+    throw new TypeError('Cannot invoke "java.lang.Integer.intValue()" because ' + because + ' is null');
+  }
+  return value;
 }
 
 /**

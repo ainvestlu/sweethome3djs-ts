@@ -227,11 +227,6 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * Returns <code>points</code> as the floats Java's <code>float [][]</code> holds: the array itself when every coordinate already
      * is a float (Java keeps the caller's reference where it does not copy), else a copy of the rounded coordinates (ruling V1-T7-1).
      */
-    private static floatPoints(points: number[][]): number[][] {
-        const rounded = points.map((point) => point.map((coordinate) => Math.fround(coordinate)));
-        return points.every((point, i) => point.every((coordinate, j) => Object.is(coordinate, rounded[i][j]))) ? points : rounded;
-    }
-
     /**
      * Returns a copy of the points of a new room.
      * @throws IllegalStateException if <code>points</code> holds fewer than two points
@@ -240,7 +235,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         if (points.length <= 1) {
             throw new IllegalStateException("Room points must containt at least two points");
         }
-        return Room.deepCopy(Room.floatPoints(points));
+        return Room.deepCopy(Float.toFloatArray2D(points));
     }
 
     /**
@@ -249,7 +244,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * change notification.
      */
     public setPoints(points: number[][]): void {
-        points = Room.floatPoints(points); // Java's float [][] parameter (Room.java:239, defect 326)
+        points = Float.toFloatArray2D(points); // Java's float [][] parameter (Room.java:239, defect 326)
         if (!Arrays.deepEquals(this.points, points)) {
             this.updatePoints(points);
         }

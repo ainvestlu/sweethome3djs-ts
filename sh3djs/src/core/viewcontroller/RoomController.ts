@@ -1174,11 +1174,7 @@ class RoomController implements Controller {
      * NullPointerException for a wall that has none (defect 393).
      */
     private static heightOf(wall: Wall): number {
-        const height: number | null = wall.getHeight();
-        if (height == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of "com.eteks.sweethome3d.model.Wall.getHeight()" is null');
-        }
-        return height;
+        return Float.unbox(wall.getHeight(), 'the return value of "com.eteks.sweethome3d.model.Wall.getHeight()"');
     }
 
     /**

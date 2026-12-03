@@ -353,22 +353,13 @@ class PolylineController implements Controller {
      */
     public setDashPattern(dashPattern: number[] | null): void {
         if (dashPattern != null) {
-            dashPattern = PolylineController.floatArray(dashPattern);
+            dashPattern = Float.toFloatArray(dashPattern);
         }
         if (!Arrays.equals(dashPattern, this.dashPattern)) {
             const oldDashPattern = this.dashPattern;
             this.dashPattern = dashPattern;
             this.propertyChangeSupport.firePropertyChange("DASH_PATTERN", oldDashPattern, dashPattern);
         }
-    }
-
-    /**
-     * Returns <code>values</code> as the floats Java's <code>float []</code> holds: the array itself when every element already is a float
-     * (Java keeps the caller's reference), else a copy of the rounded elements (ruling V1-T7-1; the shape of <code>Polyline.floatArray</code>).
-     */
-    private static floatArray(values: number[]): number[] {
-        const rounded = values.map((value) => Math.fround(value));
-        return values.every((value, i) => Object.is(value, rounded[i])) ? values : rounded;
     }
 
     /** Returns the edited dash pattern. */

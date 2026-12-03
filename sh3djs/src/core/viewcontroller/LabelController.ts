@@ -369,13 +369,13 @@ class LabelController implements Controller {
         } else {
             const text = this.getText();
 
-            if (text != null && LabelController.javaTrim(text).length > 0) { // String.trim (defect 370)
+            if (text != null && JavaString.trim(text).length > 0) { // String.trim (defect 370)
                 // Apply modification
                 const oldSelection = this.home.getSelectedItems();
                 const basePlanLocked = this.home.isBasePlanLocked();
                 const allLevelsSelection = this.home.isAllLevelsSelection();
                 // Java unboxes the point (defect 371)
-                const label = this.createLabel(text, LabelController.unboxed(this.x, '"this.x"'), LabelController.unboxed(this.y, '"this.y"'));
+                const label = this.createLabel(text, Float.unbox(this.x, '"this.x"'), Float.unbox(this.y, '"this.y"'));
                 const alignment = this.getAlignment();
                 const fontName = this.getFontName();
                 const fontSize = this.getFontSize();
@@ -400,7 +400,7 @@ class LabelController implements Controller {
 
                 label.setColor(this.getColor());
                 label.setPitch(this.getPitch());
-                label.setElevation(LabelController.unboxed(this.getElevation(),
+                label.setElevation(Float.unbox(this.getElevation(),
                     'the return value of "com.eteks.sweethome3d.viewcontroller.LabelController.getElevation()"')); // Java unboxes it (defect 371)
                 // Unlock base plan if label is a part of it
                 const newBasePlanLocked = basePlanLocked && !this.isLabelPartOfBasePlan(label);
@@ -415,25 +415,6 @@ class LabelController implements Controller {
                 }
             }
         }
-    }
-
-    /**
-     * Returns <code>value</code> as Java unboxes a <code>Float</code>: a null one throws the <code>NullPointerException</code> OpenJDK 21 gives,
-     * <code>because</code> being what its message names (the field, the local or the call).
-     */
-    private static unboxed(value: number | null, because: string): number {
-        if (value == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because ' + because + ' is null');
-        }
-        return value;
-    }
-
-    /**
-     * Returns <code>text</code> as <code>String.trim</code> trims it: the characters up to U+0020 are removed at both ends, and no other
-     * (JavaScript's <code>trim</code> removes the no-break space and the other Unicode spaces and keeps the control characters, defect 370).
-     */
-    private static javaTrim(text: string): string {
-        return text.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
     }
 
     /** Adds label to home and selects it; public (Java's private static) because the undoable edit calls it. */
@@ -463,7 +444,7 @@ class LabelController implements Controller {
         const selectedLabels = Home.getLabelsSubList(oldSelection);
         if (selectedLabels.length !== 0) {
             let text = this.getText();
-            if (text != null && LabelController.javaTrim(text).length === 0) { // String.trim (defect 370)
+            if (text != null && JavaString.trim(text).length === 0) { // String.trim (defect 370)
                 text = null;
             }
             const alignment = this.getAlignment();

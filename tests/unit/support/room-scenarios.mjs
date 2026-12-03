@@ -24,39 +24,20 @@
 // line when it throws. A wall the scenario did not name (a split wall) is printed as n1, n2, ... in the order it is first printed.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
+import { BASEBOARD_PROPERTIES, baseboardPrinter, readScenarios, textureNamed, undoRecorder } from './scenario-common.mjs';
 
 const INT_PROPERTIES = new Set(['FLOOR_COLOR', 'CEILING_COLOR', 'WALL_SIDES_COLOR', 'COLOR']);
 const CONTROLLER_PROPERTIES = ['NAME', 'AREA_VISIBLE', 'FLOOR_VISIBLE', 'FLOOR_COLOR', 'FLOOR_PAINT', 'FLOOR_SHININESS', 'CEILING_VISIBLE', 'CEILING_COLOR',
   'CEILING_PAINT', 'CEILING_SHININESS', 'CEILING_FLAT', 'SPLIT_SURROUNDING_WALLS', 'WALL_SIDES_COLOR', 'WALL_SIDES_PAINT', 'WALL_SIDES_SHININESS',
   'WALL_SIDES_BASEBOARD'];
-const BASEBOARD_PROPERTIES = ['VISIBLE', 'COLOR', 'PAINT', 'HEIGHT', 'MAX_HEIGHT', 'THICKNESS'];
 
-/** The scenarios of the text of scenarios.txt: [{ name, commands }]. */
-export function readScenarios(text) {
-  const scenarios = [];
-  for (const line of text.split('\n')) {
-    if (line.startsWith('#') || line.trim() === '') {
-      continue;
-    } else if (line.startsWith('@ ')) {
-      scenarios.push({ name: line.slice(2).trim(), commands: [] });
-    } else {
-      scenarios[scenarios.length - 1].commands.push(line.trim());
-    }
-  }
-  return scenarios;
-}
+export { readScenarios };
 
 /** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
 export function playScenario(page, commands, makePreferences) {
   const t = tracer(page);
-  const { RoomController, Home, Wall, Room, Level, Baseboard, CatalogTexture, URLContent, HomeTexture } = page;
-  const textures = new Map();
-  const tex = (name) => {
-    if (!textures.has(name)) {
-      textures.set(name, new HomeTexture(new CatalogTexture(name, new URLContent(`file:/${name}.png`), 10, 10)));
-    }
-    return textures.get(name);
-  };
+  const { RoomController, Home, Wall, Room, Level, Baseboard } = page;
+  const tex = textureNamed(page);
   const items = new Map();
   const levels = new Map();
   const extra = new Map();
@@ -75,18 +56,9 @@ export function playScenario(page, commands, makePreferences) {
   const prefs = makePreferences(t);
   prefs.setNewWallBaseboardThickness(1);
   prefs.setNewWallBaseboardHeight(7);
-  const edits = [];
-  const undo = new page.javax.swing.undo.UndoableEditSupport();
-  undo.addUndoableEditListener({
-    undoableEditHappened(ev) {
-      const edit = ev.getEdit();
-      edits.push(edit);
-      t.line(`U posted ${edit.getPresentationName()} undo=${edit.getUndoPresentationName()} redo=${edit.getRedoPresentationName()}`
-        + ` significant=${edit.isSignificant()}`);
-    },
-  });
+  const { undo, edits } = undoRecorder(page, t);
   let c = null;
-  const bb = (b) => (b == null ? 'null' : `BB(${t.float(b.getThickness())}/${t.float(b.getHeight())}/${b.getColor()}/${v('X', b.getTexture())})`);
+  const bb = baseboardPrinter(t, (kind, o) => v(kind, o));
   /** A value as the program prints it, <code>kind</code> being the property or the getter it comes from. */
   function v(kind, o) {
     if (o == null) {

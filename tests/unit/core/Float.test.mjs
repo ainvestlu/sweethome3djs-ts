@@ -162,3 +162,55 @@ test('Float.parseFloat refuses as Java does: NumberFormatException with Java\'s 
   assert.throws(() => Float.parseFloat(null), (exception) => exception instanceof vm.runInContext('TypeError', page)
     && exception.message === 'Cannot invoke "String.trim()" because "in" is null');
 });
+
+// Float.toFloatArray, Float.toFloatArray2D and Float.unbox (viewcontroller plan 3, ruling V3-C, item 46 and 54): the shared bridges of the
+// private copies of Room, Polyline, PolylineController, ModelMaterialsController, ImportedFurnitureWizardController (the float arrays)
+// and of the nine unboxing sites. Java semantics: a float [] parameter holds floats; JavaScript's numbers are rounded by Math.fround
+// (the (float) cast), the caller's array being kept when nothing changes (V1-T7-1). Messages: OpenJDK 21's helpful NPE text.
+const PageTypeErrorF = vm.runInContext('TypeError', page);
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('Float.toFloatArray keeps the caller\'s array when every element is a float, -0 and NaN included', () => {
+  const floats = [0.5, -0, NaN, Math.fround(0.1), Infinity];
+  assert.equal(Float.toFloatArray(floats), floats);
+  const empty = [];
+  assert.equal(Float.toFloatArray(empty), empty);
+});
+
+test('Float.toFloatArray returns a copy of the rounded elements when one is not a float, leaving the caller\'s array as it was', () => {
+  const values = [0.5, 0.1, NaN, -0];
+  const result = Float.toFloatArray(values);
+  assert.notEqual(result, values);
+  assert.equal(result[1], Math.fround(0.1));
+  assert.ok(Object.is(result[2], NaN) && Object.is(result[3], -0) && result[0] === 0.5);
+  assert.equal(values[1], 0.1);
+  // a double above the float range rounds to Infinity, one below the smallest float to 0
+  assert.deepEqual(Array.from(Float.toFloatArray([1e40, 1e-50])), [Infinity, 0]);
+  assert.throws(() => Float.toFloatArray(null), (e) => e instanceof PageTypeErrorF);
+});
+
+test('Float.toFloatArray2D keeps the caller\'s array when every element is a float, else copies the rows rounded', () => {
+  const floats = [[0.5, -0], [NaN, Math.fround(0.1)]];
+  assert.equal(Float.toFloatArray2D(floats), floats);
+  const values = [[0.5, 1], [0.1, 2]];
+  const result = Float.toFloatArray2D(values);
+  assert.notEqual(result, values);
+  assert.notEqual(result[0], values[0]);
+  assert.deepEqual(plain(result), [[0.5, 1], [Math.fround(0.1), 2]]);
+  assert.equal(values[1][0], 0.1);
+  assert.equal(Float.toFloatArray2D([]).length, 0);
+  assert.throws(() => Float.toFloatArray2D(null), (e) => e instanceof PageTypeErrorF);
+});
+
+test('Float.unbox and Integer.unbox return a value and throw Java\'s unboxing NullPointerException for null (OpenJDK 21 message)', () => {
+  assert.equal(Float.unbox(1.5, '"this.x"'), 1.5);
+  assert.ok(Object.is(Float.unbox(-0, '"this.x"'), -0));
+  assert.equal(page.Integer.unbox(7, '"c"'), 7);
+  // printed by OpenJDK 21 for a null Float field `x` and a null Integer returned by a method m()
+  assert.throws(() => Float.unbox(null, '"this.x"'), (e) => e instanceof PageTypeErrorF
+    && e.message === 'Cannot invoke "java.lang.Float.floatValue()" because "this.x" is null');
+  assert.throws(() => Float.unbox(undefined, 'the return value of "A.m()"'), (e) => e.message
+    === 'Cannot invoke "java.lang.Float.floatValue()" because the return value of "A.m()" is null');
+  assert.throws(() => page.Integer.unbox(null, 'the return value of "A.m()"'), (e) => e instanceof PageTypeErrorF
+    && e.message === 'Cannot invoke "java.lang.Integer.intValue()" because the return value of "A.m()" is null');
+});

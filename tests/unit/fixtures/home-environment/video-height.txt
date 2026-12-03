@@ -1,0 +1,90 @@
+# // Prints the data of tests/unit/fixtures/home-environment/video-height.txt, whose "#" lines are this program (viewcontroller wave, plan 3,
+# // Task 2, item 50). HomeEnvironment.getVideoHeight is Math.round(getVideoWidth() / getVideoAspectRatio().getValue()) (HomeEnvironment.java:537-539):
+# // an int divided by a Float, a float division. Each line is "<ratio> <width> <height>" for widths above 2^24 (the first int a float cannot
+# // hold is 16777217), where float(width) differs from the width and the quotient of the ratio's own float shows it.
+# // Regenerate (it needs AspectRatio.java of bb90e71, which reads nothing else, not only the JDK): in a directory holding src/ and tool/
+# // of docs/TESTING.md, "The OpenJDK 21 harness", step 1, with F the fixture:
+# //   sed -n 's/^# \{0,1\}//p' $F > VideoHeightProbe.java
+# //   java -cp tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d out src/sh3d/src/com/eteks/sweethome3d/model/AspectRatio.java VideoHeightProbe.java
+# //   (sed -n '/^#/p' $F; java -cp out VideoHeightProbe) > video-height.new && mv video-height.new $F
+# import com.eteks.sweethome3d.model.AspectRatio;
+#
+# public class VideoHeightProbe {
+#   public static void main(String[] args) {
+#     int[] widths = {16777217, 16777218, 16777219, 16777220, 16777221, 16777223, 16777225, 16777227, 16777233, 16777239, 16777240, 16777241, 2147483647};
+#     for (AspectRatio ratio : AspectRatio.values()) {
+#       Float value = ratio.getValue();
+#       if (value == null || ratio == AspectRatio.SQUARE_RATIO) {
+#         continue;
+#       }
+#       for (int width : widths) {
+#         System.out.println(ratio.name() + " " + width + " " + Math.round(width / value));
+#       }
+#     }
+#   }
+# }
+RATIO_4_3 16777217 12582912
+RATIO_4_3 16777218 12582913
+RATIO_4_3 16777219 12582915
+RATIO_4_3 16777220 12582915
+RATIO_4_3 16777221 12582915
+RATIO_4_3 16777223 12582918
+RATIO_4_3 16777225 12582918
+RATIO_4_3 16777227 12582921
+RATIO_4_3 16777233 12582924
+RATIO_4_3 16777239 12582930
+RATIO_4_3 16777240 12582930
+RATIO_4_3 16777241 12582930
+RATIO_4_3 2147483647 1610612736
+RATIO_3_2 16777217 11184811
+RATIO_3_2 16777218 11184812
+RATIO_3_2 16777219 11184813
+RATIO_3_2 16777220 11184813
+RATIO_3_2 16777221 11184813
+RATIO_3_2 16777223 11184816
+RATIO_3_2 16777225 11184816
+RATIO_3_2 16777227 11184819
+RATIO_3_2 16777233 11184821
+RATIO_3_2 16777239 11184827
+RATIO_3_2 16777240 11184827
+RATIO_3_2 16777241 11184827
+RATIO_3_2 2147483647 1431655808
+RATIO_16_9 16777217 9437184
+RATIO_16_9 16777218 9437185
+RATIO_16_9 16777219 9437186
+RATIO_16_9 16777220 9437186
+RATIO_16_9 16777221 9437186
+RATIO_16_9 16777223 9437188
+RATIO_16_9 16777225 9437188
+RATIO_16_9 16777227 9437191
+RATIO_16_9 16777233 9437193
+RATIO_16_9 16777239 9437197
+RATIO_16_9 16777240 9437197
+RATIO_16_9 16777241 9437197
+RATIO_16_9 2147483647 1207959552
+RATIO_2_1 16777217 8388608
+RATIO_2_1 16777218 8388609
+RATIO_2_1 16777219 8388610
+RATIO_2_1 16777220 8388610
+RATIO_2_1 16777221 8388610
+RATIO_2_1 16777223 8388612
+RATIO_2_1 16777225 8388612
+RATIO_2_1 16777227 8388614
+RATIO_2_1 16777233 8388616
+RATIO_2_1 16777239 8388620
+RATIO_2_1 16777240 8388620
+RATIO_2_1 16777241 8388620
+RATIO_2_1 2147483647 1073741824
+RATIO_24_10 16777217 6990507
+RATIO_24_10 16777218 6990507
+RATIO_24_10 16777219 6990508
+RATIO_24_10 16777220 6990508
+RATIO_24_10 16777221 6990508
+RATIO_24_10 16777223 6990510
+RATIO_24_10 16777225 6990510
+RATIO_24_10 16777227 6990512
+RATIO_24_10 16777233 6990513
+RATIO_24_10 16777239 6990517
+RATIO_24_10 16777240 6990517
+RATIO_24_10 16777241 6990517
+RATIO_24_10 2147483647 894784832

@@ -395,24 +395,12 @@ class ImportedFurnitureWizardController extends WizardController<ImportedFurnitu
      * the array itself when every element already is a float, else a copy of the rounded elements (rulings V1-T7-1, V1-FR-2).
      */
     public setModelRotation(modelRotation: number[][] | null): void {
-        modelRotation = ImportedFurnitureWizardController.floatRotation(modelRotation);
+        modelRotation = modelRotation != null ? Float.toFloatArray2D(modelRotation) : null;
         if (modelRotation !== this.modelRotation) {
             const oldModelRotation = this.modelRotation;
             this.modelRotation = modelRotation;
             this.propertyChangeSupport.firePropertyChange("MODEL_ROTATION", oldModelRotation, modelRotation);
         }
-    }
-
-    /**
-     * Returns <code>rotation</code> as the floats Java's <code>float [][]</code> holds: the array itself when every element already is
-     * a float (Java keeps the caller's reference), else a copy of the rounded elements; null stays null (rulings V1-T7-1, V1-FR-2).
-     */
-    private static floatRotation(rotation: number[][] | null): number[][] | null {
-        if (rotation == null) {
-            return null;
-        }
-        const rounded = rotation.map((row) => row.map((value) => Math.fround(value)));
-        return rotation.every((row, i) => row.every((value, j) => Object.is(value, rounded[i][j]))) ? rotation : rounded;
     }
 
     /** Returns <code>true</code> if edge color materials should be hidden. */

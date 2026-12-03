@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { loadCore } from './core.mjs';
 import { testPreferences } from './controller-doubles.mjs';
-import { isNullAccess, tracer, withoutRuntimeNpeMessages } from './wizard-trace.mjs';
+import { isNullAccess, tracer, withoutRuntimeNpeMessages, withUndoExceptions } from './wizard-trace.mjs';
 
 const page = loadCore();
 const PageTypeError = vm.runInContext('TypeError', page);
@@ -88,4 +88,26 @@ test('viewFactory prints an F line per call and a V line per displayed view, and
     'N GROUND_COLOR 11053224 7',
     'N WALLS_ALPHA 0.0 0.5',
   ]);
+});
+
+test('withUndoExceptions names a bare Error by the "A undo" or "A redo" line before it, the events between them skipped', () => {
+  const lines = ['A undo', 'X Error: ', 'A redo', 'E x', 'E y', 'X Error: ', 'X Error: ', 'A undo twice', 'M z', 'X Error: ', 'X java.lang.NullPointerException: m'];
+  assert.deepEqual(withUndoExceptions(lines), ['A undo', 'X javax.swing.undo.CannotUndoException: null', 'A redo', 'E x', 'E y',
+    'X javax.swing.undo.CannotRedoException: null', 'X javax.swing.undo.CannotRedoException: null', 'A undo twice', 'M z',
+    'X javax.swing.undo.CannotUndoException: null', 'X java.lang.NullPointerException: m']);
+  assert.deepEqual(lines[1], 'X Error: '); // the argument is not changed
+});
+
+test('withUndoExceptions examines line 0: an "A undo" there names the exception after it, and an exception there has no action', () => {
+  assert.deepEqual(withUndoExceptions(['A redo', 'X Error: ']), ['A redo', 'X javax.swing.undo.CannotRedoException: null']);
+  assert.deepEqual(withUndoExceptions(['A undo', 'E x', 'X Error: ']), ['A undo', 'E x', 'X javax.swing.undo.CannotUndoException: null']);
+  assert.throws(() => withUndoExceptions(['X Error: ']), /no action before it/);
+  assert.throws(() => withUndoExceptions(['E x', 'X Error: ']), /no action before it/);
+});
+
+test('withUndoExceptions refuses a bare Error that follows another action than an undo or a redo, and leaves other lines alone', () => {
+  assert.throws(() => withUndoExceptions(['A modify', 'X Error: ']), /does not follow an "A undo" or "A redo" line \(A modify\)/);
+  assert.throws(() => withUndoExceptions(['A undo', 'A modify', 'X Error: ']), /\(A modify\)/);
+  assert.deepEqual(withUndoExceptions(['A modify', 'X Error: x', 'X Error:', 'X java.lang.Error: ']), ['A modify', 'X Error: x', 'X Error:', 'X java.lang.Error: ']);
+  assert.deepEqual(withUndoExceptions([]), []);
 });

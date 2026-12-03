@@ -14,40 +14,22 @@
 //                                       controllers), lbt or rbt (the textures of the baseboard controllers)
 //   state | walls | modify | undo <i> | redo <i> | view
 // A value is null, NaN, a decimal (a Float or float), d:<n> (a double: the Java program passes the float it casts to), in:<n> (n inches in centimetres), c:<hex> (an Integer colour), true or false, e:<NAME> (a
-// constant of the enum the method takes), tex:<name> (a texture), pat:<name> (a pattern with no equals of its own: Object.equals, the identity), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
+// constant of the enum the method takes), tex:<name> (a texture), tex2:<name> (a second texture, distinct from tex:<name> and equal to it), pat:<name> (a pattern with no equals of its own: Object.equals, the identity), bb:<thickness>,<height>,<hex colour>|-,<texture>|- (a baseboard), or a wall id.
 // A boxed argument equal to the value the getter of the setter holds is passed as the held box by the Java program, as a JS caller has no
 // boxes (V1-T6-1): the core compares by value. An "A" line is printed for each command, an "X" line when it throws.
 import { pageArray } from './core.mjs';
 import { tracer } from './wizard-trace.mjs';
+import { BASEBOARD_PROPERTIES, baseboardPrinter, readScenarios, textureNamed, undoRecorder } from './scenario-common.mjs';
 
 const INT_PROPERTIES = new Set(['LEFT_SIDE_COLOR', 'RIGHT_SIDE_COLOR', 'TOP_COLOR', 'COLOR']);
 
-/** The scenarios of the text of scenarios.txt: [{ name, commands }]. */
-export function readScenarios(text) {
-  const scenarios = [];
-  for (const line of text.split('\n')) {
-    if (line.startsWith('#') || line.trim() === '') {
-      continue;
-    } else if (line.startsWith('@ ')) {
-      scenarios.push({ name: line.slice(2).trim(), commands: [] });
-    } else {
-      scenarios[scenarios.length - 1].commands.push(line.trim());
-    }
-  }
-  return scenarios;
-}
+export { readScenarios };
 
 /** The lines the core prints for the <code>commands</code> of one scenario, in the Java program's format. */
 export function playScenario(page, commands, makePreferences) {
   const t = tracer(page);
-  const { WallController, Home, Wall, Baseboard, CatalogTexture, URLContent, HomeTexture } = page;
-  const textures = new Map();
-  const tex = (name) => {
-    if (!textures.has(name)) {
-      textures.set(name, new HomeTexture(new CatalogTexture(name, new URLContent(`file:/${name}.png`), 10, 10)));
-    }
-    return textures.get(name);
-  };
+  const { WallController, Home, Wall, Baseboard } = page;
+  const tex = textureNamed(page);
   // a TextureImage with no equals of its own (HomeTexture, CatalogTexture and DefaultPatternTexture all have one): Object.equals, the identity
   const plains = new Map();
   const plain = (name) => {
@@ -63,20 +45,11 @@ export function playScenario(page, commands, makePreferences) {
   prefs.setNewWallBaseboardThickness(1);
   prefs.setNewWallBaseboardHeight(7);
   prefs.v.wallPattern = tex('pat');
-  const edits = [];
-  const undo = new page.javax.swing.undo.UndoableEditSupport();
-  undo.addUndoableEditListener({
-    undoableEditHappened(ev) {
-      const edit = ev.getEdit();
-      edits.push(edit);
-      t.line(`U posted ${edit.getPresentationName()} undo=${edit.getUndoPresentationName()} redo=${edit.getRedoPresentationName()}`
-        + ` significant=${edit.isSignificant()}`);
-    },
-  });
+  const { undo, edits } = undoRecorder(page, t);
   let c = null;
   const ENUMS = { Paint: WallController.WallPaint, Shape: WallController.WallShape, BaseboardPaint: page.BaseboardChoiceController.BaseboardPaint };
   const enumOf = (method) => (method === 'setShape' ? ENUMS.Shape : method === 'setPaint' ? ENUMS.BaseboardPaint : ENUMS.Paint);
-  const bb = (b) => (b == null ? 'null' : `BB(${t.float(b.getThickness())}/${t.float(b.getHeight())}/${b.getColor()}/${v('X', b.getTexture())})`);
+  const bb = baseboardPrinter(t, (kind, o) => v(kind, o));
   /** A value as the program prints it, <code>kind</code> being the property or the getter it comes from. */
   function v(kind, o) {
     if (o == null) {
@@ -128,6 +101,8 @@ export function playScenario(page, commands, makePreferences) {
       return method.endsWith('PropertyChangeListener') ? tk.slice(2) : enumOf(method)[tk.slice(2)]; // a property of a controller is its name
     } else if (tk.startsWith('pat:')) {
       return plain(tk.slice(4));
+    } else if (tk.startsWith('tex2:')) {
+      return tex(tk.slice(5), 2);
     } else if (tk.startsWith('tex:')) {
       return tex(tk.slice(4));
     } else if (tk.startsWith('bb:')) {
@@ -146,7 +121,6 @@ export function playScenario(page, commands, makePreferences) {
   const CONTROLLER_PROPERTIES = ['X_START', 'Y_START', 'X_END', 'Y_END', 'LENGTH', 'DISTANCE_TO_END_POINT', 'EDITABLE_POINTS', 'LEFT_SIDE_COLOR', 'LEFT_SIDE_PAINT',
     'LEFT_SIDE_SHININESS', 'RIGHT_SIDE_COLOR', 'RIGHT_SIDE_PAINT', 'RIGHT_SIDE_SHININESS', 'PATTERN', 'TOP_COLOR', 'TOP_PAINT', 'SHAPE', 'RECTANGULAR_WALL_HEIGHT',
     'SLOPING_WALL_HEIGHT_AT_START', 'SLOPING_WALL_HEIGHT_AT_END', 'THICKNESS', 'ARC_EXTENT_IN_DEGREES'];
-  const BASEBOARD_PROPERTIES = ['VISIBLE', 'COLOR', 'PAINT', 'HEIGHT', 'MAX_HEIGHT', 'THICKNESS'];
   const exec = (tk) => {
     switch (tk[0]) {
       case 'prefs':

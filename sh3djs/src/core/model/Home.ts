@@ -1845,7 +1845,7 @@ class Home {
      * D; the nearest double (FloatingDecimal.readJavaFormatString).
      */
     private static parseDouble(value: string): number | null {
-        const text = value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
+        const text = JavaString.trim(value);
         const special = /^([+-]?)(NaN|Infinity)$/.exec(text);
         if (special != null) {
             return special[2] === "NaN" ? NaN : special[1] === "-" ? -Infinity : Infinity;

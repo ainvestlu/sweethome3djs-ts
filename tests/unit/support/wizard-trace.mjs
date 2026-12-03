@@ -235,11 +235,15 @@ export function withoutRuntimeNpeMessages(core, java) {
  * bare Error for both (its `_super.call(this) || this`), so the two lines are told apart by the action before them ("A undo..." or not).
  */
 export function withUndoExceptions(lines) {
-  // the action is the last "A" line before the exception: lines of the events the action's first calls fired may come between them
+  // the action is the last "A" line before the exception, the line 0 included: lines of the events the action's first calls fired may come
+  // between them. It must be an undo or a redo: a bare Error after another action (or on no action) is no CannotUndoException.
   const actionBefore = (i) => {
     let k = i - 1;
-    while (k > 0 && !lines[k].startsWith('A ')) {
+    while (k >= 0 && !lines[k].startsWith('A ')) {
       k -= 1;
+    }
+    if (k < 0 || !/^A (undo|redo)/.test(lines[k])) {
+      throw new Error(`withUndoExceptions: the bare Error at line ${i} does not follow an "A undo" or "A redo" line (${k < 0 ? 'no action before it' : lines[k]})`);
     }
     return lines[k];
   };

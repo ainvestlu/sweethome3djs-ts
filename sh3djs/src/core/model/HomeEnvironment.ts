@@ -455,11 +455,8 @@ class HomeEnvironment extends HomeObject {
      */
     public getVideoHeight(): number {
         // The video aspect ratio always has a value: setVideoAspectRatio refuses the others
-        const ratio = AspectRatio._$wrappers[this.getVideoAspectRatio()].getValue();
-        if (ratio == null) {
-            throw new TypeError('Cannot invoke "java.lang.Float.floatValue()" because the return value of '
-                + '"com.eteks.sweethome3d.model.AspectRatio.getValue()" is null');
-        }
+        const ratio = Float.unbox(AspectRatio._$wrappers[this.getVideoAspectRatio()].getValue(),
+            'the return value of "com.eteks.sweethome3d.model.AspectRatio.getValue()"');
         return Math.roundToInt(Math.fround(Math.fround(this.getVideoWidth()) / Math.fround(ratio)));
     }
 
