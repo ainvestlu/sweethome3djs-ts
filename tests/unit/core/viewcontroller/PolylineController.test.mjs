@@ -177,6 +177,17 @@ test('PolylineController(...) and setDashPattern compare dash patterns as Arrays
   t2.setDashPattern([0.1, 0.3]);
   t1.setDashPattern([0.1, 0.3]);
   t.line(`S equal customized float patterns ${P.state(make(hp))}`);
+  // the same pattern under two dash styles: DOT and a customized pattern that equals it
+  const u1 = polyline([[0, 0], [10, 0]], 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.DOT, 0, ArrowStyle.NONE, ArrowStyle.NONE, false, 0xFF000000 | 0);
+  const u2 = polyline([[0, 0], [10, 0]], 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.CUSTOMIZED, 0, ArrowStyle.NONE, ArrowStyle.NONE, false, 0xFF000000 | 0);
+  u2.setDashPattern([1, 1]);
+  const hu = new Home();
+  hu.addPolyline(u1);
+  hu.addPolyline(u2);
+  hu.setSelectedItems([u1, u2]);
+  t.line(`S a dot and a customized pattern equal to it ${P.state(make(hu))}`);
+  hu.setSelectedItems([u2, u1]);
+  t.line(`S a customized pattern and a dot equal to it ${P.state(make(hu))}`);
   const controller = make(new Home());
   P.S.listen(controller, KINDS);
   const [p1, p2, p3, p4, p5, p6, p7] = [[1.5, 2.5], [1.5, 2.5], [0.1, NaN], [0.1, NaN], [-0], [0], []];
@@ -290,3 +301,114 @@ test('PolylineController keeps as floats the lengths typed in inches, converted 
   compare(t, 'PC units');
 });
 
+test('PolylineController.modifyPolylines applies the edited values, posts one edit, and undo and redo restore the polylines and the selection (PLC:510-716; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const home = new Home();
+  const ps = threePolylines(t, home);
+  const other = t.label(new Label('t', 1, 2), 'label');
+  home.addLabel(other);
+  home.setSelectedItems([ps[0], other]);
+  const support = t.undoSupport();
+  const controller = new PolylineController(home, tracePreferences(page, t), t.viewFactory(), null, support);
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  t.act('modify unchanged', () => controller.modifyPolylines());
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  t.act('set values', () => {
+    controller.setThickness(0.1);
+    controller.setCapStyle(CapStyle.SQUARE);
+    controller.setJoinStyle(JoinStyle.ROUND);
+    controller.setDashStyle(DashStyle.CUSTOMIZED);
+    controller.setDashPattern([3.3, 1.1]);
+    controller.setDashOffset(0.3);
+    controller.setStartArrowStyle(ArrowStyle.NONE);
+    controller.setEndArrowStyle(ArrowStyle.DISC);
+    controller.setColor(0xFFABCDEF | 0);
+    controller.setElevation(40.1);
+  });
+  t.line(`S ${P.state(controller)}`);
+  t.act('modify', () => controller.modifyPolylines());
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  home.setSelectedItems([]);
+  t.act('undo', () => support.edits[1].undo());
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  t.act('undo again', () => support.edits[1].undo());
+  t.act('redo', () => support.edits[1].redo());
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  t.act('redo again', () => support.edits[1].redo());
+  t.act('undo the unchanged edit and redo it', () => {
+    support.edits[0].undo();
+    support.edits[0].redo();
+  });
+  t.line(`H ${homeLine(t, P, home, ...ps)}`);
+  compare(t, 'PC modify');
+});
+
+test('PolylineController.modifyPolylines keeps the solid style\'s offset at 0, hides in 3D, and leaves what a mixed selection does not share (PLC:632-657; printed by OpenJDK 21)', () => {
+  const t = tracer(page);
+  const P = printers(t);
+  const make = (home, support) => new PolylineController(home, tracePreferences(page, t), t.viewFactory(), null, support);
+  const h5 = new Home();
+  const m5 = threePolylines(t, h5);
+  h5.setSelectedItems([m5[2]]);
+  const s5 = t.undoSupport();
+  const c5 = make(h5, s5);
+  t.line(`S ${P.state(c5)}`);
+  t.act('solid with an offset, and the 3D view off', () => {
+    c5.setDashOffset(0.1);
+    c5.setElevation(null);
+    c5.modifyPolylines();
+  });
+  t.line(`S ${P.state(c5)}`);
+  t.line(`H ${homeLine(t, P, h5, ...m5)}`);
+  t.act('undo', () => s5.edits[0].undo());
+  t.line(`H ${homeLine(t, P, h5, ...m5)}`);
+  t.act('redo', () => s5.edits[0].redo());
+  t.line(`H ${homeLine(t, P, h5, ...m5)}`);
+  const h6 = new Home();
+  const m6 = threePolylines(t, h6);
+  h6.setSelectedItems([m6[0], m6[2]]);
+  const s6 = t.undoSupport();
+  const c6 = make(h6, s6);
+  t.line(`S ${P.state(c6)}`);
+  t.act('set the cap style only and modify', () => {
+    c6.setCapStyle(CapStyle.SQUARE);
+    c6.modifyPolylines();
+  });
+  t.line(`H ${homeLine(t, P, h6, ...m6)}`);
+  t.act('set an elevation and modify', () => {
+    c6.setElevation(12.5);
+    c6.modifyPolylines();
+  });
+  t.line(`H ${homeLine(t, P, h6, ...m6)}`);
+  t.act('undo twice', () => {
+    s6.edits[1].undo();
+    s6.edits[0].undo();
+  });
+  t.line(`H ${homeLine(t, P, h6, ...m6)}`);
+  t.act('redo twice', () => {
+    s6.edits[0].redo();
+    s6.edits[1].redo();
+  });
+  t.line(`H ${homeLine(t, P, h6, ...m6)}`);
+  const h7 = new Home();
+  const m7 = threePolylines(t, h7);
+  h7.setSelectedItems([m7[0]]);
+  const c7 = make(h7, null);
+  t.act('customized pattern with a solid style', () => {
+    c7.setDashStyle(DashStyle.SOLID);
+    c7.setDashPattern([9, 9]);
+    c7.modifyPolylines();
+  });
+  t.line(`H ${homeLine(t, P, h7, ...m7)}`);
+  t.act('modify without undo support nor selection', () => {
+    h7.setSelectedItems([]);
+    c7.modifyPolylines();
+  });
+  t.line(`H ${homeLine(t, P, h7, ...m7)}`);
+  t.act('modify with a selected label only', () => {
+    h7.setSelectedItems([t.label(new Label('x', 0, 0), 'label2')]);
+    c7.modifyPolylines();
+  });
+  compare(t, 'PC modify solid, hidden and mixed');
+});
