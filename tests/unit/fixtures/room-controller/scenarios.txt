@@ -834,6 +834,16 @@ state
 call c.setSplitSurroundingWalls true
 modify
 walls
+@ RoomController.modifyRooms() splits no wall at a point 1E-4 from its end when the float difference is under it (RMC:1334-1337)
+room r -20,-20 20,-20 20,20 -20,20
+wall a 9.9999997E-5 0 -10 0 10 250
+wall b -3.0820956E-12 -50 -3.0820956E-12 150 1.0E-4 250
+select r a b
+new undo
+call c.setSplitSurroundingWalls true
+call c.setWallSidesColor c:FF445566
+modify
+walls
 @ RoomController(...) takes the values of the wall sides drawn the other way (RMC:435-640)
 room r 0,0 300,0 300,300 0,300
 wall w1 300 0 0 0 10 250

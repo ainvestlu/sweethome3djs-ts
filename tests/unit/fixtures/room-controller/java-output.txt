@@ -1809,6 +1809,23 @@ W n3 2.0 -50.0 2.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=
 W n4 2.0 0.0 2.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n3 we=null
 W n5 150.0 -50.0 150.0 0.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n6
 W n6 150.0 0.0 150.0 150.0 lvl=null lc=null rc=null lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n5 we=null
+@ RoomController.modifyRooms() splits no wall at a point 1E-4 from its end when the float difference is under it (RMC:1334-1337)
+A room r -20,-20 20,-20 20,20 -20,20
+A wall a 9.9999997E-5 0 -10 0 10 250
+A wall b -3.0820956E-12 -50 -3.0820956E-12 150 1.0E-4 250
+A select r a b
+A new undo
+A call c.setSplitSurroundingWalls true
+E SPLIT_SURROUNDING_WALLS false true
+A call c.setWallSidesColor c:FF445566
+E WALL_SIDES_COLOR null -12298906
+E WALL_SIDES_PAINT DEFAULT COLORED
+A modify
+U posted undoModifyRoomsName undo=Undo undoModifyRoomsName redo=Redo undoModifyRoomsName significant=true
+A walls
+W a 1.0E-4 0.0 -10.0 0.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=null
+W n1 -3.0820956E-12 -50.0 -3.0820956E-12 0.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=null we=item:n2
+W n2 -3.0820956E-12 0.0 -3.0820956E-12 150.0 lvl=null lc=-12298906 rc=-12298906 lt=null rt=null ls=0.0 rs=0.0 h=250.0 he=null L=null R=null ws=item:n1 we=null
 @ RoomController(...) takes the values of the wall sides drawn the other way (RMC:435-640)
 A room r 0,0 300,0 300,300 0,300
 A wall w1 300 0 0 0 10 250
